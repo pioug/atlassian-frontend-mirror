@@ -14,7 +14,6 @@ import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
 import ClipboardIcon from '@atlaskit/icon/core/clipboard';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import {
 	changeToMarkdownWithAnalytics,
@@ -46,10 +45,6 @@ const TOP_LEVEL_LIST_NODE_NAMES = ['bulletList', 'orderedList', 'taskList'];
  * excluding lists nested in other containers such as tables and panels.
  */
 const isInsideTopLevelList = ($from: ResolvedPos): boolean => {
-	if (!isExperimentEnabled('platform_editor_markdown_conversion_improvements')) {
-		return false;
-	}
-
 	if ($from.depth < 1) {
 		return false;
 	}

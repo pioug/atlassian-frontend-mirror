@@ -1,5 +1,13 @@
 # @atlassian/navigation-system
 
+## 12.1.4
+
+### Patch Changes
+
+- [`ed409fa8f6f79`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ed409fa8f6f79) -
+  Restore resized panels before their first visible frame when reopening under
+  platform-dst-chat-panel-layout, avoiding a flash at the default width.
+
 ## 12.1.3
 
 ### Patch Changes

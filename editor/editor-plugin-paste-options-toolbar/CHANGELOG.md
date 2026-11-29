@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-paste-options-toolbar
 
+## 35.0.13
+
+### Patch Changes
+
+- [`f09feff4cbdfa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f09feff4cbdfa) -
+  Clean up the `platform_editor_markdown_conversion_improvements` experiment, keeping the enabled
+  behaviour.
+
 ## 35.0.12
 
 ### Patch Changes

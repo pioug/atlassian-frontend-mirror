@@ -33,6 +33,8 @@ function getFocusedDescendant({ container }: { container: HTMLElement }): HTMLEl
  *
  * `applied` is `true` when step 1 found focus inside, or when step 2 found a target and called
  * `focus()` on it.
+ *
+ * A modal `Dialog` has one rule of its own: see `set-dialog-initial-focus.tsx`.
  */
 export function setInitialFocus({
 	container,

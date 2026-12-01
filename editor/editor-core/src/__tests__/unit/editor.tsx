@@ -554,9 +554,13 @@ describe(`Editor`, () => {
 
 		it('should unregister editor actions if unmounting', async () => {
 			const unregisterSpy = jest.spyOn(EditorActions.prototype, '_privateUnregisterEditor');
-			const { unmount } = render(<Editor />);
+			const onEditorReady = jest.fn<void, [EditorActions]>();
+			const { unmount } = render(<Editor onEditorReady={onEditorReady} />);
+			const editorView = onEditorReady.mock.calls[0][0]._privateGetEditorView();
+
+			expect(editorView).toBeDefined();
 			unmount();
-			expect(unregisterSpy).toHaveBeenCalled();
+			expect(unregisterSpy).toHaveBeenCalledWith(editorView);
 			unregisterSpy.mockRestore();
 
 			await expect(document.body).toBeAccessible();

@@ -25,7 +25,7 @@ describe('PeopleTeamsAnalyticsContext', () => {
 			</TeamsAppAnalyticsContext>,
 		);
 
-		expect(AnalyticsContext).toHaveBeenCalledWith(
+		expect(jest.mocked(AnalyticsContext).mock.lastCall?.[0]).toEqual(
 			expect.objectContaining({
 				data: {
 					[PEOPLE_TEAMS_CONTEXT]: {
@@ -33,7 +33,6 @@ describe('PeopleTeamsAnalyticsContext', () => {
 					},
 				},
 			}),
-			expect.anything(),
 		);
 	});
 
@@ -52,7 +51,7 @@ describe('PeopleTeamsAnalyticsContext', () => {
 			</TeamsAppAnalyticsContext>,
 		);
 
-		expect(AnalyticsContext).toHaveBeenCalledWith(
+		expect(jest.mocked(AnalyticsContext).mock.lastCall?.[0]).toEqual(
 			expect.objectContaining({
 				data: {
 					[PEOPLE_TEAMS_CONTEXT]: {
@@ -65,7 +64,6 @@ describe('PeopleTeamsAnalyticsContext', () => {
 					},
 				},
 			}),
-			expect.anything(),
 		);
 	});
 

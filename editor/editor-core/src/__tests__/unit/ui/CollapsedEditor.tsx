@@ -43,6 +43,26 @@ describe('CollapsedEditor', () => {
 		await expect(document.body).toBeAccessible();
 	});
 
+	it('uses a visible label when its ID is provided', async () => {
+		render(
+			<>
+				<label id="editor-label">Step description</label>
+				<CollapsedEditor
+					isExpanded={false}
+					assistiveLabel="Placeholder hint"
+					assistiveLabelledBy="editor-label"
+				>
+					<Editor />
+				</CollapsedEditor>
+			</>,
+		);
+
+		const input = screen.getByRole('textbox', { name: 'Step description' });
+		expect(input).toHaveAttribute('aria-labelledby', 'editor-label');
+		expect(input).toHaveAttribute('aria-label', 'Placeholder hint');
+		await expect(document.body).toBeAccessible();
+	});
+
 	it('should not render the editor when isExpanded is false', async () => {
 		const { container } = renderWithIntl(
 			<CollapsedEditor isExpanded={false}>

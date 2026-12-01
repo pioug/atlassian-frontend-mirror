@@ -1,11 +1,13 @@
 import React, { useCallback, useContext, useRef } from 'react';
 
+import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
 import Popup from '@atlaskit/editor-common/Popup';
 import type { Position as PopupPosition } from '@atlaskit/editor-common/Popup/utils';
 import { OutsideClickTargetRefContext } from '@atlaskit/editor-common/ui-react';
 import withReactEditorViewOuterListeners from '@atlaskit/editor-common/ui-react/with-react-editor-view-outer-listeners';
 import { UserIntentPopupWrapper } from '@atlaskit/editor-common/UserIntentPopupWrapper';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
 
 import { closeActiveTableMenu, setFocusToCellMenu } from '../../pm-plugins/commands';
 import { getPluginState } from '../../pm-plugins/plugin-factory';
@@ -15,13 +17,13 @@ import {
 	type TableSharedStateInternal,
 } from '../../types';
 import { tablePopupMenuFitHeight } from '../consts';
+import type { CellMenuTrigger } from '../FloatingContextualButton';
 import { CELL_MENU } from '../TableMenu/cell/keys';
 import { TABLE_MENU_WIDTH } from '../TableMenu/shared/consts';
 import { TableMenu } from '../TableMenu/shared/TableMenu';
 
 const PopupWithListeners = withReactEditorViewOuterListeners(Popup);
 
-const NESTED_DROPDOWN_SELECTOR = '[data-toolbar-nested-dropdown-menu]';
 const CELL_MENU_TRIGGER_SELECTOR = `.${ClassName.CONTEXTUAL_MENU_BUTTON}`;
 const CELL_MENU_TRIGGER_CLEARANCE = [6, 0];
 
@@ -29,6 +31,8 @@ type CellMenuPopupProps = {
 	api: PluginInjectionAPI | undefined | null;
 	boundariesElement?: HTMLElement;
 	editorView: EditorView;
+	isOpen: boolean;
+	menuTrigger?: CellMenuTrigger;
 	mountPoint?: HTMLElement;
 	scrollableElement?: HTMLElement;
 	target: HTMLElement;
@@ -39,6 +43,8 @@ export const CellMenuPopup = ({
 	api,
 	boundariesElement,
 	editorView,
+	isOpen,
+	menuTrigger,
 	mountPoint,
 	scrollableElement,
 	target,
@@ -75,7 +81,8 @@ export const CellMenuPopup = ({
 		return (
 			target instanceof Element &&
 			Boolean(
-				target.closest(NESTED_DROPDOWN_SELECTOR) || target.closest(CELL_MENU_TRIGGER_SELECTOR),
+				toolbarMenuElements.contains(target, 'submenu') ||
+				target.closest(CELL_MENU_TRIGGER_SELECTOR),
 			)
 		);
 	}, []);
@@ -118,6 +125,24 @@ export const CellMenuPopup = ({
 		},
 		[api, closeCellMenu, isEventInsideCellMenu],
 	);
+	if (menuTrigger) {
+		return (
+			<DropdownMenu
+				trigger={menuTrigger.trigger}
+				isOpen={isOpen}
+				onOpenChange={menuTrigger.onOpenChange}
+				placement="right-start"
+				zIndex={zIndex}
+				autoFocus={getPluginState(editorView.state).isCellMenuOpenByKeyboard}
+				testId="table-cell-contextual-menu"
+			>
+				<UserIntentPopupWrapper api={api} userIntent="tableContextualMenuPopupOpen">
+					<TableMenu api={api} editorView={editorView} surface={CELL_MENU} shouldUseDropdownMenu />
+				</UserIntentPopupWrapper>
+			</DropdownMenu>
+		);
+	}
+
 	return (
 		<PopupWithListeners
 			alignX="end"

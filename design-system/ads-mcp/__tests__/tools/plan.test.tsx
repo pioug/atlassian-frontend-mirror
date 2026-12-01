@@ -1,4 +1,3 @@
-import { listPlanTool } from '../../src/tools/plan/list-plan-tool';
 import { planTool } from '../../src/tools/plan/plan-tool';
 import { searchAtlaskitComponentsTool } from '../../src/tools/search-atlaskit-components/search-atlaskit-components-tool';
 import { searchComponentsTool } from '../../src/tools/search-components/search-components-tool';
@@ -60,14 +59,6 @@ jest.mock('../../src/tools/search-tokens/search-tokens-tool', () => ({
 describe('ads_plan tool', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
-	});
-
-	it('describes explicit Atlaskit fallback without naming non-existent tools', () => {
-		expect(listPlanTool.description).toContain('atlaskit_search_components');
-		expect(listPlanTool.description).toContain('@atlaskit/*');
-		expect(listPlanTool.description).toContain('ADS-FIRST ROUTING');
-		expect(listPlanTool.description).toContain('does not auto-populate');
-		expect(listPlanTool.description).not.toContain('ads_search_atlaskit_components');
 	});
 
 	it('Errors if all of the search parameters are empty', async () => {

@@ -608,6 +608,9 @@ export interface PopperWrapperProps {
 	zIndex?: number;
 }
 
+// Same gap as the `offset` modifier in `ReactionPicker`.
+const topLayerOffset: [number, number] = [0, 4];
+
 export const PopperWrapper = (props: PropsWithChildren<PopperWrapperProps>): JSX.Element => {
 	const { triggerRef, settings, isOpen, onClose, children, popperModifiers, zIndex } = props;
 	const [popupRef, setPopupRef] = useState<HTMLDivElement | null>(null);
@@ -632,7 +635,12 @@ export const PopperWrapper = (props: PropsWithChildren<PopperWrapperProps>): JSX
 		isOpen,
 	);
 	return (
-		<Popper placement={settings.popperPlacement} modifiers={popperModifiers}>
+		<Popper
+			placement={settings.popperPlacement}
+			modifiers={popperModifiers}
+			// The top-layer Popper ignores `modifiers`, so it takes the picker's 4px gap from `offset`.
+			offset={fg('platform-dst-top-layer') ? topLayerOffset : undefined}
+		>
 			{({ ref, style, update }) => {
 				return (
 					<div

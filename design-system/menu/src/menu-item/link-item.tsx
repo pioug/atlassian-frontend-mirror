@@ -17,6 +17,7 @@ import { cssMap, jsx } from '@compiled/react';
 
 import { useRouterLink } from '@atlaskit/app-provider/use-router-link';
 import InteractionContext, { type InteractionContextType } from '@atlaskit/interaction-context';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import MenuItemPrimitive from '../internal/components/menu-item-primitive';
@@ -26,6 +27,9 @@ import type { LinkItemProps } from '../types';
 // cannot override it. The menu item primitive already does this for the other link states.
 // These classes come before the primitive's `className`, so a consumer's own `:focus` colour wins.
 const focusStyles = cssMap({
+	withoutUnderline: {
+		'&:focus': { textDecoration: 'none' },
+	},
 	unselected: {
 		'&:focus': {
 			color: 'currentColor',
@@ -142,6 +146,7 @@ const LinkItem: import('react').MemoExoticComponent<
 						data-vc="link-item"
 						{...rest}
 						css={[
+							fg('ads_prevent_underline_for_anchor') && focusStyles.withoutUnderline,
 							!isDisabled && !isSelected && focusStyles.unselected,
 							!isDisabled && isSelected && focusStyles.selected,
 						]}

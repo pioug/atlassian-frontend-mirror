@@ -131,11 +131,12 @@ describe('extractRemixAction', () => {
 		expect(extractRemixAction({ actionOptions, remix: createRemix(), response })).toBeDefined();
 	});
 
-	it('returns undefined if the experiment is disabled', () => {
+	it('extracts eligible action data silently in control', () => {
 		passGate(KILL_SWITCH);
 		mockExpDisabled(EXPERIMENT);
 
-		expect(extractRemixAction({ actionOptions, remix: createRemix(), response })).toBeUndefined();
+		expect(extractRemixAction({ actionOptions, remix: createRemix(), response })).toBeDefined();
+		expect(wasExperimentExposed(EXPERIMENT)).toBe(false);
 	});
 
 	it('returns undefined if the kill switch is off', () => {

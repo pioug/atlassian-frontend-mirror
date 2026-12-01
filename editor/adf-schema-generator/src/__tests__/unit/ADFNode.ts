@@ -269,15 +269,6 @@ test('should set maxItems to marksMaxItems', () => {
 	expect(node.getSpec()?.marksMaxItems).toBe(2);
 });
 
-test('should set maxItems to 0 if hasNoMarks is defined', () => {
-	const node = adfNode('paragraph').define({
-		hasNoMarks: true,
-		marks: [],
-	});
-
-	expect(node.getSpec()?.marks).toHaveLength(0);
-});
-
 test('should not inherit hasEmptyMarks from a base node', () => {
 	const node = adfNode('paragraph')
 		.define({

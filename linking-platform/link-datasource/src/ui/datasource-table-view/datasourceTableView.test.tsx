@@ -26,6 +26,7 @@ import {
 } from '../../hooks/useDatasourceTableState';
 import { Store } from '../../state';
 import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '../assets-modal';
+import * as assetsReferenceGate from '../assets-modal/is-assets-reference-attribute-feature-enabled';
 import { LoadingError } from '../common/error-state/loading-error';
 import * as issueLikeModule from '../issue-like-table/issue-like-data-table-view';
 import { type IssueLikeDataTableViewProps } from '../issue-like-table/types';
@@ -1528,5 +1529,21 @@ describe('UFO metrics: DatasourceTableView', () => {
 
 			expect(mockColumnPickerRenderUfoFailure).toHaveBeenCalledTimes(1);
 		});
+	});
+	it('keeps Jira on the flat picker when both Assets gates are enabled', () => {
+		const referenceGate = jest
+			.spyOn(assetsReferenceGate, 'isAssetsReferenceAttributeFeatureEnabled')
+			.mockReturnValue(true);
+		passGate('astral_assets_macro_table_ui_coloumn_reorder');
+		const table = jest.spyOn(issueLikeModule, 'IssueLikeDataTableView');
+		setup({ visibleColumnKeys: ['myColumn'] }, { datasourceId: JIRA_LIST_OF_LINKS_DATASOURCE_ID });
+		const props = table.mock.calls[0][0];
+		expect(props.onLoadNestedDatasourceDetails).toBeUndefined();
+		expect(props.renderColumnHeader).toBeUndefined();
+		expect(props.shouldIncludeColumnInPicker).toBeUndefined();
+		expect(props.isColumnReorderEnabled).toBe(false);
+		expect(referenceGate).not.toHaveBeenCalled();
+		referenceGate.mockRestore();
+		table.mockRestore();
 	});
 });

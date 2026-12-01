@@ -42,6 +42,7 @@ import Image from '@atlaskit/image/image';
 import { ConfluenceIcon } from '@atlaskit/logo/confluence/icon';
 import { RovoIcon } from '@atlaskit/logo/rovo/icon';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
+import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { Banner } from '@atlaskit/navigation-system/layout/banner';
 import { ChatPanel } from '@atlaskit/navigation-system/layout/chat-panel';
 import { Main } from '@atlaskit/navigation-system/layout/main';
@@ -875,12 +876,14 @@ export default function PageLayoutChatPanelConfluenceMockExample(): JSX.Element 
 								</Stack>
 							</LayoutWithPanel>
 						</Main>
-						{isChatPanelOpen && (
-							<ChatPanel onClose={() => setIsChatPanelOpen(false)}>
-								<PanelSplitter label="Resize Rovo" />
-								<RovoChatMock onClose={() => setIsChatPanelOpen(false)} />
-							</ChatPanel>
-						)}
+						<ExitingPersistence>
+							{isChatPanelOpen && (
+								<ChatPanel onClose={() => setIsChatPanelOpen(false)}>
+									<PanelSplitter label="Resize Rovo" />
+									<RovoChatMock onClose={() => setIsChatPanelOpen(false)} />
+								</ChatPanel>
+							)}
+						</ExitingPersistence>
 					</Root>
 				</RelayEnvironmentWrapper>
 			</PanelProvider>

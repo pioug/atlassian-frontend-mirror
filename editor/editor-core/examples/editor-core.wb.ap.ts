@@ -77,6 +77,7 @@ import { default as RovodevExample } from './99-rovodev';
 import { default as TestingExample } from './99-testing';
 import { default as VrTestingExample } from './99-vr-testing';
 import { default as EditorCommentInModalExample } from './999-editor-comment-in-modal';
+import { default as RendererToEditorInitialFocusExample } from './renderer-to-editor-initial-focus';
 
 export const KitchenSink: WorkbenchExample<typeof KitchenSinkExample> = wb(KitchenSinkExample);
 export const BasicComposableEditor: WorkbenchExample<typeof BasicComposableEditorExample> = wb(
@@ -253,3 +254,6 @@ export const VrTesting: WorkbenchExample<typeof VrTestingExample> = wb(VrTesting
 export const EditorCommentInModal: WorkbenchExample<typeof EditorCommentInModalExample> = wb(
 	EditorCommentInModalExample,
 );
+export const RendererToEditorInitialFocus: WorkbenchExample<
+	typeof RendererToEditorInitialFocusExample
+> = wb(RendererToEditorInitialFocusExample);

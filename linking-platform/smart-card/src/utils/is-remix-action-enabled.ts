@@ -13,9 +13,11 @@ type IsRemixActionEnabledOptions = {
 /**
  * Check rollout without exposure: the action may never be rendered, e.g. in a hover preview.
  * Remove this function on experiment cleanup; the business rules stay.
+ *
+ * This does not check `platform_sl_3p_auth_visualize_killswitch`. Call it only after the
+ * killswitch has been checked, directly or through `isRemixActionEnabled`.
  */
-const isRemixExperimentEnabled = (): boolean =>
-	fg('platform_sl_3p_auth_visualize_killswitch') &&
+export const isRemixExperimentEnabled = (): boolean =>
 	UNSAFE_expValNoExposure('platform_sl_3p_auth_visualize_exp', 'isEnabled', false);
 
 /**
@@ -39,9 +41,7 @@ const isRemixAvailable = (remix?: LinkProviderRemixPlugin): boolean => {
 };
 
 /**
- * Whether the Remix action is offered for a resolved link.
- *
- * This check does not record exposure. The rendered Remix control owns exposure.
+ * Whether a resolved link is eligible for Remix, independently of experiment assignment.
  */
 export const isRemixActionEnabled = ({
 	extensionKey,
@@ -51,4 +51,4 @@ export const isRemixActionEnabled = ({
 	extensionKey === 'google-object-provider' &&
 	isGoogleSheetsType(response) &&
 	isRemixAvailable(remix) &&
-	isRemixExperimentEnabled();
+	fg('platform_sl_3p_auth_visualize_killswitch');

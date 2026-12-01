@@ -8,7 +8,6 @@ import {
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { SurfaceRenderer } from '@atlaskit/editor-ui-control-model/surface-renderer';
 import type { SurfaceContext } from '@atlaskit/editor-ui-control-model/types';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import { BlockControlsVisibilityProvider } from '../ui/block-controls-surface-components';
@@ -48,10 +47,7 @@ export const BlockControlsSurfaceWithClsFix = ({
 }: Props): React.JSX.Element => {
 	const controlSide =
 		side === 'left'
-			? getBlockControlsSurfaceControlSide(
-					surfaceContext.get(BLOCK_CONTROL_UI_CONTEXT),
-					isExperimentEnabled('platform_editor_controls_reliable_anchor'),
-				)
+			? getBlockControlsSurfaceControlSide(surfaceContext.get(BLOCK_CONTROL_UI_CONTEXT))
 			: 'right';
 	const { shouldHide: shouldHideHoverControls, useCssStyles } = useBlockControlsVisibility({
 		api,

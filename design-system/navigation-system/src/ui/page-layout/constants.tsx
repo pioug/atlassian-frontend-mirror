@@ -41,6 +41,11 @@ export const ribbonVar = '--n_rbnW';
 export const localPanelWidthVar = '--n_localPanelWidth';
 
 /**
+ * Rendered Panel width for external controls when Root enables UNSAFE_dangerouslyHoistSlotSizes.
+ */
+export const panelLiveWidthVar = '--n_panelLiveWidth';
+
+/**
  * Captures the current width of the side navigation, at all times, including during resizing.
  *
  * The standard `sideNavVar` only captures the 'committed' width, not the resizing width.

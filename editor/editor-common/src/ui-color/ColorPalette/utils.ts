@@ -1,9 +1,11 @@
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import darkTokensRaw from '@atlaskit/tokens/atlassian-dark';
 import lightTokensRaw from '@atlaskit/tokens/atlassian-light';
 import paletteRaw from '@atlaskit/tokens/palette';
 import tokenNames from '@atlaskit/tokens/token-names';
 
 import { getSelectedRowAndColumn } from './getSelectedRowAndColumn';
+import { getNonActiveThemeProbeValue } from './nonActiveThemeProbe';
 import type { PaletteColor } from './Palettes/type';
 
 export const DEFAULT_COLOR_PICKER_COLUMNS = 7;
@@ -118,6 +120,19 @@ export const getTokenCSSVariableValueForNonActiveTheme = (
 	fallback: string,
 ): string => {
 	const cssVariableParts = getCSSVariableParts(variableExpression);
+
+	if (cssVariableParts && isExperimentEnabled('platform_editor_contrast_check_theme_probe')) {
+		const probeValue = getNonActiveThemeProbeValue(cssVariableParts.variable);
+
+		// The active theme's value stands in until the probe has loaded, so that the contrast check
+		// reports the active theme alone instead of guessing the other one.
+		if (probeValue === undefined) {
+			return getTokenCSSVariableValue(variableExpression) || fallback;
+		}
+
+		return probeValue || cssVariableParts.fallback || fallback;
+	}
+
 	const tokenName = cssVariableParts ? getTokenName(cssVariableParts.variable) : undefined;
 	const rawToken = (getNonActiveThemeMode() === 'light' ? lightTokensRaw : darkTokensRaw).find(
 		(token) => token.cleanName === tokenName,

@@ -27,7 +27,6 @@ export type EditorExperimentOverridesBoolean = {
 export const testMultivariateOverrides: EditorExperimentOverridesMultivariate = {
 	'example-multivariate': 'one',
 	'platform_editor_ai-prompts-placeholder': 'control',
-	cc_editor_ai_content_mode: 'control',
 	platform_hover_card_preview_panel: 'control',
 	platform_editor_paste_actions_menu_v2: 'control',
 	cc_cwr_prompt_strength_indicator: 'control',
@@ -38,7 +37,6 @@ export const testBooleanOverrides: EditorExperimentOverridesBoolean = {
 	platform_sl_3p_preauth_better_hovercard: true,
 	cwr_blank_object_experiment: false,
 	platform_editor_preview_panel_responsiveness: false,
-	'enghealth-53346_fix_redaction_marker_editor': false,
 	advanced_layouts: false,
 	single_column_layouts: false,
 	platform_editor_table_q4_loveability: false,

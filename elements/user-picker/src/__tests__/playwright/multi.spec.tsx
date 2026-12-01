@@ -12,6 +12,86 @@ skipAutoA11yFile({
 const EXAMPLE = 'multi';
 
 test.describe('Multi User Picker', () => {
+	for (const upliftEnabled of [false, true]) {
+		test(`shows the active selected value while navigating with tag uplift=${upliftEnabled}`, async ({
+			userPicker,
+			page,
+		}) => {
+			await page.visitExample<typeof import('../../../examples/01-multi.vr.ap.tsx')>(
+				'elements',
+				'user-picker',
+				EXAMPLE,
+				upliftEnabled ? { featureFlag: 'platform-dst-lozenge-tag-badge-visual-uplifts' } : {},
+			);
+			await userPicker.input.click();
+			await userPicker.firstOption.click();
+			await userPicker.firstOption.click();
+			await expect(userPicker.selectedMultiValue).toHaveCount(2);
+			await expect(page.locator('[data-user-picker-multi-value]')).toHaveCount(
+				upliftEnabled ? 2 : 0,
+			);
+			const firstValue = userPicker.selectedMultiValue.nth(0);
+			const secondValue = userPicker.selectedMultiValue.nth(1);
+			const firstValueText = await firstValue.innerText();
+
+			await userPicker.input.press('ArrowLeft');
+			await expect(secondValue).not.toHaveCSS('box-shadow', 'none');
+			await expect(firstValue).toHaveCSS('box-shadow', 'none');
+			await expect(userPicker.input).toBeFocused();
+
+			await userPicker.input.press('ArrowLeft');
+			await expect(firstValue).not.toHaveCSS('box-shadow', 'none');
+			await expect(secondValue).toHaveCSS('box-shadow', 'none');
+
+			await userPicker.input.press('ArrowRight');
+			await expect(secondValue).not.toHaveCSS('box-shadow', 'none');
+			await expect(firstValue).toHaveCSS('box-shadow', 'none');
+
+			await userPicker.input.press('Backspace');
+			await expect(userPicker.selectedMultiValue).toHaveCount(1);
+			await expect(firstValue).toContainText(firstValueText);
+			await expect(userPicker.input).toBeFocused();
+		});
+	}
+
+	test('keeps the compact focus outline inside the value container', async ({
+		userPicker,
+		page,
+	}) => {
+		await page.visitExample<typeof import('../../../examples/06-multi-compact.tsx')>(
+			'elements',
+			'user-picker',
+			'multi-compact',
+			{ featureFlag: 'platform-dst-lozenge-tag-badge-visual-uplifts' },
+		);
+		await userPicker.input.click();
+		await userPicker.firstOption.click();
+		await userPicker.input.press('Escape');
+		await userPicker.input.press('ArrowLeft');
+
+		const tag = page.locator('[data-user-picker-multi-value]');
+		await expect(tag).toHaveCSS('outline-style', 'solid');
+		await expect(userPicker.input).toBeFocused();
+		const { outlineExtent, availableSpace } = await tag.evaluate((element) => {
+			const { outlineWidth, outlineOffset } = getComputedStyle(element);
+			const tagRect = element.getBoundingClientRect();
+			const container = element.closest('.fabric-user-picker__value-container');
+			if (!container) {
+				throw new Error('Expected a value container for the selected tag');
+			}
+			const containerRect = container.getBoundingClientRect();
+			return {
+				outlineExtent: parseFloat(outlineWidth) + parseFloat(outlineOffset),
+				availableSpace: Math.min(
+					tagRect.top - containerRect.top,
+					containerRect.bottom - tagRect.bottom,
+				),
+			};
+		});
+		expect(outlineExtent).toBeGreaterThan(0);
+		expect(outlineExtent).toBeLessThanOrEqual(availableSpace);
+	});
+
 	test('should load multi user picker with placeholder text', async ({ userPicker, page }) => {
 		await page.visitExample<typeof import('../../../examples/01-multi.vr.ap.tsx')>(
 			'elements',

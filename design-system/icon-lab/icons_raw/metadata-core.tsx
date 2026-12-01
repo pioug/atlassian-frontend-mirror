@@ -31,6 +31,17 @@ const metadata: IconMetadata = {
 		usage: 'Reserved for representing AI compute and memory.',
 		createdAt: '2026-01-23T01:15:48.145Z',
 	},
+	'ai-cursor': {
+		keywords: ['ai', 'mouse', 'cursor', 'LACE', 'record for agent'],
+		categorization: 'single-purpose',
+		location: '@atlaskit/icon-lab',
+		team: 'Loom',
+		status: 'published',
+		id: '76077:31799',
+		usage:
+			"Reserved for Loom's Record for agent mode, where your screen, voice and on-screen actions are captured as context for an AI agent. Used on the Record for agent toggle in the Loom recorder.",
+		createdAt: '2026-11-30T05:40:49.188Z',
+	},
 	'ai-filter': {
 		keywords: ['filter', 'ai'],
 		categorization: 'single-purpose',
@@ -179,6 +190,16 @@ const metadata: IconMetadata = {
 		usage: 'Reserved for search interactions powered by Rovo/AI.',
 		slackChannel: '#rad-design',
 		createdAt: '2026-01-23T01:15:48.145Z',
+	},
+	'ai-selection-tool': {
+		keywords: ['AI', 'select', 'selection'],
+		categorization: 'single-purpose',
+		location: '@atlaskit/icon-lab',
+		team: 'Loom',
+		status: 'published',
+		id: '76077:32074',
+		usage: "Reserved for the Selection tool in Loom's Record for agent mode.",
+		createdAt: '2026-11-30T05:40:49.188Z',
 	},
 	'align-content-bottom': {
 		keywords: ['align', 'alignment', 'content', 'bottom', 'vertical'],
@@ -3237,6 +3258,17 @@ const metadata: IconMetadata = {
 		id: '55834:2512',
 		usage: 'Reserved for representing merge queue functionality.',
 		createdAt: '2025-09-26T02:09:12.598Z',
+	},
+	'mermaid-diagram': {
+		keywords: ['Mermaid', 'diagram', 'macro'],
+		categorization: 'single-purpose',
+		location: '@atlaskit/icon-lab',
+		team: 'Editor',
+		status: 'published',
+		id: '75714:18818',
+		usage: 'Reserved to represent the Mermaid diagram macro.',
+		slackChannel: '#proj-cc-editor-lovability',
+		createdAt: '2026-11-30T05:40:49.188Z',
 	},
 	'microphone-strikethrough': {
 		keywords: ['mic', 'no audio', 'off'],

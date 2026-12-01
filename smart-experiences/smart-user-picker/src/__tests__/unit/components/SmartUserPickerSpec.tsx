@@ -313,6 +313,17 @@ describe('SmartUserPicker', () => {
 			expect(getUserRecommendationsMock).toHaveBeenCalledTimes(1);
 		});
 
+		it('forwards agent options to the recommendations request', async () => {
+			const agentFilter = { checkRunnableBy: true };
+			renderSmartUserPicker({ includeAgents: true, agentFilter, minimumAgents: 3 });
+			await userEvent.click(screen.getByRole('combobox'));
+
+			expect(getUserRecommendationsMock).toHaveBeenCalledWith(
+				expect.objectContaining({ includeAgents: true, agentFilter, minimumAgents: 3 }),
+				expect.anything(),
+			);
+		});
+
 		it('should fetch users on query change', async () => {
 			renderSmartUserPicker();
 

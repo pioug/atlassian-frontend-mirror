@@ -8,11 +8,13 @@ import { useIntl } from 'react-intl';
 
 import IconButton from '@atlaskit/button/icon/button';
 import { cssMap, jsx } from '@atlaskit/css';
+import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { BLOCK_CONTROL_UI_CONTEXT } from '@atlaskit/editor-common/block-controls/block-control-ui-context';
 import { BLOCK_CONTROLS_LEFT_GROUP } from '@atlaskit/editor-common/block-controls/surface-keys';
 import { messages as blockControlsMessages } from '@atlaskit/editor-common/messages/block-controls';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
+import type { akEditorSwoopCubicBezier } from '@atlaskit/editor-shared-styles/constants';
 import type { RegisterButton } from '@atlaskit/editor-ui-control-model/types';
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
@@ -27,7 +29,9 @@ const iconStyles = cssMap({
 		display: 'flex',
 		transitionProperty: 'transform',
 		transitionDuration: token('motion.duration.medium'),
-		transitionTimingFunction: token('motion.easing.inout.bold'),
+		// Match the Expand icon animation.
+		transitionTimingFunction:
+			'cubic-bezier(0.15, 1, 0.3, 1)' satisfies typeof akEditorSwoopCubicBezier,
 		'@media (prefers-reduced-motion: reduce)': {
 			transition: 'none',
 		},
@@ -62,7 +66,9 @@ const BlockCollapseButton = ({
 	const isCollapsed = Boolean(collapsedHeadingPositions?.has(headingPos));
 	const handleClick = React.useCallback(
 		(event: React.MouseEvent<HTMLButtonElement>) => {
-			api?.core.actions.execute(api.blockCollapse?.commands.toggleHeading(headingPos));
+			api?.core.actions.execute(
+				api.blockCollapse?.commands.toggleHeading(headingPos, INPUT_METHOD.BUTTON),
+			);
 			// Keyboard and assistive-technology activation should keep focus on the toggle.
 			if (event.detail > 0 && isExperimentEnabled('platform_editor_heading_toggle_focus')) {
 				api?.core.actions.focus({ scrollIntoView: false });

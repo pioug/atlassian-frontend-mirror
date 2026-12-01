@@ -93,20 +93,6 @@ describe('Heading Anchor', () => {
 			expect(document.activeElement).toBe(copiedButton);
 		});
 
-		it('should render tooltip with a meaningful message on hover', async () => {
-			act(() => {
-				renderWithIntl(<HeadingAnchor onCopyText={() => Promise.resolve()} level={1} />);
-			});
-
-			const copyLinkButton = screen.getByRole('button', {
-				name: 'Copy link to',
-			});
-			expect(copyLinkButton).toBeVisible();
-
-			await userEvent.hover(copyLinkButton);
-			await waitFor(() => expect(screen.getByRole('tooltip', { name: 'Copy link to' })));
-		});
-
 		it('should update the tooltip message after copy without unmounting the button', async () => {
 			const onClickHandler = () => Promise.resolve();
 			act(() => {

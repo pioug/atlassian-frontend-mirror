@@ -13,7 +13,7 @@ import {
 	useRef,
 } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
+import { cssMap, jsx, keyframes } from '@compiled/react';
 
 import mergeRefs from '@atlaskit/ds-lib/merge-refs';
 import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
@@ -39,6 +39,19 @@ const panelSplitterResizingVar = '--p_lclPnlRsz';
 const localPanelSplitterId = Symbol('LocalPanel PanelSplitter');
 
 // Compiled preserves the existing container-relative widths and discrete motion styles.
+const followChatEnter = keyframes({
+	from: { marginInlineEnd: 'calc(-1 * var(--n_chatTrack, 0px))' },
+	to: { marginInlineEnd: 0 },
+});
+const holdBeforeSnap = keyframes({
+	from: { marginInlineEnd: 'var(--n_chatTrack, 0px)' },
+	to: { marginInlineEnd: 'var(--n_chatTrack, 0px)' },
+});
+const followChatExit = keyframes({
+	from: { marginInlineEnd: 'var(--n_chatExitW, 0px)' },
+	to: { marginInlineEnd: 0 },
+});
+
 const styles = cssMap({
 	panelWrapper: {
 		position: 'sticky',
@@ -65,6 +78,25 @@ const styles = cssMap({
 		 */
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 		width: `min(90%, var(${panelSplitterResizingVar}, var(${localPanelVar})))`,
+	},
+	chatMotion: {
+		// Panel surfaces cover floating page controls as chat pushes them across Main.
+		zIndex: 1,
+	},
+	followChat: {
+		// Follow inline chat in the same layout pass as the header.
+		'@media (prefers-reduced-motion: no-preference)': {
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'[data-layout-chat-phase="entering"] &': {
+				// Main's content keeps its old width for the first 30%, so shift back by the track until it snaps.
+				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}, ${holdBeforeSnap} calc(${token('motion.duration.medium')} * 0.3)`,
+				animationComposition: 'replace, add',
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'[data-layout-chat-phase="exiting"] &': {
+				animation: `${followChatExit} ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+			},
+		},
 	},
 	managedInline: {
 		gridArea: 'var(--p_lclPnlEnterArea, panel)',
@@ -309,6 +341,9 @@ export function LocalPanelSurface({
 			aria-label={label}
 			css={[
 				styles.panelWrapper,
+				isMotionUpliftEnabled && styles.chatMotion,
+				// The panel's own entry and exit own `animation`; follow chat only while it is at rest.
+				isMotionUpliftEnabled && state === 'visible' && styles.followChat,
 				styles.border,
 				!managedSizing && styles.unmeasured,
 				!managedSizing && fg('platform-dst-chat-panel-layout') && styles.refinedUnmeasured,

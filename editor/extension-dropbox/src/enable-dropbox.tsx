@@ -1,3 +1,19 @@
+import type { DropboxFile } from './types';
+
+declare global {
+	interface Window {
+		Dropbox: {
+			appKey?: string;
+			choose: (args: {
+				cancel: () => void;
+				iframe?: boolean;
+				success: (value: DropboxFile[] | PromiseLike<DropboxFile[]>) => void;
+				windowName?: string;
+			}) => void;
+		};
+	}
+}
+
 // Ignored via go/ees005
 // eslint-disable-next-line require-await
 export default async (appKey: string): Promise<void> => {

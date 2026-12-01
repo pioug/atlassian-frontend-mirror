@@ -8,7 +8,6 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { Decoration } from '@atlaskit/editor-prosemirror/view';
 import type { DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { nodeMargins } from '../ui/consts';
 import {
@@ -165,11 +164,11 @@ export const createLayoutDropTargetDecoration = (
 			element.setAttribute('data-blocks-drop-target-container', 'true');
 			element.setAttribute('data-blocks-drop-target-key', key);
 			element.style.clear = 'unset';
-			const DropTargetLayoutComponent =
-				expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-				isExperimentEnabled('platform_editor_block_control_migration')
-					? DropTargetLayoutNativeAnchorSupport
-					: DropTargetLayout;
+			const DropTargetLayoutComponent = isExperimentEnabled(
+				'platform_editor_block_control_migration',
+			)
+				? DropTargetLayoutNativeAnchorSupport
+				: DropTargetLayout;
 
 			nodeViewPortalProviderAPI.render(
 				() => createElement(DropTargetLayoutComponent, { ...props, getPos, anchorRectCache }),

@@ -577,14 +577,6 @@ describe('table__moveRow', () => {
 				expect(newTr.doc).toEqualDocument(expectedResultDefaultDirection);
 			});
 
-			it('should move row 4 to position 1 with direction zero', () => {
-				const newTr = moveTableRow(original, 4, 1, {
-					tryToFit: true,
-					direction: 0,
-				});
-				expect(newTr.doc).toEqualDocument(expectedResultDefaultDirection);
-			});
-
 			it('should move row 4 to position 1 with direction -1', () => {
 				const newTr = moveTableRow(original, 4, 1, {
 					tryToFit: true,
@@ -679,14 +671,6 @@ describe('table__moveRow', () => {
 			);
 
 			it('should move row 0 to position 4 with default direction', () => {
-				const newTr = moveTableRow(original, 0, 4, {
-					tryToFit: true,
-					direction: 0,
-				});
-				expect(newTr.doc).toEqualDocument(expectedResultDefaultDirection);
-			});
-
-			it('should move row 0 to position 4 with direction 0', () => {
 				const newTr = moveTableRow(original, 0, 4, {
 					tryToFit: true,
 					direction: 0,

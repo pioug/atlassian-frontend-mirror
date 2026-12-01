@@ -36,7 +36,7 @@ describe(`${packageName}/schema typeAheadQuery mark`, () => {
 		);
 		const html = toHTML(node, schema);
 		expect(html).toBe(
-			'<span data-type-ahead-query="true" data-trigger="some-test-trigger" style="color: #0052CC"><p></p></span>',
+			'<span data-type-ahead-query="true" data-trigger="some-test-trigger" style="color: rgb(0, 82, 204);"><p></p></span>',
 		);
 		expect(html).toContain('data-trigger="some-test-trigger"');
 	});

@@ -1,5 +1,28 @@
 # @atlaskit/top-layer
 
+## 8.2.5
+
+### Patch Changes
+
+- [`3fba82631ce0b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3fba82631ce0b) -
+  `Dialog` now returns focus just after the React commit that closes it, so React sees the focus
+  event (not behind a feature gate).
+
+## 8.2.4
+
+### Patch Changes
+
+- [`5594c87820c41`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5594c87820c41) -
+  In Chrome, a `Dialog` with a scroll container before its first control now focuses that control
+  when it opens, as in Firefox and Safari. Not behind a feature gate.
+
+## 8.2.3
+
+### Patch Changes
+
+- [`cb2ef9a069d1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cb2ef9a069d1c) -
+  Border radius has been updated to `radius.xlarge` behind the `platform-dst-new-menu` feature gate.
+
 ## 8.2.2
 
 ### Patch Changes

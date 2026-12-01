@@ -127,6 +127,16 @@ code for a close.
 
 - Escape, Tab, Left arrow and item select → focus returns to the element that had focus when the
   menu opened (usually the trigger). Tab and Shift+Tab then move on from the trigger.
+- Mouse open, then Escape (accepted 27 Nov) → focus returns to the element that had focus when the
+  menu opened, which is not always the trigger. Legacy `handleTriggerClicked` focused the trigger on
+  a pointer click. The top-layer one does not. So when the trigger cancels `mousedown`, the press
+  does not focus it, and Escape returns focus to the element that had it before. Example: the editor
+  toolbar text colour menu returns focus to the editor. A Safari mouse open is the same (see
+  "Keyboard versus pointer activation (Safari)" in
+  [`../architecture/focus.md`](../architecture/focus.md)). No code. At rollout, its informational VR
+  test opens the menu with the keyboard or expects focus in the editor. Measured for the text colour
+  menu only. With the gate on, Escape does not close that menu on master: its swatch cancels Escape.
+  The gated `editor-toolbar` fix for that is not on master yet.
 - Outside press (`reason: 'light-dismiss'`) → no focus return. Focus stays where the user pressed. A
   press on text leaves focus on the body. Legacy moved it back to the trigger.
 - Nested menu → Escape and Left arrow close only the nested menu, and focus returns to its trigger

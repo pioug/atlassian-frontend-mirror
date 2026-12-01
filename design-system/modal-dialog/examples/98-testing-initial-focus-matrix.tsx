@@ -43,6 +43,21 @@ import Textfield from '@atlaskit/textfield/text-field';
  * - `late-auto-focus-ref-modal`: the `autoFocus` ref target loads a moment after the open. Focus
  *   stays on the `<dialog>`.
  *
+ * Scrolling body, no close button. Chrome's `showModal()` focuses the scrollable `ModalBody`, which
+ * comes before the fields. Legacy, Firefox and Safari focus the first field. The top-layer `Dialog`
+ * does not count Chrome's focus on the body, and moves it to the first field:
+ *
+ * - `scrolling-form-modal`: focus lands on the first field.
+ * - `scrolling-text-modal`: no field in the body. Focus lands on the first footer button.
+ * - `scrolling-text-only-modal`: nothing can take focus. Focus stays where the browser put it.
+ * - `scrolling-native-autofocus-modal`: a ref callback sets the native `autofocus` attribute on
+ *   the second field as the modal opens. Focus lands on that field, as in Firefox and Safari.
+ * - `scrolling-late-autofocus-modal`: an effect sets the native `autofocus` attribute on the second
+ *   field after the open. Focus stays on the first field.
+ * - `scrolling-autofocus-field-modal`: the second field has React `autoFocus`. It takes focus.
+ * - `scrolling-heading-modal`: a heading with `tabindex="-1"` focuses itself. It keeps focus.
+ * - `scrolling-auto-focus-ref-modal`: the `autoFocus` ref target takes focus.
+ *
  * See: `platform/packages/design-system/top-layer/notes/architecture/focus.md`.
  */
 
@@ -56,7 +71,15 @@ type TVariant =
 	| 'auto-focus-ref-over-field'
 	| 'ref-callback-auto-focus-ref'
 	| 'late-content'
-	| 'late-auto-focus-ref';
+	| 'late-auto-focus-ref'
+	| 'scrolling-form'
+	| 'scrolling-text'
+	| 'scrolling-text-only'
+	| 'scrolling-native-autofocus'
+	| 'scrolling-late-autofocus'
+	| 'scrolling-autofocus-field'
+	| 'scrolling-heading'
+	| 'scrolling-auto-focus-ref';
 
 // Long enough for a test to check focus after the open, before the content loads.
 const lateContentDelay = 500;
@@ -168,6 +191,186 @@ function LateAutoFocusRefModal({ onClose }: { onClose: () => void }) {
 	);
 }
 
+// Taller than the body can show, so the body scrolls.
+function LongText() {
+	return (
+		<>
+			{Array.from({ length: 30 }, (_, index) => (
+				<p key={index}>Paragraph {index + 1}. This text makes the modal body scroll.</p>
+			))}
+		</>
+	);
+}
+
+function ScrollingFormModal({ onClose }: { onClose: () => void }) {
+	return (
+		<Modal onClose={onClose} testId="scrolling-form-modal">
+			{/* No close button, so the scrollable body comes before the first field. */}
+			<ModalHeader>
+				<ModalTitle>Scrolling form</ModalTitle>
+			</ModalHeader>
+			<ModalBody>
+				<Textfield aria-label="Name" testId="scrolling-form-field" />
+				<LongText />
+			</ModalBody>
+			<ModalFooter>
+				<Button testId="scrolling-form-cancel" appearance="subtle" onClick={onClose}>
+					Cancel
+				</Button>
+			</ModalFooter>
+		</Modal>
+	);
+}
+
+function ScrollingTextModal({ onClose }: { onClose: () => void }) {
+	return (
+		<Modal onClose={onClose} testId="scrolling-text-modal">
+			{/* No close button and no field: the first footer button comes after the body. */}
+			<ModalHeader>
+				<ModalTitle>Scrolling text</ModalTitle>
+			</ModalHeader>
+			<ModalBody>
+				<LongText />
+			</ModalBody>
+			<ModalFooter>
+				<Button testId="scrolling-text-cancel" appearance="subtle" onClick={onClose}>
+					Cancel
+				</Button>
+				<Button testId="scrolling-text-primary" appearance="primary" onClick={onClose}>
+					Done
+				</Button>
+			</ModalFooter>
+		</Modal>
+	);
+}
+
+function ScrollingNativeAutofocusModal({ onClose }: { onClose: () => void }) {
+	// Sets the native `autofocus` attribute in the commit that opens the modal, after the show.
+	const setNativeAutofocus = useCallback((element: HTMLInputElement | null) => {
+		element?.setAttribute('autofocus', '');
+	}, []);
+	return (
+		<Modal onClose={onClose} testId="scrolling-native-autofocus-modal">
+			{/* No close button, so the scrollable body comes before the fields. */}
+			<ModalHeader>
+				<ModalTitle>Scrolling form with native autofocus</ModalTitle>
+			</ModalHeader>
+			<ModalBody>
+				<Textfield aria-label="Name" testId="scrolling-native-autofocus-first" />
+				<input
+					aria-label="Summary"
+					data-testid="scrolling-native-autofocus-field"
+					ref={setNativeAutofocus}
+				/>
+				<LongText />
+			</ModalBody>
+			<ModalFooter>
+				<Button testId="scrolling-native-autofocus-cancel" appearance="subtle" onClick={onClose}>
+					Cancel
+				</Button>
+			</ModalFooter>
+		</Modal>
+	);
+}
+
+function ScrollingTextOnlyModal({ onClose }: { onClose: () => void }) {
+	return (
+		<Modal onClose={onClose} testId="scrolling-text-only-modal">
+			{/* No close button, no field and no footer: nothing in the modal can take focus. */}
+			<ModalHeader>
+				<ModalTitle>Scrolling text only</ModalTitle>
+			</ModalHeader>
+			<ModalBody>
+				<LongText />
+			</ModalBody>
+		</Modal>
+	);
+}
+
+function ScrollingLateAutofocusModal({ onClose }: { onClose: () => void }) {
+	// Sets the native `autofocus` attribute after the commit that opens the modal.
+	const ref = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		ref.current?.setAttribute('autofocus', '');
+	}, []);
+	return (
+		<Modal onClose={onClose} testId="scrolling-late-autofocus-modal">
+			{/* No close button, so the scrollable body comes before the fields. */}
+			<ModalHeader>
+				<ModalTitle>Scrolling form with a late native autofocus</ModalTitle>
+			</ModalHeader>
+			<ModalBody>
+				<Textfield aria-label="Name" testId="scrolling-late-autofocus-first" />
+				<input aria-label="Summary" data-testid="scrolling-late-autofocus-field" ref={ref} />
+				<LongText />
+			</ModalBody>
+		</Modal>
+	);
+}
+
+function ScrollingAutoFocusFieldModal({ onClose }: { onClose: () => void }) {
+	// How many times the `autoFocus` field took focus.
+	const [focusCount, setFocusCount] = useState(0);
+	return (
+		<Modal onClose={onClose} testId="scrolling-autofocus-field-modal">
+			{/* No close button, so the scrollable body comes before the fields. */}
+			<ModalHeader>
+				<ModalTitle>Scrolling form with an autoFocus field</ModalTitle>
+			</ModalHeader>
+			<ModalBody>
+				<Textfield aria-label="Name" testId="scrolling-autofocus-field-first" />
+				<Textfield
+					aria-label="Summary"
+					testId="scrolling-autofocus-field-target"
+					autoFocus
+					onFocus={() => setFocusCount((count) => count + 1)}
+				/>
+				<p data-testid="scrolling-autofocus-field-focus-count">{focusCount}</p>
+				<LongText />
+			</ModalBody>
+		</Modal>
+	);
+}
+
+function focusOnAttach(element: HTMLElement | null) {
+	element?.focus();
+}
+
+function ScrollingHeadingModal({ onClose }: { onClose: () => void }) {
+	return (
+		<Modal onClose={onClose} testId="scrolling-heading-modal">
+			{/* No close button, so the scrollable body comes before the heading and the field. */}
+			<ModalHeader>
+				<ModalTitle>Scrolling form with a heading that takes focus</ModalTitle>
+			</ModalHeader>
+			<ModalBody>
+				<h2 tabIndex={-1} data-testid="scrolling-heading-target" ref={focusOnAttach}>
+					Details
+				</h2>
+				<Textfield aria-label="Name" testId="scrolling-heading-field" />
+				<LongText />
+			</ModalBody>
+		</Modal>
+	);
+}
+
+function ScrollingAutoFocusRefModal({ onClose }: { onClose: () => void }) {
+	const ref = useRef<HTMLInputElement>(null);
+	return (
+		<Modal onClose={onClose} testId="scrolling-auto-focus-ref-modal" autoFocus={ref}>
+			{/* No close button, so the scrollable body comes before the fields. */}
+			<ModalHeader>
+				<ModalTitle>Scrolling form with an autoFocus ref</ModalTitle>
+			</ModalHeader>
+			<ModalBody>
+				<Textfield aria-label="Name" testId="scrolling-auto-focus-ref-first" />
+				<input aria-label="Summary" data-testid="scrolling-auto-focus-ref-target" ref={ref} />
+				<LongText />
+			</ModalBody>
+		</Modal>
+	);
+}
+
 const timingTriggers: ReadonlyArray<{ variant: TVariant; label: string }> = [
 	{ variant: 'several-autofocus', label: 'Open modal with several autoFocus fields' },
 	{ variant: 'late-autofocus-field', label: 'Open modal with a field that mounts later' },
@@ -175,6 +378,26 @@ const timingTriggers: ReadonlyArray<{ variant: TVariant; label: string }> = [
 	{ variant: 'ref-callback-auto-focus-ref', label: 'Open modal with a ref callback autoFocus ref' },
 	{ variant: 'late-content', label: 'Open modal with content that loads later' },
 	{ variant: 'late-auto-focus-ref', label: 'Open modal with an autoFocus ref that loads later' },
+	{ variant: 'scrolling-form', label: 'Open modal with a scrolling form' },
+	{ variant: 'scrolling-text', label: 'Open modal with scrolling text' },
+	{ variant: 'scrolling-text-only', label: 'Open modal with scrolling text only' },
+	{
+		variant: 'scrolling-native-autofocus',
+		label: 'Open modal with a scrolling form and native autofocus',
+	},
+	{
+		variant: 'scrolling-late-autofocus',
+		label: 'Open modal with a scrolling form and late native autofocus',
+	},
+	{
+		variant: 'scrolling-autofocus-field',
+		label: 'Open modal with a scrolling form and an autoFocus field',
+	},
+	{ variant: 'scrolling-heading', label: 'Open modal with a scrolling form and a heading' },
+	{
+		variant: 'scrolling-auto-focus-ref',
+		label: 'Open modal with a scrolling form and an autoFocus ref',
+	},
 ];
 
 export default function TestingInitialFocusMatrix(): React.ReactNode {
@@ -320,6 +543,30 @@ export default function TestingInitialFocusMatrix(): React.ReactNode {
 				{openVariant === 'late-content' && <LateContentModal onClose={close} />}
 
 				{openVariant === 'late-auto-focus-ref' && <LateAutoFocusRefModal onClose={close} />}
+
+				{openVariant === 'scrolling-form' && <ScrollingFormModal onClose={close} />}
+
+				{openVariant === 'scrolling-text' && <ScrollingTextModal onClose={close} />}
+
+				{openVariant === 'scrolling-text-only' && <ScrollingTextOnlyModal onClose={close} />}
+
+				{openVariant === 'scrolling-native-autofocus' && (
+					<ScrollingNativeAutofocusModal onClose={close} />
+				)}
+
+				{openVariant === 'scrolling-late-autofocus' && (
+					<ScrollingLateAutofocusModal onClose={close} />
+				)}
+
+				{openVariant === 'scrolling-autofocus-field' && (
+					<ScrollingAutoFocusFieldModal onClose={close} />
+				)}
+
+				{openVariant === 'scrolling-heading' && <ScrollingHeadingModal onClose={close} />}
+
+				{openVariant === 'scrolling-auto-focus-ref' && (
+					<ScrollingAutoFocusRefModal onClose={close} />
+				)}
 			</ModalTransition>
 		</div>
 	);

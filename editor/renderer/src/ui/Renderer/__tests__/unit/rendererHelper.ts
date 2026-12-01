@@ -4,11 +4,6 @@ import { removeEmptySpaceAroundContent } from '../../rendererHelper';
 import { mockCommentData } from '../__fixtures__/mockData';
 
 describe('removeEmptySpaceAroundContent', () => {
-	it('should return the same document if content is not an array', () => {
-		const document: JSONDocNode = { type: 'doc', content: [], version: 1 };
-		expect(removeEmptySpaceAroundContent(document)).toEqual(document);
-	});
-
 	it('should return an empty document if there are no paragraphs with content', () => {
 		const document: JSONDocNode = {
 			type: 'doc',

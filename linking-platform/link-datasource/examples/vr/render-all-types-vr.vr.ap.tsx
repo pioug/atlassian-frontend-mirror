@@ -10,8 +10,8 @@ import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import type { DatasourceType } from '@atlaskit/linking-types/datasource';
 import { token } from '@atlaskit/tokens';
 
-import AdfTable from '../../examples-helpers/adfTable.json';
-import Image from '../../examples-helpers/images.json';
+import AdfTable from '../../examples-helpers/adfTable';
+import Image from '../../examples-helpers/images';
 import SmartLinkClient from '../../examples-helpers/smartLinkCustomClient';
 import { renderType } from '../../src/ui/issue-like-table/render-type/renderType';
 import { type DatasourceTypeWithOnlyValues } from '../../src/ui/issue-like-table/types';

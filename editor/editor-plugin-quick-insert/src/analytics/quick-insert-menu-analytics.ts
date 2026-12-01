@@ -5,7 +5,10 @@ import type {
 } from '@atlaskit/editor-common/analytics/types/quick-insert-events';
 import type { QuickInsertItem } from '@atlaskit/editor-common/provider-factory/quick-insert-provider';
 import { quickInsertProviderMenuItemKey } from '@atlaskit/editor-common/quick-insert/get-provider-menu-item-key';
-import type { IsRecommendedItem } from '@atlaskit/editor-common/quick-insert/is-recommended-item';
+import {
+	defaultIsRecommendedItem,
+	type IsRecommendedItem,
+} from '@atlaskit/editor-common/quick-insert/is-recommended-item';
 import {
 	ADD_SUGGESTIONS_TO_CONTENT_SKILL_MENU_ITEM,
 	getNativeMenuItemName,
@@ -91,18 +94,20 @@ export const getLegacyRecommendedItemKeys = ({
 	);
 };
 
+export type RegisteredItemSelection = {
+	isRecommendedItem: () => boolean;
+	registrationKey: string;
+};
+
 export type QuickInsertMenuAnalytics = {
 	/** Fires `quickInsert selected` for an item from the legacy menus. */
 	fireLegacyItemSelected: (surface: QuickInsertSurface, item: QuickInsertItem) => void;
 	/** Fires `quickInsert opened`. */
 	fireOpened: (surface: QuickInsertSurface) => void;
 	/** Fires `quickInsert selected` for an item from the registered menus. */
-	fireRegisteredItemSelected: (options: {
-		/** Called only when the event fires, so the gate-off path does no ranking. */
-		isRecommendedItem: () => boolean;
-		registrationKey: string;
-		surface: QuickInsertSurface;
-	}) => void;
+	fireRegisteredItemSelected: (
+		options: RegisteredItemSelection & { surface: QuickInsertSurface },
+	) => void;
 };
 
 /**
@@ -133,6 +138,11 @@ export const createQuickInsertMenuAnalytics = ({
 			attributes: { isRecommendedItem: isRecommended, itemName, surface },
 			eventType: EVENT_TYPE.TRACK,
 		});
+	// Matches the candidates `rankRecommendedItems` keeps, which drops a `null` or `NaN` rank.
+	const hasRecommendationRank = (itemKey: string): boolean => {
+		const result = (isRecommendedItem ?? defaultIsRecommendedItem)({ itemKey });
+		return result !== null && !Number.isNaN(result.rank);
+	};
 
 	return {
 		fireOpened: (surface) => {
@@ -152,12 +162,17 @@ export const createQuickInsertMenuAnalytics = ({
 			}
 			const itemName = getLegacyItemName(item);
 			const key = getLegacyItemKey(item);
+			// An item without a rank is never recommended, so skip building the menu's item list.
+			if (key === undefined || !hasRecommendationRank(key)) {
+				fireItemSelected(surface, itemName, false);
+				return;
+			}
 			const recommendedKeys = getLegacyRecommendedItemKeys({
 				items: getLegacyItems(),
 				isRecommendedItem,
 				maxRecommendedItems,
 			});
-			fireItemSelected(surface, itemName, key !== undefined && recommendedKeys.has(key));
+			fireItemSelected(surface, itemName, recommendedKeys.has(key));
 		},
 		fireRegisteredItemSelected: ({
 			isRecommendedItem: isRecommended,

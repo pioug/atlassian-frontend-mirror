@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-show-diff",
-	"version": "34.0.13",
+	"version": "35.0.1",
 	"description": "ShowDiff plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -92,10 +92,6 @@
 		},
 		"platform_editor_ai_smart_diff": {
 			"type": "boolean"
-		},
-		"platform_editor_ai_suggested_edits_smart_diff": {
-			"type": "boolean",
-			"referenceOnly": true
 		}
 	}
 }

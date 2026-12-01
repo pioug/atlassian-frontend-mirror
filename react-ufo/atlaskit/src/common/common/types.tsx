@@ -1,3 +1,5 @@
+import type { HoldOptions } from '@atlaskit/interaction-context/hold-options';
+
 import type { ReactHydrationStats } from '../../config';
 import type { TraceIdContext } from '../../experience-trace-id-context';
 import type { LabelStack, UFOInteractionContextType } from '../../interaction-context';
@@ -112,6 +114,7 @@ export interface CustomData {
 export type CustomTiming = Record<string, { startTime: number; endTime: number }>;
 
 export interface HoldActive {
+	loadingState?: HoldOptions;
 	labelStack: LabelStack;
 	name: string;
 	start: number;
@@ -345,7 +348,7 @@ export interface LazyLoadProfilerContext {
 export interface EnhancedUFOInteractionContextType
 	extends UFOInteractionContextType, RelayMetricsRecorder, LazyLoadProfilerContext {
 	// eslint-disable-next-line @typescript-eslint/no-invalid-void-type
-	_internalHold(labelStack: LabelStack, name: string): void | (() => void);
+	_internalHold(labelStack: LabelStack, name: string, options?: HoldOptions): void | (() => void);
 
 	_internalHoldByID(
 		labelStack: LabelStack,

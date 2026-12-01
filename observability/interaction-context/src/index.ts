@@ -1,5 +1,7 @@
 import { type Context, createContext } from 'react';
 
+import type { HoldOptions } from './hold-options';
+
 export interface InteractionContextType {
 	/**
 	 * Hold an in-progress interaction
@@ -20,7 +22,7 @@ export interface InteractionContextType {
 	 *
 	 * ```
 	 */
-	hold(name?: string): void | (() => void);
+	hold(name?: string, options?: HoldOptions): void | (() => void);
 
 	/**
 	 * Trace a press event

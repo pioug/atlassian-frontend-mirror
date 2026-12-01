@@ -436,6 +436,8 @@ describe('collapsible headings', () => {
 			attributes: {
 				expanded: false,
 				headingLevel: 1,
+				mode: 'renderer',
+				platform: 'web',
 			},
 			eventType: 'track',
 		});
@@ -448,6 +450,8 @@ describe('collapsible headings', () => {
 			attributes: {
 				expanded: true,
 				headingLevel: 1,
+				mode: 'renderer',
+				platform: 'web',
 			},
 			eventType: 'track',
 		});

@@ -29,7 +29,7 @@ import { NodeSelection, Selection, TextSelection } from '@atlaskit/editor-prosem
 import type { NodeWithPos } from '@atlaskit/editor-prosemirror/utils';
 import { setTextSelection } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { setEditingContextToContextPanel } from '../editor-commands/commands';
 import type { CreateExtensionAPI } from '../extensionPluginType';
@@ -263,7 +263,7 @@ export const createExtensionAPI: CreateExtensionAPI = (options: CreateExtensionA
 
 			if (
 				nodePos.node.type.name === 'table' &&
-				expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true)
+				isExperimentEnabled('platform_editor_block_control_migration')
 			) {
 				const tableDOM = options.editorView.nodeDOM(nodePos.pos);
 				if (tableDOM instanceof HTMLElement) {

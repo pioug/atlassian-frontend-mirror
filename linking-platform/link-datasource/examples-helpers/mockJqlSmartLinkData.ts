@@ -1,6 +1,6 @@
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 
-import * as Image from './images.json';
+import * as Image from './images';
 
 export const mockJqlSmartLinkData = {
 	unauthorized: {

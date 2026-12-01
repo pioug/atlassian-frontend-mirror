@@ -12,14 +12,26 @@ it.afterEach(async ({ page }) => {
 // on open. The top layer should fix this.
 const legacyOpenFocusLost = 'Legacy Popup does not move focus into itself on open';
 
-for (const topLayer of [false, true]) {
-	it.describe(`FlyoutHeader with ${topLayer ? 'top-layer' : 'legacy popup'}`, () => {
+const variants = [
+	{ name: 'legacy popup', topLayer: false, isModal: false },
+	{ name: 'top-layer', topLayer: true, isModal: false },
+	// Below `sm`, the top-layer flyout is a modal `<dialog>` (`UNSAFE_modal-below-sm`).
+	{ name: 'top-layer modal below sm', topLayer: true, isModal: true },
+];
+
+for (const { name, topLayer, isModal } of variants) {
+	it.describe(`FlyoutHeader with ${name}`, () => {
+		if (isModal) {
+			it.use({ viewport: { width: 393, height: 727 } });
+		}
+
 		it('should focus Close after loading without controls and restore the trigger on Close', async ({
 			page,
 		}) => {
 			it.fixme(!topLayer, legacyOpenFocusLost);
 			const { trigger, dialog, closeButton, initialFocus } = await setupComponent(page, {
 				topLayer,
+				isModal,
 			});
 
 			await expect(initialFocus).toBeFocused();
@@ -38,7 +50,7 @@ for (const topLayer of [false, true]) {
 			it.fixme(!topLayer, legacyOpenFocusLost);
 			const { trigger, dialog, closeButton, initialFocus, loadedFocus } = await setupComponent(
 				page,
-				{ topLayer, showSearchWhileLoading: true },
+				{ topLayer, isModal, showSearchWhileLoading: true },
 			);
 
 			// No click, Tab, or focus call on Search: this must exercise popup-assigned focus.
@@ -59,6 +71,7 @@ for (const topLayer of [false, true]) {
 		}) => {
 			const { trigger, dialog, closeButton, search } = await setupComponent(page, {
 				topLayer,
+				isModal,
 				showSearchWhileLoading: true,
 			});
 
@@ -86,8 +99,11 @@ async function setupComponent(
 	page: Page,
 	{
 		topLayer,
+		isModal,
 		showSearchWhileLoading = false,
 	}: {
+		/** The viewport is below `sm`, so the top-layer flyout is a modal `<dialog>`. */
+		isModal: boolean;
 		/** Keeps Search mounted while the header loads. */
 		showSearchWhileLoading?: boolean;
 		/** Selects the popup implementation under test. */
@@ -114,12 +130,24 @@ async function setupComponent(
 	await page.clock.runFor(100);
 	await expect(dialog).toBeVisible();
 
+	function getInitialFocus() {
+		if (!topLayer) {
+			return dialog;
+		}
+		if (showSearchWhileLoading) {
+			return search;
+		}
+		// With no control to focus, a modal `<dialog>` takes focus itself. The popover leaves it on
+		// the trigger.
+		return isModal ? dialog : trigger;
+	}
+
 	return {
 		trigger,
 		dialog,
 		closeButton,
 		search,
-		initialFocus: topLayer ? (showSearchWhileLoading ? search : trigger) : dialog,
+		initialFocus: getInitialFocus(),
 		// Legacy initially focuses its container; top-layer initially focuses Search.
 		loadedFocus: topLayer && showSearchWhileLoading ? search : closeButton,
 	};

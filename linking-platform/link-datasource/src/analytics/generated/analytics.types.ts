@@ -3,7 +3,7 @@
  *
  * Generates Typescript types for analytics events from analytics.spec.yaml
  *
- * @codegen <<SignedSource::bcbf7e734551d1a973a47e62db84d4cb>>
+ * @codegen <<SignedSource::c3376417eb01ce595cf58e3ac79e08d1>>
  * @codegenCommand afm workspace @atlassian/analytics-tooling analytics:codegen link-datasource
  */
 export type ComponentMetaDataType = {
@@ -76,6 +76,7 @@ export type DatasourceOperationFailedAttributesType = {
 	errorLocation?:
 		| 'ProviderOnAuthRequest'
 		| 'loadDatasourceDetails'
+		| 'loadNestedDatasourceDetails'
 		| 'onNextPage'
 		| 'actionDiscovery'
 		| 'actionExecution'

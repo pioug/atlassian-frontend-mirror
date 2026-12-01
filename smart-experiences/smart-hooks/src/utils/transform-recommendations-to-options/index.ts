@@ -16,7 +16,7 @@ import { messages } from '../../messages';
 
 interface ServerUser extends UserSearchItem {
 	name: string;
-	entityType: EntityType.USER;
+	entityType: EntityType.USER | EntityType.PUBLIC_AGENT | EntityType.PRIVATE_AGENT;
 	avatarUrl: string;
 	email?: string;
 	attributes?: Record<string, string>;
@@ -66,7 +66,11 @@ const transformRecommendation = (
 ): User | Team | Group | void => {
 	const type = item.entityType;
 
-	if (type === EntityType.USER) {
+	if (
+		type === EntityType.USER ||
+		type === EntityType.PUBLIC_AGENT ||
+		type === EntityType.PRIVATE_AGENT
+	) {
 		const user = item as ServerUser;
 
 		const lozenge = getLozenzeProperties(user, intl);
@@ -74,6 +78,7 @@ const transformRecommendation = (
 		return {
 			id: user.id,
 			type: UserType,
+			...(type !== EntityType.USER && { entityType: type, appType: user.appType }),
 			avatarUrl: user.avatarUrl,
 			name: user.name,
 			email: user.email,

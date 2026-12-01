@@ -4,19 +4,16 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import Fuse from 'fuse.js';
 import type { z } from 'zod';
 
+import { lintRulesMcpStructuredContent as ruleDocs } from '../../generated/structured-content/lint-rules-structured-content';
 import { cleanQuery } from '../../helpers/clean-query';
 import type { getLintRulesInputSchema } from './get-lint-rules-input-schema';
-import {
-	lintRulesMcpStructuredContent,
-	type LintRuleStructuredContent,
-} from './lint-rules-structured-content.codegen';
+import type { LintRuleStructuredContent } from './types';
 
 export const getLintRulesTool = async (
 	params: z.infer<typeof getLintRulesInputSchema>,
 ): Promise<CallToolResult> => {
 	const { terms = [], limit = 1, exactName = false } = params;
 	const searchTerms = terms.filter(Boolean).map(cleanQuery);
-	const ruleDocs = lintRulesMcpStructuredContent;
 
 	// If no search terms provided, return all rules as JSON array
 	if (searchTerms.length === 0) {

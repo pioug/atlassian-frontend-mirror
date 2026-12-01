@@ -1,6 +1,12 @@
 import { SSRPlaceholderHandlers } from './index';
 import { collectSSRPlaceholderDimensions } from './ssr-scripts/collectSSRPlaceholderDimensions';
 
+declare global {
+	interface Window {
+		__SSR_PLACEHOLDERS_DIMENSIONS__?: { [key: string]: DOMRectReadOnly };
+	}
+}
+
 describe('SSR Placeholder Display Contents Fix', () => {
 	let mockDocument: any;
 	let mockWindow: any;

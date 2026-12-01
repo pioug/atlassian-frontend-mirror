@@ -1162,7 +1162,7 @@ describe(`${packageName}/schema table node`, () => {
 				const attrs = { background: '#ff0000' } as CellAttributes;
 				const cell = schema.nodes.tableCell.create(attrs);
 				expect(toHTML(cell, schema)).toEqual(
-					'<td style="background-color: #ff0000;" data-cell-background="#ff0000" class="pm-table-cell-content-wrap"></td>',
+					'<td style="background-color: rgb(255, 0, 0);" data-cell-background="#ff0000" class="pm-table-cell-content-wrap"></td>',
 				);
 			});
 
@@ -1177,7 +1177,7 @@ describe(`${packageName}/schema table node`, () => {
 					const attrs = { background: '#ff00cc' } as CellAttributes;
 					const cell = schema.nodes.tableCell.create(attrs);
 					expect(toHTML(cell, schema)).toEqual(
-						'<td style="background-color: #CE00A1;" data-cell-background="#ff00cc" class="pm-table-cell-content-wrap"></td>',
+						'<td style="background-color: rgb(206, 0, 161);" data-cell-background="#ff00cc" class="pm-table-cell-content-wrap"></td>',
 					);
 				});
 
@@ -1185,7 +1185,7 @@ describe(`${packageName}/schema table node`, () => {
 					const attrs = { background: '#Ff00cC' } as CellAttributes;
 					const cell = schema.nodes.tableCell.create(attrs);
 					expect(toHTML(cell, schema)).toEqual(
-						'<td style="background-color: #CE00A1;" data-cell-background="#Ff00cC" class="pm-table-cell-content-wrap"></td>',
+						'<td style="background-color: rgb(206, 0, 161);" data-cell-background="#Ff00cC" class="pm-table-cell-content-wrap"></td>',
 					);
 				});
 
@@ -1193,7 +1193,7 @@ describe(`${packageName}/schema table node`, () => {
 					const attrs = { background: '#ffebe6' } as CellAttributes;
 					const cell = schema.nodes.tableCell.create(attrs);
 					expect(toHTML(cell, schema)).toEqual(
-						'<td style="background-color: #FFEBE6;" data-cell-background="#ffebe6" colorname="Light red" class="pm-table-cell-content-wrap"></td>',
+						'<td style="background-color: rgb(255, 235, 230);" data-cell-background="#ffebe6" colorname="Light red" class="pm-table-cell-content-wrap"></td>',
 					);
 				});
 
@@ -1201,7 +1201,7 @@ describe(`${packageName}/schema table node`, () => {
 					const attrs = { background: '#FfEbE6' } as CellAttributes;
 					const cell = schema.nodes.tableCell.create(attrs);
 					expect(toHTML(cell, schema)).toEqual(
-						'<td style="background-color: #FFEBE6;" data-cell-background="#FfEbE6" colorname="Light red" class="pm-table-cell-content-wrap"></td>',
+						'<td style="background-color: rgb(255, 235, 230);" data-cell-background="#FfEbE6" colorname="Light red" class="pm-table-cell-content-wrap"></td>',
 					);
 				});
 
@@ -1275,7 +1275,7 @@ describe(`${packageName}/schema table node`, () => {
 				const attrs = { background: '#ff0000' } as CellAttributes;
 				const cell = schema.nodes.tableHeader.create(attrs);
 				expect(toHTML(cell, schema)).toEqual(
-					'<th style="background-color: #ff0000;" data-cell-background="#ff0000" class="pm-table-header-content-wrap"></th>',
+					'<th style="background-color: rgb(255, 0, 0);" data-cell-background="#ff0000" class="pm-table-header-content-wrap"></th>',
 				);
 			});
 

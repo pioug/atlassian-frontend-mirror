@@ -21,6 +21,8 @@ import {
 	SmartLinkWidth,
 } from '../../../../../../constants';
 import { useFlexibleUiContext } from '../../../../../../state/flexible-ui-context/useFlexibleUiContext';
+import { isRemixExperimentEnabled } from '../../../../../../utils/is-remix-action-enabled';
+import { useRemixActionExposure } from '../../../../../../utils/use-remix-action-exposure';
 import { default as Provider } from '../../../elements/provider-element';
 import ActionGroup from '../../action-group';
 import Block from '../../block';
@@ -46,7 +48,7 @@ const rovoActionStyles = css({
 
 const FooterBlockResolvedView = (props: FooterBlockProps): JSX.Element => {
 	const {
-		actions,
+		actions: requestedActions,
 		testId,
 		onActionMenuOpenChange,
 		size = SmartLinkSize.Medium,
@@ -54,6 +56,25 @@ const FooterBlockResolvedView = (props: FooterBlockProps): JSX.Element => {
 		isPreviewBlockErrored,
 	} = props;
 	const context = useFlexibleUiContext();
+	// The resolved BlockCard puts Remix first, where it is reachable inline or in overflow.
+	const isRemixGateOn = fg('platform_sl_3p_auth_visualize_killswitch');
+	const wouldOfferRemix =
+		isRemixGateOn &&
+		requestedActions?.[0]?.name === InternalActionName.RemixAction &&
+		!!context?.actions?.[InternalActionName.RemixAction];
+	useRemixActionExposure(wouldOfferRemix);
+
+	const showRemix = wouldOfferRemix && isRemixExperimentEnabled();
+	const actions = useMemo(() => {
+		if (
+			isRemixGateOn &&
+			!showRemix &&
+			requestedActions?.some(({ name }) => name === InternalActionName.RemixAction)
+		) {
+			return requestedActions.filter(({ name }) => name !== InternalActionName.RemixAction);
+		}
+		return requestedActions;
+	}, [isRemixGateOn, requestedActions, showRemix]);
 	const rovoChatAction = context?.actions?.[ActionName.RovoChatAction];
 	const isRovoActionsEnabled = useMemo(() => {
 		return (

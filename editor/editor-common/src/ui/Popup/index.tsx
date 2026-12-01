@@ -10,6 +10,7 @@ import rafSchedule from 'raf-schd';
 
 import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { Position } from './utils';
 import { calculatePlacement, calculatePosition, findOverflowScrollParent } from './utils';
@@ -47,6 +48,8 @@ export interface Props {
 	onUnmount?: () => void;
 	preventOverflow?: boolean;
 	rect?: DOMRect;
+	/** Mount children after the popup has its initial coordinates behind platform-dst-new-menu. */
+	renderChildrenWhenPositioned?: boolean;
 	role?: string;
 	scrollableElement?: HTMLElement;
 	shouldRenderPopup?: (position: Position) => boolean;
@@ -295,6 +298,10 @@ export default class Popup extends React.Component<Props, State> {
 		);
 	}
 
+	private get waitForInitialPosition() {
+		return this.props.renderChildrenWhenPositioned && fg('platform-dst-new-menu');
+	}
+
 	/**
 	 * Popup initialization.
 	 * Checks whether it's possible to position popup along given target, and if it's not throws an error.
@@ -315,6 +322,7 @@ export default class Popup extends React.Component<Props, State> {
 
 		this.setState({
 			popup,
+			...(this.waitForInitialPosition && { position: undefined }),
 		});
 		/**
 		 * Some plugins (like image) have async rendering of component in floating toolbar(which is popup).
@@ -547,7 +555,7 @@ export default class Popup extends React.Component<Props, State> {
 				// Indicates component is an editor pop. Required for focus handling in Message.tsx
 				data-editor-popup
 			>
-				{this.props.children}
+				{(!this.waitForInitialPosition || position) && this.props.children}
 			</div>
 		);
 	}

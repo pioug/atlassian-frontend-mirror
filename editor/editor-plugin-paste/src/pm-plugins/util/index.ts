@@ -37,9 +37,43 @@ const CLOSING_CODE_FENCE_REGEX = /^( {0,3})```[ 	]*$/;
 // Ignored via go/ees005
 // eslint-disable-next-line require-unicode-regexp
 const SPLIT_ON_ANCHOR_REGEX = /(?=<a)/;
+const IMG_TAG_REGEX = /<img\b[^>]*>/giu;
 
 export function isPastedFromWord(html?: string): boolean {
 	return !!html && html.indexOf('urn:schemas-microsoft-com:office:word') >= 0;
+}
+
+export function removeImageTags(html: string): string {
+	return html.replace(IMG_TAG_REGEX, '');
+}
+
+// Renderer wrappers that the node parsed from their ancestor cannot hold.
+const RENDERER_WRAPPERS = [
+	{
+		node: 'mediaGroup',
+		marker: 'MediaGroup',
+		selector: 'div[class="MediaGroup"] ul, div[class="MediaGroup"] li',
+	},
+	{
+		node: 'taskItem',
+		marker: 'data-task-local-id',
+		selector: 'div[data-task-local-id]:not([data-task-is-block]) p',
+	},
+];
+
+export function unwrapRendererWrappers(html: string, schema: Schema): string {
+	const selector = RENDERER_WRAPPERS.filter(
+		({ node, marker }) => schema.nodes[node] && html.includes(marker),
+	)
+		.map((wrapper) => wrapper.selector)
+		.join(',');
+	if (!selector) {
+		return html;
+	}
+	const doc = new DOMParser().parseFromString(html, 'text/html');
+	const wrappers = doc.querySelectorAll(selector);
+	wrappers.forEach((wrapper) => wrapper.replaceWith(...Array.from(wrapper.childNodes)));
+	return wrappers.length ? doc.body.innerHTML : html;
 }
 
 export function isPastedFromExcel(html?: string): boolean {

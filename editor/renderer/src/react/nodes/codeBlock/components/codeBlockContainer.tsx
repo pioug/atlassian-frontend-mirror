@@ -13,6 +13,7 @@ import { token } from '@atlaskit/tokens';
 
 import type { CodeBlockButtonContainerProps } from './codeBlockButtonContainer';
 import CodeBlockButtonContainer from './codeBlockButtonContainer';
+import { getCodeBlockStartPosAttributes } from './codeBlockStartPos';
 
 const codeBlockStyleOverrides = css({
 	tabSize: 4,
@@ -87,6 +88,7 @@ interface ContainerProps extends CodeBlockButtonContainerProps {
 	children: ReactNode;
 	className?: string;
 	localId?: string;
+	startPos?: number;
 }
 
 const CodeBlockContainer = ({
@@ -98,6 +100,7 @@ const CodeBlockContainer = ({
 	language,
 	localId,
 	setWrapLongLines,
+	startPos,
 	text,
 	wrapLongLines,
 }: ContainerProps): jsx.JSX.Element => {
@@ -106,6 +109,8 @@ const CodeBlockContainer = ({
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 			className={className}
 			data-local-id={localId}
+			// eslint-disable-next-line react/jsx-props-no-spreading -- one attribute name shared with its reader
+			{...getCodeBlockStartPosAttributes(startPos)}
 			css={[codeBlockStyleOverrides, denseModeOverrides]}
 		>
 			<CodeBlockButtonContainer

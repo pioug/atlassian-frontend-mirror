@@ -42,11 +42,11 @@ describe('isRemixActionEnabled', () => {
 			).toBe(true);
 		});
 
-		it('returns false when experiment is disabled', () => {
+		it('stays eligible when experiment is disabled', () => {
 			passGate(KILL_SWITCH);
 			mockExpDisabled(EXPERIMENT);
 
-			expect(isRemixActionEnabled(googleSheet)).toBe(false);
+			expect(isRemixActionEnabled(googleSheet)).toBe(true);
 		});
 
 		it('returns false when kill switch is off', () => {

@@ -1,5 +1,29 @@
 # @atlaskit/dropdown-menu
 
+## 22.2.7
+
+### Patch Changes
+
+- [`a75b1a5c28634`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a75b1a5c28634) -
+  SEA-5526: Reset focused menu-link text decoration behind the `ads_prevent_underline_for_anchor`
+  feature gate. Prevent host-page anchor styles from underlining LinkItem and new dropdown-menu
+  links while preserving text colours, focus outlines, and button styling.
+- Updated dependencies
+
+## 22.2.6
+
+### Patch Changes
+
+- [`6cc98ae4c3b92`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6cc98ae4c3b92) -
+  Keep inline submenus visible in non-scrollable dropdown groups behind `platform-dst-new-menu`.
+  Register each dropdown trigger once so ArrowDown moves to the next enabled item. Added
+  `shouldHideSelectionIndicator` prop to the new DropdownItem which should only be used when
+  providing a different selection indicator such as a toggle.
+- [`990def365d08a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/990def365d08a) -
+  Updated nested dropdown menu horizontal offset when `platform-dst-new-menu` feature gate is
+  enabled.
+- Updated dependencies
+
 ## 22.2.5
 
 ### Patch Changes

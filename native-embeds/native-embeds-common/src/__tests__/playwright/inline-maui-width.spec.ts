@@ -1,11 +1,11 @@
 import { expect, test } from '@af/integration-testing';
 
 import {
-	nativeEmbedAlignmentStyles,
-	nativeEmbedInlineMauiWidthStyles,
+	nativeEmbedAlignmentCss,
+	nativeEmbedInlineMauiWidthCss,
 } from '../../entry-points/native-embed-styles';
 
-const embedStyles = nativeEmbedAlignmentStyles.styles + nativeEmbedInlineMauiWidthStyles.styles;
+const embedStyles = nativeEmbedAlignmentCss + nativeEmbedInlineMauiWidthCss;
 
 // Mirror the inline renderer's shrink-to-fit wrapper and a native embed's percentage-width iframe.
 const fixtureStyles = `
@@ -91,13 +91,13 @@ test('editor treatment leaves control, explicit widths, other experiences and en
 		<span class="inline-extension" id="outer" style="width:400px"><div>${editorEmbed('nested', 'data-native-embed-alignment="center" data-native-embed-experience="maui" data-native-embed-inline-width="true"')}</div></span>
 		${editorEmbed('unknown', 'data-native-embed-initial-placeholder="true"')}
 	</div>`);
-	await page.addStyleTag({ content: nativeEmbedAlignmentStyles.styles });
+	await page.addStyleTag({ content: nativeEmbedAlignmentCss });
 	const selectors = ['#control', '#resized', '#other', '#outer', '#unknown'];
 	const widths = await Promise.all(
 		selectors.map((selector) => page.locator(selector).boundingBox()),
 	);
 
-	await page.addStyleTag({ content: nativeEmbedInlineMauiWidthStyles.styles });
+	await page.addStyleTag({ content: nativeEmbedInlineMauiWidthCss });
 
 	for (const [index, selector] of selectors.entries()) {
 		expect((await page.locator(selector).boundingBox())?.width).toBe(widths[index]?.width);

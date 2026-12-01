@@ -34,6 +34,8 @@ export interface Props {
 	name?: string;
 	/** The id of the entrypoint in the feedback service; to acquire your entrypointId, visit the #feedback-collectors channel */
 	entrypointId: string;
+	/** Override the component version recorded by the feedback service. */
+	entrypointUiVersion?: string;
 	/**  Additional fields to send to the widget service **/
 	additionalFields: FieldType[];
 	/**  Override the default id for the "can be contacted" custom field in your widget service **/
@@ -267,7 +269,9 @@ export default class FeedbackCollector extends Component<Props> {
 	}
 
 	getPackageVersion(): string {
-		return process.env._PACKAGE_VERSION_ || 'Unknown, at least 11.0.0';
+		return (
+			this.props.entrypointUiVersion || process.env._PACKAGE_VERSION_ || 'Unknown, at least 11.0.0'
+		);
 	}
 
 	async getEntitlementInformation(): Promise<FieldType[] | []> {

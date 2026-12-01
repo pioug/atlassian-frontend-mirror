@@ -524,6 +524,20 @@ We have some formatting here
 			});
 		});
 
+		test.each([undefined, 'Admin Hub feedback button'])(
+			'uses the component version override when provided: %s',
+			(entrypointUiVersion) => {
+				const collector = new FeedbackCollector({
+					...FeedbackCollector.defaultProps,
+					entrypointId: 'entrypoint_id',
+					entrypointUiVersion,
+				});
+				expect(collector.getPackageVersion()).toBe(
+					entrypointUiVersion || process.env._PACKAGE_VERSION_ || 'Unknown, at least 11.0.0',
+				);
+			},
+		);
+
 		describe('Posting feedback', () => {
 			let feedbackCollector: FeedbackCollector;
 			beforeEach(() => {

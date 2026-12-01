@@ -1,4 +1,3 @@
-import { AnalyticsStep } from '@atlaskit/adf-schema/steps/analytics';
 import type { Node } from '@atlaskit/editor-prosemirror/model';
 import { Slice } from '@atlaskit/editor-prosemirror/model';
 import type { Plugin, Transaction } from '@atlaskit/editor-prosemirror/state';
@@ -265,31 +264,6 @@ describe('collab', () => {
 	});
 
 	describe('Atlassian custom behaviour', () => {
-		it.skip("don't send analytics steps to the collab service", () => {
-			const s = new DummyServer();
-			const analyticsStep = new AnalyticsStep(
-				[
-					{
-						payload: {
-							action: 'any',
-							actionSubject: 'any',
-							eventType: 'any',
-						},
-						channel: 'some-channel',
-					},
-				],
-				[],
-			);
-			const replaceStep = new ReplaceStep(0, 0, Slice.empty);
-
-			const transaction = s.states[0].tr;
-			transaction.step(replaceStep);
-			transaction.step(analyticsStep);
-			s.states[0] = s.states[0].apply(transaction);
-
-			expect(sendableSteps(s.states[0])?.steps).toEqual([replaceStep]);
-		});
-
 		describe('getDocBeforeUnconfirmedSteps', () => {
 			it('returns the document before unconfirmed steps with multiple steps', () => {
 				const s = new DummyServer(doc(p('A'))(schema), 1);

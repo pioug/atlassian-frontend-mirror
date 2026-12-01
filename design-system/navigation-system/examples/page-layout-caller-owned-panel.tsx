@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
 import Heading from '@atlaskit/heading/heading';
+import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { ChatPanel } from '@atlaskit/navigation-system/layout/chat-panel';
 import { Main } from '@atlaskit/navigation-system/layout/main';
 import {
@@ -110,17 +111,19 @@ export default function CallerOwnedPanelExample({
 						</Box>
 					</PanelLayout>
 				</Main>
-				{chatEnabled && chatOpen && (
-					<ChatPanel testId="caller-chat" defaultWidth={400} onClose={() => setChatOpen(false)}>
-						<Box padding="space.300">
-							<Heading size="medium" as="h2">
-								Chat
-							</Heading>
-							<Button onClick={() => setChatOpen(false)}>Close chat</Button>
-						</Box>
-						<PanelSplitter label="Resize chat" testId="caller-chat-splitter" />
-					</ChatPanel>
-				)}
+				<ExitingPersistence>
+					{chatEnabled && chatOpen && (
+						<ChatPanel testId="caller-chat" defaultWidth={400} onClose={() => setChatOpen(false)}>
+							<Box padding="space.300">
+								<Heading size="medium" as="h2">
+									Chat
+								</Heading>
+								<Button onClick={() => setChatOpen(false)}>Close chat</Button>
+							</Box>
+							<PanelSplitter label="Resize chat" testId="caller-chat-splitter" />
+						</ChatPanel>
+					)}
+				</ExitingPersistence>
 			</Root>
 			<div
 				data-testid="caller-panel-offset"

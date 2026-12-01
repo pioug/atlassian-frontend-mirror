@@ -338,6 +338,24 @@ describe('PopperWrapper', () => {
 		);
 	});
 
+	describe('offset', () => {
+		it('should pass the 4px picker gap as offset with the top layer', () => {
+			passGate('platform-dst-top-layer');
+			mockRenderPopperWrapper(popperWrapperProps, true);
+			expect(jest.mocked(Popper).mock.lastCall?.[0]).toEqual(
+				expect.objectContaining({ offset: [0, 4] }),
+			);
+		});
+
+		it('should pass no offset without the top layer', () => {
+			failGate('platform-dst-top-layer');
+			mockRenderPopperWrapper(popperWrapperProps, true);
+			expect(jest.mocked(Popper).mock.lastCall?.[0]).toEqual(
+				expect.objectContaining({ offset: undefined }),
+			);
+		});
+	});
+
 	describe('dialog role', () => {
 		it('should expose the panel as a labelled non-modal dialog', async () => {
 			mockRenderPopperWrapper(popperWrapperProps, true);

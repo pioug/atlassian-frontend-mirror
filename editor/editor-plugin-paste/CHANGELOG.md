@@ -1,5 +1,46 @@
 # @atlaskit/editor-plugin-paste
 
+## 36.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.15
+
+### Patch Changes
+
+- [`a76b92b6183a2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a76b92b6183a2) -
+  Keep paste working with prosemirror-model 1.25.1, whose DOM parser moves a node that cannot fit
+  its parent out as a sibling instead of discarding or unwrapping it:
+
+  - strip `<img>` tags from Microsoft Word HTML so Word images stay ignored
+  - unwrap renderer media group filmstrip lists and block task item paragraphs before parsing
+  - fill a container the parser left empty at the open start of a pasted slice, so the paste is no
+    longer dropped as an invalid transaction
+  - place the cursor at the end of the pasted content after pasting into an empty panel content that
+    the panel cannot hold, instead of at a position computed from the slice size
+
+- Updated dependencies
+
+## 35.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.13
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 35.0.12
 
 ### Patch Changes

@@ -1,5 +1,6 @@
 export { EntityType, TeamSearchField } from '../types';
 export type {
+	AgentFilter,
 	UserSearchBitbucketAttributes,
 	UserSearchConfluenceAttributes,
 	UserSearchProductAttributes,

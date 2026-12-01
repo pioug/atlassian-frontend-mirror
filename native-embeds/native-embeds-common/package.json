@@ -24,6 +24,7 @@
 		"./constants": "./src/entry-points/constants.ts",
 		"./initial-layout": "./src/entry-points/initial-layout.ts",
 		"./initial-placeholder": "./src/entry-points/initial-placeholder.tsx",
+		"./ancestor-styles": "./src/entry-points/ancestor-styles.tsx",
 		"./ssr-iframe": "./src/entry-points/ssr-iframe.ts",
 		"./native-embed-styles": "./src/entry-points/native-embed-styles.ts",
 		"./whiteboard-viewport-alignment": "./src/entry-points/whiteboard-viewport-alignment.ts",
@@ -68,8 +69,13 @@
 		"react-dom": "root:*",
 		"react-intl": "root:*"
 	},
+	"platform-feature-flags": {
+		"native_embeds_static_ancestor_styles": {
+			"type": "boolean"
+		}
+	},
 	"name": "@atlaskit/native-embeds-common",
-	"version": "2.14.0",
+	"version": "2.15.1",
 	"description": "A shared package for native embeds to be used across experiences and plugin",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",

@@ -13,7 +13,10 @@ import mergeRefs from '@atlaskit/ds-lib/merge-refs';
 import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import { token } from '@atlaskit/tokens';
 
+import { getDeepActiveElement } from '../internal/get-deep-active-element';
 import { isNativeElementOpen } from '../internal/is-native-element-open';
+import { pendingFocusReturns } from '../internal/manual-hide/pending-focus-returns';
+import { setDialogInitialFocus } from '../internal/set-dialog-initial-focus';
 import type { TBoostedSurfaceResetCheck } from '../internal/surface-reset';
 import { useSyncNativeOpen } from '../internal/sync-native-open/use-sync-native-open';
 import { useAnimatedVisibility } from '../internal/use-animated-visibility';
@@ -239,6 +242,12 @@ function getDialogHost({ element }: { element: HTMLElement }): HTMLDialogElement
  * nested layers again together (a Suspense reveal, or an Activity show). See
  * `notes/architecture/layer-show-order.md`.
  *
+ * **Initial focus**
+ *
+ * `showModal()` sets it, and content that takes focus as it mounts (React `autoFocus`, a `focus()`
+ * call) keeps it. One exception: `Dialog` moves focus off a scroll container that Chrome picked.
+ * See `setDialogInitialFocus`.
+ *
  * **Accessibility**
  *
  * Render at least one focusable element (typically a close button) when `isOpen` becomes `true`.
@@ -326,21 +335,76 @@ export const Dialog: React.ForwardRefExoticComponent<
 	// Order regression guard).
 	useFocusWrap({ elementRef: ownRef, role: 'dialog', phase });
 
-	const show = useCallback(({ element }: { element: HTMLElement }): void => {
-		const dialog = getDialogHost({ element });
-		if (!dialog.open) {
-			dialog.showModal();
+	// The opener, while its focus waits on `<body>` for the end of the commit (see `hide`).
+	const parkedOpenerRef = useRef<HTMLElement | null>(null);
+
+	const returnParkedFocus = useCallback(({ dialog }: { dialog: HTMLDialogElement }): void => {
+		const opener = parkedOpenerRef.current;
+		parkedOpenerRef.current = null;
+		const { activeElement, body } = dialog.ownerDocument;
+		/**
+		 * Focus that moved to another element since the close stays where it is. Focus in the closed
+		 * dialog does not count: after its changes, React puts focus back on the element that had it
+		 * before the commit, if that element can still take focus (`restoreSelection`). In the
+		 * Playwright build of WebKit, the closed dialog is still rendered for its exit transition, so
+		 * there focus is back in the dialog. Safari 27 does not do this.
+		 */
+		if (opener && (activeElement === body || dialog.contains(activeElement))) {
+			opener.focus({ preventScroll: true });
 		}
 	}, []);
 
-	const hide = useCallback(({ element }: { element: HTMLElement }): void => {
-		const dialog = getDialogHost({ element });
-		if (dialog.open) {
+	const show = useCallback(
+		({ element }: { element: HTMLElement }): void => {
+			const dialog = getDialogHost({ element });
+			if (!dialog.open) {
+				// A show in the task of the close: return the parked focus first, so that `showModal()`
+				// records the opener, not `<body>`, as the element to return focus to.
+				returnParkedFocus({ dialog });
+				dialog.showModal();
+			}
+		},
+		[returnParkedFocus],
+	);
+
+	const hide = useCallback(
+		({ element }: { element: HTMLElement }): void => {
+			const dialog = getDialogHost({ element });
+			if (!dialog.open) {
+				return;
+			}
+			const { ownerDocument } = dialog;
+			const focusedBeforeClose = getDeepActiveElement({ root: ownerDocument });
 			// Inner dialogs first: each returns focus into this dialog, and this one returns it out.
 			closeOpenDialogsInside({ element: dialog });
 			dialog.close();
-		}
-	}, []);
+
+			/**
+			 * The close returned focus to the opener in React's commit, where React drops focus events.
+			 * So park the focus on `<body>` now, while React does not listen, and return it in a
+			 * microtask after the commit, as a `manual` `Popover` does. React then sees the focus return.
+			 *
+			 * Focus that the close did not move stays where it is: for example, focus in another modal
+			 * above this dialog.
+			 */
+			const opener = getDeepActiveElement({ root: ownerDocument });
+			if (
+				!(opener instanceof HTMLElement) ||
+				opener === ownerDocument.body ||
+				opener === focusedBeforeClose ||
+				dialog.contains(ownerDocument.activeElement)
+			) {
+				return;
+			}
+			parkedOpenerRef.current = opener;
+			opener.blur();
+			pendingFocusReturns.schedule({
+				element: dialog,
+				returnFocus: () => returnParkedFocus({ dialog }),
+			});
+		},
+		[returnParkedFocus],
+	);
 
 	// Show or close the native dialog to match `isOpen`. It shows early, in a layout effect in
 	// `FirstSibling`, so the React `autoFocus` prop on JSX in `children` works (see
@@ -353,6 +417,7 @@ export const Dialog: React.ForwardRefExoticComponent<
 		bindListeners,
 		show,
 		hide,
+		onInitialFocusNeeded: setDialogInitialFocus,
 	});
 
 	// Standard path: Escape.

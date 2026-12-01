@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { cssMap } from '@atlaskit/css';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import Toggle from '@atlaskit/toggle/toggle';
 import { token } from '@atlaskit/tokens';
@@ -408,7 +409,7 @@ export const ExampleManuallyComposedToolbar = (): React.JSX.Element => {
 									Italic
 								</ToolbarDropdownItem>
 							</ToolbarDropdownItemSection>
-							<ToolbarDropdownItemSection>
+							<ToolbarDropdownItemSection hasSeparator={fg('platform-dst-new-menu')}>
 								<ToolbarDropdownItem
 									elemBefore={<ClearFormattingIcon label="Clear formatting" />}
 									elemAfter={<ToolbarKeyboardShortcutHint shortcut="⌘\" />}

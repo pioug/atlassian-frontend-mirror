@@ -58,6 +58,7 @@ describe('toDatasourceTypeWithValues', () => {
 					avatarSource: 'https://example.com/avatar.png',
 				},
 			],
+			showNamedChips: true,
 		});
 	});
 
@@ -73,6 +74,26 @@ describe('toDatasourceTypeWithValues', () => {
 		).toEqual({
 			type: 'user',
 			values: [{ displayName: 'ari:cloud:identity::user/70121:abc' }],
+			showNamedChips: true,
+		});
+	});
+
+	it('does not expand named chips for existing user-type columns when the People gate is on', () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		expect(
+			toDatasourceTypeWithValues({
+				rowData: {
+					'user_attribute:6': {
+						data: [{ displayName: 'Ayush Gupta' }, { displayName: 'jira-software-users' }],
+					},
+				},
+				columnKey: 'user_attribute:6',
+				columnType: 'user',
+			}),
+		).toEqual({
+			type: 'user',
+			values: [{ displayName: 'Ayush Gupta' }, { displayName: 'jira-software-users' }],
 		});
 	});
 

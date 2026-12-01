@@ -120,6 +120,15 @@ const styles = cssMap({
 			animationDuration: `calc(${token('motion.duration.medium')} * 0.3)`,
 		},
 	},
+	chatMotion: {
+		// Allow the existing panel to follow chat across the main-content snap.
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
+		'&&': { overflow: 'hidden' },
+		'@media (prefers-reduced-motion: no-preference)': {
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
+			'[data-layout-chat-phase] &&': { overflow: 'visible' },
+		},
+	},
 	panelClosed: {
 		// The layout can remain mounted without a panel. Reserve a track only while open.
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
@@ -251,6 +260,7 @@ export function PanelLayoutShell({
 					mode === 'overlay' && styles.managedOverlay,
 					!isPanelOpen && styles.panelClosed,
 					isPanelOpen && isMotionEnabled && styles.entering,
+					isMotionEnabled && styles.chatMotion,
 				]}
 				data-testid={testId}
 				ref={layoutRef}

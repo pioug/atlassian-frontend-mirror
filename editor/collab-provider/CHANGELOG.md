@@ -1,5 +1,44 @@
 # @atlaskit/collab-provider
 
+## 44.0.1
+
+### Patch Changes
+
+- [`eb2a7822b8f98`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/eb2a7822b8f98) -
+  Remove the rolled-out GCP WebSocket-first feature gate. Use polling first with sticky routing when
+  GCP sticky sessions are enabled; otherwise use WebSocket first with polling fallback.
+- Updated dependencies
+
+## 44.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 43.0.15
+
+### Patch Changes
+
+- [`de7b3ae936106`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/de7b3ae936106) -
+  Send the catchupv2, reconcile and generate-diff-steps requests to the collab service through the
+  `path` (PMR) route when it is set. Behind `platform_editor_collab_rest_via_pmr`.
+- [`cf8f86a1b0bf4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cf8f86a1b0bf4) -
+  Send the comment request to the collab service through the `path` (PMR) route when it is set.
+  Behind `platform_editor_collab_rest_via_pmr`.
+- Updated dependencies
+
+## 43.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
+## 43.0.13
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 43.0.12
 
 ### Patch Changes

@@ -9,6 +9,7 @@ import {
 	akEditorTableNumberColumnWidth,
 } from '@atlaskit/editor-shared-styles/constants';
 import { overflowShadow } from '@atlaskit/editor-shared-styles/overflow-shadow';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
@@ -268,11 +269,7 @@ const tableSharedStyle = (): SerializedStyles => {
 
 					/* only apply this styling to codeblocks in default background headercells */
 					/* TODO this needs to be overhauled as it relies on unsafe selectors */
-					${
-						expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true)
-							? '&:not(.danger)'
-							: '&:not([style]):not(.danger)'
-					} {
+					${isExperimentEnabled('platform_editor_block_control_migration') ? '&:not(.danger)' : '&:not([style]):not(.danger)'} {
 						.${CodeBlockSharedCssClassName.CODEBLOCK_CONTAINER}:not(.danger) {
 							background-color: ${token('elevation.surface.raised')};
 

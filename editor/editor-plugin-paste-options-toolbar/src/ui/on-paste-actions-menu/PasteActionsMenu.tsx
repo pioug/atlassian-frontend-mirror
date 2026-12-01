@@ -17,6 +17,7 @@ import { findDomRefAtPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { ToolbarDropdownMenuProvider } from '@atlaskit/editor-toolbar/toolbar-dropdown-menu-context';
+import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
 import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import { hideToolbar, highlightContent, showToolbar } from '../../editor-commands/commands';
@@ -392,11 +393,8 @@ export const PasteActionsMenu = ({
 
 	const handleClickOutside = useCallback(
 		(evt: MouseEvent) => {
-			if (evt.target instanceof Element) {
-				const isInsideNestedDropdown = evt.target.closest('[data-toolbar-nested-dropdown-menu]');
-				if (isInsideNestedDropdown) {
-					return;
-				}
+			if (toolbarMenuElements.contains(evt.target, 'submenu')) {
+				return;
 			}
 			handleDismiss();
 		},

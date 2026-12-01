@@ -287,6 +287,119 @@ describe('@atlaskit/editor-core', () => {
 		});
 	});
 
+	describe('initialFocus', () => {
+		// "First line" occupies 1-11; "Second line" content starts at 13.
+		const defaultValue = toJSON(doc(p('First line'), p('Second line'))(defaultSchema));
+		const IN_SECOND_LINE = 16;
+
+		const renderWithView = (editorProps: EditorProps) => {
+			let createdView: EditorView | undefined;
+			const result = renderWithIntl(
+				<ReactEditorView
+					// eslint-disable-next-line react/jsx-props-no-spreading
+					{...requiredProps(editorProps)}
+					onEditorCreated={({ view }: { view: EditorView }) => {
+						createdView = view;
+					}}
+				/>,
+			);
+			return { result, getView: () => createdView };
+		};
+
+		it('opens with the caret at the requested position and focuses the editor', () => {
+			const { getView } = renderWithView({
+				appearance: 'comment',
+				defaultValue,
+				initialFocus: { pos: IN_SECOND_LINE },
+			});
+
+			const view = getView();
+			expect(view?.state.selection.head).toBe(IN_SECOND_LINE);
+			expect(view?.hasFocus()).toBe(true);
+		});
+
+		it('keeps the caret at the requested position when shouldFocus is also set', () => {
+			// The shouldFocus path maps a DOM selection outside the editor (the clicked read view) into the editor.
+			const readView = document.createElement('p');
+			readView.textContent = 'Read view text';
+			document.body.appendChild(readView);
+			const domSelection = window.getSelection();
+			domSelection?.removeAllRanges();
+			const range = document.createRange();
+			range.setStart(readView.firstChild as Text, 4);
+			domSelection?.addRange(range);
+
+			const { getView } = renderWithView({
+				appearance: 'comment',
+				shouldFocus: true,
+				defaultValue,
+				initialFocus: { pos: IN_SECOND_LINE },
+			});
+
+			expect(getView()?.state.selection.head).toBe(IN_SECOND_LINE);
+			readView.remove();
+		});
+
+		it('applies it when an editor mounted disabled is enabled', () => {
+			let createdView: EditorView | undefined;
+			const props = (disabled: boolean) => ({
+				...requiredProps({
+					appearance: 'comment',
+					disabled,
+					shouldFocus: true,
+					defaultValue,
+					initialFocus: { pos: IN_SECOND_LINE },
+				}),
+				onEditorCreated: ({ view }: { view: EditorView }) => {
+					createdView = view;
+				},
+			});
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			const { rerender } = renderWithIntl(<ReactEditorView {...props(true)} />);
+			expect(createdView?.hasFocus()).toBe(false);
+
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			rerender(<ReactEditorView {...props(false)} />);
+
+			expect(createdView?.state.selection.head).toBe(IN_SECOND_LINE);
+			expect(createdView?.hasFocus()).toBe(true);
+		});
+
+		it('applies it only once when the view is recreated', () => {
+			const views: EditorView[] = [];
+			// A new assistive label recreates the ProseMirror element, so the view is destroyed and created again.
+			const props = (assistiveLabel: string) => ({
+				...requiredProps({
+					appearance: 'comment',
+					assistiveLabel,
+					defaultValue,
+					initialFocus: { pos: IN_SECOND_LINE },
+				}),
+				onEditorCreated: ({ view }: { view: EditorView }) => {
+					views.push(view);
+				},
+			});
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			const { rerender } = renderWithIntl(<ReactEditorView {...props('Description')} />);
+
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			rerender(<ReactEditorView {...props('Edit description')} />);
+
+			expect(views).toHaveLength(2);
+			expect(views[1].state.selection.head).not.toBe(IN_SECOND_LINE);
+		});
+
+		it('keeps the existing initial selection without it', () => {
+			const { getView } = renderWithView({ appearance: 'comment', defaultValue });
+
+			// Comment editors start with the caret at the end of the document.
+			const view = getView();
+			expect(view?.state.selection.head).toBe(
+				view?.state.doc.content.size ? view.state.doc.content.size - 1 : -1,
+			);
+		});
+	});
+
 	describe('optimistic toolbar initial selection', () => {
 		const defaultValue = {
 			type: 'doc',
@@ -1388,6 +1501,12 @@ describe('@atlaskit/editor-core', () => {
 				// the browser render, so we exclude them from the comparison.
 				const SSR_ONLY_ATTRIBUTES = ['data-ssr-placeholder', 'data-ssr-placeholder-replace'];
 
+				const labelledProps = {
+					...props.editorProps,
+					assistiveLabel: 'Editor hint',
+					assistiveLabelledBy: 'editor-label',
+				};
+
 				function getAttributesMap(el: Element): Record<string, string> {
 					const map: Record<string, string> = {};
 
@@ -1401,8 +1520,10 @@ describe('@atlaskit/editor-core', () => {
 					return map;
 				}
 
-				renderWithIntl(<ReactEditorView {...props} />);
+				renderWithIntl(<ReactEditorView {...props} editorProps={labelledProps} />);
 				const ssrEditor = screen.getByRole('textbox');
+				expect(ssrEditor).toHaveAttribute('aria-label', 'Editor hint');
+				expect(ssrEditor).toHaveAttribute('aria-labelledby', 'editor-label');
 				const ssrTagName = ssrEditor.tagName.toLowerCase();
 				const ssrAttributes = getAttributesMap(ssrEditor);
 
@@ -1410,7 +1531,7 @@ describe('@atlaskit/editor-core', () => {
 
 				// Browser
 				jest.spyOn(isSSRModule, 'isSSR').mockReturnValue(false);
-				renderWithIntl(<ReactEditorView {...props} />);
+				renderWithIntl(<ReactEditorView {...props} editorProps={labelledProps} />);
 				const browserEditor = screen.getAllByRole('textbox')[0];
 				const browserTagName = ssrEditor.tagName.toLowerCase();
 				const browserAttributes = getAttributesMap(browserEditor);
@@ -1524,6 +1645,25 @@ describe('@atlaskit/editor-core', () => {
 
 			const editor = screen.getByRole('textbox');
 			expect(editor.getAttribute('aria-label')).toBe(
+				'Page editing area, start typing to enter text.',
+			);
+		});
+
+		it('uses a visible label when its ID is provided', () => {
+			renderWithIntl(
+				<>
+					<label id="editor-label">Step description</label>
+					<ReactEditorView
+						{...props}
+						editorProps={{ ...props.editorProps, assistiveLabelledBy: 'editor-label' }}
+					/>
+				</>,
+			);
+
+			const editor = screen.getByRole('textbox', { name: 'Step description' });
+			expect(editor).toHaveAttribute('aria-labelledby', 'editor-label');
+			expect(editor).toHaveAttribute(
+				'aria-label',
 				'Page editing area, start typing to enter text.',
 			);
 		});

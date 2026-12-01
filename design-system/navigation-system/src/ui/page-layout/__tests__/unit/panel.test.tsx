@@ -5,6 +5,8 @@ import { act } from '@atlassian/testing-library/act';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 
+import { panelLiveWidthVar } from '../../constants';
+import { DangerouslyHoistSlotSizes } from '../../hoist-slot-sizes-context';
 import { Panel } from '../../panel';
 import * as panelSplitterProvider from '../../panel-splitter/provider';
 
@@ -153,4 +155,50 @@ describe('content change motion', () => {
 		expect(screen.queryByText('First content')).not.toBeInTheDocument();
 		expect(screen.getByText('Second content')).toBeInTheDocument();
 	});
+});
+
+describe('hoisted panel width', () => {
+	afterEach(() => jest.restoreAllMocks());
+
+	it.each([true, false])(
+		'retains the remaining panel width when the newest closes first: %s',
+		(closeNewestFirst) => {
+			passGate('platform-dst-motion-uplift-panel');
+			const resize = new Map<Element, () => void>();
+			jest.spyOn(window, 'ResizeObserver').mockImplementation((callback) => ({
+				observe: (element) => resize.set(element, () => callback([], {} as ResizeObserver)),
+				unobserve: jest.fn(),
+				disconnect: jest.fn(),
+			}));
+			const measure = jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
+			const mountPanel = (id: string, width: number) => {
+				measure.mockReturnValue({ width } as DOMRect);
+				return render(
+					<DangerouslyHoistSlotSizes.Provider value={true}>
+						<Panel testId={id} defaultWidth={600}>
+							Panel content
+						</Panel>
+					</DangerouslyHoistSlotSizes.Provider>,
+				);
+			};
+			const liveWidth = () => document.documentElement.style.getPropertyValue(panelLiveWidthVar);
+			const { unmount: closeFirst } = mountPanel('first', 400);
+			expect(liveWidth()).toBe('400px');
+			const { unmount: closeSecond } = mountPanel('second', 520);
+			expect(liveWidth()).toBe('520px');
+
+			measure.mockReturnValue({ width: 420 } as DOMRect);
+			act(() => resize.get(screen.getByTestId('first'))?.());
+			expect(liveWidth()).toBe('520px');
+			const remaining = closeNewestFirst ? 'first' : 'second';
+			(closeNewestFirst ? closeSecond : closeFirst)();
+			expect(liveWidth()).toBe(closeNewestFirst ? '420px' : '520px');
+
+			measure.mockReturnValue({ width: 460 } as DOMRect);
+			act(() => resize.get(screen.getByTestId(remaining))?.());
+			expect(liveWidth()).toBe('460px');
+			(closeNewestFirst ? closeFirst : closeSecond)();
+			expect(liveWidth()).toBe('');
+		},
+	);
 });

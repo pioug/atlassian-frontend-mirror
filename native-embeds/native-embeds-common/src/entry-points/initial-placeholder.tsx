@@ -6,22 +6,17 @@
 import React from 'react';
 
 import { css, jsx } from '@compiled/react';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles, @atlaskit/ui-styling-standard/use-compiled -- Native embed placement must style renderer/editor ancestor wrappers that this component does not own.
-import { Global } from '@emotion/react';
 
 import { token } from '@atlaskit/tokens';
 
+import { NativeEmbedAncestorStyles } from './ancestor-styles';
 import {
 	NATIVE_EMBED_INITIAL_LAYOUT_FALLBACK_ASPECT_RATIO,
 	resolveNativeEmbedInitialLayout,
 	type NativeEmbedInitialLayout,
 	type ResolveNativeEmbedInitialLayoutInput,
 } from './initial-layout';
-import {
-	isNativeEmbedWideLayoutCenteringEnabled,
-	nativeEmbedAlignmentStyles,
-	nativeEmbedInlineMauiWidthStyles,
-} from './native-embed-styles';
+import { isNativeEmbedWideLayoutCenteringEnabled } from './native-embed-styles';
 
 export { resolveNativeEmbedInitialLayout, type NativeEmbedInitialLayout };
 
@@ -140,8 +135,7 @@ export const NativeEmbedInitialPlaceholder = ({
 				isNativeEmbedWideLayoutCenteringEnabled() ? 'true' : undefined
 			}
 		>
-			<Global styles={nativeEmbedAlignmentStyles} />
-			{fillInlineWidth && <Global styles={nativeEmbedInlineMauiWidthStyles} />}
+			<NativeEmbedAncestorStyles shouldFillInlineWidth={fillInlineWidth} />
 			<NativeEmbedInitialPlaceholderFrame
 				effectiveHeight={effectiveHeight}
 				effectiveWidth={effectiveWidth}

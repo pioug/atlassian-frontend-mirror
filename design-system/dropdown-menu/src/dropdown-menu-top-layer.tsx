@@ -37,7 +37,9 @@ import type { DropdownMenuProps } from './types';
 
 const MAX_HEIGHT = `calc(100vh - 16px)`;
 const MAX_WIDTH = '800px';
-const NESTED_MENU_OFFSET = 16;
+// We want 8px horizontal gap between open menus.
+// Gap is measured starting from the end of the dropdown item - menu has 6px right padding + 8px gap = 14
+const NESTED_MENU_OFFSET = 14;
 
 const styles = cssMap({
 	spinnerContainer: {

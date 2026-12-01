@@ -8,6 +8,7 @@ import { messages } from './messages';
 
 export interface Props {
 	label?: string;
+	labelledBy?: string;
 	onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
 	text?: string;
 }
@@ -48,6 +49,7 @@ class ChromeCollapsed extends PureComponent<Props & WrappedComponentProps, objec
 				onFocus={this.focusHandler}
 				placeholder={placeholder}
 				aria-label={this.props.label}
+				aria-labelledby={this.props.labelledBy}
 			/>
 		);
 	}

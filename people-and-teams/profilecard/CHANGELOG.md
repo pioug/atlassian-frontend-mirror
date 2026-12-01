@@ -1,5 +1,36 @@
 # @atlaskit/profilecard
 
+## 27.17.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.17.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.17.0
+
+### Minor Changes
+
+- [`2627790d2040a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2627790d2040a) -
+  Update i18n NPM package versions for people-and-teams,identity (Group 8)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.16.2
+
+### Patch Changes
+
+- [`e31c823de2e14`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e31c823de2e14) -
+  Stop passing an unused viewing user id to the internal profile card content
+- Updated dependencies
+
 ## 27.16.1
 
 ### Patch Changes

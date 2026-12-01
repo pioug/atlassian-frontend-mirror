@@ -1,5 +1,13 @@
 # @atlaskit/button
 
+## 25.8.4
+
+### Patch Changes
+
+- [`49f3b6cfd7ec8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/49f3b6cfd7ec8) -
+  Remove platform_dst_button_chevron_sizing feature gate; chevron icons now always render at small
+  size.
+
 ## 25.8.3
 
 ### Patch Changes

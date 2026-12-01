@@ -10,10 +10,16 @@ import type {
 import type { NextPageType } from '../../hooks/useDatasourceTableState';
 
 export type DatasourceTypeWithOnlyValues = {
-	[K in DatasourceType['type']]: {
-		type: K;
-		values: Extract<DatasourceType, { type: K }>['value'][];
-	};
+	[K in DatasourceType['type']]: K extends 'user'
+		? {
+				showNamedChips?: boolean;
+				type: K;
+				values: Extract<DatasourceType, { type: K }>['value'][];
+			}
+		: {
+				type: K;
+				values: Extract<DatasourceType, { type: K }>['value'][];
+			};
 }[DatasourceType['type']];
 
 /** Object typing a list of data objects for type K */
@@ -25,6 +31,18 @@ export type DatasourceTypeWithOnlyTypeValues<K> = {
 export type DatasourceTypeValueType<K> = Extract<DatasourceType, { type: K }>['value'];
 
 export type TableViewPropsRenderType = (item: DatasourceTypeWithOnlyValues) => React.ReactNode;
+
+export type ColumnHeaderRenderer = (args: {
+	column: DatasourceResponseSchemaProperty;
+	columns: DatasourceResponseSchemaProperty[];
+	content?: React.ReactNode | string;
+}) =>
+	| {
+			content: React.ReactNode;
+			accessory?: React.ReactNode;
+			suppressDefaultTooltip?: boolean;
+	  }
+	| undefined;
 
 export interface ColumnSizesMap {
 	[key: string]: number;
@@ -43,11 +61,20 @@ export interface IssueLikeDataTableViewProps {
 	 */
 	columnCustomSizes?: ColumnSizesMap;
 	/**
+	 * Allows a datasource to replace the content of one of its table headers.
+	 * Returning undefined preserves the default table header behavior.
+	 */
+	renderColumnHeader?: ColumnHeaderRenderer;
+	/**
 	 * All available columns/properties.
 	 * Consumer should not reorder these columns to align with `visibleColumnKeys`.
 	 * UI will display them according to `visibleColumnKeys`
 	 */
 	columns: DatasourceResponseSchemaProperty[];
+	/**
+	 * Optionally limits the columns exposed in the column picker. Omitted preserves the full schema.
+	 */
+	shouldIncludeColumnInPicker?: (column: DatasourceResponseSchemaProperty) => boolean;
 	/**
 	 * Datasource extension key. Optional as value may not have been returned yet
 	 */
@@ -65,6 +92,11 @@ export interface IssueLikeDataTableViewProps {
 	 */
 	onColumnSort?: (key: string) => void;
 	onLoadDatasourceDetails: () => Promise<void>;
+	/**
+	 * Optional loader for the direct children of an expandable schema property.
+	 * Omitted preserves the existing flat column picker.
+	 */
+	onLoadNestedDatasourceDetails?: (parentFieldKey: string) => Promise<void>;
 	onNextPage: NextPageType;
 	/**
 	 * Callback to be invoked whenever a user changes the visible columns in a datasource table

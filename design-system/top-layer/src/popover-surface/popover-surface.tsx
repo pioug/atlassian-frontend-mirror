@@ -7,6 +7,7 @@ import { type ReactNode } from 'react';
 import { jsx } from '@compiled/react';
 
 import { cssMap } from '@atlaskit/css';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 export type TPopoverSurfaceProps = {
@@ -22,6 +23,9 @@ const styles = cssMap({
 		boxShadow: token('elevation.shadow.overlay'),
 		overflow: 'auto',
 	},
+	newMenuRadius: {
+		borderRadius: token('radius.xlarge'),
+	},
 });
 
 /**
@@ -36,5 +40,7 @@ const styles = cssMap({
  * nothing more.
  */
 export function PopoverSurface({ children }: TPopoverSurfaceProps): ReactNode {
-	return <div css={styles.root}>{children}</div>;
+	return (
+		<div css={[styles.root, fg('platform-dst-new-menu') && styles.newMenuRadius]}>{children}</div>
+	);
 }

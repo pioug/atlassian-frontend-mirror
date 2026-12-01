@@ -38,6 +38,7 @@ const WindowedCodeBlock = ({
 	codeBidiWarningTooltipEnabled,
 	hideLineNumbers = false,
 	className: rootClassName,
+	startPos,
 	wrap,
 }: CodeBlockProps): jsx.JSX.Element => {
 	const { isInViewport, trackingRef } = useInViewport<HTMLDivElement>();
@@ -46,6 +47,7 @@ const WindowedCodeBlock = ({
 	const memoizedLightWeightCodeBlock = (
 		<MemoizedLightWeightCodeBlock
 			ref={trackingRef}
+			startPos={startPos}
 			text={text}
 			hideLineNumbers={
 				expValEquals('platform_editor_code_block_q4_lovability', 'isEnabled', true) &&
@@ -71,6 +73,7 @@ const WindowedCodeBlock = ({
 					language={language}
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 					className={className}
+					startPos={startPos}
 					setWrapLongLines={setWrapLongLines}
 					text={text}
 					wrapLongLines={wrapLongLines}

@@ -9,7 +9,6 @@ import { InternalActionName } from '../../../../../constants';
 import { messages } from '../../../../../messages';
 import { useFlexibleUiContext } from '../../../../../state/flexible-ui-context/useFlexibleUiContext';
 import useInvokeClientAction from '../../../../../state/hooks/use-invoke-client-action';
-import { useRemixActionExposure } from '../../../../../utils/use-remix-action-exposure';
 import Action from '../action';
 import type { LinkActionProps } from '../types';
 
@@ -26,7 +25,6 @@ const RemixAction = ({
 	const actionMessage = intl.formatMessage(messages.rovo_prompt_button_remix);
 
 	const isRemixVisible = Boolean(data && remix);
-	useRemixActionExposure(isRemixVisible);
 
 	const onClick = useCallback(() => {
 		if (data?.invokeAction && remix) {

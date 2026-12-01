@@ -1,16 +1,19 @@
-import React, { forwardRef, isValidElement, cloneElement } from 'react';
+import React, { cloneElement, forwardRef, isValidElement, useCallback } from 'react';
 import type { ReactNode, Ref } from 'react';
 
 import { cssMap, cx } from '@atlaskit/css';
 import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
 import type { CustomItemComponentProps } from '@atlaskit/menu/types';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 
 import type { DataAttributes } from '../types';
+import { getShortcutKeys } from './get-shortcut-keys';
 import { useToolbarDropdownMenu } from './ToolbarDropdownMenuContext';
+import { ToolbarKeyboardShortcutHint } from './ToolbarKeyboardShortcutHint';
 
 type TextStyle =
 	| 'normal'
@@ -256,6 +259,12 @@ const CustomDropdownMenuItemAnchor = forwardRef<
 	),
 );
 
+function getLegacyShortcutLabel(hint: ReactNode): string | undefined {
+	if (isValidElement<{ shortcut: string }>(hint) && hint.type === ToolbarKeyboardShortcutHint) {
+		return hint.props.shortcut;
+	}
+}
+
 export const ToolbarDropdownItem = ({
 	'aria-haspopup': ariaHasPopup,
 	onClick,
@@ -279,9 +288,18 @@ export const ToolbarDropdownItem = ({
 	target,
 	rel,
 	role,
-	...dataAttributes
+	...legacyAttributes
 }: ToolbarDropdownItemProps): React.JSX.Element => {
 	const parentContext = useToolbarDropdownMenu();
+	const handleClick = useCallback(
+		(event: React.MouseEvent | React.KeyboardEvent) => {
+			if (!hasNestedDropdownMenu) {
+				parentContext?.closeMenu(event);
+			}
+			onClick?.(event);
+		},
+		[hasNestedDropdownMenu, onClick, parentContext],
+	);
 
 	const injectedElemAfter = (() => {
 		if (!isValidElement(elemAfter)) {
@@ -299,15 +317,62 @@ export const ToolbarDropdownItem = ({
 		} as typeof elemAfter.props);
 	})();
 
+	const content = (
+		<React.Fragment>
+			{children}
+			{elemAfterText ? (
+				<Box as="span" xcss={styles.elemAfterText}>
+					{elemAfterText}
+				</Box>
+			) : null}
+		</React.Fragment>
+	);
+
+	if (fg('platform-dst-new-menu')) {
+		const shortcutLabel = getLegacyShortcutLabel(elemAfter);
+		const shortcut = getShortcutKeys(shortcutLabel);
+		const hasPopup =
+			ariaHasPopup === 'true' || ariaHasPopup === 'false'
+				? ariaHasPopup === 'true'
+				: (ariaHasPopup ?? hasNestedDropdownMenu);
+		const isCheckable = role === 'menuitemradio' || role === 'menuitemcheckbox';
+
+		return (
+			<DropdownItem
+				onClick={handleClick}
+				onBlur={onBlur}
+				onFocus={onFocus}
+				onMouseEnter={onMouseEnter}
+				onMouseLeave={onMouseLeave}
+				elemBefore={elemBefore}
+				elemAfter={shortcut ? undefined : injectedElemAfter}
+				shortcut={shortcut}
+				isSelected={isSelected}
+				isDisabled={isDisabled}
+				aria-haspopup={hasPopup}
+				aria-expanded={hasPopup ? !!isSelected : undefined}
+				aria-checked={isCheckable ? !!isSelected : undefined}
+				aria-keyshortcuts={
+					shortcut && shortcutLabel === ariaKeyshortcuts ? undefined : ariaKeyshortcuts
+				}
+				hasNestedMenu={hasNestedDropdownMenu ? !elemAfter && hasPopup !== 'dialog' : undefined}
+				role={role}
+				ref={triggerRef}
+				href={href}
+				target={target}
+				rel={rel}
+				testId={testId}
+				id={legacyAttributes.id}
+				shouldTitleWrap={shouldTitleWrap}
+			>
+				{content}
+			</DropdownItem>
+		);
+	}
+
 	return (
 		<DropdownItem
-			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-			onClick={(e) => {
-				if (!hasNestedDropdownMenu) {
-					parentContext?.closeMenu(e);
-				}
-				onClick?.(e);
-			}}
+			onClick={handleClick}
 			onBlur={onBlur}
 			onFocus={onFocus}
 			onMouseEnter={onMouseEnter}
@@ -331,14 +396,9 @@ export const ToolbarDropdownItem = ({
 			title={title}
 			shouldTitleWrap={shouldTitleWrap}
 			// eslint-disable-next-line react/jsx-props-no-spreading
-			{...dataAttributes}
+			{...legacyAttributes}
 		>
-			{children}
-			{elemAfterText ? (
-				<Box as="span" xcss={styles.elemAfterText}>
-					{elemAfterText}
-				</Box>
-			) : null}
+			{content}
 		</DropdownItem>
 	);
 };

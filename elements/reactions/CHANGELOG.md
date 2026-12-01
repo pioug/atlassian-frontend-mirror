@@ -1,5 +1,46 @@
 # @atlaskit/reactions
 
+## 37.10.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.10.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.10.0
+
+### Minor Changes
+
+- [`da183d34466cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da183d34466cf) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.9.13
+
+### Patch Changes
+
+- [`21c918488ddd5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/21c918488ddd5) -
+  Cleanup `feature_gate` `platform_a11y_reactions_removal_focus`. Focus now always moves to the next
+  reaction, or to the reaction picker trigger, when the focused reaction is removed.
+- Updated dependencies
+
+## 37.9.12
+
+### Patch Changes
+
+- [`a5f4196ef91c0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a5f4196ef91c0) -
+  The reaction picker keeps its 4px gap to its trigger on the top layer.
+- Updated dependencies
+
 ## 37.9.11
 
 ### Patch Changes

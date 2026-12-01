@@ -73,6 +73,46 @@ describe('users-transformer', () => {
 			]);
 		});
 
+		it.each([EntityType.PUBLIC_AGENT, EntityType.PRIVATE_AGENT])(
+			'should preserve %s agent metadata',
+			(entityType) => {
+				const result = transformUsers(
+					{
+						recommendedUsers: [
+							{ id: 'agent-1', name: 'Helper', entityType, avatarUrl: '', appType: 'agent' },
+						],
+						intl: mockIntl,
+					},
+					mockIntl,
+				);
+
+				expect(result[0]).toEqual(
+					expect.objectContaining({
+						id: 'agent-1',
+						type: UserType,
+						entityType,
+						appType: 'agent',
+					}),
+				);
+			},
+		);
+
+		it('preserves the order of mixed user and agent results', () => {
+			const result = transformUsers(
+				{
+					recommendedUsers: [
+						{ id: 'user-1', name: 'Person', entityType: EntityType.USER, avatarUrl: '' },
+						{ id: 'agent-1', name: 'Helper', entityType: EntityType.PUBLIC_AGENT, avatarUrl: '' },
+						{ id: 'user-2', name: 'Teammate', entityType: EntityType.USER, avatarUrl: '' },
+					],
+					intl: mockIntl,
+				},
+				mockIntl,
+			);
+
+			expect(result.map(({ id }) => id)).toEqual(['user-1', 'agent-1', 'user-2']);
+		});
+
 		it('should transform a non-licensed user as external user', () => {
 			failGate('user_picker_guest_lozenges');
 

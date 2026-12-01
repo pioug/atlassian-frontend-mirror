@@ -1,6 +1,7 @@
 import { invalidateBlockControlsSurfaces } from '@atlaskit/editor-common/block-controls/surface-candidate-invalidation';
 
 import type { BlockCollapsePlugin } from './blockCollapsePluginType';
+import { attachToggleAnalytics } from './pm-plugins/analytics';
 import { invalidateHeadingSurface, toggleHeadingInTransaction } from './pm-plugins/commands';
 import { createPlugin } from './pm-plugins/main';
 import { blockCollapsePluginKey } from './pm-plugins/plugin-key';
@@ -34,7 +35,7 @@ export const blockCollapsePlugin: BlockCollapsePlugin = ({ api }) => {
 			return [
 				{
 					name: 'blockCollapsePlugin',
-					plugin: createPlugin,
+					plugin: () => createPlugin(api),
 				},
 			];
 		},
@@ -53,9 +54,19 @@ export const blockCollapsePlugin: BlockCollapsePlugin = ({ api }) => {
 		},
 		commands: {
 			toggleHeading:
-				(headingPos) =>
-				({ tr }) =>
-					toggleHeadingInTransaction(tr, headingPos),
+				(headingPos, inputMethod) =>
+				({ tr }) => {
+					const wasCollapsed = Boolean(
+						api?.blockCollapse?.sharedState
+							.currentState()
+							?.collapsedHeadingPositions.has(headingPos),
+					);
+					const result = toggleHeadingInTransaction(tr, headingPos);
+					if (result && inputMethod) {
+						attachToggleAnalytics(api, result, headingPos, wasCollapsed, inputMethod);
+					}
+					return result;
+				},
 			expandHeading:
 				(headingPos) =>
 				({ tr }) => {

@@ -2,7 +2,7 @@
 /* eslint-disable testing-library/no-container,testing-library/no-node-access */
 import React from 'react';
 
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 
 import { token } from '@atlaskit/tokens';
 
@@ -38,9 +38,24 @@ describe('CodeBlock', () => {
 		return screen.getByTestId(`${testId}-line-${line}`);
 	};
 
-	it('should have "text" as the default language', () => {
+	it('should have "text" as the default language', async () => {
 		const { container } = render(<CodeBlock text={code} />);
+		// Wait for the async grammar loader before this test completes.
+		await act(() => Promise.resolve());
 		expect(container.querySelector('[data-code-lang="text"]')).not.toBeNull();
+	});
+
+	describe('Cypher highlighting', () => {
+		const cypher = 'MATCH (issue { ari: $ari }) RETURN issue LIMIT 1';
+
+		it.each(['cypher', 'Cypher'] as const)('should highlight %s', async (language) => {
+			const { container } = render(<CodeBlock text={cypher} language={language} />);
+
+			expect(await screen.findByText('MATCH')).toHaveClass('token keyword');
+			expect(screen.getByText('RETURN')).toHaveClass('token keyword');
+			expect(screen.getByText('LIMIT')).toHaveClass('token keyword');
+			expect(container.querySelector('[data-code-lang="cypher"]')).not.toBeNull();
+		});
 	});
 
 	it('should have "shouldShowLineNumbers" enabled by default', () => {

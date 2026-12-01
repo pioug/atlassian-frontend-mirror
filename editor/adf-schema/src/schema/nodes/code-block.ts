@@ -80,6 +80,12 @@ const removeLastNewLine = (dom: HTMLElement): HTMLElement => {
 	return dom;
 };
 
+// Editor gutter divs inside <pre> are monospace but are not code blocks.
+const isMonospaceDivOutsidePre = (dom: HTMLElement): boolean =>
+	!dom.closest('pre') &&
+	(dom.style.whiteSpace === 'pre' ||
+		Boolean(dom.style.fontFamily && dom.style.fontFamily.toLowerCase().indexOf('monospace') > -1));
+
 function parseCodeFromHtml(node: Node) {
 	let code = '';
 	node.childNodes.forEach((child) => {
@@ -140,10 +146,7 @@ export const codeBlock: NodeSpec = codeBlockFactory({
 			getAttrs: (domNode) => {
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				const dom = domNode as HTMLElement;
-				if (
-					dom.style.whiteSpace === 'pre' ||
-					(dom.style.fontFamily && dom.style.fontFamily.toLowerCase().indexOf('monospace') > -1)
-				) {
+				if (isMonospaceDivOutsidePre(dom)) {
 					return { wrap: true };
 				}
 				return false;
@@ -260,10 +263,7 @@ export const codeBlockWithLocalId: NodeSpec = codeBlockFactory({
 			getAttrs: (domNode) => {
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				const dom = domNode as HTMLElement;
-				if (
-					dom.style.whiteSpace === 'pre' ||
-					(dom.style.fontFamily && dom.style.fontFamily.toLowerCase().indexOf('monospace') > -1)
-				) {
+				if (isMonospaceDivOutsidePre(dom)) {
 					return {};
 				}
 				return false;

@@ -1,6 +1,5 @@
 import React, { useContext, useEffect } from 'react';
 
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { render } from '@atlassian/testing-library/render';
 
 import type { EnhancedUFOInteractionContextType } from '../../common';
@@ -8,8 +7,6 @@ import UFOInteractionContext from '../../interaction-context';
 import UFOInteractionIDContext from '../../interaction-id-context';
 import scheduleNormalPriorityTask from '../schedule-normal-priority-task';
 import UFOSegment from '../segment';
-
-const GATE = 'platform_ufo_native_task_scheduling';
 
 jest.mock('../../interaction-metrics', () => ({
 	abortByNewInteraction: jest.fn(),
@@ -58,28 +55,16 @@ describe('UFOSegment complete() task scheduling', () => {
 		jest.clearAllMocks();
 	});
 
-	it('schedules completion with native task scheduling when the gate is enabled', () => {
-		passGate(GATE);
-
+	it('schedules completion with native task scheduling', () => {
 		renderTopLevelSegment();
 
 		expect(scheduleNormalPriorityTask).toHaveBeenCalledTimes(1);
 		expect(scheduleNormalPriorityTask).toHaveBeenCalledWith(expect.any(Function));
 	});
 
-	it('renders accessibly with native task scheduling enabled', async () => {
-		passGate(GATE);
-
+	it('renders accessibly with native task scheduling', async () => {
 		renderTopLevelSegment();
 
 		await expect(document.body).toBeAccessible();
-	});
-
-	it('does not use native task scheduling when the gate is disabled', () => {
-		failGate(GATE);
-
-		renderTopLevelSegment();
-
-		expect(scheduleNormalPriorityTask).not.toHaveBeenCalled();
 	});
 });

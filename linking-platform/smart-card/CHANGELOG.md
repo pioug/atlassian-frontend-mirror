@@ -1,5 +1,44 @@
 # @atlaskit/smart-card
 
+## 46.24.0
+
+### Minor Changes
+
+- [`2ed346f73d4c5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2ed346f73d4c5) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.23.6
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.23.5
+
+### Patch Changes
+
+- [`3f6ba48187c01`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3f6ba48187c01) -
+  Record platform_sl_3p_auth_visualize_exp exposure for eligible Remix action placements in both
+  cohorts and preserve the original analytics ID when an embed falls back to a block card behind
+  platform_sl_3p_auth_visualize_killswitch.
+- Updated dependencies
+
+## 46.23.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.23.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 46.23.2
 
 ### Patch Changes

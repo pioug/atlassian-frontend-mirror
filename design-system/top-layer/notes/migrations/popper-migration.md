@@ -65,6 +65,36 @@ render-prop output inside a manual `<Popover>` from `@atlaskit/top-layer`, lifti
 browser top layer and positioning it with CSS Anchor Positioning. The public API and every exported
 type are unchanged; flag-off behaviour is the existing engine.
 
+### Open while mounted
+
+The adapter is open while `<Popper>` is mounted: the render-prop content is in the DOM in the commit
+that mounts it. This is the timing of every top-layer `Popover` (`isOpen` mounts the host and shows
+it in one commit) and of the legacy engine, which renders its children with or without a reference.
+
+The reference decides only where the popover sits. The positioning hook reads the anchor from a ref
+in a layout effect, as it does for every top-layer `Popover`:
+
+- `<Manager>`: `<Reference>` fills a ref object when its element attaches
+  (`popper/src/internal/anchor-ref-context.tsx`). A `<Popper>` that mounts in the same commit as its
+  `<Reference>` is anchored in that commit, like a compositional `Popup` that is open on mount. The
+  `<Manager>` state has the same element one commit later. It makes the popover follow a
+  `<Reference>` that moves to another element, and it anchors a `<Popper>` that comes before its
+  `<Reference>` in the tree.
+- `referenceElement`: the popover is anchored in the commit that passes the element. A caller that
+  mounts the content together with its reference (the editor `Layer`) has the element one commit
+  later, before paint. Until then the popover is open and not anchored.
+
+A `<Popper>` with no reference at all is a consumer bug: give it a reference, or do not mount it.
+The adapter does not hide it.
+
+Until 30 Nov 2026 the adapter stayed closed with no reference
+(`isOpen = effectiveReference != null`). That opened it one commit late, so a parent could not focus
+the content in the commit that rendered it. Editor menus opened with the keyboard did not focus
+their first item.
+
+Until 1 Dec 2026 `<Manager>` gave the anchor as state only, so a `<Popper>` that mounted together
+with its `<Reference>` was anchored one commit late.
+
 ### Render-prop contract under the flag
 
 `PopperChildrenProps` is preserved at the type level. Because the browser owns positioning, the
@@ -742,7 +772,7 @@ grep -rln '"@atlaskit/popper"' <product>/ --include="package.json" | grep -v nod
 | `spotlight`         | ✅ Yes (FF-on path)              | See [spotlight-migration.md](./spotlight-migration.md). Legacy path still imports popper.                                                                                                         |
 | `datetime-picker`   | ✅ Yes (FF-on path)              | See [datetime-picker-migration.md](./datetime-picker-migration.md). `internal/fixed-layer.tsx` still imports popper for legacy path.                                                              |
 | `inline-message`    | ⚠️ Type-only re-export           | `types.tsx` re-exports `Placement as PopupPlacement`. Needs to be re-pointed at `TLegacyPlacement` from `@atlaskit/top-layer/placement-map` (or removed if unused externally).                    |
-| `onboarding`        | ❌ Not migrated                  | `spotlight-dialog.tsx` still uses `<Popper>` directly; no top-layer branch exists. Roadmap notes onboarding is **deprecated** in favor of Spotlight. Likely no migration; remove with onboarding. |
+| `onboarding`        | ❌ Not migrated                  | `spotlight-dialog.tsx` uses `<Popper>`, so the gate puts the dialog in the top layer, but not the blanket or target copy (z-index portals). **Deprecated** for Spotlight; remove with onboarding. |
 | `navigation-system` | ❌ Test-only                     | Only `panel-splitter.test.tsx` mocks `popperModule`. Once consumers stop importing popper, the test mock can be deleted.                                                                          |
 
 ### Other platform packages (`platform/packages/`)

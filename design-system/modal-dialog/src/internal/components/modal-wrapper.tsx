@@ -207,17 +207,25 @@ const topLayerScrollModeStyles = compiledCssMap({
 /**
  * Sizing container around the surface. As a stretched grid item, the surface sizes to its content
  * and has a definite height. A fixed height with `max-height: max-content` collapses with a
- * `flex: 1` child. `pointer-events: none` keeps presses beside the surface as backdrop presses.
+ * `flex: 1` child.
+ *
+ * `pointer-events: none` lets a press beside the surface reach the `<dialog>`, so it counts as a
+ * backdrop press. The surface sets `pointer-events: auto` for itself.
+ *
+ * It applies only from `30rem`, as in the legacy `Positioner`. Below `30rem`, and in a full screen
+ * modal, the surface fills the viewport, so there is nothing beside it to press. This also keeps
+ * the rule out of jsdom, which ignores `min-width` media rules (see
+ * `top-layer/notes/migrations/modal-dialog-migration.md`).
  */
 const sizingContainerStyles = compiledCssMap({
 	'body-scroll': {
 		display: 'grid',
 		gridTemplateRows: 'minmax(0, 1fr)',
-		pointerEvents: 'none',
 		'@media (min-width: 30rem)': {
 			// The row shrinks to fit the viewport, so `ModalBody` scrolls. The cap is the same as on
 			// the `<dialog>`.
 			maxHeight: 'calc(100vh - 120px + 1px)',
+			pointerEvents: 'none',
 		},
 	},
 	'viewport-scroll': {
@@ -225,11 +233,12 @@ const sizingContainerStyles = compiledCssMap({
 		// The column is as wide as the viewport, so the surface's `max-width: 100%` caps a wider
 		// `width` at the viewport, as in legacy.
 		gridTemplateColumns: 'minmax(0, 1fr)',
-		pointerEvents: 'none',
+		'@media (min-width: 30rem)': {
+			pointerEvents: 'none',
+		},
 	},
 	'full-screen': {
 		display: 'grid',
-		pointerEvents: 'none',
 	},
 });
 

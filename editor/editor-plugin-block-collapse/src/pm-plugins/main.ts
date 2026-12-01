@@ -1,7 +1,9 @@
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
+import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { ReadonlyTransaction } from '@atlaskit/editor-prosemirror/state';
 
-import { expandHeadingOnEnter, handleArrowKey } from './keyboard-navigation';
+import type { BlockCollapsePlugin } from '../blockCollapsePluginType';
+import { createExpandHeadingOnEnter, handleArrowKey } from './keyboard-navigation';
 import { blockCollapsePluginKey } from './plugin-key';
 import { createInitialPluginState, updatePluginState } from './plugin-state';
 import type { BlockCollapseAction, BlockCollapsePluginState } from './types';
@@ -18,7 +20,9 @@ const apply = (
 	return updatePluginState(tr, pluginState, action);
 };
 
-export const createPlugin = (): SafePlugin<BlockCollapsePluginState> =>
+export const createPlugin = (
+	api?: ExtractInjectionAPI<BlockCollapsePlugin>,
+): SafePlugin<BlockCollapsePluginState> =>
 	new SafePlugin<BlockCollapsePluginState>({
 		key: blockCollapsePluginKey,
 		state: {
@@ -29,7 +33,7 @@ export const createPlugin = (): SafePlugin<BlockCollapsePluginState> =>
 			decorations: (state) => blockCollapsePluginKey.getState(state)?.decorations,
 			// Expand before keymaps split the heading, without consuming Enter.
 			handleDOMEvents: {
-				keydown: expandHeadingOnEnter,
+				keydown: createExpandHeadingOnEnter(api),
 			},
 			handleKeyDown: handleArrowKey,
 		},

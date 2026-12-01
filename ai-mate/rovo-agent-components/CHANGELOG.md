@@ -1,5 +1,36 @@
 # @atlaskit/rovo-agent-components
 
+## 10.18.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 10.18.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 10.18.0
+
+### Minor Changes
+
+- [`3a1e55eea1971`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3a1e55eea1971) -
+  Update i18n NPM package versions for ai-mate,ai,ai-opt-in,insights-ai-platform (Group 2)
+
+## 10.17.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 10.17.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 10.17.1
 
 ### Patch Changes

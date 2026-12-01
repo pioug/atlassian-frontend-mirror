@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React, { Fragment, useMemo } from 'react';
+import React, { Fragment } from 'react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic
 import { css, jsx } from '@emotion/react';
@@ -16,7 +16,6 @@ import {
 } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 import { useSharedPluginStateWithSelector } from '../../../hooks';
@@ -76,22 +75,7 @@ const hoverStyles = css({
 	},
 });
 
-const MemoizedWidthContextProvider = ({
-	rendererContainerWidth,
-	children,
-}: {
-	children: React.ReactNode;
-	rendererContainerWidth: number;
-}): jsx.JSX.Element => {
-	const widthContextValue = useMemo(
-		() => createWidthContext(rendererContainerWidth),
-		[rendererContainerWidth],
-	);
-
-	return <WidthContext.Provider value={widthContextValue}>{children}</WidthContext.Provider>;
-};
-
-const LegacyWidthContextProvider = ({
+const WidthContextProvider = ({
 	rendererContainerWidth,
 	children,
 }: {
@@ -212,14 +196,10 @@ const InlineExtension = (props: Props): jsx.JSX.Element => {
 		</Fragment>
 	);
 
-	return expValEquals('enghealth-53346_fix_redaction_marker_editor', 'isEnabled', true) ? (
-		<MemoizedWidthContextProvider rendererContainerWidth={rendererContainerWidth}>
+	return (
+		<WidthContextProvider rendererContainerWidth={rendererContainerWidth}>
 			{inlineExtensionInternal}
-		</MemoizedWidthContextProvider>
-	) : (
-		<LegacyWidthContextProvider rendererContainerWidth={rendererContainerWidth}>
-			{inlineExtensionInternal}
-		</LegacyWidthContextProvider>
+		</WidthContextProvider>
 	);
 };
 

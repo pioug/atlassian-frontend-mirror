@@ -9,7 +9,7 @@ but more are planned to support the standard over time.
 ## Installation
 
 You must use the recommended config to follow the styling standards at Atlassian, which will ensure
-compatability and performance with the design system.
+compatibility and performance with the design system.
 
 ```diff
 module.exports = {

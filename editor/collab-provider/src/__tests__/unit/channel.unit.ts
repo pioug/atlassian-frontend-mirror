@@ -21,6 +21,7 @@ import { io } from 'socket.io-client';
 import type { AnalyticsWebClient } from '@atlaskit/analytics-listeners/types';
 import type { Metadata, CollabSendableSelection, StepJson } from '@atlaskit/editor-common/collab';
 import { utils } from '@atlaskit/util-service-support/constants';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import AnalyticsHelper from '../../analytics/analytics-helper';
 import * as Performance from '../../analytics/performance';
@@ -980,6 +981,48 @@ describe('Channel unit tests', () => {
 						'x-subproduct': 'JSM',
 					},
 				},
+			});
+		});
+	});
+
+	describe('REST base URL', () => {
+		const calls: [string, (channel: Channel) => Promise<unknown>][] = [
+			['catchupv2', (channel) => channel.fetchCatchupv2(1, 'client-id', undefined)],
+			['reconcile', (channel) => channel.fetchReconcile('{}', 'reason')],
+			['generate-diff-steps', (channel) => channel.fetchGeneratedDiffSteps('{}', 'reason')],
+		];
+
+		describe.each(calls)('%s', (_name, call) => {
+			it('should use the PMR path when the gate is on and path is set', async () => {
+				passGate('platform_editor_collab_rest_via_pmr');
+				const spy = jest.spyOn(utils, 'requestService').mockResolvedValue({});
+				await call(getChannel());
+				expect(spy).toHaveBeenCalledWith(
+					expect.objectContaining({
+						url: 'https://localhost/ncs/cloud-id/activ-id/confluence/ccollab',
+					}),
+					expect.any(Object),
+				);
+			});
+
+			it('should use the original url when the gate is off', async () => {
+				failGate('platform_editor_collab_rest_via_pmr');
+				const spy = jest.spyOn(utils, 'requestService').mockResolvedValue({});
+				await call(getChannel());
+				expect(spy).toHaveBeenCalledWith(
+					expect.objectContaining({ url: 'https://localhost/ccollab' }),
+					expect.any(Object),
+				);
+			});
+
+			it('should use the original url when the gate is on and path is not set', async () => {
+				passGate('platform_editor_collab_rest_via_pmr');
+				const spy = jest.spyOn(utils, 'requestService').mockResolvedValue({});
+				await call(getChannel({ ...testChannelConfig, path: undefined }));
+				expect(spy).toHaveBeenCalledWith(
+					expect.objectContaining({ url: 'https://localhost/ccollab' }),
+					expect.any(Object),
+				);
 			});
 		});
 	});

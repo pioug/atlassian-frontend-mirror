@@ -42,6 +42,25 @@ function Header() {
 }
 
 /**
+ * A form with no close button: the body comes before the first field. In Chrome, `showModal()`
+ * focuses a body that scrolls, and the top-layer `Dialog` moves that focus to the first field
+ * (browser tests: `playwright/ff-testing/platform-dst-top-layer/initial-focus.spec.tsx`). jsdom
+ * does not scroll, so these tests only check that the first field has focus.
+ */
+function FormModal() {
+	return (
+		<ModalDialog onClose={jest.fn()} testId="modal">
+			<ModalHeader>
+				<ModalTitle>Create</ModalTitle>
+			</ModalHeader>
+			<ModalBody>
+				<Textfield aria-label="Name" />
+			</ModalBody>
+		</ModalDialog>
+	);
+}
+
+/**
  * Smoke tests: the focus patterns that consumers check in their own jsdom tests work with the top
  * layer. `showModal()` runs before the content effects (`autoFocus`, ref callbacks, layout
  * effects), so a content `focus()` call works. The focus timing tests run in a browser
@@ -129,6 +148,12 @@ describe('ModalDialog top-layer initial focus', () => {
 
 		expect(screen.getByRole('textbox', { name: 'Raw' })).toHaveFocus();
 	});
+
+	it('should focus the first field of a form with no close button', async () => {
+		await renderAndSettle(<FormModal />);
+
+		expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+	});
 });
 
 describe('ModalDialog legacy initial focus', () => {
@@ -147,5 +172,11 @@ describe('ModalDialog legacy initial focus', () => {
 		);
 
 		expect(screen.getByRole('textbox', { name: 'Summary' })).toHaveFocus();
+	});
+
+	it('should focus the first field of a form with no close button', async () => {
+		await renderAndSettle(<FormModal />);
+
+		expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
 	});
 });

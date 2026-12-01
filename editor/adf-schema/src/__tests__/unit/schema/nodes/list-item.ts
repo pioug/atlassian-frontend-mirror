@@ -1,6 +1,13 @@
 import { schema } from '@af/adf-test-helpers/src/adf-schema';
 import { fromHTML, toHTML } from '@af/adf-test-helpers/src/adf-schema/html-helpers';
-import { doc, nodeFactory, ol, p, ul } from '@af/adf-test-helpers/src/adf-schema/schema-builder';
+import {
+	blockquote,
+	doc,
+	nodeFactory,
+	ol,
+	p,
+	ul,
+} from '@af/adf-test-helpers/src/adf-schema/schema-builder';
 
 import { listItem, uuid } from '../../../..';
 import { createSchema } from '../../../../schema/create-schema';
@@ -59,7 +66,9 @@ describe(`${packageName}/schema listItem node`, () => {
 
 	it('should not be possible to have blockquote inside list', () => {
 		const docFromHTML = fromHTML('<ol><li><blockquote>text</blockquote></li></ol>', schema);
-		expect(docFromHTML.toJSON()).toEqual(doc(ol({ order: 1 })(liWithLocalId(p('text')))).toJSON());
+		expect(docFromHTML.toJSON()).toEqual(
+			doc(ol({ order: 1 })(liWithLocalId(p())), blockquote(p('text'))).toJSON(),
+		);
 	});
 
 	it('should be possible to have paragraph inside list', () => {

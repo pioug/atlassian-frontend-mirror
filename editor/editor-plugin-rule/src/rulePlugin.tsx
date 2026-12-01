@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { bodiedRule } from '@atlaskit/adf-schema/bodied-rule';
 import { rule, ruleWithAttrs, ruleWithLocalId } from '@atlaskit/adf-schema/rule';
 import {
 	ACTION,
@@ -49,6 +50,9 @@ export const rulePlugin: RulePlugin = ({ api }) => {
 								? ruleWithLocalId
 								: rule,
 				},
+				...(isExperimentEnabled('platform_editor_lovability_bodied_rule_support')
+					? [{ name: 'bodiedRule', node: bodiedRule }]
+					: []),
 			];
 		},
 
@@ -58,7 +62,8 @@ export const rulePlugin: RulePlugin = ({ api }) => {
 
 		pmPlugins() {
 			return [
-				...(isExperimentEnabled('platform_editor_lovability_dividers')
+				...(isExperimentEnabled('platform_editor_lovability_dividers') ||
+				isExperimentEnabled('platform_editor_lovability_bodied_rule_support')
 					? [
 							{
 								name: 'ruleNodeView',

@@ -21,7 +21,6 @@ import type {
 } from '../../../../state/flexible-ui-context/types';
 import useInvokeClientAction from '../../../../state/hooks/use-invoke-client-action';
 import useRovoChat, { type SendPromptMessageData } from '../../../../state/hooks/use-rovo-chat';
-import { useRemixActionExposure } from '../../../../utils/use-remix-action-exposure';
 import { getPromptAction, type RovoChatPromptKey } from '../../../common/rovo-chat-utils';
 import AIEditIcon from '../../../FlexibleCard/assets/ai-edit-icon';
 
@@ -104,7 +103,6 @@ const EmbedRovoActionsFooter = ({
 		containerWidth !== undefined && containerWidth < PRIMARY_ACTION_ICON_ONLY_WIDTH;
 
 	const isRemixVisible = Boolean(remixActionData && remix);
-	useRemixActionExposure(isRemixVisible);
 
 	const onClick = useCallback(
 		(

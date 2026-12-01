@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/smart-common",
-	"version": "3.3.0",
+	"version": "3.4.0",
 	"description": "Smarts common lib",
 	"license": "Apache-2.0",
 	"publishConfig": {
@@ -25,6 +25,7 @@
 		}
 	},
 	"dependencies": {
+		"@atlaskit/platform-feature-experiments": "workspace:^",
 		"@babel/runtime": "root:*"
 	},
 	"peerDependencies": {
@@ -32,12 +33,14 @@
 	},
 	"devDependencies": {
 		"@atlaskit/docs": "workspace:^",
+		"@atlassian/experiment-test-utils": "workspace:^",
 		"fetch-mock": "root:*",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
 	},
 	"exports": {
 		".": "./src/index.ts",
+		"./agent-request-fields": "./src/entry-points/agent-request-fields.ts",
 		"./config": "./src/entry-points/config.ts",
 		"./recommendations-client": "./src/entry-points/recommendations-client.ts",
 		"./types": "./src/entry-points/types.ts",

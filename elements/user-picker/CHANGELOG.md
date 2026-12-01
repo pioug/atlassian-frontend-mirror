@@ -1,5 +1,35 @@
 # @atlaskit/user-picker
 
+## 14.13.0
+
+### Minor Changes
+
+- [`da183d34466cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da183d34466cf) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+## 14.12.0
+
+### Minor Changes
+
+- [`157979f554568`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/157979f554568) -
+  Add agent recommendation support to shared user pickers behind
+  platform_user_picker_agent_recommendations. Share agent request fields across both URS clients and
+  allow React 19 consumers of smart-common.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 14.11.1
+
+### Patch Changes
+
+- [`890d69e6ad3b9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/890d69e6ad3b9) -
+  Restore the keyboard focus ring on selected User Picker values when
+  platform-dst-lozenge-tag-badge-visual-uplifts is enabled.
+- Updated dependencies
+
 ## 14.11.0
 
 ### Minor Changes

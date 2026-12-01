@@ -3,6 +3,7 @@ import type { DocNode } from '@atlaskit/adf-schema/doc';
 import type { ChatEntryPoint } from './chat-entry-point';
 import type { SolutionDraftAgentUpdatePayload } from './common/types/agent';
 import type { JsmJourneyBuilderActionsPayload } from './common/types/jsm-journey-builder';
+import type { JsmRequestResolverActionsPayload } from './common/types/jsm-request-resolver';
 import type {
 	SolutionArchitectAgentActivationFlowStoppedPayload,
 	SolutionArchitectAgentActivationPayload,
@@ -278,6 +279,14 @@ export type ChatNewPayload = PayloadCore<
 		 */
 		agentName?: string;
 		agentIdentityAccountId?: string;
+		/**
+		 * Opt-in. With `agentId`, seeds the agent store with a placeholder so the header shows the
+		 * agent's name and avatar straight away, while its full details load. Ignored without `agentId`.
+		 * The avatar comes from `agentIdentityAccountId`.
+		 */
+		placeholderAgent?: {
+			name: string;
+		};
 		agentNamedId?: string;
 		isThirdPartyAgent?: boolean;
 		/** Identifies the product surface that launched the conversation for analytics attribution. */
@@ -1046,6 +1055,7 @@ export type Payload =
 	| OpenChatDebugModalPayload
 	| OpenChatFeedbackModalPayload
 	| JsmJourneyBuilderActionsPayload
+	| JsmRequestResolverActionsPayload
 	| StudioAutomationBuildUpdatePayload
 	| SolutionArchitectHandoffPayload
 	| SolutionPlanStateUpdatePayload

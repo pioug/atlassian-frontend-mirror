@@ -9,10 +9,12 @@ import { jsx, cssMap, cx } from '@compiled/react';
 
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
 import type { OnOpenChangeArgs } from '@atlaskit/dropdown-menu/types';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
 import { useToolbarUI } from '../hooks/ui-context';
+import { toolbarMenuElements } from './toolbar-menu-elements';
 import { ToolbarButton } from './ToolbarButton';
 import { useToolbarDropdownMenu } from './ToolbarDropdownMenuContext';
 
@@ -158,6 +160,7 @@ export const ToolbarDropdownMenu = ({
 	tooltipComponent,
 	shouldRenderToParent,
 }: ToolbarDropdownMenuProps): JSX.Element => {
+	const useNewMenu = fg('platform-dst-new-menu');
 	return (
 		<ToolbarDropdownMenuContent
 			iconBefore={iconBefore}
@@ -171,12 +174,13 @@ export const ToolbarDropdownMenu = ({
 		>
 			<Box
 				xcss={cx(
-					hasSectionMargin && styles.sectionMargin,
+					!useNewMenu && hasSectionMargin && styles.sectionMargin,
 					enableMaxHeight && styles.scrollContainer,
 					shouldRenderToParent && styles.renderToParent,
-					styles.firstSectionSeparator,
+					!useNewMenu && styles.firstSectionSeparator,
 				)}
-				data-toolbar-component="menu"
+				data-toolbar-component={useNewMenu ? undefined : 'menu'}
+				ref={useNewMenu ? toolbarMenuElements.registerMenu : undefined}
 			>
 				{children}
 			</Box>

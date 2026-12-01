@@ -18,6 +18,7 @@ import { cssMap, jsx } from '@compiled/react';
 import type { StrictXCSSProp } from '@atlaskit/css';
 import type MediaAboveLg from '@atlaskit/css/at-rules/media-above-lg';
 import mergeRefs from '@atlaskit/ds-lib/merge-refs';
+import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import { useMotion } from '@atlaskit/motion/entering/use-motion';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { Reanimate } from '@atlaskit/motion/reanimate';
@@ -32,6 +33,7 @@ import {
 	type contentInsetBlockStart,
 	type localSlotLayers,
 	panelPanelSplitterId,
+	panelLiveWidthVar,
 	panelVar,
 	sideNavLiveWidthVar,
 } from './constants';
@@ -49,6 +51,15 @@ import { useSafeDefaultWidth } from './use-safe-default-width';
 const panelSplitterResizingVar = '--n_pnlRsz';
 
 const fallbackDefaultWidth = 365;
+// When panels overlap, the most recently present panel owns the document's live width.
+const panelsByDocument = new WeakMap<Document, HTMLElement[]>();
+
+function publishPanelWidth(panel: HTMLElement) {
+	panel.ownerDocument.documentElement.style.setProperty(
+		panelLiveWidthVar,
+		`${panel.getBoundingClientRect().width}px`,
+	);
+}
 
 /**
  * We typically use the `defaultWidth` as the minimum resizing width,
@@ -146,6 +157,12 @@ const styles = cssMap({
 			transitionBehavior: 'allow-discrete',
 			'@starting-style': {
 				position: 'fixed',
+			},
+			// A replacement takes over the outgoing panel's track immediately. Delaying it
+			// would briefly expand Main to full width before shrinking it again.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			"div:has(> [data-panel-motion='exiting']) > &": {
+				transitionDelay: token('motion.duration.instant'),
 			},
 		},
 	},
@@ -308,6 +325,37 @@ export function Panel({
 		isHidden: defaultWidth === 0 || fg('platform_dst_nav4_skip_link_a11y_1'),
 	});
 	const ref = useRef<HTMLDivElement | null>(null);
+	const isPanelPresent = state !== 'exiting' && state !== 'hidden';
+	useLayoutEffect(() => {
+		const panel = ref.current;
+		if (!dangerouslyHoistSlotSizes || !isMotionUpliftEnabled || !isPanelPresent || !panel) {
+			return;
+		}
+		const ownerDocument = panel.ownerDocument;
+		const panels = panelsByDocument.get(ownerDocument) ?? [];
+		panelsByDocument.set(ownerDocument, panels);
+		panels.push(panel);
+		// Publish the surface's actual width, independently of the delayed content track.
+		// Requested widths can be constrained by the viewport or changed by the splitter.
+		publishPanelWidth(panel);
+		const observer = new ResizeObserver(() => {
+			if (panels[panels.length - 1] === panel) {
+				publishPanelWidth(panel);
+			}
+		});
+		observer.observe(panel, { box: 'border-box' });
+		return () => {
+			observer.disconnect();
+			const wasOwner = panels[panels.length - 1] === panel;
+			panels.splice(panels.indexOf(panel), 1);
+			if (panels.length === 0) {
+				panelsByDocument.delete(ownerDocument);
+				ownerDocument.documentElement.style.removeProperty(panelLiveWidthVar);
+			} else if (wasOwner) {
+				publishPanelWidth(panels[panels.length - 1]);
+			}
+		};
+	}, [dangerouslyHoistSlotSizes, isMotionUpliftEnabled, isPanelPresent]);
 	const [width, setWidth] = useState(defaultWidth);
 	// Used to track the previous value of the `defaultWidth` prop, for logging dev warnings when it changes.
 	const defaultWidthRef = useRef(defaultWidth);
@@ -403,6 +451,7 @@ export function Panel({
 		<section
 			id={id}
 			data-layout-slot
+			data-panel-motion={isMotionUpliftEnabled ? state : undefined}
 			aria-label={label}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
 			className={xcss}

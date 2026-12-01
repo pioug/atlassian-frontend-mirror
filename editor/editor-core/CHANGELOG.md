@@ -1,5 +1,85 @@
 # @atlaskit/editor-core
 
+## 247.1.1
+
+### Patch Changes
+
+- [`d40074117ea1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d40074117ea1c) -
+  Remove the native anchor experiment while retaining the separate block control migration checks
+  and sticky table header observers.
+- Updated dependencies
+
+## 247.1.0
+
+### Minor Changes
+
+- [`a5920e5e7fc61`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a5920e5e7fc61) -
+  Add the initialFocus editor prop: open with the caret at a document position (kept on screen and
+  held while node views settle)
+
+### Patch Changes
+
+- [`49379a60e3c54`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/49379a60e3c54) -
+  [EDITOR-8349] add Left/ Center/ Right alignment support behind
+  `platform_editor_lovability_dividers_m2`, disabling the button when there is no text content. and
+  render the bodied rule with the selected alignment behind
+  `platform_editor_lovability_bodied_rule_support`.
+- [`4d68bcf1af5c7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4d68bcf1af5c7) -
+  [ux] [EDITOR-8341] allow `Add text` to convert rules to bodied rules while preserving their
+  attributes, behind `platform_editor_lovability_dividers_m2`. show a placeholder while editing an
+  empty divider label. attach analytics events for creating a bodied rule via the `Add text` toolbar
+  button.
+- Updated dependencies
+
+## 247.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 246.3.0
+
+### Minor Changes
+
+- [`56b718421c3ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56b718421c3ba) -
+  Add optional `assistiveLabelledBy` support to the collapsed and expanded editor, including SSR.
+  Playbooks uses it only when `itops_phantom_nov_a11y_fixes` is enabled.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 246.2.0
+
+### Minor Changes
+
+- [`da183d34466cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da183d34466cf) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 246.1.13
+
+### Patch Changes
+
+- [`cab62010f3065`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cab62010f3065) -
+  Preserve the active editor registration after a duplicate editor fails under
+  platform_editor_registration_ownership.
+
+  Give Rovo Confluence page-create cards their own editor context so they can open beside an active
+  editor.
+
+- Updated dependencies
+
+## 246.1.12
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 246.1.11
 
 ### Patch Changes

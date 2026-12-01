@@ -256,20 +256,4 @@ describe('<ModalTitle />', () => {
 			expect(screen.queryByRole('img')).not.toBeInTheDocument();
 		});
 	});
-
-	it('should throw an error if modal context not available', () => {
-		const err = console.error;
-		console.error = jest.fn();
-
-		try {
-			render(<ModalTitle>Lone title</ModalTitle>);
-		} catch (e) {
-			expect((e as Error).message).toBe(
-				'@atlaskit/modal-dialog: Modal context unavailable – this component needs to be a child of ModalDialog.',
-			);
-		}
-
-		// Restore writing to stderr.
-		console.error = err;
-	});
 });

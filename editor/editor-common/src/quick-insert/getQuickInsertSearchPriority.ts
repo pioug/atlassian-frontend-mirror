@@ -6,6 +6,7 @@
 import { getQuickInsertProviderMenuItemKey } from './getQuickInsertProviderMenuItemKey';
 import {
 	ACTION_MENU_ITEM,
+	AI_IMAGE_GENERATION_MENU_ITEM,
 	ASK_ROVO_MENU_ITEM,
 	ASSETS_MENU_ITEM,
 	BLOCKQUOTE_MENU_ITEM,
@@ -45,6 +46,7 @@ import {
 	TABS_MENU_ITEM,
 	THREE_COLUMNS_LAYOUT_MENU_ITEM,
 	TWO_COLUMNS_LAYOUT_MENU_ITEM,
+	UNORDERED_LIST_MENU_ITEM,
 	WARNING_PANEL_MENU_ITEM,
 	WHITEBOARD_MENU_ITEM,
 	SKILL_MENU_ITEM_KEY_PREFIX,
@@ -326,6 +328,50 @@ const RECOMMENDED_ITEM_KEYS_BY_QUERY: [string, readonly string[]][] = [
 		[
 			getQuickInsertProviderMenuItemKey('snippet-extension:block-template'),
 			getQuickInsertProviderMenuItemKey('create-from-template:create-from-template'),
+		],
+	],
+	['bu', [UNORDERED_LIST_MENU_ITEM.key]],
+	['in', [INFO_PANEL_MENU_ITEM.key]],
+	['img', [MEDIA_INSERT_MENU_ITEM.key]],
+	[
+		'is',
+		[JIRA_WORK_ITEMS_MENU_ITEM.key, getQuickInsertProviderMenuItemKey(JIRA_ISSUE_MENU_ITEM.key)],
+	],
+	[
+		'iss',
+		[
+			getQuickInsertProviderMenuItemKey('com.atlassian.jira.gadgets:in-progress-gadget'),
+			JIRA_WORK_ITEMS_MENU_ITEM.key,
+			getQuickInsertProviderMenuItemKey(JIRA_ISSUE_MENU_ITEM.key),
+		],
+	],
+	[
+		'tic',
+		[JIRA_WORK_ITEMS_MENU_ITEM.key, getQuickInsertProviderMenuItemKey(JIRA_ISSUE_MENU_ITEM.key)],
+	],
+	[
+		'epi',
+		[JIRA_WORK_ITEMS_MENU_ITEM.key, getQuickInsertProviderMenuItemKey(JIRA_ISSUE_MENU_ITEM.key)],
+	],
+	[
+		'ep',
+		[JIRA_WORK_ITEMS_MENU_ITEM.key, getQuickInsertProviderMenuItemKey(JIRA_ISSUE_MENU_ITEM.key)],
+	],
+	[
+		'ai',
+		[
+			ASK_ROVO_MENU_ITEM.key,
+			getQuickInsertProviderMenuItemKey('agent-managed-block:agent-managed-block'),
+			AI_IMAGE_GENERATION_MENU_ITEM.key,
+		],
+	],
+	['as', [ASK_ROVO_MENU_ITEM.key, ASSETS_MENU_ITEM.key]],
+	[
+		'su',
+		[
+			SUCCESS_PANEL_MENU_ITEM.key,
+			getQuickInsertProviderMenuItemKey('skill:summarize-release'),
+			getQuickInsertProviderMenuItemKey('skill:summarize-plan'),
 		],
 	],
 ];

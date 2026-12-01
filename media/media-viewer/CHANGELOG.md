@@ -1,5 +1,38 @@
 # @atlaskit/media-viewer
 
+## 54.12.48
+
+### Patch Changes
+
+- [`54485b40f3350`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/54485b40f3350) -
+  Clean up the `download_event_for_jira_attachments` feature gate. The document and archive viewers
+  now always report media displayed, and archive entry downloads always emit the `media-viewed`
+  event when a file id is provided.
+
+## 54.12.47
+
+### Patch Changes
+
+- Updated dependencies
+
+## 54.12.46
+
+### Patch Changes
+
+- Updated dependencies
+
+## 54.12.45
+
+### Patch Changes
+
+- Updated dependencies
+
+## 54.12.44
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 54.12.43
 
 ### Patch Changes

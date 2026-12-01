@@ -1536,6 +1536,7 @@ describe('Side nav', () => {
 				.map((style) => style.textContent)
 				.join('');
 			expect(allocationCss).toContain('width: max(');
+			expect(allocationCss).toContain('var(--n_fitNav, 0px)');
 			if (motionEnabled) {
 				expect(allocationCss).not.toContain('grid-area: side-nav');
 			} else {

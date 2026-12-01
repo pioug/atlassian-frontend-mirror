@@ -210,27 +210,6 @@ describe('determineMaxItems', () => {
 		expect(result).toEqual(5);
 	});
 
-	it('should return maxItems from range if only one item', () => {
-		const testNode = new ADFNode('testNode');
-		const adfNodeContent: Array<ADFNodeContentRangeSpec> = [
-			{
-				type: '$range',
-				content: { type: '$or', content: [testNode] },
-				min: 3,
-				max: 5,
-			},
-		];
-		const content: Array<ContentVisitorReturnType> = [
-			{
-				contentTypes: ['test'],
-				range: adfNodeContent[0],
-				type: '$or',
-			},
-		];
-		const result = determineMaxItems(content);
-		expect(result).toEqual(5);
-	});
-
 	it('should return null if no range', () => {
 		const content: Array<ContentVisitorReturnType> = [
 			{

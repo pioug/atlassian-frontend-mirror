@@ -1,5 +1,35 @@
 # @atlaskit/ads-mcp
 
+## 2.1.6
+
+### Patch Changes
+
+- [`12698980647df`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/12698980647df) -
+  Generate and compile structured-content catalogs through package-owned build hooks instead of
+  tracking generated payloads in Git. Tracked declaration contracts keep lint, typechecking and
+  declaration-only builds independent of generation; runtime packages include the generated
+  catalogs.
+
+  ADS CLI and Platform CLI generate missing catalogs automatically. For local MCP, run `codegen:mcp`
+  before connecting. Refresh local catalogs after source edits or branch changes by running the
+  relevant codegen target again.
+
+  Generate website documents during website builds.
+
+## 2.1.5
+
+### Patch Changes
+
+- [`95bd49979f264`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/95bd49979f264) -
+  Refresh generated structured-content catalogs from AFM master.
+
+## 2.1.4
+
+### Patch Changes
+
+- [`2d569d6fb1213`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2d569d6fb1213) -
+  Refresh generated structured-content catalogs from AFM master.
+
 ## 2.1.3
 
 ### Patch Changes

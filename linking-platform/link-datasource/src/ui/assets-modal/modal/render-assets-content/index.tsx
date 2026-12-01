@@ -11,6 +11,7 @@ import { FormattedMessage } from 'react-intl';
 import Heading from '@atlaskit/heading/heading';
 import type {
 	DatasourceDataResponseItem,
+	DatasourceParameters,
 	DatasourceResponseSchemaProperty,
 	DatasourceTableStatusType,
 } from '@atlaskit/linking-types/datasource';
@@ -23,6 +24,9 @@ import { ModalLoadingError } from '../../../common/error-state/modal-loading-err
 import { NoResults } from '../../../common/error-state/no-results';
 import EmptyState from '../../../issue-like-table/empty-state';
 import { IssueLikeDataTableView } from '../../../issue-like-table/issue-like-data-table-view';
+import { AssetsNestedDatasourceDetailsProvider } from '../../assets-nested-datasource-details-provider';
+import { isAssetsReferenceAttributeFeatureEnabled } from '../../is-assets-reference-attribute-feature-enabled';
+import { renderAssetsReferenceAttributeHeader } from '../../reference-attribute-header';
 import { modalMessages } from '../messages';
 import { InitialStateView } from './initial-state-view';
 
@@ -36,6 +40,7 @@ export interface RenderAssetsContentProps {
 	loadDatasourceDetails: () => Promise<void>;
 	onNextPage: () => void;
 	onVisibleColumnKeysChange: (visibleColumnKeys: string[]) => void;
+	parameters?: DatasourceParameters;
 	responseItemIds: string[];
 	responseItems: DatasourceDataResponseItem[];
 	schemaId?: string;
@@ -129,9 +134,13 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 		defaultVisibleColumnKeys,
 		onVisibleColumnKeysChange,
 		isFetchingInitialData,
+		datasourceId,
+		parameters,
 	} = props;
 
 	const resolvedWithNoResults = status === 'resolved' && !responseItems.length;
+	const isAssetsReferenceAttributeFeatureEnabledForCurrentUser =
+		isAssetsReferenceAttributeFeatureEnabled();
 	// With columns available the table can keep its headers and show the empty state in place of
 	// the rows, instead of replacing the whole table with it.
 	const shouldRenderTableWithNoResults = resolvedWithNoResults && !!columns.length;
@@ -139,28 +148,58 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 	const issueLikeDataTableView = useMemo(
 		() => (
 			<div css={[contentContainerStyles, tableBordersStyles]}>
-				<IssueLikeDataTableView
-					testId="asset-datasource-table"
-					status={status}
-					columns={columns}
-					items={responseItems}
-					itemIds={responseItemIds}
-					hasNextPage={hasNextPage}
-					visibleColumnKeys={visibleColumnKeys || defaultVisibleColumnKeys}
-					onNextPage={onNextPage}
-					onLoadDatasourceDetails={loadDatasourceDetails}
-					onVisibleColumnKeysChange={onVisibleColumnKeysChange}
-					isColumnReorderEnabled={fg('astral_assets_macro_table_ui_coloumn_reorder')}
-				/>
+				{isAssetsReferenceAttributeFeatureEnabledForCurrentUser ? (
+					<AssetsNestedDatasourceDetailsProvider
+						columns={columns}
+						datasourceId={datasourceId}
+						enabled={true}
+						parameters={parameters}
+					>
+						{({ columns: columnsWithNestedDetails, loadNestedDatasourceDetails }) => (
+							<IssueLikeDataTableView
+								testId="asset-datasource-table"
+								status={status}
+								columns={columnsWithNestedDetails}
+								items={responseItems}
+								itemIds={responseItemIds}
+								hasNextPage={hasNextPage}
+								visibleColumnKeys={visibleColumnKeys || defaultVisibleColumnKeys}
+								renderColumnHeader={renderAssetsReferenceAttributeHeader}
+								isColumnReorderEnabled={fg('astral_assets_macro_table_ui_coloumn_reorder')}
+								onNextPage={onNextPage}
+								onLoadDatasourceDetails={loadDatasourceDetails}
+								onLoadNestedDatasourceDetails={loadNestedDatasourceDetails}
+								onVisibleColumnKeysChange={onVisibleColumnKeysChange}
+							/>
+						)}
+					</AssetsNestedDatasourceDetailsProvider>
+				) : (
+					<IssueLikeDataTableView
+						testId="asset-datasource-table"
+						status={status}
+						columns={columns}
+						items={responseItems}
+						itemIds={responseItemIds}
+						hasNextPage={hasNextPage}
+						visibleColumnKeys={visibleColumnKeys || defaultVisibleColumnKeys}
+						isColumnReorderEnabled={fg('astral_assets_macro_table_ui_coloumn_reorder')}
+						onNextPage={onNextPage}
+						onLoadDatasourceDetails={loadDatasourceDetails}
+						onVisibleColumnKeysChange={onVisibleColumnKeysChange}
+					/>
+				)}
 			</div>
 		),
 		[
 			columns,
+			datasourceId,
 			defaultVisibleColumnKeys,
 			hasNextPage,
 			loadDatasourceDetails,
 			onNextPage,
 			onVisibleColumnKeysChange,
+			isAssetsReferenceAttributeFeatureEnabledForCurrentUser,
+			parameters,
 			responseItems,
 			responseItemIds,
 			status,

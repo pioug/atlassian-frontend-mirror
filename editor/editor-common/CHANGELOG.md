@@ -1,5 +1,109 @@
 # @atlaskit/editor-common
 
+## 139.1.0
+
+### Minor Changes
+
+- [`fbc2588f0e917`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fbc2588f0e917) -
+  Behind `native_embeds_ssr_whiteboard_iframe`: the extension node view parks a server-started
+  native-embed iframe before ProseMirror replaces the live-doc editor's server HTML, and
+  `editor-plugin-native-embeds` accepts a `renderSsrIframe` config that it passes to the loading
+  placeholder.
+
+### Patch Changes
+
+- [`d40074117ea1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d40074117ea1c) -
+  Remove the native anchor experiment while retaining the separate block control migration checks
+  and sticky table header observers.
+- Updated dependencies
+
+## 139.0.1
+
+### Patch Changes
+
+- [`49379a60e3c54`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/49379a60e3c54) -
+  [EDITOR-8349] add Left/ Center/ Right alignment support behind
+  `platform_editor_lovability_dividers_m2`, disabling the button when there is no text content. and
+  render the bodied rule with the selected alignment behind
+  `platform_editor_lovability_bodied_rule_support`.
+- [`b9daa8f8aed14`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b9daa8f8aed14) -
+  Roll back the width context memoization experiment to recreate the context on rerender.
+- [`4d68bcf1af5c7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4d68bcf1af5c7) -
+  [ux] [EDITOR-8341] allow `Add text` to convert rules to bodied rules while preserving their
+  attributes, behind `platform_editor_lovability_dividers_m2`. show a placeholder while editing an
+  empty divider label. attach analytics events for creating a bodied rule via the `Add text` toolbar
+  button.
+- Updated dependencies
+
+## 139.0.0
+
+### Major Changes
+
+- [`aac1e357637a7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/aac1e357637a7) -
+  Keep accessible Expand body sections enabled in both Editor implementations. Replace uses of
+  `messages.expandBodyAriaLabelOriginal` from `@atlaskit/editor-common/ui-expand` with
+  `messages.expandBodyAriaLabel` and pass the Expand title as `title`.
+
+### Patch Changes
+
+- [`340d2a05e7a33`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/340d2a05e7a33) -
+  Remove an archived preset builder logging experiment and keep the existing plugin initialization
+  error behavior.
+- [`77f52f2d23e68`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/77f52f2d23e68) -
+  Remove the Element Browser accessibility rollout controls and keep the fix enabled.
+- Updated dependencies
+
+## 138.13.0
+
+### Minor Changes
+
+- [`da183d34466cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da183d34466cf) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 138.12.1
+
+### Patch Changes
+
+- [`90417ded4ed62`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/90417ded4ed62) -
+  Clean up feature gate platform_editor_legacy_content_macro_visual_update
+
+## 138.12.0
+
+### Minor Changes
+
+- [`9a6878806ebc3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9a6878806ebc3) -
+  The color accessibility check reads the other color mode's token values from the theme the product
+  has configured for that mode, behind the `platform_editor_contrast_check_theme_probe` experiment.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 138.11.0
+
+### Minor Changes
+
+- [`b29f76ddc3f5c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b29f76ddc3f5c) -
+  Fire a `heading toggled` track event when users collapse or expand a heading section in the editor
+  (collapse button, or Enter on a collapsed heading). Behind the
+  `platform_editor_collapsible_headings_analytics` experiment. The editor and renderer events now
+  include `mode` and `platform` attributes, matching expand toggle analytics.
+
+### Patch Changes
+
+- [`6cc98ae4c3b92`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6cc98ae4c3b92) -
+  Improves color palette keyboard navigation when the new ADS dropdown menu is used behind the
+  `platform-dst-new-menu` feature gate.
+- [`93de2e8ae3bf1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/93de2e8ae3bf1) -
+  EDITOR-10049: Add additional slash command search recommendations under
+  platform_editor_slash_command.
+- Updated dependencies
+
 ## 138.10.2
 
 ### Patch Changes

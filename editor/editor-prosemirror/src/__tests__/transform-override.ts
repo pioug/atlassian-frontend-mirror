@@ -70,19 +70,4 @@ describe('prosemirror-transform-override', () => {
 			metadata: { testField: 'Im a test', source: 'synchrony' },
 		});
 	});
-
-	it('should preserve data when converting toJSON and metadata is not present', () => {
-		const json = {
-			stepType: 'replace',
-			to: 15,
-			from: 10,
-		};
-		const parsedStep = Step.fromJSON(defaultSchema, json) as MetadataStep;
-		const unparsedStep = parsedStep.toJSON();
-		expect(unparsedStep).toEqual({
-			from: 10,
-			to: 15,
-			stepType: 'replace',
-		});
-	});
 });

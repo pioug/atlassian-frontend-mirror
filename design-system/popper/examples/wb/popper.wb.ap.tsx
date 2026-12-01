@@ -13,6 +13,7 @@ import FlagAnchorToggleExample from '../10-flag-anchor-toggle';
 import FlagTopLayerEscapeExample from '../11-flag-top-layer-escape';
 import FlagImperativeCreatePopperVrExample from '../12-flag-imperative-create-popper.vr.ap';
 import FlagClippedAnchorExample from '../13-flag-clipped-anchor';
+import FlagManagerAnchorExample from '../15-flag-manager-anchor';
 
 export const BasicPositioning: WorkbenchExample = wb(BasicPositioningVrExample);
 
@@ -31,3 +32,4 @@ export const FlagTopLayerEscape: WorkbenchExample = wb(FlagTopLayerEscapeExample
 // Named "FlagImperativeCreatePopper" to match the Workbench URL used by existing integration tests.
 export const FlagImperativeCreatePopper: WorkbenchExample = wb(FlagImperativeCreatePopperVrExample);
 export const FlagClippedAnchor: WorkbenchExample = wb(FlagClippedAnchorExample);
+export const FlagManagerAnchor: WorkbenchExample = wb(FlagManagerAnchorExample);

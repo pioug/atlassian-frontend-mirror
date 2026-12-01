@@ -365,6 +365,12 @@ export interface DropdownItemProps {
 	isSelected?: boolean;
 
 	/**
+	 * Provides a way to hide the selection indicator. Only use this if you are providing another selection indicator such as a toggle.
+	 * Failure to provide a selection indicator is an accessibility violation.
+	 */
+	shouldHideSelectionIndicator?: boolean;
+
+	/**
 	 * Link to another page.
 	 */
 	href?: string;
@@ -629,6 +635,11 @@ export interface NewDropdownItemBaseProps {
 	isSelected?: boolean;
 	shortcut?: Shortcut;
 	appearance?: 'danger';
+	/**
+	 * Provides a way to hide the selection indicator. Only use this if you are providing another selection indicator such as a toggle.
+	 * Failure to provide a selection indicator is an accessibility violation.
+	 */
+	shouldHideSelectionIndicator?: boolean;
 	id?: string;
 	testId?: string;
 	role?: 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';

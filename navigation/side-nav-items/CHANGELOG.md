@@ -1,5 +1,14 @@
 # @atlaskit/side-nav-items
 
+## 2.8.3
+
+### Patch Changes
+
+- [`0fe964b7c5f00`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0fe964b7c5f00) -
+  With `platform-dst-top-layer`, a flyout that loads its header late keeps focus where it is in the
+  small-screen modal.
+- Updated dependencies
+
 ## 2.8.2
 
 ### Patch Changes

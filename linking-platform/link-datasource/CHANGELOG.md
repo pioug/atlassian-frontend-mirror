@@ -1,5 +1,36 @@
 # @atlaskit/link-datasource
 
+## 7.19.0
+
+### Minor Changes
+
+- [`6f29cab48562b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6f29cab48562b) -
+  Show reference paths in nested Assets table column headers when
+  `astral_assets_macro_attribute_tooltips` is enabled.
+
+### Patch Changes
+
+- [`83d3359a673f3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/83d3359a673f3) -
+  ORION-12107: Render Assets People named chips as lozenges behind `assets_tempeh_lol_people_user`.
+- Updated dependencies
+
+## 7.18.0
+
+### Minor Changes
+
+- [`ca188f49f43cd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca188f49f43cd) -
+  Add clearer headers for nested Assets reference attributes behind the
+  `platform_lp_sllv_assets_reference_attribute_headers` feature gate. Reference attributes can be
+  expanded with the mouse or arrow keys in the column picker. Selected nested attributes can be
+  reordered alongside other Assets columns and remain checked under their references. The column
+  picker keeps its scroll position when nested attributes load.
+- [`2ed346f73d4c5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2ed346f73d4c5) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 7.17.0
 
 ### Minor Changes

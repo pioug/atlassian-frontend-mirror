@@ -1,3 +1,5 @@
+import type { HoldOptions } from '@atlaskit/interaction-context/hold-options';
+
 import type { LabelStackTrieLookupTable } from '../create-payload/common/utils/label-stack-registry';
 import type { createPayloads } from '../create-payload/createPayloads';
 import type { HiddenTimingItem } from '../hidden-timing';
@@ -94,6 +96,13 @@ export type ReactProfilerTiming = {
 	renderDuration: number;
 	unmountCount?: number;
 };
+
+export type SpinnerInterval = [
+	start: number,
+	end: number,
+	type: NonNullable<HoldOptions['type']>,
+	name?: string,
+];
 
 export type HoldInfo = {
 	labelStack: LabelStack;
@@ -245,6 +254,8 @@ export type ReactUFOPayload = {
 				excluded3pSegments?: Array<CustomData>;
 				segments: SegmentInfo[] | RootSegment;
 				reactProfilerTimings: ReactProfilerTiming[];
+				'metric:tst'?: number;
+				spinnerInfo?: SpinnerInterval[];
 				holdInfo: OptimizedHoldInfo[];
 				/** Holds that are excluded from root standard metrics but retained for metric-variant segment attribution. */
 				metricVariantHoldInfo?: MetricVariantHoldInfo;

@@ -162,8 +162,8 @@ regenerate. `@atlaskit/a2ui-catalog/catalog-json` exports `buildCatalogJson()` a
 | `FormHeader` | `@atlaskit/form` FormHeader |
 | `FormFooter` | `@atlaskit/form` FormFooter |
 
-See `references/registry.md` in the `a2ui-catalog-mapper` skill for the
-full per-component deviation notes.
+See [`ADS_CATALOG_COMPONENT_APIS`](./src/v0_9/catalog-component-apis.ts) for current ADS catalog membership and
+[the component schemas](./src/v0_9/schemas.ts) for supported props.
 
 ## Spec fidelity
 
@@ -186,66 +186,11 @@ Notable spec details that often catch authors out:
 - `Field` is a pure layout wrapper — label, child slot, help/error/valid
   messages. It does not manage form state.
 
-## Adding a new component (AI-assisted)
+## Adding a component
 
-For ADS base-catalog mapping, use the optional
-**`a2ui-catalog-mapper` Platform agent skill** when available. It guides schema,
-adapter, tests, playground, and wiring, and self-improves after each use. The
-skill lives in `platform/.agents/skills/`; agents can load it from there or use
-the trigger phrases below where supported. Catalog registration is explicit;
-adding files alone does not expose a component to a host.
-
-### Using the skill
-
-Agents with skill auto-loading can use the following requests; otherwise, open
-the linked `SKILL.md` directly:
-
-```
-add <ComponentName> to a2ui-catalog
-```
-
-or equivalently:
-
-```
-map @atlaskit/<component> into the v0.9 catalog
-```
-
-The skill lives at `platform/.agents/skills/a2ui-catalog-mapper/SKILL.md`.
-It guides the following steps:
-
-1. Read the canonical ADS examples from
-   `platform/packages/design-system/<component>/examples/` (or fall back to
-   the ADS MCP / docs search).
-2. Generate the Zod schema in `a2ui-catalog/src/v0_9/schemas.ts`.
-3. Wire the API entry in `a2ui-catalog/src/v0_9/apis.ts` and update
-   `a2ui-catalog/src/v0_9/index.ts`.
-4. Generate the React adapter in
-   `a2ui-renderer/src/v0_9/components/<Name>Adapter.tsx`.
-5. Register the adapter in `a2ui-renderer/src/v0_9/catalog.ts` and
-   `a2ui-renderer/src/v0_9/index.ts`.
-6. Generate schema + adapter unit tests.
-7. Generate a playground example under `a2ui-renderer/examples/`.
-8. Run `tsc` + `eslint` + tests and iterate until clean.
-9. Update `references/registry.md` and `references/gotchas.md` so the skill
-   improves for the next run.
-
-See the skill's `references/registry.md` for the current component inventory
-and any per-component deviations from the upstream spec.
-
-### Manual procedure
-
-If adding by hand, follow the 9-step procedure in
-`platform/.agents/skills/a2ui-catalog-mapper/references/operating-procedure.md`.
-Key files to touch:
-
-| Step | File |
-|------|------|
-| Schema | `src/v0_9/schemas.ts` |
-| API entry | `src/v0_9/apis.ts` |
-| Types and entry points | `src/v0_9/types.ts`, `src/entry-points/`, and `package.json` exports |
-| Adapter | `../a2ui-renderer/src/v0_9/components/<Name>Adapter.tsx` |
-| Catalog registration | `../a2ui-renderer/src/v0_9/ads-catalog-adapters.ts` |
-| Renderer exports | `../a2ui-renderer/src/entry-points/` and `package.json` exports |
+Follow the [renderer contribution guide](../a2ui-renderer/CONTRIBUTION.md#add-or-change-a-component)
+for schema, API, adapter, and test changes. The catalog and renderer each register their own
+entries.
 
 ## Agentic Jira v0.9 catalog (`com.atlassian.agentic-jira/v0_9/v1`)
 

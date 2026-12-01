@@ -1,5 +1,31 @@
 # @atlaskit/editor-plugin-layout
 
+## 36.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.13
+
+### Patch Changes
+
+- [`6cc98ae4c3b92`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6cc98ae4c3b92) -
+  Use new ADS dropdown menu behind the `platform-dst-new-menu` feature gate.
+- Updated dependencies
+
 ## 35.0.12
 
 ### Patch Changes

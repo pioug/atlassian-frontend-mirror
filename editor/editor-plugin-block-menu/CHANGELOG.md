@@ -1,5 +1,33 @@
 # @atlaskit/editor-plugin-block-menu
 
+## 34.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 34.0.0
+
+### Patch Changes
+
+- [`af2795d61444c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/af2795d61444c) -
+  Make the launched AI block menu layout the default across products.
+- Updated dependencies
+
+## 33.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
+## 33.0.13
+
+### Patch Changes
+
+- [`6cc98ae4c3b92`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6cc98ae4c3b92) -
+  Use new ADS dropdown menu behind the `platform-dst-new-menu` feature gate.
+- Updated dependencies
+
 ## 33.0.12
 
 ### Patch Changes

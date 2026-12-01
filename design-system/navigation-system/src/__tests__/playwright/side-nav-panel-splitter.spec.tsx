@@ -169,50 +169,116 @@ test.describe('side nav panel splitter', () => {
 	});
 
 	test.describe('tooltip', () => {
-		// The tooltip is centred vertically around the cursor, but is never positioned closer than 8px to the top nav.
+		// The tooltip is centred vertically around the cursor.
 		const tooltipCursorOffset = 25;
-		const tooltipTopNavGap = 8;
 
-		test('should be clamped to below the top nav when hovering the top of the panel splitter', async ({
-			page,
-		}) => {
-			const topNavBox = await page.getByRole('banner').boundingBox();
-			invariant(topNavBox);
+		// These tests mean `platform-dst-top-layer-tooltip` off.
+		test.describe('legacy tooltip', () => {
+			// The legacy tooltip is never positioned closer than 8px to the top nav.
+			const tooltipTopNavGap = 8;
 
-			await page.getByTestId('side-nav-slot-panel-splitter').hover({ position: { x: 0, y: 0 } });
+			test('should be clamped to below the top nav when hovering the top of the panel splitter', async ({
+				page,
+			}) => {
+				const topNavBox = await page.getByRole('banner').boundingBox();
+				invariant(topNavBox);
 
-			const tooltip = page.getByRole('tooltip');
+				await page.getByTestId('side-nav-slot-panel-splitter').hover({ position: { x: 0, y: 0 } });
 
-			await tooltip.waitFor({ state: 'visible' });
+				const tooltip = page.getByRole('tooltip');
 
-			const boundingBox = await tooltip.boundingBox();
-			invariant(boundingBox);
+				await tooltip.waitFor({ state: 'visible' });
 
-			expect(boundingBox.x).toBe(330); // Constant distance from resizer
-			// Top-most allowed position -> 8px below top nav
-			expect(boundingBox.y).toBe(topNavBox.y + topNavBox.height + tooltipTopNavGap);
+				const boundingBox = await tooltip.boundingBox();
+				invariant(boundingBox);
+
+				expect(boundingBox.x).toBe(330); // Constant distance from resizer
+				// Top-most allowed position -> 8px below top nav
+				expect(boundingBox.y).toBe(topNavBox.y + topNavBox.height + tooltipTopNavGap);
+			});
+
+			test('should be positioned alongside cursor when hovering within main content area', async ({
+				page,
+			}) => {
+				const panelSplitter = page.getByTestId('side-nav-slot-panel-splitter');
+				const panelSplitterBox = await panelSplitter.boundingBox();
+				invariant(panelSplitterBox);
+
+				const cursorOffsetY = 400;
+				await panelSplitter.hover({ position: { x: 0, y: cursorOffsetY } });
+
+				const tooltip = page.getByRole('tooltip');
+
+				await tooltip.waitFor({ state: 'visible' });
+
+				const boundingBox = await tooltip.boundingBox();
+				invariant(boundingBox);
+
+				expect(boundingBox.x).toBe(330); // Constant distance from resizer
+				// Centered around cursor Y, so top edge is slightly above the cursor position
+				expect(boundingBox.y).toBe(panelSplitterBox.y + cursorOffsetY - tooltipCursorOffset);
+			});
 		});
 
-		test('should be positioned alongside cursor when hovering within main content area', async ({
-			page,
-		}) => {
-			const panelSplitter = page.getByTestId('side-nav-slot-panel-splitter');
-			const panelSplitterBox = await panelSplitter.boundingBox();
-			invariant(panelSplitterBox);
+		// The top-layer tooltip has no inline `transform`, so the clamp below the top nav in
+		// `PanelSplitterTooltip` does nothing. This difference from the legacy tooltip is accepted.
+		// See `top-layer/notes/decisions/panel-splitter-tooltip.md`.
+		test.describe('top-layer tooltip', () => {
+			// `role="tooltip"` is on the popover host. The visible tooltip is its child, and its
+			// negative margin puts it 6px outside the host.
+			const tooltipSurfaceSelector = '[role="presentation"]';
 
-			const cursorOffsetY = 400;
-			await panelSplitter.hover({ position: { x: 0, y: cursorOffsetY } });
+			test.beforeEach(async ({ page }) => {
+				await page.visitExample<typeof import('../../../examples/resizable-slots.tsx')>(
+					'design-system',
+					'navigation-system',
+					'resizable-slots',
+					{ featureFlag: 'platform-dst-top-layer-tooltip' },
+				);
+			});
 
-			const tooltip = page.getByRole('tooltip');
+			test('should be positioned alongside cursor when hovering the top of the panel splitter', async ({
+				page,
+			}) => {
+				const panelSplitter = page.getByTestId('side-nav-slot-panel-splitter');
+				const panelSplitterBox = await panelSplitter.boundingBox();
+				invariant(panelSplitterBox);
 
-			await tooltip.waitFor({ state: 'visible' });
+				await panelSplitter.hover({ position: { x: 0, y: 0 } });
 
-			const boundingBox = await tooltip.boundingBox();
-			invariant(boundingBox);
+				const tooltip = page.getByRole('tooltip').locator(tooltipSurfaceSelector);
 
-			expect(boundingBox.x).toBe(330); // Constant distance from resizer
-			// Centered around cursor Y, so top edge is slightly above the cursor position
-			expect(boundingBox.y).toBe(panelSplitterBox.y + cursorOffsetY - tooltipCursorOffset);
+				await tooltip.waitFor({ state: 'visible' });
+
+				const boundingBox = await tooltip.boundingBox();
+				invariant(boundingBox);
+
+				expect(boundingBox.x).toBe(330); // Constant distance from resizer, as on legacy
+				// Not clamped: the top edge is above the cursor position, over the top nav
+				expect(boundingBox.y).toBe(panelSplitterBox.y - tooltipCursorOffset);
+			});
+
+			test('should be positioned alongside cursor when hovering within main content area', async ({
+				page,
+			}) => {
+				const panelSplitter = page.getByTestId('side-nav-slot-panel-splitter');
+				const panelSplitterBox = await panelSplitter.boundingBox();
+				invariant(panelSplitterBox);
+
+				const cursorOffsetY = 400;
+				await panelSplitter.hover({ position: { x: 0, y: cursorOffsetY } });
+
+				const tooltip = page.getByRole('tooltip').locator(tooltipSurfaceSelector);
+
+				await tooltip.waitFor({ state: 'visible' });
+
+				const boundingBox = await tooltip.boundingBox();
+				invariant(boundingBox);
+
+				expect(boundingBox.x).toBe(330); // Constant distance from resizer, as on legacy
+				// Centered around cursor Y, so top edge is slightly above the cursor position
+				expect(boundingBox.y).toBe(panelSplitterBox.y + cursorOffsetY - tooltipCursorOffset);
+			});
 		});
 	});
 });

@@ -1,5 +1,12 @@
 # @atlaskit/code
 
+## 20.1.0
+
+### Minor Changes
+
+- [`b615c4df5b4a9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b615c4df5b4a9) -
+  [ux] Add `cypher` and `Cypher` language support to `CodeBlock`.
+
 ## 20.0.0
 
 ### Major Changes

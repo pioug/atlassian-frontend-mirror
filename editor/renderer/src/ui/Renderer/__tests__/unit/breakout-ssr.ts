@@ -79,47 +79,4 @@ describe('Breakout SSR', () => {
 		// Unregister mutation observer on page load
 		expect(mockWindow.addEventListener).not.toHaveBeenCalledWith('load', expect.any(Function));
 	});
-
-	// Ignored via go/ees007
-	// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-	// FIX-IT: Red Master - https://bitbucket.org/atlassian/atlassian-frontend-monorepo/pipelines/results/966651/steps/%7B80f5ea3d-12b6-4a38-9ea4-1d905e177b89%7D#line=7-65461
-	it.skip('should clear visibility and overflowX after setting the correct width', async () => {
-		const mockWindow = {
-			addEventListener: jest.fn(),
-		};
-
-		// Setup
-		await (async (mockWindow) => {
-			// @ts-ignore expected unused. Used to override window object in the eval below
-			const window = mockWindow;
-
-			document.body.innerHTML = `
-		<div class="ak-renderer-wrapper" style="visibility: hidden; overflow-x: hidden">
-		<script data-breakout-script-id="111"></script>
-		<div class="ak-renderer-document" data-node-type="mediaSingle" width="100"></div>
-		</div>
-		`;
-
-			// Ignored via go/ees005
-			// eslint-disable-next-line @atlaskit/editor/no-as-casting
-			const renderer = document.querySelector('.ak-renderer-wrapper') as HTMLElement;
-
-			expect(renderer.style.visibility).toEqual('hidden');
-			expect(renderer.style.overflowX).toEqual('hidden');
-
-			// eslint-disable-next-line no-eval
-			eval(createBreakoutInlineScript(111, { table: false }));
-
-			document.querySelector('.ak-renderer-document')!.innerHTML = `
-<!-- comment element should not break the page -->
-<div class="pm-table-container" data-mode="custom" style="width:100px"></div>
-`;
-
-			await waitForTick();
-
-			// Set some width
-			expect(renderer.style.visibility).toEqual('');
-			expect(renderer.style.overflowX).toEqual('');
-		})(mockWindow);
-	});
 });

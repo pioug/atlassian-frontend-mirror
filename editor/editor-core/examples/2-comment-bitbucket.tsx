@@ -18,6 +18,13 @@ import { useUniversalPreset } from '../src/preset-universal';
 import CollapsedEditor from '../src/ui/CollapsedEditor';
 import EditorContext from '../src/ui/EditorContext';
 import ToolbarHelp from '../src/ui/ToolbarHelp';
+
+declare global {
+	interface Window {
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		jQuery: any;
+	}
+}
 import WithEditorActions from '../src/ui/WithEditorActions';
 import { usePreset } from '../src/use-preset';
 

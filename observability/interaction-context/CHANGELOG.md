@@ -1,5 +1,14 @@
 # @atlaskit/interaction-context
 
+## 4.2.0
+
+### Minor Changes
+
+- [`dd715c8fe0e9b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dd715c8fe0e9b) -
+  Calculate Total Spinner Time from the full duration of UFO holds classified as visual behind
+  platform_ufo_loading_state_tst, with optional spinner diagnostics. Holds extending beyond the
+  interaction window count in full. Holds default to visual unless the caller opts out.
+
 ## 4.1.0
 
 ### Minor Changes

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@af/integration-testing';
+import { type Page, expect, test } from '@af/integration-testing';
 
 // Below 1200px, Main and the three slot minimums cannot all fit inline.
 const localOverlayViewportWidth = 1190;
@@ -349,9 +349,8 @@ for (const width of [600, 300]) {
 			.toContain('@container navigation-chat-space');
 		const beforeActivation = await chat.boundingBox();
 		await slider.focus();
-		await expect
-			.poll(() => chat.locator('style').textContent())
-			.not.toContain('@container navigation-chat-space');
+		// Managed sizing removes the responsive stylesheet entirely.
+		await expect(chat.locator('style')).toHaveCount(0);
 		await expect(chat).toHaveWidth(beforeActivation!.width);
 		await expect(slider).toHaveAttribute('min', '320');
 		await expect(slider).toHaveAttribute('max', String(Math.max(320, width * 0.9)));

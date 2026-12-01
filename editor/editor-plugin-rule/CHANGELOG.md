@@ -1,5 +1,27 @@
 # @atlaskit/editor-plugin-rule
 
+## 35.0.1
+
+### Patch Changes
+
+- [`49379a60e3c54`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/49379a60e3c54) -
+  [EDITOR-8349] add Left/ Center/ Right alignment support behind
+  `platform_editor_lovability_dividers_m2`, disabling the button when there is no text content. and
+  render the bodied rule with the selected alignment behind
+  `platform_editor_lovability_bodied_rule_support`.
+- [`4d68bcf1af5c7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4d68bcf1af5c7) -
+  [ux] [EDITOR-8341] allow `Add text` to convert rules to bodied rules while preserving their
+  attributes, behind `platform_editor_lovability_dividers_m2`. show a placeholder while editing an
+  empty divider label. attach analytics events for creating a bodied rule via the `Add text` toolbar
+  button.
+- Updated dependencies
+
+## 35.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 34.0.0
 
 ### Patch Changes

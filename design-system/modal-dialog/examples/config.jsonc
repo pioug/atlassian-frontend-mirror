@@ -26,6 +26,7 @@
 		"96-with-current-surface.vr.ap.tsx",
 		"106-testing-flex-child-without-height.vr.ap.tsx",
 		"110-testing-custom-sizes.tsx",
+		"111-testing-focus-return-timing.tsx",
 	],
 	"exampleDependencies": ["react-beautiful-dnd"],
 }

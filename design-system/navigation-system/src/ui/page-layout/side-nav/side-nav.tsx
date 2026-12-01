@@ -1456,6 +1456,7 @@ function SideNavInternal({
 				{isChatPanelLayoutEnabled && (
 					// CSS reserves only the nav minimum for chat's fit decision, before effects or lazy loading.
 					// Motion owns grid-area so this ID selector cannot override the entrance or exit snap.
+					// An absent fit variable must not invalidate width and let the nav size to its content.
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles
 					<style>{`
 #${gridRootFitId} { --n_clearanceNavMin: 0px; --n_clearanceNavTarget: ${clampedWidth}; }
@@ -1466,7 +1467,7 @@ function SideNavInternal({
 ${shouldApplyUnmanagedSizing ? `#${gridRootId} nav[data-layout-slot] { ${isMotionUpliftEnabled ? '' : 'grid-area: main / aside / aside / aside;'} width: min(90%, ${clampedWidth}); }` : ''}
 @media (min-width: 64rem) {
     #${gridRootChatFitId} { --n_fitNav: ${isExpandedOnDesktop ? minWidth : '0px'}; }
-    ${shouldApplyUnmanagedSizing ? `#${gridRootId} nav[data-layout-slot] { ${isMotionUpliftEnabled ? '' : 'grid-area: side-nav;'} width: max(${minWidth}, min(${clampedWidth}, calc(100cqw + var(--n_fitNav) - var(--n_chatTrack, 0px)))); }` : ''}
+    ${shouldApplyUnmanagedSizing ? `#${gridRootId} nav[data-layout-slot] { ${isMotionUpliftEnabled ? '' : 'grid-area: side-nav;'} width: max(${minWidth}, min(${clampedWidth}, calc(100cqw + var(--n_fitNav, 0px) - var(--n_chatTrack, 0px)))); }` : ''}
 }
 `}</style>
 				)}

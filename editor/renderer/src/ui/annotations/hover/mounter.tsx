@@ -13,14 +13,10 @@ import type {
 	AnnotationByMatches,
 	InlineCommentHoverComponentProps,
 } from '@atlaskit/editor-common/types/annotation';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { ApplyAnnotation } from '../../../actions/index';
 import { RendererContext as ActionsContext } from '../../RendererActionsContext';
-import {
-	useAnnotationRangeDispatch,
-	useAnnotationRangeState,
-} from '../contexts/AnnotationRangeContext';
+import { useAnnotationRangeDispatch } from '../contexts/AnnotationRangeContext';
 import { updateWindowSelectionAroundDraft } from '../draft/dom';
 import type { Position } from '../types';
 
@@ -53,23 +49,13 @@ export const Mounter: React.MemoExoticComponent<(props: Props) => React.JSX.Elem
 		} = props;
 
 		const { promoteHoverToDraft, clearHoverDraft } = useAnnotationRangeDispatch();
-		const { hoverDraftDocumentPosition } = useAnnotationRangeState();
 
 		const actions = useContext(ActionsContext);
 
 		const onCreateCallback = useCallback(
 			(annotationId: string) => {
-				// Always use documentPosition directly when gate is on — hoverDraftDocumentPosition
-				// in this closure may be stale (captured before state update) (COMMENTS-6594).
-				const positionToAnnotate = expValEquals(
-					'confluence_inline_comments_fix_stale_selection',
-					'isEnabled',
-					true,
-				)
-					? documentPosition
-					: hoverDraftDocumentPosition || documentPosition;
-
-				if (!isAnnotationAllowed || !positionToAnnotate || !applyAnnotation) {
+				// Use the current position because the draft position can belong to an earlier selection.
+				if (!isAnnotationAllowed || !documentPosition || !applyAnnotation) {
 					return false;
 				}
 
@@ -88,15 +74,9 @@ export const Mounter: React.MemoExoticComponent<(props: Props) => React.JSX.Elem
 					}).fire(FabricChannel.editor);
 				}
 
-				return applyAnnotation(positionToAnnotate, annotation);
+				return applyAnnotation(documentPosition, annotation);
 			},
-			[
-				isAnnotationAllowed,
-				documentPosition,
-				applyAnnotation,
-				createAnalyticsEvent,
-				hoverDraftDocumentPosition,
-			],
+			[isAnnotationAllowed, documentPosition, applyAnnotation, createAnalyticsEvent],
 		);
 
 		const createIndexCallback = useCallback((): AnnotationByMatches | false => {
@@ -133,9 +113,7 @@ export const Mounter: React.MemoExoticComponent<(props: Props) => React.JSX.Elem
 				// Clear any stale draft position before promoting the new one.
 				// Without this, if a previous draft was not explicitly closed, hoverDraftDocumentPosition
 				// retains the old position and the comment anchors to the wrong text (COMMENTS-6594).
-				if (expValEquals('confluence_inline_comments_fix_stale_selection', 'isEnabled', true)) {
-					clearHoverDraft();
-				}
+				clearHoverDraft();
 				promoteHoverToDraft(documentPosition);
 
 				if (createAnalyticsEvent) {
@@ -162,24 +140,14 @@ export const Mounter: React.MemoExoticComponent<(props: Props) => React.JSX.Elem
 					}
 				});
 
-				// Always use documentPosition directly when gate is on — hoverDraftDocumentPosition
-				// in this closure may be stale (captured before state update) (COMMENTS-6594).
-				const positionToAnnotate = expValEquals(
-					'confluence_inline_comments_fix_stale_selection',
-					'isEnabled',
-					true,
-				)
-					? documentPosition
-					: hoverDraftDocumentPosition || documentPosition;
-
-				if (!positionToAnnotate || !applyAnnotation || !options.annotationId) {
+				if (!applyAnnotation || !options.annotationId) {
 					if (createAnalyticsEvent) {
 						createAnalyticsEvent({
 							action: ACTION.CREATE_NOT_ALLOWED,
 							actionSubject: ACTION_SUBJECT.ANNOTATION,
 							actionSubjectId: ACTION_SUBJECT_ID.INLINE_COMMENT,
 							attributes: {
-								positionToAnnotate,
+								positionToAnnotate: documentPosition,
 								applyAnnotationMissing: !applyAnnotation,
 								annotationId: options.annotationId,
 							},
@@ -194,11 +162,10 @@ export const Mounter: React.MemoExoticComponent<(props: Props) => React.JSX.Elem
 					annotationType: AnnotationTypes.INLINE_COMMENT,
 				};
 
-				return applyAnnotation(positionToAnnotate, annotation);
+				return applyAnnotation(documentPosition, annotation);
 			},
 			[
 				documentPosition,
-				hoverDraftDocumentPosition,
 				isAnnotationAllowed,
 				createAnalyticsEvent,
 				applyAnnotation,

@@ -513,6 +513,82 @@ const overflowShadowStyles = css({
 	`,
 });
 
+const dividerColorStyles = {
+	backgroundColor: 'var(--custom-palette-color)',
+} as const;
+
+const dividerDashedStyles = {
+	maskImage: 'linear-gradient(to right, black 0, black 4px, transparent 4px, transparent 10px)',
+	maskRepeat: 'repeat-x',
+	maskSize: '10px 100%',
+} as const;
+
+const dividerDottedStyles = {
+	maskImage: 'radial-gradient(circle at center, black 1px, transparent 1.1px)',
+	maskPosition: 'center',
+	maskRepeat: 'repeat-x',
+	maskSize: '6px 2px',
+} as const;
+
+const dividerSketchStyles = {
+	height: `calc(2px + ${token('space.050')} + ${token('space.050')})`,
+	maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 233 7'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' d='M0.00161171 1.0107C6.6387 1 9.94061 5.16958 16.6371 5.16958C23.3336 5.16958 26.5761 1.00913 33.2726 1.0107C39.3797 1.01213 42.4198 4.22998 48.5219 4.47643C55.9487 4.77638 59.8075 0.780687 67.2368 1.0107C73.6051 1.20786 76.8081 4.42122 83.1792 4.47643C89.815 4.53393 93.1788 1.06378 99.8147 1.0107C106.716 0.95549 110.244 4.6564 117.143 4.47643C123.248 4.31717 126.289 1.21517 132.393 1.0107C139.555 0.770735 143.25 4.64894 150.414 4.47643C156.784 4.32307 159.986 1.06591 166.357 1.0107C172.993 0.953195 176.356 4.47655 182.992 4.47643C189.628 4.47632 192.992 1.01007 199.628 1.01007C206.264 1.01007 209.627 4.47632 216.263 4.47643C222.899 4.47655 226.263 1.0107 232.899 1.0107'/%3E%3C/svg%3E")`,
+	maskPosition: 'center',
+	maskRepeat: 'repeat-x',
+	maskSize: '233px 7px',
+	paddingTop: 0,
+	paddingBottom: 0,
+} as const;
+
+const dividerFadeStyles = {
+	maskImage: 'linear-gradient(to right, transparent 0%, black 27.4%, black 74%, transparent 100%)',
+	maskRepeat: 'no-repeat',
+	maskSize: '100% 100%',
+} as const;
+
+const dividerThinStyles = {
+	height: '1px',
+} as const;
+
+const dividerThickStyles = {
+	height: '3px',
+} as const;
+
+const dividerThinDottedStyles = {
+	maskImage: 'radial-gradient(circle at center, black 0.5px, transparent 0.6px)',
+	maskSize: '6px 1px',
+} as const;
+
+const dividerThickDottedStyles = {
+	maskImage: 'radial-gradient(circle at center, black 1.5px, transparent 1.6px)',
+	maskSize: '6px 3px',
+} as const;
+
+const dividerThinSketchStyles = {
+	height: `calc(1px + ${token('space.050')} + ${token('space.050')})`,
+	maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 233 7'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1' d='M0.00161171 1.0107C6.6387 1 9.94061 5.16958 16.6371 5.16958C23.3336 5.16958 26.5761 1.00913 33.2726 1.0107C39.3797 1.01213 42.4198 4.22998 48.5219 4.47643C55.9487 4.77638 59.8075 0.780687 67.2368 1.0107C73.6051 1.20786 76.8081 4.42122 83.1792 4.47643C89.815 4.53393 93.1788 1.06378 99.8147 1.0107C106.716 0.95549 110.244 4.6564 117.143 4.47643C123.248 4.31717 126.289 1.21517 132.393 1.0107C139.555 0.770735 143.25 4.64894 150.414 4.47643C156.784 4.32307 159.986 1.06591 166.357 1.0107C172.993 0.953195 176.356 4.47655 182.992 4.47643C189.628 4.47632 192.992 1.01007 199.628 1.01007C206.264 1.01007 209.627 4.47632 216.263 4.47643C222.899 4.47655 226.263 1.0107 232.899 1.0107'/%3E%3C/svg%3E")`,
+} as const;
+
+const dividerThickSketchStyles = {
+	height: `calc(3px + ${token('space.050')} + ${token('space.050')})`,
+	maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1 233 8'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3' d='M0.00161171 1.0107C6.6387 1 9.94061 5.16958 16.6371 5.16958C23.3336 5.16958 26.5761 1.00913 33.2726 1.0107C39.3797 1.01213 42.4198 4.22998 48.5219 4.47643C55.9487 4.77638 59.8075 0.780687 67.2368 1.0107C73.6051 1.20786 76.8081 4.42122 83.1792 4.47643C89.815 4.53393 93.1788 1.06378 99.8147 1.0107C106.716 0.95549 110.244 4.6564 117.143 4.47643C123.248 4.31717 126.289 1.21517 132.393 1.0107C139.555 0.770735 143.25 4.64894 150.414 4.47643C156.784 4.32307 159.986 1.06591 166.357 1.0107C172.993 0.953195 176.356 4.47655 182.992 4.47643C189.628 4.47632 192.992 1.01007 199.628 1.01007C206.264 1.01007 209.627 4.47632 216.263 4.47643C222.899 4.47655 226.263 1.0107 232.899 1.0107'/%3E%3C/svg%3E")`,
+	maskSize: '233px 8px',
+} as const;
+
+const dividerStrokeStyles = {
+	'&[data-color]': dividerColorStyles,
+	'&[data-style="dashed"]': dividerDashedStyles,
+	'&[data-style="dotted"]': dividerDottedStyles,
+	'&[data-style="sketch"]': dividerSketchStyles,
+	'&[data-style="fade"]': dividerFadeStyles,
+	'&[data-weight="1"]': dividerThinStyles,
+	'&[data-weight="3"]': dividerThickStyles,
+	'&[data-style="dotted"][data-weight="1"]': dividerThinDottedStyles,
+	'&[data-style="dotted"][data-weight="3"]': dividerThickDottedStyles,
+	'&[data-style="sketch"][data-weight="1"]': dividerThinSketchStyles,
+	'&[data-style="sketch"][data-weight="3"]': dividerThickSketchStyles,
+} as const;
+
 /**
  * editorContentStyles contains the Compiled CSS styles migrated from EditorContentContainer/styles.
  * Validate style changes with local VR and integration tests.
@@ -1381,60 +1457,211 @@ const editorContentStyles = cssMapScoped({
 				marginTop: token('space.300'),
 			},
 	},
+	bodiedRuleStyles: {
+		'.ProseMirror [data-bodied-rule-node-view]': {
+			display: 'flow-root',
+			position: 'relative',
+			// eslint-disable-next-line @atlaskit/platform/expand-spacing-shorthand
+			margin: `${token('space.300')} 0`,
+		},
+		'.ProseMirror [data-bodied-rule-node-view].ak-editor-selected-node': {
+			backgroundColor: token('color.background.selected'),
+			boxShadow: `0 0 0 ${token('space.025')} ${token('color.background.selected')}`,
+			borderRadius: token('radius.small'),
+		},
+		'.ProseMirror [data-bodied-rule-node-view].ak-editor-selected-node.danger': {
+			backgroundColor: token('color.background.danger'),
+			boxShadow: `0 0 0 ${token('space.025')} ${token('color.background.danger')}`,
+		},
+		// during the platform_editor_lovability_dividers clean up, consolidate this into firstBlockNodeStyles
+		'.ProseMirror > [data-bodied-rule-node-view]': {
+			marginTop: 0,
+		},
+		'.ProseMirror .ak-editor-panel__content > [data-bodied-rule-node-view]': {
+			marginTop: 0,
+		},
+		// restore the margin if the rule node is not the first block node
+		'.ProseMirror > :not(.ProseMirror-widget) ~ [data-bodied-rule-node-view]': {
+			marginTop: token('space.300'),
+		},
+		// restore the margin if the rule node is not the first node in the panel
+		// from: platform/packages/editor/editor-plugin-block-controls/src/ui/global-styles.tsx
+		'.ProseMirror .ak-editor-panel__content > :not(style, .ProseMirror-widget, .ProseMirror-gapcursor) ~ [data-bodied-rule-node-view]':
+			{
+				marginTop: token('space.300'),
+			},
+		'.ProseMirror [data-node-type="bodied-rule"]::before, .ProseMirror [data-node-type="bodied-rule"]::after':
+			{
+				content: '""',
+				display: 'block',
+				backgroundColor: token('color.border'),
+				backgroundClip: 'content-box',
+				height: '2px',
+				width: '100%',
+				paddingTop: token('space.050'),
+				paddingBottom: token('space.050'),
+				// eslint-disable-next-line @atlaskit/design-system/use-tokens-shape
+				borderRadius: '1px',
+				cursor: 'pointer',
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-color]::before, .ProseMirror [data-node-type="bodied-rule"][data-color]::after':
+			{
+				...dividerColorStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-style="dashed"]::before, .ProseMirror [data-node-type="bodied-rule"][data-style="dashed"]::after':
+			{
+				...dividerDashedStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-style="dotted"]::before, .ProseMirror [data-node-type="bodied-rule"][data-style="dotted"]::after':
+			{
+				...dividerDottedStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-style="sketch"]::before, .ProseMirror [data-node-type="bodied-rule"][data-style="sketch"]::after':
+			{
+				...dividerSketchStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-style="fade"]::before, .ProseMirror [data-node-type="bodied-rule"][data-style="fade"]::after':
+			{
+				...dividerFadeStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-weight="1"]::before, .ProseMirror [data-node-type="bodied-rule"][data-weight="1"]::after':
+			{
+				...dividerThinStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-weight="3"]::before, .ProseMirror [data-node-type="bodied-rule"][data-weight="3"]::after':
+			{
+				...dividerThickStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-style="dotted"][data-weight="1"]::before, .ProseMirror [data-node-type="bodied-rule"][data-style="dotted"][data-weight="1"]::after':
+			{
+				...dividerThinDottedStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-style="dotted"][data-weight="3"]::before, .ProseMirror [data-node-type="bodied-rule"][data-style="dotted"][data-weight="3"]::after':
+			{
+				...dividerThickDottedStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-style="sketch"][data-weight="1"]::before, .ProseMirror [data-node-type="bodied-rule"][data-style="sketch"][data-weight="1"]::after':
+			{
+				...dividerThinSketchStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][data-style="sketch"][data-weight="3"]::before, .ProseMirror [data-node-type="bodied-rule"][data-style="sketch"][data-weight="3"]::after':
+			{
+				...dividerThickSketchStyles,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"].ak-editor-selected-node': {
+			backgroundColor: token('color.background.selected'),
+			boxShadow: `0 0 0 ${token('space.025')} ${token('color.background.selected')}`,
+			borderRadius: token('radius.small'),
+		},
+		'.ProseMirror [data-node-type="bodied-rule"].ak-editor-selected-node.danger': {
+			backgroundColor: token('color.background.danger'),
+			boxShadow: `0 0 0 ${token('space.025')} ${token('color.background.danger')}`,
+		},
+		'.ProseMirror [data-node-type="bodied-rule"]': {
+			display: 'grid',
+			gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+			alignItems: 'center',
+			columnGap: token('space.100'),
+		},
+		'.ProseMirror [data-node-type="bodied-rule"][data-alignment="start"]': {
+			gridTemplateColumns: 'auto minmax(0, 1fr)',
+		},
+		'.ProseMirror [data-node-type="bodied-rule"][data-alignment="end"]': {
+			gridTemplateColumns: 'minmax(0, 1fr) auto',
+		},
+		'.ProseMirror [data-node-type="bodied-rule"][data-alignment="start"]::before, .ProseMirror [data-node-type="bodied-rule"][data-alignment="end"]::after':
+			{
+				display: 'none',
+			},
+		'.ProseMirror [data-node-type="bodied-rule"] > [data-bodied-rule-content]': {
+			minWidth: token('space.100'),
+			overflowWrap: 'anywhere',
+			textAlign: 'center',
+		},
+		'.ProseMirror [data-bodied-rule-label]': {
+			display: 'grid',
+			alignItems: 'baseline',
+			minWidth: token('space.100'),
+			overflowWrap: 'anywhere',
+			textAlign: 'center',
+		},
+		'.ProseMirror [data-bodied-rule-label] > [data-bodied-rule-content], .ProseMirror [data-bodied-rule-label] > [data-bodied-rule-placeholder]':
+			{
+				gridArea: '1 / 1',
+			},
+		'.ProseMirror [data-bodied-rule-label] > [data-bodied-rule-content]': {
+			minWidth: 0,
+		},
+		'.ProseMirror [data-bodied-rule-placeholder]': {
+			display: 'none',
+			whiteSpace: 'nowrap',
+			pointerEvents: 'none',
+			userSelect: 'none',
+			color: token('color.text.subtlest'),
+		},
+		'.ProseMirror-focused [data-bodied-rule-placeholder-visible]:not(:has([data-type-ahead-query])) [data-bodied-rule-placeholder]':
+			{
+				display: 'block',
+			},
+		'.ProseMirror-focused [data-bodied-rule-placeholder-visible]:not(:has([data-type-ahead-query])) [data-bodied-rule-content]':
+			{
+				textAlign: 'start',
+			},
+		'.ProseMirror [data-node-type="bodied-rule"] [data-bodied-rule-content] > :is(p, h1, h2, h3, h4, h5, h6)':
+			{
+				marginTop: 0,
+				marginBottom: 0,
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]': {
+			marginTop: token('space.300'),
+			marginBottom: token('space.300'),
+		},
+		'.ProseMirror > [data-node-type="bodied-rule"][contenteditable="false"]:first-child': {
+			marginTop: 0,
+		},
+		// Render empty dividers as one continuous line unless their label is being edited.
+		// The typeahead owns focus and query text while open, so the label must stay expanded.
+		// With M2 disabled, empty labels always stay collapsed.
+		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br:only-child)), .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) > [data-node-type="bodied-rule"]':
+			{
+				position: 'relative',
+				gridTemplateColumns: 'minmax(0, 1fr)',
+				columnGap: 0,
+				'&::before': {
+					display: 'block',
+				},
+			},
+		// Collapse the empty label without removing the content DOM ProseMirror needs for selection and typing.
+		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br:only-child)) > [data-bodied-rule-content], .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) [data-bodied-rule-label]':
+			{
+				position: 'absolute',
+				insetInlineStart: '50%',
+				width: 0,
+				minWidth: 0,
+				overflow: 'hidden',
+			},
+		// Keep an empty editable label clickable without extending into the divider's margins.
+		'.ProseMirror [data-bodied-rule-node-view][data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) [data-bodied-rule-label]':
+			{
+				insetInlineStart: `calc(50% - ${token('space.150')})`,
+				insetBlockStart: 0,
+				width: token('space.300'),
+				height: '100%',
+				cursor: 'text',
+			},
+		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br:only-child))::after, .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) > [data-node-type="bodied-rule"]::after':
+			{
+				display: 'none',
+			},
+		'.ProseMirror [data-node-type="bodied-rule"].ak-editor-selected-node.danger::before, .ProseMirror [data-node-type="bodied-rule"].ak-editor-selected-node.danger::after, .ProseMirror [data-bodied-rule-node-view].ak-editor-selected-node.danger > [data-node-type="bodied-rule"]::before, .ProseMirror [data-bodied-rule-node-view].ak-editor-selected-node.danger > [data-node-type="bodied-rule"]::after':
+			{
+				backgroundColor: token('color.border.danger'),
+			},
+	},
+
 	ruleWithAttrsStyles: {
-		'.ProseMirror hr[data-color]': {
-			backgroundColor: 'var(--custom-palette-color)',
-		},
-		'.ProseMirror hr[data-style="dashed"]': {
-			maskImage: 'linear-gradient(to right, black 0, black 4px, transparent 4px, transparent 10px)',
-			maskRepeat: 'repeat-x',
-			maskSize: '10px 100%',
-		},
-		'.ProseMirror hr[data-style="dotted"]': {
-			maskImage: 'radial-gradient(circle at center, black 1px, transparent 1.1px)',
-			maskPosition: 'center',
-			maskRepeat: 'repeat-x',
-			maskSize: '6px 2px',
-		},
-		'.ProseMirror hr[data-style="sketch"]': {
-			height: `calc(2px + ${token('space.050')} + ${token('space.050')})`,
-			maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 233 7'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' d='M0.00161171 1.0107C6.6387 1 9.94061 5.16958 16.6371 5.16958C23.3336 5.16958 26.5761 1.00913 33.2726 1.0107C39.3797 1.01213 42.4198 4.22998 48.5219 4.47643C55.9487 4.77638 59.8075 0.780687 67.2368 1.0107C73.6051 1.20786 76.8081 4.42122 83.1792 4.47643C89.815 4.53393 93.1788 1.06378 99.8147 1.0107C106.716 0.95549 110.244 4.6564 117.143 4.47643C123.248 4.31717 126.289 1.21517 132.393 1.0107C139.555 0.770735 143.25 4.64894 150.414 4.47643C156.784 4.32307 159.986 1.06591 166.357 1.0107C172.993 0.953195 176.356 4.47655 182.992 4.47643C189.628 4.47632 192.992 1.01007 199.628 1.01007C206.264 1.01007 209.627 4.47632 216.263 4.47643C222.899 4.47655 226.263 1.0107 232.899 1.0107'/%3E%3C/svg%3E")`,
-			maskPosition: 'center',
-			maskRepeat: 'repeat-x',
-			maskSize: '233px 7px',
-			paddingTop: 0,
-			paddingBottom: 0,
-		},
-		'.ProseMirror hr[data-style="fade"]': {
-			maskImage:
-				'linear-gradient(to right, transparent 0%, black 27.4%, black 74%, transparent 100%)',
-			maskRepeat: 'no-repeat',
-			maskSize: '100% 100%',
-		},
-		'.ProseMirror hr[data-weight="1"]': {
-			height: '1px',
-		},
-		'.ProseMirror hr[data-weight="3"]': {
-			height: '3px',
-		},
-		// dotted strokes
-		'.ProseMirror hr[data-style="dotted"][data-weight="1"]': {
-			maskImage: 'radial-gradient(circle at center, black 0.5px, transparent 0.6px)',
-			maskSize: '6px 1px',
-		},
-		'.ProseMirror hr[data-style="dotted"][data-weight="3"]': {
-			maskImage: 'radial-gradient(circle at center, black 1.5px, transparent 1.6px)',
-			maskSize: '6px 3px',
-		},
-		// sketch strokes
-		'.ProseMirror hr[data-style="sketch"][data-weight="1"]': {
-			height: `calc(1px + ${token('space.050')} + ${token('space.050')})`,
-			maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 233 7'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1' d='M0.00161171 1.0107C6.6387 1 9.94061 5.16958 16.6371 5.16958C23.3336 5.16958 26.5761 1.00913 33.2726 1.0107C39.3797 1.01213 42.4198 4.22998 48.5219 4.47643C55.9487 4.77638 59.8075 0.780687 67.2368 1.0107C73.6051 1.20786 76.8081 4.42122 83.1792 4.47643C89.815 4.53393 93.1788 1.06378 99.8147 1.0107C106.716 0.95549 110.244 4.6564 117.143 4.47643C123.248 4.31717 126.289 1.21517 132.393 1.0107C139.555 0.770735 143.25 4.64894 150.414 4.47643C156.784 4.32307 159.986 1.06591 166.357 1.0107C172.993 0.953195 176.356 4.47655 182.992 4.47643C189.628 4.47632 192.992 1.01007 199.628 1.01007C206.264 1.01007 209.627 4.47632 216.263 4.47643C222.899 4.47655 226.263 1.0107 232.899 1.0107'/%3E%3C/svg%3E")`,
-		},
-		'.ProseMirror hr[data-style="sketch"][data-weight="3"]': {
-			height: `calc(3px + ${token('space.050')} + ${token('space.050')})`,
-			maskImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1 233 8'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3' d='M0.00161171 1.0107C6.6387 1 9.94061 5.16958 16.6371 5.16958C23.3336 5.16958 26.5761 1.00913 33.2726 1.0107C39.3797 1.01213 42.4198 4.22998 48.5219 4.47643C55.9487 4.77638 59.8075 0.780687 67.2368 1.0107C73.6051 1.20786 76.8081 4.42122 83.1792 4.47643C89.815 4.53393 93.1788 1.06378 99.8147 1.0107C106.716 0.95549 110.244 4.6564 117.143 4.47643C123.248 4.31717 126.289 1.21517 132.393 1.0107C139.555 0.770735 143.25 4.64894 150.414 4.47643C156.784 4.32307 159.986 1.06591 166.357 1.0107C172.993 0.953195 176.356 4.47655 182.992 4.47643C189.628 4.47632 192.992 1.01007 199.628 1.01007C206.264 1.01007 209.627 4.47632 216.263 4.47643C222.899 4.47655 226.263 1.0107 232.899 1.0107'/%3E%3C/svg%3E")`,
-			maskSize: '233px 8px',
+		'.ProseMirror hr': {
+			...dividerStrokeStyles,
 		},
 	},
 	dateStyles: {
@@ -7093,7 +7320,6 @@ const editorContentStyles = cssMapScoped({
 				textAlign: 'left',
 				/* only apply this styling to codeblocks in default background headercells */
 				/* TODO this needs to be overhauled as it relies on unsafe selectors */
-				// platform_editor_native_anchor_with_dnd experiment is in tidying phase, so didn't consider the styles when it's off
 				'&:not(.danger)': {
 					'.code-block:not(.danger)': {
 						backgroundColor: token('elevation.surface.raised'),
@@ -8528,6 +8754,8 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.ruleStyles,
 				isExperimentEnabled('platform_editor_lovability_dividers') &&
 					editorContentStyles.selectedRuleStyles,
+				isExperimentEnabled('platform_editor_lovability_bodied_rule_support') &&
+					editorContentStyles.bodiedRuleStyles,
 				isExperimentEnabled('platform_editor_lovability_dividers_attributes') &&
 					editorContentStyles.ruleWithAttrsStyles,
 				isExperimentEnabled('platform_editor_numbered_headings') &&

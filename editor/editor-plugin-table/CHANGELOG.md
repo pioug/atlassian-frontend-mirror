@@ -1,5 +1,46 @@
 # @atlaskit/editor-plugin-table
 
+## 47.0.2
+
+### Patch Changes
+
+- [`d40074117ea1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d40074117ea1c) -
+  Remove the native anchor experiment while retaining the separate block control migration checks
+  and sticky table header observers.
+- Updated dependencies
+
+## 47.0.1
+
+### Patch Changes
+
+- [`4cbc8e47dca3e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4cbc8e47dca3e) -
+  Apply the sticky header column-span check across editor presets. Merged columns remain eligible
+  when the sticky header row experiment is enabled.
+- Updated dependencies
+
+## 47.0.0
+
+### Patch Changes
+
+- [`df570feee4d14`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/df570feee4d14) -
+  [ux] With `platform_editor_insert_row_above_header` enabled, adding a row above a table header
+  inserts a blank header row and moves the existing headings into the first body row.
+- Updated dependencies
+
+## 46.1.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.1.4
+
+### Patch Changes
+
+- [`6cc98ae4c3b92`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6cc98ae4c3b92) -
+  Use new ADS dropdown menu behind the `platform-dst-new-menu` feature gate.
+- Updated dependencies
+
 ## 46.1.3
 
 ### Patch Changes

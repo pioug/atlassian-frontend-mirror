@@ -1,5 +1,48 @@
 # @atlassian/navigation-system
 
+## 12.2.0
+
+### Minor Changes
+
+- [`f2c46ba637fe2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f2c46ba637fe2) -
+  Add ChatPanel entrance, exit and opening content motion using the shared panel tokens. Retain
+  conditional panels with ExitingPersistence, release their track on close, and preserve their
+  measured width through exit. Respect reduced motion, RTL and the existing panel motion gate;
+  exiting panels are inert.
+
+  Coordinate ChatPanel with navigation and the existing local panel while main content snaps once at
+  30% of entry and immediately on exit, preserving Main's scroll position. Keep the moving local
+  panel visible beyond Main's snapped boundary and above floating page controls. Inline chat and the
+  top navigation redraw together along their shared edge. Overlay chat slides over the page.
+
+  Add optional `isHidden` support for top-navigation buttons, with coordinated collapse and fade.
+  The button stays mounted and is inert while hidden. Its width and opacity transition together, and
+  its label clips without an ellipsis as the button narrows.
+
+  Expose the rendered Panel width for external controls when slot sizes are hoisted, and preserve
+  main content width when independently mounted panels replace one another. Restore the remaining
+  panel's rendered width when the panel in front closes.
+
+  The component changes are gated by `platform-dst-motion-uplift-panel`.
+
+  Preserve the configured sidenav width when its fit variable is unavailable, under
+  `platform-dst-chat-panel-layout`.
+
+  Compile coordinated chat keyframes and static layout variants with their owning Root and ChatPanel
+  components. Keep runtime CSS limited to responsive sizing inputs and the configurable container
+  threshold. Root receives the panel’s layout state and publishes its width to CSS.
+
+## 12.1.5
+
+### Patch Changes
+
+- [`49f3b6cfd7ec8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/49f3b6cfd7ec8) -
+  Remove platform_dst_button_chevron_sizing feature gate; chevron icons now always render at small
+  size.
+- [`9caeefc0898d8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9caeefc0898d8) -
+  Update package description to match Navigation system docs naming.
+- Updated dependencies
+
 ## 12.1.4
 
 ### Patch Changes

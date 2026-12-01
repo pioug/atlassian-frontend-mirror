@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 it.each(['compact', 'spacious', 'cozy', undefined] as const)(
-	'uses a 16px nested menu offset with spacing set to %s',
+	'uses a 14px nested menu offset with spacing set to %s',
 	(spacing) => {
 		passGate('platform-dst-new-menu');
 		render(<NestedMenu spacing={spacing} />);
@@ -36,7 +36,7 @@ it.each(['compact', 'spacious', 'cozy', undefined] as const)(
 			axis: 'inline',
 			edge: 'end',
 			align: 'start',
-			offset: { gap: 16, crossAxisShift: { value: 0 } },
+			offset: { gap: 14, crossAxisShift: { value: 0 } },
 		});
 	},
 );

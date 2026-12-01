@@ -3,7 +3,7 @@
 import { expect, test, viewports } from './fixtures';
 
 test.describe('TTVC: basic page (3 congruent sections)', () => {
-	const requiredFeatureFlags = ['platform_ufo_native_task_scheduling'];
+	const requiredFeatureFlags: string[] = [];
 	const featureFlagsCombos = [[...requiredFeatureFlags]];
 	for (const featureFlags of featureFlagsCombos) {
 		test.describe(`with feature flags ${featureFlags.join(', ')}`, () => {

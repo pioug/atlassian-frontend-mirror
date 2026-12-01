@@ -6,6 +6,7 @@ import { logException } from '@atlaskit/editor-common/monitoring/error';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { EDIT_AREA_ID } from '@atlaskit/editor-common/ui-toolbar';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
 import type { ToolbarKeyboardNavigationProviderConfig } from '@atlaskit/editor-toolbar/types';
 
 import type { ToolbarPlugin } from '../../toolbarPluginType';
@@ -61,7 +62,10 @@ export const getKeyboardNavigationConfig = (
 		},
 		handleEscape: (event: KeyboardEvent) => {
 			try {
-				const isDropdownOpen = !!document.querySelector('[data-toolbar-component="menu-section"]');
+				const isDropdownOpen = toolbarMenuElements.hasOpenDropdown(
+					editorView.dom.ownerDocument,
+					toolbarSelector,
+				);
 				if (isDropdownOpen) {
 					return;
 				}

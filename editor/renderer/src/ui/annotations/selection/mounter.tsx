@@ -24,8 +24,6 @@ import type {
 	InlineCommentSelectionComponentProps,
 } from '@atlaskit/editor-common/types/annotation';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { getRendererRangeInlineNodeNames } from '../../../actions/get-renderer-range-inline-node-names';
 import type { ApplyAnnotation } from '../../../actions/index';
@@ -34,10 +32,7 @@ import {
 	useAnnotationManagerDispatch,
 	useAnnotationManagerState,
 } from '../contexts/AnnotationManagerContext';
-import {
-	useAnnotationRangeDispatch,
-	useAnnotationRangeState,
-} from '../contexts/AnnotationRangeContext';
+import { useAnnotationRangeDispatch } from '../contexts/AnnotationRangeContext';
 import { updateWindowSelectionAroundDraft } from '../draft/dom';
 import type { Position } from '../types';
 
@@ -76,7 +71,6 @@ export const SelectionInlineCommentMounter: React.MemoExoticComponent<
 		setSelectionDraftTarget,
 		setDraftIntentSource,
 	} = useAnnotationRangeDispatch();
-	const { selectionDraftDocumentPosition } = useAnnotationRangeState();
 
 	const actions = useContext(ActionsContext);
 	const { isDrafting, draftId } = useAnnotationManagerState();
@@ -95,22 +89,13 @@ export const SelectionInlineCommentMounter: React.MemoExoticComponent<
 
 	const onCreateCallback = useCallback(
 		(annotationId: string) => {
-			// Use documentPosition directly when gate is on — selectionDraftDocumentPosition may be stale
-			// (from a previous selection) causing the comment to anchor to the wrong text (COMMENTS-6594).
-			const positionToAnnotate = expValEquals(
-				'confluence_inline_comments_fix_stale_selection',
-				'isEnabled',
-				true,
-			)
-				? documentPosition
-				: selectionDraftDocumentPosition || documentPosition;
-
-			if (!positionToAnnotate || !applyAnnotation) {
+			// Use the current position because the draft position can belong to an earlier selection.
+			if (!documentPosition || !applyAnnotation) {
 				return false;
 			}
 
 			// Evaluate position validity when the user commits the position to be annotated
-			const isCreateAllowedOnPosition = actions.isValidAnnotationPosition(positionToAnnotate);
+			const isCreateAllowedOnPosition = actions.isValidAnnotationPosition(documentPosition);
 
 			if (!isCreateAllowedOnPosition) {
 				return false;
@@ -133,16 +118,9 @@ export const SelectionInlineCommentMounter: React.MemoExoticComponent<
 				}).fire(FabricChannel.editor);
 			}
 
-			return applyAnnotation(positionToAnnotate, annotation);
+			return applyAnnotation(documentPosition, annotation);
 		},
-		[
-			actions,
-			documentPosition,
-			selectionDraftDocumentPosition,
-			applyAnnotation,
-			createAnalyticsEvent,
-			inlineNodeTypes,
-		],
+		[actions, documentPosition, applyAnnotation, createAnalyticsEvent, inlineNodeTypes],
 	);
 
 	const createIndexCallback = useCallback((): AnnotationByMatches | false => {
@@ -197,9 +175,7 @@ export const SelectionInlineCommentMounter: React.MemoExoticComponent<
 			}
 
 			// Clear any stale draft position before promoting the new one (COMMENTS-6594).
-			if (expValEquals('confluence_inline_comments_fix_stale_selection', 'isEnabled', true)) {
-				clearSelectionDraft();
-			}
+			clearSelectionDraft();
 			promoteSelectionToDraft(documentPosition);
 
 			if (createAnalyticsEvent) {
@@ -227,31 +203,15 @@ export const SelectionInlineCommentMounter: React.MemoExoticComponent<
 				});
 			}
 
-			// Use documentPosition directly when either:
-			// - platform_editor_comments_api_manager is on (existing behaviour), OR
-			// - COMMENTS-6594 experiment is on (fix: avoids stale closure value)
-			// eslint-disable-next-line @atlaskit/platform/no-preconditioning
-			const positionToAnnotate =
-				fg('platform_editor_comments_api_manager') ||
-				expValEquals('confluence_inline_comments_fix_stale_selection', 'isEnabled', true)
-					? documentPosition
-					: selectionDraftDocumentPosition || documentPosition;
-
-			if (!positionToAnnotate || !applyAnnotation || !options.annotationId) {
-				if (!positionToAnnotate) {
-					reportFailure('annotation-position-missing');
-				} else if (!applyAnnotation) {
-					reportFailure('apply-annotation-missing');
-				} else {
-					reportFailure('annotation-id-missing');
-				}
+			if (!applyAnnotation || !options.annotationId) {
+				reportFailure(!applyAnnotation ? 'apply-annotation-missing' : 'annotation-id-missing');
 				if (createAnalyticsEvent) {
 					createAnalyticsEvent({
 						action: ACTION.CREATE_NOT_ALLOWED,
 						actionSubject: ACTION_SUBJECT.ANNOTATION,
 						actionSubjectId: ACTION_SUBJECT_ID.INLINE_COMMENT,
 						attributes: {
-							positionToAnnotate,
+							positionToAnnotate: documentPosition,
 							applyAnnotationMissing: !applyAnnotation,
 							annotationId: options.annotationId,
 						},
@@ -266,7 +226,7 @@ export const SelectionInlineCommentMounter: React.MemoExoticComponent<
 				annotationType: AnnotationTypes.INLINE_COMMENT,
 			};
 
-			const result = applyAnnotation(positionToAnnotate, annotation);
+			const result = applyAnnotation(documentPosition, annotation);
 			if (!result) {
 				reportFailure('apply-annotation-failed');
 			}
@@ -282,7 +242,6 @@ export const SelectionInlineCommentMounter: React.MemoExoticComponent<
 			inlineNodeTypes,
 			promoteSelectionToDraft,
 			clearSelectionDraft,
-			selectionDraftDocumentPosition,
 		],
 	);
 

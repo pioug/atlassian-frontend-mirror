@@ -1,5 +1,13 @@
 # @atlaskit/avatar-group
 
+## 14.4.16
+
+### Patch Changes
+
+- [`b5466fdc0a603`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b5466fdc0a603) -
+  Clean up the `platform-dst-avatar-group-overflow-exit` feature gate. Every overflow trigger path
+  now completes its exit animation so removed avatars are released when the group shrinks.
+
 ## 14.4.15
 
 ### Patch Changes

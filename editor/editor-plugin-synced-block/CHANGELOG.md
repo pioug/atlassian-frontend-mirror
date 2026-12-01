@@ -1,5 +1,35 @@
 # @atlaskit/editor-plugin-synced-block
 
+## 33.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 33.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 32.0.17
+
+### Patch Changes
+
+- Updated dependencies
+
+## 32.0.16
+
+### Patch Changes
+
+- Updated dependencies
+
+## 32.0.15
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 32.0.14
 
 ### Patch Changes

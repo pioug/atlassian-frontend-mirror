@@ -2770,6 +2770,7 @@ test('onInputChange() function prop to be called on blur', async () => {
 	render(
 		<Select
 			{...BASIC_PROPS}
+			menuIsOpen
 			onBlur={jest.fn()}
 			onInputChange={onInputChangeSpy}
 			onMenuClose={jest.fn()}
@@ -2787,6 +2788,7 @@ test('onMenuClose() function prop to be called on blur', async () => {
 	render(
 		<Select
 			{...BASIC_PROPS}
+			menuIsOpen
 			onBlur={jest.fn()}
 			onInputChange={jest.fn()}
 			onMenuClose={onMenuCloseSpy}
@@ -2796,6 +2798,32 @@ test('onMenuClose() function prop to be called on blur', async () => {
 	const user = userEvent.setup();
 	await user.tab();
 	expect(onMenuCloseSpy).toHaveBeenCalledTimes(1);
+});
+
+test('blurring a closed menu does not call onMenuClose again', async () => {
+	const onBlur = jest.fn();
+	const onInputChange = jest.fn();
+	const onMenuClose = jest.fn();
+	render(
+		<Select
+			{...BASIC_PROPS}
+			menuIsOpen={false}
+			onBlur={onBlur}
+			onInputChange={onInputChange}
+			onMenuClose={onMenuClose}
+		/>,
+	);
+	screen.getByTestId(`${testId}-select--input`)!.focus();
+	const user = userEvent.setup();
+	await user.tab();
+
+	expect(onBlur).toHaveBeenCalledTimes(1);
+	expect(onInputChange).toHaveBeenCalledTimes(1);
+	expect(onInputChange).toHaveBeenCalledWith('', {
+		action: 'input-blur',
+		prevInputValue: '',
+	});
+	expect(onMenuClose).not.toHaveBeenCalled();
 });
 
 cases(

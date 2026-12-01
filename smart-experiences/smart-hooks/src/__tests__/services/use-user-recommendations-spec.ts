@@ -127,6 +127,30 @@ describe('useUserRecommendations hook', () => {
 		});
 	});
 
+	it('forwards agent options to the recommendations request', async () => {
+		const agentFilter = { checkRunnableBy: true };
+		const { result } = renderHook(() =>
+			useUserRecommendations({
+				...mockProps,
+				includeAgents: true,
+				agentFilter,
+				minimumAgents: 3,
+			}),
+		);
+
+		setUpInstrumentation(result);
+		act(() => result.current.triggerSearchFactory()(''));
+
+		expect(fetchUserRecommendationsMock.mock.calls[0][0]).toEqual(
+			expect.objectContaining({
+				includeAgents: true,
+				agentFilter,
+				minimumAgents: 3,
+			}),
+		);
+		await waitFor(() => expect(result.current.isLoading).toBe(false));
+	});
+
 	it('should return no recommendations and error if error downstream', async () => {
 		const expectedError = new Error('400 - Bad Request');
 		fetchUserRecommendationsMock.mockReturnValue(Promise.reject(expectedError));

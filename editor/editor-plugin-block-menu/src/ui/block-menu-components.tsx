@@ -30,12 +30,14 @@ import { messages as blockMenuMessages } from '@atlaskit/editor-common/messages/
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type {
 	BlockMenuPlugin,
 	BlockMenuPluginOptions,
 	RegisterBlockMenuComponent,
 } from '../blockMenuPluginType';
+import { isCopyLinkEnabled } from '../pm-plugins/utils/isCopyLinkEnabled';
 import {
 	buildChildrenMap,
 	getChildrenMapKey,
@@ -293,6 +295,7 @@ export const getBlockMenuComponents = ({
 					BLOCK_ACTIONS_COPY_LINK_TO_BLOCK_MENU_ITEM.key
 				],
 			},
+			isHidden: () => fg('platform-dst-new-menu') && !isCopyLinkEnabled(config),
 			component: () => <CopyLinkDropdownItem api={api} config={config} />,
 		},
 		{

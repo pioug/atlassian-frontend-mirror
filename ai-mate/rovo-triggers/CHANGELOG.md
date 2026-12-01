@@ -1,5 +1,31 @@
 # @atlaskit/rovo-triggers
 
+## 12.22.0
+
+### Minor Changes
+
+- [`e58aba520acc1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e58aba520acc1) -
+  Add an opt-in `placeholderAgent` to `chat-new`. Behind
+  `jira-admin-agent-open-ux-performance-iteration-2`, with an `agentId`, the listener sets a
+  placeholder agent from it, like `chat-open` does, so the header shows the agent's name and avatar
+  without waiting on the agent details. `chat-new` payloads without it are unchanged.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 12.21.0
+
+### Minor Changes
+
+- [`76d8debffee36`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/76d8debffee36) -
+  Add a dedicated JSM Request Resolver action key, payload types and lazy-loaded plan card with an
+  Update action, rendered only behind `jsm_rr_plan_card_in_chat_interface`. Selecting Update
+  confirms the tool through sendMessageConfirmedTools, then publishes a jsm-request-resolver-actions
+  event. The card also publishes the conversationId on mount for live messages. Add the
+  JsmRequestResolverActionsPayload trigger type and the jsmRequestResolverActionRenderer interaction
+  source. Keep Journey Builder unchanged.
+
 ## 12.20.0
 
 ### Minor Changes

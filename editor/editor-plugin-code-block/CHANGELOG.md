@@ -1,5 +1,37 @@
 # @atlaskit/editor-plugin-code-block
 
+## 37.0.2
+
+### Patch Changes
+
+- [`b615c4df5b4a9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b615c4df5b4a9) -
+  Fix compatibility with readonly language aliases in the shared Code language catalog.
+- Updated dependencies
+
+## 37.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.13
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 36.0.12
 
 ### Patch Changes

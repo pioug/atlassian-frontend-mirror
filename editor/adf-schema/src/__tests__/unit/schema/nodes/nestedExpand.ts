@@ -148,7 +148,12 @@ describe(`${packageName}/schema nestedExpand node`, () => {
 				schema,
 			);
 			expect(docFromHTML.toJSON()).toEqual(
-				doc(expand({ title: '' })(nestedExpandBuilder({ title: '' })(p('')))).toJSON(),
+				doc(
+					expand({ title: '' })(
+						nestedExpandBuilder({ title: '' })(p('')),
+						nestedExpandBuilder({ title: '' })(p('')),
+					),
+				).toJSON(),
 			);
 		});
 	});

@@ -25,6 +25,8 @@ export interface Props {
 	hideLineNumbers?: boolean;
 	language: SupportedLanguages;
 	localId?: string;
+	/** Document position of the code block's content, rendered for getPositionFromPoint. */
+	startPos?: number;
 	text: string;
 	wrap?: boolean;
 }
@@ -58,6 +60,7 @@ function CodeBlock(props: Props & WrappedComponentProps) {
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 			className={className}
 			localId={localId}
+			startPos={props.startPos}
 			setWrapLongLines={setWrapLongLines}
 			text={text}
 			wrapLongLines={wrapLongLines}

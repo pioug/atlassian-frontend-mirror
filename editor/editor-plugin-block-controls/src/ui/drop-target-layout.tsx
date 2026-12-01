@@ -16,7 +16,6 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { DropIndicator } from '@atlaskit/pragmatic-drag-and-drop-react-drop-indicator/box';
 import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
@@ -152,9 +151,7 @@ export const DropTargetLayout = (
 					gap={`-${DROP_TARGET_LAYOUT_DROP_ZONE_WIDTH}px`}
 				/>
 			) : (
-				(isActiveAnchor ||
-					expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-					isExperimentEnabled('platform_editor_block_control_migration')) && (
+				(isActiveAnchor || isExperimentEnabled('platform_editor_block_control_migration')) && (
 					<div
 						data-testid="block-ctrl-drop-hint"
 						css={[
@@ -277,9 +274,7 @@ export const DropTargetLayoutNativeAnchorSupport = (
 					gap={`-${DROP_TARGET_LAYOUT_DROP_ZONE_WIDTH}px`}
 				/>
 			) : (
-				(isActiveAnchor ||
-					expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-					isExperimentEnabled('platform_editor_block_control_migration')) && (
+				(isActiveAnchor || isExperimentEnabled('platform_editor_block_control_migration')) && (
 					<div
 						data-testid="block-ctrl-drop-hint"
 						css={[

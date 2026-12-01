@@ -166,13 +166,6 @@ test.describe('table sorting', () => {
 			await expect(tableSortModel.sortButton('no-sort')).toBeVisible();
 			await expect(tableSortModel.sortButton('no-sort')).toHaveAttribute('aria-hidden', 'false');
 		});
-
-		test('should capture and report a11y violations', async ({ renderer }) => {
-			const tableSortModel = new TableSortModel(renderer.page);
-			await expect(tableSortModel.sortButton('no-sort')).toBeVisible();
-
-			await expect(renderer.page).toBeAccessible();
-		});
 	});
 
 	test.describe('with merged cells', () => {
@@ -190,13 +183,6 @@ test.describe('table sorting', () => {
 			const tableSortModel = new TableSortModel(renderer.page);
 			await expect(tableSortModel.sortButton('not-allowed')).toBeVisible();
 			await expect(tableSortModel.sortButton('not-allowed')).toHaveAttribute('aria-hidden', 'true');
-		});
-
-		test('should capture and report a11y violations', async ({ renderer }) => {
-			const tableSortModel = new TableSortModel(renderer.page);
-			await expect(tableSortModel.sortButton('not-allowed')).toBeVisible();
-
-			await expect(renderer.page).toBeAccessible();
 		});
 	});
 

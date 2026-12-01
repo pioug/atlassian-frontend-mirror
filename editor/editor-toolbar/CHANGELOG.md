@@ -1,5 +1,39 @@
 # @atlaskit/editor-toolbar
 
+## 2.12.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 2.12.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 2.12.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 2.12.0
+
+### Minor Changes
+
+- [`6cc98ae4c3b92`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6cc98ae4c3b92) -
+  Migrate editor toolbar menu items and shortcut hints to ADS DropdownItem behind
+  `platform-dst-new-menu`. Export `toolbar-menu-elements` so editor plugins can detect open menus
+  and identify nested popup content, including custom popup wrappers.
+
+### Patch Changes
+
+- [`878fd0e167563`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/878fd0e167563) -
+  Behind `platform-dst-top-layer`, a color swatch no longer cancels Escape, so the menu around the
+  palette closes on it.
+- Updated dependencies
+
 ## 2.11.23
 
 ### Patch Changes

@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-quick-insert
 
+## 35.0.1
+
+### Patch Changes
+
+- [`4254245939021`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4254245939021) -
+  Fire element browser quick insert selected once per insert, and skip listing items for unranked
+  legacy selections, behind platform_editor_slash_command_analytics
+- Updated dependencies
+
+## 35.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 34.1.0
 
 ### Minor Changes

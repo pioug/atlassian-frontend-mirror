@@ -108,9 +108,15 @@ this, with no API change.
 - **Known gap:** when a new flag shows while the first flag exits, the group label and `id` can be
   on two hosts until the exit ends.
 - An Escape with focus in a flag goes to the dialog (a manual popover does not take Escape).
-- **Known gap:** Tab inside the dialog does not reach the flags yet. The dialog's focus wrap skips
-  every nested layer, and the flag host is a nested popover. A pointer press and screen readers
-  reach them.
+- Tab inside the dialog reaches the flags, after the last element of the dialog, and then wraps. The
+  focus wrap keeps an open nested layer in its Tab order unless the layer owns its focus, and a flag
+  host has no role (`get-focusables.tsx`). On the legacy path, the focus lock kept Tab out of the
+  flags.
+- **Known gap:** when a flag in a dialog goes with focus in it (for example after a press on
+  Dismiss), focus goes to `<body>`. On the legacy path, the modal's focus lock returned focus to the
+  last control in the modal. The next Tab or Shift+Tab goes back into the dialog (Chromium, Firefox
+  and WebKit); the control it lands on depends on the browser. There is no fix: a flag is often
+  shown by code, so it has no control to return focus to.
 - React events from the flags still follow the React tree (`FlagsProvider`), not the dialog.
 
 See `architecture/dialog.md` ("Dialog aware portal").

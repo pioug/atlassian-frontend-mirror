@@ -36,6 +36,7 @@ import { usePopoverId } from '@atlaskit/top-layer/use-popover-id';
 import { getPopupAxisSizes } from './internal/get-popup-axis-sizes';
 import { getTriggerRole } from './internal/get-trigger-role';
 import { PopupContentRenderer } from './internal/popup-content-renderer';
+import { PopupModalTopLayer } from './internal/popup-modal-top-layer';
 import { useRoleProps } from './internal/top-layer-bridge';
 import {
 	type ContentProps,
@@ -45,6 +46,7 @@ import {
 	type PopupProps,
 	type TriggerProps,
 } from './types';
+import { usePopupAppearance } from './use-appearance';
 
 // Top-layer positioning is handled by CSS Anchor Positioning, not inline styles.
 const EMPTY_STYLE: CSSProperties = {};
@@ -129,10 +131,11 @@ export const PopupTopLayer: FC<DialogPopupProps | PopupProps> = memo(function Po
 	// `isEnabled = true` default and silently enabled fitting for every popup
 	// that omitted the prop.
 	shouldFitViewport = false,
-	// top-layer: appearance is accepted but UNSAFE_modal-below-sm is not yet implemented.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	appearance: _appearance,
+	// top-layer: `UNSAFE_modal-below-sm` renders a modal `Dialog` below `sm`. See `PopupModalTopLayer`.
+	appearance: appearanceProp = 'default',
 }: DialogPopupProps | PopupProps) {
+	const { appearance } = usePopupAppearance({ appearance: appearanceProp });
+	const isModal = appearance === 'UNSAFE_modal-below-sm';
 	const onClose = providedOnClose ?? noop;
 	const triggerRef = useRef<HTMLElement | null>(null);
 	// Stable, so the trigger ref is not detached and attached again on every render.
@@ -173,7 +176,8 @@ export const PopupTopLayer: FC<DialogPopupProps | PopupProps> = memo(function Po
 		anchorRef: triggerRef,
 		popoverRef,
 		placement: topLayerPlacement,
-		isOpen,
+		// The modal is not anchored.
+		isOpen: isOpen && !isModal,
 		...getPopupAxisSizes({ shouldFitContainer, shouldFitViewport }),
 	});
 
@@ -205,7 +209,8 @@ export const PopupTopLayer: FC<DialogPopupProps | PopupProps> = memo(function Po
 	const isClosable = Boolean(providedOnClose);
 	const triggerRefs = useMemo(() => [triggerRef], []);
 	useManualLightDismiss({
-		isOpen: isOpen && isClosable,
+		// The modal `Dialog` asks on Escape and a backdrop press itself.
+		isOpen: isOpen && isClosable && !isModal,
 		popoverRef,
 		additionalInsideElementRefs: triggerRefs,
 		onClose: handleOnClose,
@@ -259,6 +264,64 @@ export const PopupTopLayer: FC<DialogPopupProps | PopupProps> = memo(function Po
 		'aria-haspopup': ariaAttributes['aria-haspopup'],
 	};
 
+	// One surface for both hosts: the `Popover`, or the modal `Dialog` below `sm`.
+	const surface = Container ? (
+		<Container
+			// No `id`: the `Popover` host has it, and the trigger's `aria-controls` points at
+			// the host. Passing it here too would put the same `id` on two elements.
+			style={EMPTY_STYLE}
+			data-placement={placement}
+			data-testid={testId}
+			tabIndex={-1}
+			xcss={xcss as PopupComponentProps['xcss']}
+			// Forwarded because several in-tree containers key their own
+			// `overflow: auto` branch off it.
+			shouldFitViewport={shouldFitViewport}
+		>
+			<MotionPresenceBoundary>
+				<PopupContentRenderer render={content} contentProps={contentProps} />
+			</MotionPresenceBoundary>
+		</Container>
+	) : (
+		// `PopoverSurface` owns `overflow: auto` and the `box-shadow` on the
+		// same element, so it is the scroll container. The wrapper exists only
+		// to carry the consumer's `xcss`: `PopoverSurface` exposes no
+		// `className` or `xcss` by design, so `xcss` lands on a CHILD of the
+		// surface. `width` works there; surface-level declarations apply one
+		// level in. Same shape as `compositional/popup-content-top-layer.tsx`.
+		<PopoverSurface>
+			<div
+				css={styles.xcssWrapper}
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
+				className={xcss}
+				data-testid={testId}
+			>
+				<MotionPresenceBoundary>
+					<PopupContentRenderer render={content} contentProps={contentProps} />
+				</MotionPresenceBoundary>
+			</div>
+		</PopoverSurface>
+	);
+
+	// The trigger stays the first child, so it does not remount when the viewport crosses `sm`.
+	if (isModal) {
+		return (
+			<Fragment>
+				{trigger(triggerProps)}
+				<PopupModalTopLayer
+					id={resolvedPopoverId}
+					isOpen={isOpen}
+					label={label}
+					titleId={titleId}
+					onClose={providedOnClose}
+					testId={testId}
+				>
+					{surface}
+				</PopupModalTopLayer>
+			</Fragment>
+		);
+	}
+
 	return (
 		<Fragment>
 			{trigger(triggerProps)}
@@ -275,43 +338,7 @@ export const PopupTopLayer: FC<DialogPopupProps | PopupProps> = memo(function Po
 				placement={topLayerPlacement}
 				testId={testId && `${testId}--container`}
 			>
-				{Container ? (
-					<Container
-						// No `id`: the `Popover` host has it, and the trigger's `aria-controls` points at
-						// the host. Passing it here too would put the same `id` on two elements.
-						style={EMPTY_STYLE}
-						data-placement={placement}
-						data-testid={testId}
-						tabIndex={-1}
-						xcss={xcss as PopupComponentProps['xcss']}
-						// Forwarded because several in-tree containers key their own
-						// `overflow: auto` branch off it.
-						shouldFitViewport={shouldFitViewport}
-					>
-						<MotionPresenceBoundary>
-							<PopupContentRenderer render={content} contentProps={contentProps} />
-						</MotionPresenceBoundary>
-					</Container>
-				) : (
-					// `PopoverSurface` owns `overflow: auto` and the `box-shadow` on the
-					// same element, so it is the scroll container. The wrapper exists only
-					// to carry the consumer's `xcss`: `PopoverSurface` exposes no
-					// `className` or `xcss` by design, so `xcss` lands on a CHILD of the
-					// surface. `width` works there; surface-level declarations apply one
-					// level in. Same shape as `compositional/popup-content-top-layer.tsx`.
-					<PopoverSurface>
-						<div
-							css={styles.xcssWrapper}
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
-							className={xcss}
-							data-testid={testId}
-						>
-							<MotionPresenceBoundary>
-								<PopupContentRenderer render={content} contentProps={contentProps} />
-							</MotionPresenceBoundary>
-						</div>
-					</PopoverSurface>
-				)}
+				{surface}
 			</Popover>
 		</Fragment>
 	);

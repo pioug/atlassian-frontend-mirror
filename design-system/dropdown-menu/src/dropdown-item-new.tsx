@@ -16,6 +16,7 @@ import {
 import { cssMap, cx, jsx } from '@atlaskit/css';
 import CheckMarkIcon from '@atlaskit/icon/core/check-mark';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -28,6 +29,9 @@ import { getAriaKeyShortcuts } from './internal/utils/get-aria-keyshortcuts';
 import type { NewDropdownItemProps } from './types';
 
 const styles = cssMap({
+	focusedLink: {
+		'&:focus': { textDecoration: 'none' },
+	},
 	root: {
 		display: 'flex',
 		flexDirection: 'row',
@@ -204,6 +208,7 @@ const NewDropdownItem: MemoExoticComponent<
 				hasNestedMenu: hasNestedMenuProp,
 				shortcut,
 				appearance,
+				shouldHideSelectionIndicator,
 				href,
 				onClick,
 				onBlur,
@@ -281,7 +286,7 @@ const NewDropdownItem: MemoExoticComponent<
 						</span>
 					)}
 					{isSelected &&
-						role === 'menuitem' &&
+						!shouldHideSelectionIndicator &&
 						!hasNestedMenu &&
 						!isDropdownTrigger &&
 						!ariaHasPopup && (
@@ -306,7 +311,12 @@ const NewDropdownItem: MemoExoticComponent<
 						onFocus={onFocus}
 						onMouseEnter={onMouseEnter}
 						onMouseLeave={onMouseLeave}
-						xcss={cx(styles.root, isSelected && styles.selected, isDanger && styles.danger)}
+						xcss={cx(
+							styles.root,
+							fg('ads_prevent_underline_for_anchor') && styles.focusedLink,
+							isSelected && styles.selected,
+							isDanger && styles.danger,
+						)}
 						testId={testId}
 						role={role}
 						id={id}

@@ -11,6 +11,7 @@ import AvatarGroup from '@atlaskit/avatar-group/avatar-group';
 import type { AvatarProps } from '@atlaskit/avatar-group/types';
 import Avatar from '@atlaskit/avatar/avatar';
 import type { SizeType } from '@atlaskit/avatar/types';
+import PeopleGroupIcon from '@atlaskit/icon/core/people-group';
 import type { User } from '@atlaskit/linking-types/datasource';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
@@ -30,7 +31,7 @@ const styles = cssMap({
 		display: 'flex',
 		flexWrap: 'wrap',
 		alignItems: 'center',
-		gap: token('space.100'),
+		gap: token('space.050'),
 		minWidth: '0px',
 	},
 	avatarWrapperStyles: {
@@ -47,6 +48,32 @@ const labelWrapperStyles = css({
 	overflow: 'hidden',
 });
 
+// Native span so the pill shrink-wraps. Box + display:flex stretches to the cell
+// width, which hides the chip outline (object-view uses inline-flex for the same reason).
+const lozengeChipStyles = css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	boxSizing: 'border-box',
+	minWidth: '0px',
+	maxWidth: '100%',
+	height: token('space.300'),
+	gap: token('space.050'),
+	paddingInline: token('space.050'),
+	color: token('color.text'),
+	backgroundColor: token('elevation.surface'),
+	borderWidth: token('border.width'),
+	borderStyle: 'solid',
+	borderColor: token('color.border'),
+	borderRadius: token('radius.medium'),
+	font: token('font.body'),
+});
+
+const lozengeAvatarWrapperStyles = css({
+	display: 'flex',
+	alignItems: 'center',
+	flexShrink: 0,
+});
+
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- To migrate as part of go/ui-styling-standard
 const AvatarGroupWrapperStyles = styled.div({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
@@ -60,7 +87,17 @@ export interface UserProps extends User {
 	avatarSize?: SizeType;
 	children?: React.ReactElement;
 	testId?: string;
+	type?: 'user' | 'group' | 'team';
 }
+
+const isGroupIdentity = (user?: UserProps): boolean => {
+	if (user?.type === 'group') {
+		return true;
+	}
+
+	const identityHint = user?.displayName ?? '';
+	return identityHint.startsWith('ari:') && identityHint.includes(':identity::group/');
+};
 
 const getMaxUserCount = (_userCount: number, availableWidth: number) => {
 	if (availableWidth <= 28) {
@@ -78,7 +115,13 @@ const getMaxUserCount = (_userCount: number, availableWidth: number) => {
 
 export const USER_TYPE_TEST_ID = 'link-datasource-render-type--user';
 
-const UserChip = ({ user }: { user?: UserProps }): JSX.Element => {
+const UserChip = ({
+	asLozenge = false,
+	user,
+}: {
+	asLozenge?: boolean;
+	user?: UserProps;
+}): JSX.Element => {
 	const {
 		avatarSource,
 		avatarSize = 'small',
@@ -87,32 +130,58 @@ const UserChip = ({ user }: { user?: UserProps }): JSX.Element => {
 		children,
 	} = user || {};
 
+	const usePeopleGroupIcon = asLozenge && isGroupIdentity(user);
+	const chipAvatarSize = asLozenge ? 'xxsmall' : avatarSize || 'small';
+	const chipIcon = usePeopleGroupIcon ? (
+		<PeopleGroupIcon color="currentColor" label="" testId={`${testId}--group-icon`} />
+	) : (
+		<Avatar
+			appearance="circle"
+			size={chipAvatarSize}
+			src={avatarSource}
+			testId={`${testId}--avatar`}
+		/>
+	);
+	const chipLabel = (
+		<span css={labelWrapperStyles}>
+			{children || displayName || (
+				<FormattedMessage {...userTypeMessages.userDefaultdisplayNameValue} />
+			)}
+		</span>
+	);
+
+	if (asLozenge) {
+		return (
+			<span css={lozengeChipStyles} data-testid={testId} data-lozenge="true">
+				<span css={lozengeAvatarWrapperStyles}>{chipIcon}</span>
+				{chipLabel}
+			</span>
+		);
+	}
+
 	return (
 		<Box xcss={styles.userWrapperStyles} testId={testId}>
-			<Box xcss={styles.avatarWrapperStyles}>
-				<Avatar
-					appearance="circle"
-					size={avatarSize || 'small'}
-					src={avatarSource}
-					testId={`${testId}--avatar`}
-				/>
-			</Box>
-			<span css={labelWrapperStyles}>
-				{children || displayName || (
-					<FormattedMessage {...userTypeMessages.userDefaultdisplayNameValue} />
-				)}
-			</span>
+			<Box xcss={styles.avatarWrapperStyles}>{chipIcon}</Box>
+			{chipLabel}
 		</Box>
 	);
 };
 
-const UserType = ({ users }: { users: UserProps[] }): JSX.Element => {
+const UserType = ({
+	showNamedChips: expandPeopleChips = false,
+	users,
+}: {
+	showNamedChips?: boolean;
+	users: UserProps[];
+}): JSX.Element => {
 	const [width, setWidth] = useState<number | null>(null);
-	const showNamedChips = users.length === 1 || fg('assets_tempeh_lol_people_user');
+	const asLozenge = fg('assets_tempeh_lol_people_user') && expandPeopleChips;
+	// Single non-People values stay avatar + name. People columns render pill lozenges.
+	const showNamedChips = users.length === 1 || asLozenge;
 
 	if (showNamedChips && users.length > 0) {
 		if (users.length === 1) {
-			return <UserChip user={users[0] || {}} />;
+			return <UserChip asLozenge={asLozenge} user={users[0] || {}} />;
 		}
 
 		return (
@@ -120,6 +189,7 @@ const UserType = ({ users }: { users: UserProps[] }): JSX.Element => {
 				{users.map((user, index) => (
 					<UserChip
 						key={user?.atlassianUserId || user?.displayName || index}
+						asLozenge={asLozenge}
 						user={{
 							...user,
 							testId: `${USER_TYPE_TEST_ID}-${index}`,

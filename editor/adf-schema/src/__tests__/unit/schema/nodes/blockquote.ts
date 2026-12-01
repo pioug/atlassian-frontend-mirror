@@ -5,6 +5,7 @@ import {
 	doc,
 	p,
 	blockquote,
+	h2,
 	ol,
 	ul,
 	code_block,
@@ -84,7 +85,7 @@ describe(`${packageName}/schema blockquote node`, () => {
 
 	it('should not be possible to have heading inside blockquote', () => {
 		const docFromHTML = fromHTML('<blockquote><h2>text</h2></blockquote>', schema);
-		expect(docFromHTML.toJSON()).toEqual(doc(blockquote(p('text'))).toJSON());
+		expect(docFromHTML.toJSON()).toEqual(doc(blockquote(p()), h2('text')).toJSON());
 	});
 
 	it('should be possible to have paragraph inside blockquote', () => {

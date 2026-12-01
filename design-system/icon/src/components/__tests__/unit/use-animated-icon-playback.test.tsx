@@ -51,10 +51,10 @@ const setup = <P extends string>(
 ) => {
 	const ref = createRef<AnimatedIconRef>();
 	const result: { current: P | undefined } = { current: undefined };
-	const lastPhase: { current: P | undefined } = { current: undefined };
+	const lastMotionPhase: { current: P | undefined } = { current: undefined };
 
 	const Harness = () => {
-		[result.current, lastPhase.current] = useAnimatedIconPlayback(ref, timeline, options);
+		[result.current, lastMotionPhase.current] = useAnimatedIconPlayback(ref, timeline, options);
 		return null;
 	};
 	const tree = (value: MotionValue) => (
@@ -67,7 +67,7 @@ const setup = <P extends string>(
 	return {
 		ref,
 		result,
-		lastPhase,
+		lastMotionPhase,
 		rerender: (value: MotionValue) => view.rerender(tree(value)),
 		unmount: view.unmount,
 	};
@@ -282,28 +282,28 @@ describe('useAnimatedIconPlayback', () => {
 			expect(reset).toHaveBeenCalledTimes(1);
 		});
 
-		it('remembers the interrupted phase as lastPhase until the next motion starts', () => {
+		it('remembers the interrupted phase as lastMotionPhase until the next motion starts', () => {
 			const reset = jest.fn();
-			const { result, lastPhase, rerender, ref } = setup(MULTI, { isActive: true, reset });
-			expect(lastPhase.current).toBe('shade');
+			const { result, lastMotionPhase, rerender, ref } = setup(MULTI, { isActive: true, reset });
+			expect(lastMotionPhase.current).toBe('shade');
 
 			advance(750);
 			rerender({ isActive: false, reset });
 			expect(result.current).toBeUndefined();
-			expect(lastPhase.current).toBe('hold');
+			expect(lastMotionPhase.current).toBe('hold');
 
 			act(() => ref.current?.reanimate());
-			expect(lastPhase.current).toBe('shade');
+			expect(lastMotionPhase.current).toBe('shade');
 		});
 
-		it('reports the final phase as lastPhase after a completed motion', () => {
-			const { result, lastPhase, ref } = setup(MULTI);
-			expect(lastPhase.current).toBeUndefined();
+		it('reports the final phase as lastMotionPhase after a completed motion', () => {
+			const { result, lastMotionPhase, ref } = setup(MULTI);
+			expect(lastMotionPhase.current).toBeUndefined();
 
 			act(() => ref.current?.reanimate());
 			advance(MULTI_TOTAL);
 			expect(result.current).toBeUndefined();
-			expect(lastPhase.current).toBe('redraw');
+			expect(lastMotionPhase.current).toBe('redraw');
 		});
 
 		it('clears the timer on unmount mid-timeline', () => {
@@ -318,8 +318,8 @@ describe('useAnimatedIconPlayback', () => {
 		});
 	});
 
-	describe('nonInterruptible', () => {
-		const options = { nonInterruptible: true };
+	describe('interruptible: false', () => {
+		const options = { interruptible: false };
 
 		it('plays the whole timeline after the trigger goes inactive, then calls reset once', () => {
 			const reset = jest.fn();
@@ -394,6 +394,365 @@ describe('useAnimatedIconPlayback', () => {
 			expect(result.current).toBeUndefined();
 			expect(jest.getTimerCount()).toBe(0);
 			expect(reset).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe('tracks', () => {
+		const TRACKS = {
+			ring: [
+				{ phase: 'out', durationMs: 300 },
+				{ phase: 'reset', durationMs: 100 },
+			],
+			star: [{ phase: 'small', durationMs: 200 }],
+		} as const;
+
+		const setupTracks = (initial?: MotionValue) => {
+			const ref = createRef<AnimatedIconRef>();
+			const result: { current: { ring?: string; star?: string } } = { current: {} };
+			const Harness = () => {
+				[result.current] = useAnimatedIconPlayback(ref, TRACKS);
+				return null;
+			};
+			const view = render(
+				<AnimatedIconContext.Provider value={toContextValue(initial)}>
+					<Harness />
+				</AnimatedIconContext.Provider>,
+			);
+			return { ref, result, unmount: view.unmount };
+		};
+
+		it('starts every track together from one ref and runs each independently', () => {
+			const { result, ref } = setupTracks();
+			expect(result.current).toEqual({ ring: undefined, star: undefined });
+
+			act(() => ref.current?.reanimate());
+			expect(result.current).toEqual({ ring: 'out', star: 'small' });
+
+			advance(200);
+			expect(result.current).toEqual({ ring: 'out', star: undefined });
+
+			advance(100);
+			expect(result.current).toEqual({ ring: 'reset', star: undefined });
+
+			advance(100);
+			expect(result.current).toEqual({ ring: undefined, star: undefined });
+			expect(jest.getTimerCount()).toBe(0);
+		});
+
+		it('ignores reanimate() while any track is still playing', () => {
+			const { result, ref } = setupTracks();
+
+			act(() => ref.current?.reanimate());
+			advance(250);
+			act(() => ref.current?.reanimate());
+			expect(jest.getTimerCount()).toBe(1);
+
+			advance(150);
+			expect(result.current).toEqual({ ring: undefined, star: undefined });
+		});
+
+		it('tells the trigger it is done once, when the slowest track ends', () => {
+			const reset = jest.fn();
+			setupTracks({ isActive: true, reset });
+
+			advance(399);
+			expect(reset).not.toHaveBeenCalled();
+
+			advance(1);
+			expect(reset).toHaveBeenCalledTimes(1);
+		});
+
+		it('cancels every track when the trigger goes inactive', () => {
+			const reset = jest.fn();
+			const ref = createRef<AnimatedIconRef>();
+			const result: { current: { ring?: string; star?: string } } = { current: {} };
+			const Harness = () => {
+				[result.current] = useAnimatedIconPlayback(ref, TRACKS);
+				return null;
+			};
+			const tree = (value: MotionValue) => (
+				<AnimatedIconContext.Provider value={toContextValue(value)}>
+					<Harness />
+				</AnimatedIconContext.Provider>
+			);
+			const view = render(tree({ isActive: true, reset }));
+			advance(50);
+			expect(result.current).toEqual({ ring: 'out', star: 'small' });
+
+			view.rerender(tree({ isActive: false, reset }));
+			expect(result.current).toEqual({ ring: undefined, star: undefined });
+			expect(jest.getTimerCount()).toBe(0);
+		});
+
+		it('applies steps that change at the same instant on different tracks in one render', () => {
+			const SYNCED = {
+				a: [
+					{ phase: 'a1', durationMs: 100 },
+					{ phase: 'a2', durationMs: 100 },
+				],
+				b: [
+					{ phase: 'b1', durationMs: 100 },
+					{ phase: 'b2', durationMs: 100 },
+				],
+			} as const;
+			const ref = createRef<AnimatedIconRef>();
+			const seen: Array<{ a?: string; b?: string }> = [];
+			const Harness = () => {
+				const [phases] = useAnimatedIconPlayback(ref, SYNCED);
+				seen.push({ a: phases.a, b: phases.b });
+				return null;
+			};
+			render(<Harness />);
+
+			act(() => ref.current?.reanimate());
+			advance(100);
+
+			// Never a render where one track has moved on and the other has not.
+			expect(seen.every(({ a, b }) => (a === undefined) === (b === undefined))).toBe(true);
+			expect(seen.some(({ a, b }) => a === 'a1' && b === 'b2')).toBe(false);
+			expect(seen.some(({ a, b }) => a === 'a2' && b === 'b1')).toBe(false);
+			expect(seen[seen.length - 1]).toEqual({ a: 'a2', b: 'b2' });
+		});
+
+		it('clears every timer on unmount', () => {
+			const { ref, unmount } = setupTracks();
+			act(() => ref.current?.reanimate());
+			expect(jest.getTimerCount()).toBe(1);
+
+			unmount();
+			expect(jest.getTimerCount()).toBe(0);
+		});
+	});
+
+	describe('exit', () => {
+		const MOTION = {
+			a: [
+				{ phase: 'a0', durationMs: 100 },
+				{ phase: 'a100', durationMs: 200 },
+			],
+			b: [
+				{ phase: 'b0', durationMs: 150 },
+				{ phase: 'b150', durationMs: 150 },
+			],
+		} as const;
+		const EXIT = {
+			a: [
+				{ phase: 'exit-out', durationMs: 50 },
+				{ phase: 'exit-in', durationMs: 50 },
+			],
+			b: [
+				{ phase: 'exit-out', durationMs: 50 },
+				{ phase: 'exit-in', durationMs: 50 },
+			],
+		} as const;
+
+		type Seen = { phases: { a?: string; b?: string }; last: { a?: string; b?: string } };
+
+		const setupExit = (initial?: MotionValue) => {
+			const ref = createRef<AnimatedIconRef>();
+			const seen: Seen = { phases: {}, last: {} };
+			const Harness = () => {
+				const [phases, last] = useAnimatedIconPlayback(ref, MOTION, { exit: EXIT });
+				seen.phases = phases;
+				seen.last = last;
+				return null;
+			};
+			const tree = (value: MotionValue) => (
+				<AnimatedIconContext.Provider value={toContextValue(value)}>
+					<Harness />
+				</AnimatedIconContext.Provider>
+			);
+			const view = render(tree(initial));
+			return {
+				ref,
+				seen,
+				rerender: (value: MotionValue) => view.rerender(tree(value)),
+				unmount: view.unmount,
+			};
+		};
+
+		it('plays the exit instead of snapping to rest when the trigger goes inactive mid-motion', () => {
+			const reset = jest.fn();
+			const { seen, rerender } = setupExit({ isActive: true, reset });
+			advance(50);
+			expect(seen.phases).toEqual({ a: 'a0', b: 'b0' });
+
+			rerender({ isActive: false, reset });
+			expect(seen.phases).toEqual({ a: 'exit-out', b: 'exit-out' });
+			// The motion phase each track was in is still available while the exit plays.
+			expect(seen.last).toEqual({ a: 'a0', b: 'b0' });
+
+			advance(50);
+			expect(seen.phases).toEqual({ a: 'exit-in', b: 'exit-in' });
+			expect(seen.last).toEqual({ a: 'a0', b: 'b0' });
+
+			advance(50);
+			expect(seen.phases).toEqual({});
+			expect(seen.last).toEqual({ a: 'a0', b: 'b0' });
+			expect(jest.getTimerCount()).toBe(0);
+			expect(reset).not.toHaveBeenCalled();
+		});
+
+		it('lets a track that is already on its last step skip the exit', () => {
+			const reset = jest.fn();
+			const { seen, rerender } = setupExit({ isActive: true, reset });
+			// Both tracks are on their last step: a100 and b150.
+			advance(150);
+			expect(seen.phases).toEqual({ a: 'a100', b: 'b150' });
+
+			rerender({ isActive: false, reset });
+			// Nothing left to undo on either track: straight to idle, no exit.
+			expect(seen.phases).toEqual({});
+			expect(jest.getTimerCount()).toBe(0);
+		});
+
+		it('skips the exit only for the tracks that are on their last step', () => {
+			const MIXED = {
+				a: [
+					{ phase: 'a0', durationMs: 100 },
+					{ phase: 'a100', durationMs: 200 },
+				],
+				b: [
+					{ phase: 'b0', durationMs: 100 },
+					{ phase: 'b100', durationMs: 100 },
+					{ phase: 'b200', durationMs: 100 },
+				],
+			} as const;
+			const MIXED_EXIT = {
+				a: [{ phase: 'exit', durationMs: 50 }],
+				b: [{ phase: 'exit', durationMs: 50 }],
+			} as const;
+			const reset = jest.fn();
+			const seen: { phases: { a?: string; b?: string } } = { phases: {} };
+			const Harness = () => {
+				[seen.phases] = useAnimatedIconPlayback(createRef<AnimatedIconRef>(), MIXED, {
+					exit: MIXED_EXIT,
+				});
+				return null;
+			};
+			const tree = (value: MotionValue) => (
+				<AnimatedIconContext.Provider value={toContextValue(value)}>
+					<Harness />
+				</AnimatedIconContext.Provider>
+			);
+			const view = render(tree({ isActive: true, reset }));
+			advance(150);
+			expect(seen.phases).toEqual({ a: 'a100', b: 'b100' });
+
+			view.rerender(tree({ isActive: false, reset }));
+			expect(seen.phases).toEqual({ b: 'exit' });
+		});
+
+		it('does not play the exit once the motion has completed', () => {
+			const reset = jest.fn();
+			const { seen, rerender } = setupExit({ isActive: true, reset });
+			advance(300);
+			expect(seen.phases).toEqual({});
+			expect(reset).toHaveBeenCalledTimes(1);
+
+			rerender({ isActive: false, reset });
+			expect(seen.phases).toEqual({});
+			expect(jest.getTimerCount()).toBe(0);
+		});
+
+		it('tells a trigger that arrives during the exit it is done once the exit ends', () => {
+			const reset = jest.fn();
+			const { seen, rerender } = setupExit({ isActive: true, reset });
+			advance(50);
+			rerender({ isActive: false, reset });
+			expect(seen.phases).toEqual({ a: 'exit-out', b: 'exit-out' });
+
+			// The pointer comes back while the exit is playing: the exit is not restarted or cut short.
+			rerender({ isActive: true, reset });
+			advance(50);
+			expect(seen.phases).toEqual({ a: 'exit-in', b: 'exit-in' });
+			expect(reset).not.toHaveBeenCalled();
+
+			advance(50);
+			expect(seen.phases).toEqual({});
+			expect(reset).toHaveBeenCalledTimes(1);
+		});
+
+		it('clears the exit timer on unmount', () => {
+			const reset = jest.fn();
+			const { rerender, unmount } = setupExit({ isActive: true, reset });
+			advance(50);
+			rerender({ isActive: false, reset });
+			expect(jest.getTimerCount()).toBe(1);
+
+			unmount();
+			expect(jest.getTimerCount()).toBe(0);
+		});
+	});
+
+	describe('interruptible: { untilMs }', () => {
+		const setupUntil = (initial: MotionValue) => {
+			const ref = createRef<AnimatedIconRef>();
+			const seen: { phase?: string } = {};
+			const Harness = () => {
+				[seen.phase] = useAnimatedIconPlayback(ref, MULTI, { interruptible: { untilMs: 700 } });
+				return null;
+			};
+			const tree = (value: MotionValue) => (
+				<AnimatedIconContext.Provider value={toContextValue(value)}>
+					<Harness />
+				</AnimatedIconContext.Provider>
+			);
+			const view = render(tree(initial));
+			return {
+				seen,
+				rerender: (value: MotionValue) => view.rerender(tree(value)),
+				unmount: view.unmount,
+			};
+		};
+
+		it('cancels as usual while the motion is before the limit', () => {
+			const reset = jest.fn();
+			const { seen, rerender } = setupUntil({ isActive: true, reset });
+			advance(400);
+			expect(seen.phase).toBe('shade');
+
+			rerender({ isActive: false, reset });
+			expect(seen.phase).toBeUndefined();
+			expect(jest.getTimerCount()).toBe(0);
+		});
+
+		it('lets the motion play out once it is past the limit', () => {
+			const reset = jest.fn();
+			const { seen, rerender } = setupUntil({ isActive: true, reset });
+			advance(750);
+			expect(seen.phase).toBe('hold');
+
+			rerender({ isActive: false, reset });
+			expect(seen.phase).toBe('hold');
+
+			advance(MULTI_TOTAL - 750);
+			expect(seen.phase).toBeUndefined();
+		});
+
+		it('does not restart when it is triggered again while the rest plays out, and tells the new trigger at the end', () => {
+			const reset = jest.fn();
+			const { seen, rerender } = setupUntil({ isActive: true, reset });
+			advance(750);
+			rerender({ isActive: false, reset });
+
+			rerender({ isActive: true, reset });
+			expect(seen.phase).toBe('hold');
+			expect(jest.getTimerCount()).toBe(1);
+
+			advance(MULTI_TOTAL - 750);
+			expect(seen.phase).toBeUndefined();
+			expect(reset).toHaveBeenCalledTimes(1);
+		});
+
+		it('clears the timer on unmount', () => {
+			const reset = jest.fn();
+			const { unmount, rerender } = setupUntil({ isActive: true, reset });
+			advance(750);
+			rerender({ isActive: false, reset });
+
+			unmount();
+			expect(jest.getTimerCount()).toBe(0);
 		});
 	});
 });

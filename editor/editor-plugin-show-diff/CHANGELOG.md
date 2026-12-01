@@ -1,5 +1,37 @@
 # @atlaskit/editor-plugin-show-diff
 
+## 35.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 34.0.16
+
+### Patch Changes
+
+- [`6595c1de8850e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6595c1de8850e) -
+  Retire platform_editor_ai_suggested_edits_smart_diff as false and keep Step diff rendering for
+  suggestions.
+
+## 34.0.15
+
+### Patch Changes
+
+- Updated dependencies
+
+## 34.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 34.0.13
 
 ### Patch Changes

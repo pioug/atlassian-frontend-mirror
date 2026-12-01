@@ -1,5 +1,27 @@
 # @atlaskit/ufo-interaction-ignore
 
+## 8.6.0
+
+### Minor Changes
+
+- [`dd715c8fe0e9b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dd715c8fe0e9b) -
+  Calculate Total Spinner Time from the full duration of UFO holds classified as visual behind
+  platform_ufo_loading_state_tst, with optional spinner diagnostics. Holds extending beyond the
+  interaction window count in full. Holds default to visual unless the caller opts out.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 8.5.4
+
+### Patch Changes
+
+- [`21687eb0a8472`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/21687eb0a8472) -
+  Remove the platform_ufo_native_task_scheduling feature gate; segment completion and idle callbacks
+  now always use native browser scheduling. Remove the `scheduler` and `@types/scheduler`
+  dependencies for React 19 compatibility.
+
 ## 8.5.3
 
 ### Patch Changes

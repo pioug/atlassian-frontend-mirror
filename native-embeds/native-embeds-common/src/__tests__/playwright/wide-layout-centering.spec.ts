@@ -1,6 +1,6 @@
 import { expect, test } from '@af/integration-testing';
 
-import { nativeEmbedAlignmentStyles } from '../../entry-points/native-embed-styles';
+import { nativeEmbedAlignmentCss } from '../../entry-points/native-embed-styles';
 
 const PAGE_WIDTH = 1714;
 const COLUMN_WIDTH = 760;
@@ -75,7 +75,7 @@ for (const { layout, width, placeholder } of [
 	}) => {
 		await page.setViewportSize({ width: PAGE_WIDTH, height: 800 });
 		await page.setContent(renderPage([{ id: 'embed', layout, width, placeholder }]));
-		await page.addStyleTag({ content: nativeEmbedAlignmentStyles.styles });
+		await page.addStyleTag({ content: nativeEmbedAlignmentCss });
 
 		const expectedWidth = Math.min(width, PAGE_WIDTH);
 		await expect(page.locator('#embed')).toHaveCSS('width', `${expectedWidth}px`);
@@ -94,7 +94,7 @@ test('renderer keeps the previous double centring when the killswitch removes th
 	await page.setContent(
 		renderPage([{ id: 'embed', layout: 'wide', width: 1200, wideLayoutCentering: false }]),
 	);
-	await page.addStyleTag({ content: nativeEmbedAlignmentStyles.styles });
+	await page.addStyleTag({ content: nativeEmbedAlignmentCss });
 
 	await expect(page.locator('#embed')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, -600, 0)');
 	const box = await page.locator('#embed').boundingBox();

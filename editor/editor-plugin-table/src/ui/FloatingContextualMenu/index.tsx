@@ -28,6 +28,7 @@ import {
 	contextualMenuTriggerSize,
 	tablePopupMenuFitHeight,
 } from '../consts';
+import type { CellMenuTrigger } from '../FloatingContextualButton';
 import { CellMenuPopup } from './CellMenuPopup';
 // Ignored via go/ees005
 // eslint-disable-next-line import/no-named-as-default
@@ -45,6 +46,7 @@ interface Props {
 	isCommentEditor?: boolean;
 	isDragMenuOpen?: boolean;
 	isOpen: boolean;
+	menuTrigger?: CellMenuTrigger;
 	mountPoint?: HTMLElement;
 	pluginConfig?: PluginConfig;
 	scrollableElement?: HTMLElement;
@@ -53,6 +55,7 @@ interface Props {
 const FloatingContextualMenu: {
 	({
 		mountPoint,
+		menuTrigger,
 		boundariesElement,
 		scrollableElement,
 		editorView,
@@ -69,6 +72,7 @@ const FloatingContextualMenu: {
 	displayName: string;
 } = ({
 	mountPoint,
+	menuTrigger,
 	boundariesElement,
 	scrollableElement,
 	editorView,
@@ -90,17 +94,17 @@ const FloatingContextualMenu: {
 		: isOpen;
 
 	if (!editorView) {
-		return null;
+		return menuTrigger?.trigger() ?? null;
 	}
 
 	// TargetCellPosition could be outdated: https://product-fabric.atlassian.net/browse/ED-8129
 	const { targetCellPosition } = getPluginState(editorView.state);
 	if (
-		!isCellMenuOpen ||
+		(!menuTrigger && !isCellMenuOpen) ||
 		!targetCellPosition ||
 		editorView.state.doc.nodeSize <= targetCellPosition
 	) {
-		return null;
+		return menuTrigger?.trigger() ?? null;
 	}
 
 	const { selection } = editorView.state;
@@ -111,20 +115,22 @@ const FloatingContextualMenu: {
 		: findCellRectClosestToPos(selection.$from);
 
 	if (!selectionRect) {
-		return null;
+		return menuTrigger?.trigger() ?? null;
 	}
 	const domAtPos = editorView.domAtPos.bind(editorView);
 	const targetCellRef = findDomRefAtPos(targetCellPosition, domAtPos);
 	if (!targetCellRef) {
-		return null;
+		return menuTrigger?.trigger() ?? null;
 	}
 
 	const parentSticky =
 		targetCellRef.parentElement && targetCellRef.parentElement.className.indexOf('sticky') > -1;
 
+	const zIndex = parentSticky ? akEditorFloatingDialogZIndex : akEditorFloatingOverlapPanelZIndex;
+
 	if (expValEquals('platform_editor_table_menu_updates', 'isEnabled', true)) {
 		if (!(targetCellRef instanceof HTMLElement)) {
-			return null;
+			return menuTrigger?.trigger() ?? null;
 		}
 
 		return (
@@ -135,9 +141,43 @@ const FloatingContextualMenu: {
 				mountPoint={mountPoint}
 				scrollableElement={scrollableElement}
 				target={targetCellRef}
-				zIndex={parentSticky ? akEditorFloatingDialogZIndex : akEditorFloatingOverlapPanelZIndex}
+				menuTrigger={menuTrigger}
+				isOpen={Boolean(isCellMenuOpen)}
+				zIndex={zIndex}
 			/>
 		);
+	}
+
+	const menu = (
+		<ContextualMenu
+			menuTrigger={menuTrigger}
+			zIndex={zIndex}
+			editorView={editorView}
+			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
+			offset={[contextualMenuTriggerSize / 2, -contextualMenuTriggerSize]}
+			isOpen={isOpen}
+			targetCellPosition={targetCellPosition}
+			allowColumnSorting={pluginConfig && pluginConfig.allowColumnSorting}
+			// Ignored via go/ees005
+			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+			allowMergeCells={pluginConfig!.allowMergeCells}
+			// Ignored via go/ees005
+			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+			allowBackgroundColor={pluginConfig!.allowBackgroundColor}
+			selectionRect={selectionRect}
+			mountPoint={mountPoint}
+			boundariesElement={boundariesElement}
+			editorAnalyticsAPI={editorAnalyticsAPI}
+			getEditorContainerWidth={getEditorContainerWidth}
+			getEditorFeatureFlags={getEditorFeatureFlags}
+			isCellMenuOpenByKeyboard={isCellMenuOpenByKeyboard}
+			isCommentEditor={isCommentEditor}
+			api={api}
+			isDragMenuOpen={isDragMenuOpen}
+		/>
+	);
+	if (menuTrigger) {
+		return menu;
 	}
 
 	return (
@@ -154,39 +194,14 @@ const FloatingContextualMenu: {
 			fitWidth={contextualMenuDropdownWidthDnD}
 			// z-index value below is to ensure that this menu is above other floating menu
 			// in table, but below floating dialogs like typeaheads, pickers, etc.
-			zIndex={parentSticky ? akEditorFloatingDialogZIndex : akEditorFloatingOverlapPanelZIndex}
+			zIndex={zIndex}
 			forcePlacement={true}
 			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 			offset={[-7, 0]}
 			stick={true}
 		>
 			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
-			<div css={tablePopupStyles()}>
-				<ContextualMenu
-					editorView={editorView}
-					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-					offset={[contextualMenuTriggerSize / 2, -contextualMenuTriggerSize]}
-					isOpen={isOpen}
-					targetCellPosition={targetCellPosition}
-					allowColumnSorting={pluginConfig && pluginConfig.allowColumnSorting}
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					allowMergeCells={pluginConfig!.allowMergeCells}
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					allowBackgroundColor={pluginConfig!.allowBackgroundColor}
-					selectionRect={selectionRect}
-					mountPoint={mountPoint}
-					boundariesElement={boundariesElement}
-					editorAnalyticsAPI={editorAnalyticsAPI}
-					getEditorContainerWidth={getEditorContainerWidth}
-					getEditorFeatureFlags={getEditorFeatureFlags}
-					isCellMenuOpenByKeyboard={isCellMenuOpenByKeyboard}
-					isCommentEditor={isCommentEditor}
-					api={api}
-					isDragMenuOpen={isDragMenuOpen}
-				/>
-			</div>
+			<div css={tablePopupStyles()}>{menu}</div>
 		</Popup>
 	);
 };

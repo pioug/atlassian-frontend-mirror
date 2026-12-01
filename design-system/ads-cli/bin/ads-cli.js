@@ -19,8 +19,8 @@ const isDev = fs.existsSync(path.join(__dirname, '..', 'tsconfig.json'));
 
 if (isDev) {
 	// `@atlassian/ts-loader` registers `tsx` require hooks so the TypeScript source
-	// (including `.tsx` files and cross-package imports) can be `require`d directly
-	// without a pre-build step.
+	// invocation helper can load. The shared index registers the same cached hook
+	// and runs codegen for data commands when a required catalog file is missing.
 	require('@atlassian/ts-loader');
 }
 
@@ -35,7 +35,7 @@ const invocation = resolveInvocation({
 	publishedInvocation: 'npx @atlaskit/ads-cli',
 });
 
-require(path.join('..', isDev ? 'src/cli' : 'dist/cjs/cli'))
+require(isDev ? '..' : path.join('..', 'dist/cjs/cli'))
 	.run(process.argv.slice(2), undefined, { invocation })
 	.then((exitCode) => {
 		// Set the eventual exit code without forcing the process to stop. A forced `process.exit()` can

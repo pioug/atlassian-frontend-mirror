@@ -18,6 +18,14 @@ const iconStyle = xcss({
 	display: 'inline-flex',
 });
 
+const LEGACY_SYNTAX_HELP_URL =
+	'https://confluence.atlassian.com/display/SERVICEDESKCLOUD/Advanced+searching';
+const JIRA_CLOUD_SYNTAX_HELP_URL =
+	'https://support.atlassian.com/jira-software-cloud/docs/use-advanced-search-with-jira-query-language-jql/';
+
+const getSyntaxHelpUrl = (): string =>
+	fg('jira_link_fixes_fe_work_items_help') ? JIRA_CLOUD_SYNTAX_HELP_URL : LEGACY_SYNTAX_HELP_URL;
+
 type Props = {
 	describedby?: string;
 	isDisabled?: boolean;
@@ -31,6 +39,7 @@ export const BaseSyntaxHelp = ({
 	label,
 	onClick,
 }: Props): React.JSX.Element => {
+	const syntaxHelpUrl = getSyntaxHelpUrl();
 	return fg('platform-component-visual-refresh') ? (
 		<LinkIconButton
 			aria-describedby={describedby}
@@ -40,7 +49,7 @@ export const BaseSyntaxHelp = ({
 			spacing="compact"
 			onClick={onClick}
 			target="blank"
-			href="https://confluence.atlassian.com/display/SERVICEDESKCLOUD/Advanced+searching"
+			href={syntaxHelpUrl}
 			icon={(iconProps) => <QuestionCircleIcon {...iconProps} color={token('color.icon.subtle')} />}
 		/>
 	) : (
@@ -52,7 +61,7 @@ export const BaseSyntaxHelp = ({
 				appearance={'subtle'}
 				spacing={'none'}
 				target={'blank'}
-				href="https://confluence.atlassian.com/display/SERVICEDESKCLOUD/Advanced+searching"
+				href={syntaxHelpUrl}
 				iconBefore={
 					<Box xcss={iconStyle}>
 						<QuestionCircleIcon

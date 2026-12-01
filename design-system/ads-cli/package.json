@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/ads-cli",
-	"version": "1.0.14",
+	"version": "1.0.17",
 	"description": "An npx-runnable command-line tool to query Atlassian Design System (ADS) structured content — components, tokens, icons, and guidelines — from the terminal.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -17,7 +17,7 @@
 	"bin": "./bin/ads-cli.js",
 	"scripts": {
 		"start": "./bin/ads-cli.js",
-		"build:atlas": "run-ts scripts/atlas/build-atlas.tsx",
+		"build:atlas": "afm workspace @af/ads-ai-tooling codegen:mcp && run-ts scripts/atlas/build-atlas.tsx",
 		"package:atlas:darwin-amd64": "pkg --public --public-packages '*' --compress GZip --target node18-macos-x64 --output build/atlas/ads-darwin-amd64 build/atlas/ads-cli.js",
 		"package:atlas:darwin-arm64": "pkg --public --public-packages '*' --compress GZip --target node18-macos-arm64 --output build/atlas/ads-darwin-arm64 build/atlas/ads-cli.js",
 		"package:atlas:linux-amd64": "pkg --public --public-packages '*' --compress GZip --target node18-linux-x64 --output build/atlas/ads-linux-amd64 build/atlas/ads-cli.js",

@@ -1,5 +1,32 @@
 # @atlaskit/editor-plugin-text-color
 
+## 35.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 34.0.15
+
+### Patch Changes
+
+- [`9a6878806ebc3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9a6878806ebc3) -
+  The color accessibility check reads the other color mode's token values from the theme the product
+  has configured for that mode, behind the `platform_editor_contrast_check_theme_probe` experiment.
+- Updated dependencies
+
+## 34.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 34.0.13
 
 ### Patch Changes

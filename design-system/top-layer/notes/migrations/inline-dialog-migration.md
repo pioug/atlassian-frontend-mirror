@@ -45,6 +45,10 @@ parents cannot anchor). ARIA from `Popup.TriggerFunction` is applied to the trig
 `strategy` and `fallbackPlacements` are accepted for API compatibility but have no effect (anchor
 positioning replaces Popper).
 
+A `fallbackPlacements` list that names the other axis is lost, so on a narrow screen the dialog can
+stay on its side and cover its trigger. This is a known gap, accepted for now (2026-11-27). See
+"Known gaps" in [popup-migration.md](./popup-migration.md).
+
 ---
 
 ## Test coverage

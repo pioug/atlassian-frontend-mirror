@@ -252,6 +252,7 @@ events:
             [
               'ProviderOnAuthRequest',
               'loadDatasourceDetails',
+              'loadNestedDatasourceDetails',
               'onNextPage',
               'actionDiscovery',
               'actionExecution',

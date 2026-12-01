@@ -1,7 +1,6 @@
 import React, { type ComponentClass, type FunctionComponent } from 'react';
 
 import { type IconProps, type NewIconProps } from '@atlaskit/icon/types';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { type IconProp, type Spacing } from '../types';
@@ -55,9 +54,7 @@ const IconRenderer = ({
 	let iconProps: IconProps | NewIconProps = {
 		label: '',
 		color: 'currentColor',
-		size: fg('platform_dst_button_chevron_sizing')
-			? (iconName) => (iconName.startsWith('Chevron') ? 'small' : 'medium')
-			: undefined,
+		size: (iconName) => (iconName.startsWith('Chevron') ? 'small' : 'medium'),
 	};
 
 	// Only a render prop can use `motionOvershoot`, so an icon component doesn't get it

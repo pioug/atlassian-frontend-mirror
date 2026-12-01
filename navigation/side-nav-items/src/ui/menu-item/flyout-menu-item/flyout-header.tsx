@@ -7,6 +7,7 @@ import React, { useCallback, useContext, useEffect, useRef } from 'react';
 import { cssMap, jsx } from '@compiled/react';
 
 import Heading from '@atlaskit/heading/heading';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { token } from '@atlaskit/tokens';
 
@@ -104,7 +105,10 @@ export const FlyoutHeader = (props: FlyoutHeaderProps): JSX.Element => {
 			// reclaim focus after the user starts interacting with the flyout.
 			hasHandledInitialFocus.current = true;
 
-			const dialog = button.closest('[role="dialog"]');
+			// Below `sm`, the top-layer flyout is a modal `<dialog>`, which has no `role` attribute.
+			const dialog = button.closest(
+				fg('platform-dst-top-layer') ? 'dialog, [role="dialog"]' : '[role="dialog"]',
+			);
 			const activeElement = button.ownerDocument.activeElement;
 			const shouldPreserveCurrentFocus =
 				activeElement !== dialog &&

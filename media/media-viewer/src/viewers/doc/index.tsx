@@ -3,7 +3,6 @@ import React from 'react';
 import type { MediaClient } from '@atlaskit/media-client/media-client';
 import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
 import type { FileState } from '@atlaskit/media-state/file-state';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { Outcome } from '../../domain/outcome';
 import { ZoomLevel } from '../../domain/zoomLevel';
@@ -57,9 +56,7 @@ export class DocViewer extends BaseViewer<string, Props, State> {
 		this.setState({
 			content: Outcome.successful(item.id),
 		});
-		if (fg('download_event_for_jira_attachments')) {
-			this.onMediaDisplayed();
-		}
+		this.onMediaDisplayed();
 	}
 
 	protected release(): void {

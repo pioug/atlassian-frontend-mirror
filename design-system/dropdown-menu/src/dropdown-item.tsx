@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback } from 'react';
+import React, { forwardRef, useCallback, useContext } from 'react';
 
 import mergeRefs from '@atlaskit/ds-lib/merge-refs';
 import ButtonItem from '@atlaskit/menu/button-item';
@@ -7,6 +7,7 @@ import LinkItem from '@atlaskit/menu/link-item';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import NewDropdownItem from './dropdown-item-new';
+import { DropdownTriggerContext } from './internal/context/dropdown-trigger-context';
 import useRegisterItemWithFocusManager from './internal/hooks/use-register-item-with-focus-manager';
 import { type CustomItemHtmlProps, type DropdownItemProps } from './types';
 
@@ -36,6 +37,7 @@ export const DropdownItem: React.ForwardRefExoticComponent<
 			hasNestedMenu,
 			shortcut,
 			appearance,
+			shouldHideSelectionIndicator,
 			href,
 			onClick,
 			target,
@@ -54,7 +56,11 @@ export const DropdownItem: React.ForwardRefExoticComponent<
 		// Nested submenu triggers register with the focus manager inside DropdownMenu.
 		// Dialog triggers must register here so arrow navigation can reach them.
 		const isNestedTrigger = !!ariaHasPopup && ariaHasPopup !== 'dialog';
-		const itemRef = useRegisterItemWithFocusManager(isNestedTrigger);
+		const isDropdownTrigger = useContext(DropdownTriggerContext);
+		const itemRef = useRegisterItemWithFocusManager(
+			isNestedTrigger,
+			fg('platform-dst-new-menu') && isDropdownTrigger,
+		);
 
 		const handleItemClick = useCallback(
 			(event: React.MouseEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => {
@@ -84,6 +90,7 @@ export const DropdownItem: React.ForwardRefExoticComponent<
 					hasNestedMenu={hasNestedMenu}
 					shortcut={shortcut}
 					appearance={appearance}
+					shouldHideSelectionIndicator={shouldHideSelectionIndicator}
 					id={rest.id}
 					role={
 						role === 'menuitem' || role === 'menuitemcheckbox' || role === 'menuitemradio'

@@ -727,9 +727,6 @@ export const Reactions: React.MemoExoticComponent<
 		 * because the reactions re-rendered in a different layout, rather than losing it to the document body
 		 */
 		useEffect(() => {
-			if (!fg('platform_a11y_reactions_removal_focus')) {
-				return;
-			}
 			const activatedReaction = activatedReactionRef.current;
 			// Only the first update after an activation can be its result
 			activatedReactionRef.current = null;
@@ -805,9 +802,7 @@ export const Reactions: React.MemoExoticComponent<
 				rootElement={rootElement}
 				reaction={reaction}
 				emojiProvider={emojiProvider}
-				onClick={
-					fg('platform_a11y_reactions_removal_focus') ? handleTrackedReactionClick : onReactionClick
-				}
+				onClick={handleTrackedReactionClick}
 				onMouseEnter={handleReactionMouseEnter}
 				onFocused={handleReactionFocused}
 				flash={flash[reaction.emojiId]}
@@ -864,11 +859,7 @@ export const Reactions: React.MemoExoticComponent<
 									flash={flash}
 									particleEffectByEmoji={particleEffectByEmoji}
 									onSelection={handleOnSelection}
-									onReactionClick={
-										fg('platform_a11y_reactions_removal_focus')
-											? handleTrackedSummaryViewReactionClick
-											: handleSummaryViewReactionClick
-									}
+									onReactionClick={handleTrackedSummaryViewReactionClick}
 									onReactionFocused={handleReactionFocused}
 									onReactionMouseEnter={handleReactionMouseEnter}
 									placement={summaryViewPlacement}

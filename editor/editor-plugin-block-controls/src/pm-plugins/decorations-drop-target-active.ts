@@ -409,8 +409,7 @@ export const getActiveDropTargetDecorations = (
 	}
 
 	defaultActiveAnchorTracker.emit(
-		expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-			isExperimentEnabled('platform_editor_block_control_migration')
+		isExperimentEnabled('platform_editor_block_control_migration')
 			? api.core.actions.getAnchorIdForNode(
 					anchorEmitNodeWithPos.node,
 					anchorEmitNodeWithPos.pos,

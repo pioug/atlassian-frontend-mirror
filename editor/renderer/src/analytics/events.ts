@@ -276,6 +276,8 @@ type CollapsibleHeadingToggledAEP = AEP<
 	{
 		expanded: boolean;
 		headingLevel: 1 | 2 | 3 | 4 | 5 | 6;
+		mode: MODE.RENDERER;
+		platform: PLATFORM.WEB;
 	},
 	EVENT_TYPE.TRACK
 >;

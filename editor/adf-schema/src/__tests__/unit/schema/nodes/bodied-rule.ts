@@ -24,7 +24,12 @@ describe(`${packageName}/schema bodiedRule node`, () => {
 			content: '(paragraph | heading){1,1}',
 			marks: 'fontSize unsupportedMark unsupportedNodeAttribute',
 			group: 'block',
-			parseDOM: [{ tag: 'div[data-node-type="bodied-rule"]', getAttrs: expect.any(Function) }],
+			parseDOM: [
+				{
+					tag: 'div[data-node-type="bodied-rule"]',
+					getAttrs: expect.any(Function),
+				},
+			],
 			toDOM: expect.any(Function),
 		});
 	});
@@ -117,6 +122,41 @@ describe(`${packageName}/schema bodiedRule node`, () => {
 		expect(() =>
 			rootSchema.nodes.bodiedRule.createChecked({ localId: 'rule-id' }, paragraph),
 		).not.toThrow();
+	});
+
+	it('serializes to the correct HTML', () => {
+		const node = schema.nodes.bodiedRule.create(
+			{ localId: 'rule-id', color: '#FF0000', style: 'dashed', weight: 3 },
+			schema.nodes.paragraph.create({}, schema.text('Label')),
+		);
+		const html = toHTML(node, schema);
+		const parsedNode = fromHTML(html, schema).firstChild!;
+
+		const container = document.createElement('div');
+		container.innerHTML = html;
+		expect(container.querySelector('hr')).toBeNull();
+		expect(container.textContent).toBe('Label');
+
+		expect(html).toContain('data-bodied-rule-content');
+		expect(html).toContain('data-style="dashed"');
+		expect(html).toContain('data-weight="3"');
+		expect(html).toContain('--custom-palette-color: #FF0000');
+
+		expect(parsedNode.toJSON()).toEqual(node.toJSON());
+	});
+
+	it('pastes only the label into a schema without bodied-rule support', () => {
+		const destinationSchema = createSchema({ nodes: ['doc', 'paragraph', 'text', 'rule'] });
+		const node = schema.nodes.bodiedRule.create(
+			{ localId: 'abc', style: 'dashed', weight: 3 },
+			schema.nodes.paragraph.create({}, schema.text('Label')),
+		);
+		const pasted = fromHTML(toHTML(node, schema), destinationSchema);
+		const expected = destinationSchema.nodes.doc.create(
+			null,
+			destinationSchema.nodes.paragraph.create(null, destinationSchema.text('Label')),
+		);
+		expect(pasted.eq(expected)).toBe(true);
 	});
 
 	it('generates a localId when parsing HTML without it', () => {

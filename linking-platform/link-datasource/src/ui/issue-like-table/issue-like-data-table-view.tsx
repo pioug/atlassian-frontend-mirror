@@ -375,10 +375,13 @@ export const IssueLikeDataTableView = ({
 	testId,
 	onNextPage,
 	onLoadDatasourceDetails,
+	onLoadNestedDatasourceDetails,
 	items,
 	itemIds,
 	columns,
+	shouldIncludeColumnInPicker,
 	renderItem = renderType,
+	renderColumnHeader,
 	visibleColumnKeys,
 	onVisibleColumnKeysChange,
 	columnCustomSizes,
@@ -763,8 +766,10 @@ export const IssueLikeDataTableView = ({
 	const shouldEnableColumnSort =
 		!!onColumnSort && !onVisibleColumnKeysChange && !onColumnResize && !onWrappedColumnChange;
 
-	const orderedColumnsAreUpToDate = orderedColumns.length === columns.length;
-	const shouldDisplayColumnsInPicker = hasFullSchema && orderedColumnsAreUpToDate;
+	// Nested attributes arrive incrementally while the picker is open. Keep the existing rows mounted.
+	const shouldDisplayColumnsInPicker =
+		hasFullSchema &&
+		(Boolean(onLoadNestedDatasourceDetails) || orderedColumns.length === columns.length);
 
 	const view = (
 		<div
@@ -799,16 +804,28 @@ export const IssueLikeDataTableView = ({
 				>
 					<tr ref={tableHeaderRowRef}>
 						{headerColumns.map(({ key, content, width }, cellIndex) => {
-							let heading = (
+							const column =
+								renderColumnHeader &&
+								visibleSortedColumns.find((candidate) => candidate.key === key);
+							const renderedHeader = column
+								? renderColumnHeader?.({ column, columns, content })
+								: undefined;
+							const headerContent = renderedHeader?.content ?? content;
+							const headingContent = (
+								<span css={headerStyles} id={getFieldLabelById(key)}>
+									{headerContent}
+								</span>
+							);
+							let heading = renderedHeader?.suppressDefaultTooltip ? (
+								headingContent
+							) : (
 								<Tooltip
 									content={content}
 									tag="span"
 									position="bottom-start"
 									testId={'datasource-header-content'}
 								>
-									<span css={headerStyles} id={getFieldLabelById(key)}>
-										{content}
-									</span>
+									{headingContent}
 								</Tooltip>
 							);
 
@@ -868,6 +885,7 @@ export const IssueLikeDataTableView = ({
 
 								return (
 									<DraggableTableHeading
+										accessory={renderedHeader?.accessory}
 										tableId={tableId}
 										key={key}
 										id={key}
@@ -897,7 +915,14 @@ export const IssueLikeDataTableView = ({
 										// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 										style={getWidthCss({ shouldUseWidth, width })}
 									>
-										{heading}
+										{renderedHeader?.accessory ? (
+											<Inline alignBlock="center" space="space.050">
+												{heading}
+												{renderedHeader.accessory}
+											</Inline>
+										) : (
+											heading
+										)}
 									</TableHeading>
 								);
 							}
@@ -908,10 +933,12 @@ export const IssueLikeDataTableView = ({
 									<Inline alignBlock="center" alignInline="end" space="space.050">
 										<ColumnPicker
 											columns={shouldDisplayColumnsInPicker ? orderedColumns : []}
+											shouldIncludeColumn={shouldIncludeColumnInPicker}
 											selectedColumnKeys={shouldDisplayColumnsInPicker ? visibleColumnKeys : []}
 											onSelectedColumnKeysChange={onSelectedColumnKeysChange}
 											onOpen={handlePickerOpen}
 											isColumnReorderEnabled={isColumnReorderEnabled}
+											onExpandReference={onLoadNestedDatasourceDetails}
 										/>
 										<TableSettingsMenu wrapTextSetting={tableSettingsMenuProps.wrapTextSetting} />
 									</Inline>
@@ -920,10 +947,12 @@ export const IssueLikeDataTableView = ({
 								<ColumnPickerHeader>
 									<ColumnPicker
 										columns={shouldDisplayColumnsInPicker ? orderedColumns : []}
+										shouldIncludeColumn={shouldIncludeColumnInPicker}
 										selectedColumnKeys={shouldDisplayColumnsInPicker ? visibleColumnKeys : []}
 										onSelectedColumnKeysChange={onSelectedColumnKeysChange}
 										onOpen={handlePickerOpen}
 										isColumnReorderEnabled={isColumnReorderEnabled}
+										onExpandReference={onLoadNestedDatasourceDetails}
 									/>
 								</ColumnPickerHeader>
 							))}

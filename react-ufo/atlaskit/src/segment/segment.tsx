@@ -9,14 +9,11 @@ import React, {
 	useRef,
 } from 'react';
 
-import {
-	unstable_NormalPriority as NormalPriority,
-	unstable_scheduleCallback as scheduleCallback,
-} from 'scheduler';
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Preserves the existing UUID implementation.
 import { v4 as createUUID } from 'uuid';
 
+import type { HoldOptions } from '@atlaskit/interaction-context/hold-options';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import coinflip from '../coinflip';
@@ -157,11 +154,7 @@ const UFOSegment: {
 						}
 					};
 
-					if (fg('platform_ufo_native_task_scheduling')) {
-						scheduleNormalPriorityTask(onComplete);
-					} else {
-						scheduleCallback(NormalPriority, onComplete);
-					}
+					scheduleNormalPriorityTask(onComplete);
 				}
 			}
 		}
@@ -170,13 +163,18 @@ const UFOSegment: {
 			this: EnhancedUFOInteractionContextType,
 			labelStack: LabelStack,
 			name: string,
+			options?: HoldOptions,
 		) {
 			if (interactionId.current != null) {
 				if (parentContext) {
-					return parentContext._internalHold(labelStack, name);
+					return fg('platform_ufo_loading_state_tst')
+						? parentContext._internalHold(labelStack, name, options)
+						: parentContext._internalHold(labelStack, name);
 				} else {
 					const capturedInteractionId = interactionId.current;
-					const disposeHold = addHold(interactionId.current, labelStack, name, false);
+					const disposeHold = fg('platform_ufo_loading_state_tst')
+						? addHold(interactionId.current, labelStack, name, false, undefined, options)
+						: addHold(interactionId.current, labelStack, name, false);
 					return () => {
 						if (capturedInteractionId === interactionId.current) {
 							disposeHold();
@@ -218,8 +216,14 @@ const UFOSegment: {
 		return {
 			labelStack,
 			segmentIdMap: segmentIdMap,
-			hold(this: EnhancedUFOInteractionContextType, name: string | undefined = 'unknown') {
-				return this._internalHold(this.labelStack, name);
+			hold(
+				this: EnhancedUFOInteractionContextType,
+				name: string | undefined = 'unknown',
+				options?: HoldOptions,
+			) {
+				return fg('platform_ufo_loading_state_tst')
+					? this._internalHold(this.labelStack, name, options)
+					: this._internalHold(this.labelStack, name);
 			},
 			addHoldByID(
 				this: EnhancedUFOInteractionContextType,

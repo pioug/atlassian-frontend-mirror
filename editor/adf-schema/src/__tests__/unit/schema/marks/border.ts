@@ -33,7 +33,7 @@ describe(`${packageName}/schema border mark`, () => {
 		const node = schema.nodes.media.create({}, [], [schema.marks.border.create(testAttr)]);
 		const html = toHTML(node, schema);
 		expect(html).toContain(
-			`data-mark-type="border" data-color="#172B4D" data-size="1" style="--custom-palette-color: var(--ds-text, #172B4D)"`,
+			`data-mark-type="border" data-color="#172B4D" data-size="1" style="--custom-palette-color: var(--ds-text, #172B4D);"`,
 		);
 	});
 
@@ -56,7 +56,7 @@ describe(`${packageName}/schema border mark`, () => {
 		const borderNode = Node.fromJSON(schema, doc);
 		const html = toHTML(borderNode, schema);
 		expect(html).toContain(
-			`<span data-mark-type="border" data-color="#172B4D" data-size="1" style="--custom-palette-color: var(--ds-text, #172B4D)"`,
+			`<span data-mark-type="border" data-color="#172B4D" data-size="1" style="--custom-palette-color: var(--ds-text, #172B4D);"`,
 		);
 	});
 

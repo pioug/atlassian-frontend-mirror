@@ -14,6 +14,7 @@ import { isPageRtl } from './internal/is-page-rtl';
 import { rectPointForPlacement } from './internal/rect-point-for-placement';
 import { toLegacyPlacement } from './internal/to-legacy-placement';
 import { useManagerAnchor } from './internal/use-manager-anchor';
+import { useManagerAnchorRef } from './internal/use-manager-anchor-ref';
 import { useReferenceVisibility } from './internal/use-reference-visibility';
 import type { CustomPopperProps } from './popper';
 
@@ -94,6 +95,7 @@ export function PopperTopLayer<CustomModifiers>({
 
 	// Anchor resolution: `referenceElement` prop, then `<Manager>` context.
 	const managerAnchor = useManagerAnchor();
+	const managerAnchorRef = useManagerAnchorRef();
 	const effectiveReference: HTMLElement | VirtualElement | undefined =
 		referenceElement ?? managerAnchor ?? undefined;
 
@@ -106,10 +108,20 @@ export function PopperTopLayer<CustomModifiers>({
 	const virtualReference: VirtualElement | null =
 		effectiveReference != null && !isHTMLElement(effectiveReference) ? effectiveReference : null;
 
-	// A new ref object for each anchor element. `useAnchoredPopover` re-runs its
-	// effect when the ref changes, so the popover follows a new element (A to B)
-	// while it stays open.
-	const htmlAnchorRef = useMemo(() => ({ current: htmlAnchor }), [htmlAnchor]);
+	// The ref that `useAnchoredPopover` reads in its layout effect.
+	//
+	// With an element in hand: a new ref object for each element. The hook re-runs
+	// its effect when the ref changes, so the popover follows a new element (A to
+	// B) while it stays open.
+	//
+	// With no element yet: the `<Manager>` ref. `<Reference>` fills it when its
+	// element attaches, so a `<Popper>` that mounts in the same commit as its
+	// `<Reference>` is anchored in that commit, like every top-layer `Popover`.
+	// The `<Manager>` state has the same element one commit later.
+	const htmlAnchorRef = useMemo(
+		() => (htmlAnchor ? { current: htmlAnchor } : managerAnchorRef),
+		[htmlAnchor, managerAnchorRef],
+	);
 
 	const popoverRef = useRef<HTMLDivElement | null>(null);
 	const popoverId = usePopoverId();
@@ -134,7 +146,11 @@ export function PopperTopLayer<CustomModifiers>({
 		});
 	}, [placement, offset]);
 
-	const isOpen = effectiveReference != null;
+	// Open while mounted: the content is in the DOM in the commit that mounts `<Popper>`, the same
+	// timing as every top-layer `Popover` and as the legacy path. The positioning hooks below anchor
+	// the popover in the commit that has a reference. A caller that passes `referenceElement` one
+	// commit after it mounts the content gets an open popover that is not anchored until then.
+	const isOpen = true;
 
 	// Refs, because `getPoint` is LATCHED: called once per activation, so a
 	// closed-over value would go stale if either prop changed while it stayed open.
@@ -143,11 +159,12 @@ export function PopperTopLayer<CustomModifiers>({
 	const topLayerPlacementRef = useRef(topLayerPlacement);
 	topLayerPlacementRef.current = topLayerPlacement;
 
-	// Two positioning hooks, at most one enabled: `htmlAnchor` and
-	// `virtualReference` both derive from `effectiveReference`, so they are never
-	// both set, and when neither is the popover is closed.
-	const isElementAnchored = htmlAnchor !== null;
+	// Two positioning hooks, exactly one enabled. The point hook owns a virtual
+	// reference. The element hook owns everything else: it reads its ref in a
+	// layout effect and does nothing while the ref is empty, so with no reference
+	// the popover is open and not anchored.
 	const isPointAnchored = virtualReference !== null;
+	const isElementAnchored = !isPointAnchored;
 
 	// Passed as one object so the element and point calls cannot drift.
 	const sharedPositioning = {

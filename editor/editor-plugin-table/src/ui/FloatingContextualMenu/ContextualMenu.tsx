@@ -8,21 +8,31 @@ import type { PointerEvent } from 'react';
 import React, { Component } from 'react';
 
 /* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
+import { css, jsx } from '@emotion/react';
 import memoizeOne from 'memoize-one';
 import type { WithIntlProps, WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 
-type DropdownItem = MenuItem & {
-	value: {
-		name: string;
-	};
+type CellMenuItem = MenuItem & {
+	shortcutKeys?: string[];
+	submenu?: React.ReactNode;
 };
 
 import { TableSortOrder as SortOrder } from '@atlaskit/custom-steps/constants';
+import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
+import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
+import { DropdownMenu as ADSDropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
+import type { OnOpenChangeArgs } from '@atlaskit/dropdown-menu/types';
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
-import { addColumnAfter, addRowAfter, backspace, tooltip } from '@atlaskit/editor-common/keymaps';
+import type { Keymap } from '@atlaskit/editor-common/keymaps';
+import {
+	addColumnAfter,
+	addRowAfter,
+	backspace,
+	formatShortcut,
+	tooltip,
+} from '@atlaskit/editor-common/keymaps';
 import { messages } from '@atlaskit/editor-common/messages/table';
 import { DropdownMenuSharedCssClassName } from '@atlaskit/editor-common/styles/dropdown-menu';
 import type { GetEditorContainerWidth } from '@atlaskit/editor-common/types/editor-container-width';
@@ -43,6 +53,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { shortcutStyle } from '@atlaskit/editor-shared-styles/shortcut/main';
 import type { Rect } from '@atlaskit/editor-tables/rect';
 import { splitCell } from '@atlaskit/editor-tables/utils/split-cell';
+import { getShortcutKeys } from '@atlaskit/editor-toolbar/toolbar-keyboard-shortcut-hint';
 import PaintBucketIcon from '@atlaskit/icon/core/paint-bucket';
 import TableCellClearIcon from '@atlaskit/icon/core/table-cell-clear';
 import TableCellMergeIcon from '@atlaskit/icon/core/table-cell-merge';
@@ -58,6 +69,7 @@ import { Box } from '@atlaskit/primitives/box';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { xcss } from '@atlaskit/primitives/xcss/xcss';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
+import { token } from '@atlaskit/tokens';
 
 import {
 	clearHoverSelection,
@@ -92,6 +104,7 @@ import {
 	colorPalletteColumns,
 	contextualMenuDropdownWidthDnD,
 } from '../consts';
+import type { CellMenuTrigger } from '../FloatingContextualButton';
 import { cellColourPreviewStyles } from './styles';
 
 interface Props {
@@ -108,18 +121,29 @@ interface Props {
 	isCommentEditor?: boolean;
 	isDragMenuOpen?: boolean;
 	isOpen: boolean;
+	menuTrigger?: CellMenuTrigger;
 	mountPoint?: HTMLElement;
 	offset?: Array<number>;
 	selectionRect: Rect;
 	targetCellPosition?: number; // We keep this because we need to know when to rerender
+	zIndex?: number;
 }
 
 interface State {
 	isOpenAllowed: boolean;
 	isSubmenuOpen: boolean;
+	isSubmenuOpenByKeyboard?: boolean;
 }
 
 const dropdownMenuSection = { hasSeparator: true };
+
+const colorSwatchStyle = css({
+	display: 'block',
+	width: token('space.200'),
+	height: token('space.200'),
+	border: `1px solid ${token('color.border')}`,
+	borderRadius: token('radius.small'),
+});
 
 const elementBeforeIconStyles = xcss({
 	marginRight: 'space.negative.075',
@@ -154,8 +178,8 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 		// until user pressed ArrowDown.
 		// Behavior above fails the A11Y requirement about first item in menu should be focused immediately.
 		// so here is triggering componentDidUpdate inside dropdown to set focus on first element
-		const { isCellMenuOpenByKeyboard } = this.props;
-		if (isCellMenuOpenByKeyboard) {
+		const { isCellMenuOpenByKeyboard, menuTrigger } = this.props;
+		if (isCellMenuOpenByKeyboard && !menuTrigger) {
 			this.setState({
 				...this.state,
 				isOpenAllowed: isCellMenuOpenByKeyboard,
@@ -163,7 +187,11 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 		}
 	}
 
-	componentDidUpdate(): void {
+	componentDidUpdate(previousProps: Props): void {
+		if (this.props.menuTrigger && previousProps.isOpen && !this.props.isOpen) {
+			this.closeSubmenu();
+		}
+
 		const { isContextualMenuOpen } = getPluginState(this.props.editorView.state);
 
 		if (this.props.isDragMenuOpen && isContextualMenuOpen) {
@@ -172,8 +200,36 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 	}
 
 	render(): jsx.JSX.Element {
-		const { isOpen, offset, boundariesElement, isCellMenuOpenByKeyboard, api } = this.props;
-		const items = this.createContextMenuItems();
+		const { isOpen, offset, boundariesElement, isCellMenuOpenByKeyboard, api, menuTrigger } =
+			this.props;
+		const items = !menuTrigger || isOpen ? this.createContextMenuItems() : [];
+
+		if (menuTrigger) {
+			const visibleGroups = items.filter((group) => group.items.length > 0);
+			return (
+				<ADSDropdownMenu
+					trigger={menuTrigger.trigger}
+					isOpen={isOpen}
+					onOpenChange={menuTrigger.onOpenChange}
+					placement="right-start"
+					autoFocus={isCellMenuOpenByKeyboard}
+					zIndex={this.props.zIndex}
+					testId="table-cell-contextual-menu"
+				>
+					<UserIntentPopupWrapper userIntent="tableContextualMenuPopupOpen" api={api}>
+						{visibleGroups.map((group, index) => (
+							<DropdownItemGroup
+								key={group === items[0] ? 'cell' : 'actions'}
+								hasSeparator={index > 0}
+							>
+								{group.items.map(this.renderDropdownItem)}
+							</DropdownItemGroup>
+						))}
+					</UserIntentPopupWrapper>
+				</ADSDropdownMenu>
+			);
+		}
+
 		let isOpenAllowed = false;
 
 		isOpenAllowed = isCellMenuOpenByKeyboard ? this.state.isOpenAllowed : isOpen;
@@ -218,6 +274,71 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 			</UserIntentPopupWrapper>
 		);
 	}
+
+	private renderDropdownItem = (item: CellMenuItem) => {
+		const isBackground = item.value.name === 'background';
+		const testId = `dropdown-item__${item.content}`;
+		if (isBackground) {
+			return (
+				<ADSDropdownMenu
+					key={item.value.name}
+					testId="table-cell-color-menu"
+					isOpen={this.state.isSubmenuOpen}
+					placement="right-start"
+					shouldPreventEscapePropagation
+					onOpenChange={this.handleColorMenuOpenChange}
+					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Captures the current cell menu item
+					trigger={({ triggerRef, onClick, onFocus, onBlur, 'aria-expanded': ariaExpanded }) => (
+						<DropdownItem
+							ref={triggerRef}
+							testId={testId}
+							elemBefore={item.elemBefore}
+							elemAfter={item.elemAfter}
+							hasNestedMenu
+							aria-expanded={ariaExpanded}
+							aria-haspopup="menu"
+							onClick={onClick}
+							onFocus={onFocus}
+							onBlur={onBlur}
+						>
+							{item.content}
+						</DropdownItem>
+					)}
+				>
+					<DropdownItemGroup>{item.submenu}</DropdownItemGroup>
+				</ADSDropdownMenu>
+			);
+		}
+		const hasDeletePreview =
+			item.value.name === 'delete_column' || item.value.name === 'delete_row';
+		return (
+			<DropdownItem
+				key={item.value.name}
+				testId={testId}
+				elemBefore={item.elemBefore}
+				shortcut={item.shortcutKeys}
+				isDisabled={item.isDisabled}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Captures the current cell menu item
+				onClick={() => this.onMenuItemActivated({ item })}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Captures the current cell menu item
+				onMouseEnter={hasDeletePreview ? () => this.handleItemMouseEnter({ item }) : undefined}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Captures the current cell menu item
+				onMouseLeave={hasDeletePreview ? () => this.handleItemMouseLeave({ item }) : undefined}
+			>
+				{item.content}
+			</DropdownItem>
+		);
+	};
+
+	private handleColorMenuOpenChange = ({ isOpen, event }: OnOpenChangeArgs) => {
+		this.setState({
+			isSubmenuOpen: isOpen,
+			isSubmenuOpenByKeyboard:
+				isOpen &&
+				(event?.type === 'keydown' ||
+					(event?.type === 'click' && 'detail' in event && event.detail === 0)),
+		});
+	};
 
 	private handleSubMenuRef = (ref: HTMLDivElement | null) => {
 		// Ignored via go/ees005
@@ -275,7 +396,9 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 
 		if (allowBackgroundColor) {
 			const node = isOpen && targetCellPosition ? state.doc.nodeAt(targetCellPosition) : null;
-			const background = hexToEditorBackgroundPaletteColor(node?.attrs?.background || '#ffffff');
+			const selectedColor = node?.attrs?.background || '#ffffff';
+			const background = hexToEditorBackgroundPaletteColor(selectedColor);
+			const useNewDropdownItems = Boolean(this.props.menuTrigger);
 
 			const isMoreColorsEnabled = expValEquals(
 				'platform_editor_lovability_text_bg_color',
@@ -289,13 +412,63 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 
 			const selectedRowAndColumnFromPalette = getSelectedRowAndColumnFromPalette(
 				activePalette,
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				background!,
+				useNewDropdownItems ? selectedColor : (background ?? null),
 				activeCols,
 			);
 			const selectedRowIndex = selectedRowAndColumnFromPalette.selectedRowIndex;
 			const selectedColumnIndex = selectedRowAndColumnFromPalette.selectedColumnIndex;
+			const preview = useNewDropdownItems ? (
+				<span
+					css={colorSwatchStyle}
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Display the cell's selected color
+					style={{ background }}
+				/>
+			) : (
+				<div
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
+					css={cellColourPreviewStyles(background)}
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
+					className={ClassName.CONTEXTUAL_MENU_ICON_SMALL}
+				/>
+			);
+			// The ADS popup owns the palette lifecycle, including focus restoration as it closes.
+			const palette = (useNewDropdownItems || isSubmenuOpen) && (
+				<div
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
+					className={useNewDropdownItems ? undefined : ClassName.CONTEXTUAL_SUBMENU}
+					ref={useNewDropdownItems ? undefined : this.handleSubMenuRef}
+				>
+					<ArrowKeyNavigationProvider
+						type={ArrowKeyNavigationType.COLOR}
+						selectedRowIndex={selectedRowIndex || 0}
+						selectedColumnIndex={selectedColumnIndex || 0}
+						listenOnPalette={useNewDropdownItems}
+						ignoreEscapeKey={useNewDropdownItems}
+						handleClose={useNewDropdownItems ? undefined : this.closeLegacyColorMenu}
+						isPopupPositioned={true}
+						isOpenedByKeyboard={Boolean(
+							useNewDropdownItems ? this.state.isSubmenuOpenByKeyboard : isCellMenuOpenByKeyboard,
+						)}
+					>
+						<ColorPalette
+							ariaLabel={
+								isExperimentEnabled('platform_editor_lovability_colors_a11y_fixes')
+									? formatMessage(messages.backgroundColor)
+									: undefined
+							}
+							cols={activeCols}
+							onClick={this.setColor}
+							selectedColor={selectedColor}
+							// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
+							paletteOptions={{
+								palette: activePalette,
+								paletteColorTooltipMessages: backgroundPaletteTooltipMessages,
+								hexToPaletteColor: hexToEditorBackgroundPaletteColor,
+							}}
+						/>
+					</ArrowKeyNavigationProvider>
+				</div>
+			);
 			return {
 				content: formatMessage(messages.backgroundColor),
 				value: { name: 'background' },
@@ -304,70 +477,30 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 						<PaintBucketIcon
 							color="currentColor"
 							spacing="spacious"
-							label={formatMessage(messages.backgroundColor)}
+							label={this.props.menuTrigger ? '' : formatMessage(messages.backgroundColor)}
 						/>
 					</Box>
 				),
-				elemAfter: (
+				elemAfter: useNewDropdownItems ? (
+					preview
+				) : (
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 					<div className={DropdownMenuSharedCssClassName.SUBMENU}>
-						<div
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
-							css={cellColourPreviewStyles(background)}
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
-							className={ClassName.CONTEXTUAL_MENU_ICON_SMALL}
-						/>
-						{isSubmenuOpen && (
-							<div
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
-								className={ClassName.CONTEXTUAL_SUBMENU}
-								ref={this.handleSubMenuRef}
-							>
-								<ArrowKeyNavigationProvider
-									type={ArrowKeyNavigationType.COLOR}
-									selectedRowIndex={selectedRowIndex || 0}
-									selectedColumnIndex={selectedColumnIndex || 0}
-									// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-									handleClose={() => {
-										this.setState({ isSubmenuOpen: false });
-										if (this.dropdownMenuRef && this.dropdownMenuRef.current) {
-											const focusableItems = this.dropdownMenuRef.current.querySelectorAll(
-												'div[tabindex="-1"]:not([disabled])',
-											) as NodeListOf<HTMLElement>;
-											if (focusableItems && focusableItems.length) {
-												focusableItems[0].focus();
-											}
-										}
-									}}
-									isPopupPositioned={true}
-									// Ignored via go/ees005
-									// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-									isOpenedByKeyboard={isCellMenuOpenByKeyboard!}
-								>
-									<ColorPalette
-										ariaLabel={
-											isExperimentEnabled('platform_editor_lovability_colors_a11y_fixes')
-												? formatMessage(messages.backgroundColor)
-												: undefined
-										}
-										cols={activeCols}
-										onClick={this.setColor}
-										selectedColor={node?.attrs?.background || '#ffffff'}
-										// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-										paletteOptions={{
-											palette: activePalette,
-											paletteColorTooltipMessages: backgroundPaletteTooltipMessages,
-											hexToPaletteColor: hexToEditorBackgroundPaletteColor,
-										}}
-									/>
-								</ArrowKeyNavigationProvider>
-							</div>
-						)}
+						{preview}
+						{palette}
 					</div>
 				),
+				submenu: useNewDropdownItems ? palette : undefined,
 				'aria-expanded': isSubmenuOpen,
 			} as MenuItem;
 		}
+	};
+
+	private closeLegacyColorMenu = () => {
+		this.closeSubmenu();
+		this.dropdownMenuRef.current
+			?.querySelector<HTMLElement>('div[tabindex="-1"]:not([disabled])')
+			?.focus();
 	};
 
 	// Used in the NewContextMenuItems object
@@ -381,7 +514,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 					<TableColumnsDistributeIcon
 						color="currentColor"
 						spacing="spacious"
-						label={formatMessage(messages.distributeColumns)}
+						label={this.props.menuTrigger ? '' : formatMessage(messages.distributeColumns)}
 					/>
 				</Box>
 			),
@@ -406,7 +539,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 							<TableCellMergeIcon
 								color="currentColor"
 								spacing="spacious"
-								label={formatMessage(messages.mergeCells)}
+								label={this.props.menuTrigger ? '' : formatMessage(messages.mergeCells)}
 							/>
 						</Box>
 					),
@@ -420,7 +553,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 							<TableCellSplitIcon
 								color="currentColor"
 								spacing="spacious"
-								label={formatMessage(messages.splitCell)}
+								label={this.props.menuTrigger ? '' : formatMessage(messages.splitCell)}
 							/>
 						</Box>
 					),
@@ -429,6 +562,16 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 		}
 		return [];
 	};
+
+	private getShortcutItemProps(keymap: Keymap): Pick<CellMenuItem, 'elemAfter' | 'shortcutKeys'> {
+		if (this.props.menuTrigger) {
+			return { shortcutKeys: getShortcutKeys(formatShortcut(keymap)) };
+		}
+		return {
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
+			elemAfter: <div css={shortcutStyle}>{tooltip(keymap)}</div>,
+		};
+	}
 
 	private createInsertColumnItem = () => {
 		const {
@@ -439,15 +582,14 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 		return {
 			content,
 			value: { name: 'insert_column' },
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
-			elemAfter: <div css={shortcutStyle}>{tooltip(addColumnAfter)}</div>,
+			...this.getShortcutItemProps(addColumnAfter),
 			elemBefore: (
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 				<Box xcss={elementBeforeIconStyles}>
 					<TableColumnAddRightIcon
 						color="currentColor"
 						spacing="spacious"
-						label={formatMessage(messages.addColumnRight)}
+						label={this.props.menuTrigger ? '' : formatMessage(messages.addColumnRight)}
 					/>
 				</Box>
 			),
@@ -464,14 +606,13 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 		return {
 			content,
 			value: { name: 'insert_row' },
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
-			elemAfter: <div css={shortcutStyle}>{tooltip(addRowAfter)}</div>,
+			...this.getShortcutItemProps(addRowAfter),
 			elemBefore: (
 				<Box xcss={elementBeforeIconStyles}>
 					<TableRowAddBelowIcon
 						color="currentColor"
 						spacing="spacious"
-						label={formatMessage(messages.addRowBelow)}
+						label={this.props.menuTrigger ? '' : formatMessage(messages.addRowBelow)}
 					/>
 				</Box>
 			),
@@ -495,16 +636,19 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 		return {
 			content,
 			value: { name: 'clear' },
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
-			elemAfter: <div css={shortcutStyle}>{tooltip(backspace)}</div>,
+			...this.getShortcutItemProps(backspace),
 			elemBefore: (
 				<Box xcss={elementBeforeIconStyles}>
 					<TableCellClearIcon
 						color="currentColor"
 						spacing="spacious"
-						label={formatMessage(messages.clearCells, {
-							0: Math.max(noOfColumns, noOfRows),
-						})}
+						label={
+							this.props.menuTrigger
+								? ''
+								: formatMessage(messages.clearCells, {
+										0: Math.max(noOfColumns, noOfRows),
+									})
+						}
 					/>
 				</Box>
 			),
@@ -531,9 +675,13 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 					<TableColumnDeleteIcon
 						color="currentColor"
 						spacing="spacious"
-						label={formatMessage(messages.removeColumns, {
-							0: noOfColumns,
-						})}
+						label={
+							this.props.menuTrigger
+								? ''
+								: formatMessage(messages.removeColumns, {
+										0: noOfColumns,
+									})
+						}
 					/>
 				</Box>
 			),
@@ -559,9 +707,13 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 					<TableRowDeleteIcon
 						color="currentColor"
 						spacing="spacious"
-						label={formatMessage(messages.removeRows, {
-							0: noOfRows,
-						})}
+						label={
+							this.props.menuTrigger
+								? ''
+								: formatMessage(messages.removeRows, {
+										0: noOfRows,
+									})
+						}
 					/>
 				</Box>
 			),
@@ -611,7 +763,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 		const deleteRowItem = this.createDeleteRowItem();
 
 		// Group items so when table.menu.group-items FF is enabled, a divider shows under split cell, above add column
-		const items: { items: MenuItem[] }[] = [
+		const items: { items: CellMenuItem[] }[] = [
 			{
 				items: [],
 			},
@@ -632,7 +784,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 		return items;
 	};
 
-	private onMenuItemActivated = ({ item }: { item: DropdownItem }) => {
+	private onMenuItemActivated = ({ item }: { item: CellMenuItem }) => {
 		const {
 			editorView,
 			selectionRect,
@@ -894,6 +1046,14 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 		const { editorView, editorAnalyticsAPI, isCellMenuOpenByKeyboard } = this.props;
 		const { state, dispatch, dom } = editorView;
 		setColorWithAnalytics(editorAnalyticsAPI)(INPUT_METHOD.CONTEXT_MENU, color)(state, dispatch);
+		if (this.props.menuTrigger) {
+			if (isCellMenuOpenByKeyboard) {
+				setFocusToCellMenu(false)(editorView.state, dispatch);
+			}
+			this.toggleOpen();
+			editorView.focus();
+			return;
+		}
 		if (!expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
 			this.toggleOpen();
 		} else {

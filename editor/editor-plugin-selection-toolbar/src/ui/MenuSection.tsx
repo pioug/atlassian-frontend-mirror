@@ -3,6 +3,7 @@ import React from 'react';
 import { useEditorToolbar } from '@atlaskit/editor-common/toolbar/context';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { SelectionToolbarPlugin } from '../selectionToolbarPluginType';
 
@@ -27,5 +28,9 @@ export const MenuSection = ({ children, api }: MenuSectionProps): React.JSX.Elem
 		return null;
 	}
 
-	return <ToolbarDropdownItemSection hasSeparator={isEdit}>{children}</ToolbarDropdownItemSection>;
+	return (
+		<ToolbarDropdownItemSection hasSeparator={!fg('platform-dst-new-menu')}>
+			{children}
+		</ToolbarDropdownItemSection>
+	);
 };

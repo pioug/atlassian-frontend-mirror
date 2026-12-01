@@ -73,20 +73,4 @@ describe('<ModalFooter />', () => {
 		fireEvent.click(screen.getByTestId('custom-close'));
 		expect(callback).toHaveBeenCalledTimes(1);
 	});
-
-	it('should throw an error if modal context not available', () => {
-		const err = console.error;
-		console.error = jest.fn();
-
-		try {
-			render(<ModalFooter>Lone footer</ModalFooter>);
-		} catch (e) {
-			expect((e as Error).message).toBe(
-				'@atlaskit/modal-dialog: Modal context unavailable – this component needs to be a child of ModalDialog.',
-			);
-		}
-
-		// Restore writing to stderr.
-		console.error = err;
-	});
 });

@@ -1,5 +1,13 @@
 # @atlaskit/popper
 
+## 9.4.12
+
+### Patch Changes
+
+- [`0a93b019b7335`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0a93b019b7335) -
+  With `platform-dst-top-layer` on, `Popper` renders and anchors its content with the timing of a
+  top-layer `Popover`.
+
 ## 9.4.11
 
 ### Patch Changes

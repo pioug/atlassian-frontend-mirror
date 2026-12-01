@@ -1239,10 +1239,9 @@ describe('DatePicker', () => {
 	});
 });
 
-describe.each([false, true])('Select blur-close experiment %s', (blurCloseEnabled) => {
+describe('Select blur-close', () => {
 	beforeEach(() => {
 		failGate('platform-dst-top-layer');
-		(blurCloseEnabled ? passGate : failGate)('platform_dst_select_menu_close_on_blur');
 	});
 
 	it('calls onMenuClose once when Escape closes a calendar-focused menu', async () => {

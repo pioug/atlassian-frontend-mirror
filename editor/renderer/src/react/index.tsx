@@ -371,7 +371,7 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 			case 'unsupportedInline':
 				return this.getUnsupportedContentProps(node);
 			case 'codeBlock':
-				return this.getCodeBlockProps(node);
+				return this.getCodeBlockProps(node, path);
 			case 'panel':
 				return this.getPanelProps(node);
 			case 'panel_c1':
@@ -865,7 +865,7 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 		};
 	}
 
-	private getCodeBlockProps(node: Node): NodeMeta {
+	private getCodeBlockProps(node: Node, path: Array<Node> = []): NodeMeta {
 		// The appearance being mobile indicates we are in an renderer being
 		// rendered by mobile bridge in a web view.
 		// The tooltip is likely to have unexpected behaviour there, with being cut
@@ -874,7 +874,12 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 		const codeBidiWarningTooltipEnabled = false;
 
 		return {
-			...this.getProps(node),
+			// With the path, `startPos` accounts for nesting depth (code block in a list or table), so the code
+			// block can expose its content position for getPositionFromPoint.
+			...this.getProps(
+				node,
+				isExperimentEnabled('platform_renderer_code_block_start_pos') ? path : undefined,
+			),
 			text: node.textContent,
 			codeBidiWarningTooltipEnabled,
 		};

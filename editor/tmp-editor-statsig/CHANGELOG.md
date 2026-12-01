@@ -1,5 +1,68 @@
 # @atlaskit/editor-statsig-tmp
 
+## 286.0.1
+
+### Patch Changes
+
+- [`d40074117ea1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d40074117ea1c) -
+  Remove the native anchor experiment while retaining the separate block control migration checks
+  and sticky table header observers.
+
+## 286.0.0
+
+### Major Changes
+
+- [`4cbc8e47dca3e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4cbc8e47dca3e) -
+  Apply the sticky header column-span check across editor presets. Merged columns remain eligible
+  when the sticky header row experiment is enabled.
+- [`b9daa8f8aed14`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b9daa8f8aed14) -
+  Remove the abandoned enghealth-53346_fix_redaction_marker_editor experiment configuration.
+  Consumers must stop requesting this key and use the control behavior.
+
+### Patch Changes
+
+- [`91e8dd3d229df`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/91e8dd3d229df) -
+  Cleanup `experiment` `cwr_page_tree_auto_finalize`. The experiment did not ship, so "Add to
+  Confluence" launched from the Confluence page tree permanently keeps the regular destination
+  picker instead of auto-finalizing to the pre-selected space and parent page.
+
+## 285.0.0
+
+### Major Changes
+
+- [`af2795d61444c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/af2795d61444c) -
+  Make the launched AI block menu layout the default across products.
+- [`340d2a05e7a33`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/340d2a05e7a33) -
+  Remove an archived preset builder logging experiment and keep the existing plugin initialization
+  error behavior.
+- [`a7cb582080e67`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a7cb582080e67) -
+  Use the current selection when saving inline comments across shared renderer consumers, including
+  Confluence and Jira. Clear stale draft positions before creating a new draft.
+- [`cca2c12a0112c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cca2c12a0112c) -
+  Clean up experiment `platform_editor_remix_in_block_menu`
+
+## 284.0.0
+
+### Major Changes
+
+- [`07c103b9a236b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/07c103b9a236b) -
+  Remove the archived reliable anchor experiment and retain the existing block-control positioning
+  and hover behavior.
+
+## 283.0.0
+
+### Major Changes
+
+- [`1c9eff8cf5110`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1c9eff8cf5110) -
+  Remove the archived force-compact content mode experiment and preserve the normal content mode
+  selection in Confluence.
+- [`9d66711360add`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9d66711360add) -
+  Remove the archived HTML Plus parser experiment and preserve the existing HTML parser and
+  independent multi-format streaming experiment.
+- [`be5a74d2abd5e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/be5a74d2abd5e) -
+  Remove the archived Markdown Plus parser experiment and preserve the existing Markdown streaming
+  parser.
+
 ## 282.0.0
 
 ### Major Changes

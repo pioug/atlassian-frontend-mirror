@@ -2237,12 +2237,7 @@ export default class Select<
 			this.props.onBlur(event as React.FocusEvent<HTMLInputElement>);
 		}
 		this.onInputChange('', { action: 'input-blur', prevInputValue });
-		if (fg('platform_dst_select_menu_close_on_blur')) {
-			// when fg is enabled, we only call onMenuClose when this.props.menuIsOpen is true.
-			this.props.menuIsOpen && this.onMenuClose();
-		} else {
-			this.onMenuClose();
-		}
+		this.props.menuIsOpen && this.onMenuClose();
 
 		this.setState({
 			focusedValue: null,

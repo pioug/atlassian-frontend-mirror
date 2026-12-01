@@ -14,7 +14,10 @@ export const createPanelNodeSpecOptions: (
 	parseDOM: [
 		{
 			tag: 'div[data-panel-type]',
-			getAttrs: (dom) => getParseDOMAttrs(allowCustomPanel, dom, generateLocalId),
+			getAttrs: (dom) =>
+				dom.parentElement?.closest('div[data-panel-type]')
+					? false
+					: getParseDOMAttrs(allowCustomPanel, dom, generateLocalId),
 		},
 	],
 	toDOM(node) {

@@ -27,6 +27,7 @@ import type { EditorAppearance } from '../types';
 import { Extension } from './Extension';
 import { ExtensionNodeWrapper } from './ExtensionNodeWrapper';
 import { isNativeEmbedExtension } from './nativeEmbedExtension';
+import { parkNativeEmbedSsrIframe } from './parkNativeEmbedSsrIframe';
 import { preserveRemixNodeView } from './preserveRemixNodeView';
 import type {
 	ExtensionsPluginInjectionAPI,
@@ -154,6 +155,17 @@ export class ExtensionNode<AdditionalParams = unknown> extends ReactNodeView<
 
 	// Reserve height by setting a minimum height for the extension node view element
 	createDomRef(): HTMLElement {
+		// Live docs: the server may have started a whiteboard embed's iframe inside the editor's SSR
+		// HTML. ProseMirror discards that HTML before the native-embed component mounts, so park the
+		// iframe now, while it is still in place, for the component to adopt.
+		if (
+			!isSSR() &&
+			isNativeEmbedExtension(this.node) &&
+			fg('native_embeds_ssr_whiteboard_iframe')
+		) {
+			parkNativeEmbedSsrIframe(this.view.dom, this.node);
+		}
+
 		// SSR DOM reuse takes precedence over preset height — when eligible, adopt the
 		// server-rendered element directly so React hydration is deferred until update().
 		if (!isSSR() && isSSRHydrationEligible(this.node) && this.isInInitialHydrationWindow()) {

@@ -1,5 +1,16 @@
 # @atlaskit/popup
 
+## 11.0.6
+
+### Patch Changes
+
+- [`cb2ef9a069d1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cb2ef9a069d1c) -
+  Border radius has been updated to `radius.xlarge` behind the `platform-dst-new-menu` feature gate.
+- [`0fe964b7c5f00`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0fe964b7c5f00) -
+  With `platform-dst-top-layer`, a popup with `appearance="UNSAFE_modal-below-sm"` shows as a modal
+  below the `sm` breakpoint, as it does without the flag.
+- Updated dependencies
+
 ## 11.0.5
 
 ### Patch Changes

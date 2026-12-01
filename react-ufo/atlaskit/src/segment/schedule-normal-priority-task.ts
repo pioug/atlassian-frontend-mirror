@@ -13,7 +13,7 @@ const getNativeScheduler = (): NativeScheduler | undefined => {
  * Schedules `callback` as a normal-priority macrotask using native browser APIs.
  *
  * Native replacement for `unstable_scheduleCallback(unstable_NormalPriority, callback)` from the
- * `scheduler` npm package, which is being removed for React 19 compatibility.
+ * `scheduler` npm package, which was removed for React 19 compatibility.
  *
  * - Prefers the Prioritized Task Scheduling API (`scheduler.postTask`) with `user-visible`
  *   priority, the native equivalent of React's `NormalPriority`.

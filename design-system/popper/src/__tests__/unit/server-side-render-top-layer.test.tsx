@@ -57,8 +57,8 @@ describe('Popper top-layer path on the server', () => {
 			<Popper>{() => <div>Popper content</div>}</Popper>,
 		);
 
-		// No reference means the popper is closed, so nothing renders.
-		expect(html).toBe('');
+		// The popper is open while it is mounted, so its content renders with no reference.
+		expect(html).toContain('Popper content');
 		expect(consoleMessages).toEqual([]);
 	});
 

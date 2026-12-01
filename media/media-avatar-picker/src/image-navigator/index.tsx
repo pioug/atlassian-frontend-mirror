@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React from 'react';
+import React, { createRef } from 'react';
 import { Component } from 'react';
 
 import { jsx, css } from '@compiled/react';
@@ -17,6 +17,7 @@ import { getOrientation } from '@atlaskit/media-ui/imageMetaData/getOrientation'
 import { isRotated } from '@atlaskit/media-ui/imageMetaData/isRotated';
 import { messages } from '@atlaskit/media-ui/messages';
 import { Vector2 } from '@atlaskit/media-ui/vector2';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Spinner from '@atlaskit/spinner/spinner';
 import { token } from '@atlaskit/tokens';
 
@@ -171,6 +172,7 @@ const defaultState = {
 export class ImageNavigator extends Component<Props & WrappedComponentProps, State> {
 	state: State = defaultState;
 	imageElement?: HTMLImageElement;
+	uploadButtonRef: React.RefObject<HTMLElement> = createRef<HTMLElement>();
 
 	componentDidMount(): void {
 		if (!exenv.canUseDOM) {
@@ -448,6 +450,7 @@ export class ImageNavigator extends Component<Props & WrappedComponentProps, Sta
 							<FormattedMessage {...(errorMessage ? messages.try_again : messages.or)} />
 						</p>
 						<Button
+							ref={this.uploadButtonRef}
 							onClick={this.onUploadButtonClick}
 							isDisabled={isLoading}
 							testId="upload-button"
@@ -472,6 +475,14 @@ export class ImageNavigator extends Component<Props & WrappedComponentProps, Sta
 		this.state.viewport.clear();
 		this.setState(defaultState);
 		this.props.onRemoveImage();
+
+		if (fg('platform_media_a11y_avatar_picker_focus_return')) {
+			// The upload button does not exist until the cropper has been torn down, which also
+			// depends on the parent clearing imageSource in response to onRemoveImage.
+			requestAnimationFrame(() => {
+				this.uploadButtonRef.current?.focus();
+			});
+		}
 	};
 
 	renderImageCropper(dataURI: string): JSX.Element {

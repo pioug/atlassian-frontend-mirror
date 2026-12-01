@@ -12,6 +12,7 @@ import {
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 import { isTableSelected } from '@atlaskit/editor-tables/utils';
 import { ToolbarKeyboardNavigationProvider } from '@atlaskit/editor-toolbar/toolbar-keyboard-navigation-provider';
+import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
 
 import { closeActiveTableMenu } from '../../pm-plugins/commands';
 import type { RowStickyState } from '../../pm-plugins/sticky-headers/types';
@@ -28,7 +29,6 @@ const PopupWithListeners = withReactEditorViewOuterListeners(Popup);
 // Defer drag-handle clicks to the drag handle's own toggle/select handlers — those own
 // the open/switch/close semantics for moving between rows/columns.
 const DRAG_HANDLE_CONTROLS_SELECTOR = `.${ClassName.DRAG_ROW_CONTROLS}, .${ClassName.DRAG_COLUMN_CONTROLS}`;
-const NESTED_DROPDOWN_SELECTOR = '[data-toolbar-nested-dropdown-menu]';
 
 // Marks the menu subtree that ToolbarKeyboardNavigationProvider scopes its
 // keyboard handling to. The provider only reacts to events whose target sits
@@ -159,7 +159,7 @@ const FloatingTableMenu: FloatingTableMenuFunction = ({
 				(target instanceof Node && popupContentRef.current?.contains(target)) ||
 				(target instanceof Element &&
 					(target.closest(DRAG_HANDLE_CONTROLS_SELECTOR) ||
-						target.closest(NESTED_DROPDOWN_SELECTOR)))
+						toolbarMenuElements.contains(target, 'submenu')))
 			) {
 				return;
 			}

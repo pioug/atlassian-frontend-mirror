@@ -7,27 +7,27 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
-	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
+import { cssMap, jsx, keyframes } from '@compiled/react';
 import { bind } from 'bind-event-listener';
 
 import type { StrictXCSSProp } from '@atlaskit/css';
+import mergeRefs from '@atlaskit/ds-lib/merge-refs';
+import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
+import { useMotion } from '@atlaskit/motion/entering/use-motion';
+import MotionPresenceBoundary from '@atlaskit/motion/motion-presence-boundary';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { useSkipLinkInternal } from '../../context/skip-links/use-skip-link-internal';
-import {
-	chatPanelLiveWidthVar,
-	chatPanelWidthVar,
-	chatPanelVar,
-	defaultMainMinWidth,
-	localSlotLayers,
-	mainMinimumWidthVar,
-} from './constants';
+import { type ChatPanelLayout, ChatPanelLayoutContext } from './chat-panel-layout-context';
+import { ChatPanelResponsiveStyles } from './chat-panel-responsive-styles';
+import type { localSlotLayers } from './constants';
+import { chatPanelVar, defaultMainMinWidth, mainMinimumWidthVar } from './constants';
 import { DangerouslyHoistSlotSizes } from './hoist-slot-sizes-context';
 import { chatPanelPanelSplitterId } from './panel-splitter/chat-panel-panel-splitter-id';
 import { convertResizeBoundToPixels } from './panel-splitter/convert-resize-bound-to-pixels';
@@ -36,8 +36,10 @@ import type { ResizeBound, ResizeBounds } from './panel-splitter/types';
 import { resolveLayoutWidth } from './resolve-layout-width';
 import { gridRootFitId, gridRootId } from './root';
 import type { CommonSlotProps } from './types';
+import { useChatPanelSize } from './use-chat-panel-size';
 import { useLayoutAreaSizing } from './use-layout-area-sizing';
 import { useLayoutId } from './use-layout-id';
+import { usePanelContentEnter } from './use-panel-content-enter';
 import { useResizingWidthCssVarOnRootElement } from './use-resizing-width-css-var-on-root-element';
 import { useSafeDefaultWidth } from './use-safe-default-width';
 
@@ -46,6 +48,8 @@ const chatPanelOverlayWidthVar = '--n_cPnlOverlayW';
 const fallbackDefaultWidth = 400;
 const fallbackCompactDefaultWidth = 320;
 const inlineMediaQuery = '(min-width: 40rem)';
+// Compiled needs a static value, so name the local copy and check it against the shared scale.
+const chatPanelOverlayLayer = 5 satisfies typeof localSlotLayers.chatPanelOverlay;
 
 function getPixelCustomProperty(
 	element: HTMLElement,
@@ -59,7 +63,27 @@ function getPixelCustomProperty(
 		: fallback;
 }
 
+// Inline chat and TopNav both change layout on each frame. A composited transform
+// can advance while the header is still painting its preceding width.
+const inlineEnter = keyframes({
+	from: { marginInlineEnd: 'calc(-1 * var(--n_chatTrack))' },
+	to: { marginInlineEnd: 0 },
+});
+const inlineExit = keyframes({
+	from: { marginInlineEnd: 0 },
+	to: { marginInlineEnd: 'calc(-1 * var(--n_chatMotionW))' },
+});
+
 const styles = cssMap({
+	responsiveOverlay: {
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
+		'&&': {
+			gridArea: '2 / 1 / -1 / -1',
+			zIndex: chatPanelOverlayLayer,
+			backgroundColor: token('elevation.surface.overlay'),
+			width: 'var(--n_chatResponsiveOverlayW)',
+		},
+	},
 	root: {
 		gridArea: '2 / 1 / -1 / -1',
 		justifySelf: 'end',
@@ -67,7 +91,7 @@ const styles = cssMap({
 		// Root can constrain the initial inline track before the sizing effects run.
 		maxWidth: '100%',
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
-		zIndex: 5 satisfies typeof localSlotLayers.chatPanelOverlay,
+		zIndex: chatPanelOverlayLayer,
 		height: 'calc(100vh - var(--n_bnrM, 0px))',
 		position: 'sticky',
 		insetBlockStart: 'var(--n_bnrM, 0px)',
@@ -100,9 +124,45 @@ const styles = cssMap({
 		'&&': {
 			gridArea: '2 / 1 / -1 / -1',
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
-			zIndex: 5 satisfies typeof localSlotLayers.chatPanelOverlay,
+			zIndex: chatPanelOverlayLayer,
 			backgroundColor: token('elevation.surface.overlay'),
 			width: `var(${panelSplitterResizingVar}, var(${chatPanelOverlayWidthVar}))`,
+		},
+	},
+	entering: {
+		'--n-chat-inline-keyframe': `${inlineEnter}`,
+		'@media (prefers-reduced-motion: no-preference)': {
+			animation: token('motion.panel.enter.right'),
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			"[dir='rtl'] &": { animation: token('motion.panel.enter.left') },
+		},
+	},
+	exiting: {
+		'--n-chat-inline-keyframe': `${inlineExit}`,
+		// Keep the measured surface over the expanded layout after releasing its track.
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
+		'&&': {
+			gridArea: '2 / 1 / -1 / -1',
+			width: 'var(--n_chatMotionW)',
+			maxWidth: 'none',
+			zIndex: chatPanelOverlayLayer,
+		},
+		'@media (prefers-reduced-motion: no-preference)': {
+			animation: token('motion.panel.exit.right'),
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			"[dir='rtl'] &": { animation: token('motion.panel.exit.left') },
+		},
+	},
+	inlineMotion: {
+		'@media (prefers-reduced-motion: no-preference)': {
+			// Keep the panel token's timing and fill, including in RTL.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'&&[data-layout-chat-motion]': { animationName: 'var(--n-chat-inline-keyframe)' },
+		},
+	},
+	contentEntering: {
+		'@media (prefers-reduced-motion: no-preference)': {
+			animation: token('motion.panel.content.open'),
 		},
 	},
 	scrollContainer: {
@@ -142,6 +202,8 @@ const styles = cssMap({
  * You can optionally render a `PanelSplitter` as a child to make the chat panel resizable.
  * With chat layout enabled, Root retains separate inline and overlay resize preferences
  * when ChatPanel is closed and remounted during the same layout session.
+ * Wrap conditional ChatPanel rendering in ExitingPersistence to retain it through the exit slide.
+ * Entrance, exit and opening content motion use the panel motion gate and respect reduced motion.
  */
 export function ChatPanel({
 	children,
@@ -202,6 +264,10 @@ export function ChatPanel({
 	 */
 	onClose: () => void;
 }): JSX.Element {
+	const isMotionEnabled = fg('platform-dst-motion-uplift-panel');
+	const { state: motionState, ref: motionRef } = useMotion<HTMLElement>();
+	const isExiting = isMotionEnabled && motionState === 'exiting';
+	const shouldAnimateContentEnter = usePanelContentEnter(motionState);
 	const id = useLayoutId({ providedId });
 	const defaultWidth = useSafeDefaultWidth({
 		defaultWidthProp: defaultWidthProp ?? fallbackDefaultWidth,
@@ -221,33 +287,18 @@ export function ChatPanel({
 	useSkipLinkInternal({
 		id,
 		label: skipLinkLabel,
-		isHidden: defaultWidth === 0 || fg('platform_dst_nav4_skip_link_a11y_1'),
+		isHidden: isExiting || defaultWidth === 0 || fg('platform_dst_nav4_skip_link_a11y_1'),
 	});
 
 	const ref = useRef<HTMLDivElement | null>(null);
 	const dangerouslyHoistSlotSizes = useContext(DangerouslyHoistSlotSizes);
-	useLayoutEffect(() => {
-		const panel = ref.current;
-		if (!fg('platform-dst-chat-panel-layout') || !dangerouslyHoistSlotSizes || !panel) return;
-		// External floating controls need rendered geometry, including during resizing.
-		// This must never become a saved width preference.
-		let previousWidth: number | undefined;
-		const publishWidth = (width: number) => {
-			if (previousWidth !== width) {
-				previousWidth = width;
-				panel.ownerDocument.documentElement.style.setProperty(chatPanelWidthVar, `${width}px`);
-			}
-		};
-		publishWidth(panel.getBoundingClientRect().width);
-		const observer = new ResizeObserver(([entry]) => {
-			publishWidth(entry.borderBoxSize?.[0]?.inlineSize ?? panel.getBoundingClientRect().width);
-		});
-		observer.observe(panel, { box: 'border-box' });
-		return () => {
-			observer.disconnect();
-			panel.ownerDocument.documentElement.style.removeProperty(chatPanelWidthVar);
-		};
-	}, [dangerouslyHoistSlotSizes]);
+	const layoutContext = useContext(ChatPanelLayoutContext);
+	const hoistWidth = dangerouslyHoistSlotSizes && fg('platform-dst-chat-panel-layout');
+
+	const mergedRef = useMemo(
+		() => (isMotionEnabled ? mergeRefs([ref, motionRef]) : ref),
+		[isMotionEnabled, motionRef],
+	);
 
 	const [inlineWidth, setInlineWidth] = useState(defaultWidth);
 	const [hasInlinePreference, setHasInlinePreference] = useState(false);
@@ -269,7 +320,7 @@ export function ChatPanel({
 			compactDefaultWidth,
 			minWidth,
 			maxWidth,
-			isOpen: true,
+			isOpen: !isExiting,
 			onRequestClose: onClose,
 		},
 	});
@@ -300,7 +351,7 @@ export function ChatPanel({
 			return managedBounds;
 		}
 		const chatPanel = ref.current;
-		const layoutRoot = chatPanel?.parentElement;
+		const layoutRoot = layoutContext?.rootRef.current;
 		const main = layoutRoot?.querySelector<HTMLElement>(':scope > [data-layout-slot][role="main"]');
 
 		if (!chatPanel || !main || getComputedStyle(chatPanel).gridArea !== 'chat-panel') {
@@ -328,7 +379,7 @@ export function ChatPanel({
 			min: minWidth,
 			max: `${Math.max(convertResizeBoundToPixels(minWidth), constrainedMaxWidth)}px`,
 		};
-	}, [getManagedResizeBounds, maxWidth, minWidth]);
+	}, [getManagedResizeBounds, layoutContext, maxWidth, minWidth]);
 	const configuredMaxWidth = maxWidth ?? '100vw';
 	const chatPanelVariableWidth = managedSizing
 		? `${renderedWidth}px`
@@ -359,91 +410,91 @@ export function ChatPanel({
 		startResize(mode);
 	}, [mode, startResize]);
 	const onResizeInternal = useCallback((width: number) => resize(mode, width), [mode, resize]);
+	const layout = managedSizing?.mode ?? 'responsive';
+	const lastSize = useChatPanelSize({
+		panelRef: ref,
+		layout,
+		hoistWidth,
+		rememberSize: isMotionEnabled && !isExiting,
+	});
+
+	const motionPhase =
+		isMotionEnabled && (motionState === 'entering' || isExiting) ? motionState : undefined;
+	const exitSize = isExiting ? lastSize.current : undefined;
+	const layoutMode = isExiting ? 'exiting' : layout;
+	const exitWidth = exitSize?.inlineWidth;
+	const managedWidth = managedSizing?.width;
+	useLayoutEffect(() => {
+		if (!layoutContext) {
+			return;
+		}
+		const reported: ChatPanelLayout = {
+			mode: layoutMode,
+			phase: motionPhase,
+			managedWidth,
+			exitWidth,
+		};
+		layoutContext.setLayout(reported);
+		return () => layoutContext.clearLayout(reported);
+	}, [layoutContext, layoutMode, motionPhase, managedWidth, exitWidth]);
 
 	return (
 		<section
 			id={id}
 			data-layout-slot
 			aria-label={label}
+			// `inert` already removes the exiting panel from the accessibility tree. Adding
+			// `aria-hidden` on top triggers "blocked aria-hidden" warnings when focus is inside.
+			{...(isExiting ? { inert: '' } : {})}
 			css={[
 				styles.root,
+				!managedSizing && !isExiting && styles.responsiveOverlay,
 				hasBorder && styles.border,
 				managedSizing?.mode === 'inline' && styles.managedInline,
 				managedSizing?.mode === 'overlay' && styles.managedOverlay,
-				fg('platform-dst-chat-panel-layout') &&
-					managedSizing?.mode === 'overlay' &&
-					styles.refinedOverlay,
+				fg('platform-dst-chat-panel-layout') && layout !== 'inline' && styles.refinedOverlay,
 				hasBorder && managedSizing?.mode === 'inline' && styles.managedInlineBorder,
-				hasBorder && managedSizing?.mode === 'overlay' && styles.managedOverlayBorder,
+				hasBorder &&
+					(layout === 'overlay' || layout === 'responsive') &&
+					styles.managedOverlayBorder,
+				isMotionEnabled && motionState === 'entering' && styles.entering,
+				isExiting && styles.exiting,
+				(isExiting ? exitWidth !== '0px' : layout === 'inline') && styles.inlineMotion,
 			]}
 			className={xcss}
 			style={
 				{
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Shared layout CSS variable name.
 					[chatPanelVar]: chatPanelVariableWidth,
+					'--n_chatMotionW': exitSize?.width,
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-unsafe-values
 					[chatPanelOverlayWidthVar]: chatPanelOverlayVariableWidth,
+					'--n_chatResponsiveOverlayW': fg('platform-dst-chat-panel-layout')
+						? chatPanelOverlayVariableWidth
+						: `min(calc(var(--n_layoutW) * 0.9), ${chatPanelOverlayVariableWidth})`,
 				} as CSSProperties
 			}
 			data-testid={testId}
-			data-layout-chat-panel=""
-			ref={ref}
+			data-layout-chat-motion={motionPhase}
+			data-layout-chat-panel={isExiting ? undefined : ''}
+			ref={mergedRef}
 		>
-			{
-				// Hoist the committed or actively resizing inline width so SideNav can yield
-				// space to ChatPanel without allowing the page layout to overflow.
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles
-				<style>
-					{managedSizing
-						? `
-#${gridRootId} { --n_chatTrack: ${
-								mode === 'inline' ? `${renderedWidth}px` : '0px'
-							}; ${chatPanelLiveWidthVar}: var(--n_chatTrack); }
-`
-						: `
-#${gridRootFitId} { --n_chatDefaultW: ${compactDefaultWidth}px; --n_chatPreferredW: ${
-								fg('platform-dst-chat-panel-layout') && !hasInlinePreference
-									? `clamp(${minWidth}, ${compactDefaultWidth}px, ${configuredMaxWidth})`
-									: chatPanelVariableWidth
-							}; --n_clearanceChatMin: ${minWidth}; --n_clearanceChatTarget: var(--n_chatPreferredW); }
-@media (min-width: 64rem) {
-  #${gridRootFitId} { --n_chatDefaultW: ${defaultWidth}px; --n_chatPreferredW: ${chatPanelVariableWidth}; }
-}
-#${gridRootId} { --n_chatTrack: 0px; ${chatPanelLiveWidthVar}: 0px; }
-#${gridRootId} [data-layout-chat-panel] {
-  grid-area: 2 / 1 / -1 / -1;
-  width: ${
-		fg('platform-dst-chat-panel-layout')
-			? chatPanelOverlayVariableWidth
-			: `min(calc(var(--n_layoutW) * 0.9), ${chatPanelOverlayVariableWidth})`
-	};
-  ${fg('platform-dst-chat-panel-layout') ? 'max-width: none;' : ''}
-  z-index: ${localSlotLayers.chatPanelOverlay};
-  background-color: ${token('elevation.surface.overlay')};
-  ${hasBorder ? `box-shadow: ${token('elevation.shadow.overlay')}; border-inline-start: none;` : ''}
-}
-@media (min-width: 40rem) {
-  @container navigation-chat-space (min-width: ${minWidth}) {
-    #${gridRootId} { --n_chatTrack: min(100cqw, var(${panelSplitterResizingVar}, var(--n_chatPreferredW))); ${chatPanelLiveWidthVar}: var(--n_chatTrack); }
-    #${gridRootId} [data-layout-chat-panel] {
-      grid-area: chat-panel;
-      width: min(100cqw, var(${panelSplitterResizingVar}, var(--n_chatPreferredW)));
-      max-width: 100%;
-      z-index: auto;
-      background-color: ${token('elevation.surface')};
-      ${
-				hasBorder
-					? `box-shadow: initial; border-inline-start: ${token('border.width')} solid ${token(
-							'color.border',
-						)};`
-					: ''
-			}
-    }
-  }
-}
-`}
-				</style>
-			}
+			{!managedSizing && !isExiting && (
+				<ChatPanelResponsiveStyles
+					gridRootId={gridRootId}
+					gridRootFitId={gridRootFitId}
+					compactDefaultWidth={compactDefaultWidth}
+					defaultWidth={defaultWidth}
+					compactPreferredWidth={
+						fg('platform-dst-chat-panel-layout') && !hasInlinePreference
+							? `clamp(${minWidth}, ${compactDefaultWidth}px, ${configuredMaxWidth})`
+							: chatPanelVariableWidth
+					}
+					preferredWidth={chatPanelVariableWidth}
+					minWidth={minWidth}
+					hasBorder={hasBorder}
+				/>
+			)}
 			<PanelSplitterProvider
 				panelId={chatPanelPanelSplitterId}
 				panelRef={ref}
@@ -456,7 +507,14 @@ export function ChatPanel({
 				resizingCssVar={panelSplitterResizingVar}
 				position="start"
 			>
-				<div css={styles.scrollContainer}>{children}</div>
+				<div
+					css={[
+						styles.scrollContainer,
+						isMotionEnabled && shouldAnimateContentEnter && styles.contentEntering,
+					]}
+				>
+					{isMotionEnabled ? <MotionPresenceBoundary>{children}</MotionPresenceBoundary> : children}
+				</div>
 			</PanelSplitterProvider>
 		</section>
 	);

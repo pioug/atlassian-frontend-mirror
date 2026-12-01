@@ -1,5 +1,18 @@
 # @atlaskit/forge-react-types
 
+## 2.17.0
+
+### Minor Changes
+
+- [`1b57513d4820f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1b57513d4820f) -
+  Accept a light and dark hex pair on the Forge UI Kit Text colour prop when
+  platform_forge_uikit_custom_colors is enabled. The public Text colour type accepts the same colour
+  value as Box and Pressable.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.16.0
 
 ### Minor Changes

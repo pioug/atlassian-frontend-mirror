@@ -1,4 +1,8 @@
-import type { UserSearchProductAttributes, UserSearchQuery } from '@atlaskit/smart-common/types';
+import type {
+	AgentFilter,
+	UserSearchProductAttributes,
+	UserSearchQuery,
+} from '@atlaskit/smart-common/types';
 
 export type UseUserRecommendationsProps = {
 	/**
@@ -42,6 +46,9 @@ export type UseUserRecommendationsProps = {
 	 * Whether to include teams in the resultset  (@default: false).
 	 */
 	includeTeams?: boolean;
+	includeAgents?: boolean;
+	agentFilter?: AgentFilter;
+	minimumAgents?: number;
 	/**
 	 *  (@default: 25)
 	 */

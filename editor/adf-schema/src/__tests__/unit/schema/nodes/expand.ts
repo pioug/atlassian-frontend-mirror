@@ -137,12 +137,14 @@ describe(`${packageName}/schema expand node`, () => {
 			});
 
 			// Not valid ADF, but we'll convert the nested expand into a nestedExpand in the paste logic
-			it('should strip an expand if inside another expand', () => {
+			it('should move an expand out of another expand', () => {
 				const docFromHTML = fromHTML(
 					'<div data-node-type="expand" data-title="" data-expanded="true" data-pm-slice="0 0 []"><div data-node-type="expand" data-title="" data-expanded="true" ><p></p></div></div>',
 					schema,
 				);
-				expect(docFromHTML.toJSON()).toEqual(doc(expandBuilder({ title: '' })(p(''))).toJSON());
+				expect(docFromHTML.toJSON()).toEqual(
+					doc(expandBuilder({ title: '' })(p('')), expandBuilder({ title: '' })(p(''))).toJSON(),
+				);
 			});
 		});
 	});

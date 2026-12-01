@@ -1,5 +1,7 @@
 /**
- * Injected by the extension UI via Global; also exported for consumers who inject styles elsewhere.
+ * Placement rules for the editor and renderer wrappers around a native embed. Those wrappers belong
+ * to the host, so the rules are global. `NativeEmbedAncestorStyles` injects them; the CSS strings
+ * are also exported for tests and consumers that inject styles elsewhere.
  */
 /* eslint-disable @repo/internal/styles/no-exported-styles, @atlaskit/design-system/no-nested-styles -- Native embed placement must target renderer/editor ancestor wrappers that the embed component does not own. */
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Extension container override requires :has and !important
@@ -17,13 +19,19 @@ import { token } from '@atlaskit/tokens';
 export const isNativeEmbedWideLayoutCenteringEnabled = (): boolean =>
 	!fg('native_embeds_wide_layout_centering_killswitch');
 
+/**
+ * A flat map of selector to declarations. Values are strings so the CSS text matches what Emotion
+ * serializes from the same rules.
+ */
+type NativeEmbedAncestorRules = Readonly<Record<string, Readonly<Record<string, string>>>>;
+
 const wrapGap = token('space.150', '12px');
 const noWrapGap = token('space.300', '24px');
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-important-styles -- Styles injected via Global; !important overrides extension inline width */
+/* eslint-disable @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-important-styles -- Rules injected globally by NativeEmbedAncestorStyles; !important overrides extension inline width */
 // Native Tabs emits this boundary marker under its existing experiment. An embed may
 // live inside a tab, but its alignment/chrome must never restyle the enclosing Tabs macro.
-export const nativeEmbedAlignmentStyles: SerializedStyles = css({
+const alignmentRules = {
 	// Remove margin on extension-overflow-wrapper when it contains a native embed to prevent width overflow.
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Target overflow wrapper by data attribute
 	'.extension-overflow-wrapper:not(:has([data-native-tabs])):has([data-native-embed-alignment])': {
@@ -262,18 +270,18 @@ export const nativeEmbedAlignmentStyles: SerializedStyles = css({
 		{
 			boxShadow: 'none !important',
 		},
-});
+} as const satisfies NativeEmbedAncestorRules;
 
 // Kept separate so baseline and unidentified placeholders never install treatment-only CSS.
-export const nativeEmbedInlineMauiWidthStyles: SerializedStyles = css({
+const inlineMauiWidthRules = {
 	// Inline MAUI embeds otherwise shrink-wrap the iframe's intrinsic 300px width. Match only the
 	// owning wrapper, and leave persisted or manifest-derived widths and other experiences alone.
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Target the immediate inline renderer wrapper through its own unsized MAUI child
 	'.inline-extension-renderer:has(> [data-native-embed-experience="maui"][data-native-embed-inline-width="true"]:not([data-native-embed-width]))':
 		{
 			width: '100%',
-			marginLeft: 0,
-			marginRight: 0,
+			marginLeft: '0',
+			marginRight: '0',
 		},
 	// The editor has an extra inline-flex container. Both its outer span and native flex child
 	// must fill the paragraph; expanding only the span leaves the iframe at its intrinsic width.
@@ -288,6 +296,32 @@ export const nativeEmbedInlineMauiWidthStyles: SerializedStyles = css({
 		{
 			width: '100%',
 		},
-});
+} as const satisfies NativeEmbedAncestorRules;
 
 /* eslint-enable @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-important-styles */
+
+const toKebabCase = (property: string): string =>
+	property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+const toCssText = (rules: NativeEmbedAncestorRules): string =>
+	Object.entries(rules)
+		.map(
+			([selector, declarations]) =>
+				`${selector}{${Object.entries(declarations)
+					.map(([property, value]) => `${toKebabCase(property)}:${value};`)
+					.join('')}}`,
+		)
+		.join('');
+
+/** CSS text of the alignment, sizing and chrome rules for every native embed host wrapper. */
+export const nativeEmbedAlignmentCss: string = toCssText(alignmentRules);
+
+/** CSS text of the inline MAUI fill-width rules, installed only while an eligible embed is mounted. */
+export const nativeEmbedInlineMauiWidthCss: string = toCssText(inlineMauiWidthRules);
+
+/* eslint-disable @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-unsafe-values -- Emotion path for NativeEmbedAncestorStyles; the shared rule objects are the single source for both gate paths */
+// Emotion serializations of the same rules, used while `native_embeds_static_ancestor_styles` is
+// off. Delete them, and the `@emotion/react` dependency, when that gate is cleaned up.
+export const nativeEmbedAlignmentStyles: SerializedStyles = css(alignmentRules);
+export const nativeEmbedInlineMauiWidthStyles: SerializedStyles = css(inlineMauiWidthRules);
+/* eslint-enable @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-unsafe-values */

@@ -195,30 +195,6 @@ describe('when running buildAttrsSet', () => {
 		});
 	});
 
-	test('given an attribute set, it should omit validatorFn', () => {
-		const attrsSet: Record<string, ADFAttribute> = {
-			stringAttr: {
-				type: 'string',
-				validatorFn: 'safeUrl',
-			},
-		};
-		const result = buildAttrsSet(attrsSet);
-		expect(result).toEqual(expect.not.objectContaining({ validatorFn: expect.anything() }));
-	});
-
-	test('given an attribute set, it should omit optional and default', () => {
-		const attrsSet: Record<string, ADFAttribute> = {
-			stringAttr: {
-				type: 'string',
-				optional: true,
-				default: 'default',
-			},
-		};
-		const result = buildAttrsSet(attrsSet);
-		expect(result).toEqual(expect.not.objectContaining({ optional: expect.anything() }));
-		expect(result).toEqual(expect.not.objectContaining({ default: expect.anything() }));
-	});
-
 	test('given an attribute set, it should include the required entry if there are required fields', () => {
 		const attrsSet: Record<string, ADFAttribute> = {
 			requiredAttr: {

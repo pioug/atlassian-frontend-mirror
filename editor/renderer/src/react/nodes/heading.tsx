@@ -21,6 +21,7 @@ import { abortAll } from '@atlaskit/react-ufo/interaction-metrics';
 import { token } from '@atlaskit/tokens';
 
 import AnalyticsContext from '../../analytics/analyticsContext';
+import { MODE, PLATFORM } from '../../analytics/events';
 import { collapsibleHeadingMessages } from '../../messages';
 import { useCollapsibleHeading } from '../../ui/collapsible-headings';
 import type { HeadingAnchorLinksProps } from '../../ui/Renderer/types';
@@ -205,6 +206,8 @@ function CollapsibleHeadingButton({
 				attributes: {
 					expanded: isCollapsed,
 					headingLevel,
+					mode: MODE.RENDERER,
+					platform: PLATFORM.WEB,
 				},
 				eventType: EVENT_TYPE.TRACK,
 			});

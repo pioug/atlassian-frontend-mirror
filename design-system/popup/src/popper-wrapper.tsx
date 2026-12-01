@@ -10,6 +10,7 @@ import { ax } from '@compiled/react/runtime';
 import { useLayering } from '@atlaskit/layering/use-layering';
 import Motion, { type MotionProps } from '@atlaskit/motion/entering/motion';
 import MotionPresenceBoundary from '@atlaskit/motion/motion-presence-boundary';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { type Placement, Popper } from '@atlaskit/popper/main';
 import { token } from '@atlaskit/tokens';
 import type { CURRENT_SURFACE_CSS_VAR } from '@atlaskit/tokens/constants';
@@ -47,6 +48,9 @@ const wrapperStyles = cssMap({
 	motion: {
 		maxHeight: 'inherit',
 		display: 'flex',
+	},
+	newMenuRadius: {
+		borderRadius: token('radius.xlarge'),
 	},
 });
 
@@ -145,6 +149,7 @@ const DefaultPopupComponent: React.ForwardRefExoticComponent<
 				// - It is constrained to fit into the viewport (behind a FG)
 				(!shouldRenderToParent || shouldFitViewport) && scrollableStyles,
 				shouldFitContainer && fullWidthStyles,
+				fg('platform-dst-new-menu') && wrapperStyles.newMenuRadius,
 			]}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
 			className={className}

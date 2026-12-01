@@ -3,7 +3,7 @@
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
 	},
-	"version": "2.11.23",
+	"version": "2.12.3",
 	"description": "Common UI for Toolbars across the platform",
 	"atlassian": {
 		"website": {
@@ -125,6 +125,7 @@
 		"./toolbar-keyboard-navigation-provider": "./src/entry-points/toolbar-keyboard-navigation-provider.tsx",
 		"./toolbar-keyboard-shortcut-hint": "./src/entry-points/toolbar-keyboard-shortcut-hint.tsx",
 		"./toolbar-menu-container": "./src/entry-points/toolbar-menu-container.tsx",
+		"./toolbar-menu-elements": "./src/entry-points/toolbar-menu-elements.ts",
 		"./toolbar-nested-dropdown-menu": "./src/entry-points/toolbar-nested-dropdown-menu.tsx",
 		"./toolbar-section": "./src/entry-points/toolbar-section.tsx",
 		"./toolbar-tooltip": "./src/entry-points/toolbar-tooltip.tsx",

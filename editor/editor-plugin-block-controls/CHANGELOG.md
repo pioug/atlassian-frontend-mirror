@@ -1,5 +1,52 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 36.0.2
+
+### Patch Changes
+
+- [`d40074117ea1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d40074117ea1c) -
+  Remove the native anchor experiment while retaining the separate block control migration checks
+  and sticky table header observers.
+- Updated dependencies
+
+## 36.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.17
+
+### Patch Changes
+
+- [`9dacf7a581724`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9dacf7a581724) -
+  Fix Native Tabs block-control targeting and anchor positioning behind
+  `platform_editor_native_tabs_block_controls`, independently of the M2 experiment. When enabled,
+  exclude Tabs-owned structural frames, recover nested embed targets, and scope each Tabs anchor to
+  its owning wrapper. When disabled, preserve the original hover targeting and anchor styles. Other
+  extensions retain their existing behavior.
+
+## 35.0.16
+
+### Patch Changes
+
+- [`07c103b9a236b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/07c103b9a236b) -
+  Remove the archived reliable anchor experiment and retain the existing block-control positioning
+  and hover behavior.
+- Updated dependencies
+
+## 35.0.15
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 35.0.14
 
 ### Patch Changes

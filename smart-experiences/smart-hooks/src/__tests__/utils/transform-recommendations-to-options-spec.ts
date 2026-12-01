@@ -63,6 +63,36 @@ const mockServerGroup = {
 };
 
 describe('transform recommendations to UserPicker options', () => {
+	it('preserves the order of mixed user and agent results', async () => {
+		const options = await transformRecommendationsToOptions(
+			[
+				mockServerUserWorkspaceMember,
+				{ id: 'agent-1', name: 'Helper', entityType: EntityType.PUBLIC_AGENT, avatarUrl: '' },
+				{ ...mockServerUserWorkspaceMember, id: 'user-2' },
+			],
+			mockIntl,
+		);
+
+		expect(options.map(({ id }) => id)).toEqual(['id-user', 'agent-1', 'user-2']);
+	});
+	it.each([EntityType.PUBLIC_AGENT, EntityType.PRIVATE_AGENT])(
+		'should preserve %s agent metadata',
+		async (entityType) => {
+			const options = await transformRecommendationsToOptions(
+				[{ id: 'agent-1', name: 'Helper', entityType, avatarUrl: '', appType: 'agent' }],
+				mockIntl,
+			);
+
+			expect(options[0]).toEqual(
+				expect.objectContaining({
+					id: 'agent-1',
+					type: 'user',
+					entityType,
+					appType: 'agent',
+				}),
+			);
+		},
+	);
 	it('should correctly transform user option workspace member', async () => {
 		const options = await transformRecommendationsToOptions(
 			[mockServerUserWorkspaceMember],

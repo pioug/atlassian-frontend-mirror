@@ -40,6 +40,7 @@ import { messages } from './i18n';
 import { isEmail } from './isEmail';
 import { isGroup } from './isGroup';
 import { isTeam } from './isTeam';
+import { MultiValueTagWrapper } from './MultiValueTagWrapper';
 import { scrollToValue } from './scrollToValue';
 import { SizeableAvatar } from './SizeableAvatar';
 import { VALUE_CONTAINER_ATTRIBUTE } from './valueContainerAttribute';
@@ -70,11 +71,6 @@ const iconStyle = css({
 const nameWrapper = css({
 	font: token('font.body'),
 	paddingLeft: token('space.050'),
-});
-
-const avatarTagWrapperStyle = css({
-	display: 'flex',
-	font: token('font.body.small'),
 });
 
 type Props = MultiValueProps<OptionType> & {
@@ -215,7 +211,8 @@ export class MultiValue extends React.Component<Props> {
 			const isGroupOption = isGroup(data);
 			const isEmailOption = isEmail(data);
 			const avatarUrl = getAvatarUrl(data);
-			const isDisabled = Boolean((this.props.selectProps as UserPickerProps)?.isDisabled);
+			const selectProps = this.props.selectProps as UserPickerProps;
+			const isDisabled = Boolean(selectProps?.isDisabled);
 			const canShowArchivedLozenge = isTeam(data) && data?.state === 'DISBANDED';
 			const avatarProps = {
 				src: avatarUrl,
@@ -224,6 +221,13 @@ export class MultiValue extends React.Component<Props> {
 			const showAgentAvatar =
 				data.appType === 'agent' &&
 				expVal('platform_user_picker_agent_avatar_hexagon', 'isEnabled', false);
+			const tagWrapperProps = {
+				ref: this.containerRef,
+				isCompact: selectProps?.appearance === 'compact',
+				isFocused: Boolean(this.props.isFocused) && !isDisabled,
+				isRounded:
+					!isTeamOption && !isGroupOption && !isEmailOption && !data.icon && !showAgentAvatar,
+			};
 
 			const onBeforeRemoveAction = () => {
 				removeProps.onClick({} as React.MouseEvent<HTMLDivElement>);
@@ -232,7 +236,7 @@ export class MultiValue extends React.Component<Props> {
 
 			if (isEmailOption) {
 				return (
-					<span ref={this.containerRef} css={avatarTagWrapperStyle} data-user-picker-multi-value>
+					<MultiValueTagWrapper {...tagWrapperProps}>
 						<Tag
 							text={label}
 							elemBefore={
@@ -242,13 +246,13 @@ export class MultiValue extends React.Component<Props> {
 							onBeforeRemoveAction={onBeforeRemoveAction}
 							hasMargin={false}
 						/>
-					</span>
+					</MultiValueTagWrapper>
 				);
 			}
 
 			if (isGroupOption) {
 				return (
-					<span ref={this.containerRef} css={avatarTagWrapperStyle} data-user-picker-multi-value>
+					<MultiValueTagWrapper {...tagWrapperProps}>
 						<Tag
 							text={label}
 							elemBefore={
@@ -264,13 +268,13 @@ export class MultiValue extends React.Component<Props> {
 							onBeforeRemoveAction={onBeforeRemoveAction}
 							hasMargin={false}
 						/>
-					</span>
+					</MultiValueTagWrapper>
 				);
 			}
 
 			if (data.icon) {
 				return (
-					<span ref={this.containerRef} css={avatarTagWrapperStyle} data-user-picker-multi-value>
+					<MultiValueTagWrapper {...tagWrapperProps}>
 						<Tag
 							text={label}
 							elemBefore={
@@ -282,11 +286,11 @@ export class MultiValue extends React.Component<Props> {
 							hasMargin={false}
 							onBeforeRemoveAction={onBeforeRemoveAction}
 						/>
-					</span>
+					</MultiValueTagWrapper>
 				);
 			}
 			return (
-				<span ref={this.containerRef} css={avatarTagWrapperStyle} data-user-picker-multi-value>
+				<MultiValueTagWrapper {...tagWrapperProps}>
 					{isTeamOption ? (
 						<React.Fragment>
 							<AvatarTag
@@ -326,7 +330,7 @@ export class MultiValue extends React.Component<Props> {
 							hasMargin={false}
 						/>
 					)}
-				</span>
+				</MultiValueTagWrapper>
 			);
 		}
 

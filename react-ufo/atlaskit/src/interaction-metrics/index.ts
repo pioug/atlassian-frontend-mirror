@@ -1,8 +1,10 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports */
-// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
-
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Preserves the existing UUID implementation.
 import { v4 as createUUID } from 'uuid';
+
+import type { HoldOptions } from '@atlaskit/interaction-context/hold-options';
+/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports */
+// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import coinflip from '../coinflip';
 import type {
@@ -531,12 +533,23 @@ function removeHoldCriterion(id: string) {
 	window.__CRITERION__.removeUFOHold(id);
 }
 
+function classifyHold(options?: HoldOptions) {
+	// Use 'other' when the registration source cannot identify the loading cause.
+	return {
+		loadingState: {
+			type: options?.type ?? 'other',
+			isVisualHold: options?.isVisualHold ?? true,
+		},
+	};
+}
+
 export function addHold(
 	interactionId: string,
 	labelStack: LabelStack,
 	name: string,
 	_experimental: boolean,
 	holdStartedAt?: number,
+	options?: HoldOptions,
 ): () => void {
 	const interaction = interactions.get(interactionId);
 	// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
@@ -549,7 +562,13 @@ export function addHold(
 
 	if (interaction != null) {
 		const start = holdStartedAt ?? performance.now();
-		const holdActive = { labelStack, name, start };
+
+		const holdActive = {
+			labelStack,
+			name,
+			start,
+			...(fg('platform_ufo_loading_state_tst') && classifyHold(options)),
+		};
 
 		if (shouldMoveHoldToExtendedBucket(interaction, holdActive)) {
 			ensureExtendedHoldActive(interaction).set(id, { ...holdActive, start });
@@ -609,11 +628,18 @@ export function addHoldByID(
 	name: string,
 	id: string,
 	ignoreOnSubmit?: boolean,
+	options?: HoldOptions,
 ): () => void {
 	const interaction = interactions.get(interactionId);
 	if (interaction != null) {
 		const start = performance.now();
-		const holdActive = { labelStack, name, start, ignoreOnSubmit };
+		const holdActive = {
+			labelStack,
+			name,
+			start,
+			ignoreOnSubmit,
+			...(!ignoreOnSubmit && fg('platform_ufo_loading_state_tst') && classifyHold(options)),
+		};
 		if (shouldMoveHoldToExtendedBucket(interaction, holdActive)) {
 			ensureExtendedHoldActive(interaction).set(id, holdActive);
 		} else {
@@ -635,6 +661,7 @@ export function addCompletedHold(
 	name: string,
 	start: number,
 	end: number,
+	options?: HoldOptions,
 ): void {
 	const interaction = interactions.get(interactionId);
 	if (interaction != null) {
@@ -642,7 +669,13 @@ export function addCompletedHold(
 		// hold is retained in `hold3pInfo` for observability but never contributes a third-party
 		// category end.
 		recordMetricVariantCategoryEnd(interaction, labelStack, end);
-		ensureExtendedHoldInfo(interaction).push({ labelStack, name, start, end });
+		ensureExtendedHoldInfo(interaction).push({
+			labelStack,
+			name,
+			start,
+			end,
+			...(fg('platform_ufo_loading_state_tst') && classifyHold(options)),
+		});
 	}
 }
 
@@ -705,13 +738,10 @@ export function registerPreloadInfo(
 	};
 	interaction.preloadInfo.push(preloadRow);
 
-	const releaseHold = addHold(
-		interactionId,
-		[],
-		`preload:${info.source}`,
-		false,
-		interaction.start,
-	);
+	const name = `preload:${info.source}`;
+	const releaseHold = fg('platform_ufo_loading_state_tst')
+		? addHold(interactionId, [], name, false, interaction.start, { isVisualHold: false })
+		: addHold(interactionId, [], name, false, interaction.start);
 
 	let released = false;
 	return () => {
@@ -784,8 +814,13 @@ export const ModuleLoadingProfiler = {
 	placeholderFallBackMounted(id: string, moduleId: string): void {
 		const interactionId = getInteractionId();
 		const currentInteractionId = interactionId.current;
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		addHoldByID(currentInteractionId!, [], moduleId, id);
+		if (currentInteractionId) {
+			if (fg('platform_ufo_loading_state_tst')) {
+				addHoldByID(currentInteractionId, [], moduleId, id, undefined, { type: 'bundle' });
+			} else {
+				addHoldByID(currentInteractionId, [], moduleId, id);
+			}
+		}
 	},
 	placeholderFallBackUnmounted(id: string): void {
 		const interactionId = getInteractionId();

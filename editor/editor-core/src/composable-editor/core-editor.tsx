@@ -103,9 +103,9 @@ function Editor(passedProps: EditorProps & EditorNextProps & WithAppearanceCompo
 	);
 
 	const onEditorDestroyed = useCallback(
-		(_instance: { transformer?: Transformer<string>; view: EditorView }) => {
+		({ view }: { transformer?: Transformer<string>; view: EditorView }) => {
 			const { onDestroy } = propsRef.current;
-			editorActions._privateUnregisterEditor();
+			editorActions._privateUnregisterEditor(view);
 
 			if (onDestroy) {
 				onDestroy();

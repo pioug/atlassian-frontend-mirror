@@ -1,4 +1,3 @@
-import { bind } from 'bind-event-listener';
 import rafSchedule from 'raf-schd';
 import type { IntlShape } from 'react-intl';
 
@@ -32,8 +31,6 @@ import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/el
 import type { CleanupFn } from '@atlaskit/pragmatic-drag-and-drop/internal-types';
 import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
-import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
 import type {
 	ActiveDropTargetNode,
@@ -47,21 +44,15 @@ import { getAnchorAttrName } from '../ui/utils/dom-attr-name';
 import { findNodeDecs, nodeDecorations } from './decorations-anchor';
 import { getNodeTypeWithLevel } from './decorations-common';
 import {
-	createActiveDragHandleNodeDecoration,
 	dragHandleDecoration,
 	emptyParagraphNodeDecorations,
-	findActiveDragHandleNodeDec,
 	findHandleDec,
-	TYPE_ACTIVE_HANDLE_DEC,
 } from './decorations-drag-handle';
 import { findDropTargetDecs } from './decorations-drop-target';
 import { getActiveDropTargetDecorations } from './decorations-drop-target-active';
 import {
-	createActiveQuickInsertNodeDecoration,
-	findActiveQuickInsertNodeDec,
 	findQuickInsertInsertButtonDecoration,
 	quickInsertButtonDecoration,
-	TYPE_ACTIVE_QUICK_INSERT_NODE,
 } from './decorations-quick-insert-button';
 import { handleMouseDown } from './handle-mouse-down';
 import { handleMouseOver } from './handle-mouse-over';
@@ -334,32 +325,9 @@ export const apply = (
 		}
 	}
 
-	// DecorationSet.map() validates node decorations as it maps them — one whose range
-	// no longer exactly covers a node (e.g. after a split) is dropped rather than left misplaced.
-	// Recording that here lets the active-node decoration blocks below re-add only what actually
-	// went away, instead of scanning the whole decoration set on every keystroke (VC90).
-	// The active-node decorations only exist under the reliable anchor experiment, so this tracking
-	// is scoped to it as well. No-exposure check as this runs on every document change; the blocks
-	// below that consume these flags are already inside an `expValEquals` guard for the same
-	// experiment, so the exposure is fired there.
-	let activeHandleDecDropped = false;
-	let activeQuickInsertDecDropped = false;
-
 	// When steps exist, remap existing decorations, activeNode and multi select positions
 	if (tr.docChanged) {
-		if (expValEqualsNoExposure('platform_editor_controls_reliable_anchor', 'isEnabled', true)) {
-			decorations = decorations.map(tr.mapping, tr.doc, {
-				onRemove: (spec) => {
-					if (spec?.type === TYPE_ACTIVE_HANDLE_DEC) {
-						activeHandleDecDropped = true;
-					} else if (spec?.type === TYPE_ACTIVE_QUICK_INSERT_NODE) {
-						activeQuickInsertDecDropped = true;
-					}
-				},
-			});
-		} else {
-			decorations = decorations.map(tr.mapping, tr.doc);
-		}
+		decorations = decorations.map(tr.mapping, tr.doc);
 
 		// enables quick insert
 		// don't remap activeNode if it's being dragged
@@ -453,10 +421,7 @@ export const apply = (
 		!isResizerResizing &&
 		(isNodeDecsMissing || meta?.isDragging) &&
 		// Skip expensive anchor node decoration recalculations when native anchor support is enabled
-		!(
-			expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-			isExperimentEnabled('platform_editor_block_control_migration')
-		);
+		!isExperimentEnabled('platform_editor_block_control_migration');
 
 	let isActiveNodeModified = false;
 
@@ -558,31 +523,6 @@ export const apply = (
 			const oldHandle = findHandleDec(decorations, activeNode?.pos, activeNode?.pos);
 			decorations = decorations.remove(oldHandle);
 		}
-		// When removing the handle, also remove the anchor-marker node decorations
-		// (data-active-drag-handle / data-active-quick-insert) so the DOM attributes
-		// don't linger on nodes that are no longer active.
-		// Use full-range search (0..contentSize) rather than a point-range at activeNode.pos/rootPos:
-		// after a doc change (e.g. pressing Enter splits a node), DecorationSet.map() can shift the
-		// decoration to a different position, so a point-range search would miss it and leave a stale
-		// attribute on the wrong DOM node.
-		if (
-			(!isExperimentEnabled('platform_editor_block_control_migration') ||
-				nodeDecorationRegistry.length > 0) &&
-			expValEquals('platform_editor_controls_reliable_anchor', 'isEnabled', true)
-		) {
-			const oldActiveNodeDec = findActiveDragHandleNodeDec(
-				decorations,
-				0,
-				newState.doc.content.size,
-			);
-			decorations = decorations.remove(oldActiveNodeDec);
-			const oldActiveQuickInsertDec = findActiveQuickInsertNodeDec(
-				decorations,
-				0,
-				newState.doc.content.size,
-			);
-			decorations = decorations.remove(oldActiveQuickInsertDec);
-		}
 		// nodeDecorationRegistry cleanup (e.g. the legacy Remix button) is independent of the legacy
 		// quick-insert button, so this must not be gated by quickInsertButtonEnabled — otherwise a
 		// stale decoration is left behind whenever platform_editor_block_control_migration is on.
@@ -641,87 +581,6 @@ export const apply = (
 		}
 
 		if (
-			(!isExperimentEnabled('platform_editor_block_control_migration') ||
-				// nodeDecorationRegistry consumers (e.g. the legacy Remix button) rely
-				// on that same anchor-name for their own CSS anchor() positioning, so this must still run
-				// when such a consumer exists even if the legacy drag handle itself is disabled.
-				nodeDecorationRegistry.length > 0) &&
-			expValEquals('platform_editor_controls_reliable_anchor', 'isEnabled', true) &&
-			latestActiveNode
-		) {
-			// A plain doc change does not force a rescan — map() above has already either kept the
-			// decoration correctly positioned or dropped it as invalid, so we only need to act when
-			// it was actually dropped.
-			const docChangeInvalidatedNodeDec = activeHandleDecDropped;
-
-			// Recreate the drag handle node decoration when the active node changed,
-			// its content was modified, or the document changed.
-			// This runs independently of shouldRecreateHandle so that doc changes (like pressing
-			// Enter) correctly refresh the decoration even when the handle widget doesn't move.
-			// DecorationSet.map() can misplace the decoration after node splits/inserts.
-			const needsNodeDecUpdate =
-				activeNodeChanged || isActiveNodeModified || docChangeInvalidatedNodeDec;
-			if (needsNodeDecUpdate) {
-				const nodeSize = newState.doc.nodeAt(latestActiveNode.pos)?.nodeSize;
-				if (nodeSize !== undefined) {
-					// Search the full doc range: after DecorationSet.map(), the decoration may have
-					// shifted away from activeNode?.pos (e.g. a node split moves it to the new paragraph).
-					const oldActiveNodeDec = findActiveDragHandleNodeDec(
-						decorations,
-						0,
-						newState.doc.content.size,
-					);
-					// Skip remove+add if the decoration is already at the correct position.
-					// On pure text keystrokes, DecorationSet.map() keeps the decoration correctly
-					// placed, so we avoid unnecessary churn on every character typed.
-					const dragHandleDecAlreadyCorrect =
-						oldActiveNodeDec.length === 1 &&
-						oldActiveNodeDec[0].from === latestActiveNode.pos &&
-						oldActiveNodeDec[0].to === latestActiveNode.pos + nodeSize;
-					if (!dragHandleDecAlreadyCorrect) {
-						decorations = decorations.remove(oldActiveNodeDec);
-						decorations = decorations.add(newState.doc, [
-							createActiveDragHandleNodeDecoration(latestActiveNode.pos, nodeSize),
-						]);
-					}
-				}
-			}
-
-			// The quick-insert decoration lives on the root node (rootPos), which can change
-			// independently of the edit-mode node — e.g. when only editorSizeChanged fires but
-			// rootActiveNodeChanged is also true. So we use a separate, broader guard that
-			// includes rootActiveNodeChanged to avoid leaving the attribute on a stale root node.
-			const needsQuickInsertDecUpdate =
-				activeNodeChanged ||
-				isActiveNodeModified ||
-				rootActiveNodeChanged ||
-				activeQuickInsertDecDropped;
-			if (needsQuickInsertDecUpdate && latestActiveNode.rootPos !== undefined) {
-				const rootNodeSize = newState.doc.nodeAt(latestActiveNode.rootPos)?.nodeSize;
-				if (rootNodeSize !== undefined) {
-					const oldActiveQuickInsertDec = findActiveQuickInsertNodeDec(
-						decorations,
-						0,
-						newState.doc.content.size,
-					);
-					// Skip remove+add if the decoration is already at the correct position.
-					// On pure text keystrokes, DecorationSet.map() keeps the decoration correctly
-					// placed, so we avoid unnecessary churn on every character typed.
-					const quickInsertDecAlreadyCorrect =
-						oldActiveQuickInsertDec.length === 1 &&
-						oldActiveQuickInsertDec[0].from === latestActiveNode.rootPos &&
-						oldActiveQuickInsertDec[0].to === latestActiveNode.rootPos + rootNodeSize;
-					if (!quickInsertDecAlreadyCorrect) {
-						decorations = decorations.remove(oldActiveQuickInsertDec);
-						decorations = decorations.add(newState.doc, [
-							createActiveQuickInsertNodeDecoration(latestActiveNode.rootPos, rootNodeSize),
-						]);
-					}
-				}
-			}
-		}
-
-		if (
 			shouldRecreateQuickInsertButton &&
 			latestActiveNode?.rootPos !== undefined &&
 			(quickInsertButtonEnabled || nodeDecorationRegistry.length > 0) &&
@@ -748,35 +607,6 @@ export const apply = (
 					editorState: newState,
 				});
 				decorations = decorations.add(newState.doc, [quickInsertButton]);
-			}
-
-			// Update quick insert node decoration when the quick insert button is recreated but
-			// the drag handle was NOT recreated (shouldRecreateHandle was false). When
-			// shouldRecreateHandle is true, the block above already handles this.
-			// Also skip when the needsQuickInsertDecUpdate block above already handled the update
-			// (i.e. activeNodeChanged || isActiveNodeModified || rootActiveNodeChanged || tr.docChanged)
-			// — running both would remove and re-add a duplicate decoration.
-			if (
-				expValEquals('platform_editor_controls_reliable_anchor', 'isEnabled', true) &&
-				!shouldRecreateHandle &&
-				!(activeNodeChanged || isActiveNodeModified || rootActiveNodeChanged || tr.docChanged) &&
-				latestActiveNode?.rootPos !== undefined
-			) {
-				// Use full-range search (0..contentSize) rather than a point-range at activeNode.rootPos:
-				// after a doc change, DecorationSet.map() can shift the decoration to a different position,
-				// so a point-range search would miss it and leave a stale attribute on the wrong DOM node.
-				const oldActiveQuickInsertDec = findActiveQuickInsertNodeDec(
-					decorations,
-					0,
-					newState.doc.content.size,
-				);
-				decorations = decorations.remove(oldActiveQuickInsertDec);
-				const rootNodeSize = newState.doc.nodeAt(latestActiveNode.rootPos)?.nodeSize;
-				if (rootNodeSize !== undefined) {
-					decorations = decorations.add(newState.doc, [
-						createActiveQuickInsertNodeDecoration(latestActiveNode.rootPos, rootNodeSize),
-					]);
-				}
 			}
 
 			if (rightSideControlsEnabled) {
@@ -929,13 +759,7 @@ export const apply = (
 	) {
 		decorations = decorations.remove(findNodeDecs(newState, decorations));
 	}
-	if (
-		isEmptyDoc &&
-		!(
-			expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-			isExperimentEnabled('platform_editor_block_control_migration')
-		)
-	) {
+	if (isEmptyDoc && !isExperimentEnabled('platform_editor_block_control_migration')) {
 		const hasNodeDecoration = !!findNodeDecs(newState, decorations).length;
 		if (!hasNodeDecoration) {
 			decorations = decorations.add(newState.doc, [emptyParagraphNodeDecorations()]);
@@ -1047,20 +871,7 @@ export const createPlugin = (
 	// Limited mode is a one-way latch, so its teardown must only run on the transition.
 	const limitedModeTeardown = { done: false };
 
-	// Edit transition and live-doc load paint the editor under a stationary pointer, which fires
-	// mouseover before VC and never a mousemove. Ignore hover until the pointer moves.
-	const ignoreRestingPointerHover =
-		!isExperimentEnabled('platform_editor_block_control_migration') &&
-		expValEquals('platform_editor_controls_reliable_anchor', 'isEnabled', true);
-
-	// When ignoreRestingPointerHover is false, this is always true, so hover is never suppressed.
-	let pointerHasMoved = !ignoreRestingPointerHover;
-
 	const onMouseOver = (view: EditorView, event: Event): boolean | void => {
-		if (ignoreRestingPointerHover && !pointerHasMoved) {
-			return false;
-		}
-
 		// Sparse surfaces handle all hover in bindSparseGutterHover, which also covers the gutters
 		// outside view.dom.
 		if (isExperimentEnabled('platform_editor_block_control_migration')) {
@@ -1076,7 +887,7 @@ export const createPlugin = (
 		// in case there are descripancies between getNodeIdProvider limited mode state
 		if (
 			getNodeIdProvider(view)?.isLimitedMode() &&
-			expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true)
+			isExperimentEnabled('platform_editor_block_control_migration')
 		) {
 			return;
 		}
@@ -1409,10 +1220,7 @@ export const createPlugin = (
 			);
 
 			const shouldObserve =
-				!(
-					expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-					isExperimentEnabled('platform_editor_block_control_migration')
-				) || !isAnchorSupported();
+				!isExperimentEnabled('platform_editor_block_control_migration') || !isAnchorSupported();
 
 			if (editorContentArea && shouldObserve) {
 				resizeObserverWidth.observe(editorContentArea);
@@ -1421,25 +1229,8 @@ export const createPlugin = (
 			// Start pragmatic monitors
 			pragmaticCleanup = destroyFn(api);
 
-			let unbindMouseMove: (() => void) | undefined;
-
-			// When ignoreRestingPointerHover is false, pointerHasMoved is always true, so we never
-			// bind. Once the pointer has moved there is nothing left to un-latch.
-			if (!pointerHasMoved) {
-				unbindMouseMove = bind(editorView.dom, {
-					type: 'mousemove',
-					listener: (event) => {
-						pointerHasMoved = true;
-						unbindMouseMove?.();
-						onMouseOver(editorView, event);
-					},
-					options: { once: true, passive: true },
-				});
-			}
-
 			return {
 				destroy() {
-					unbindMouseMove?.();
 					if (editorContentArea) {
 						resizeObserverWidth.unobserve(editorContentArea);
 					}

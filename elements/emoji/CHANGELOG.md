@@ -1,5 +1,41 @@
 # @atlaskit/emoji
 
+## 73.11.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.11.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.11.0
+
+### Minor Changes
+
+- [`da183d34466cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da183d34466cf) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.10.13
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.10.12
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 73.10.11
 
 ### Patch Changes

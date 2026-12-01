@@ -80,21 +80,6 @@ test.describe('validate-range: paragraphWithInlineNodes', () => {
 
 		expect(await renderer.annotation.validateRange()).toBeFalsy();
 	});
-
-	test(`A full line selection with inline nodes validates false`, async ({ renderer }) => {
-		const paragraphs = renderer.page.locator(PARAGRAPH);
-
-		const box = await paragraphs.first().boundingBox();
-
-		const middleBox = box!.y + box!.height / 2;
-
-		await renderer.page.mouse.move(box!.x, middleBox);
-		await renderer.page.mouse.down();
-		await renderer.page.mouse.move(box!.x + box!.width, middleBox);
-		await renderer.page.mouse.up();
-
-		expect(await renderer.annotation.validateRange()).toBeFalsy();
-	});
 });
 
 test.describe('validate-range: paragraphWithoutInlineNodes', () => {

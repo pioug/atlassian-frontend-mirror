@@ -2,9 +2,8 @@ import type { Command } from '@atlaskit/editor-common/types/command';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
-import type { Decoration, EditorView } from '@atlaskit/editor-prosemirror/view';
+import type { Decoration } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import { findNodeDecs } from '../pm-plugins/decorations-anchor';
@@ -14,7 +13,6 @@ import {
 	getNestedNodePosition,
 	getNestedNodeStartingPosition,
 } from '../pm-plugins/utils/getNestedNodePosition';
-import { NODE_ANCHOR_ATTR_NAME, NODE_NODE_TYPE_ATTR_NAME } from '../ui/utils/dom-attr-name';
 
 const findParentPosForHandle = (state: EditorState) => {
 	const {
@@ -45,8 +43,7 @@ const findParentPosForHandle = (state: EditorState) => {
 	}
 
 	// else find closest parent node
-	return expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-		isExperimentEnabled('platform_editor_block_control_migration')
+	return isExperimentEnabled('platform_editor_block_control_migration')
 		? // With native anchor enabled, all nodes have anchor name attribute despite no drag handle support, e.g. listItem, caption,
 			// as opposed to old approach, node decoration is only added to the node that have drag handle,
 			// hence, we need to return the exact position of the node that can have drag handle
@@ -109,33 +106,9 @@ const findNextAnchorDecoration = (state: EditorState): Decoration | undefined =>
 	return nodeDecorations[0];
 };
 
-const findNextAnchorNode = (view: EditorView) => {
-	const nextHandleNodePos = findParentPosForHandle(view.state);
-	if (nextHandleNodePos === undefined) {
-		return undefined;
-	}
-
-	const dom = view.nodeDOM(nextHandleNodePos);
-	if (!(dom instanceof HTMLElement)) {
-		return undefined;
-	}
-
-	const nodeDOM = dom.closest(`[${NODE_ANCHOR_ATTR_NAME}]`);
-	if (!nodeDOM) {
-		return undefined;
-	}
-
-	const nodeType = nodeDOM?.getAttribute(NODE_NODE_TYPE_ATTR_NAME);
-	const anchorName = nodeDOM?.getAttribute(NODE_ANCHOR_ATTR_NAME);
-
-	if (nodeType && anchorName) {
-		return { pos: nextHandleNodePos, nodeType, anchorName };
-	}
-};
-
 export const showDragHandleAtSelection =
 	(api?: ExtractInjectionAPI<BlockControlsPlugin>): Command =>
-	(state, _, view) => {
+	(state) => {
 		if (api && isExperimentEnabled('platform_editor_block_control_migration')) {
 			const pos = findParentPosForHandle(state);
 			const node = pos === undefined ? undefined : state.doc.nodeAt(pos);
@@ -150,38 +123,21 @@ export const showDragHandleAtSelection =
 				}),
 			);
 		}
-		if (view && expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true)) {
-			const anchorNode = findNextAnchorNode(view);
-
-			if (api && anchorNode) {
-				const { pos, anchorName, nodeType } = anchorNode;
-				api.core.actions.execute(
-					api.blockControls.commands.showDragHandleAt(pos, anchorName, nodeType, {
+		const decoration = findNextAnchorDecoration(state);
+		if (api && decoration) {
+			api.core.actions.execute(
+				api.blockControls.commands.showDragHandleAt(
+					decoration.from,
+					decoration.spec.anchorName,
+					decoration.spec.nodeTypeWithLevel,
+					{
 						isFocused: true,
-					}),
-				);
+					},
+				),
+			);
 
-				return true;
-			}
-
-			return false;
-		} else {
-			const decoration = findNextAnchorDecoration(state);
-			if (api && decoration) {
-				api.core.actions.execute(
-					api.blockControls.commands.showDragHandleAt(
-						decoration.from,
-						decoration.spec.anchorName,
-						decoration.spec.nodeTypeWithLevel,
-						{
-							isFocused: true,
-						},
-					),
-				);
-
-				return true;
-			}
-
-			return false;
+			return true;
 		}
+
+		return false;
 	};

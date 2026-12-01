@@ -162,9 +162,23 @@ export type DatasourceType =
 	| TimeType
 	| UserType;
 
+interface DatasourceObjectType {
+	id: string;
+	name: string;
+}
+
 export interface DatasourceResponseSchemaProperty {
+	childTitle?: string;
+	displayTitle?: string;
 	isList?: boolean;
 	key: string;
+	nestedPropertiesAvailable?: boolean;
+	parentKey?: string;
+	referencedObjectTypes?: DatasourceObjectType[];
+	referencePaths?: Array<{
+		objectType: DatasourceObjectType;
+		linkedObjectType: DatasourceObjectType;
+	}>;
 	title: string;
 	type: DatasourceType['type'];
 }

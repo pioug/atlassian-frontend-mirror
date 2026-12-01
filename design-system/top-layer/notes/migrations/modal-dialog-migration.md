@@ -129,6 +129,12 @@ behaves the same way.
 | `ref`            | `react-focus-lock` initialFocus option   | `useAutoFocus` hook focuses the ref after mount                    |
 | `false`          | `react-focus-lock` skips auto-focus      | `showModal()` still moves focus into the dialog (browser behavior) |
 
+A body that scrolls, with no control before it (for example no close button): Chrome's `showModal()`
+focuses the body, not the first field. The top-layer `Dialog` does not count that focus and moves it
+to the first `[autofocus]` element, else the first focusable element, as legacy, Firefox and Safari
+do (2026-11-27). No code in `ModalDialog`. See `@atlaskit/top-layer`
+`notes/decisions/dialog-initial-focus-scroll-container.md`.
+
 > Decision (2026-03-17 audit): Deprecate `autoFocus` prop. Mark as `@private` `@deprecated`. Native
 > `showModal()` always moves focus into the dialog — this is correct per WCAG 2.4.3.
 > `autoFocus={false}` on a modal was an anti-pattern that allowed focus to stay on background
@@ -159,6 +165,23 @@ fires before we can intercept it.
 **Mitigation:** Native behavior is correct for the vast majority of consumers. The custom ref case
 is rare and will be addressed if product feedback surfaces a need (e.g. via `requestAnimationFrame`
 to re-focus the ref after native restoration).
+
+### Focus returns after the React commit
+
+`Dialog` closes the native dialog in the commit that hides the modal, and the close returns focus to
+the trigger there. React drops focus events in a commit: a trigger that keeps its focus in React
+state (for example a `react-select`) showed no focus style after Cancel or Escape, with and without
+`ModalTransition`. `Dialog` now parks that focus on `<body>` in the commit, and returns it to the
+trigger in a microtask after the commit, so React sees it (2026-11-30). See
+[`../decisions/focus-return-after-the-commit.md`](../decisions/focus-return-after-the-commit.md).
+
+For consumers:
+
+- A jsdom test that checks focus on the trigger in the same tick as the close must wait for a
+  microtask (an `await` in `act`, `user-event`, or `waitFor`). With Jest fake timers, advance the
+  timers. The native `open` state changes in the commit, as before.
+- An effect of the commit that closes the modal sees focus on `<body>`. A `focus()` call there keeps
+  the focus, as before.
 
 ### `onOpenComplete` / `onCloseComplete` timing
 
@@ -480,8 +503,10 @@ hid the content.~~
 - With no `height`, the visual container is `height: auto`, so the row sizes to the content.
 - Body scroll (desktop): the row is `minmax(0, 1fr)` and the container has
   `max-height: calc(100vh - 120px)`, so the row shrinks to fit the viewport and `ModalBody` scrolls.
-- The container has `pointer-events: none`, so a press outside the visual container is still a
-  backdrop press.
+- From `30rem`, the container has `pointer-events: none`, so a press outside the visual container is
+  still a backdrop press. Below `30rem` the visual container fills the viewport, so there is nothing
+  beside it to press. A full screen modal fills the viewport at every width. The legacy `Positioner`
+  also set `pointer-events: none` only from `30rem`.
 - The `<dialog>` box stays the size of the visual container, so the entry animation is unchanged.
 
 Checked in Chromium, Firefox and WebKit: a `flex: 1` child sizes to its content, the two-column
@@ -491,18 +516,25 @@ still capped to the viewport.
 **VR:** informational `flex child without a height in body scroll` and `... in viewport scroll`
 (example `106-testing-flex-child-without-height`).
 
-**Jest (known test-environment issue):** in kitsune and platform, jsdom can lose the surface's
-`pointer-events: auto` rule. These tests use the real Compiled runtime, which renders each rule once
-per tree, in a `<style>`. When the element that rendered the rule re-renders, React removes that
-`<style>`. The surface's content then inherits `none` from the sizing container, and a `user-event`
-press on it throws. A browser keeps the rule, so this is not a modal-dialog bug.
+**Jest (fixed, 2026-11-27):** with the real Compiled runtime, jsdom can lose the surface's
+`pointer-events: auto` rule. The runtime renders each rule once per tree, in a `<style>`. When the
+element that rendered the rule re-renders, React removes that `<style>`, and the rule is not
+rendered again. A browser keeps the rule, so users were never affected.
 
-- Jira and Townsquare are not affected. They use `@af/jest/compiled-mock`, which keeps one
+- Before the fix, the container had `pointer-events: none` at every width. With the `auto` rule
+  lost, the surface's content inherited `none`, and a `user-event` press on it threw. With
+  `platform-dst-top-layer` forced on in every product's tests (27 Nov), this was the largest single
+  cause of failures (adminhub, platform, insights and dev-agents).
+- The fix: the `none` is inside `@media (min-width: 30rem)`, as in legacy. jsdom does not read a
+  `min-width` media rule, so tests never see the `none`. Browser behaviour does not change: checked
+  in Chromium, Firefox and WebKit (a press beside the surface from `30rem` still closes the modal,
+  and below `30rem` the surface fills the viewport).
+- Jira and Townsquare were not affected. They use `@af/jest/compiled-mock`, which keeps one
   persistent stylesheet. Confluence renders no Compiled CSS in Jest.
-- Until kitsune and platform use a persistent stylesheet, pass `pointerEventsCheck: 0` to the press.
-  See `kitsune/apps/feedback/src/components/Forms/tests/Forms.test.tsx`.
-- `pointerEventsCheck: 0` also skips the inertness check for that press. Use it only for presses
-  inside the open modal.
+- Tests that pass `pointerEventsCheck: 0` for a press inside an open modal no longer need it for
+  this reason. `pointerEventsCheck: 0` also skips the inertness check for that press.
+- Tests: `modal-dialog-top-layer.test.tsx` ("lost the surface pointer-events rule") and the browser
+  spec `modal-dialog/__tests__/playwright/top-layer-backdrop-press.spec.tsx`.
 
 #### 15. ~~Custom sizes with a percentage differ from legacy~~ (FIXED)
 

@@ -3,6 +3,7 @@ import React from 'react';
 import { type ManagerProps, Manager as ReactPopperManager } from 'react-popper';
 
 import { AnchorContext } from './internal/anchor-context';
+import { AnchorRefContext } from './internal/anchor-ref-context';
 import { AnchorSetterContext } from './internal/anchor-setter-context';
 import { useAnchorState } from './internal/use-anchor-state';
 
@@ -20,13 +21,16 @@ type TManagerProps = ManagerProps;
  * the anchor.
  */
 export function Manager({ children }: TManagerProps): React.JSX.Element {
-	// `setAnchor` is the `useState` setter, which React guarantees is stable
-	// across renders, so it can be passed straight to the context provider.
-	const { anchor, setAnchor } = useAnchorState();
+	// `setAnchor` and `anchorRef` are stable across renders, so they can be
+	// passed straight to the context providers. Only the top-layer adapter
+	// reads `anchorRef`; the legacy path does not use it.
+	const { anchor, anchorRef, setAnchor } = useAnchorState();
 	return (
 		<ReactPopperManager>
 			<AnchorSetterContext.Provider value={setAnchor}>
-				<AnchorContext.Provider value={anchor}>{children}</AnchorContext.Provider>
+				<AnchorRefContext.Provider value={anchorRef}>
+					<AnchorContext.Provider value={anchor}>{children}</AnchorContext.Provider>
+				</AnchorRefContext.Provider>
 			</AnchorSetterContext.Provider>
 		</ReactPopperManager>
 	);

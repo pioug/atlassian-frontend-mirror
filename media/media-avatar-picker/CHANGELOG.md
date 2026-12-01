@@ -1,5 +1,14 @@
 # @atlaskit/media-avatar-picker
 
+## 28.3.10
+
+### Patch Changes
+
+- [`a425f6a65688c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a425f6a65688c) -
+  ImageNavigator now returns focus to the "Upload a photo" button after an image is removed, behind
+  the platform_media_a11y_avatar_picker_focus_return feature gate; with the gate off, behaviour is
+  unchanged (focus is dropped to the document body).
+
 ## 28.3.9
 
 ### Patch Changes

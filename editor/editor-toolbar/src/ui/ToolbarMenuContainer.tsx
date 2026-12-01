@@ -2,10 +2,11 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useMemo } from 'react';
 import type { MouseEventHandler, ReactNode } from 'react';
 
 import { jsx } from '@compiled/react';
+import { mergeRefs } from 'use-callback-ref';
 
 import {
 	cssMap,
@@ -14,8 +15,11 @@ import {
 	type XCSSAllProperties,
 	type XCSSAllPseudos,
 } from '@atlaskit/css';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
+
+import { toolbarMenuElements } from './toolbar-menu-elements';
 
 const styles = cssMap({
 	container: {
@@ -63,15 +67,21 @@ export const ToolbarMenuContainer: React.ForwardRefExoticComponent<
 	ToolbarMenuContainerProps & React.RefAttributes<HTMLDivElement>
 > = forwardRef<HTMLDivElement, ToolbarMenuContainerProps>(
 	({ children, onMouseDown, onMouseEnter, testId, xcss }, ref): React.JSX.Element => {
+		const useNewMenu = fg('platform-dst-new-menu');
+		const menuRef = useMemo(
+			() => (useNewMenu ? mergeRefs([ref, toolbarMenuElements.registerMenu]) : ref),
+			[ref, useNewMenu],
+		);
+
 		return (
 			<Box
-				xcss={cx(styles.container, styles.emptyMenuSectionStyles, xcss)}
+				xcss={cx(styles.container, !useNewMenu && styles.emptyMenuSectionStyles, xcss)}
 				testId={testId}
 				onMouseDown={onMouseDown}
 				onMouseEnter={onMouseEnter}
-				data-toolbar-component="menu"
+				data-toolbar-component={useNewMenu ? undefined : 'menu'}
 				role="menu"
-				ref={ref}
+				ref={menuRef}
 			>
 				{children}
 			</Box>

@@ -1,19 +1,39 @@
 import React from 'react';
 
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
+import { useDatasourceClientExtension } from '@atlaskit/link-client-extension/use-data-source-client-extension';
 import CardClient from '@atlaskit/link-provider/client';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
+import { asMock } from '@atlaskit/link-test-helpers/jest/as-mock';
+import type { DatasourceResponseSchemaProperty } from '@atlaskit/linking-types/datasource';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { DatasourceExperienceIdProvider } from '../../../../../contexts/datasource-experience-id/datasource-experience-id-provider';
+import { renderAssetsReferenceAttributeHeader } from '../../../reference-attribute-header';
 import { RenderAssetsContent, type RenderAssetsContentProps } from '../index';
 
+jest.mock('@atlaskit/link-client-extension/use-data-source-client-extension', () => ({
+	...jest.requireActual('@atlaskit/link-client-extension/use-data-source-client-extension'),
+	useDatasourceClientExtension: jest.fn(),
+}));
+
 describe('AssetsConfigModal', () => {
+	const getDatasourceDetails = jest.fn();
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+		asMock(useDatasourceClientExtension).mockReturnValue({ getDatasourceDetails });
+		getDatasourceDetails.mockResolvedValue({
+			meta: { access: 'granted' },
+			data: { schema: { properties: [] } },
+		});
+	});
+
 	const setup = (props: Partial<RenderAssetsContentProps> = {}) => {
 		const mockOnNextPage = jest.fn();
-		const mockLoadDatasourceDetails = jest.fn();
+		const mockLoadDatasourceDetails = jest.fn().mockResolvedValue(undefined);
 		const mockOnVisibleColumnKeysChange = jest.fn((visibleColumnKeys: string[]) => {});
 		const component = render(
 			<DatasourceExperienceIdProvider>
@@ -100,6 +120,174 @@ describe('AssetsConfigModal', () => {
 		const { queryByTestId } = setup({ status: 'resolved' });
 		expect(queryByTestId('asset-datasource-table')).toBeInTheDocument();
 	});
+
+	describe('reference attribute headers', () => {
+		const referenceColumns = [
+			{
+				key: 'trainer',
+				title: 'Trainer',
+				type: 'string',
+				nestedPropertiesAvailable: true,
+				referencedObjectTypes: [{ id: 'coach', name: 'Coach' }],
+			},
+			{
+				key: 'trainer.Name',
+				title: 'trainer.Name',
+				childTitle: 'Name',
+				parentKey: 'trainer',
+				type: 'string',
+				referencePaths: [
+					{
+						objectType: { id: '48', name: 'Pokémon' },
+						linkedObjectType: { id: '309', name: 'Trainer' },
+					},
+					{
+						objectType: { id: '310', name: 'Base location' },
+						linkedObjectType: { id: '424', name: 'People' },
+					},
+				],
+			},
+		] as unknown as DatasourceResponseSchemaProperty[];
+
+		it('shows the child name and both returned reference paths when the gate is enabled', async () => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			passGate('astral_assets_macro_attribute_tooltips');
+			setup({ columns: referenceColumns, visibleColumnKeys: ['trainer.Name'] });
+
+			const header = screen.getByTestId('trainer.Name-column-heading');
+			expect(header).toHaveTextContent('Name');
+			expect(header).not.toHaveTextContent('(Reference attribute)');
+			fireEvent.click(within(header).getByRole('button', { name: 'Details for Name' }));
+			expect(await screen.findByText('Multiple nested reference attributes:')).toBeVisible();
+			const [firstPath, secondPath] = within(screen.getByRole('tooltip')).getAllByRole('listitem');
+			expect(firstPath).toHaveTextContent('Object type: Pokémon');
+			expect(firstPath).toHaveTextContent('Object type: Trainer');
+			expect(firstPath).not.toHaveTextContent('People');
+			expect(secondPath).toHaveTextContent('Object type: Base location');
+			expect(secondPath).toHaveTextContent('Object type: People');
+			expect(secondPath).toHaveTextContent('Attribute: Name');
+		});
+
+		it('uses the one supplied path for a saved child even when its parent is outside the visible schema', async () => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			passGate('astral_assets_macro_attribute_tooltips');
+			const child = {
+				...referenceColumns[1],
+				key: 'opaque',
+				title: 'liason.Membership',
+				childTitle: 'Membership',
+				referencePaths: referenceColumns[1].referencePaths?.slice(0, 1),
+			};
+			setup({ columns: [child], visibleColumnKeys: [child.key] });
+			fireEvent.click(screen.getByRole('button', { name: 'Details for Membership' }));
+			const tooltip = await screen.findByRole('tooltip');
+			expect(tooltip).toHaveTextContent('Nested reference attribute:');
+			expect(tooltip).toHaveTextContent('Attribute: liason');
+			expect(tooltip).toHaveTextContent('Attribute: Membership');
+			expect(within(tooltip).getAllByRole('listitem')).toHaveLength(1);
+		});
+
+		it.each([false, true])(
+			'keeps tooltip controls out of the column picker with the header gate set to %s',
+			async (enabled) => {
+				passGate('platform_lp_sllv_assets_reference_attribute_headers');
+				(enabled ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
+				setup({
+					columns: referenceColumns,
+					visibleColumnKeys: ['trainer.Name'],
+					parameters: { aql: 'objectType = Pokemon' },
+				});
+				const header = screen.getByTestId('trainer.Name-column-heading');
+				if (enabled) {
+					expect(within(header).getByRole('button', { name: 'Details for Name' })).toBeVisible();
+				} else {
+					expect(header).toHaveTextContent('Name (Reference attribute)');
+					expect(
+						within(header).queryByRole('button', { name: 'Details for Name' }),
+					).not.toBeInTheDocument();
+				}
+				fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+				const list = within(await screen.findByRole('listbox'));
+				const trainer = list.getByRole('option', { name: 'Trainer' });
+				expect(trainer).toHaveAccessibleDescription('Expand Trainer');
+				expect(trainer).toHaveAttribute('aria-keyshortcuts', 'ArrowRight');
+				fireEvent.click(list.getByTestId('reference-expander-trainer'));
+				expect(await list.findByRole('option', { name: 'Name' })).not.toHaveAttribute(
+					'aria-keyshortcuts',
+				);
+				expect(list.queryByLabelText(/^Details for /)).not.toBeInTheDocument();
+			},
+		);
+
+		it('keeps the parent header on React runtimes without useId', () => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			passGate('astral_assets_macro_attribute_tooltips');
+			const headerProps = {
+				column: referenceColumns[1],
+				columns: referenceColumns,
+				content: 'trainer.Name',
+			};
+			expect(renderAssetsReferenceAttributeHeader(headerProps)?.accessory).toBeDefined();
+			const useId = React.useId;
+			try {
+				// Older React versions omit this export. Render the header directly because the test
+				// harness also uses newer design-system components that require React 18.
+				Object.defineProperty(React, 'useId', { value: undefined, configurable: true });
+				const header = renderAssetsReferenceAttributeHeader(headerProps);
+				expect(header?.accessory).toBeUndefined();
+				expect(header?.suppressDefaultTooltip).toBe(true);
+			} finally {
+				Object.defineProperty(React, 'useId', { value: useId, configurable: true });
+			}
+		});
+
+		it('preserves the original header when the parent gate is disabled', () => {
+			failGate('platform_lp_sllv_assets_reference_attribute_headers');
+			setup({ columns: referenceColumns, visibleColumnKeys: ['trainer.Name'] });
+
+			const header = screen.getByTestId('trainer.Name-column-heading');
+			expect(header).toHaveTextContent('trainer.Name');
+			expect(header).not.toHaveTextContent('(Reference attribute)');
+		});
+
+		it('loads nested reference attributes in the column picker when the gate is enabled', async () => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			setup({
+				columns: referenceColumns,
+				visibleColumnKeys: ['trainer'],
+				parameters: { aql: 'objectType = Pokemon' },
+			});
+
+			fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+			fireEvent.click(await screen.findByTestId('reference-expander-trainer'));
+
+			const picker = within(screen.getByRole('listbox'));
+			expect(await picker.findByRole('option', { name: 'Name' })).toBeVisible();
+			expect(getDatasourceDetails).toHaveBeenCalledWith('testing', {
+				parameters: { aql: 'objectType = Pokemon', parentFieldKey: 'trainer' },
+			});
+		});
+
+		it.each([false, true])(
+			'keeps flat schema titles with the reference gate off and reorder set to %s',
+			async (reorderEnabled) => {
+				(reorderEnabled ? passGate : failGate)('astral_assets_macro_table_ui_coloumn_reorder');
+				failGate('platform_lp_sllv_assets_reference_attribute_headers');
+				setup({ columns: referenceColumns, visibleColumnKeys: ['trainer'] });
+
+				fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+
+				expect(await screen.findByRole('option', { name: 'trainer.Name' })).toBeVisible();
+				expect(screen.queryByRole('option', { name: 'Name' })).not.toBeInTheDocument();
+				expect(screen.queryByTestId('reference-expander-trainer')).not.toBeInTheDocument();
+				expect(screen.queryAllByTestId('column-picker-drag-handle')).toHaveLength(
+					reorderEnabled ? 1 : 0,
+				);
+				expect(getDatasourceDetails).not.toHaveBeenCalled();
+			},
+		);
+	});
+
 	it('should capture and report a11y violations', async () => {
 		const { container } = setup({ status: 'resolved' });
 		await expect(container).toBeAccessible();

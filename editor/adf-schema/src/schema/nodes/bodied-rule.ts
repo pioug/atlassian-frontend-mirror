@@ -1,6 +1,7 @@
 import type { NodeSpec } from '@atlaskit/editor-prosemirror/model';
 
 import { bodiedRuleStage0 as bodiedRuleFactory } from '../../next-schema/generated/nodeTypes';
+import { hexToEditorTextPaletteColor } from '../../utils/hex-to-editor-text-palette-color';
 import { uuid } from '../../utils/uuid';
 import type { BreakoutMarkDefinition } from '../marks';
 import type { FontSizeMarkDefinition } from '../marks/font-size';
@@ -62,17 +63,20 @@ export const bodiedRule: NodeSpec = bodiedRuleFactory({
 	parseDOM: [{ tag: 'div[data-node-type="bodied-rule"]', getAttrs }],
 	toDOM(node) {
 		const { alignment, color, localId, style, weight } = node.attrs;
+		const paletteColorValue = color && (hexToEditorTextPaletteColor(color) ?? color);
 		return [
 			'div',
 			{
 				'data-node-type': 'bodied-rule',
+				contenteditable: 'false',
 				'data-alignment': alignment || undefined,
 				'data-color': color || undefined,
 				'data-local-id': localId || undefined,
 				'data-style': style || undefined,
 				'data-weight': weight ?? undefined,
+				style: paletteColorValue ? `--custom-palette-color: ${paletteColorValue}` : undefined,
 			},
-			0,
+			['div', { 'data-bodied-rule-content': '' }, 0],
 		];
 	},
 });

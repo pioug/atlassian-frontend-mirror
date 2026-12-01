@@ -17,11 +17,17 @@ import { TableMenuProvider } from './TableMenuContext';
 type TableMenuProps = {
 	api: PluginInjectionAPI | undefined | null;
 	editorView?: EditorView;
+	shouldUseDropdownMenu?: boolean;
 	surface: MenuType;
 };
 
 export const TableMenu: React.NamedExoticComponent<TableMenuProps> = memo(
-	({ api, editorView, surface }: TableMenuProps): React.JSX.Element | null => {
+	({
+		api,
+		editorView,
+		shouldUseDropdownMenu,
+		surface,
+	}: TableMenuProps): React.JSX.Element | null => {
 		const components: RegisterComponent[] = useMemo(
 			() => api?.uiControlRegistry?.actions.getComponents(surface.key) ?? [],
 			[api, surface.key],
@@ -100,11 +106,10 @@ export const TableMenu: React.NamedExoticComponent<TableMenuProps> = memo(
 			return null;
 		}
 
+		const items = <SurfaceRenderer surface={surface} components={components} />;
 		return (
 			<TableMenuProvider value={tableMenuContext}>
-				<ToolbarMenuContainer>
-					<SurfaceRenderer surface={surface} components={components} />
-				</ToolbarMenuContainer>
+				{shouldUseDropdownMenu ? items : <ToolbarMenuContainer>{items}</ToolbarMenuContainer>}
 			</TableMenuProvider>
 		);
 	},

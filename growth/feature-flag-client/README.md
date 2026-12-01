@@ -101,7 +101,7 @@ Exposure events are great for tracking which users and sites saw your flags and 
 
 To send any exposure events, you need to provide an object that looks like `src/types.ts#AnalyticsHandler` (or internally to Atlassian this is the same as the AnalyticsWebClient).
 
-This can be set on initialisation of the client, or later with the `client.setAnalyticsHandler(analyticsHandler);` fucntion.
+This can be set on initialisation of the client, or later with the `client.setAnalyticsHandler(analyticsHandler);` function.
 
 
 #### How to send exposure events for all feature flags

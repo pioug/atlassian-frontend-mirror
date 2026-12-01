@@ -61,13 +61,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-07-08
-	confluence_inline_comments_fix_stale_selection: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2024-10-14
 	// https://console.statsig.com/LqivKg6ADZZaGczRfBKfX/experiments/platform_editor_advanced_layouts/setup
 	advanced_layouts: {
@@ -83,30 +76,8 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-04-21
-	cwr_page_tree_auto_finalize: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2025-09-01
-	cc_editor_ai_content_mode: {
-		defaultValue: 'control' | 'test';
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: (value: unknown) => value is 'control' | 'test';
-		values: ('control' | 'test')[];
-	};
 	// Added 2026-02-18
 	editor_a11y_7152_profile_card_tab_order: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-06-19
-	'enghealth-53346_fix_redaction_marker_editor': {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -157,21 +128,8 @@ export const editorExperimentsConfig: {
 		typeGuard: (value: unknown) => value is 'control' | 'test';
 		values: ('control' | 'test')[];
 	};
-	platform_editor_controls_reliable_anchor: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2025-07-14
 	platform_editor_debounce_portal_provider: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2025-08-05
-	platform_editor_native_anchor_with_dnd: {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -304,20 +262,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-03-04
-	platform_editor_ai_blockmenu_integration: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-05-26
-	platform_editor_remix_in_block_menu: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-03-06
 	platform_editor_single_player_expand: {
 		defaultValue: boolean;
@@ -327,13 +271,6 @@ export const editorExperimentsConfig: {
 	};
 	// Added 2026-04-06
 	confluence_fe_create_page_suggestion: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-03-25
-	platform_editor_improve_preset_builder_logging: {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -362,27 +299,6 @@ export const editorExperimentsConfig: {
 	};
 	// Added 2026-05-11
 	platform_editor_table_menu_updates: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-04-30
-	platform_editor_use_html_plus_parser: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-04-28
-	platform_editor_use_markdown_plus_parser: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-05-15
-	platform_editor_fix_sticky_header_malfunction: {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -489,34 +405,10 @@ export const editorExperimentsConfig: {
 	// Editor Platform experiments
 	// lwoollard experiments
 
-	// Added 2026-04-21
-	cwr_page_tree_auto_finalize: createBooleanExperiment({
-		productKeys: {
-			confluence: 'cwr_page_tree_auto_finalize',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-06-19
-	'enghealth-53346_fix_redaction_marker_editor': createBooleanExperiment({
-		productKeys: {
-			jira: 'enghealth-53346_fix_redaction_marker_editor',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-03-04
 	cwr_blank_object_experiment: createBooleanExperiment({
 		productKeys: {
 			confluence: 'cwr_blank_object_experiment',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-07-08
-	confluence_inline_comments_fix_stale_selection: createBooleanExperiment({
-		productKeys: {
-			confluence: 'confluence_inline_comments_fix_stale_selection',
 		},
 		param: 'isEnabled',
 		defaultValue: false,
@@ -572,14 +464,6 @@ export const editorExperimentsConfig: {
 		values: ['control', 'test'],
 		defaultValue: 'control',
 	}),
-	// Added 2026-05-19
-	platform_editor_controls_reliable_anchor: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_controls_reliable_anchor',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-07-21
 	confluence_cwr_3p_connection_suggested_prompts: createMultivariateExperiment({
 		productKeys: {
@@ -630,23 +514,6 @@ export const editorExperimentsConfig: {
 			jira: 'platform_hover_card_preview_panel',
 		},
 		param: 'cohort',
-		values: ['control', 'test'],
-		defaultValue: 'control',
-	}),
-	// Added 2025-08-05
-	platform_editor_native_anchor_with_dnd: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_native_anchor_with_dnd',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2025-09-01
-	cc_editor_ai_content_mode: createMultivariateExperiment({
-		productKeys: {
-			confluence: 'cc_editor_ai_content_mode',
-		},
-		param: 'variant',
 		values: ['control', 'test'],
 		defaultValue: 'control',
 	}),
@@ -782,22 +649,6 @@ export const editorExperimentsConfig: {
 		param: 'isEnabled',
 		defaultValue: false,
 	}),
-	// Added 2026-03-04
-	platform_editor_ai_blockmenu_integration: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_ai_blockmenu_integration',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-05-26
-	platform_editor_remix_in_block_menu: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_remix_in_block_menu',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-03-06
 	platform_editor_single_player_expand: createBooleanExperiment({
 		productKeys: {
@@ -814,14 +665,6 @@ export const editorExperimentsConfig: {
 		param: 'isEnabled',
 		defaultValue: false,
 	}),
-	// Added 2026-03-25
-	platform_editor_improve_preset_builder_logging: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_improve_preset_builder_logging',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-03-30
 	platform_editor_ai_xstate_migration: createBooleanExperiment({
 		productKeys: {
@@ -834,22 +677,6 @@ export const editorExperimentsConfig: {
 	platform_editor_dnd_accessibility_fixes_expand: createBooleanExperiment({
 		productKeys: {
 			confluence: 'platform_editor_dnd_accessibility_fixes_expand',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-04-28
-	platform_editor_use_markdown_plus_parser: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_use_markdown_plus_parser',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-04-30
-	platform_editor_use_html_plus_parser: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_use_html_plus_parser',
 		},
 		param: 'isEnabled',
 		defaultValue: false,
@@ -885,14 +712,6 @@ export const editorExperimentsConfig: {
 	platform_editor_nest_table_in_panel: createBooleanExperiment({
 		productKeys: {
 			confluence: 'platform_editor_nest_table_in_panel',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-05-15
-	platform_editor_fix_sticky_header_malfunction: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_fix_sticky_header_malfunction',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

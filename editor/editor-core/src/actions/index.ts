@@ -23,6 +23,7 @@ import type { EditorState, PluginKey } from '@atlaskit/editor-prosemirror/state'
 import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { findParentNode, safeInsert } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { getEditorValueWithMedia } from '../utils/action';
 import deprecationWarnings from '../utils/deprecation-warnings';
@@ -97,17 +98,27 @@ export default class EditorActions<T = any> implements EditorActionsOptions<T> {
 		contentTransformer?: Transformer<T>,
 		getFeatureFlags: () => FeatureFlags = () => ({}),
 	): void {
-		this.contentTransformer = contentTransformer;
-		this.eventDispatcher = eventDispatcher;
-		this.getFeatureFlags = getFeatureFlags;
+		const isFirstRegistration = !this.editorView && Boolean(editorView);
+		const isDuplicateRegistration = !isFirstRegistration && this.editorView !== editorView;
 
-		if (!this.editorView && editorView) {
-			this.editorView = editorView;
-			this.listeners.forEach((cb) => cb(editorView, eventDispatcher));
-		} else if (this.editorView !== editorView) {
+		if (
+			!isDuplicateRegistration ||
+			!isExperimentEnabled('platform_editor_registration_ownership')
+		) {
+			this.contentTransformer = contentTransformer;
+			this.eventDispatcher = eventDispatcher;
+			this.getFeatureFlags = getFeatureFlags;
+		}
+
+		if (isDuplicateRegistration) {
 			throw new Error(
 				"Editor has already been registered! It's not allowed to re-register editor with the new Editor instance.",
 			);
+		}
+
+		if (isFirstRegistration) {
+			this.editorView = editorView;
+			this.listeners.forEach((cb) => cb(editorView, eventDispatcher));
 		}
 
 		if (this.contentTransformer) {
@@ -116,7 +127,15 @@ export default class EditorActions<T = any> implements EditorActionsOptions<T> {
 	}
 
 	// This method needs to be public for EditorContext component.
-	_privateUnregisterEditor(): void {
+	_privateUnregisterEditor(editorView?: EditorView): void {
+		if (
+			editorView &&
+			editorView !== this.editorView &&
+			isExperimentEnabled('platform_editor_registration_ownership')
+		) {
+			return;
+		}
+
 		this.editorView = undefined;
 		this.contentTransformer = undefined;
 		this.contentEncode = undefined;

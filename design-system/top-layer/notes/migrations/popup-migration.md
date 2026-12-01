@@ -111,7 +111,7 @@ Converts Popper.js placement strings (e.g. `'bottom-start'`) to the top-layer ob
 | `titleId`            | Mapped to `labelledBy` on `Popup.Content` (overrides `label`)                                                                                                                                                                                                                                                  |
 | `shouldFitViewport`  | Maps to `blockSize` / `inlineSize: 'max-available'` via `get-popup-axis-sizes.tsx`, and is forwarded to a custom `popupComponent`                                                                                                                                                                              |
 | `xcss`               | Forwarded to `popupComponent`; otherwise applied to a wrapper `<div>` inside `PopoverSurface` (since 2026-09-10; the standard adapter dropped it before). Unlike legacy, that is a child of the elevated scroll container, so `width` works but `background`, `border-radius` and `overflow` land one level in |
-| `fallbackPlacements` | Accepted but not yet wired (CSS `position-try-fallbacks` handles flipping)                                                                                                                                                                                                                                     |
+| `fallbackPlacements` | Accepted but dropped. The built-in `position-try-fallbacks` flip on the placement axis only, so a fallback on the other axis is lost (accepted for now, see Known gaps)                                                                                                                                        |
 | `shouldFlip`         | Accepted but CSS Anchor Positioning handles flipping natively                                                                                                                                                                                                                                                  |
 
 **Test IDs:** Full contract (popover root vs inner container, RTL expectations) —
@@ -129,7 +129,6 @@ Converts Popper.js placement strings (e.g. `'bottom-start'`) to the top-layer ob
 | `rootBoundary`                   | Viewport is the natural boundary                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `shouldUseCaptureOnOutsideClick` | Native light dismiss (`popover="auto"`) handles this                                                                                                                                                                                                                                                                                                                                                                                              |
 | `shouldDisableFocusLock`         | Focus behavior is role-based in top layer (dialog traps, others don't)                                                                                                                                                                                                                                                                                                                                                                            |
-| `appearance`                     | Accepted but `UNSAFE_modal-below-sm` is not implemented                                                                                                                                                                                                                                                                                                                                                                                           |
 | `autoFocus`                      | Initial focus follows `role` (decision in [../decisions/role-and-focus.md](../decisions/role-and-focus.md)). A popup with no role takes no focus                                                                                                                                                                                                                                                                                                  |
 | `shouldReturnFocus`              | Focus returns as the platform returns it, and `false` does not stop it (2026-11-09). To focus another element on close, focus it synchronously in `onClose` (see [../architecture/focus.md](../architecture/focus.md))                                                                                                                                                                                                                            |
 
@@ -296,12 +295,42 @@ owns its own styling.
 
 ## Known gaps
 
-| Gap                     | Impact                                                                                                                                                                                 |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `UNSAFE_modal-below-sm` | Not implemented. Legacy applies `max-height: calc(100vh - 2 * space.050)` plus a fixed full-width layout below `sm`, independent of `shouldFitViewport`; top-layer consumers lose both |
-| `fallbackPlacements`    | Accepted but not yet wired to CSS `position-try-fallbacks`                                                                                                                             |
-| Screen reader testing   | JAWS/NVDA/VoiceOver matrix not conducted                                                                                                                                               |
-| `onClose` event type    | Synthesized events may not match the original event that caused the close                                                                                                              |
+| Gap                     | Impact                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UNSAFE_modal-below-sm` | Since 2026-11-26, below `sm` the popup is a modal `Dialog` at the top of the viewport, over a blanket, as legacy. In the modal, the browser picks the initial focus, as for every `Dialog`: `setInitialFocusRef` and `UNSAFE__disableInitialAutoFocus` have no effect. Chromium focuses a scroll container that comes before the first control (the surface when the content is taller than the viewport, or a flyout body with no header). After a keyboard open, Chromium draws the browser focus ring around it, where legacy shows no ring (no ring after a mouse or touch press); Firefox and WebKit focus the first control (2026-11-27, the same gap as a `ModalDialog` with a scrolling body). `requestClosePopovers()` does not close it, crossing `sm` while it is open remounts the layer, and a custom `popupComponent` renders inside the `Dialog` |
+| `fallbackPlacements`    | Accepted for now (2026-11-27). Dropped, so a fallback on the other axis is lost: on a narrow screen a popup can stay on its side and cover its trigger. See below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Screen reader testing   | JAWS/NVDA/VoiceOver matrix not conducted                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `onClose` event type    | Synthesized events may not match the original event that caused the close                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+
+### `fallbackPlacements` is dropped (accepted for now)
+
+**Status (2026-11-27):** accepted for now. Re-baseline the rows it moves at rollout.
+
+`Popup`, `PopupContent` and `InlineDialog` take `fallbackPlacements` and drop it on the top-layer
+path. `InlineMessage` passes it to `Popup`, so it is lost there too. The built-in
+`position-try-fallbacks` (`placementToTryFallbacks`) slide and flip on the placement axis only. So a
+list on the same axis is close to what the browser does anyway, but a list that names the other axis
+loses that fallback. On a narrow screen, such a popup can stay on its side and cover its trigger.
+
+- Measured in Chrome 158, gate on and off: the `InlineMessage` "fallback placements" example
+  (`placement="right"`, `fallbackPlacements={['bottom']}`) at 393x727 and at 640x360 (the CSS size
+  of 200% zoom). Legacy puts the popup below its trigger. The top-layer popup stays on the right,
+  and the browser shifts it into the viewport, over its trigger. At 1280x720 both are the same.
+  Master's gate-on baseline for the mobile row (`inline-message-top-layer.vr.tsx`) shows the covered
+  trigger.
+- Reach (27 Nov, a heuristic count of product callsites): 73 pass `fallbackPlacements`. 16 name the
+  other axis in a literal list, 18 stay on the same axis, 33 pass a variable that was not resolved,
+  and 6 have no placement the count could find. The list is in the
+  `top-layer-flag-on-all-tests-notes/investigators-27nov/` notes (outside the repo).
+
+Wiring it is not proven possible in CSS. The placement input of `@atlaskit/top-layer` has no
+fallback list, and a static page in Chrome 158 showed these limits:
+
+- `flip-start` moves a `right` popup below and keeps the `8px` gap, but it also swaps the width and
+  height (290x80 became 80x290).
+- A plain `block-end` try option loses the gap (`0px`).
+- Named `@position-try` rules could set the gap per option, but we do not use them. See
+  [../decisions/viewport-edge-gap.md](../decisions/viewport-edge-gap.md).
 
 ---
 
@@ -349,7 +378,7 @@ unchanged.
 
 When rolling out `platform-dst-top-layer=true`, expect these breaking changes:
 
-1. **`UNSAFE_modal-below-sm`** not implemented (appearance-based responsive behavior)
+1. **`UNSAFE_modal-below-sm`** is a modal `Dialog` below `sm` (see Known gaps for what differs)
 2. **`fallbackPlacements`** accepted but not wired to CSS `position-try-fallbacks`
 3. **Synthetic `onClose` events** may not match the original DOM event type (e.g., `MouseEvent` vs
    `KeyboardEvent`)

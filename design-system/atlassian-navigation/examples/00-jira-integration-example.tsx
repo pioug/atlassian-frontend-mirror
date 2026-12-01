@@ -161,13 +161,12 @@ const AppsContent = () => (
 
 type PrimaryDropdownProps = {
 	content: PopupProps['content'];
-	// eslint-disable-next-line @repo/internal/react/consistent-props-definitions
-	text: string;
+	label: string;
 	isHighlighted?: boolean;
 };
 
 const PrimaryDropdown = (props: PrimaryDropdownProps) => {
-	const { content, text, isHighlighted } = props;
+	const { content, label: text, isHighlighted } = props;
 	const { isVisible, closeOverflowMenu } = useOverflowStatus();
 	const [isOpen, setIsOpen] = useState(false);
 	const onDropdownItemClick = () => {
@@ -236,10 +235,10 @@ const primaryItems = [
 	>
 		Home
 	</PrimaryButton>,
-	<PrimaryDropdown content={ProjectsContent} text="Projects" />,
-	<PrimaryDropdown isHighlighted content={FiltersContent} text="Filters &amp; work items" />,
-	<PrimaryDropdown content={DashboardsContent} text="Dashboards" />,
-	<PrimaryDropdown content={AppsContent} text="Apps" />,
+	<PrimaryDropdown content={ProjectsContent} label="Projects" />,
+	<PrimaryDropdown isHighlighted content={FiltersContent} label="Filters &amp; work items" />,
+	<PrimaryDropdown content={DashboardsContent} label="Dashboards" />,
+	<PrimaryDropdown content={AppsContent} label="Apps" />,
 ];
 
 const JiraIntegrationExample = (): React.JSX.Element => (

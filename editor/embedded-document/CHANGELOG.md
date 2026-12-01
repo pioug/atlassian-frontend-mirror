@@ -1,5 +1,11 @@
 # @atlaskit/embedded-document
 
+## 33.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 32.0.0
 
 ### Patch Changes

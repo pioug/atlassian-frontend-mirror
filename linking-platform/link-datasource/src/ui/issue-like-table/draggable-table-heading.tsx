@@ -31,6 +31,7 @@ import { disableNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/util
 import { pointerOutsideOfPreview } from '@atlaskit/pragmatic-drag-and-drop/utils/pointer-outside-of-preview';
 import { preventUnhandled } from '@atlaskit/pragmatic-drag-and-drop/utils/prevent-unhandled';
 import { setCustomNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/utils/set-custom-native-drag-preview';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { token } from '@atlaskit/tokens';
 
 import { useDatasourceAnalyticsEvents } from '../../analytics';
@@ -184,6 +185,7 @@ const idleState: DraggableState = { type: 'idle' };
 const draggingState: DraggableState = { type: 'dragging' };
 
 interface DraggableTableHeadingProps {
+	accessory?: ReactNode;
 	children: ReactNode;
 	dndPreviewHeight: number;
 	dragPreview: React.ReactNode;
@@ -197,6 +199,7 @@ interface DraggableTableHeadingProps {
 }
 
 export const DraggableTableHeading = ({
+	accessory,
 	children,
 	id,
 	index,
@@ -435,6 +438,30 @@ export const DraggableTableHeading = ({
 		onIsWrappedChange(nextIsWrap);
 	}, [fireEvent, isWrapped, onIsWrappedChange]);
 
+	const heading = onIsWrappedChange ? (
+		<DropdownParent>
+			<DropdownMenu<HTMLButtonElement>
+				trigger={getTriggerButton}
+				onOpenChange={onDropdownOpenChange}
+				placement={'bottom'}
+			>
+				<DropdownItem
+					elemBefore={isWrapped ? <UnwrapTextIcon /> : <WrapTextIcon />}
+					testId={`${id}-column-dropdown-item-toggle-wrapping`}
+					onClick={toggleWrap}
+				>
+					{isWrapped ? (
+						<FormattedMessage {...issueLikeTableMessages.unwrapText} />
+					) : (
+						<FormattedMessage {...issueLikeTableMessages.wrapText} />
+					)}
+				</DropdownItem>
+			</DropdownMenu>
+		</DropdownParent>
+	) : (
+		children
+	);
+
 	return (
 		<TableHeading
 			ref={mainHeaderCellRef}
@@ -456,28 +483,13 @@ export const DraggableTableHeading = ({
 					data-testid="column-resize-handle"
 				></div>
 			) : null}
-			{onIsWrappedChange ? (
-				<DropdownParent>
-					<DropdownMenu<HTMLButtonElement>
-						trigger={getTriggerButton}
-						onOpenChange={onDropdownOpenChange}
-						placement={'bottom'}
-					>
-						<DropdownItem
-							elemBefore={isWrapped ? <UnwrapTextIcon /> : <WrapTextIcon />}
-							testId={`${id}-column-dropdown-item-toggle-wrapping`}
-							onClick={toggleWrap}
-						>
-							{isWrapped ? (
-								<FormattedMessage {...issueLikeTableMessages.unwrapText} />
-							) : (
-								<FormattedMessage {...issueLikeTableMessages.wrapText} />
-							)}
-						</DropdownItem>
-					</DropdownMenu>
-				</DropdownParent>
+			{accessory ? (
+				<Inline alignBlock="center" space="space.050">
+					{heading}
+					{accessory}
+				</Inline>
 			) : (
-				children
+				heading
 			)}
 			<div
 				ref={dropTargetRef}

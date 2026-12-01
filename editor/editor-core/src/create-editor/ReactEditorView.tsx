@@ -87,6 +87,7 @@ import { createErrorReporter } from './createErrorReporter';
 import { createPMPlugins } from './createPMPlugins';
 import { filterPluginsForReconfigure } from './filter-plugins-for-reconfigure';
 import { editorMessages } from './messages';
+import { applyInitialFocus } from './ReactEditorView/applyInitialFocus';
 import { getUAPrefix } from './ReactEditorView/getUAPrefix';
 import { handleEditorFocus } from './ReactEditorView/handleEditorFocus';
 import { useDispatchTransaction } from './ReactEditorView/useDispatchTransaction';
@@ -137,6 +138,21 @@ export interface EditorViewProps extends WrappedComponentProps {
 	}) => JSX.Element;
 }
 
+function getEditorAriaLabel(
+	intl: WrappedComponentProps['intl'],
+	isPageAppearance: boolean,
+	assistiveLabel?: string,
+): string {
+	return (
+		assistiveLabel ||
+		intl.formatMessage(
+			isPageAppearance
+				? editorMessages.fullPageEditorAssistiveLabel
+				: editorMessages.editorAssistiveLabel,
+		)
+	);
+}
+
 interface CreateEditorStateOptions {
 	doc?: string | object | PMNode;
 	props: EditorViewProps;
@@ -174,6 +190,9 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 	const editorRef = useRef<HTMLDivElement | null>(null);
 	const viewRef = useRef<EditorView | undefined>();
 	const focusTimeoutId = useRef<number | undefined | void>();
+	const initialFocusAppliedRef = useRef(false);
+	// Mount-time only: a changed object must not recreate the view (it is read in handleEditorViewRef).
+	const initialFocusRef = useRef(props.editorProps.initialFocus);
 	// ProseMirror is instantiated prior to the initial React render cycle,
 	// so we allow transactions by default, to avoid discarding the initial one.
 	const canDispatchTransactions = useRef(true);
@@ -941,6 +960,18 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 					transformer: contentTransformer.current,
 				});
 
+				// The view's DOM is in the document but not yet painted: place the caret and its line now.
+				// An editor mounted disabled gets it when it is enabled (see the disabled effect below).
+				const initialFocus = initialFocusRef.current;
+				if (
+					initialFocus &&
+					!initialFocusAppliedRef.current &&
+					view.props.editable?.(view.state) !== false
+				) {
+					applyInitialFocus(view, initialFocus);
+					initialFocusAppliedRef.current = true;
+				}
+
 				React.startTransition(() => {
 					// Force React to re-render so consumers get a reference to the editor view
 					setEditorView(view);
@@ -981,19 +1012,15 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 	const isPageAppearance = isFullPage(nextAppearance) || nextAppearance === 'max';
 
 	const createEditor = useCallback(
-		(assistiveLabel?: string, assistiveDescribedBy?: string) => {
+		(assistiveLabel?: string, assistiveDescribedBy?: string, assistiveLabelledBy?: string) => {
 			return (
 				<div
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 					className={`ProseMirror ${getUAPrefix()}`}
 					key="ProseMirror"
 					ref={handleEditorViewRef}
-					aria-label={
-						assistiveLabel ||
-						(isPageAppearance
-							? props.intl.formatMessage(editorMessages.fullPageEditorAssistiveLabel)
-							: props.intl.formatMessage(editorMessages.editorAssistiveLabel))
-					}
+					aria-label={getEditorAriaLabel(props.intl, isPageAppearance, assistiveLabel)}
+					aria-labelledby={assistiveLabelledBy}
 					// setting aria-multiline to true when not mobile appearance.
 					//  because somehow mobile tests are failing when it set.
 					//  don't know why that is happening.
@@ -1043,6 +1070,13 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 			viewRef.current.setProps({
 				editable: (_state) => !disabled,
 			} as DirectEditorProps);
+
+			const initialFocus = initialFocusRef.current;
+			if (!disabled && initialFocus && !initialFocusAppliedRef.current) {
+				applyInitialFocus(viewRef.current, initialFocus);
+				initialFocusAppliedRef.current = true;
+				return;
+			}
 
 			const focusesImmediately =
 				isEmptyDocument(viewRef.current.state.doc) ||
@@ -1172,7 +1206,7 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 		preMountEditorStateRef.current = ssrDeps.ssrEditorState;
 	}
 
-	const { assistiveLabel, assistiveDescribedBy } = props.editorProps;
+	const { assistiveLabel, assistiveDescribedBy, assistiveLabelledBy } = props.editorProps;
 	const handleSsrEditorStateChanged = useCallback(
 		(state: EditorState) => {
 			preMountEditorStateRef.current = state;
@@ -1224,12 +1258,8 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 				className={`ProseMirror ${getUAPrefix()}`}
 				key="ProseMirror"
-				aria-label={
-					assistiveLabel ||
-					(isPageAppearance
-						? props.intl.formatMessage(editorMessages.fullPageEditorAssistiveLabel)
-						: props.intl.formatMessage(editorMessages.editorAssistiveLabel))
-				}
+				aria-label={getEditorAriaLabel(props.intl, isPageAppearance, assistiveLabel)}
+				aria-labelledby={assistiveLabelledBy}
 				id={EDIT_AREA_ID}
 				aria-describedby={assistiveDescribedBy}
 				// eslint-disable-next-line react/jsx-props-no-spreading -- aria-readonly must be omitted unless view mode is confirmed
@@ -1258,6 +1288,7 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 		props.intl,
 		props.portalProviderAPI,
 		assistiveLabel,
+		assistiveLabelledBy,
 		isPageAppearance,
 		assistiveDescribedBy,
 		onSSRMeasure,
@@ -1272,12 +1303,21 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 				return ssrEditor;
 			}
 
-			return createEditor(props.editorProps.assistiveLabel, props.editorProps.assistiveDescribedBy);
+			return createEditor(
+				props.editorProps.assistiveLabel,
+				props.editorProps.assistiveDescribedBy,
+				props.editorProps.assistiveLabelledBy,
+			);
 		},
 		// `createEditor` changes a little too frequently - we don't want to recreate the editor view in this case
 		// We should follow-up
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[props.editorProps.assistiveLabel, props.editorProps.assistiveDescribedBy, ssrEditor],
+		[
+			props.editorProps.assistiveLabel,
+			props.editorProps.assistiveDescribedBy,
+			props.editorProps.assistiveLabelledBy,
+			ssrEditor,
+		],
 	);
 
 	const renderTrackingEnabled =

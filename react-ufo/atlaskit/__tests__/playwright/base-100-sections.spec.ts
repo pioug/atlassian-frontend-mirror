@@ -5,7 +5,7 @@ import { expect, test, viewports } from './fixtures';
 test.describe('TTVC: basic page (100 congruent sections)', () => {
 	test.use({
 		examplePage: 'basic-any-number-sections', // hardcoded to 100 in the code
-		featureFlags: ['platform_ufo_native_task_scheduling'],
+		featureFlags: [],
 	} satisfies {
 		examplePage: 'basic-any-number-sections';
 		featureFlags: string[];

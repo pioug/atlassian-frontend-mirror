@@ -1,66 +1,100 @@
 import { getAllIconsTool } from '../../src/tools/get-all-icons/get-all-icons-tool';
 
 jest.mock('@atlaskit/icon/metadata-core', () => ({
-	...jest.requireActual('@atlaskit/icon/metadata-core'),
 	__esModule: true,
 	default: {
-		'test-icon': {
-			keywords: ['test-keyword'],
-			componentName: 'ExampleIcon',
-			package: '@atlaskit/icon/core/test-icon',
+		beacon: {
+			componentName: 'BeaconIcon',
+			package: '@fiction/icons/beacon',
 			categorization: 'single-purpose',
-			usage: 'Example Usage',
+			keywords: ['beacon'],
 			status: 'published',
-			team: 'Design System Team',
+			usage: 'A fictional orbit marker.',
+			team: 'Fictional crew',
+			sourceOnlyField: 'not part of the public result',
 		},
-		'test-icon-2': {
-			keywords: ['test-keyword'],
-			componentName: 'ExampleIcon',
-			package: '@atlaskit/icon/core/test-icon',
-			categorization: 'single-purpose',
-			usage: 'Example Usage',
+		lantern: {
+			componentName: 'LanternIcon',
+			package: '@fiction/icons/lantern',
+			categorization: 'multi-purpose',
+			keywords: ['lantern'],
 			status: 'published',
+			usage: 'A fictional lantern marker.',
 			shouldRecommendSmallIcon: true,
-			team: 'Design System Team',
+			team: 'Fictional crew',
+		},
+	},
+}));
+
+jest.mock('@atlaskit/icon-lab/metadata', () => ({
+	__esModule: true,
+	default: {
+		harbor: {
+			componentName: 'HarborIcon',
+			package: '@fiction/lab-icons/harbor',
+			categorization: 'single-purpose',
+			keywords: ['harbor'],
+			status: 'draft',
+			usage: 'A fictional harbor marker.',
+			team: 'Fictional lab crew',
 		},
 	},
 }));
 
 describe('ads_get_all_icons tool', () => {
-	it('Lists all the icons in JSON format', async () => {
-		const [resultOne, resultTwo] = (await getAllIconsTool()).content;
-		expect(resultOne.type).toEqual('text');
-		expect(resultOne.text).toEqual(
-			JSON.stringify(
+	it('returns every core and lab icon as a complete text block, including optional small-icon metadata', async () => {
+		expect(await getAllIconsTool()).toEqual({
+			content: [
 				{
-					componentName: 'ExampleIcon',
-					package: '@atlaskit/icon/core/test-icon',
-					categorization: 'single-purpose',
-					keywords: ['test-keyword'],
-					status: 'published',
-					usage: 'Example Usage',
-					team: 'Design System Team',
+					type: 'text',
+					text: JSON.stringify(
+						{
+							componentName: 'BeaconIcon',
+							package: '@fiction/icons/beacon',
+							categorization: 'single-purpose',
+							keywords: ['beacon'],
+							status: 'published',
+							usage: 'A fictional orbit marker.',
+							team: 'Fictional crew',
+						},
+						null,
+						2,
+					),
 				},
-				null,
-				2,
-			),
-		);
-		expect(resultTwo.type).toEqual('text');
-		expect(resultTwo.text).toEqual(
-			JSON.stringify(
 				{
-					componentName: 'ExampleIcon',
-					package: '@atlaskit/icon/core/test-icon',
-					categorization: 'single-purpose',
-					keywords: ['test-keyword'],
-					status: 'published',
-					usage: 'Example Usage',
-					shouldRecommendSmallIcon: true,
-					team: 'Design System Team',
+					type: 'text',
+					text: JSON.stringify(
+						{
+							componentName: 'LanternIcon',
+							package: '@fiction/icons/lantern',
+							categorization: 'multi-purpose',
+							keywords: ['lantern'],
+							status: 'published',
+							usage: 'A fictional lantern marker.',
+							shouldRecommendSmallIcon: true,
+							team: 'Fictional crew',
+						},
+						null,
+						2,
+					),
 				},
-				null,
-				2,
-			),
-		);
+				{
+					type: 'text',
+					text: JSON.stringify(
+						{
+							componentName: 'HarborIcon',
+							package: '@fiction/lab-icons/harbor',
+							categorization: 'single-purpose',
+							keywords: ['harbor'],
+							status: 'draft',
+							usage: 'A fictional harbor marker.',
+							team: 'Fictional lab crew',
+						},
+						null,
+						2,
+					),
+				},
+			],
+		});
 	});
 });

@@ -2,30 +2,17 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import { cssMap, jsx } from '@atlaskit/css';
 import DragHandleVerticalIcon from '@atlaskit/icon/core/drag-handle-vertical';
-import { attachClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/attach-closest-edge';
-import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge';
-import type { Edge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/types';
 import { DropIndicator } from '@atlaskit/pragmatic-drag-and-drop-react-drop-indicator/box';
-import {
-	draggable,
-	dropTargetForElements,
-} from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
-import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { CheckboxOption } from '@atlaskit/select/checkbox-option';
 import type { OptionProps, OptionType } from '@atlaskit/select/types';
 import { token } from '@atlaskit/tokens';
 
-import { useColumnPickerInstanceId } from './column-picker-instance';
-import {
-	COLUMN_PICKER_DRAG_TYPE,
-	type ColumnPickerDropZone,
-	isColumnPickerDragDataFor,
-} from './drag-data';
+import { useSelectedColumnDrag } from './use-selected-column-drag';
 import { useUnselectedDropTarget } from './use-unselected-drop-target';
 
 const listItemStyles = cssMap({
@@ -61,55 +48,11 @@ const dragHandleStyles = cssMap({
 	},
 });
 
-const SELECTED_ZONE: ColumnPickerDropZone = 'selected';
-
-const stopPropagation = (event: Event) => event.stopPropagation();
-
 const SelectedMenuItem = ({ children, ...props }: OptionProps<OptionType, true>): JSX.Element => {
-	const ref = useRef<HTMLDivElement>(null);
-	const dragHandleRef = useRef<HTMLSpanElement>(null);
-	const [closestEdge, setClosestEdge] = useState<Edge | null>(null);
-	const [isDragging, setIsDragging] = useState(false);
-	const value = props.data.value as string;
-	// Reordering a filtered list is ambiguous, so only allow it while not searching
-	const canDrag = !props.selectProps.inputValue;
-	const pickerId = useColumnPickerInstanceId();
-
-	useEffect(() => {
-		const element = ref.current;
-		const dragHandle = dragHandleRef.current;
-		if (!element || !dragHandle || !pickerId) {
-			return;
-		}
-
-		// react-select prevents default on menu mousedown, which would stop the native drag from starting
-		dragHandle.addEventListener('mousedown', stopPropagation);
-
-		return combine(
-			() => dragHandle.removeEventListener('mousedown', stopPropagation),
-			draggable({
-				element,
-				dragHandle,
-				canDrag: () => canDrag,
-				getInitialData: () => ({ type: COLUMN_PICKER_DRAG_TYPE, value, pickerId }),
-				onDragStart: () => setIsDragging(true),
-				onDrop: () => setIsDragging(false),
-			}),
-			dropTargetForElements({
-				element,
-				canDrop: ({ source }) => isColumnPickerDragDataFor(source.data, pickerId),
-				getData: ({ input, element }) =>
-					attachClosestEdge(
-						{ type: COLUMN_PICKER_DRAG_TYPE, zone: SELECTED_ZONE, value, pickerId },
-						{ input, element, allowedEdges: ['top', 'bottom'] },
-					),
-				onDrag: ({ self, source }) =>
-					setClosestEdge(source.data.value === value ? null : extractClosestEdge(self.data)),
-				onDragLeave: () => setClosestEdge(null),
-				onDrop: () => setClosestEdge(null),
-			}),
-		);
-	}, [value, canDrag, pickerId]);
+	const { ref, dragHandleRef, closestEdge, isDragging } = useSelectedColumnDrag(
+		props.data.value as string,
+		!props.selectProps.inputValue,
+	);
 
 	return (
 		<Box ref={ref} xcss={dragHandleStyles.container}>

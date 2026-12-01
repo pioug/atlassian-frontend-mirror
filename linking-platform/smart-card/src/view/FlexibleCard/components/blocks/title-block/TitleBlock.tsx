@@ -9,7 +9,7 @@ import { css, jsx } from '@compiled/react';
 
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import { SmartLinkStatus } from '../../../../../constants';
+import { InternalActionName, SmartLinkStatus } from '../../../../../constants';
 import { useMouseDownEvent } from '../../../../../state/analytics/useMouseDownEvent';
 import { useFlexibleCardContext } from '../../../../../state/flexible-ui-context/useFlexibleCardContext';
 import { default as Title } from '../../elements/title-element';
@@ -92,9 +92,12 @@ export const TitleBlock = ({
 		},
 		[onActionMenuOpenChange],
 	);
-	const actionGroup = actions.length > 0 && (
+	const titleActions = fg('platform_sl_3p_auth_visualize_killswitch')
+		? actions.filter(({ name }) => name !== InternalActionName.RemixAction)
+		: actions;
+	const actionGroup = titleActions.length > 0 && (
 		<ActionGroup
-			items={actions}
+			items={titleActions}
 			visibleButtonsNum={showActionOnHover ? 1 : 2}
 			onDropdownOpenChange={onDropdownOpenChange}
 		/>

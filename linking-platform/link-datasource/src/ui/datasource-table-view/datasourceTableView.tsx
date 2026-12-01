@@ -36,6 +36,9 @@ import { useIsInPDFRender } from '../../hooks/useIsInPDFRender';
 import i18nEN from '../../i18n/en';
 import { StoreContainer } from '../../state';
 import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '../assets-modal';
+import { AssetsNestedDatasourceDetailsProvider } from '../assets-modal/assets-nested-datasource-details-provider';
+import { isAssetsReferenceAttributeFeatureEnabled } from '../assets-modal/is-assets-reference-attribute-feature-enabled';
+import { renderAssetsReferenceAttributeHeader } from '../assets-modal/reference-attribute-header';
 import { AccessRequired } from '../common/error-state/access-required';
 import { LoadingError } from '../common/error-state/loading-error';
 import { NoResults } from '../common/error-state/no-results';
@@ -81,6 +84,7 @@ const DatasourceTableViewWithoutAnalytics = ({
 		!onVisibleColumnKeysChange && !onColumnResize && !onWrappedColumnChange;
 	// Keep sort UI hidden unless the datasource supports sorting and the table is read-only.
 	const shouldEnableColumnSort = !!columnSortGetter && isReadOnlyDatasourceTable;
+	const isAssetsDatasource = datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID;
 
 	useDeepEffect(() => {
 		// External parameter updates should always reset local sort/session state back to source-of-truth.
@@ -300,6 +304,54 @@ const DatasourceTableViewWithoutAnalytics = ({
 		);
 	}
 
+	const renderIssueLikeDataTableView = () => {
+		const issueLikeDataTableViewProps = {
+			testId: 'datasource-table-view',
+			hasNextPage,
+			items: responseItems,
+			itemIds: responseItemIds,
+			onNextPage,
+			onLoadDatasourceDetails: loadDatasourceDetails,
+			status,
+			visibleColumnKeys: visibleColumnKeys || defaultVisibleColumnKeys,
+			onVisibleColumnKeysChange,
+			columnCustomSizes,
+			onColumnResize,
+			...(shouldEnableColumnSort ? { onColumnSort, sortState } : {}),
+			wrappedColumnKeys,
+			onWrappedColumnChange,
+			...(onWrappedColumnsChange ? { onWrappedColumnsChange } : {}),
+			isColumnReorderEnabled:
+				fg('astral_assets_macro_table_ui_coloumn_reorder') && isAssetsDatasource,
+			scrollableContainerHeight: isInPDFRender
+				? undefined
+				: fg('lp_enable_datasource-table-view_height_override')
+					? scrollableContainerHeight
+					: DefaultScrollableContainerHeight,
+			extensionKey,
+		};
+
+		return isAssetsDatasource && isAssetsReferenceAttributeFeatureEnabled() ? (
+			<AssetsNestedDatasourceDetailsProvider
+				columns={columns}
+				datasourceId={datasourceId}
+				enabled={true}
+				parameters={activeParameters}
+			>
+				{({ columns: columnsWithNestedDetails, loadNestedDatasourceDetails }) => (
+					<IssueLikeDataTableView
+						{...issueLikeDataTableViewProps}
+						columns={columnsWithNestedDetails}
+						renderColumnHeader={renderAssetsReferenceAttributeHeader}
+						onLoadNestedDatasourceDetails={loadNestedDatasourceDetails}
+					/>
+				)}
+			</AssetsNestedDatasourceDetailsProvider>
+		) : (
+			<IssueLikeDataTableView {...issueLikeDataTableViewProps} columns={columns} />
+		);
+	};
+
 	return (
 		<IntlMessagesProvider defaultMessages={i18nEN} loaderFn={fetchMessagesForLocale}>
 			{loadingError || (
@@ -307,36 +359,7 @@ const DatasourceTableViewWithoutAnalytics = ({
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 				<div css={containerStyles} className="datasource-table">
 					{hasColumns ? (
-						<IssueLikeDataTableView
-							testId={'datasource-table-view'}
-							hasNextPage={hasNextPage}
-							items={responseItems}
-							itemIds={responseItemIds}
-							onNextPage={onNextPage}
-							onLoadDatasourceDetails={loadDatasourceDetails}
-							status={status}
-							columns={columns}
-							visibleColumnKeys={visibleColumnKeys || defaultVisibleColumnKeys}
-							onVisibleColumnKeysChange={onVisibleColumnKeysChange}
-							columnCustomSizes={columnCustomSizes}
-							onColumnResize={onColumnResize}
-							{...(shouldEnableColumnSort ? { onColumnSort, sortState } : {})}
-							wrappedColumnKeys={wrappedColumnKeys}
-							onWrappedColumnChange={onWrappedColumnChange}
-							{...(onWrappedColumnsChange ? { onWrappedColumnsChange } : {})}
-							scrollableContainerHeight={
-								isInPDFRender
-									? undefined
-									: fg('lp_enable_datasource-table-view_height_override')
-										? scrollableContainerHeight
-										: DefaultScrollableContainerHeight
-							}
-							extensionKey={extensionKey}
-							isColumnReorderEnabled={
-								fg('astral_assets_macro_table_ui_coloumn_reorder') &&
-								datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID
-							}
-						/>
+						renderIssueLikeDataTableView()
 					) : (
 						<EmptyState testId="datasource-table-view-skeleton" isCompact />
 					)}

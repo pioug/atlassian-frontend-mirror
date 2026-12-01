@@ -1,3 +1,5 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import type { InteractionMetrics } from '../common';
 import { createInteractionMetricsPayload } from './createInteractionMetricsPayload';
 import type { InteractionMetricsPayloadResult } from './InteractionMetricsPayloadResult';
@@ -64,11 +66,11 @@ export async function createExtraSearchPageInteractionPayload(
 
 	const vcMetrics = await getVCMetrics(interaction, false, true);
 
-	const interactionMetricsPayload = await createInteractionMetricsPayload(
-		modifiedInteraction,
-		newInteractionId,
-		vcMetrics,
-	);
+	const interactionMetricsPayload = fg('platform_ufo_loading_state_tst')
+		? await createInteractionMetricsPayload(modifiedInteraction, newInteractionId, vcMetrics, {
+				omitTotalSpinnerTime: true,
+			})
+		: await createInteractionMetricsPayload(modifiedInteraction, newInteractionId, vcMetrics);
 
 	return [interactionMetricsPayload];
 }

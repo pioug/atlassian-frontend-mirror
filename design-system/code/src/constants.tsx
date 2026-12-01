@@ -360,6 +360,11 @@ export const SUPPORTED_LANGUAGES = [
 		value: 'graphql',
 	},
 	{
+		name: 'Cypher',
+		alias: ['cypher'],
+		value: 'cypher',
+	},
+	{
 		name: 'AppleScript',
 		alias: ['applescript'],
 		value: 'applescript',

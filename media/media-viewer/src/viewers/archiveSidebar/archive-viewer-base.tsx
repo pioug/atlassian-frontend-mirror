@@ -10,7 +10,6 @@ import { CustomMediaPlayer } from '@atlaskit/media-ui/customMediaPlayer';
 import { getLanguageType } from '@atlaskit/media-ui/getLanguageType';
 import { isCodeViewerItem } from '@atlaskit/media-ui/isCodeViewerItem';
 import { messages } from '@atlaskit/media-ui/messages';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Text } from '@atlaskit/primitives/compiled/text';
 
 import { createPreviewUnsupportedEvent } from '../../analytics/events/operational/previewUnsupported';
@@ -230,9 +229,7 @@ export class ArchiveViewerBase extends BaseViewer<Content, Props & WithInsetView
 			}),
 		});
 		this.props.onSuccess();
-		if (fg('download_event_for_jira_attachments')) {
-			this.onMediaDisplayed();
-		}
+		this.onMediaDisplayed();
 	};
 
 	protected renderSuccessful(content: Content): React.JSX.Element {

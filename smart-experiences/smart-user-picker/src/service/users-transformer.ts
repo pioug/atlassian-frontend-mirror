@@ -24,6 +24,7 @@ interface ServerItem {
 	name?: string;
 	entityType: EntityType;
 	avatarUrl: string;
+	appType?: string | null;
 	description?: string;
 	teamAri?: string;
 	displayName?: string;
@@ -32,13 +33,12 @@ interface ServerItem {
 
 interface ServerUser extends ServerItem {
 	name: string;
-	entityType: EntityType.USER;
+	entityType: EntityType.USER | EntityType.PUBLIC_AGENT | EntityType.PRIVATE_AGENT;
 	userType?: UserEntityType;
 	avatarUrl: string;
 	email?: string;
 	attributes?: Record<string, string>;
 	nonLicensedUser?: boolean;
-	appType?: string | null;
 }
 
 type ServerTeamState = 'ACTIVE' | 'DISBANDED' | 'PURGED';
@@ -101,7 +101,11 @@ const transformUser = (
 ): User | ExternalUser | Team | Group | void => {
 	const type = item.entityType;
 
-	if (type === EntityType.USER) {
+	if (
+		type === EntityType.USER ||
+		type === EntityType.PUBLIC_AGENT ||
+		type === EntityType.PRIVATE_AGENT
+	) {
 		const user = item as ServerUser;
 
 		const lozenge = getLozenzeProperties(user, intl);
@@ -109,6 +113,7 @@ const transformUser = (
 		return {
 			id: user.id,
 			type: user.nonLicensedUser ? ExternalUserType : UserType,
+			...(type !== EntityType.USER && { entityType: type }),
 			userType: user.userType,
 			avatarUrl: user.avatarUrl,
 			name: user.name,

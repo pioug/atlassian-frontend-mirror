@@ -53,8 +53,8 @@ type TUseSyncNativeOpenArgs = {
 	bindListeners: (args: { element: HTMLElement }) => () => void;
 	show: (args: { element: HTMLElement }) => void;
 	hide: (args: { element: HTMLElement }) => void;
-	// Runs once the layer has shown and the content effects have run.
-	onInitialFocusNeeded?: () => void;
+	// Runs once the layer has shown and the content effects have run. Must be stable.
+	onInitialFocusNeeded?: (args: { element: HTMLElement }) => void;
 };
 
 type TUseSyncNativeOpenResult = {
@@ -152,8 +152,8 @@ export function useSyncNativeOpen({
 			if (!focusRestored) {
 				runAutofocusStep({ element, focusAfterShow });
 			}
-			// The layer's own initial focus. It does nothing when focus is already inside.
-			onInitialFocusNeeded?.();
+			// The layer's own initial focus: `set-initial-focus.tsx`, or `set-dialog-initial-focus.tsx`.
+			onInitialFocusNeeded?.({ element });
 			layerShowOrder.markShowFinished({ element });
 		},
 		[onInitialFocusNeeded],

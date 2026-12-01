@@ -440,7 +440,7 @@ export const DEFAULT_LANGUAGES: (
 			readonly value: 'markdown';
 	  }
 	| {
-			alias: string[];
+			alias: readonly string[];
 			name: string;
 			value: string;
 	  }
@@ -450,14 +450,14 @@ export type Language = (typeof DEFAULT_LANGUAGES)[number];
 
 // Feature-gated languages injected into the picker at runtime. Kept out of the
 // shared @atlaskit/code SUPPORTED_LANGUAGES so they stay gated and don't leak to
-// other consumers (e.g. the renderer). The mutable-array literal matches the
-// `Language` union's catch-all member, so the verbose types above need no change.
+// other consumers (e.g. the renderer).
 export const MERMAID_LANGUAGE: Language = {
 	name: 'Mermaid',
 	alias: ['mermaid'],
 	value: 'mermaid',
 };
 
+/** Finds the first language with a matching alias, without case sensitivity. */
 export function findMatchedLanguage(
 	supportedLanguages: Language[],
 	language?: string,
@@ -900,7 +900,7 @@ export function findMatchedLanguage(
 			readonly value: 'markdown';
 	  }
 	| {
-			alias: string[];
+			alias: readonly string[];
 			name: string;
 			value: string;
 	  }
@@ -920,6 +920,7 @@ export function findMatchedLanguage(
 	return undefined;
 }
 
+/** Filters default languages by alias, or returns all defaults when the list is empty. */
 export function filterSupportedLanguages(supportedLanguages: Array<string>): Language[] {
 	if (!supportedLanguages || !supportedLanguages.length) {
 		return DEFAULT_LANGUAGES;
@@ -936,10 +937,12 @@ export function filterSupportedLanguages(supportedLanguages: Array<string>): Lan
 	});
 }
 
+/** Returns the first alias for a language. */
 export function getLanguageIdentifier(language: Language): string {
 	return language.alias[0];
 }
 
+/** Sorts languages in place by case-insensitive name, with the `none` alias first. */
 export function createLanguageList(supportedLanguages: Language[]): (
 	| {
 			readonly alias: readonly ['php', 'php3', 'php4', 'php5'];
@@ -1379,7 +1382,7 @@ export function createLanguageList(supportedLanguages: Language[]): (
 			readonly value: 'markdown';
 	  }
 	| {
-			alias: string[];
+			alias: readonly string[];
 			name: string;
 			value: string;
 	  }

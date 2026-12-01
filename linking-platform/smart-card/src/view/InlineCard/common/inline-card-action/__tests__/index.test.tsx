@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
@@ -44,6 +45,7 @@ describe('InlineCardAction', () => {
 
 	it('shows only Remix when both actions are eligible', () => {
 		passGate('platform_sl_3p_auth_visualize_killswitch');
+		mockExpEnabled('platform_sl_3p_auth_visualize_exp');
 		mockExtractRemixAction.mockReturnValue({
 			url: 'https://example.com',
 			invokeAction: { actionSubjectId: 'remix', actionType: InternalActionName.RemixAction },

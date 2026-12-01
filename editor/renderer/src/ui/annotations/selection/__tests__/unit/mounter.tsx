@@ -20,7 +20,6 @@ import type {
 import { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import createAnalyticsEventMock from '@atlaskit/editor-test-helpers/create-analytics-event-mock';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { passGate, failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
@@ -31,14 +30,14 @@ import type { ApplyAnnotation } from '../../../../../actions/index';
 import type RendererActions from '../../../../../actions/index';
 import { RendererContext } from '../../../../RendererActionsContext';
 import { AnnotationManagerProvider } from '../../../contexts/AnnotationManagerContext';
+import {
+	AnnotationRangeStateContext,
+	useAnnotationRangeState,
+} from '../../../contexts/AnnotationRangeContext';
 import { updateWindowSelectionAroundDraft } from '../../../draft/dom';
 import type { Position } from '../../../types';
 import { SelectionInlineCommentMounter } from '../../mounter';
 jest.mock('../../../draft/dom');
-jest.mock('@atlaskit/tmp-editor-statsig/editor-experiment', () => ({
-	...jest.requireActual('@atlaskit/tmp-editor-statsig/editor-experiment'),
-	editorExperiment: jest.fn(() => false),
-}));
 
 const inlineNodeTypesTestId = 'inline-nodes-type';
 
@@ -57,6 +56,7 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 		annotationManager,
 		hasValidAnnotationRange = true,
 		hasRangeAnnotatable = true,
+		wrapper,
 	}: {
 		actionsDoc?: PMNode;
 		annotationManager?: AnnotationManager;
@@ -64,6 +64,7 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 		hasRangeAnnotatable?: boolean;
 		hasValidAnnotationRange?: boolean;
 		isAnnotationAllowed?: boolean;
+		wrapper?: React.ComponentType<React.PropsWithChildren>;
 	} = {}) => {
 		const wrapperDOM = {
 			current: container!,
@@ -106,7 +107,7 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 					/>
 				</AnnotationManagerProvider>
 			</RendererContext.Provider>,
-			{ container: container! },
+			{ container: container!, wrapper },
 		);
 		return {
 			onCreateCallback,
@@ -290,64 +291,33 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 			});
 		});
 
-		describe('and when the document position changes', () => {
-			it('should create the annotation in the previous draft position (gate off)', () => {
-				const fakeDocumentPosition = { from: 0, to: 10 };
-				const { onCreateCallback, applyDraftModeCallback } = renderMounter({
-					fakeDocumentPosition,
-				});
-
-				act(() => {
-					applyDraftModeCallback({ keepNativeSelection: true });
-				});
-
-				const nextDocumentPosition = { from: 30, to: 45 };
-				renderMounter({ fakeDocumentPosition: nextDocumentPosition });
-
-				onCreateCallback('annotationId');
-
-				const fakeAnnotation = {
-					annotationId: 'annotationId',
-					annotationType: AnnotationTypes.INLINE_COMMENT,
-				};
-				expect(fakeApplyAnnotation).toHaveBeenCalledWith(fakeDocumentPosition, fakeAnnotation);
+		it('saves an annotation at the current position when a previous selection draft exists', () => {
+			const currentPosition = { from: 30, to: 45 };
+			const previousDraftRange = document.createRange();
+			const WithStaleDraft = ({ children }: React.PropsWithChildren) => {
+				const rangeState = useAnnotationRangeState();
+				return (
+					<AnnotationRangeStateContext.Provider
+						value={{
+							...rangeState,
+							selectionDraftDocumentPosition: { from: 0, to: 10 },
+							selectionDraftRange: previousDraftRange,
+						}}
+					>
+						{children}
+					</AnnotationRangeStateContext.Provider>
+				);
+			};
+			const { onCreateCallback } = renderMounter({
+				fakeDocumentPosition: currentPosition,
+				wrapper: WithStaleDraft,
 			});
 
-			describe('COMMENTS-6594: experiment on — creates annotation at current position', () => {
-				beforeEach(() => {
-					(editorExperiment as jest.Mock).mockImplementation(
-						(key: string, param: string) =>
-							key === 'confluence_inline_comments_fix_stale_selection' && param === 'isEnabled',
-					);
-				});
+			onCreateCallback('annotationId');
 
-				afterEach(() => {
-					(editorExperiment as jest.Mock).mockReset();
-				});
-
-				it('should use current position, not stale position from previous selection', () => {
-					// Render with position #1, trigger applyDraftMode
-					const { applyDraftModeCallback } = renderMounter({
-						fakeDocumentPosition: { from: 0, to: 10 },
-					});
-					act(() => {
-						applyDraftModeCallback({ annotationId: 'test-id', keepNativeSelection: false });
-					});
-
-					// Re-render with position #2 — captures fresh onCreateCallback closing over new documentPosition
-					const nextDocumentPosition = { from: 30, to: 45 };
-					const { onCreateCallback } = renderMounter({
-						fakeDocumentPosition: nextDocumentPosition,
-					});
-
-					// onCreate should use position #2 (not stale position #1)
-					onCreateCallback('test-id');
-
-					expect(fakeApplyAnnotation).toHaveBeenLastCalledWith(nextDocumentPosition, {
-						annotationId: 'test-id',
-						annotationType: AnnotationTypes.INLINE_COMMENT,
-					});
-				});
+			expect(fakeApplyAnnotation).toHaveBeenCalledWith(currentPosition, {
+				annotationId: 'annotationId',
+				annotationType: AnnotationTypes.INLINE_COMMENT,
 			});
 		});
 

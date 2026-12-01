@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-user-intent
 
+## 33.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 32.0.0
 
 ### Patch Changes

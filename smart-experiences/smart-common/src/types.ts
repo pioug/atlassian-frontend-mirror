@@ -2,6 +2,13 @@ export enum EntityType {
 	USER = 'USER',
 	TEAM = 'TEAM',
 	GROUP = 'GROUP',
+	PUBLIC_AGENT = 'PUBLIC_AGENT',
+	PRIVATE_AGENT = 'PRIVATE_AGENT',
+}
+
+export interface AgentFilter {
+	checkRunnableBy?: boolean;
+	agentAttributeFilter?: Record<string, string>;
 }
 
 export enum TeamSearchField {
@@ -117,12 +124,16 @@ export interface UserSearchRequest {
 	includeUsers?: boolean;
 	includeGroups?: boolean;
 	includeTeams?: boolean;
+	includeAgents?: boolean;
+	agentFilter?: AgentFilter;
+	minimumAgents?: number;
 	searchQuery?: UserSearchQuery;
 }
 
 export interface UserSearchItem {
 	id: string;
 	entityType: EntityType;
+	appType?: string | null;
 	avatarUrl: string;
 	teamAri?: string;
 

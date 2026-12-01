@@ -17,8 +17,10 @@ import { mergeRefs } from 'use-callback-ref';
 
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
 import type { OnOpenChangeArgs } from '@atlaskit/dropdown-menu/types';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 
+import { toolbarMenuElements } from './toolbar-menu-elements';
 import { ToolbarDropdownItem } from './ToolbarDropdownItem';
 import { ToolbarTooltip } from './ToolbarTooltip';
 
@@ -109,6 +111,7 @@ export const ToolbarNestedDropdownMenu = ({
 	tooltipContent,
 	'data-extension-item-key': dataExtensionItemKey,
 }: ToolbarNestedDropdownMenuProps): JSX.Element => {
+	const useNewMenu = fg('platform-dst-new-menu');
 	const popupContentIdRef = useRef<string | undefined>(undefined);
 	const triggerElementRef = useRef<HTMLButtonElement | null>(null);
 
@@ -164,7 +167,11 @@ export const ToolbarNestedDropdownMenu = ({
 				return item;
 			}}
 		>
-			<Box xcss={cx(enableMaxHeight && styles.scrollContainer)} data-toolbar-nested-dropdown-menu>
+			<Box
+				xcss={cx(enableMaxHeight && styles.scrollContainer)}
+				data-toolbar-nested-dropdown-menu={useNewMenu ? undefined : true}
+				ref={useNewMenu ? toolbarMenuElements.registerSubmenu : undefined}
+			>
 				{isPopupVisible !== undefined && (
 					<PopupVisibilityController
 						isVisible={isPopupVisible}

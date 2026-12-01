@@ -2,7 +2,6 @@ import { type ZipEntry } from 'unzipit';
 
 import { globalMediaEventEmitter } from '@atlaskit/media-client/global-media-event-emitter';
 import { downloadUrl } from '@atlaskit/media-common/downloadUrl';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { rejectAfter } from '../../utils/rejectAfter';
 
@@ -14,8 +13,8 @@ export const downloadArchiveEntry = async (
 ): Promise<void> => {
 	const blob = await rejectAfter<Blob>(() => entry.blob());
 
-	// Emit media-viewed event if feature flag is enabled
-	if (fileId && fg('download_event_for_jira_attachments')) {
+	// Emit media-viewed event when the entry belongs to a known file
+	if (fileId) {
 		globalMediaEventEmitter.emit('media-viewed', {
 			fileId,
 			viewingLevel: 'download',

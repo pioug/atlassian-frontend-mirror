@@ -1,3 +1,6 @@
+import type { HoldOptions } from '@atlaskit/interaction-context/hold-options';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import type { InteractionType } from '../common';
 import { addHold, getActiveInteraction, tryComplete } from '../interaction-metrics';
 import scheduleOnPaint from '../segment/schedule-on-paint';
@@ -5,6 +8,7 @@ import scheduleOnPaint from '../segment/schedule-on-paint';
 type DataFetchHoldOptions = {
 	label: string;
 	name: string;
+	options?: Pick<HoldOptions, 'type'>;
 	/** Holds only interactions of these types. Holds every type when omitted. */
 	interactionTypes?: ReadonlyArray<InteractionType>;
 };
@@ -13,6 +17,7 @@ export function startDataFetchHold({
 	label,
 	name,
 	interactionTypes,
+	options,
 }: DataFetchHoldOptions): (() => void) | undefined {
 	const interaction = getActiveInteraction();
 
@@ -24,7 +29,12 @@ export function startDataFetchHold({
 		return;
 	}
 
-	const releaseHold = addHold(interaction.id, [{ name: label }], name, false);
+	const labelStack = [{ name: label }];
+	const releaseHold = fg('platform_ufo_loading_state_tst')
+		? addHold(interaction.id, labelStack, name, false, undefined, {
+				type: options?.type ?? 'network',
+			})
+		: addHold(interaction.id, labelStack, name, false);
 	let released = false;
 
 	return () => {

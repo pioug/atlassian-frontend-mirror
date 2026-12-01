@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/collab-provider",
-	"version": "43.0.12",
+	"version": "44.0.1",
 	"description": "A provider for collaborative editing.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -57,6 +57,9 @@
 		"@atlassian/feature-flags-test-utils": "workspace:^"
 	},
 	"platform-feature-flags": {
+		"platform_editor_collab_rest_via_pmr": {
+			"type": "boolean"
+		},
 		"platform_move_presence_agents": {
 			"type": "boolean",
 			"referenceOnly": true

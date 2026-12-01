@@ -28,6 +28,7 @@ type MarkViewConstructor = (mark: Mark, view: EditorView, inline: boolean) => No
 interface Props {
 	'aria-describedby'?: string;
 	'aria-label': string;
+	'aria-labelledby'?: string;
 	'aria-readonly'?: 'true';
 	className: string;
 	'data-editor-id': string;
@@ -422,6 +423,7 @@ export function EditorSSRRenderer({
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 				className={divProps.className.trim()}
 				aria-label={divProps['aria-label']}
+				aria-labelledby={divProps['aria-labelledby']}
 				aria-describedby={divProps['aria-describedby']}
 				// eslint-disable-next-line react/jsx-props-no-spreading -- aria-readonly must be omitted unless its value is true
 				{...(divProps['aria-readonly'] === 'true' ? { 'aria-readonly': 'true' } : {})}

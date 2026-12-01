@@ -1,6 +1,7 @@
 import { defineMessages } from 'react-intl';
 
 export const columnPickerMessages: {
+	selectedNestedAttribute: { id: string; description: string; defaultMessage: string };
 	maximumItemsShownLine1: {
 		defaultMessage: string;
 		description: string;
@@ -26,12 +27,57 @@ export const columnPickerMessages: {
 		description: string;
 		id: string;
 	};
+	expandReference: {
+		id: string;
+		description: string;
+		defaultMessage: string;
+	};
+	collapseReference: {
+		id: string;
+		description: string;
+		defaultMessage: string;
+	};
+	nestedAttributesGroupLabel: {
+		id: string;
+		description: string;
+		defaultMessage: string;
+	};
+	nestedAttributesGroupObjectType: {
+		id: string;
+		description: string;
+		defaultMessage: string;
+	};
+	loadingNestedAttributes: {
+		id: string;
+		description: string;
+		defaultMessage: string;
+	};
 } = defineMessages({
+	selectedNestedAttribute: {
+		id: 'linkDataSource.column-picker.selectedNestedAttribute',
+		description: 'Label for a selected Assets attribute showing its parent reference and its name',
+		defaultMessage: '{reference} › {attribute}',
+	},
 	maximumItemsShownLine1: {
 		id: 'linkDataSource.column-picker.no-all-items-shown-message.line-1',
 		description:
 			'First line of the messages shown at the bottom of column dropdown options explaining why not all available options are shown and how to get to them.',
 		defaultMessage: 'Your search returned too many results.',
+	},
+	nestedAttributesGroupLabel: {
+		defaultMessage: 'Attributes from linked object type',
+		description: 'Label for the nested attributes shown for a linked object type',
+		id: 'linkDataSource.columnPicker.nestedAttributesGroupLabel',
+	},
+	nestedAttributesGroupObjectType: {
+		defaultMessage: '‘{objectType}’:',
+		description: 'Linked object type whose nested attributes are shown',
+		id: 'linkDataSource.columnPicker.nestedAttributesGroupObjectType',
+	},
+	loadingNestedAttributes: {
+		defaultMessage: 'Loading linked object attributes',
+		description: 'Accessible label for nested attributes while they load',
+		id: 'linkDataSource.columnPicker.loadingNestedAttributes',
 	},
 	maximumItemsShownLine2: {
 		id: 'linkDataSource.column-picker.no-all-items-shown-message.line-2',
@@ -54,5 +100,15 @@ export const columnPickerMessages: {
 		id: 'linkDataSource.column-picker.tooltip',
 		description: 'Tooltip message for the column picker button',
 		defaultMessage: 'Configure columns',
+	},
+	expandReference: {
+		id: 'linkDataSource.column-picker.expand-reference',
+		description: 'Accessible label for the control that shows a reference field’s nested fields.',
+		defaultMessage: 'Expand {field}',
+	},
+	collapseReference: {
+		id: 'linkDataSource.column-picker.collapse-reference',
+		description: 'Accessible label for the control that hides a reference field’s nested fields.',
+		defaultMessage: 'Collapse {field}',
 	},
 });

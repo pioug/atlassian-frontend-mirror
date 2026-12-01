@@ -7,6 +7,5 @@ snapshot(FilterButtonTruncationExample, {
 	variants: [{ name: 'Light', environment: { colorScheme: 'light' as const } }],
 	featureFlags: {
 		'platform-dst-tokens-finesse': [false, true],
-		platform_dst_button_chevron_sizing: true,
 	},
 });

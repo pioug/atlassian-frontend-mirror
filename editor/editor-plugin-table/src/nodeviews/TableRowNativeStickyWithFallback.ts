@@ -611,7 +611,7 @@ export default class TableRowNativeStickyWithFallback
 		}
 
 		if (this.isHeaderRow && !this.isInNestedTable) {
-			if (expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true)) {
+			if (isExperimentEnabled('platform_editor_block_control_migration')) {
 				this.dom.style.setProperty('anchor-name', this.dom.getAttribute('data-node-anchor') ?? '');
 			}
 			this.initOverflowObserver();

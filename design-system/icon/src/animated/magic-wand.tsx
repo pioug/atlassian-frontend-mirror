@@ -15,7 +15,7 @@ import type { AnimatedIconProps, AnimatedIconRef } from '../types';
 // Wand will rotate (0 to 12deg) from 250m-500ms and returns to 0deg from 500ms-750ms
 // Sparkles will scale and move sequentially with the first sparkle starting at 0ms and the last sparkle ending at 450ms.
 // Sparkles will start returning sequentially with the first sparkle starting at 550ms and the last sparkle ending at 1000ms.
-const TIMELINE = [{ phase: 'interaction', durationMs: 500 }] as const;
+const MOTION = [{ phase: 'interaction', durationMs: 500 }] as const;
 
 const animatedStyles = cssMap({
 	base: {
@@ -109,7 +109,7 @@ const glyph = `
 const MagicWandAnimatedIcon: ForwardRefExoticComponent<
 	AnimatedIconProps & RefAttributes<AnimatedIconRef>
 > = forwardRef<AnimatedIconRef, AnimatedIconProps>(function MagicWandAnimatedIcon(props, ref) {
-	const [phase] = useAnimatedIconPlayback(ref, TIMELINE);
+	const [phase] = useAnimatedIconPlayback(ref, MOTION);
 
 	return (
 		<span css={[animatedStyles.base, phase === 'interaction' && animatedStyles.interaction]}>

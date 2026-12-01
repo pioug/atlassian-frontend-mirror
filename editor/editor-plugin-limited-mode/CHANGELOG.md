@@ -1,5 +1,38 @@
 # @atlaskit/editor-plugin-limited-mode
 
+## 32.0.2
+
+### Patch Changes
+
+- [`d40074117ea1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d40074117ea1c) -
+  Remove the native anchor experiment while retaining the separate block control migration checks
+  and sticky table header observers.
+- Updated dependencies
+
+## 32.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 32.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 31.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
+## 31.0.13
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 31.0.12
 
 ### Patch Changes

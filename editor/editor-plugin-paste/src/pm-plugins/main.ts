@@ -94,9 +94,12 @@ import {
 	isPastedFromExcel,
 	isPastedFromWord,
 	removeDuplicateInvalidLinks,
+	removeImageTags,
 	transformUnsupportedBlockCardToInline,
+	unwrapRendererWrappers,
 } from './util';
 import { handleVSCodeBlock } from './util/edge-cases/handleVSCodeBlock';
+import { fillEmptyOpenStart } from './util/fill-empty-open-start';
 import { getMarkdownSliceViaGfm } from './util/get-markdown-slice';
 import {
 	applyContainerNodeTransformToSlice,
@@ -858,6 +861,8 @@ export function createPlugin(
 				return false;
 			},
 			transformPasted(slice: Slice) {
+				slice = fillEmptyOpenStart(slice);
+
 				if (sanitizePrivateContent) {
 					slice = handleMention(slice, schema);
 				}
@@ -924,9 +929,13 @@ export function createPlugin(
 					}
 				}
 
-				if (!isPastedFromWord(html) && !isPastedFromExcel(html) && html.indexOf('<img ') >= 0) {
+				if (isPastedFromWord(html)) {
+					html = removeImageTags(html);
+				} else if (!isPastedFromExcel(html) && html.indexOf('<img ') >= 0) {
 					html = unwrapNestedMediaElements(html);
 				}
+
+				html = unwrapRendererWrappers(html, schema);
 
 				// https://product-fabric.atlassian.net/browse/ED-11714
 				// Checking for edge case when copying a list item containing links from Notion

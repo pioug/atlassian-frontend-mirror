@@ -4,8 +4,8 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import Fuse from 'fuse.js';
 import { type z } from 'zod';
 
+import { atlaskitHooks } from '../../generated/structured-content/atlaskit-hooks';
 import { cleanQuery, mergeMultiTermFuseResults } from '../../helpers';
-import { atlaskitHooks } from '../get-atlaskit-hooks/atlaskit-hooks.codegen';
 import type { HookMcpPayload } from '../get-atlaskit-hooks/types';
 import type { searchAtlaskitHooksInputSchema } from './search-atlaskit-hooks-input-schema';
 

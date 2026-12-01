@@ -11,6 +11,7 @@ test.describe('native node anchor', () => {
 			appearance: 'full-page',
 		},
 		adf: adfWithParagraph,
+		platformFeatureFlags: { platform_editor_block_control_migration: true },
 	});
 
 	test('should render node anchor correct', async ({ editor, page }) => {

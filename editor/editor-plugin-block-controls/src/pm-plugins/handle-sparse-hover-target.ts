@@ -2,9 +2,10 @@ import { getNodeIdProvider } from '@atlaskit/editor-common/node-anchor-provider'
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { Node as PMNode, ResolvedPos } from '@atlaskit/editor-prosemirror/model';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
+import { NATIVE_TABS_EXTENSION_KEY, NATIVE_TABS_EXTENSION_TYPE } from '../native-tabs';
 import { getNodeTypeWithLevel } from './decorations-common';
 
 const OPAQUE_BLOCKS = new Set([
@@ -15,12 +16,20 @@ const OPAQUE_BLOCKS = new Set([
 	'mediaSingle',
 ]);
 const EXCLUDED_BLOCKS = new Set(['listItem', 'tableRow', 'tableCell', 'tableHeader', 'caption']);
+// Only Native Tabs frames are structural here; other extensions retain their controls.
+// Embed chrome can resolve to the frame rather than its child; retain the Tabs ancestor.
+const isExcludedBlock = (node: PMNode, parent: PMNode): boolean =>
+	EXCLUDED_BLOCKS.has(node.type.name) ||
+	(fg('platform_editor_native_tabs_block_controls') &&
+		node.type.name === 'extensionFrame' &&
+		parent.type.name === 'multiBodiedExtension' &&
+		parent.attrs.extensionType === NATIVE_TABS_EXTENSION_TYPE &&
+		parent.attrs.extensionKey === NATIVE_TABS_EXTENSION_KEY);
+
 const TABLE_CELLS = new Set(['tableCell', 'tableHeader']);
 
 const isPanelNodeTypeName = (nodeTypeName: string | null | undefined): boolean =>
-	nodeTypeName === 'panel' ||
-	(nodeTypeName === 'panel_c1' &&
-		expValEqualsNoExposure('platform_editor_controls_reliable_anchor', 'isEnabled', true));
+	nodeTypeName === 'panel';
 
 const redirectParagraphToWrappedMedia = (
 	view: EditorView,
@@ -105,7 +114,7 @@ export const handleSparseHoverTarget = (
 	let opaque = false;
 	for (let depth = 1; depth <= $pos.depth; depth++) {
 		const node = $pos.node(depth);
-		if (!node.isBlock || EXCLUDED_BLOCKS.has(node.type.name)) {
+		if (!node.isBlock || isExcludedBlock(node, $pos.node(depth - 1))) {
 			continue;
 		}
 		// Legacy hover excludes direct cell children, but can target deeper blocks inside them.
@@ -120,7 +129,7 @@ export const handleSparseHoverTarget = (
 	if (
 		!opaque &&
 		$pos.nodeAfter?.isBlock &&
-		!EXCLUDED_BLOCKS.has($pos.nodeAfter.type.name) &&
+		!isExcludedBlock($pos.nodeAfter, $pos.parent) &&
 		!TABLE_CELLS.has($pos.parent.type.name)
 	) {
 		// Browser positions over non-editable node chrome can resolve to the first editable child.
@@ -128,6 +137,23 @@ export const handleSparseHoverTarget = (
 		const nodeAfterDOM = view.nodeDOM(position);
 		if (nodeAfterDOM instanceof Element && nodeAfterDOM.contains(target)) {
 			targetPosition = position;
+		}
+	}
+	// Native embed node views render their chrome after an empty contentDOM. PM resolves
+	// that chrome to the position AFTER the leaf, so nodeAfter cannot identify its owner.
+	// Only recover a Tabs child whose own DOM contains the target; frame padding must
+	// continue to target Tabs rather than an adjacent embed.
+	if (
+		fg('platform_editor_native_tabs_block_controls') &&
+		$pos.depth > 0 &&
+		$pos.parent.type.name === 'extensionFrame' &&
+		isExcludedBlock($pos.parent, $pos.node($pos.depth - 1)) &&
+		$pos.nodeBefore?.type.name === 'extension'
+	) {
+		const beforePosition = position - $pos.nodeBefore.nodeSize;
+		const beforeDOM = view.nodeDOM(beforePosition);
+		if (beforeDOM instanceof Element && beforeDOM.contains(target)) {
+			targetPosition = beforePosition;
 		}
 	}
 	if (targetPosition === undefined) {

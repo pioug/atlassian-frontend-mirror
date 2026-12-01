@@ -36,6 +36,9 @@ export interface RecommendationRequest {
 	includeUsers?: boolean;
 	includeGroups?: boolean;
 	includeTeams?: boolean;
+	includeAgents?: boolean;
+	agentFilter?: AgentFilter;
+	minimumAgents?: number;
 	includeNonLicensedUsers?: boolean;
 	searchEmail?: boolean;
 	verifiedTeams?: boolean;
@@ -46,6 +49,11 @@ export interface RecommendationRequest {
 	 * that are not yet mirrored to Identity (e.g. old org-scoped teams in NonVortex orgs).
 	 */
 	isTeamSyncedToGroupDirectoryFilter?: boolean;
+}
+
+export interface AgentFilter {
+	checkRunnableBy?: boolean;
+	agentAttributeFilter?: Record<string, string>;
 }
 
 type OnError = (error: any, request: RecommendationRequest) => Promise<OptionData[]> | void;
@@ -100,6 +108,8 @@ export enum EntityType {
 	USER = 'USER',
 	TEAM = 'TEAM',
 	GROUP = 'GROUP',
+	PUBLIC_AGENT = 'PUBLIC_AGENT',
+	PRIVATE_AGENT = 'PRIVATE_AGENT',
 }
 
 export enum UserEntityType {
@@ -114,6 +124,7 @@ export interface RecommendationItem {
 	name?: string;
 	email?: string;
 	entityType: EntityType;
+	appType?: string | null;
 	userType?: UserEntityType;
 	avatarUrl: string;
 	description?: string;
@@ -168,6 +179,12 @@ export interface SmartProps {
 	 * Whether to include teams in the resultset. @default false
 	 */
 	includeTeams?: boolean;
+	/** Whether to request agent accounts when the agent recommendations experiment is enabled. */
+	includeAgents?: boolean;
+	/** Optional URS filter applied only when agents are requested. */
+	agentFilter?: AgentFilter;
+	/** Minimum agent results for an empty query, capped by maxOptions. */
+	minimumAgents?: number;
 	/**
 	 * When set to true, only returns verified teams. Only applies when includeTeams is true. @default false
 	 */

@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-interaction
 
+## 49.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 48.0.0
 
 ### Patch Changes

@@ -2,7 +2,6 @@ import React from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
@@ -140,7 +139,6 @@ describe('EmbedRovoActionsFooter', () => {
 		setup([RovoChatPromptKey.SUMMARIZE_DOCUMENT], { remixActionData });
 		const button = await screen.findByRole('button', { name: 'Remix' });
 		expect(button).not.toHaveTextContent('Remix');
-		expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(true);
 		expect(within(button).getByTestId('remix-icon')).toBeInTheDocument();
 		expect(within(button).queryByTestId('chart-bar-icon')).not.toBeInTheDocument();
 	});

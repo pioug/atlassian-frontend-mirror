@@ -1,6 +1,6 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import type { InteractionMetrics, RevisionPayload } from '../common';
+import type { HoldActive, InteractionMetrics, RevisionPayload } from '../common';
 import { getConfig, shouldUseRawDataThirdPartyBehavior } from '../config';
 import {
 	getEarliestHiddenTiming,
@@ -39,6 +39,7 @@ import { getResourceTimingsPayload } from './getResourceTimingsPayload';
 import { getSegment3pTimingAbortMarkers } from './getSegment3pTimingAbortMarkers';
 import { getSSRProperties } from './getSSRProperties';
 import { getStylesheetMetrics } from './getStylesheetMetrics';
+import { getTotalSpinnerTimePayload } from './getTotalSpinnerTimePayload';
 import { getTracingContextData } from './getTracingContextData';
 import type { PageLoadInitialSSRMetrics } from './index';
 import { MAX_PAYLOAD_SIZE } from './index';
@@ -68,10 +69,18 @@ import { optimizeRequestInfo } from './utils/optimize-request-info';
 import { optimizeSpans } from './utils/optimize-spans';
 import { trimVcDebugData } from './utils/trim-vc-debug-data';
 
+function getActiveHoldDiagnostics(holds?: Map<string, HoldActive>) {
+	if (!holds) {
+		return [];
+	}
+	return Array.from(holds.values(), ({ loadingState, ...hold }) => hold);
+}
+
 export async function createInteractionMetricsPayload(
 	interaction: InteractionMetrics,
 	interactionId: string,
 	vcMetrics?: Awaited<ReturnType<typeof getVCMetrics>>,
+	options?: { omitTotalSpinnerTime?: boolean },
 ): Promise<InteractionMetricsPayloadResult> {
 	const interactionPayloadStart = performance.now();
 	const config = getConfig();
@@ -217,7 +226,9 @@ export async function createInteractionMetricsPayload(
 				labelStack:
 					labelStack && optimizeLabelStackWithRegistry(labelStack, reactUFOVersion, registry),
 			})),
-			holdActive: [...interaction.holdActive.values()],
+			holdActive: fg('platform_ufo_loading_state_tst')
+				? getActiveHoldDiagnostics(interaction.holdActive)
+				: [...interaction.holdActive.values()],
 			redirects: optimizeRedirects(interaction.redirects, start),
 			holdInfo: optimizeHoldInfo(interaction.holdInfo, start, reactUFOVersion, registry),
 			spans: optimizeSpans(spans, start, reactUFOVersion, registry),
@@ -249,7 +260,11 @@ export async function createInteractionMetricsPayload(
 		if (shouldInclude3pHolds) {
 			return {
 				...basePayload,
-				hold3pActive: interaction.hold3pActive ? [...interaction.hold3pActive.values()] : [],
+				hold3pActive: fg('platform_ufo_loading_state_tst')
+					? getActiveHoldDiagnostics(interaction.hold3pActive)
+					: interaction.hold3pActive
+						? [...interaction.hold3pActive.values()]
+						: [],
 				hold3pInfo: optimizeHoldInfo(
 					interaction.hold3pInfo ?? [],
 					start,
@@ -405,6 +420,13 @@ export async function createInteractionMetricsPayload(
 					),
 					minorInteractions: interaction.minorInteractions,
 					...getPreloadInfoPayload(interaction, start),
+					...(fg('platform_ufo_loading_state_tst') &&
+						!options?.omitTotalSpinnerTime &&
+						getTotalSpinnerTimePayload(
+							interaction,
+							pageVisibilityAtTTAI,
+							!window.__UFO_COMPACT_PAYLOAD__ && isDetailedPayload,
+						)),
 					...(responsiveness ? { responsiveness } : {}),
 					...labelStack,
 					...pageLoadInteractionMetrics,

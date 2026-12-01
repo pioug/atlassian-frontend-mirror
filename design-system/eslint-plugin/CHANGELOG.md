@@ -1,5 +1,29 @@
 # @atlaskit/eslint-plugin-design-system
 
+## 16.18.0
+
+### Minor Changes
+
+- [`296c6f0befd6b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/296c6f0befd6b) -
+  Add the no-third-party-motion lint rule. It warns on imports from third-party motion packages.
+
+## 16.17.0
+
+### Minor Changes
+
+- [`5837e5a22dfb1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5837e5a22dfb1) -
+  Add the no-layout-property-animation lint rule. It warns when transitionProperty animates width,
+  height, margin, padding, or border-width.
+- [`fd636c456e059`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fd636c456e059) -
+  Add the no-exiting-persistence lint rule. It warns on ExitingPersistence and useExitingPersistence
+  imports from @atlaskit/motion, including renamed imports.
+- [`6fe1cd9d0a482`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6fe1cd9d0a482) -
+  Add the no-legacy-motion-components lint rule. It warns on FadeIn, SlideIn, ZoomIn, and ShrinkOut
+  imports from @atlaskit/motion.
+- [`588f948a8d69e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/588f948a8d69e) -
+  Add the no-spotlight-transition lint rule. It warns when SpotlightTransition is imported from
+  @atlaskit/onboarding.
+
 ## 16.16.1
 
 ### Patch Changes

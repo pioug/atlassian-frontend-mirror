@@ -1,5 +1,14 @@
 # @atlaskit/smart-common
 
+## 3.4.0
+
+### Minor Changes
+
+- [`157979f554568`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/157979f554568) -
+  Add agent recommendation support to shared user pickers behind
+  platform_user_picker_agent_recommendations. Share agent request fields across both URS clients and
+  allow React 19 consumers of smart-common.
+
 ## 3.3.0
 
 ### Minor Changes

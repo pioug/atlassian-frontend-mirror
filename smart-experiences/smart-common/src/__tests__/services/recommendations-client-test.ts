@@ -1,5 +1,8 @@
 import fetchMock from 'fetch-mock/cjs/client';
 
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+
 import fetchUserRecommendations from '../../services/recommendations-client';
 import fetchUserRecommendationsResponse from '../../services/recommendations-client/response';
 import { TeamSearchField, type UserSearchQuery, type UserSearchRequest } from '../../types';
@@ -154,5 +157,93 @@ describe('default-value-hydration-client', () => {
 			},
 		});
 		expect(users).toEqual(JSON.parse(exampleResponse.body).recommendedUsers);
+	});
+
+	it.each([
+		['enabled', mockExpEnabled, true],
+		['disabled', mockExpDisabled, false],
+	] as const)(
+		'serializes agent options when the experiment is %s',
+		async (_, setExperiment, enabled) => {
+			setExperiment('platform_user_picker_agent_recommendations');
+			let requestBody: Record<string, unknown> = {};
+			fetchMock.post(
+				{
+					functionMatcher: (url: string, options: RequestInit) => {
+						requestBody = JSON.parse(String(options.body));
+						return url === URS_URL;
+					},
+				},
+				exampleResponse,
+			);
+
+			await fetchUserRecommendationsResponse({
+				...exampleRequest,
+				context: { ...exampleContext, productKey: 'confluence' },
+				query: '',
+				includeAgents: true,
+				agentFilter: { checkRunnableBy: true },
+				minimumAgents: 70,
+			});
+
+			expect(requestBody).toEqual(
+				expect.objectContaining(
+					enabled
+						? {
+								includeAgents: true,
+								agentFilter: { checkRunnableBy: true },
+								minimumAgents: 50,
+							}
+						: {},
+				),
+			);
+			if (!enabled) {
+				expect(requestBody).not.toHaveProperty('includeAgents');
+				expect(requestBody).not.toHaveProperty('agentFilter');
+				expect(requestBody).not.toHaveProperty('minimumAgents');
+			}
+		},
+	);
+
+	it('does not request agents for an unsupported product', async () => {
+		mockExpEnabled('platform_user_picker_agent_recommendations');
+		let requestBody: Record<string, unknown> = {};
+		fetchMock.post(
+			{
+				functionMatcher: (url: string, options: RequestInit) => {
+					requestBody = JSON.parse(String(options.body));
+					return url === URS_URL;
+				},
+			},
+			exampleResponse,
+		);
+
+		await fetchUserRecommendationsResponse({ ...exampleRequest, includeAgents: true });
+
+		expect(requestBody).not.toHaveProperty('includeAgents');
+	});
+
+	it('omits agent options without explicit opt-in', async () => {
+		mockExpEnabled('platform_user_picker_agent_recommendations');
+		let requestBody: Record<string, unknown> = {};
+		fetchMock.post(
+			{
+				functionMatcher: (url: string, options: RequestInit) => {
+					requestBody = JSON.parse(String(options.body));
+					return url === URS_URL;
+				},
+			},
+			exampleResponse,
+		);
+
+		await fetchUserRecommendationsResponse({
+			...exampleRequest,
+			context: { ...exampleContext, productKey: 'confluence' },
+			agentFilter: { checkRunnableBy: true },
+			minimumAgents: 3,
+		});
+
+		expect(requestBody).not.toHaveProperty('agentFilter');
+		expect(requestBody).not.toHaveProperty('minimumAgents');
 	});
 });

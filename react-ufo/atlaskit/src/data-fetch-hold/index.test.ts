@@ -1,3 +1,5 @@
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+
 import { addHold, getActiveInteraction, tryComplete } from '../interaction-metrics';
 import scheduleOnPaint from '../segment/schedule-on-paint';
 import { startDataFetchHold } from './index';
@@ -48,6 +50,7 @@ describe('startDataFetchHold', () => {
 	it.each(['page_load', 'press', 'typing', 'transition', 'segment'] as const)(
 		'starts a hold for an active %s interaction',
 		(type) => {
+			passGate('platform_ufo_loading_state_tst');
 			mockGetActiveInteraction.mockReturnValue({
 				id: 'interaction-id',
 				end: 0,
@@ -60,6 +63,8 @@ describe('startDataFetchHold', () => {
 				[{ name: 'graphql-query' }],
 				'WorkItemsQuery',
 				false,
+				undefined,
+				{ type: 'network' },
 			);
 		},
 	);
@@ -95,6 +100,52 @@ describe('startDataFetchHold', () => {
 			expect(mockAddHold).not.toHaveBeenCalled();
 		},
 	);
+
+	it('uses the original registration with the gate off even when a type is supplied', () => {
+		failGate('platform_ufo_loading_state_tst');
+		mockGetActiveInteraction.mockReturnValue({ id: 'interaction-id', end: 0 } as NonNullable<
+			ReturnType<typeof getActiveInteraction>
+		>);
+		startDataFetchHold({ ...options, options: { type: 'other' } });
+		expect(mockAddHold).toHaveBeenCalledWith(
+			'interaction-id',
+			[{ name: 'graphql-query' }],
+			'WorkItemsQuery',
+			false,
+		);
+	});
+
+	it('forwards explicit loading classification to the owning interaction', () => {
+		passGate('platform_ufo_loading_state_tst');
+		mockGetActiveInteraction.mockReturnValue({ id: 'interaction-id', end: 0 } as NonNullable<
+			ReturnType<typeof getActiveInteraction>
+		>);
+		startDataFetchHold({ ...options, options: { type: 'network' } });
+		expect(mockAddHold).toHaveBeenCalledWith(
+			'interaction-id',
+			[{ name: 'graphql-query' }],
+			'WorkItemsQuery',
+			false,
+			undefined,
+			{ type: 'network' },
+		);
+	});
+
+	it('allows consumers to override inferred data-fetch classification', () => {
+		passGate('platform_ufo_loading_state_tst');
+		mockGetActiveInteraction.mockReturnValue({ id: 'interaction-id', end: 0 } as NonNullable<
+			ReturnType<typeof getActiveInteraction>
+		>);
+		startDataFetchHold({ ...options, options: { type: 'other' } });
+		expect(mockAddHold).toHaveBeenCalledWith(
+			'interaction-id',
+			[{ name: 'graphql-query' }],
+			'WorkItemsQuery',
+			false,
+			undefined,
+			{ type: 'other' },
+		);
+	});
 
 	it('releases after paint, completes the captured interaction, and is idempotent', () => {
 		mockGetActiveInteraction.mockReturnValue({

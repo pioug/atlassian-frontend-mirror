@@ -1,5 +1,47 @@
 # @atlaskit/adf-schema
 
+## 57.7.68
+
+### Patch Changes
+
+- [`4d68bcf1af5c7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4d68bcf1af5c7) -
+  [EDITOR-8341] update bodiedRule HTML serialization to render divider strokes, preserving color,
+  style, and weight
+- Updated dependencies
+
+## 57.7.67
+
+### Patch Changes
+
+- Updated dependencies
+
+## 57.7.66
+
+### Patch Changes
+
+- [`a76b92b6183a2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a76b92b6183a2) -
+  Keep DOM parsing results stable with prosemirror-model 1.25.1, which no longer drops or unwraps
+  children that cannot fit their parent and moves them out as siblings instead:
+
+  - ignore `div[data-panel-type]` elements nested inside another panel, so the panel icon element
+    does not parse as a second empty panel
+  - ignore monospace `div[style]` elements nested inside a `pre`, so the advanced code block
+    line-number gutter does not split a copied code block into extra nodes
+
+- Updated dependencies
+
+## 57.7.65
+
+### Patch Changes
+
+- Updated dependencies
+
+## 57.7.64
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 57.7.63
 
 ### Patch Changes

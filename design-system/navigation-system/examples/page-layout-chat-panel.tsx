@@ -10,6 +10,7 @@ import { RelayEnvironmentProvider } from 'react-relay';
 import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
 import { JiraIcon } from '@atlaskit/logo/jira/icon';
+import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { Banner } from '@atlaskit/navigation-system/layout/banner';
 import { ChatPanel } from '@atlaskit/navigation-system/layout/chat-panel';
 import { Main } from '@atlaskit/navigation-system/layout/main';
@@ -204,30 +205,32 @@ export default function ChatPanelExample({
 							</Box>
 						</LayoutWithPanel>
 					</Main>
-					{isChatPanelOpen && (
-						<ChatPanel xcss={styles.chatPanel} onClose={() => setIsChatPanelOpen(false)}>
-							<PanelSplitter label="Resize chat panel" />
-							<PanelContainer label="Chat content">
-								<PanelHeader>
-									<PanelTitle>Chat panel</PanelTitle>
-									<PanelActionGroup>
-										<PanelActionClose
-											label="Close chat panel"
-											onClick={() => setIsChatPanelOpen(false)}
-										/>
-									</PanelActionGroup>
-								</PanelHeader>
-								<PanelContent>
-									<PanelBody>
-										<Stack space="space.200">
-											<WidthReadout label="Chat panel" target="[data-layout-slot]" />
-											<Text>Drag the panel's inline-start edge to resize it.</Text>
-										</Stack>
-									</PanelBody>
-								</PanelContent>
-							</PanelContainer>
-						</ChatPanel>
-					)}
+					<ExitingPersistence>
+						{isChatPanelOpen && (
+							<ChatPanel xcss={styles.chatPanel} onClose={() => setIsChatPanelOpen(false)}>
+								<PanelSplitter label="Resize chat panel" />
+								<PanelContainer label="Chat content">
+									<PanelHeader>
+										<PanelTitle>Chat panel</PanelTitle>
+										<PanelActionGroup>
+											<PanelActionClose
+												label="Close chat panel"
+												onClick={() => setIsChatPanelOpen(false)}
+											/>
+										</PanelActionGroup>
+									</PanelHeader>
+									<PanelContent>
+										<PanelBody>
+											<Stack space="space.200">
+												<WidthReadout label="Chat panel" target="[data-layout-slot]" />
+												<Text>Drag the panel's inline-start edge to resize it.</Text>
+											</Stack>
+										</PanelBody>
+									</PanelContent>
+								</PanelContainer>
+							</ChatPanel>
+						)}
+					</ExitingPersistence>
 				</Root>
 			</RelayEnvironmentWrapper>
 		</PanelProvider>

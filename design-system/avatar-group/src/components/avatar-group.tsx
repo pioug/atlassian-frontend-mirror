@@ -320,7 +320,7 @@ const AvatarGroup = ({
 			});
 
 			// Every overflow path must complete its exit so Stack can release removed children.
-			return fg('platform-dst-avatar-group-overflow-exit') && fg('platform-dst-motion-uplift') ? (
+			return fg('platform-dst-motion-uplift') ? (
 				<Motion
 					enteringAnimation={token('motion.avatar.enter')}
 					exitingAnimation={token('motion.avatar.exit')}
@@ -413,26 +413,13 @@ const AvatarGroup = ({
 						</PopupAvatarGroup>
 					</FocusManager>
 				)}
-				trigger={(triggerProps) => {
-					const moreButton = renderMoreButton({
+				trigger={(triggerProps) =>
+					renderMoreButton({
 						...triggerProps,
 						...bindFocus,
 						onClick: handleTriggerClicked,
-					});
-
-					// Preserve the original popup animation when the shared overflow fix is disabled.
-					return !fg('platform-dst-avatar-group-overflow-exit') &&
-						fg('platform-dst-motion-uplift') ? (
-						<Motion
-							enteringAnimation={token('motion.avatar.enter')}
-							exitingAnimation={token('motion.avatar.exit')}
-						>
-							{moreButton}
-						</Motion>
-					) : (
-						moreButton
-					);
-				}}
+					})
+				}
 				testId={testId && `${testId}--overflow-menu`}
 			/>
 		);

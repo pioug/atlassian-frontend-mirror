@@ -4,8 +4,10 @@ import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import type { CardState } from '@atlaskit/linking-common/store';
 import { renderWithIntl } from '@atlaskit/media-test-helpers/renderWithIntl';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { userEvent } from '@atlassian/testing-library/user-event';
 import { within } from '@atlassian/testing-library/within';
@@ -134,6 +136,26 @@ describe('ResolvedView', () => {
 			});
 			expect(await screen.findByRole('button', { name: 'Remix' })).toBeInTheDocument();
 			expect(screen.queryByTestId('smart-action-rovo-chat-action-1')).not.toBeInTheDocument();
+		});
+
+		it('does not render Remix or record exposure when the killswitch is off', async () => {
+			failGate('platform_sl_3p_auth_visualize_killswitch');
+			mockExpEnabled('platform_sl_3p_auth_visualize_exp');
+			renderGoogleSheet({ hide: false, remixAction: { optIn: true } });
+			await screen.findByTestId('smart-footer-block-resolved-view');
+
+			expect(screen.queryByRole('button', { name: 'Remix' })).not.toBeInTheDocument();
+			expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(false);
+		});
+
+		it('records exposure without rendering Remix for control users', async () => {
+			passGate('platform_sl_3p_auth_visualize_killswitch');
+			mockExpDisabled('platform_sl_3p_auth_visualize_exp');
+			renderGoogleSheet({ hide: false, remixAction: { optIn: true } });
+			await screen.findByTestId('smart-footer-block-resolved-view');
+
+			expect(screen.queryByRole('button', { name: 'Remix' })).not.toBeInTheDocument();
+			expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(true);
 		});
 
 		it('includes the block card ID in Remix click analytics', async () => {

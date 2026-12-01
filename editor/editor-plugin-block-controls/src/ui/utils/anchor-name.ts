@@ -1,6 +1,5 @@
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { findNodeDecs } from '../../pm-plugins/decorations-anchor';
 import { key } from '../../pm-plugins/main';
@@ -21,10 +20,7 @@ export const refreshAnchorName = ({
 	anchorName,
 }: RefreshAnchorNameParams): string => {
 	let newAnchorName = anchorName || '';
-	if (
-		expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-		isExperimentEnabled('platform_editor_block_control_migration')
-	) {
+	if (isExperimentEnabled('platform_editor_block_control_migration')) {
 		return newAnchorName;
 	}
 	const pos = getPos();

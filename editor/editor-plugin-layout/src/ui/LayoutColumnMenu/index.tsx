@@ -15,6 +15,7 @@ import type { Selection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingOverlapPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { ToolbarDropdownMenuProvider } from '@atlaskit/editor-toolbar/toolbar-dropdown-menu-context';
+import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
 import { SurfaceRenderer } from '@atlaskit/editor-ui-control-model/surface-renderer';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
@@ -25,8 +26,6 @@ import { LAYOUT_COLUMN_MENU } from './keys';
 
 const PopupWithListeners = withReactEditorViewOuterListeners(Popup);
 
-const TOOLBAR_MENU_SELECTOR = '[data-toolbar-component="menu"]';
-const NESTED_DROPDOWN_MENU_SELECTOR = '[data-toolbar-nested-dropdown-menu]';
 const LAYOUT_COLUMN_MENU_POPUP_OFFSET_BELOW: [number, number] = [0, 2];
 
 /**
@@ -82,11 +81,7 @@ export const LayoutColumnMenu: React.NamedExoticComponent<LayoutColumnMenuProps>
 
 		const handleClickOutside = useCallback(
 			(event: MouseEvent) => {
-				if (
-					event.target instanceof Element &&
-					(event.target.closest(TOOLBAR_MENU_SELECTOR) ||
-						event.target.closest(NESTED_DROPDOWN_MENU_SELECTOR))
-				) {
+				if (toolbarMenuElements.contains(event.target)) {
 					return;
 				}
 
@@ -129,7 +124,7 @@ export const LayoutColumnMenu: React.NamedExoticComponent<LayoutColumnMenuProps>
 				return false;
 			}
 
-			return target.closest(NESTED_DROPDOWN_MENU_SELECTOR) !== null;
+			return toolbarMenuElements.contains(target, 'submenu');
 		}, []);
 
 		const menuWrapperRef = useRef<HTMLDivElement>(null);

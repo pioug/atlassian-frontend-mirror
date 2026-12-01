@@ -131,6 +131,18 @@ This covers every case. No custom code needed. Validated as consistent across al
 | Firefox  | 144.0.2      | ✅                    | ✅                       |
 | WebKit   | 26.0         | ✅                    | ✅                       |
 
+**Exception: a scroll container in Chrome** (27 Nov 2026, Chromium 143 and Chrome 158). Chrome
+counts an element that scrolls as focusable, even with no `tabindex` and with focusable children. So
+when nothing before it can take focus, `showModal()` focuses the scroll container, not the first
+field inside it. Firefox and WebKit focus the field, and so did legacy `ModalDialog` (FocusLock).
+
+`Dialog` does not count that focus. Once the dialog has shown and its content effects have run, if
+focus is on a scroll container that only the browser can focus (no `tabindex` attribute, not a
+control), `Dialog` moves it to the first `[autofocus]` element, else the first focusable element.
+With no such element, focus stays on the scroll container. All other focus stays where it is. The
+rule is `setDialogInitialFocus` in `src/internal/set-dialog-initial-focus.tsx`. See
+[`../decisions/dialog-initial-focus-scroll-container.md`](../decisions/dialog-initial-focus-scroll-container.md).
+
 **`showPopover()` does NOT auto-focus the first focusable child.** The
 [popover focusing steps](https://html.spec.whatwg.org/multipage/popover.html#popover-focusing-steps)
 algorithm only moves focus when:
@@ -203,7 +215,9 @@ In one commit, when a layer mounts open:
 
 1. `FirstSibling` shows the layer.
 2. The content effects run. A `focus()` call works, and a measurement sees real sizes.
-3. The layer's own layout effect takes initial focus, unless focus is already inside.
+3. The layer's own layout effect takes initial focus, unless focus is already inside. For a
+   `Dialog`, `showModal()` took it in step 1, and this step only moves focus off a scroll container
+   that the browser picked.
 4. Paint, then `useEffect`.
 
 So React `autoFocus` (ADS components and raw elements) and `focus()` in a ref callback, a layout
@@ -434,9 +448,12 @@ trigger, then Enter), not `trigger.click()`, which never focuses the trigger on 
 
 This is because all three paths end with `dialog.close()`, and the
 [dialog close algorithm](https://html.spec.whatwg.org/multipage/interactive-elements.html#close-the-dialog)
-always restores focus. Backdrop clicking a modal dialog is a "dismiss this overlay" gesture — the
-user didn't click on a specific element behind it (the backdrop blocks interaction), so restoring
-focus to the trigger is the correct behavior.
+always restores focus. When `Dialog` closes in a React commit, it parks that focus on `<body>` and
+returns it to the same element in a microtask after the commit, so React sees the focus events (see
+[`focus-return-after-the-commit.md`](../decisions/focus-return-after-the-commit.md)). Backdrop
+clicking a modal dialog is a "dismiss this overlay" gesture — the user didn't click on a specific
+element behind it (the backdrop blocks interaction), so restoring focus to the trigger is the
+correct behavior.
 
 ### Popover (`hidePopover()`) — conditional restoration
 
@@ -608,26 +625,27 @@ not moved elsewhere; a tooltip that receives focus through interaction is eligib
 
 ### Dialog primitive (`<dialog>.showModal()`)
 
-| Concern           | Behavior                                                                    |
-| ----------------- | --------------------------------------------------------------------------- |
-| Initial focus     | Native `showModal()` algorithm: `[autofocus]` element, or first focusable   |
-| Focus wrapping    | `useFocusWrap` hook — Tab cycles within content (overrides native body hop) |
-| Focus restoration | Always restores to trigger — Escape, backdrop click, and programmatic close |
-| Focus ring        | None on the `<dialog>`. The consumer's surface draws it on `:focus-visible` |
+| Concern           | Behavior                                                                     |
+| ----------------- | ---------------------------------------------------------------------------- |
+| Initial focus     | Native `showModal()`: `[autofocus]` element, or first focusable (one fix-up) |
+| Focus wrapping    | `useFocusWrap` hook — Tab cycles within content (overrides native body hop)  |
+| Focus restoration | Always restores to trigger — Escape, backdrop click, and programmatic close  |
+| Focus ring        | None on the `<dialog>`. The consumer's surface draws it on `:focus-visible`  |
 
 ---
 
 ## Contrast: Dialog vs Popover
 
-| Concern            | Dialog (`<dialog>`)               | Popover (`<div popover>`)                        |
-| ------------------ | --------------------------------- | ------------------------------------------------ |
-| **Initial focus**  | Native `showModal()` — consistent | `useInitialFocus` hook — fills a Popover API gap |
-| **Focus wrapping** | `useFocusWrap` hook               | `useFocusWrap` hook (same)                       |
-| **Focus restore**  | Native `dialog.close()` — always  | Native Popover API — conditional on dismiss type |
+| Concern            | Dialog (`<dialog>`)              | Popover (`<div popover>`)                        |
+| ------------------ | -------------------------------- | ------------------------------------------------ |
+| **Initial focus**  | Native `showModal()`, one fix-up | `useInitialFocus` hook — fills a Popover API gap |
+| **Focus wrapping** | `useFocusWrap` hook              | `useFocusWrap` hook (same)                       |
+| **Focus restore**  | Native `dialog.close()` — always | Native Popover API — conditional on dismiss type |
 
 Initial focus is the only area where the two primitives use different strategies: Dialog relies on
-native `showModal()` (which is consistent across browsers), while Popover requires the custom
-`useInitialFocus` hook because `showPopover()` does not auto-focus without `autofocus`.
+native `showModal()` (`setDialogInitialFocus` moves Chrome's focus off a scroll container; the
+browsers also differ on an element with `tabindex="-1"` that comes first), while Popover requires
+the custom `useInitialFocus` hook because `showPopover()` does not auto-focus without `autofocus`.
 
 Focus restoration differs in behavior on light dismiss: `dialog.close()` always restores (backdrop
 click is a dismiss gesture against an opaque overlay), while the Popover API deliberately does not
@@ -655,6 +673,8 @@ nested restoration, and focus transfers before and during close.
 
 - `src/internal/use-focus-wrap.tsx` — focus wrapping hook
 - `src/internal/use-initial-focus.tsx` — initial focus hook
+- `src/internal/set-initial-focus.tsx` — the initial focus rules (`Popover`, `applyInitialFocus`)
+- `src/internal/set-dialog-initial-focus.tsx` — the one initial focus rule of `Dialog`
 - `src/internal/role-types.tsx` — role types
 - `src/popover/popover.tsx` — Popover primitive (owns nested-popover focus restoration fallback via
   `beforetoggle` snapshot)

@@ -21,6 +21,7 @@ import { InlineRovoActionButton } from '../index';
 jest.mock('../../../../../utils/is-remix-action-enabled', () => {
 	const actual = jest.requireActual('../../../../../utils/is-remix-action-enabled');
 	return {
+		...actual,
 		isRemixActionEnabled: jest.fn(actual.isRemixActionEnabled),
 	};
 });
@@ -202,14 +203,14 @@ describe('InlineRovoActionButton', () => {
 			);
 		});
 
-		it('renders nothing when experiment is disabled', () => {
+		it('records exposure without rendering Remix in control', () => {
 			passGate('platform_sl_3p_auth_visualize_killswitch');
 			mockExpDisabled('platform_sl_3p_auth_visualize_exp');
 
 			renderGoogleSheet();
 
 			expect(screen.queryByTestId('sheet-remix-action')).not.toBeInTheDocument();
-			expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(false);
+			expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(true);
 		});
 
 		it('renders nothing outside Confluence even when experiment is enabled', () => {

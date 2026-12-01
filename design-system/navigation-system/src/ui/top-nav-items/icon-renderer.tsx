@@ -2,7 +2,6 @@ import React, { type ComponentClass, type FunctionComponent } from 'react';
 
 import type { IconProp } from '@atlaskit/button/variants/types';
 import { type IconProps, type NewIconProps } from '@atlaskit/icon/types';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 function isIconRenderProp(
 	func:
@@ -36,9 +35,7 @@ const IconRenderer = ({ icon: Icon }: { icon: IconProp }): React.JSX.Element => 
 	let iconProps: IconProps | NewIconProps = {
 		label: '',
 		color: 'currentColor',
-		size: fg('platform_dst_button_chevron_sizing')
-			? (iconName) => (iconName.startsWith('Chevron') ? 'small' : 'medium')
-			: undefined,
+		size: (iconName) => (iconName.startsWith('Chevron') ? 'small' : 'medium'),
 	};
 
 	// @ts-expect-error -- The render-prop guard returns IconProp (a component type), which is not a ReactNode.

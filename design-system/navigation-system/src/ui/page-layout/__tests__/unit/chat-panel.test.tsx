@@ -16,11 +16,53 @@ import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 
 import { ChatPanel } from '../../chat-panel';
+import { layoutAreaStateContexts } from '../../layout-area-state-contexts';
 import { Main } from '../../main/main';
 import { PanelSplitter } from '../../panel-splitter/panel-splitter';
 import * as panelSplitterProvider from '../../panel-splitter/provider';
 import { Root } from '../../root';
 import { useLayoutAreaSizing } from '../../use-layout-area-sizing';
+
+it('publishes allocated widths without rewriting rules and releases ownership on handoff', () => {
+	passGate('platform-dst-chat-panel-layout');
+	const SizingProvider = layoutAreaStateContexts['chat-panel'].Provider;
+	const layout = (width: number | undefined, open = true) => (
+		<Root testId="layout">
+			<SizingProvider
+				value={width === undefined ? undefined : { mode: 'inline', width, minWidth: 320 }}
+			>
+				{open && (
+					<ChatPanel onClose={jest.fn()} testId="chat">
+						chat
+					</ChatPanel>
+				)}
+			</SizingProvider>
+		</Root>
+	);
+	const { rerender } = render(layout(400));
+	const root = screen.getByTestId('layout');
+	const chat = screen.getByTestId('chat');
+	// Stylesheets have no accessible role; inspect them to detect per-resize rule rewrites.
+	// eslint-disable-next-line testing-library/no-node-access
+	const rules = chat.querySelector('style');
+	expect(rules).toBeNull();
+	expect(root.style.getPropertyValue('--n_chatManagedWidth')).toBe('400px');
+	expect(root).toHaveAttribute('data-layout-chat-mode', 'inline');
+	rerender(layout(520));
+	expect(root.style.getPropertyValue('--n_chatManagedWidth')).toBe('520px');
+	expect(chat).toHaveStyle({ '--n_cPnlW': '520px' });
+	// eslint-disable-next-line testing-library/no-node-access
+	expect(chat.querySelector('style')).toBeNull();
+	rerender(layout(undefined));
+	expect(root).toHaveAttribute('data-layout-chat-mode', 'responsive');
+	expect(root.style.getPropertyValue('--n_chatManagedWidth')).toBe('');
+	rerender(layout(360));
+	expect(root.style.getPropertyValue('--n_chatManagedWidth')).toBe('360px');
+	rerender(layout(360, false));
+	expect(root).not.toHaveAttribute('data-layout-chat-mode');
+	expect(root).not.toHaveAttribute('data-layout-chat-phase');
+	expect(root.style.getPropertyValue('--n_chatManagedWidth')).toBe('');
+});
 
 function ResizeBoundsSiblings({ overlayNav }: { overlayNav: boolean }) {
 	useLayoutAreaSizing({
@@ -261,6 +303,7 @@ it('keeps the overlay above existing layout layers without raising the inline pa
 
 it('constrains the server-rendered chat track before hydration at the inline breakpoint', () => {
 	passGate('platform-dst-chat-panel-layout');
+	passGate('platform-dst-motion-uplift-panel');
 	const originalWidth = window.innerWidth;
 	window.innerWidth = 640;
 	const matchMedia = window.matchMedia;
@@ -284,7 +327,7 @@ it('constrains the server-rendered chat track before hydration at the inline bre
 		// The server cannot measure Root. Its CSS must let the chat track shrink,
 		// and constrain the chat element to that track before any effects run.
 		expect(markup).toContain('minmax(var(--n_mainMinW),1fr) var(--n_chatTrack,0)');
-		expect(markup).toContain("syntax: '<length>'");
+		expect(markup).toMatch(/@property --n_layoutW\s*\{\s*syntax:\s*["']<length>["']/);
 		expect(markup).toContain('@container navigation-chat-space (min-width: 320px)');
 		expect(markup).not.toContain('&gt;');
 		expect(markup).toContain('max-width:100%');

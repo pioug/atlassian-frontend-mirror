@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/interaction-context",
-	"version": "4.1.0",
+	"version": "4.2.0",
 	"description": "Interaction context for handling tracing",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -21,7 +21,8 @@
 	"types": "dist/types/index.d.ts",
 	"sideEffects": false,
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./hold-options": "./src/hold-options.ts"
 	},
 	"dependencies": {
 		"@babel/runtime": "root:*"

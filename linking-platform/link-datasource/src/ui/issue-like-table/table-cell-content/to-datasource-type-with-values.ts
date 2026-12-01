@@ -28,6 +28,7 @@ const isPeopleColumnKey = (columnKey: string): boolean =>
  * Assets People attributes currently ship as string ARIs (`type: "string"`). The gated LoL
  * payload switches them to hydrated `{displayName, avatarSource}` objects (`type: "user"`).
  * Coerce both shapes so Confluence macros keep working while the BE rolls out.
+ * Avatar + displayName chips stay People-only; existing user-type columns keep AvatarGroup.
  */
 export const toDatasourceTypeWithValues = ({
 	rowData,
@@ -52,25 +53,26 @@ export const toDatasourceTypeWithValues = ({
 		} as DatasourceTypeWithOnlyValues;
 	}
 
+	const isPeopleColumn = isPeopleColumnKey(columnKey);
+	const peopleChipProps = isPeopleColumn ? { showNamedChips: true as const } : {};
+
 	if (
-		(columnType === 'user' || isPeopleColumnKey(columnKey)) &&
+		(columnType === 'user' || isPeopleColumn) &&
 		values.length > 0 &&
 		values.every(isUserShapedValue)
 	) {
-		return {
-			type: 'user',
-			values,
-		};
+		return { type: 'user', values, ...peopleChipProps };
 	}
 
 	if (
-		(columnType === 'user' || isPeopleColumnKey(columnKey)) &&
+		(columnType === 'user' || isPeopleColumn) &&
 		values.length > 0 &&
 		values.every((item) => typeof item === 'string')
 	) {
 		return {
 			type: 'user',
 			values: values.map((ari) => ({ displayName: ari })),
+			...peopleChipProps,
 		};
 	}
 

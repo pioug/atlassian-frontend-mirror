@@ -1,5 +1,13 @@
 # @atlassian/anonymous-assets
 
+## 2.18.0
+
+### Minor Changes
+
+- [`da183d34466cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da183d34466cf) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
 ## 2.17.0
 
 ### Minor Changes

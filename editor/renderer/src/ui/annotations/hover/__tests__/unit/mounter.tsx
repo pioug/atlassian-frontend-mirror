@@ -13,20 +13,19 @@ import type {
 } from '@atlaskit/editor-common/types/annotation';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import createAnalyticsEventMock from '@atlaskit/editor-test-helpers/create-analytics-event-mock';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
 import type { ApplyAnnotation } from '../../../../../actions/index';
+import {
+	AnnotationRangeStateContext,
+	useAnnotationRangeState,
+} from '../../../contexts/AnnotationRangeContext';
 import { updateWindowSelectionAroundDraft } from '../../../draft/dom';
 import type { Position } from '../../../types';
 import { Mounter } from '../../mounter';
 
 jest.mock('../../../draft/dom');
 jest.mock('../../../draft/component');
-jest.mock('@atlaskit/tmp-editor-statsig/editor-experiment', () => ({
-	...jest.requireActual('@atlaskit/tmp-editor-statsig/editor-experiment'),
-	editorExperiment: jest.fn(() => false),
-}));
 
 describe('Annotations: Mounter', () => {
 	const fakeApplyAnnotation: jest.Mock = jest.fn().mockReturnValue({});
@@ -39,6 +38,7 @@ describe('Annotations: Mounter', () => {
 	const renderMounter = (
 		fakeDocumentPosition: Position | false = { from: 0, to: 10 },
 		isAnnotationAllowed = true,
+		wrapper?: React.ComponentType<React.PropsWithChildren>,
 	) => {
 		const wrapperDOM = {
 			current: container!,
@@ -65,7 +65,7 @@ describe('Annotations: Mounter', () => {
 				applyAnnotation={fakeApplyAnnotation as ApplyAnnotation}
 				createAnalyticsEvent={fakeCreateAnalyticsEvent}
 			/>,
-			{ container: container! },
+			{ container: container!, wrapper },
 		);
 		return {
 			onCreateCallback,
@@ -170,58 +170,30 @@ describe('Annotations: Mounter', () => {
 			});
 		});
 
-		describe('and when the document position changes', () => {
-			it('should create the annotation in the previous draft position', () => {
-				const fakeDocumentPosition = { from: 0, to: 10 };
-				const { onCreateCallback, applyDraftModeCallback } = renderMounter(fakeDocumentPosition);
-
-				act(() => {
-					applyDraftModeCallback({ keepNativeSelection: true });
-				});
-
-				const nextDocumentPosition = { from: 30, to: 45 };
-				renderMounter(nextDocumentPosition);
-
-				onCreateCallback('annotationId');
-
-				const fakeAnnotation = {
-					annotationId: 'annotationId',
-					annotationType: AnnotationTypes.INLINE_COMMENT,
-				};
-				expect(fakeApplyAnnotation).toHaveBeenCalledWith(fakeDocumentPosition, fakeAnnotation);
-			});
-		});
-
-		describe('COMMENTS-6594: experiment on — uses current position not stale', () => {
-			beforeEach(() => {
-				(editorExperiment as jest.Mock).mockImplementation(
-					(key: string, param: string) =>
-						key === 'confluence_inline_comments_fix_stale_selection' && param === 'isEnabled',
+		it('saves an annotation at the current position when a previous hover draft exists', () => {
+			const currentPosition = { from: 30, to: 45 };
+			const previousDraftRange = document.createRange();
+			const WithStaleDraft = ({ children }: React.PropsWithChildren) => {
+				const rangeState = useAnnotationRangeState();
+				return (
+					<AnnotationRangeStateContext.Provider
+						value={{
+							...rangeState,
+							hoverDraftDocumentPosition: { from: 0, to: 10 },
+							hoverDraftRange: previousDraftRange,
+						}}
+					>
+						{children}
+					</AnnotationRangeStateContext.Provider>
 				);
-			});
+			};
+			const { onCreateCallback } = renderMounter(currentPosition, true, WithStaleDraft);
 
-			afterEach(() => {
-				(editorExperiment as jest.Mock).mockReset();
-			});
+			onCreateCallback('annotationId');
 
-			it('should use current position, not stale position from previous selection', () => {
-				// Render with position #1, trigger applyDraftMode
-				const { applyDraftModeCallback } = renderMounter({ from: 0, to: 10 });
-				act(() => {
-					applyDraftModeCallback({ keepNativeSelection: true });
-				});
-
-				// Re-render with position #2 — capture fresh onCreateCallback from second render
-				const nextDocumentPosition = { from: 30, to: 45 };
-				const { onCreateCallback } = renderMounter(nextDocumentPosition);
-
-				// onCreate should use position #2 (not stale position #1)
-				onCreateCallback('annotationId');
-
-				expect(fakeApplyAnnotation).toHaveBeenCalledWith(nextDocumentPosition, {
-					annotationId: 'annotationId',
-					annotationType: AnnotationTypes.INLINE_COMMENT,
-				});
+			expect(fakeApplyAnnotation).toHaveBeenCalledWith(currentPosition, {
+				annotationId: 'annotationId',
+				annotationType: AnnotationTypes.INLINE_COMMENT,
 			});
 		});
 

@@ -3,12 +3,10 @@
 import Fuse from 'fuse.js';
 import { type z } from 'zod';
 
+import { guidelinesStructuredContent as guidelineDocs } from '../../generated/structured-content/guidelines-structured-content';
 import { cleanQuery } from '../../helpers/clean-query';
 import { type getGuidelinesInputSchema } from './get-guidelines-input-schema';
-import {
-	guidelinesStructuredContent,
-	type GuidelineStructuredContent,
-} from './guidelines-structured-content.codegen';
+import type { GuidelineStructuredContent } from './types';
 
 export const getGuidelinesTool = async (
 	params: z.infer<typeof getGuidelinesInputSchema>,
@@ -20,7 +18,6 @@ export const getGuidelinesTool = async (
 }> => {
 	const { terms = [], limit = 1 } = params;
 	const searchTerms = terms.filter(Boolean).map(cleanQuery);
-	const guidelineDocs = guidelinesStructuredContent;
 
 	// If no search terms provided, return all guidelines formatted as Markdown
 	if (searchTerms.length === 0) {

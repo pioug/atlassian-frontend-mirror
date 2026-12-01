@@ -2,7 +2,7 @@ import React from 'react';
 
 import { render } from '@testing-library/react';
 
-import * as Image from '../../../../../examples-helpers/images.json';
+import * as Image from '../../../../../examples-helpers/images';
 import Icon, { ICON_TYPE_TEST_ID, ICON_TYPE_TEXT_TEST_ID } from './index';
 
 describe('Icon Type', () => {

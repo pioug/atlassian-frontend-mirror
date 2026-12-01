@@ -1,5 +1,23 @@
 # @atlaskit/native-embeds-common
 
+## 2.15.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 2.15.0
+
+### Minor Changes
+
+- [`c21e2734bf3f4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c21e2734bf3f4) -
+  Inject native embed ancestor styles without Emotion behind native_embeds_static_ancestor_styles,
+  and remove @emotion/react from @atlassian/native-embeds-editor-extension
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.14.0
 
 ### Minor Changes

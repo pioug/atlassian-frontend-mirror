@@ -26,10 +26,10 @@ jest.mock('@atlaskit/width-detector/width-observer', () => ({
 }));
 
 describe('User Type', () => {
-	const setup = (props: UserProps[] = []) => {
+	const setup = (props: UserProps[] = [], options?: { showNamedChips?: boolean }) => {
 		return render(
 			<IntlProvider locale="en">
-				<UserType users={props} />
+				<UserType showNamedChips={options?.showNamedChips} users={props} />
 			</IntlProvider>,
 		);
 	};
@@ -64,6 +64,7 @@ describe('User Type', () => {
 
 		expect(el).toBeInTheDocument();
 		expect(el).toHaveTextContent('UNCLE_BOB');
+		expect(el).not.toHaveAttribute('data-lozenge');
 	});
 
 	it('renders with the passed in avatarSource as img src', async () => {
@@ -83,7 +84,7 @@ describe('User Type', () => {
 		expect(img).toHaveAttribute('src', trelloAvatarSource);
 	});
 
-	it('renders each user as avatar plus displayName when the LoL People gate is on', async () => {
+	it('renders each People value as a lozenge when showNamedChips is set', async () => {
 		passGate('assets_tempeh_lol_people_user');
 
 		const users = [
@@ -95,18 +96,167 @@ describe('User Type', () => {
 			},
 		];
 
-		setup(users);
+		setup(users, { showNamedChips: true });
 
 		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--avatar-group`)).not.toBeInTheDocument();
 		expect(screen.getByTestId(USER_TYPE_TEST_ID)).toHaveTextContent('Ayush Gupta');
 		expect(screen.getByTestId(USER_TYPE_TEST_ID)).toHaveTextContent('jira-software-users');
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-0`)).toHaveAttribute('data-lozenge', 'true');
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-1`)).toHaveAttribute('data-lozenge', 'true');
 		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-0`)).toHaveTextContent('Ayush Gupta');
 		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-1`)).toHaveTextContent('jira-software-users');
 	});
 
-	it('renders with avatarGroup when provided information of multiple users', async () => {
+	it('renders a single People value as a shrink-wrapped lozenge', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup([{ displayName: 'Sunayana Agarwal' }], { showNamedChips: true });
+
+		const chip = screen.getByTestId(USER_TYPE_TEST_ID);
+		expect(chip).toHaveAttribute('data-lozenge', 'true');
+		expect(chip.tagName).toBe('SPAN');
+		expect(chip).toHaveTextContent('Sunayana Agarwal');
+	});
+
+	it('renders PeopleGroupIcon for People named chips with type group', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup(
+			[
+				{
+					displayName: 'jira-software-users',
+					type: 'group',
+				},
+			],
+			{ showNamedChips: true },
+		);
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--group-icon`)).toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--avatar`)).not.toBeInTheDocument();
+		expect(screen.getByTestId(USER_TYPE_TEST_ID)).toHaveTextContent('jira-software-users');
+	});
+
+	it('renders Avatar for People named chips with type user', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup(
+			[
+				{
+					displayName: 'Ayush Gupta',
+					avatarSource: trelloAvatarSource,
+					type: 'user',
+				},
+			],
+			{ showNamedChips: true },
+		);
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--avatar`)).toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--group-icon`)).not.toBeInTheDocument();
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--avatar--image`)).toHaveAttribute(
+			'src',
+			trelloAvatarSource,
+		);
+	});
+
+	it('renders PeopleGroupIcon for unhydrated group ARI displayName fallback', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup(
+			[
+				{
+					displayName: 'ari:cloud:identity::group/712020:abc',
+				},
+			],
+			{ showNamedChips: true },
+		);
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--group-icon`)).toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--avatar`)).not.toBeInTheDocument();
+	});
+
+	it('keeps a person Avatar for a single user-type group when People named chips are off', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup([
+			{
+				displayName: 'jira-software-users',
+				type: 'group',
+			},
+		]);
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--avatar`)).toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--group-icon`)).not.toBeInTheDocument();
+	});
+
+	it('does not treat a free-text displayName that contains /group/ as a group', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup([{ displayName: 'Alice /group/ fans' }], { showNamedChips: true });
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--avatar`)).toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--group-icon`)).not.toBeInTheDocument();
+	});
+
+	it('keeps a person Avatar for group identity when the LoL People gate is off', async () => {
 		failGate('assets_tempeh_lol_people_user');
 
+		setup(
+			[
+				{
+					displayName: 'jira-software-users',
+					type: 'group',
+				},
+			],
+			{ showNamedChips: true },
+		);
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--avatar`)).toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--group-icon`)).not.toBeInTheDocument();
+	});
+
+	it('keeps avatarGroup for multi-value named chips when the LoL People gate is off', async () => {
+		failGate('assets_tempeh_lol_people_user');
+
+		setup(
+			[
+				{
+					displayName: 'Ayush Gupta',
+				},
+				{
+					displayName: 'jira-software-users',
+					type: 'group',
+				},
+			],
+			{ showNamedChips: true },
+		);
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--avatar-group`)).toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}-0`)).not.toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--group-icon`)).not.toBeInTheDocument();
+	});
+
+	it('keeps avatarGroup for multi-valued user attributes even when the LoL People gate is on', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		const users = [
+			{
+				displayName: 'Ayush Gupta',
+				type: 'user' as const,
+			},
+			{
+				displayName: 'jira-software-users',
+				type: 'group' as const,
+			},
+		];
+
+		setup(users);
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--avatar-group`)).toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}-0`)).not.toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--group-icon`)).not.toBeInTheDocument();
+	});
+
+	it('renders with avatarGroup when provided information of multiple users', async () => {
 		const users = [
 			{
 				displayName: 'UNCLE_BEN',

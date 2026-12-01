@@ -264,6 +264,22 @@ exists; JSON output reports the skills, `AGENTS.md`, Atlas, and next-step status
   The `type` discriminator (`ads-cli/<command>` or `ads-cli/error`) lets consumers branch without
   re-parsing.
 
+## Running from an AFM worktree
+
+When a command needs catalog data, the CLI runs the `mcp` codegen target if any of the six shared
+MCP catalog files are missing. Every `batch` checks for the catalog files before running its
+commands. Top-level help, version, `manifest`, `init`, `token` and `icon` skip codegen.
+
+The CLI reuses existing catalog files across source edits and branch switches. To refresh them, run
+this from `platform/`:
+
+```sh
+afm workspace @af/ads-ai-tooling codegen:mcp
+```
+
+Package builds check that the catalog files are up to date before packaging them. Published npm and
+Atlas distributions use their bundled data.
+
 ## Exit codes
 
 | Code | Meaning                                             |
@@ -281,6 +297,8 @@ skill are all thin surfaces over the **same** `@atlaskit/ads-mcp/tools/*` query 
 here.
 
 The `--json` envelope is shared unchanged by the npm and Atlas distributions.
+
+Ordinary unit tests use fixtures and run without generated structured content.
 
 ## Atlas CLI distribution
 

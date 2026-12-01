@@ -15,7 +15,7 @@ import type { AnimatedIconProps, AnimatedIconRef } from '../types';
 // Lines will scale (0 to 1) sequentially with the first line starting at 500ms and the last line ending at 950ms.
 // Sparkle will scale (1 to 0.5) from 150ms-650ms and will scale back (0.5 to 1) from 650ms-1150ms.
 // The direction of the lines is reversed on exit if the motion is interrupted while the lines are scaling back.
-const TIMELINE = [
+const MOTION = [
 	{ phase: 'lines-exit-sparkle-shrink', durationMs: 500 },
 	{ phase: 'lines-enter-sparkle-shrink', durationMs: 150 },
 	{ phase: 'lines-enter-sparkle-enlarge', durationMs: 500 },
@@ -100,13 +100,14 @@ const AiGenerativeTextSummaryAnimatedIcon: ForwardRefExoticComponent<
 	AnimatedIconProps & RefAttributes<AnimatedIconRef>
 > = forwardRef<AnimatedIconRef, AnimatedIconProps>(
 	function AiGenerativeTextSummaryAnimatedIcon(props, ref) {
-		const [phases, lastPhase] = useAnimatedIconPlayback(ref, TIMELINE);
+		const [phases, lastMotionPhase] = useAnimatedIconPlayback(ref, MOTION);
 
 		// If the motion is interrupted while the lines are entering, keep the entering transform origins so they
 		// finish scaling back from the right place.
 		const wasInterruptedWhileEntering =
 			phases === undefined &&
-			(lastPhase === 'lines-enter-sparkle-shrink' || lastPhase === 'lines-enter-sparkle-enlarge');
+			(lastMotionPhase === 'lines-enter-sparkle-shrink' ||
+				lastMotionPhase === 'lines-enter-sparkle-enlarge');
 
 		return (
 			<span

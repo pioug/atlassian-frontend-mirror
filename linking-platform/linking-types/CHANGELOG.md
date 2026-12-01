@@ -1,5 +1,24 @@
 # @atlaskit/linking-types
 
+## 16.3.0
+
+### Minor Changes
+
+- [`6f29cab48562b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6f29cab48562b) -
+  Show reference paths in nested Assets table column headers when
+  `astral_assets_macro_attribute_tooltips` is enabled.
+
+## 16.2.0
+
+### Minor Changes
+
+- [`ca188f49f43cd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca188f49f43cd) -
+  Add clearer headers for nested Assets reference attributes behind the
+  `platform_lp_sllv_assets_reference_attribute_headers` feature gate. Reference attributes can be
+  expanded with the mouse or arrow keys in the column picker. Selected nested attributes can be
+  reordered alongside other Assets columns and remain checked under their references. The column
+  picker keeps its scroll position when nested attributes load.
+
 ## 16.1.0
 
 ### Minor Changes

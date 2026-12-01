@@ -1,92 +1,85 @@
+import { guidelinesStructuredContent } from '../../src/generated/structured-content/guidelines-structured-content';
 import { getGuidelinesTool } from '../../src/tools/get-guidelines/get-guidelines-tool';
-import { guidelinesStructuredContent } from '../../src/tools/get-guidelines/guidelines-structured-content.codegen';
 
-const allGuidelinesMarkdown = guidelinesStructuredContent
-	.map(({ content }) => content)
-	.join('\n\n');
-const guidelineWithKeyword = (keyword: string): string => {
-	const guideline = guidelinesStructuredContent.find(({ keywords }) => keywords.includes(keyword));
-	if (!guideline) {
-		throw new Error(`No generated guideline has the keyword "${keyword}"`);
-	}
-	return guideline.content;
-};
+jest.mock(
+	'../../src/generated/structured-content/guidelines-structured-content',
+	() => ({
+		guidelinesStructuredContent: [
+			{
+				content:
+					'# Almanac\n\n**Starlight** notes.\n\n- Keep the comet ledger.\n\n~~~txt\norbit = 7\n~~~',
+				keywords: ['astronomy', 'sharedbeacon', 'copper'],
+			},
+			{
+				content: '# Harbor\n\nTide records for mariners.',
+				keywords: ['nautical', 'sharedbeacon', 'silver'],
+			},
+			{
+				content: '# Orchard\n\nHarvest records for gardeners.',
+				keywords: ['botanical', 'sharedbeacon', 'gold'],
+			},
+			{
+				content:
+					'# Almanac\n\n**Starlight** notes.\n\n- Keep the comet ledger.\n\n~~~txt\norbit = 7\n~~~',
+				keywords: ['duplicateledger'],
+			},
+		],
+	}),
+	{ virtual: true },
+);
 
-describe('ads_get_guidelines tool', () => {
-	it.each(['elevation', 'card shadow', 'container surface', 'drag surface', 'popup inside modal'])(
-		'retrieves elevation guidance for %s',
+const [almanac, harbor, orchard] = guidelinesStructuredContent;
+const textResponse = (text: string) => ({ content: [{ type: 'text', text }] });
+
+describe('ads_get_guidelines tool with fictional Markdown', () => {
+	it.each([{}, { terms: [] }, { terms: [''] }])(
+		'joins every complete guideline when queries are absent or empty: %j',
 		async (query) => {
-			const result = await getGuidelinesTool({ terms: [query], limit: 1 });
-			expect(result.content).toEqual([{ type: 'text', text: guidelineWithKeyword('elevation') }]);
+			expect(await getGuidelinesTool(query)).toEqual(
+				textResponse(
+					[almanac.content, harbor.content, orchard.content, almanac.content].join('\n\n'),
+				),
+			);
 		},
 	);
 
-	it('returns all guidelines in Markdown format when no search terms provided', async () => {
-		const result = await getGuidelinesTool({});
-		expect(result.content).toHaveLength(1);
-		expect(result.content[0].type).toEqual('text');
-		expect(result.content[0].text).toBe(allGuidelinesMarkdown);
-	});
-
-	it('returns all guidelines when empty search terms array provided', async () => {
-		const result = await getGuidelinesTool({ terms: [] });
-		expect(result.content).toHaveLength(1);
-		expect(result.content[0].type).toEqual('text');
-		expect(result.content[0].text).toBe(allGuidelinesMarkdown);
-	});
-
-	it('returns matching guidelines when search term matches keywords', async () => {
-		const result = await getGuidelinesTool({
-			terms: ['voice'],
-		});
-		expect(result.content).toHaveLength(1);
-		expect(result.content[0].type).toEqual('text');
-		expect(result.content[0].text).toBe(guidelineWithKeyword('voice'));
-	});
-
-	it('returns matching guidelines when search term matches content', async () => {
-		const result = await getGuidelinesTool({
-			terms: ['communicate intent'],
-		});
-		expect(result.content).toHaveLength(1);
-		expect(result.content[0].type).toEqual('text');
-		expect(result.content[0].text).toBe(guidelineWithKeyword('color'));
-	});
-
-	it('returns color guidance for selected state color searches', async () => {
-		const result = await getGuidelinesTool({
-			terms: ['selected state colors'],
-		});
-		expect(result.content).toHaveLength(1);
-		expect(result.content[0].type).toEqual('text');
-		expect(result.content[0].text).toBe(guidelineWithKeyword('selected state colors'));
-		expect(result.content[0].text).toContain(
-			'keep the selected treatment and add the focus indicator',
+	it('matches a keyword that does not occur in the Markdown and preserves the entire document', async () => {
+		expect(await getGuidelinesTool({ terms: ['astronomy'] })).toEqual(
+			textResponse(almanac.content),
 		);
 	});
 
-	it('returns empty text when there are no matches', async () => {
-		const result = await getGuidelinesTool({
-			terms: ['DOES NOT EXIST'],
-		});
-		expect(result.content).toHaveLength(1);
-		expect(result.content[0].type).toEqual('text');
-		expect(result.content[0].text).toEqual('');
+	it('matches document content independently of keywords and normalizes the query', async () => {
+		expect(await getGuidelinesTool({ terms: [' STARLIGHT '] })).toEqual(
+			textResponse(almanac.content),
+		);
 	});
 
-	it('respects limit per search term', async () => {
-		const result = await getGuidelinesTool({
-			terms: ['content'],
-			limit: 1,
-		});
-		expect(result.content).toHaveLength(1);
-		const text = result.content[0].text as string;
-		expect(guidelinesStructuredContent.map(({ content }) => content)).toContain(text);
+	it('defaults to one result when a keyword matches three different documents', async () => {
+		expect(await getGuidelinesTool({ terms: ['sharedbeacon'] })).toEqual(
+			textResponse(almanac.content),
+		);
 	});
 
-	it('deduplicates results when multiple terms match same guideline', async () => {
-		const result = await getGuidelinesTool({ terms: ['voice', 'tone'] });
-		expect(result.content).toHaveLength(1);
-		expect(result.content[0].text).toBe(guidelineWithKeyword('voice'));
+	it('honors an explicit limit with multiple matching documents', async () => {
+		expect(await getGuidelinesTool({ terms: ['sharedbeacon'], limit: 2 })).toEqual(
+			textResponse([almanac.content, harbor.content].join('\n\n')),
+		);
+	});
+
+	it('applies the limit per term rather than truncating the combined response', async () => {
+		expect(await getGuidelinesTool({ terms: ['astronomy', 'nautical'], limit: 1 })).toEqual(
+			textResponse([almanac.content, harbor.content].join('\n\n')),
+		);
+	});
+
+	it('deduplicates repeated matches and separate records with identical Markdown', async () => {
+		expect(
+			await getGuidelinesTool({ terms: ['astronomy', 'copper', 'duplicateledger', 'nautical'] }),
+		).toEqual(textResponse([almanac.content, harbor.content].join('\n\n')));
+	});
+
+	it('returns one empty text block for unmatched queries', async () => {
+		expect(await getGuidelinesTool({ terms: ['zzzzzzzzzzzz'] })).toEqual(textResponse(''));
 	});
 });

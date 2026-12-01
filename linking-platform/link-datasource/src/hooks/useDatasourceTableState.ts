@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import isEqual from 'lodash/isEqual';
 
@@ -22,6 +22,8 @@ import { useDatasourceAnalyticsEvents } from '../analytics';
 import { useDatasourceActions } from '../state';
 import { useDiscoverActions } from '../state/actions/useDiscoverActions';
 import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '../ui/assets-modal';
+import { isAssetsAttributeTooltipEnabled } from '../ui/assets-modal/is-assets-attribute-tooltip-enabled';
+import { isAssetsReferenceAttributeFeatureEnabled } from '../ui/assets-modal/is-assets-reference-attribute-feature-enabled';
 import useErrorLogger from './useErrorLogger';
 import { useIsInPDFRender } from './useIsInPDFRender';
 
@@ -93,6 +95,10 @@ export const useDatasourceTableState = ({
 	const { discoverActions } = useDiscoverActions({ captureError, fireEvent });
 
 	const isInPDFRender = useIsInPDFRender();
+	const includeAssetsPaths =
+		datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID &&
+		isAssetsReferenceAttributeFeatureEnabled() &&
+		isAssetsAttributeTooltipEnabled();
 	const idFieldCount = 1;
 	const keyFieldCount = 1;
 
@@ -112,6 +118,14 @@ export const useDatasourceTableState = ({
 	const [hasNextPage, setHasNextPage] = useState<DatasourceTableState['hasNextPage']>(true);
 	const [nextCursor, setNextCursor] = useState<string | undefined>(undefined);
 	const [columns, setColumns] = useState<DatasourceTableState['columns']>([]);
+	// Lazily discovered Assets children live in the picker until /data supplies their schema.
+	const needsSelectedSchema = useMemo(() => {
+		if (!includeAssetsPaths || !fieldKeys.length) {
+			return false;
+		}
+		const knownOrRequested = new Set([...columns.map(({ key }) => key), ...lastRequestedFieldKeys]);
+		return fieldKeys.some((key) => !knownOrRequested.has(key));
+	}, [columns, fieldKeys, includeAssetsPaths, lastRequestedFieldKeys]);
 	const [totalCount, setTotalCount] = useState<DatasourceTableState['totalCount']>(undefined);
 	const [shouldForceRequest, setShouldForceRequest] = useState<boolean>(false);
 	const [destinationObjectTypes, setDestinationObjectTypes] = useState<
@@ -143,13 +157,21 @@ export const useDatasourceTableState = ({
 				return;
 			}
 
-			const isColumnNotPresentInCurrentColumnsList = (col: DatasourceResponseSchemaProperty) =>
-				!columns.find((column) => column.key === col.key);
-
-			const allColumns = schema.properties;
-			const newColumns = allColumns.filter(isColumnNotPresentInCurrentColumnsList);
-
-			newColumns.length > 0 && setColumns([...columns, ...newColumns]);
+			if (!includeAssetsPaths) {
+				const additions = schema.properties.filter(
+					({ key }) => !columns.some((column) => column.key === key),
+				);
+				if (additions.length) {
+					setColumns([...columns, ...additions]);
+				}
+				return;
+			}
+			// A concurrent /data response can supply selected paths while /details is in flight.
+			setColumns((current) => {
+				const keys = new Set(current.map(({ key }) => key));
+				const additions = schema.properties.filter(({ key }) => !keys.has(key));
+				return additions.length ? [...current, ...additions] : current;
+			});
 		} catch (e) {
 			captureError('loadDatasourceDetails', e);
 
@@ -165,7 +187,15 @@ export const useDatasourceTableState = ({
 
 			setStatus('rejected');
 		}
-	}, [captureError, columns, datasourceId, getDatasourceDetails, parameters, initialEmptyArray]);
+	}, [
+		captureError,
+		columns,
+		datasourceId,
+		getDatasourceDetails,
+		includeAssetsPaths,
+		parameters,
+		initialEmptyArray,
+	]);
 
 	const applySchemaProperties = useCallback(
 		(schema: DatasourceDataSchema, fieldKeys: string[]) => {
@@ -246,12 +276,18 @@ export const useDatasourceTableState = ({
 					? INCREASED_DATASOURCE_DATA_PAGE_SIZE
 					: DEFAULT_GET_DATASOURCE_DATA_PAGE_SIZE;
 			}
+			const requestSelectedSchema =
+				needsSelectedSchema && !isSchemaFromData && shouldRequestFirstPage === true;
+			const pageCursor = shouldRequestFirstPage ? undefined : nextCursor;
+			const preservePickerColumns = includeAssetsPaths && (!isSchemaFromData || !!pageCursor);
 			const datasourceDataRequest: DatasourceDataRequest = {
 				parameters,
 				pageSize,
-				pageCursor: shouldRequestFirstPage ? undefined : nextCursor,
+				pageCursor,
 				fields: fieldKeys,
-				includeSchema: isFullSchemaLoaded ? false : isSchemaFromData,
+				includeSchema:
+					requestSelectedSchema ||
+					(!preservePickerColumns && !isFullSchemaLoaded && isSchemaFromData),
 			};
 
 			setStatus('loading');
@@ -359,7 +395,24 @@ export const useDatasourceTableState = ({
 
 				// A response with no items still describes its columns, so the schema is worth applying
 				// to let the table keep its headers while showing the empty state.
-				if ((isSchemaFromData && schema) || fullSchema.properties.length > 0) {
+				if (requestSelectedSchema && schema) {
+					const selectedKeys = new Set(fieldKeys);
+					const selected = schema.properties.filter(({ key }) => selectedKeys.has(key));
+					if (selected.length) {
+						setColumns((current) => {
+							const updated = new Map(current.map((property) => [property.key, property]));
+							for (const property of selected) {
+								if (property.parentKey || !updated.has(property.key)) {
+									updated.set(property.key, property);
+								}
+							}
+							return Array.from(updated.values());
+						});
+					}
+				} else if (
+					!preservePickerColumns &&
+					((isSchemaFromData && schema) || fullSchema.properties.length > 0)
+				) {
 					applySchemaProperties(schema || fullSchema, fieldKeys);
 				}
 
@@ -417,6 +470,8 @@ export const useDatasourceTableState = ({
 			initialEmptyArray,
 			discoverActions,
 			isInPDFRender,
+			includeAssetsPaths,
+			needsSelectedSchema,
 		],
 	);
 
@@ -475,7 +530,7 @@ export const useDatasourceTableState = ({
 				return fieldKeys.every((key) => responseItemKeys.includes(key));
 			});
 
-			if (!hasDataForColumns) {
+			if (!hasDataForColumns || needsSelectedSchema) {
 				reset();
 				void onNextPage({
 					isSchemaFromData: false,
@@ -483,7 +538,7 @@ export const useDatasourceTableState = ({
 				});
 			}
 		}
-	}, [fieldKeys, lastRequestedFieldKeys, responseItems, reset, onNextPage]);
+	}, [fieldKeys, lastRequestedFieldKeys, responseItems, reset, onNextPage, needsSelectedSchema]);
 
 	useEffect(() => {
 		return () => abortController.current.abort();

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useIntl } from 'react-intl';
 
@@ -23,19 +23,25 @@ import {
 import { isColumnPickerDragDataFor } from './drag-data';
 import { MenuItem } from './menu-item';
 import { columnPickerMessages } from './messages';
+import { NestedAttributesColumnPicker } from './nested-attributes';
 import { ReorderableMenuItem } from './reorderable-menu-item';
 import { type ColumnPickerProps } from './types';
 
 const sortOptionsByLabel = (options: OptionType[]): OptionType[] =>
 	[...options].sort((a, b) => a.label.localeCompare(b.label));
 
-export const ColumnPicker = ({
-	columns,
+const FlatColumnPicker = ({
+	columns: schemaColumns,
+	shouldIncludeColumn,
 	selectedColumnKeys,
 	onSelectedColumnKeysChange,
 	onOpen,
 	isColumnReorderEnabled = false,
 }: ColumnPickerProps): React.JSX.Element => {
+	const columns = useMemo(
+		() => (shouldIncludeColumn ? schemaColumns.filter(shouldIncludeColumn) : schemaColumns),
+		[schemaColumns, shouldIncludeColumn],
+	);
 	const intl = useIntl();
 	const shouldShowReorderUI =
 		isColumnReorderEnabled && fg('astral_assets_macro_table_ui_coloumn_reorder');
@@ -242,3 +248,10 @@ export const ColumnPicker = ({
 		</ColumnPickerInstanceContext.Provider>
 	);
 };
+
+export const ColumnPicker = (props: ColumnPickerProps): React.JSX.Element =>
+	props.onExpandReference ? (
+		<NestedAttributesColumnPicker {...props} />
+	) : (
+		<FlatColumnPicker {...props} />
+	);

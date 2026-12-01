@@ -144,10 +144,7 @@ const HoverZone = ({
 	const isRemainingheight = dropTargetStyle === 'remainingHeight';
 
 	const anchorName = useMemo(() => {
-		if (
-			expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-			isExperimentEnabled('platform_editor_block_control_migration')
-		) {
+		if (isExperimentEnabled('platform_editor_block_control_migration')) {
 			if (node && typeof pos === 'number') {
 				const posOffset = position === 'upper' ? -node.nodeSize : 0;
 
@@ -224,8 +221,7 @@ const HoverZone = ({
 		if (isRemainingheight && position === 'upper') {
 			// previous node
 			const anchorName = node
-				? expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-					isExperimentEnabled('platform_editor_block_control_migration')
+				? isExperimentEnabled('platform_editor_block_control_migration')
 					? api?.core.actions.getAnchorIdForNode(node, pos || -1) || ''
 					: getNodeAnchor(node)
 				: '';

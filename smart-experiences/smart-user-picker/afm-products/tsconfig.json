@@ -32,6 +32,9 @@
 			"path": "../../../platform/feature-flags/afm-products/tsconfig.json"
 		},
 		{
+			"path": "../../smart-common/afm-products/tsconfig.json"
+		},
+		{
 			"path": "../../../data/ufo-external/afm-products/tsconfig.json"
 		},
 		{

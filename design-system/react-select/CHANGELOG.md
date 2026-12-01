@@ -1,5 +1,13 @@
 # @atlaskit/react-select
 
+## 4.13.3
+
+### Patch Changes
+
+- [`8552b2f1d41c5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8552b2f1d41c5) -
+  Remove platform_dst_select_menu_close_on_blur and only request menu closure on blur while the menu
+  is open.
+
 ## 4.13.2
 
 ### Patch Changes

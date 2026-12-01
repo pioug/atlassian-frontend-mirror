@@ -1,5 +1,16 @@
 # @atlassian/give-kudos
 
+## 7.14.0
+
+### Minor Changes
+
+- [`5054e4d2da8ea`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5054e4d2da8ea) -
+  Update i18n NPM package versions for townsquare,team-central (Group 10)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 7.13.0
 
 ### Minor Changes

@@ -158,3 +158,25 @@ snapshotInformational.skip(ScrollableVR, {
 		platform_design_system_nav4_panel_default_border: true,
 	},
 });
+
+// Top layer: below `sm`, the flyout is a modal `<dialog>`. The skipped row above is the legacy
+// baseline. A `true` flag adds no suffix to the file name, so the description is different.
+snapshotInformational(ScrollableVR, {
+	...mobileOnlyOptions,
+	description: 'Flyout menu item open - mobile - top layer',
+	prepare: async (page) => {
+		await page.getByTestId('side-nav-toggle-button').click();
+
+		await page.getByRole('button', { name: 'Recent' }).click();
+		await page.locator('dialog:modal').waitFor();
+
+		// Moving mouse so the button is no longer hovered, to avoid potential flake from tooltips
+		await page.mouse.move(0, 0);
+		// Explicitly wait for tooltip to disappear to avoid flake
+		await page.getByRole('tooltip').waitFor({ state: 'hidden' });
+	},
+	featureFlags: {
+		platform_design_system_nav4_panel_default_border: true,
+		'platform-dst-top-layer': true,
+	},
+});

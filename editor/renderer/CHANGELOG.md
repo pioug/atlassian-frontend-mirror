@@ -1,5 +1,58 @@
 # @atlaskit/renderer
 
+## 159.1.0
+
+### Minor Changes
+
+- [`a5920e5e7fc61`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a5920e5e7fc61) -
+  Add getPositionFromPoint (@atlaskit/renderer/position-from-point) to map a viewport point to a
+  document position; code blocks expose their position behind platform_renderer_code_block_start_pos
+
+### Patch Changes
+
+- [`f874974a563f6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f874974a563f6) -
+  Remove stale experiment confluence_compact_text_format (FFCLEANUP-159878) from VR test feature
+  flag overrides.
+- Updated dependencies
+
+## 159.0.0
+
+### Patch Changes
+
+- [`a7cb582080e67`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a7cb582080e67) -
+  Use the current selection when saving inline comments across shared renderer consumers, including
+  Confluence and Jira. Clear stale draft positions before creating a new draft.
+- Updated dependencies
+
+## 158.3.0
+
+### Minor Changes
+
+- [`da183d34466cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da183d34466cf) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 158.2.13
+
+### Patch Changes
+
+- Updated dependencies
+
+## 158.2.12
+
+### Patch Changes
+
+- [`b29f76ddc3f5c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b29f76ddc3f5c) -
+  Fire a `heading toggled` track event when users collapse or expand a heading section in the editor
+  (collapse button, or Enter on a collapsed heading). Behind the
+  `platform_editor_collapsible_headings_analytics` experiment. The editor and renderer events now
+  include `mode` and `platform` attributes, matching expand toggle analytics.
+- Updated dependencies
+
 ## 158.2.11
 
 ### Patch Changes

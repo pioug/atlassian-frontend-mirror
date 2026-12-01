@@ -136,13 +136,8 @@ export const ConcatenatedMenuList = ({
 		return <components.MenuList {...props}>{children}</components.MenuList>;
 	}
 
-	const optionStyle = {
-		padding: `${token('space.050')} ${token('space.200')}`,
-		height: 'auto',
-	};
 	const maximumLimitReachedMessage = (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		<div css={messageStyles} style={optionStyle}>
+		<div css={[messageStyles, maximumLimitReachedMessageStyles]}>
 			<FormattedMessage tagName={'div'} {...columnPickerMessages.maximumItemsShownLine1} />
 			<FormattedMessage tagName={'div'} {...columnPickerMessages.maximumItemsShownLine2} />
 		</div>

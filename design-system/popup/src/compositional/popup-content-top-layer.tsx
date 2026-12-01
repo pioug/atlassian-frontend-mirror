@@ -31,6 +31,7 @@ import { useManualLightDismiss } from '@atlaskit/top-layer/use-manual-light-dism
 
 import { getPopupAxisSizes } from '../internal/get-popup-axis-sizes';
 import { PopupContentRenderer } from '../internal/popup-content-renderer';
+import { PopupModalTopLayer } from '../internal/popup-modal-top-layer';
 import { useRoleProps } from '../internal/top-layer-bridge';
 import {
 	type ContentProps,
@@ -38,6 +39,7 @@ import {
 	type PopupComponentProps,
 	type PopupProps,
 } from '../types';
+import { usePopupAppearance } from '../use-appearance';
 import { TriggerRefObjectContext } from './trigger-ref-object-context';
 
 // Top-layer positioning is handled by CSS Anchor Positioning, not inline styles.
@@ -105,9 +107,8 @@ export function PopupContentTopLayer({
 	// top-layer: shouldFlip handled by CSS position-try fallbacks.
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldFlip: _shouldFlip,
-	// top-layer: appearance is accepted but UNSAFE_modal-below-sm is not yet implemented.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	appearance: _appearance,
+	// top-layer: `UNSAFE_modal-below-sm` renders a modal `Dialog` below `sm`. See `PopupModalTopLayer`.
+	appearance: appearanceProp = 'default',
 	// top-layer: GPU acceleration is not applicable.
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldDisableGpuAcceleration: _shouldDisableGpuAcceleration,
@@ -119,6 +120,9 @@ export function PopupContentTopLayer({
 	isOpen: boolean;
 	id: string | undefined;
 }): ReactNode {
+	const { appearance } = usePopupAppearance({ appearance: appearanceProp });
+	const isModal = appearance === 'UNSAFE_modal-below-sm';
+
 	/**
 	 * Consumer-chosen initial focus target.
 	 *
@@ -175,7 +179,8 @@ export function PopupContentTopLayer({
 	const isClosable = Boolean(onClose);
 	const triggerRefs = useMemo(() => [anchorRef], [anchorRef]);
 	useManualLightDismiss({
-		isOpen: isOpen && isClosable,
+		// The modal `Dialog` asks on Escape and a backdrop press itself.
+		isOpen: isOpen && isClosable && !isModal,
 		popoverRef,
 		additionalInsideElementRefs: triggerRefs,
 		onClose: handleOnClose,
@@ -207,7 +212,8 @@ export function PopupContentTopLayer({
 		anchorRef,
 		popoverRef,
 		placement: topLayerPlacement,
-		isOpen,
+		// The modal is not anchored.
+		isOpen: isOpen && !isModal,
 		...getPopupAxisSizes({ shouldFitContainer, shouldFitViewport }),
 	});
 
@@ -218,6 +224,58 @@ export function PopupContentTopLayer({
 				PropsWithoutRef<PopupComponentProps> & RefAttributes<HTMLDivElement>
 		  >
 		| undefined;
+
+	// One surface for both hosts: the `Popover`, or the modal `Dialog` below `sm`.
+	const surface = Container ? (
+		<Container
+			// No `id`: the `Popover` host has it. Passing it here too would put the same `id` on
+			// two elements.
+			style={EMPTY_STYLE}
+			data-placement={placement}
+			data-testid={testId}
+			// Focusable by script and by a click on empty space inside, so focus
+			// stays in the popup; -1 adds no tab stop.
+			tabIndex={-1}
+			xcss={xcss as PopupComponentProps['xcss']}
+			// Forwarded because several in-tree containers key their own
+			// `overflow: auto` branch off it.
+			shouldFitViewport={shouldFitViewport}
+		>
+			<PopupContentRenderer render={children} contentProps={contentProps} />
+		</Container>
+	) : (
+		// `PopoverSurface` owns `overflow: auto` and the `box-shadow` on the
+		// same element, so it is the scroll container. The wrapper exists only
+		// to carry the consumer's `xcss`: `PopoverSurface` exposes no
+		// `className` or `xcss` by design, so `xcss` lands on a CHILD of the
+		// surface. `width` works there; surface-level declarations apply one
+		// level in. Same shape as `../popup-top-layer.tsx`.
+		<PopoverSurface>
+			<div
+				css={styles.xcssWrapper}
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
+				className={xcss}
+				data-testid={testId}
+			>
+				<PopupContentRenderer render={children} contentProps={contentProps} />
+			</div>
+		</PopoverSurface>
+	);
+
+	if (isModal) {
+		return (
+			<PopupModalTopLayer
+				id={providedId}
+				isOpen={isOpen}
+				label={label}
+				titleId={titleId}
+				onClose={onClose}
+				testId={testId}
+			>
+				{surface}
+			</PopupModalTopLayer>
+		);
+	}
 
 	return (
 		<Popover
@@ -233,41 +291,7 @@ export function PopupContentTopLayer({
 			onClose={isClosable ? handleOnClose : undefined}
 			testId={testId && `${testId}--container`}
 		>
-			{Container ? (
-				<Container
-					// No `id`: the `Popover` host has it. Passing it here too would put the same `id` on
-					// two elements.
-					style={EMPTY_STYLE}
-					data-placement={placement}
-					data-testid={testId}
-					// Focusable by script and by a click on empty space inside, so focus
-					// stays in the popup; -1 adds no tab stop.
-					tabIndex={-1}
-					xcss={xcss as PopupComponentProps['xcss']}
-					// Forwarded because several in-tree containers key their own
-					// `overflow: auto` branch off it.
-					shouldFitViewport={shouldFitViewport}
-				>
-					<PopupContentRenderer render={children} contentProps={contentProps} />
-				</Container>
-			) : (
-				// `PopoverSurface` owns `overflow: auto` and the `box-shadow` on the
-				// same element, so it is the scroll container. The wrapper exists only
-				// to carry the consumer's `xcss`: `PopoverSurface` exposes no
-				// `className` or `xcss` by design, so `xcss` lands on a CHILD of the
-				// surface. `width` works there; surface-level declarations apply one
-				// level in. Same shape as `../popup-top-layer.tsx`.
-				<PopoverSurface>
-					<div
-						css={styles.xcssWrapper}
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
-						className={xcss}
-						data-testid={testId}
-					>
-						<PopupContentRenderer render={children} contentProps={contentProps} />
-					</div>
-				</PopoverSurface>
-			)}
+			{surface}
 		</Popover>
 	);
 }

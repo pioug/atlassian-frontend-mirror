@@ -64,7 +64,7 @@ export const renderType: TableViewPropsRenderType = (item) => {
 				<DateTimeRenderType value={timeValue} display="time" />
 			));
 		case 'user':
-			return <UserRenderType users={item.values} />;
+			return <UserRenderType showNamedChips={item.showNamedChips} users={item.values} />;
 		case 'richtext':
 			return item.values.map((richValue) => <RichTextRenderType value={richValue} />);
 		default:

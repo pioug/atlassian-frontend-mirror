@@ -476,7 +476,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 	});
 
-	describe('platform_a11y_reactions_removal_focus feature gate', () => {
+	describe('focus restoration when a reaction is removed', () => {
 		/**
 		 * Mirrors the reactions store: toggling adds the user's reaction, and removing the only count removes the reaction from the list.
 		 */
@@ -537,7 +537,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		};
 
 		it('moves focus to the next reaction when a reaction is removed', async () => {
-			passGate('platform_a11y_reactions_removal_focus');
 			renderWithIntl(
 				<StatefulReactions
 					initialReactions={[
@@ -556,7 +555,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 
 		it('moves focus to the reaction picker trigger when the last reaction is removed', async () => {
-			passGate('platform_a11y_reactions_removal_focus');
 			renderWithIntl(
 				<StatefulReactions
 					initialReactions={[
@@ -574,7 +572,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 
 		it('moves focus to the reaction picker trigger when the only reaction is removed', async () => {
-			passGate('platform_a11y_reactions_removal_focus');
 			renderWithIntl(
 				<StatefulReactions
 					initialReactions={[getReactionSummary(DefaultReactions[0].shortName, 1, true)]}
@@ -589,7 +586,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 
 		it('keeps focus on the reaction when it is toggled but not removed', async () => {
-			passGate('platform_a11y_reactions_removal_focus');
 			renderWithIntl(
 				<StatefulReactions
 					initialReactions={[
@@ -608,7 +604,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 
 		describe('with quick reactions, as on Jira For You', () => {
 			it('keeps focus on a quick reaction when its only count is removed', async () => {
-				passGate('platform_a11y_reactions_removal_focus');
 				renderWithIntl(
 					<StatefulReactions
 						initialReactions={[getReactionSummary(DefaultReactions[0].shortName, 1, true)]}
@@ -624,7 +619,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			});
 
 			it('moves focus to the reaction picker trigger, not a quick reaction, when the only reaction is removed', async () => {
-				passGate('platform_a11y_reactions_removal_focus');
 				renderWithIntl(
 					<StatefulReactions
 						initialReactions={[getReactionSummary(DefaultReactions[2].shortName, 1, true)]}
@@ -639,7 +633,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			});
 
 			it('keeps focus on a quick reaction when it is added as the first reaction', async () => {
-				passGate('platform_a11y_reactions_removal_focus');
 				renderWithIntl(
 					<StatefulReactions initialReactions={[]} quickReactionEmojis={forYouQuickReactions} />,
 				);
@@ -664,7 +657,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 					.find((button) => button.getAttribute('data-emoji-id') === emojiId);
 
 			it('moves focus to the next reaction in the summary view when a reaction is removed', async () => {
-				passGate('platform_a11y_reactions_removal_focus');
 				renderWithIntl(
 					<StatefulReactions
 						initialReactions={[
@@ -687,7 +679,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			});
 
 			it('moves focus to the reaction picker trigger when a removal drops below the summary threshold', async () => {
-				passGate('platform_a11y_reactions_removal_focus');
 				renderWithIntl(
 					<StatefulReactions
 						initialReactions={[
@@ -711,7 +702,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 
 		it('does not move focus when the removed reaction was clicked without focusing it', async () => {
-			passGate('platform_a11y_reactions_removal_focus');
 			renderWithIntl(
 				<StatefulReactions
 					initialReactions={[
@@ -749,7 +739,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			);
 
 			it('moves focus to the next reaction once the removal is confirmed', async () => {
-				passGate('platform_a11y_reactions_removal_focus');
 				const { rerender } = renderWithIntl(renderWithReactions(initialReactions));
 
 				const [removedReaction, nextReaction] =
@@ -764,7 +753,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			});
 
 			it('does not move focus if the user has moved focus elsewhere before the reaction is removed', async () => {
-				passGate('platform_a11y_reactions_removal_focus');
 				const { rerender } = renderWithIntl(renderWithReactions(initialReactions));
 
 				const [removedReaction] = await screen.findAllByTestId(RENDER_REACTION_TESTID);
@@ -780,7 +768,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			});
 
 			it('does not take focus for a later removal after the user has left the reaction', async () => {
-				passGate('platform_a11y_reactions_removal_focus');
 				const { rerender } = renderWithIntl(renderWithReactions(initialReactions));
 
 				const [removedReaction] = await screen.findAllByTestId(RENDER_REACTION_TESTID);
@@ -795,24 +782,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 				expect(removedReaction).not.toBeInTheDocument();
 				expect(document.body).toHaveFocus();
 			});
-		});
-
-		it('does not move focus when the gate is off', async () => {
-			failGate('platform_a11y_reactions_removal_focus');
-			renderWithIntl(
-				<StatefulReactions
-					initialReactions={[
-						getReactionSummary(DefaultReactions[0].shortName, 1, true),
-						getReactionSummary(DefaultReactions[1].shortName, 3, false),
-					]}
-				/>,
-			);
-
-			const [removedReaction] = await screen.findAllByTestId(RENDER_REACTION_TESTID);
-			await toggleReactionWithKeyboard(removedReaction);
-
-			expect(removedReaction).not.toBeInTheDocument();
-			expect(document.body).toHaveFocus();
 		});
 	});
 

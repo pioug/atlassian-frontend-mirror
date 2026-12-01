@@ -446,21 +446,15 @@ describe('<AvatarGroup />', () => {
 		expect(onClick).toHaveBeenCalled();
 	});
 
-	describe.each([
-		{ motionEnabled: true, overflowExitEnabled: true },
-		{ motionEnabled: true, overflowExitEnabled: false },
-		{ motionEnabled: false, overflowExitEnabled: true },
-		{ motionEnabled: false, overflowExitEnabled: false },
-	])(
-		'overflow removal with motion uplift: $motionEnabled, overflow exit fix: $overflowExitEnabled',
-		({ motionEnabled, overflowExitEnabled }) => {
+	describe.each([{ motionEnabled: true }, { motionEnabled: false }])(
+		'overflow removal with motion uplift: $motionEnabled',
+		({ motionEnabled }) => {
 			afterEach(() => jest.useRealTimers());
 
 			it.each(['custom', 'popup', 'top-layer'] as const)(
 				'handles %s overflow when the group shrinks',
 				(overflowType) => {
 					(motionEnabled ? passGate : failGate)('platform-dst-motion-uplift');
-					(overflowExitEnabled ? passGate : failGate)('platform-dst-avatar-group-overflow-exit');
 					(overflowType === 'top-layer' ? passGate : failGate)('platform-dst-top-layer');
 					jest.useFakeTimers();
 
@@ -501,17 +495,10 @@ describe('<AvatarGroup />', () => {
 					rerender(renderGroup(data.slice(0, 1)));
 					act(() => jest.runAllTimers());
 
-					const retainsLegacyOverflow =
-						motionEnabled && !overflowExitEnabled && overflowType !== 'popup';
-					if (retainsLegacyOverflow) {
-						// Turning off the fix restores the pre-fix custom and top-layer behavior.
-						expect(screen.getByTestId('test--overflow-menu--trigger')).toBeInTheDocument();
-					} else {
-						expect(screen.queryByTestId('test--overflow-menu--trigger')).not.toBeInTheDocument();
-					}
+					expect(screen.queryByTestId('test--overflow-menu--trigger')).not.toBeInTheDocument();
 					expect(
 						within(screen.getByTestId('test--avatar-group')).getAllByRole('listitem'),
-					).toHaveLength(retainsLegacyOverflow ? 4 : 1);
+					).toHaveLength(1);
 				},
 			);
 		},

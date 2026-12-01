@@ -1,5 +1,14 @@
 # @atlaskit/menu
 
+## 11.1.1
+
+### Patch Changes
+
+- [`a75b1a5c28634`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a75b1a5c28634) -
+  SEA-5526: Reset focused menu-link text decoration behind the `ads_prevent_underline_for_anchor`
+  feature gate. Prevent host-page anchor styles from underlining LinkItem and new dropdown-menu
+  links while preserving text colours, focus outlines, and button styling.
+
 ## 11.1.0
 
 ### Minor Changes

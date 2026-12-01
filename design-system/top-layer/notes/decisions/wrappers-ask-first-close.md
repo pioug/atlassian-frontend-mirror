@@ -232,7 +232,9 @@ It runs in a microtask after the commit that hides the popover, not in the commi
 focus events that the browser sends during its commit (so `onFocus` handlers around the trigger do
 not run), and the blur and change handlers of the element that loses focus would run in the middle
 of the commit (CI round 7: avp `row_limit` tests, agent-session-card). Waiting returns live in
-`internal/manual-hide/pending-focus-returns.tsx`, one per popover.
+`internal/manual-hide/pending-focus-returns.tsx`, one per layer. A modal `Dialog` uses the same
+queue for the focus that its native close returned in the commit (2026-11-30, see
+[`focus-return-after-the-commit.md`](./focus-return-after-the-commit.md)).
 
 Every top-layer layer shows through `useSyncNativeOpen`. Just before it shows a layer, it cancels
 the waiting return of that layer (a reopen during the exit animation, or a StrictMode re-show: focus

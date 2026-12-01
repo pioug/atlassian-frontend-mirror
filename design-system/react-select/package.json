@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/react-select",
-	"version": "4.13.2",
+	"version": "4.13.3",
 	"description": "A forked version of react-select to only be used in atlaskit/select",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -101,9 +101,6 @@
 			"type": "boolean"
 		},
 		"platform-dst-tokens-finesse": {
-			"type": "boolean"
-		},
-		"platform_dst_select_menu_close_on_blur": {
 			"type": "boolean"
 		},
 		"platform_fix_input_component_styling": {

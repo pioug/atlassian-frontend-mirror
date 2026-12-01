@@ -1,5 +1,9 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
+import { bind } from 'bind-event-listener';
+
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import type { ColorPaletteArrowKeyNavigationProps } from '../types';
 /**
  * This component is a wrapper for color picker which listens to keydown events of children
@@ -15,6 +19,7 @@ export const ColorPaletteArrowKeyNavigationProvider = ({
 	closeOnTab,
 	editorRef,
 	ignoreEscapeKey,
+	listenOnPalette,
 	popupsMountPoint,
 }: React.PropsWithChildren<
 	Omit<ColorPaletteArrowKeyNavigationProps, 'type'>
@@ -24,6 +29,7 @@ export const ColorPaletteArrowKeyNavigationProvider = ({
 	const currentSelectedRowIndex = useRef(selectedRowIndex === -1 ? 0 : selectedRowIndex);
 	const element = popupsMountPoint ? popupsMountPoint : editorRef.current;
 	const [listenerTargetElement] = useState<HTMLElement | null>(element);
+	const usePaletteKeyboardNavigation = listenOnPalette && fg('platform-dst-new-menu');
 
 	const incrementRowIndex = (rowElements: HTMLElement[], columnElements: HTMLElement[]) => {
 		if (currentSelectedRowIndex.current === rowElements.length - 1) {
@@ -102,6 +108,10 @@ export const ColorPaletteArrowKeyNavigationProvider = ({
 					break;
 
 				case 'ArrowLeft':
+					if (usePaletteKeyboardNavigation) {
+						// The dropdown uses ArrowLeft to close its submenu.
+						event.stopPropagation();
+					}
 					decrementColumnIndex(colorSwatchesRowElements, focusableElements);
 					focusColorSwatch();
 					event.preventDefault();
@@ -126,22 +136,43 @@ export const ColorPaletteArrowKeyNavigationProvider = ({
 			}
 		};
 
-		// Ignored via go/ees005
-		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
-		listenerTargetElement && listenerTargetElement.addEventListener('keydown', handleKeyDown);
-		// set focus to current selected color swatch if only opened by keyboard
-		if (isOpenedByKeyboard && isPopupPositioned) {
-			// Using timeout because, we need to wait till color palette is rendered
-			//  and visible on screen, then only focus color swatch, otherwise focus will be
-			//  moved to body
-			setTimeout(() => {
-				focusColorSwatch();
-			});
-		}
-		return () => {
+		if (!usePaletteKeyboardNavigation) {
 			// Ignored via go/ees005
 			// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
-			listenerTargetElement && listenerTargetElement.removeEventListener('keydown', handleKeyDown);
+			listenerTargetElement?.addEventListener('keydown', handleKeyDown);
+			if (isOpenedByKeyboard && isPopupPositioned) {
+				// Wait until the palette is visible before moving focus.
+				setTimeout(focusColorSwatch);
+			}
+			return () => {
+				// Ignored via go/ees005
+				// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
+				listenerTargetElement?.removeEventListener('keydown', handleKeyDown);
+			};
+		}
+
+		const keyboardTarget = wrapperRef.current;
+		const unbindKeyDown = keyboardTarget
+			? bind(keyboardTarget, { type: 'keydown', listener: handleKeyDown })
+			: undefined;
+		let focusTimeout: ReturnType<typeof setTimeout> | undefined;
+		let focusFrame: number | undefined;
+		if (isOpenedByKeyboard && isPopupPositioned) {
+			if (!fg('platform-dst-top-layer')) {
+				// Let Popper activate its focus trap and apply its initial focus first.
+				focusFrame = requestAnimationFrame(() => {
+					focusFrame = requestAnimationFrame(focusColorSwatch);
+				});
+			} else {
+				focusTimeout = setTimeout(focusColorSwatch);
+			}
+		}
+		return () => {
+			unbindKeyDown?.();
+			if (focusFrame !== undefined) {
+				cancelAnimationFrame(focusFrame);
+			}
+			clearTimeout(focusTimeout);
 		};
 	}, [
 		currentSelectedColumnIndex,
@@ -152,6 +183,7 @@ export const ColorPaletteArrowKeyNavigationProvider = ({
 		closeOnTab,
 		ignoreEscapeKey,
 		listenerTargetElement,
+		usePaletteKeyboardNavigation,
 	]);
 
 	return (

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-core",
-	"version": "246.1.11",
+	"version": "247.1.1",
 	"description": "A package contains Atlassian editor core functionality",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -82,6 +82,7 @@
 		"@babel/runtime": "root:*",
 		"@compiled/react": "root:*",
 		"@types/react-loadable": "root:*",
+		"bind-event-listener": "root:*",
 		"classnames": "root:*",
 		"lodash": "root:*",
 		"memoize-one": "root:*",

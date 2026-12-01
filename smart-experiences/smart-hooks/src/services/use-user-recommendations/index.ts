@@ -64,6 +64,9 @@ const useUserRecommendations = (
 		includeUsers,
 		includeGroups,
 		includeTeams,
+		includeAgents,
+		agentFilter,
+		minimumAgents,
 		maxNumberOfResults,
 		objectId,
 		preload,
@@ -81,7 +84,7 @@ const useUserRecommendations = (
 
 	const sessionId = useRef<string>('');
 	const currentQuery = useRef<string>('');
-	const lastAbortController = useRef<AbortController | null>();
+	const lastAbortController = useRef<AbortController | null>(undefined);
 
 	const { createAnalyticsEvent } = useAnalyticsEvents();
 
@@ -156,6 +159,9 @@ const useUserRecommendations = (
 						includeUsers,
 						includeGroups,
 						includeTeams,
+						includeAgents,
+						agentFilter,
+						minimumAgents,
 						maxNumberOfResults,
 						searchQuery: cpusSearchQuery,
 						query,
@@ -200,6 +206,9 @@ const useUserRecommendations = (
 			includeUsers,
 			includeGroups,
 			includeTeams,
+			includeAgents,
+			agentFilter,
+			minimumAgents,
 			maxNumberOfResults,
 			cpusSearchQuery,
 			getAnalyticsAttributes,

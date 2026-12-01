@@ -75,6 +75,8 @@
 		"177-testing-manual-menu-tab-exit.tsx",
 		"179-testing-dialog-closes-nested-dialogs.tsx",
 		"180-testing-consumed-escape.tsx",
+		"181-testing-dialog-initial-focus.tsx",
+		"182-testing-dialog-focus-return-timing.tsx",
 		// The VR examples in the 80-89 band are imported by their spec rather than
 		// visited by URL, and the others are unregistered. The ones listed here are
 		// the ones recent changes added: a missing entry cannot fail anything, it

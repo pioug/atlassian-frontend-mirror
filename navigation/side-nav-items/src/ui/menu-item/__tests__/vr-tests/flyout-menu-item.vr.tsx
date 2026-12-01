@@ -76,3 +76,14 @@ snapshot.skip(FlyoutMenuItemSlotsManyDefaultOpen, {
 	variants: [variants.mobile],
 	drawsOutsideBounds: true,
 });
+// Top layer: below `sm`, the flyout is a modal `<dialog>`. The skipped row above is the legacy
+// baseline. A `true` flag adds no suffix to the file name, so the description is different.
+snapshot(FlyoutMenuItemSlotsManyDefaultOpen, {
+	description:
+		'A flyout menu with many items does not exceed the bounds of the window and should have a visible footer - top layer',
+	featureFlags: {
+		'platform-dst-top-layer': true,
+	},
+	variants: [variants.mobile],
+	drawsOutsideBounds: true,
+});

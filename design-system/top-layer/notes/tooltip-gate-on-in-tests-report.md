@@ -512,7 +512,7 @@ signal much easier to read.
   `node_modules/.bin/prettier` is 2.8.8 and reformats unrelated code.
 - **Sandbox:** `git` and `node` fail inside it (`index.lock: Operation not permitted`, OpenSSL
   config errors). Run them outside.
-- `afm lint --staged` must run from `platform/`, not the repo root.
+- `afm lint all --staged` must run from `platform/`, not the repo root.
 - A sandboxed `node` run can exit 0 having run **zero** tests. Always confirm a real
   `Tests: N passed` line.
 - **Jira cannot be tested locally in a fresh worktree** — its `node_modules` is stale

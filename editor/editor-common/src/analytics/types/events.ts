@@ -22,6 +22,7 @@ import type { AiSuggestionsEventPayload } from './ai-suggestions-events';
 import type { AIUnifiedEventPayload } from './ai-unified-events';
 import type { AlignmentEventPayload } from './alignment-events';
 import type { AvatarEventPayload } from './avatar';
+import type { BlockCollapseEventPayload } from './block-collapse-events';
 import type { BlockMenuEventPayload, ElementTransformErrorAEP } from './block-menu-events';
 import type { BreakoutEventPayload } from './breakout-events';
 import type { TextColorEventPayload } from './color-events';
@@ -181,6 +182,7 @@ export type AnalyticsEventPayload<T = void> =
 	| FloatingToolbarOverflowEventPayload
 	| SyncBlockEventPayload
 	| NumberedHeadingsEventPayload
+	| BlockCollapseEventPayload
 	| FloatingToolbarEventPayload;
 
 type CustomPanelEventPayload = TrackAEP<

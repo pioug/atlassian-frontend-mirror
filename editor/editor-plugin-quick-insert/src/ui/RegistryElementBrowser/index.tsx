@@ -18,7 +18,10 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import type { RegisterComponent } from '@atlaskit/editor-ui-control-model/types';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import type { QuickInsertMenuAnalytics } from '../../analytics/quick-insert-menu-analytics';
+import type {
+	QuickInsertMenuAnalytics,
+	RegisteredItemSelection,
+} from '../../analytics/quick-insert-menu-analytics';
 import { closeElementBrowser } from '../../pm-plugins/commands';
 import { pluginKey } from '../../pm-plugins/plugin-key';
 import type { QuickInsertPlugin } from '../../quickInsertPluginType';
@@ -73,7 +76,9 @@ export const RegistryElementBrowserContainer = ({
 	);
 	const [emptyStateHandler, setEmptyStateHandler] = useState<EmptyStateHandler>();
 	const wasOpen = useRef(false);
-	const selectionHandler = useRef<QuickInsertSelectionHandler | undefined>(undefined);
+	const selectedItem = useRef<
+		{ analytics: RegisteredItemSelection; handler: QuickInsertSelectionHandler } | undefined
+	>(undefined);
 	const isInsertConfirmed = useRef(false);
 	const lifecycleOpen = useRef(false);
 
@@ -91,7 +96,7 @@ export const RegistryElementBrowserContainer = ({
 
 	useEffect(() => {
 		if (isElementBrowserOpen && !wasOpen.current) {
-			selectionHandler.current = undefined;
+			selectedItem.current = undefined;
 			setEmptyStateHandler(() => currentEmptyStateHandler);
 			isInsertConfirmed.current = false;
 			lifecycleOpen.current = true;
@@ -140,7 +145,7 @@ export const RegistryElementBrowserContainer = ({
 	}, [editorView]);
 	const onClose = useCallback(() => {
 		if (!isInsertConfirmed.current) {
-			selectionHandler.current = undefined;
+			selectedItem.current = undefined;
 		}
 		closeElementBrowser()(editorView.state, editorView.dispatch);
 		// Restarts the active session timer on insert or cancel. `onConfirmInsert` closes through
@@ -157,13 +162,15 @@ export const RegistryElementBrowserContainer = ({
 		focusInEditor();
 	}, [editorView, focusInEditor, pluginInjectionAPI]);
 	const onCloseComplete = useCallback(() => {
-		const handler = isInsertConfirmed.current ? selectionHandler.current : undefined;
-		selectionHandler.current = undefined;
+		const item = isInsertConfirmed.current ? selectedItem.current : undefined;
+		selectedItem.current = undefined;
 		isInsertConfirmed.current = false;
 		focusInEditor();
-		if (!handler) {
+		if (!item) {
 			return;
 		}
+
+		menuAnalytics?.fireRegisteredItemSelected({ ...item.analytics, surface: 'element-browser' });
 
 		const insert = (maybeNode?: Parameters<typeof insertSelectedItem>[0], options = {}) =>
 			insertSelectedItem(maybeNode, options)(
@@ -171,20 +178,23 @@ export const RegistryElementBrowserContainer = ({
 				editorView.state.tr,
 				editorView.state.selection.head,
 			);
-		const transaction = handler({ insert, source: INPUT_METHOD.ELEMENT_BROWSER });
+		const transaction = item.handler({ insert, source: INPUT_METHOD.ELEMENT_BROWSER });
 		if (transaction) {
 			editorView.dispatch(transaction);
 		}
-	}, [editorView, focusInEditor]);
-	const onSelect = useCallback((handler: QuickInsertSelectionHandler) => {
-		selectionHandler.current = handler;
-	}, []);
+	}, [editorView, focusInEditor, menuAnalytics]);
+	const onSelect = useCallback(
+		(handler: QuickInsertSelectionHandler, analytics: RegisteredItemSelection) => {
+			selectedItem.current = { analytics, handler };
+		},
+		[],
+	);
 	const onClearSelection = useCallback(() => {
-		selectionHandler.current = undefined;
+		selectedItem.current = undefined;
 		isInsertConfirmed.current = false;
 	}, []);
 	const onConfirmInsert = useCallback(() => {
-		if (!selectionHandler.current) {
+		if (!selectedItem.current) {
 			return;
 		}
 		isInsertConfirmed.current = true;
@@ -203,7 +213,6 @@ export const RegistryElementBrowserContainer = ({
 			editorView={editorView}
 			isOffline={isOfflineMode(mode)}
 			isOpen={isElementBrowserOpen}
-			menuAnalytics={menuAnalytics}
 			onClearSelection={onClearSelection}
 			onClose={onClose}
 			onCloseComplete={onCloseComplete}

@@ -47,6 +47,7 @@ to help ensure your interfaces are accessible to all users.
   - [What We Track](#what-we-track)
   - [Privacy & Error Handling](#privacy--error-handling)
 - [Development](#development)
+- [Running from an AFM worktree](#running-from-an-afm-worktree)
 - [FAQs](#faqs)
 
 ## Available Tools
@@ -455,19 +456,39 @@ running it from, but you should force it like so:
 }
 ```
 
+## Running from an AFM worktree
+
+On a fresh AFM checkout, run this from `platform/` before connecting the MCP client:
+
+```sh
+afm workspace @af/ads-ai-tooling codegen:mcp
+```
+
+The server checks that all six MCP catalog files exist. If any are missing, it exits immediately
+with instructions to run codegen and reconnect. It reuses existing catalogs across source edits and
+branch switches. Run the same command to refresh them, then restart the local server.
+
+Run `codegen:mcp` before directly importing a catalog-backed tool from an AFM worktree.
+
+Package builds check that the catalog files are up to date before packaging them. Published packages
+use their bundled catalogs offline.
+
 ## Maintainer release workflow (AFM)
 
 When ADS structured content changes:
 
-1. From `platform/`, run combined codegen once:
+1. From `platform/`, refresh the MCP target:
 
 ```bash
-afm workspace @af/ads-ai-tooling codegen
+afm workspace @af/ads-ai-tooling codegen:mcp
 ```
 
-2. Commit updated generated MCP outputs in this package.
-3. Add a `platform/.changeset/*.md` entry for `@atlaskit/ads-mcp` in the same PR. Use `patch` for
-   catalog or documentation refreshes; use `minor` or `major` when the package API changes.
+2. Inspect MCP catalogs on disk. Catalogs and generated website outputs are ignored build inputs and
+   must not be committed. Commit authored changes and retained skill Markdown when changed.
+3. Content hashes in [`catalog-fingerprints.json`](../ai-tooling/catalog-fingerprints.json) drive
+   daily MCP/CLI patch changesets. Commit that manifest and required changesets when refreshed.
+   Distributed package code changes still need normal changesets; use `minor` or `major` for API
+   changes.
 4. Create and ship the `@atlaskit/ads-mcp` release as usual.
 5. Wait for the package publish.
 6. Renovate should bump it in

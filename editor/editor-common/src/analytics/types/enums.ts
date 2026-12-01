@@ -320,6 +320,7 @@ export enum ACTION_SUBJECT {
 	DATE = 'date',
 	DATE_SEGMENT = 'dateSegment',
 	DIVIDER = 'divider',
+	BODIED_RULE = 'bodiedRule',
 	DOCUMENT = 'document',
 	EDITOR = 'editor',
 	ACTIVITY_SESSION = 'activitySession',

@@ -54,7 +54,6 @@ function ProfileCardContent({
 	userId: string;
 	cloudId: string;
 	resourceClient: ProfileClient;
-	viewingUserId?: string;
 	trigger?: TriggerType;
 	product?: string;
 	isAgent: boolean;
@@ -467,7 +466,6 @@ export default function ProfilecardTriggerNext({
 									userId={userId}
 									cloudId={cloudId!}
 									resourceClient={resourceClient}
-									viewingUserId={viewingUserId}
 									trigger={trigger}
 									product={product}
 									profileCardAction={filterActions()}

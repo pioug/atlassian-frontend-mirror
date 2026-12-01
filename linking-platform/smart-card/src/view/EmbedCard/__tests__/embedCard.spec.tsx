@@ -134,40 +134,47 @@ describe('EmbedCard view component', () => {
 			expect(window.getComputedStyle(resolveView).getPropertyValue('height')).toEqual('100%');
 		});
 
-		it('includes the embed card ID in Remix click analytics', async () => {
-			passGate('platform_sl_3p_auth_visualize_killswitch');
-			mockExpEnabled('platform_sl_3p_auth_visualize_exp');
-			const { onEventMock } = setup(
-				{
-					...cardStateOverride,
-					details: {
-						meta: { ...cardStateOverride.details.meta, key: 'google-object-provider' },
-						data: {
-							...cardStateOverride.details.data,
-							'@type': 'schema:SpreadsheetDigitalDocument',
+		it.each([true, false])(
+			'keeps the card ID in Remix click analytics (has preview: %s)',
+			async (hasPreview) => {
+				passGate('platform_sl_3p_auth_visualize_killswitch');
+				mockExpEnabled('platform_sl_3p_auth_visualize_exp');
+				const { onEventMock } = setup(
+					{
+						...cardStateOverride,
+						details: {
+							meta: { ...cardStateOverride.details.meta, key: 'google-object-provider' },
+							data: {
+								...cardStateOverride.details.data,
+								'@type': 'schema:SpreadsheetDigitalDocument',
+								preview: hasPreview ? cardStateOverride.details.data.preview : undefined,
+							},
 						},
 					},
-				},
-				expectedUrl,
-				{ id: 'embed-card-id', actionOptions: { hide: false, remixAction: { optIn: true } } },
-				'CONFLUENCE',
-				{ resolve: () => ({ remix: { isAvailable: () => true, open: jest.fn() } }) },
-			);
+					expectedUrl,
+					{ id: 'embed-card-id', actionOptions: { hide: false, remixAction: { optIn: true } } },
+					'CONFLUENCE',
+					{ resolve: () => ({ remix: { isAvailable: () => true, open: jest.fn() } }) },
+				);
 
-			await userEvent.setup().click(await screen.findByRole('button', { name: 'Remix' }));
-			expect(onEventMock).toHaveBeenCalledWith(
-				expect.objectContaining({
-					payload: expect.objectContaining({
-						eventType: 'ui',
-						action: 'clicked',
-						actionSubject: 'button',
-						actionSubjectId: 'remix',
-						attributes: expect.objectContaining({ id: 'embed-card-id', display: 'embed' }),
+				await userEvent.setup().click(await screen.findByRole('button', { name: 'Remix' }));
+				expect(onEventMock).toHaveBeenCalledWith(
+					expect.objectContaining({
+						payload: expect.objectContaining({
+							eventType: 'ui',
+							action: 'clicked',
+							actionSubject: 'button',
+							actionSubjectId: 'remix',
+							attributes: expect.objectContaining({
+								id: 'embed-card-id',
+								display: hasPreview ? 'embed' : 'block',
+							}),
+						}),
 					}),
-				}),
-				ANALYTICS_CHANNEL,
-			);
-		});
+					ANALYTICS_CHANNEL,
+				);
+			},
+		);
 
 		describe('FF fix embed preview url query params', () => {
 			it.each([PROVIDER_KEYS_WITH_THEMING])(

@@ -6,6 +6,8 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import extractRemixAction from '../../../../extractors/flexible/actions/extract-remix-action';
 import useInlineTailoredAction from '../../../../state/hooks/use-inline-tailored-actions';
 import { useSmartCardState } from '../../../../state/store';
+import { isRemixExperimentEnabled } from '../../../../utils/is-remix-action-enabled';
+import { useRemixActionExposure } from '../../../../utils/use-remix-action-exposure';
 import type { InternalCardActionOptions } from '../../../Card/types';
 import InlineRemixAction from '../remix-action';
 import { InlineRovoActionButton } from '../rovo-actions-cta';
@@ -53,8 +55,10 @@ const InlineCardActionWithRemix = (props: InlineCardActionProps) => {
 		[details, url, actionOptions, remix, id],
 	);
 
-	// Inline cards have one action slot. Eligible Remix takes priority over chat.
-	return data && remix ? (
+	useRemixActionExposure(Boolean(data && remix));
+
+	// Inline cards have one action slot. Remix takes priority over chat in treatment.
+	return data && remix && isRemixExperimentEnabled() ? (
 		<InlineRemixAction data={data} remix={remix} testId={`${testId}-remix-action`} />
 	) : (
 		<InlineChatAction {...props} />

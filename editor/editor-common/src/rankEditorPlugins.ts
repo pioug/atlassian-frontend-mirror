@@ -136,6 +136,7 @@ export const rankEditorPlugins: {
 		'blockquote',
 		'codeBlock',
 		'rule',
+		'bodiedRule',
 		'panel',
 		'panel_c1',
 		'mention',

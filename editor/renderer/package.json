@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/renderer",
-	"version": "158.2.11",
+	"version": "159.1.0",
 	"description": "Renderer component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -272,6 +272,7 @@
 			"publish": null,
 			"default": "./package.json"
 		},
+		"./position-from-point": "./src/entry-points/position-from-point.ts",
 		"./react/types": "./src/entry-points/react-types.ts",
 		"./react": "./src/entry-points/react.tsx",
 		"./render-document": "./src/entry-points/render-document.ts",

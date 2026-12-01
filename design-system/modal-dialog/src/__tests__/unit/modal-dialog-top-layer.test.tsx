@@ -9,6 +9,7 @@ import { screen } from '@atlassian/testing-library/screen';
 import { act, fireEvent, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
+import { FullScreenModalDialog } from '../../full-screen';
 import ModalBody from '../../modal-body';
 import ModalDialog from '../../modal-dialog';
 import ModalFooter from '../../modal-footer';
@@ -646,6 +647,73 @@ describe('ModalDialog top-layer rendering', () => {
 
 		expect(onClose).not.toHaveBeenCalled();
 	});
+
+	// ── Presses inside the modal in jsdom ──
+
+	it.each<{ mode: string; renderModal: (children: React.ReactNode) => React.ReactElement }>([
+		{
+			mode: 'body scroll',
+			renderModal: (children) => (
+				<ModalDialog testId="modal" label="Test Modal" onClose={noop}>
+					{children}
+				</ModalDialog>
+			),
+		},
+		{
+			mode: 'viewport scroll',
+			renderModal: (children) => (
+				<ModalDialog testId="modal" label="Test Modal" onClose={noop} shouldScrollInViewport>
+					{children}
+				</ModalDialog>
+			),
+		},
+		{
+			mode: 'full screen',
+			renderModal: (children) => (
+				<FullScreenModalDialog testId="modal" label="Test Modal" onClose={noop}>
+					{children}
+				</FullScreenModalDialog>
+			),
+		},
+	])(
+		'should let user-event press modal content when jsdom has lost the surface pointer-events rule ($mode)',
+		async ({ renderModal }) => {
+			passGate('platform-dst-top-layer');
+
+			const user = userEvent.setup();
+			const onAction = jest.fn();
+			// The wrapper keeps the `<style>` elements out of the root container. React removes only the
+			// wrapper on unmount, so it does not trip on the `<style>` elements removed below.
+			render(
+				<div>
+					<ModalTransition>
+						{renderModal(
+							<ModalBody>
+								<button data-testid="body-action" type="button" onClick={onAction}>
+									Action
+								</button>
+							</ModalBody>,
+						)}
+					</ModalTransition>
+				</div>,
+			);
+
+			// The real Compiled runtime renders each rule once, in a `<style>` that React can remove
+			// when the element that rendered it re-renders. Remove the `pointer-events: auto` rules,
+			// as that does. The surface then has no rule to undo a `pointer-events: none` around it.
+			// eslint-disable-next-line testing-library/no-node-access -- style elements have no role or test ID
+			document.querySelectorAll('style').forEach((style) => {
+				if (/pointer-events:\s*auto/.test(style.textContent ?? '')) {
+					style.remove();
+				}
+			});
+
+			// `user-event` throws when the target computes `pointer-events: none`.
+			await user.click(screen.getByTestId('body-action'));
+
+			expect(onAction).toHaveBeenCalledTimes(1);
+		},
+	);
 
 	// ── Re-open after close ──
 

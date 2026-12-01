@@ -3,7 +3,7 @@
  *
  * To change the format of this file, modify `createIconDocsNew` in icon-build-process/src/create-icon-docs.tsx.
  *
- * @codegen <<SignedSource::23e2c07bdf5996aa98415993f027e61a>>
+ * @codegen <<SignedSource::1fd942cb8ea69913b9e6b261750dad8a>>
  * @codegenCommand yarn build:icon-glyphs
  */
 interface metadata {
@@ -109,6 +109,26 @@ const metadata: Record<string, metadata> = {
 		categorization: 'single-purpose',
 		usage: 'Reserved for representing AI compute and memory.',
 		team: 'Design System Team',
+		status: 'published',
+	},
+	'ai-cursor': {
+		keywords: [
+			'ai-cursor',
+			'aicursor',
+			'icon',
+			'icon-lab',
+			'ai',
+			'mouse',
+			'cursor',
+			'LACE',
+			'record for agent',
+		],
+		componentName: 'AiCursorIcon',
+		package: '@atlaskit/icon-lab/core/ai-cursor',
+		categorization: 'single-purpose',
+		usage:
+			"Reserved for Loom\'s Record for agent mode, where your screen, voice and on-screen actions are captured as context for an AI agent. Used on the Record for agent toggle in the Loom recorder.",
+		team: 'Loom',
 		status: 'published',
 	},
 	'ai-filter': {
@@ -349,6 +369,23 @@ const metadata: Record<string, metadata> = {
 		team: 'Rovo and AI Design Team',
 		status: 'published',
 		slackChannel: '#rad-design',
+	},
+	'ai-selection-tool': {
+		keywords: [
+			'ai-selection-tool',
+			'aiselectiontool',
+			'icon',
+			'icon-lab',
+			'AI',
+			'select',
+			'selection',
+		],
+		componentName: 'AiSelectionToolIcon',
+		package: '@atlaskit/icon-lab/core/ai-selection-tool',
+		categorization: 'single-purpose',
+		usage: "Reserved for the Selection tool in Loom\'s Record for agent mode.",
+		team: 'Loom',
+		status: 'published',
 	},
 	'align-content-bottom': {
 		keywords: [
@@ -5249,6 +5286,24 @@ const metadata: Record<string, metadata> = {
 		usage: 'Reserved for representing merge queue functionality.',
 		team: 'Bitbucket DC',
 		status: 'published',
+	},
+	'mermaid-diagram': {
+		keywords: [
+			'mermaid-diagram',
+			'mermaiddiagram',
+			'icon',
+			'icon-lab',
+			'Mermaid',
+			'diagram',
+			'macro',
+		],
+		componentName: 'MermaidDiagramIcon',
+		package: '@atlaskit/icon-lab/core/mermaid-diagram',
+		categorization: 'single-purpose',
+		usage: 'Reserved to represent the Mermaid diagram macro.',
+		team: 'Editor',
+		status: 'published',
+		slackChannel: '#proj-cc-editor-lovability',
 	},
 	'microphone-strikethrough': {
 		keywords: [

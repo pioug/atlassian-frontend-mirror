@@ -5,9 +5,6 @@ import {
 	adfHeadingInsideTable,
 	adfHeadingNestedExpand,
 	adfHeadingNestedLayout,
-	adfHeadingsInsideTable,
-	adfHeadingsNestedExpands,
-	adfHeadingsNestedLayout,
 	adfHeadingsNestedPanel,
 } from '../__fixtures__/heading-links';
 
@@ -37,19 +34,6 @@ export const SimpleHeadingInsideExpand = (): React.JSX.Element => {
 	);
 };
 
-export const HeadingInsideExpand = (): React.JSX.Element => {
-	return (
-		<Renderer
-			allowHeadingAnchorLinks={{
-				allowNestedHeaderLinks: true,
-			}}
-			adfStage={'stage0'}
-			appearance={'full-page'}
-			document={adfHeadingsNestedExpands}
-		/>
-	);
-};
-
 export const SimpleHeadingInsideTable = (): React.JSX.Element => {
 	return (
 		<Renderer
@@ -63,19 +47,6 @@ export const SimpleHeadingInsideTable = (): React.JSX.Element => {
 		/>
 	);
 };
-export const HeadingInsideTable = (): React.JSX.Element => {
-	return (
-		<Renderer
-			allowHeadingAnchorLinks={{
-				allowNestedHeaderLinks: true,
-			}}
-			adfStage={'stage0'}
-			appearance={'full-page'}
-			allowColumnSorting={true}
-			document={adfHeadingsInsideTable}
-		/>
-	);
-};
 
 export const SimpleHeadingInsideLayout = (): React.JSX.Element => {
 	return (
@@ -86,18 +57,6 @@ export const SimpleHeadingInsideLayout = (): React.JSX.Element => {
 			adfStage={'stage0'}
 			appearance={'full-page'}
 			document={adfHeadingNestedLayout}
-		/>
-	);
-};
-export const HeadingInsideLayout = (): React.JSX.Element => {
-	return (
-		<Renderer
-			allowHeadingAnchorLinks={{
-				allowNestedHeaderLinks: true,
-			}}
-			adfStage={'stage0'}
-			appearance={'full-page'}
-			document={adfHeadingsNestedLayout}
 		/>
 	);
 };

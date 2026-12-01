@@ -1,3 +1,5 @@
+import type { BodiedRuleAlignment } from '@atlaskit/adf-schema/bodied-rule';
+import { uuid } from '@atlaskit/adf-schema/uuid';
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import {
 	ACTION,
@@ -7,7 +9,12 @@ import {
 } from '@atlaskit/editor-common/analytics/types/enums';
 import type { AnalyticsEventPayload } from '@atlaskit/editor-common/analytics/types/events';
 import type { Command } from '@atlaskit/editor-common/types/command';
+import type { EditorCommand } from '@atlaskit/editor-common/types/editor-command';
+import type { EditorState } from '@atlaskit/editor-prosemirror/state';
+import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
+import type { ContentNodeWithPos } from '@atlaskit/editor-prosemirror/utils';
 import { findSelectedNodeOfType, removeSelectedNode } from '@atlaskit/editor-prosemirror/utils';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 
 import {
@@ -17,6 +24,81 @@ import {
 	type DividerWeight,
 } from '../ui/constants';
 import { createHorizontalRule } from './input-rule';
+
+export const getSelectedDivider = (state: EditorState): ContentNodeWithPos | undefined => {
+	const { rule, bodiedRule } = state.schema.nodes;
+	if (isExperimentEnabled('platform_editor_lovability_dividers_m2') && bodiedRule) {
+		return findSelectedNodeOfType([rule, bodiedRule])(state.selection);
+	}
+	return findSelectedNodeOfType(rule)(state.selection);
+};
+
+/**
+ * addTextToRule converts the `rule` node to the `bodiedRule` node
+ * preserving attributes and marks except breakout, since bodied rules do not support resizing yet,
+ * or moves the caret into an existing `bodiedRule`.
+ */
+export const addTextToRule =
+	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined): Command =>
+	(state, dispatch, view) => {
+		if (!isExperimentEnabled('platform_editor_lovability_dividers_m2')) {
+			return false;
+		}
+
+		const { rule, bodiedRule, paragraph } = state.schema.nodes;
+		const selectedBodiedRule = bodiedRule
+			? findSelectedNodeOfType(bodiedRule)(state.selection)
+			: undefined;
+		if (selectedBodiedRule) {
+			if (dispatch) {
+				const textEnd = selectedBodiedRule.pos + selectedBodiedRule.node.nodeSize - 2;
+				const tr = state.tr.setSelection(TextSelection.create(state.doc, textEnd));
+				dispatch(tr.scrollIntoView());
+				view?.focus();
+			}
+			return true;
+		}
+
+		const selectedRule = findSelectedNodeOfType(rule)(state.selection);
+		if (!bodiedRule || !selectedRule) {
+			return false;
+		}
+
+		const { $from } = state.selection;
+		if (!$from.parent.canReplaceWith($from.index(), $from.index() + 1, bodiedRule)) {
+			return false;
+		}
+
+		const node = bodiedRule.createChecked(
+			{
+				...selectedRule.node.attrs,
+				localId: selectedRule.node.attrs.localId || uuid.generate(),
+			},
+			paragraph.create(),
+			selectedRule.node.marks.filter((mark) => mark.type !== state.schema.marks.breakout),
+		);
+		if (dispatch) {
+			const tr = state.tr.replaceWith(
+				selectedRule.pos,
+				selectedRule.pos + selectedRule.node.nodeSize,
+				node,
+			);
+			tr.setSelection(TextSelection.create(tr.doc, selectedRule.pos + 2));
+			editorAnalyticsAPI?.attachAnalyticsEvent({
+				action: ACTION.CONVERTED,
+				actionSubject: ACTION_SUBJECT.DIVIDER,
+				attributes: {
+					from: ACTION_SUBJECT.DIVIDER,
+					to: ACTION_SUBJECT.BODIED_RULE,
+					inputMethod: INPUT_METHOD.FLOATING_TB,
+				},
+				eventType: EVENT_TYPE.TRACK,
+			})(tr);
+			dispatch(tr.scrollIntoView());
+			view?.focus();
+		}
+		return true;
+	};
 
 export const insertHorizontalRule =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined) =>
@@ -50,9 +132,9 @@ export const insertHorizontalRule =
 export const removeHorizontalRule =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined): Command =>
 	(state, dispatch) => {
-		const { rule } = state.schema.nodes;
+		const selectedRule = getSelectedDivider(state);
 
-		if (!findSelectedNodeOfType(rule)(state.selection)) {
+		if (!selectedRule) {
 			return false;
 		}
 
@@ -77,8 +159,7 @@ export const removeHorizontalRule =
 export const updateHorizontalRuleWeight =
 	(weight: DividerWeight, editorAnalyticsAPI: EditorAnalyticsAPI | undefined): Command =>
 	(state, dispatch) => {
-		const { rule } = state.schema.nodes;
-		const selectedRule = findSelectedNodeOfType(rule)(state.selection);
+		const selectedRule = getSelectedDivider(state);
 
 		if (!selectedRule) {
 			return false;
@@ -95,6 +176,10 @@ export const updateHorizontalRuleWeight =
 				weight,
 			});
 
+			if (selectedRule.node.type === state.schema.nodes.bodiedRule) {
+				updateTr.setSelection(NodeSelection.create(updateTr.doc, selectedRule.pos));
+			}
+
 			editorAnalyticsAPI?.attachAnalyticsEvent({
 				action: ACTION.UPDATED,
 				actionSubject: ACTION_SUBJECT.DIVIDER,
@@ -102,6 +187,10 @@ export const updateHorizontalRuleWeight =
 					inputMethod: INPUT_METHOD.FLOATING_TB,
 					previousWeight,
 					weight,
+					nodeType:
+						selectedRule.node.type === state.schema.nodes.bodiedRule
+							? ACTION_SUBJECT.BODIED_RULE
+							: ACTION_SUBJECT.DIVIDER,
 				},
 				eventType: EVENT_TYPE.TRACK,
 			})(updateTr);
@@ -114,8 +203,7 @@ export const updateHorizontalRuleWeight =
 export const updateHorizontalRuleStyle =
 	(style: DividerStyle, editorAnalyticsAPI: EditorAnalyticsAPI | undefined): Command =>
 	(state, dispatch) => {
-		const { rule } = state.schema.nodes;
-		const selectedRule = findSelectedNodeOfType(rule)(state.selection);
+		const selectedRule = getSelectedDivider(state);
 
 		if (!selectedRule) {
 			return false;
@@ -132,6 +220,10 @@ export const updateHorizontalRuleStyle =
 				style,
 			});
 
+			if (selectedRule.node.type === state.schema.nodes.bodiedRule) {
+				updateTr.setSelection(NodeSelection.create(updateTr.doc, selectedRule.pos));
+			}
+
 			editorAnalyticsAPI?.attachAnalyticsEvent({
 				action: ACTION.UPDATED,
 				actionSubject: ACTION_SUBJECT.DIVIDER,
@@ -139,6 +231,10 @@ export const updateHorizontalRuleStyle =
 					inputMethod: INPUT_METHOD.FLOATING_TB,
 					previousStyle,
 					style,
+					nodeType:
+						selectedRule.node.type === state.schema.nodes.bodiedRule
+							? ACTION_SUBJECT.BODIED_RULE
+							: ACTION_SUBJECT.DIVIDER,
 				},
 				eventType: EVENT_TYPE.TRACK,
 			})(updateTr);
@@ -151,8 +247,7 @@ export const updateHorizontalRuleStyle =
 export const updateHorizontalRuleColor =
 	(color: string, editorAnalyticsAPI: EditorAnalyticsAPI | undefined): Command =>
 	(state, dispatch) => {
-		const { rule } = state.schema.nodes;
-		const selectedRule = findSelectedNodeOfType(rule)(state.selection);
+		const selectedRule = getSelectedDivider(state);
 
 		if (!selectedRule) {
 			return false;
@@ -173,6 +268,10 @@ export const updateHorizontalRuleColor =
 				color: updatedColor,
 			});
 
+			if (selectedRule.node.type === state.schema.nodes.bodiedRule) {
+				updateTr.setSelection(NodeSelection.create(updateTr.doc, selectedRule.pos));
+			}
+
 			editorAnalyticsAPI?.attachAnalyticsEvent({
 				action: ACTION.UPDATED,
 				actionSubject: ACTION_SUBJECT.DIVIDER,
@@ -180,6 +279,10 @@ export const updateHorizontalRuleColor =
 					inputMethod: INPUT_METHOD.FLOATING_TB,
 					previousColor,
 					color: updatedColor,
+					nodeType:
+						selectedRule.node.type === state.schema.nodes.bodiedRule
+							? ACTION_SUBJECT.BODIED_RULE
+							: ACTION_SUBJECT.DIVIDER,
 				},
 				eventType: EVENT_TYPE.TRACK,
 			})(updateTr);
@@ -187,4 +290,40 @@ export const updateHorizontalRuleColor =
 		}
 
 		return true;
+	};
+
+export const updateBodiedRuleAlignment =
+	(
+		alignment: BodiedRuleAlignment,
+		editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
+	): EditorCommand =>
+	({ tr }) => {
+		const { bodiedRule } = tr.doc.type.schema.nodes;
+		if (!isExperimentEnabled('platform_editor_lovability_dividers_m2') || !bodiedRule) {
+			return null;
+		}
+
+		const selectedRule = findSelectedNodeOfType(bodiedRule)(tr.selection);
+		if (!selectedRule) {
+			return null;
+		}
+
+		const previousAlignment = selectedRule.node.attrs.alignment ?? 'center';
+		if (previousAlignment === alignment) {
+			return null;
+		}
+
+		tr.setNodeAttribute(selectedRule.pos, 'alignment', alignment === 'center' ? null : alignment);
+		editorAnalyticsAPI?.attachAnalyticsEvent({
+			action: ACTION.UPDATED,
+			actionSubject: ACTION_SUBJECT.DIVIDER,
+			attributes: {
+				alignment,
+				inputMethod: INPUT_METHOD.FLOATING_TB,
+				nodeType: ACTION_SUBJECT.BODIED_RULE,
+				previousAlignment,
+			},
+			eventType: EVENT_TYPE.TRACK,
+		})(tr);
+		return tr;
 	};

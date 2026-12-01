@@ -2,7 +2,7 @@ import { getActiveTraceHttpRequestHeaders } from '@atlaskit/react-ufo/get-active
 
 import type { Channel } from '../channel';
 import type { DocumentService } from '../document/document-service';
-import { getProduct, getSubProduct, createLogger } from '../helpers/utils';
+import { getProduct, getRestBaseUrl, getSubProduct, createLogger } from '../helpers/utils';
 import type { Config } from '../types';
 
 const logger = createLogger('Api', 'blue');
@@ -85,7 +85,7 @@ export class Api {
 			steps,
 		});
 
-		const url = `${this.config.url}/document/${encodeURIComponent(
+		const url = `${getRestBaseUrl(this.config)}/document/${encodeURIComponent(
 			this.config.documentAri,
 		)}/comment`;
 		logger(`Request url: `, url);

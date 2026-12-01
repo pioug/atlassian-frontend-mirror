@@ -16,9 +16,11 @@ import { createEditorState } from '@atlaskit/editor-test-helpers/create-editor-s
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 import { collab as collabPlugin, sendableSteps } from '@atlaskit/prosemirror-collab';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import {
 	getAgentProviderId,
+	getRestBaseUrl,
 	getStepUGCFreeDetails,
 	isAIProviderID,
 	isGCPtenant,
@@ -175,6 +177,66 @@ describe('Utils unit tests', () => {
 			jest.mocked(isGoogleCloudPlatform).mockReturnValue(false);
 
 			expect(isGCPtenant('test-tenant-cdp-bb0.jira-dev.com')).toBe(true);
+		});
+	});
+});
+
+describe('getRestBaseUrl', () => {
+	const path = '/ncs/cloud-id/activ-id/confluence';
+
+	it('returns the url when path is not set', () => {
+		passGate('platform_editor_collab_rest_via_pmr');
+		expect(getRestBaseUrl({ url: 'https://tenant.atlassian.net/ccollab' })).toBe(
+			'https://tenant.atlassian.net/ccollab',
+		);
+	});
+
+	it('returns the url when the gate is off', () => {
+		failGate('platform_editor_collab_rest_via_pmr');
+		expect(getRestBaseUrl({ url: 'https://tenant.atlassian.net/ccollab', path })).toBe(
+			'https://tenant.atlassian.net/ccollab',
+		);
+	});
+
+	describe('when the gate is on and path is set', () => {
+		beforeEach(() => {
+			passGate('platform_editor_collab_rest_via_pmr');
+		});
+
+		it('inserts the path between the origin and the pathname', () => {
+			expect(getRestBaseUrl({ url: 'https://tenant.atlassian.net/ccollab', path })).toBe(
+				'https://tenant.atlassian.net/ncs/cloud-id/activ-id/confluence/ccollab',
+			);
+		});
+
+		it('keeps the port of the origin', () => {
+			expect(getRestBaseUrl({ url: 'http://localhost:8080/ccollab', path })).toBe(
+				'http://localhost:8080/ncs/cloud-id/activ-id/confluence/ccollab',
+			);
+		});
+
+		it('keeps a trailing slash and a query string of the url', () => {
+			expect(getRestBaseUrl({ url: 'https://tenant.atlassian.net/ccollab/?a=1', path })).toBe(
+				'https://tenant.atlassian.net/ncs/cloud-id/activ-id/confluence/ccollab/?a=1',
+			);
+		});
+
+		it('does not duplicate the slash when path ends with a slash', () => {
+			expect(
+				getRestBaseUrl({ url: 'https://tenant.atlassian.net/ccollab', path: `${path}/` }),
+			).toBe('https://tenant.atlassian.net/ncs/cloud-id/activ-id/confluence/ccollab');
+		});
+
+		it('supports a url with an origin only', () => {
+			expect(getRestBaseUrl({ url: 'https://tenant.atlassian.net', path })).toBe(
+				'https://tenant.atlassian.net/ncs/cloud-id/activ-id/confluence',
+			);
+		});
+
+		it('supports a relative url', () => {
+			expect(getRestBaseUrl({ url: '/ccollab', path })).toBe(
+				'/ncs/cloud-id/activ-id/confluence/ccollab',
+			);
 		});
 	});
 });

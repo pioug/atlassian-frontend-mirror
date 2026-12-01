@@ -1,5 +1,32 @@
 # @atlaskit/smart-hooks
 
+## 2.22.1
+
+### Patch Changes
+
+- [`ca5ee98d76ffb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca5ee98d76ffb) -
+  Initialize the abort-controller ref explicitly for React 19 type compatibility.
+
+## 2.22.0
+
+### Minor Changes
+
+- [`2ed346f73d4c5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2ed346f73d4c5) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+## 2.21.0
+
+### Minor Changes
+
+- [`157979f554568`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/157979f554568) -
+  Add agent recommendation support to shared user pickers behind
+  platform_user_picker_agent_recommendations. Share agent request fields across both URS clients and
+  allow React 19 consumers of smart-common.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.20.0
 
 ### Minor Changes

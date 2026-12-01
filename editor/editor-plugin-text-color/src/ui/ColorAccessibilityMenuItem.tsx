@@ -11,6 +11,7 @@ import { getPanelTypeBackgroundNoTokens } from '@atlaskit/editor-common/styles/p
 import { useEditorToolbar } from '@atlaskit/editor-common/toolbar/context';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { getTextColorInNonActiveTheme } from '@atlaskit/editor-common/ui-color';
+import { useNonActiveThemeProbe } from '@atlaskit/editor-common/ui-color/ColorPalette/useNonActiveThemeProbe';
 import {
 	getTokenCSSVariableValue,
 	getTokenCSSVariableValueForNonActiveTheme,
@@ -431,6 +432,9 @@ const styles = cssMap({
 		alignItems: 'center',
 		justifyContent: 'space-between',
 	},
+	pending: {
+		visibility: 'hidden',
+	},
 });
 
 export const ColorAccessibilityMenuItem = ({
@@ -441,6 +445,8 @@ export const ColorAccessibilityMenuItem = ({
 	const { defaultColor, highlightColor, textColor } = useColorAccessibilityState(api);
 	const { editorView } = useEditorToolbar();
 	const editorState = editorView?.state;
+	const { isPending: isNonActiveThemePending, probeKey: nonActiveThemeProbeKey } =
+		useNonActiveThemeProbe();
 	const accessibilityStatus = React.useMemo<AccessibilityStatusKey | null>(
 		() =>
 			editorState
@@ -455,7 +461,9 @@ export const ColorAccessibilityMenuItem = ({
 						getResolvedBackgroundFromHighlight(highlightColor),
 						textColor,
 					),
-		[defaultColor, editorState, highlightColor, textColor],
+		// The status reads the non-active theme through the probe, so it is recomputed once the probe
+		// has loaded.
+		[defaultColor, editorState, highlightColor, nonActiveThemeProbeKey, textColor],
 	);
 
 	if (accessibilityStatus === null) {
@@ -473,7 +481,9 @@ export const ColorAccessibilityMenuItem = ({
 	};
 
 	return (
-		<Box xcss={cx(styles.container)}>
+		// The row keeps its space while the non-active theme loads, so the menu does not jump, and the
+		// status stays hidden because it only reflects the active theme until then.
+		<Box xcss={cx(styles.container, isNonActiveThemePending && styles.pending)}>
 			<Inline alignBlock="center" space="space.050">
 				<AccessibilityIcon label="" size="medium" color={token('color.icon.subtle')} />
 				<Text as="span" size="small" color="color.text.subtle">

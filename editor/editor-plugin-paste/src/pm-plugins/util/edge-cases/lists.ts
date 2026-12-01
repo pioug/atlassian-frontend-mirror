@@ -6,6 +6,18 @@ import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state
 import { Transform } from '@atlaskit/editor-prosemirror/transform';
 import { findParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
 
+// End of the range written by steps [from, to), mapped through the later steps.
+const endOfSteps = (tr: Transaction, from: number, to: number, start: number): number => {
+	const end = tr.mapping.maps.slice(from, to).reduce((position, map) => {
+		let written = map.map(position, 1);
+		map.forEach((_oldStart, _oldEnd, _newStart, newEnd) => {
+			written = Math.max(written, newEnd);
+		});
+		return written;
+	}, start);
+	return tr.mapping.slice(to).map(end);
+};
+
 export function insertSliceIntoEmptyNode({ tr, slice }: { slice: Slice; tr: Transaction }): void {
 	tr.replaceSelection(slice);
 }
@@ -95,7 +107,9 @@ export function insertSliceInsideOfPanelNodeSelected(panelNode: PMNode) {
 				}
 			}
 
+			const stepsBeforeInsert = tr.steps.length;
 			tr.replaceRange(insertPosition, insertPosition, slice);
+			const stepsAfterInsert = tr.steps.length;
 			// need to delete the empty paragraph at the top of the panel
 			const parentNode = tr.doc.resolve($from.before()).node();
 			if (
@@ -111,11 +125,13 @@ export function insertSliceInsideOfPanelNodeSelected(panelNode: PMNode) {
 					tr.delete(startPosDelete, endPosDelete);
 				}
 			}
-			tr.setSelection(
-				TextSelection.near(
-					tr.doc.resolve(insertPosition + slice.content.size - slice.openStart - slice.openEnd + 1),
-				),
+			const endOfInsertedContent = endOfSteps(
+				tr,
+				stepsBeforeInsert,
+				stepsAfterInsert,
+				insertPosition,
 			);
+			tr.setSelection(TextSelection.near(tr.doc.resolve(endOfInsertedContent), -1));
 			return;
 		}
 

@@ -29,7 +29,6 @@
 		"**/codemods/**/*.ts",
 		"**/codemods/**/*.tsx",
 		"./examples-helpers/**/*",
-		"./examples-helpers/**/*.json",
 		"**/stories.ts",
 		"**/stories.tsx",
 		"**/stories/*.ts",
@@ -202,6 +201,9 @@
 		},
 		{
 			"path": "../../design-system/select/tsconfig.app.json"
+		},
+		{
+			"path": "../../design-system/skeleton/tsconfig.app.json"
 		},
 		{
 			"path": "../smart-card/tsconfig.app.json"

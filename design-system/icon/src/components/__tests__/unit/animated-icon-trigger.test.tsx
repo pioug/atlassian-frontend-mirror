@@ -3,7 +3,7 @@ import React, { createRef } from 'react';
 import { screen } from '@atlassian/testing-library/screen';
 import { act, fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 
-import AiGenerativeTextAnimatedIcon from '../../../animated/ai-generative-text';
+import MagicWandAnimatedIcon from '../../../animated/magic-wand';
 import SignatureAnimatedIcon from '../../../animated/signature';
 import type { AnimatedIconRef } from '../../../types';
 import AnimatedIconTrigger from '../../animated-icon-trigger';
@@ -27,12 +27,12 @@ describe('AnimatedIconTrigger', () => {
 				<AnimatedIconTrigger testId="trigger">
 					<button type="button">First</button>
 					<button type="button">Second</button>
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 
 		it('does nothing without a trigger above it', () => {
-			render(<AiGenerativeTextAnimatedIcon testId="icon" label="" />);
+			render(<MagicWandAnimatedIcon testId="icon" label="" />);
 			const resting = getWrapperClassName();
 
 			fireEvent.mouseEnter(screen.getByTestId('icon'));
@@ -48,7 +48,7 @@ describe('AnimatedIconTrigger', () => {
 			expect(getWrapperClassName()).not.toBe(resting);
 
 			act(() => {
-				jest.advanceTimersByTime(399);
+				jest.advanceTimersByTime(499);
 			});
 			expect(getWrapperClassName()).not.toBe(resting);
 
@@ -64,7 +64,7 @@ describe('AnimatedIconTrigger', () => {
 
 			fireEvent.mouseEnter(screen.getByTestId('trigger'));
 			act(() => {
-				jest.advanceTimersByTime(400);
+				jest.advanceTimersByTime(500);
 			});
 			fireEvent.mouseLeave(screen.getByTestId('trigger'));
 			fireEvent.mouseEnter(screen.getByTestId('trigger'));
@@ -109,7 +109,7 @@ describe('AnimatedIconTrigger', () => {
 		it('can still be driven by a controlled isActive without rendering a wrapper', () => {
 			const { rerender } = render(
 				<AnimatedIconTrigger isActive={false} testId="trigger">
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 			const resting = getWrapperClassName();
@@ -117,7 +117,7 @@ describe('AnimatedIconTrigger', () => {
 
 			rerender(
 				<AnimatedIconTrigger isActive testId="trigger">
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 
@@ -128,13 +128,13 @@ describe('AnimatedIconTrigger', () => {
 			const onReset = jest.fn();
 			render(
 				<AnimatedIconTrigger isActive onReset={onReset}>
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 			expect(onReset).not.toHaveBeenCalled();
 
 			act(() => {
-				jest.advanceTimersByTime(400);
+				jest.advanceTimersByTime(500);
 			});
 
 			expect(onReset).toHaveBeenCalledTimes(1);
@@ -144,17 +144,17 @@ describe('AnimatedIconTrigger', () => {
 			const onReset = jest.fn();
 			const { rerender } = render(
 				<AnimatedIconTrigger isActive onReset={onReset}>
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 
 			rerender(
 				<AnimatedIconTrigger isActive={false} onReset={onReset}>
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 			act(() => {
-				jest.advanceTimersByTime(400);
+				jest.advanceTimersByTime(500);
 			});
 
 			expect(onReset).not.toHaveBeenCalled();
@@ -164,7 +164,7 @@ describe('AnimatedIconTrigger', () => {
 			const onReset = jest.fn();
 			const { rerender } = render(
 				<AnimatedIconTrigger isActive onReset={onReset}>
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 
@@ -175,14 +175,14 @@ describe('AnimatedIconTrigger', () => {
 				});
 				rerender(
 					<AnimatedIconTrigger isActive onReset={onReset}>
-						<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+						<MagicWandAnimatedIcon testId="icon" label="" />
 					</AnimatedIconTrigger>,
 				);
 			}
 			expect(jest.getTimerCount()).toBe(1);
 
 			act(() => {
-				jest.advanceTimersByTime(100);
+				jest.advanceTimersByTime(200);
 			});
 			expect(onReset).toHaveBeenCalledTimes(1);
 		});
@@ -192,7 +192,7 @@ describe('AnimatedIconTrigger', () => {
 			const second = jest.fn();
 			const { rerender } = render(
 				<AnimatedIconTrigger isActive onReset={first}>
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 
@@ -201,11 +201,11 @@ describe('AnimatedIconTrigger', () => {
 			});
 			rerender(
 				<AnimatedIconTrigger isActive onReset={second}>
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 			act(() => {
-				jest.advanceTimersByTime(100);
+				jest.advanceTimersByTime(200);
 			});
 
 			expect(first).not.toHaveBeenCalled();
@@ -216,13 +216,13 @@ describe('AnimatedIconTrigger', () => {
 			render(
 				<AnimatedIconTrigger isActive>
 					<AnimatedIconTrigger isActive={false}>
-						<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+						<MagicWandAnimatedIcon testId="icon" label="" />
 					</AnimatedIconTrigger>
 				</AnimatedIconTrigger>,
 			);
 			const nested = getWrapperClassName();
 
-			render(<AiGenerativeTextAnimatedIcon testId="icon-resting" label="" />);
+			render(<MagicWandAnimatedIcon testId="icon-resting" label="" />);
 
 			// eslint-disable-next-line testing-library/no-node-access
 			expect(screen.getByTestId('icon-resting').parentElement!.className).toBe(nested);
@@ -234,7 +234,7 @@ describe('AnimatedIconTrigger', () => {
 			render(
 				<AnimatedIconTrigger trigger="click" testId="trigger">
 					<button type="button">Press</button>
-					<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+					<MagicWandAnimatedIcon testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 
@@ -256,7 +256,7 @@ describe('AnimatedIconTrigger', () => {
 			expect(getWrapperClassName()).not.toBe(resting);
 
 			act(() => {
-				jest.advanceTimersByTime(400);
+				jest.advanceTimersByTime(500);
 			});
 			expect(getWrapperClassName()).toBe(resting);
 		});
@@ -271,7 +271,7 @@ describe('AnimatedIconTrigger', () => {
 			expect(getWrapperClassName()).not.toBe(resting);
 
 			act(() => {
-				jest.advanceTimersByTime(400);
+				jest.advanceTimersByTime(500);
 			});
 			expect(getWrapperClassName()).toBe(resting);
 		});
@@ -282,7 +282,7 @@ describe('AnimatedIconTrigger', () => {
 
 			fireEvent.click(screen.getByText('Press'));
 			act(() => {
-				jest.advanceTimersByTime(400);
+				jest.advanceTimersByTime(500);
 			});
 			fireEvent.click(screen.getByText('Press'));
 
@@ -291,14 +291,14 @@ describe('AnimatedIconTrigger', () => {
 	});
 
 	describe('with icons of different durations', () => {
-		// `ai-generative-text` plays for 400ms and `signature` for 1400ms.
+		// `magic-wand` plays for 500ms and `signature` for 1400ms.
 		// eslint-disable-next-line testing-library/no-node-access
 		const getClassName = (testId: string) => screen.getByTestId(testId).parentElement!.className;
 
 		const renderTrigger = () =>
 			render(
 				<AnimatedIconTrigger testId="trigger">
-					<AiGenerativeTextAnimatedIcon testId="fast" label="" />
+					<MagicWandAnimatedIcon testId="fast" label="" />
 					<SignatureAnimatedIcon testId="slow" label="" />
 				</AnimatedIconTrigger>,
 			);
@@ -317,12 +317,12 @@ describe('AnimatedIconTrigger', () => {
 			expect(getClassName('fast')).not.toBe(restingFast);
 			expect(getClassName('slow')).not.toBe(restingSlow);
 
-			advance(400);
+			advance(500);
 			expect(getClassName('fast')).toBe(restingFast);
 			expect(getClassName('slow')).not.toBe(restingSlow);
 
 			// The last phase of `signature` has no styles of its own, so check its timer rather than its class.
-			advance(999);
+			advance(899);
 			expect(jest.getTimerCount()).toBe(1);
 
 			advance(1);
@@ -334,15 +334,15 @@ describe('AnimatedIconTrigger', () => {
 			const onReset = jest.fn();
 			render(
 				<AnimatedIconTrigger isActive onReset={onReset}>
-					<AiGenerativeTextAnimatedIcon testId="fast" label="" />
+					<MagicWandAnimatedIcon testId="fast" label="" />
 					<SignatureAnimatedIcon testId="slow" label="" />
 				</AnimatedIconTrigger>,
 			);
 
-			advance(400);
+			advance(500);
 			expect(onReset).not.toHaveBeenCalled();
 
-			advance(1000);
+			advance(900);
 			expect(onReset).toHaveBeenCalledTimes(1);
 		});
 
@@ -380,7 +380,7 @@ describe('AnimatedIconTrigger', () => {
 		it('clears once the slower icon is gone when it unmounts part way through', async () => {
 			const { rerender } = render(
 				<AnimatedIconTrigger testId="trigger">
-					<AiGenerativeTextAnimatedIcon testId="fast" label="" />
+					<MagicWandAnimatedIcon testId="fast" label="" />
 					<SignatureAnimatedIcon testId="slow" label="" />
 				</AnimatedIconTrigger>,
 			);
@@ -389,14 +389,14 @@ describe('AnimatedIconTrigger', () => {
 			fireEvent.mouseEnter(screen.getByTestId('trigger'));
 			rerender(
 				<AnimatedIconTrigger testId="trigger">
-					<AiGenerativeTextAnimatedIcon testId="fast" label="" />
+					<MagicWandAnimatedIcon testId="fast" label="" />
 				</AnimatedIconTrigger>,
 			);
 			// The unmounted icon tells the trigger it is done in a microtask, so let that run.
 			await act(async () => {
 				await Promise.resolve();
 			});
-			advance(400);
+			advance(500);
 
 			expect(getClassName('fast')).toBe(restingFast);
 			expect(jest.getTimerCount()).toBe(0);
@@ -414,7 +414,7 @@ describe('AnimatedIconTrigger', () => {
 			render(
 				<React.StrictMode>
 					<AnimatedIconTrigger isActive onReset={onReset}>
-						<AiGenerativeTextAnimatedIcon testId="icon" label="" />
+						<MagicWandAnimatedIcon testId="icon" label="" />
 					</AnimatedIconTrigger>
 				</React.StrictMode>,
 			);
@@ -425,7 +425,7 @@ describe('AnimatedIconTrigger', () => {
 			expect(onReset).not.toHaveBeenCalled();
 
 			act(() => {
-				jest.advanceTimersByTime(400);
+				jest.advanceTimersByTime(500);
 			});
 			expect(onReset).toHaveBeenCalledTimes(1);
 		});
@@ -437,7 +437,7 @@ describe('AnimatedIconTrigger', () => {
 			const onReset = jest.fn();
 			const { rerender } = render(
 				<AnimatedIconTrigger isActive={false} onReset={onReset}>
-					<AiGenerativeTextAnimatedIcon ref={ref} testId="icon" label="" />
+					<MagicWandAnimatedIcon ref={ref} testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 
@@ -447,13 +447,13 @@ describe('AnimatedIconTrigger', () => {
 			});
 			rerender(
 				<AnimatedIconTrigger isActive onReset={onReset}>
-					<AiGenerativeTextAnimatedIcon ref={ref} testId="icon" label="" />
+					<MagicWandAnimatedIcon ref={ref} testId="icon" label="" />
 				</AnimatedIconTrigger>,
 			);
 			expect(jest.getTimerCount()).toBe(1);
 
 			act(() => {
-				jest.advanceTimersByTime(200);
+				jest.advanceTimersByTime(300);
 			});
 			expect(onReset).toHaveBeenCalledTimes(1);
 		});

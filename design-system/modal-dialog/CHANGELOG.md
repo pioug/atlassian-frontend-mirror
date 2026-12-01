@@ -1,5 +1,22 @@
 # @atlaskit/modal-dialog
 
+## 17.4.0
+
+### Minor Changes
+
+- [`dfb0de9049c00`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dfb0de9049c00) -
+  New entry point `@atlaskit/modal-dialog/scroll-context`. With `@atlaskit/modal-dialog/context`, it
+  lets a modal that is not a `ModalDialog` give the parts of a modal what they need.
+
+## 17.3.5
+
+### Patch Changes
+
+- [`406c090b32074`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/406c090b32074) -
+  Behind `platform-dst-top-layer`: `user-event` presses inside a modal no longer throw in jsdom
+  tests.
+- Updated dependencies
+
 ## 17.3.4
 
 ### Patch Changes

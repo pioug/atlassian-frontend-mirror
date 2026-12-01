@@ -167,6 +167,9 @@
 			"path": "../../../design-system/select/afm-products/tsconfig.json"
 		},
 		{
+			"path": "../../../design-system/skeleton/afm-products/tsconfig.json"
+		},
+		{
 			"path": "../../smart-card/afm-products/tsconfig.json"
 		},
 		{

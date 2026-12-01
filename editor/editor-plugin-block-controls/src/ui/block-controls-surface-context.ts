@@ -10,12 +10,7 @@ import type { ActiveNode } from '../blockControlsPluginType';
 
 export const getBlockControlsSurfaceControlSide = (
 	context: BlockControlUIContext | undefined,
-	reliableAnchorEnabled: boolean,
-): 'left' | undefined =>
-	context?.targetNode.type.name === 'layoutColumn' ||
-	(Boolean(context) && reliableAnchorEnabled && context?.targetNode.parentType !== 'doc')
-		? undefined
-		: 'left';
+): 'left' | undefined => (context?.targetNode.type.name === 'layoutColumn' ? undefined : 'left');
 
 const getNodeContext = (state: EditorState, pos: number): BlockControlUIContextNode | undefined => {
 	const node = state.doc.nodeAt(pos);

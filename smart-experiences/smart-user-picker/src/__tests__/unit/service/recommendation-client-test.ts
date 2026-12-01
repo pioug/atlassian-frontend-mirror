@@ -1,6 +1,9 @@
 import fetchMock from 'fetch-mock/cjs/client';
 import { type IntlShape } from 'react-intl';
 
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+
 import getUserRecommendations from '../../../service/recommendation-client';
 import { type RecommendationRequest } from '../../../types';
 
@@ -147,6 +150,78 @@ describe('default-value-hydration-client', () => {
 				userType: 'DEFAULT',
 			}),
 		]);
+	});
+
+	it.each([
+		['enabled', mockExpEnabled, true],
+		['disabled', mockExpDisabled, false],
+	] as const)(
+		'serializes agent options when the experiment is %s',
+		async (_, setExperiment, enabled) => {
+			setExperiment('platform_user_picker_agent_recommendations');
+			let requestBody: Record<string, unknown> = {};
+			fetchMock.post(
+				{
+					functionMatcher: (url: string, options: RequestInit) => {
+						requestBody = JSON.parse(String(options.body));
+						return url === URS_URL;
+					},
+				},
+				exampleResponse,
+			);
+
+			await getUserRecommendations(
+				{
+					...exampleRequest,
+					context: { ...mockBitbucketContext, productKey: 'jira' },
+					query: '',
+					includeAgents: true,
+					agentFilter: { checkRunnableBy: true },
+					minimumAgents: 70,
+				},
+				intl,
+			);
+
+			if (enabled) {
+				expect(requestBody).toEqual(
+					expect.objectContaining({
+						includeAgents: true,
+						agentFilter: { checkRunnableBy: true },
+						minimumAgents: 50,
+					}),
+				);
+			} else {
+				expect(requestBody).not.toHaveProperty('includeAgents');
+				expect(requestBody).not.toHaveProperty('agentFilter');
+				expect(requestBody).not.toHaveProperty('minimumAgents');
+			}
+		},
+	);
+	it('omits minimumAgents for a typed query', async () => {
+		mockExpEnabled('platform_user_picker_agent_recommendations');
+		let requestBody: Record<string, unknown> = {};
+		fetchMock.post(
+			{
+				functionMatcher: (url: string, options: RequestInit) => {
+					requestBody = JSON.parse(String(options.body));
+					return url === URS_URL;
+				},
+			},
+			exampleResponse,
+		);
+
+		await getUserRecommendations(
+			{
+				...exampleRequest,
+				context: { ...mockBitbucketContext, productKey: 'jira' },
+				includeAgents: true,
+				minimumAgents: 3,
+			},
+			intl,
+		);
+
+		expect(requestBody).toHaveProperty('includeAgents', true);
+		expect(requestBody).not.toHaveProperty('minimumAgents');
 	});
 });
 

@@ -100,7 +100,6 @@ function PopupSelectTopLayerInner<
 		testId,
 		isOpen: isOpenProp,
 		defaultIsOpen,
-		spacing: _spacing,
 		options = [],
 		isSearchable = true,
 		components: consumerComponents,

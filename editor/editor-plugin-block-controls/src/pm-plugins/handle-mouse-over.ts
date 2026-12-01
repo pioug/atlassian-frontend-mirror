@@ -5,8 +5,6 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
-import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import {
@@ -66,21 +64,8 @@ const getDefaultNodeSelector = memoizeOne(() => {
 	);
 });
 
-/**
- * `panel_c1` is the nestable panel variant and renders the same DOM as `panel`, so it must
- * suppress block controls on its first child too. No-exposure check as this runs on every
- * mouseover.
- */
-const isPanelNodeTypeName = (nodeTypeName: string | null | undefined): boolean => {
-	if (nodeTypeName === 'panel') {
-		return true;
-	}
-
-	return (
-		nodeTypeName === 'panel_c1' &&
-		expValEqualsNoExposure('platform_editor_controls_reliable_anchor', 'isEnabled', true)
-	);
-};
+const isPanelNodeTypeName = (nodeTypeName: string | null | undefined): boolean =>
+	nodeTypeName === 'panel';
 
 // Block marks (e.g. font-size) wrap paragraphs in an extra div, making parentRootElement
 // the mark wrapper instead of the panel content container. When that happens, recalculate
@@ -185,9 +170,7 @@ export const handleMouseOver = (
 	// Ignored via go/ees005
 	// eslint-disable-next-line @atlaskit/editor/no-as-casting
 	const target = event.target as HTMLElement;
-	const isNativeAnchorSupported =
-		expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-		isExperimentEnabled('platform_editor_block_control_migration');
+	const isNativeAnchorSupported = isExperimentEnabled('platform_editor_block_control_migration');
 
 	if (target?.classList?.contains('ProseMirror')) {
 		return false;
@@ -199,7 +182,7 @@ export const handleMouseOver = (
 
 	// Fallback for table nodes in view mode: the table-anchor-names plugin sets data-node-anchor on
 	// the first <tr> element.
-	// - When platform_editor_native_anchor_with_dnd is disabled, the primary closest() uses
+	// - When native anchors are not active, the primary closest() uses
 	//   [data-drag-handler-anchor-name] and misses table rows. Try data-node-anchor via closest().
 	// - For wide/max breakout tables, hovering in the left/right margin area of the full-viewport-
 	//   width breakout wrapper (ak-editor-breakout-mark) sets event.target to the wrapper div, which
@@ -286,10 +269,7 @@ export const handleMouseOver = (
 		rootElement = redirectParagraphToWrappedMedia(rootElement, isNativeAnchorSupported);
 
 		let anchorName;
-		if (
-			expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-			isExperimentEnabled('platform_editor_block_control_migration')
-		) {
+		if (isExperimentEnabled('platform_editor_block_control_migration')) {
 			anchorName = rootElement.getAttribute(getAnchorAttrName());
 
 			// don't show handles if we can't find an anchor

@@ -18,7 +18,6 @@ const styles = cssMap({
 		display: 'flex',
 		position: 'static',
 		flexDirection: 'column',
-		overflow: 'auto',
 		rowGap: token('space.025'),
 		paddingInline: token('space.075'),
 		paddingBlockStart: token('space.075'),

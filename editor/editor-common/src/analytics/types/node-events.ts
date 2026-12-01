@@ -1,3 +1,4 @@
+import type { BodiedRuleAlignment } from '@atlaskit/adf-schema/bodied-rule';
 import type { PanelType } from '@atlaskit/adf-schema/panel';
 
 import type { ACTION, ACTION_SUBJECT, ACTION_SUBJECT_ID, INPUT_METHOD } from './enums';
@@ -222,25 +223,44 @@ type DeletedExpandAEP = TrackAEP<
 	undefined
 >;
 
+type ConvertedDividerAEP = TrackAEP<
+	ACTION.CONVERTED,
+	ACTION_SUBJECT.DIVIDER,
+	undefined,
+	{
+		from: ACTION_SUBJECT.DIVIDER;
+		inputMethod: INPUT_METHOD.FLOATING_TB;
+		to: ACTION_SUBJECT.BODIED_RULE;
+	},
+	undefined
+>;
+
 type UpdatedDividerAEP = TrackAEP<
 	ACTION.UPDATED,
 	ACTION_SUBJECT.DIVIDER,
 	undefined,
-	| {
-			inputMethod: INPUT_METHOD.FLOATING_TB;
-			previousStyle: 'solid' | 'dashed' | 'dotted' | 'sketch' | 'fade';
-			style: 'solid' | 'dashed' | 'dotted' | 'sketch' | 'fade';
-	  }
-	| {
-			inputMethod: INPUT_METHOD.FLOATING_TB;
-			previousWeight: number;
-			weight: number;
-	  }
-	| {
-			color: string | null;
-			inputMethod: INPUT_METHOD.FLOATING_TB;
-			previousColor: string | null;
-	  },
+	{ nodeType: ACTION_SUBJECT.DIVIDER | ACTION_SUBJECT.BODIED_RULE } & (
+		| {
+				inputMethod: INPUT_METHOD.FLOATING_TB;
+				previousStyle: 'solid' | 'dashed' | 'dotted' | 'sketch' | 'fade';
+				style: 'solid' | 'dashed' | 'dotted' | 'sketch' | 'fade';
+		  }
+		| {
+				inputMethod: INPUT_METHOD.FLOATING_TB;
+				previousWeight: number;
+				weight: number;
+		  }
+		| {
+				color: string | null;
+				inputMethod: INPUT_METHOD.FLOATING_TB;
+				previousColor: string | null;
+		  }
+		| {
+				alignment: BodiedRuleAlignment;
+				inputMethod: INPUT_METHOD.FLOATING_TB;
+				previousAlignment: BodiedRuleAlignment;
+		  }
+	),
 	undefined
 >;
 
@@ -275,6 +295,7 @@ export type NodeEventPayload =
 	| ResizedLayoutColumnAEP
 	| DeletedExpandAEP
 	| UpdatedDividerAEP
+	| ConvertedDividerAEP
 	| NodeDeletedAEP
 	| ChangeSmartLinkAEP
 	| ChangeNativeEmbedAEP

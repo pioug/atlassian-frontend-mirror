@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/ads-mcp",
-	"version": "2.1.3",
+	"version": "2.1.6",
 	"description": "The official Atlassian Design System MCP server to develop apps and user interfaces matching the Atlassian style.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -13,7 +13,7 @@
 	},
 	"repository": "https://bitbucket.org/atlassian/atlassian-frontend-mirror",
 	"scripts": {
-		"ak-postbuild": "afm workspace @atlassian/structured-docs build",
+		"ak-postbuild": "afm workspace @af/ads-ai-tooling build:artifacts mcp",
 		"prepare": "afm run ak-postbuild"
 	},
 	"bin": "index.js",

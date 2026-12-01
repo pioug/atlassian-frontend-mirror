@@ -1,5 +1,25 @@
 # @atlassian/smart-user-picker
 
+## 12.19.0
+
+### Minor Changes
+
+- [`2ed346f73d4c5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2ed346f73d4c5) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+## 12.18.0
+
+### Minor Changes
+
+- [`157979f554568`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/157979f554568) -
+  Add agent recommendation support to shared user pickers behind
+  platform_user_picker_agent_recommendations. Share agent request fields across both URS clients and
+  allow React 19 consumers of smart-common.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 12.17.0
 
 ### Minor Changes

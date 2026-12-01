@@ -1,0 +1,131 @@
+import { expect, test } from '@af/integration-testing';
+
+type MotionRecord = {
+	usesTransform: boolean;
+	name: string;
+	duration: number | string;
+	easing: string;
+	width: number;
+	inert: boolean;
+	track: string;
+};
+
+type MotionWindow = typeof window & { chatMotions: MotionRecord[] };
+
+for (const width of [1440, 600]) {
+	for (const direction of ['ltr', 'rtl']) {
+		test(`chat slides in and out at ${width}px in ${direction}`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.emulateMedia({ reducedMotion: 'no-preference' });
+			await page.visitExample<typeof import('../../../examples/page-layout-caller-owned-panel')>(
+				'design-system',
+				'navigation-system',
+				'page-layout-caller-owned-panel',
+				{ featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel' },
+			);
+			await page.getByRole('button', { name: 'Close preview', exact: true }).click();
+			await page.evaluate((dir) => {
+				document.documentElement.dir = dir;
+				(window as MotionWindow).chatMotions = [];
+				document.onanimationstart = (event) => {
+					const element = event.target as HTMLElement;
+					if (element.dataset.testid !== 'caller-chat') {
+						return;
+					}
+					const animation = element
+						.getAnimations()
+						.find((candidate) => (candidate as CSSAnimation).animationName === event.animationName);
+					const timing = animation!.effect!.getTiming();
+					(window as MotionWindow).chatMotions.push({
+						name: event.animationName,
+						usesTransform: (animation!.effect as KeyframeEffect)
+							.getKeyframes()
+							.some((frame) => 'transform' in frame),
+						duration: Number(timing.duration),
+						easing: getComputedStyle(element).animationTimingFunction,
+						width: element.getBoundingClientRect().width,
+						inert: element.inert,
+						track: getComputedStyle(element.parentElement!)
+							.getPropertyValue('--n_chatTrack')
+							.trim(),
+					});
+				};
+			}, direction);
+			await page.getByRole('button', { name: 'Open chat', exact: true }).click();
+			const chat = page.getByTestId('caller-chat');
+			await expect
+				.poll(() => page.evaluate(() => (window as MotionWindow).chatMotions.length))
+				.toBe(1);
+			const entrance = await page.evaluate(() => (window as MotionWindow).chatMotions[0]);
+			expect(entrance).toMatchObject({
+				name:
+					width === 600
+						? `SlideIn100Percent${direction === 'rtl' ? 'Left' : 'Right'}`
+						: expect.any(String),
+				usesTransform: width === 600,
+				duration: 200,
+				easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+				inert: false,
+			});
+			await chat.evaluate(async (el) =>
+				Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+			);
+			await page.getByRole('slider', { name: 'Resize chat', exact: true }).press('Home');
+			await expect.poll(async () => (await chat.boundingBox())?.width).toBe(320);
+			await page.getByRole('button', { name: 'Close chat', exact: true }).click();
+			await expect(chat).toHaveCount(0);
+			const exit = await page.evaluate(() => (window as MotionWindow).chatMotions[1]);
+			expect(exit).toMatchObject({
+				name:
+					width === 600
+						? `SlideOut100Percent${direction === 'rtl' ? 'Left' : 'Right'}`
+						: expect.any(String),
+				usesTransform: width === 600,
+				duration: 200,
+				easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+				inert: true,
+				track: '0px',
+			});
+			expect(exit.width).toBeCloseTo(320, 2);
+		});
+	}
+}
+
+for (const mode of ['gate off', 'reduced motion']) {
+	test(`chat opens and closes without animation with ${mode}`, async ({ page }) => {
+		await page.emulateMedia({
+			reducedMotion: mode === 'reduced motion' ? 'reduce' : 'no-preference',
+		});
+		await page.visitExample<typeof import('../../../examples/page-layout-chat-panel')>(
+			'design-system',
+			'navigation-system',
+			'page-layout-chat-panel',
+			mode === 'gate off' ? undefined : { featureFlag: 'platform-dst-motion-uplift-panel' },
+		);
+		await page.getByRole('button', { name: 'Ask Rovo', exact: true }).click();
+		const chat = page.getByRole('region', { name: 'Chat panel', exact: true });
+		expect(await chat.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+		await page.getByRole('button', { name: 'Close chat panel', exact: true }).click();
+		await expect(chat).toHaveCount(0);
+	});
+}
+
+test('reopening chat during exit keeps one interactive panel', async ({ page }) => {
+	await page.visitExample<typeof import('../../../examples/page-layout-caller-owned-panel')>(
+		'design-system',
+		'navigation-system',
+		'page-layout-caller-owned-panel',
+		{ featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel' },
+	);
+	await page.getByRole('button', { name: 'Open chat', exact: true }).click();
+	const chat = page.getByTestId('caller-chat');
+	await chat.evaluate(async (el) =>
+		Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+	);
+	await page.getByRole('button', { name: 'Close chat', exact: true }).click();
+	await expect(chat).toHaveAttribute('inert', '');
+	await page.getByRole('button', { name: 'Open chat', exact: true }).click();
+	await expect(chat).toHaveCount(1);
+	await expect(chat).not.toHaveAttribute('inert', '');
+	await expect(page.getByRole('button', { name: 'Close chat', exact: true })).toBeVisible();
+});

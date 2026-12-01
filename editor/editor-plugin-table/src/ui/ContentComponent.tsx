@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 
 import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import { ACTION_SUBJECT, ACTION_SUBJECT_ID } from '@atlaskit/editor-common/analytics/types/enums';
@@ -12,12 +12,14 @@ import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSha
 import type { NamedPluginStatesFromInjectionAPI } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type tablePlugin from '../tablePlugin';
 import type { TablePlugin, TablePluginOptions } from '../tablePluginType';
 import type { TableSharedStateInternal } from '../types';
+import type { CellMenuTrigger } from './FloatingContextualButton';
 import FloatingContextualButton from './FloatingContextualButton';
 import FloatingContextualMenu from './FloatingContextualMenu';
 import FloatingDragMenu from './FloatingDragMenu';
@@ -88,7 +90,7 @@ const ContentComponentInternal = ({
 	isTableSelectorEnabled,
 	defaultGetEditorContainerWidth,
 	defaultGetEditorFeatureFlags,
-}: ContentComponentProps) => {
+}: ContentComponentProps & { editorView: EditorView }) => {
 	const editorAnalyticsAPI = api?.analytics?.actions;
 	const ariaNotifyPlugin = api?.accessibilityUtils?.actions.ariaNotify;
 
@@ -118,10 +120,43 @@ const ContentComponentInternal = ({
 	} = useSharedPluginStateWithSelector(api, ['table'], selector);
 
 	const { allowControls } = pluginConfig ?? {};
+	const renderCellMenu = useCallback(
+		(menuTrigger?: CellMenuTrigger) => (
+			<FloatingContextualMenu
+				menuTrigger={menuTrigger}
+				editorView={editorView}
+				mountPoint={popupsMountPoint}
+				boundariesElement={popupsBoundariesElement}
+				isOpen={Boolean(isContextualMenuOpen) && !isResizing}
+				pluginConfig={pluginConfig}
+				editorAnalyticsAPI={editorAnalyticsAPI}
+				getEditorContainerWidth={defaultGetEditorContainerWidth}
+				getEditorFeatureFlags={options?.getEditorFeatureFlags || defaultGetEditorFeatureFlags}
+				isCellMenuOpenByKeyboard={isCellMenuOpenByKeyboard}
+				isCommentEditor={options?.isCommentEditor}
+				api={api}
+				isDragMenuOpen={isDragMenuOpen}
+			/>
+		),
+		[
+			api,
+			defaultGetEditorContainerWidth,
+			defaultGetEditorFeatureFlags,
+			editorAnalyticsAPI,
+			editorView,
+			isCellMenuOpenByKeyboard,
+			isContextualMenuOpen,
+			isDragMenuOpen,
+			isResizing,
+			options?.getEditorFeatureFlags,
+			options?.isCommentEditor,
+			pluginConfig,
+			popupsBoundariesElement,
+			popupsMountPoint,
+		],
+	);
 
-	if (!editorView) {
-		return null;
-	}
+	const useNewMenu = fg('platform-dst-new-menu');
 
 	return (
 		<>
@@ -132,6 +167,7 @@ const ContentComponentInternal = ({
 				options.allowContextualMenu && (
 					<FloatingContextualButton
 						api={api}
+						renderMenu={useNewMenu ? renderCellMenu : undefined}
 						isNumberColumnEnabled={tableNode && tableNode.attrs.isNumberColumnEnabled}
 						editorView={editorView}
 						tableNode={tableNode}
@@ -168,22 +204,7 @@ const ContentComponentInternal = ({
 					isCommentEditor={options?.isCommentEditor}
 				/>
 			)}
-			{options?.allowContextualMenu && (
-				<FloatingContextualMenu
-					editorView={editorView}
-					mountPoint={popupsMountPoint}
-					boundariesElement={popupsBoundariesElement}
-					isOpen={Boolean(isContextualMenuOpen) && !isResizing}
-					pluginConfig={pluginConfig}
-					editorAnalyticsAPI={editorAnalyticsAPI}
-					getEditorContainerWidth={defaultGetEditorContainerWidth}
-					getEditorFeatureFlags={options?.getEditorFeatureFlags || defaultGetEditorFeatureFlags}
-					isCellMenuOpenByKeyboard={isCellMenuOpenByKeyboard}
-					isCommentEditor={options?.isCommentEditor}
-					api={api}
-					isDragMenuOpen={isDragMenuOpen}
-				/>
-			)}
+			{options?.allowContextualMenu && !useNewMenu && renderCellMenu()}
 			{expValEquals('platform_editor_table_menu_updates', 'isEnabled', true) ? (
 				<FloatingTableMenu
 					api={api}
@@ -283,18 +304,20 @@ export const ContentComponent = ({
 			fallbackComponent={null}
 		>
 			<GlobalStylesWrapper featureFlags={api?.featureFlags?.sharedState.currentState()} api={api} />
-			<ContentComponentInternal
-				api={api}
-				editorView={editorView}
-				dispatchAnalyticsEvent={dispatchAnalyticsEvent}
-				options={options}
-				popupsMountPoint={popupsMountPoint}
-				popupsBoundariesElement={popupsBoundariesElement}
-				popupsScrollableElement={popupsScrollableElement}
-				isTableSelectorEnabled={isTableSelectorEnabled}
-				defaultGetEditorContainerWidth={defaultGetEditorContainerWidth}
-				defaultGetEditorFeatureFlags={defaultGetEditorFeatureFlags}
-			/>
+			{editorView && (
+				<ContentComponentInternal
+					api={api}
+					editorView={editorView}
+					dispatchAnalyticsEvent={dispatchAnalyticsEvent}
+					options={options}
+					popupsMountPoint={popupsMountPoint}
+					popupsBoundariesElement={popupsBoundariesElement}
+					popupsScrollableElement={popupsScrollableElement}
+					isTableSelectorEnabled={isTableSelectorEnabled}
+					defaultGetEditorContainerWidth={defaultGetEditorContainerWidth}
+					defaultGetEditorFeatureFlags={defaultGetEditorFeatureFlags}
+				/>
+			)}
 		</ErrorBoundary>
 	);
 };

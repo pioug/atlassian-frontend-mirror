@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { jsx } from '@compiled/react';
 
@@ -24,6 +24,7 @@ import AppsIcon from '@atlaskit/icon/core/apps';
 import BoardIcon from '@atlaskit/icon/core/board';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
 import ClockIcon from '@atlaskit/icon/core/clock';
+import CommentIcon from '@atlaskit/icon/core/comment';
 import CrossIcon from '@atlaskit/icon/core/cross';
 import GrowDiagonalIcon from '@atlaskit/icon/core/grow-diagonal';
 import InboxIcon from '@atlaskit/icon/core/inbox';
@@ -35,10 +36,12 @@ import ShowMoreHorizontalIcon from '@atlaskit/icon/core/show-more-horizontal';
 import IconTile from '@atlaskit/icon/icon-tile';
 import Image from '@atlaskit/image';
 import { ConfluenceIcon } from '@atlaskit/logo/confluence-icon';
+import { RovoIcon } from '@atlaskit/logo/rovo/icon';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
-import { Banner } from '@atlaskit/navigation-system/layout/banner';
+import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
+import { ChatPanel } from '@atlaskit/navigation-system/layout/chat-panel';
 import { Main } from '@atlaskit/navigation-system/layout/main';
-import { Panel } from '@atlaskit/navigation-system/layout/panel';
+import { PanelLayout } from '@atlaskit/navigation-system/layout/panel-layout';
 import { PanelSplitter } from '@atlaskit/navigation-system/layout/panel-splitter';
 import { Root } from '@atlaskit/navigation-system/layout/root';
 import {
@@ -52,12 +55,11 @@ import {
 	TopNavMiddle,
 	TopNavStart,
 } from '@atlaskit/navigation-system/layout/top-nav';
+import { TopNavButton } from '@atlaskit/navigation-system/theming/top-nav-button';
 import { AppLogo, AppSwitcher } from '@atlaskit/navigation-system/top-nav-items';
-import { CreateButton } from '@atlaskit/navigation-system/top-nav-items/create-button';
-import { Help } from '@atlaskit/navigation-system/top-nav-items/help';
 import { Notifications } from '@atlaskit/navigation-system/top-nav-items/notifications';
 import { Profile } from '@atlaskit/navigation-system/top-nav-items/profile';
-import { Settings } from '@atlaskit/navigation-system/top-nav-items/settings';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -85,7 +87,9 @@ import Tag from '@atlaskit/tag/tag/simple';
 import { token } from '@atlaskit/tokens';
 
 import dstLogo from './images/dst.png';
+import { enableChatPanelLayout } from './utils/enable-chat-panel-layout';
 import { WithResponsiveViewport } from './utils/example-utils';
+import { MockConfluenceFloatingControls } from './utils/mock-confluence-floating-controls';
 import { MockSearch } from './utils/mock-search';
 
 const iconSpacingStyles = cssMap({
@@ -131,15 +135,11 @@ const panelStyles = cssMap({
 	},
 });
 
-const bannerStyles = cssMap({
-	root: {
-		backgroundColor: token('elevation.surface.sunken'),
-	},
-});
-
 const contentStyles = cssMap({
 	root: {
 		alignItems: 'center',
+		width: '100%',
+		minWidth: 0,
 	},
 	header: {
 		paddingInline: token('space.250'),
@@ -230,12 +230,37 @@ function SpaceNavigationHeader({
 }
 
 export default function ConfluenceMockExample(): JSX.Element {
+	enableChatPanelLayout();
+	const [isPanelOpen, setIsPanelOpen] = useState(false);
+	const [isCommentsOpen, setIsCommentsOpen] = useState(false);
+	const [isChatOpen, setIsChatOpen] = useState(false);
+	const isMotionEnabled = fg('platform-dst-motion-uplift-panel');
+	const askRovoRef = useRef<HTMLButtonElement>(null);
+	const wasChatOpen = useRef(false);
+	useEffect(() => {
+		if (wasChatOpen.current && !isChatOpen) {
+			askRovoRef.current?.focus({ preventScroll: true });
+		}
+		wasChatOpen.current = isChatOpen;
+	}, [isChatOpen]);
+	const openComments = () => {
+		setIsCommentsOpen(true);
+		setIsPanelOpen(true);
+	};
+	const closePanel = () => setIsPanelOpen(false);
+	const openDetails = () => {
+		setIsCommentsOpen(false);
+		setIsPanelOpen(true);
+	};
+	const closeChat = () => setIsChatOpen(false);
+	const [projectWidth, setProjectWidth] = useState(400);
+	const [commentsWidth, setCommentsWidth] = useState(360);
+	const panelWidth = isCommentsOpen ? commentsWidth : projectWidth;
 	const sideNavContentRef = useRef<HTMLDivElement>(null);
 
 	return (
 		<WithResponsiveViewport>
-			<Root testId="root">
-				<Banner xcss={bannerStyles.root}> </Banner>
+			<Root testId="root" defaultSideNavCollapsed>
 				<TopNav>
 					<TopNavStart
 						testId="top-nav-start"
@@ -252,10 +277,21 @@ export default function ConfluenceMockExample(): JSX.Element {
 					</TopNavStart>
 					<TopNavMiddle>
 						<MockSearch />
-						<CreateButton>Create</CreateButton>
 					</TopNavMiddle>
-					<TopNavEnd>
-						<Help label="Help" />
+					<TopNavEnd
+						persistentItems={
+							<TopNavButton
+								ref={askRovoRef}
+								testId="mock-nav-rovo"
+								iconBefore={() => <RovoIcon label="" size="xxsmall" />}
+								isSelected={isMotionEnabled ? undefined : isChatOpen}
+								isHidden={isMotionEnabled ? isChatOpen : undefined}
+								onClick={() => setIsChatOpen((value) => !value)}
+							>
+								Ask Rovo
+							</TopNavButton>
+						}
+					>
 						<Notifications
 							badge={() => (
 								<Badge max={9} appearance="dangerBold">
@@ -264,7 +300,6 @@ export default function ConfluenceMockExample(): JSX.Element {
 							)}
 							label="Notifications"
 						/>
-						<Settings label="Settings" />
 						<MenuListItem>
 							<DropdownMenu
 								shouldRenderToParent
@@ -323,169 +358,283 @@ export default function ConfluenceMockExample(): JSX.Element {
 					<PanelSplitter label="Resize side nav" testId="side-nav-panel-splitter" />
 				</SideNav>
 				<Main id="main-container">
-					<Stack xcss={contentStyles.root}>
-						<Inline xcss={contentStyles.header} space="space.200">
-							<Inline xcss={contentStyles.breadcrumbs}>
-								<Breadcrumbs>
-									<BreadcrumbsItem text="Design System" />
-									<BreadcrumbsItem text="Guides" />
-									<BreadcrumbsItem text="Getting started with Atlassian Design System" />
-								</Breadcrumbs>
+					<PanelLayout
+						testId="confluence-mock-panel"
+						isPanelOpen={isPanelOpen}
+						panelKey={isCommentsOpen ? 'comments' : 'project'}
+						panelWidth={panelWidth}
+						onPanelWidthChange={isCommentsOpen ? setCommentsWidth : setProjectWidth}
+						panelMinWidth={320}
+						panelMaxWidth={600}
+						panelLabel={isCommentsOpen ? 'Comments' : 'Project details'}
+						resizeLabel={isCommentsOpen ? 'Resize comments' : 'Resize project details'}
+						panel={
+							isCommentsOpen ? (
+								<Fragment>
+									<Inline xcss={panelStyles.header}>
+										<Heading as="h2" size="small">
+											Comments
+										</Heading>
+										<IconButton icon={CrossIcon} label="Close comments" onClick={closePanel} />
+									</Inline>
+									<Stack xcss={panelStyles.body} space="space.200">
+										<Heading as="h3" size="small">
+											Page comments
+										</Heading>
+										<Text>How should floating controls respond when a panel opens?</Text>
+										<Text>Share feedback with your team.</Text>
+										<Button onClick={openDetails}>Show project details</Button>
+									</Stack>
+								</Fragment>
+							) : (
+								<Fragment>
+									<Inline xcss={panelStyles.header}>
+										<Inline space="space.050" alignBlock="center">
+											<Flex xcss={iconSpacingStyles.space050}>
+												<ProjectIcon label="" color={token('color.icon.subtle')} />
+											</Flex>
+											<Text weight="bold" color="color.text.subtle">
+												Projects
+											</Text>
+										</Inline>
+										<Inline space="space.100">
+											<Inline space="space.050">
+												<IconButton
+													icon={LinkExternalIcon}
+													label="Open project in new tab"
+													appearance="subtle"
+												/>
+												<IconButton
+													icon={GrowDiagonalIcon}
+													label="Expand project"
+													appearance="subtle"
+												/>
+											</Inline>
+											<IconButton
+												icon={(iconProps) => <CrossIcon {...iconProps} size="small" />}
+												label="Close project"
+												onClick={closePanel}
+											/>
+										</Inline>
+									</Inline>
+									<Stack xcss={panelStyles.body} space="space.250">
+										<Inline space="space.150">
+											<IconTile icon={PremiumIcon} label="" appearance="orange" size="medium" />
+											<Heading size="medium" as="div">
+												Automated Meeting Notes MVP with Loom {'<>'} Confluence
+											</Heading>
+										</Inline>
+										<Stack space="space.100">
+											<div css={panelStyles.metadataItem}>
+												<Text color="color.text.subtle" weight="medium">
+													Status
+												</Text>
+												<Lozenge appearance="success" isBold>
+													On track
+												</Lozenge>
+											</div>
+											<div css={panelStyles.metadataItem}>
+												<Text color="color.text.subtle" weight="medium">
+													Progress
+												</Text>
+												<div>
+													<Text color="color.text.subtle">
+														269/500 <Text color="color.text.subtlest">(60%)</Text>
+													</Text>
+												</div>
+											</div>
+											<div css={panelStyles.metadataItem}>
+												<Text color="color.text.subtle" weight="medium">
+													Owner
+												</Text>
+												<Inline alignBlock="center" space="space.050">
+													<Avatar size="small" />
+													<Text>Someone</Text>
+												</Inline>
+											</div>
+											<div css={panelStyles.metadataItem}>
+												<Text color="color.text.subtle" weight="medium">
+													Topics
+												</Text>
+												<Inline shouldWrap>
+													<Tag text="dashboard" color="blue" />
+													<Tag text="all-teams" color="orange" />
+												</Inline>
+												<IconButton
+													icon={(iconProps) => <AddIcon {...iconProps} size="small" />}
+													label="Add topic"
+													spacing="compact"
+												/>
+											</div>
+											<Inline xcss={panelStyles.metadataItem}>
+												<div css={panelStyles.metadataShowMoreText}>
+													<Text color="color.text.subtle" weight="medium">
+														Show 5 more fields
+													</Text>
+												</div>
+												<IconButton
+													icon={(iconProps) => <ChevronRightIcon {...iconProps} size="small" />}
+													label="Show more fields"
+													spacing="compact"
+												/>
+											</Inline>
+										</Stack>
+										<Tabs id="panel-tabs">
+											<TabList>
+												<Tab>About</Tab>
+												<Tab>Updates</Tab>
+												<Tab>More</Tab>
+											</TabList>
+											<TabPanel>
+												<Stack xcss={panelStyles.tabPanel} space="space.250">
+													<Stack space="space.100">
+														<Text weight="bold">What are we doing?</Text>
+														<Text>
+															Lorem, ipsum dolor sit amet consectetur adipisicing elit. Cupiditate
+															asperiores omnis doloribus dolorem aperiam consectetur, ipsa corrupti
+															voluptatem praesentium. Perferendis, atque velit voluptatum totam
+															voluptatibus saepe impedit provident minima vel.
+														</Text>
+														<Text>
+															Lorem ipsum dolor sit amet consectetur, adipisicing elit. Doloremque
+															qui provident officiis, veritatis voluptatem et sint eos temporibus
+															distinctio deleniti corrupti vel aliquam at quaerat ipsam
+															reprehenderit recusandae accusantium esse.
+														</Text>
+													</Stack>
+													<Stack space="space.100">
+														<Text weight="bold">Why are we doing it?</Text>
+														<Text>
+															Lorem, ipsum dolor sit amet consectetur adipisicing elit. Hic
+															excepturi sunt laboriosam beatae possimus, velit magnam officiis dicta
+															enim. Maxime tenetur dicta iste tempore expedita ad cum aliquid eos
+															reiciendis!
+														</Text>
+														<Text>
+															Lorem ipsum dolor sit amet consectetur adipisicing elit. Quia tempore
+															quasi magnam recusandae ab eos numquam consequatur dicta error in fuga
+															minima, nemo beatae sapiente voluptatem reprehenderit, cum nesciunt
+															ratione!
+														</Text>
+													</Stack>
+												</Stack>
+											</TabPanel>
+										</Tabs>
+									</Stack>
+								</Fragment>
+							)
+						}
+					>
+						<Stack xcss={contentStyles.root}>
+							<Inline xcss={contentStyles.header} space="space.200">
+								<Inline xcss={contentStyles.breadcrumbs}>
+									<Breadcrumbs>
+										<BreadcrumbsItem text="Design System" />
+										<BreadcrumbsItem text="Guides" />
+										<BreadcrumbsItem text="Panel motion" />
+									</Breadcrumbs>
+								</Inline>
+								<Inline space="space.100">
+									<Button onClick={openDetails}>Open project</Button>
+									<IconButton
+										icon={CommentIcon}
+										label="Open page comments"
+										onClick={openComments}
+									/>
+									<Button iconBefore={LockUnlockedIcon}>Share</Button>
+									<IconButton
+										icon={ShowMoreHorizontalIcon}
+										label="More page actions"
+										appearance="subtle"
+									/>
+								</Inline>
 							</Inline>
-							<Inline space="space.100">
-								<Button iconBefore={LockUnlockedIcon}>Share</Button>
-								<IconButton icon={ShowMoreHorizontalIcon} label="" appearance="subtle" />
-							</Inline>
-						</Inline>
-						<Stack xcss={contentStyles.body} space="space.300">
-							<Heading as="h1" size="xlarge">
-								Getting Started with Atlassian Design System
-							</Heading>
-							<Stack space="space.150">
+							<Stack xcss={contentStyles.body} space="space.300">
+								<Heading as="h1" size="xlarge">
+									Panel motion: current state and H1 definition of done
+								</Heading>
+								<Inline space="space.100" alignBlock="center">
+									<Avatar size="small" name="Imani Okafor" />
+									<Text color="color.text.subtle">
+										Imani Okafor · Updated 2 hours ago · 4 min read
+									</Text>
+								</Inline>
 								<Text as="p">
-									The Atlassian Design System provides a complete set of UI components, patterns,
-									and guidelines for creating consistent and beautiful user experiences across
-									Atlassian apps.
+									<strong>Purpose:</strong> Bring panel motion conversations into one place. This is
+									a discussion draft, not an agreed release plan.
+								</Text>
+								<Heading as="h2" size="large">
+									What are we trying to decide?
+								</Heading>
+								<Text as="p">
+									Which panel transitions need motion, and how floating controls and the Rovo
+									launcher move alongside them as panels open and close.
+								</Text>
+								<Heading as="h2" size="large">
+									Where we are now
+								</Heading>
+								<Text as="p">
+									<strong>In testing:</strong> Panel motion is behind a feature flag and being
+									tested internally.
 								</Text>
 								<Text as="p">
-									Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi labore corporis
-									possimus! Magnam perferendis minus in aliquam facilis enim quaerat. Deleniti
-									dolore magni alias soluta? Molestias aliquam optio modi aliquid!
+									<strong>Layout constraint:</strong> The panel animates in and out while the page
+									content snaps to its new width.
 								</Text>
 								<Text as="p">
-									Lorem ipsum dolor, sit amet consectetur adipisicing elit. Sint quos velit veniam
-									dolore ad aperiam illo odit quisquam ducimus, autem perferendis. Officiis
-									molestias quibusdam inventore voluptatibus id autem labore quia.
+									<strong>Floating controls:</strong> The toolbar and Rovo launcher stay aligned
+									with the panel. A control fades where it was activated when opening its own panel.
+								</Text>
+								<Heading as="h2" size="large">
+									Questions for feedback
+								</Heading>
+								<Text as="p">Does the page-width change feel coordinated with the panel?</Text>
+								<Text as="p">Do the entrance and exit feel responsive?</Text>
+								<Text as="p">Do floating controls stay connected to the panel?</Text>
+								<Heading as="h2" size="large">
+									Proposed release bar
+								</Heading>
+								<Text as="p">
+									Review motion across supported layouts, with reduced motion, keyboard navigation,
+									and representative viewport sizes.
 								</Text>
 							</Stack>
 						</Stack>
-					</Stack>
+					</PanelLayout>
+					<MockConfluenceFloatingControls
+						panelWidth={panelWidth}
+						isPanelOpen={isPanelOpen}
+						isChatOpen={isChatOpen}
+						isCommentsOpen={isCommentsOpen && isPanelOpen}
+						onComments={openComments}
+						onRovo={() => setIsChatOpen(true)}
+					/>
 				</Main>
-				<Panel>
-					<Inline xcss={panelStyles.header}>
-						<Inline space="space.050" alignBlock="center">
-							<Flex xcss={iconSpacingStyles.space050}>
-								<ProjectIcon label="" color={token('color.icon.subtle')} />
-							</Flex>
-							<Text weight="bold" color="color.text.subtle">
-								Projects
-							</Text>
-						</Inline>
-						<Inline space="space.100">
-							<Inline space="space.050">
-								<IconButton icon={LinkExternalIcon} label="" appearance="subtle" />
-								<IconButton icon={GrowDiagonalIcon} label="" appearance="subtle" />
+				<ExitingPersistence>
+					{isChatOpen && (
+						<ChatPanel
+							label="Rovo"
+							defaultWidth={400}
+							onClose={closeChat}
+							testId="confluence-mock-chat"
+						>
+							<Inline xcss={panelStyles.header}>
+								<Heading as="h2" size="small">
+									Rovo
+								</Heading>
+								<IconButton icon={CrossIcon} label="Close Rovo" onClick={closeChat} />
 							</Inline>
-							<IconButton
-								icon={(iconProps) => <CrossIcon {...iconProps} size="small" />}
-								label=""
-							/>
-						</Inline>
-					</Inline>
-					<Stack xcss={panelStyles.body} space="space.250">
-						<Inline space="space.150">
-							<IconTile icon={PremiumIcon} label="" appearance="orange" size="medium" />
-							<Heading size="medium" as="div">
-								Automated Meeting Notes MVP with Loom {'<>'} Confluence
-							</Heading>
-						</Inline>
-						<Stack space="space.100">
-							<div css={panelStyles.metadataItem}>
-								<Text color="color.text.subtle" weight="medium">
-									Status
-								</Text>
-								<Lozenge appearance="success" isBold>
-									On track
-								</Lozenge>
-							</div>
-							<div css={panelStyles.metadataItem}>
-								<Text color="color.text.subtle" weight="medium">
-									Progress
-								</Text>
-								<div>
-									<Text color="color.text.subtle">
-										269/500 <Text color="color.text.subtlest">(60%)</Text>
-									</Text>
-								</div>
-							</div>
-							<div css={panelStyles.metadataItem}>
-								<Text color="color.text.subtle" weight="medium">
-									Owner
-								</Text>
-								<Inline alignBlock="center" space="space.050">
-									<Avatar size="small" />
-									<Text>Someone</Text>
-								</Inline>
-							</div>
-							<div css={panelStyles.metadataItem}>
-								<Text color="color.text.subtle" weight="medium">
-									Topics
-								</Text>
-								<Inline shouldWrap>
-									<Tag text="dashboard" color="blue" />
-									<Tag text="all-teams" color="orange" />
-								</Inline>
-								<IconButton
-									icon={(iconProps) => <AddIcon {...iconProps} size="small" />}
-									label=""
-									spacing="compact"
-								/>
-							</div>
-							<Inline xcss={panelStyles.metadataItem}>
-								<div css={panelStyles.metadataShowMoreText}>
-									<Text color="color.text.subtle" weight="medium">
-										Show 5 more fields
-									</Text>
-								</div>
-								<IconButton
-									icon={(iconProps) => <ChevronRightIcon {...iconProps} size="small" />}
-									label=""
-									spacing="compact"
-								/>
-							</Inline>
-						</Stack>
-						<Tabs id="panel-tabs">
-							<TabList>
-								<Tab>About</Tab>
-								<Tab>Updates</Tab>
-								<Tab>More</Tab>
-							</TabList>
-							<TabPanel>
-								<Stack xcss={panelStyles.tabPanel} space="space.250">
-									<Stack space="space.100">
-										<Text weight="bold">What are we doing?</Text>
-										<Text>
-											Lorem, ipsum dolor sit amet consectetur adipisicing elit. Cupiditate
-											asperiores omnis doloribus dolorem aperiam consectetur, ipsa corrupti
-											voluptatem praesentium. Perferendis, atque velit voluptatum totam voluptatibus
-											saepe impedit provident minima vel.
-										</Text>
-										<Text>
-											Lorem ipsum dolor sit amet consectetur, adipisicing elit. Doloremque qui
-											provident officiis, veritatis voluptatem et sint eos temporibus distinctio
-											deleniti corrupti vel aliquam at quaerat ipsam reprehenderit recusandae
-											accusantium esse.
-										</Text>
-									</Stack>
-									<Stack space="space.100">
-										<Text weight="bold">Why are we doing it?</Text>
-										<Text>
-											Lorem, ipsum dolor sit amet consectetur adipisicing elit. Hic excepturi sunt
-											laboriosam beatae possimus, velit magnam officiis dicta enim. Maxime tenetur
-											dicta iste tempore expedita ad cum aliquid eos reiciendis!
-										</Text>
-										<Text>
-											Lorem ipsum dolor sit amet consectetur adipisicing elit. Quia tempore quasi
-											magnam recusandae ab eos numquam consequatur dicta error in fuga minima, nemo
-											beatae sapiente voluptatem reprehenderit, cum nesciunt ratione!
-										</Text>
-									</Stack>
-								</Stack>
-							</TabPanel>
-						</Tabs>
-					</Stack>
-					<PanelSplitter label="Resize panel" />
-				</Panel>
+							<Stack xcss={panelStyles.body} space="space.300">
+								<Heading as="h3" size="large">
+									How can I help?
+								</Heading>
+								<Text>Ask a question about this page or explore related work.</Text>
+								<Button onClick={closeChat}>Back to page</Button>
+							</Stack>
+							<PanelSplitter label="Resize Rovo" testId="confluence-mock-chat-splitter" />
+						</ChatPanel>
+					)}
+				</ExitingPersistence>
 			</Root>
 		</WithResponsiveViewport>
 	);

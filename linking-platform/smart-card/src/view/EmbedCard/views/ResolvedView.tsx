@@ -23,7 +23,9 @@ import useEmbedRovoActionsFooterExperiment from '../../../state/hooks/use-embed-
 import useRovoConfig from '../../../state/hooks/use-rovo-config';
 import { getPreviewUrlWithEmbedContext } from '../../../utils/get-preview-url-with-theme';
 import { isProfileType } from '../../../utils/is-profile-type';
+import { isRemixExperimentEnabled } from '../../../utils/is-remix-action-enabled';
 import { renderNothingOnLoadError, withSuspense } from '../../../utils/lazy-component';
+import { useRemixActionExposure } from '../../../utils/use-remix-action-exposure';
 import type { InternalCardActionOptions as CardActionOptions } from '../../Card/types';
 import { getRovoPostAuthPromptKeys } from '../../common/rovo-post-auth-prompts';
 import { ExpandedFrame } from '../components/ExpandedFrame';
@@ -101,7 +103,7 @@ const EmbedFrameWithRovoFooter = ({
 				: undefined,
 		[actionOptions, details, isEmbedRovoActionsFooterEnabled, product, rovoOptions],
 	);
-	const remixActionData = React.useMemo(
+	const eligibleRemixAction = React.useMemo(
 		() =>
 			details && fg('platform_sl_3p_auth_visualize_killswitch')
 				? extractRemixAction({
@@ -115,6 +117,9 @@ const EmbedFrameWithRovoFooter = ({
 				: undefined,
 		[details, link, remix, actionOptions, id],
 	);
+	useRemixActionExposure(Boolean(eligibleRemixAction));
+	const remixActionData =
+		eligibleRemixAction && isRemixExperimentEnabled() ? eligibleRemixAction : undefined;
 	const prompts = React.useMemo(() => {
 		if (!isEmbedRovoActionsFooterEnabled) {
 			return [];

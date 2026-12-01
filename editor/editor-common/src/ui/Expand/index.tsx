@@ -36,11 +36,6 @@ export const messages: {
 		description: string;
 		id: string;
 	};
-	expandBodyAriaLabelOriginal: {
-		defaultMessage: string;
-		description: string;
-		id: string;
-	};
 	expandBodyAriaLabelUntitled: {
 		defaultMessage: string;
 		description: string;
@@ -105,12 +100,6 @@ export const messages: {
 		id: 'fabric.editor.expandAriaLabel',
 		defaultMessage: 'Give this expand a title',
 		description: 'aria label for an expand node title input field',
-	},
-	// Clean up with platform_editor_expand_content_a11y_2.
-	expandBodyAriaLabelOriginal: {
-		id: 'fabric.editor.expandBodyAriaLabel',
-		defaultMessage: 'Expand body content',
-		description: 'Aria label for the body content of an expand node',
 	},
 	expandBodyAriaLabel: {
 		id: 'editor-common.Expand.expandBodyAriaLabel',

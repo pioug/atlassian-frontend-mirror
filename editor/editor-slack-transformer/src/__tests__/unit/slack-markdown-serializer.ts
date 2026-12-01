@@ -733,10 +733,6 @@ describe('SlackTransformer: serializer', () => {
 			expect(markdownSerializer.serialize(doc(p('foo\nbar'))(defaultSchema))).toEqual('foo\nbar');
 		});
 
-		it('should serialize new line - 2', () => {
-			expect(markdownSerializer.serialize(doc(p('foo\nbar'))(defaultSchema))).toEqual('foo\nbar');
-		});
-
 		it('should serialize new line - 3', () => {
 			expect(
 				markdownSerializer.serialize(

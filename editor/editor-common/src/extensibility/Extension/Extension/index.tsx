@@ -129,8 +129,7 @@ function ExtensionWithPluginState(props: ExtensionWithPluginStateProps) {
 		extensionNode.type.name === 'extension' &&
 		extensionNode.attrs?.extensionType === 'com.atlassian.confluence.migration' &&
 		extensionNode.attrs?.extensionKey === 'legacy-content';
-	const showLegacyContentHeader =
-		fg('platform_editor_legacy_content_macro_visual_update') && isLegacyContentMacroExtension(node);
+	const showLegacyContentHeader = isLegacyContentMacroExtension(node);
 
 	const hasBody = ['bodiedExtension', 'multiBodiedExtension'].includes(node.type.name);
 

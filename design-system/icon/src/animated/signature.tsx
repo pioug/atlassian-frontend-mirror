@@ -14,7 +14,7 @@ import type { AnimatedIconProps, AnimatedIconRef } from '../types';
 
 // Strokes will undraw from 0-700ms (shade), then snap to the opposite end and hold until 800ms.
 // Strokes will redraw from 800-1400ms.
-const TIMELINE = [
+const MOTION = [
 	{ phase: 'shade', durationMs: 700 },
 	{ phase: 'hold', durationMs: 100 },
 	{ phase: 'redraw', durationMs: 600 },
@@ -211,7 +211,7 @@ const getGlyph = (maskId: string): string => `
 const SignatureAnimatedIcon: ForwardRefExoticComponent<
 	AnimatedIconProps & RefAttributes<AnimatedIconRef>
 > = forwardRef<AnimatedIconRef, AnimatedIconProps>(function SignatureAnimatedIcon(props, ref) {
-	const [phase] = useAnimatedIconPlayback(ref, TIMELINE);
+	const [phase] = useAnimatedIconPlayback(ref, MOTION);
 	const maskId = useSvgMaskId('signature-mask');
 	const glyph = useMemo(() => getGlyph(maskId), [maskId]);
 

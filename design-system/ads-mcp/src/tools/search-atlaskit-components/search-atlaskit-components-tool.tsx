@@ -4,9 +4,9 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import Fuse from 'fuse.js';
 import { type z } from 'zod';
 
+import { atlaskitComponents } from '../../generated/structured-content/atlaskit-components';
 import { cleanQuery, mergeMultiTermFuseResults } from '../../helpers';
 import type { ComponentMcpPayload } from '../get-all-components/types';
-import { atlaskitComponents } from '../get-atlaskit-components/atlaskit-components.codegen';
 import type { searchAtlaskitComponentsInputSchema } from './search-atlaskit-components-input-schema';
 
 const buildComponentResult = (result: ComponentMcpPayload) => {

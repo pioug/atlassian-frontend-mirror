@@ -15,6 +15,8 @@ export type ColorPaletteArrowKeyNavigationOptions = {
 	children?: React.ReactNode;
 	isOpenedByKeyboard: boolean;
 	isPopupPositioned: boolean;
+	/** Listen inside the palette portal behind platform-dst-new-menu. */
+	listenOnPalette?: boolean;
 	selectedColumnIndex: number;
 	selectedRowIndex: number;
 	type: ArrowKeyNavigationType.COLOR;

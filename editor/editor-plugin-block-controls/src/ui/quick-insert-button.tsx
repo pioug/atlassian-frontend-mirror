@@ -45,8 +45,6 @@ import {
 } from '../pm-plugins/utils/drag-handle-positions';
 import { getLeftPositionForRootElement } from '../pm-plugins/utils/widget-positions';
 import {
-	ACTIVE_QUICK_INSERT_ATTR,
-	ACTIVE_QUICK_INSERT_FALLBACK_ANCHOR_NAME,
 	QUICK_INSERT_DIMENSIONS,
 	QUICK_INSERT_HEIGHT,
 	QUICK_INSERT_LEFT_OFFSET,
@@ -195,10 +193,6 @@ const getQuickInsertAnchorReference = ({
 	edge: 'start' | 'end';
 	safeAnchorName: string;
 }): string => {
-	if (expValEquals('platform_editor_controls_reliable_anchor', 'isEnabled', true)) {
-		return `anchor(${safeAnchorName} ${edge}, anchor(${ACTIVE_QUICK_INSERT_FALLBACK_ANCHOR_NAME} ${edge}))`;
-	}
-
 	return `anchor(${safeAnchorName} ${edge})`;
 };
 
@@ -247,15 +241,6 @@ export const TypeAheadControl = ({
 			`[${getAnchorAttrName()}="${safeAnchorName}"]`,
 		);
 
-		// Defence-in-depth guard: the node decoration sets data-active-quick-insert on the
-		// active root node. Check for it directly — cheap DOM attribute read, no reflow.
-		if (
-			expValEquals('platform_editor_controls_reliable_anchor', 'isEnabled', true) &&
-			!dom?.hasAttribute(ACTIVE_QUICK_INSERT_ATTR)
-		) {
-			return { display: 'none' };
-		}
-
 		const hasResizer = rootNodeType === 'table' || rootNodeType === 'mediaSingle';
 		const isExtension =
 			rootNodeType === 'extension' ||
@@ -287,13 +272,7 @@ export const TypeAheadControl = ({
 			edge: 'start',
 			safeAnchorName,
 		});
-		const bottom = getControlBottomCSSValue(
-			safeAnchorName || anchorName,
-			isSticky,
-			true,
-			false,
-			ACTIVE_QUICK_INSERT_FALLBACK_ANCHOR_NAME,
-		);
+		const bottom = getControlBottomCSSValue(safeAnchorName || anchorName, isSticky, true, false);
 
 		if (supportsAnchor) {
 			return {

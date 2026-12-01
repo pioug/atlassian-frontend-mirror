@@ -204,6 +204,19 @@ describe(`${packageName}/schema codeBlock node`, () => {
 				);
 				expect(doc.firstChild!.type.name).toEqual('paragraph');
 			});
+
+			it('should ignore monospace gutter divs nested inside a pre copied from the editor', () => {
+				const doc = fromHTML(
+					`<pre data-pm-slice="0 0 []" data-language="typescript" data-wrap="false"><div contenteditable="false"></div><div><div style="background-color: rgb(241, 242, 244); font-size: 0.875em;" contenteditable="false"><div class="code-block-gutter-pseudo-element" style="text-align: right; font-family: 'Atlassian Mono', monospace; white-space: pre-wrap;" data-label="1"></div></div><div><code data-language="typescript">const blah = () => {}</code></div></div><div contenteditable="false"></div></pre>`,
+					schema,
+				);
+
+				expect(doc.childCount).toBe(1);
+				expect(doc.firstChild!.type.name).toEqual('codeBlock');
+				expect(doc.firstChild!.attrs.language).toEqual('typescript');
+				expect(doc.firstChild!.attrs.wrap).toBe(false);
+				expect(doc.firstChild!.textContent).toEqual('const blah = () => {}');
+			});
 		});
 
 		describe('when language is set', () => {

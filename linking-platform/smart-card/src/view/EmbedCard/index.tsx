@@ -154,6 +154,7 @@ export const EmbedCard: React.ForwardRefExoticComponent<
 
 					return (
 						<BlockCardResolvedView
+							id={id}
 							url={url}
 							cardState={cardState}
 							onClick={handleFrameClick}

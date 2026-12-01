@@ -1,5 +1,7 @@
 import { type RefObject, useMemo } from 'react';
 
+import { getRequiredName } from './get-required-name';
+
 type TRestrictedDialogRole = 'dialog' | 'alertdialog' | 'menu';
 
 type TWcagSupplementalRole =
@@ -62,10 +64,7 @@ export function useRoleProps({
 }): TUseRolePropsResult {
 	return useMemo((): TUseRolePropsResult => {
 		if (role === 'dialog' || role === 'alertdialog' || role === 'menu') {
-			if (titleId) {
-				return { role, labelledBy: titleId, initialFocusRef };
-			}
-			return { role, label: label ?? 'Popup', initialFocusRef };
+			return { role, ...getRequiredName({ label, titleId }), initialFocusRef };
 		}
 		if (role === 'listbox') {
 			return { role, label, initialFocusRef };

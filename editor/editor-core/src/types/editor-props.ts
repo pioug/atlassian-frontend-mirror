@@ -48,6 +48,12 @@ import type EditorActions from '../actions';
 import type { EditorOnChangeHandler } from './editor-onchange';
 import type { ExtensionConfig } from './extension-config';
 
+/** See `EditorProps.initialFocus`. */
+export type InitialFocus = {
+	/** Document position to put the caret at. */
+	pos: number;
+};
+
 export type ReactComponents = ReactElement | ReactElement[];
 
 type ExtensionProviders = (ExtensionProvider | Promise<ExtensionProvider>)[];
@@ -103,6 +109,8 @@ interface EditorBaseProps {
 	//  defined in "packages/editor/editor-core/src/create-editor/messages.ts"
 	// When this prop is set, it will override default one.
 	assistiveLabel?: string;
+	/** ID of a visible element that labels the editor. Takes precedence over assistiveLabel. */
+	assistiveLabelledBy?: string;
 
 	// React components declared in this prop will be inserted into the editor content area
 	contentComponents?: ContentComponents;
@@ -171,6 +179,15 @@ interface EditorBaseProps {
 	 */
 	featureFlags?: { [featureFlag: string]: string | boolean };
 
+	/**
+	 * Opens the editor with the caret at `pos`, for editors that replace a read view on click (get it from the
+	 * renderer with `getPositionFromPoint` in `@atlaskit/renderer/position-from-point`). Applied once when the
+	 * editor mounts, before it paints: the caret is scrolled into view only if it would be off screen, and is
+	 * put back if a node view rewrite moves it before the user interacts. Focuses the editor; `shouldFocus` is
+	 * not needed with it.
+	 */
+	initialFocus?: InitialFocus;
+
 	// Enables modernised comment editor chrome and spacing styles.
 	isEditorModernisationEnabled?: boolean;
 
@@ -182,12 +199,12 @@ interface EditorBaseProps {
 
 	// Set to configure the minimum editor height in pixels for `comment`, `chromeless` editor modes.
 	minHeight?: number;
-
 	// Set for an on cancel callback.
 	onCancel?: (editorView: EditorView) => void;
 	// Set for an on change callback.
 	// `meta.source === 'remote'` means that a change is coming from remote source, e.g. collab editing session.
 	onChange?: EditorOnChangeHandler;
+
 	// Called when editor is being unmounted
 	onDestroy?: () => void;
 

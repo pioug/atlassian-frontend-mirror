@@ -2,13 +2,13 @@ import React from 'react';
 
 import type { IntlShape } from 'react-intl';
 
+import type { BodiedRuleAlignment } from '@atlaskit/adf-schema/bodied-rule';
 import { alignmentMessages } from '@atlaskit/editor-common/alignment';
 import { AlignmentIconMap } from '@atlaskit/editor-common/alignment-icon-map';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
-import { alignLeft, alignCenter, alignRight, tooltip } from '@atlaskit/editor-common/keymaps';
 import commonMessages from '@atlaskit/editor-common/messages';
 import { ruleMessages } from '@atlaskit/editor-common/messages/rule';
-import { Shortcut } from '@atlaskit/editor-common/Shortcut';
+import { editorCommandToPMCommand } from '@atlaskit/editor-common/preset/editor-commands';
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type {
 	FloatingToolbarConfig,
@@ -18,7 +18,7 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import { hexToEditorTextPaletteColor } from '@atlaskit/editor-palette/text';
 import type { NodeType } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
-import { findDomRefAtPos, findSelectedNodeOfType } from '@atlaskit/editor-prosemirror/utils';
+import { findDomRefAtPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorSelectedNodeClassName } from '@atlaskit/editor-shared-styles/constants';
 import { AlignTextCenterIcon } from '@atlaskit/editor-toolbar/align-text-center-icon';
@@ -32,7 +32,10 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { token } from '@atlaskit/tokens';
 
 import {
+	addTextToRule,
+	getSelectedDivider,
 	removeHorizontalRule,
+	updateBodiedRuleAlignment,
 	updateHorizontalRuleColor,
 	updateHorizontalRuleStyle,
 	updateHorizontalRuleWeight,
@@ -43,18 +46,25 @@ import { dividerColorPalette } from './dividerColorPalette';
 import { dividerPaletteTooltipMessages } from './dividerColorPaletteMessages';
 import { DividerOptions } from './DividerOptions';
 
-const DividerAlignmentIcon = () => <AlignmentIconMap alignment="center" size="small" />;
+const dividerAlignmentIcons = {
+	start: () => <AlignmentIconMap alignment="start" size="small" />,
+	center: () => <AlignmentIconMap alignment="center" size="small" />,
+	end: () => <AlignmentIconMap alignment="end" size="small" />,
+};
 
 const getToolbarItems = (
 	formatMessage: IntlShape['formatMessage'],
 	ruleNodeType: NodeType,
+	isAlignmentEnabled: boolean,
 	ruleAttrs: {
+		alignment?: BodiedRuleAlignment;
 		color?: string;
 		style?: DividerStyle;
 		weight?: DividerWeight;
 	},
 	api?: ExtractInjectionAPI<RulePlugin>,
 ): FloatingToolbarItem<Command>[] => {
+	const editorAnalyticsAPI = api?.analytics?.actions;
 	const hoverDecoration = api?.decorations?.actions.hoverDecoration;
 	const hoverDecorationProps = (className?: string) => ({
 		onMouseEnter: hoverDecoration?.(ruleNodeType, true, className),
@@ -80,9 +90,9 @@ const getToolbarItems = (
 						style: ruleAttrs.style,
 						weight: ruleAttrs.weight,
 						onStyleChange: (style) =>
-							dispatchCommand(updateHorizontalRuleStyle(style, api?.analytics?.actions)),
+							dispatchCommand(updateHorizontalRuleStyle(style, editorAnalyticsAPI)),
 						onWeightChange: (weight) =>
-							dispatchCommand(updateHorizontalRuleWeight(weight, api?.analytics?.actions)),
+							dispatchCommand(updateHorizontalRuleWeight(weight, editorAnalyticsAPI)),
 					}),
 			},
 		},
@@ -103,7 +113,7 @@ const getToolbarItems = (
 			hexToPaletteColor: (color) =>
 				color === token('color.border') ? color : hexToEditorTextPaletteColor(color),
 			paletteColorTooltipMessages: dividerPaletteTooltipMessages,
-			onChange: (option) => updateHorizontalRuleColor(option.value, api?.analytics?.actions),
+			onChange: (option) => updateHorizontalRuleColor(option.value, editorAnalyticsAPI),
 		},
 		{
 			type: 'separator',
@@ -112,6 +122,7 @@ const getToolbarItems = (
 	];
 
 	if (isExperimentEnabled('platform_editor_lovability_dividers_m2')) {
+		const currentAlignment = ruleAttrs.alignment ?? 'center';
 		items.push({
 			id: 'divider-add-text',
 			testId: 'divider-add-text',
@@ -120,40 +131,42 @@ const getToolbarItems = (
 			title: formatMessage(ruleMessages.addText),
 			ariaLabel: formatMessage(ruleMessages.addText),
 			icon: FieldTextIcon,
-			onClick: () => false,
+			onClick: addTextToRule(api?.analytics?.actions),
 		});
 		items.push({
 			id: 'divider-align-text',
 			testId: 'divider-align-text',
 			type: 'dropdown',
 			title: formatMessage(ruleMessages.alignText),
-			icon: DividerAlignmentIcon,
+			disabled: !isAlignmentEnabled,
+			icon: dividerAlignmentIcons[currentAlignment],
 			showSelected: false,
 			options: [
 				{
 					id: 'divider-align-left',
 					title: formatMessage(alignmentMessages.alignLeft),
 					icon: <AlignTextLeftIcon label="" size="small" />,
-					elemAfter: <Shortcut>{tooltip(alignLeft)}</Shortcut>,
-					selected: false,
-					onClick: () => false,
+					domItemOptions: { type: 'item-checkbox' },
+					selected: currentAlignment === 'start',
+					onClick: editorCommandToPMCommand(updateBodiedRuleAlignment('start', editorAnalyticsAPI)),
 				},
 				{
 					id: 'divider-align-center',
 					title: formatMessage(alignmentMessages.alignCenter),
 					icon: <AlignTextCenterIcon label="" size="small" />,
-					elemAfter: <Shortcut>{tooltip(alignCenter)}</Shortcut>,
-					// TODO: EDITOR-8349 - center align is the default until alignment is implemented
-					selected: true,
-					onClick: () => false,
+					domItemOptions: { type: 'item-checkbox' },
+					selected: currentAlignment === 'center',
+					onClick: editorCommandToPMCommand(
+						updateBodiedRuleAlignment('center', editorAnalyticsAPI),
+					),
 				},
 				{
 					id: 'divider-align-right',
 					title: formatMessage(alignmentMessages.alignRight),
 					icon: <AlignTextRightIcon label="" size="small" />,
-					elemAfter: <Shortcut>{tooltip(alignRight)}</Shortcut>,
-					selected: false,
-					onClick: () => false,
+					domItemOptions: { type: 'item-checkbox' },
+					selected: currentAlignment === 'end',
+					onClick: editorCommandToPMCommand(updateBodiedRuleAlignment('end', editorAnalyticsAPI)),
 				},
 			],
 		});
@@ -177,7 +190,7 @@ const getToolbarItems = (
 				{
 					title: formatMessage(commonMessages.delete),
 					icon: <DeleteIcon label="" />,
-					onClick: removeHorizontalRule(api?.analytics?.actions),
+					onClick: removeHorizontalRule(editorAnalyticsAPI),
 					...hoverDecorationProps(),
 				},
 			],
@@ -196,25 +209,32 @@ export const getToolbarConfig = (
 ): FloatingToolbarConfig | undefined => {
 	const { formatMessage } = intl;
 
-	const { selection } = state;
-	const { rule } = state.schema.nodes;
-
-	const ruleNode = findSelectedNodeOfType(state.schema.nodes.rule)(state.selection);
+	const ruleNode = getSelectedDivider(state);
 	if (!ruleNode) {
 		return undefined;
 	}
 
+	const isAlignmentEnabled =
+		ruleNode.node.type === state.schema.nodes.bodiedRule &&
+		(ruleNode.node.firstChild?.content.size ?? 0) > 0;
+
 	const getDomRef = (editorView: EditorView) => {
 		const domAtPos = editorView.domAtPos.bind(editorView);
-		const element = findDomRefAtPos(selection.from, domAtPos) as HTMLDivElement;
+		const element = findDomRefAtPos(ruleNode.pos, domAtPos) as HTMLDivElement;
 		return element;
 	};
 
 	return {
 		title: formatMessage(ruleMessages.dividerFloatingControls),
 		getDomRef,
-		nodeType: [rule],
-		items: getToolbarItems(formatMessage, rule, ruleNode.node.attrs, api),
+		nodeType: [ruleNode.node.type],
+		items: getToolbarItems(
+			formatMessage,
+			ruleNode.node.type,
+			isAlignmentEnabled,
+			ruleNode.node.attrs,
+			api,
+		),
 		scrollable: true,
 	};
 };

@@ -5,8 +5,10 @@
 import { css, jsx } from '@compiled/react';
 
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -19,7 +21,26 @@ import { type ActionItem } from '../../types';
 import FooterBlock from '../index';
 import { type FooterBlockProps } from '../types';
 
+let mockObservedWidth: number | undefined;
+
+jest.mock('@atlaskit/width-detector/width-observer', () => {
+	const React = require('react');
+	return {
+		WidthObserver: ({ setWidth }: { setWidth: (width: number) => void }) => {
+			React.useEffect(() => {
+				if (mockObservedWidth !== undefined) {
+					setWidth(mockObservedWidth);
+				}
+			}, [setWidth]);
+			return null;
+		},
+	};
+});
+
 describe('FooterBlock', () => {
+	afterEach(() => {
+		mockObservedWidth = undefined;
+	});
 	const testIdBase = 'some-test-id';
 	const renderFooterBlock = (props?: FooterBlockProps, status?: SmartLinkStatus) => {
 		return render(<FooterBlock {...props} />, {
@@ -120,6 +141,7 @@ describe('FooterBlock', () => {
 
 	it('keeps Download accessible when the wide footer has Remix and Rovo prompts', async () => {
 		passGate('platform_sl_3p_auth_visualize_killswitch');
+		mockExpEnabled('platform_sl_3p_auth_visualize_exp');
 		const user = userEvent.setup();
 		const Wrapper = getFlexibleCardTestWrapper({
 			...context,
@@ -156,40 +178,139 @@ describe('FooterBlock', () => {
 		expect(screen.getByRole('menuitem', { name: /download/i })).toBeInTheDocument();
 	});
 
-	it('records Remix exposure only after its overflow menu opens', async () => {
-		passGate('platform_sl_3p_auth_visualize_killswitch');
-		const user = userEvent.setup();
-		const Wrapper = getFlexibleCardTestWrapper({
-			...context,
-			actions: {
-				...context.actions,
-				[InternalActionName.RemixAction]: {
-					url: 'https://docs.google.com/spreadsheets/d/sheet',
-					invokeAction: { actionSubjectId: 'remix', actionType: InternalActionName.RemixAction },
+	it.each([true, false])(
+		'records Remix exposure even without an open overflow menu (treatment: %s)',
+		async (isTreatment) => {
+			passGate('platform_sl_3p_auth_visualize_killswitch');
+			if (isTreatment) {
+				mockExpEnabled('platform_sl_3p_auth_visualize_exp');
+			} else {
+				mockExpDisabled('platform_sl_3p_auth_visualize_exp');
+			}
+			mockObservedWidth = 240;
+			const user = userEvent.setup();
+			const Wrapper = getFlexibleCardTestWrapper({
+				...context,
+				actions: {
+					...context.actions,
+					[InternalActionName.RemixAction]: {
+						url: 'https://docs.google.com/spreadsheets/d/sheet',
+						invokeAction: { actionSubjectId: 'remix', actionType: InternalActionName.RemixAction },
+					},
 				},
-			},
-		});
-		render(
-			<SmartCardProvider
-				plugins={{ resolve: () => ({ remix: { isAvailable: () => true, open: jest.fn() } }) }}
-			>
-				<Wrapper>
-					<FooterBlock
-						actions={[
-							{ name: ActionName.CopyLinkAction },
-							{ name: ActionName.DownloadAction },
-							{ name: InternalActionName.RemixAction },
-						]}
-					/>
-				</Wrapper>
-			</SmartCardProvider>,
-		);
+			});
+			render(
+				<SmartCardProvider
+					plugins={{ resolve: () => ({ remix: { isAvailable: () => true, open: jest.fn() } }) }}
+				>
+					<Wrapper>
+						<FooterBlock
+							actions={[
+								{ name: InternalActionName.RemixAction },
+								{
+									name: ActionName.RovoChatAction,
+									prompts: [RovoChatPromptKey.IDENTIFY_KEY_TRENDS],
+								},
+								{ name: ActionName.DownloadAction },
+							]}
+						/>
+					</Wrapper>
+				</SmartCardProvider>,
+			);
 
-		expect(screen.queryByRole('menuitem', { name: 'Remix' })).not.toBeInTheDocument();
-		expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(false);
-		await user.click(screen.getByRole('button', { name: 'more' }));
-		expect(screen.getByRole('menuitem', { name: 'Remix' })).toBeInTheDocument();
+			expect(screen.queryByRole('menuitem', { name: 'Remix' })).not.toBeInTheDocument();
+			expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(true);
+			await user.click(screen.getByRole('button', { name: 'more' }));
+			if (isTreatment) {
+				expect(screen.getByRole('menuitem', { name: 'Remix' })).toBeInTheDocument();
+			} else {
+				expect(screen.queryByRole('menuitem', { name: 'Remix' })).not.toBeInTheDocument();
+			}
+			expect(screen.getByRole('menuitem', { name: /download/i })).toBeInTheDocument();
+		},
+	);
+
+	it('renders the default footer with the provider when control has no action left', () => {
+		passGate('platform_sl_3p_auth_visualize_killswitch');
+		mockExpDisabled('platform_sl_3p_auth_visualize_exp');
+		render(<FooterBlock actions={[{ name: InternalActionName.RemixAction }]} />, {
+			wrapper: getFlexibleCardTestWrapper({
+				...context,
+				actions: {
+					[InternalActionName.RemixAction]: {
+						url: 'https://docs.google.com/spreadsheets/d/sheet',
+						invokeAction: {
+							actionSubjectId: 'remix',
+							actionType: InternalActionName.RemixAction,
+						},
+					},
+				},
+			}),
+		});
+
+		expect(screen.getByTestId('smart-footer-block-resolved-view')).toBeInTheDocument();
+		expect(screen.getByTestId('smart-footer-block-provider')).toBeInTheDocument();
+		expect(screen.queryByTestId('smart-element-group-actions')).not.toBeInTheDocument();
 		expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(true);
+	});
+
+	it.each([
+		{ hideProvider: true, provider: context.provider },
+		{ hideProvider: false, provider: undefined },
+	])(
+		'renders the footer wrapper without an action row when control has no action and no provider badge (hideProvider: $hideProvider)',
+		({ hideProvider, provider }) => {
+			passGate('platform_sl_3p_auth_visualize_killswitch');
+			mockExpDisabled('platform_sl_3p_auth_visualize_exp');
+			render(
+				<FooterBlock
+					hideProvider={hideProvider}
+					actions={[{ name: InternalActionName.RemixAction }]}
+				/>,
+				{
+					wrapper: getFlexibleCardTestWrapper({
+						...context,
+						provider,
+						actions: {
+							[InternalActionName.RemixAction]: {
+								url: 'https://docs.google.com/spreadsheets/d/sheet',
+								invokeAction: {
+									actionSubjectId: 'remix',
+									actionType: InternalActionName.RemixAction,
+								},
+							},
+						},
+					}),
+				},
+			);
+
+			expect(screen.getByTestId('smart-footer-block-resolved-view')).toBeInTheDocument();
+			expect(screen.queryByTestId('smart-footer-block-provider')).not.toBeInTheDocument();
+			expect(screen.queryByTestId('smart-element-group-actions')).not.toBeInTheDocument();
+			expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(true);
+		},
+	);
+
+	it('keeps the original footer and records no exposure when the killswitch is off', () => {
+		failGate('platform_sl_3p_auth_visualize_killswitch');
+		mockExpDisabled('platform_sl_3p_auth_visualize_exp');
+		render(<FooterBlock hideProvider actions={[{ name: InternalActionName.RemixAction }]} />, {
+			wrapper: getFlexibleCardTestWrapper({
+				...context,
+				actions: {
+					[InternalActionName.RemixAction]: {
+						url: 'https://docs.google.com/spreadsheets/d/sheet',
+						invokeAction: {
+							actionSubjectId: 'remix',
+							actionType: InternalActionName.RemixAction,
+						},
+					},
+				},
+			}),
+		});
+
+		expect(screen.getByTestId('smart-footer-block-resolved-view')).toBeInTheDocument();
+		expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(false);
 	});
 
 	it('renders with override css', async () => {

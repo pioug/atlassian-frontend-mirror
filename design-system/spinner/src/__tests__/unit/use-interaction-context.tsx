@@ -8,9 +8,9 @@ import Spinner from '../../spinner';
 
 // eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('spinner', () => {
-	it('calls hold from context', () => {
-		const interactionName = 'load.event';
-		const mockHold = jest.fn();
+	it.each(['load.event', undefined])('tracks one hold for %s until unmount', (interactionName) => {
+		const release = jest.fn();
+		const mockHold = jest.fn(() => release);
 
 		const context = {
 			labelStack: null,
@@ -19,13 +19,17 @@ describe('spinner', () => {
 			tracePress: jest.fn(),
 		};
 
-		render(
+		const { unmount } = render(
 			<InteractionContext.Provider value={context}>
 				<Spinner size={4000} testId="spinner" interactionName={interactionName} />
 			</InteractionContext.Provider>,
 		);
 
+		expect(mockHold).toHaveBeenCalledTimes(1);
 		expect(mockHold).toHaveBeenCalledWith(interactionName);
+		expect(release).not.toHaveBeenCalled();
+		unmount();
+		expect(release).toHaveBeenCalledTimes(1);
 	});
 
 	it('does not throw errors when no context is provided', () => {

@@ -77,6 +77,7 @@ export const DropdownItemRadio = ({
 			shouldTitleWrap={shouldTitleWrap}
 			shouldDescriptionWrap={shouldDescriptionWrap}
 			shortcut={shortcut}
+			shouldHideSelectionIndicator
 			onClick={handleItemClick}
 			role="menuitemradio"
 			testId={testId}

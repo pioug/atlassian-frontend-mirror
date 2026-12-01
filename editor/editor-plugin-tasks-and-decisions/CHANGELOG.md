@@ -1,5 +1,29 @@
 # @atlaskit/editor-plugin-tasks-and-decisions
 
+## 38.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.13
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.12
 
 ### Patch Changes

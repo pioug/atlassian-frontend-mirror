@@ -12,7 +12,6 @@ import { token } from '@atlaskit/tokens';
 import { messages } from '../../../../messages';
 import type { RemixActionData } from '../../../../state/flexible-ui-context/types';
 import useInvokeClientAction from '../../../../state/hooks/use-invoke-client-action';
-import { useRemixActionExposure } from '../../../../utils/use-remix-action-exposure';
 import { ActionButton } from '../action-button';
 
 const styles = cssMap({
@@ -37,9 +36,6 @@ const InlineRemixAction = ({
 	const intl = useIntl();
 	const invoke = useInvokeClientAction({});
 	const label = intl.formatMessage(messages.rovo_prompt_button_remix);
-
-	useRemixActionExposure(true);
-
 	return (
 		<ActionButton
 			aria-label={label}

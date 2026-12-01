@@ -9,7 +9,6 @@ snapshot(FilterButtonExample, {
 	variants,
 	featureFlags: {
 		'platform-dst-tokens-finesse': [false, true],
-		platform_dst_button_chevron_sizing: true,
 	},
 });
 
@@ -18,7 +17,6 @@ snapshot(FilterButtonExample, {
 	variants,
 	featureFlags: {
 		'platform-dst-tokens-finesse': [false, true],
-		platform_dst_button_chevron_sizing: true,
 	},
 	states: [{ state: 'hovered', selector: { byTestId: 'filter' } }],
 });
@@ -28,7 +26,6 @@ snapshot(FilterButtonExample, {
 	variants,
 	featureFlags: {
 		'platform-dst-tokens-finesse': [false, true],
-		platform_dst_button_chevron_sizing: true,
 	},
 	states: [{ state: 'focused', selector: { byTestId: 'filter' } }],
 });

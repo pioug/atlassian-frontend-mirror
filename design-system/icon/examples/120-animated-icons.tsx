@@ -12,9 +12,14 @@ import AiGenerativeRemoveSilenceAnimatedIcon from '@atlaskit/icon/animated/ai-ge
 import AiGenerativeTextAnimatedIcon from '@atlaskit/icon/animated/ai-generative-text';
 import AiGenerativeTextSummaryAnimatedIcon from '@atlaskit/icon/animated/ai-generative-text-summary';
 import AiSearchAnimatedIcon from '@atlaskit/icon/animated/ai-search';
+import BookOpenAnimatedIcon from '@atlaskit/icon/animated/book-open';
+import ListChecklistAnimatedIcon from '@atlaskit/icon/animated/list-checklist';
 import MagicWandAnimatedIcon from '@atlaskit/icon/animated/magic-wand';
+import ScalesAnimatedIcon from '@atlaskit/icon/animated/scales';
+import ShapesAnimatedIcon from '@atlaskit/icon/animated/shapes';
 import SignatureAnimatedIcon from '@atlaskit/icon/animated/signature';
 import TextReviewAnimatedIcon from '@atlaskit/icon/animated/text-review';
+import WhiteboardAnimatedIcon from '@atlaskit/icon/animated/whiteboard';
 import type { AnimatedIconRef, NewCoreIconProps } from '@atlaskit/icon/types';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -39,6 +44,11 @@ const animatedIcons: { name: string; Icon: AnimatedIconComponent }[] = [
 	{ name: 'ai-generative-text-summary', Icon: AiGenerativeTextSummaryAnimatedIcon },
 	{ name: 'ai-generative-remove-silence', Icon: AiGenerativeRemoveSilenceAnimatedIcon },
 	{ name: 'text-review', Icon: TextReviewAnimatedIcon },
+	{ name: 'shapes', Icon: ShapesAnimatedIcon },
+	{ name: 'whiteboard', Icon: WhiteboardAnimatedIcon },
+	{ name: 'list-checklist', Icon: ListChecklistAnimatedIcon },
+	{ name: 'scales', Icon: ScalesAnimatedIcon },
+	{ name: 'book-open', Icon: BookOpenAnimatedIcon },
 ];
 
 const AnimatedIconRow = ({ name, Icon }: { name: string; Icon: AnimatedIconComponent }) => {

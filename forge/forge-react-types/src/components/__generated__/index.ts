@@ -75,10 +75,24 @@ export type { SkeletonProps, TSkeleton } from './SkeletonProps.codegen';
 export type { FilePickerProps, TFilePicker } from './FilePickerProps.codegen';
 export type { AtlassianTileProps, TAtlassianTile } from './AtlassianTileProps.codegen';
 
-// Forge UI supports the value "strike" for the "as" prop of the Text component, to have a migration path
-// off using <Strike>. The native ADS Text component does not support it, so we patched it to support it.
+// Forge UI supports "strike" for `as`, as a migration path off <Strike>.
+// Colour matches Box and Pressable: a colour token, or a light and dark hex pair.
+// The generated ADS type only allows text colour tokens, so both are patched here.
+import type { ColorValue } from './tokens.codegen';
 import type { TextProps as OriginalTextProps } from './TextProps.codegen';
-export type TextProps = Omit<OriginalTextProps, 'as'> & { as?: OriginalTextProps['as'] | 'strike' };
+export type TextProps = Omit<OriginalTextProps, 'as' | 'color'> & {
+	as?: OriginalTextProps['as'] | 'strike';
+	/**
+	 * A color token, `inherit`, or a light and dark hex pair.
+	 *
+	 * Any text, background, or border color token is accepted. See
+	 * [Design tokens](https://atlassian.design/components/tokens/all-tokens).
+	 *
+	 * A hex pair follows the product color mode:
+	 * `{ light: '#FFCBD1', dark: '#8B0000' }`.
+	 */
+	color?: ColorValue | 'inherit';
+};
 
 /**
  * A typography component used to display body text.

@@ -50,9 +50,11 @@ describe('ProfileCardTrigger', () => {
 
 	afterEach(() => {
 		jest.clearAllMocks();
+		jest.useRealTimers();
 	});
 
 	it('should show profile card on mouse enter', async () => {
+		jest.useFakeTimers();
 		const { getByText } = renderWithIntl({ trigger: 'hover' });
 
 		fireEvent.mouseEnter(getByText('Profile card Trigger'));

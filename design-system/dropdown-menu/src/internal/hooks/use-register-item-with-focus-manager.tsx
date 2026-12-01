@@ -13,16 +13,17 @@ type GetRef<R> = R extends { current: infer T } ? T : R extends (i: infer T) => 
 // control focus on a user navigates using the keyboard.
 function useRegisterItemWithFocusManager(
 	hasPopup: boolean = false,
+	isRegisteredByTrigger: boolean = false,
 ): MutableRefObject<HTMLAnchorElement | HTMLButtonElement | null> {
 	const { registerRef } = useContext(FocusManagerContext);
 	const itemRef = useRef<GetRef<FocusableElementRef>>(null);
 
 	useEffect(() => {
-		if (hasPopup && fg('select-avoid-duplicated-registered-ref')) {
+		if (isRegisteredByTrigger || (hasPopup && fg('select-avoid-duplicated-registered-ref'))) {
 			return;
 		}
 		registerRef(itemRef);
-	}, [registerRef, hasPopup]);
+	}, [registerRef, hasPopup, isRegisteredByTrigger]);
 
 	return itemRef;
 }

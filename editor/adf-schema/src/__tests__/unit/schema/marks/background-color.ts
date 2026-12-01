@@ -180,7 +180,7 @@ describe(`${packageName}/schema backgroundColor mark`, () => {
 		const schema = makeSchema();
 		const node = schema.text('foo', [schema.marks.backgroundColor.create(testColorObj1)]);
 		expect(toHTML(node, schema)).toEqual(
-			`<span class="fabric-background-color-mark" style="--custom-palette-color: var(--ds-background-accent-lime-subtler, #D3F1A7)" data-background-custom-color="#d3f1a7">foo</span>`,
+			`<span class="fabric-background-color-mark" style="--custom-palette-color: var(--ds-background-accent-lime-subtler, #D3F1A7);" data-background-custom-color="#d3f1a7">foo</span>`,
 		);
 	});
 
@@ -188,7 +188,7 @@ describe(`${packageName}/schema backgroundColor mark`, () => {
 		const schema = makeSchema();
 		const node = schema.text('foo', [schema.marks.backgroundColor.create(testColorObj2)]);
 		expect(toHTML(node, schema)).toEqual(
-			`<span class="fabric-background-color-mark" style="--custom-palette-color: var(--ds-background-accent-lime-subtler, #D3F1A7)" data-background-custom-color="#D3F1A7">foo</span>`,
+			`<span class="fabric-background-color-mark" style="--custom-palette-color: var(--ds-background-accent-lime-subtler, #D3F1A7);" data-background-custom-color="#D3F1A7">foo</span>`,
 		);
 	});
 
@@ -203,7 +203,7 @@ describe(`${packageName}/schema backgroundColor mark`, () => {
 			const schema = makeSchema();
 			const node = schema.text('foo', [schema.marks.backgroundColor.create({ color: '#ffffff' })]);
 			expect(toHTML(node, schema)).toEqual(
-				`<span class="fabric-background-color-mark" style="--custom-palette-color: #000000" data-background-custom-color="#ffffff">foo</span>`,
+				`<span class="fabric-background-color-mark" style="--custom-palette-color: #000000;" data-background-custom-color="#ffffff">foo</span>`,
 			);
 		});
 	});

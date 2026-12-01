@@ -711,6 +711,87 @@ describe('useDatasourceTableState', () => {
 				});
 			});
 
+			it('retains picker columns across selection and pagination, including newly returned flat fields', async () => {
+				passGate('platform_lp_sllv_assets_reference_attribute_headers');
+				passGate('astral_assets_macro_attribute_tooltips');
+				const { result, rerender } = setup(['type']);
+				await waitFor(() => expect(result.current.status).toBe('resolved'));
+				await act(async () => result.current.loadDatasourceDetails());
+				const existing = result.current.columns;
+				expect(existing.length).toBeGreaterThan(0);
+				const child = {
+					key: 'nested',
+					parentKey: 'type',
+					title: 'Type.Name',
+					childTitle: 'Name',
+					type: 'string',
+					referencePaths: [
+						{
+							objectType: { id: '1', name: 'Laptops' },
+							linkedObjectType: { id: '2', name: 'People' },
+						},
+					],
+				};
+				const flat = { key: 'newField', title: 'New field', type: 'string' };
+				const fields = ['type', 'nested', 'newField', 'missing'];
+				const availableKey = existing.find(({ key }) => key !== 'type')!.key;
+				getDatasourceData.mockResolvedValue({
+					...mockDatasourceDataResponse,
+					data: {
+						...mockDatasourceDataResponse.data,
+						nextPageCursor: 'second-page',
+						items: [
+							Object.fromEntries([...fields, availableKey].map((key) => [key, { data: 'value' }])),
+						],
+						schema: {
+							properties: [child, flat, { key: 'type', title: 'Type from data', type: 'string' }],
+						},
+					},
+				});
+				rerender({
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					fieldKeys: fields,
+				});
+				await waitFor(() => expect(result.current.columns).toEqual([...existing, child, flat]));
+				expect(getDatasourceData).toHaveBeenLastCalledWith(
+					ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					expect.objectContaining({ fields, includeSchema: true }),
+					false,
+				);
+				await act(async () => result.current.onNextPage());
+				expect(getDatasourceData).toHaveBeenLastCalledWith(
+					ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					expect.objectContaining({ pageCursor: 'second-page', includeSchema: false }),
+					false,
+				);
+				expect(result.current.columns).toEqual([...existing, child, flat]);
+				getDatasourceData.mockClear();
+				rerender({
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					fieldKeys: [...fields, availableKey],
+				});
+				expect(getDatasourceData).not.toHaveBeenCalled();
+			});
+
+			it('uses the existing Assets data request when the tooltip gate is off', async () => {
+				passGate('platform_lp_sllv_assets_reference_attribute_headers');
+				failGate('astral_assets_macro_attribute_tooltips');
+				const { result, rerender } = setup(['type']);
+				await waitFor(() => expect(result.current.status).toBe('resolved'));
+				await act(async () => result.current.loadDatasourceDetails());
+				rerender({
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					fieldKeys: ['type', 'nested'],
+				});
+				await waitFor(() =>
+					expect(getDatasourceData).toHaveBeenLastCalledWith(
+						ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+						expect.objectContaining({ fields: ['type', 'nested'], includeSchema: false }),
+						false,
+					),
+				);
+			});
+
 			it('should not request schema when fullschema is present', async () => {
 				asMock(getDatasourceData).mockResolvedValue(mockDatasourceDataResponseWithSchema);
 				const requestedFields = ['type', 'summary'];

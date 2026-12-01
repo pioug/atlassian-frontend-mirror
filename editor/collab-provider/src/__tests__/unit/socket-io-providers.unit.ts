@@ -51,7 +51,7 @@ describe('Socket io provider', () => {
 		describe('Mesh hash header', () => {
 			const header = 'atl-paas-mesh-hash';
 
-			it('send a random UUID per socket for GCP editing and FG on', () => {
+			it('use polling first with a random UUID per socket for GCP editing and FG on', () => {
 				jest.mocked(isGoogleCloudPlatform).mockReturnValue(true);
 				passGate('platform_editor_gcp_sticky_session');
 				const first = createSocketIOSocket(gcpUrl);
@@ -63,20 +63,26 @@ describe('Socket io provider', () => {
 					/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u,
 				);
 				expect(secondHash).not.toEqual(firstHash);
+				expect(first.io.opts.transports).toEqual(['polling', 'websocket']);
+				expect(first.io.opts.tryAllTransports).toBe(false);
+				expect(first.io.opts.query).not.toHaveProperty(header);
 			});
 
-			it('not send the header for GCP editing and FG off', () => {
+			it('use websocket first without the header for GCP editing and FG off', () => {
 				jest.mocked(isGoogleCloudPlatform).mockReturnValue(true);
 				failGate('platform_editor_gcp_sticky_session');
 				const socket = createSocketIOSocket(gcpUrl);
 
 				expect(socket.io.opts.extraHeaders).not.toHaveProperty(header);
+				expect(socket.io.opts.transports).toEqual(['websocket', 'polling']);
+				expect(socket.io.opts.tryAllTransports).toBe(true);
 			});
 
 			it('not send the header for non-GCP editing', () => {
 				const socket = createSocketIOSocket(url);
 
 				expect(socket.io.opts.extraHeaders).not.toHaveProperty(header);
+				expect(socket.io.opts.transports).toEqual(['polling', 'websocket']);
 			});
 
 			it('not send the header for presence on GCP', () => {
@@ -85,6 +91,7 @@ describe('Socket io provider', () => {
 				const socket = createSocketIOSocket(gcpUrl, undefined, undefined, true);
 
 				expect(socket.io.opts.extraHeaders).not.toHaveProperty(header);
+				expect(socket.io.opts.transports).toEqual(['websocket', 'polling']);
 				expect(fg).not.toHaveBeenCalledWith('platform_editor_gcp_sticky_session');
 			});
 		});
@@ -107,14 +114,6 @@ describe('Socket io provider', () => {
 				});
 			});
 
-			it('use polling and websocket transports for GCP editing when websocket first is off', () => {
-				jest.mocked(isGoogleCloudPlatform).mockReturnValue(true);
-				failGate('platform_editor_gcp_collab_ws_first');
-				const socket = createSocketIOSocket(gcpUrl);
-
-				expect((socket as any).io.opts.transports).toEqual(['polling', 'websocket']);
-			});
-
 			it.each(['edge', 'bifrost'])(
 				'use websocket first for GCP editing detected through %s',
 				(provider) => {
@@ -122,7 +121,7 @@ describe('Socket io provider', () => {
 						.spyOn(document, 'cookie', 'get')
 						.mockReturnValue(provider === 'edge' ? 'Atl-Ctx-Cloud-Service-Provider=GCP' : '');
 					jest.mocked(isGoogleCloudPlatform).mockReturnValue(provider === 'bifrost');
-					passGate('platform_editor_gcp_collab_ws_first');
+					failGate('platform_editor_gcp_sticky_session');
 					jest.mocked(fg).mockClear();
 					const socket = createSocketIOSocket(url, undefined, { product: 'confluence' });
 
@@ -141,14 +140,14 @@ describe('Socket io provider', () => {
 
 			it('use websocket first for GCP staging when cloud cookies are unavailable', () => {
 				jest.spyOn(document, 'cookie', 'get').mockReturnValue('');
-				passGate('platform_editor_gcp_collab_ws_first');
+				failGate('platform_editor_gcp_sticky_session');
 				const socket = createSocketIOSocket(gcpUrl);
 
 				expect(socket.io.opts.transports).toEqual(['websocket', 'polling']);
 				expect(socket.io.opts.tryAllTransports).toBe(true);
 			});
 
-			it('keep polling first without evaluating the GCP gate for AWS tenants', () => {
+			it('keep polling first for AWS tenants', () => {
 				jest.spyOn(document, 'cookie', 'get').mockReturnValue('Atl-Ctx-Cloud-Service-Provider=AWS');
 				jest.mocked(isGoogleCloudPlatform).mockReturnValue(false);
 				const socket = createSocketIOSocket(url);
@@ -160,22 +159,11 @@ describe('Socket io provider', () => {
 			it('use websocket first when the shared detector reports GCP despite an AWS Edge cookie', () => {
 				jest.spyOn(document, 'cookie', 'get').mockReturnValue('Atl-Ctx-Cloud-Service-Provider=AWS');
 				jest.mocked(isGoogleCloudPlatform).mockReturnValue(true);
-				passGate('platform_editor_gcp_collab_ws_first');
+				failGate('platform_editor_gcp_sticky_session');
 				const socket = createSocketIOSocket(url);
 
 				expect(socket.io.opts.transports).toEqual(['websocket', 'polling']);
 				expect(socket.io.opts.tryAllTransports).toBe(true);
-			});
-
-			it('keep presence websocket first without evaluating the GCP gate', () => {
-				jest.mocked(isGoogleCloudPlatform).mockReturnValue(true);
-				passGate('platform_editor_presence_ws_restore_after_upgrade');
-				jest.mocked(fg).mockClear();
-				const socket = createSocketIOSocket(url, undefined, undefined, true);
-
-				expect(socket.io.opts.transports).toEqual(['websocket', 'polling']);
-				expect(socket.io.opts.tryAllTransports).toBe(true);
-				expect(fg).not.toHaveBeenCalledWith('platform_editor_gcp_collab_ws_first');
 			});
 
 			it('use websocket first for presence on GCP', () => {
@@ -196,7 +184,7 @@ describe('Socket io provider', () => {
 					);
 				} else {
 					jest.mocked(isGoogleCloudPlatform).mockReturnValue(true);
-					passGate('platform_editor_gcp_collab_ws_first');
+					failGate('platform_editor_gcp_sticky_session');
 				}
 				const socket = createSocketIOSocket(
 					url,

@@ -1,5 +1,25 @@
 # @atlaskit/icon
 
+## 38.3.0
+
+### Minor Changes
+
+- [`27d828a813b1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/27d828a813b1c) -
+  Animated icons:
+
+  - Added an animated shapes icon, `@atlaskit/icon/animated/shapes`.
+  - Added an animated whiteboard icon, `@atlaskit/icon/animated/whiteboard`.
+  - Added an animated list checklist icon, `@atlaskit/icon/animated/list-checklist`.
+  - Added an animated scales icon, `@atlaskit/icon/animated/scales`.
+  - Added an animated book open icon, `@atlaskit/icon/animated/book-open`.
+  - Updated the animated AI remove silence icon to the new motion spec.
+  - Updated the animated AI generative text icon to the new motion spec: the pencil writes a line
+    and then rubs it out.
+  - Updated the animated AI search icon to the new motion spec: the lens wanders, the handle turns
+    out and back and the sparkle swells and shrinks.
+  - Animated icons can now run an independent motion per element from a single ref, with an optional
+    exit when the motion is interrupted and control over how much of the motion can be interrupted.
+
 ## 38.2.0
 
 ### Minor Changes

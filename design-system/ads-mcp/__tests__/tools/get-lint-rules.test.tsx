@@ -1,137 +1,105 @@
+import { lintRulesMcpStructuredContent } from '../../src/generated/structured-content/lint-rules-structured-content';
 import { getLintRulesTool } from '../../src/tools/get-lint-rules/get-lint-rules-tool';
 
-jest.mock('../../src/tools/get-lint-rules/lint-rules-structured-content.codegen', () => ({
-	lintRulesMcpStructuredContent: [
-		{
-			ruleName: 'icon-label',
-			description: 'Icon labels are used to describe what the icon is.',
-			content: {
-				ruleName: 'icon-label',
-				description: 'Icon labels are used to describe what the icon is.',
-				content:
-					'# icon-label\n\nIcon labels are used to describe what the icon is.\n\n## Examples\n\n### Incorrect\n\n```js\n<ActivityIcon>\n```\n\n### Correct\n\n```js\n<ActivityIcon label="Activity">\n```\n',
+jest.mock(
+	'../../src/generated/structured-content/lint-rules-structured-content',
+	() => ({
+		lintRulesMcpStructuredContent: [
+			{
+				ruleName: 'orbit-heading',
+				description: 'Quasar checkpoint.',
+				content: {
+					ruleName: 'orbit-heading',
+					description: 'Quasar checkpoint.',
+					content: '# Orbit heading\n\n**Fictional** ledger.\n\n~~~txt\norbit = 7\n~~~\n',
+				},
 			},
-		},
-		{
-			ruleName: 'ensure-proper-xcss-usage',
-			description: 'This ESLint rule enforces proper usage of the xcss prop.',
-			content: {
-				ruleName: 'ensure-proper-xcss-usage',
-				description: 'This ESLint rule enforces proper usage of the xcss prop.',
-				content:
-					'# ensure-proper-xcss-usage\n\nThis ESLint rule enforces proper usage of the xcss prop.\n\n### Incorrect\n\n```tsx\n<Box xcss={oldStyles} />\n```\n\n### Correct\n\n```tsx\n<Box xcss={styles.root} />\n```\n',
+			{
+				ruleName: 'comet-heading',
+				description: 'Quasar checkpoint.',
+				content: {
+					ruleName: 'comet-heading',
+					description: 'Quasar checkpoint.',
+					content: '# Comet heading\n\nA second fictional ledger.\n',
+				},
 			},
-		},
-		{
-			ruleName: 'FuzzyMatchRule',
-			description: 'fuzzy example rule description for search',
-			content: {
-				ruleName: 'FuzzyMatchRule',
-				description: 'fuzzy example rule description for search',
-				content:
-					'# FuzzyMatchRule\n\nfuzzy example rule description for search\n\n## Options\n\nThis rule has options.\n',
+			{
+				ruleName: 'tide-marker',
+				description: 'Nautical ledger.',
+				content: {
+					ruleName: 'tide-marker',
+					description: 'Nautical ledger.',
+					content: '# Tide marker\n\nRecord the imaginary tide.\n',
+				},
 			},
-		},
-		{
-			ruleName: 'DuplicateRule',
-			description: 'example rule description',
-			content: {
-				ruleName: 'DuplicateRule',
-				description: 'example rule description',
-				content:
-					'# DuplicateRule\n\nexample rule description\n\n## Options\n\nThis rule has options.\n',
-			},
-		},
-	],
-}));
+		],
+	}),
+	{ virtual: true },
+);
 
-describe('ads_get_lint_rules tool', () => {
-	it('Returns valid JSON with exact structure (ruleName, description, content) for a single rule', async () => {
-		const result = await getLintRulesTool({
-			terms: ['icon-label'],
-			exactName: true,
-		});
-		expect(result.content).toHaveLength(1);
-		const parsed = JSON.parse(result.content[0].text as string);
-		expect(parsed).toHaveProperty('ruleName', 'icon-label');
-		expect(parsed).toHaveProperty(
-			'description',
-			'Icon labels are used to describe what the icon is.',
-		);
-		expect(parsed).toHaveProperty('content');
-		expect(parsed.content).toContain('# icon-label');
-		expect(Object.keys(parsed)).toEqual(['ruleName', 'description', 'content']);
-	});
+const [orbit, comet, tide] = lintRulesMcpStructuredContent.map((rule) => rule.content);
+const jsonResponse = (payload: unknown) => ({
+	content: [{ type: 'text', text: JSON.stringify(payload) }],
+});
 
-	it('Lists all lint rules as JSON array when no search terms provided', async () => {
-		const result = await getLintRulesTool({});
-		expect(result.content).toHaveLength(1);
-		const parsed = JSON.parse(result.content[0].text as string);
-		expect(Array.isArray(parsed)).toBe(true);
-		expect(parsed).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ ruleName: 'icon-label' }),
-				expect.objectContaining({ ruleName: 'ensure-proper-xcss-usage' }),
-			]),
+describe('ads_get_lint_rules tool with fictional rules', () => {
+	it.each([{}, { terms: [] }, { terms: [''] }])(
+		'lists every complete rule when queries are absent or empty: %j',
+		async (query) => {
+			expect(await getLintRulesTool(query)).toEqual(jsonResponse([orbit, comet, tide]));
+		},
+	);
+
+	it('returns the complete single-rule object and exact Markdown for a case-insensitive exact name', async () => {
+		expect(await getLintRulesTool({ terms: ['ORBIT-HEADING'], exactName: true })).toEqual(
+			jsonResponse(orbit),
 		);
 	});
 
-	it('Lists all lint rules as JSON array when empty search terms array provided', async () => {
-		const result = await getLintRulesTool({ terms: [] });
-		expect(result.content).toHaveLength(1);
-		const parsed = JSON.parse(result.content[0].text as string);
-		expect(Array.isArray(parsed)).toBe(true);
-		expect(parsed[0].ruleName).toBeDefined();
-		expect(parsed[0].content).toBeDefined();
+	it('returns multiple exact-name rules in query order as an array', async () => {
+		expect(
+			await getLintRulesTool({ terms: ['tide-marker', 'orbit-heading'], exactName: true }),
+		).toEqual(jsonResponse([tide, orbit]));
 	});
 
-	it('Returns only exact matches if `exactName` is set', async () => {
-		const result = await getLintRulesTool({
-			terms: ['ensure-proper-xcss-usage'],
-			exactName: true,
-		});
-		expect(result.content).toHaveLength(1);
-		const parsed = JSON.parse(result.content[0].text as string);
-		expect(parsed.ruleName).toBe('ensure-proper-xcss-usage');
-		expect(parsed.content).toContain('xcss prop');
-		expect(result.content[0].text).not.toContain('FuzzyMatchRule');
+	it('does not fall back to description matches in exact-name mode', async () => {
+		expect(await getLintRulesTool({ terms: ['quasar'], exactName: true })).toEqual(
+			jsonResponse([]),
+		);
 	});
 
-	it('Returns fuse results when there is no exact match', async () => {
-		const result = await getLintRulesTool({
-			terms: ['fuzzy example rule description'],
-		});
-		expect(result.content).toHaveLength(1);
-		const parsed = JSON.parse(result.content[0].text as string);
-		expect(parsed.ruleName).toBe('FuzzyMatchRule');
-		expect(parsed.description).toBe('fuzzy example rule description for search');
+	it('prioritizes an exact rule name in ordinary search', async () => {
+		expect(await getLintRulesTool({ terms: ['orbit-heading'] })).toEqual(jsonResponse(orbit));
 	});
 
-	it('Returns empty array when there are no matches', async () => {
-		const result = await getLintRulesTool({
-			terms: ['DOES NOT EXIST'],
-		});
-		expect(result.content).toHaveLength(1);
-		expect(result.content[0].text).toEqual('[]');
+	it('matches descriptions without an exact rule name and defaults to one result', async () => {
+		expect(await getLintRulesTool({ terms: ['quasar'] })).toEqual(jsonResponse(orbit));
 	});
 
-	it('Deduplicates results', async () => {
-		const result = await getLintRulesTool({ terms: ['DuplicateRule'] });
-		expect(result.content).toHaveLength(1);
-		const parsed = JSON.parse(result.content[0].text as string);
-		const duplicateCount = Array.isArray(parsed)
-			? parsed.filter((p: { ruleName: string }) => p.ruleName === 'DuplicateRule').length
-			: 1;
-		expect(duplicateCount).toBe(1);
+	it('honors an explicit limit for overlapping description matches', async () => {
+		expect(await getLintRulesTool({ terms: ['quasar'], limit: 2 })).toEqual(
+			jsonResponse([orbit, comet]),
+		);
 	});
 
-	it('Returns single rule with full content in JSON', async () => {
-		const result = await getLintRulesTool({
-			terms: ['icon-label'],
-			exactName: true,
-		});
-		const parsed = JSON.parse(result.content[0].text as string);
-		expect(parsed.content).toContain('# icon-label');
-		expect(parsed.content).toContain('<ActivityIcon label="Activity">');
+	it('applies the limit per search term and preserves every distinct result', async () => {
+		expect(await getLintRulesTool({ terms: ['quasar', 'nautical'], limit: 1 })).toEqual(
+			jsonResponse([orbit, tide]),
+		);
 	});
+
+	it('deduplicates the same rule matched by a name and a different description term', async () => {
+		expect(await getLintRulesTool({ terms: ['orbit-heading', 'quasar', 'tide-marker'] })).toEqual(
+			jsonResponse([orbit, tide]),
+		);
+	});
+
+	it.each([false, true])(
+		'returns a complete empty response for unmatched terms with exactName=%s',
+		async (exactName) => {
+			expect(await getLintRulesTool({ terms: ['zzzzzzzzzzzz'], exactName })).toEqual(
+				jsonResponse([]),
+			);
+		},
+	);
 });

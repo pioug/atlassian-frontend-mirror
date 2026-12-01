@@ -3,12 +3,12 @@ import { expect, type Locator, test } from '@af/integration-testing';
 /**
  * Popper: FF-on anchor toggle.
  *
- * The flag-on adapter derives `isOpen = effectiveReference != null` and calls
- * `useAnchoredPopover` and `useAnchoredPopoverAtPoint` with complementary
- * `isEnabled` flags. Going through `null` toggles both, so `referenceElement`
- * from anchor-A → null → anchor-B must reposition over anchor-B rather than
- * staying pinned to anchor-A. A switch from anchor-A to anchor-B while open
- * (no `null` between) must reposition too.
+ * The flag-on adapter is open while it is mounted. It calls `useAnchoredPopover`
+ * and `useAnchoredPopoverAtPoint` with complementary `isEnabled` flags that derive
+ * from the reference. With no reference both are off, and the popper stays open
+ * and is not anchored. So `referenceElement` from anchor-A → none → anchor-B must
+ * reposition over anchor-B rather than staying pinned to anchor-A. A switch from
+ * anchor-A to anchor-B with no gap between must reposition too.
  */
 const featureFlag = 'platform-dst-top-layer';
 
@@ -27,7 +27,7 @@ function isAttachedBelow({ popper, anchor }: { popper: TRect; anchor: TRect }): 
 	return horizontallyAligned && verticallyBelow;
 }
 
-test('referenceElement toggle A → null → B repositions the popover', async ({ page }) => {
+test('referenceElement toggle A → none → B repositions the popover', async ({ page }) => {
 	await page.visitExample<typeof import('../../../examples/10-flag-anchor-toggle.tsx')>(
 		'design-system',
 		'popper',
@@ -47,11 +47,12 @@ test('referenceElement toggle A → null → B repositions the popover', async (
 	const popperRectA = await readRect(popper);
 	expect(isAttachedBelow({ popper: popperRectA, anchor: aRect })).toBe(true);
 
-	// Stage 2: close. The surface should be removed from the document.
-	await page.getByTestId('close').click();
-	await expect(popper).toBeHidden();
+	// Stage 2: no reference. The popper is open while it is mounted, so the
+	// surface stays in the document.
+	await page.getByTestId('no-anchor').click();
+	await expect(popper).toBeVisible();
 
-	// Stage 3: reopen on B. The surface should reposition under B,
+	// Stage 3: anchor to B. The surface should reposition under B,
 	// not retain A's coordinates.
 	await page.getByTestId('show-b').click();
 	await expect(popper).toBeVisible();

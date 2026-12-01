@@ -4,7 +4,7 @@ import { IntlProvider } from 'react-intl';
 
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -52,6 +52,32 @@ describe('ColorPalette radio group semantics', () => {
 
 		const event = new KeyboardEvent('keydown', {
 			key: 'Tab',
+			bubbles: true,
+			cancelable: true,
+		});
+		screen.getByRole('radio', { name: 'Bold blue' }).dispatchEvent(event);
+		expect(event.defaultPrevented).toBe(true);
+	});
+
+	it('leaves Escape to the menu around the palette with platform-dst-top-layer enabled', () => {
+		passGate('platform-dst-top-layer');
+		renderPalette();
+
+		const event = new KeyboardEvent('keydown', {
+			key: 'Escape',
+			bubbles: true,
+			cancelable: true,
+		});
+		screen.getByRole('radio', { name: 'Bold blue' }).dispatchEvent(event);
+		expect(event.defaultPrevented).toBe(false);
+	});
+
+	it('prevents Escape with platform-dst-top-layer disabled', () => {
+		failGate('platform-dst-top-layer');
+		renderPalette();
+
+		const event = new KeyboardEvent('keydown', {
+			key: 'Escape',
 			bubbles: true,
 			cancelable: true,
 		});

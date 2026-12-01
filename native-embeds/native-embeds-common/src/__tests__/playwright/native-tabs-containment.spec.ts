@@ -1,6 +1,6 @@
 import { expect, test } from '@af/integration-testing';
 
-import { nativeEmbedAlignmentStyles } from '../../entry-points/native-embed-styles';
+import { nativeEmbedAlignmentCss } from '../../entry-points/native-embed-styles';
 
 for (const wrapper of ['extension-container', 'ak-renderer-extension']) {
 	for (const alignment of ['left', 'center', 'right', 'wrap-left', 'wrap-right']) {
@@ -21,7 +21,7 @@ for (const wrapper of ['extension-container', 'ak-renderer-extension']) {
 					</div>
 				</div>
 			`);
-			await page.addStyleTag({ content: nativeEmbedAlignmentStyles.styles });
+			await page.addStyleTag({ content: nativeEmbedAlignmentCss });
 
 			await expect(page.locator('#tabs')).toHaveCSS('padding-left', '20px');
 			await expect(page.locator('#tabs')).toHaveCSS('padding-right', '20px');

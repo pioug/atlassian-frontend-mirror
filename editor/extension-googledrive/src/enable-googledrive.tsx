@@ -1,3 +1,16 @@
+declare global {
+	interface Window {
+		clientID?: string;
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		google: any;
+		GooglePicker: {
+			accessToken?: string;
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			token_client: any;
+		};
+	}
+}
+
 // Callback after api.js is loaded
 // Ignored via go/ees005
 // eslint-disable-next-line require-await

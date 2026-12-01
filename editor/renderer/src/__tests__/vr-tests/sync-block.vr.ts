@@ -72,10 +72,6 @@ snapshot(SyncBlockLoadingState, {
 });
 
 snapshot(SyncBlockWithParagraphAndPanelRendererCompact, {
-	featureFlags: {
-		cc_editor_ai_content_mode: 'test',
-		confluence_compact_text_format: true,
-	},
 	description: 'should render sync block with paragraph and panel in compact mode',
 	mockRequests: mockRequest,
 });

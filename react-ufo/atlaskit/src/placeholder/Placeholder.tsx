@@ -1,6 +1,9 @@
 import React, { useContext } from 'react';
 
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import UFOLoadHold from '../load-hold';
+import hasFallbackContent from '../suspense/has-fallback-content';
 import { LazySuspense } from './loosely-lazy/lazy-suspense';
 import type { LazySuspenseProps } from './loosely-lazy/types';
 import { WaitContext } from './loosely-lazy/wait-context';
@@ -28,7 +31,13 @@ export default function Placeholder({
 			fallback={
 				<>
 					{fallback}
-					<UFOLoadHold name={name} hold={shouldHold} />
+					<UFOLoadHold
+						name={name}
+						hold={shouldHold}
+						{...(fg('platform_ufo_loading_state_tst') && {
+							isVisualHold: hasFallbackContent(fallback),
+						})}
+					/>
 				</>
 			}
 			name={name}

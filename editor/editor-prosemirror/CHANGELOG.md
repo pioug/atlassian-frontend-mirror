@@ -1,5 +1,14 @@
 # @atlaskit/editor-prosemirror
 
+## 9.0.1
+
+### Patch Changes
+
+- [`a76b92b6183a2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a76b92b6183a2) -
+  Align the monorepo root resolutions with the versions this package already declares:
+  prosemirror-model 1.25.4, prosemirror-state 1.4.4 and prosemirror-transform 1.10.5. The published
+  dependency versions do not change.
+
 ## 9.0.0
 
 ### Major Changes

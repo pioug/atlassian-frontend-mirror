@@ -3,4 +3,5 @@ export {
 	contentHeightWhenFixed,
 	contentInsetBlockStart,
 	sideNavLiveWidthVar,
+	panelLiveWidthVar,
 } from '../../ui/page-layout/constants';

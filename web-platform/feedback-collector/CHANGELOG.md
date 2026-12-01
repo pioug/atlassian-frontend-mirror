@@ -1,5 +1,14 @@
 # @atlaskit/feedback-collector
 
+## 16.23.0
+
+### Minor Changes
+
+- [`d41a48c876cc8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d41a48c876cc8) -
+  Add an optional `entrypointUiVersion` prop to override the component version recorded with
+  feedback. Existing consumers retain the package-version default. MCP settings supplies Admin Hub
+  feedback source attribution behind `mcp-settings-give-feedback-button`.
+
 ## 16.22.0
 
 ### Minor Changes

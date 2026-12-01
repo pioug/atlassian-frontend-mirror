@@ -1,142 +1,123 @@
 import { listSearchComponentsTool } from '../../src/tools/search-components/list-search-components-tool';
+import { searchComponentsInputSchema } from '../../src/tools/search-components/search-components-input-schema';
 import { searchComponentsTool } from '../../src/tools/search-components/search-components-tool';
+import { componentSearchResults, jsonResponse } from './_catalog-fixtures';
 
-/**
- * Expected names for `searchComponentsTool({ terms, limit: 2 })` (matches tool default).
- * `[[search terms], [component names]]` — grouped by theme for easier scanning.
- */
-const expectedComponentResults: [string[], string[]][] = [
-	// Common primitives
-	[['button'], ['Button', 'ButtonGroup']],
-	[['modal'], ['Modal', 'ModalTitle']],
-	[['select'], ['Select', 'PopupSelect']],
-	[
-		['button', 'modal'],
-		['Button', 'Modal', 'IconButton', 'LinkButton'],
-	],
-	[
-		['form', 'footer'],
-		['Form', 'SpotlightFooter', 'FormFooter', 'ModalFooter'],
-	],
+jest.mock(
+	'../../src/generated/structured-content/components',
+	() => ({ components: jest.requireActual('./_catalog-fixtures').fictionalComponents }),
+	{ virtual: true },
+);
 
-	// Forms & inputs
-	[['checkbox'], ['Checkbox', 'CheckboxField']],
-	[['radio'], ['Radio', 'RadioGroup']],
-	[['textarea'], ['Textarea', 'TextField']],
-	[['toggle'], ['Toggle', 'DropdownItemCheckbox']],
+const [beacon, lantern, harbor] = componentSearchResults;
 
-	// Navigation & layout
-	[['tabs'], ['Tabs', 'Table tree']],
-	[['inline'], ['Inline', 'InlineEdit']],
-	[['popup'], ['Popup', 'PopupSelect']],
-	[['pagination'], ['Pagination', 'Dynamic table']],
-	[['breadcrumb'], ['BreadcrumbsItem', 'Breadcrumbs']],
-	[['menu'], ['DropdownMenu', 'DropdownItem']],
-	[['dropdown'], ['DropdownItemCheckbox', 'DropdownItemRadio']],
-
-	// Content & display
-	[['avatar'], ['Avatar', 'AvatarContent']],
-	[['badge'], ['Badge', 'Lozenge']],
-	[['flag'], ['Flag', 'Banner']],
-	[['empty'], ['EmptyState', 'InlineEditableTextfield']],
-	[['heading'], ['Heading', 'HeadingContextProvider']],
-	[['page'], ['PageHeader', 'Pagination']],
-	[['link'], ['Link', 'LinkButton']],
-	[['tag'], ['Tag', 'TagGroup']],
-
-	// Date & progress
-	[['date'], ['DateLabel', 'DateLabelDropdownTrigger']],
-	[['calendar'], ['Calendar', 'DatePicker']],
-	[['progress'], ['ProgressTracker', 'ProgressIndicator']],
-
-	// Animation & motion
-	[['motion'], ['Motion', 'MotionPresenceBoundary']],
-
-	// Feedback
-	[['spinner'], ['Spinner', 'Skeleton']],
-
-	// Multi-term (merge can return more than two names)
-	[
-		['tooltip', 'inline'],
-		['Tooltip', 'Inline', 'InlineMessage'],
-	],
-	[
-		['grid', 'stack'],
-		['Grid', 'Stack'],
-	],
-	[
-		['text', 'field'],
-		['Text', 'Field', 'TextField', 'InlineEditableTextfield'],
-	],
-	[
-		['section', 'message'],
-		['SectionMessage', 'MessageWrapper', 'ErrorMessage'],
-	],
-];
-
-describe('search_components tool', () => {
+describe('ads_search_components with fictional records', () => {
 	it('describes ADS-only search with Atlaskit fallback routing', () => {
 		expect(listSearchComponentsTool.description).toContain('canonical ADS component');
 		expect(listSearchComponentsTool.description).toContain('@atlaskit/*');
 		expect(listSearchComponentsTool.description).toContain('atlaskit_search_components');
 	});
 
-	it('Returns empty results if there are no search terms', async () => {
-		const result = await searchComponentsTool({ terms: [] });
-		expect(result).toEqual({
-			content: [
-				{
-					type: 'text',
-					text: '[]',
-				},
-			],
-		});
-	});
-
-	it('Returns fuse results when there is no exact name match (e.g. package string)', async () => {
-		const result = await searchComponentsTool({
-			terms: ['@atlaskit/button'],
-		});
-		expect(result.content).toHaveLength(1);
-		const button = JSON.parse(result.content[0].text as string)[0];
-		expect(button.name).toEqual('Button');
-		expect(button.references).toEqual({ figmaUrl: expect.stringContaining('https://') });
-		expect(button).not.toHaveProperty('designSource');
-	});
-
-	it('returns suggestive results when there are no matches', async () => {
-		const result = await searchComponentsTool({
-			terms: ['DOES NOT EXIST XYZ123'],
-		});
-		expect(result).toEqual({
-			content: [
-				{
-					text: expect.stringContaining(
-						"Error: No ADS components found for 'DOES NOT EXIST XYZ123'",
-					),
-					type: 'text',
-				},
-			],
-		});
-		const text = result.content[0].type === 'text' ? result.content[0].text : '';
-		expect(text).toContain('call atlaskit_search_components with the same terms');
-		expect(text).toContain('public @atlaskit/* package');
-	});
-
-	it('Deduplicates input terms so duplicate search strings do not duplicate the same component', async () => {
-		const result = await searchComponentsTool({ terms: ['Button', 'Button'], limit: 2 });
-		const names = JSON.parse(result.content[0].text as string).map((c: { name: string }) => c.name);
-		expect(names.filter((n: string) => n === 'Button')).toHaveLength(1);
-	});
-
-	it.each(expectedComponentResults)(
-		'returns fuzzy component names in order for query %s',
-		async (query, expectedNames) => {
-			const result = await searchComponentsTool({ terms: query, limit: 2 });
-
-			const text = result.content[0]?.type === 'text' ? result.content[0].text : '[]';
-			const parsed = JSON.parse(text as string) as { name: string }[];
-			expect(parsed.map((t) => t.name)).toEqual(expectedNames);
+	it.each([{ terms: [] }, { terms: [''] }])(
+		'returns a complete empty response for empty queries: %j',
+		async ({ terms }) => {
+			expect(await searchComponentsTool({ terms })).toEqual(jsonResponse([]));
 		},
 	);
+
+	it('rejects an absent required query at the public input boundary', () => {
+		expect(searchComponentsInputSchema.safeParse({}).success).toBe(false);
+	});
+
+	it('normalizes scalar input through the public schema without changing the response', async () => {
+		const scalar = await searchComponentsTool(
+			searchComponentsInputSchema.parse({ terms: 'beaconkey', limit: 1 }),
+		);
+		const array = await searchComponentsTool(
+			searchComponentsInputSchema.parse({ terms: ['beaconkey'], limit: 1 }),
+		);
+		expect(scalar).toEqual(jsonResponse([beacon]));
+		expect(array).toEqual(scalar);
+	});
+
+	it('ranks an exact name first and preserves the complete public record', async () => {
+		expect(await searchComponentsTool({ terms: ['Beacon'], limit: 1 })).toEqual(
+			jsonResponse([beacon]),
+		);
+	});
+
+	it('finds a package without an exact name match', async () => {
+		expect(await searchComponentsTool({ terms: ['@fiction/sparrow'], limit: 1 })).toEqual(
+			jsonResponse([beacon]),
+		);
+	});
+
+	it('finds keyword matches independently of names and descriptions', async () => {
+		expect(await searchComponentsTool({ terms: ['beaconkey'], limit: 1 })).toEqual(
+			jsonResponse([beacon]),
+		);
+	});
+
+	it('searches description content and defaults to two results', async () => {
+		expect(await searchComponentsTool({ terms: ['quasar'] })).toEqual(
+			jsonResponse([beacon, lantern]),
+		);
+	});
+
+	it('defaults to two results when a keyword matches three records', async () => {
+		expect(await searchComponentsTool({ terms: ['commonfixture'] })).toEqual(
+			jsonResponse([beacon, lantern]),
+		);
+	});
+
+	it('honors a smaller explicit limit for overlapping keyword matches', async () => {
+		expect(await searchComponentsTool({ terms: ['commonfixture'], limit: 1 })).toEqual(
+			jsonResponse([beacon]),
+		);
+	});
+
+	it('merges distinct per-term matches instead of applying the single-term limit globally', async () => {
+		expect(await searchComponentsTool({ terms: ['beaconkey', 'harborkey'], limit: 1 })).toEqual(
+			jsonResponse([beacon, harbor]),
+		);
+	});
+
+	it('deduplicates normalized input and records matched by different terms', async () => {
+		expect(
+			await searchComponentsTool({
+				terms: ['beaconkey', ' BEACONKEY ', 'primarysignal', 'harborkey'],
+				limit: 1,
+			}),
+		).toEqual(jsonResponse([beacon, harbor]));
+	});
+
+	it('honors a larger explicit limit and returns all three matching records', async () => {
+		expect(await searchComponentsTool({ terms: ['commonfixture'], limit: 3 })).toEqual(
+			jsonResponse([beacon, lantern, harbor]),
+		);
+	});
+
+	it('includes a distinct combined-query result alongside the best match for each term', async () => {
+		expect(await searchComponentsTool({ terms: ['northstar', 'southstar'], limit: 1 })).toEqual(
+			jsonResponse([beacon, harbor, lantern]),
+		);
+	});
+
+	it('returns the complete no-match routing response', async () => {
+		expect(await searchComponentsTool({ terms: ['zzzzzzzzzzzz'] })).toEqual({
+			content: [
+				{
+					type: 'text',
+					text: "Error: No ADS components found for 'zzzzzzzzzzzz'. If this is a public @atlaskit/* package or internal @atlassian/* Platform offering outside the ADS catalog, call atlaskit_search_components with the same terms. Available ADS components: Beacon, Lantern, Harbor",
+				},
+			],
+		});
+	});
 });
+
+it.each(['luminous', 'orbitcue', 'lyriccue', 'tactilecue', 'orbitfixture'])(
+	'searches category and guideline/example content: %s',
+	async (term) => {
+		expect(await searchComponentsTool({ terms: [term], limit: 1 })).toEqual(jsonResponse([beacon]));
+	},
+);

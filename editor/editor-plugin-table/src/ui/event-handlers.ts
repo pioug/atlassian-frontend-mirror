@@ -22,6 +22,7 @@ import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { cellAround, findCellRectClosestToPos, findTable } from '@atlaskit/editor-tables/utils';
 import { getSelectionRect } from '@atlaskit/editor-tables/utils/get-selection-rect';
 import { removeTable } from '@atlaskit/editor-tables/utils/remove-table';
+import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import {
@@ -105,7 +106,8 @@ const isFocusingTableMenu = (event: Event) =>
 	expValEquals('platform_editor_table_menu_updates', 'isEnabled', true) &&
 	event instanceof FocusEvent &&
 	event.relatedTarget instanceof HTMLElement &&
-	Boolean(event.relatedTarget.closest(TABLE_MENU_SELECTOR));
+	(Boolean(event.relatedTarget.closest(TABLE_MENU_SELECTOR)) ||
+		toolbarMenuElements.contains(event.relatedTarget));
 
 export const handleBlur = (view: EditorView, event: Event): boolean => {
 	const { state, dispatch } = view;

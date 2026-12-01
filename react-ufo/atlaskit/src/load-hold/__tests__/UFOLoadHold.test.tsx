@@ -1,11 +1,14 @@
 import React from 'react';
 
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { act, render } from '@atlassian/testing-library/testing-library/react';
 
 import UFOInteractionContext, { type UFOInteractionContextType } from '../../interaction-context';
 import UFOInteractionIDContext from '../../interaction-id-context';
 import DefaultInteractionID from '../../interaction-id-context/defaultInteractionId';
+import Placeholder from '../../placeholder';
+import Suspense from '../../suspense';
 import UFOLoadHold from '../UFOLoadHold';
 
 // Mock functions to track calls
@@ -103,6 +106,81 @@ describe('UFOLoadHold', () => {
 			expect(mockHold).toHaveBeenCalledWith('');
 		});
 	});
+
+	it('keeps the original hold when classification props change with the gate off', () => {
+		failGate('platform_ufo_loading_state_tst');
+		const release = jest.fn();
+		const context = createMockContext({ hold: jest.fn(() => release) });
+		const tree = (type: 'network' | 'bundle', isVisualHold: boolean) => (
+			<UFOInteractionContext.Provider value={context}>
+				<UFOLoadHold name="results" type={type} isVisualHold={isVisualHold} />
+			</UFOInteractionContext.Provider>
+		);
+		const { rerender, unmount } = render(tree('network', true));
+		rerender(tree('bundle', false));
+		expect(context.hold).toHaveBeenCalledTimes(1);
+		expect(context.hold).toHaveBeenCalledWith('results');
+		expect(release).not.toHaveBeenCalled();
+		unmount();
+		expect(release).toHaveBeenCalledTimes(1);
+	});
+
+	it('re-registers a classified hold only when its type changes', () => {
+		passGate('platform_ufo_loading_state_tst');
+		const release = jest.fn();
+		mockHold.mockReturnValue(release);
+		const context = createMockContext();
+		const tree = (type: 'network' | 'bundle') => (
+			<UFOInteractionContext.Provider value={context}>
+				<UFOLoadHold name="results" type={type} />
+			</UFOInteractionContext.Provider>
+		);
+		const { rerender, unmount } = render(tree('network'));
+		expect(mockHold).toHaveBeenCalledWith('results', { type: 'network' });
+		rerender(tree('network'));
+		expect(mockHold).toHaveBeenCalledTimes(1);
+		expect(release).not.toHaveBeenCalled();
+		rerender(tree('bundle'));
+		expect(release).toHaveBeenCalledTimes(1);
+		expect(mockHold).toHaveBeenLastCalledWith('results', { type: 'bundle' });
+		unmount();
+		expect(release).toHaveBeenCalledTimes(2);
+		mockHold.mockReset();
+	});
+
+	it.each([false, true])(
+		'keeps the initial visual classification (%s) until release',
+		(initial) => {
+			passGate('platform_ufo_loading_state_tst');
+			const release = jest.fn();
+			const context = createMockContext({ hold: jest.fn(() => release) });
+			const tree = (hold: boolean, isVisualHold: boolean) => (
+				<UFOInteractionContext.Provider value={context}>
+					<UFOLoadHold name="results" hold={hold} isVisualHold={isVisualHold} />
+				</UFOInteractionContext.Provider>
+			);
+
+			const { rerender, unmount } = render(tree(true, initial));
+			rerender(tree(true, !initial));
+			expect(context.hold).toHaveBeenCalledTimes(1);
+			expect(context.hold).toHaveBeenLastCalledWith(
+				'results',
+				expect.objectContaining({ isVisualHold: initial }),
+			);
+			expect(release).not.toHaveBeenCalled();
+
+			rerender(tree(false, !initial));
+			expect(release).toHaveBeenCalledTimes(1);
+			rerender(tree(true, !initial));
+			expect(context.hold).toHaveBeenCalledTimes(2);
+			expect(context.hold).toHaveBeenLastCalledWith(
+				'results',
+				expect.objectContaining({ isVisualHold: !initial }),
+			);
+			unmount();
+			expect(release).toHaveBeenCalledTimes(2);
+		},
+	);
 
 	describe('deprecated experimental mode', () => {
 		it('should ignore the experimental prop and call regular hold', () => {
@@ -413,5 +491,43 @@ describe('UFOLoadHold', () => {
 			// Should still call hold (the interaction ID context being null doesn't prevent holds)
 			expect(mockHold).toHaveBeenCalledWith('null-id-context-test');
 		});
+	});
+});
+
+describe.each(['Placeholder', 'Suspense'] as const)('%s fallback holds', (boundary) => {
+	const Pending = React.lazy(() => new Promise<{ default: React.ComponentType }>(() => {}));
+	const EmptyComponent = () => null;
+
+	it.each([
+		[undefined, false],
+		[null, false],
+		[false, false],
+		['', false],
+		[<></>, false],
+		[[null, false], false],
+		['Loading…', true],
+		[0, true],
+		[<span>Loading…</span>, true],
+		[<EmptyComponent />, true],
+	] as const)('classifies fallback %# at registration', (fallback, expected) => {
+		passGate('platform_ufo_loading_state_tst');
+		const context = createMockContext({ hold: jest.fn() });
+		render(
+			<UFOInteractionContext.Provider value={context}>
+				{boundary === 'Placeholder' ? (
+					<Placeholder name="panel" fallback={fallback}>
+						<Pending />
+					</Placeholder>
+				) : (
+					<Suspense interactionName="panel" fallback={fallback}>
+						<Pending />
+					</Suspense>
+				)}
+			</UFOInteractionContext.Provider>,
+		);
+		expect(context.hold).toHaveBeenCalledWith(
+			'panel',
+			expect.objectContaining({ isVisualHold: expected }),
+		);
 	});
 });

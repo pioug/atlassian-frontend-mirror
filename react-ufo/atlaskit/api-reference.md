@@ -576,12 +576,14 @@ import UFOLoadHold from '@atlaskit/react-ufo/load-hold';
 
 **Props:**
 
-| Prop           | Type        | Required | Default     | Description                                                                     |
-| -------------- | ----------- | -------- | ----------- | ------------------------------------------------------------------------------- |
-| `name`         | `string`    | Yes      | —           | Unique identifier for this loading state                                        |
-| `hold`         | `boolean`   | No       | `undefined` | Controls whether the hold is active. When omitted, hold is active while mounted |
-| `children`     | `ReactNode` | No       | —           | Components wrapped by the hold                                                  |
-| `experimental` | `boolean`   | No       | `undefined` | **Deprecated** — ignored. Previously enabled experimental hold behavior.        |
+| Prop           | Type                                           | Required | Default     | Description                                                                     |
+| -------------- | ---------------------------------------------- | -------- | ----------- | ------------------------------------------------------------------------------- |
+| `name`         | `string`                                       | Yes      | —           | Unique identifier for this loading state                                        |
+| `hold`         | `boolean`                                      | No       | `undefined` | Controls whether the hold is active. When omitted, hold is active while mounted |
+| `type`         | `'network' \| 'bundle' \| 'render' \| 'other'` | No       | `'other'`   | Cause of the loading hold                                                       |
+| `isVisualHold` | `boolean`                                      | No       | `true`      | Whether this hold is associated with a loading cue. Set at registration.        |
+| `children`     | `ReactNode`                                    | No       | —           | Components wrapped by the hold                                                  |
+| `experimental` | `boolean`                                      | No       | `undefined` | **Deprecated** — ignored. Previously enabled experimental hold behavior.        |
 
 **Usage Patterns:**
 
@@ -626,6 +628,14 @@ return (
   </>
 );
 ```
+
+**Visual loading cues**
+
+Holds default to visual. Set `isVisualHold={false}` before starting an intentionally silent hold.
+Total Spinner Time counts the full hold duration even if the cue appears later. The component
+releases the hold on unmount or when `hold` becomes false.
+
+[Total Spinner Time](./docs/loading-state-capture.md)
 
 **Notes:**
 
@@ -844,11 +854,11 @@ import Placeholder from '@atlaskit/react-ufo/placeholder';
 
 **Props:**
 
-| Prop       | Type        | Required | Description                            |
-| ---------- | ----------- | -------- | -------------------------------------- |
-| `name`     | `string`    | Yes      | Unique identifier for this placeholder |
-| `children` | `ReactNode` | No       | Lazy-loaded components                 |
-| `fallback` | `ReactNode` | No       | Component to show while loading        |
+| Prop       | Type        | Required | Description                                                                                               |
+| ---------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| `name`     | `string`    | Yes      | Unique identifier for this placeholder                                                                    |
+| `children` | `ReactNode` | No       | Lazy-loaded components                                                                                    |
+| `fallback` | `ReactNode` | No       | Content shown while loading. An empty fallback keeps the readiness hold open and contributes zero to TST. |
 
 **Example:**
 

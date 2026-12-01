@@ -17,6 +17,7 @@ import type { JSONDocNode } from '@atlaskit/editor-json-transformer/types';
 import type { Node as ProseMirrorNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { Step as ProseMirrorStep } from '@atlaskit/editor-prosemirror/transform-override';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { sendableSteps } from '@atlaskit/prosemirror-collab';
 
 import { CustomError } from '../errors/custom-errors';
@@ -428,3 +429,21 @@ export function isGCPtenant(hostname?: string): boolean {
 		Boolean(hostname && GCP_STAGING_TENANT_PATTERN.test(hostname))
 	);
 }
+
+const URL_ORIGIN_AND_REST = /^([a-z][a-z\d+.-]*:\/\/[^/?#]*)?(.*)$/iu;
+const TRAILING_SLASHES = /\/+$/u;
+
+/**
+ * Returns the base URL for REST calls to the collab service.
+ * When `path` (the PMR route, e.g. /ncs/{cloudId}/{activationId}/confluence) is set and the gate is on,
+ * the route is inserted between the origin and the pathname of `url`, so that the proxy can route
+ * the request and still forward /{pathname}/document/... to the collab service.
+ * Otherwise returns `url` unchanged.
+ */
+export const getRestBaseUrl = ({ url, path }: { path?: string; url: string }): string => {
+	if (!fg('platform_editor_collab_rest_via_pmr') || !path) {
+		return url;
+	}
+	const [, origin = '', rest = ''] = url.match(URL_ORIGIN_AND_REST) ?? [];
+	return `${origin}${path.replace(TRAILING_SLASHES, '')}${rest}`;
+};

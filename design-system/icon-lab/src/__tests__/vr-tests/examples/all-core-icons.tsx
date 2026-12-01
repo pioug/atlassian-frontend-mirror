@@ -3,7 +3,7 @@
  *
  * To change the format of this file, modify `createVRTest` in icon-build-process/src/create-vr-test.tsx.
  *
- * @codegen <<SignedSource::26ec94010696a71a37b44fb2f049e3ab>>
+ * @codegen <<SignedSource::d13924bd5cd0c81ea1077e7a2ba65140>>
  * @codegenCommand yarn build:icon-glyphs
  */
 /* eslint-disable @atlaskit/platform/use-entrypoints-in-examples */
@@ -22,6 +22,7 @@ import { Inline } from '@atlaskit/primitives/compiled/inline';
 import AiAgentAddIcon from '../../../../core/ai-agent-add';
 import AiBotIcon from '../../../../core/ai-bot';
 import AiComputeIcon from '../../../../core/ai-compute';
+import AiCursorIcon from '../../../../core/ai-cursor';
 import AiFilterIcon from '../../../../core/ai-filter';
 import AiGenerativeAudioBriefingIcon from '../../../../core/ai-generative-audio-briefing';
 import AiGenerativeChaptersIcon from '../../../../core/ai-generative-chapters';
@@ -35,6 +36,7 @@ import AiGenerativeTextIcon from '../../../../core/ai-generative-text';
 import AiGenerativeTextTitleIcon from '../../../../core/ai-generative-text-title';
 import AiModelIcon from '../../../../core/ai-model';
 import AiSearchIcon from '../../../../core/ai-search';
+import AiSelectionToolIcon from '../../../../core/ai-selection-tool';
 import AlignContentBottomIcon from '../../../../core/align-content-bottom';
 import AlignContentCenterHorizontalIcon from '../../../../core/align-content-center-horizontal';
 import AlignContentCenterVerticalIcon from '../../../../core/align-content-center-vertical';
@@ -336,6 +338,7 @@ import LinkRestrictedAccessIcon from '../../../../core/link-restricted-access';
 import LoomIcon from '../../../../core/loom';
 import LozengeIcon from '../../../../core/lozenge';
 import MergeQueueIcon from '../../../../core/merge-queue';
+import MermaidDiagramIcon from '../../../../core/mermaid-diagram';
 import MicrophoneStrikethroughIcon from '../../../../core/microphone-strikethrough';
 import MilestoneCompleteIcon from '../../../../core/milestone-complete';
 import MilestoneIncompleteIcon from '../../../../core/milestone-incomplete';
@@ -1051,6 +1054,9 @@ const Icons = [
 	AiGenerativeFixIcon,
 	ModalIcon,
 	DeviceHealthIcon,
+	AiCursorIcon,
+	AiSelectionToolIcon,
+	MermaidDiagramIcon,
 ];
 
 const groupSize = 50;

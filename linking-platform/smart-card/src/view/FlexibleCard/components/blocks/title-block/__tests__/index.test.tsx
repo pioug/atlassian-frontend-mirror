@@ -7,6 +7,7 @@ import { PureComponent } from 'react';
 import { css, jsx } from '@compiled/react';
 
 import type { GlyphProps } from '@atlaskit/icon/types';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -153,6 +154,31 @@ describe('TitleBlock', () => {
 
 		// Uncomment and implement when new actions (like Download and preview) are added
 		// it('should not render ___ action in non resolved view ___', () => {});
+
+		it('does not render Remix in the title block when the killswitch is on', async () => {
+			passGate('platform_sl_3p_auth_visualize_killswitch');
+			renderTitleBlock({
+				actions: [
+					{ name: InternalActionName.RemixAction, testId: 'smart-element-remix' },
+					makeCustomActionItem({ testId: 'smart-element-custom' }),
+				] as unknown as NamedActionItem[],
+			});
+
+			expect(await screen.findByTestId('smart-element-custom')).toBeInTheDocument();
+			expect(screen.queryByTestId('smart-element-remix')).not.toBeInTheDocument();
+		});
+
+		it('leaves the title block actions unchanged when the killswitch is off', async () => {
+			failGate('platform_sl_3p_auth_visualize_killswitch');
+			renderTitleBlock({
+				actions: [
+					{ name: InternalActionName.RemixAction, testId: 'smart-element-remix' },
+					makeCustomActionItem({ testId: 'smart-element-custom' }),
+				] as unknown as NamedActionItem[],
+			});
+
+			expect(await screen.findByTestId('smart-element-custom')).toBeInTheDocument();
+		});
 
 		it('should render only one action when on hover only activated', async () => {
 			const testId = 'smart-element-test';

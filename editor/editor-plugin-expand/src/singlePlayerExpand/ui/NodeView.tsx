@@ -4,7 +4,6 @@ import { expandedState } from '@atlaskit/editor-common/expand';
 import { expandClassNames } from '@atlaskit/editor-common/styles/expand';
 import { messages as expandMessages } from '@atlaskit/editor-common/ui-expand';
 import type { DOMOutputSpec, Node as PmNode } from '@atlaskit/editor-prosemirror/model';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
@@ -85,35 +84,19 @@ export const toDOM = (
 		],
 	],
 	[
-		isExperimentEnabled('platform_editor_expand_content_a11y_2') ||
-		fg('platform_editor_expand_content_a11y_other_apps')
-			? 'section'
-			: 'div',
+		'section',
 		{
 			// prettier-ignore
 			class: `${expandClassNames.content} ${expandedState.get(node) ? '' : expandClassNames.contentCollapsed}`,
 			contenteditable:
 				contentEditable !== undefined ? (contentEditable ? 'true' : 'false') : undefined,
-			...(!(
-				isExperimentEnabled('platform_editor_expand_content_a11y_2') ||
-				fg('platform_editor_expand_content_a11y_other_apps')
-			) && {
-				role: 'textbox',
-				'aria-multiline': 'true',
-				'aria-label':
-					(intl && intl.formatMessage(expandMessages.expandBodyAriaLabelOriginal)) ||
-					expandMessages.expandBodyAriaLabelOriginal.defaultMessage,
-			}),
-			...((isExperimentEnabled('platform_editor_expand_content_a11y_2') ||
-				fg('platform_editor_expand_content_a11y_other_apps')) && {
-				'aria-label': getExpandBodyAriaLabel(node.attrs.title ?? '', intl),
-				'aria-description':
-					intl?.formatMessage(expandMessages.expandBodyAriaDescription) ||
-					expandMessages.expandBodyAriaDescription.defaultMessage,
-				'aria-roledescription':
-					intl?.formatMessage(expandMessages.expandBodyRoleDescription) ??
-					expandMessages.expandBodyRoleDescription.defaultMessage,
-			}),
+			'aria-label': getExpandBodyAriaLabel(node.attrs.title ?? '', intl),
+			'aria-description':
+				intl?.formatMessage(expandMessages.expandBodyAriaDescription) ||
+				expandMessages.expandBodyAriaDescription.defaultMessage,
+			'aria-roledescription':
+				intl?.formatMessage(expandMessages.expandBodyRoleDescription) ??
+				expandMessages.expandBodyRoleDescription.defaultMessage,
 		},
 		0,
 	],

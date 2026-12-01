@@ -11,7 +11,6 @@ import {
 	AnnotationUpdateEvent,
 } from '@atlaskit/editor-common/types/emitter';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import RendererActions from '../../../actions';
@@ -27,8 +26,6 @@ import { RangeValidator } from '../../../ui/annotations/hover/range-validator';
 import { RendererContext } from '../../../ui/RendererActionsContext';
 
 describe('Extension comment lifecycle', () => {
-	afterEach(() => setupEditorExperiments('test'));
-
 	it('does not rerender extensions when annotation hover changes with the gate off', () => {
 		failGate('cc_maui_annotations_on_extensions');
 		getSchemaBasedOnStage.clear();
@@ -201,33 +198,27 @@ describe('Extension comment lifecycle', () => {
 		expect(onUnmount).not.toHaveBeenCalled();
 	});
 
-	it.each([true, false])(
-		'keeps the local save on chart two after hovering chart one (stale-selection experiment: %s)',
-		(experimentEnabled) => {
-			setupEditorExperiments('test', {
-				confluence_inline_comments_fix_stale_selection: experimentEnabled,
-			});
-			const { hover, applyDraft, save, schema, ui, rerender } = setup();
-			hover(1);
-			act(() => {
-				const draft = applyDraft();
-				expect(draft && draft.step.toJSON()).toMatchObject({ stepType: 'addNodeMark', pos: 903 });
-			});
-			hover(0);
-			act(() => {
-				const result = save();
-				expect(result && result.step.toJSON()).toMatchObject({ stepType: 'addNodeMark', pos: 903 });
-				if (result) {
-					rerender(ui(schema.nodeFromJSON(result.doc)));
-				}
-			});
-			expect(
-				screen
-					.getByRole('button', { name: 'View comments' })
-					.closest('[data-testid="extension--wrapper"]'),
-			).toBe(screen.getAllByTestId('extension--wrapper')[1]);
-		},
-	);
+	it('keeps the local save on chart two after hovering chart one', () => {
+		const { hover, applyDraft, save, schema, ui, rerender } = setup();
+		hover(1);
+		act(() => {
+			const draft = applyDraft();
+			expect(draft && draft.step.toJSON()).toMatchObject({ stepType: 'addNodeMark', pos: 903 });
+		});
+		hover(0);
+		act(() => {
+			const result = save();
+			expect(result && result.step.toJSON()).toMatchObject({ stepType: 'addNodeMark', pos: 903 });
+			if (result) {
+				rerender(ui(schema.nodeFromJSON(result.doc)));
+			}
+		});
+		expect(
+			screen
+				.getByRole('button', { name: 'View comments' })
+				.closest('[data-testid="extension--wrapper"]'),
+		).toBe(screen.getAllByTestId('extension--wrapper')[1]);
+	});
 
 	it('preserves both iframe instances through adding, focusing, resolving, reopening and removing marks', async () => {
 		const { doc, ui, rerender, schema, actions, onMount, onUnmount, subscriber, container } =

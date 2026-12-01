@@ -6,6 +6,7 @@ import { IntlProviderIfMissingWrapper } from '../IntlProviderIfMissingWrapper/In
 
 export interface Props {
 	assistiveLabel?: string;
+	assistiveLabelledBy?: string;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	children?: any;
 	isExpanded?: boolean;
@@ -15,7 +16,7 @@ export interface Props {
 	placeholder?: string;
 }
 
-export type State = Object;
+export type State = object;
 
 // Ignored via go/ees005
 // eslint-disable-next-line @repo/internal/react/no-class-components
@@ -57,6 +58,7 @@ export default class CollapsedEditor extends React.Component<Props, State> {
 						onFocus={this.props.onFocus}
 						text={this.props.placeholder}
 						label={this.props.assistiveLabel}
+						labelledBy={this.props.assistiveLabelledBy}
 					/>
 				</IntlProviderIfMissingWrapper>
 			);

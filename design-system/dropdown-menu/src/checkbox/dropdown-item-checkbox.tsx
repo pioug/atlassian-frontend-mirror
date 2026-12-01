@@ -76,6 +76,7 @@ export const DropdownItemCheckbox = ({
 			shouldTitleWrap={shouldTitleWrap}
 			shouldDescriptionWrap={shouldDescriptionWrap}
 			shortcut={shortcut}
+			shouldHideSelectionIndicator
 			onClick={handleItemClick}
 			role="menuitemcheckbox"
 			testId={testId}

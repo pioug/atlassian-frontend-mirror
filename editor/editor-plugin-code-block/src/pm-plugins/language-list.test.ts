@@ -51,6 +51,24 @@ describe('languageList utils', () => {
 		).toEqual('myalias');
 	});
 
+	it('should support languages with readonly aliases', () => {
+		const customLanguage = {
+			name: 'Custom',
+			alias: ['custom'] as const,
+			value: 'custom',
+		};
+
+		expect(findMatchedLanguage([customLanguage], 'CUSTOM')).toBe(customLanguage);
+		expect(getLanguageIdentifier(customLanguage)).toEqual('custom');
+		expect(createLanguageList([customLanguage])).toEqual([customLanguage]);
+	});
+
+	it('should support Cypher from the shared language catalog', () => {
+		expect(filterSupportedLanguages(['cypher'])).toEqual([
+			{ name: 'Cypher', alias: ['cypher'], value: 'cypher' },
+		]);
+	});
+
 	it('should create language list sorted as case insensitive', () => {
 		expect(createLanguageList(mockSupportedLanguages)).toEqual([
 			{ name: 'JavaScript', alias: ['javascript', 'js'], value: 'javascript' },

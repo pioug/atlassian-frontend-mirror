@@ -11,13 +11,14 @@ import { token } from '@atlaskit/tokens';
 
 /**
  * FF-on anchor toggle example. The popper's `referenceElement` cycles
- * `anchorA` → `null` → `anchorB`, exercising the `isOpen` derivation and
+ * `anchorA` → none → `anchorB`. The popper is open while it is mounted, so
+ * with no reference it stays open and is not anchored. The cycle exercises
  * the adapter's two positioning hooks, whose `isEnabled` flags both derive
  * from the reference (`useAnchoredPopover` for an element,
  * `useAnchoredPopoverAtPoint` for a virtual element). The surface must
  * reposition over `anchorB` after the cycle, not stay at `anchorA`'s
- * former position. "show on B" while open on A switches the anchor with
- * no `null` between, and the surface must follow it too.
+ * former position. "show on B" while anchored to A switches the anchor with
+ * no gap between, and the surface must follow it too.
  */
 const styles = cssMap({
 	root: {
@@ -53,7 +54,7 @@ const styles = cssMap({
 	},
 });
 
-type TStage = 'anchorA' | 'closed' | 'anchorB';
+type TStage = 'anchorA' | 'noAnchor' | 'anchorB';
 
 export default function FlagAnchorToggle(): React.JSX.Element {
 	// Publish the anchor elements through state so the Popper re-renders
@@ -95,8 +96,8 @@ export default function FlagAnchorToggle(): React.JSX.Element {
 				<button type="button" data-testid="show-a" onClick={() => setStage('anchorA')}>
 					show on A
 				</button>
-				<button type="button" data-testid="close" onClick={() => setStage('closed')}>
-					close
+				<button type="button" data-testid="no-anchor" onClick={() => setStage('noAnchor')}>
+					no anchor
 				</button>
 				<button type="button" data-testid="show-b" onClick={() => setStage('anchorB')}>
 					show on B

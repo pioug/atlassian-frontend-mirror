@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React, { useEffect, useRef } from 'react';
+import React, { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 
 import { cssMap, jsx } from '@compiled/react';
 
@@ -12,7 +12,8 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { SkipLinksProvider } from '../../context/skip-links/skip-links-provider';
 import { TopNavStartProvider } from '../../context/top-nav-start/top-nav-start-context-provider';
-import type { mainMinimumWidthVar } from './constants';
+import { type ChatPanelLayout, ChatPanelLayoutContext } from './chat-panel-layout-context';
+import type { chatPanelLiveWidthVar, mainMinimumWidthVar } from './constants';
 import { DangerouslyHoistSlotSizes } from './hoist-slot-sizes-context';
 import { LayoutAreaSizingProvider } from './layout-area-sizing-provider';
 import { IsSideNavShortcutEnabledProvider } from './side-nav/is-side-nav-shortcut-enabled-provider';
@@ -26,6 +27,17 @@ export const gridRootFitId: string = `${gridRootId}-fit`;
 export const gridRootChatFitId: string = `${gridRootId}-chat-fit`;
 
 const styles = cssMap({
+	chatLayout: {
+		'--n_chatTrack': 'var(--n_chatResponsiveTrack, 0px)',
+		['--n_cPnlLw' satisfies typeof chatPanelLiveWidthVar]: 'var(--n_chatTrack)',
+		// ChatPanel publishes the allocator's mode; responsive sizing continues to use CSS.
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		'&[data-layout-chat-mode="inline"]': { '--n_chatTrack': 'var(--n_chatManagedWidth, 0px)' },
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		'&[data-layout-chat-mode="overlay"], &[data-layout-chat-mode="exiting"]': {
+			'--n_chatTrack': '0px',
+		},
+	},
 	widthContainer: {
 		containerType: 'inline-size',
 		containerName: 'navigation-layout-width',
@@ -258,6 +270,16 @@ export function Root({
 	isSideNavShortcutEnabled?: boolean;
 }): JSX.Element {
 	const ref = useRef<HTMLDivElement>(null);
+	const [chatLayout, setChatLayout] = useState<ChatPanelLayout | null>(null);
+	const chatPanelContext = useMemo(
+		() => ({
+			rootRef: ref,
+			setLayout: setChatLayout,
+			clearLayout: (layout: ChatPanelLayout) =>
+				setChatLayout((current) => (current === layout ? null : current)),
+		}),
+		[],
+	);
 	const isChatPanelLayoutEnabled = fg('platform-dst-chat-panel-layout');
 	const LayoutProvider = isChatPanelLayoutEnabled ? LayoutAreaSizingProvider : React.Fragment;
 	const WidthContainer = isChatPanelLayoutEnabled ? LayoutFitContainers : React.Fragment;
@@ -326,6 +348,7 @@ This message will not be displayed in production.
 													ref={ref}
 													css={[
 														isChatPanelLayoutEnabled ? styles.root : styles.legacyRoot,
+														styles.chatLayout,
 														fg('platform-dst-motion-uplift-panel') && styles.panelUplift,
 														fg('platform-dst-top-layer')
 															? styles.safetyRailWithTopLayer
@@ -333,9 +356,23 @@ This message will not be displayed in production.
 													]}
 													className={xcss}
 													id={gridRootId}
+													data-layout-chat-mode={chatLayout?.mode}
+													data-layout-chat-phase={chatLayout?.phase}
+													// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Runtime panel geometry.
+													style={
+														{
+															'--n_chatManagedWidth':
+																chatLayout?.managedWidth === undefined
+																	? undefined
+																	: `${chatLayout.managedWidth}px`,
+															'--n_chatExitW': chatLayout?.exitWidth,
+														} as CSSProperties
+													}
 													data-testid={testId}
 												>
-													{children}
+													<ChatPanelLayoutContext.Provider value={chatPanelContext}>
+														{children}
+													</ChatPanelLayoutContext.Provider>
 												</div>
 											</WidthContainer>
 										</SkipLinksProvider>

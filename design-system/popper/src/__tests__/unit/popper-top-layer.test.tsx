@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 
 import __noop from '@atlaskit/ds-lib/noop';
+import { useAnchoredPopover } from '@atlaskit/top-layer/use-anchored-popover';
 import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
@@ -8,6 +9,12 @@ import { render } from '@atlassian/testing-library/testing-library/react';
 import { Manager } from '../../manager';
 import { Popper } from '../../popper';
 import { Reference } from '../../reference';
+
+// Wraps the real hook, so the tests can read the placement it gets.
+jest.mock('@atlaskit/top-layer/use-anchored-popover', () => {
+	const actual = jest.requireActual('@atlaskit/top-layer/use-anchored-popover');
+	return { ...actual, useAnchoredPopover: jest.fn(actual.useAnchoredPopover) };
+});
 
 // Top-layer renders use the native Popover API, which jsdom does not
 // implement. Stub the methods we touch so tests never hit unimplemented
@@ -65,7 +72,7 @@ describe('Popper FF-on top-layer adapter', () => {
 		expect(typeof captured!.ref).toBe('function');
 	});
 
-	it('renders nothing visible when no referenceElement and no Manager anchor', () => {
+	it('renders its content with no referenceElement and no Manager anchor', () => {
 		passGate('platform-dst-top-layer');
 
 		render(
@@ -78,8 +85,8 @@ describe('Popper FF-on top-layer adapter', () => {
 			</Popper>,
 		);
 
-		// Popover with isOpen=false; the surface is not in the document.
-		expect(screen.queryByTestId('popover-content')).not.toBeInTheDocument();
+		// The popper is open while it is mounted. With no reference it is not anchored.
+		expect(screen.getByTestId('popover-content')).toBeInTheDocument();
 	});
 
 	it('reads anchor from <Manager>/<Reference> context when no referenceElement', () => {
@@ -109,9 +116,48 @@ describe('Popper FF-on top-layer adapter', () => {
 			</Manager>,
 		);
 
-		// The popover surface mounts once the reference is published via
-		// `<Reference>`'s context.
+		// The popover surface mounts with the popper, anchored to the element that `<Reference>`
+		// published.
 		expect(screen.getByTestId('popper-content')).toBeInTheDocument();
+	});
+
+	it('is anchored in the commit that mounts it together with its <Reference>', () => {
+		passGate('platform-dst-top-layer');
+
+		// Rendered after `<Popper>`, so its layout effect runs after the positioning effect of the
+		// same commit. It runs once, in the mount commit.
+		const hasPositionAtMount: boolean[] = [];
+		function AfterPopper(): null {
+			useLayoutEffect(() => {
+				// eslint-disable-next-line testing-library/no-node-access
+				const host = screen.getByTestId('popper-content').closest('[popover]');
+				// Only the positioning hook writes inline styles on the host, and only with an anchor.
+				hasPositionAtMount.push(host?.hasAttribute('style') ?? false);
+			}, []);
+			return null;
+		}
+
+		render(
+			<Manager>
+				<Reference>
+					{({ ref }) => (
+						<button ref={ref as React.Ref<HTMLButtonElement>} type="button" aria-label="trigger">
+							trigger
+						</button>
+					)}
+				</Reference>
+				<Popper>
+					{({ ref }) => (
+						<div ref={ref as React.Ref<HTMLDivElement>} data-testid="popper-content">
+							content
+						</div>
+					)}
+				</Popper>
+				<AfterPopper />
+			</Manager>,
+		);
+
+		expect(hasPositionAtMount).toEqual([true]);
 	});
 
 	it('silently ignores the modifiers prop and does not warn', () => {
@@ -129,6 +175,28 @@ describe('Popper FF-on top-layer adapter', () => {
 		expect(warn).not.toHaveBeenCalled();
 
 		warn.mockRestore();
+	});
+
+	it('passes the offset prop to the top-layer placement', () => {
+		passGate('platform-dst-top-layer');
+
+		const reference = createReferenceButton();
+
+		render(
+			<Popper referenceElement={reference} placement="bottom-start" offset={[4, 32]}>
+				{({ ref }) => <div ref={ref as React.Ref<HTMLDivElement>}>x</div>}
+			</Popper>,
+		);
+
+		// jsdom has no layout, so check the placement the positioning hook gets.
+		expect(jest.mocked(useAnchoredPopover)).toHaveBeenCalledWith(
+			expect.objectContaining({
+				isEnabled: true,
+				placement: expect.objectContaining({
+					offset: { gap: 32, crossAxisShift: { value: 4, direction: 'forwards' } },
+				}),
+			}),
+		);
 	});
 
 	it('returns stable update and forceUpdate identities across re-renders', () => {

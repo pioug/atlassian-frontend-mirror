@@ -105,7 +105,6 @@ const Modal = ({
 	}, [editorView]);
 	const onInsertItem = useCallback(
 		(item: QuickInsertItem) => {
-			api?.quickInsert?.actions.fireQuickInsertItemSelected('element-browser', item);
 			closeBrowser();
 			if (fg('platform_editor_ease_of_use_metrics')) {
 				api?.core.actions.execute(api?.metrics?.commands.startActiveSessionTimer());
@@ -134,8 +133,9 @@ const Modal = ({
 
 		focusInEditor();
 
+		api?.quickInsert?.actions.fireQuickInsertItemSelected('element-browser', item);
 		insertItem?.(item, INPUT_METHOD.ELEMENT_BROWSER)(editorView.state, editorView.dispatch);
-	}, [editorView, focusInEditor, insertItem]);
+	}, [api, editorView, focusInEditor, insertItem]);
 
 	return (
 		<ModalElementBrowser

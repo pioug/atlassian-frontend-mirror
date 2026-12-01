@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-batch-attribute-updates
 
+## 35.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 34.0.0
 
 ### Patch Changes

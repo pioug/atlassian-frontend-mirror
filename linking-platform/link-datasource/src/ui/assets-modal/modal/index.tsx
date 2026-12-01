@@ -492,6 +492,7 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 								visibleColumnKeys={visibleColumnKeys}
 								onVisibleColumnKeysChange={onVisibleColumnKeysChange}
 								datasourceId={datasourceId}
+								parameters={isParametersSet ? parameters : undefined}
 								aql={aql}
 								schemaId={schemaId}
 								onNextPage={onNextPage}

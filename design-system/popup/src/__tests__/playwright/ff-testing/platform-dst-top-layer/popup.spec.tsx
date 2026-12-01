@@ -791,3 +791,38 @@ test.describe('Popup top-layer — light dismiss', () => {
 		await expect(page.locator('body')).toBeFocused();
 	});
 });
+
+test.describe('Popup top-layer — Modal from a dropdown item', () => {
+	// A menu cannot contain a popup: choosing an item closes the menu, and its content unmounts. So
+	// the menu item opens the modal directly, and the modal is outside the menu.
+	test('the menu closes, the modal opens, and focus returns to the menu trigger on close', async ({
+		page,
+	}) => {
+		await page.visitExample<
+			typeof import('../../../../../examples/testing-modal-inside-popup-inside-dropdown.tsx')
+		>('design-system', 'popup', 'testing-modal-inside-popup-inside-dropdown', { featureFlag });
+
+		const dropdownTrigger = page.getByTestId('dropdown--trigger');
+		const dropdownContent = page.getByTestId('dropdown--content');
+		const modalTrigger = page.getByTestId('modal-trigger');
+		const modalContent = page.getByTestId('modal-content');
+
+		await dropdownTrigger.focus();
+		await dropdownTrigger.press('Enter');
+		await expect(dropdownContent).toBeVisible();
+
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+		await expect(modalTrigger).toBeFocused();
+
+		await page.keyboard.press('Enter');
+
+		await expect(dropdownContent).toBeHidden();
+		await expect(modalContent).toBeVisible();
+
+		await page.keyboard.press('Escape');
+
+		await expect(modalContent).toBeHidden();
+		await expect(dropdownTrigger).toBeFocused();
+	});
+});

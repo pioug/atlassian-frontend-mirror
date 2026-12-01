@@ -4,7 +4,7 @@
  */
 import { startTransition, useCallback, useContext, useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
+import { cssMap, jsx, keyframes } from '@compiled/react';
 
 import type { StrictXCSSProp } from '@atlaskit/css';
 import type ContainerAtRule from '@atlaskit/css/at-rules/container';
@@ -37,6 +37,15 @@ import { useMeasuredTopNavBreakpoints } from './use-measured-top-nav-breakpoints
  * - The items sit above the expanded side nav
  * - The background sits below the expanded side nav
  */
+const followChatEnter = keyframes({
+	from: { width: 'calc(100% + var(--n_chatTrack, 0px))' },
+	to: { width: '100%' },
+});
+const followChatExit = keyframes({
+	from: { width: 'calc(100% - var(--n_chatExitW, 0px))' },
+	to: { width: '100%' },
+});
+
 const styles = cssMap({
 	remProbe: {
 		// Observe rem changes independently of the header's pixel width. This
@@ -46,6 +55,20 @@ const styles = cssMap({
 		pointerEvents: 'none',
 		width: '1rem',
 		height: 0,
+	},
+	chatMotion: {
+		width: '100%',
+		// The chat track changes at once; redraw the navigation across it with the panel's timing.
+		'@media (prefers-reduced-motion: no-preference)': {
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'[data-layout-chat-phase="entering"] &': {
+				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}`,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'[data-layout-chat-phase="exiting"] &': {
+				animation: `${followChatExit} ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+			},
+		},
 	},
 	root: {
 		gridArea: 'top-bar',
@@ -210,6 +233,7 @@ export function TopNav({
 				data-layout-slot
 				css={[
 					styles.root,
+					fg('platform-dst-motion-uplift-panel') && styles.chatMotion,
 					fg('platform-dst-chat-panel-layout') ? styles.container : styles.viewportLayout,
 				]}
 				className={xcss}

@@ -21,6 +21,7 @@ import { token } from '@atlaskit/tokens';
 
 import { RendererCssClassName } from '../../../../consts';
 import type { Props as CodeBlockProps } from '../codeBlock';
+import { getCodeBlockStartPosAttributes } from './codeBlockStartPos';
 
 const codeBlockSharedStyles = css({
 	[`.${CodeBlockSharedCssClassName.CODEBLOCK_CONTENT_WRAPPED}
@@ -200,7 +201,7 @@ export const getLightWeightCodeBlockStylesForRootRendererStyleSheet = (): Serial
 };
 
 const LightWeightCodeBlock: React.ForwardRefExoticComponent<
-	Pick<CodeBlockProps, 'text' | 'className' | 'hideLineNumbers'> &
+	Pick<CodeBlockProps, 'text' | 'className' | 'hideLineNumbers' | 'startPos'> &
 		React.RefAttributes<HTMLDivElement>
 > = forwardRef(
 	(
@@ -208,7 +209,8 @@ const LightWeightCodeBlock: React.ForwardRefExoticComponent<
 			text,
 			hideLineNumbers = false,
 			className,
-		}: Pick<CodeBlockProps, 'text' | 'className' | 'hideLineNumbers'>,
+			startPos,
+		}: Pick<CodeBlockProps, 'text' | 'className' | 'hideLineNumbers' | 'startPos'>,
 		ref: React.Ref<HTMLDivElement>,
 	) => {
 		const textRows = useMemo(() => (text ?? '').split('\n'), [text]);
@@ -222,6 +224,8 @@ const LightWeightCodeBlock: React.ForwardRefExoticComponent<
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 				className={classNames}
 				ref={ref}
+				// eslint-disable-next-line react/jsx-props-no-spreading -- one attribute name shared with its reader
+				{...getCodeBlockStartPosAttributes(startPos)}
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 				css={[codeBlockSharedStyles, lightWeightCodeBlockStyles]}
 				style={

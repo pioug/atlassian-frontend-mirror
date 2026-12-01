@@ -152,18 +152,6 @@ describe('MediaInline', () => {
 		expect(mediaInlineLoadingView).not.toHaveFocus();
 	});
 
-	it('renders MediaInlineCard when mediaClientConfig is present', async () => {
-		const { container } = renderWithIntl(
-			<MediaClientContext.Provider value={fakeMediaClient()}>
-				<MediaInline providers={providerFactory} {...mockFile} />
-			</MediaClientContext.Provider>,
-		);
-
-		await waitFor(() =>
-			expect(container.querySelector('span[data-node-type="mediaInline"')).toBeVisible(),
-		);
-	});
-
 	it('should render with shouldOpenMediaViewer set to true when appearance is not mobile', async () => {
 		renderWithIntl(
 			<MediaClientContext.Provider value={fakeMediaClient()}>

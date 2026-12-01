@@ -1,5 +1,19 @@
 # @atlaskit/editor-ssr-renderer
 
+## 30.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 29.0.1
+
+### Patch Changes
+
+- [`56b718421c3ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56b718421c3ba) -
+  Add optional `assistiveLabelledBy` support to the collapsed and expanded editor, including SSR.
+  Playbooks uses it only when `itops_phantom_nov_a11y_fixes` is enabled.
+
 ## 29.0.0
 
 ### Patch Changes

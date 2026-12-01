@@ -1,6 +1,6 @@
 /* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
 
-import { atlaskitHooks } from './atlaskit-hooks.codegen';
+import { atlaskitHooks } from '../../generated/structured-content/atlaskit-hooks';
 
 export const getAtlaskitHooksTool = async (): Promise<{
 	content: {

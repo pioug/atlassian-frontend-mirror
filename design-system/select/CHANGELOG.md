@@ -1,5 +1,14 @@
 # @atlaskit/select
 
+## 23.3.3
+
+### Patch Changes
+
+- [`6ecac0cd2343f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6ecac0cd2343f) -
+  With `platform-dst-top-layer` on, PopupSelect passes `spacing` to its search control again, so
+  `spacing="compact"` gives the compact control, as on legacy.
+- Updated dependencies
+
 ## 23.3.2
 
 ### Patch Changes

@@ -22,15 +22,13 @@ import {
 	akEditorGutterPaddingReduced,
 } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
-import {
-	ACTIVE_DRAG_HANDLE_FALLBACK_ANCHOR_NAME,
-	ACTIVE_QUICK_INSERT_FALLBACK_ANCHOR_NAME,
-	DRAG_HANDLE_MAX_WIDTH_PLUS_GAP,
-} from './consts';
+import type { NATIVE_TABS_EXTENSION_KEY, NATIVE_TABS_EXTENSION_TYPE } from '../native-tabs';
+import { DRAG_HANDLE_MAX_WIDTH_PLUS_GAP } from './consts';
 import { NODE_ANCHOR_ATTR_NAME } from './utils/dom-attr-name';
 
 /**
@@ -475,9 +473,6 @@ const nextAnchorSelector = [
 	'&.ProseMirror-widget + :not([data-node-anchor]) [data-node-anchor]:first-of-type', // first nested anchor inside adjacent sibling (when next to a widget like gap cursor)
 ].join(', ');
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
-const combinedControlsFallbackAnchorNames = `${ACTIVE_DRAG_HANDLE_FALLBACK_ANCHOR_NAME}, ${ACTIVE_QUICK_INSERT_FALLBACK_ANCHOR_NAME}`;
-
 const dragHandlerAnchorStyles = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'.ProseMirror': {
@@ -497,32 +492,6 @@ const dragHandlerAnchorStyles = css({
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 				anchorName: `var(${ANCHOR_VARIABLE_NAME}, attr(data-node-anchor type(<custom-ident>)))`,
 			},
-		},
-	},
-});
-
-// Applies anchor-name via node decoration attributes rather than adjacency CSS selectors.
-// This is more reliable than dragHandlerAnchorStyles which depends on DOM structure.
-// Only nodes decorated with data-active-drag-handle / data-active-quick-insert get anchor-name.
-const staticControlsAnchorStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-	'.ProseMirror': {
-		// Active node can be both drag-handle and quick-insert target. Expose all three names:
-		// node anchor + both control-specific fallback anchors.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'[data-active-drag-handle][data-active-quick-insert][data-node-anchor]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-			anchorName: `${combinedControlsFallbackAnchorNames}, var(${ANCHOR_VARIABLE_NAME}, attr(data-node-anchor type(<custom-ident>)))`,
-		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'[data-active-drag-handle][data-node-anchor]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-			anchorName: `${ACTIVE_DRAG_HANDLE_FALLBACK_ANCHOR_NAME}, var(${ANCHOR_VARIABLE_NAME}, attr(data-node-anchor type(<custom-ident>)))`,
-		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'[data-active-quick-insert][data-node-anchor]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-			anchorName: `${ACTIVE_QUICK_INSERT_FALLBACK_ANCHOR_NAME}, var(${ANCHOR_VARIABLE_NAME}, attr(data-node-anchor type(<custom-ident>)))`,
 		},
 	},
 });
@@ -564,12 +533,6 @@ const sparseSurfaceAnchorStyles = css({
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'[data-block-controls-surface-anchor][data-block-controls-surface-node-type="mediaSingle"]:not(:has(.resizer-item))':
 			{ anchorName: sparseSurfaceAnchorName },
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'[data-block-controls-surface-anchor][data-block-controls-surface-node-type="multiBodiedExtension"]:has(.extension-container[data-layout]) .extension-container[data-layout]':
-			{ anchorName: sparseSurfaceAnchorName },
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'[data-block-controls-surface-anchor][data-block-controls-surface-node-type="multiBodiedExtension"]:not(:has(.extension-container[data-layout]))':
-			{ anchorName: sparseSurfaceAnchorName },
 		// `.pm-table-resizer-container` wraps the ENTIRE table, including cell content, so a
 		// nested `mediaSingle`/ embed resizer inside a cell is also a descendant of it — a plain
 		// descendant selector can't tell the table's own resize handle apart from a media resizer.
@@ -584,6 +547,46 @@ const sparseSurfaceAnchorStyles = css({
 		'[data-block-controls-surface-anchor][data-block-controls-surface-node-type="table"]:not(:has(.pm-table-resizer-container > .resizer-item))':
 			{ anchorName: sparseSurfaceAnchorName },
 	},
+});
+
+const sparseLegacyMultiBodiedExtensionAnchorStyles = css({
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
+	'.ProseMirror': {
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		'[data-block-controls-surface-anchor][data-block-controls-surface-node-type="multiBodiedExtension"]:has(.extension-container[data-layout]) .extension-container[data-layout]':
+			{ anchorName: sparseSurfaceAnchorName },
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		'[data-block-controls-surface-anchor][data-block-controls-surface-node-type="multiBodiedExtension"]:not(:has(.extension-container[data-layout]))':
+			{ anchorName: sparseSurfaceAnchorName },
+	},
+});
+
+// ReactNodeView copies extensionType/extensionKey onto the node root. Scope the fix
+// to Native Tabs and use its semantic wrapper, independent of intermediate DOM wrappers.
+// Keep style inputs local and statically known. The shared identity types ensure
+// this selector cannot drift from sparse hover targeting.
+const nativeTabsSelector =
+	'[extensiontype="com.atlassian.confluence.native"][extensionkey="native-tabs"]' satisfies `[extensiontype="${typeof NATIVE_TABS_EXTENSION_TYPE}"][extensionkey="${typeof NATIVE_TABS_EXTENSION_KEY}"]`;
+const sparseMultiBodiedExtensionAnchorStyles = css({
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
+	'.ProseMirror': {
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
+		[`[data-block-controls-surface-anchor][data-block-controls-surface-node-type="multiBodiedExtension"]:not(${nativeTabsSelector}):has(.extension-container[data-layout]) .extension-container[data-layout]`]:
+			{ anchorName: sparseSurfaceAnchorName },
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
+		[`[data-block-controls-surface-anchor][data-block-controls-surface-node-type="multiBodiedExtension"]:not(${nativeTabsSelector}):not(:has(.extension-container[data-layout]))`]:
+			{ anchorName: sparseSurfaceAnchorName },
+	},
+	// Stop at the owning wrapper's children, so nested MBEs cannot acquire this anchor.
+	// Each decorated nested Tabs node starts its own independent scope.
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
+	[`@scope (.ProseMirror [data-block-controls-surface-anchor][data-block-controls-surface-node-type="multiBodiedExtension"]${nativeTabsSelector}) to (.multiBodiedExtension--wrapper > *)`]:
+		{
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
+			'.multiBodiedExtension--wrapper': { anchorName: sparseSurfaceAnchorName },
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			':scope:not(:has(.multiBodiedExtension--wrapper))': { anchorName: sparseSurfaceAnchorName },
+		},
 });
 
 // Styles applied to nodes with anchors when dragging
@@ -635,8 +638,7 @@ export const GlobalStylesWrapper = ({
 	const isDragging = isDraggingFromState;
 
 	const shouldRenderAnchors =
-		isCSSAnchorSupported() &&
-		expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true);
+		isCSSAnchorSupported() && isExperimentEnabled('platform_editor_block_control_migration');
 
 	const sparseSurfaceAnchorsEnabled = Boolean(isCSSAnchorSupported()) && sparseSurfacesEnabled;
 
@@ -647,21 +649,18 @@ export const GlobalStylesWrapper = ({
 				globalStyles(),
 				globalDnDStyle,
 				(!sparseSurfacesEnabled || isDragging) &&
-					(expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-					isExperimentEnabled('platform_editor_block_control_migration')
+					(isExperimentEnabled('platform_editor_block_control_migration')
 						? extendedHoverZoneNext()
 						: extendedHoverZone()),
 				isDragging &&
-					(expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-					isExperimentEnabled('platform_editor_block_control_migration')
+					(isExperimentEnabled('platform_editor_block_control_migration')
 						? extendedDragZoneNext
 						: extendedDragZone),
 				(!sparseSurfacesEnabled || isDragging) &&
 				editorExperiment('platform_editor_preview_panel_responsiveness', true, {
 					exposure: true,
 				})
-					? expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-						isExperimentEnabled('platform_editor_block_control_migration')
+					? isExperimentEnabled('platform_editor_block_control_migration')
 						? extendHoverZoneReducedNext
 						: extendHoverZoneReduced
 					: undefined,
@@ -674,18 +673,15 @@ export const GlobalStylesWrapper = ({
 				isExperimentEnabled('platform_editor_lovability_dividers') && withRuleOverflowStyleFix,
 				withFormatInLayoutStyleFix,
 				(!sparseSurfacesEnabled || isDragging) &&
-					(expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-					isExperimentEnabled('platform_editor_block_control_migration')
+					(isExperimentEnabled('platform_editor_block_control_migration')
 						? withRelativePosStyleNext
 						: withRelativePosStyle),
 				(!sparseSurfacesEnabled || isDragging) &&
-					(expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-					isExperimentEnabled('platform_editor_block_control_migration')
+					(isExperimentEnabled('platform_editor_block_control_migration')
 						? withAnchorNameZindexStyleNext
 						: withAnchorNameZindexStyle),
 				(!sparseSurfacesEnabled || isDragging) &&
-					((expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true) ||
-						isExperimentEnabled('platform_editor_block_control_migration')) &&
+					(isExperimentEnabled('platform_editor_block_control_migration') &&
 					expValEquals('advanced_layouts', 'isEnabled', true)
 						? layoutColumnExtendedHoverZone
 						: layoutColumnWithoutHoverZone),
@@ -693,17 +689,12 @@ export const GlobalStylesWrapper = ({
 					? isDragging
 						? dragAnchorStyles
 						: false
-					: expValEquals('platform_editor_controls_reliable_anchor', 'isEnabled', true)
-						? // dragAnchorStyles sets anchor-name on ALL nodes during drag (needed for drop target positioning).
-							// staticControlsAnchorStyles handles anchor-name via node decorations for non-drag state.
-							// shouldRenderAnchors guards both: only apply anchor styles on browsers that support CSS anchor positioning.
-							shouldRenderAnchors
-							? isDragging
-								? dragAnchorStyles
-								: staticControlsAnchorStyles
-							: false
-						: shouldRenderAnchors && (isDragging ? dragAnchorStyles : dragHandlerAnchorStyles),
+					: shouldRenderAnchors && (isDragging ? dragAnchorStyles : dragHandlerAnchorStyles),
 				sparseSurfaceAnchorsEnabled && sparseSurfaceAnchorStyles,
+				sparseSurfaceAnchorsEnabled &&
+					(fg('platform_editor_native_tabs_block_controls')
+						? sparseMultiBodiedExtensionAnchorStyles
+						: sparseLegacyMultiBodiedExtensionAnchorStyles),
 			]}
 		/>
 	);

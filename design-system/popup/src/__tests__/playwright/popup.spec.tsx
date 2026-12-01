@@ -488,15 +488,9 @@ test.describe('Popup top-layer — Auto-focus behavior', () => {
 });
 
 test.describe('Popup top-layer — Complex interactions', () => {
-	// Skipped: pre-existing failure on `origin/master`. The
-	// dropdown-then-popup-then-modal Tab chain depends on the legacy
-	// `react-focus-on` focus-lock layering, which is being replaced by
-	// the native popover / `<dialog>` stack via the top-layer migration.
-	// The new model passes the equivalent integration test in
-	// `modal-dialog/src/__tests__/playwright/ff-testing/` (modal-over-popup
-	// flow). Legacy implementation will be removed in scope of the
-	// top-layer migration, so we do not invest in fixing this here.
-	test.fixme('Modal inside popup inside dropdown maintains focus management', async ({ page }) => {
+	// A menu cannot contain a popup: choosing an item closes the menu, and its content unmounts. So
+	// the menu item opens the modal directly, and the modal is outside the menu.
+	test('Modal opened from a dropdown item stays open after the menu closes', async ({ page }) => {
 		await page.visitExample<
 			typeof import('../../../examples/testing-modal-inside-popup-inside-dropdown.tsx')
 		>('design-system', 'popup', 'testing-modal-inside-popup-inside-dropdown', {
@@ -504,23 +498,26 @@ test.describe('Popup top-layer — Complex interactions', () => {
 		});
 
 		const dropdownTrigger = page.getByTestId('dropdown--trigger');
-		const popupContent = page.getByTestId('popup-content');
+		const dropdownContent = page.getByTestId('dropdown--content');
 		const modalTrigger = page.getByTestId('modal-trigger');
 		const modalContent = page.getByTestId('modal-content');
 
 		await dropdownTrigger.focus();
 		await dropdownTrigger.press('Enter');
+		await expect(dropdownContent).toBeVisible();
 
-		await page.keyboard.press('Tab');
-		await page.keyboard.press('Tab');
-		await page.keyboard.press('Enter');
-
-		await expect(popupContent).toBeVisible();
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
 		await expect(modalTrigger).toBeFocused();
 
 		await page.keyboard.press('Enter');
 
+		await expect(dropdownContent).toBeHidden();
 		await expect(modalContent).toBeVisible();
+
+		await page.keyboard.press('Escape');
+
+		await expect(modalContent).toBeHidden();
 	});
 
 	// Legacy initial focus: see the TODO(top-layer) at the top of this file.

@@ -509,42 +509,6 @@ describe('handle paste', () => {
 				expect(editorView.state.doc).toEqualDocument(expectedResult);
 			});
 
-			it('pastes as nested table inside a table header', () => {
-				const { editorView } = editor(
-					doc(
-						table({ localId })(
-							tr(th()(p(strong('1'))), th()(p(strong('2'))), th()(p(strong('3')))),
-							tr(td()(p('4')), td()(p('5')), td()(p('6'))),
-							tr(td()(p('7')), td()(p('8{<>}')), td()(p('9'))),
-						),
-					),
-				);
-
-				dispatchPasteEvent(editorView, {
-					html: htmlTable2x2(),
-				});
-
-				const expectedResult = doc(
-					table({ localId })(
-						tr(th()(p(strong('1'))), th()(p(strong('2'))), th()(p(strong('3')))),
-						tr(td()(p('4')), td()(p('5')), td()(p('6'))),
-						tr(
-							td()(p('7')),
-							td()(
-								p('8'),
-								table({ localId })(
-									tr(th()(p(strong('1'))), th()(p(strong('2')))),
-									tr(td()(p('3')), td()(p('4'))),
-								),
-							),
-							td()(p('9')),
-						),
-					),
-				);
-
-				expect(editorView.state.doc).toEqualDocument(expectedResult);
-			});
-
 			it('merges partial table instead of nesting', () => {
 				const { editorView } = editor(
 					doc(

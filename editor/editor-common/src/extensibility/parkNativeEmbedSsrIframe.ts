@@ -1,0 +1,118 @@
+import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
+
+import {
+	SSR_IFRAME_ATTR,
+	SSR_IFRAME_PARKING_ATTR,
+	SSR_IFRAME_PARKING_SLOT_ATTR,
+} from './nativeEmbedSsrIframeAttrs';
+
+/**
+ * `native_embeds_ssr_whiteboard_iframe`: keeps a native-embed iframe that the server started
+ * inside the editor's SSR HTML (live docs) alive while ProseMirror replaces that HTML.
+ *
+ * The editor's server render can include a whiteboard embed `<iframe>` so the board starts loading
+ * while the page is still parsing. On the client, ProseMirror builds fresh node views and discards
+ * the server DOM before the native-embed component mounts, which would destroy the iframe. Called
+ * from the extension node view while the server DOM is still in place, this moves the iframe into
+ * a hidden slot, where the native-embed component adopts it (`adoptSsrIframe` in
+ * `@atlaskit/native-embeds-common/ssr-iframe`).
+ *
+ * The slot is needed because the node view's own DOM isn't in the document yet when it is created,
+ * and moving the iframe into a detached element would disconnect and reload it.
+ */
+
+// Do not fall back to insertBefore/appendChild: those disconnect the iframe and reload it.
+type MoveTarget = Element & { moveBefore: (node: Node, child: Node | null) => void };
+
+const isMoveBeforeSupported = (): boolean =>
+	typeof Element !== 'undefined' && 'moveBefore' in Element.prototype;
+
+const escapeAttr = (value: string): string =>
+	typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+		? CSS.escape(value)
+		: value.replace(/["\\]/gu, '\\$&');
+
+/**
+ * How long a parked iframe waits to be adopted. If the native-embed component never mounts (the
+ * extension fails to load, the node is removed first, or the editor is torn down), nothing else
+ * releases the iframe, so it is removed after this.
+ */
+export const SSR_IFRAME_PARKING_TIMEOUT_MS = 30_000;
+
+const getMacroId = (node: PMNode): string | undefined => {
+	const value = node.attrs?.parameters?.macroMetadata?.macroId?.value;
+	return typeof value === 'string' && value.length > 0 ? value : undefined;
+};
+
+/**
+ * Macro IDs already tried, per editor root. A server iframe can only be parked on the editor's first
+ * mount over its server HTML. Later node views for the same embed (drag and drop, undo, cut and paste,
+ * layout changes) skip the DOM scan, and can't take an iframe that still carries the SSR attribute.
+ */
+const attemptedMacroIdsByRoot = new WeakMap<Element, Set<string>>();
+
+const markAttempted = (root: Element, macroId: string): boolean => {
+	let attempted = attemptedMacroIdsByRoot.get(root);
+	if (!attempted) {
+		attempted = new Set<string>();
+		attemptedMacroIdsByRoot.set(root, attempted);
+	}
+	if (attempted.has(macroId)) {
+		return false;
+	}
+	attempted.add(macroId);
+	return true;
+};
+
+const getParkingLot = (doc: Document): Element => {
+	const existing = doc.querySelector(`[${SSR_IFRAME_PARKING_ATTR}]`);
+	if (existing) {
+		return existing;
+	}
+	const lot = doc.createElement('div');
+	lot.setAttribute(SSR_IFRAME_PARKING_ATTR, '');
+	// Out of flow and 0x0 clipped, so parked iframes never add to the page's size. Hidden, so they
+	// stay out of view, the accessibility tree and the focus order while parked; a hidden iframe keeps
+	// loading, and adoption moves it out of the lot, which makes it visible again.
+	lot.style.cssText =
+		'position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;pointer-events:none;visibility:hidden;';
+	doc.body.appendChild(lot);
+	return lot;
+};
+
+/**
+ * Parks the server-started iframe for this native-embed node, if the editor's SSR DOM (`root`)
+ * still contains one. Only the first call for a macro ID in an editor scans the DOM. Returns true when
+ * an iframe was parked.
+ */
+export const parkNativeEmbedSsrIframe = (root: Element, node: PMNode): boolean => {
+	const macroId = getMacroId(node);
+	if (!macroId || !isMoveBeforeSupported() || !markAttempted(root, macroId)) {
+		return false;
+	}
+	const iframe = root.querySelector<HTMLIFrameElement>(
+		`iframe[${SSR_IFRAME_ATTR}="${escapeAttr(macroId)}"]`,
+	);
+	const doc = root.ownerDocument;
+	if (!iframe || !doc?.body) {
+		return false;
+	}
+	const view = doc.defaultView;
+	const slot = doc.createElement('div');
+	slot.setAttribute(SSR_IFRAME_PARKING_SLOT_ATTR, macroId);
+	getParkingLot(doc).appendChild(slot);
+	try {
+		(slot as MoveTarget).moveBefore(iframe, null);
+	} catch {
+		slot.remove();
+		return false;
+	}
+	(view ?? globalThis).setTimeout(() => {
+		// Adoption moves the iframe out and removes the slot, so this only removes an unadopted one.
+		if (iframe.parentElement === slot) {
+			iframe.remove();
+		}
+		slot.remove();
+	}, SSR_IFRAME_PARKING_TIMEOUT_MS);
+	return true;
+};

@@ -1,5 +1,20 @@
 # @atlaskit/icon-lab
 
+## 7.14.0
+
+### Minor Changes
+
+- [`0715d60807a68`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0715d60807a68) -
+  This release adds icons in `@atlaskit/icon-lab`.
+
+  ### Added:
+
+  **`@atlaskit/icon-lab/core`**
+
+  - `ai-cursor`
+  - `ai-selection-tool`
+  - `mermaid-diagram`
+
 ## 7.13.0
 
 ### Minor Changes

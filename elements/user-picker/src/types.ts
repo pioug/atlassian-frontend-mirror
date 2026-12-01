@@ -347,6 +347,7 @@ export interface User extends OptionData {
 	avatarUrl?: string;
 	byline?: string;
 	email?: string;
+	entityType?: 'PUBLIC_AGENT' | 'PRIVATE_AGENT';
 	highlight?: UserHighlight;
 	icon?: ReactNode;
 	isExternal?: boolean;

@@ -12,6 +12,9 @@ native `autofocus` attribute), which only covered ADS inputs. **G2 decided 2026-
 layers move focus only on the open. The change is in `Popover` and `Dialog`, with no gate (it is a
 `@atlaskit/top-layer` primitive change). G1 replaces decision D2 of the flag-on-all-tests report
 ("no primitive change; each consumer fixes it itself") for focus and for measurement at mount.
+**Decided 2026-11-27** (user): in a `Dialog`, focus on a scroll container that only the browser can
+focus does not count
+([dialog-initial-focus-scroll-container.md](./dialog-initial-focus-scroll-container.md)).
 
 ## G1: focus asked for while the layer opens
 
@@ -105,8 +108,10 @@ The timing in one commit, when a layer mounts open:
   children's effects, so the host ref comes too late. A first-child element would have a direct
   reference to its parent, but adds a node that every consumer sees (`:first-child` CSS,
   `firstElementChild`, DOM snapshots).
-- **The layer's own layout effect** then finishes the show: it runs initial focus (`Popover`), and
-  lets the nested layers that wait for it show (see "Nested layers").
+- **The layer's own layout effect** then finishes the show: it runs initial focus (`Popover`, and
+  the one `Dialog` rule in
+  [dialog-initial-focus-scroll-container.md](./dialog-initial-focus-scroll-container.md)), and lets
+  the nested layers that wait for it show (see "Nested layers").
 - **The `[autofocus]` step after the content effects.** The browser's `[autofocus]` step runs in the
   show, before the content's ref callbacks. So once the content effects have run, if focus has not
   moved since the show, the layer focuses the first `[autofocus]` element that can take focus (a
@@ -181,9 +186,12 @@ waits for data) asks for focus too late for the open: a Popup `setInitialFocusRe
 ### Decision
 
 **Layers move focus only on the open (user, 2026-11-10).** `Popover` reads `initialFocusRef` once,
-as it opens, and `Dialog` keeps the native `showModal()` focus. No wrapper moves focus to content
-that mounts later. A consumer that wants focus somewhere else, or later, turns the open's focus off
-with the wrapper's restricted opt-out, where it has one, and moves focus itself:
+as it opens, and `Dialog` keeps the native `showModal()` focus (but for a scroll container that only
+the browser can focus, see
+[dialog-initial-focus-scroll-container.md](./dialog-initial-focus-scroll-container.md)). No wrapper
+moves focus to content that mounts later. A consumer that wants focus somewhere else, or later,
+turns the open's focus off with the wrapper's restricted opt-out, where it has one, and moves focus
+itself:
 
 - **Popup** (not `PopupContent`): `UNSAFE__disableInitialAutoFocus`. The open moves no focus, so the
   content (or its entry point wrapper) moves it when it is ready. The entry-points `PopupTrigger`
@@ -193,8 +201,10 @@ with the wrapper's restricted opt-out, where it has one, and moves focus itself:
   [`../migrations/dropdown-menu-migration.md`](../migrations/dropdown-menu-migration.md).
 - **`ModalDialog`**: no prop stops the open's focus: `showModal()` always runs the dialog focusing
   steps (the first `[autofocus]` element, else the first sequentially focusable element, else the
-  `<dialog>`). `autoFocus={ref}` moves focus to a ref target that is there at the open (in an effect
-  after `showModal()`). `UNSAFE__disableInitialAutoFocus` turns off only that `autoFocus` ref focus.
+  `<dialog>`), and `Dialog` moves focus off a scroll container that the browser picked
+  ([dialog-initial-focus-scroll-container.md](./dialog-initial-focus-scroll-container.md)).
+  `autoFocus={ref}` moves focus to a ref target that is there at the open (in an effect after
+  `showModal()`). `UNSAFE__disableInitialAutoFocus` turns off only that `autoFocus` ref focus.
   Content that needs focus later moves it itself, after the open. The entry-points `ModalTrigger`
   sets the opt-out behind `platform_dst-automated_focus`.
 
@@ -234,6 +244,10 @@ Focus and React timing tests run in a browser. jsdom keeps smoke tests for the p
 consumers check in their own jsdom tests, so a jsdom gap shows up here first.
 
 - `modal-dialog`:
+  - `__tests__/playwright/ff-testing/platform-dst-top-layer/initial-focus.spec.tsx` (Chromium): a
+    scrolling body with no close button focuses the first field or footer button with the gate on
+    and off, an `autoFocus` field, a heading that takes focus, an `autoFocus` ref, `[autofocus]` in
+    a ref callback and after the open, and a body with nothing focusable.
   - `__tests__/playwright/top-layer-focus.spec.tsx` (Chromium): several `autoFocus` fields, a field
     that mounts later, an `autoFocus` ref over an `autoFocus` field, a ref callback `autoFocus` ref,
     and content and an `autoFocus` ref target that mount later do not take focus.
@@ -246,6 +260,13 @@ consumers check in their own jsdom tests, so a jsdom gap shows up here first.
   - `popup-top-layer-initial-focus.test.tsx` (jsdom smoke): `autoFocus` on a Textfield and a Select,
     a `setInitialFocusRef` ref callback, and a `focus()` in a ref callback.
 - `top-layer`:
+  - `__tests__/playwright/dialog-initial-focus.spec.tsx` (Chromium, Firefox and WebKit): a scroll
+    container before the first control (a field, a footer button, nothing focusable), focus that the
+    content takes (also in the shadow root of a scroll container), a `focus()` call on a scroll
+    container with no `tabindex`, a nested `Dialog` and `Popover` that mount open with the dialog,
+    the `[autofocus]` attribute (at the open, in a ref callback, after the open), a reopen, a reopen
+    during the exit, StrictMode, the focus of the browser that stays, and `Popover`.
+  - `set-dialog-initial-focus.test.tsx` (jsdom smoke; jsdom cannot focus a scroll container).
   - `__tests__/playwright/show-before-content-effects.spec.tsx` (Chromium, Firefox and WebKit):
     content focus calls on the open for each layer kind, the precedence rules,
     `UNSAFE__disableInitialAutoFocus`, focus return, a reopen during the exit (also one where the

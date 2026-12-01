@@ -27,7 +27,7 @@ import type { RateLimitError } from './errors/ncs-errors';
 import { NCS_ERROR_CODE } from './errors/ncs-errors';
 import { EVENT_ACTION, EVENT_STATUS } from './helpers/const';
 import type { CatchupEventReason } from './helpers/const';
-import { createLogger, getProduct, getSubProduct } from './helpers/utils';
+import { createLogger, getProduct, getRestBaseUrl, getSubProduct } from './helpers/utils';
 import type {
 	Config,
 	ChannelEvent,
@@ -478,6 +478,11 @@ export class Channel extends Emitter<ChannelEvent> {
 		}
 	};
 
+	private getRestConfig = (): Config => ({
+		...this.config,
+		url: getRestBaseUrl(this.config),
+	});
+
 	fetchCatchupv2 = async (
 		fromVersion: number,
 		clientId: number | string | undefined,
@@ -486,19 +491,22 @@ export class Channel extends Emitter<ChannelEvent> {
 		sessionId?: string,
 	): Promise<Catchupv2Response> => {
 		try {
-			const { steps, metadata } = await utils.requestService<Catchupv2Response>(this.config, {
-				path: `document/${encodeURIComponent(this.config.documentAri)}/catchupv2`,
-				queryParams: {
-					version: fromVersion,
-					clientId: clientId,
-					catchUpOutofSync,
-					reason,
-					sessionId,
+			const { steps, metadata } = await utils.requestService<Catchupv2Response>(
+				this.getRestConfig(),
+				{
+					path: `document/${encodeURIComponent(this.config.documentAri)}/catchupv2`,
+					queryParams: {
+						version: fromVersion,
+						clientId: clientId,
+						catchUpOutofSync,
+						reason,
+						sessionId,
+					},
+					requestInit: {
+						headers: await this.commonHeaders(),
+					},
 				},
-				requestInit: {
-					headers: await this.commonHeaders(),
-				},
-			});
+			);
 			return {
 				steps,
 				metadata,
@@ -540,7 +548,7 @@ export class Channel extends Emitter<ChannelEvent> {
 			});
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const reconcileResponse = await utils.requestService<any>(this.config, {
+			const reconcileResponse = await utils.requestService<any>(this.getRestConfig(), {
 				path: `document/${encodeURIComponent(this.config.documentAri)}/reconcile`,
 				requestInit: {
 					headers: {
@@ -577,7 +585,7 @@ export class Channel extends Emitter<ChannelEvent> {
 				reason,
 			});
 			const reconcileResponse = await utils.requestService<GenerateDiffStepsResponseBody>(
-				this.config,
+				this.getRestConfig(),
 				{
 					path: `document/${encodeURIComponent(this.config.documentAri)}/generate-diff-steps`,
 					requestInit: {

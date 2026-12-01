@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/popup",
-	"version": "11.0.5",
+	"version": "11.0.6",
 	"description": "A popup displays brief content in an overlay.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -110,6 +110,9 @@
 			"type": "boolean"
 		},
 		"platform_dst_nested_escape": {
+			"type": "boolean"
+		},
+		"platform-dst-new-menu": {
 			"type": "boolean"
 		}
 	},

@@ -1,5 +1,42 @@
 # @atlaskit/editor-plugin-expand
 
+## 36.0.2
+
+### Patch Changes
+
+- [`d40074117ea1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d40074117ea1c) -
+  Remove the native anchor experiment while retaining the separate block control migration checks
+  and sticky table header observers.
+- Updated dependencies
+
+## 36.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.0
+
+### Patch Changes
+
+- [`aac1e357637a7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/aac1e357637a7) -
+  Keep accessible Expand body sections enabled in both Editor implementations. Replace uses of
+  `messages.expandBodyAriaLabelOriginal` from `@atlaskit/editor-common/ui-expand` with
+  `messages.expandBodyAriaLabel` and pass the Expand title as `title`.
+- Updated dependencies
+
+## 35.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.13
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 35.0.12
 
 ### Patch Changes

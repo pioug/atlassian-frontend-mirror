@@ -1,5 +1,37 @@
 # @atlaskit/editor-plugin-block-collapse
 
+## 21.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 20.2.0
+
+### Minor Changes
+
+- [`415b112e56345`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/415b112e56345) -
+  [ux] Match the collapsible heading toggle chevron easing to the Expand toggle (behind
+  `platform_editor_empty_section_toggle`).
+
+### Patch Changes
+
+- Updated dependencies
+
+## 20.1.0
+
+### Minor Changes
+
+- [`b29f76ddc3f5c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b29f76ddc3f5c) -
+  Fire a `heading toggled` track event when users collapse or expand a heading section in the editor
+  (collapse button, or Enter on a collapsed heading). Behind the
+  `platform_editor_collapsible_headings_analytics` experiment. The editor and renderer events now
+  include `mode` and `platform` attributes, matching expand toggle analytics.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 20.0.1
 
 ### Patch Changes

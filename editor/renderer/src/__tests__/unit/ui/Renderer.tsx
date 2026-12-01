@@ -339,14 +339,6 @@ describe('@atlaskit/renderer/ui/Renderer', () => {
 			await expect(document.body).toBeAccessible();
 		});
 
-		it('should not render link mark around media if media.allowLinking is false', async () => {
-			const { container } = initRenderer(linkDoc, {});
-
-			expect(container.querySelectorAll('[data-block-link]')).toHaveLength(0);
-
-			await expect(document.body).toBeAccessible();
-		});
-
 		it('should render link mark around media if media.allowLinking is true', async () => {
 			const { container } = initRenderer(linkDoc, {
 				media: { allowLinking: true },

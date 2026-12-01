@@ -958,6 +958,62 @@ describe('Avatar Picker Dialog', () => {
 			});
 		});
 	});
+
+	describe('focus management when removing an image', () => {
+		let rafSpy: jest.SpyInstance;
+
+		beforeEach(() => {
+			rafSpy = jest
+				.spyOn(window, 'requestAnimationFrame')
+				.mockImplementation((cb) => setTimeout(cb, 0) as unknown as number);
+		});
+
+		afterEach(() => {
+			rafSpy.mockRestore();
+		});
+
+		const renderAndRemoveImage = async () => {
+			render(
+				<AvatarPickerDialog
+					imageSource={smallImage}
+					avatars={[someAvatar]}
+					onAvatarPicked={jest.fn()}
+					onImagePicked={jest.fn()}
+					onImagePickedDataURI={jest.fn()}
+					onCancel={jest.fn()}
+				/>,
+			);
+
+			const removeButton = await screen.findByRole('button', { name: 'Remove image' });
+			await userEvent.click(removeButton);
+		};
+
+		describe('when the focus return gate is on', () => {
+			beforeEach(() => {
+				passGate('platform_media_a11y_avatar_picker_focus_return');
+			});
+
+			it('returns focus to the upload button', async () => {
+				await renderAndRemoveImage();
+
+				const uploadButton = await screen.findByTestId('upload-button');
+				await waitFor(() => expect(uploadButton).toHaveFocus());
+			});
+		});
+
+		describe('when the focus return gate is off', () => {
+			beforeEach(() => {
+				failGate('platform_media_a11y_avatar_picker_focus_return');
+			});
+
+			it('leaves focus off the upload button', async () => {
+				await renderAndRemoveImage();
+
+				const uploadButton = await screen.findByTestId('upload-button');
+				expect(uploadButton).not.toHaveFocus();
+			});
+		});
+	});
 });
 
 describe('Avatar Picker Dialog without default avatars', () => {

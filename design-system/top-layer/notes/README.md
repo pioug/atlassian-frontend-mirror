@@ -78,10 +78,19 @@ Architectural decisions, design rationale, and decision logs.
   `focus()` call work, and initial focus does nothing when focus is already inside. Layers move
   focus only on the open; content that needs focus later uses the wrapper's opt-out (Popup
   `UNSAFE__disableInitialAutoFocus`) and moves focus itself. What the legacy path did differently
+- **[dialog-initial-focus-scroll-container.md](./decisions/dialog-initial-focus-scroll-container.md)**:
+  Decision: `Dialog` moves Chrome's initial focus off a scroll container that comes before the first
+  control, as Firefox and Safari do. Why we keep the rule: is it needed, is it fighting the
+  platform, is it right for accessibility.
 - **[focus-loss-recovery.md](./decisions/focus-loss-recovery.md)**: Decision: when a layer's content
   removes, disables or hides the focused element, focus stays where the browser puts it (`<body>`,
   with the user's place kept for Tab), while open and after the close. The consumer owns focus after
   it loses it. Why moving it while open, or at the close, was rejected
+- **[focus-return-after-the-commit.md](./decisions/focus-return-after-the-commit.md)**: Decision: a
+  layer that hides in a React commit returns focus in a microtask after the commit, because React
+  drops the focus events of a commit. A modal `Dialog` still closes in the commit; it parks the
+  focus that the close returned, and returns it after the commit. The costs, and the rejected option
+  of a native close after the commit
 - **[aria-controls-trigger-contract.md](./decisions/aria-controls-trigger-contract.md)** — Decision:
   `getAriaForTrigger` always emits stable `aria-controls`
 - **[popover-trigger-hook.md](./decisions/popover-trigger-hook.md)** — Decision: defer
@@ -143,6 +152,21 @@ Architectural decisions, design rationale, and decision logs.
 - **[fit-available-space.md](./decisions/fit-available-space.md)** — Decision: the size recipe. Cell
   vs viewport caps, the floor that keeps `position-try-fallbacks` working, why `display` has to live
   in `Popover`'s stylesheet, and the measured alternatives that failed
+- **[tall-aligned-popover-at-viewport-edge.md](./decisions/tall-aligned-popover-at-viewport-edge.md)**:
+  Decision (accepted at rollout): a start or end aligned popover that is taller than the space
+  beside its trigger, but fits the viewport, can open at the viewport edge and cover what is beside
+  the trigger. Why no CSS fix met the rule, and the variants measured
+- **[inline-trigger-anchor-box.md](./decisions/inline-trigger-anchor-box.md)**: Decision (accepted
+  at rollout): a layer on a `display: inline` trigger is placed against the trigger's own line box,
+  not the box of its children, so it can sit a few pixels from the legacy position. Measured for the
+  smart-card hover card (3px higher)
+- **[panel-splitter-tooltip.md](./decisions/panel-splitter-tooltip.md)**: Decision (accepted): with
+  the top-layer tooltip, the side nav panel splitter tooltip is not clamped below the top nav. The
+  horizontal position does not change
+- **[onboarding-spotlight-on-a-menu.md](./decisions/onboarding-spotlight-on-a-menu.md)**: Decision
+  (accepted): with the gate on, a menu sits above the blanket of a deprecated `@atlaskit/onboarding`
+  spotlight on one of its items, and the spotlight's OK button closes the menu. Products move to
+  `@atlaskit/spotlight` before their rollout. No design system change
 - **[position-visibility-always.md](./decisions/position-visibility-always.md)** — Decision: the CSS
   Anchor Positioning path writes `position-visibility: always`, so the browser never hides an
   anchored surface on top-layer's behalf. The initial value `anchors-visible` strongly hides a

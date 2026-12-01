@@ -26,6 +26,11 @@ export const modalMessages: {
 		description: string;
 		id: string;
 	};
+	referenceAttribute: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
 	updateObjectsButtonText: {
 		defaultMessage: string;
 		description: string;
@@ -62,5 +67,10 @@ export const modalMessages: {
 		id: 'linkDataSource.assets.configmodal.tablePreviewText',
 		description: 'Heading above the table preview in the Assets configuration modal',
 		defaultMessage: 'Table preview',
+	},
+	referenceAttribute: {
+		id: 'linkDataSource.assets.configmodal.referenceAttribute',
+		description: 'Label appended to a nested Assets reference attribute column heading',
+		defaultMessage: '(Reference attribute)',
 	},
 });

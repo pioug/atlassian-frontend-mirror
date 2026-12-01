@@ -1,5 +1,41 @@
 # @atlaskit/mention
 
+## 30.14.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.14.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.14.0
+
+### Minor Changes
+
+- [`da183d34466cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da183d34466cf) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.13.13
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.13.12
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 30.13.11
 
 ### Patch Changes

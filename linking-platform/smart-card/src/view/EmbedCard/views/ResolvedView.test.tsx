@@ -3,8 +3,10 @@ import React from 'react';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import type { CardProviderStoreOpts } from '@atlaskit/link-provider/types';
 import { renderWithIntl } from '@atlaskit/link-test-helpers/react-testing-library';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 
 import extractRovoChatAction from '../../../extractors/flexible/actions/extract-rovo-chat-action';
@@ -15,6 +17,7 @@ import { EmbedCardResolvedView, type EmbedCardResolvedViewProps } from './Resolv
 jest.mock('../../../utils/is-remix-action-enabled', () => {
 	const actual = jest.requireActual('../../../utils/is-remix-action-enabled');
 	return {
+		...actual,
 		isRemixActionEnabled: jest.fn(actual.isRemixActionEnabled),
 	};
 });
@@ -134,6 +137,46 @@ describe('EmbedCardResolvedView', () => {
 			}),
 			{},
 		);
+	});
+
+	it('records exposure without adding a Remix footer in control', () => {
+		passGate('platform_sl_3p_auth_visualize_killswitch');
+		mockExpDisabled('platform_sl_3p_auth_visualize_exp');
+
+		setup(
+			{
+				actionOptions: { hide: false, remixAction: { optIn: true } },
+				details: {
+					meta: { key: 'google-object-provider' },
+					data: { '@type': ['Document', 'schema:SpreadsheetDigitalDocument'] },
+				} as never,
+				link: 'https://docs.google.com/spreadsheets/d/example/edit',
+			},
+			{ resolve: () => ({ remix: { isAvailable: () => true, open: jest.fn() } }) },
+		);
+
+		expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(true);
+		expect(mockEmbedRovoActionsFooter).not.toHaveBeenCalled();
+	});
+
+	it('does not offer Remix or record exposure when the killswitch is off', () => {
+		failGate('platform_sl_3p_auth_visualize_killswitch');
+		mockExpEnabled('platform_sl_3p_auth_visualize_exp');
+
+		setup(
+			{
+				actionOptions: { hide: false, remixAction: { optIn: true } },
+				details: {
+					meta: { key: 'google-object-provider' },
+					data: { '@type': ['Document', 'schema:SpreadsheetDigitalDocument'] },
+				} as never,
+				link: 'https://docs.google.com/spreadsheets/d/example/edit',
+			},
+			{ resolve: () => ({ remix: { isAvailable: () => true, open: jest.fn() } }) },
+		);
+
+		expect(wasExperimentExposed('platform_sl_3p_auth_visualize_exp')).toBe(false);
+		expect(mockEmbedRovoActionsFooter).not.toHaveBeenCalled();
 	});
 
 	it('does not offer Remix when the surface has not opted in', () => {

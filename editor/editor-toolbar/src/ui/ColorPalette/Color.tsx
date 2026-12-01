@@ -8,6 +8,7 @@ import { css, jsx } from '@compiled/react';
 
 import EditorDoneIcon from '@atlaskit/icon/core/check-mark';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 import { token } from '@atlaskit/tokens';
 import type { IconColor } from '@atlaskit/tokens/css-type-schema';
@@ -100,9 +101,13 @@ export const Color: React.NamedExoticComponent<ColorProps> = memo<ColorProps>(
 				if (!onKeyDown) {
 					return;
 				}
+				// The top-layer menu around the palette ignores a cancelled Escape, so it would
+				// stay open.
+				const isTopLayerEscape = fg('platform-dst-top-layer') && e.key === 'Escape';
 				if (
-					!isExperimentEnabled('platform_editor_lovability_colors_a11y_fixes') ||
-					e.key !== 'Tab'
+					(!isExperimentEnabled('platform_editor_lovability_colors_a11y_fixes') ||
+						e.key !== 'Tab') &&
+					!isTopLayerEscape
 				) {
 					e.preventDefault();
 				}

@@ -1,5 +1,20 @@
 # @atlaskit/jql-editor
 
+## 8.13.0
+
+### Minor Changes
+
+- [`1454c1f003468`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1454c1f003468) -
+  Update i18n NPM package versions for jira-ai,jira,jsm,proforma,chroma,capacity-planning,jql
+  (Group 4)
+
+### Patch Changes
+
+- [`ed57c54f74336`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ed57c54f74336) -
+  Point the JQL editor Syntax help link to the Jira Cloud JQL guide behind
+  jira_link_fixes_fe_work_items_help, instead of the legacy Service Desk page.
+- Updated dependencies
+
 ## 8.12.1
 
 ### Patch Changes

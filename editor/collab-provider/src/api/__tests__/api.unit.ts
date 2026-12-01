@@ -1,4 +1,5 @@
 import * as traceInfo from '@atlaskit/react-ufo/get-active-trace-http-request-headers';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { createSocketIOCollabProvider } from '../../socket-io-provider';
 
@@ -113,5 +114,46 @@ describe('addComment', () => {
 		const reqOpts = (global.fetch as jest.Mock).mock.calls[0][1];
 		expect(result).toEqual({ message: 'Success' });
 		expect(reqOpts.headers).toMatchObject(givenActiveTraceHttpRequestHeaders);
+	});
+
+	describe('request url', () => {
+		const ari = 'ari:cloud:confluence:ABC:page/testpage';
+		const commentUrl = (base: string) => `${base}/document/${encodeURIComponent(ari)}/comment`;
+		const pmrConfig = {
+			...testConfig,
+			url: 'https://tenant.atlassian.net/ccollab',
+			path: '/ncs/cloud-id/activ-id/confluence',
+		};
+
+		it('uses the PMR path when the gate is on and path is set', async () => {
+			passGate('platform_editor_collab_rest_via_pmr');
+			mockFetchResponse(201, {});
+			const pmrProvider = createSocketIOCollabProvider(pmrConfig);
+			await pmrProvider.api.addComment(mockSteps);
+			expect((global.fetch as jest.Mock).mock.calls[0][0]).toBe(
+				commentUrl('https://tenant.atlassian.net/ncs/cloud-id/activ-id/confluence/ccollab'),
+			);
+			pmrProvider.destroy();
+		});
+
+		it('uses the original url when the gate is off', async () => {
+			failGate('platform_editor_collab_rest_via_pmr');
+			mockFetchResponse(201, {});
+			const pmrProvider = createSocketIOCollabProvider(pmrConfig);
+			await pmrProvider.api.addComment(mockSteps);
+			expect((global.fetch as jest.Mock).mock.calls[0][0]).toBe(
+				commentUrl('https://tenant.atlassian.net/ccollab'),
+			);
+			pmrProvider.destroy();
+		});
+
+		it('uses the original url when the gate is on and path is not set', async () => {
+			passGate('platform_editor_collab_rest_via_pmr');
+			mockFetchResponse(201, {});
+			await provider.api.addComment(mockSteps);
+			expect((global.fetch as jest.Mock).mock.calls[0][0]).toBe(
+				commentUrl('http://provider-url:66661'),
+			);
+		});
 	});
 });

@@ -17,8 +17,10 @@ import {
 } from '@atlaskit/editor-common/nesting';
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type { EditorCommand } from '@atlaskit/editor-common/types/editor-command';
+import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { Selection, TextSelection } from '@atlaskit/editor-prosemirror/state';
+import type { ContentNodeWithPos } from '@atlaskit/editor-prosemirror/utils';
 import { hasParentNodeOfType, safeInsert } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
@@ -26,6 +28,7 @@ import { findTable } from '@atlaskit/editor-tables/utils';
 import { addColumnAt as addColumnAtPMUtils } from '@atlaskit/editor-tables/utils/add-column-at';
 import { addRowAt } from '@atlaskit/editor-tables/utils/add-row-at';
 import { selectedRect } from '@atlaskit/editor-tables/utils/selection-rect';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { PluginInjectionAPI } from '../../types';
@@ -34,7 +37,7 @@ import { META_KEYS } from '../table-analytics';
 import { rescaleColumns } from '../transforms/column-width';
 import { createTableWithWidth } from '../utils/create';
 import { getAllowAddColumnCustomStep } from '../utils/get-allow-add-column-custom-step';
-import { checkIfHeaderRowEnabled } from '../utils/nodes';
+import { checkIfHeaderRowEnabled, containsHeaderColumn } from '../utils/nodes';
 import { copyPreviousRow } from '../utils/row-controls';
 
 type InsertTableWithNestingSupportCommand = (
@@ -218,22 +221,49 @@ export const insertColumn =
 		return true;
 	};
 
+function prependHeaderRow(tr: Transaction, table: ContentNodeWithPos): Transaction {
+	const { paragraph, tableCell, tableHeader, tableRow } = table.node.type.schema.nodes;
+	const headerCells: PMNode[] = [];
+	// A header-only table has no body cells to establish a separate header column.
+	const keepHeaderColumn = table.node.childCount > 1 && containsHeaderColumn(table.node);
+	table.node.child(0).forEach((cell, offset, index) => {
+		const { colspan, colwidth } = cell.attrs;
+		for (let column = 0; column < colspan; column++) {
+			const width = colwidth?.[column];
+			headerCells.push(
+				tableHeader.create(width ? { colwidth: [width] } : null, paragraph.create()),
+			);
+		}
+		if (index !== 0 || !keepHeaderColumn) {
+			tr.setNodeMarkup(table.start + 1 + offset, tableCell, cell.attrs, cell.marks);
+		}
+	});
+
+	return tr.insert(table.start, tableRow.create(null, headerCells));
+}
+
 export const insertRow =
 	(row: number, moveCursorToTheNewRow: boolean): Command =>
 	(state, dispatch) => {
-		// Don't clone the header row
 		const headerRowEnabled = checkIfHeaderRowEnabled(state.selection);
-		const clonePreviousRow = (headerRowEnabled && row > 1) || (!headerRowEnabled && row > 0);
+		const insertingAboveHeader = row === 0 && headerRowEnabled;
+		let tr: Transaction;
+		if (insertingAboveHeader && isExperimentEnabled('platform_editor_insert_row_above_header')) {
+			const sourceTable = findTable(state.selection);
+			if (!sourceTable) {
+				return false;
+			}
+			tr = prependHeaderRow(state.tr, sourceTable);
+		} else {
+			if (insertingAboveHeader) {
+				return false;
+			}
 
-		// When the table have header row
-		// we should not add row on the position zero
-		if (row === 0 && headerRowEnabled) {
-			return false;
+			const clonePreviousRow = (headerRowEnabled && row > 1) || (!headerRowEnabled && row > 0);
+			tr = clonePreviousRow
+				? copyPreviousRow(state.schema)(row)(state.tr)
+				: addRowAt(row, undefined)(state.tr);
 		}
-
-		const tr = clonePreviousRow
-			? copyPreviousRow(state.schema)(row)(state.tr)
-			: addRowAt(row, undefined)(state.tr);
 
 		const table = findTable(tr.selection);
 		if (!table) {

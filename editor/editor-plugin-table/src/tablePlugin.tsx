@@ -644,7 +644,7 @@ const tablePlugin: TablePlugin = ({ config, api }) => {
 				},
 			];
 
-			if (!expValEquals('platform_editor_native_anchor_with_dnd', 'isEnabled', true)) {
+			if (!isExperimentEnabled('platform_editor_block_control_migration')) {
 				plugins.push({
 					name: 'tableAnchorNames',
 					plugin: () => createTableAnchorNamesPlugin(),

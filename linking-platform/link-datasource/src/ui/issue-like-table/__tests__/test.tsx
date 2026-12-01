@@ -176,7 +176,7 @@ describe('IssueLikeDataTableView', () => {
 		const onWrappedColumnsChange = jest.fn(() => {});
 		const smartLinkClient = new SmartLinkClient();
 
-		const renderResult = render(
+		const renderTable = (overrides?: Partial<IssueLikeDataTableViewProps>) => (
 			<AnalyticsListener channel="media" onEvent={onAnalyticsEvent}>
 				<DatasourceExperienceIdProvider>
 					<IntlProvider locale="en">
@@ -196,12 +196,14 @@ describe('IssueLikeDataTableView', () => {
 								columns={[]}
 								visibleColumnKeys={['id', 'status', 'priority']}
 								{...props}
+								{...overrides}
 							/>
 						</SmartCardProvider>
 					</IntlProvider>
 				</DatasourceExperienceIdProvider>
-			</AnalyticsListener>,
+			</AnalyticsListener>
 		);
+		const renderResult = render(renderTable());
 
 		let wasColumnPickerOpenBefore = false;
 		const openColumnPicker = async () => {
@@ -260,6 +262,8 @@ describe('IssueLikeDataTableView', () => {
 
 		return {
 			...renderResult,
+			rerenderTable: (overrides: Partial<IssueLikeDataTableViewProps>) =>
+				renderResult.rerender(renderTable(overrides)),
 			onAnalyticsEvent,
 			onNextPage,
 			onLoadDatasourceDetails,
@@ -1242,6 +1246,57 @@ describe('IssueLikeDataTableView', () => {
 
 				await openColumnPicker();
 				expect(onLoadDatasourceDetails).toHaveBeenCalledTimes(1);
+			});
+
+			it('keeps the expanded row and the latest scroll position when nested columns arrive', async () => {
+				const items = getSimpleItems();
+				const reference: DatasourceResponseSchemaProperty = {
+					key: 'trainer',
+					title: 'Trainer',
+					type: 'objectReference',
+					nestedPropertiesAvailable: true,
+					referencedObjectTypes: [{ id: 'trainer', name: 'Trainer' }],
+				};
+				const columns = [...getSimpleColumns(), reference];
+				let finishLoading!: () => void;
+				const loadChildren = jest.fn(
+					() =>
+						new Promise<void>((resolve) => {
+							finishLoading = resolve;
+						}),
+				);
+				const { openColumnPicker, rerenderTable } = setup({
+					items,
+					itemIds: setupItemIds(items),
+					columns,
+					onLoadNestedDatasourceDetails: loadChildren,
+				});
+				await openColumnPicker();
+				const menu = screen.getByRole('listbox');
+				const expander = screen.getByTestId('reference-expander-trainer');
+				menu.scrollTop = 180;
+				fireEvent.click(expander);
+				expect(loadChildren).toHaveBeenCalledWith('trainer');
+				menu.scrollTop = 240;
+				fireEvent.scroll(menu);
+
+				rerenderTable({
+					columns: [
+						...columns,
+						{
+							key: 'trainer::name',
+							title: 'Trainer.Name',
+							displayTitle: 'Name',
+							parentKey: reference.key,
+							type: 'string',
+						},
+					],
+				});
+				await act(async () => finishLoading());
+
+				expect(await screen.findByRole('option', { name: 'Name' })).toBeVisible();
+				expect(screen.getByTestId('reference-expander-trainer')).toBe(expander);
+				expect(screen.getByRole('listbox').scrollTop).toBe(240);
 			});
 
 			it('should not call onLoadDatasourceDetails after opening the picker for the first time', async () => {

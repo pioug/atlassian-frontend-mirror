@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/modal-dialog",
-	"version": "17.3.4",
+	"version": "17.4.0",
 	"description": "A modal dialog displays content that requires user interaction, in a layer above the page.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -119,6 +119,7 @@
 		"./modal-header": "./src/modal-header.tsx",
 		"./modal-title": "./src/modal-title.tsx",
 		"./modal-transition": "./src/modal-transition.tsx",
+		"./scroll-context": "./src/internal/scroll-context.tsx",
 		"./types": "./src/types.tsx"
 	},
 	"platform-feature-flags": {

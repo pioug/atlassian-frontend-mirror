@@ -169,11 +169,18 @@ function DropdownMenuTopLayer({
 	const [isNestedTrigger, setIsNestedTrigger] = useState(false);
 	const triggerRef = useRef<HTMLElement | null>(null);
 	const popoverRef = useRef<HTMLDivElement | null>(null);
+	// `true` once `isLoading` has had a value. `Popover` calls the ref callback on each render, and
+	// other code can set `aria-busy` on the menu (`DropdownTrigger` in `@atlassian/entry-points`), so
+	// the attribute on the element does not tell us that this component set it.
+	const hasBusyStateRef = useRef(false);
 	const setPopoverRef = useCallback(
 		(element: HTMLDivElement | null) => {
 			popoverRef.current = element;
+			if (isLoading !== undefined) {
+				hasBusyStateRef.current = true;
+			}
 			// Leave untouched menus without a busy state; retain false once it has been set.
-			if (isLoading !== undefined || element?.hasAttribute('aria-busy')) {
+			if (hasBusyStateRef.current) {
 				element?.setAttribute('aria-busy', String(Boolean(isLoading)));
 			}
 		},

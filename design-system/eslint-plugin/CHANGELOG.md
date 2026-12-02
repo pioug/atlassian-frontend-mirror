@@ -1,5 +1,34 @@
 # @atlaskit/eslint-plugin-design-system
 
+## 16.21.0
+
+### Minor Changes
+
+- [`92e9bd27695fb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92e9bd27695fb) -
+  Add the require-reduced-motion lint rule. It warns when spatial, scale, or positional motion has
+  no reduced-motion alternative, and when a reduced-motion override removes a non-spatial
+  transition.
+
+## 16.20.0
+
+### Minor Changes
+
+- [`cdfb6da37f67d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cdfb6da37f67d) -
+  Add the no-conditional-motion lint rule. It warns when Motion is mounted as a direct conditional
+  or ternary branch.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 16.19.0
+
+### Minor Changes
+
+- [`0a61b524218a6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0a61b524218a6) -
+  Add the staggered-entrance-children lint rule. It warns when a StaggeredEntrance child is not
+  Motion, or a mapped Motion has no key.
+
 ## 16.18.0
 
 ### Minor Changes

@@ -1,9 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-/* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
+import React from 'react';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 
@@ -144,7 +139,7 @@ function TextHighliterComponent({ match }: { match: string }) {
 	);
 }
 
-export default function ExampleRendererWithTextHighlight(): jsx.JSX.Element {
+export default function ExampleRendererWithTextHighlight(): React.JSX.Element {
 	return (
 		<Renderer
 			appearance="full-page"

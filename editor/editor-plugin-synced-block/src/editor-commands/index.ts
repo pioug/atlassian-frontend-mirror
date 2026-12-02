@@ -49,6 +49,7 @@ import { FLAG_ID } from '../types';
 import { findBodiedSyncBlockByLocalId, pasteSyncBlockHTMLContent } from './utils';
 
 type createSyncedBlockProps = {
+	nativeTabs?: boolean;
 	fireAnalyticsEvent?: DispatchAnalyticsEvent;
 	/**
 	 * Creating surface, stashed on the transaction to attach to the async
@@ -124,6 +125,7 @@ export const createSyncedBlock = ({
 	typeAheadInsert,
 	fireAnalyticsEvent,
 	inputMethod,
+	nativeTabs = false,
 }: createSyncedBlockProps): false | Transaction => {
 	const {
 		schema: {
@@ -169,7 +171,7 @@ export const createSyncedBlock = ({
 			tr = placeCaretInsideBodiedSyncBlock(tr, newBodiedSyncBlockNode.attrs.localId);
 		}
 	} else {
-		const conversionInfo = canBeConvertedToSyncBlock(tr.selection);
+		const conversionInfo = canBeConvertedToSyncBlock(tr.selection, nativeTabs);
 		if (!conversionInfo) {
 			fireAnalyticsEvent?.({
 				action: ACTION.ERROR,

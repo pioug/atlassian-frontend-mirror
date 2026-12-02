@@ -84,6 +84,8 @@ export type UniversalPresetProps = DefaultPresetPluginOptions &
 export type InitialPluginConfiguration = {
 	blockControlsPlugin?: {
 		enabled?: boolean;
+		/** Native Tabs behavior for this editor instance, including gap-cursor positioning. */
+		nativeTabs?: boolean;
 		// eslint-disable-next-line @repo/internal/deprecations/deprecation-ticket-required -- EDITOR-8696 tracks migration to the Quick Insert plugin configuration.
 		/** @deprecated Use `quickInsertPlugin.blockControlButtonEnabled` instead. */
 		quickInsertButtonEnabled?: boolean;
@@ -184,8 +186,19 @@ export default function createUniversalPresetInternal({
 
 	const getEditorFeatureFlags = () => featureFlags;
 
+	// The MBE node view reads Native Tabs from block-controls shared state. Keep
+	// selection on the same capability, including when block controls is absent.
+	const nativeTabs = Boolean(
+		initialPluginConfiguration?.blockControlsPlugin?.enabled &&
+		initialPluginConfiguration.blockControlsPlugin.nativeTabs,
+	);
+
 	const defaultPreset = createDefaultPreset({
 		...props,
+		selection: {
+			...props.selection,
+			nativeTabs,
+		},
 		blockType: {
 			...props.blockType,
 			...initialPluginConfiguration?.blockTypePlugin,
@@ -247,6 +260,7 @@ export default function createUniversalPresetInternal({
 						: {}),
 					rightSideControlsEnabled:
 						initialPluginConfiguration?.blockControlsPlugin?.rightSideControlsEnabled ?? false,
+					nativeTabs,
 				},
 			],
 			Boolean(initialPluginConfiguration?.blockControlsPlugin?.enabled ?? false),

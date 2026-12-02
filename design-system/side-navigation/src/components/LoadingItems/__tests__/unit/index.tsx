@@ -66,9 +66,7 @@ describe('<LoadingItems />', () => {
 					onUnNest: __noop,
 					stack: [],
 					forceShowTopScrollIndicator: false,
-					childIds: jest
-						.spyOn(React, 'useRef')
-						.mockReturnValue({ current: new Set<string>() }) as any,
+					childIds: { current: new Set<string>() },
 				}}
 			>
 				{markup()}

@@ -55,7 +55,7 @@
 		"relay-test-utils": "root:*"
 	},
 	"name": "@atlaskit/rovo-agent-selector",
-	"version": "3.3.3",
+	"version": "3.3.4",
 	"description": "Searchable select for choosing a Rovo agent on a site, backed by Relay data",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",

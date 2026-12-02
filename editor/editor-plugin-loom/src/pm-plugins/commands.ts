@@ -19,7 +19,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { LoomPlugin } from '../loomPluginType';
-import type { LoomProviderOptions, PositionType, VideoMeta } from '../types';
+import type { LoomProviderOptions, LoomRecordingContext, PositionType, VideoMeta } from '../types';
 import { getQuickInsertItem } from '../ui/quickInsert';
 import { LoomPluginAction, loomPluginKey } from './main';
 
@@ -29,7 +29,7 @@ export const enableLoom =
 		recordVideo,
 	}: {
 		loomButton: HTMLButtonElement;
-		recordVideo?: (source: 'editor-pinned-toolbar') => void;
+		recordVideo?: (source: 'editor-pinned-toolbar', context?: LoomRecordingContext) => void;
 	}): EditorCommand =>
 	({ tr }) => {
 		tr.setMeta(loomPluginKey, {
@@ -55,7 +55,9 @@ export const recordVideo =
 		inputMethod,
 		editorAnalyticsAPI,
 		source,
+		context,
 	}: {
+		context?: LoomRecordingContext;
 		editorAnalyticsAPI: EditorAnalyticsAPI | undefined;
 		inputMethod: INPUT_METHOD;
 		source?: 'editor-pinned-toolbar';
@@ -64,6 +66,7 @@ export const recordVideo =
 		tr.setMeta(loomPluginKey, {
 			type: LoomPluginAction.RECORD_VIDEO,
 			source,
+			context,
 		});
 		editorAnalyticsAPI?.attachAnalyticsEvent({
 			action: ACTION.RECORD_VIDEO,
@@ -390,9 +393,12 @@ export const setupLoom = async (
 			onInsert(video);
 		},
 	});
-	let recordWithContext: ((source: 'editor-pinned-toolbar') => void) | undefined;
+	let recordWithContext:
+		| ((source: 'editor-pinned-toolbar', context?: LoomRecordingContext) => void)
+		| undefined;
 	if (recordWithSource && isExperimentEnabled('twc_growth_loom_conf_pinned_toolbar')) {
-		recordWithContext = (source) => recordWithSource({ source, onInsert });
+		recordWithContext = (source, context) =>
+			recordWithSource({ source, onInsert, ...(context ? { context } : {}) });
 	}
 
 	api?.core?.actions.execute(({ tr }) => {

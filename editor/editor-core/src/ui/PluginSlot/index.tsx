@@ -13,7 +13,6 @@ import type {
 } from '@atlaskit/editor-common/types/ui-components';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type EditorActions from '../../actions';
 import { ErrorBoundary } from '../ErrorBoundary';
@@ -110,8 +109,7 @@ const PluginSlot = ({
 	}
 
 	const isolatePluginSlotFailures =
-		Boolean(items?.length) &&
-		expValEquals('platform_editor_per_plugin_error_boundary', 'isEnabled', true);
+		Boolean(items?.length) && isExperimentEnabled('platform_editor_per_plugin_error_boundary');
 
 	return (
 		<ErrorBoundary

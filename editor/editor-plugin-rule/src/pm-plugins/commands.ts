@@ -313,7 +313,11 @@ export const updateBodiedRuleAlignment =
 			return null;
 		}
 
-		tr.setNodeAttribute(selectedRule.pos, 'alignment', alignment === 'center' ? null : alignment);
+		tr.setNodeMarkup(selectedRule.pos, undefined, {
+			...selectedRule.node.attrs,
+			alignment: alignment === 'center' ? null : alignment,
+		});
+		tr.setSelection(NodeSelection.create(tr.doc, selectedRule.pos));
 		editorAnalyticsAPI?.attachAnalyticsEvent({
 			action: ACTION.UPDATED,
 			actionSubject: ACTION_SUBJECT.DIVIDER,

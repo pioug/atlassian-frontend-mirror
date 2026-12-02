@@ -11,10 +11,6 @@ import { isTableInContentMode } from '@atlaskit/editor-common/table/content-mode
 import type { GetEditorContainerWidth } from '@atlaskit/editor-common/types/editor-container-width';
 import type { getPosHandler, getPosHandlerNode } from '@atlaskit/editor-common/types/editor-plugin';
 import type { GetEditorFeatureFlags } from '@atlaskit/editor-common/types/feature-flags';
-import {
-	applyContentVisibility,
-	estimateTableIntrinsicHeight,
-} from '@atlaskit/editor-common/utils/content-visibility';
 import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import { DOMSerializer } from '@atlaskit/editor-prosemirror/model';
 import { TextSelection } from '@atlaskit/editor-prosemirror/state';
@@ -96,7 +92,6 @@ export default class TableView extends ReactNodeView<Props> {
 	private resizeObserver?: ResizeObserver;
 	private roundedTableEdges: RoundedTableEdges | undefined;
 	private intl?: IntlShape;
-	private isNestedTable = false;
 	eventDispatcher?: EventDispatcher;
 	getPos: getPosHandlerNode;
 	options: TableOptions | undefined;
@@ -154,9 +149,6 @@ export default class TableView extends ReactNodeView<Props> {
 			const tableElement = rendered.dom.querySelector('table');
 			this.table = tableElement ? tableElement : rendered.dom;
 			this.renderedDOM = rendered.dom;
-
-			this.isNestedTable = isNested;
-			this.updateContentVisibility();
 			const allowFixedColumnWidthOption =
 				this.reactComponentProps?.allowFixedColumnWidthOption || false;
 
@@ -353,34 +345,6 @@ export default class TableView extends ReactNodeView<Props> {
 		return this.node;
 	};
 
-	private updateContentVisibility(): void {
-		if (this.isNestedTable || !this.table) {
-			return;
-		}
-		// Read limited mode from the nodeView's own `this.view.state` via the plugin key exposed on
-		// the (already-typed) shared state, NOT `currentState().enabled`: during initial EditorView
-		// construction the injection API's editor state is undefined, so `.enabled` reads a stale false.
-		//
-		// Reads the plugin's derived `enabled`, so this covers every reason limited mode can be on.
-		const limitedMode = this.reactComponentProps.pluginInjectionApi?.limitedMode;
-		const enabled = Boolean(
-			limitedMode?.sharedState.currentState()?.limitedModePluginKey?.getState(this.view.state)
-				?.enabled,
-		);
-		const applied = applyContentVisibility(this.table, enabled, () => ({
-			// The `<table>` is content-sized (`display: table`), so it needs an explicit intrinsic
-			// width or it collapses to 0 wide while contained. `getTableContainerWidth` covers
-			// wide/full-width tables; explicit inline widths (resizable tables) simply override it.
-			width: getTableContainerWidth(this.node),
-			height: estimateTableIntrinsicHeight(this.node),
-		}));
-		// Marker for the shared table CSS: when content-visibility (→ contain: paint) is actually
-		// applied, it pulls the `::after` outer-border overlay from `inset: -0.5px` to `inset: 0` so
-		// paint clipping doesn't shave the border. Keyed off the real applied style so it stays in
-		// sync with the gate inside applyContentVisibility.
-		this.table.toggleAttribute('data-content-visibility', applied);
-	}
-
 	update(
 		node: PmNode,
 		decorations: ReadonlyArray<Decoration>,
@@ -392,13 +356,10 @@ export default class TableView extends ReactNodeView<Props> {
 		// Keep the rounded-corner edge attrs in sync with structural changes (rows/columns
 		// added, removed, merged, or reordered via drag-and-drop) that the cells themselves
 		// can miss.
-		if (didUpdate) {
-			this.updateContentVisibility();
-		}
-
 		if (didUpdate && expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true)) {
 			this.roundedTableEdges?.handleUpdate(node);
 		}
+
 		return didUpdate;
 	}
 

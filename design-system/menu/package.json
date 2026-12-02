@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/menu",
-	"version": "11.1.1",
+	"version": "11.2.0",
 	"description": "A list of options to help users navigate, or perform actions.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -89,10 +89,12 @@
 		"@atlaskit/link": "workspace:^",
 		"@atlaskit/object": "workspace:^",
 		"@atlaskit/section-message": "workspace:^",
+		"@atlassian/feature-flags-test-utils": "workspace:^",
 		"@atlassian/structured-docs-types": "workspace:^",
 		"@atlassian/workbench": "workspace:*",
 		"@testing-library/react": "root:*",
 		"ast-types": "root:*",
+		"bind-event-listener": "root:*",
 		"jscodeshift": "root:*",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"

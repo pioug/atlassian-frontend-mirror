@@ -105,6 +105,8 @@ export type BlockControlsPluginConfig = {
 	quickInsertButtonEnabled?: boolean;
 	/** Enable left/right hover split: show left controls when hovering left, right controls when hovering right */
 	rightSideControlsEnabled?: boolean;
+	/** Enable native tabs capability for multiBodiedExtension nodes and related features */
+	nativeTabs?: boolean;
 };
 
 export type BlockControlsSharedState =
@@ -127,6 +129,7 @@ export type BlockControlsSharedState =
 			menuTriggerBy?: string;
 			menuTriggerByNode?: TriggerByNode;
 			multiSelectDnD?: MultiSelectDnD;
+			nativeTabs: boolean;
 			preservedSelection?: Selection;
 			/** Whether left/right hover split is enabled (from plugin config) */
 			rightSideControlsEnabled?: boolean;

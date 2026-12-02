@@ -51,7 +51,6 @@ import { Box } from '@atlaskit/primitives/box';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { xcss } from '@atlaskit/primitives/xcss/xcss';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -392,7 +391,7 @@ export const DragHandle = ({
 	const [positionStylesOld, setPositionStylesOld] = useState<CSSProperties>({ display: 'none' });
 	// Tracks whether the initial position calculation has been performed at least once.
 	const [isFocused, setIsFocused] = useState(Boolean(handleOptions?.isFocused));
-	const { macroInteractionUpdates, selection, interactionState, currentUserIntent } =
+	const { macroInteractionUpdates, selection, interactionState, currentUserIntent, nativeTabs } =
 		useSharedPluginStateWithSelector(
 			api,
 			['featureFlags', 'selection', 'blockControls', 'interaction', 'userIntent'],
@@ -401,6 +400,7 @@ export const DragHandle = ({
 				selection: states.selectionState?.selection,
 				interactionState: states.interactionState?.interactionState,
 				currentUserIntent: states.userIntentState?.currentUserIntent,
+				nativeTabs: states.blockControlsState?.nativeTabs ?? false,
 			}),
 		);
 
@@ -774,8 +774,7 @@ export const DragHandle = ({
 		const isExtension =
 			nodeType === 'extension' ||
 			nodeType === 'bodiedExtension' ||
-			(nodeType === 'multiBodiedExtension' &&
-				expValEquals('confluence_native_tabs_experiment', 'isEnabled', true));
+			(nodeType === 'multiBodiedExtension' && nativeTabs);
 		const isBlockCard = nodeType === 'blockCard' && !!blockCardWidth;
 		const isEmbedCard = nodeType === 'embedCard';
 
@@ -796,7 +795,7 @@ export const DragHandle = ({
 		}
 
 		const isEdgeCase = (hasResizer || isExtension || isEmbedCard || isBlockCard) && innerContainer;
-		const isSticky = shouldBeSticky(nodeType);
+		const isSticky = shouldBeSticky(nodeType, nativeTabs);
 
 		if (supportsAnchor) {
 			const anchorStart = getDragHandleAnchorReference({

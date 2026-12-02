@@ -495,10 +495,7 @@ export const EmojiActions = (props: EmojiActionsProps): JSX.Element => {
 
 	const onBlurHandler = useCallback(
 		(event: FocusEvent<HTMLDivElement>) => {
-			if (
-				!fg('platform_emoji_skin_tone_blur_fix') ||
-				!event.currentTarget.contains(event.relatedTarget)
-			) {
+			if (!event.currentTarget.contains(event.relatedTarget)) {
 				onMouseLeaveHandler();
 			}
 		},
@@ -567,12 +564,7 @@ export const EmojiActions = (props: EmojiActionsProps): JSX.Element => {
 			onMouseLeave={onMouseLeaveHandler}
 			onBlur={onBlurHandler}
 		>
-			<div
-				css={[
-					emojiActionsWrapper,
-					fg('platform_emoji_skin_tone_blur_fix') && styles.stableSearchRow,
-				]}
-			>
+			<div css={[emojiActionsWrapper, styles.stableSearchRow]}>
 				<EmojiPickerListSearch
 					autoFocus={props.focusSearch}
 					onChange={onChange}

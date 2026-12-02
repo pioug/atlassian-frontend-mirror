@@ -205,6 +205,40 @@ The browser's own Tab order applies in two cases. Both are pinned in
    it and leaves its elements out of the outer Tab order. It does not wrap itself, so Tab inside it
    follows the browser. Build such a layer with `Popover` (`role="dialog"`) or `Dialog`, which wrap.
 
+## PopupSelect: the role follows what Tab does
+
+**Decision recorded 2026-12-01** (layer crawler item CJ4). `PopupSelect` chooses the role of its
+popup from what Tab does in it:
+
+| Mode                                                      | Tab in the popup                               | Popup role                 |
+| --------------------------------------------------------- | ---------------------------------------------- | -------------------------- |
+| Default (`shouldCloseMenuOnTab`, `isOpen` not controlled) | Closes it, and focus moves on from the trigger | No role                    |
+| `shouldCloseMenuOnTab={false}`, or a controlled `isOpen`  | Stays in the popup (focus wrap)                | `dialog`, named by `label` |
+
+- **Why no role.** A `dialog` wraps Tab, and its wrap takes the key (`preventDefault`).
+  `PopupSelect` then closed and focused the trigger, but nothing moved focus on, so focus stayed on
+  the trigger. A popup that Tab closes behaves as a menu does, not as a dialog. The role is a
+  promise, so the popup does not claim `dialog`. The legacy popup is a plain `div`.
+- **Tab.** A Tab or Shift+Tab anywhere in the popup (the footer too) closes it and focuses the
+  trigger. This runs in the capture phase on `window` and in a `flushSync`, so the popup is hidden
+  before any focus wrap acts. Then the browser moves focus on from the trigger. Inside a modal
+  dialog, the focus wrap of the dialog does it. This is the flow of a menu (`useArrowNavigation`).
+- **Initial focus.** A popover with no role does not move focus, so `PopupSelect` focuses the
+  `Select` on each open, in a layout effect (after the popover has shown). Not with `autoFocus`: a
+  reopen during the exit animation keeps the `Select` mounted, so React does not run it again.
+  Content that took focus itself (for example an `autoFocus` control in the footer) keeps it, as for
+  every role.
+- **A trigger that cannot take focus** (the `ref` is on a `div` around a button). `PopupSelect`
+  focuses the control in it: the last one for Tab, the first one for Shift+Tab.
+
+**Rejected:** keep the `dialog` role, and let `PopupSelect` work out the next control of the page
+and focus it. That copies the Tab order of the browser (it differs for a positive `tabindex`, radio
+groups, iframes and the Tab settings of Safari) and the private `isFocusOwningLayer` rule.
+
+Pinned in `@atlaskit/select`:
+`popup-select/__tests__/playwright/ff-testing/platform-dst-top-layer/tab-out.spec.tsx` and
+`popup-select/__tests__/unit/popup-select-tab-out.test.tsx`.
+
 ## A Select's input and its in-place menu are one field
 
 **Decision recorded 2026-11-02** (Q7 jira follow-up). On the top-layer path,

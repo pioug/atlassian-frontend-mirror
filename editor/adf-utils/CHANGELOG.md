@@ -1,5 +1,13 @@
 # @atlaskit/adf-utils
 
+## 20.9.85
+
+### Patch Changes
+
+- [`1555ad6af4801`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1555ad6af4801) -
+  [FFCLEANUP-153645] remove the unused editor resize gate declaration.
+- Updated dependencies
+
 ## 20.9.84
 
 ### Patch Changes

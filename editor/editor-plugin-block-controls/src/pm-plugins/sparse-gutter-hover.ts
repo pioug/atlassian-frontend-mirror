@@ -8,6 +8,7 @@ import {
 	akEditorGutterPaddingDynamic,
 	akEditorGutterPaddingReduced,
 } from '@atlaskit/editor-shared-styles/constants';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
@@ -201,9 +202,28 @@ type GutterHover =
  * overhangs the block, so leaving the handle can put the pointer on the container with no block
  * beside it, and that exit must keep the controls on the block.
  */
-const isLeavingBlockControls = (event: MouseEvent): boolean =>
-	event.relatedTarget instanceof Element &&
-	Boolean(event.relatedTarget.closest(BLOCK_CONTROLS_SURFACE_SELECTOR));
+const isLeavingBlockControls = (
+	view: EditorView,
+	api: ExtractInjectionAPI<BlockControlsPlugin> | undefined,
+	event: MouseEvent,
+): boolean => {
+	if (
+		!(event.relatedTarget instanceof Element) ||
+		!event.relatedTarget.closest(BLOCK_CONTROLS_SURFACE_SELECTOR)
+	) {
+		return false;
+	}
+	if (!isExperimentEnabled('platform_editor_block_controls_registry_fixes')) {
+		return true;
+	}
+	// Only the container of the active block keeps its controls. Moving from a handle to a sibling
+	// (another layout column) or into a child block reaches a new element.
+	const activePos = api?.blockControls.sharedState.currentState()?.activeNode?.pos;
+	const activeDOM = activePos === undefined ? null : view.nodeDOM(activePos);
+	const hoveredBlock =
+		event.target instanceof Element ? event.target.closest(BLOCK_SELECTOR) : null;
+	return !(activeDOM instanceof Node) || !hoveredBlock || hoveredBlock.contains(activeDOM);
+};
 
 const classifyGutterHover = (
 	view: EditorView,
@@ -330,7 +350,7 @@ export const bindSparseGutterHover = ({
 
 	const onMouseOver = (event: MouseEvent) => {
 		if (classifyHoveredElement(event.target)) {
-			queueGutterEvent(event, !isLeavingBlockControls(event));
+			queueGutterEvent(event, !isLeavingBlockControls(view, api, event));
 			return;
 		}
 		pending = undefined;

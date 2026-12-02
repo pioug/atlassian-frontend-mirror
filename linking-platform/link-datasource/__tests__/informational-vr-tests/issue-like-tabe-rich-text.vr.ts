@@ -24,7 +24,4 @@ snapshotInformational.skip(VRIssueLikeTableRichText, {
 			jiraIssueId: 'NONE-124',
 		},
 	],
-	featureFlags: {
-		'lp_enable_datasource-table-view_height_override': [true],
-	},
 });

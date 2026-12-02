@@ -59,6 +59,7 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 	const nodeDecorationRegistry: NodeDecorationFactory[] = [];
 	const rightSideControlsEnabled = config?.rightSideControlsEnabled ?? false;
 	const quickInsertButtonEnabled = config?.quickInsertButtonEnabled ?? true;
+	const nativeTabs = config?.nativeTabs ?? false;
 	const registryBlockControlsEnabled = isExperimentEnabled(
 		'platform_editor_block_control_migration',
 	);
@@ -166,6 +167,7 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 							registryBlockControlsEnabled ? [] : nodeDecorationRegistry,
 							rightSideControlsEnabled,
 							quickInsertButtonEnabled && !registryBlockControlsEnabled,
+							nativeTabs,
 						),
 				},
 			];
@@ -486,6 +488,7 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 				lastDragCancelled: key.getState(editorState)?.lastDragCancelled ?? false,
 				isEditing: interactionTrackingPluginKey.getState(editorState)?.isEditing,
 				isSelectedViaDragHandle: key.getState(editorState)?.isSelectedViaDragHandle ?? false,
+				nativeTabs,
 			};
 
 			if (registryBlockControlsEnabled) {

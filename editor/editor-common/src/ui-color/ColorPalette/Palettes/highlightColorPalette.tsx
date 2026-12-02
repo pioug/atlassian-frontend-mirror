@@ -1,12 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-
-import type { ComponentProps } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic
-import { jsx } from '@emotion/react';
+import React, { type ComponentProps } from 'react';
 
 import { backgroundColorPalette } from '@atlaskit/adf-schema/background-color';
 import { token } from '@atlaskit/tokens';
@@ -42,7 +34,7 @@ const DiagonalLineGlyph = (props: ComponentProps<'svg'>) => (
 );
 
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
-export const EditorDiagonalLineIcon = (): jsx.JSX.Element => {
+export const EditorDiagonalLineIcon = (): React.JSX.Element => {
 	const { colorMode } = useThemeObserver();
 	const primaryColor =
 		colorMode === 'dark'

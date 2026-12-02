@@ -1,9 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import React from 'react';
 
 import { Content } from '@atlaskit/page-layout/content';
 import { LeftSidebar } from '@atlaskit/page-layout/left-sidebar';
@@ -15,7 +10,7 @@ import { SideNavigation } from '@atlaskit/side-navigation/side-navigation';
 
 import { ExpandLeftSidebarKeyboardShortcut, SlotLabel } from '../common';
 
-export default (): jsx.JSX.Element => {
+export default (): React.JSX.Element => {
 	return (
 		<PageLayout>
 			<Content>

@@ -1,5 +1,29 @@
 # @atlaskit/editor-plugin-unsupported-content
 
+## 36.0.1
+
+### Patch Changes
+
+- [`56019998d449b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56019998d449b) -
+  Clean up `platform_editor_vanilla_node_views_phase1` experiment: caption, unsupported content and
+  layout section now always use the vanilla ProseMirror node views, and the React-based caption and
+  layout section node views have been removed.
+- Updated dependencies
+
+## 36.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.1
+
+### Patch Changes
+
+- [`f5affe005d912`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5affe005d912) -
+  Remove redundant Emotion JSX helpers in files that use React for JSX.
+- Updated dependencies
+
 ## 35.0.0
 
 ### Patch Changes

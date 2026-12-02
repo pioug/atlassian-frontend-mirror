@@ -5,7 +5,6 @@ import React, { PureComponent } from 'react';
 import memoizeOne from 'memoize-one';
 
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { isMentionAvatarEnabled } from '../../mention-avatar';
 import { ProviderFactory, WithProviders } from '../../provider-factory';
@@ -73,8 +72,7 @@ export default class Mention extends PureComponent<MentionProps, object> {
 		} = props;
 		const { mentionProvider, profilecardProvider } = providers;
 		const hasProvider = Boolean(mentionNodeDataProvider);
-		const canReportMissingProvider =
-			!hasProvider && fg('platform_editor_mention_avatar_observability');
+		const canReportMissingProvider = !hasProvider;
 		const isAvatarEnabled = isMentionAvatarEnabled({
 			id,
 			userType,

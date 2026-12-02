@@ -1,5 +1,12 @@
 # @atlassian/a2ui-catalog
 
+## 2.3.1
+
+### Patch Changes
+
+- [`00e87b918181c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/00e87b918181c) -
+  Minor modification to internal Forge catalog components.
+
 ## 2.3.0
 
 ### Minor Changes

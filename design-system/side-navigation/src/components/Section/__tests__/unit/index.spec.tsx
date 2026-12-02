@@ -17,7 +17,7 @@ describe('Section', () => {
 		stack: [],
 		parentId: ROOT_ID,
 		forceShowTopScrollIndicator: false,
-		childIds: jest.spyOn(React, 'useRef').mockReturnValue({ current: new Set<string>() }) as any,
+		childIds: { current: new Set<string>() },
 	};
 
 	it('should render a Section when contained in an active nested view', () => {

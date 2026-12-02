@@ -3,9 +3,7 @@ import { expect, test } from '@af/integration-testing';
 test('opening and selecting a skin tone preserves the picker layout', async ({ page }) => {
 	await page.visitExample<
 		typeof import('../../../examples/05-standard-emoji-picker-with-upload.tsx')
-	>('elements', 'emoji', 'standard-emoji-picker-with-upload', {
-		featureFlag: 'platform_emoji_skin_tone_blur_fix',
-	});
+	>('elements', 'emoji', 'standard-emoji-picker-with-upload');
 	const actions = page.getByTestId('emoji-actions');
 	const grid = page.getByTestId('virtual-list-scroll-container');
 	const trigger = actions.getByRole('button', { name: /Choose your skin tone/ });

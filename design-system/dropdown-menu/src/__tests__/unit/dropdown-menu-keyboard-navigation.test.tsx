@@ -4,12 +4,14 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { replaceRaf, type Stub } from 'raf-stub';
 
+import { Popup } from '@atlaskit/popup/popup';
 import { flushPopoverExit } from '@atlaskit/top-layer/testing/flush-popover-exit';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { DropdownItem } from '../../dropdown-item';
 import { DropdownItemGroup } from '../../dropdown-item-group';
 import { DropdownMenu } from '../../dropdown-menu';
+import type { CustomTriggerProps } from '../../types';
 
 const triggerText = 'Options';
 
@@ -838,5 +840,104 @@ describe('dropdown menu keyboard navigation', () => {
 			expect(spy).not.toHaveBeenCalled();
 			spy.mockRestore();
 		});
+	});
+
+	describe('legacy menu items that trigger a popup', () => {
+		beforeEach(() => {
+			failGate('platform-dst-top-layer');
+		});
+
+		function expectFocusOrderOnArrowDown(names: string[]) {
+			names.forEach((name, index) => {
+				if (index > 0) {
+					fireEvent.keyDown(screen.getByRole('menuitem', { name: names[index - 1] }), {
+						key: 'ArrowDown',
+						code: 'ArrowDown',
+					});
+					flushFrames();
+				}
+				expect(screen.getByRole('menuitem', { name })).toHaveFocus();
+			});
+		}
+
+		it('reaches a Popup trigger item and visits a nested menu trigger once', () => {
+			failGate('platform-dst-new-menu');
+			render(
+				<DropdownMenu trigger={triggerText} testId={testId}>
+					<DropdownItemGroup>
+						<DropdownItem>Before</DropdownItem>
+						<Popup
+							isOpen={false}
+							content={() => <div>Explanation</div>}
+							trigger={(triggerProps) => <DropdownItem {...triggerProps}>Delete</DropdownItem>}
+						/>
+						<DropdownMenu
+							trigger={({ triggerRef, ...props }: CustomTriggerProps) => (
+								<DropdownItem {...props} ref={triggerRef}>
+									More
+								</DropdownItem>
+							)}
+						>
+							<DropdownItem>Nested action</DropdownItem>
+						</DropdownMenu>
+						<DropdownItem>After</DropdownItem>
+					</DropdownItemGroup>
+				</DropdownMenu>,
+			);
+			openDropdownWithKeydown(screen.getByTestId(`${testId}--trigger`));
+			flushFrames();
+
+			expectFocusOrderOnArrowDown(['Before', 'Delete', 'More', 'After', 'Before']);
+		});
+
+		it.each([false, true])(
+			'registers items rendered beside a nested menu trigger once each, new menu %s',
+			(isNewMenu) => {
+				(isNewMenu ? passGate : failGate)('platform-dst-new-menu');
+				render(
+					<DropdownMenu trigger={triggerText} testId={testId}>
+						<DropdownItemGroup>
+							<DropdownItem>Before</DropdownItem>
+							<DropdownMenu
+								trigger={({ triggerRef }: CustomTriggerProps) => (
+									<>
+										<DropdownItem ref={triggerRef}>More</DropdownItem>
+										<DropdownItem aria-haspopup="dialog">Share</DropdownItem>
+										<Popup
+											isOpen={false}
+											content={() => <div>Explanation</div>}
+											trigger={(triggerProps) => (
+												<DropdownItem {...triggerProps}>Delete</DropdownItem>
+											)}
+										/>
+									</>
+								)}
+							>
+								<DropdownItem>Nested action</DropdownItem>
+							</DropdownMenu>
+							<DropdownItem>After</DropdownItem>
+						</DropdownItemGroup>
+					</DropdownMenu>,
+				);
+				openDropdownWithKeydown(screen.getByTestId(`${testId}--trigger`));
+				flushFrames();
+
+				// The legacy focus manager follows registration order, so only assert that one
+				// cycle reaches every item once.
+				const items = ['Before', 'More', 'Share', 'Delete', 'After'].map((name) =>
+					screen.getByRole('menuitem', { name }),
+				);
+				const visited: HTMLElement[] = [];
+				for (let i = 0; i < items.length; i++) {
+					const focused = items.find((item) => item.matches(':focus'));
+					expect(focused).toBeDefined();
+					visited.push(focused as HTMLElement);
+					fireEvent.keyDown(focused as HTMLElement, { key: 'ArrowDown', code: 'ArrowDown' });
+					flushFrames();
+				}
+				expect(new Set(visited).size).toBe(items.length);
+				expect(items[0]).toHaveFocus();
+			},
+		);
 	});
 });

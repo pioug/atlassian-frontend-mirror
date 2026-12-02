@@ -1,5 +1,59 @@
 # @atlaskit/renderer
 
+## 160.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 160.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 159.2.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 159.2.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 159.2.0
+
+### Minor Changes
+
+- [`92feef012c968`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92feef012c968) -
+  Replace retired Native Tabs experiment with per-editor and renderer capabilities, preserving
+  Confluence behavior and legacy host contracts. Configure `blockControls.nativeTabs` and
+  `selection.nativeTabs` for a Confluence preset; the universal preset exposes the same setting via
+  `initialPluginConfiguration.blockControlsPlugin.nativeTabs` when block controls are enabled. In
+  the universal preset, that block-controls setting also controls selection; absent or disabled
+  block controls keeps both on legacy behavior. The renderer host opts in with
+  `allowMultiBodiedExtensionHandlers`. Other hosts retain false defaults.
+
+### Patch Changes
+
+- [`249ff326c6ed8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/249ff326c6ed8) -
+  Size tables in Confluence View Page Performance Mode (`confluence_view_page_performance_mode`)
+  with the same CSS-driven sizing as outside the mode, so they fit their container again instead of
+  rendering at a fixed saved width (1800px or 4000px for tables created on wide and max-width
+  pages). Sticky headers and overflow shadow tracking stay disabled in Performance Mode.
+- Updated dependencies
+
+## 159.1.1
+
+### Patch Changes
+
+- [`f5affe005d912`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5affe005d912) -
+  Remove redundant Emotion JSX helpers in files that use React for JSX.
+- Updated dependencies
+
 ## 159.1.0
 
 ### Minor Changes

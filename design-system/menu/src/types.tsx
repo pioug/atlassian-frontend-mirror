@@ -238,6 +238,11 @@ export interface MenuItemProps {
  */
 export interface ButtonItemProps extends MenuItemProps {
 	/**
+	 * Event triggered during the capture phase of a click.
+	 */
+	onClickCapture?: React.MouseEventHandler<HTMLButtonElement>;
+
+	/**
 	 * Unique identifier for the element.
 	 */
 	id?: string;

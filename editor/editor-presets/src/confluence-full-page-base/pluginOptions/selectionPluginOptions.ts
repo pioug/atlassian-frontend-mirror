@@ -1,4 +1,4 @@
-import type { SelectionPluginOptions } from '@atlaskit/editor-common/selection/types';
+import type { SelectionPluginOptions } from '@atlaskit/editor-plugin-selection/types';
 
 interface Props {
 	options: {
@@ -9,7 +9,7 @@ interface Props {
 export function selectionPluginOptions({ options }: Props): SelectionPluginOptions {
 	return {
 		useLongPressSelection: false,
-		// @ts-ignore Temporary solution to check for Live Page editor.
+		nativeTabs: true,
 		__livePage: options.__livePage,
 	};
 }

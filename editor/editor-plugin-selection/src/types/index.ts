@@ -58,4 +58,12 @@ export interface SelectionPluginOptions extends LongPressSelectionPluginOptions 
 	 * @default false
 	 */
 	__livePage?: boolean;
+	/**
+	 * Indicates whether native tabs capability is enabled for multi-bodied extensions.
+	 * When true, gap cursor positioning uses '.multiBodiedExtension--wrapper' selector.
+	 * When false (default), uses '.multiBodiedExtension--container' selector.
+	 *
+	 * @default false
+	 */
+	nativeTabs?: boolean;
 }

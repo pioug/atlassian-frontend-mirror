@@ -3,7 +3,9 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import InteractionContext, { type InteractionContextType } from '@atlaskit/interaction-context';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
+import Button from '../../../new-button/variants/default/button';
 import variants from '../../../utils/variants';
 
 const mockTraceInteraction = jest.fn();
@@ -14,6 +16,25 @@ const context: InteractionContextType = {
 	hold: mockHold,
 	tracePress: mockTraceInteraction,
 };
+
+it.each([false, true])('uses the loading hold name only when TST is enabled (%s)', (enabled) => {
+	if (enabled) {
+		passGate('platform_ufo_loading_state_tst');
+	} else {
+		failGate('platform_ufo_loading_state_tst');
+	}
+	const hold = jest.fn();
+
+	render(
+		<InteractionContext.Provider value={{ ...context, hold }}>
+			<Button isLoading interactionName="test-button">
+				Button
+			</Button>
+		</InteractionContext.Provider>,
+	);
+
+	expect(hold).toHaveBeenCalledWith(enabled ? 'test-button_spinner' : undefined);
+});
 
 Object.values(variants).forEach(({ name, Component }) => {
 	// eslint-disable-next-line @atlassian/a11y/require-jest-coverage

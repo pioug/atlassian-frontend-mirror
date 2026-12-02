@@ -323,11 +323,7 @@ const DatasourceTableViewWithoutAnalytics = ({
 			...(onWrappedColumnsChange ? { onWrappedColumnsChange } : {}),
 			isColumnReorderEnabled:
 				fg('astral_assets_macro_table_ui_coloumn_reorder') && isAssetsDatasource,
-			scrollableContainerHeight: isInPDFRender
-				? undefined
-				: fg('lp_enable_datasource-table-view_height_override')
-					? scrollableContainerHeight
-					: DefaultScrollableContainerHeight,
+			scrollableContainerHeight: isInPDFRender ? undefined : scrollableContainerHeight,
 			extensionKey,
 		};
 

@@ -100,7 +100,6 @@ describe('<EmojiActions />', () => {
 		});
 
 		it('should focus on the tone being selected or default tone', async () => {
-			passGate('platform_emoji_skin_tone_blur_fix');
 			await renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 
 			// Open Skin Tone UI
@@ -927,10 +926,6 @@ describe('<EmojiActions />', () => {
 	});
 
 	describe('blur dismissal with refreshed picker', () => {
-		beforeEach(() => {
-			passGate('platform_emoji_skin_tone_blur_fix');
-		});
-
 		it.each(['click', 'Enter'])(
 			'keeps the choices open after %s activation',
 			async (activation) => {
@@ -1007,26 +1002,6 @@ describe('<EmojiActions />', () => {
 		});
 	});
 
-	it('preserves existing blur dismissal when the fix is disabled', async () => {
-		failGate('platform_emoji_skin_tone_blur_fix');
-		const onToneSelectorCancelled = jest.fn();
-		renderWithIntl(
-			<EmojiActions
-				{...props}
-				toneEmoji={toneEmoji}
-				selectedTone={0}
-				onToneSelectorCancelled={onToneSelectorCancelled}
-			/>,
-		);
-		const trigger = screen.getByTestId(tonePreviewTestId);
-		await userEvent.click(trigger);
-
-		expect(screen.getByTestId(toneSelectorTestId)).not.toBeVisible();
-		expect(screen.getByRole('searchbox')).toBeVisible();
-		expect(trigger).toHaveAttribute('aria-expanded', 'false');
-		expect(onToneSelectorCancelled).toHaveBeenCalledTimes(1);
-	});
-
 	it('should close selector when tab is pressed', async () => {
 		renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 
@@ -1078,7 +1053,6 @@ describe('<EmojiActions />', () => {
 		});
 
 		it('should hide EmojiPickerListSearch when ToneSelector is open', async () => {
-			passGate('platform_emoji_skin_tone_blur_fix');
 			await renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 
 			// Open tone

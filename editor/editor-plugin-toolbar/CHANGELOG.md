@@ -1,5 +1,25 @@
 # @atlaskit/editor-plugin-toolbar
 
+## 34.0.0
+
+### Major Changes
+
+- [`9d4572741a32d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9d4572741a32d) -
+  Move the element toolbar confirm dialog into the table plugin, its only user. Remove the
+  `@atlaskit/editor-plugin-toolbar/confirm-dialog` entry point, added with the
+  platform_editor_table_element_toolbar experiment. There is no replacement export: the dialog is
+  now internal to the table plugin, and no other package imported the entry point.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 33.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 32.0.0
 
 ### Patch Changes

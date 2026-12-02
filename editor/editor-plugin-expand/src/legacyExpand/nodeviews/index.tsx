@@ -1,8 +1,4 @@
-import React from 'react';
-
 import type { IntlShape } from 'react-intl';
-// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
-import { v4 as uuid } from 'uuid';
 import { keyName } from 'w3c-keyname';
 
 import { BLOCK_CONTROLS_DRAG_HANDLE } from '@atlaskit/editor-common/block-controls/surface-keys';
@@ -19,10 +15,6 @@ import type { getPosHandler, getPosHandlerNode } from '@atlaskit/editor-common/t
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { messages as expandMessages } from '@atlaskit/editor-common/ui-expand';
 import { isEmptyNode } from '@atlaskit/editor-common/utils';
-import {
-	applyContentVisibility,
-	estimateExpandIntrinsicHeight,
-} from '@atlaskit/editor-common/utils/content-visibility';
 import { closestElement } from '@atlaskit/editor-common/utils/dom';
 import type { DOMOutputSpec, Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import { DOMSerializer } from '@atlaskit/editor-prosemirror/model';
@@ -43,7 +35,6 @@ import {
 	toggleExpandExpanded,
 	updateExpandTitle,
 } from '../commands';
-import { ExpandIconButton } from '../ui/ExpandIconButton';
 
 function buildExpandClassName(type: string, expanded: boolean) {
 	return `${expandClassNames.prefix} ${expandClassNames.type(type)} ${
@@ -154,9 +145,7 @@ export class ExpandNodeView implements NodeView {
 	allowInteractiveExpand: boolean = true;
 	isMobile: boolean = false;
 	api: ExtractInjectionAPI<ExpandPlugin> | undefined;
-	nodeViewPortalProviderAPI: PortalProviderAPI;
 	decorationCleanup?: () => boolean | undefined;
-	renderKey: string;
 
 	constructor(
 		node: PmNode,
@@ -166,7 +155,7 @@ export class ExpandNodeView implements NodeView {
 		isMobile: boolean,
 		private selectNearNode: SetSelectionRelativeToNode | undefined,
 		api: ExtractInjectionAPI<ExpandPlugin> | undefined,
-		nodeViewPortalProviderAPI: PortalProviderAPI,
+		_nodeViewPortalProviderAPI: PortalProviderAPI,
 		allowInteractiveExpand: boolean = true,
 		private __livePage = false,
 		private cleanUpEditorDisabledOnChange?: () => void,
@@ -181,7 +170,6 @@ export class ExpandNodeView implements NodeView {
 				api?.editorDisabled?.sharedState.currentState()?.editorDisabled,
 			),
 		);
-		this.nodeViewPortalProviderAPI = nodeViewPortalProviderAPI;
 		this.allowInteractiveExpand = allowInteractiveExpand;
 		this.getPos = getPos;
 		this.view = view;
@@ -200,11 +188,6 @@ export class ExpandNodeView implements NodeView {
 			`.${expandClassNames.titleContainer}`,
 		);
 		this.content = this.dom.querySelector<HTMLElement>(`.${expandClassNames.content}`);
-		applyContentVisibility(this.dom, this.isLimitedModeEnabled(), () => ({
-			height: estimateExpandIntrinsicHeight(this.node, !this.isCollapsed()),
-		}));
-		// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
-		this.renderKey = uuid();
 		this.renderIcon(this.intl);
 
 		this.initHandlers();
@@ -303,26 +286,11 @@ export class ExpandNodeView implements NodeView {
 
 		const { __expanded } = (node && node.attrs) || this.node.attrs;
 
-		if (isExperimentEnabled('platform_editor_expand_icon_vanilla')) {
-			renderExpandButton(this.icon, {
-				intl,
-				allowInteractiveExpand: this.allowInteractiveExpand,
-				expanded: this.__livePage ? !__expanded : __expanded,
-			});
-			return;
-		}
-
-		this.nodeViewPortalProviderAPI.render(
-			() => (
-				<ExpandIconButton
-					intl={intl}
-					allowInteractiveExpand={this.allowInteractiveExpand}
-					expanded={this.__livePage ? !__expanded : __expanded}
-				></ExpandIconButton>
-			),
-			this.icon,
-			this.renderKey,
-		);
+		renderExpandButton(this.icon, {
+			intl,
+			allowInteractiveExpand: this.allowInteractiveExpand,
+			expanded: this.__livePage ? !__expanded : __expanded,
+		});
 	}
 
 	private handleClick = (event: Event) => {
@@ -740,33 +708,14 @@ export class ExpandNodeView implements NodeView {
 	};
 
 	private updateDisplayStyle(node: PmNode): void {
-		const isCollapsed = this.__livePage ? node.attrs.__expanded : !node.attrs.__expanded;
 		if (this.content) {
+			const isCollapsed = this.__livePage ? node.attrs.__expanded : !node.attrs.__expanded;
 			if (isCollapsed) {
 				this.content.classList.add(expandClassNames.contentCollapsed);
 			} else {
 				this.content.classList.remove(expandClassNames.contentCollapsed);
 			}
 		}
-		// Collapsed vs expanded changes the reserved height, so re-apply the intrinsic-size estimate.
-		if (this.dom) {
-			applyContentVisibility(this.dom, this.isLimitedModeEnabled(), () => ({
-				height: estimateExpandIntrinsicHeight(node, !isCollapsed),
-			}));
-		}
-	}
-
-	private isLimitedModeEnabled(): boolean {
-		// Read from `this.view.state` via the exposed plugin key rather than the shared state's
-		// `enabled`, which reads a stale `false` during initial EditorView construction (the injection
-		// API's editor state isn't wired up yet).
-		//
-		// Reads the plugin's derived `enabled`, so this covers every reason limited mode can be on.
-		return Boolean(
-			this.api?.limitedMode?.sharedState
-				.currentState()
-				?.limitedModePluginKey?.getState(this.view.state)?.enabled,
-		);
 	}
 
 	stopEvent(event: Event): boolean {
@@ -798,12 +747,6 @@ export class ExpandNodeView implements NodeView {
 
 	update(node: PmNode, _decorations: readonly Decoration[]): boolean {
 		if (this.node.type === node.type) {
-			// Re-apply in case limited mode flipped from disabled→enabled after the document loaded
-			// (the flip is transaction-driven, so this update() fires once it becomes enabled).
-			const isCollapsed = this.__livePage ? node.attrs.__expanded : !node.attrs.__expanded;
-			applyContentVisibility(this.dom, this.isLimitedModeEnabled(), () => ({
-				height: estimateExpandIntrinsicHeight(node, !isCollapsed),
-			}));
 			if (this.node.attrs.__expanded !== node.attrs.__expanded) {
 				// Instead of re-rendering the view on an expand toggle
 				// we toggle a class name to hide the content and animate the chevron.
@@ -869,9 +812,6 @@ export class ExpandNodeView implements NodeView {
 		if (this.icon) {
 			// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 			this.icon.removeEventListener('keydown', this.handleIconKeyDown);
-			if (!isExperimentEnabled('platform_editor_expand_icon_vanilla')) {
-				this.nodeViewPortalProviderAPI.remove(this.renderKey);
-			}
 		}
 
 		this.decorationCleanup?.();

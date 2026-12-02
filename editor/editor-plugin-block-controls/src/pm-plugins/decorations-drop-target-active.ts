@@ -51,19 +51,17 @@ const NODE_WITH_NO_PARENT_POS = ['tableCell', 'tableHeader', 'layoutColumn'];
 
 const UNSUPPORTED_LAYOUT_CONTENT = ['syncBlock', 'bodiedSyncBlock'];
 
-const getContainerNodeTypes = memoizeOne(() => [
+const getContainerNodeTypes = memoizeOne((nativeTabs: boolean) => [
 	...PARENT_WITH_END_DROP_TARGET,
-	...(expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)
-		? ['multiBodiedExtension']
-		: []),
+	...(nativeTabs ? ['multiBodiedExtension'] : []),
 	'bodiedSyncBlock',
 ]);
 
-const isContainerNode = (node: PMNode) => {
+const isContainerNode = (node: PMNode, nativeTabs: boolean) => {
 	const nodeName = expValEquals('platform_editor_nest_table_in_panel', 'isEnabled', true)
 		? getBaseNodeTypeName(node.type)
 		: node.type.name;
-	return getContainerNodeTypes().includes(nodeName);
+	return getContainerNodeTypes(nativeTabs).includes(nodeName);
 };
 
 export const canMoveNodeOrSliceToPos = (
@@ -126,6 +124,7 @@ export const getActiveDropTargetDecorations = (
 	nodeViewPortalProviderAPI: PortalProviderAPI,
 	activeNode?: ActiveNode,
 	anchorRectCache?: AnchorRectCache,
+	nativeTabs?: boolean,
 ): {
 	decsToAdd: Decoration[];
 	decsToRemove: Decoration[];
@@ -150,7 +149,7 @@ export const getActiveDropTargetDecorations = (
 	 * If the current node is a container node, we show the drop targets
 	 * above the first child and below the last child.
 	 */
-	if (isContainerNode(node)) {
+	if (isContainerNode(node, nativeTabs ?? false)) {
 		const isEmptyContainer =
 			node.childCount === 0 || (node.childCount === 1 && isEmptyParagraph(node.firstChild));
 

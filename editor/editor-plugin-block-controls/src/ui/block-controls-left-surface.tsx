@@ -12,6 +12,7 @@ import { BLOCK_CONTROL_UI_CONTEXT } from '@atlaskit/editor-common/block-controls
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { SurfaceRenderer } from '@atlaskit/editor-ui-control-model/surface-renderer';
 import type { SurfaceContext } from '@atlaskit/editor-ui-control-model/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
@@ -63,6 +64,10 @@ const leftSurfaceRowStyles = css({
 	alignItems: 'center',
 	display: 'flex',
 	gap: token('space.025'),
+});
+
+const leftSurfaceRowGapFixStyles = css({
+	gap: token('space.050'),
 });
 
 // Applied in addition to leftSurfaceRowStyles when the target node is sticky-eligible (e.g. long
@@ -120,6 +125,8 @@ const BlockControlsLeftSurfaceWrapper = ({
 			<div
 				css={[
 					leftSurfaceRowStyles,
+					isExperimentEnabled('platform_editor_block_controls_registry_fixes') &&
+						leftSurfaceRowGapFixStyles,
 					isTopLevel && leftSurfaceGutterStyles.row,
 					isSticky && leftSurfaceStickyStyles,
 					isSticky &&

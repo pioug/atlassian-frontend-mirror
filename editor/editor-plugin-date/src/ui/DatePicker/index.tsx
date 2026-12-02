@@ -18,6 +18,7 @@ import { PlainOutsideClickTargetRefContext } from '@atlaskit/editor-common/ui';
 import { timestampToIsoFormat, timestampToUTCDate } from '@atlaskit/editor-common/utils/date';
 import withOuterListeners from '@atlaskit/editor-common/with-outer-listeners';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
@@ -26,7 +27,7 @@ import type { DateType } from '../../types';
 const PopupWithListeners = withOuterListeners(Popup);
 
 import DatePickerInput from './date-picker-input';
-import { getDFLocale } from './utils/internal';
+import { getDFLocale } from './utils/getDFLocale';
 
 // eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 const popupContentWrapper = css({
@@ -125,7 +126,10 @@ class DatePicker extends React.Component<Props & WrappedComponentProps, State> {
 			return null;
 		}
 
-		const defaultWeekStartDay = getDFLocale(intl.locale)?.options?.weekStartsOn;
+		// Calendar derives the first day of the week from `locale` when `weekStartDay` is undefined.
+		const defaultWeekStartDay = fg('platform_editor_date_picker_calendar_week_start')
+			? undefined
+			: getDFLocale(intl.locale)?.options?.weekStartsOn;
 
 		return (
 			<PopupWithListeners

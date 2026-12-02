@@ -35,6 +35,13 @@ export const SSR_IFRAME_PARKING_ATTR = 'data-native-embed-ssr-parking';
  * before ProseMirror replaces its server HTML (live docs). Value: the macro ID.
  */
 export const SSR_IFRAME_PARKING_SLOT_ATTR = 'data-native-embed-ssr-parking-slot';
+/**
+ * Width and height in px that the embed's ADF resolves to (`resolveNativeEmbedInitialLayout`), set
+ * on the SSR iframe so the editor can size its parking slot without measuring layout. The width is
+ * absent when the embed has no stored or default width (it fills the column).
+ */
+export const SSR_IFRAME_WIDTH_ATTR = 'data-native-embed-ssr-width';
+export const SSR_IFRAME_HEIGHT_ATTR = 'data-native-embed-ssr-height';
 
 /**
  * Deterministic child client ID for an SSR-started embed. Only needs to be unique among the

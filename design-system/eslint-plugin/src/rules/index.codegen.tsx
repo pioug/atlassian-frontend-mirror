@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::837f9eb44175195064be1e69aa693df7>>
+ * @codegen <<SignedSource::527d0eefa4f31f7c31253f51290a449a>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { Rule } from 'eslint';
@@ -26,6 +26,7 @@ import noDirectUseOfWebPlatformDragAndDrop from './no-direct-use-of-web-platform
 import noEmotionPrimitives from './no-emotion-primitives';
 import noEmptyIconButtonLabel from './no-empty-icon-button-label';
 import noEmptyStyledExpression from './no-empty-styled-expression';
+import noExitingPersistence from './no-exiting-persistence';
 import noExportedCss from './no-exported-css';
 import noExportedKeyframes from './no-exported-keyframes';
 import noGlobalZIndex from './no-global-z-index';
@@ -43,6 +44,8 @@ import noHtmlTextarea from './no-html-textarea';
 import noIconSpacingProp from './no-icon-spacing-prop';
 import noInvalidCssMap from './no-invalid-css-map';
 import noKeyframesTaggedTemplateExpression from './no-keyframes-tagged-template-expression';
+import noLayoutPropertyAnimation from './no-layout-property-animation';
+import noLegacyMotionComponents from './no-legacy-motion-components';
 import noMargin from './no-margin';
 import noModalLabel from './no-modal-label';
 import noNativePopoverOrDialog from './no-native-popover-or-dialog';
@@ -51,9 +54,11 @@ import noPhysicalProperties from './no-physical-properties';
 import noPlaceholder from './no-placeholder';
 import noReadonlyOrDisabledInputs from './no-readonly-or-disabled-inputs';
 import noSeparatorWithListElements from './no-separator-with-list-elements';
+import noSpotlightTransition from './no-spotlight-transition';
 import noStyledTaggedTemplateExpression from './no-styled-tagged-template-expression';
 import noThirdPartyFocusTraps from './no-third-party-focus-traps';
 import noThirdPartyLayering from './no-third-party-layering';
+import noThirdPartyMotion from './no-third-party-motion';
 import noToMatchSnapshot from './no-to-match-snapshot';
 import noUnsafeDesignTokenUsage from './no-unsafe-design-token-usage';
 import noUnsafeInlineSnapshot from './no-unsafe-inline-snapshot';
@@ -61,6 +66,7 @@ import noUnsafeStyleOverrides from './no-unsafe-style-overrides';
 import noUnsupportedDragAndDropLibraries from './no-unsupported-drag-and-drop-libraries';
 import noUnusedCssMap from './no-unused-css-map';
 import preferPrimitives from './prefer-primitives';
+import requireReducedMotion from './require-reduced-motion';
 import useButtonGroupLabel from './use-button-group-label';
 import useCharacterCounterField from './use-character-counter-field';
 import useCorrectField from './use-correct-field';
@@ -115,6 +121,7 @@ export const rules: Record<string, Rule.RuleModule> = {
 	'no-emotion-primitives': noEmotionPrimitives,
 	'no-empty-icon-button-label': noEmptyIconButtonLabel,
 	'no-empty-styled-expression': noEmptyStyledExpression,
+	'no-exiting-persistence': noExitingPersistence,
 	'no-exported-css': noExportedCss,
 	'no-exported-keyframes': noExportedKeyframes,
 	'no-global-z-index': noGlobalZIndex,
@@ -132,6 +139,8 @@ export const rules: Record<string, Rule.RuleModule> = {
 	'no-icon-spacing-prop': noIconSpacingProp,
 	'no-invalid-css-map': noInvalidCssMap,
 	'no-keyframes-tagged-template-expression': noKeyframesTaggedTemplateExpression,
+	'no-layout-property-animation': noLayoutPropertyAnimation,
+	'no-legacy-motion-components': noLegacyMotionComponents,
 	'no-margin': noMargin,
 	'no-modal-label': noModalLabel,
 	'no-native-popover-or-dialog': noNativePopoverOrDialog,
@@ -140,9 +149,11 @@ export const rules: Record<string, Rule.RuleModule> = {
 	'no-placeholder': noPlaceholder,
 	'no-readonly-or-disabled-inputs': noReadonlyOrDisabledInputs,
 	'no-separator-with-list-elements': noSeparatorWithListElements,
+	'no-spotlight-transition': noSpotlightTransition,
 	'no-styled-tagged-template-expression': noStyledTaggedTemplateExpression,
 	'no-third-party-focus-traps': noThirdPartyFocusTraps,
 	'no-third-party-layering': noThirdPartyLayering,
+	'no-third-party-motion': noThirdPartyMotion,
 	'no-to-match-snapshot': noToMatchSnapshot,
 	'no-unsafe-design-token-usage': noUnsafeDesignTokenUsage,
 	'no-unsafe-inline-snapshot': noUnsafeInlineSnapshot,
@@ -150,6 +161,7 @@ export const rules: Record<string, Rule.RuleModule> = {
 	'no-unsupported-drag-and-drop-libraries': noUnsupportedDragAndDropLibraries,
 	'no-unused-css-map': noUnusedCssMap,
 	'prefer-primitives': preferPrimitives,
+	'require-reduced-motion': requireReducedMotion,
 	'use-button-group-label': useButtonGroupLabel,
 	'use-character-counter-field': useCharacterCounterField,
 	'use-correct-field': useCorrectField,

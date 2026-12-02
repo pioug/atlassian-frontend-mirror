@@ -9,6 +9,13 @@ export type VideoMeta = {
 	title: string;
 };
 
+/** Optional context for an access-flow continuation in the originating editor. */
+export type LoomRecordingContext = {
+	isActive: () => boolean;
+	joinFlowId: string;
+	onLaunchComplete?: (success: boolean) => void;
+};
+
 type LoomClient = {
 	attachToButton: (options: {
 		button: HTMLElement;
@@ -16,6 +23,7 @@ type LoomClient = {
 	}) => void;
 	/** Optional contextual launcher; older providers continue to use the attached button. */
 	recordVideo?: (options: {
+		context?: LoomRecordingContext;
 		onInsert: (videoMeta: VideoMeta) => boolean;
 		source: 'editor-pinned-toolbar';
 	}) => void;

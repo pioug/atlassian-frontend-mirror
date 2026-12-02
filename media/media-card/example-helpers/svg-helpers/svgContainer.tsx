@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766
-import { jsx } from '@emotion/react';
 
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { Box } from '@atlaskit/primitives/box';
@@ -32,7 +25,7 @@ export const SvgContainer = ({
 	children: React.ReactNode;
 	width?: string;
 	height?: string;
-}): jsx.JSX.Element => {
+}): React.JSX.Element => {
 	return (
 		<Box xcss={containerStyles} style={{ width, height }}>
 			{children}

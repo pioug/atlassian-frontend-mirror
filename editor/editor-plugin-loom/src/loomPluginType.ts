@@ -19,7 +19,13 @@ import type { WidthPlugin } from '@atlaskit/editor-plugin-width/width-plugin-typ
 import type { EditorPluginNativeEmbedsPlugin } from '@atlaskit/native-embeds-common/plugin-actions/types';
 
 import type { LoomPluginState } from './pm-plugins/main';
-import type { LoomPluginOptions, LoomProviderOptions, PositionType, VideoMeta } from './types';
+import type {
+	LoomPluginOptions,
+	LoomProviderOptions,
+	LoomRecordingContext,
+	PositionType,
+	VideoMeta,
+} from './types';
 
 export type LoomPlugin = NextEditorPlugin<
 	'loom',
@@ -47,7 +53,9 @@ export type LoomPlugin = NextEditorPlugin<
 				inputMethod,
 				editorAnalyticsAPI,
 				source,
+				context,
 			}: {
+				context?: LoomRecordingContext;
 				editorAnalyticsAPI: EditorAnalyticsAPI | undefined;
 				inputMethod: INPUT_METHOD;
 				source?: 'editor-pinned-toolbar';

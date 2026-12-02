@@ -2,9 +2,9 @@ import React from 'react';
 
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/analytics/types/enums';
 import type { MultiBodiedExtensionActions } from '@atlaskit/editor-common/extensions/extension-handler';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { MBEChangeActiveAnalyticsEvent } from '../../../analytics/events';
+import { useRendererContext } from '../../../renderer-context';
 
 type ActionsProps = {
 	// Allows MBE macro to render bodies; see RFC: https://hello.atlassian.net/wiki/spaces/EDITOR/pages/4843571091/Editor+RFC+064+MultiBodiedExtension+Extensibility
@@ -26,6 +26,8 @@ export const useMultiBodiedExtensionActions = ({
 	extensionType = '',
 	fireAnalyticsEvent,
 }: ActionsProps): MultiBodiedExtensionActions => {
+	const { allowMultiBodiedExtensionHandlers = false } = useRendererContext();
+
 	return React.useMemo(() => {
 		return {
 			changeActive(index: number) {
@@ -34,7 +36,7 @@ export const useMultiBodiedExtensionActions = ({
 				}
 
 				updateActiveChild(index);
-				if (expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)) {
+				if (allowMultiBodiedExtensionHandlers) {
 					fireAnalyticsEvent?.({
 						action: ACTION.CHANGE_ACTIVE,
 						actionSubject: ACTION_SUBJECT.MULTI_BODIED_EXTENSION,
@@ -80,5 +82,6 @@ export const useMultiBodiedExtensionActions = ({
 		extensionKey,
 		extensionType,
 		fireAnalyticsEvent,
+		allowMultiBodiedExtensionHandlers,
 	]);
 };

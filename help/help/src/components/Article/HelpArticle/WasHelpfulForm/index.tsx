@@ -19,7 +19,6 @@ import Field from '@atlaskit/form/field';
 import Form from '@atlaskit/form/form';
 import { FormFooter } from '@atlaskit/form/form-footer';
 import CheckCircleIcon from '@atlaskit/icon/core/status-success';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import RadioGroup from '@atlaskit/radio/radio-group';
 import SectionMessage from '@atlaskit/section-message/message';
@@ -199,11 +198,7 @@ export const ArticleWasHelpfulForm: React.FC<Props & WrappedComponentProps> = ({
 						<ArticleFeedbackText paddingRight={token('space.100')}>
 							{formatMessage(messages.help_article_rating_title)}
 						</ArticleFeedbackText>
-						<ButtonGroup
-							{...(fg('jfp_a11y_fix_sr_accessibility_for_button_group')
-								? { label: formatMessage(messages.help_article_rating_title) }
-								: {})}
-						>
+						<ButtonGroup label={formatMessage(messages.help_article_rating_title)}>
 							{handleArticleWasHelpfulYesButtonClick && (
 								<ArticleWasHelpfulYesButton
 									onClick={handleArticleWasHelpfulYesButtonClick}

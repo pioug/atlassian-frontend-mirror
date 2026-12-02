@@ -1,5 +1,49 @@
 # @atlaskit/editor-presets
 
+## 31.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 31.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 31.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.0.2
+
+### Patch Changes
+
+- [`92feef012c968`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92feef012c968) -
+  Replace retired Native Tabs experiment with per-editor and renderer capabilities, preserving
+  Confluence behavior and legacy host contracts. Configure `blockControls.nativeTabs` and
+  `selection.nativeTabs` for a Confluence preset; the universal preset exposes the same setting via
+  `initialPluginConfiguration.blockControlsPlugin.nativeTabs` when block controls are enabled. In
+  the universal preset, that block-controls setting also controls selection; absent or disabled
+  block controls keeps both on legacy behavior. The renderer host opts in with
+  `allowMultiBodiedExtensionHandlers`. Other hosts retain false defaults.
+- Updated dependencies
+
 ## 30.0.1
 
 ### Patch Changes

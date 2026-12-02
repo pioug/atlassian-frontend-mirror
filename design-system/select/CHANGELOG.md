@@ -1,5 +1,20 @@
 # @atlaskit/select
 
+## 23.3.5
+
+### Patch Changes
+
+- [`66d3e70432a73`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/66d3e70432a73) -
+  Behind `platform-dst-top-layer`, a `PopupSelect` that closes on Tab has no dialog role, so Tab and
+  Shift+Tab move focus on from the trigger, as before.
+- Updated dependencies
+
+## 23.3.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 23.3.3
 
 ### Patch Changes

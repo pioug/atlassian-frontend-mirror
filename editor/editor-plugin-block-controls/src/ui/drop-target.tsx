@@ -305,7 +305,7 @@ export const DropTarget = (
 
 	const isNestedDropTarget = parentNode?.type.name !== 'doc';
 
-	const { activeNode } = api?.blockControls?.sharedState.currentState() || {};
+	const { activeNode, nativeTabs = false } = api?.blockControls?.sharedState.currentState() || {};
 	const onDrop = () => {
 		if (!activeNode) {
 			return;
@@ -327,8 +327,8 @@ export const DropTarget = (
 			: `${lineLength || DEFAULT_DROP_INDICATOR_WIDTH}px`,
 		[EDITOR_BLOCK_CONTROLS_DROP_TARGET_LEFT_MARGIN]: isNestedDropTarget
 			? expValEquals('platform_editor_nest_table_in_panel', 'isEnabled', true) && parentNode?.type
-				? getNestedNodeLeftPaddingMargin(getBaseNodeTypeName(parentNode.type))
-				: getNestedNodeLeftPaddingMargin(parentNode?.type.name)
+				? getNestedNodeLeftPaddingMargin(getBaseNodeTypeName(parentNode.type), nativeTabs)
+				: getNestedNodeLeftPaddingMargin(parentNode?.type.name, nativeTabs)
 			: '0',
 		[EDITOR_BLOCK_CONTROLS_DROP_TARGET_ZINDEX]: layers.navigation(),
 	} as CSSProperties;

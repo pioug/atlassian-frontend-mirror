@@ -144,6 +144,16 @@ To add a catalog, add its component API list and an entry to `CATALOG_DEFINITION
 regenerate. `@atlaskit/a2ui-catalog/catalog-json` exports `buildCatalogJson()` and
 `CATALOG_DEFINITIONS` for tooling that needs the documents programmatically.
 
+### Forge admission validator
+
+`src/catalog-json/validate-forge-catalog-admission.ts` checks the generated Forge component schemas
+before merge and reports findings by component and property: literal presentation and initial
+values, a raw `disabled` and at least one supported event for interactive components, and a raw
+Action union that may keep its `functionCall` branch. It does not validate runtime behavior or app
+business rules. The author workflow is the package unit tests
+(`afm test unit packages/design-system-experimentation/a2ui-catalog`); the rule fixtures live in
+`src/catalog-json/__tests__/validate-forge-catalog-admission.test.ts`.
+
 ## Shipped specs (v0.9)
 
 | Component | ADS mapping |

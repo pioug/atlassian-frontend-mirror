@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/townsquare-emoji-provider",
-	"version": "2.2.5",
+	"version": "2.2.6",
 	"description": "Townsquare emoji provider",
 	"atlassian": {
 		"react-compiler": {

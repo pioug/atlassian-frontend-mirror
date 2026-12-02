@@ -1,5 +1,39 @@
 # @atlaskit/collab-provider
 
+## 45.0.1
+
+### Patch Changes
+
+- [`581fe847248bc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/581fe847248bc) -
+  Read `platform_editor_agent_be_streaming` through `@atlaskit/platform-feature-experiments` and
+  remove it from the legacy Editor registry. Preserve Statsig assignment and the Editor styling read
+  that suppresses exposure events.
+- Updated dependencies
+
+## 45.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 44.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 44.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 44.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 44.0.1
 
 ### Patch Changes

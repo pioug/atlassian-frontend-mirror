@@ -47,20 +47,6 @@ export type ExperimentDefaultValue<ExperimentName extends keyof EditorExperiment
  * existing experiments.
  */
 export const editorExperimentsConfig: {
-	// Added 2026-07-21
-	// Agent edit presence — cosmetic skeleton-loader shimmer over agent-authored edits (with a Rovo
-	// agent telepointer at the end of the range), then a purple "just edited" highlight. `isEnabled`
-	// toggles the feature; the dynamic-config params `shimmerDurationMs` (skeleton lifetime) and
-	// `highlightDurationMs` (purple highlight lifetime) size the two phases and toggle independently (`0`
-	// skips just that phase, `0` on both shows nothing), and `telepointerDisabled` hides the trailing
-	// telepointer (shown by default). All are read via `expVal` with defaults in
-	// `editor-plugin-collab-edit`, so they are safe when unset.
-	platform_editor_agent_be_streaming: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2024-10-14
 	// https://console.statsig.com/LqivKg6ADZZaGczRfBKfX/experiments/platform_editor_advanced_layouts/setup
 	advanced_layouts: {
@@ -69,22 +55,8 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-03-04
-	cwr_blank_object_experiment: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-02-18
 	editor_a11y_7152_profile_card_tab_order: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-05-15
-	platform_editor_per_plugin_error_boundary: {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -120,13 +92,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: (value: unknown) => value is 'one' | 'two' | 'three';
 		values: ('one' | 'two' | 'three')[];
-	};
-	'platform_editor_ai-prompts-placeholder': {
-		defaultValue: 'control' | 'test';
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: (value: unknown) => value is 'control' | 'test';
-		values: ('control' | 'test')[];
 	};
 	// Added 2025-07-14
 	platform_editor_debounce_portal_provider: {
@@ -191,22 +156,8 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-04-01
-	cc_page_experiences_editor_image_generation: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-02-23
 	'cc-maui-experiment': {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-07-13
-	confluence_native_tabs_experiment: {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -247,14 +198,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-07-08
-	cc_cwr_prompt_strength_indicator: {
-		defaultValue: 'control' | 'variant1' | 'variant2';
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: (value: unknown) => value is 'control' | 'variant1' | 'variant2';
-		values: ('control' | 'variant1' | 'variant2')[];
-	};
 	// Added 2026-06-17
 	platform_editor_emoji_hover_show_tooltip: {
 		defaultValue: boolean;
@@ -264,13 +207,6 @@ export const editorExperimentsConfig: {
 	};
 	// Added 2026-03-06
 	platform_editor_single_player_expand: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-04-06
-	confluence_fe_create_page_suggestion: {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -374,13 +310,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-07-17
-	revert_remix_ephemeral_iframe_sizing_fix: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-07-21
 	confluence_cwr_3p_connection_suggested_prompts: {
 		defaultValue: 'control' | 'variant_a' | 'variant_b';
@@ -391,28 +320,9 @@ export const editorExperimentsConfig: {
 	};
 } = {
 	// new format to avoid collisions with other users when updating the file
-	// Added 2026-07-21
-	// `isEnabled` is the gating param; the experiment's dynamic config also carries the numeric
-	// `shimmerDurationMs` (skeleton) and `highlightDurationMs` (purple highlight) durations, read at
-	// runtime via `expVal`.
-	platform_editor_agent_be_streaming: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_agent_be_streaming',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Editor Platform experiments
 	// lwoollard experiments
 
-	// Added 2026-03-04
-	cwr_blank_object_experiment: createBooleanExperiment({
-		productKeys: {
-			confluence: 'cwr_blank_object_experiment',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2024-08-08
 	'example-boolean': createBooleanExperiment({
 		productKeys: {
@@ -429,14 +339,6 @@ export const editorExperimentsConfig: {
 		param: 'variant',
 		values: ['one', 'two', 'three'],
 		defaultValue: 'one',
-	}),
-	// Added 2026-05-15
-	platform_editor_per_plugin_error_boundary: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_per_plugin_error_boundary',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
 	}),
 	// Added 2024-10-14
 	// https://console.statsig.com/LqivKg6ADZZaGczRfBKfX/experiments/platform_editor_advanced_layouts/setup
@@ -455,14 +357,6 @@ export const editorExperimentsConfig: {
 		},
 		param: 'isEnabled',
 		defaultValue: false,
-	}),
-	'platform_editor_ai-prompts-placeholder': createMultivariateExperiment({
-		productKeys: {
-			confluence: 'platform_editor_ai-prompts-placeholder',
-		},
-		param: 'cohort',
-		values: ['control', 'test'],
-		defaultValue: 'control',
 	}),
 	// Added 2026-07-21
 	confluence_cwr_3p_connection_suggested_prompts: createMultivariateExperiment({
@@ -566,14 +460,6 @@ export const editorExperimentsConfig: {
 		param: 'isEnabled',
 		defaultValue: false,
 	}),
-	// Added 2026-04-01
-	cc_page_experiences_editor_image_generation: createBooleanExperiment({
-		productKeys: {
-			confluence: 'cc_page_experiences_editor_image_generation',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-02-23
 	'cc-maui-experiment': createBooleanExperiment({
 		productKeys: {
@@ -584,13 +470,6 @@ export const editorExperimentsConfig: {
 		defaultValue: false,
 	}),
 	// Added 2026-07-13
-	confluence_native_tabs_experiment: createBooleanExperiment({
-		productKeys: {
-			confluence: 'confluence_native_tabs_experiment',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-02-27
 	confluence_frontend_cwr_outcome_type_picker: createBooleanExperiment({
 		productKeys: {
@@ -631,15 +510,6 @@ export const editorExperimentsConfig: {
 		param: 'isEnabled',
 		defaultValue: false,
 	}),
-	// Added 2026-07-08
-	cc_cwr_prompt_strength_indicator: createMultivariateExperiment({
-		productKeys: {
-			confluence: 'cc_cwr_prompt_strength_indicator',
-		},
-		param: 'cohort',
-		values: ['control', 'variant1', 'variant2'],
-		defaultValue: 'control',
-	}),
 	// Added 2026-06-17
 	platform_editor_emoji_hover_show_tooltip: createBooleanExperiment({
 		productKeys: {
@@ -653,14 +523,6 @@ export const editorExperimentsConfig: {
 	platform_editor_single_player_expand: createBooleanExperiment({
 		productKeys: {
 			confluence: 'platform_editor_single_player_expand',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-04-06
-	confluence_fe_create_page_suggestion: createBooleanExperiment({
-		productKeys: {
-			confluence: 'confluence_fe_create_page_suggestion',
 		},
 		param: 'isEnabled',
 		defaultValue: false,
@@ -780,15 +642,6 @@ export const editorExperimentsConfig: {
 			confluence: 'platform_editor_remove_pause_streaming',
 		},
 		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-07-17
-	revert_remix_ephemeral_iframe_sizing_fix: createBooleanExperiment({
-		productKeys: {
-			confluence: 'revert_remix_ephemeral_iframe_sizing_fix',
-			jira: 'revert_remix_ephemeral_iframe_sizing_fix',
-		},
-		param: 'value',
 		defaultValue: false,
 	}),
 } satisfies Record<string, ExperimentConfigValue>;

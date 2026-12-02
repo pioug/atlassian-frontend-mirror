@@ -98,12 +98,7 @@ export class MentionInternal extends React.PureComponent<Props, State> {
 
 	private reportCompletedAvatarFailure = (): void => {
 		const image = this.avatarImageRef.current;
-		if (
-			image &&
-			fg('platform_editor_mention_avatar_observability') &&
-			image.complete &&
-			image.getAttribute('src')
-		) {
+		if (image && image.complete && image.getAttribute('src')) {
 			if (image.naturalWidth === 0 && !this.state.hasAvatarError) {
 				this.reportAvatarFailure();
 			}
@@ -111,7 +106,7 @@ export class MentionInternal extends React.PureComponent<Props, State> {
 	};
 
 	private reportAvatarFailure = (): void => {
-		if (!fg('platform_editor_mention_avatar_observability') || this.avatarFailureReported) {
+		if (this.avatarFailureReported) {
 			return;
 		}
 		this.avatarFailureReported = true;

@@ -8,7 +8,6 @@
 import { css } from '@emotion/react';
 import type { SerializedStyles } from '@emotion/react';
 
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 // Wraps the navigation bar and extensionFrames
@@ -178,19 +177,20 @@ export const removeMarginsAndBorder: SerializedStyles = css({
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/volt-strict-mode/no-multiple-exports -- Ignored via go/DSP-18766
 export const sharedMultiBodiedExtensionStyles: {
 	extensionFrameContent: SerializedStyles;
+	getStyles: (nativeTabs?: boolean) => {
+		extensionFrameContent: SerializedStyles;
+		mbeExtensionContainer: SerializedStyles;
+	};
 	mbeExtensionContainer: SerializedStyles;
 	mbeNavigation: SerializedStyles;
 } = {
 	mbeNavigation,
-	get mbeExtensionContainer() {
-		return expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)
-			? mbeExtensionContainerNew
-			: mbeExtensionContainerOld;
+	getStyles(nativeTabs = false) {
+		return {
+			mbeExtensionContainer: nativeTabs ? mbeExtensionContainerNew : mbeExtensionContainerOld,
+			extensionFrameContent: nativeTabs ? extensionFrameContent : extensionFrameContentOld,
+		};
 	},
-	get extensionFrameContent() {
-		if (!expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)) {
-			return extensionFrameContentOld;
-		}
-		return extensionFrameContent;
-	},
+	mbeExtensionContainer: mbeExtensionContainerOld,
+	extensionFrameContent: extensionFrameContentOld,
 };

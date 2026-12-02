@@ -11,7 +11,7 @@ featureFlags.forEach((featureFlag) => {
 				'design-system',
 				'select',
 				'popup-select',
-				featureFlag ? { featureFlag } : undefined,
+				{ featureFlag: featureFlag ?? 'platform-dst-top-layer=false' },
 			);
 			const button = page.getByTestId('button-for-testing');
 			await button.click();
@@ -30,7 +30,7 @@ featureFlags.forEach((featureFlag) => {
 				'design-system',
 				'select',
 				'popup-select',
-				featureFlag ? { featureFlag } : undefined,
+				{ featureFlag: featureFlag ?? 'platform-dst-top-layer=false' },
 			);
 
 			const trigger = page.getByTestId('button-for-testing');
@@ -54,7 +54,7 @@ featureFlags.forEach((featureFlag) => {
 				'design-system',
 				'select',
 				'popup-select',
-				featureFlag ? { featureFlag } : undefined,
+				{ featureFlag: featureFlag ?? 'platform-dst-top-layer=false' },
 			);
 			const button = page.getByTestId('button-for-testing');
 			await expect(button).toBeVisible();

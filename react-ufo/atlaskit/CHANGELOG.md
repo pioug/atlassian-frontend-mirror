@@ -1,5 +1,31 @@
 # @atlaskit/ufo-interaction-ignore
 
+## 8.7.0
+
+### Minor Changes
+
+- [`f06c09ff816f0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f06c09ff816f0) -
+  Add pending React UFO presses. `tracePress` starts a direct press by default. Behind
+  `platform_ufo_pending_press`, `Pressable` and `ButtonItem` start or rename a pending press during
+  capture and call `confirmPendingPress` during bubbling. A matching capture takes precedence over
+  recording the click as a minor interaction. Unconfirmed presses expire when the next timer runs.
+  `ButtonItem` also accepts an `onClickCapture` handler.
+
+  Remove the `interactionUseClickCapture` prop from `Pressable`. Remove that prop from call sites
+  and continue to use `interactionName` to name UFO presses.
+
+  Pass `openInteractionName` to `PopupTrigger` or `PanelTrigger` and forward its trigger props to
+  `Pressable` to trace opening clicks. Both triggers keep the name stable through native updates to
+  the open state.
+
+- [`e3ac4ee72513b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e3ac4ee72513b) -
+  Expose the React UFO fallback content classifier and pass fallback visibility through the optional
+  React Loosely Lazy profiler callback argument under platform_ufo_loading_state_tst.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 8.6.0
 
 ### Minor Changes

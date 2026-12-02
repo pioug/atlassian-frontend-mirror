@@ -1314,6 +1314,8 @@ const TableWithWidth = (
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	props: React.PropsWithChildren<any>,
 ) => {
+	// Performance Mode skips sticky headers and shadow tracking only. Table and column sizing stays
+	// the same CSS-driven sizing as outside the mode, so tables keep fitting their container.
 	const { isTopLevelRenderer, isPerformanceModeActive = false } = useRendererContext();
 	const intl = React.useContext(IntlContext);
 	const isInsideOfNestedRenderer = isTopLevelRenderer === false;

@@ -20,7 +20,6 @@ import type {
 } from '@atlaskit/media-picker/types';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
-import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
 import type { InsertFile } from '../types';
 import { useAnalyticsEvents } from './useAnalyticsEvents';
@@ -74,7 +73,6 @@ export const LocalMedia: React.ForwardRefExoticComponent<
 	({ mediaProvider, dispatchAnalyticsEvent, closeMediaInsertPicker, insertFile }: Props, ref) => {
 		const intl = useIntl();
 		const strings = {
-			upload: intl.formatMessage(mediaInsertMessages.upload),
 			chooseFile: intl.formatMessage(mediaInsertMessages.chooseFile),
 			networkError: intl.formatMessage(mediaInsertMessages.localFileNetworkErrorMessage),
 			genericError: intl.formatMessage(mediaInsertMessages.localFileErrorMessage),
@@ -172,14 +170,6 @@ export const LocalMedia: React.ForwardRefExoticComponent<
 			[erroredFileIds, onUploadFailureAnalytics],
 		);
 
-		const buttonText = expValEqualsNoExposure(
-			'cc_page_experiences_editor_image_generation',
-			'isEnabled',
-			true,
-		)
-			? strings.chooseFile
-			: strings.upload;
-
 		return (
 			<Stack grow="fill" space="space.200">
 				{uploadState.error && (
@@ -200,7 +190,7 @@ export const LocalMedia: React.ForwardRefExoticComponent<
 						dispatch({ type: 'open' });
 					}}
 				>
-					{buttonText}
+					{strings.chooseFile}
 				</Button>
 				{uploadMediaClientConfig && uploadParams && (
 					<Browser

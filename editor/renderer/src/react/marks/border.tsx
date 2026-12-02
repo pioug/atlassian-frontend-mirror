@@ -1,15 +1,10 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-/* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
+import React from 'react';
 
 import type { BorderMarkAttributes } from '@atlaskit/adf-schema/border';
 
 import type { MarkProps } from '../types';
 
-export default function Border(props: MarkProps<BorderMarkAttributes>): jsx.JSX.Element {
+export default function Border(props: MarkProps<BorderMarkAttributes>): React.JSX.Element {
 	const borderColor = props.color ?? '';
 	const borderSize = props.size ?? 0;
 

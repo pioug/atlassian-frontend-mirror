@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-rule
 
+## 36.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.2
+
+### Patch Changes
+
+- [`a0cd734ab4745`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a0cd734ab4745) -
+  [ux] [NO-ISSUE] add undo/ redo support for divider updates to the text alignment, behind
+  `platform_editor_lovability_dividers_m2`.
+- Updated dependencies
+
 ## 35.0.1
 
 ### Patch Changes

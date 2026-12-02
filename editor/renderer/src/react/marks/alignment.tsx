@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React from 'react';
-
-/* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
 
 import type { AlignmentAttributes } from '@atlaskit/adf-schema/alignment';
 import { alignmentPositionMap } from '@atlaskit/adf-schema/alignment';
@@ -36,7 +29,7 @@ const MarkWrapper = (
 	);
 };
 
-export default function Alignment(props: MarkProps<AlignmentAttributes>): jsx.JSX.Element {
+export default function Alignment(props: MarkProps<AlignmentAttributes>): React.JSX.Element {
 	return (
 		<MarkWrapper
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766

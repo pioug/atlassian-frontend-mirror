@@ -84,10 +84,13 @@ import { createTableWithWidth } from './pm-plugins/utils/create';
 import { createPlugin as createViewModeSortPlugin } from './pm-plugins/view-mode-sort';
 import type { TablePlugin, TablePluginOptions } from './tablePluginType';
 import type { ColumnResizingPluginState, TableSharedStateInternal } from './types';
+import { ConfirmDialog } from './ui/ConfirmDialog';
+import { createConfirmDialogStore } from './ui/ConfirmDialog/confirm-dialog-store';
 import { ContentComponent } from './ui/ContentComponent';
 import { getTableQuickInsertComponents } from './ui/quick-insert/getTableQuickInsertComponents';
 import { getTableMenuComponents } from './ui/TableMenu/shared/getTableMenuComponents';
 import { getToolbarConfig } from './ui/toolbar';
+import { getTableToolbarComponents } from './ui/toolbar-components';
 
 const defaultGetEditorFeatureFlags = () => ({});
 
@@ -133,6 +136,24 @@ const tablePlugin: TablePlugin = ({ config, api }) => {
 		api?.uiControlRegistry?.actions.register(
 			getTableMenuComponents({
 				api,
+			}),
+		);
+	}
+
+	// Read the experiment once, so the legacy placeholder and the registered components always agree.
+	const isElementToolbarEnabled = isExperimentEnabled('platform_editor_table_element_toolbar');
+	// The element toolbar owns the delete confirm dialog. It renders in contentComponent because the
+	// toolbar hides while the dialog has focus.
+	const confirmDialogStore = isElementToolbarEnabled ? createConfirmDialogStore() : undefined;
+	if (confirmDialogStore) {
+		api?.uiControlRegistry?.actions.register(
+			getTableToolbarComponents({
+				api,
+				confirmDialogStore,
+				getEditorView: () => editorViewRef.current,
+				isTableFixedColumnWidthsOptionEnabled: !!isTableFixedColumnWidthsOptionEnabled,
+				options,
+				shouldUseIncreasedScalingPercent: !!shouldUseIncreasedScalingPercent,
 			}),
 		);
 	}
@@ -217,6 +238,9 @@ const tablePlugin: TablePlugin = ({ config, api }) => {
 				isSizeSelectorOpen: sizeSelectorPluginState?.isSelectorOpen,
 				sizeSelectorTargetRef: sizeSelectorPluginState?.targetRef,
 				editorContentAreaHeight: editorContentAreaHeightPluginState?.height,
+				// Only the element toolbar reads this. Leave it unset otherwise, so a focus change does
+				// not notify the other shared state subscribers.
+				editorHasFocus: isElementToolbarEnabled ? tablePluginState.editorHasFocus : undefined,
 			};
 
 			return sharedStateInternal;
@@ -682,18 +706,28 @@ const tablePlugin: TablePlugin = ({ config, api }) => {
 			dispatchAnalyticsEvent,
 		}) {
 			return (
-				<ContentComponent
-					api={api}
-					editorView={editorView}
-					dispatchAnalyticsEvent={dispatchAnalyticsEvent}
-					options={options}
-					popupsMountPoint={popupsMountPoint}
-					popupsBoundariesElement={popupsBoundariesElement}
-					popupsScrollableElement={popupsScrollableElement}
-					defaultGetEditorContainerWidth={defaultGetEditorContainerWidth}
-					defaultGetEditorFeatureFlags={defaultGetEditorFeatureFlags}
-					isTableSelectorEnabled={isTableSelectorEnabled}
-				/>
+				<>
+					{confirmDialogStore && editorView && (
+						<ConfirmDialog
+							editorView={editorView}
+							store={confirmDialogStore}
+							// Same test id as the legacy floating toolbar dialog
+							testId="ak-floating-toolbar-confirmation-modal"
+						/>
+					)}
+					<ContentComponent
+						api={api}
+						editorView={editorView}
+						dispatchAnalyticsEvent={dispatchAnalyticsEvent}
+						options={options}
+						popupsMountPoint={popupsMountPoint}
+						popupsBoundariesElement={popupsBoundariesElement}
+						popupsScrollableElement={popupsScrollableElement}
+						defaultGetEditorContainerWidth={defaultGetEditorContainerWidth}
+						defaultGetEditorFeatureFlags={defaultGetEditorFeatureFlags}
+						isTableSelectorEnabled={isTableSelectorEnabled}
+					/>
+				</>
 			);
 		},
 
@@ -788,6 +822,7 @@ const tablePlugin: TablePlugin = ({ config, api }) => {
 				options,
 				isTableFixedColumnWidthsOptionEnabled,
 				shouldUseIncreasedScalingPercent,
+				isElementToolbarEnabled,
 			)(pluginConfig(options?.tableOptions)),
 		},
 		usePluginHook({ editorView }) {

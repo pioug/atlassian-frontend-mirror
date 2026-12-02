@@ -13,7 +13,6 @@ import type { DecorationsPlugin } from '@atlaskit/editor-plugin-decorations/deco
 import type { EditorDisabledPlugin } from '@atlaskit/editor-plugin-editor-disabled/editorDisabledPluginType';
 import type { EditorViewModePlugin } from '@atlaskit/editor-plugin-editor-viewmode/editorViewmodePluginType';
 import type { FeatureFlagsPlugin } from '@atlaskit/editor-plugin-feature-flags/featureFlagsPluginType';
-import type { LimitedModePlugin } from '@atlaskit/editor-plugin-limited-mode/limited-mode-plugin-type';
 import type { LocalIdPlugin } from '@atlaskit/editor-plugin-local-id/local-id-plugin-type';
 import type { SelectionMarkerPlugin } from '@atlaskit/editor-plugin-selection-marker/selection-marker-plugin-type';
 import type { SelectionPlugin } from '@atlaskit/editor-plugin-selection/selection-plugin-type';
@@ -74,7 +73,6 @@ export type ExpandPluginDependencies = [
 	OptionalPlugin<EditorDisabledPlugin>,
 	OptionalPlugin<FeatureFlagsPlugin>,
 	OptionalPlugin<EditorViewModePlugin>,
-	OptionalPlugin<LimitedModePlugin>,
 	OptionalPlugin<BlockMenuPlugin>,
 	OptionalPlugin<LocalIdPlugin>,
 	OptionalPlugin<BlockControlsPlugin>,

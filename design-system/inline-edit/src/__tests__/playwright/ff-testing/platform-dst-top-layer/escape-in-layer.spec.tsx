@@ -22,7 +22,7 @@ async function openLayer({
 	await page.visitExample<
 		typeof import('../../../../../examples/15-testing-inline-edit-escape-in-layer.tsx')
 	>('design-system', 'inline-edit', 'testing-inline-edit-escape-in-layer', {
-		...(isTopLayer ? { featureFlag } : {}),
+		featureFlag: isTopLayer ? featureFlag : `${featureFlag}=false`,
 		'react-18-mode': 'modern',
 	});
 	await page.getByTestId(`${layer}-trigger`).click();

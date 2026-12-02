@@ -83,6 +83,7 @@ export const getQuickInsertConfig = (
 						tr: state.tr,
 						syncBlockStore,
 						typeAheadInsert: insert,
+						nativeTabs: api?.blockControls?.sharedState.currentState()?.nativeTabs ?? false,
 						fireAnalyticsEvent: api?.analytics?.actions.fireAnalyticsEvent,
 						inputMethod: INPUT_METHOD.QUICK_INSERT,
 					});

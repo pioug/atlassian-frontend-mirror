@@ -1,13 +1,6 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 /* eslint-disable jsdoc/check-tag-names */
-import { Fragment, useState, useMemo, useEffect } from 'react';
+import React, { Fragment, useState, useMemo, useEffect } from 'react';
 import type { ComponentClass, ComponentProps } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
-import { jsx } from '@emotion/react';
 
 import AnalyticsContext from '@atlaskit/analytics-next/AnalyticsContext';
 import type { EditorCardProvider } from '@atlaskit/editor-card-provider/provider';

@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { Fragment, useCallback, useMemo } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
-import { jsx } from '@emotion/react';
+import React, { Fragment, useCallback, useMemo } from 'react';
 
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import { getRandomHex } from '@atlaskit/media-common/helpers';

@@ -16,6 +16,8 @@ const lightModeVariant: SnapshotTestOptions<Hooks>['variants'] = [
 
 // This file has to manually iterate over all cases as our VR testing setup
 // uses this file as a "definition" that is statically extracted.
+// Hover starts a delayed tooltip only for truncated content. Wait for that
+// tooltip before capture, but keep the non-truncated and disabled cases tooltip-free.
 
 /**
  * **ButtonMenuItem**
@@ -44,6 +46,7 @@ snapshot(ButtonMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'button-menu-item-[content:short]-[description:long]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -59,6 +62,7 @@ snapshot(ButtonMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'button-menu-item-[content:long]-[description:short]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -74,6 +78,7 @@ snapshot(ButtonMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'button-menu-item-[content:long]-[description:long]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -104,6 +109,7 @@ snapshot(ButtonMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'button-menu-item-[content:long]-[description:none]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -159,6 +165,7 @@ snapshot(ButtonMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'menu-item-button-with-nested-children' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -193,6 +200,7 @@ snapshot(LinkMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'link-menu-item-[content:short]-[description:long]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -208,6 +216,7 @@ snapshot(LinkMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'link-menu-item-[content:long]-[description:short]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -223,6 +232,7 @@ snapshot(LinkMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'link-menu-item-[content:long]-[description:long]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -253,6 +263,7 @@ snapshot(LinkMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'link-menu-item-[content:long]-[description:none]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -304,6 +315,7 @@ snapshot(ExpandableMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'expandable-menu-item-[content:long]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -355,6 +367,7 @@ snapshot(FlyoutMenuItemExample, {
 			state: 'hovered',
 			selector: { byTestId: 'flyout-menu-item-[content:long]' },
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {

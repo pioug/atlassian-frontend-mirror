@@ -1,4 +1,4 @@
-import { type MutableRefObject, useCallback, useState } from 'react';
+import { type MutableRefObject, useCallback, useRef, useState } from 'react';
 
 type TAnchorState = {
 	anchor: HTMLElement | null;
@@ -19,16 +19,10 @@ type TAnchorState = {
  */
 export function useAnchorState(): TAnchorState {
 	const [anchor, setAnchorState] = useState<HTMLElement | null>(null);
-	// A ref object held in state, not `useRef`. It is a context value, so it
-	// must keep its identity. Product test suites that mock `useRef` get a new
-	// object from it on every render.
-	const [anchorRef] = useState<MutableRefObject<HTMLElement | null>>(() => ({ current: null }));
-	const setAnchor = useCallback(
-		(element: HTMLElement | null) => {
-			anchorRef.current = element;
-			setAnchorState(element);
-		},
-		[anchorRef],
-	);
+	const anchorRef = useRef<HTMLElement | null>(null);
+	const setAnchor = useCallback((element: HTMLElement | null) => {
+		anchorRef.current = element;
+		setAnchorState(element);
+	}, []);
 	return { anchor, anchorRef, setAnchor };
 }

@@ -276,7 +276,10 @@ const BlockMenu = ({
 	const closeMenu = React.useCallback(() => {
 		api?.core.actions.execute(({ tr }) => {
 			api?.blockControls?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
-			onDropdownOpenChanged(false);
+			// With the registry fixes, the close effect below returns focus for every way of closing.
+			if (!isExperimentEnabled('platform_editor_block_controls_registry_fixes')) {
+				onDropdownOpenChanged(false);
+			}
 			api?.userIntent?.commands.setCurrentUserIntent(
 				currentUserIntent === 'blockMenuOpen' ? 'default' : currentUserIntent || 'default',
 			)({ tr });
@@ -381,6 +384,31 @@ const BlockMenu = ({
 		openedViaKeyboard,
 		prevIsMenuOpenRef,
 	});
+
+	// Focus inside the menu falls to the body when the menu unmounts, whichever command closed it.
+	// A menu opened with the mouse leaves focus on the drag handle, which is outside the editor.
+	// Return focus to the editor in both cases, and leave it alone if the user moved it elsewhere.
+	const wasMenuOpenRef = useRef(isMenuOpen);
+	useEffect(() => {
+		const wasMenuOpen = wasMenuOpenRef.current;
+		wasMenuOpenRef.current = isMenuOpen;
+		if (
+			!wasMenuOpen ||
+			isMenuOpen ||
+			!isExperimentEnabled('platform_editor_block_controls_registry_fixes')
+		) {
+			return;
+		}
+		const ownerDocument = editorView?.dom.ownerDocument;
+		const activeElement = ownerDocument?.activeElement;
+		if (
+			!activeElement ||
+			activeElement === ownerDocument?.body ||
+			surfaceDragHandleElementStore.get(editorView)?.contains(activeElement)
+		) {
+			onDropdownOpenChanged(false);
+		}
+	}, [editorView, isMenuOpen, onDropdownOpenChanged]);
 
 	if (!isMenuOpen) {
 		return null;

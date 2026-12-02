@@ -1,5 +1,11 @@
 # @atlaskit/link-create
 
+## 6.24.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 6.24.0
 
 ### Minor Changes

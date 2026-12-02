@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
+import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 
 import { ACTIONS } from './ACTIONS';
 import { ensureSafeIndex } from './ensureSafeIndex'; /**
@@ -57,6 +57,7 @@ type ReducerState = {
 
 export type ReducerAction = {
 	payload: Partial<ReducerState> & {
+		enableEmptyStateNavigation?: boolean;
 		positions?: number;
 		step?: number;
 	};
@@ -194,7 +195,7 @@ const moveReducer = (state: ReducerState, action: ReducerAction): ReducerState =
 		};
 	}
 
-	if (fg('jfp_a11y_fix_create_issue_no_results_link_focus')) {
+	if (action.payload.enableEmptyStateNavigation) {
 		// Handle empty state navigation
 		if (state.listSize === -1) {
 			// If currently on search, ArrowDown and ArrowUp moves to EmptyState button
@@ -414,7 +415,12 @@ function useSelectAndFocusOnArrowNavigation(
 	const isMoving = useRef(false);
 
 	const move = useCallback(
-		(e: React.KeyboardEvent<HTMLDivElement>, positions: number, actualStep?: number) => {
+		(
+			e: React.KeyboardEvent<HTMLDivElement>,
+			positions: number,
+			enableEmptyStateNavigation: boolean,
+			actualStep?: number,
+		) => {
 			e.preventDefault();
 			e.stopPropagation();
 
@@ -426,6 +432,7 @@ function useSelectAndFocusOnArrowNavigation(
 					dispatch({
 						type: ACTIONS.MOVE,
 						payload: {
+							enableEmptyStateNavigation,
 							positions,
 							step: actualStep,
 						},
@@ -447,21 +454,17 @@ function useSelectAndFocusOnArrowNavigation(
 				return;
 			}
 
-			if (fg('jfp_a11y_fix_create_issue_no_results_link_focus')) {
-				// Handle empty state navigation and trap focus between search and CTA
-				if (listSize === -1) {
-					if (e.key === 'Tab') {
-						e.preventDefault();
-						dispatch({
-							type: ACTIONS.UPDATE_STATE,
-							payload: {
-								focusOnSearch: focusOnEmptyStateButton, // cycle focus between search and button
-								focusOnEmptyStateButton: !focusOnEmptyStateButton, // toggle
-							},
-						});
-						return;
-					}
-				}
+			const enableEmptyStateNavigation = FeatureGates.getTargetApp?.() === 'jira_web';
+			if (enableEmptyStateNavigation && listSize === -1 && e.key === 'Tab') {
+				e.preventDefault();
+				dispatch({
+					type: ACTIONS.UPDATE_STATE,
+					payload: {
+						focusOnSearch: focusOnEmptyStateButton,
+						focusOnEmptyStateButton: !focusOnEmptyStateButton,
+					},
+				});
+				return;
 			}
 
 			switch (e.key) {
@@ -473,25 +476,25 @@ function useSelectAndFocusOnArrowNavigation(
 				case 'ArrowRight': {
 					const itemIndex = focusOnSearch ? -1 : selectedItemIndex;
 					const nextItem = skipForwardOffsetToSafeItem(itemIndex, listSize, 1, itemIsDisabled) ?? 1;
-					return move(e, nextItem);
+					return move(e, nextItem, enableEmptyStateNavigation);
 				}
 
 				case 'ArrowLeft': {
 					const nextItem = skipBackwardOffsetToSafeItem(selectedItemIndex, 1, itemIsDisabled) ?? 1;
-					return move(e, -nextItem);
+					return move(e, -nextItem, enableEmptyStateNavigation);
 				}
 
 				case 'ArrowDown': {
 					const itemIndex = focusOnSearch ? -step : selectedItemIndex;
 					const nextItem =
 						skipForwardOffsetToSafeItem(itemIndex, listSize, step, itemIsDisabled) ?? step;
-					return move(e, +nextItem, step);
+					return move(e, +nextItem, enableEmptyStateNavigation, step);
 				}
 
 				case 'ArrowUp': {
 					const nextItem =
 						skipBackwardOffsetToSafeItem(selectedItemIndex, step, itemIsDisabled) ?? step;
-					return move(e, Math.min(-nextItem, -step), step);
+					return move(e, Math.min(-nextItem, -step), enableEmptyStateNavigation, step);
 				}
 			}
 		},

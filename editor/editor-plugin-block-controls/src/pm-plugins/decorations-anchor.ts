@@ -12,7 +12,7 @@ import {
 	TYPE_NODE_DEC,
 } from './decorations-common';
 
-const IGNORE_NODES = [
+export const IGNORE_NODES: string[] = [
 	'tableCell',
 	'tableHeader',
 	'tableRow',

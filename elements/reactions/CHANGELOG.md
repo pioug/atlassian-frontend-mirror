@@ -1,5 +1,35 @@
 # @atlaskit/reactions
 
+## 37.10.7
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.10.6
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.10.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.10.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.10.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.10.2
 
 ### Patch Changes

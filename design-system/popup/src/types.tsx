@@ -321,7 +321,10 @@ interface BaseProps {
 		 * The argument value will be `null` when the popup is closed programatically and has no corresponding event.
 		 */
 		event: Event | React.MouseEvent | React.KeyboardEvent | null,
-		currentLevel?: number | any,
+		/**
+		 * The layer level of the element that triggered the close, when it is inside a layered element.
+		 */
+		currentLevel?: number,
 	): void;
 
 	/**

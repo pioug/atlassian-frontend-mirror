@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/help",
-	"version": "12.2.10",
+	"version": "12.2.12",
 	"description": "A cross-product help component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -102,9 +102,6 @@
 	],
 	"platform-feature-flags": {
 		"jfp_a11y_fix_help_panel_initial_focus": {
-			"type": "boolean"
-		},
-		"jfp_a11y_fix_sr_accessibility_for_button_group": {
 			"type": "boolean"
 		}
 	}

@@ -7,7 +7,7 @@ import LinkItem from '@atlaskit/menu/link-item';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import NewDropdownItem from './dropdown-item-new';
-import { DropdownTriggerContext } from './internal/context/dropdown-trigger-context';
+import { DropdownTriggerRefContext } from './internal/context/dropdown-trigger-ref-context';
 import useRegisterItemWithFocusManager from './internal/hooks/use-register-item-with-focus-manager';
 import { type CustomItemHtmlProps, type DropdownItemProps } from './types';
 
@@ -53,14 +53,10 @@ export const DropdownItem: React.ForwardRefExoticComponent<
 		}: DropdownItemProps,
 		ref,
 	) => {
-		// Nested submenu triggers register with the focus manager inside DropdownMenu.
-		// Dialog triggers must register here so arrow navigation can reach them.
 		const isNestedTrigger = !!ariaHasPopup && ariaHasPopup !== 'dialog';
-		const isDropdownTrigger = useContext(DropdownTriggerContext);
-		const itemRef = useRegisterItemWithFocusManager(
-			isNestedTrigger,
-			fg('platform-dst-new-menu') && isDropdownTrigger,
-		);
+		// Only the element that receives a DropdownMenu trigger ref is registered by its menu.
+		// Every other item, including Popup and dialog triggers, registers itself.
+		const itemRef = useRegisterItemWithFocusManager(useContext(DropdownTriggerRefContext));
 
 		const handleItemClick = useCallback(
 			(event: React.MouseEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => {

@@ -1,11 +1,5 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
 import type { IntlShape } from 'react-intl';
 
 import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
@@ -113,7 +107,7 @@ export const handleNewNode = (props: MediaInlineProps): void => {
 	handleMediaNodeMount(node, () => getPos());
 };
 
-export const MediaInline = (props: MediaInlineProps): jsx.JSX.Element => {
+export const MediaInline = (props: MediaInlineProps): React.JSX.Element => {
 	const [viewMediaClientConfig, setViewMediaClientConfig] = useState<
 		MediaClientConfig | undefined
 	>();
@@ -302,7 +296,7 @@ export class MediaInlineNodeView extends SelectionBasedNodeView<MediaInlineNodeV
 		return super.viewShouldUpdate(nextNode);
 	}
 
-	render(props: MediaInlineNodeViewProps): jsx.JSX.Element {
+	render(props: MediaInlineNodeViewProps): React.JSX.Element {
 		const { providerFactory, api, fallbackMediaNameFetcher, intl } = props;
 		const { view } = this;
 		const getPos = this.getPos as getPosHandlerNode;

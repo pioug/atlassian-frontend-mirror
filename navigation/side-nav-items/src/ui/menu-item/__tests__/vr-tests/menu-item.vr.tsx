@@ -102,8 +102,7 @@ snapshot(LinkMenuItemWithElemAfter, {
 	],
 });
 
-// Separate snapshots created for focused and hovered states, as Gemini only creates
-// a snapshot for the first state variant in the array.
+// Keep hover and focus separate: each snapshot captures the final interaction state.
 snapshot(ButtonMenuItemWithElemAfterAndActionsOnHover, {
 	// We expect the elemAfter to not be visible, as it contains actionsOnHover
 	description: 'Button menu item with actions on hover appearing on hover',
@@ -125,9 +124,11 @@ snapshot(ButtonMenuItemWithElemAfterAndActionsOnHover, {
 	// We expect the elemAfter to not be visible, as it contains actionsOnHover
 	description: 'Button menu item with actions on hover appearing on focus',
 	variants: workaround(),
+	// The item mounts under the resting pointer, so Chromium adds a hover fill to the focus capture.
+	resetMouseBeforeMount: true,
 	states: [
 		{
-			state: 'hovered',
+			state: 'focused',
 			selector: {
 				byRole: 'button',
 				options: {
@@ -159,9 +160,11 @@ snapshot(LinkMenuItemWithElemAfterAndActionsOnHover, {
 	// We expect the elemAfter to not be visible, as it contains actionsOnHover
 	description: 'Link menu item with actions on hover appearing on focus',
 	variants: workaround(),
+	// The item mounts under the resting pointer, so Chromium adds a hover fill to the focus capture.
+	resetMouseBeforeMount: true,
 	states: [
 		{
-			state: 'hovered',
+			state: 'focused',
 			selector: {
 				byRole: 'link',
 				options: {

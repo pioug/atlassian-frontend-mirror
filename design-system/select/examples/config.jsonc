@@ -15,6 +15,7 @@
 		"37-inline-menu-custom-menu.vr.ap.tsx",
 		"96-testing-popup-select-ask-first-close.tsx",
 		"100-testing-popup-select-open-only.tsx",
+		"102-testing-popup-select-tab-out.tsx",
 	],
 	"exampleDependencies": [],
 }

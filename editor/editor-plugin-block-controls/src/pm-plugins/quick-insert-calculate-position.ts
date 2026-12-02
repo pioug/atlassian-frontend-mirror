@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 import {
@@ -35,6 +34,7 @@ export const calculatePosition = ({
 	rootNodeType,
 	macroInteractionUpdates,
 	anchorRectCache,
+	nativeTabs,
 }: {
 	anchorName: string;
 	anchorRectCache: AnchorRectCache | undefined;
@@ -43,6 +43,7 @@ export const calculatePosition = ({
 	rootAnchorName: string | undefined;
 	rootNodeType: string;
 	view: EditorView;
+	nativeTabs?: boolean;
 }): CSSProperties => {
 	const supportsAnchor =
 		CSS.supports('top', `anchor(${rootAnchorName} start)`) &&
@@ -58,8 +59,7 @@ export const calculatePosition = ({
 	const isExtension =
 		rootNodeType === 'extension' ||
 		rootNodeType === 'bodiedExtension' ||
-		(rootNodeType === 'multiBodiedExtension' &&
-			expValEquals('confluence_native_tabs_experiment', 'isEnabled', true));
+		(rootNodeType === 'multiBodiedExtension' && (nativeTabs ?? false));
 	const isBlockCard = rootNodeType === 'blockCard';
 	const isEmbedCard = rootNodeType === 'embedCard';
 
@@ -80,7 +80,7 @@ export const calculatePosition = ({
 	}
 
 	const isEdgeCase = (hasResizer || isExtension || isEmbedCard || isBlockCard) && innerContainer;
-	const isSticky = shouldBeSticky(rootNodeType);
+	const isSticky = shouldBeSticky(rootNodeType, nativeTabs);
 	const bottom = getControlBottomCSSValue(safeAnchorName || anchorName, isSticky, true);
 
 	if (supportsAnchor) {

@@ -247,12 +247,8 @@ export class MentionNodeView implements NodeView {
 	constructor(node: PMNode, config: MentionNodeViewProps) {
 		const { options, api, portalProviderAPI, editorView } = config;
 		const hasProvider = Boolean(options?.mentionNodeDataProvider);
-		const canReportMissingProvider =
-			!hasProvider && fg('platform_editor_mention_avatar_observability');
 		const isAvatarEnabled =
-			(hasProvider || canReportMissingProvider) &&
-			node.attrs.userType !== 'SPECIAL' &&
-			!genericMentionIds.includes(node.attrs.id);
+			node.attrs.userType !== 'SPECIAL' && !genericMentionIds.includes(node.attrs.id);
 
 		this.hasAvatarSlot = hasProvider && isAvatarEnabled;
 
@@ -261,7 +257,7 @@ export class MentionNodeView implements NodeView {
 		this.contentDOM = contentDOM;
 		this.config = config;
 		this.node = node;
-		if (canReportMissingProvider && isAvatarEnabled) {
+		if (!hasProvider && isAvatarEnabled) {
 			this.reportAvatarFailure('missing_provider');
 		}
 		this.domElement = isHTMLElement(dom) ? dom : undefined;
@@ -564,7 +560,7 @@ export class MentionNodeView implements NodeView {
 	private reportAvatarFailure = (
 		reason: 'image_load_failed' | 'provider_failed' | 'missing_avatar_url' | 'missing_provider',
 	): void => {
-		if (!this.isDestroyed && fg('platform_editor_mention_avatar_observability')) {
+		if (!this.isDestroyed) {
 			const payload = {
 				action: 'failed',
 				actionSubject: 'mentionAvatar',

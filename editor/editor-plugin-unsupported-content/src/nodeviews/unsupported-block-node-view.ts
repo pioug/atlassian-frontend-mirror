@@ -19,8 +19,7 @@ import { getUnsupportedContentIconSpec } from './get-unsupported-content-icon-sp
 
 /**
  * CSS class names for the vanilla unsupported block node view elements.
- * Corresponding styles are defined in EditorContentContainer (gated behind
- * the platform_editor_vanilla_node_views_phase1 experiment).
+ * Corresponding styles are defined in EditorContentContainer.
  *
  * ⚠️ Renaming any of these requires the same change in BOTH copies of the styles:
  *  - `editor-core/src/ui/EditorContentContainer/styles/unsupportedStyles.ts` (emotion)

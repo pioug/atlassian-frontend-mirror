@@ -38,6 +38,7 @@ import {
 	getCapabilityRate,
 	getConfig,
 	getFinishInteractionOnTransition,
+	getInteractionRate,
 	getInteractionTimeout,
 	getPostInteractionRate,
 	getReactHydrationStats,
@@ -49,6 +50,7 @@ import { sanitizeUfoName } from '../create-payload/common/utils/sanitize-ufo-nam
 import { stringifyLabelStackFully } from '../create-payload/common/utils/stringify-label-stack-fully';
 import type { TraceIdContext } from '../experience-trace-id-context';
 import { clearActiveTrace } from '../experience-trace-id-context/clear-active-trace';
+import { getActiveTrace } from '../experience-trace-id-context/get-active-trace';
 import {
 	allFeatureFlagsAccessed,
 	currentFeatureFlagsAccessed,
@@ -811,12 +813,20 @@ export const ModuleLoadingProfiler = {
 			addLoad(extractModuleName(info.identifier), request.start, performance.now());
 		}
 	},
-	placeholderFallBackMounted(id: string, moduleId: string): void {
+	placeholderFallBackMounted(
+		id: string,
+		moduleId: string,
+		_lazyWait?: boolean,
+		hasFallbackContent?: boolean,
+	): void {
 		const interactionId = getInteractionId();
 		const currentInteractionId = interactionId.current;
 		if (currentInteractionId) {
 			if (fg('platform_ufo_loading_state_tst')) {
-				addHoldByID(currentInteractionId, [], moduleId, id, undefined, { type: 'bundle' });
+				addHoldByID(currentInteractionId, [], moduleId, id, undefined, {
+					type: 'bundle',
+					isVisualHold: hasFallbackContent,
+				});
 			} else {
 				addHoldByID(currentInteractionId, [], moduleId, id);
 			}
@@ -1316,7 +1326,7 @@ let activeSubmitted = false;
 
 export function tryComplete(interactionId: string, endTime?: number): void {
 	const interaction = interactions.get(interactionId);
-	if (interaction != null) {
+	if (interaction != null && !interaction.pendingPress) {
 		const noMoreActiveHolds = interaction.holdActive.size === 0;
 		const shouldUseRawDataThirdParty = shouldUseRawDataThirdPartyBehavior(
 			interaction.ufoName,
@@ -1414,9 +1424,68 @@ function callCancelCallbacks(interaction: InteractionMetrics) {
 	});
 }
 
+function discardPendingPress(interaction: InteractionMetrics): boolean {
+	const pendingPress = interaction.pendingPress;
+	if (!pendingPress) {
+		return false;
+	}
+
+	clearTimeout(interaction.timerID);
+	remove(interaction.id);
+	try {
+		callCancelCallbacks(interaction);
+	} finally {
+		const activeTrace = getActiveTrace();
+		const trace = interaction.trace;
+		if (
+			activeTrace &&
+			trace &&
+			activeTrace.traceId === trace.traceId &&
+			activeTrace.spanId === trace.spanId
+		) {
+			clearActiveTrace();
+		}
+		pendingPress.clearInteractionId();
+		callCleanUpCallbacks(interaction);
+	}
+	return true;
+}
+
+export function confirmPendingPress(
+	interactionId: string,
+	ufoName: string,
+	labelStack: LabelStack,
+	routeName?: string | null,
+): boolean {
+	const interaction = interactions.get(interactionId);
+	if (!interaction?.pendingPress || interaction.ufoName !== ufoName) {
+		return false;
+	}
+
+	const rate = getInteractionRate(ufoName, 'press');
+	if (!coinflip(rate)) {
+		discardPendingPress(interaction);
+		return false;
+	}
+
+	delete interaction.pendingPress;
+	const elapsed = performance.now() - interaction.measureStart;
+	interaction.changeTimeout(Math.max(0, getInteractionTimeout(ufoName) - elapsed));
+	interaction.rate = rate;
+	interaction.labelStack = labelStack;
+	interaction.routeName = routeName ?? ufoName;
+	if (getAwaitBM3TTIList().includes(ufoName)) {
+		addHoldByID(interactionId, [], ufoName, ufoName, true);
+	}
+	return true;
+}
+
 export function abort(interactionId: string, abortReason: AbortReasonType): void {
 	const interaction = interactions.get(interactionId);
 	if (interaction != null) {
+		if (discardPendingPress(interaction)) {
+			return;
+		}
 		const shouldUseRawDataThirdParty = shouldUseRawDataThirdPartyBehavior(
 			interaction.ufoName,
 			interaction.type,
@@ -1464,6 +1533,9 @@ export function abort(interactionId: string, abortReason: AbortReasonType): void
 export function abortByNewInteraction(interactionId: string, interactionName: string): void {
 	const interaction = interactions.get(interactionId);
 	if (interaction != null) {
+		if (discardPendingPress(interaction)) {
+			return;
+		}
 		const shouldUseRawDataThirdParty = shouldUseRawDataThirdPartyBehavior(
 			interaction.ufoName,
 			interaction.type,
@@ -1516,6 +1588,9 @@ export function abortAll(abortReason: AbortReasonType, abortedByInteractionName?
 	const activeInteraction = getActiveInteraction();
 	const finishInteractions = getFinishInteractionOnTransition();
 	interactions.forEach((interaction, interactionId) => {
+		if (discardPendingPress(interaction)) {
+			return;
+		}
 		const isActiveInteraction = activeInteraction === interaction;
 		let hasFinished = interaction.holdActive.size === 0;
 
@@ -1593,31 +1668,31 @@ export function addNewInteraction(
 	routeName?: string | null,
 	trace: TraceIdContext | null = null,
 	preloadKey?: string,
+	clearPendingPressInteractionId?: () => void,
 ): void {
 	postInteractionLog.reset();
 	let vcObserver: VCObserverInterface | undefined;
 	let previousTime = startTime;
 
-	let timeoutTime = getInteractionTimeout(ufoName);
-	const timerID: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
-		abort(interactionId, 'timeout');
-	}, timeoutTime);
+	const abortOnTimeout = () => abort(interactionId, 'timeout');
+	let timeoutTime = clearPendingPressInteractionId ? undefined : getInteractionTimeout(ufoName);
+	const timerID =
+		timeoutTime == null ? setTimeout(abortOnTimeout) : setTimeout(abortOnTimeout, timeoutTime);
 
 	function changeTimeout(this: InteractionMetrics, newTime: number) {
+		if (this.pendingPress) {
+			return;
+		}
 		// we compare if the time left is lower than the new time to no
 		// extend the timeout beyond the initial waiting time
 		const currentTime = performance.now();
-		const timeLeft = timeoutTime - (currentTime - previousTime);
-		if (timeLeft < newTime) {
+		if (timeoutTime != null && timeoutTime - (currentTime - previousTime) < newTime) {
 			return;
 		}
 		clearTimeout(this.timerID);
-		const newTimerID: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
-			abort(interactionId, 'timeout');
-		}, newTime);
+		this.timerID = setTimeout(abortOnTimeout, newTime);
 		timeoutTime = newTime;
 		previousTime = currentTime;
-		this.timerID = newTimerID;
 	}
 
 	const addFeatureFlagsToInteraction = coinflip(getCapabilityRate('feature_flag_access'));
@@ -1671,6 +1746,11 @@ export function addNewInteraction(
 		// how long the browser took to hand execution back to JS)
 		measureStart: performance.now(),
 		rate,
+		...(clearPendingPressInteractionId && {
+			pendingPress: {
+				clearInteractionId: clearPendingPressInteractionId,
+			},
+		}),
 		cancelCallbacks: [],
 		metaData: {},
 		excluded3pSegmentData: {},
@@ -1720,8 +1800,7 @@ export function addNewInteraction(
 			vcObserver.stop(ufoName);
 		});
 	}
-	const awaitBM3TTIList = getAwaitBM3TTIList();
-	if (awaitBM3TTIList.includes(ufoName)) {
+	if (!metrics.pendingPress && getAwaitBM3TTIList().includes(ufoName)) {
 		addHoldByID(interactionId, [], ufoName, ufoName, true);
 	}
 	if (type === 'transition' || type === 'page_load') {

@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { Fragment, useCallback, useState } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import React, { Fragment, useCallback, useState } from 'react';
 
 import { Banner } from '@atlaskit/page-layout/banner-slot';
 import { Content } from '@atlaskit/page-layout/content';
@@ -62,7 +55,7 @@ const initialState = {
 	isPageLayoutShown: true,
 };
 
-const BasicGrid = (): jsx.JSX.Element => {
+const BasicGrid = (): React.JSX.Element => {
 	const [gridState, setGridState] = useState(initialState);
 
 	const ToggleFixed = useCallback(

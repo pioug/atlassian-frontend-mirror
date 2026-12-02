@@ -16,13 +16,17 @@ import {
 	useRef,
 	useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import { jsx } from '@compiled/react';
 import { bind } from 'bind-event-listener';
 
+import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import { mergeStyles } from '@atlaskit/react-select/styles';
 import type { GroupBase } from '@atlaskit/react-select/types';
 import { token } from '@atlaskit/tokens';
+import { getFirstFocusable } from '@atlaskit/top-layer/get-first-focusable';
+import { getLastFocusable } from '@atlaskit/top-layer/get-last-focusable';
 import type { TLegacyPlacement } from '@atlaskit/top-layer/legacy-placements';
 import { fromLegacyPlacement } from '@atlaskit/top-layer/placement-map/index';
 import { PopoverSurface } from '@atlaskit/top-layer/popover-surface';
@@ -134,6 +138,12 @@ function PopupSelectTopLayerInner<
 	// passes `isOpen` only while open is not controlled: a pick, Tab, Escape and an outside press
 	// close it.
 	const [isControlledAtMount] = useState(isOpenProp !== undefined);
+	// The role follows what Tab does. By default Tab closes the popup and focus moves on from the
+	// trigger, as for a menu: the popup then has no role, so no focus wrap keeps the Tab in it (as on
+	// the legacy path, where the popup was a plain `div`). When Tab stays in the popup
+	// (`shouldCloseMenuOnTab={false}`, or a controlled popup), it is a `role="dialog"` layer.
+	// See `@atlaskit/top-layer` `notes/decisions/role-and-focus.md`.
+	const doesTabClose = shouldCloseMenuOnTab && !isControlledAtMount;
 	const [isOpen, setIsOpen] = useState(isOpenProp ?? Boolean(defaultIsOpen));
 	const [lastIsOpenProp, setLastIsOpenProp] = useState(isOpenProp);
 	if (isOpenProp !== lastIsOpenProp) {
@@ -277,6 +287,22 @@ function PopupSelectTopLayerInner<
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isOpenProp]);
 
+	// A popup with no role does not move focus when it opens, so the `Select` takes focus on each
+	// open. Not with `autoFocus`: a reopen during the exit animation keeps the `Select` mounted. A
+	// layout effect here runs after the popover has shown and the content effects have run, as the
+	// initial focus of a `role="dialog"` popup does (it focuses its first control, the `Select`).
+	useLayoutEffect(() => {
+		if (!isOpen || !doesTabClose) {
+			return;
+		}
+		// Content that took focus itself (for example an `autoFocus` control in the footer) keeps it.
+		const popover = popoverRef.current;
+		if (popover?.contains(popover.ownerDocument.activeElement)) {
+			return;
+		}
+		selectRef.current?.select?.focus();
+	}, [isOpen, doesTabClose]);
+
 	// Open the react-select menu when isOpen becomes true.
 	useEffect(() => {
 		if (isOpen && selectRef.current) {
@@ -390,17 +416,48 @@ function PopupSelectTopLayerInner<
 		}
 	}, [controlledPickCount, isOpen]);
 
-	const handleKeyDown: KeyboardEventHandler<HTMLDivElement> = useCallback(
-		(event) => {
-			const tabEvent = event.key === 'Tab';
-			if (shouldCloseMenuOnTab && tabEvent && !isControlledAtMount) {
-				close();
-				triggerRef.current?.focus();
-			}
-			onKeyDown?.(event);
-		},
-		[shouldCloseMenuOnTab, close, onKeyDown, isControlledAtMount],
-	);
+	/**
+	 * **Tab closes the popup, and focus moves on from the trigger**
+	 *
+	 * A Tab or Shift+Tab anywhere in the popup closes it and focuses the trigger, as the `window`
+	 * listener of the legacy path does. Nothing here moves focus past the trigger: the browser does
+	 * that, or the focus wrap of a dialog around the trigger. So the popup must be hidden, and focus
+	 * on the trigger, before either of them acts: the listener is in the capture phase on `window`,
+	 * and the close is in a `flushSync`.
+	 */
+	useEffect(() => {
+		if (!isOpen || !doesTabClose) {
+			return;
+		}
+		return bind(window, {
+			type: 'keydown',
+			listener: (event) => {
+				if (event.key !== 'Tab') {
+					return;
+				}
+				const popover = popoverRef.current;
+				if (!popover || !event.composedPath().includes(popover)) {
+					return;
+				}
+				flushSync(() => close());
+				const trigger = triggerRef.current;
+				if (!trigger) {
+					return;
+				}
+				trigger.focus();
+				// A trigger that cannot take focus (for example a `div` around a button): focus the
+				// control in it on the side that Tab leaves from. With 2 or more controls in it, that
+				// is the last one (the first one for Shift+Tab), not the opener as on the legacy path.
+				if (!trigger.contains(trigger.ownerDocument.activeElement)) {
+					const control = event.shiftKey
+						? getFirstFocusable({ container: trigger })
+						: getLastFocusable({ container: trigger });
+					control?.focus();
+				}
+			},
+			options: { capture: true },
+		});
+	}, [isOpen, doesTabClose, close]);
 
 	// Select components.
 	// Type assertion needed because defaultComponents uses concrete OptionType/boolean
@@ -446,8 +503,10 @@ function PopupSelectTopLayerInner<
 			<Popover
 				ref={popoverRef}
 				id={popoverId}
-				role="dialog"
-				label={getLabel() ?? 'Popup select'}
+				// No role by default: the `Select` inside has the semantics (a combobox that controls its
+				// listbox). A dialog around it would add only a second name and a focus wrap.
+				role={doesTabClose ? undefined : 'dialog'}
+				label={doesTabClose ? undefined : (getLabel() ?? 'Popup select')}
 				isOpen={isOpen}
 				mode="manual"
 				onClose={handleOnClose}
@@ -482,7 +541,7 @@ function PopupSelectTopLayerInner<
 							maxMenuHeight={getMaxHeight()}
 							components={selectComponentsMerged}
 							onChange={handleSelectChange}
-							onKeyDown={handleKeyDown}
+							onKeyDown={onKeyDown}
 							testId={testId}
 						/>
 						{footer}

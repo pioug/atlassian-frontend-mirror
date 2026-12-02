@@ -17,7 +17,8 @@ import { css, jsx } from '@emotion/react';
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import { usePlatformLeafEventHandler } from '@atlaskit/analytics-next/usePlatformLeafEventHandler';
 import noop from '@atlaskit/ds-lib/noop';
-import InteractionContext, { type InteractionContextType } from '@atlaskit/interaction-context';
+import InteractionContext from '@atlaskit/interaction-context';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { type BackgroundColor } from '../xcss/background-color';
 import { backgroundColorStylesMap } from '../xcss/background-color-styles-map';
@@ -46,13 +47,6 @@ type BasePressableProps = {
 	 * An optional name used to identify events for [React UFO (Unified Frontend Observability) press interactions](https://developer.atlassian.com/platform/ufo/react-ufo/react-ufo/getting-started/#quick-start--press-interactions). For more information, see [React UFO integration into Design System components](https://go.atlassian.com/react-ufo-dst-integration).
 	 */
 	interactionName?: string;
-	/**
-	 * Start a React UFO press interaction during click capture, before the supplied capture
-	 * callback and native click handlers run. UFO uses its default name if interactionName is omitted.
-	 * The click handler and its analytics still run during bubbling.
-	 */
-	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention -- This temporary prop is paired with interactionName.
-	interactionUseClickCapture?: boolean;
 	/**
 	 * An optional component name used to identify this component in Atlaskit analytics events. This can be used if a parent component's name is preferred over the default 'Pressable'.
 	 */
@@ -186,7 +180,6 @@ export const Pressable: React.ForwardRefExoticComponent<
 			onClick: providedOnClick = noop,
 			onClickCapture: providedOnClickCapture,
 			interactionName,
-			interactionUseClickCapture = false,
 			componentName,
 			analyticsContext,
 			style,
@@ -196,22 +189,25 @@ export const Pressable: React.ForwardRefExoticComponent<
 		}: PressableProps,
 		ref?: Ref<HTMLButtonElement>,
 	) => {
-		const interactionContext = useContext<InteractionContextType | null>(InteractionContext);
+		const interactionContext = useContext(InteractionContext);
 		const handleClickCapture = useCallback(
 			(event: React.MouseEvent<HTMLButtonElement>) => {
-				interactionContext?.tracePress(interactionName, event.timeStamp);
+				interactionContext?.tracePress(interactionName, event.timeStamp, { pending: true });
 				providedOnClickCapture?.(event);
 			},
-			[providedOnClickCapture, interactionName, interactionContext],
+			[interactionContext, interactionName, providedOnClickCapture],
 		);
+
 		const handleClick = useCallback(
 			(e: React.MouseEvent<HTMLButtonElement>, analyticsEvent: UIAnalyticsEvent) => {
-				if (!interactionUseClickCapture) {
+				if (fg('platform_ufo_pending_press') && interactionContext?.confirmPendingPress) {
+					interactionContext.confirmPendingPress(interactionName, e.timeStamp);
+				} else {
 					interactionContext?.tracePress(interactionName, e.timeStamp);
 				}
 				providedOnClick(e, analyticsEvent);
 			},
-			[providedOnClick, interactionContext, interactionName, interactionUseClickCapture],
+			[interactionContext, interactionName, providedOnClick],
 		);
 
 		const onClick = usePlatformLeafEventHandler({
@@ -239,7 +235,11 @@ export const Pressable: React.ForwardRefExoticComponent<
 				// eslint-disable-next-line react/button-has-type
 				type={type}
 				onClick={onClick}
-				onClickCapture={interactionUseClickCapture ? handleClickCapture : providedOnClickCapture}
+				onClickCapture={
+					fg('platform_ufo_pending_press') && interactionContext?.confirmPendingPress
+						? handleClickCapture
+						: providedOnClickCapture
+				}
 				disabled={isDisabled}
 				css={[
 					baseStyles,

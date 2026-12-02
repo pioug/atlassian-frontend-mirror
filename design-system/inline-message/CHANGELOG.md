@@ -1,5 +1,11 @@
 # @atlaskit/inline-message
 
+## 16.4.12
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 16.4.11
 
 ### Patch Changes

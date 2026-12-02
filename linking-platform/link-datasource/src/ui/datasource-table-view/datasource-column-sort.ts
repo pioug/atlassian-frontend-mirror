@@ -1,4 +1,5 @@
 import type { DatasourceParameters } from '@atlaskit/linking-types/datasource';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type {
 	DatasourceTableSortDirection,
@@ -40,6 +41,16 @@ export type DatasourceColumnSortGetter = ({
 // - "ORDER BY priority ASC" -> ""
 const JIRA_ORDER_BY_PATTERN = /(?:^|\s+)ORDER\s+BY\s+[\s\S]*$/i;
 
+const JIRA_CUSTOM_FIELD_KEY_PATTERN = /^customfield_(\d+)$/;
+
+// JQL ORDER BY customfield_N can return incorrect ordering for some field types (e.g. Paragraph),
+// whereas cf[N] sorts correctly. Only the generated ORDER BY uses this identifier; the raw column
+// key is kept for sort state, requested fields and row lookups.
+const getJiraOrderByIdentifier = (columnKey: string): string => {
+	const match = JIRA_CUSTOM_FIELD_KEY_PATTERN.exec(columnKey);
+	return match ? `cf[${match[1]}]` : columnKey;
+};
+
 const getJiraColumnSortParameters: DatasourceColumnSortGetter = ({
 	parameters,
 	columnKey,
@@ -58,7 +69,10 @@ const getJiraColumnSortParameters: DatasourceColumnSortGetter = ({
 	}
 
 	const jqlWithoutOrder = parameters.jql.replace(JIRA_ORDER_BY_PATTERN, '').trim();
-	const nextOrderByClause = `ORDER BY ${columnKey} ${direction}`;
+	const orderByIdentifier = fg('platform_sllv_custom_field_sort')
+		? getJiraOrderByIdentifier(columnKey)
+		: columnKey;
+	const nextOrderByClause = `ORDER BY ${orderByIdentifier} ${direction}`;
 
 	return {
 		parameters: {

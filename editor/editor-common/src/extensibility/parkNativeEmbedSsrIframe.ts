@@ -2,8 +2,10 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 
 import {
 	SSR_IFRAME_ATTR,
+	SSR_IFRAME_HEIGHT_ATTR,
 	SSR_IFRAME_PARKING_ATTR,
 	SSR_IFRAME_PARKING_SLOT_ATTR,
+	SSR_IFRAME_WIDTH_ATTR,
 } from './nativeEmbedSsrIframeAttrs';
 
 /**
@@ -71,13 +73,40 @@ const getParkingLot = (doc: Document): Element => {
 	}
 	const lot = doc.createElement('div');
 	lot.setAttribute(SSR_IFRAME_PARKING_ATTR, '');
-	// Out of flow and 0x0 clipped, so parked iframes never add to the page's size. Hidden, so they
-	// stay out of view, the accessibility tree and the focus order while parked; a hidden iframe keeps
+	// Fixed and 0x0, so the lot and its slots never add to the page's size or scroll area. Hidden, so
+	// parked iframes stay out of view, the accessibility tree and the focus order; a hidden iframe keeps
 	// loading, and adoption moves it out of the lot, which makes it visible again.
 	lot.style.cssText =
-		'position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;pointer-events:none;visibility:hidden;';
+		'position:fixed;top:0;left:0;width:0;height:0;overflow:hidden;pointer-events:none;visibility:hidden;';
 	doc.body.appendChild(lot);
 	return lot;
+};
+
+/**
+ * Size used when the server iframe carries none, matching the native-embed placeholder's fallback
+ * (`NATIVE_EMBED_INITIAL_LAYOUT_FALLBACK_ASPECT_RATIO` in native-embeds-common).
+ */
+const FALLBACK_SLOT_WIDTH_PX = 760;
+const FALLBACK_SLOT_ASPECT_RATIO = 760 / 600;
+
+const readSizeAttr = (iframe: HTMLIFrameElement, attr: string): number | undefined => {
+	const value = Number(iframe.getAttribute(attr));
+	return Number.isFinite(value) && value > 0 ? value : undefined;
+};
+
+/**
+ * The parked iframe fills its slot, so the slot needs the embed's real size: at 0x0 the board would
+ * lay out and fit its viewport at zero size, then load off-centre once adopted. The size comes from
+ * the ADF (written on the iframe by the server), not from measuring, so parking forces no layout.
+ */
+const getSlotStyle = (iframe: HTMLIFrameElement): string => {
+	const width = readSizeAttr(iframe, SSR_IFRAME_WIDTH_ATTR) ?? FALLBACK_SLOT_WIDTH_PX;
+	const height =
+		readSizeAttr(iframe, SSR_IFRAME_HEIGHT_ATTR) ?? Math.round(width / FALLBACK_SLOT_ASPECT_RATIO);
+	// Fixed at the viewport origin rather than at the embed's position: the slot is hidden, so only its
+	// size matters, and a fixed box can't extend the page's scroll area or go stale as content reflows.
+	// Hidden on the slot too, in case the lot was created by another parking module.
+	return `position:fixed;top:0;left:0;width:${width}px;height:${height}px;overflow:hidden;pointer-events:none;visibility:hidden;`;
 };
 
 /**
@@ -100,6 +129,7 @@ export const parkNativeEmbedSsrIframe = (root: Element, node: PMNode): boolean =
 	const view = doc.defaultView;
 	const slot = doc.createElement('div');
 	slot.setAttribute(SSR_IFRAME_PARKING_SLOT_ATTR, macroId);
+	slot.style.cssText = getSlotStyle(iframe);
 	getParkingLot(doc).appendChild(slot);
 	try {
 		(slot as MoveTarget).moveBefore(iframe, null);

@@ -1,12 +1,5 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- * @jsxFrag
- */
-import { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
 import type { IntlShape } from 'react-intl';
 
 import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
@@ -22,10 +15,6 @@ import {
 	useSharedPluginStateWithSelector,
 } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { SelectedState } from '@atlaskit/editor-common/utils';
-import {
-	applyContentVisibility,
-	estimateMediaSingleIntrinsicSize,
-} from '@atlaskit/editor-common/utils/content-visibility';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { isNodeSelectedOrInRange } from '@atlaskit/editor-common/utils/nodes';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
@@ -169,8 +158,6 @@ class MediaSingleNodeView extends ReactNodeView<MediaSingleNodeViewProps> {
 		}
 		domRef.setAttribute('data-media-vc-wrapper', 'true');
 
-		this.updateContentVisibility(domRef);
-
 		return domRef;
 	}
 
@@ -180,32 +167,6 @@ class MediaSingleNodeView extends ReactNodeView<MediaSingleNodeViewProps> {
 		const dom = document.createElement('div');
 		dom.classList.add(MEDIA_CONTENT_WRAP_CLASS_NAME);
 		return { dom };
-	}
-
-	/**
-	 * Skip rendering off-screen media in large (limited-mode) documents; the estimate is derived from
-	 * the media's own dimensions and the renderer's width calculation. Called from both `createDomRef`
-	 * and `update()` because limited mode can flip from disabled→enabled after the document loads.
-	 * Takes the target element explicitly because `createDomRef` runs before `this.dom` is assigned.
-	 */
-	private updateContentVisibility(dom: HTMLElement): void {
-		const api = this.reactComponentProps.pluginInjectionApi;
-		// Read limited mode from `this.view.state` via the exposed plugin key, NOT `currentState().enabled`
-		// (which reads a stale false during initial EditorView construction — see the table nodeView).
-		//
-		// Reads the plugin's derived `enabled`, so this covers every reason limited mode can be on.
-		const enabled = Boolean(
-			api?.limitedMode?.sharedState.currentState()?.limitedModePluginKey?.getState(this.view.state)
-				?.enabled,
-		);
-		applyContentVisibility(dom, enabled, () => {
-			const widthState = api?.width?.sharedState.currentState();
-			return estimateMediaSingleIntrinsicSize(
-				this.node,
-				widthState?.lineLength ?? 0,
-				widthState?.width ?? 0,
-			);
-		});
 	}
 
 	viewShouldUpdate(nextNode: PMNode): boolean {
@@ -323,16 +284,10 @@ class MediaSingleNodeView extends ReactNodeView<MediaSingleNodeViewProps> {
 			target?.dispatchEvent(new CustomEvent('resized'));
 		}
 
-		const didUpdate = super.update(node, decorations, _innerDecorations, isValidUpdate);
-
-		if (this.dom) {
-			this.updateContentVisibility(this.dom);
-		}
-
-		return didUpdate;
+		return super.update(node, decorations, _innerDecorations, isValidUpdate);
 	}
 
-	render(props: MediaSingleNodeViewProps, forwardRef?: ForwardRef): jsx.JSX.Element {
+	render(props: MediaSingleNodeViewProps, forwardRef?: ForwardRef): React.JSX.Element {
 		const {
 			eventDispatcher,
 			fullWidthMode,

@@ -14,4 +14,5 @@ export type {
 	ButtonComponent,
 	RenderButton,
 	PositionType,
+	LoomRecordingContext,
 } from '../types/index';

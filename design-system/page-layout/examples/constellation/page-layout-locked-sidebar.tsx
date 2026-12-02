@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { useCallback, useState } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import React, { useCallback, useState } from 'react';
 
 import IconButton from '@atlaskit/button/icon/button';
 import ShowMoreHorizontalIcon from '@atlaskit/icon/core/show-more-horizontal';
@@ -72,7 +65,7 @@ const Menu = () => {
 	);
 };
 
-const App = (): jsx.JSX.Element => {
+const App = (): React.JSX.Element => {
 	return (
 		<PageLayout>
 			<Content>

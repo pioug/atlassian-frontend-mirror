@@ -1,5 +1,28 @@
 # @atlaskit/popup
 
+## 11.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 11.1.0
+
+### Minor Changes
+
+- [`3de852490ee17`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3de852490ee17) -
+  The `currentLevel` argument of `onClose` is now typed `number` instead of `number | any`. Popup
+  passes the layer level of the element that triggered the close, so a handler whose second
+  parameter expects something else, such as `onCancel(event, analyticsEvent)`, no longer
+  type-checks. Runtime behaviour does not change. To migrate, pass a handler that takes only the
+  event, for example `onClose={(event) => onCancel(event)}`. When a `content` prop forwards
+  `onClose` to a button `onClick`, wrap it the same way so the button analytics event does not reach
+  `onClose` as the layer level.
+
+  This is a type-only break released as `minor`: no runtime behaviour or public export changes,
+  every caller in this repository has been updated, and a `major` of `@atlaskit/popup` is refused
+  because Confluence frontend depends on it.
+
 ## 11.0.6
 
 ### Patch Changes

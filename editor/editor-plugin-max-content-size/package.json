@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-max-content-size",
-	"version": "35.0.0",
+	"version": "36.0.1",
 	"description": "max-content-size plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -24,7 +24,6 @@
 	},
 	"dependencies": {
 		"@atlaskit/editor-prosemirror": "workspace:^",
-		"@atlaskit/platform-feature-experiments": "workspace:^",
 		"@babel/runtime": "root:*"
 	},
 	"peerDependencies": {
@@ -35,7 +34,6 @@
 	"devDependencies": {
 		"@atlaskit/docs": "workspace:^",
 		"@atlaskit/editor-common": "workspace:^",
-		"@atlassian/experiment-test-utils": "workspace:^",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0"
 	}

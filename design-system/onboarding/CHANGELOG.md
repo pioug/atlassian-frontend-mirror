@@ -1,5 +1,11 @@
 # @atlaskit/onboarding
 
+## 15.4.12
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 15.4.11
 
 ### Patch Changes

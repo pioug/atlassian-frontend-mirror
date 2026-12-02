@@ -22,7 +22,6 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { getCollabState, sendableSteps } from '@atlaskit/prosemirror-collab';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type AnalyticsHelper from '../analytics/analytics-helper';
 import { MEASURE_NAME, startMeasure, stopMeasure } from '../analytics/performance';
@@ -487,7 +486,7 @@ export class DocumentService implements DocumentServiceInterface {
 	private maybeAddAgentPresenceFromSteps(steps: StepJson[]): void {
 		if (
 			fg('platform_editor_agent_edit_presence') ||
-			(!expValEquals('platform_editor_agent_be_streaming', 'isEnabled', true) &&
+			(!isExperimentEnabled('platform_editor_agent_be_streaming') &&
 				!UNSAFE_expValNoExposure(
 					'platform_editor_ai_streaming_ux_experience_m1',
 					'isEnabled',

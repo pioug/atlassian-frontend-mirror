@@ -1,5 +1,11 @@
 # @atlaskit/media-avatar-picker
 
+## 28.3.11
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 28.3.10
 
 ### Patch Changes

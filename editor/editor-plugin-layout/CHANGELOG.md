@@ -1,5 +1,45 @@
 # @atlaskit/editor-plugin-layout
 
+## 37.0.2
+
+### Patch Changes
+
+- [`56019998d449b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56019998d449b) -
+  Clean up `platform_editor_vanilla_node_views_phase1` experiment: caption, unsupported content and
+  layout section now always use the vanilla ProseMirror node views, and the React-based caption and
+  layout section node views have been removed.
+- Updated dependencies
+
+## 37.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 36.0.1
 
 ### Patch Changes

@@ -1,5 +1,67 @@
 # @atlaskit/editor-plugin-media
 
+## 38.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.0
+
+### Minor Changes
+
+- [`3d7144cd6206e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d7144cd6206e) -
+  Clean up the `cc_editor_limited_mode_perf_improvements` experiment, which shipped the control
+  variant. Tables, expands and media singles no longer apply `content-visibility: auto` when limited
+  mode is enabled.
+
+  Breaking change in `@atlaskit/editor-common`: the
+  `@atlaskit/editor-common/utils/content-visibility` entry point is removed, along with
+  `applyContentVisibility`, `getContentVisibilityStyle`, `formatIntrinsicSize`,
+  `estimateTableIntrinsicHeight`, `estimateExpandIntrinsicHeight`,
+  `estimateMediaSingleIntrinsicSize` and the `IntrinsicSize` type. They only had an effect while the
+  experiment was on. If you import any of them, copy the implementation into your package.
+
+  `@atlaskit/editor-plugin-expand` and `@atlaskit/editor-plugin-media` no longer depend on
+  `@atlaskit/editor-plugin-limited-mode`, and `LimitedModePlugin` is removed from their optional
+  plugin dependencies.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.2
+
+### Patch Changes
+
+- [`f5affe005d912`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5affe005d912) -
+  Remove redundant Emotion JSX helpers in files that use React for JSX.
+- Updated dependencies
+
 ## 37.0.1
 
 ### Patch Changes

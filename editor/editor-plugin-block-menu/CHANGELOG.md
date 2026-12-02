@@ -1,5 +1,43 @@
 # @atlaskit/editor-plugin-block-menu
 
+## 35.0.1
+
+### Patch Changes
+
+- [`f9a4110211d91`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f9a4110211d91) -
+  Fix drag handle and Quick Insert spacing, focused-handle keyboard shortcuts, layout column hover,
+  extension hover and placement, and block menu focus on the registry-backed block controls, behind
+  `platform_editor_block_controls_registry_fixes`.
+- Updated dependencies
+
+## 35.0.0
+
+### Patch Changes
+
+- [`6bf068b7642df`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6bf068b7642df) -
+  Fix drag handle and Quick Insert spacing, focused-handle keyboard shortcuts, layout column hover,
+  extension hover and placement, and block menu focus on the registry-backed block controls, behind
+  `platform_editor_block_controls_registry_fixes`.
+- Updated dependencies
+
+## 34.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 34.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 34.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 34.0.1
 
 ### Patch Changes

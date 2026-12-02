@@ -240,6 +240,7 @@ export interface InteractionMetrics {
 	reactProfilerTimings: ReactProfilerTiming[];
 	measureStart: number;
 	rate: number;
+	pendingPress?: { clearInteractionId: () => void };
 	cancelCallbacks: (() => void)[];
 	cleanupCallbacks: (() => void)[];
 	metaData: Record<string, unknown>;

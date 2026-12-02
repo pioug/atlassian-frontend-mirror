@@ -14,7 +14,6 @@ import AnalyticsListenerNext from '@atlaskit/analytics-next/AnalyticsListener';
 import FocusRing from '@atlaskit/focus-ring/focus-ring';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { passGate, failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { ELEMENTS_CHANNEL, UNKNOWN_USER_ID } from '../../../_constants';
 import { type MentionNameResolver } from '../../../api/MentionNameResolver';
@@ -116,7 +115,6 @@ describe('<Mention />', () => {
 		it.each(['load', 'error'] as const)(
 			'reports only failures for image %s events without sensitive data',
 			async (outcome) => {
-				passGate('platform_editor_mention_avatar_observability');
 				await renderWait(avatar());
 				expect(onEvent).not.toHaveBeenCalled();
 				const image = screen.getByTestId('mention-avatar');
@@ -142,7 +140,6 @@ describe('<Mention />', () => {
 		);
 
 		it('reports a new attempt after the URL changes', async () => {
-			passGate('platform_editor_mention_avatar_observability');
 			const { rerender } = await renderWait(avatar());
 			fireEvent.error(screen.getByTestId('mention-avatar'));
 			rerender(<IntlProvider locale="en">{avatar('https://example.com/retry.png')}</IntlProvider>);
@@ -153,7 +150,6 @@ describe('<Mention />', () => {
 		it.each(['hidden slot', 'unknown mention'])(
 			'reports a new image after %s with the same URL',
 			async (hiddenState) => {
-				passGate('platform_editor_mention_avatar_observability');
 				const { rerender } = await renderWait(avatar());
 				fireEvent.load(screen.getByTestId('mention-avatar'));
 				rerender(
@@ -174,15 +170,9 @@ describe('<Mention />', () => {
 			},
 		);
 
-		it.each([
-			{ gateEnabled: true, naturalWidth: 0 },
-			{ gateEnabled: true, naturalWidth: 16 },
-			{ gateEnabled: false, naturalWidth: 0 },
-			{ gateEnabled: false, naturalWidth: 16 },
-		])(
-			'observes pre-completed images without changing UI: gate $gateEnabled, width $naturalWidth',
-			async ({ gateEnabled, naturalWidth }) => {
-				(gateEnabled ? passGate : failGate)('platform_editor_mention_avatar_observability');
+		it.each([{ naturalWidth: 0 }, { naturalWidth: 16 }])(
+			'observes pre-completed images without changing UI: width $naturalWidth',
+			async ({ naturalWidth }) => {
 				const complete = jest
 					.spyOn(HTMLImageElement.prototype, 'complete', 'get')
 					.mockReturnValue(true);
@@ -191,10 +181,10 @@ describe('<Mention />', () => {
 					.mockReturnValue(naturalWidth);
 				try {
 					await renderWait(avatar());
-					expect(onEvent).toHaveBeenCalledTimes(gateEnabled && !naturalWidth ? 1 : 0);
+					expect(onEvent).toHaveBeenCalledTimes(!naturalWidth ? 1 : 0);
 					expect(screen.getByTestId('mention-avatar')).toBeInTheDocument();
 					expect(screen.getByTestId('mention-avatar-slot')).not.toHaveTextContent('@');
-					if (gateEnabled && !naturalWidth) {
+					if (!naturalWidth) {
 						expect(onEvent.mock.calls[0][0].payload.action).toBe('failed');
 					}
 				} finally {
@@ -214,14 +204,6 @@ describe('<Mention />', () => {
 			);
 			fireEvent.error(screen.getByTestId('mention-avatar'));
 			expect(screen.queryByTestId('mention-avatar')).not.toBeInTheDocument();
-			expect(screen.getByTestId('mention-avatar-slot')).toHaveTextContent('@');
-		});
-
-		it('keeps the existing fallback without telemetry when disabled', async () => {
-			failGate('platform_editor_mention_avatar_observability');
-			await renderWait(avatar());
-			fireEvent.error(screen.getByTestId('mention-avatar'));
-			expect(onEvent).not.toHaveBeenCalled();
 			expect(screen.getByTestId('mention-avatar-slot')).toHaveTextContent('@');
 		});
 	});

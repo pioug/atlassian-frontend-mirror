@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React, { useCallback } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
-import { jsx } from '@emotion/react';
 
 import { isOfflineMode } from '@atlaskit/editor-common/connectivity/isOfflineMode';
 import type { EditorAppearance } from '@atlaskit/editor-common/types/editor-appearance';

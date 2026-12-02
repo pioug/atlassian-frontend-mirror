@@ -1,5 +1,11 @@
 # @atlaskit/editor-smart-link-draggable
 
+## 1.2.10
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 1.2.9
 
 ### Patch Changes

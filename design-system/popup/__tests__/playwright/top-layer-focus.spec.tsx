@@ -328,7 +328,7 @@ async function visitMatrix({ page, isTopLayer }: { page: Page; isTopLayer: boole
 		'design-system',
 		'popup',
 		'testing-initial-focus-matrix',
-		isTopLayer ? { featureFlag } : undefined,
+		{ featureFlag: isTopLayer ? featureFlag : `${featureFlag}=false` },
 	);
 }
 

@@ -55,9 +55,6 @@
 			"path": "../../../react-ufo/atlaskit/afm-products/tsconfig.json"
 		},
 		{
-			"path": "../../tmp-editor-statsig/afm-products/tsconfig.json"
-		},
-		{
 			"path": "../../../data/ufo-external/afm-products/tsconfig.json"
 		},
 		{

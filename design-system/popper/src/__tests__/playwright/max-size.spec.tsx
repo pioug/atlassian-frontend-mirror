@@ -21,7 +21,7 @@ const VIEWPORT_PADDING = 5;
 const TOLERANCE = 1;
 
 const FLAG_STATES = [
-	{ label: 'FF-off (legacy popper.js)', featureFlag: undefined },
+	{ label: 'FF-off (legacy popper.js)', featureFlag: `${TOP_LAYER_FLAG}=false` },
 	{ label: 'FF-on (top-layer adapter)', featureFlag: TOP_LAYER_FLAG },
 ] as const;
 
@@ -64,7 +64,7 @@ async function measureWidth({ page, testId }: { page: Page; testId: string }): P
 }
 
 for (const { label, featureFlag } of FLAG_STATES) {
-	const params: { [key: string]: string | boolean } = featureFlag ? { featureFlag } : {};
+	const params: { [key: string]: string | boolean } = { featureFlag };
 
 	test(`no cell cap is applied if the viewport is large enough [${label}]`, async ({ page }) => {
 		await page.visitExample<typeof import('../../../examples/00-basic-positioning.vr.ap.tsx')>(

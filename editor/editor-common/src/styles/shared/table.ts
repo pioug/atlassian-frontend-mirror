@@ -158,14 +158,6 @@ const tableSharedStyle = (): SerializedStyles => {
 				border-radius: ${token('radius.xlarge')};
 				pointer-events: none;
 				z-index: 1;
-			}
-
-			/* When content-visibility is applied to the table (see editor-plugin-table nodeview), the
-			   implied \`contain: paint\` clips descendant painting to the table's border-box. The
-			   overlay above sits at \`inset: -0.5px\` (half a pixel outside), so it would be shaved —
-			   most visibly along the bottom. Pull it flush to the edge so it paints inside the clip. */
-			&[data-content-visibility]::after {
-				inset: 0;
 			}`
 					: ''
 			}

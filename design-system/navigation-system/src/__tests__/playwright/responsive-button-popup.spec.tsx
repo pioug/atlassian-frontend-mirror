@@ -16,7 +16,7 @@ for (const topLayer of [false, true]) {
 				{
 					featureFlag: [
 						'platform-dst-chat-panel-layout',
-						...(topLayer ? ['platform-dst-top-layer'] : []),
+						topLayer ? 'platform-dst-top-layer' : 'platform-dst-top-layer=false',
 					].join(','),
 				},
 			);

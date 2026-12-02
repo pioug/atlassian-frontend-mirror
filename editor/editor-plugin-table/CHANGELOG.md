@@ -1,5 +1,79 @@
 # @atlaskit/editor-plugin-table
 
+## 48.1.0
+
+### Minor Changes
+
+- [`9d4572741a32d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9d4572741a32d) -
+  Render the table floating toolbar on the composable toolbar when the
+  platform_editor_table_element_toolbar experiment is on and the toolbar and uiControlRegistry
+  plugins are present. The table registers a `{ type: 'toolbar', key: 'table' }` surface in
+  uiControlRegistry. Add ACTION_SUBJECT_ID.TABLE_TOOLBAR and the ViewTableToolbarEventAEP viewed
+  event.
+
+### Patch Changes
+
+- [`9d4572741a32d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9d4572741a32d) -
+  Move the element toolbar confirm dialog into the table plugin, its only user. Remove the
+  `@atlaskit/editor-plugin-toolbar/confirm-dialog` entry point, added with the
+  platform_editor_table_element_toolbar experiment. There is no replacement export: the dialog is
+  now internal to the table plugin, and no other package imported the entry point.
+- Updated dependencies
+
+## 48.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 48.0.0
+
+### Patch Changes
+
+- [`3d7144cd6206e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d7144cd6206e) -
+  Clean up the `cc_editor_limited_mode_perf_improvements` experiment, which shipped the control
+  variant. Tables, expands and media singles no longer apply `content-visibility: auto` when limited
+  mode is enabled.
+
+  Breaking change in `@atlaskit/editor-common`: the
+  `@atlaskit/editor-common/utils/content-visibility` entry point is removed, along with
+  `applyContentVisibility`, `getContentVisibilityStyle`, `formatIntrinsicSize`,
+  `estimateTableIntrinsicHeight`, `estimateExpandIntrinsicHeight`,
+  `estimateMediaSingleIntrinsicSize` and the `IntrinsicSize` type. They only had an effect while the
+  experiment was on. If you import any of them, copy the implementation into your package.
+
+  `@atlaskit/editor-plugin-expand` and `@atlaskit/editor-plugin-media` no longer depend on
+  `@atlaskit/editor-plugin-limited-mode`, and `LimitedModePlugin` is removed from their optional
+  plugin dependencies.
+
+- Updated dependencies
+
+## 47.0.6
+
+### Patch Changes
+
+- Updated dependencies
+
+## 47.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 47.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 47.0.3
+
+### Patch Changes
+
+- [`f5affe005d912`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5affe005d912) -
+  Remove redundant Emotion JSX helpers in files that use React for JSX.
+- Updated dependencies
+
 ## 47.0.2
 
 ### Patch Changes

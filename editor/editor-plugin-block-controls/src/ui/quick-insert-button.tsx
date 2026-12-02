@@ -29,7 +29,6 @@ import { Box } from '@atlaskit/primitives/box';
 import { Pressable } from '@atlaskit/primitives/pressable';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { xcss } from '@atlaskit/primitives/xcss/xcss';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -214,11 +213,12 @@ export const TypeAheadControl = ({
 	rootNodeType,
 	anchorRectCache,
 }: Props): jsx.JSX.Element => {
-	const { macroInteractionUpdates } = useSharedPluginStateWithSelector(
+	const { macroInteractionUpdates, nativeTabs } = useSharedPluginStateWithSelector(
 		api,
-		['featureFlags'],
+		['featureFlags', 'blockControls'],
 		(states) => ({
 			macroInteractionUpdates: states.featureFlagsState?.macroInteractionUpdates,
+			nativeTabs: states.blockControlsState?.nativeTabs ?? false,
 		}),
 	);
 
@@ -245,8 +245,7 @@ export const TypeAheadControl = ({
 		const isExtension =
 			rootNodeType === 'extension' ||
 			rootNodeType === 'bodiedExtension' ||
-			(rootNodeType === 'multiBodiedExtension' &&
-				expValEquals('confluence_native_tabs_experiment', 'isEnabled', true));
+			(rootNodeType === 'multiBodiedExtension' && nativeTabs);
 		const isBlockCard = rootNodeType === 'blockCard';
 		const isEmbedCard = rootNodeType === 'embedCard';
 
@@ -267,7 +266,7 @@ export const TypeAheadControl = ({
 		}
 
 		const isEdgeCase = (hasResizer || isExtension || isEmbedCard || isBlockCard) && innerContainer;
-		const isSticky = shouldBeSticky(rootNodeType);
+		const isSticky = shouldBeSticky(rootNodeType, nativeTabs);
 		const anchorStart = getQuickInsertAnchorReference({
 			edge: 'start',
 			safeAnchorName,

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/renderer",
-	"version": "159.1.0",
+	"version": "160.0.1",
 	"description": "Renderer component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"

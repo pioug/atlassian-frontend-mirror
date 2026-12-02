@@ -1,5 +1,11 @@
 # @atlaskit/panel
 
+## 2.18.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.18.0
 
 ### Minor Changes

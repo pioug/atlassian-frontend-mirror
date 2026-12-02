@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
-import { jsx } from '@emotion/react';
 
 import { Content } from '@atlaskit/page-layout/content';
 import { LeftSidebar } from '@atlaskit/page-layout/left-sidebar';

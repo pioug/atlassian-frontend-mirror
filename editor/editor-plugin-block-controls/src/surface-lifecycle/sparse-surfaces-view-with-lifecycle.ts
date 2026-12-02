@@ -8,6 +8,7 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, PluginKey } from '@atlaskit/editor-prosemirror/state';
 import type { DecorationSet, EditorView } from '@atlaskit/editor-prosemirror/view';
 import { resolveSurface } from '@atlaskit/editor-ui-control-model/surface-renderer';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type {
 	ActiveNode,
@@ -42,8 +43,12 @@ import {
 
 type Api = ExtractInjectionAPI<BlockControlsPlugin> | undefined;
 
-type SparseSurfacesPluginView = {
+export type SparseSurfacesPluginView = {
 	destroy: () => void;
+	/** Holds reconciles while a pointer press is down so its selection reaches the editor first. */
+	markPointerPress: () => void;
+	/** Ends the hold shortly after the press is released. */
+	markPointerRelease: () => void;
 	update: (view: EditorView, previousState: EditorState) => void;
 };
 
@@ -239,6 +244,13 @@ const subscribeToInvalidation = (api: Api, invalidate: () => void): (() => void)
 	return () => unsubscribers.forEach((unsubscribe) => unsubscribe?.());
 };
 
+// ProseMirror applies a click's selection on mouseup, so a reconcile waits for the release. The cap
+// ends the wait when the release never reaches the editor, e.g. the pointer moved off it.
+const POINTER_PRESS_MAX_FRAMES = 30;
+// Frames a reconcile still waits after the release. ProseMirror reads the click's selection from the
+// DOM after mouseup, through `selectionchange`, which can take a few frames.
+const POINTER_RELEASE_FRAMES = 3;
+
 /**
  * Sparse surfaces plugin view for the CLS fix. Each animation frame reconciles which blocks have
  * surfaces, commits their anchor decorations, and publishes the surfaces React renders through
@@ -263,6 +275,10 @@ export const createSparseSurfacesViewWithLifecycle = ({
 	let visiblePositions: SurfaceViewportPositions = [];
 	let registryChanged = true;
 	let surfaceStateChanged = false;
+	// Frames left to wait for a pointer press. Redrawing before ProseMirror applies the press's
+	// selection writes the previous selection back to the DOM, which drops the click. The wait ends
+	// when the selection changes, shortly after the release, or at the cap.
+	let pointerPressFrames = 0;
 
 	const updateAvailableAnchors = () => {
 		const sparse = pluginKey.getState(view.state);
@@ -273,6 +289,11 @@ export const createSparseSurfacesViewWithLifecycle = ({
 
 	const reconcile = () => {
 		frame = undefined;
+		if (pointerPressFrames > 0) {
+			pointerPressFrames--;
+			schedule();
+			return;
+		}
 		const previous = pluginKey.getState(view.state);
 		if (!previous || api?.limitedMode?.sharedState.currentState()?.enabled) {
 			return;
@@ -351,7 +372,19 @@ export const createSparseSurfacesViewWithLifecycle = ({
 	const unbindGutterHover = bindSparseGutterHover({ api, view });
 
 	return {
+		markPointerPress(): void {
+			if (isExperimentEnabled('platform_editor_block_controls_registry_fixes')) {
+				pointerPressFrames = POINTER_PRESS_MAX_FRAMES;
+				schedule();
+			}
+		},
+		markPointerRelease(): void {
+			pointerPressFrames = Math.min(pointerPressFrames, POINTER_RELEASE_FRAMES);
+		},
 		update(currentView: EditorView, previousState: EditorState): void {
+			if (pointerPressFrames > 0 && !previousState.selection.eq(currentView.state.selection)) {
+				pointerPressFrames = 0;
+			}
 			updateAvailableAnchors();
 			observer.update();
 			const controls = blockControlsKey.getState(currentView.state);

@@ -352,6 +352,7 @@ export function confluenceFullPageBasePreset(
 			{
 				onBlockHandleClick: pluginOptions.blockControls?.onBlockHandleClick,
 				rightSideControlsEnabled: expValEqualsNoExposure('cc-maui-experiment', 'isEnabled', true),
+				nativeTabs: true,
 			},
 		])
 		.add(highlightPlugin)

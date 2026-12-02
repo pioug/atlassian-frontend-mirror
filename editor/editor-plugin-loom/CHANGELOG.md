@@ -1,5 +1,31 @@
 # @atlaskit/editor-plugin-loom
 
+## 38.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.0
+
+### Minor Changes
+
+- [`970047364bc3b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/970047364bc3b) -
+  Add optional recording continuation context for the twc_growth_loom_conf_pinned_toolbar
+  experiment.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.1
+
+### Patch Changes
+
+- [`f5affe005d912`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5affe005d912) -
+  Remove redundant Emotion JSX helpers in files that use React for JSX.
+- Updated dependencies
+
 ## 37.0.0
 
 ### Patch Changes

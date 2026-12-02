@@ -8,7 +8,7 @@ test.describe('Modal - SSR startup parity', () => {
 			'design-system',
 			'modal-dialog',
 			'ssr-initial-open',
-			{ 'react-18-mode': 'modern' },
+			{ 'react-18-mode': 'modern', featureFlag: 'platform-dst-top-layer=false' },
 		);
 
 		await expect(page.getByTestId('ssr-initial-open-modal')).toBeVisible();

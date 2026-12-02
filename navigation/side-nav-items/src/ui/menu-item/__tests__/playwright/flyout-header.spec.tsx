@@ -113,7 +113,7 @@ async function setupComponent(
 	await page.visitExample<
 		typeof import('../../../../../examples/flyout-menu-item-lazy-loaded-content-focus.tsx')
 	>('navigation', 'side-nav-items', 'flyout-menu-item-lazy-loaded-content-focus', {
-		...(topLayer ? { featureFlag: 'platform-dst-top-layer' } : {}),
+		featureFlag: topLayer ? 'platform-dst-top-layer' : 'platform-dst-top-layer=false',
 		showSearchWhileLoading: String(showSearchWhileLoading),
 	});
 

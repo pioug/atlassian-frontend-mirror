@@ -6,7 +6,6 @@ import {
 } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
 export const ACTIVE_DRAG_HANDLE_ATTR = 'data-active-drag-handle';
@@ -28,11 +27,9 @@ export const DRAG_HANDLE_MAX_GAP = 12;
 export const DRAG_HANDLE_SYNCED_BLOCK_GAP = 2.5;
 export const DRAG_HANDLE_MAX_WIDTH_PLUS_GAP: number = DRAG_HANDLE_WIDTH + DRAG_HANDLE_MAX_GAP;
 
-// Non-resizable/default-sized nodes get the same gap as resizable/breakout nodes
-// (DRAG_HANDLE_MAX_GAP) once the registry-backed surfaces are on; kept at the legacy value
-// otherwise to avoid an unrelated visual change for consumers still on the old decoration path.
 const getDragHandleDefaultGap = (): number =>
-	isExperimentEnabled('platform_editor_block_control_migration')
+	isExperimentEnabled('platform_editor_block_control_migration') &&
+	!isExperimentEnabled('platform_editor_block_controls_registry_fixes')
 		? MIGRATED_DRAG_HANDLE_DEFAULT_GAP
 		: LEGACY_DRAG_HANDLE_DEFAULT_GAP;
 
@@ -133,12 +130,13 @@ export const rootElementGap = (nodeType: string): number => {
 
 export const getNestedNodeLeftPaddingMargin = (
 	nodeType?: string,
+	nativeTabs: boolean = false,
 ): '24px' | '8px' | '16px' | '20px' | '28px' | '40px' => {
 	switch (nodeType) {
 		case 'bodiedExtension':
 			return '28px';
 		case 'multiBodiedExtension':
-			if (expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)) {
+			if (nativeTabs) {
 				return '28px';
 			}
 			return `${DRAG_HANDLE_WIDTH + DRAG_HANDLE_NARROW_GAP}px`;

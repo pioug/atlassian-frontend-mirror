@@ -22,7 +22,6 @@ import type { FocusPlugin } from '@atlaskit/editor-plugin-focus/focusPluginType'
 import type { GridPlugin } from '@atlaskit/editor-plugin-grid/gridPluginType';
 import type { GuidelinePlugin } from '@atlaskit/editor-plugin-guideline/guidelinePluginType';
 import type { InteractionPlugin } from '@atlaskit/editor-plugin-interaction/interaction-plugin-type';
-import type { LimitedModePlugin } from '@atlaskit/editor-plugin-limited-mode/limited-mode-plugin-type';
 import type { MediaEditingPlugin } from '@atlaskit/editor-plugin-media-editing/media-editing-plugin-type';
 import type { SelectionPlugin } from '@atlaskit/editor-plugin-selection/selection-plugin-type';
 import type { ToolbarPlugin } from '@atlaskit/editor-plugin-toolbar/toolbar-plugin-type';
@@ -57,7 +56,6 @@ export type MediaPluginDependencies = [
 	OptionalPlugin<InteractionPlugin>,
 	OptionalPlugin<ToolbarPlugin>,
 	OptionalPlugin<MediaEditingPlugin>,
-	OptionalPlugin<LimitedModePlugin>,
 ];
 
 export type MediaNextEditorPluginType = NextEditorPlugin<

@@ -1,5 +1,19 @@
 # @atlaskit/help
 
+## 12.2.12
+
+### Patch Changes
+
+- [`ac0e4dbd7ee69`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ac0e4dbd7ee69) -
+  Give the help article feedback button group an accessible name for all consumers.
+- Updated dependencies
+
+## 12.2.11
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 12.2.10
 
 ### Patch Changes

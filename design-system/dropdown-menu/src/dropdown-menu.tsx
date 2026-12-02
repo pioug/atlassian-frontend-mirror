@@ -19,6 +19,7 @@ import DropdownMenuTopLayer from './dropdown-menu-top-layer';
 import FocusManager from './internal/components/focus-manager';
 import MenuWrapper from './internal/components/menu-wrapper';
 import { DropdownTriggerContext } from './internal/context/dropdown-trigger-context';
+import { DropdownTriggerRefContext } from './internal/context/dropdown-trigger-ref-context';
 import SelectionStore from './internal/context/selection-store';
 import useRegisterItemWithFocusManager from './internal/hooks/use-register-item-with-focus-manager';
 import useGeneratedId, { PREFIX } from './internal/utils/use-generated-id';
@@ -320,17 +321,19 @@ function DropdownMenuLegacy<T extends HTMLElement = any>({
 					if (typeof trigger === 'function') {
 						return (
 							<DropdownTriggerContext.Provider value={true}>
-								{trigger({
-									'aria-controls': ariaControls,
-									'aria-expanded': ariaExpanded,
-									'aria-haspopup': ariaHasPopup,
-									...rest,
-									...bindFocus,
-									triggerRef: mergeRefs([ref, triggerRef, itemRef]),
-									isSelected: isLocalOpen,
-									onClick: handleTriggerClicked,
-									testId: testId && `${testId}--trigger`,
-								})}
+								<DropdownTriggerRefContext.Provider value={triggerRef}>
+									{trigger({
+										'aria-controls': ariaControls,
+										'aria-expanded': ariaExpanded,
+										'aria-haspopup': ariaHasPopup,
+										...rest,
+										...bindFocus,
+										triggerRef: mergeRefs([ref, triggerRef, itemRef]),
+										isSelected: isLocalOpen,
+										onClick: handleTriggerClicked,
+										testId: testId && `${testId}--trigger`,
+									})}
+								</DropdownTriggerRefContext.Provider>
 							</DropdownTriggerContext.Provider>
 						);
 					}

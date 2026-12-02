@@ -1,5 +1,74 @@
 # @atlaskit/editor-statsig-tmp
 
+## 291.0.0
+
+### Major Changes
+
+- [`581fe847248bc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/581fe847248bc) -
+  Read `platform_editor_agent_be_streaming` through `@atlaskit/platform-feature-experiments` and
+  remove it from the legacy Editor registry. Preserve Statsig assignment and the Editor styling read
+  that suppresses exposure events.
+
+## 290.0.0
+
+### Major Changes
+
+- [`dbf1c07f39609`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dbf1c07f39609) -
+  Remove the archived experimental placeholder prompt and preserve the existing prompt list and
+  analytics experience names.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 289.0.0
+
+### Major Changes
+
+- [`833cfb995ec4d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/833cfb995ec4d) -
+  Remove the `cc_page_experiences_editor_image_generation` experiment and retain its enabled
+  behavior for editor image generation, media picker labels, and prefilled Remix prompts. Existing
+  AI eligibility, Remix visibility, and M0 exclusion checks remain in place.
+
+  The experiment is no longer part of the tmp-editor-statsig configuration. Consumers should remove
+  reads and overrides for this experiment and use its previously enabled behavior.
+
+- [`d9d200b26cff3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d9d200b26cff3) -
+  Read `platform_editor_per_plugin_error_boundary` through `@atlaskit/platform-feature-experiments`
+  and remove the old registry entry. Keep its Statsig assignment.
+- [`4c633ef49c147`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c633ef49c147) -
+  Remove the unused `cc_cwr_prompt_strength_indicator` entry from the legacy Editor experiment
+  registry. Confluence continues to read it through its own experiment API.
+
+## 288.0.0
+
+### Major Changes
+
+- [`3798447b92654`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3798447b92654) -
+  Read `confluence_fe_create_page_suggestion` through `@atlaskit/platform-feature-experiments` and
+  remove the old registry entry. Keep its Statsig assignment.
+- [`da4f2772ffa46`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da4f2772ffa46) -
+  Remove the unused `revert_remix_ephemeral_iframe_sizing_fix` rollback config. Remix previews
+  continue to handle resize requests when the caller enables them. Consumers must stop requesting
+  this config key.
+
+## 287.0.0
+
+### Major Changes
+
+- [`3d36ccbd2b1b1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d36ccbd2b1b1) -
+  Read `cwr_blank_object_experiment` through `@atlaskit/platform-feature-experiments` in the
+  placeholder plugin and remove the key from the legacy Editor registry. The read still uses the
+  Statsig experiment assignment.
+- [`92feef012c968`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92feef012c968) -
+  Remove the retired `confluence_native_tabs_experiment` registration. Existing typed experiment
+  reads and test overrides for this key are no longer valid after upgrading.
+
+  Remove those reads and overrides. Confluence editor hosts should preserve the launched behavior by
+  configuring `nativeTabs: true` on block-controls and selection plugins, and Confluence renderer
+  hosts should set `allowMultiBodiedExtensionHandlers: true`. Untargeted hosts should retain the
+  default false capabilities. The separate `confluence_native_tabs_m2` experiment is unchanged.
+
 ## 286.0.1
 
 ### Patch Changes

@@ -14,12 +14,9 @@ async function visit({ page, isTopLayer }: { page: Page; isTopLayer: boolean }) 
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.visitExample<
 		typeof import('../../../../../examples/99-testing-item-focus-return.tsx')
-	>(
-		'design-system',
-		'dropdown-menu',
-		'testing-item-focus-return',
-		isTopLayer ? { featureFlag } : {},
-	);
+	>('design-system', 'dropdown-menu', 'testing-item-focus-return', {
+		featureFlag: isTopLayer ? featureFlag : `${featureFlag}=false`,
+	});
 }
 
 /**

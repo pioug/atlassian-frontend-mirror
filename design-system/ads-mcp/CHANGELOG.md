@@ -1,5 +1,21 @@
 # @atlaskit/ads-mcp
 
+## 2.1.8
+
+### Patch Changes
+
+- [`6260b78091427`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6260b78091427) -
+  Regenerates the component catalogs to include the Platform Labs `@atlassian/list` (List, ListItem
+  and ListItemSkeleton).
+- Updated dependencies
+
+## 2.1.7
+
+### Patch Changes
+
+- [`eda76df36ea7e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/eda76df36ea7e) -
+  Refresh generated structured-content catalogs from AFM master.
+
 ## 2.1.6
 
 ### Patch Changes

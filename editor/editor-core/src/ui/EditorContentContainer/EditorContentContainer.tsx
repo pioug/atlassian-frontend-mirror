@@ -8538,7 +8538,7 @@ const editorContentStyles = cssMapScoped({
 			},
 		},
 	},
-	// Styles for VanillaUnsupportedBlockNodeView — gated behind platform_editor_vanilla_node_views_phase1.
+	// Styles for VanillaUnsupportedBlockNodeView.
 	// The `unsupported-*-vanilla-*` class names are produced by `VanillaUnsupportedCssClassName` in
 	// editor-plugin-unsupported-content/src/nodeviews/unsupported-block-node-view.ts. They are hardcoded
 	// here because cssMap keys must be statically defined — keep both in sync when renaming.
@@ -8763,8 +8763,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.smartCardDiffStyles,
 				editorContentStyles.showDiffDeletedNodeStyles,
 				editorContentStyles.mediaStyles,
-				isExperimentEnabled('platform_editor_vanilla_node_views_phase1') &&
-					editorContentStyles.vanillaCaptionStyles,
+				editorContentStyles.vanillaCaptionStyles,
 				contentMode === 'compact' && editorContentStyles.mediaCaptionStyles,
 				editorContentStyles.firstWrappedMediaStyles,
 				editorContentStyles.telepointerStyle,
@@ -8773,8 +8772,8 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				colorMode === 'dark' && editorContentStyles.telepointerColorAndCommonStyleDarkMode,
 				// Agent-edit shimmer styles only apply when the experiment is on; no-exposure because this
 				// render path is hot and the real exposure is logged where an agent edit actually lands.
-				expValEqualsNoExposure('platform_editor_agent_be_streaming', 'isEnabled', true) &&
-					editorContentStyles.agentShimmerStyles,
+				UNSAFE_expValNoExposure('platform_editor_agent_be_streaming', 'isEnabled', false) ===
+					true && editorContentStyles.agentShimmerStyles,
 				editorContentStyles.gapCursorStyles,
 				editorContentStyles.gapCursorStylesVisibilityFix,
 				editorContentStyles.panelStyles,
@@ -8847,8 +8846,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.vanillaTooltipDefaultStyles,
 				isExperimentEnabled('platform_editor_attributed_version_history') &&
 					editorContentStyles.contributorTagStyles,
-				isExperimentEnabled('platform_editor_vanilla_node_views_phase1') &&
-					editorContentStyles.vanillaUnsupportedStyles,
+				editorContentStyles.vanillaUnsupportedStyles,
 				editorContentStyles.resizerStyles,
 				expValEqualsNoExposure('cc-maui-experiment', 'isEnabled', true) &&
 					editorContentStyles.resizerBottomHandleStyles,

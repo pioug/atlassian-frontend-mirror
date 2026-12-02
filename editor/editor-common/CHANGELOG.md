@@ -1,5 +1,102 @@
 # @atlaskit/editor-common
 
+## 140.1.0
+
+### Minor Changes
+
+- [`9d4572741a32d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9d4572741a32d) -
+  Render the table floating toolbar on the composable toolbar when the
+  platform_editor_table_element_toolbar experiment is on and the toolbar and uiControlRegistry
+  plugins are present. The table registers a `{ type: 'toolbar', key: 'table' }` surface in
+  uiControlRegistry. Add ACTION_SUBJECT_ID.TABLE_TOOLBAR and the ViewTableToolbarEventAEP viewed
+  event.
+
+### Patch Changes
+
+- [`c08ee605f4c5f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c08ee605f4c5f) -
+  [ux] Live docs: size the parked server whiteboard iframe from the embed's ADF instead of 0x0, so
+  the board doesn't load off-centre
+- Updated dependencies
+
+## 140.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 140.0.1
+
+### Patch Changes
+
+- [`f894f827af8a7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f894f827af8a7) -
+  Keep Smart Link embed height stable during editor hydration under
+  `platform_editor_embed_hydration_cls_fix`.
+- Updated dependencies
+
+## 140.0.0
+
+### Major Changes
+
+- [`3d7144cd6206e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d7144cd6206e) -
+  Clean up the `cc_editor_limited_mode_perf_improvements` experiment, which shipped the control
+  variant. Tables, expands and media singles no longer apply `content-visibility: auto` when limited
+  mode is enabled.
+
+  Breaking change in `@atlaskit/editor-common`: the
+  `@atlaskit/editor-common/utils/content-visibility` entry point is removed, along with
+  `applyContentVisibility`, `getContentVisibilityStyle`, `formatIntrinsicSize`,
+  `estimateTableIntrinsicHeight`, `estimateExpandIntrinsicHeight`,
+  `estimateMediaSingleIntrinsicSize` and the `IntrinsicSize` type. They only had an effect while the
+  experiment was on. If you import any of them, copy the implementation into your package.
+
+  `@atlaskit/editor-plugin-expand` and `@atlaskit/editor-plugin-media` no longer depend on
+  `@atlaskit/editor-plugin-limited-mode`, and `LimitedModePlugin` is removed from their optional
+  plugin dependencies.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 139.2.2
+
+### Patch Changes
+
+- [`bc30a3080998c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bc30a3080998c) -
+  Remove the `platform_editor_mention_avatar_observability` feature gate. Mention avatar failure
+  observability is now always enabled.
+- Updated dependencies
+
+## 139.2.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 139.2.0
+
+### Minor Changes
+
+- [`92feef012c968`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92feef012c968) -
+  Replace retired Native Tabs experiment with per-editor and renderer capabilities, preserving
+  Confluence behavior and legacy host contracts. Configure `blockControls.nativeTabs` and
+  `selection.nativeTabs` for a Confluence preset; the universal preset exposes the same setting via
+  `initialPluginConfiguration.blockControlsPlugin.nativeTabs` when block controls are enabled. In
+  the universal preset, that block-controls setting also controls selection; absent or disabled
+  block controls keeps both on legacy behavior. The renderer host opts in with
+  `allowMultiBodiedExtensionHandlers`. Other hosts retain false defaults.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 139.1.1
+
+### Patch Changes
+
+- [`f5affe005d912`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5affe005d912) -
+  Remove redundant Emotion JSX helpers in files that use React for JSX.
+- Updated dependencies
+
 ## 139.1.0
 
 ### Minor Changes

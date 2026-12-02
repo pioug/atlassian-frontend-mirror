@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { useState } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import React, { useState } from 'react';
 
 import { AtlassianNavigation } from '@atlaskit/atlassian-navigation/atlassian-navigation';
 import { Create } from '@atlaskit/atlassian-navigation/create';
@@ -32,7 +25,7 @@ import { SideNavigation } from '@atlaskit/side-navigation/side-navigation';
 
 import { SlotLabel, SlotWrapper } from '../common';
 
-export default function ProductLayout(): jsx.JSX.Element {
+export default function ProductLayout(): React.JSX.Element {
 	return (
 		<PageLayout>
 			<TopNavigation
@@ -107,7 +100,7 @@ const SideNavigationContent = () => {
  * Components for composing top and side navigation
  */
 
-export const DefaultCreate = (): jsx.JSX.Element => (
+export const DefaultCreate = (): React.JSX.Element => (
 	<Create buttonTooltip="Create" iconButtonTooltip="Create" onClick={noop} text="Create" />
 );
 
@@ -115,7 +108,7 @@ const ProductHomeExample = () => (
 	<ProductHome onClick={console.log} icon={ConfluenceIcon} logo={ConfluenceLogo} siteTitle="App" />
 );
 
-export const HelpPopup = (): jsx.JSX.Element => {
+export const HelpPopup = (): React.JSX.Element => {
 	const [isOpen, setIsOpen] = useState(false);
 
 	const onClick = () => {

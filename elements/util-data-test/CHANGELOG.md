@@ -1,5 +1,11 @@
 # @atlaskit/util-data-test
 
+## 19.1.38
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 19.1.37
 
 ### Patch Changes

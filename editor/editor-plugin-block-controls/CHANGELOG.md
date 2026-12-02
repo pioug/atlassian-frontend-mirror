@@ -1,5 +1,60 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 37.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.1
+
+### Patch Changes
+
+- [`f9a4110211d91`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f9a4110211d91) -
+  Fix drag handle and Quick Insert spacing, focused-handle keyboard shortcuts, layout column hover,
+  extension hover and placement, and block menu focus on the registry-backed block controls, behind
+  `platform_editor_block_controls_registry_fixes`.
+- Updated dependencies
+
+## 37.0.0
+
+### Patch Changes
+
+- [`6bf068b7642df`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6bf068b7642df) -
+  Fix drag handle and Quick Insert spacing, focused-handle keyboard shortcuts, layout column hover,
+  extension hover and placement, and block menu focus on the registry-backed block controls, behind
+  `platform_editor_block_controls_registry_fixes`.
+- Updated dependencies
+
+## 36.1.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.1.0
+
+### Minor Changes
+
+- [`92feef012c968`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92feef012c968) -
+  Replace retired Native Tabs experiment with per-editor and renderer capabilities, preserving
+  Confluence behavior and legacy host contracts. Configure `blockControls.nativeTabs` and
+  `selection.nativeTabs` for a Confluence preset; the universal preset exposes the same setting via
+  `initialPluginConfiguration.blockControlsPlugin.nativeTabs` when block controls are enabled. In
+  the universal preset, that block-controls setting also controls selection; absent or disabled
+  block controls keeps both on legacy behavior. The renderer host opts in with
+  `allowMultiBodiedExtensionHandlers`. Other hosts retain false defaults.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 36.0.2
 
 ### Patch Changes

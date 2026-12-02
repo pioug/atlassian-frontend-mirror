@@ -70,6 +70,7 @@ test.describe('<Popper>', () => {
 			'design-system',
 			'popper',
 			example,
+			{ featureFlag: `${featureFlag}=false` },
 		);
 
 		await expect(page.getByTestId('popper')).toBeVisible();

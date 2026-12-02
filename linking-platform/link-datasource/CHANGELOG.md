@@ -1,5 +1,24 @@
 # @atlaskit/link-datasource
 
+## 7.19.2
+
+### Patch Changes
+
+- [`945877629c1bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/945877629c1bf) -
+  Remove the `lp_enable_datasource-table-view_height_override` gate. Datasource tables honor the
+  supplied scroll height and default to 590 px when it is omitted. PDF exports retain an
+  unconstrained height.
+- Updated dependencies
+
+## 7.19.1
+
+### Patch Changes
+
+- [`8972b5edc5357`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8972b5edc5357) -
+  Sort Jira custom field columns using cf[N] in the generated ORDER BY (behind feature gate
+  platform_sllv_custom_field_sort), fixing incorrect ordering for Paragraph custom fields.
+- Updated dependencies
+
 ## 7.19.0
 
 ### Minor Changes

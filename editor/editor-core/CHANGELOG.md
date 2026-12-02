@@ -1,5 +1,71 @@
 # @atlaskit/editor-core
 
+## 248.0.3
+
+### Patch Changes
+
+- [`56019998d449b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56019998d449b) -
+  Clean up `platform_editor_vanilla_node_views_phase1` experiment: caption, unsupported content and
+  layout section now always use the vanilla ProseMirror node views, and the React-based caption and
+  layout section node views have been removed.
+- Updated dependencies
+
+## 248.0.2
+
+### Patch Changes
+
+- [`581fe847248bc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/581fe847248bc) -
+  Read `platform_editor_agent_be_streaming` through `@atlaskit/platform-feature-experiments` and
+  remove it from the legacy Editor registry. Preserve Statsig assignment and the Editor styling read
+  that suppresses exposure events.
+- Updated dependencies
+
+## 248.0.1
+
+### Patch Changes
+
+- [`7b33d184e4750`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7b33d184e4750) -
+  Remove the obsolete Editor comments border-radius feature gate declaration.
+- Updated dependencies
+
+## 248.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 247.2.2
+
+### Patch Changes
+
+- [`d9d200b26cff3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d9d200b26cff3) -
+  Read `platform_editor_per_plugin_error_boundary` through `@atlaskit/platform-feature-experiments`
+  and remove the old registry entry. Keep its Statsig assignment.
+- Updated dependencies
+
+## 247.2.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 247.2.0
+
+### Minor Changes
+
+- [`92feef012c968`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92feef012c968) -
+  Replace retired Native Tabs experiment with per-editor and renderer capabilities, preserving
+  Confluence behavior and legacy host contracts. Configure `blockControls.nativeTabs` and
+  `selection.nativeTabs` for a Confluence preset; the universal preset exposes the same setting via
+  `initialPluginConfiguration.blockControlsPlugin.nativeTabs` when block controls are enabled. In
+  the universal preset, that block-controls setting also controls selection; absent or disabled
+  block controls keeps both on legacy behavior. The renderer host opts in with
+  `allowMultiBodiedExtensionHandlers`. Other hosts retain false defaults.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 247.1.1
 
 ### Patch Changes

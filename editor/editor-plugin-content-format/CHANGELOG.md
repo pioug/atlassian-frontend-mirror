@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-content-format
 
+## 30.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 29.0.0
 
 ### Patch Changes

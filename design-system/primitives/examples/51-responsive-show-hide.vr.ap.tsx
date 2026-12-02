@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { Fragment } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import React, { Fragment } from 'react';
 
 import { Box } from '@atlaskit/primitives/compiled/box';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
@@ -15,7 +8,7 @@ import { Hide } from '@atlaskit/primitives/responsive/hide';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
 import { Show } from '@atlaskit/primitives/responsive/show';
 
-export default (): jsx.JSX.Element => {
+export default (): React.JSX.Element => {
 	return (
 		<Box>
 			<h4>

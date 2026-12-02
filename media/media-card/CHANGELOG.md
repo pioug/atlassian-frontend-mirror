@@ -1,5 +1,42 @@
 # @atlaskit/media-card
 
+## 82.4.26
+
+### Patch Changes
+
+- Updated dependencies
+
+## 82.4.25
+
+### Patch Changes
+
+- Updated dependencies
+
+## 82.4.24
+
+### Patch Changes
+
+- Updated dependencies
+
+## 82.4.23
+
+### Patch Changes
+
+- Updated dependencies
+
+## 82.4.22
+
+### Patch Changes
+
+- Updated dependencies
+
+## 82.4.21
+
+### Patch Changes
+
+- [`f5affe005d912`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5affe005d912) -
+  Remove redundant Emotion JSX helpers in files that use React for JSX.
+
 ## 82.4.20
 
 ### Patch Changes

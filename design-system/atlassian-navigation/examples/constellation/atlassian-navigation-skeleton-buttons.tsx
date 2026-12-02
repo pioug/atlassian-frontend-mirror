@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React, { Fragment } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
-import { jsx } from '@emotion/react';
 
 import { AtlassianNavigation } from '@atlaskit/atlassian-navigation/atlassian-navigation';
 import { ProductHome } from '@atlaskit/atlassian-navigation/product-home';

@@ -1,5 +1,35 @@
 # @atlaskit/smart-card
 
+## 46.24.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.24.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.24.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.24.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.24.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 46.24.0
 
 ### Minor Changes

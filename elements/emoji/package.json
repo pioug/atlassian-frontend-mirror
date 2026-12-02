@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/emoji",
-	"version": "73.11.2",
+	"version": "73.11.7",
 	"description": "Fabric emoji React components",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -162,9 +162,6 @@
 			"referenceOnly": true
 		},
 		"nike_r19_render_unmount": {
-			"type": "boolean"
-		},
-		"platform_emoji_skin_tone_blur_fix": {
 			"type": "boolean"
 		},
 		"use-elements-stargate-emoji-path": {

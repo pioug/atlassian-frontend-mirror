@@ -29,7 +29,10 @@ async function measureModal({
 		'design-system',
 		'modal-dialog',
 		'testing-custom-sizes',
-		gate === 'on' ? { featureFlag, 'react-18-mode': 'modern' } : { 'react-18-mode': 'modern' },
+		{
+			featureFlag: gate === 'on' ? featureFlag : `${featureFlag}=false`,
+			'react-18-mode': 'modern',
+		},
 	);
 	await page.getByTestId(`${caseId}-trigger`).click();
 	const modal = page.getByTestId('modal');

@@ -50,15 +50,20 @@ for (const active of [false, true]) {
 			await expect(page.locator('.sentinel-left')).toHaveCount(active ? 0 : 1);
 		});
 
+		test('resizes with the viewport', async ({ renderer }) => {
+			await renderer.waitForRendererStable();
+			const table = renderer.page.locator('[data-vc="table-node-wrapper"] > table');
+			const before = (await table.boundingBox())!.width;
+			await renderer.page.setViewportSize({ width: 320, height: 600 });
+			await expect.poll(async () => (await table.boundingBox())!.width).toBeLessThan(before);
+		});
+
 		if (active) {
-			test('keeps authored width and supports keyboard scrolling on narrow screens', async ({
+			test('supports keyboard scrolling when the table is wider than the screen', async ({
 				renderer,
 			}) => {
 				await renderer.waitForRendererStable();
-				const table = renderer.page.locator('[data-vc="table-node-wrapper"] > table');
-				const before = (await table.boundingBox())!.width;
 				await renderer.page.setViewportSize({ width: 320, height: 600 });
-				await expect.poll(async () => (await table.boundingBox())!.width).toBeCloseTo(before, 0);
 				const wrapper = renderer.page.getByRole('region', { name: 'Table scroll region' });
 				await wrapper.focus();
 				await expect(wrapper).toBeFocused();
@@ -67,14 +72,6 @@ for (const active of [false, true]) {
 					.poll(() => wrapper.evaluate((element) => element.scrollLeft))
 					.toBeGreaterThan(0);
 				await expect(renderer.page.locator('.left-shadow, .right-shadow')).toHaveCount(0);
-			});
-		} else {
-			test('continues resizing to the viewport outside Performance Mode', async ({ renderer }) => {
-				await renderer.waitForRendererStable();
-				const table = renderer.page.locator('[data-vc="table-node-wrapper"] > table');
-				const before = (await table.boundingBox())!.width;
-				await renderer.page.setViewportSize({ width: 320, height: 600 });
-				await expect.poll(async () => (await table.boundingBox())!.width).toBeLessThan(before);
 			});
 		}
 	});
@@ -113,7 +110,9 @@ for (const scenario of [
 			},
 		});
 
-		test('preserves the saved width across viewport sizes', async ({ renderer }) => {
+		test('keeps the saved width when it fits and shrinks on narrow screens', async ({
+			renderer,
+		}) => {
 			await renderer.waitForRendererStable();
 			const table = renderer.page.getByRole('table');
 			await expect
@@ -122,7 +121,52 @@ for (const scenario of [
 			await renderer.page.setViewportSize({ width: 320, height: 600 });
 			await expect
 				.poll(async () => (await table.boundingBox())!.width)
-				.toBeCloseTo(scenario.width, 0);
+				.toBeLessThan(scenario.width);
+		});
+	});
+}
+
+// Tables without a saved width, and tables created on a wide page (saved as 1800px wide), fill the
+// line rather than taking a width an author chose. Neither may be drawn wider than the screen.
+for (const scenario of [
+	{ name: 'unsized table on a wide page', attrs: {} },
+	{ name: 'table created on a wide page', attrs: { width: 1800 } },
+]) {
+	test.describe(scenario.name, () => {
+		test.use({
+			adf: {
+				version: 1,
+				type: 'doc',
+				content: [
+					{
+						type: 'table',
+						attrs: scenario.attrs,
+						content: [
+							{
+								type: 'tableRow',
+								content: ['One', 'Two', 'Three'].map((text) => ({
+									type: 'tableCell',
+									attrs: {},
+									content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+								})),
+							},
+						],
+					},
+				],
+			},
+			rendererProps: {
+				appearance: 'full-width',
+				UNSTABLE_allowTableResizing: true,
+				isPerformanceModeActive: true,
+			},
+		});
+
+		test('fits the screen in Performance Mode', async ({ renderer }) => {
+			await renderer.waitForRendererStable();
+			const wrapper = renderer.page.locator('[data-vc="table-node-wrapper"]');
+			await expect
+				.poll(() => wrapper.evaluate((element) => element.scrollWidth - element.clientWidth))
+				.toBeLessThanOrEqual(1);
 		});
 	});
 }

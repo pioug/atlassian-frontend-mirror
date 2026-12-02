@@ -1,5 +1,11 @@
 # @atlaskit/react-select
 
+## 4.13.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 4.13.3
 
 ### Patch Changes

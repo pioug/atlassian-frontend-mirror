@@ -16,8 +16,8 @@ import { expect, type Page, test } from '@af/integration-testing';
  * are what make this more than a reachability test, which a popover clamped to a
  * 53px letterbox also passes.
  *
- * The flag is toggled with a bare `featureFlag` key and omitted entirely for
- * flag-off, which is the only form the examples page understands.
+ * Flag-on passes the bare `featureFlag` key. Flag-off passes `<flag>=false`,
+ * which keeps the flag off.
  */
 
 const TOP_LAYER_FLAG = 'platform-dst-top-layer';
@@ -82,7 +82,7 @@ async function openFixture({
 		'design-system',
 		'popup',
 		'testing-fit-viewport',
-		isTopLayer ? { ...params, featureFlag: TOP_LAYER_FLAG } : params,
+		{ ...params, featureFlag: isTopLayer ? TOP_LAYER_FLAG : `${TOP_LAYER_FLAG}=false` },
 	);
 
 	await page.getByTestId('fit-popup-trigger').click();

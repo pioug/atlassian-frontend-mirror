@@ -1,10 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import React from 'react';
 
 import { Banner } from '@atlaskit/page-layout/banner-slot';
 import { Content } from '@atlaskit/page-layout/content';
@@ -17,7 +11,7 @@ import { token } from '@atlaskit/tokens';
 
 import { SlotLabel, SlotWrapper } from '../common';
 
-const BasicGrid = (): jsx.JSX.Element => {
+const BasicGrid = (): React.JSX.Element => {
 	return (
 		<PageLayout>
 			{

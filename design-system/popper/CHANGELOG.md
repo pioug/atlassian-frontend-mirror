@@ -1,5 +1,12 @@
 # @atlaskit/popper
 
+## 9.4.13
+
+### Patch Changes
+
+- [`f50fe7d50d264`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f50fe7d50d264) -
+  `Manager` holds its anchor ref with `useRef`. No behaviour change.
+
 ## 9.4.12
 
 ### Patch Changes

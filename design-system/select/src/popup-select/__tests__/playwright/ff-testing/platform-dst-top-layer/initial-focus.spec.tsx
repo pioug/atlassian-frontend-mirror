@@ -3,9 +3,11 @@ import { expect, test } from '@af/integration-testing';
 /**
  * Initial-focus matrix for `PopupSelect` running on the top-layer path.
  *
- * `PopupSelect` always renders react-select inside a `role="dialog"`
- * popover, so `top-layer/useInitialFocus` moves focus to the first
- * focusable element inside the popover — the react-select search input.
+ * Focus moves to the react-select search input when the popup opens. By
+ * default the popover has no role (Tab closes it), and the `Select` takes
+ * focus itself. When Tab stays in the popup, the popover is a
+ * `role="dialog"` layer, and `top-layer/useInitialFocus` focuses its first
+ * focusable element, which is the same input.
  *
  * Each test uses its own single-PopupSelect fixture. An earlier version of
  * this spec rendered two PopupSelects (one closed, one `defaultIsOpen`) on

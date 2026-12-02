@@ -20,6 +20,7 @@ export type SurfacePlacement = {
 export type SurfaceSide = 'left' | 'right';
 
 export type SurfacePlacementOptions = {
+	nativeTabs?: boolean;
 	layout: string;
 	nodeRect: Pick<DOMRect, 'height' | 'left' | 'right' | 'top' | 'width'>;
 	nodeType: string;
@@ -61,6 +62,7 @@ export const getSurfacePlacement = ({
 	nodeTypeWithLevel,
 	parentNodeType,
 	side,
+	nativeTabs = false,
 }: SurfacePlacementOptions): SurfacePlacement => {
 	if (nodeType === 'layoutColumn') {
 		// nodeRect.left + width/2 === nodeRect.right - width/2 — side-independent.
@@ -73,7 +75,7 @@ export const getSurfacePlacement = ({
 
 	const gap = dragHandleGap(nodeType, parentNodeType);
 	const top = nodeRect.top + topPositionAdjustment(nodeTypeWithLevel, layout);
-	const height = shouldBeSticky(nodeType) ? nodeRect.height : undefined;
+	const height = shouldBeSticky(nodeType, nativeTabs) ? nodeRect.height : undefined;
 
 	if (side === 'right') {
 		return { left: nodeRect.right + gap, top, transform: '', height };
@@ -159,6 +161,7 @@ const INVALID_ANCHOR_FALLBACK_TOP = `-${INVALID_ANCHOR_OFFSCREEN_PX}px`;
 const INVALID_ANCHOR_FALLBACK_BOTTOM = `${INVALID_ANCHOR_OFFSCREEN_PX}px`;
 
 export type AnchoredSurfacePlacementOptions = {
+	nativeTabs?: boolean;
 	/** The target node's CSS anchor name, from a sparse marker or native `data-node-anchor`. */
 	anchorName: string;
 	layout?: string;
@@ -175,6 +178,7 @@ export const getAnchoredSurfacePlacement = ({
 	nodeTypeWithLevel,
 	parentNodeType,
 	side,
+	nativeTabs = false,
 }: AnchoredSurfacePlacementOptions): SurfaceWrapperPlacement => {
 	if (nodeType === 'layoutColumn') {
 		// The column's horizontal midpoint, matching the measured `nodeRect.left + width / 2` and the
@@ -191,7 +195,7 @@ export const getAnchoredSurfacePlacement = ({
 	}
 
 	const gap = dragHandleGap(nodeType, parentNodeType);
-	const isSticky = shouldBeSticky(nodeType);
+	const isSticky = shouldBeSticky(nodeType, nativeTabs);
 
 	return {
 		isSticky,

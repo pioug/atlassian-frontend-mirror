@@ -65,9 +65,18 @@ export type ViewSelectionToolbarEventAEP = UIAEP<
 	undefined
 >;
 
+export type ViewTableToolbarEventAEP = UIAEP<
+	ACTION.VIEWED,
+	ACTION_SUBJECT.TOOLBAR,
+	ACTION_SUBJECT_ID.TABLE_TOOLBAR,
+	undefined,
+	undefined
+>;
+
 export type ViewEventPayload =
 	| ViewAIRovoButtonEventAEP
 	| ViewAIHeroPromptButtonEventAEP
 	| ViewDefineButtonEventAEP
 	| ViewInlineCommentsButtonEventAEP
-	| ViewSelectionToolbarEventAEP;
+	| ViewSelectionToolbarEventAEP
+	| ViewTableToolbarEventAEP;

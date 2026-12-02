@@ -80,6 +80,11 @@ export interface RendererProps {
 	allowSelectAllTrap?: boolean;
 	allowUgcScrubber?: boolean;
 	allowWrapCodeBlock?: boolean;
+	/**
+	 * Allows multi-bodied extension handlers to override rendering; defaults to false.
+	 * When enabled, MBE macros can render bodies through extension handlers.
+	 */
+	allowMultiBodiedExtensionHandlers?: boolean;
 	analyticsEventSeverityTracking?: {
 		enabled: boolean;
 		severityDegradedThreshold: number;

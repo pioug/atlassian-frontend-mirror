@@ -838,6 +838,7 @@ const ButtonBase: React.ForwardRefExoticComponent<
 								isDisabled,
 								isSelected,
 								testId,
+								interactionName,
 							})}
 						</span>
 					)}

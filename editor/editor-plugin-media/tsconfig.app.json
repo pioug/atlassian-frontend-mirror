@@ -104,9 +104,6 @@
 			"path": "../editor-plugin-interaction/tsconfig.app.json"
 		},
 		{
-			"path": "../editor-plugin-limited-mode/tsconfig.app.json"
-		},
-		{
 			"path": "../editor-plugin-media-editing/tsconfig.app.json"
 		},
 		{

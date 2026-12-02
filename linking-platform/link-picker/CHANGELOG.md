@@ -1,5 +1,11 @@
 # @atlaskit/link-picker
 
+## 6.25.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 6.25.0
 
 ### Minor Changes

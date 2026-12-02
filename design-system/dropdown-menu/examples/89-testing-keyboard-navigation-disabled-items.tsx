@@ -3,14 +3,10 @@ import React from 'react';
 import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
 import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
-import { setBooleanFeatureFlagResolver } from '@atlaskit/platform-feature-flags/setBooleanFeatureFlagResolver';
-
-const fgs = ['select-avoid-duplicated-registered-ref'];
 
 export default (): React.JSX.Element => {
-	setBooleanFeatureFlagResolver((key) => fgs.includes(key));
 	return (
-		<DropdownMenu trigger="New behavior" testId="dropdown" shouldRenderToParent>
+		<DropdownMenu trigger="Actions" testId="dropdown" shouldRenderToParent>
 			<DropdownItemGroup>
 				<DropdownItem isDisabled>Disabled Start</DropdownItem>
 				<DropdownItem>Move</DropdownItem>

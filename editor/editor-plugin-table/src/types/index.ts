@@ -83,6 +83,8 @@ export type TableSharedStateInternal = Pick<
 	dragMenuDirection?: TableDirection;
 	dragMenuIndex?: number;
 	editorContentAreaHeight?: number;
+	/** Only set when the table element toolbar is on. The toolbar hides on blur. */
+	editorHasFocus?: boolean;
 	isDragMenuOpen?: boolean;
 	isResizing: boolean;
 	isSizeSelectorOpen?: boolean;

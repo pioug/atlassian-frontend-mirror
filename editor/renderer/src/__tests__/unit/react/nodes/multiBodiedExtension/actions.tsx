@@ -2,9 +2,13 @@ import React from 'react';
 
 import { renderHook } from '@testing-library/react';
 
-import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
-
 import { useMultiBodiedExtensionActions } from '../../../../../react/nodes/multiBodiedExtension/actions';
+import { useRendererContext } from '../../../../../renderer-context';
+
+jest.mock('../../../../../renderer-context', () => ({
+	...jest.requireActual('../../../../../renderer-context'),
+	useRendererContext: jest.fn(),
+}));
 
 describe('useMultiBodiedExtensionActions', () => {
 	const updateActiveChild = jest.fn();
@@ -12,6 +16,13 @@ describe('useMultiBodiedExtensionActions', () => {
 	const children = [<div key="child1" />, <div key="child2" />];
 	const allowBodiedOverride = true;
 	const childrenContainer = <div>Container</div>;
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+		(useRendererContext as jest.Mock).mockReturnValue({
+			allowMultiBodiedExtensionHandlers: false,
+		});
+	});
 
 	afterEach(() => {
 		jest.clearAllMocks();
@@ -35,7 +46,9 @@ describe('useMultiBodiedExtensionActions', () => {
 			});
 
 			it('should fire analytics when active child changes', () => {
-				setupEditorExperiments('test', { confluence_native_tabs_experiment: true });
+				(useRendererContext as jest.Mock).mockReturnValue({
+					allowMultiBodiedExtensionHandlers: true,
+				});
 				const { result } = renderHook(() =>
 					useMultiBodiedExtensionActions({
 						updateActiveChild,

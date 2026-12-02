@@ -30,6 +30,7 @@ import type { Rect } from '@atlaskit/editor-tables/rect';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { findCellClosestToPos, findCellRectClosestToPos } from '@atlaskit/editor-tables/utils';
 import { getSelectionRect } from '@atlaskit/editor-tables/utils/get-selection-rect';
+import { removeTable } from '@atlaskit/editor-tables/utils/remove-table';
 
 import type {
 	AlignmentOptions,
@@ -546,6 +547,17 @@ export const deleteTableWithAnalytics = (
 	withEditorAnalyticsAPI(({ selection }) =>
 		getTableDeletedAnalytics(selection, INPUT_METHOD.FLOATING_TB),
 	)(editorAnalyticsAPI)(deleteTable);
+
+/** EditorCommand variant of `deleteTableWithAnalytics`. */
+export const deleteTableEditorCommand =
+	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined | null): EditorCommand =>
+	({ tr }) => {
+		// Read the table size before the table is removed
+		const payload = getTableDeletedAnalytics(tr.selection, INPUT_METHOD.FLOATING_TB);
+		removeTable(tr);
+		editorAnalyticsAPI?.attachAnalyticsEvent(payload)(tr);
+		return tr;
+	};
 
 export const deleteTableIfSelectedWithAnalytics =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined | null) =>

@@ -1,5 +1,11 @@
 # @atlaskit/media-ui
 
+## 31.15.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 31.15.0
 
 ### Minor Changes

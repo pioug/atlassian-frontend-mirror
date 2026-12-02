@@ -222,6 +222,7 @@ export const apply = (
 	nodeDecorationRegistry: NodeDecorationFactory[],
 	rightSideControlsEnabled = false,
 	quickInsertButtonEnabled = true,
+	nativeTabs = false,
 	anchorRectCache?: AnchorRectCache,
 	resizeObserverWidth?: ResizeObserver,
 	pragmaticCleanup?: (() => void) | null,
@@ -742,6 +743,7 @@ export const apply = (
 				nodeViewPortalProviderAPI,
 				latestActiveNode,
 				anchorRectCache,
+				nativeTabs,
 			);
 
 			decorations = decorations.remove(decsToRemove);
@@ -856,6 +858,7 @@ export const createPlugin = (
 	nodeDecorationRegistry: NodeDecorationFactory[],
 	rightSideControlsEnabled = false,
 	quickInsertButtonEnabled = true,
+	nativeTabs = false,
 ): SafePlugin<PluginState> => {
 	const { formatMessage } = getIntl();
 	const isAdvancedLayoutEnabled = editorExperiment('advanced_layouts', true, { exposure: true });
@@ -917,6 +920,7 @@ export const createPlugin = (
 					nodeDecorationRegistry,
 					rightSideControlsEnabled,
 					quickInsertButtonEnabled,
+					nativeTabs,
 					anchorRectCache,
 					resizeObserverWidth,
 					pragmaticCleanup,

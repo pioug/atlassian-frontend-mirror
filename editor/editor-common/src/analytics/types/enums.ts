@@ -594,6 +594,7 @@ export enum ACTION_SUBJECT_ID {
 	UPLOAD_MEDIA = 'uploadMedia',
 	SELECTION_TOOLBAR_PREFERENCES = 'selectionToolbarPreferences',
 	SELECTION_TOOLBAR = 'selectionToolbar',
+	TABLE_TOOLBAR = 'tableToolbar',
 	EDITOR_PLUGIN_SELECTION_EXTENSION_DROPDOWN = 'editorPluginSelectionExtensionDropdown',
 	EDITOR_PLUGIN_SELECTION_EXTENSION_ITEM = 'editorPluginSelectionExtensionItem',
 	EDITOR_PLUGIN_SELECTION_EXTENSION_COMPONENT = 'editorPluginSelectionExtensionComponent',

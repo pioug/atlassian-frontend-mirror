@@ -4,7 +4,7 @@
 	"title": "Atlassian Agentic Forge A2UI catalog",
 	"description": "A dedicated Forge catalog. ResultPanel shows a completed result from a literal title and summary. MultipleChoice selects one or more options. It is not a superset of the ADS catalog.",
 	"catalogId": "com.atlassian.agentic-forge/v0_9/v1",
-	"instructions": "Send A2UI v0.9 messages, each with \"version\": \"v0.9\". Start with createSurface using this catalogId, then send updateComponents. This catalog contains ResultPanel and MultipleChoice. It is not a superset of the ADS catalog. ResultPanel is a completed result: set component to \"ResultPanel\" and provide title and summary as literal strings. summary keeps authored line breaks. Do not add actions, data-binding path objects, or child component ids to ResultPanel. MultipleChoice chooses one or more options. Set options to an array of { label, value }. Set value to a string array or a { \"path\": \"/json/pointer\" } binding; the renderer writes the selected values back to that path. style is \"select\" (default) or \"action\". Use updateDataModel to seed a bound MultipleChoice value. Do not invent other component names.",
+	"instructions": "Send A2UI v0.9 messages, each with \"version\": \"v0.9\". Start with createSurface using this catalogId, then send updateComponents. This catalog contains ResultPanel and MultipleChoice. It is not a superset of the ADS catalog. ResultPanel is a completed result: set component to \"ResultPanel\" and provide title and summary as literal strings. summary keeps authored line breaks. Do not add actions, data-binding path objects, or child component ids to ResultPanel. MultipleChoice chooses one or more options. Set options to an array of { label: string, value: string } with literal labels; label, placeholder and invalid are also literals. Set value to a string array or a { \"path\": \"/json/pointer\" } binding; the renderer writes the selected values back to that path. style is \"select\" (default) or \"action\". Use updateDataModel to seed a bound MultipleChoice value. Do not invent other component names.",
 	"components": {
 		"MultipleChoice": {
 			"allOf": [
@@ -18,16 +18,8 @@
 								"type": "object",
 								"properties": {
 									"label": {
-										"anyOf": [
-											{ "type": "string" },
-											{
-												"type": "object",
-												"properties": { "path": { "type": "string" } },
-												"required": ["path"],
-												"additionalProperties": false
-											}
-										],
-										"description": "A literal string OR a `{ path }` JSON-pointer binding into the surface data model."
+										"type": "string",
+										"description": "Visible option label. A literal string."
 									},
 									"value": {
 										"type": "string",
@@ -51,10 +43,22 @@
 							],
 							"description": "Selected values. A string array, or { \"path\": \"/pointer\" } so the selection is written back. Read that path to see what was picked."
 						},
-						"label": {
-							"$ref": "#/components/MultipleChoice/allOf/1/properties/options/items/properties/label",
-							"description": "Visible group label."
+						"accessibility": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string",
+									"description": "A short string used by assistive technologies to convey the purpose of an element."
+								},
+								"description": {
+									"type": "string",
+									"description": "Additional information provided by assistive technologies about an element."
+								}
+							},
+							"additionalProperties": false,
+							"description": "Literal attributes to enhance accessibility."
 						},
+						"label": { "type": "string", "description": "Visible group label. A literal string." },
 						"multiple": {
 							"type": "boolean",
 							"description": "Allow more than one selection. Defaults to false. Ignored when style is \"action\"."
@@ -65,8 +69,8 @@
 							"description": "\"select\" (default) is a dropdown. \"action\" is a menu. Picking an item writes value and fires onChange."
 						},
 						"placeholder": {
-							"$ref": "#/components/MultipleChoice/allOf/1/properties/options/items/properties/label",
-							"description": "A literal string OR a `{ path }` JSON-pointer binding into the surface data model."
+							"type": "string",
+							"description": "Empty-state text. A literal string."
 						},
 						"disabled": {
 							"anyOf": [
@@ -81,8 +85,8 @@
 							"description": "A literal boolean OR a `{ path }` JSON-pointer binding into the surface data model."
 						},
 						"invalid": {
-							"$ref": "#/components/MultipleChoice/allOf/1/properties/disabled",
-							"description": "A literal boolean OR a `{ path }` JSON-pointer binding into the surface data model."
+							"type": "boolean",
+							"description": "Show the invalid state. A literal boolean."
 						},
 						"filterable": {
 							"type": "boolean",
@@ -137,6 +141,21 @@
 				{
 					"properties": {
 						"component": { "const": "ResultPanel" },
+						"accessibility": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string",
+									"description": "A short string used by assistive technologies to convey the purpose of an element."
+								},
+								"description": {
+									"type": "string",
+									"description": "Additional information provided by assistive technologies about an element."
+								}
+							},
+							"additionalProperties": false,
+							"description": "Literal attributes to enhance accessibility."
+						},
 						"summary": {
 							"type": "string",
 							"minLength": 1,

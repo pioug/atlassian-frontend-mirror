@@ -1,13 +1,5 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-
-import { PureComponent, memo } from 'react';
+import React, { PureComponent, memo } from 'react';
 import type { FC, NamedExoticComponent } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
-import { jsx } from '@emotion/react';
 
 import type { EmojiAttributes } from '@atlaskit/adf-schema/emoji';
 import { getEmojiCustomFallback } from '@atlaskit/editor-common/emoji/fallback';

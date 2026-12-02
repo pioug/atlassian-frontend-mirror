@@ -10,7 +10,6 @@ import type { Step } from '@atlaskit/editor-prosemirror/transform-override';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { getCollabState } from '@atlaskit/prosemirror-collab';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { getAgentEditRequester, isStepFromAgentEdit } from './agent-edit-requester';
 import type { AgentShimmerPhase, AgentShimmerRange } from './agent-shimmer-decorations';
@@ -260,7 +259,7 @@ export const getAgentShimmerRanges = (
 	telepointerEnabled: boolean,
 	onNotShown?: (reason: AgentEditShimmerNotShownReason, agentType?: string, error?: Error) => void,
 ): AgentShimmerRange[] => {
-	if (!expValEquals('platform_editor_agent_be_streaming', 'isEnabled', true)) {
+	if (!isExperimentEnabled('platform_editor_agent_be_streaming')) {
 		return [];
 	}
 

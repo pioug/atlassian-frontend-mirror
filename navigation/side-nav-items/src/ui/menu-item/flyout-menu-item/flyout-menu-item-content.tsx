@@ -220,6 +220,12 @@ export const FlyoutMenuItemContent: React.ForwardRefExoticComponent<
 			[setIsOpen, onClose, createAnalyticsEvent],
 		);
 
+		// Popup calls onClose(event, layerLevel); the level must not reach handleClose as the close source.
+		const handlePopupClose = useCallback(
+			(event: Parameters<typeof handleClose>[0]) => handleClose(event),
+			[handleClose],
+		);
+
 		// Register handleClose in the ref to allow the FlyoutMenuItemTrigger to access it
 		useEffect(() => {
 			onCloseRef.current = handleClose;
@@ -250,7 +256,11 @@ export const FlyoutMenuItemContent: React.ForwardRefExoticComponent<
 		return (
 			<PopupContent
 				appearance="UNSAFE_modal-below-sm"
-				onClose={handleClose}
+				onClose={
+					fg('platform-dst-popup-onclose-layer-level')
+						? handlePopupClose
+						: (handleClose as React.ComponentProps<typeof PopupContent>['onClose'])
+				}
 				placement="right-start"
 				// Using a capture event listener so that we are more resilient against
 				// code that stops events. We _really_ want to close the flyout whenever

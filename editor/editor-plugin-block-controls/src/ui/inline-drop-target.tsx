@@ -11,6 +11,7 @@ import type { CSSProperties } from 'react';
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
 import { css, jsx } from '@emotion/react';
 
+import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { ReplaceStep } from '@atlaskit/editor-prosemirror/transform';
 import { akEditorBreakoutPadding } from '@atlaskit/editor-shared-styles/constants';
@@ -18,7 +19,6 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { DropIndicator } from '@atlaskit/pragmatic-drag-and-drop-react-drop-indicator/box';
 import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 import { getNodeAnchor } from '../pm-plugins/decorations-common';
@@ -93,7 +93,12 @@ const defaultNodeDimension = {
 	bottom: 'unset',
 };
 
-const getWidthOffset = (node: PMNode, width: string, position: 'left' | 'right') => {
+const getWidthOffset = (
+	node: PMNode,
+	width: string,
+	position: 'left' | 'right',
+	nativeTabs: boolean,
+) => {
 	if (
 		['mediaSingle', 'table', 'embedCard'].includes(node.type.name) ||
 		// block card (without datasource) is positioned left-aligned, hence share the same logic as align-start
@@ -114,8 +119,7 @@ const getWidthOffset = (node: PMNode, width: string, position: 'left' | 'right')
 	if (
 		node.type.name === 'bodiedExtension' ||
 		node.type.name === 'extension' ||
-		(node.type.name === 'multiBodiedExtension' &&
-			expValEquals('confluence_native_tabs_experiment', 'isEnabled', true))
+		(node.type.name === 'multiBodiedExtension' && nativeTabs)
 	) {
 		return '-12px';
 	}
@@ -135,6 +139,9 @@ export const InlineDropTarget = ({
 }): jsx.JSX.Element => {
 	const ref = useRef<HTMLDivElement | null>(null);
 	const [isDraggedOver, setIsDraggedOver] = useState(false);
+	const { nativeTabs } = useSharedPluginStateWithSelector(api, ['blockControls'], (states) => ({
+		nativeTabs: states.blockControlsState?.nativeTabs ?? false,
+	}));
 
 	const anchorName = useMemo(() => {
 		if (isExperimentEnabled('platform_editor_block_control_migration')) {
@@ -250,7 +257,7 @@ export const InlineDropTarget = ({
 				height,
 				top: 'anchor(top)',
 				bottom: 'anchor(bottom)',
-				widthOffset: getWidthOffset(nextNode, width, position),
+				widthOffset: getWidthOffset(nextNode, width, position, nativeTabs),
 			};
 		}
 		if (anchorRectCache) {
@@ -269,7 +276,7 @@ export const InlineDropTarget = ({
 				height,
 				top,
 				bottom,
-				widthOffset: getWidthOffset(nextNode, width, position),
+				widthOffset: getWidthOffset(nextNode, width, position, nativeTabs),
 			};
 		}
 

@@ -1,7 +1,5 @@
 // eslint-disable-next-line sort-imports
-import { useContext, useEffect, useRef, type MutableRefObject } from 'react';
-
-import { fg } from '@atlaskit/platform-feature-flags/fg';
+import { useContext, useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
 
 import { type FocusableElementRef } from '../../types';
 import { FocusManagerContext } from '../components/focus-manager-context';
@@ -12,18 +10,18 @@ type GetRef<R> = R extends { current: infer T } ? T : R extends (i: infer T) => 
 // The refs stored in the context are used to programmatically
 // control focus on a user navigates using the keyboard.
 function useRegisterItemWithFocusManager(
-	hasPopup: boolean = false,
-	isRegisteredByTrigger: boolean = false,
+	registeredTriggerRef: RefObject<HTMLElement | null> | null = null,
 ): MutableRefObject<HTMLAnchorElement | HTMLButtonElement | null> {
 	const { registerRef } = useContext(FocusManagerContext);
 	const itemRef = useRef<GetRef<FocusableElementRef>>(null);
 
 	useEffect(() => {
-		if (isRegisteredByTrigger || (hasPopup && fg('select-avoid-duplicated-registered-ref'))) {
+		// A DropdownMenu registers the element that received its trigger ref itself.
+		if (registeredTriggerRef?.current && registeredTriggerRef.current === itemRef.current) {
 			return;
 		}
 		registerRef(itemRef);
-	}, [registerRef, hasPopup, isRegisteredByTrigger]);
+	}, [registerRef, registeredTriggerRef]);
 
 	return itemRef;
 }

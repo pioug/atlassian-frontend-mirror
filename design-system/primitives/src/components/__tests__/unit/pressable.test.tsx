@@ -7,6 +7,7 @@ import { bind } from 'bind-event-listener';
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 import UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import InteractionContext from '@atlaskit/interaction-context';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { xcss } from '../../../xcss/xcss';
 import Pressable from '../../pressable';
@@ -29,14 +30,54 @@ const pressableStyles = xcss({
 
 // eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Pressable', () => {
-	it.each([
-		{ interactionName: 'pressable-test', interactionUseClickCapture: undefined },
-		{ interactionName: 'pressable-test', interactionUseClickCapture: true },
-		{ interactionName: undefined, interactionUseClickCapture: undefined },
-		{ interactionName: undefined, interactionUseClickCapture: true },
-	])(
-		'traces once with interactionName=$interactionName and interactionUseClickCapture=$interactionUseClickCapture',
-		async ({ interactionName, interactionUseClickCapture }) => {
+	it.each(['mouse', 'keyboard'])(
+		'begins and confirms a pending press with %s activation',
+		async (input) => {
+			passGate('platform_ufo_pending_press');
+			const tracePress = jest.fn();
+			const confirmPendingPress = jest.fn();
+			const onClick = jest.fn();
+			const onNativeClick = jest.fn((event: MouseEvent) => event.timeStamp);
+			render(
+				<InteractionContext.Provider value={{ hold: jest.fn(), tracePress, confirmPendingPress }}>
+					<Pressable interactionName="pressable-test" onClick={onClick}>
+						Open
+					</Pressable>
+				</InteractionContext.Provider>,
+			);
+			const button = screen.getByRole('button', { name: 'Open' });
+			const unbind = bind(button, { type: 'click', listener: onNativeClick });
+
+			const user = userEvent.setup();
+			if (input === 'keyboard') {
+				button.focus();
+				await user.keyboard('{Enter}');
+			} else {
+				await user.click(button);
+			}
+			unbind();
+
+			const timestamp = onNativeClick.mock.results[0].value;
+			expect(tracePress).toHaveBeenNthCalledWith(1, 'pressable-test', timestamp, { pending: true });
+			expect(confirmPendingPress).toHaveBeenCalledWith('pressable-test', timestamp);
+			expect(tracePress).toHaveBeenCalledTimes(1);
+			expect(confirmPendingPress).toHaveBeenCalledTimes(1);
+			expect(tracePress.mock.invocationCallOrder[0]).toBeLessThan(
+				onNativeClick.mock.invocationCallOrder[0],
+			);
+			expect(confirmPendingPress.mock.invocationCallOrder[0]).toBeGreaterThan(
+				onNativeClick.mock.invocationCallOrder[0],
+			);
+			expect(confirmPendingPress.mock.invocationCallOrder[0]).toBeLessThan(
+				onClick.mock.invocationCallOrder[0],
+			);
+		},
+	);
+
+	it.each(['pressable-test', undefined])(
+		'traces once during bubbling with interactionName=%s when the rollout gate is off',
+		async (interactionName) => {
+			failGate('platform_ufo_pending_press');
 			const tracePress = jest.fn();
 			const onClick = jest.fn();
 			const onClickCapture = jest.fn();
@@ -45,7 +86,6 @@ describe('Pressable', () => {
 				<InteractionContext.Provider value={{ hold: jest.fn(), tracePress }}>
 					<Pressable
 						interactionName={interactionName}
-						interactionUseClickCapture={interactionUseClickCapture}
 						onClickCapture={onClickCapture}
 						onClick={onClick}
 					>
@@ -67,12 +107,8 @@ describe('Pressable', () => {
 			const traceOrder = tracePress.mock.invocationCallOrder[0];
 			const captureOrder = onClickCapture.mock.invocationCallOrder[0];
 			expect(captureOrder).toBeLessThan(nativeOrder);
-			expect(onClick.mock.invocationCallOrder[0]).toBeGreaterThan(nativeOrder);
-			if (interactionUseClickCapture) {
-				expect(traceOrder).toBeLessThan(captureOrder);
-			} else {
-				expect(traceOrder).toBeGreaterThan(nativeOrder);
-			}
+			expect(traceOrder).toBeGreaterThan(nativeOrder);
+			expect(onClick.mock.invocationCallOrder[0]).toBeGreaterThan(traceOrder);
 		},
 	);
 

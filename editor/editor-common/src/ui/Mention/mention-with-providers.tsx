@@ -6,7 +6,6 @@ import { ELEMENTS_CHANNEL } from '@atlaskit/mention/constants';
 import ResourcedMention from '@atlaskit/mention/resourced-mention';
 import type { MentionNodeData, MentionProvider } from '@atlaskit/mention/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { ProfilecardProvider } from '../../provider-factory/profile-card-provider';
 import type { MentionEventHandlers } from '../EventHandlers';
@@ -47,16 +46,14 @@ const useAvatarFailureReporter = () => {
 	const createEventRef = useRef(createAnalyticsEvent);
 	createEventRef.current = createAnalyticsEvent;
 	return useCallback((reason: 'provider_failed' | 'missing_avatar_url' | 'missing_provider') => {
-		if (fg('platform_editor_mention_avatar_observability')) {
-			createEventRef
-				.current({
-					action: 'failed',
-					actionSubject: 'mentionAvatar',
-					eventType: 'operational',
-					attributes: { componentName: 'mention', reason, surface: 'renderer' },
-				})
-				.fire(ELEMENTS_CHANNEL);
-		}
+		createEventRef
+			.current({
+				action: 'failed',
+				actionSubject: 'mentionAvatar',
+				eventType: 'operational',
+				attributes: { componentName: 'mention', reason, surface: 'renderer' },
+			})
+			.fire(ELEMENTS_CHANNEL);
 	}, []);
 };
 

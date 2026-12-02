@@ -175,6 +175,7 @@ export const syncedBlockPlugin: SyncedBlockPlugin = ({ config, api }) => {
 							syncBlockStore,
 							fireAnalyticsEvent: api?.analytics?.actions.fireAnalyticsEvent,
 							inputMethod,
+							nativeTabs: api?.blockControls?.sharedState.currentState()?.nativeTabs ?? false,
 						}) || null
 					);
 				},

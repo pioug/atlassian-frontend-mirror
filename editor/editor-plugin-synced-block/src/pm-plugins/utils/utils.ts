@@ -18,8 +18,6 @@ import {
 	findSelectedNodeOfType,
 } from '@atlaskit/editor-prosemirror/utils';
 import type { ContentNodeWithPos } from '@atlaskit/editor-prosemirror/utils';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
-
 /**
  * Defers a callback to the next microtask (when gated) or next macrotask via setTimeout(0).
  * Used to avoid re-entrant ProseMirror dispatch cycles.
@@ -63,19 +61,18 @@ export interface SyncBlockConversionInfo {
 	to: number;
 }
 
-export const getUnsupportedNodeTypes: MemoizedFn<() => Set<string>> = memoizeOne(
-	(): Set<string> =>
-		new Set([
-			'inlineExtension',
-			'extension',
-			'bodiedExtension',
-			'syncBlock',
-			'bodiedSyncBlock',
-			...(expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)
-				? ['multiBodiedExtension']
-				: []),
-		]),
-);
+export const getUnsupportedNodeTypes: MemoizedFn<(nativeTabs?: boolean) => Set<string>> =
+	memoizeOne(
+		(nativeTabs = false): Set<string> =>
+			new Set([
+				'inlineExtension',
+				'extension',
+				'bodiedExtension',
+				'syncBlock',
+				'bodiedSyncBlock',
+				...(nativeTabs ? ['multiBodiedExtension'] : []),
+			]),
+	);
 
 /**
  * Checks whether the selection can be converted to sync block
@@ -87,6 +84,7 @@ export const getUnsupportedNodeTypes: MemoizedFn<() => Set<string>> = memoizeOne
  */
 export const canBeConvertedToSyncBlock = (
 	selection: Selection,
+	nativeTabs = false,
 ): SyncBlockConversionInfo | false => {
 	const { $from, range } = expandSelectionToBlockRange(selection);
 
@@ -96,7 +94,7 @@ export const canBeConvertedToSyncBlock = (
 
 	const from = range.start;
 	const to = range.end;
-	const unsupportedNodeTypes = getUnsupportedNodeTypes();
+	const unsupportedNodeTypes = getUnsupportedNodeTypes(nativeTabs);
 
 	let canBeConverted = true;
 	$from.doc.nodesBetween(from, to, (node) => {

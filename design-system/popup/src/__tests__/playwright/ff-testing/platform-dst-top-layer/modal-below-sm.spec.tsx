@@ -27,7 +27,7 @@ async function openPopup({
 		'design-system',
 		'popup',
 		'testing-modal-below-sm',
-		isTopLayer ? { featureFlag: 'platform-dst-top-layer' } : {},
+		{ featureFlag: isTopLayer ? 'platform-dst-top-layer' : 'platform-dst-top-layer=false' },
 	);
 	await page.getByTestId('trigger').focus();
 	await page.keyboard.press('Enter');

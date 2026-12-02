@@ -2,7 +2,6 @@ import memoizeOne from 'memoize-one';
 
 import { DRAG_HANDLE_WIDTH } from '@atlaskit/editor-common/styles/drag-handle';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import {
 	DRAG_HANDLE_DIVIDER_TOP_ADJUSTMENT,
@@ -90,15 +89,13 @@ export const getNodeHeight = (
 	anchorRectCache?: AnchorRectCache,
 ): number | undefined => anchorRectCache?.getHeight(anchor) || dom?.offsetHeight;
 
-const getStickyNodes = memoizeOne(() => [
+const getStickyNodes = memoizeOne((nativeTabs: boolean) => [
 	...STICKY_NODES,
-	...(expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)
-		? ['multiBodiedExtension']
-		: []),
+	...(nativeTabs ? ['multiBodiedExtension'] : []),
 ]);
 
-export const shouldBeSticky = (nodeType: string): boolean => {
-	return getStickyNodes().includes(nodeType);
+export const shouldBeSticky = (nodeType: string, nativeTabs: boolean = false): boolean => {
+	return getStickyNodes(nativeTabs).includes(nodeType);
 };
 
 export const getControlBottomCSSValue = (

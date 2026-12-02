@@ -2,7 +2,6 @@
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import { EditorPresetBuilder } from '@atlaskit/editor-common/preset/builder';
 import type { ContextIdentifierProvider } from '@atlaskit/editor-common/provider-factory/context-identifier-provider';
-import type { SelectionPluginOptions } from '@atlaskit/editor-common/selection/types';
 import type { EditorAppearance } from '@atlaskit/editor-common/types/editor-appearance';
 import type { FeatureFlags } from '@atlaskit/editor-common/types/feature-flags';
 import type { PerformanceTracking } from '@atlaskit/editor-common/types/performance-tracking';
@@ -87,7 +86,7 @@ export type DefaultPresetPluginOptions = {
 	placeholder?: PlaceholderPluginOptions;
 	preferenceToolbarAboveSelection?: boolean;
 	quickInsert?: QuickInsertPluginOptions;
-	selection?: SelectionPluginOptions;
+	selection?: Parameters<typeof selectionPlugin>[0]['config'];
 	submitEditor?: (editorView: EditorView) => void;
 	textFormatting?: TextFormattingPluginOptions;
 	toolbar?: ToolbarPluginOptions;

@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
 
 import type { InlineNodeViewComponentProps } from '@atlaskit/editor-common/getInlineNodeViewProducer';
 import UnsupportedInline from '@atlaskit/editor-common/UnsupportedInline';
@@ -18,7 +11,7 @@ export type Props = InlineNodeViewComponentProps & {
 	node?: PMNode;
 };
 
-export const UnsupportedInlineNodeView = (props: Props): jsx.JSX.Element => {
+export const UnsupportedInlineNodeView = (props: Props): React.JSX.Element => {
 	// Ignored via go/ees005
 	// eslint-disable-next-line react/jsx-props-no-spreading
 	return <UnsupportedInline {...props} />;

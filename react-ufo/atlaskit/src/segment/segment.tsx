@@ -43,6 +43,7 @@ import {
 	addRequestInfo,
 	addSegment,
 	addSpan,
+	confirmPendingPress as confirmPendingPressById,
 	type CustomData,
 	type CustomTiming,
 	getActiveInteraction,
@@ -68,6 +69,20 @@ export type Props = {
 };
 
 let tryCompleteHandle: number | undefined;
+
+function isMinorPress(name: string) {
+	return (
+		getDoNotAbortActivePressInteraction()?.includes(name) || getMinorInteractions()?.includes(name)
+	);
+}
+
+function recordMinorPress(name: string, timestamp?: number) {
+	getActiveInteraction()?.minorInteractions?.push({
+		name,
+		startTime: timestamp ?? performance.now(),
+	});
+}
+
 /** A portion of the page we apply measurement to */
 const UFOSegment: {
 	(props: Props): React.JSX.Element;
@@ -243,32 +258,39 @@ const UFOSegment: {
 			},
 			tracePress(
 				this: EnhancedUFOInteractionContextType,
-				name: string | undefined = 'unknown',
+				name = 'unknown',
 				timestamp?: number,
+				{ pending = false } = {},
 			): void {
-				const minorInteractions = [
-					...(getDoNotAbortActivePressInteraction() ?? []),
-					...(getMinorInteractions() ?? []),
-				];
-
-				if (minorInteractions.includes(name)) {
-					const activeInteraction = getActiveInteraction();
-					activeInteraction?.minorInteractions?.push({
-						name,
-						startTime: timestamp ?? performance.now(),
-					});
+				if (pending && name === 'unknown') {
 					return;
-				} else if (interactionId.current != null) {
+				}
+
+				if (isMinorPress(name)) {
+					if (!pending) {
+						recordMinorPress(name, timestamp);
+					}
+					return;
+				}
+
+				if (pending) {
+					const active = getActiveInteraction();
+					if (active?.pendingPress && active.id === interactionId.current) {
+						active.ufoName = name;
+						return;
+					}
+				}
+
+				if (interactionId.current != null) {
 					abortByNewInteraction(interactionId.current, name);
 				}
 
-				const rate = getInteractionRate(name, 'press');
+				const rate = pending ? 0 : getInteractionRate(name, 'press');
 
-				if (coinflip(rate)) {
+				if (pending || coinflip(rate)) {
 					const startTimestamp = timestamp ?? performance.now();
 					// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 					const newId = createUUID();
-
 					interactionId.current = newId;
 					// covered experiences with tracing instrumentation:
 					// inline-result.global-issue.create-modal.submit
@@ -284,7 +306,34 @@ const UFOSegment: {
 						this.labelStack,
 						UFORouteName.current,
 						getActiveTrace(),
+						undefined,
+						pending
+							? () => {
+									if (interactionId.current === newId) {
+										interactionId.current = null;
+									}
+								}
+							: undefined,
 					);
+				}
+			},
+			confirmPendingPress(
+				this: EnhancedUFOInteractionContextType,
+				name: string | undefined,
+				timestamp?: number,
+			): void {
+				if (name == null) {
+					return;
+				}
+
+				const currentId = interactionId.current;
+				if (
+					currentId != null &&
+					confirmPendingPressById(currentId, name, this.labelStack, UFORouteName.current)
+				) {
+					this.complete();
+				} else if (isMinorPress(name)) {
+					recordMinorPress(name, timestamp);
 				}
 			},
 			retainQuery(this: EnhancedUFOInteractionContextType, info: RequestInfo): void {

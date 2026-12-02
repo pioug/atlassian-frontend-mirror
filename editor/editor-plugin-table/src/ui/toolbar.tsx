@@ -26,6 +26,7 @@ import type {
 	ConfirmDialogOptions,
 	DropdownOptionT,
 	DropdownOptions,
+	FloatingToolbarButton,
 	FloatingToolbarDropdown,
 	FloatingToolbarHandler,
 	FloatingToolbarItem,
@@ -107,17 +108,17 @@ import type {
 import { TableCssClassName } from '../types';
 import { FloatingAlignmentButtons } from './FloatingAlignmentButtons/FloatingAlignmentButtons';
 
-export const getToolbarMenuConfig = (
+export const getTableOptions = (
 	config: ToolbarMenuConfig,
 	state: ToolbarMenuState,
 	{ formatMessage }: ToolbarMenuContext,
 	editorAnalyticsAPI: EditorAnalyticsAPI | undefined | null,
 	isTableScalingWithFixedColumnWidthsOptionShown = false,
 	areTableColumnWidthsFixed = false,
-): FloatingToolbarItem<Command> => {
+): Array<DropdownOptionT<Command>> => {
 	const optionItem: typeOption = 'item-checkbox';
 
-	const options = [
+	return [
 		{
 			id: 'editor.table.lockColumnWidths',
 			title: formatMessage(messages.lockColumnWidths),
@@ -160,6 +161,25 @@ export const getToolbarMenuConfig = (
 			domItemOptions: { type: optionItem },
 		},
 	];
+};
+
+export const getToolbarMenuConfig = (
+	config: ToolbarMenuConfig,
+	state: ToolbarMenuState,
+	intl: ToolbarMenuContext,
+	editorAnalyticsAPI: EditorAnalyticsAPI | undefined | null,
+	isTableScalingWithFixedColumnWidthsOptionShown = false,
+	areTableColumnWidthsFixed = false,
+): FloatingToolbarItem<Command> => {
+	const { formatMessage } = intl;
+	const options = getTableOptions(
+		config,
+		state,
+		intl,
+		editorAnalyticsAPI,
+		isTableScalingWithFixedColumnWidthsOptionShown,
+		areTableColumnWidthsFixed,
+	);
 
 	const tableOptionsDropdownWidth = isTableScalingWithFixedColumnWidthsOptionShown
 		? 192
@@ -524,6 +544,22 @@ const getCachedTableWrapperFromParent = (parent: Node | undefined, editorView: E
 // Create memoized version ONCE - reused across all calls
 const getMemoizedTableWrapperFromParent = memoizeOne(getTableWrapperFromParentImpl);
 
+export const getTableDomRef = (
+	editorView: EditorView,
+	state: EditorState = editorView.state,
+): HTMLElement | undefined => {
+	const domAtPos = editorView.domAtPos.bind(editorView);
+	const parent = findParentDomRefOfType(state.schema.nodes.table, domAtPos)(state.selection);
+	return isExperimentEnabled('platform_editor_table_toolbar_position_fix')
+		? getCachedTableWrapperFromParent(parent, editorView)
+		: getMemoizedTableWrapperFromParent(parent);
+};
+
+export const NESTED_TABLE_DISABLED_EXTENSION_KEYS: string[] = [
+	'referentiality:connections',
+	'chart:insert-chart',
+];
+
 export const getToolbarConfig =
 	(
 		getEditorContainerWidth: GetEditorContainerWidth,
@@ -533,6 +569,7 @@ export const getToolbarConfig =
 		options?: TablePluginOptions,
 		isTableFixedColumnWidthsOptionEnabled = false,
 		shouldUseIncreasedScalingPercent = false,
+		isElementToolbarEnabled = false,
 	) =>
 	(config: PluginConfig): FloatingToolbarHandler =>
 	(state, intl) => {
@@ -543,6 +580,13 @@ export const getToolbarConfig =
 		const isTableScalingEnabled = options?.isTableScalingEnabled || false;
 		const nodeType = state.schema.nodes.table;
 		const toolbarTitle = 'Table floating controls';
+
+		if (isElementToolbarEnabled && api?.toolbar && api?.uiControlRegistry) {
+			// The table toolbar renders on the composable toolbar (see ./toolbar-components), which needs
+			// both the toolbar and uiControlRegistry plugins. This placeholder still claims the table
+			// node, so ancestor legacy toolbars stay hidden.
+			return tableObject ? { title: toolbarTitle, nodeType, items: [], visible: false } : undefined;
+		}
 
 		const {
 			isDragMenuOpen: isDragHandleMenuOpened = false,
@@ -576,13 +620,7 @@ export const getToolbarConfig =
 			const areTableColumWidthsFixed = tableObject.node.attrs.displayMode === 'fixed';
 			const editorView = getEditorView();
 
-			const getDomRef = (editorView: EditorView) => {
-				const domAtPos = editorView.domAtPos.bind(editorView);
-				const parent = findParentDomRefOfType(nodeType, domAtPos)(state.selection);
-				return isExperimentEnabled('platform_editor_table_toolbar_position_fix')
-					? getCachedTableWrapperFromParent(parent, editorView)
-					: getMemoizedTableWrapperFromParent(parent);
-			};
+			const getDomRef = (editorView: EditorView) => getTableDomRef(editorView, state);
 
 			const menu = getToolbarMenuConfig(
 				config,
@@ -650,20 +688,7 @@ export const getToolbarConfig =
 			let confirmDialog;
 
 			if (isReferencedSource(state, tableObject.node)) {
-				const localSourceName = intl.formatMessage(messages.unnamedSource);
-
-				confirmDialog = (): ConfirmDialogOptions => ({
-					title: intl.formatMessage(messages.deleteElementTitle),
-					okButtonLabel: intl.formatMessage(messages.confirmDeleteLinkedModalOKButton),
-					message: intl.formatMessage(messages.confirmDeleteLinkedModalMessage, {
-						nodeName: getNodeName(state, tableObject.node) || localSourceName,
-					}),
-					messagePrefix: intl.formatMessage(messages.confirmDeleteLinkedModalMessagePrefix),
-					isReferentialityDialog: true,
-					getChildrenInfo: () => getChildrenInfo(state, tableObject.node),
-					checkboxLabel: intl.formatMessage(messages.confirmModalCheckboxLabel),
-					onConfirm: (isChecked = false) => clickWithCheckboxHandler(isChecked, tableObject.node),
-				});
+				confirmDialog = getDeleteConfirmDialog(state, tableObject.node, intl);
 			}
 
 			const isNestedTable =
@@ -727,10 +752,7 @@ export const getToolbarConfig =
 											dropdownOptions={dropdownOptions}
 											// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 											disabled={(key: string) => {
-												return (
-													isNestedTable &&
-													['referentiality:connections', 'chart:insert-chart'].includes(key)
-												);
+												return isNestedTable && NESTED_TABLE_DISABLED_EXTENSION_KEYS.includes(key);
 											}}
 										/>
 									);
@@ -765,7 +787,22 @@ export const getToolbarConfig =
 		return;
 	};
 
-const getDistributeConfig =
+export const getDeleteConfirmDialog =
+	(state: EditorState, tableNode: PMNode, intl: ToolbarMenuContext) =>
+	(): ConfirmDialogOptions => ({
+		title: intl.formatMessage(messages.deleteElementTitle),
+		okButtonLabel: intl.formatMessage(messages.confirmDeleteLinkedModalOKButton),
+		message: intl.formatMessage(messages.confirmDeleteLinkedModalMessage, {
+			nodeName: getNodeName(state, tableNode) || intl.formatMessage(messages.unnamedSource),
+		}),
+		messagePrefix: intl.formatMessage(messages.confirmDeleteLinkedModalMessagePrefix),
+		isReferentialityDialog: true,
+		getChildrenInfo: () => getChildrenInfo(state, tableNode),
+		checkboxLabel: intl.formatMessage(messages.confirmModalCheckboxLabel),
+		onConfirm: (isChecked = false) => clickWithCheckboxHandler(isChecked, tableNode),
+	});
+
+export const getDistributeConfig =
 	(
 		getEditorContainerWidth: GetEditorContainerWidth,
 		api: PluginInjectionAPI | undefined | null,
@@ -886,6 +923,74 @@ type AlignmentIcon = {
 	value: AlignmentOptions;
 };
 
+const alignmentIcons: AlignmentIcon[] = [
+	{
+		id: 'editor.table.alignLeft',
+		value: 'align-start',
+		icon: () => (
+			<AlignImageLeftIcon color="currentColor" spacing="spacious" label="table-align-start-icon" />
+		),
+	},
+	{
+		id: 'editor.table.alignCenter',
+		value: 'center',
+		icon: () => (
+			<AlignImageCenterIcon
+				color="currentColor"
+				spacing="spacious"
+				label="table-align-center-icon"
+			/>
+		),
+	},
+];
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const layoutToMessages: Record<AlignmentOptions, any> = {
+	center: messages.alignTableCenter,
+	'align-start': messages.alignTableLeft,
+};
+
+export const getAlignmentButtons = (
+	tableNode: PMNode,
+	{ formatMessage }: ToolbarMenuContext,
+	editorAnalyticsAPI: EditorAnalyticsAPI | undefined | null,
+	getEditorContainerWidth: GetEditorContainerWidth,
+	hasEditorView: boolean,
+	shouldUseIncreasedScalingPercent: boolean,
+	isFullWidthEditor?: boolean,
+	isCommentEditor?: boolean,
+): Array<FloatingToolbarButton<Command> & { icon: Icon; value: AlignmentOptions }> =>
+	alignmentIcons.map((alignmentIcon) => {
+		const { id, value, icon } = alignmentIcon;
+		const currentLayout = tableNode.attrs.layout;
+
+		const shouldDisableLayoutOption = getMemoizedIsLayoutOptionDisabled(
+			tableNode,
+			getEditorContainerWidth,
+			hasEditorView,
+			shouldUseIncreasedScalingPercent,
+			isFullWidthEditor,
+		);
+
+		return {
+			id: id,
+			type: 'button',
+			icon: icon,
+			value,
+			title: formatMessage(layoutToMessages[value]),
+			selected: normaliseAlignment(currentLayout) === value,
+			onClick: setTableAlignmentWithAnalytics(editorAnalyticsAPI, isCommentEditor || false)(
+				value,
+				currentLayout,
+				INPUT_METHOD.FLOATING_TB,
+				CHANGE_ALIGNMENT_REASON.TOOLBAR_OPTION_CHANGED,
+			),
+			...(shouldDisableLayoutOption && {
+				disabled: value !== 'center',
+			}),
+		};
+	});
+
 const getAlignmentOptionsConfig = (
 	editorState: EditorState,
 	{ formatMessage }: ToolbarMenuContext,
@@ -902,66 +1007,16 @@ const getAlignmentOptionsConfig = (
 		return [];
 	}
 
-	const alignmentIcons: AlignmentIcon[] = [
-		{
-			id: 'editor.table.alignLeft',
-			value: 'align-start',
-			icon: () => (
-				<AlignImageLeftIcon
-					color="currentColor"
-					spacing="spacious"
-					label="table-align-start-icon"
-				/>
-			),
-		},
-		{
-			id: 'editor.table.alignCenter',
-			value: 'center',
-			icon: () => (
-				<AlignImageCenterIcon
-					color="currentColor"
-					spacing="spacious"
-					label="table-align-center-icon"
-				/>
-			),
-		},
-	];
-
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const layoutToMessages: Record<AlignmentOptions, any> = {
-		center: messages.alignTableCenter,
-		'align-start': messages.alignTableLeft,
-	};
-
-	const alignmentButtons = alignmentIcons.map<FloatingToolbarItem<Command>>((alignmentIcon) => {
-		const { id, value, icon } = alignmentIcon;
-		const currentLayout = tableObject.node.attrs.layout;
-
-		const shouldDisableLayoutOption = getMemoizedIsLayoutOptionDisabled(
-			tableObject.node,
-			getEditorContainerWidth,
-			editorView !== null,
-			shouldUseIncreasedScalingPercent,
-			isFullWidthEditor,
-		);
-
-		return {
-			id: id,
-			type: 'button',
-			icon: icon,
-			title: formatMessage(layoutToMessages[value]),
-			selected: normaliseAlignment(currentLayout) === value,
-			onClick: setTableAlignmentWithAnalytics(editorAnalyticsAPI, isCommentEditor || false)(
-				value,
-				currentLayout,
-				INPUT_METHOD.FLOATING_TB,
-				CHANGE_ALIGNMENT_REASON.TOOLBAR_OPTION_CHANGED,
-			),
-			...(shouldDisableLayoutOption && {
-				disabled: value !== 'center',
-			}),
-		};
-	});
+	const alignmentButtons = getAlignmentButtons(
+		tableObject.node,
+		{ formatMessage },
+		editorAnalyticsAPI,
+		getEditorContainerWidth,
+		editorView !== null,
+		shouldUseIncreasedScalingPercent,
+		isFullWidthEditor,
+		isCommentEditor,
+	);
 
 	const alignmentItemOptions: DropdownOptions<Command> = {
 		render: (props) => {

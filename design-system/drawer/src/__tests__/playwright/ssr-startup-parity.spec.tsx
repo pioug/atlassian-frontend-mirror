@@ -20,7 +20,7 @@ test.describe('Drawer - SSR startup parity', () => {
 			'design-system',
 			'drawer',
 			'ssr-initial-open',
-			{ 'react-18-mode': 'modern' },
+			{ 'react-18-mode': 'modern', featureFlag: 'platform-dst-top-layer=false' },
 		);
 
 		await expect(page.getByTestId('ssr-initial-open-drawer')).toBeVisible();

@@ -30,7 +30,6 @@ import TabList from '@atlaskit/tabs/tab-list';
 import Tabs from '@atlaskit/tabs/tabs';
 import useTab from '@atlaskit/tabs/use-tab';
 import useTabPanel from '@atlaskit/tabs/use-tab-panel';
-import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
 import type { RegisterInsertTab } from '../mediaInsertPluginType';
 import type { MediaInsertPickerProps } from '../types';
@@ -398,13 +397,7 @@ export const MediaInsertPicker = ({
 			closeAndReturnFocusToButton();
 		};
 
-	const fileTabTitle = expValEqualsNoExposure(
-		'cc_page_experiences_editor_image_generation',
-		'isEnabled',
-		true,
-	)
-		? intl.formatMessage(mediaInsertMessages.uploadTabTitle)
-		: intl.formatMessage(mediaInsertMessages.fileTabTitle);
+	const fileTabTitle = intl.formatMessage(mediaInsertMessages.uploadTabTitle);
 
 	return (
 		<PopupWithListeners

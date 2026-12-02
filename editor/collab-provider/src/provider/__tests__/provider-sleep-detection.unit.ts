@@ -2,6 +2,7 @@ import { replaceRaf } from 'raf-stub';
 
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import { Node } from '@atlaskit/editor-prosemirror/model';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 
 import AnalyticsHelper from '../../analytics/analytics-helper';
 import { Channel } from '../../channel';
@@ -19,10 +20,6 @@ jest.mock('../sleep-detector', () => ({
 	acquireSleepDetector: jest.fn(() => jest.fn()),
 	getMaxGapSince: jest.fn(() => 0),
 	onSuspension: jest.fn(() => jest.fn()),
-}));
-
-jest.mock('@atlaskit/tmp-editor-statsig/exp-val-equals', () => ({
-	expValEquals: jest.fn().mockReturnValue(false),
 }));
 
 jest.mock('../../channel', () => {
@@ -120,6 +117,7 @@ describe('sleep detection on reconnect', () => {
 	};
 
 	it('catches up when a suspension is detected but the disconnect looks brief', () => {
+		mockExpDisabled('platform_editor_agent_be_streaming');
 		reportSleepDuration(SUSPENSION);
 		disconnectFor(300);
 		reconnect();
@@ -132,6 +130,7 @@ describe('sleep detection on reconnect', () => {
 	});
 
 	it('does not catch up on a brief disconnect with no suspension', () => {
+		mockExpDisabled('platform_editor_agent_be_streaming');
 		reportSleepDuration(1000);
 		disconnectFor(300);
 		reconnect();
@@ -140,6 +139,7 @@ describe('sleep detection on reconnect', () => {
 	});
 
 	it('still catches up on a long disconnect', () => {
+		mockExpDisabled('platform_editor_agent_be_streaming');
 		reportSleepDuration(1000);
 		disconnectFor(5000);
 		reconnect();
@@ -152,6 +152,7 @@ describe('sleep detection on reconnect', () => {
 	});
 
 	it('advances its watermark once reconnected so a suspension is not counted twice', () => {
+		mockExpDisabled('platform_editor_agent_be_streaming');
 		reportSleepDuration(SUSPENSION);
 		disconnectFor(300);
 		reconnect();
@@ -165,6 +166,7 @@ describe('sleep detection on reconnect', () => {
 	});
 
 	it('does not catch up on an initial connection', () => {
+		mockExpDisabled('platform_editor_agent_be_streaming');
 		reportSleepDuration(SUSPENSION);
 		reconnect(false);
 
@@ -172,6 +174,7 @@ describe('sleep detection on reconnect', () => {
 	});
 
 	it('does not catch up when there was no disconnect', () => {
+		mockExpDisabled('platform_editor_agent_be_streaming');
 		reportSleepDuration(SUSPENSION);
 		reconnect();
 
@@ -179,6 +182,7 @@ describe('sleep detection on reconnect', () => {
 	});
 
 	it('catches up when the disconnect alone already reaches the out of sync period', () => {
+		mockExpDisabled('platform_editor_agent_be_streaming');
 		reportSleepDuration(SUSPENSION);
 		disconnectFor(OUT_OF_SYNC_PERIOD);
 		reconnect();
@@ -187,6 +191,7 @@ describe('sleep detection on reconnect', () => {
 	});
 
 	it('does not catch up when the suspension is just under the out of sync period', () => {
+		mockExpDisabled('platform_editor_agent_be_streaming');
 		reportSleepDuration(OUT_OF_SYNC_PERIOD - 1);
 		disconnectFor(300);
 		reconnect();

@@ -1,5 +1,11 @@
 # @atlaskit/progress-indicator
 
+## 13.4.6
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 13.4.5
 
 ### Patch Changes

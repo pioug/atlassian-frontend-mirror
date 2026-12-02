@@ -1,5 +1,19 @@
 # @atlaskit/button
 
+## 25.8.6
+
+### Patch Changes
+
+- [`d7dcf8893acf5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d7dcf8893acf5) -
+  Name the button loading spinner hold from its interaction name under
+  platform_ufo_loading_state_tst.
+
+## 25.8.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 25.8.4
 
 ### Patch Changes

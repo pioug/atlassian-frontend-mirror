@@ -50,9 +50,6 @@
 			"path": "../../editor-plugin-feature-flags/afm-products/tsconfig.json"
 		},
 		{
-			"path": "../../editor-plugin-limited-mode/afm-products/tsconfig.json"
-		},
-		{
 			"path": "../../editor-plugin-local-id/afm-products/tsconfig.json"
 		},
 		{

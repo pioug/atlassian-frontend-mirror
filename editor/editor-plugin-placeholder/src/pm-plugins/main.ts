@@ -4,7 +4,7 @@ import type { DocNode } from '@atlaskit/adf-schema/doc';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { EMPTY_PARAGRAPH_TIMEOUT_DELAY, pluginKey } from '../placeholderPlugin';
 import type { PlaceholderPlugin, PlaceholderPluginOptions } from '../placeholderPluginType';
@@ -86,7 +86,7 @@ export default function createPlugin(
 					const isCreateWithRovoOverride =
 						!!meta.placeholderText &&
 						isRovoLLMEnabled &&
-						expVal('cwr_blank_object_experiment', 'isEnabled', false);
+						isExperimentEnabled('cwr_blank_object_experiment');
 					// Only update defaultPlaceholderText from meta if we're not using ADF placeholder
 					// OR when the create-with-rovo experiment is active to allow intentional non-empty placeholder overrides
 					if (!placeholderADF || isCreateWithRovoOverride) {

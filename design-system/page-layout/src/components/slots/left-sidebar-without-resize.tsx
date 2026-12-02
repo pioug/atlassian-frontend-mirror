@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { useEffect } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import React, { useEffect } from 'react';
 
 import { VAR_LEFT_SIDEBAR_WIDTH } from '../../common/constants';
 import { resolveDimension } from '../../common/resolve-dimension';
@@ -25,7 +18,7 @@ import SlotDimensions from './slot-dimensions';
  *
  * @deprecated `@atlaskit/page-layout` is deprecated. Use `@atlaskit/navigation-system` instead.
  */
-const LeftSidebarWithoutResize = (props: SlotWidthProps): jsx.JSX.Element => {
+const LeftSidebarWithoutResize = (props: SlotWidthProps): React.JSX.Element => {
 	const { children, id, width, isFixed, shouldPersistWidth, testId, skipLinkTitle } = props;
 
 	const leftSidebarWidth = resolveDimension(VAR_LEFT_SIDEBAR_WIDTH, width, shouldPersistWidth);

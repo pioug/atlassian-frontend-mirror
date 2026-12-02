@@ -1,5 +1,18 @@
 # @atlaskit/page-layout
 
+## 5.5.12
+
+### Patch Changes
+
+- Updated dependencies
+
+## 5.5.11
+
+### Patch Changes
+
+- [`f5affe005d912`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5affe005d912) -
+  Remove redundant Emotion JSX helpers in files that use React for JSX.
+
 ## 5.5.10
 
 ### Patch Changes

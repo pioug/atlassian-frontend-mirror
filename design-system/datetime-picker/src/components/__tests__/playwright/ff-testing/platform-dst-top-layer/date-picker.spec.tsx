@@ -10,7 +10,7 @@ test.beforeEach(({ skipAxeCheck }) => {
 
 for (const [topLayerEnabled, options] of [
 	[true, { featureFlag, 'react-18-mode': 'modern' }],
-	[false, { 'react-18-mode': 'modern' }],
+	[false, { featureFlag: `${featureFlag}=false`, 'react-18-mode': 'modern' }],
 ] as Array<[boolean, Record<string, string | boolean>]>) {
 	test.describe(`DatePicker public behaviour (top layer: ${topLayerEnabled})`, () => {
 		test('preserves keyboard, selection, and input-popup behaviour', async ({ page }) => {

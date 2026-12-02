@@ -4,8 +4,10 @@
  */
 import { css, jsx } from '@compiled/react';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { bind } from 'bind-event-listener';
 
 import InteractionContext, { type InteractionContextType } from '@atlaskit/interaction-context';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import ButtonItem from '../../button-item';
 
@@ -30,12 +32,15 @@ describe('<ButtonItem />', () => {
 	});
 
 	it('should call UFO interaction metrics on click', () => {
+		failGate('platform_ufo_pending_press');
 		const mockTraceInteraction = jest.fn();
+		const confirmPendingPress = jest.fn();
 		const mockHold = jest.fn();
 
 		const context: InteractionContextType = {
 			hold: mockHold,
 			tracePress: mockTraceInteraction,
+			confirmPendingPress,
 		};
 
 		const interactionName = 'ufo-interaction-name';
@@ -52,6 +57,47 @@ describe('<ButtonItem />', () => {
 		fireEvent.click(screen.getByTestId('target'));
 		expect(mockTraceInteraction).toHaveBeenCalledTimes(1);
 		expect(mockTraceInteraction).toHaveBeenCalledWith(interactionName, expect.any(Number));
+		expect(confirmPendingPress).not.toHaveBeenCalled();
+	});
+
+	it('starts the press before native click and confirms before the caller’s click handler', () => {
+		passGate('platform_ufo_pending_press');
+		const tracePress = jest.fn();
+		const confirmPendingPress = jest.fn();
+		const onClickCapture = jest.fn();
+		const onClick = jest.fn();
+		const onNativeClick = jest.fn((event: MouseEvent) => event.timeStamp);
+
+		render(
+			<InteractionContext.Provider value={{ hold: jest.fn(), tracePress, confirmPendingPress }}>
+				<ButtonItem interactionName="open-menu" onClickCapture={onClickCapture} onClick={onClick}>
+					Open menu
+				</ButtonItem>
+			</InteractionContext.Provider>,
+		);
+
+		const button = screen.getByRole('button', { name: 'Open menu' });
+		const unbind = bind(button, { type: 'click', listener: onNativeClick });
+		fireEvent.click(button);
+		unbind();
+
+		const timestamp = onNativeClick.mock.results[0].value;
+		expect(tracePress).toHaveBeenCalledTimes(1);
+		expect(tracePress).toHaveBeenCalledWith('open-menu', timestamp, { pending: true });
+		expect(confirmPendingPress).toHaveBeenCalledTimes(1);
+		expect(confirmPendingPress).toHaveBeenCalledWith('open-menu', timestamp);
+		expect(tracePress.mock.invocationCallOrder[0]).toBeLessThan(
+			onClickCapture.mock.invocationCallOrder[0],
+		);
+		expect(onClickCapture.mock.invocationCallOrder[0]).toBeLessThan(
+			onNativeClick.mock.invocationCallOrder[0],
+		);
+		expect(onNativeClick.mock.invocationCallOrder[0]).toBeLessThan(
+			confirmPendingPress.mock.invocationCallOrder[0],
+		);
+		expect(confirmPendingPress.mock.invocationCallOrder[0]).toBeLessThan(
+			onClick.mock.invocationCallOrder[0],
+		);
 	});
 
 	// The purpose of this test is to confirm that this functionality still

@@ -569,6 +569,17 @@ describe('Loading state behavior', () => {
 		expect(screen.getByRole('menu')).toHaveAttribute('aria-busy', 'true');
 	});
 
+	it('keeps an aria-busy value that it did not set', () => {
+		passGate('platform-dst-top-layer');
+
+		const { rerender } = render(<DropdownMenu trigger={triggerText} isOpen />);
+		// As `DropdownTrigger` in `@atlassian/entry-points` does while its content loads.
+		screen.getByRole('menu').setAttribute('aria-busy', 'true');
+
+		rerender(<DropdownMenu trigger={triggerText} isOpen />);
+		expect(screen.getByRole('menu')).toHaveAttribute('aria-busy', 'true');
+	});
+
 	it('renders loading indicator as a menuitem', () => {
 		passGate('platform-dst-top-layer');
 

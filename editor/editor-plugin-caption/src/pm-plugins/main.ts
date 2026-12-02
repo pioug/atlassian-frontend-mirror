@@ -14,11 +14,9 @@ import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { CaptionPlugin } from '../captionPluginType';
-import captionNodeView from '../nodeviews';
-import { captionNodeView as captionNodeViewVanilla } from '../nodeviews/captionNodeView';
+import { captionNodeView } from '../nodeviews/captionNodeView';
 import { pluginKey } from './plugin-key';
 
 const fireAnalytics = (
@@ -35,12 +33,12 @@ const fireAnalytics = (
 };
 
 export default (
-	portalProviderAPI: PortalProviderAPI,
-	eventDispatcher: EventDispatcher,
+	_portalProviderAPI: PortalProviderAPI,
+	_eventDispatcher: EventDispatcher,
 	providerFactory: ProviderFactory,
 	dispatch: Dispatch,
 	pluginInjectionApi: ExtractInjectionAPI<CaptionPlugin> | undefined,
-	intl?: IntlShape,
+	_intl?: IntlShape,
 ): SafePlugin => {
 	const analyticsApi = pluginInjectionApi?.analytics?.actions;
 	return new SafePlugin({
@@ -76,9 +74,7 @@ export default (
 		key: pluginKey,
 		props: {
 			nodeViews: {
-				caption: isExperimentEnabled('platform_editor_vanilla_node_views_phase1')
-					? captionNodeViewVanilla()
-					: captionNodeView(portalProviderAPI, eventDispatcher, pluginInjectionApi, intl),
+				caption: captionNodeView(),
 			},
 		},
 	});

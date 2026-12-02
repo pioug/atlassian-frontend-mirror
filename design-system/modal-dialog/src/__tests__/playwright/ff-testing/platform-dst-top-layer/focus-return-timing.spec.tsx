@@ -13,7 +13,7 @@ import { expect, type Page, test } from '@af/integration-testing';
 
 const paths = [
 	{ name: 'top layer', featureFlag: 'platform-dst-top-layer' },
-	{ name: 'legacy', featureFlag: undefined },
+	{ name: 'legacy', featureFlag: 'platform-dst-top-layer=false' },
 ] as const;
 
 const scenarios = ['unmount', 'transition'] as const;

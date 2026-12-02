@@ -1,5 +1,11 @@
 # @atlaskit/user-picker
 
+## 14.13.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 14.13.0
 
 ### Minor Changes

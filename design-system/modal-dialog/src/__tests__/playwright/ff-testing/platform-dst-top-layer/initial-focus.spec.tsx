@@ -154,7 +154,7 @@ for (const gate of ['on', 'off'] as const) {
 				await page.visitExample<
 					typeof import('../../../../../examples/98-testing-initial-focus-matrix.tsx')
 				>('design-system', 'modal-dialog', 'testing-initial-focus-matrix', {
-					...(gate === 'on' ? { featureFlag } : {}),
+					featureFlag: gate === 'on' ? featureFlag : `${featureFlag}=false`,
 					'react-18-mode': 'modern',
 				});
 

@@ -17,6 +17,8 @@ export type RendererContextProps = {
 	nestedRendererType?: NestedRendererType;
 	// IANA timezone string for consistent date formatting between SSR and client
 	timeZone?: string;
+	/** Allow multi-bodied extension handlers to override rendering; defaults to false. */
+	allowMultiBodiedExtensionHandlers?: boolean;
 };
 
 const RendererContext = React.createContext({});

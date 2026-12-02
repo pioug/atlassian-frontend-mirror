@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { Fragment, useCallback } from 'react';
-
-/* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
+import React, { Fragment, useCallback } from 'react';
 
 import type { TableColumnOrdering } from '@atlaskit/custom-steps/types';
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
@@ -67,7 +60,7 @@ export const TableFloatingControls = ({
 	isChromelessEditor,
 }: TableFloatingControlsProps & {
 	api?: ExtractInjectionAPI<TablePlugin>;
-}): jsx.JSX.Element | null => {
+}): React.JSX.Element | null => {
 	const _selectRow = useCallback(
 		(row: number, expand: boolean) => {
 			const { state, dispatch } = editorView;

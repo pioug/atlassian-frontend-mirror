@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { Fragment, useRef } from 'react';
-
-/* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
+import React, { Fragment, useRef } from 'react';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import { AnnotationsProvider } from '@atlaskit/editor-test-helpers/annotation-example/AnnotationsContext';
@@ -167,7 +160,7 @@ function FilteredTextHighliterComponent({ match, marks }: { marks: Set<string>; 
 	);
 }
 
-export function RendererWithTextHighlighter(): jsx.JSX.Element {
+export function RendererWithTextHighlighter(): React.JSX.Element {
 	return (
 		<Renderer
 			appearance="full-page"
@@ -183,7 +176,7 @@ export function RendererWithTextHighlighter(): jsx.JSX.Element {
 	);
 }
 
-export function RendererWithFilteredTextHighlighter(): jsx.JSX.Element {
+export function RendererWithFilteredTextHighlighter(): React.JSX.Element {
 	return (
 		<Renderer
 			appearance="full-page"
@@ -225,7 +218,7 @@ function RendererWithAnnotationsOverMarks() {
 	);
 }
 
-export function RendererWithAnnotationsOverMarksWrapper(): jsx.JSX.Element {
+export function RendererWithAnnotationsOverMarksWrapper(): React.JSX.Element {
 	return (
 		<AnnotationsProvider>
 			<CommentsContentProvider>

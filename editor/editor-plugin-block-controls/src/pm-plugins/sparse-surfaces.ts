@@ -9,7 +9,10 @@ import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 import { DecorationSet, type EditorView } from '@atlaskit/editor-prosemirror/view';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
-import { createSparseSurfacesViewWithLifecycle } from '../surface-lifecycle/sparse-surfaces-view-with-lifecycle';
+import {
+	createSparseSurfacesViewWithLifecycle,
+	type SparseSurfacesPluginView,
+} from '../surface-lifecycle/sparse-surfaces-view-with-lifecycle';
 import { key as blockControlsKey } from './main';
 import { emptySparseSurfaceCandidateState } from './utils/sparse-surface-candidates';
 import {
@@ -26,8 +29,9 @@ export const sparseSurfacesKey: PluginKey<SparseSurfacesState> = new PluginKey<S
 /** Owns sparse anchors independently of drag/drop decorations and their lifecycle. */
 export const createSparseSurfacesPlugin = (
 	api: ExtractInjectionAPI<BlockControlsPlugin> | undefined,
-): SafePlugin<SparseSurfacesState> =>
-	new SafePlugin<SparseSurfacesState>({
+): SafePlugin<SparseSurfacesState> => {
+	let pluginView: SparseSurfacesPluginView | undefined;
+	return new SafePlugin<SparseSurfacesState>({
 		key: sparseSurfacesKey,
 		state: {
 			init: () => createInitialSparseSurfacesState(emptySparseSurfaceCandidateState),
@@ -49,6 +53,16 @@ export const createSparseSurfacesPlugin = (
 			},
 		},
 		props: {
+			handleDOMEvents: {
+				mousedown() {
+					pluginView?.markPointerPress();
+					return false;
+				},
+				mouseup() {
+					pluginView?.markPointerRelease();
+					return false;
+				},
+			},
 			decorations(state: EditorState) {
 				return api?.limitedMode?.sharedState.currentState()?.enabled ||
 					blockControlsKey.getState(state)?.isDragging
@@ -56,6 +70,22 @@ export const createSparseSurfacesPlugin = (
 					: sparseSurfacesKey.getState(state)?.decorations;
 			},
 		},
-		view: (view: EditorView) =>
-			createSparseSurfacesViewWithLifecycle({ api, pluginKey: sparseSurfacesKey, view }),
+		view: (view: EditorView) => {
+			const createdView = createSparseSurfacesViewWithLifecycle({
+				api,
+				pluginKey: sparseSurfacesKey,
+				view,
+			});
+			pluginView = createdView;
+			return {
+				update: createdView.update,
+				destroy: () => {
+					createdView.destroy();
+					if (pluginView === createdView) {
+						pluginView = undefined;
+					}
+				},
+			};
+		},
 	});
+};

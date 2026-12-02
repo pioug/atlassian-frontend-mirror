@@ -33,7 +33,13 @@ export const CreateSyncedBlockButton = ({
 
 	// for toolbar button, we allow both creating a new synced block
 	// and converting existing block to synced block
-	const canBeConverted = Boolean(selection && canBeConvertedToSyncBlock(selection));
+	const canBeConverted = Boolean(
+		selection &&
+		canBeConvertedToSyncBlock(
+			selection,
+			api?.blockControls?.sharedState.currentState()?.nativeTabs ?? false,
+		),
+	);
 	const canInsertEmptyBlock = Boolean(selection?.empty);
 
 	const isDisabled = Boolean(isOfflineMode(mode) || (!canBeConverted && !canInsertEmptyBlock));

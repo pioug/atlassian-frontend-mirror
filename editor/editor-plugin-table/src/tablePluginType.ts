@@ -15,6 +15,7 @@ import type { ContentInsertionPlugin } from '@atlaskit/editor-plugin-content-ins
 import type { EditorViewModePlugin } from '@atlaskit/editor-plugin-editor-viewmode/editorViewmodePluginType';
 import type { ExtensionPlugin } from '@atlaskit/editor-plugin-extension/extensionPluginType';
 import type { FeatureFlagsPlugin } from '@atlaskit/editor-plugin-feature-flags/featureFlagsPluginType';
+import type { FloatingToolbarPlugin } from '@atlaskit/editor-plugin-floating-toolbar/floatingToolbarPluginType';
 import type { GuidelinePlugin } from '@atlaskit/editor-plugin-guideline/guidelinePluginType';
 import type { InteractionPlugin } from '@atlaskit/editor-plugin-interaction/interaction-plugin-type';
 import type { LimitedModePlugin } from '@atlaskit/editor-plugin-limited-mode/limited-mode-plugin-type';
@@ -104,6 +105,7 @@ export type TablePluginDependencies = [
 	OptionalPlugin<InteractionPlugin>,
 	OptionalPlugin<UserIntentPlugin>,
 	OptionalPlugin<ToolbarPlugin>,
+	OptionalPlugin<FloatingToolbarPlugin>,
 	OptionalPlugin<UiControlRegistryPlugin>,
 	OptionalPlugin<_MarkdownModePluginStub>,
 ];

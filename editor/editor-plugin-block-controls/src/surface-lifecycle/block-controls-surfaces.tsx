@@ -3,6 +3,7 @@ import React, { memo, useLayoutEffect, useMemo, useSyncExternalStore } from 'rea
 import { isCSSAnchorSupported } from '@atlaskit/editor-common/styles/native-anchor';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import { getNodeTypeWithLevel } from '../pm-plugins/decorations-common';
@@ -33,6 +34,7 @@ type CommittedSurfaceProps = Pick<Props, 'api'> & {
 
 const CommittedSurface = memo(
 	({ api, descriptor, side, forceVisibleOnMouseOut, measuredPlacement }: CommittedSurfaceProps) => {
+		const nativeTabs = api.blockControls.sharedState.currentState()?.nativeTabs ?? false;
 		const { anchorName, blockControlsContext, isTopLevel } = descriptor;
 		const nodeType = blockControlsContext.targetNode.type.name;
 		const nodeTypeWithLevel = getNodeTypeWithLevel(blockControlsContext.targetNode.node);
@@ -45,18 +47,39 @@ const CommittedSurface = memo(
 			if (!isCSSAnchorSupported()) {
 				return undefined;
 			}
-			const options = { anchorName, nodeType, nodeTypeWithLevel, layout, parentNodeType, side };
+			const options = {
+				anchorName,
+				nodeType,
+				nodeTypeWithLevel,
+				layout,
+				parentNodeType,
+				side,
+				nativeTabs,
+			};
 			return side === 'left' && isTopLevel
 				? getAnchoredLeftGutterSurfacePlacement(options)
 				: getAnchoredSurfacePlacement(options);
-		}, [anchorName, nodeType, nodeTypeWithLevel, layout, parentNodeType, side, isTopLevel]);
+		}, [
+			anchorName,
+			nodeType,
+			nodeTypeWithLevel,
+			layout,
+			parentNodeType,
+			side,
+			isTopLevel,
+			nativeTabs,
+		]);
 		const Surface = side === 'left' ? BlockControlsLeftSurface : BlockControlsRightSurface;
 		return (
 			<Surface
 				api={api}
 				components={descriptor.surfaceComponents}
 				forceVisibleOnMouseOut={forceVisibleOnMouseOut}
-				placement={anchoredPlacement ?? measuredPlacement}
+				placement={
+					isExperimentEnabled('platform_editor_block_controls_registry_fixes')
+						? (measuredPlacement ?? anchoredPlacement)
+						: (anchoredPlacement ?? measuredPlacement)
+				}
 				source={descriptor.source}
 				surfaceContext={descriptor.surfaceContext}
 			/>
@@ -75,6 +98,7 @@ export const CommittedBlockControlsSurfaces = (props: Props): React.JSX.Element 
 		props.editorView,
 		snapshot?.left,
 		snapshot?.right,
+		props.api.blockControls.sharedState.currentState()?.nativeTabs ?? false,
 	);
 	useLayoutEffect(() => {
 		if (snapshot) {

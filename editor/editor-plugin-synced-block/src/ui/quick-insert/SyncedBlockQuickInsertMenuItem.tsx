@@ -55,6 +55,7 @@ export const SyncedBlockQuickInsertMenuItem = ({
 				tr: editorView.state.tr,
 				syncBlockStore,
 				typeAheadInsert: insert,
+				nativeTabs: api?.blockControls?.sharedState.currentState()?.nativeTabs ?? false,
 				fireAnalyticsEvent: api?.analytics?.actions.fireAnalyticsEvent,
 				inputMethod: source ?? INPUT_METHOD.QUICK_INSERT,
 			}),

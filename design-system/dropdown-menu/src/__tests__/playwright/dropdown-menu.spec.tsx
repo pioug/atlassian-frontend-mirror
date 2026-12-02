@@ -205,7 +205,6 @@ test.describe('Nested keyboard navigation', () => {
 			'dropdown-menu',
 			'nested-dropdown',
 			{
-				featureFlag: 'select-avoid-duplicated-registered-ref',
 				'react-18-mode': 'modern',
 			},
 		);

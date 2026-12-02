@@ -113,6 +113,9 @@
 			"path": "../object/tsconfig.app.json"
 		},
 		{
+			"path": "../../platform/feature-flags/tsconfig.app.json"
+		},
+		{
 			"path": "../range/tsconfig.app.json"
 		},
 		{
@@ -138,6 +141,9 @@
 		},
 		{
 			"path": "../codegen/tsconfig.app.json"
+		},
+		{
+			"path": "../../platform/feature-flags-test-utils/tsconfig.app.json"
 		},
 		{
 			"path": "../../uip/ssr-tests/tsconfig.app.json"

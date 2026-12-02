@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { Fragment, lazy, memo, Suspense, useState } from 'react';
-
-/* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
+import React, { Fragment, lazy, memo, Suspense, useState } from 'react';
 
 import { CodeBlockSharedCssClassName } from '@atlaskit/editor-common/styles/code-block';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
@@ -40,7 +33,7 @@ const WindowedCodeBlock = ({
 	className: rootClassName,
 	startPos,
 	wrap,
-}: CodeBlockProps): jsx.JSX.Element => {
+}: CodeBlockProps): React.JSX.Element => {
 	const { isInViewport, trackingRef } = useInViewport<HTMLDivElement>();
 	const className = joinWithSpaces(CodeBlockSharedCssClassName.CODEBLOCK_CONTAINER, rootClassName);
 

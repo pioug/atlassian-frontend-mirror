@@ -5,6 +5,7 @@ import { bind } from 'bind-event-listener';
 import { getDocument } from '@atlaskit/browser-apis';
 import { isCSSAnchorSupported } from '@atlaskit/editor-common/styles/native-anchor';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { getNodeTypeWithLevel } from '../pm-plugins/decorations-common';
 import { getNodeContentElement } from '../ui/utils/get-node-content-element';
@@ -25,29 +26,45 @@ const EMPTY_PLACEMENTS: MeasuredSurfacePlacements = new Map();
 export const getSurfaceKey = (side: SurfaceSide, descriptor: SurfaceDescriptor): string =>
 	`${side}:${descriptor.anchorName}`;
 
+// Top-level boxes of these types centre themselves with translateX(-50%), which CSS anchor()
+// ignores, so their surfaces are measured even when anchors are supported.
+const SELF_CENTERING_NODE_TYPES = new Set([
+	'bodiedExtension',
+	'extension',
+	'mediaSingle',
+	'multiBodiedExtension',
+]);
+const isSelfCentering = ({ blockControlsContext, isTopLevel }: SurfaceDescriptor): boolean =>
+	isTopLevel && SELF_CENTERING_NODE_TYPES.has(blockControlsContext.targetNode.type.name);
+
 /**
  * Measures surface placements from DOM geometry when the browser cannot position surfaces with CSS
- * anchors. Returns an empty map and binds nothing when anchors are supported. Both sides share one
- * set of listeners, and measuring reruns only when a side's descriptor list changes, which the
- * descriptor resolver keeps stable across unrelated updates.
+ * anchors, or, with platform_editor_block_controls_registry_fixes, for top-level self-centring
+ * nodes whose transform CSS anchor() ignores. Otherwise returns an empty map and binds nothing.
+ * Both sides share one set of listeners, and measuring reruns only when a side's descriptor list
+ * changes, which the descriptor resolver keeps stable across unrelated updates.
  */
 export const useMeasuredSurfacePlacements = (
 	editorView: EditorView,
 	left: readonly SurfaceDescriptor[] | undefined,
 	right: readonly SurfaceDescriptor[] | undefined,
+	nativeTabs = false,
 ): MeasuredSurfacePlacements => {
 	const [placements, setPlacements] = useState<MeasuredSurfacePlacements>(EMPTY_PLACEMENTS);
 	const animationFrameRef = useRef<number | undefined>(undefined);
 
 	useLayoutEffect(() => {
+		const anchorsSupported = isCSSAnchorSupported();
+		const measureSelfCentering =
+			anchorsSupported && isExperimentEnabled('platform_editor_block_controls_registry_fixes');
 		// Anchor support is fixed for the session, so anchored surfaces never set measured state.
-		if (isCSSAnchorSupported()) {
+		if (anchorsSupported && !measureSelfCentering) {
 			return;
 		}
 		const descriptors = [
 			...(left ?? []).map((descriptor) => ({ descriptor, side: 'left' as const })),
 			...(right ?? []).map((descriptor) => ({ descriptor, side: 'right' as const })),
-		];
+		].filter(({ descriptor }) => !anchorsSupported || isSelfCentering(descriptor));
 		if (descriptors.length === 0) {
 			// Clear only when there is something to clear, so an empty map does not commit a render.
 			setPlacements((previous) => (previous.size > 0 ? EMPTY_PLACEMENTS : previous));
@@ -94,6 +111,7 @@ export const useMeasuredSurfacePlacements = (
 				}
 				const { blockControlsContext, isTopLevel } = descriptor;
 				const options = {
+					nativeTabs,
 					layout: targetElementRoot.getAttribute('layout') ?? '',
 					nodeRect: targetElement.getBoundingClientRect(),
 					nodeType: blockControlsContext.targetNode.type.name,
@@ -175,7 +193,7 @@ export const useMeasuredSurfacePlacements = (
 			unbindVisualViewportScroll?.();
 			unbindTransitionEnd();
 		};
-	}, [editorView, left, right]);
+	}, [editorView, left, right, nativeTabs]);
 
 	return placements;
 };

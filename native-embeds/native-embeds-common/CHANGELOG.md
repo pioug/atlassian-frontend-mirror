@@ -1,5 +1,20 @@
 # @atlaskit/native-embeds-common
 
+## 2.15.3
+
+### Patch Changes
+
+- [`c08ee605f4c5f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c08ee605f4c5f) -
+  [ux] Live docs: size the parked server whiteboard iframe from the embed's ADF instead of 0x0, so
+  the board doesn't load off-centre
+- Updated dependencies
+
+## 2.15.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.15.1
 
 ### Patch Changes

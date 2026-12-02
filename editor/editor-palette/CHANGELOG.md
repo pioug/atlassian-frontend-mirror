@@ -1,5 +1,35 @@
 # @atlaskit/editor-palette
 
+## 3.5.127
+
+### Patch Changes
+
+- Updated dependencies
+
+## 3.5.126
+
+### Patch Changes
+
+- Updated dependencies
+
+## 3.5.125
+
+### Patch Changes
+
+- Updated dependencies
+
+## 3.5.124
+
+### Patch Changes
+
+- Updated dependencies
+
+## 3.5.123
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 3.5.122
 
 ### Patch Changes

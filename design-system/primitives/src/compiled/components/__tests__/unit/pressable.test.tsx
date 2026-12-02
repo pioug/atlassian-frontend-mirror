@@ -4,6 +4,7 @@
  * @jsxFrag
  */
 import { Fragment } from 'react';
+import { flushSync } from 'react-dom';
 
 import { jsx } from '@compiled/react';
 import { render, screen } from '@testing-library/react';
@@ -15,6 +16,7 @@ import UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import { cssMap } from '@atlaskit/css';
 import InteractionContext from '@atlaskit/interaction-context';
 import { token } from '@atlaskit/tokens';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { Pressable } from '../../pressable';
 
@@ -39,23 +41,87 @@ const styles = cssMap({
 
 // eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Pressable', () => {
+	it('passes the current interaction name to UFO in each click phase', async () => {
+		passGate('platform_ufo_pending_press');
+		const tracePress = jest.fn();
+		const confirmPendingPress = jest.fn();
+		const onClick = jest.fn();
+		const onClickCapture = jest.fn();
+		const context = { hold: jest.fn(), tracePress, confirmPendingPress };
+		const renderTrigger = (interactionName?: string) => (
+			<InteractionContext.Provider value={context}>
+				<Pressable
+					interactionName={interactionName}
+					onClickCapture={onClickCapture}
+					onClick={onClick}
+				>
+					Open
+				</Pressable>
+			</InteractionContext.Provider>
+		);
+		const { rerender } = render(renderTrigger('opening-popup'));
+		const button = screen.getByRole('button', { name: 'Open' });
+		let isOpen = false;
+		const onNativeClick = jest.fn((event: MouseEvent) => {
+			isOpen = !isOpen;
+			flushSync(() => rerender(renderTrigger(isOpen ? undefined : 'opening-popup')));
+			return event.timeStamp;
+		});
+		const unbind = bind(button, { type: 'click', listener: onNativeClick });
+
+		await userEvent.setup().click(button);
+
+		const timestamp = onNativeClick.mock.results[0].value;
+		expect(tracePress).toHaveBeenNthCalledWith(1, 'opening-popup', timestamp, { pending: true });
+		expect(confirmPendingPress).toHaveBeenNthCalledWith(1, undefined, timestamp);
+		expect(tracePress).toHaveBeenCalledTimes(1);
+		expect(tracePress.mock.invocationCallOrder[0]).toBeLessThan(
+			onClickCapture.mock.invocationCallOrder[0],
+		);
+		expect(onClickCapture.mock.invocationCallOrder[0]).toBeLessThan(
+			onNativeClick.mock.invocationCallOrder[0],
+		);
+		expect(confirmPendingPress.mock.invocationCallOrder[0]).toBeGreaterThan(
+			onNativeClick.mock.invocationCallOrder[0],
+		);
+		expect(confirmPendingPress.mock.invocationCallOrder[0]).toBeLessThan(
+			onClick.mock.invocationCallOrder[0],
+		);
+
+		await userEvent.setup().click(button);
+		unbind();
+
+		const dismissTimestamp = onNativeClick.mock.results[1].value;
+		expect(tracePress).toHaveBeenNthCalledWith(2, undefined, dismissTimestamp, { pending: true });
+		expect(confirmPendingPress).toHaveBeenNthCalledWith(2, 'opening-popup', dismissTimestamp);
+		expect(tracePress).toHaveBeenCalledTimes(2);
+		expect(confirmPendingPress).toHaveBeenCalledTimes(2);
+	});
+
 	it.each([
-		{ interactionName: 'pressable-test', interactionUseClickCapture: undefined },
-		{ interactionName: 'pressable-test', interactionUseClickCapture: true },
-		{ interactionName: undefined, interactionUseClickCapture: undefined },
-		{ interactionName: undefined, interactionUseClickCapture: true },
+		{ interactionName: 'pressable-test', pending: false },
+		{ interactionName: undefined, pending: false },
+		{ interactionName: 'pressable-test', pending: true },
 	])(
-		'traces once with interactionName=$interactionName and interactionUseClickCapture=$interactionUseClickCapture',
-		async ({ interactionName, interactionUseClickCapture }) => {
+		'traces once during bubbling when pending confirmation is unavailable ($interactionName, gate=$pending)',
+		async ({ interactionName, pending }) => {
+			if (pending) {
+				passGate('platform_ufo_pending_press');
+			} else {
+				failGate('platform_ufo_pending_press');
+			}
 			const tracePress = jest.fn();
+			const confirmPendingPress = jest.fn();
+			const context = pending
+				? { hold: jest.fn(), tracePress }
+				: { hold: jest.fn(), tracePress, confirmPendingPress };
 			const onClick = jest.fn();
 			const onClickCapture = jest.fn();
 			const onNativeClick = jest.fn((event: MouseEvent) => event.timeStamp);
 			render(
-				<InteractionContext.Provider value={{ hold: jest.fn(), tracePress }}>
+				<InteractionContext.Provider value={context}>
 					<Pressable
 						interactionName={interactionName}
-						interactionUseClickCapture={interactionUseClickCapture}
 						onClickCapture={onClickCapture}
 						onClick={onClick}
 					>
@@ -73,16 +139,13 @@ describe('Pressable', () => {
 			expect(onClick).toHaveBeenCalledTimes(1);
 			expect(tracePress).toHaveBeenCalledTimes(1);
 			expect(tracePress).toHaveBeenCalledWith(interactionName, onNativeClick.mock.results[0].value);
+			expect(confirmPendingPress).not.toHaveBeenCalled();
 			const nativeOrder = onNativeClick.mock.invocationCallOrder[0];
 			const traceOrder = tracePress.mock.invocationCallOrder[0];
 			const captureOrder = onClickCapture.mock.invocationCallOrder[0];
 			expect(captureOrder).toBeLessThan(nativeOrder);
-			expect(onClick.mock.invocationCallOrder[0]).toBeGreaterThan(nativeOrder);
-			if (interactionUseClickCapture) {
-				expect(traceOrder).toBeLessThan(captureOrder);
-			} else {
-				expect(traceOrder).toBeGreaterThan(nativeOrder);
-			}
+			expect(traceOrder).toBeGreaterThan(nativeOrder);
+			expect(onClick.mock.invocationCallOrder[0]).toBeGreaterThan(traceOrder);
 		},
 	);
 

@@ -2,6 +2,7 @@ import { getNodeIdProvider } from '@atlaskit/editor-common/node-anchor-provider'
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { Node as PMNode, ResolvedPos } from '@atlaskit/editor-prosemirror/model';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
@@ -28,8 +29,14 @@ const isExcludedBlock = (node: PMNode, parent: PMNode): boolean =>
 
 const TABLE_CELLS = new Set(['tableCell', 'tableHeader']);
 
+/**
+ * `panel_c1` is the nestable panel variant and renders the same DOM as `panel`, so its first child
+ * must not take the block controls either.
+ */
 const isPanelNodeTypeName = (nodeTypeName: string | null | undefined): boolean =>
-	nodeTypeName === 'panel';
+	nodeTypeName === 'panel' ||
+	(nodeTypeName === 'panel_c1' &&
+		isExperimentEnabled('platform_editor_block_controls_registry_fixes'));
 
 const redirectParagraphToWrappedMedia = (
 	view: EditorView,
@@ -89,6 +96,25 @@ export const isSparseHoverSuppressed = (
 };
 
 /**
+ * Atom node views such as `extension` keep an empty contentDOM before their rendered content, so a
+ * target inside them resolves to the position after the atom. Returns the atom's position instead.
+ * Used for every block atom with the registry fixes, and for Native Tabs children without them.
+ */
+const getAtomOwnerPosition = (
+	view: EditorView,
+	position: number,
+	target: Element,
+): number | undefined => {
+	const nodeBefore = view.state.doc.resolve(position).nodeBefore;
+	if (!nodeBefore?.isBlock || !nodeBefore.isAtom) {
+		return undefined;
+	}
+	const atomPosition = position - nodeBefore.nodeSize;
+	const atomDOM = view.nodeDOM(atomPosition);
+	return atomDOM instanceof Element && atomDOM.contains(target) ? atomPosition : undefined;
+};
+
+/**
  * Shows controls for the block that owns `target`, resolved from PM structure so the first hover
  * can create its sparse candidate. Callers check `isSparseHoverSuppressed` first.
  */
@@ -107,6 +133,9 @@ export const handleSparseHoverTarget = (
 		position = view.posAtDOM(target, 0);
 	} catch {
 		return false;
+	}
+	if (isExperimentEnabled('platform_editor_block_controls_registry_fixes')) {
+		position = getAtomOwnerPosition(view, position, target) ?? position;
 	}
 
 	const $pos = view.state.doc.resolve(position);
@@ -143,18 +172,16 @@ export const handleSparseHoverTarget = (
 	// that chrome to the position AFTER the leaf, so nodeAfter cannot identify its owner.
 	// Only recover a Tabs child whose own DOM contains the target; frame padding must
 	// continue to target Tabs rather than an adjacent embed.
+	// The registry fixes already recovered every block atom before resolving `$pos`.
 	if (
+		!isExperimentEnabled('platform_editor_block_controls_registry_fixes') &&
 		fg('platform_editor_native_tabs_block_controls') &&
 		$pos.depth > 0 &&
 		$pos.parent.type.name === 'extensionFrame' &&
 		isExcludedBlock($pos.parent, $pos.node($pos.depth - 1)) &&
 		$pos.nodeBefore?.type.name === 'extension'
 	) {
-		const beforePosition = position - $pos.nodeBefore.nodeSize;
-		const beforeDOM = view.nodeDOM(beforePosition);
-		if (beforeDOM instanceof Element && beforeDOM.contains(target)) {
-			targetPosition = beforePosition;
-		}
+		targetPosition = getAtomOwnerPosition(view, position, target) ?? targetPosition;
 	}
 	if (targetPosition === undefined) {
 		return false;

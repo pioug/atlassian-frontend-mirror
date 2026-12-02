@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-common",
-	"version": "139.1.0",
+	"version": "140.1.0",
 	"description": "A package that contains common classes and components for editor and renderer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -289,7 +289,6 @@
 		"./utils/compare-props": "./src/utils/compare-props.ts",
 		"./utils/compareNodes": "./src/utils/compareNodes.ts",
 		"./utils/compose": "./src/utils/compose.tsx",
-		"./utils/content-visibility": "./src/utils/content-visibility.ts",
 		"./link/ConfigureLinkOverlay": "./src/link/ConfigureLinkOverlay/index.tsx",
 		"./const": "./src/ui/LinkSearch/const.ts",
 		"./keymaps/consts": "./src/keymaps/consts.ts",
@@ -776,6 +775,7 @@
 		"@atlaskit/editor-toolbar-model": "workspace:^",
 		"@atlaskit/editor-ui-control-model": "workspace:^",
 		"@atlaskit/emoji": "workspace:^",
+		"@atlaskit/feature-gate-js-client": "workspace:^",
 		"@atlaskit/icon": "workspace:^",
 		"@atlaskit/link": "workspace:^",
 		"@atlaskit/link-datasource": "workspace:^",
@@ -881,10 +881,6 @@
 			"type": "boolean",
 			"referenceOnly": true
 		},
-		"platform_editor_mention_avatar_observability": {
-			"type": "boolean",
-			"referenceOnly": true
-		},
 		"platform_editor_hide_configure_lozenge_non_configurable": {
 			"type": "boolean"
 		},
@@ -911,9 +907,6 @@
 			"type": "boolean"
 		},
 		"confluence_connect_macro_preset_height": {
-			"type": "boolean"
-		},
-		"jfp_a11y_fix_create_issue_no_results_link_focus": {
 			"type": "boolean"
 		},
 		"platform_editor_ai_selection_local_ids": {

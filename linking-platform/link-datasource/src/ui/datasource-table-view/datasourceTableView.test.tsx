@@ -15,7 +15,7 @@ import type {
 } from '@atlaskit/linking-types/datasource';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ConcurrentExperience } from '@atlaskit/ufo/concurrent-experience';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { EVENT_CHANNEL } from '../../analytics/constants';
 import { type DatasourceRenderSuccessAttributesType } from '../../analytics/generated/analytics.types';
@@ -389,10 +389,8 @@ describe('DatasourceTableView', () => {
 		expect(queryByTestId('datasource-table-view-skeleton')).toBeInTheDocument();
 	});
 
-	describe('lp_enable_datasource-table-view_height_override is on', () => {
-		it('should render IssueLikeDataTableView with the overriden height', () => {
-			passGate('lp_enable_datasource-table-view_height_override');
-
+	describe('scrollable container height', () => {
+		it('should render IssueLikeDataTableView with the supplied height', () => {
 			store.actions.onAddItems(defaultMockResponseItems, 'jira', 'work-item');
 			const IssueLikeDataTableViewConstructorSpy = jest.spyOn(
 				issueLikeModule,
@@ -424,8 +422,6 @@ describe('DatasourceTableView', () => {
 		});
 
 		it('should render IssueLikeDataTableView with the default height when scrollableContainerHeight is not specified', () => {
-			passGate('lp_enable_datasource-table-view_height_override');
-
 			store.actions.onAddItems(defaultMockResponseItems, 'jira', 'work-item');
 			const IssueLikeDataTableViewConstructorSpy = jest.spyOn(
 				issueLikeModule,
@@ -435,41 +431,6 @@ describe('DatasourceTableView', () => {
 				visibleColumnKeys: ['myColumn'],
 				responseItems: defaultMockResponseItems,
 			});
-
-			expect(getComputedStyle(getByTestId('issue-like-table-container')).maxHeight).toEqual(
-				'590px',
-			);
-
-			expect(IssueLikeDataTableViewConstructorSpy).toHaveBeenCalled();
-			const issueLikeDataTableViewProps = IssueLikeDataTableViewConstructorSpy.mock
-				.calls[0][0] as IssueLikeDataTableViewProps;
-
-			expect(issueLikeDataTableViewProps).toEqual(
-				expect.objectContaining({
-					scrollableContainerHeight: 590,
-				}),
-			);
-		});
-	});
-
-	describe('lp_enable_datasource-table-view_height_override is off', () => {
-		it('should render IssueLikeDataTableView with the default height', () => {
-			failGate('lp_enable_datasource-table-view_height_override');
-
-			store.actions.onAddItems(defaultMockResponseItems, 'jira', 'work-item');
-			const IssueLikeDataTableViewConstructorSpy = jest.spyOn(
-				issueLikeModule,
-				'IssueLikeDataTableView',
-			);
-			const { getByTestId } = setup(
-				{
-					visibleColumnKeys: ['myColumn'],
-					responseItems: defaultMockResponseItems,
-				},
-				{
-					scrollableContainerHeight: 500,
-				},
-			);
 
 			expect(getComputedStyle(getByTestId('issue-like-table-container')).maxHeight).toEqual(
 				'590px',
@@ -579,7 +540,7 @@ describe('DatasourceTableView', () => {
 		});
 	});
 
-	it('should render IssueLikeDataTableView with undefined height when shouldControlDataExport is true and feature gate is enabled', () => {
+	it('should render IssueLikeDataTableView without a height limit for PDF rendering', () => {
 		store.actions.onAddItems(defaultMockResponseItems, 'jira', 'work-item');
 		asMock(useSmartCardContext).mockReturnValue({
 			value: {
@@ -607,39 +568,6 @@ describe('DatasourceTableView', () => {
 		expect(issueLikeDataTableViewProps).toEqual(
 			expect.objectContaining({
 				scrollableContainerHeight: undefined,
-			}),
-		);
-	});
-
-	it('should render IssueLikeDataTableView with default height when shouldControlDataExport is false and feature gate is enabled', () => {
-		store.actions.onAddItems(defaultMockResponseItems, 'jira', 'work-item');
-		// Simulate shouldControlDataExport being false
-		jest
-			.spyOn(require('@atlaskit/link-provider/use-smart-card-context'), 'useSmartCardContext')
-			.mockReturnValue({
-				value: { shouldControlDataExport: false },
-			});
-		const IssueLikeDataTableViewConstructorSpy = jest.spyOn(
-			issueLikeModule,
-			'IssueLikeDataTableView',
-		);
-		setup(
-			{
-				visibleColumnKeys: ['myColumn'],
-				responseItems: defaultMockResponseItems,
-			},
-			{
-				scrollableContainerHeight: 500,
-			},
-		);
-
-		expect(IssueLikeDataTableViewConstructorSpy).toHaveBeenCalled();
-		const issueLikeDataTableViewProps = IssueLikeDataTableViewConstructorSpy.mock
-			.calls[0][0] as IssueLikeDataTableViewProps;
-
-		expect(issueLikeDataTableViewProps).toEqual(
-			expect.objectContaining({
-				scrollableContainerHeight: 590,
 			}),
 		);
 	});

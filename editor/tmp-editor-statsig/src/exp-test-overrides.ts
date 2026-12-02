@@ -26,16 +26,13 @@ export type EditorExperimentOverridesBoolean = {
 
 export const testMultivariateOverrides: EditorExperimentOverridesMultivariate = {
 	'example-multivariate': 'one',
-	'platform_editor_ai-prompts-placeholder': 'control',
 	platform_hover_card_preview_panel: 'control',
 	platform_editor_paste_actions_menu_v2: 'control',
-	cc_cwr_prompt_strength_indicator: 'control',
 	confluence_cwr_3p_connection_suggested_prompts: 'control',
 };
 
 export const testBooleanOverrides: EditorExperimentOverridesBoolean = {
 	platform_sl_3p_preauth_better_hovercard: true,
-	cwr_blank_object_experiment: false,
 	platform_editor_preview_panel_responsiveness: false,
 	advanced_layouts: false,
 	single_column_layouts: false,
@@ -44,6 +41,5 @@ export const testBooleanOverrides: EditorExperimentOverridesBoolean = {
 	'cwr-reduce-prompt-suggestion-max-chars': false,
 	'cwr-staging-area-close-as-minimize-button': false,
 	prompt_tile_content_type_localizaiton: false,
-	cc_page_experiences_editor_image_generation: false,
 	platform_editor_emoji_hover_show_tooltip: false,
 };

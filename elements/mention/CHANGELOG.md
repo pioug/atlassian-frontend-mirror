@@ -1,5 +1,38 @@
 # @atlaskit/mention
 
+## 30.14.7
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.14.6
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.14.5
+
+### Patch Changes
+
+- [`bc30a3080998c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bc30a3080998c) -
+  Remove the `platform_editor_mention_avatar_observability` feature gate. Mention avatar failure
+  observability is now always enabled.
+- Updated dependencies
+
+## 30.14.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.14.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 30.14.2
 
 ### Patch Changes

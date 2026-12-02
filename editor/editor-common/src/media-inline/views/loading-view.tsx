@@ -1,10 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic
-import { jsx } from '@emotion/react';
+import React from 'react';
 
 import Spinner from '@atlaskit/spinner/spinner';
 
@@ -21,7 +15,7 @@ type Props = {
 export const InlineImageCardLoadingView = ({
 	testId = 'media-inline-image-card-loading-view',
 	height = ICON_SIZE_THRESOLD,
-}: Props): jsx.JSX.Element => {
+}: Props): React.JSX.Element => {
 	return (
 		<Frame testId={testId}>
 			<Spinner

@@ -1,20 +1,11 @@
-import type { IntlShape } from 'react-intl';
-
-import type { PortalProviderAPI } from '@atlaskit/editor-common/common';
-import type { EventDispatcher } from '@atlaskit/editor-common/event-dispatcher';
 import { isSSR } from '@atlaskit/editor-common/is-ssr';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
-import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { DOMSerializer } from '@atlaskit/editor-prosemirror/model';
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView, NodeView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
-import type { LayoutPlugin } from '../layoutPluginType';
-import { LayoutSectionView } from '../nodeviews';
-import { LayoutSectionView as LayoutSectionViewVanilla } from '../nodeviews/layoutSectionView';
-import type { LayoutPluginOptions } from '../types';
+import { LayoutSectionView } from '../nodeviews/layoutSectionView';
 
 export const pluginKey: PluginKey = new PluginKey('layoutResizingPlugin');
 
@@ -101,36 +92,12 @@ class LayoutColumnView implements NodeView {
 	}
 }
 
-export default (
-	options: LayoutPluginOptions,
-	pluginInjectionApi: ExtractInjectionAPI<LayoutPlugin>,
-	portalProviderAPI: PortalProviderAPI,
-	eventDispatcher: EventDispatcher,
-	intl?: IntlShape,
-): SafePlugin<undefined> =>
+export default (): SafePlugin<undefined> =>
 	new SafePlugin<undefined>({
 		key: pluginKey,
 		props: {
 			nodeViews: {
-				layoutSection: (node: PMNode, view: EditorView, getPos: () => number | undefined) => {
-					// The vanilla view renders no React, so it cannot mount the
-					// <LayoutBreakoutResizer> that LayoutSectionView.render() used to return.
-					// That resizer is redundant now that breakout resizing is handled by the
-					// pragmatic resizer in editor-plugin-breakout.
-					if (isExperimentEnabled('platform_editor_vanilla_node_views_phase1')) {
-						return new LayoutSectionViewVanilla(node);
-					}
-					return new LayoutSectionView({
-						node,
-						view,
-						getPos,
-						portalProviderAPI,
-						eventDispatcher,
-						pluginInjectionApi,
-						options,
-						intl,
-					}).init();
-				},
+				layoutSection: (node: PMNode) => new LayoutSectionView(node),
 				layoutColumn: (node: PMNode, view: EditorView, getPos: () => number | undefined) =>
 					new LayoutColumnView(node, view, getPos),
 			},

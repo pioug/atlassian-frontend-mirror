@@ -1,5 +1,42 @@
 # @atlaskit/editor-plugin-placeholder
 
+## 36.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.1.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.1.0
+
+### Minor Changes
+
+- [`3d36ccbd2b1b1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d36ccbd2b1b1) -
+  Read `cwr_blank_object_experiment` through `@atlaskit/platform-feature-experiments` in the
+  placeholder plugin and remove the key from the legacy Editor registry. The read still uses the
+  Statsig experiment assignment.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 35.0.1
 
 ### Patch Changes

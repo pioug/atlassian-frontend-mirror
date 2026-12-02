@@ -1,8 +1,4 @@
-import React from 'react';
-
 import type { IntlShape } from 'react-intl';
-// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
-import { v4 as uuid } from 'uuid';
 import { keyName } from 'w3c-keyname';
 
 import { BLOCK_CONTROLS_DRAG_HANDLE } from '@atlaskit/editor-common/block-controls/surface-keys';
@@ -19,10 +15,6 @@ import { expandClassNames } from '@atlaskit/editor-common/styles/expand';
 import type { getPosHandler, getPosHandlerNode } from '@atlaskit/editor-common/types/editor-plugin';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { isEmptyNode } from '@atlaskit/editor-common/utils';
-import {
-	applyContentVisibility,
-	estimateExpandIntrinsicHeight,
-} from '@atlaskit/editor-common/utils/content-visibility';
 import { closestElement } from '@atlaskit/editor-common/utils/dom';
 import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import { DOMSerializer } from '@atlaskit/editor-prosemirror/model';
@@ -41,7 +33,6 @@ import {
 	toggleExpandExpanded,
 	updateExpandTitle,
 } from '../commands';
-import { ExpandButton } from '../ui/ExpandButton';
 import { buildExpandClassName, getExpandBodyAriaLabel, toDOM } from '../ui/NodeView';
 import { findReplaceExpandDecorations } from '../utils';
 
@@ -59,9 +50,7 @@ export class ExpandNodeView implements NodeView {
 	allowInteractiveExpand: boolean = true;
 	isMobile: boolean = false;
 	api: ExtractInjectionAPI<ExpandPlugin> | undefined;
-	nodeViewPortalProviderAPI: PortalProviderAPI;
 	decorationCleanup?: () => boolean | undefined;
-	renderKey: string;
 
 	constructor(
 		node: PmNode,
@@ -71,14 +60,13 @@ export class ExpandNodeView implements NodeView {
 		isMobile: boolean,
 		private selectNearNode: SetSelectionRelativeToNode | undefined,
 		api: ExtractInjectionAPI<ExpandPlugin> | undefined,
-		nodeViewPortalProviderAPI: PortalProviderAPI,
+		_nodeViewPortalProviderAPI: PortalProviderAPI,
 		allowInteractiveExpand: boolean = true,
 		private __livePage = false,
 		private cleanUpEditorDisabledOnChange?: () => void,
 		private isExpanded: { expanded: boolean; localId?: string } = { expanded: false },
 	) {
 		this.intl = getIntl();
-		this.nodeViewPortalProviderAPI = nodeViewPortalProviderAPI;
 		this.allowInteractiveExpand = allowInteractiveExpand;
 		this.getPos = getPos;
 		this.view = view;
@@ -111,18 +99,12 @@ export class ExpandNodeView implements NodeView {
 		this.titleContainer = this.dom.querySelector<HTMLElement>(
 			`.${expandClassNames.titleContainer}`,
 		);
-		// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
-		this.renderKey = uuid();
 
 		this.content = this.dom.querySelector<HTMLElement>(`.${expandClassNames.content}`);
 
 		if (!expandedState.has(this.node)) {
 			expandedState.set(this.node, false);
 		}
-
-		applyContentVisibility(this.dom, this.isLimitedModeEnabled(), () => ({
-			height: estimateExpandIntrinsicHeight(this.node, !isExpandCollapsed(this.node)),
-		}));
 
 		this.renderIcon(this.icon, !isExpandCollapsed(this.node));
 
@@ -143,56 +125,26 @@ export class ExpandNodeView implements NodeView {
 		this.icon.addEventListener('keydown', this.handleIconKeyDown);
 
 		if (this.api?.editorDisabled) {
-			if (isExperimentEnabled('cc_editor_limited_mode_perf_improvements')) {
-				if (this.content) {
-					this.content.setAttribute(
-						'contenteditable',
-						this.getContentEditable(this.node) ? 'true' : 'false',
-					);
-				}
-				this.cleanUpEditorDisabledOnChange = this.api.editorDisabled.sharedState.onChange(
-					(sharedState) => {
-						const editorDisabled = sharedState.nextSharedState.editorDisabled;
+			this.cleanUpEditorDisabledOnChange = this.api.editorDisabled.sharedState.onChange(
+				(sharedState) => {
+					const editorDisabled = sharedState.nextSharedState.editorDisabled;
 
-						if (this.input) {
-							if (editorDisabled) {
-								this.input.setAttribute('readonly', 'true');
-							} else {
-								this.input.removeAttribute('readonly');
-							}
+					if (this.input) {
+						if (editorDisabled) {
+							this.input.setAttribute('readonly', 'true');
+						} else {
+							this.input.removeAttribute('readonly');
 						}
+					}
 
-						const nextContentEditableValue = this.getContentEditable(this.node) ? 'true' : 'false';
-						if (
-							this.content &&
-							this.content.getAttribute('contenteditable') !== nextContentEditableValue
-						) {
-							this.content.setAttribute('contenteditable', nextContentEditableValue);
-						}
-					},
-				);
-			} else {
-				this.cleanUpEditorDisabledOnChange = this.api.editorDisabled.sharedState.onChange(
-					(sharedState) => {
-						const editorDisabled = sharedState.nextSharedState.editorDisabled;
-
-						if (this.input) {
-							if (editorDisabled) {
-								this.input.setAttribute('readonly', 'true');
-							} else {
-								this.input.removeAttribute('readonly');
-							}
-						}
-
-						if (this.content) {
-							this.content.setAttribute(
-								'contenteditable',
-								this.getContentEditable(this.node) ? 'true' : 'false',
-							);
-						}
-					},
-				);
-			}
+					if (this.content) {
+						this.content.setAttribute(
+							'contenteditable',
+							this.getContentEditable(this.node) ? 'true' : 'false',
+						);
+					}
+				},
+			);
 		}
 	}
 
@@ -701,11 +653,6 @@ export class ExpandNodeView implements NodeView {
 			}
 
 			this.node = node;
-			// Re-apply in case limited mode flipped from disabled→enabled after the document loaded
-			// (the flip is transaction-driven, so this update() fires once it becomes enabled).
-			applyContentVisibility(this.dom, this.isLimitedModeEnabled(), () => ({
-				height: estimateExpandIntrinsicHeight(this.node, !isExpandCollapsed(this.node)),
-			}));
 			const currentExpanded = expandedState.get(node) ?? false;
 			const hasChanged =
 				this.isExpanded.expanded !== currentExpanded &&
@@ -737,19 +684,6 @@ export class ExpandNodeView implements NodeView {
 		this.isExpanded = { expanded: expanded ?? false, localId: node.attrs.localId };
 	}
 
-	private isLimitedModeEnabled(): boolean {
-		// Read from `this.view.state` via the exposed plugin key rather than the shared state's
-		// `enabled`, which reads a stale `false` during initial EditorView construction (the injection
-		// API's editor state isn't wired up yet).
-		//
-		// Reads the plugin's derived `enabled`, so this covers every reason limited mode can be on.
-		return Boolean(
-			this.api?.limitedMode?.sharedState
-				.currentState()
-				?.limitedModePluginKey?.getState(this.view.state)?.enabled,
-		);
-	}
-
 	private updateDisplayStyle(node: PmNode): void {
 		if (this.content) {
 			if (isExpandCollapsed(node)) {
@@ -758,10 +692,6 @@ export class ExpandNodeView implements NodeView {
 				this.content.classList.remove(expandClassNames.contentCollapsed);
 			}
 		}
-		// Collapsed vs expanded changes the reserved height, so re-apply the intrinsic-size estimate.
-		applyContentVisibility(this.dom, this.isLimitedModeEnabled(), () => ({
-			height: estimateExpandIntrinsicHeight(node, !isExpandCollapsed(node)),
-		}));
 	}
 
 	updateExpandBodyContentEditable(): void {
@@ -779,26 +709,11 @@ export class ExpandNodeView implements NodeView {
 			return;
 		}
 
-		if (isExperimentEnabled('platform_editor_expand_icon_vanilla')) {
-			renderExpandButton(icon, {
-				intl: this.intl,
-				allowInteractiveExpand: this.allowInteractiveExpand,
-				expanded,
-			});
-			return;
-		}
-
-		this.nodeViewPortalProviderAPI.render(
-			() => (
-				<ExpandButton
-					intl={this.intl}
-					allowInteractiveExpand={this.allowInteractiveExpand}
-					expanded={expanded}
-				/>
-			),
-			icon,
-			this.renderKey,
-		);
+		renderExpandButton(icon, {
+			intl: this.intl,
+			allowInteractiveExpand: this.allowInteractiveExpand,
+			expanded,
+		});
 	};
 
 	destroy(): void {
@@ -816,10 +731,6 @@ export class ExpandNodeView implements NodeView {
 		this.decorationCleanup?.();
 		if (this.cleanUpEditorDisabledOnChange) {
 			this.cleanUpEditorDisabledOnChange();
-		}
-
-		if (!isExperimentEnabled('platform_editor_expand_icon_vanilla')) {
-			this.nodeViewPortalProviderAPI.remove(this.renderKey);
 		}
 	}
 }

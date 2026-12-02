@@ -7,6 +7,7 @@ import { forwardRef, memo, type Ref, useCallback, useContext } from 'react';
 import { jsx } from '@compiled/react';
 
 import InteractionContext, { type InteractionContextType } from '@atlaskit/interaction-context';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import MenuItemPrimitive from '../internal/components/menu-item-primitive';
 import type { ButtonItemProps } from '../types';
@@ -35,6 +36,7 @@ const ButtonItem: import('react').MemoExoticComponent<
 			isDisabled = false,
 			isSelected = false,
 			onClick,
+			onClickCapture,
 			testId,
 			onMouseDown,
 			shouldTitleWrap,
@@ -47,9 +49,21 @@ const ButtonItem: import('react').MemoExoticComponent<
 
 		const interactionContext = useContext<InteractionContextType | null>(InteractionContext);
 
+		const handleClickCapture = useCallback(
+			(event: React.MouseEvent<HTMLButtonElement>) => {
+				interactionContext?.tracePress(interactionName, event.timeStamp, { pending: true });
+				onClickCapture?.(event);
+			},
+			[interactionContext, interactionName, onClickCapture],
+		);
+
 		const handleClick = useCallback(
 			(e: React.MouseEvent<HTMLButtonElement>) => {
-				interactionContext?.tracePress(interactionName, e.timeStamp);
+				if (fg('platform_ufo_pending_press') && interactionContext?.confirmPendingPress) {
+					interactionContext.confirmPendingPress(interactionName, e.timeStamp);
+				} else {
+					interactionContext?.tracePress(interactionName, e.timeStamp);
+				}
 				onClick?.(e);
 			},
 			[onClick, interactionContext, interactionName],
@@ -87,6 +101,11 @@ const ButtonItem: import('react').MemoExoticComponent<
 						ref={ref as Ref<HTMLButtonElement>}
 						disabled={isDisabled}
 						onClick={handleClick}
+						onClickCapture={
+							fg('platform_ufo_pending_press') && interactionContext?.confirmPendingPress
+								? handleClickCapture
+								: onClickCapture
+						}
 						onMouseDown={onMouseDownHandler}
 						type="button"
 					>

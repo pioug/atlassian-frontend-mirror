@@ -1,12 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-
-import { useState } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import React, { useState } from 'react';
 
 import { Banner } from '@atlaskit/page-layout/banner-slot';
 import { Content } from '@atlaskit/page-layout/content';
@@ -71,7 +63,7 @@ const RegisterCustomSkipLinks = () => {
 	return null;
 };
 
-const BasicGrid = (): jsx.JSX.Element => {
+const BasicGrid = (): React.JSX.Element => {
 	return (
 		<div>
 			<section id="intro-section">

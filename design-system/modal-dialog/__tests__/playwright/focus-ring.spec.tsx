@@ -32,7 +32,7 @@ async function visitExample({
 		'design-system',
 		'modal-dialog',
 		'testing-focus-ring',
-		isTopLayer ? { featureFlag } : undefined,
+		{ featureFlag: isTopLayer ? featureFlag : `${featureFlag}=false` },
 	);
 }
 

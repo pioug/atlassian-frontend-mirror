@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Spinner from '@atlaskit/spinner/spinner';
 
 import { type Appearance, type ButtonSpacing } from '../types';
@@ -42,12 +43,14 @@ export default function renderLoadingOverlay({
 	isDisabled,
 	isSelected,
 	testId,
+	interactionName,
 }: {
 	spacing?: ButtonSpacing;
 	appearance?: Appearance;
 	isDisabled?: boolean;
 	isSelected?: boolean;
 	testId?: string;
+	interactionName?: string;
 }): React.JSX.Element {
 	return (
 		<Spinner
@@ -58,6 +61,11 @@ export default function renderLoadingOverlay({
 				isSelected,
 			})}
 			testId={testId ? `${testId}--loading-spinner` : undefined}
+			interactionName={
+				interactionName && fg('platform_ufo_loading_state_tst')
+					? `${interactionName}_spinner`
+					: undefined
+			}
 		/>
 	);
 }

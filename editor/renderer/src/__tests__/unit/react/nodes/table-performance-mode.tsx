@@ -66,24 +66,150 @@ it('omits cloned headers, shadow sentinels, and dimension observations in Perfor
 	expect(wrapper).toHaveAttribute('tabindex', '0');
 });
 
-it.each([false, true])('keeps authored widths in Performance Mode (synced block: %s)', (synced) => {
-	const { rerender } = renderWithIntl(table(true, synced));
-	const element = screen.getByRole('table');
-	expect(element).toHaveStyle({ width: '1000px', minWidth: '1000px' });
-	expect(element.querySelector('col')).toHaveStyle({ width: '999px' });
-	rerender(table(false, synced));
-	expect(element.style.minWidth).toBe('');
-	expect(element.style.width).toBe('');
-});
+it.each([
+	{ synced: false, columnWidth: '700px' },
+	{ synced: true, columnWidth: '100%' },
+])(
+	'leaves table and column sizing to CSS in Performance Mode (synced block: $synced)',
+	({ synced, columnWidth }) => {
+		const { rerender } = renderWithIntl(table(true, synced));
+		const element = screen.getByRole('table');
+		expect(element.style.width).toBe('');
+		expect(element.style.minWidth).toBe('');
+		expect(element.querySelector('col')?.style.width).toBe(columnWidth);
+		rerender(table(false, synced));
+		expect(element.style.width).toBe('');
+		expect(element.style.minWidth).toBe('');
+		expect(element.querySelector('col')?.style.width).toBe(columnWidth);
+	},
+);
+
+// A fixed saved width ignores the reader's screen, and tables created on wide and max-width pages
+// are saved as 1800px and 4000px wide. Sizing must therefore not depend on the mode.
+it.each([
+	{ name: 'an unsized table on a wide page', appearance: 'full-width', columnWidths: [0, 0] },
+	{ name: 'an unsized table on a max-width page', appearance: 'max', columnWidths: [0, 0] },
+	{
+		name: 'a table created on a wide page',
+		appearance: 'full-width',
+		attrs: { width: 1800, layout: 'align-start' },
+		columnWidths: [0, 0, 0],
+	},
+	{
+		name: 'a table created on a max-width page',
+		appearance: 'max',
+		attrs: { width: 4000, layout: 'align-start' },
+		columnWidths: [0, 0, 0],
+	},
+	{
+		name: 'a resized table',
+		appearance: 'full-page',
+		attrs: { width: 1200 },
+		columnWidths: [700, 500],
+	},
+	{
+		name: 'a numbered table',
+		appearance: 'full-page',
+		attrs: { width: 1000, isNumberColumnEnabled: true },
+		columnWidths: [500, 458],
+	},
+	{
+		name: 'a table with fixed column widths',
+		appearance: 'full-width',
+		attrs: { width: 1200, displayMode: 'fixed' },
+		columnWidths: [700, 500],
+		allowFixedColumnWidthOption: true,
+	},
+	{
+		name: 'an unsized table inside a layout column',
+		appearance: 'full-width',
+		columnWidths: [0, 0],
+		isInsideOfBlockNode: true,
+	},
+	{
+		name: 'a resized table inside a layout column',
+		appearance: 'max',
+		columnWidths: [200, 200],
+		isInsideOfBlockNode: true,
+	},
+] as const)(
+	'sizes $name in Performance Mode exactly as outside it',
+	({
+		appearance,
+		columnWidths,
+		attrs = {},
+		isInsideOfBlockNode = false,
+		allowFixedColumnWidthOption = false,
+	}: {
+		allowFixedColumnWidthOption?: boolean;
+		appearance: 'full-page' | 'full-width' | 'max';
+		attrs?: object;
+		columnWidths: readonly number[];
+		isInsideOfBlockNode?: boolean;
+	}) => {
+		const node = defaultSchema.nodeFromJSON({
+			type: 'table',
+			attrs,
+			content: [
+				{
+					type: 'tableRow',
+					content: columnWidths.map((width) => ({
+						type: 'tableCell',
+						attrs: width ? { colwidth: [width] } : {},
+						content: [{ type: 'paragraph' }],
+					})),
+				},
+			],
+		});
+		const sizing = (active: boolean) => {
+			const { unmount } = renderWithIntl(
+				<RendererContextProvider value={{ isPerformanceModeActive: active }}>
+					<Table
+						tableNode={node}
+						columnWidths={[...columnWidths]}
+						layout={node.attrs.layout}
+						renderWidth={500}
+						rendererAppearance={appearance}
+						isNumberColumnEnabled={node.attrs.isNumberColumnEnabled}
+						isInsideOfBlockNode={isInsideOfBlockNode}
+						allowFixedColumnWidthOption={allowFixedColumnWidthOption}
+						allowTableResizing
+					>
+						<TableRow>
+							{columnWidths.map((_, index) => (
+								// eslint-disable-next-line react/no-array-index-key -- Columns are positional.
+								<TableCell key={index}>Cell</TableCell>
+							))}
+						</TableRow>
+					</Table>
+				</RendererContextProvider>,
+			);
+			const element = screen.getByRole('table');
+			const result = {
+				container: screen.getByTestId('table-container').getAttribute('style'),
+				tableWidth: element.style.width,
+				tableMinWidth: element.style.minWidth,
+				columns: Array.from(element.querySelectorAll('col')).map((column) => column.style.width),
+			};
+			unmount();
+			return result;
+		};
+
+		const active = sizing(true);
+		expect(active).toEqual(sizing(false));
+		expect(active.tableWidth).toBe('');
+		expect(active.tableMinWidth).toBe('');
+	},
+);
 
 it.each([
-	{ active: false, savedWidth: null, expectedWidth: '' },
-	{ active: true, savedWidth: null, expectedWidth: '' },
-	{ active: false, savedWidth: 1000, expectedWidth: '' },
-	{ active: true, savedWidth: 1000, expectedWidth: '1000px' },
+	{ active: false, savedWidth: null },
+	{ active: true, savedWidth: null },
+	{ active: false, savedWidth: 1000 },
+	{ active: true, savedWidth: 1000 },
 ])(
 	'preserves comment table sizing (Performance Mode: $active, saved width: $savedWidth)',
-	({ active, savedWidth, expectedWidth }) => {
+	({ active, savedWidth }) => {
 		const commentTableNode = tableNode.type.create(
 			{ ...tableNode.attrs, width: savedWidth },
 			tableNode.content,
@@ -106,8 +232,8 @@ it.each([
 		);
 		const element = screen.getByRole('table');
 		expect(element).toHaveAttribute('data-table-width', savedWidth ? `${savedWidth}` : 'inherit');
-		expect(element.style.minWidth).toBe(expectedWidth);
-		expect(element.style.width).toBe(expectedWidth);
+		expect(element.style.minWidth).toBe('');
+		expect(element.style.width).toBe('');
 	},
 );
 
@@ -147,10 +273,11 @@ it('synchronizes the floating scrollbar without a sticky header in Performance M
 	expect(scrollbar.scrollLeft).toBe(120);
 });
 
-it('renders the same fixed width and single header during SSR', () => {
+it('renders a single header and CSS-driven sizing during SSR', () => {
 	const html = renderToStaticMarkup(<IntlProvider locale="en">{table(true)}</IntlProvider>);
 	const parsed = new DOMParser().parseFromString(html, 'text/html');
 	expect(parsed.querySelectorAll('table')).toHaveLength(1);
-	expect(parsed.querySelector('table')?.style.width).toBe('1000px');
-	expect(parsed.querySelector('col')?.style.width).toBe('999px');
+	expect(parsed.querySelector('table')?.style.width).toBe('');
+	expect(parsed.querySelector('table')?.style.minWidth).toBe('');
+	expect(parsed.querySelector('col')?.style.width).toBe('700px');
 });

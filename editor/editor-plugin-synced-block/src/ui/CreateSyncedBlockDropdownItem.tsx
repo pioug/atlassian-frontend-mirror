@@ -44,8 +44,13 @@ const CreateSyncedBlockDropdownItem = ({
 
 	const isNested = menuTriggerByNode && menuTriggerByNode.rootPos !== menuTriggerByNode.pos;
 	const canBeConverted = useMemo(
-		() => selection && canBeConvertedToSyncBlock(selection),
-		[selection],
+		() =>
+			selection &&
+			canBeConvertedToSyncBlock(
+				selection,
+				api?.blockControls?.sharedState.currentState()?.nativeTabs ?? false,
+			),
+		[selection, api],
 	);
 	if (isNested || !canBeConverted) {
 		return null;

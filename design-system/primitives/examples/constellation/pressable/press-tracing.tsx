@@ -166,7 +166,10 @@ const ColorPaletteButtons = () => {
 		<InteractionContext.Provider
 			value={{
 				hold: __noop,
-				tracePress: (name) => {
+				tracePress: (name, _event, options) => {
+					if (options?.pending) {
+						return;
+					}
 					showFlag({
 						title: `Traced a press!`,
 						description: name,

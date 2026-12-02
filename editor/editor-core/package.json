@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-core",
-	"version": "247.1.1",
+	"version": "248.0.3",
 	"description": "A package contains Atlassian editor core functionality",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -258,9 +258,6 @@
 		"platform_editor_adf_with_localid": {
 			"type": "boolean",
 			"referenceOnly": true
-		},
-		"platform_editor_comments_border_radius": {
-			"type": "boolean"
 		},
 		"platform-dst-lozenge-tag-badge-visual-uplifts": {
 			"type": "boolean"

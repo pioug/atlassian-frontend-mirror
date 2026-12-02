@@ -1,5 +1,11 @@
 # @atlaskit/datetime-picker
 
+## 19.5.6
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 19.5.5
 
 ### Patch Changes

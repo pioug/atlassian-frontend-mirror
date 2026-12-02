@@ -2,15 +2,14 @@ import { expect, test } from '@af/integration-testing';
 
 const TOP_LAYER_FLAG = 'platform-dst-top-layer';
 
-// A BARE key is the only spelling that turns a flag ON; both `'…=true'` and
-// `'…=false'` leave it OFF.
+// A bare key turns the flag on; `'…=false'` keeps it off.
 const FLAG_STATES = [
-	{ label: 'FF-off (legacy popper.js)', featureFlag: undefined },
+	{ label: 'FF-off (legacy popper.js)', featureFlag: `${TOP_LAYER_FLAG}=false` },
 	{ label: 'FF-on (top-layer adapter)', featureFlag: TOP_LAYER_FLAG },
 ] as const;
 
 for (const { label, featureFlag } of FLAG_STATES) {
-	const params: { [key: string]: string | boolean } = featureFlag ? { featureFlag } : {};
+	const params: { [key: string]: string | boolean } = { featureFlag };
 
 	test(`Popper should pass basic aXe audit [${label}]`, async ({ page }) => {
 		await page.visitExample<typeof import('../../../examples/01-scroll-container.tsx')>(
@@ -34,6 +33,6 @@ for (const { label, featureFlag } of FLAG_STATES) {
 		// adapter wraps the consumer's element in a `[popover]` host.
 		await expect
 			.poll(() => expandedPopup.evaluate((element) => element.closest('[popover]') !== null))
-			.toBe(featureFlag !== undefined);
+			.toBe(featureFlag === TOP_LAYER_FLAG);
 	});
 }

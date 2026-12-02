@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-date",
-	"version": "37.0.1",
+	"version": "38.0.2",
 	"description": "Date plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -67,6 +67,9 @@
 	},
 	"platform-feature-flags": {
 		"platform_editor_adf_with_localid": {
+			"type": "boolean"
+		},
+		"platform_editor_date_picker_calendar_week_start": {
 			"type": "boolean"
 		}
 	}

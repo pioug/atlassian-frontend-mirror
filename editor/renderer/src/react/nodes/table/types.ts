@@ -18,5 +18,4 @@ export type SharedTableProps = {
 	renderWidth: number;
 	scrollRegionLabel?: string;
 	tableNode?: PMNode;
-	tableWidth?: number;
 };

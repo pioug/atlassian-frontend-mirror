@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-block-collapse
 
+## 22.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 21.0.0
 
 ### Patch Changes

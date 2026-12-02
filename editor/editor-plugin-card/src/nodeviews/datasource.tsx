@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
 
 import { tintDirtyTransaction } from '@atlaskit/editor-common/collab';
 import type { PortalProviderAPI } from '@atlaskit/editor-common/common';
@@ -216,7 +209,7 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 		return { visibleColumnKeys, columnCustomSizes, wrappedColumnKeys };
 	}
 
-	render(): jsx.JSX.Element | null {
+	render(): React.JSX.Element | null {
 		const datasource = this.getDatasource();
 		const attrs = this.props.node.attrs as DatasourceAdf['attrs'];
 		const tableView = this.getTableView();
@@ -323,7 +316,7 @@ export class Datasource extends ReactNodeView<DatasourceProps> {
 		return false;
 	}
 
-	render(): jsx.JSX.Element {
+	render(): React.JSX.Element {
 		const { attrs } = this.node;
 		// EDM-10607: Workaround to remove datasource table draggable attribute
 		// @ts-ignore TS2341: Property domRef is private

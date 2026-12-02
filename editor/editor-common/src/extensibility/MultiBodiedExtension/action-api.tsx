@@ -4,7 +4,6 @@ import type { ADFEntity } from '@atlaskit/adf-utils/types';
 import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { ACTION } from '../../analytics';
 import type { EventDispatcher } from '../../event-dispatcher';
@@ -19,6 +18,7 @@ type ActionsProps = {
 	editorView: EditorView;
 	eventDispatcher?: EventDispatcher;
 	getPos: () => number | undefined;
+	nativeTabs?: boolean;
 	node: PmNode;
 	updateActiveChild: (index: number) => boolean;
 };
@@ -31,15 +31,14 @@ export const useMultiBodiedExtensionActions = ({
 	eventDispatcher,
 	allowBodiedOverride,
 	childrenContainer,
+	nativeTabs,
 }: ActionsProps): MultiBodiedExtensionActions => {
 	const actions: MultiBodiedExtensionActions = React.useMemo(() => {
 		const getUpdatedAttrs = (currentNode: PmNode, parameters: Parameters) => ({
 			...currentNode.attrs,
 			parameters: {
 				...currentNode.attrs.parameters,
-				...(expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)
-					? parameters
-					: { macroParams: parameters }),
+				...(nativeTabs ? parameters : { macroParams: parameters }),
 			},
 		});
 
@@ -49,8 +48,7 @@ export const useMultiBodiedExtensionActions = ({
 					ACTION.UPDATE_PARAMETERS,
 					currentNode,
 					eventDispatcher,
-					analyticsChangedParam &&
-						expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)
+					analyticsChangedParam && nativeTabs
 						? { changedParams: analyticsChangedParam }
 						: undefined,
 				);
@@ -292,6 +290,7 @@ export const useMultiBodiedExtensionActions = ({
 		eventDispatcher,
 		allowBodiedOverride,
 		childrenContainer,
+		nativeTabs,
 	]);
 
 	return actions;

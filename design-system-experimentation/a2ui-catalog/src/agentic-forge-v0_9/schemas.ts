@@ -9,7 +9,14 @@
  * (`text`, `ui`, `completed`) stays outside this schema.
  *
  * `MultipleChoice` is a copy of the ADS v0.9 `MultipleChoice` contract so a
- * Forge surface can ask for a selection without loading the ADS catalog.
+ * Forge surface can ask for a selection without loading the ADS catalog. Unlike
+ * the ADS copy, its presentation (`label`, `placeholder`, `invalid`, option
+ * labels) and `accessibility` are literal JSON: only `value` (writable) and
+ * `disabled` accept a `{ path }` binding.
+ *
+ * Both components redeclare `accessibility` as literal-only. The shared
+ * `ComponentCommon` envelope and `DynamicString` are unchanged; the component's
+ * own `accessibility` property narrows them for this catalog only.
  */
 
 import { z } from 'zod';
@@ -36,13 +43,32 @@ const ActionSchema: z.ZodType = z
 	])
 	.describe('Action payload dispatched when the component is interacted with.');
 
+/** Forge-only: accessibility text is literal. Narrows the shared dynamic envelope. */
+const LiteralAccessibilitySchema: z.ZodObject<
+	{
+		description: z.ZodOptional<z.ZodString>;
+		label: z.ZodOptional<z.ZodString>;
+	},
+	'strict'
+> = z
+	.object({
+		label: z
+			.string()
+			.optional()
+			.describe(
+				'A short string used by assistive technologies to convey the purpose of an element.',
+			),
+		description: z
+			.string()
+			.optional()
+			.describe('Additional information provided by assistive technologies about an element.'),
+	})
+	.strict()
+	.describe('Literal attributes to enhance accessibility.');
+
 const BooleanDynamicValueSchema: z.ZodType = z
 	.union([z.boolean(), z.object({ path: z.string() })])
 	.describe('A literal boolean OR a `{ path }` JSON-pointer binding into the surface data model.');
-
-const StringBindingSchema: z.ZodType = z
-	.union([z.string(), z.object({ path: z.string() })])
-	.describe('A literal string OR a `{ path }` JSON-pointer binding into the surface data model.');
 
 /**
  * Wire-level shape for a value that resolves to `string[]`.
@@ -62,12 +88,14 @@ const StringListDataBindingSchema: z.ZodType = z
  */
 export const ResultPanelSchema: z.ZodObject<
 	{
+		accessibility: z.ZodOptional<typeof LiteralAccessibilitySchema>;
 		summary: z.ZodString;
 		title: z.ZodString;
 	},
 	'strict'
 > = z
 	.object({
+		accessibility: LiteralAccessibilitySchema.optional(),
 		summary: z.string().min(1).describe('Result body. Line breaks are shown as authored.'),
 		title: z.string().min(1).describe('Heading for the completed result.'),
 	})
@@ -85,21 +113,22 @@ export const ResultPanelSchema: z.ZodObject<
  * binding. The adapter writes the selection back when `value` is bound.
  */
 export const MultipleChoiceSchema: z.ZodObject<{
+	accessibility: z.ZodOptional<typeof LiteralAccessibilitySchema>;
 	disabled: z.ZodOptional<z.ZodType>;
 	filterable: z.ZodOptional<z.ZodBoolean>;
-	invalid: z.ZodOptional<z.ZodType>;
-	label: z.ZodOptional<z.ZodType>;
+	invalid: z.ZodOptional<z.ZodBoolean>;
+	label: z.ZodOptional<z.ZodString>;
 	multiple: z.ZodOptional<z.ZodBoolean>;
 	onChange: z.ZodOptional<z.ZodType>;
-	options: z.ZodArray<z.ZodObject<{ label: z.ZodType; value: z.ZodString }>>;
-	placeholder: z.ZodOptional<z.ZodType>;
+	options: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodString }>>;
+	placeholder: z.ZodOptional<z.ZodString>;
 	style: z.ZodOptional<z.ZodEnum<['select', 'action']>>;
 	value: z.ZodType;
 }> = z.object({
 	options: z
 		.array(
 			z.object({
-				label: StringBindingSchema,
+				label: z.string().describe('Visible option label. A literal string.'),
 				value: z.string().describe('Stable identifier persisted to the data model.'),
 			}),
 		)
@@ -107,7 +136,8 @@ export const MultipleChoiceSchema: z.ZodObject<{
 	value: StringListDataBindingSchema.describe(
 		'Selected values. A string array, or { "path": "/pointer" } so the selection is written back. Read that path to see what was picked.',
 	),
-	label: StringBindingSchema.optional().describe('Visible group label.'),
+	accessibility: LiteralAccessibilitySchema.optional(),
+	label: z.string().optional().describe('Visible group label. A literal string.'),
 	multiple: z
 		.boolean()
 		.optional()
@@ -118,9 +148,9 @@ export const MultipleChoiceSchema: z.ZodObject<{
 		.describe(
 			'"select" (default) is a dropdown. "action" is a menu. Picking an item writes value and fires onChange.',
 		),
-	placeholder: StringBindingSchema.optional(),
+	placeholder: z.string().optional().describe('Empty-state text. A literal string.'),
 	disabled: BooleanDynamicValueSchema.optional(),
-	invalid: BooleanDynamicValueSchema.optional(),
+	invalid: z.boolean().optional().describe('Show the invalid state. A literal boolean.'),
 	filterable: z
 		.boolean()
 		.optional()

@@ -16,7 +16,6 @@ import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import type { Selection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import EditorFileIcon from '@atlaskit/icon/core/file';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 import type { EventDispatcher } from '../../event-dispatcher';
@@ -46,6 +45,7 @@ import {
 const getFramesActiveFrameStyles = (
 	activeChildIndex: number,
 	showMacroInteractionDesignUpdates?: boolean,
+	nativeTabs: boolean = false,
 ) => {
 	const activeFrameSelector = `& > .multiBodiedExtension-content-dom-wrapper > [data-extension-frame='true']:nth-of-type(${
 		activeChildIndex + 1
@@ -55,7 +55,7 @@ const getFramesActiveFrameStyles = (
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		[activeFrameSelector]: css(
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
-			sharedMultiBodiedExtensionStyles.extensionFrameContent,
+			sharedMultiBodiedExtensionStyles.getStyles(nativeTabs).extensionFrameContent,
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 			showMacroInteractionDesignUpdates && removeMarginsAndBorder,
 		),
@@ -115,6 +115,7 @@ type Props = {
 	isNodeNested?: boolean;
 	isNodeSelected?: boolean;
 	macroInteractionDesignFeatureFlags?: MacroInteractionDesignFeatureFlags;
+	nativeTabs?: boolean;
 	node: PmNode;
 	pluginInjectionApi?: ExtensionsPluginInjectionAPI;
 	setIsNodeHovered?: (isHovered: boolean) => void;
@@ -137,10 +138,12 @@ const MultiBodiedExtensionFrames = ({
 	articleRef,
 	emptyFramePlaceholderText,
 	showMacroInteractionDesignUpdates,
+	nativeTabs = false,
 }: {
 	activeChildIndex: number;
 	articleRef: (node: HTMLElement | null) => void;
 	emptyFramePlaceholderText: string;
+	nativeTabs?: boolean;
 	showMacroInteractionDesignUpdates?: boolean;
 }) => {
 	return (
@@ -149,7 +152,7 @@ const MultiBodiedExtensionFrames = ({
 			className="multiBodiedExtension--frames"
 			css={[
 				/* eslint-disable @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */
-				getFramesActiveFrameStyles(activeChildIndex, showMacroInteractionDesignUpdates),
+				getFramesActiveFrameStyles(activeChildIndex, showMacroInteractionDesignUpdates, nativeTabs),
 				getEmptyFramePlaceholderStyles(activeChildIndex, emptyFramePlaceholderText),
 				/* eslint-enable @atlaskit/design-system/consistent-css-prop-usage */
 			]}
@@ -303,6 +306,7 @@ const MultiBodiedExtensionWithWidth = ({
 	isLivePageViewMode,
 	allowBodiedOverride = false,
 	hideConfigureLabel,
+	nativeTabs = false,
 }: PropsWithWidth) => {
 	const { showMacroInteractionDesignUpdates } = macroInteractionDesignFeatureFlags || {};
 	const { parameters, extensionKey } = node.attrs;
@@ -351,9 +355,16 @@ const MultiBodiedExtensionWithWidth = ({
 				articleRef={articleRef}
 				emptyFramePlaceholderText={emptyFramePlaceholderText}
 				showMacroInteractionDesignUpdates={showMacroInteractionDesignUpdates}
+				nativeTabs={nativeTabs}
 			/>
 		);
-	}, [activeChildIndex, articleRef, emptyFramePlaceholderText, showMacroInteractionDesignUpdates]);
+	}, [
+		activeChildIndex,
+		articleRef,
+		emptyFramePlaceholderText,
+		showMacroInteractionDesignUpdates,
+		nativeTabs,
+	]);
 
 	const actions = useMultiBodiedExtensionActions({
 		updateActiveChild,
@@ -363,6 +374,7 @@ const MultiBodiedExtensionWithWidth = ({
 		eventDispatcher,
 		allowBodiedOverride,
 		childrenContainer,
+		nativeTabs,
 	});
 
 	const extensionHandlerResult = React.useMemo(() => {
@@ -388,11 +400,10 @@ const MultiBodiedExtensionWithWidth = ({
 		mbeWrapperStyles = breakoutStyles;
 	}
 
-	const shouldUseUpdatedChrome = expValEquals(
-		'confluence_native_tabs_experiment',
-		'isEnabled',
-		true,
-	);
+	const shouldUseUpdatedChrome = nativeTabs;
+	const containerStyles =
+		sharedMultiBodiedExtensionStyles.getStyles(nativeTabs).mbeExtensionContainer;
+	const navigationStyles = sharedMultiBodiedExtensionStyles.mbeNavigation;
 	const isSelectionInsideMultiBodiedExtension = useIsSelectionInsideNode(
 		editorView,
 		node,
@@ -505,8 +516,8 @@ const MultiBodiedExtensionWithWidth = ({
 				<div
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 					className={containerClassNames}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-					css={sharedMultiBodiedExtensionStyles.mbeExtensionContainer}
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Instance-selected existing legacy styles; go/DSP-18766.
+					css={containerStyles}
 					data-testid="multiBodiedExtension--container"
 					data-multiBodiedExtension-container
 					data-active-child-index={activeChildIndex}
@@ -524,8 +535,8 @@ const MultiBodiedExtensionWithWidth = ({
 							<nav
 								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 								className={navigationClassNames}
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-								css={sharedMultiBodiedExtensionStyles.mbeNavigation}
+								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Existing shared legacy navigation styles; go/DSP-18766.
+								css={navigationStyles}
 								data-testid="multiBodiedExtension-navigation"
 							>
 								{extensionHandlerResult}

@@ -1,5 +1,33 @@
 # @atlaskit/jql-editor
 
+## 8.14.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 8.14.1
+
+### Patch Changes
+
+- [`a18c057c1a324`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a18c057c1a324) -
+  Gate locale-invariant case folding in `GoalIcon` behind the `jql_locale_invariant_case_folding`
+  experiment. When enabled, `GoalIcon` resolves status values to canonical appearances using
+  locale-invariant uppercasing. When disabled, the existing locale-sensitive behavior is preserved.
+- Updated dependencies
+
+## 8.14.0
+
+### Minor Changes
+
+- [`b83a7123090fb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b83a7123090fb) -
+  Update i18n NPM package versions for jira-ai,jira,jsm,proforma,chroma,capacity-planning,jql
+  (Group 4)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 8.13.0
 
 ### Minor Changes

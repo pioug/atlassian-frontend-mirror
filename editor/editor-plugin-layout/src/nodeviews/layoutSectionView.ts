@@ -30,7 +30,7 @@ const toDOM = (node: PMNode, isEmpty: boolean): DOMOutputSpec => [
 ];
 
 /**
- * Requires `platform_editor_vanilla_node_views_phase1`.
+ * Vanilla ProseMirror node view for `layoutSection`.
  *
  * Also used for SSR, where it needs no `NodeViewContentHole` /
  * `data-ssr-content-dom-ref` handling — that exists only because the React

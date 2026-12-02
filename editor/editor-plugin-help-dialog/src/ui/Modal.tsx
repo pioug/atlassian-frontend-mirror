@@ -1,9 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import React from 'react';
 
 import { useModal } from '@atlaskit/modal-dialog/hooks';
 
@@ -14,7 +9,7 @@ interface ModalProps {
 	formatting: Format[];
 }
 
-const Modal = ({ formatting }: ModalProps): jsx.JSX.Element => {
+const Modal = ({ formatting }: ModalProps): React.JSX.Element => {
 	const { onClose } = useModal();
 	return <ModalContent formatting={formatting} onClose={onClose} />;
 };

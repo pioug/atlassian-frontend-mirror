@@ -25,6 +25,7 @@ export type AgenticForgeV09ComponentInstance =
 	| {
 			component: 'ResultPanel';
 			id: string;
+			accessibility?: AgenticForgeV09ResultPanelProps['accessibility'];
 			summary: AgenticForgeV09ResultPanelProps['summary'];
 			title: AgenticForgeV09ResultPanelProps['title'];
 	  };

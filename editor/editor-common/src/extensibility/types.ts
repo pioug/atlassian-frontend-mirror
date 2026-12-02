@@ -47,8 +47,20 @@ export type ExtensionAnnotationPlugin = NextEditorPlugin<
 // and bring the width state information outside of the component
 type WidthPluginType = NextEditorPlugin<'width', { sharedState: EditorContainerWidth | undefined }>;
 
+// Minimal capability consumed by extension node views, without depending on the plugin package.
+type BlockControlsCapability = NextEditorPlugin<
+	'blockControls',
+	{ sharedState: { nativeTabs?: boolean } | undefined }
+>;
+
 export type ExtensionsPluginInjectionAPI =
-	| PublicPluginAPI<[WidthPluginType, OptionalPlugin<ExtensionAnnotationPlugin>]>
+	| PublicPluginAPI<
+			[
+				WidthPluginType,
+				OptionalPlugin<ExtensionAnnotationPlugin>,
+				OptionalPlugin<BlockControlsCapability>,
+			]
+	  >
 	| undefined;
 
 export type MacroInteractionDesignFeatureFlags = {

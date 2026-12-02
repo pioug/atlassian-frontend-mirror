@@ -7,7 +7,7 @@ import { getSelectionFragment, getSelectionLocalIds } from './editor-actions';
 import { createAutoExpandSelectionRangeOnInlineNodePlugin } from './pm-plugins/auto-expand-selection-range-on-inline-node-main';
 import { selectNearNode } from './pm-plugins/commands';
 import gapCursorKeymapPlugin from './pm-plugins/gap-cursor-keymap';
-import gapCursorPlugin from './pm-plugins/gap-cursor-main';
+import createGapCursorPlugin from './pm-plugins/gap-cursor-main';
 import { gapCursorPluginKey } from './pm-plugins/gap-cursor-plugin-key';
 import { createInlineNodeRangeSelectionPlugin } from './pm-plugins/inline-node-range-selection';
 import selectionKeymapPlugin from './pm-plugins/keymap';
@@ -124,7 +124,7 @@ export const selectionPlugin: SelectionPlugin = ({ api, config: options }) => ({
 			},
 			{
 				name: 'gapCursor',
-				plugin: () => gapCursorPlugin,
+				plugin: () => createGapCursorPlugin(options),
 			},
 			{
 				name: 'markBoundaryCursor',

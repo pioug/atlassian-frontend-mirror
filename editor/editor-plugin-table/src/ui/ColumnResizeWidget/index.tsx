@@ -1,9 +1,5 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-/* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
+import React from 'react';
+
 import { useIntl } from 'react-intl';
 
 import { startColumnResizing, ToolTipContent } from '@atlaskit/editor-common/keymaps';
@@ -22,7 +18,7 @@ export const ColumnResizeWidget = ({
 	startIndex,
 	endIndex,
 	includeTooltip,
-}: Props): jsx.JSX.Element => {
+}: Props): React.JSX.Element => {
 	const { formatMessage } = useIntl();
 
 	if (!includeTooltip) {

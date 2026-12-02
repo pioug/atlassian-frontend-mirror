@@ -2,6 +2,11 @@ import { type Context, createContext } from 'react';
 
 import type { HoldOptions } from './hold-options';
 
+type TracePressOptions = {
+	/** Set to true to start or rename a pending press during capture. Defaults to false. */
+	pending?: boolean;
+};
+
 export interface InteractionContextType {
 	/**
 	 * Hold an in-progress interaction
@@ -42,10 +47,13 @@ export interface InteractionContextType {
 	 * }
 	 *
 	 * ```
-	 * Pass along the timeStamp from the original event if you have one - We need it
-	 * to measure input delay
+	 * Pass the click timestamp to measure input delay. Use `{ pending: true }` in capture
+	 * to start or rename a pending press. By default, this starts a press directly.
 	 */
-	tracePress(name: string | undefined, timestamp?: number): void;
+	tracePress(name: string | undefined, timestamp?: number, options?: TracePressOptions): void;
+
+	/** Confirm a pending press with the matching name during bubble. */
+	confirmPendingPress?(name: string | undefined, timestamp?: number): void;
 }
 
 const interactionContext: Context<InteractionContextType | null> =

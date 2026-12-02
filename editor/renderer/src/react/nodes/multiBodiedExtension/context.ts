@@ -17,8 +17,8 @@ import type { Parameters as ExtensionParameters } from '@atlaskit/editor-common/
 import type { ExtensionProvider } from '@atlaskit/editor-common/extensions/extension-provider';
 import { useProvider } from '@atlaskit/editor-common/provider-factory/context';
 import { getExtensionRenderer } from '@atlaskit/editor-common/utils/extension-handler';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
+import { useRendererContext } from '../../../renderer-context';
 type useMultiBodiedExtensionContextProps = {
 	extensionHandlers?: ExtensionHandlers;
 	extensionKey: string;
@@ -58,6 +58,7 @@ export const useMultiBodiedExtensionContext = ({
 }: useMultiBodiedExtensionContextProps): MultiBodiedExtensionLoadingContext => {
 	const isMounted = React.useRef(true);
 	const localGetNodeRenderer = React.useMemo(() => memoizeOne(getNodeRenderer), []);
+	const { allowMultiBodiedExtensionHandlers = false } = useRendererContext();
 
 	const [provider, setProvider] = React.useState<ExtensionProvider>();
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -109,10 +110,7 @@ export const useMultiBodiedExtensionContext = ({
 	}, []);
 
 	return React.useMemo(() => {
-		if (
-			ExtensionHandlerNode &&
-			expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)
-		) {
+		if (ExtensionHandlerNode && allowMultiBodiedExtensionHandlers) {
 			return {
 				extensionContext: {
 					NodeRenderer: ExtensionHandlerNode,
@@ -138,5 +136,11 @@ export const useMultiBodiedExtensionContext = ({
 			},
 			loading: false,
 		};
-	}, [ExtensionHandlerNode, provider, ExtensionProviderNode, privateProps]);
+	}, [
+		ExtensionHandlerNode,
+		allowMultiBodiedExtensionHandlers,
+		provider,
+		ExtensionProviderNode,
+		privateProps,
+	]);
 };

@@ -1,5 +1,27 @@
 # @atlaskit/dropdown-menu
 
+## 22.2.10
+
+### Patch Changes
+
+- [`4e271c2909ef8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4e271c2909ef8) -
+  With `platform-dst-top-layer` on, the menu keeps an `aria-busy` value that other code set.
+
+## 22.2.9
+
+### Patch Changes
+
+- Updated dependencies
+
+## 22.2.8
+
+### Patch Changes
+
+- [`5735b38a6efe8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5735b38a6efe8) -
+  Cleanup `select-avoid-duplicated-registered-ref`. Only the element that receives a nested
+  DropdownMenu trigger ref skips focus-manager registration, so it is registered once. Every other
+  item registers itself, including items that open a Popup or dialog, so arrow keys reach them.
+
 ## 22.2.7
 
 ### Patch Changes

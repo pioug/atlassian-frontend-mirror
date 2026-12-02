@@ -167,8 +167,7 @@ export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 			) {
 				plugins.push({
 					name: 'layoutResizing',
-					plugin: ({ portalProviderAPI, eventDispatcher, getIntl }) =>
-						createLayoutResizingPlugin(options, api, portalProviderAPI, eventDispatcher, getIntl()),
+					plugin: () => createLayoutResizingPlugin(),
 				});
 			}
 			return plugins;

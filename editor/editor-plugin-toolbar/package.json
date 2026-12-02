@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-toolbar",
-	"version": "32.0.0",
+	"version": "34.0.0",
 	"description": "Toolbar plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -20,7 +20,6 @@
 	"sideEffects": false,
 	"exports": {
 		".": "./src/index.ts",
-		"./confirm-dialog": "./src/entry-points/confirm-dialog.tsx",
 		"./element-toolbar-popup": "./src/entry-points/element-toolbar-popup.tsx",
 		"./plugin-key": "./src/entry-points/plugin-key.ts",
 		"./toolbar-plugin": "./src/entry-points/toolbar-plugin.tsx",
@@ -30,7 +29,6 @@
 	"dependencies": {
 		"@atlaskit/browser-apis": "workspace:^",
 		"@atlaskit/button": "workspace:^",
-		"@atlaskit/checkbox": "workspace:^",
 		"@atlaskit/css": "workspace:^",
 		"@atlaskit/editor-plugin-analytics": "workspace:^",
 		"@atlaskit/editor-plugin-connectivity": "workspace:^",
@@ -46,7 +44,6 @@
 		"@atlaskit/editor-toolbar-model": "workspace:^",
 		"@atlaskit/editor-ui-control-model": "workspace:^",
 		"@atlaskit/icon": "workspace:^",
-		"@atlaskit/modal-dialog": "workspace:^",
 		"@atlaskit/platform-feature-experiments": "workspace:^",
 		"@atlaskit/popper": "workspace:^",
 		"@atlaskit/primitives": "workspace:^",

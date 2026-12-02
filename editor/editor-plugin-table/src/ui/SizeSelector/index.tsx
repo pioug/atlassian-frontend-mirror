@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { useCallback } from 'react';
-
-/* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
+import React, { useCallback } from 'react';
 
 import { TableSelectorPopup } from '@atlaskit/editor-common/TableSelector';
 import type { TableSelectorPopupProps } from '@atlaskit/editor-common/TableSelector';
@@ -30,7 +23,7 @@ export const SizeSelector = ({
 	popupsMountPoint,
 	popupsBoundariesElement,
 	popupsScrollableElement,
-}: SizeSelectorProps): jsx.JSX.Element => {
+}: SizeSelectorProps): React.JSX.Element => {
 	const closeSelectorPopup = useCallback(() => {
 		api?.core.actions.execute(({ tr }) => {
 			tr.setMeta(pluginKey, {

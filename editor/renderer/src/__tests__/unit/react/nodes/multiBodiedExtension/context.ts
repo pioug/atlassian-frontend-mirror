@@ -8,9 +8,9 @@ import {
 	getNodeRenderer,
 } from '@atlaskit/editor-common/extensions/extension-handlers';
 import { useProvider } from '@atlaskit/editor-common/provider-factory/context';
-import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
 
 import { useMultiBodiedExtensionContext } from '../../../../../react/nodes/multiBodiedExtension/context';
+import { useRendererContext } from '../../../../../renderer-context';
 
 jest.mock('memoize-one', () => jest.fn((fn) => fn));
 
@@ -27,6 +27,11 @@ jest.mock('@atlaskit/editor-common/extensions/extension-handlers', () => ({
 jest.mock('@atlaskit/editor-common/provider-factory/context', () => ({
 	...jest.requireActual('@atlaskit/editor-common/provider-factory/context'),
 	useProvider: jest.fn(),
+}));
+
+jest.mock('../../../../../renderer-context', () => ({
+	...jest.requireActual('../../../../../renderer-context'),
+	useRendererContext: jest.fn(),
 }));
 
 describe('useMultiBodiedExtensionContext', () => {
@@ -47,6 +52,10 @@ describe('useMultiBodiedExtensionContext', () => {
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		(useRendererContext as jest.Mock).mockReturnValue({
+			allowMultiBodiedExtensionHandlers: false,
+			analytics: false,
+		});
 	});
 
 	it('should return loading true if provider is not resolved yet', () => {
@@ -116,8 +125,11 @@ describe('useMultiBodiedExtensionContext', () => {
 		);
 	});
 
-	it('should return extension handler renderer before resolving provider renderer when the native tabs gate is on', () => {
-		setupEditorExperiments('test', { confluence_native_tabs_experiment: true });
+	it('should return extension handler renderer when allowMultiBodiedExtensionHandlers is true', () => {
+		(useRendererContext as jest.Mock).mockReturnValue({
+			allowMultiBodiedExtensionHandlers: true,
+			analytics: false,
+		});
 		const extensionHandler = jest.fn(() =>
 			React.createElement('div', null, 'Extension handler result'),
 		);
@@ -149,8 +161,11 @@ describe('useMultiBodiedExtensionContext', () => {
 		expect(getNodeRenderer).not.toHaveBeenCalled();
 	});
 
-	it('should use provider renderer when extension handler is available but the native tabs gate is off', async () => {
-		setupEditorExperiments('test', { confluence_native_tabs_experiment: false });
+	it('should use provider renderer when extension handler is available but allowMultiBodiedExtensionHandlers is false', async () => {
+		(useRendererContext as jest.Mock).mockReturnValue({
+			allowMultiBodiedExtensionHandlers: false,
+			analytics: false,
+		});
 		const mockPrivateProps = { __allowBodiedOverride: false };
 		const mockNodeRenderer = jest.fn();
 		const extensionHandler = jest.fn(() =>
@@ -179,6 +194,55 @@ describe('useMultiBodiedExtensionContext', () => {
 				privateProps: mockPrivateProps,
 			});
 			expect(extensionHandler).not.toHaveBeenCalled();
+		});
+	});
+
+	it('should refresh context when allowMultiBodiedExtensionHandlers prop changes', async () => {
+		const extensionHandler = jest.fn(() =>
+			React.createElement('div', null, 'Extension handler result'),
+		);
+		const mockPrivateProps = { __allowBodiedOverride: false };
+		const mockNodeRenderer = jest.fn();
+		(useProvider as jest.Mock).mockReturnValue(Promise.resolve({}));
+		(getExtensionModuleNodePrivateProps as jest.Mock).mockReturnValue(
+			Promise.resolve(mockPrivateProps),
+		);
+		(getNodeRenderer as jest.Mock).mockReturnValue(mockNodeRenderer);
+
+		const { result, rerender } = renderHook(
+			() => {
+				return useMultiBodiedExtensionContext({
+					extensionHandlers: {
+						[extensionType]: extensionHandler,
+					},
+					extensionType,
+					extensionKey,
+				});
+			},
+			{
+				initialProps: undefined,
+			},
+		);
+
+		// Initially allowMultiBodiedExtensionHandlers is false, should use provider
+		await waitFor(() => {
+			expect(result.current.extensionContext?.NodeRenderer).toBe(mockNodeRenderer);
+		});
+
+		// Update context to enable allowMultiBodiedExtensionHandlers
+		(useRendererContext as jest.Mock).mockReturnValue({
+			allowMultiBodiedExtensionHandlers: true,
+			analytics: false,
+		});
+
+		rerender();
+
+		// Should now use extension handler
+		await waitFor(() => {
+			expect(result.current.extensionContext?.NodeRenderer).not.toBe(mockNodeRenderer);
+			expect(result.current.extensionContext?.privateProps).toEqual({
+				__allowBodiedOverride: true,
+			});
 		});
 	});
 });

@@ -1,7 +1,6 @@
 import { Side } from '@atlaskit/editor-common/selection';
 import type { GapCursorSelection } from '@atlaskit/editor-common/selection/gap-cursor/selection';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { getComputedStyleForLayoutMode, getLayoutModeFromTargetNode, isLeftCursor } from '../utils';
 
@@ -19,19 +18,16 @@ const nestedCases: Record<string, string> = {
 	'datasourceView-content-wrap': '.datasourceView-content-inner-wrap',
 };
 
-const getNestedSelector = (key: string): string => {
-	if (
-		key === 'multiBodiedExtensionView-content-wrap' &&
-		expValEquals('confluence_native_tabs_experiment', 'isEnabled', true)
-	) {
+const getNestedSelector = (key: string, nativeTabs: boolean = false): string => {
+	if (key === 'multiBodiedExtensionView-content-wrap' && nativeTabs) {
 		return '.multiBodiedExtension--wrapper';
 	}
 	return nestedCases[key];
 };
 
-const computeNestedStyle = (dom: HTMLElement) => {
+const computeNestedStyle = (dom: HTMLElement, nativeTabs: boolean = false) => {
 	const foundKey = Object.keys(nestedCases).find((className) => dom.classList.contains(className));
-	const nestedSelector = foundKey && getNestedSelector(foundKey);
+	const nestedSelector = foundKey && getNestedSelector(foundKey, nativeTabs);
 
 	if (nestedSelector) {
 		const nestedElement = dom.querySelector(nestedSelector);
@@ -114,7 +110,11 @@ const positionFromRect = (
 	gapCursor.style.width = `${innerRect.width}px`;
 };
 
-export const toDOM = (view: EditorView, getPos: () => number | undefined): HTMLSpanElement => {
+export const toDOM = (
+	view: EditorView,
+	getPos: () => number | undefined,
+	nativeTabs: boolean = false,
+): HTMLSpanElement => {
 	const selection = view.state.selection as GapCursorSelection;
 	const { $from, side } = selection;
 	const isRightCursor = side === Side.RIGHT;
@@ -158,7 +158,7 @@ export const toDOM = (view: EditorView, getPos: () => number | undefined): HTMLS
 					}
 				}
 
-				const style = computeNestedStyle(dom) || window.getComputedStyle(dom);
+				const style = computeNestedStyle(dom, nativeTabs) || window.getComputedStyle(dom);
 				gapCursor.style.height = `${measureHeight(style)}px`;
 
 				const layoutMode = node && getLayoutModeFromTargetNode(node);

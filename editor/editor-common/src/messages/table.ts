@@ -391,6 +391,11 @@ export const messages: {
 		description: string;
 		id: string;
 	};
+	tableFloatingControls: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
 	tableAlignmentOptions: {
 		defaultMessage: string;
 		description: string;
@@ -869,6 +874,12 @@ export const messages: {
 		defaultMessage: 'You can only resize this column to the left.',
 		description:
 			'Screen Reader announces when the user attempts to resize the last column when only the previous one is available for resizing',
+	},
+	tableFloatingControls: {
+		id: 'fabric.editor.tableFloatingControls',
+		defaultMessage: 'Table floating controls',
+		description:
+			'Accessible name of the toolbar that shows above a table when the cursor is in the table. Screen readers announce it.',
 	},
 	tableAlignmentOptions: {
 		id: 'fabric.editor.tableAlignmentOptions',

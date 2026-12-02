@@ -225,6 +225,8 @@ class ExtensionComponentInner extends Component<PropsInner, State> {
 
 		if (node.type.name === 'multiBodiedExtension') {
 			const allowBodiedOverride = this.state._privateProps?.__allowBodiedOverride;
+			const nativeTabs =
+				pluginInjectionApi?.blockControls?.sharedState.currentState()?.nativeTabs ?? false;
 
 			return (
 				<MultiBodiedExtension
@@ -244,6 +246,7 @@ class ExtensionComponentInner extends Component<PropsInner, State> {
 					isLivePageViewMode={isLivePageViewMode}
 					allowBodiedOverride={allowBodiedOverride}
 					hideConfigureLabel={this.state.hideConfigureLabel}
+					nativeTabs={nativeTabs}
 				/>
 			);
 		}

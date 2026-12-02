@@ -5,7 +5,8 @@ import { act, render, screen } from '@testing-library/react';
 import { EventDispatcher } from '@atlaskit/editor-common/event-dispatcher';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import EditorActions from '../../../actions';
 import PluginSlot from '../../../ui/PluginSlot';
@@ -35,13 +36,11 @@ const defaultProps = {
 
 describe('PluginSlot Component', () => {
 	beforeEach(() => {
-		setupEditorExperiments('test', {
-			platform_editor_per_plugin_error_boundary: false,
-		});
 		defaultProps.dispatchAnalyticsEvent.mockClear();
 	});
 
 	it('should not render anything when items and pluginHooks are empty and editorView is missing', async () => {
+		mockExpDisabled('platform_editor_per_plugin_error_boundary');
 		const { container } = render(
 			<PluginSlot
 				{...defaultProps}
@@ -56,6 +55,7 @@ describe('PluginSlot Component', () => {
 	});
 
 	it('should render when items and pluginHooks are empty and editorView is missing', async () => {
+		mockExpDisabled('platform_editor_per_plugin_error_boundary');
 		render(<PluginSlot {...defaultProps} items={[() => <p>hi</p>]} />);
 		expect(screen.getByText('hi')).toBeVisible();
 
@@ -63,6 +63,7 @@ describe('PluginSlot Component', () => {
 	});
 
 	it('should render items once if props do not change', async () => {
+		mockExpDisabled('platform_editor_per_plugin_error_boundary');
 		const testItem = jest.fn(() => <p>hi</p>);
 		const items = [testItem];
 		const { rerender } = render(<PluginSlot {...defaultProps} items={items} />);
@@ -74,6 +75,7 @@ describe('PluginSlot Component', () => {
 	});
 
 	it('should re-render items if specific props change (ie. disabled)', async () => {
+		mockExpDisabled('platform_editor_per_plugin_error_boundary');
 		const testItem = jest.fn(() => <p>hi</p>);
 		const items = [testItem];
 		const { rerender } = render(<PluginSlot {...defaultProps} items={items} />);
@@ -85,6 +87,7 @@ describe('PluginSlot Component', () => {
 	});
 
 	it('should not re-render if items updates but has the same component', async () => {
+		mockExpDisabled('platform_editor_per_plugin_error_boundary');
 		const testItem = jest.fn(() => <p>hi</p>);
 		const { rerender } = render(<PluginSlot {...defaultProps} items={[testItem]} />);
 		rerender(<PluginSlot {...defaultProps} items={[testItem]} />);
@@ -94,6 +97,7 @@ describe('PluginSlot Component', () => {
 	});
 
 	it('should not items if event unrelated to width fires', async () => {
+		mockExpDisabled('platform_editor_per_plugin_error_boundary');
 		const testItem = jest.fn(() => <p>hi</p>);
 		const items = [testItem];
 		const event = new Event('transitionend');
@@ -109,9 +113,7 @@ describe('PluginSlot Component', () => {
 	});
 
 	it('should isolate plugin component factory errors to the failing plugin', async () => {
-		setupEditorExperiments('test', {
-			platform_editor_per_plugin_error_boundary: true,
-		});
+		mockExpEnabled('platform_editor_per_plugin_error_boundary');
 		const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
 		const healthyItem = jest.fn(() => <p>healthy plugin</p>);
 		const failingItem = jest.fn(() => {
@@ -138,9 +140,7 @@ describe('PluginSlot Component', () => {
 	});
 
 	it('should isolate plugin component render errors to the failing plugin', async () => {
-		setupEditorExperiments('test', {
-			platform_editor_per_plugin_error_boundary: true,
-		});
+		mockExpEnabled('platform_editor_per_plugin_error_boundary');
 		const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
 		const BrokenPlugin = () => {
 			throw new Error('failing plugin render');

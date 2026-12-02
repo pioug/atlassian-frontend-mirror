@@ -8,7 +8,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { LoomPlugin } from '../loomPluginType';
-import type { LoomPluginOptions } from '../types';
+import type { LoomPluginOptions, LoomRecordingContext } from '../types';
 import { setupLoom } from './commands';
 
 export interface LoomPluginState {
@@ -18,7 +18,7 @@ export interface LoomPluginState {
 	loomButton: HTMLButtonElement | null;
 	/** A null selection means the recording target was deleted while the recorder was open. */
 	recordingSelection?: Selection | null;
-	recordVideo?: (source: 'editor-pinned-toolbar') => void;
+	recordVideo?: (source: 'editor-pinned-toolbar', context?: LoomRecordingContext) => void;
 }
 
 export enum LoomPluginAction {
@@ -106,13 +106,26 @@ export const createPlugin = ({
 						};
 					case LoomPluginAction.RECORD_VIDEO:
 						// Click the unmounted button in state that has the Loom SDK attached
-						const { source } = tr.getMeta(loomPluginKey);
+						const { source, context } = tr.getMeta(loomPluginKey);
+						const isPinnedToolbarEnabled = isExperimentEnabled(
+							'twc_growth_loom_conf_pinned_toolbar',
+						);
+						if (
+							context &&
+							(!context.isActive() ||
+								source !== 'editor-pinned-toolbar' ||
+								!pluginState.recordVideo ||
+								!isPinnedToolbarEnabled)
+						) {
+							context.onLaunchComplete?.(false);
+							return pluginState;
+						}
 						if (
 							source === 'editor-pinned-toolbar' &&
 							pluginState.recordVideo &&
-							isExperimentEnabled('twc_growth_loom_conf_pinned_toolbar')
+							isPinnedToolbarEnabled
 						) {
-							pluginState.recordVideo(source);
+							pluginState.recordVideo(source, context);
 						} else {
 							pluginState?.loomButton?.click();
 						}

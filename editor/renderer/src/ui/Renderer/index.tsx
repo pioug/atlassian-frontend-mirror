@@ -551,6 +551,7 @@ export const RendererFunctionalComponent = (
 			...createRendererContext(props.featureFlags, props.isTopLevelRenderer),
 			isPerformanceModeActive: props.isPerformanceModeActive ?? false,
 			timeZone: props.timeZone,
+			allowMultiBodiedExtensionHandlers: props.allowMultiBodiedExtensionHandlers ?? false,
 		}),
 		[
 			props.featureFlags,
@@ -558,6 +559,7 @@ export const RendererFunctionalComponent = (
 			createRendererContext,
 			props.timeZone,
 			props.isPerformanceModeActive,
+			props.allowMultiBodiedExtensionHandlers,
 		],
 	);
 	const isCollapsibleHeadingsEnabled =

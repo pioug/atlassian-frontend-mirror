@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::5004ebfa12eda132acf445414708b0a7>>
+ * @codegen <<SignedSource::fa14c6c325d9ea773924546dcb95e174>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { ESLint } from 'eslint';
@@ -28,6 +28,7 @@ const rules: ESLint.ConfigData = {
 		'@atlaskit/design-system/no-direct-use-of-web-platform-drag-and-drop': 'error',
 		'@atlaskit/design-system/no-emotion-primitives': 'warn',
 		'@atlaskit/design-system/no-empty-icon-button-label': 'warn',
+		'@atlaskit/design-system/no-exiting-persistence': 'warn',
 		'@atlaskit/design-system/no-global-z-index': 'warn',
 		'@atlaskit/design-system/no-html-anchor': 'warn',
 		'@atlaskit/design-system/no-html-button': 'warn',
@@ -48,6 +49,8 @@ const rules: ESLint.ConfigData = {
 			},
 		],
 		'@atlaskit/design-system/no-keyframes-tagged-template-expression': 'error',
+		'@atlaskit/design-system/no-layout-property-animation': 'warn',
+		'@atlaskit/design-system/no-legacy-motion-components': 'warn',
 		'@atlaskit/design-system/no-margin': 'warn',
 		'@atlaskit/design-system/no-modal-label': 'error',
 		'@atlaskit/design-system/no-native-popover-or-dialog': 'error',
@@ -56,9 +59,11 @@ const rules: ESLint.ConfigData = {
 		'@atlaskit/design-system/no-placeholder': 'warn',
 		'@atlaskit/design-system/no-readonly-or-disabled-inputs': 'warn',
 		'@atlaskit/design-system/no-separator-with-list-elements': 'warn',
+		'@atlaskit/design-system/no-spotlight-transition': 'warn',
 		'@atlaskit/design-system/no-styled-tagged-template-expression': 'error',
 		'@atlaskit/design-system/no-third-party-focus-traps': 'error',
 		'@atlaskit/design-system/no-third-party-layering': 'error',
+		'@atlaskit/design-system/no-third-party-motion': 'warn',
 		'@atlaskit/design-system/no-to-match-snapshot': 'error',
 		'@atlaskit/design-system/no-unsafe-design-token-usage': 'error',
 		'@atlaskit/design-system/no-unsafe-inline-snapshot': 'error',
@@ -66,6 +71,7 @@ const rules: ESLint.ConfigData = {
 		'@atlaskit/design-system/no-unsupported-drag-and-drop-libraries': 'error',
 		'@atlaskit/design-system/no-unused-css-map': 'warn',
 		'@atlaskit/design-system/prefer-primitives': 'warn',
+		'@atlaskit/design-system/require-reduced-motion': 'warn',
 		'@atlaskit/design-system/use-button-group-label': 'warn',
 		'@atlaskit/design-system/use-character-counter-field': 'warn',
 		'@atlaskit/design-system/use-correct-field': 'warn',

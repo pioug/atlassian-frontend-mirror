@@ -1,5 +1,38 @@
 # @atlaskit/editor-plugin-mentions
 
+## 38.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.4
+
+### Patch Changes
+
+- [`bc30a3080998c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bc30a3080998c) -
+  Remove the `platform_editor_mention_avatar_observability` feature gate. Mention avatar failure
+  observability is now always enabled.
+- Updated dependencies
+
+## 37.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.1
 
 ### Patch Changes

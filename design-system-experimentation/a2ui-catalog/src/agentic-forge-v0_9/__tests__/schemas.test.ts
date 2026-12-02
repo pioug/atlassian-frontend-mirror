@@ -5,6 +5,11 @@
  */
 
 import { MultipleChoiceSchema, ResultPanelSchema } from '../schemas';
+import type {
+	AgenticForgeV09ComponentInstance,
+	AgenticForgeV09MultipleChoiceProps,
+	AgenticForgeV09ResultPanelProps,
+} from '../types';
 
 const resultPanel = {
 	title: 'Expenses approved',
@@ -43,6 +48,24 @@ describe('Agentic Forge v0.9 ResultPanel schema', () => {
 			}),
 		).toThrow();
 	});
+
+	it('accepts literal accessibility and rejects bindings or functionCalls there', () => {
+		expect(
+			ResultPanelSchema.parse({
+				...resultPanel,
+				accessibility: { label: 'Result', description: 'Completed result' },
+			}).accessibility,
+		).toEqual({ label: 'Result', description: 'Completed result' });
+		expect(() =>
+			ResultPanelSchema.parse({ ...resultPanel, accessibility: { label: { path: '/a' } } }),
+		).toThrow();
+		expect(() =>
+			ResultPanelSchema.parse({
+				...resultPanel,
+				accessibility: { description: { call: 'f', args: {} } },
+			}),
+		).toThrow();
+	});
 });
 
 const multipleChoice = {
@@ -75,6 +98,47 @@ describe('Agentic Forge v0.9 MultipleChoice schema', () => {
 		expect(parsed.style).toBe('action');
 	});
 
+	it('keeps value and disabled bindable', () => {
+		const parsed = MultipleChoiceSchema.parse({ ...multipleChoice, disabled: { path: '/busy' } });
+
+		expect(parsed.value).toEqual({ path: '/priority' });
+		expect(parsed.disabled).toEqual({ path: '/busy' });
+	});
+
+	it('keeps the raw event/functionCall Action union on onChange', () => {
+		const event = { event: { name: 'picked' } };
+		const call = { functionCall: { call: 'openUrl', args: {} } };
+
+		expect(MultipleChoiceSchema.parse({ ...multipleChoice, onChange: event }).onChange).toEqual(
+			event,
+		);
+		expect(MultipleChoiceSchema.parse({ ...multipleChoice, onChange: call }).onChange).toEqual(
+			call,
+		);
+	});
+
+	it.each([
+		['label', { label: { path: '/l' } }],
+		['placeholder', { placeholder: { path: '/p' } }],
+		['invalid', { invalid: { path: '/i' } }],
+		['option label', { options: [{ label: { path: '/o' }, value: 'a' }] }],
+		['accessibility label', { accessibility: { label: { path: '/a' } } }],
+	])('is literal-only for %s', (_name, patch) => {
+		expect(() => MultipleChoiceSchema.parse({ ...multipleChoice, ...patch })).toThrow();
+	});
+
+	it('accepts literal presentation', () => {
+		const parsed = MultipleChoiceSchema.parse({
+			...multipleChoice,
+			placeholder: 'Pick one',
+			invalid: true,
+			accessibility: { label: 'Priority picker' },
+		});
+
+		expect(parsed.placeholder).toBe('Pick one');
+		expect(parsed.invalid).toBe(true);
+	});
+
 	it('rejects an unknown style and a non-string option value', () => {
 		expect(() => MultipleChoiceSchema.parse({ ...multipleChoice, style: 'chips' })).toThrow();
 		expect(() =>
@@ -83,5 +147,45 @@ describe('Agentic Forge v0.9 MultipleChoice schema', () => {
 				options: [{ label: 'High', value: 1 }],
 			}),
 		).toThrow();
+	});
+});
+
+describe('Agentic Forge v0.9 public prop types', () => {
+	type Equal<A, B> =
+		(<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+	type Accessibility = { description?: string; label?: string } | undefined;
+
+	it('exposes literal accessibility on ResultPanel and MultipleChoice props', () => {
+		// Fails to compile if `accessibility` regresses to `unknown` or widens.
+		const resultPanelIsLiteral: Equal<
+			AgenticForgeV09ResultPanelProps['accessibility'],
+			Accessibility
+		> = true;
+		const multipleChoiceIsLiteral: Equal<
+			AgenticForgeV09MultipleChoiceProps['accessibility'],
+			Accessibility
+		> = true;
+		const instanceIsLiteral: Equal<
+			Extract<AgenticForgeV09ComponentInstance, { component: 'ResultPanel' }>['accessibility'],
+			Accessibility
+		> = true;
+
+		expect([resultPanelIsLiteral, multipleChoiceIsLiteral, instanceIsLiteral]).toEqual([
+			true,
+			true,
+			true,
+		]);
+	});
+
+	it('rejects binding and functionCall shaped accessibility at compile time', () => {
+		const props: AgenticForgeV09ResultPanelProps = { title: 't', summary: 's' };
+
+		// @ts-expect-error -- a { path } binding is not a literal string
+		props.accessibility = { label: { path: '/a' } };
+		// @ts-expect-error -- a functionCall is not a literal string
+		props.accessibility = { description: { call: 'f', args: {} } };
+		props.accessibility = { label: 'ok', description: 'ok' };
+
+		expect(props.accessibility).toEqual({ label: 'ok', description: 'ok' });
 	});
 });

@@ -1,5 +1,39 @@
 # @atlaskit/emoji
 
+## 73.11.7
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.11.6
+
+### Patch Changes
+
+- [`a77e445e2fe88`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a77e445e2fe88) -
+  Cleanup `feature_gate` `platform_emoji_skin_tone_blur_fix`. The skin tone selector now always
+  keeps focus while a tone is chosen, only dismisses when focus leaves the actions area, and keeps
+  the search row layout stable.
+- Updated dependencies
+
+## 73.11.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.11.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.11.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 73.11.2
 
 ### Patch Changes

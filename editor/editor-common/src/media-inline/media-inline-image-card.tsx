@@ -1,12 +1,6 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import ReactDOM from 'react-dom';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic
-import { jsx } from '@emotion/react';
 import type { WrappedComponentProps } from 'react-intl';
 import { createIntl, injectIntl } from 'react-intl';
 
@@ -63,7 +57,7 @@ export const MediaInlineImageCardInternal = ({
 	shouldOpenMediaViewer,
 	isViewOnly,
 	mediaViewerExtensions,
-}: MediaInlineImageCardProps & WrappedComponentProps & MediaInlineAttrs): jsx.JSX.Element => {
+}: MediaInlineImageCardProps & WrappedComponentProps & MediaInlineAttrs): React.JSX.Element => {
 	const [fileState, setFileState] = useState<FileState | undefined>();
 	const [subscribeError, setSubscribeError] = useState<Error>();
 	const [isFailedEventSent, setIsFailedEventSent] = useState(false);

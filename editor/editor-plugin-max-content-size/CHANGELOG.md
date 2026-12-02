@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-max-content-size
 
+## 36.0.1
+
+### Patch Changes
+
+- [`ec071a36a58a4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ec071a36a58a4) -
+  Clean up the platform_editor_max_content_size_allow_delete experiment: deletions and undo are
+  always allowed when the document is over the max content size.
+- Updated dependencies
+
+## 36.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 35.0.0
 
 ### Patch Changes

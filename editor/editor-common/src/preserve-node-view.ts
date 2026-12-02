@@ -5,6 +5,7 @@ import type {
 	EditorView,
 	NodeView,
 } from '@atlaskit/editor-prosemirror/view';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { getPosHandler } from './react-node-view/types';
 
@@ -95,9 +96,18 @@ export function preserveNodeView({
 	let latestDecorations: readonly Decoration[] = [];
 	let latestInnerDecorations: DecorationSource | undefined;
 
-	// Construction can precede the old slot's destroy(). Defer portal adoption until
-	// both hooks have run; no rendering opportunity occurs between these microtasks.
-	queueMicrotask(() => {
+	const mount = () => {
+		const inner = createNodeView(latestNode);
+		const retained: Entry = { inner, owner, rendererKind };
+		entry = retained;
+		inner.getPos = () => (retained.owner.destroyed ? undefined : retained.owner.getPos());
+		inner.init();
+		slot.appendChild(inner.dom);
+		onAttach?.(inner, slot, () => (owner.destroyed ? undefined : owner.getPos()));
+		registry.add(retained);
+	};
+
+	const reconcile = () => {
 		if (owner.destroyed || view.isDestroyed || !slot.isConnected) {
 			return;
 		}
@@ -131,17 +141,23 @@ export function preserveNodeView({
 			}
 		}
 		if (!entry) {
-			// Construct only after the old slot has had a chance to park its portal.
-			const inner = createNodeView(latestNode);
-			const retained: Entry = { inner, owner, rendererKind };
-			entry = retained;
-			inner.getPos = () => (retained.owner.destroyed ? undefined : retained.owner.getPos());
-			inner.init();
-			slot.appendChild(inner.dom);
-			onAttach?.(inner, slot, () => (owner.destroyed ? undefined : owner.getPos()));
-			registry.add(retained);
+			mount();
 		}
-	});
+	};
+
+	if (
+		node.type.name === 'embedCard' &&
+		view.isDestroyed &&
+		fg('platform_editor_embed_hydration_cls_fix')
+	) {
+		// ProseMirror builds node views before assigning docView, so isDestroyed is true here.
+		// Register the portal now so React can render the embed's height before the first paint.
+		mount();
+	} else {
+		// Replacement construction can precede the old slot's destroy hook. Wait for
+		// both before deciding whether there is a portal to adopt.
+		queueMicrotask(reconcile);
+	}
 
 	return {
 		dom: slot,

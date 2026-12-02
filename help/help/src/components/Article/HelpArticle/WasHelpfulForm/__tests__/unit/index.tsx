@@ -22,8 +22,8 @@ const mockOnWasHelpfulYesButtonClick = jest.fn();
 const mockOnWasHelpfulNoButtonClick = jest.fn();
 
 describe('ArticleWasHelpfulForm', () => {
-	it('should capture and report a11y violations', async () => {
-		const { container } = render(
+	it('gives the feedback buttons an accessible group name', async () => {
+		const { container, getByRole } = render(
 			<IntlProvider locale="en">
 				<ArticleWasHelpfulForm
 					onWasHelpfulNoButtonClick={mockOnWasHelpfulNoButtonClick}
@@ -32,6 +32,9 @@ describe('ArticleWasHelpfulForm', () => {
 			</IntlProvider>,
 		);
 
+		expect(
+			getByRole('group', { name: intl.formatMessage(messages.help_article_rating_title) }),
+		).toBeInTheDocument();
 		await expect(container).toBeAccessible();
 	});
 

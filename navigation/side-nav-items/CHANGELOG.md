@@ -1,5 +1,21 @@
 # @atlaskit/side-nav-items
 
+## 2.8.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 2.8.4
+
+### Patch Changes
+
+- [`3de852490ee17`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3de852490ee17) -
+  Behind `platform-dst-popup-onclose-layer-level`: closing a flyout menu from inside it now reports
+  the correct `closeSource` (for example `escape-key`) in the `flyoutMenu closed` analytics event,
+  instead of the Popup layer level.
+- Updated dependencies
+
 ## 2.8.3
 
 ### Patch Changes

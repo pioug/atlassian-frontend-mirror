@@ -172,10 +172,21 @@ test.describe('side nav panel splitter', () => {
 		// The tooltip is centred vertically around the cursor.
 		const tooltipCursorOffset = 25;
 
-		// These tests mean `platform-dst-top-layer-tooltip` off.
+		// These tests mean `platform-dst-top-layer-tooltip` and `platform-dst-top-layer` off. The clamp
+		// rewrites the `transform` that the legacy tooltip's `Popper` sets. With
+		// `platform-dst-top-layer` on, `Popper` uses the top-layer adapter, which sets no `transform`.
 		test.describe('legacy tooltip', () => {
 			// The legacy tooltip is never positioned closer than 8px to the top nav.
 			const tooltipTopNavGap = 8;
+
+			test.beforeEach(async ({ page }) => {
+				await page.visitExample<typeof import('../../../examples/resizable-slots.tsx')>(
+					'design-system',
+					'navigation-system',
+					'resizable-slots',
+					{ featureFlag: 'platform-dst-top-layer=false,platform-dst-top-layer-tooltip=false' },
+				);
+			});
 
 			test('should be clamped to below the top nav when hovering the top of the panel splitter', async ({
 				page,

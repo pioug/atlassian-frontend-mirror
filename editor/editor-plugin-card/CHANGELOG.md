@@ -1,5 +1,49 @@
 # @atlaskit/editor-plugin-card
 
+## 42.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 42.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 42.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.2
+
+### Patch Changes
+
+- [`f5affe005d912`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5affe005d912) -
+  Remove redundant Emotion JSX helpers in files that use React for JSX.
+- Updated dependencies
+
 ## 41.0.1
 
 ### Patch Changes

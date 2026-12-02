@@ -1,4 +1,5 @@
 import type { DatasourceParameters } from '@atlaskit/linking-types/datasource';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { JIRA_LIST_OF_LINKS_DATASOURCE_ID } from '../jira-issues-modal';
 import { getDatasourceColumnSortGetter } from './datasource-column-sort';
@@ -118,5 +119,70 @@ describe('getDatasourceColumnSortGetter', () => {
 			key: 'created',
 			direction: 'ASC',
 		});
+	});
+
+	describe('custom field sorting (platform_sllv_custom_field_sort)', () => {
+		const getter = getDatasourceColumnSortGetter(JIRA_LIST_OF_LINKS_DATASOURCE_ID);
+		const originalJql = 'project = TEST ORDER BY created DESC';
+
+		describe.each(['customfield_10042', 'customfield_10100'])('%s', (columnKey) => {
+			const id = columnKey.replace('customfield_', '');
+
+			it('sorts ASC using cf[N] while keeping the raw column key in state', () => {
+				passGate('platform_sllv_custom_field_sort');
+				expect(getter?.({ columnKey, parameters: { jql: originalJql } })).toEqual({
+					parameters: { jql: `project = TEST ORDER BY cf[${id}] ASC` },
+					sort: { key: columnKey, direction: 'ASC' },
+				});
+			});
+
+			it('sorts DESC using cf[N]', () => {
+				passGate('platform_sllv_custom_field_sort');
+				expect(
+					getter?.({
+						columnKey,
+						currentSort: { key: columnKey, direction: 'ASC' },
+						parameters: { jql: `project = TEST ORDER BY cf[${id}] ASC` },
+					}),
+				).toEqual({
+					parameters: { jql: `project = TEST ORDER BY cf[${id}] DESC` },
+					sort: { key: columnKey, direction: 'DESC' },
+				});
+			});
+
+			it('resets to the original JQL on the third click', () => {
+				passGate('platform_sllv_custom_field_sort');
+				const asc = getter?.({ columnKey, parameters: { jql: originalJql } });
+				const desc = getter?.({
+					columnKey,
+					currentSort: asc?.sort,
+					parameters: { jql: originalJql },
+				});
+				expect(desc?.sort?.direction).toBe('DESC');
+				const reset = getter?.({
+					columnKey,
+					currentSort: desc?.sort,
+					parameters: { jql: originalJql },
+				});
+				expect(reset).toEqual({ parameters: { jql: originalJql }, sort: undefined });
+			});
+
+			it('keeps customfield_N in ORDER BY when the gate is off', () => {
+				failGate('platform_sllv_custom_field_sort');
+				expect(getter?.({ columnKey, parameters: { jql: 'project = TEST' } })?.parameters.jql).toBe(
+					`project = TEST ORDER BY ${columnKey} ASC`,
+				);
+			});
+		});
+
+		it.each(['created', 'customfield_abc', 'customfield_10042_x', 'xcustomfield_1'])(
+			'leaves %s unchanged',
+			(columnKey) => {
+				passGate('platform_sllv_custom_field_sort');
+				expect(getter?.({ columnKey, parameters: { jql: 'project = TEST' } })?.parameters.jql).toBe(
+					`project = TEST ORDER BY ${columnKey} ASC`,
+				);
+			},
+		);
 	});
 });

@@ -29,6 +29,9 @@
 			"path": "../../../design-system/button/afm-products/tsconfig.json"
 		},
 		{
+			"path": "../../../design-system/checkbox/afm-products/tsconfig.json"
+		},
+		{
 			"path": "../../custom-steps/afm-products/tsconfig.json"
 		},
 		{
@@ -57,6 +60,9 @@
 		},
 		{
 			"path": "../../editor-plugin-feature-flags/afm-products/tsconfig.json"
+		},
+		{
+			"path": "../../editor-plugin-floating-toolbar/afm-products/tsconfig.json"
 		},
 		{
 			"path": "../../editor-plugin-guideline/afm-products/tsconfig.json"
@@ -105,6 +111,9 @@
 		},
 		{
 			"path": "../../../design-system/menu/afm-products/tsconfig.json"
+		},
+		{
+			"path": "../../../design-system/modal-dialog/afm-products/tsconfig.json"
 		},
 		{
 			"path": "../../../platform/feature-experiments/afm-products/tsconfig.json"

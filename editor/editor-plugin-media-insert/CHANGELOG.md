@@ -1,5 +1,43 @@
 # @atlaskit/editor-plugin-media-insert
 
+## 54.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 54.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 53.0.4
+
+### Patch Changes
+
+- [`833cfb995ec4d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/833cfb995ec4d) -
+  Remove the `cc_page_experiences_editor_image_generation` experiment and retain its enabled
+  behavior for editor image generation, media picker labels, and prefilled Remix prompts. Existing
+  AI eligibility, Remix visibility, and M0 exclusion checks remain in place.
+
+  The experiment is no longer part of the tmp-editor-statsig configuration. Consumers should remove
+  reads and overrides for this experiment and use its previously enabled behavior.
+
+- Updated dependencies
+
+## 53.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 53.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 53.0.1
 
 ### Patch Changes

@@ -10,6 +10,7 @@ import {
 	useRef,
 	useState,
 	type DragEvent,
+	type KeyboardEvent,
 	type MouseEvent,
 } from 'react';
 
@@ -40,6 +41,7 @@ import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
+import { boundKeydownHandler } from '../pm-plugins/keymap';
 import { selectionPreservationPluginKey } from '../pm-plugins/selection-preservation/plugin-key';
 import { prepareCollapsedHeadingSelection } from '../pm-plugins/utils/collapsed-heading';
 import { expandAndUpdateSelection } from '../pm-plugins/utils/expand-and-update-selection';
@@ -268,6 +270,45 @@ export const BlockControlsSurfaceDragHandle = ({
 		api?.core?.actions.execute(api?.blockControls?.commands.setSelectedViaDragHandle(true));
 	}, [api]);
 
+	const blockControlsKeydownHandler = useMemo(
+		() => boundKeydownHandler(api, formatMessage),
+		[api, formatMessage],
+	);
+
+	// The surface renders outside the editor DOM, so ProseMirror never sees key presses made while
+	// the handle has focus. Run the block-controls shortcuts here instead.
+	const handleKeyDown = useCallback(
+		(event: KeyboardEvent<HTMLButtonElement>) => {
+			if (!view || api?.limitedMode?.sharedState.currentState()?.enabled) {
+				return;
+			}
+			if (event.ctrlKey && event.shiftKey) {
+				if (!event.repeat && blockControlsKeydownHandler(view, event.nativeEvent)) {
+					event.preventDefault();
+					event.stopPropagation();
+				}
+				return;
+			}
+			if (event.key === 'Enter' || event.key === ' ') {
+				api?.core?.actions.execute(api?.blockControls?.commands.setSelectedViaDragHandle(true));
+				return;
+			}
+			// Any other key without a modifier goes back to the caret, as with the legacy handle. Tab and
+			// Escape keep their default handling so keyboard navigation continues from the handle.
+			if (
+				event.key !== 'Tab' &&
+				event.key !== 'Escape' &&
+				!event.altKey &&
+				!event.ctrlKey &&
+				!event.metaKey &&
+				!event.shiftKey
+			) {
+				view.focus();
+			}
+		},
+		[api, blockControlsKeydownHandler, view],
+	);
+
 	const handleClick = useCallback(
 		(event: MouseEvent<HTMLButtonElement>) => {
 			if (!view) {
@@ -376,6 +417,11 @@ export const BlockControlsSurfaceDragHandle = ({
 			]}
 			onClick={handleClick}
 			onMouseDown={handleMouseDown}
+			onKeyDown={
+				isExperimentEnabled('platform_editor_block_controls_registry_fixes')
+					? handleKeyDown
+					: undefined
+			}
 			// eslint-disable-next-line @atlaskit/design-system/no-direct-use-of-web-platform-drag-and-drop -- Pragmatic DnD owns this native drag source.
 			onDrop={(event) => event.stopPropagation()}
 			data-editor-block-ctrl-drag-handle

@@ -2,6 +2,7 @@ import React from 'react';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
+import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -92,6 +93,35 @@ describe('flyout menu item analytics', () => {
 			</AnalyticsListener>,
 		);
 
+		await userEvent.keyboard('{Escape}');
+
+		expect(onClose.mock.calls[0][0].payload).toEqual({
+			source: 'sideNav',
+			actionSubject: 'flyoutMenu',
+			action: 'closed',
+			attributes: {
+				closeSource: 'escape-key',
+			},
+		});
+	});
+
+	it('should call onClose with analytics metadata when closed via escape key inside the flyout', async () => {
+		passGate('platform-dst-popup-onclose-layer-level');
+		const onClose = jest.fn();
+
+		render(
+			<AnalyticsListener channel="navigation" onEvent={onClose}>
+				<FlyoutMenuItem isDefaultOpen>
+					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
+					<FlyoutMenuItemContent onClose={onClose}>
+						<ButtonMenuItem>Item 1</ButtonMenuItem>
+					</FlyoutMenuItemContent>
+				</FlyoutMenuItem>
+				,
+			</AnalyticsListener>,
+		);
+
+		screen.getByRole('button', { name: 'Item 1' }).focus();
 		await userEvent.keyboard('{Escape}');
 
 		expect(onClose.mock.calls[0][0].payload).toEqual({

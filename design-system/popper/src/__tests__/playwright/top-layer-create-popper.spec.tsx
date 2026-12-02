@@ -129,7 +129,7 @@ test('destroy returns the element to normal flow', async ({ page }) => {
 test('flag-off leaves the element clipped by its ancestor', async ({ page }) => {
 	await page.visitExample<
 		typeof import('../../../examples/12-flag-imperative-create-popper.vr.ap.tsx')
-	>('design-system', 'popper', example);
+	>('design-system', 'popper', example, { featureFlag: `${featureFlag}=false` });
 
 	const popper = page.getByTestId('popper');
 	await expect(popper).toBeVisible();

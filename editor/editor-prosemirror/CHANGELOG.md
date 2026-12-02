@@ -1,5 +1,13 @@
 # @atlaskit/editor-prosemirror
 
+## 9.0.2
+
+### Patch Changes
+
+- [`696c05a77f7c7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/696c05a77f7c7) -
+  Bump ProseMirror libraries to the versions that were current on 18 March 2026: prosemirror-view
+  1.41.7, prosemirror-transform 1.11.0 and prosemirror-markdown 1.13.4.
+
 ## 9.0.1
 
 ### Patch Changes

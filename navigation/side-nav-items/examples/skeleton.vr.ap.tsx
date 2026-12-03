@@ -43,9 +43,9 @@ const MENU_LOAD_DELAY_MS = 1000;
 const FLYOUT_LOAD_DELAY_MS = 1000;
 
 type SkeletonExampleProps = {
-	flyoutLoadDelayMs?: number;
-	menuLoadDelayMs?: number;
 	recentFlyoutDefaultOpen?: boolean;
+	/** Freeze the loading state only for VR; the interactive demo still simulates loading. */
+	snapshotState?: 'menu-loading' | 'flyout-loading';
 	starredFlyoutDefaultOpen?: boolean;
 };
 
@@ -138,12 +138,11 @@ const StarredSkeletonFlyoutMenuItems = () => (
 );
 
 export const SkeletonExample = ({
-	flyoutLoadDelayMs = FLYOUT_LOAD_DELAY_MS,
-	menuLoadDelayMs = MENU_LOAD_DELAY_MS,
+	snapshotState,
 	recentFlyoutDefaultOpen = false,
 	starredFlyoutDefaultOpen = false,
 }: SkeletonExampleProps = {}): JSX.Element => {
-	const [menuItemsVisible, setMenuItemsVisible] = useState(false);
+	const [menuItemsVisible, setMenuItemsVisible] = useState(snapshotState === 'flyout-loading');
 
 	const [recentFlyoutContentLoaded, setRecentFlyoutContentLoaded] = useState(false);
 	const recentFlyoutLoadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -152,23 +151,26 @@ export const SkeletonExample = ({
 	const starredFlyoutLoadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	useEffect(() => {
+		if (snapshotState) {
+			return;
+		}
 		const timer = setTimeout(() => {
 			setMenuItemsVisible(true);
-		}, menuLoadDelayMs);
+		}, MENU_LOAD_DELAY_MS);
 		return () => clearTimeout(timer);
-	}, [menuLoadDelayMs]);
+	}, [snapshotState]);
 
 	const handleRecentFlyoutOpenChange = (isOpen: boolean) => {
 		if (recentFlyoutLoadTimerRef.current) {
 			clearTimeout(recentFlyoutLoadTimerRef.current);
 			recentFlyoutLoadTimerRef.current = null;
 		}
-		if (isOpen) {
+		if (isOpen && !snapshotState) {
 			setRecentFlyoutContentLoaded(false);
 			recentFlyoutLoadTimerRef.current = setTimeout(() => {
 				setRecentFlyoutContentLoaded(true);
 				recentFlyoutLoadTimerRef.current = null;
-			}, flyoutLoadDelayMs);
+			}, FLYOUT_LOAD_DELAY_MS);
 		} else {
 			setRecentFlyoutContentLoaded(false);
 		}
@@ -179,12 +181,12 @@ export const SkeletonExample = ({
 			clearTimeout(starredFlyoutLoadTimerRef.current);
 			starredFlyoutLoadTimerRef.current = null;
 		}
-		if (isOpen) {
+		if (isOpen && !snapshotState) {
 			setStarredFlyoutContentLoaded(false);
 			starredFlyoutLoadTimerRef.current = setTimeout(() => {
 				setStarredFlyoutContentLoaded(true);
 				starredFlyoutLoadTimerRef.current = null;
-			}, flyoutLoadDelayMs);
+			}, FLYOUT_LOAD_DELAY_MS);
 		} else {
 			setStarredFlyoutContentLoaded(false);
 		}
@@ -358,11 +360,11 @@ export const SkeletonExample = ({
 };
 
 export const SkeletonMenuItemsExample = (): JSX.Element => (
-	<SkeletonExample menuLoadDelayMs={5000} />
+	<SkeletonExample snapshotState="menu-loading" />
 );
 
 export const SkeletonFlyoutExample = (): JSX.Element => (
-	<SkeletonExample menuLoadDelayMs={0} flyoutLoadDelayMs={5000} recentFlyoutDefaultOpen />
+	<SkeletonExample snapshotState="flyout-loading" recentFlyoutDefaultOpen />
 );
 
 export default SkeletonExample;

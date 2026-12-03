@@ -2,9 +2,9 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { type CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
+import { cssMap, jsx, keyframes } from '@compiled/react';
 
 import IconButton from '@atlaskit/button/icon/button';
 import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
@@ -19,11 +19,21 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 // Public example only: Confluence owns the production toolbar and its vertical choreography.
+const followChatEnter = keyframes({
+	from: { insetInlineEnd: 0, marginBlockEnd: 'var(--mock-launcher-space)' },
+	to: { insetInlineEnd: 'var(--mock-chat-travel)', marginBlockEnd: 0 },
+});
+const followChatExit = keyframes({
+	from: { insetInlineEnd: 'var(--mock-chat-travel)', marginBlockEnd: 0 },
+	to: { insetInlineEnd: 0, marginBlockEnd: 'var(--mock-launcher-space)' },
+});
+
 const styles = cssMap({
 	position: {
+		'--mock-panel-offset': '0px',
 		'--mock-inline-direction': '-1',
-		'--mock-inline-offset':
-			'min(calc(24px + var(--mock-panel-offset)), max(24px, calc(100vw - 72px)))',
+		'--mock-max-offset': 'max(24px, calc(100vw - 72px))',
+		'--mock-inline-offset': 'min(calc(24px + var(--mock-panel-offset)), var(--mock-max-offset))',
 		position: 'fixed',
 		insetInlineEnd: 0,
 		transform: 'translateX(calc(var(--mock-inline-direction) * var(--mock-inline-offset)))',
@@ -33,6 +43,7 @@ const styles = cssMap({
 		// Float above page content, but let panel surfaces cover controls fading in place.
 		zIndex: 0,
 	},
+	withLocalPanel: { '--mock-panel-offset': 'var(--mock-panel-width, 0px)' },
 	followEnter: {
 		'@media (prefers-reduced-motion: no-preference)': {
 			transition: token('motion.floating.controls.follow.panel.enter'),
@@ -41,6 +52,27 @@ const styles = cssMap({
 	followExit: {
 		'@media (prefers-reduced-motion: no-preference)': {
 			transition: token('motion.floating.controls.follow.panel.exit'),
+		},
+	},
+	toolbarPosition: {
+		'--mock-launcher-space': `calc(${token('space.600')} + ${token('space.100')})`,
+		marginBlockEnd: 'var(--mock-launcher-space)',
+		// Inline panels sit side by side. Overlay panels share the same viewport edge.
+		'--mock-chat-travel':
+			'min(calc(var(--mock-max-offset) - var(--mock-inline-offset)), max(var(--n_chatExitW, var(--n_chatTrack, 0px)), calc(var(--mock-chat-width, 400px) - var(--mock-panel-offset))))',
+	},
+	toolbarChatOpen: { insetInlineEnd: 'var(--mock-chat-travel)', marginBlockEnd: 0 },
+	followChat: {
+		'@media (prefers-reduced-motion: no-preference)': {
+			// Follow the same layout phase as inline chat, including when Main reallocates the local panel.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
+			'[data-layout-chat-phase="entering"] &': {
+				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}`,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
+			'[data-layout-chat-phase="exiting"] &': {
+				animation: `${followChatExit} ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+			},
 		},
 	},
 	bar: {
@@ -53,20 +85,12 @@ const styles = cssMap({
 		borderRadius: token('radius.large'),
 		border: `${token('border.width')} solid ${token('color.border')}`,
 		backgroundColor: token('elevation.surface.overlay'),
-		transform: `translateY(calc(-1 * (${token('space.600')} + ${token('space.100')})))`,
 	},
 	barMotion: {
 		'@media (prefers-reduced-motion: no-preference)': {
-			// Fill the launcher's space at the pace of chat's exit, and of its entry below.
-			transition: `opacity ${token('motion.duration.short')} ${token('motion.easing.out.practical')}, transform ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+			transition: `opacity ${token('motion.duration.short')} ${token('motion.easing.out.practical')}`,
 		},
 	},
-	barChatOpenMotion: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			transition: `opacity ${token('motion.duration.short')} ${token('motion.easing.out.practical')}, transform ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}`,
-		},
-	},
-	fillLauncherSpace: { transform: 'translateY(0)' },
 	launcher: {
 		paddingBlock: token('space.100'),
 		paddingInline: token('space.100'),
@@ -93,14 +117,12 @@ const styles = cssMap({
 });
 
 export function MockConfluenceFloatingControls({
-	panelWidth,
 	isPanelOpen,
 	isChatOpen,
 	isCommentsOpen,
 	onComments,
 	onRovo,
 }: {
-	panelWidth: number;
 	isPanelOpen: boolean;
 	isChatOpen: boolean;
 	isCommentsOpen: boolean;
@@ -110,33 +132,28 @@ export function MockConfluenceFloatingControls({
 	const enabled = fg('platform-dst-motion-uplift-panel');
 	const toolbar = useRef<HTMLDivElement>(null);
 	const launcher = useRef<HTMLDivElement>(null);
-	const [renderedWidths, setRenderedWidths] = useState({
-		panel: panelWidth,
-		chat: 400,
-		launcherPanel: panelWidth,
-	});
 	useLayoutEffect(() => {
-		const document = toolbar.current?.ownerDocument;
-		const panel = document?.querySelector('[data-testid="confluence-mock-panel--panel-slot"]');
-		const chat = document?.querySelector('[data-testid="confluence-mock-chat"]');
-		// The saved request can differ from the allocated width, and only changes on drag end.
-		// Measure this example's real surfaces without feeding geometry back into their preferences.
+		const bar = toolbar.current;
+		const button = launcher.current;
+		if (!bar || !button) {
+			return;
+		}
+		const panel = bar.ownerDocument.querySelector(
+			'[data-testid="confluence-mock-panel--panel-slot"]',
+		);
+		const chat = bar.ownerDocument.querySelector('[data-testid="confluence-mock-chat"]');
+		// ResizeObserver runs after layout and before paint, including the frame Main snaps.
 		const measure = () => {
-			const panelWidth = panel?.getBoundingClientRect().width;
-			const chatWidth = chat?.getBoundingClientRect().width;
-			setRenderedWidths((previous) => {
-				const next = {
-					panel: panelWidth ?? previous.panel,
-					chat: chatWidth ?? previous.chat,
-					// The launcher fades in place even if opening chat reallocates the local panel.
-					launcherPanel: isChatOpen ? previous.launcherPanel : (panelWidth ?? previous.panel),
-				};
-				return next.panel === previous.panel &&
-					next.chat === previous.chat &&
-					next.launcherPanel === previous.launcherPanel
-					? previous
-					: next;
-			});
+			if (panel) {
+				const width = `${panel.getBoundingClientRect().width}px`;
+				bar.style.setProperty('--mock-panel-width', width);
+				if (!isChatOpen) {
+					button.style.setProperty('--mock-panel-width', width);
+				}
+			}
+			if (chat) {
+				bar.style.setProperty('--mock-chat-width', `${chat.getBoundingClientRect().width}px`);
+			}
 		};
 		measure();
 		const observer = new ResizeObserver(measure);
@@ -150,16 +167,12 @@ export function MockConfluenceFloatingControls({
 	}, [isPanelOpen, isChatOpen]);
 	const [movement, setMovement] = useState({
 		panel: isPanelOpen,
-		chat: isChatOpen,
 		active: false,
-		exiting: false,
 	});
-	if (movement.panel !== isPanelOpen || movement.chat !== isChatOpen) {
+	if (movement.panel !== isPanelOpen) {
 		setMovement({
 			panel: isPanelOpen,
-			chat: isChatOpen,
 			active: true,
-			exiting: (!isPanelOpen && movement.panel) || (!isChatOpen && movement.chat),
 		});
 	}
 	useEffect(() => {
@@ -167,8 +180,7 @@ export function MockConfluenceFloatingControls({
 			return;
 		}
 		let cancelled = false;
-		// Measurement can synchronously rerender this example before the browser creates
-		// its transitions. Inspect after that commit, not in the flushed passive effect.
+		// Keep local-panel drags immediate once the open or close transition finishes.
 		const frame = requestAnimationFrame(() => {
 			const transitions = [toolbar.current, launcher.current].flatMap((element) =>
 				(element?.getAnimations() ?? []).filter(
@@ -187,11 +199,6 @@ export function MockConfluenceFloatingControls({
 			cancelAnimationFrame(frame);
 		};
 	}, [movement]);
-	const panelOffset = isPanelOpen ? renderedWidths.panel : 0;
-	// Use the layout's actual track, including its responsive inline/overlay decision.
-	// Overlay chat shares the local panel's edge; only inline chat adds another track.
-	const chatTravel = `max(var(--n_chatTrack, 0px), ${Math.max(0, renderedWidths.chat - panelOffset)}px)`;
-	const offset = isChatOpen ? `calc(${panelOffset}px + ${chatTravel})` : `${panelOffset}px`;
 
 	return (
 		<Fragment>
@@ -199,15 +206,13 @@ export function MockConfluenceFloatingControls({
 				ref={toolbar}
 				css={[
 					styles.position,
-					enabled && movement.active && movement.exiting && styles.followExit,
-					enabled && movement.active && !movement.exiting && styles.followEnter,
+					isPanelOpen && styles.withLocalPanel,
+					styles.toolbarPosition,
+					isChatOpen && styles.toolbarChatOpen,
+					enabled && styles.followChat,
+					enabled && movement.active && isPanelOpen && styles.followEnter,
+					enabled && movement.active && !isPanelOpen && styles.followExit,
 				]}
-				style={
-					{
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Offset combines measured surface widths with the current layout track.
-						'--mock-panel-offset': offset,
-					} as CSSProperties
-				}
 				data-testid="mock-floating-toolbar"
 				aria-hidden={isCommentsOpen || undefined}
 				{...(isCommentsOpen ? { inert: '' } : {})}
@@ -215,9 +220,7 @@ export function MockConfluenceFloatingControls({
 				<div
 					css={[
 						styles.bar,
-						isChatOpen && styles.fillLauncherSpace,
 						enabled && styles.barMotion,
-						enabled && isChatOpen && styles.barChatOpenMotion,
 						isCommentsOpen && styles.hidden,
 						enabled && isCommentsOpen && styles.barHiddenMotion,
 					]}
@@ -243,14 +246,10 @@ export function MockConfluenceFloatingControls({
 				ref={launcher}
 				css={[
 					styles.position,
-					enabled && movement.active && movement.exiting && styles.followExit,
-					enabled && movement.active && !movement.exiting && styles.followEnter,
+					isPanelOpen && styles.withLocalPanel,
+					enabled && movement.active && isPanelOpen && styles.followEnter,
+					enabled && movement.active && !isPanelOpen && styles.followExit,
 				]}
-				style={
-					{
-						'--mock-panel-offset': `${isPanelOpen ? renderedWidths.launcherPanel : 0}px`,
-					} as CSSProperties
-				}
 				data-testid="mock-floating-rovo"
 				aria-hidden={isChatOpen || undefined}
 				{...(isChatOpen ? { inert: '' } : {})}

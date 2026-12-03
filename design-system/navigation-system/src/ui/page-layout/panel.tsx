@@ -481,7 +481,12 @@ export function Panel({
 					variableName={UNSAFE_panelLayoutVar}
 					value="0px"
 					mediaQuery={'@media (min-width: 90rem)' satisfies MediaAboveLg}
-					responsiveValue={`var(${panelSplitterResizingVar}, ${panelVariableWidth})`}
+					// An exiting panel has already released its track, so Main is at full width.
+					responsiveValue={
+						isMotionUpliftEnabled && state === 'exiting'
+							? '0px'
+							: `var(${panelSplitterResizingVar}, ${panelVariableWidth})`
+					}
 				/>
 				// ------ END UNSAFE STYLES ------
 			)}

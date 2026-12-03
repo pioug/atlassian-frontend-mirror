@@ -8,6 +8,7 @@ import { css } from '@compiled/react';
 import { useIntl } from 'react-intl';
 
 import { cssMap, jsx } from '@atlaskit/css';
+import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import type { QuickInsertSelectionHandler } from '@atlaskit/editor-common/quick-insert/context';
 import { messages } from '@atlaskit/editor-common/quick-insert/messages';
 import { QuickInsertProvider } from '@atlaskit/editor-common/quick-insert/provider';
@@ -23,6 +24,7 @@ import { VirtualizedElementBrowserGrid } from './VirtualizedElementBrowserGrid';
 
 type Props = {
 	columnCount: number;
+	dispatchAnalyticsEvent: DispatchAnalyticsEvent | undefined;
 	editorView: EditorView;
 	emptyStateHandler?: EmptyStateHandler;
 	focusedRow?: number;
@@ -156,6 +158,7 @@ const RegistryElementBrowserItem = ({
 
 export const RegistryElementBrowserSearchResults = ({
 	columnCount,
+	dispatchAnalyticsEvent,
 	editorView,
 	emptyStateHandler,
 	focusedRow,
@@ -299,7 +302,7 @@ export const RegistryElementBrowserSearchResults = ({
 				</div>
 			)}
 			{showEmptyState && items.length === 0 && query.trim().length > 0 && (
-				<QuickInsertEmptyState mode="full" />
+				<QuickInsertEmptyState dispatchAnalyticsEvent={dispatchAnalyticsEvent} mode="full" />
 			)}
 			{emptyState && (
 				<div css={[emptyStateGridItemStyles, styles.fallbackMarketplace]}>{emptyState}</div>

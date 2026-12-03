@@ -108,7 +108,6 @@ export type PastedInlineLink = { pos: number; url: string };
 export type CardPluginState = {
 	allowBlockCards?: boolean;
 	allowEmbeds?: boolean;
-	cards: CardInfo[];
 	datasourceModalType?: DatasourceModalType;
 	datasourceStash: DatasourceStash;
 	datasourceTableRef?: HTMLElement;
@@ -116,7 +115,6 @@ export type CardPluginState = {
 	embedCardTransformers?: EmbedCardTransformers;
 	inlineCardAwarenessCandidatePosition?: number;
 	layout?: DatasourceTableLayout;
-	overlayCandidatePosition?: number;
 	/**
 	 * Locally pasted inline links, mapped through edits. Defined only when `trackPastedInlineLinks`
 	 * is on. Once the consumer confirms display this holds only the displayed link.
@@ -127,8 +125,6 @@ export type CardPluginState = {
 	/** Permanently stop adding candidates after the consumer confirms actual display. */
 	pastedInlineLinkShown?: boolean;
 	provider: CardProvider | null;
-	removeOverlay?: () => void;
-	removeOverlayCardId?: string;
 	requests: Request[];
 	resolvedInlineSmartLinks?: Array<{
 		pos: number;
@@ -175,16 +171,6 @@ export type Resolve = {
 	url: string;
 };
 
-export type Register = {
-	info: CardInfo;
-	type: 'REGISTER';
-};
-
-export type RemoveCard = {
-	info: Partial<CardInfo>;
-	type: 'REMOVE_CARD';
-};
-
 export type ShowLinkToolbar = {
 	type: 'SHOW_LINK_TOOLBAR';
 };
@@ -229,16 +215,6 @@ export type SetCardLayoutAndDatasourceTableRef = {
 	type: 'SET_CARD_LAYOUT_AND_DATASOURCE_TABLE_REF';
 };
 
-type ClearOverlayCandidate = {
-	type: 'CLEAR_OVERLAY_CANDIDATE';
-};
-
-type RegisterRemoveOverlayOnInsertedLink = {
-	callback: () => void;
-	info?: Register['info'];
-	type: 'REGISTER_REMOVE_OVERLAY_ON_INSERTED_LINK';
-};
-
 export type SetDatasourceStash = {
 	datasourceStash: { url: string; views: DatasourceAdfView[] };
 	type: 'SET_DATASOURCE_STASH';
@@ -255,8 +231,6 @@ export type CardPluginAction =
 	| SetProvider
 	| Queue
 	| Resolve
-	| Register
-	| RemoveCard
 	| ShowLinkToolbar
 	| HideLinkToolbar
 	| ShowDatasourceModal
@@ -266,7 +240,5 @@ export type CardPluginAction =
 	| SetResolvedToolbarAttributes
 	| SetCardLayout
 	| SetCardLayoutAndDatasourceTableRef
-	| ClearOverlayCandidate
-	| RegisterRemoveOverlayOnInsertedLink
 	| SetDatasourceStash
 	| RemoveDatasourceStash;

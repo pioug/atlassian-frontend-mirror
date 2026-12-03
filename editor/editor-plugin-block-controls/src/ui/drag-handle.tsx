@@ -50,7 +50,6 @@ import { setCustomNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/ut
 import { Box } from '@atlaskit/primitives/box';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { xcss } from '@atlaskit/primitives/xcss/xcss';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -824,17 +823,16 @@ export const DragHandle = ({
 			return {
 				left: isEdgeCase
 					? `calc(${anchorStart} + ${getLeftPosition(dom, nodeType, innerContainer, isMacroInteractionUpdates, parentNodeType)})`
-					: editorExperiment('advanced_layouts', true) && isLayoutColumn
+					: isLayoutColumn
 						? `calc((${anchorRight} + ${anchorLeft})/2 - ${DRAG_HANDLE_HEIGHT / 2}px)`
 						: `calc(${anchorStart} - ${DRAG_HANDLE_WIDTH}px - ${dragHandleGap(nodeType, parentNodeType)}px)`,
 
-				top:
-					editorExperiment('advanced_layouts', true) && isLayoutColumn
-						? `calc(${anchorTop} - ${DRAG_HANDLE_WIDTH}px)`
-						: `calc(${anchorStart} + ${topPositionAdjustment(
-								nodeTypeWithLevel,
-								dom?.getAttribute('layout') || '',
-							)}px)`,
+				top: isLayoutColumn
+					? `calc(${anchorTop} - ${DRAG_HANDLE_WIDTH}px)`
+					: `calc(${anchorStart} + ${topPositionAdjustment(
+							nodeTypeWithLevel,
+							dom?.getAttribute('layout') || '',
+						)}px)`,
 
 				...bottom,
 			};
@@ -974,9 +972,7 @@ export const DragHandle = ({
 				// ED-26266: Fixed the drag handle highlight when selecting multiple line in Firefox
 				// See https://product-fabric.atlassian.net/browse/ED-26266
 				browser.gecko && dragHandleMultiLineSelectionFixFirefox,
-				editorExperiment('advanced_layouts', true) &&
-					isLayoutColumn &&
-					layoutColumnDragHandleStyles,
+				isLayoutColumn && layoutColumnDragHandleStyles,
 				dragHandleSelected && hasHadInteraction && selectedStyles,
 				isFocused && keyboardFocusedDragHandleStyles,
 				focusedStyles,

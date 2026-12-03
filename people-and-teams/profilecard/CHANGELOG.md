@@ -1,5 +1,31 @@
 # @atlaskit/profilecard
 
+## 27.18.7
+
+### Patch Changes
+
+- [`9b49b4880923b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9b49b4880923b) -
+  Remove the `editor_a11y_7152_profile_card_tab_order` experiment. The profile card opened from an
+  editor mention is always rendered as a portal card, so a keyboard-opened card moves focus to the
+  name heading and keeps its tab order next to the mention.
+- Updated dependencies
+
+## 27.18.6
+
+### Patch Changes
+
+- [`ca50188b6e95d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca50188b6e95d) -
+  Cleanup `feature_gate` `ptc_profilecard_lazy_team_central_preload`. `TeamCentralCardClient` now
+  always defers the `containsAnyWorkspace` workspace probe until it is first needed, instead of
+  preloading it on construction.
+- Updated dependencies
+
+## 27.18.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 27.18.4
 
 ### Patch Changes

@@ -1,4 +1,5 @@
-import { tester } from '../../__tests__/utils/_tester';
+import { babelRuleTester as tester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import { AFFECTED_ATLASKIT_PACKAGES } from '../affected-atlaskit-packages';
 import { AFFECTED_HTML_ELEMENTS } from '../affected-html-elements';
 import rule from '../index';

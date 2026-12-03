@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-panel
 
+## 38.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.3
+
+### Patch Changes
+
+- [`27a55deed6d01`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/27a55deed6d01) -
+  Behind `platform_editor_live_page_ttvc_content`: render the tip panel icon as native DOM instead
+  of through a React portal.
+
 ## 38.0.2
 
 ### Patch Changes

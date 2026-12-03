@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from 'react';
 
 import { cssMap, cx } from '@atlaskit/css';
 import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
+import type { DropdownItemProps } from '@atlaskit/dropdown-menu/types';
 import type { CustomItemComponentProps } from '@atlaskit/menu/types';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
@@ -158,6 +159,7 @@ const CustomDropdownMenuItemButton = forwardRef<
 );
 
 type ToolbarDropdownItemProps = ToolbarDropdownItemInteractionProps & {
+	appearance?: DropdownItemProps['appearance'];
 	'aria-controls'?: string;
 	/** Accessible relationship for items that open a nested popup. */
 	'aria-haspopup'?: React.AriaAttributes['aria-haspopup'];
@@ -267,6 +269,7 @@ function getLegacyShortcutLabel(hint: ReactNode): string | undefined {
 
 export const ToolbarDropdownItem = ({
 	'aria-haspopup': ariaHasPopup,
+	appearance,
 	onClick,
 	onBlur,
 	onFocus,
@@ -339,6 +342,7 @@ export const ToolbarDropdownItem = ({
 
 		return (
 			<DropdownItem
+				appearance={appearance}
 				onClick={handleClick}
 				onBlur={onBlur}
 				onFocus={onFocus}

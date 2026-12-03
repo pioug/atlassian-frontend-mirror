@@ -19,7 +19,6 @@ import { DropIndicator } from '@atlaskit/pragmatic-drag-and-drop-react-drop-indi
 import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
@@ -163,10 +162,7 @@ const HoverZone = ({
 			return dropTargetForElements({
 				element: ref.current,
 				onDragEnter: () => {
-					if (
-						(!isNestedDropTarget || isInsideBodiedSyncBlock) &&
-						editorExperiment('advanced_layouts', true)
-					) {
+					if (!isNestedDropTarget || isInsideBodiedSyncBlock) {
 						setActiveAnchor();
 					}
 					onDragEnter();

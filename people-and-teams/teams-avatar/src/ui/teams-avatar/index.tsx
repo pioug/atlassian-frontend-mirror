@@ -29,7 +29,6 @@ export type TeamAvatarSize = Exclude<SizeType, 'UNSAFE_xsmall'>;
 
 export type TeamAvatarProps = Omit<AvatarPropTypes, 'appearance' | 'size'> & {
 	teamId?: string;
-	compact?: boolean;
 	size?: TeamAvatarSize;
 };
 
@@ -41,7 +40,6 @@ export default function TeamAvatar({
 	src,
 	size = 'medium',
 	teamId = '',
-	compact = false,
 	...props
 }: TeamAvatarProps): React.JSX.Element {
 	// Strip ARI in case the teamId was given in that format

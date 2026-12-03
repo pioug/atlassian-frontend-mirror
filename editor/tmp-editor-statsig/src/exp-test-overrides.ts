@@ -38,7 +38,6 @@ export const testBooleanOverrides: EditorExperimentOverridesBoolean = {
 	single_column_layouts: false,
 	platform_editor_table_q4_loveability: false,
 	platform_editor_table_menu_updates: false,
-	'cwr-reduce-prompt-suggestion-max-chars': false,
 	'cwr-staging-area-close-as-minimize-button': false,
 	prompt_tile_content_type_localizaiton: false,
 	platform_editor_emoji_hover_show_tooltip: false,

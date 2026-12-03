@@ -6,9 +6,12 @@ import Loadable from 'react-loadable';
 import { lazy, LazySuspense } from 'react-loosely-lazy';
 
 import type { ADFEntity } from '@atlaskit/adf-utils/types';
+import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
+import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type {
 	ExtensionAPI,
@@ -17,7 +20,7 @@ import type {
 	ExtensionToolbarButton,
 } from '../extensions';
 import { getContextualToolbarItemsFromModule } from '../extensions';
-import type { DropdownOptionT } from '../types';
+import type { DropdownOptionT, OverflowDropdownGroup } from '../types/floating-toolbar';
 import { nodeToJSON } from '../utils';
 import { DropdownMenuItem } from './DropdownMenuItem';
 import { DropdownSeparator } from './DropdownSeparator';
@@ -34,6 +37,7 @@ type OverflowExtensionPlaceholderProps = {
 	dropdownOptions?: DropdownMenuOptions;
 	editorView: EditorView;
 	extension: ExtensionProps;
+	group?: OverflowDropdownGroup;
 	node: PMNode;
 };
 
@@ -157,6 +161,23 @@ const DropdownMenuExtensionItem = ({
 		return null;
 	}
 
+	if (fg('platform-dst-new-menu')) {
+		const handleClick = () => {
+			dropdownOptions.dispatchCommand(dropdownItem.onClick);
+			dropdownOptions.hide();
+		};
+
+		return (
+			<DropdownItem
+				elemBefore={dropdownItem.icon && <span aria-hidden="true">{dropdownItem.icon}</span>}
+				isDisabled={dropdownItem.disabled}
+				onClick={handleClick}
+			>
+				{dropdownItem.title}
+			</DropdownItem>
+		);
+	}
+
 	return (
 		<DropdownMenuItem
 			key={item.key}
@@ -173,7 +194,7 @@ const DropdownMenuExtensionItem = ({
 export const DropdownMenuExtensionItems = (
 	props: OverflowExtensionPlaceholderProps,
 ): React.JSX.Element | null => {
-	const { node, editorView, extension, disabled, dropdownOptions } = props;
+	const { node, editorView, extension, disabled, dropdownOptions, group } = props;
 
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -197,28 +218,45 @@ export const DropdownMenuExtensionItems = (
 		return getContextualToolbarItemsFromModule(extensions, nodeAdf, extension.extensionApi);
 	}, [extensions, nodeAdf, extension.extensionApi]);
 
+	const hasGroupItems = !!dropdownOptions && extensionItems.some((item) => 'key' in item);
+	const { id: groupId, onVisibilityChange } = group ?? {};
+	useEffect(() => {
+		if (groupId && onVisibilityChange) {
+			onVisibilityChange(groupId, hasGroupItems);
+			return () => onVisibilityChange(groupId, false);
+		}
+	}, [groupId, hasGroupItems, onVisibilityChange]);
+
 	if (!extensionItems.length || !dropdownOptions) {
 		return null;
 	}
 
+	const items = extensionItems.map((item) => {
+		if (!('key' in item)) {
+			return null;
+		}
+		return (
+			<DropdownMenuExtensionItem
+				key={item.key}
+				item={item}
+				editorView={editorView}
+				disabled={disabled}
+				node={node}
+				extension={extension}
+				dropdownOptions={dropdownOptions}
+			/>
+		);
+	});
+
+	if (group) {
+		return hasGroupItems ? (
+			<DropdownItemGroup hasSeparator={group.hasSeparator}>{items}</DropdownItemGroup>
+		) : null;
+	}
+
 	return (
 		<>
-			{extensionItems.map((item, _idx) => {
-				if (!('key' in item)) {
-					return null;
-				}
-				return (
-					<DropdownMenuExtensionItem
-						key={item.key}
-						item={item}
-						editorView={editorView}
-						disabled={disabled}
-						node={node}
-						extension={extension}
-						dropdownOptions={dropdownOptions}
-					/>
-				);
-			})}
+			{items}
 			<DropdownSeparator />
 		</>
 	);

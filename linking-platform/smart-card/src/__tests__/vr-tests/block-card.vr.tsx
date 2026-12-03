@@ -195,8 +195,5 @@ snapshot(VRBlockCardResolvedRovoActions, {
 
 snapshot(VRBlockCardResolvedRovoActionsGoogleDoc, {
 	description: 'block card Google Doc with Summarize Rovo action',
-	featureFlags: {
-		platform_sl_rovo_summarize_icon_consistency: true,
-	},
 	waitForReactLazy: true,
 });

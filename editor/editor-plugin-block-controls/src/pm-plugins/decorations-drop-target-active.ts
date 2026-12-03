@@ -12,7 +12,6 @@ import { findChildrenByType } from '@atlaskit/editor-prosemirror/utils';
 import type { NodeWithPos } from '@atlaskit/editor-prosemirror/utils';
 import type { Decoration } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type {
@@ -28,7 +27,7 @@ import {
 import { findSurroundingNodes } from './decorations-find-surrounding-nodes';
 import { defaultActiveAnchorTracker } from './utils/active-anchor-tracker';
 import type { AnchorRectCache } from './utils/anchor-utils';
-import { maxLayoutColumnSupported } from './utils/consts';
+import { MAX_LAYOUT_COLUMN } from './utils/consts';
 import { canMoveNodeToIndex, canMoveSliceToIndex, isInSameLayout } from './utils/validation';
 
 /**
@@ -345,65 +344,60 @@ export const getActiveDropTargetDecorations = (
 
 	let anchorEmitNodeWithPos: NodeWithPos = rootNodeWithPos;
 
-	if (editorExperiment('advanced_layouts', true)) {
-		const schema = rootNodeWithPos.node.type.schema;
-		const { layoutSection } = schema.nodes;
-		const isLayoutSectionChildOfRoot =
-			findChildrenByType(rootNodeWithPos.node, layoutSection, false).length > 0;
-		if (isLayoutSectionChildOfRoot) {
-			// if node has layoutSection as a child, get the layoutSection node and pos
-			for (let ancestorDepth = $toPos.depth; ancestorDepth >= 1; ancestorDepth--) {
-				if ($toPos.node(ancestorDepth).type.name === 'layoutSection') {
-					anchorEmitNodeWithPos = {
-						node: $toPos.node(ancestorDepth),
-						pos: $toPos.before(ancestorDepth),
-					};
-					break;
-				}
+	const schema = rootNodeWithPos.node.type.schema;
+	const { layoutSection } = schema.nodes;
+	const isLayoutSectionChildOfRoot =
+		findChildrenByType(rootNodeWithPos.node, layoutSection, false).length > 0;
+	if (isLayoutSectionChildOfRoot) {
+		// if node has layoutSection as a child, get the layoutSection node and pos
+		for (let ancestorDepth = $toPos.depth; ancestorDepth >= 1; ancestorDepth--) {
+			if ($toPos.node(ancestorDepth).type.name === 'layoutSection') {
+				anchorEmitNodeWithPos = {
+					node: $toPos.node(ancestorDepth),
+					pos: $toPos.before(ancestorDepth),
+				};
+				break;
 			}
-		} else {
-			anchorEmitNodeWithPos = rootNodeWithPos;
 		}
+	}
 
-		const isSameLayout =
-			$activeNodePos &&
-			isInSameLayout($activeNodePos, state.doc.resolve(anchorEmitNodeWithPos.pos));
+	const isSameLayout =
+		$activeNodePos && isInSameLayout($activeNodePos, state.doc.resolve(anchorEmitNodeWithPos.pos));
 
-		const hasUnsupportedContent = UNSUPPORTED_LAYOUT_CONTENT.includes(activeNode?.nodeType || '');
+	const hasUnsupportedContent = UNSUPPORTED_LAYOUT_CONTENT.includes(activeNode?.nodeType || '');
 
-		if (anchorEmitNodeWithPos.node.type.name === 'layoutSection' && !hasUnsupportedContent) {
-			const layoutSectionNode = anchorEmitNodeWithPos.node;
-			if (layoutSectionNode.childCount < maxLayoutColumnSupported() || isSameLayout) {
-				layoutSectionNode.descendants((childNode, childPos, parent, index) => {
-					if (
-						childNode.type.name === 'layoutColumn' &&
-						parent?.type.name === 'layoutSection' &&
-						index !== 0 // Not the first node
-					) {
-						const currentPos = anchorEmitNodeWithPos.pos + childPos + 1;
+	if (anchorEmitNodeWithPos.node.type.name === 'layoutSection' && !hasUnsupportedContent) {
+		const layoutSectionNode = anchorEmitNodeWithPos.node;
+		if (layoutSectionNode.childCount < MAX_LAYOUT_COLUMN || isSameLayout) {
+			layoutSectionNode.descendants((childNode, childPos, parent, index) => {
+				if (
+					childNode.type.name === 'layoutColumn' &&
+					parent?.type.name === 'layoutSection' &&
+					index !== 0 // Not the first node
+				) {
+					const currentPos = anchorEmitNodeWithPos.pos + childPos + 1;
 
-						if (existingDecsPos.includes(currentPos)) {
-							// if the decoration already exists, we don't add it again.
-							decsToRemove = decsToRemove.filter((dec) => dec.from !== currentPos);
-						} else {
-							decsToAdd.push(
-								createLayoutDropTargetDecoration(
-									anchorEmitNodeWithPos.pos + childPos + 1,
-									{
-										api,
-										parent,
-										formatMessage,
-									},
-									nodeViewPortalProviderAPI,
-									anchorRectCache,
-								),
-							);
-						}
+					if (existingDecsPos.includes(currentPos)) {
+						// if the decoration already exists, we don't add it again.
+						decsToRemove = decsToRemove.filter((dec) => dec.from !== currentPos);
+					} else {
+						decsToAdd.push(
+							createLayoutDropTargetDecoration(
+								anchorEmitNodeWithPos.pos + childPos + 1,
+								{
+									api,
+									parent,
+									formatMessage,
+								},
+								nodeViewPortalProviderAPI,
+								anchorRectCache,
+							),
+						);
 					}
+				}
 
-					return false;
-				});
-			}
+				return false;
+			});
 		}
 	}
 

@@ -80,6 +80,7 @@ export const DeleteRowItem = (props: TableMenuComponentsParams): React.JSX.Eleme
 
 	return (
 		<ToolbarDropdownItem
+			appearance="danger"
 			onClick={handleClick}
 			onFocus={handleMouseEnter}
 			onMouseEnter={handleMouseEnter}

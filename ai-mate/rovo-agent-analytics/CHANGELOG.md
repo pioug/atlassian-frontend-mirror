@@ -1,5 +1,13 @@
 # @atlaskit/rovo-agent-analytics
 
+## 6.8.2
+
+### Patch Changes
+
+- [`a4fb9c3b29c73`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a4fb9c3b29c73) -
+  Add Data Portal registry links for the insights value type filter and tracking tab analytics
+  events
+
 ## 6.8.1
 
 ### Patch Changes

@@ -1,0 +1,67 @@
+---
+title: Dropdown item checkbox
+description: A dropdown item checkbox lets users select items from a list of options.
+order: 0
+---
+
+import CheckboxDescription from '../../../examples/constellation/beta/checkbox-description';
+import CheckboxShortcuts from '../../../examples/constellation/beta/checkbox-shortcuts';
+import CheckboxDisabled from '../../../examples/constellation/beta/checkbox-disabled';
+
+import DropdownItemCheckboxDefaultSelected from '../../../examples/constellation/dropdown-item-checkbox-default-selected';
+import DropdownItemCheckboxSelected from '../../../examples/constellation/dropdown-item-checkbox-selected';
+
+## Default selected
+
+This makes the checkbox item selected when initially opened. Use `defaultSelected` when not
+controlling the checkbox item state.
+
+<Example
+	Component={DropdownItemCheckboxDefaultSelected}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Selected
+
+This makes the checkbox item selected when `true`. Use `isSelected` when controlling the checkbox
+item state.
+
+<Example
+	Component={DropdownItemCheckboxSelected}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Description
+
+Use `description` to add supporting text below the option’s label.
+
+<Example
+	Component={CheckboxDescription}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Keyboard shortcuts
+
+Use `shortcut` to display a keyboard shortcut. Supply keys in order, matching the user’s operating
+system. Your application must handle the key combination.
+
+<Example
+	Component={CheckboxShortcuts}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## States
+
+### Disabled
+
+Use `isDisabled` sparingly for specific unavailable checkbox options.
+
+<Example
+	Component={CheckboxDisabled}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>

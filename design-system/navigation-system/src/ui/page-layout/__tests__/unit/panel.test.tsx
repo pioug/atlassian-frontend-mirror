@@ -1,5 +1,6 @@
 import React from 'react';
 
+import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { act } from '@atlassian/testing-library/act';
 import { render } from '@atlassian/testing-library/render';
@@ -159,6 +160,31 @@ describe('content change motion', () => {
 
 describe('hoisted panel width', () => {
 	afterEach(() => jest.restoreAllMocks());
+
+	it('hoists no layout width while the panel exits, as Main has already taken the space back', () => {
+		passGate('platform-dst-motion-uplift-panel');
+		const renderPanel = (isOpen: boolean) => (
+			<DangerouslyHoistSlotSizes.Provider value={true}>
+				<ExitingPersistence>
+					{isOpen && (
+						<Panel testId="panel" defaultWidth={400}>
+							Panel content
+						</Panel>
+					)}
+				</ExitingPersistence>
+			</DangerouslyHoistSlotSizes.Provider>
+		);
+		const { rerender } = render(renderPanel(true));
+		expect(screen.getByTestId('panel')).toHaveTextContent(
+			'@media (min-width: 90rem) { :root { --rightPanelWidth: var(--n_pnlRsz',
+		);
+
+		rerender(renderPanel(false));
+
+		expect(screen.getByTestId('panel')).toHaveTextContent(
+			'@media (min-width: 90rem) { :root { --rightPanelWidth: 0px } }',
+		);
+	});
 
 	it.each([true, false])(
 		'retains the remaining panel width when the newest closes first: %s',

@@ -289,12 +289,8 @@ export const FlyoutMenuItemDefaultOpenSelectedVR = (): JSX.Element => (
 	<FlyoutMenuItemDefaultOpenExample isSelected />
 );
 
-export const FlyoutMenuItemWithNestedPopupExample = ({
-	isDefaultOpen = false,
-}: {
-	isDefaultOpen?: boolean;
-}): JSX.Element => {
-	const [isNestedPopupOpen, setIsNestedPopupOpen] = useState(isDefaultOpen);
+export const FlyoutMenuItemWithNestedPopupExample = (): JSX.Element => {
+	const [isNestedPopupOpen, setIsNestedPopupOpen] = useState(false);
 
 	return (
 		<ExampleWrapper>
@@ -304,7 +300,6 @@ export const FlyoutMenuItemWithNestedPopupExample = ({
 						setIsNestedPopupOpen(false);
 					}
 				}}
-				isDefaultOpen={isDefaultOpen}
 			>
 				<FlyoutMenuItemTrigger>Flyout with nested popup</FlyoutMenuItemTrigger>
 				<FlyoutMenuItemContent>
@@ -349,10 +344,6 @@ export const FlyoutMenuItemWithNestedPopupExample = ({
 		</ExampleWrapper>
 	);
 };
-
-export const FlyoutMenuItemWithNestedPopupDefaultOpenExample = (): JSX.Element => (
-	<FlyoutMenuItemWithNestedPopupExample isDefaultOpen />
-);
 
 export const FlyoutMenuItemRTL = (): JSX.Element => (
 	<div dir="rtl">

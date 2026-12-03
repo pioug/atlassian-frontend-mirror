@@ -34,6 +34,28 @@ const documentation: StructuredContentSource = {
 			categories: ['interaction', 'layout'],
 		},
 	],
+	utilities: [
+		{
+			kind: 'constant',
+			name: 'SuppressToolbarSectionSeparatorContext',
+			description:
+				'Controls whether the first visible editor dropdown section hides its top divider.',
+			status: 'internal',
+			import: {
+				name: 'SuppressToolbarSectionSeparatorContext',
+				package: '@atlaskit/editor-toolbar/toolbar-dropdown-item-section',
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			usageGuidelines: [
+				'Set the provider for each rendered component. Use true for the first visible section at each menu level and false for its siblings.',
+			],
+			keywords: ['editor', 'toolbar', 'dropdown', 'separator'],
+			categories: ['interaction', 'layout'],
+			type: 'React.Context<boolean>',
+		},
+	],
 };
 
 export default documentation;

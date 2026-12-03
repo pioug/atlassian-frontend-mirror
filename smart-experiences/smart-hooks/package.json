@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/smart-hooks",
-	"version": "2.22.1",
+	"version": "2.24.0",
 	"license": "Apache-2.0",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -29,7 +29,7 @@
 		"uuid": "root:*"
 	},
 	"peerDependencies": {
-		"react": "^18.2.0",
+		"react": "^18.2.0 || ^19.0.0",
 		"react-intl": "^5.25.1 || ^6.0.0 || ^7.0.0"
 	},
 	"devDependencies": {
@@ -41,8 +41,8 @@
 		"@testing-library/react": "root:*",
 		"@welldone-software/why-did-you-render": "root:*",
 		"fetch-mock": "root:*",
-		"react": "root:*",
-		"react-dom": "root:*",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0",
 		"react-intl": "root:*"
 	},
 	"exports": {

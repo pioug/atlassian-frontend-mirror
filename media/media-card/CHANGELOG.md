@@ -1,5 +1,11 @@
 # @atlaskit/media-card
 
+## 82.4.27
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 82.4.26
 
 ### Patch Changes

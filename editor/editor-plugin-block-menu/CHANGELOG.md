@@ -1,5 +1,30 @@
 # @atlaskit/editor-plugin-block-menu
 
+## 35.1.0
+
+### Minor Changes
+
+- [`15a50d90e18cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15a50d90e18cf) -
+  [ux] Use the new ADS dropdown menu instead of custom menu implementations. Keep focus in the
+  editor after closing a floating toolbar menu with the mouse, and show block menu dividers only
+  between sections. Changes are behind `platform-dst-new-menu`.
+
+### Patch Changes
+
+- [`29e12a6eeb5ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/29e12a6eeb5ba) -
+  Clean up the `platform_editor_block_menu_small_text` experiment. The block menu now always uses
+  the Text formatting section, the Normal text option, and small text transforms.
+- Updated dependencies
+
+## 35.0.2
+
+### Patch Changes
+
+- [`934a901c5258d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/934a901c5258d) -
+  Remove the platform_editor_block_menu_copy_link_opt_in gate and preserve the copy-link opt-in
+  setting.
+- Updated dependencies
+
 ## 35.0.1
 
 ### Patch Changes

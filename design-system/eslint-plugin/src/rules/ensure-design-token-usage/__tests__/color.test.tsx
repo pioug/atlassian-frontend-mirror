@@ -1,8 +1,11 @@
 import { outdent } from 'outdent';
 
 import { CURRENT_SURFACE_CSS_VAR } from '@atlaskit/tokens/constants';
+import {
+	babelRuleTester as tester,
+	typescriptEslintTester,
+} from '@atlassian/eslint-utils/test-utils/rule-testers';
 
-import { tester, typescriptEslintTester } from '../../__tests__/utils/_tester';
 import type { Tests } from '../../__tests__/utils/_types';
 import rule from '../../ensure-design-token-usage';
 

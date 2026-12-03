@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-show-diff
 
+## 36.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.2
+
+### Patch Changes
+
+- [`7be65d8db9e60`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7be65d8db9e60) -
+  Remove the `platform_editor_show_diff_normalise_text_nodes` experiment and retain its enabled
+  behavior. Diff calculation continues to normalize adjacent text nodes with identical marks before
+  rejecting structurally mismatched documents, preserving valid diff highlights without changing
+  text or positions.
+
 ## 36.0.1
 
 ### Patch Changes

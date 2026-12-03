@@ -1,6 +1,6 @@
 import invariant from 'tiny-invariant';
 
-import { Device, snapshotInformational } from '@af/visual-regression';
+import { Device, expect as expectVR, snapshotInformational } from '@af/visual-regression';
 
 import { ExpandableMenuItemNestedNoSelection } from '../../../../../examples/expandable-menu-item.vr.ap';
 import { expandableMenuItemIndentation } from '../../constants';
@@ -63,6 +63,10 @@ snapshotInformational(ExpandableMenuItemNestedNoSelection, {
 
 		// Item 4 is on level 3
 		await page.mouse.click(box.x - indentPerLevel * 3, box.y + box.height / 2);
+		await expectVR(page.getByRole('link', { name: 'Item 4' })).toHaveAttribute(
+			'aria-current',
+			'page',
+		);
 	},
 });
 

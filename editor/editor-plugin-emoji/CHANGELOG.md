@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-emoji
 
+## 37.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.1
 
 ### Patch Changes

@@ -80,7 +80,7 @@ export type { AtlassianTileProps, TAtlassianTile } from './AtlassianTileProps.co
 // The generated ADS type only allows text colour tokens, so both are patched here.
 import type { ColorValue } from './tokens.codegen';
 import type { TextProps as OriginalTextProps } from './TextProps.codegen';
-export type TextProps = Omit<OriginalTextProps, 'as' | 'color'> & {
+export type TextProps = Omit<OriginalTextProps, 'as' | 'color' | 'size'> & {
 	as?: OriginalTextProps['as'] | 'strike';
 	/**
 	 * A color token, `inherit`, or a light and dark hex pair.
@@ -92,6 +92,12 @@ export type TextProps = Omit<OriginalTextProps, 'as' | 'color'> & {
 	 * `{ light: '#FFCBD1', dark: '#8B0000' }`.
 	 */
 	color?: ColorValue | 'inherit';
+	/**
+	 * `small`, `medium`, `large`, or a CSS length such as `20px`.
+	 *
+	 * A custom size is clamped between 12px and 48px.
+	 */
+	size?: NonNullable<OriginalTextProps['size']> | (string & {});
 };
 
 /**

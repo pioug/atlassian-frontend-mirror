@@ -10,7 +10,6 @@ import type { FireEventType } from '@atlaskit/teams-app-internal-analytics/types
 import { useAnalyticsEvents } from '@atlaskit/teams-app-internal-analytics/use-analytics-events';
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import filterActionsInner from '../../internal/filterActions';
 import getLabelMessage from '../../internal/getLabelMessage';
@@ -517,10 +516,8 @@ export default function ProfilecardTriggerNext({
 				zIndex={layers.modal()}
 				shouldUseCaptureOnOutsideClick
 				autoFocus={
-					expValEquals('editor_a11y_7152_profile_card_tab_order', 'isEnabled', true)
-						? isRenderedInPortal && isTriggeredUsingKeyboard
-							? false
-							: (autoFocus ?? trigger === 'click')
+					isRenderedInPortal && isTriggeredUsingKeyboard
+						? false
 						: (autoFocus ?? trigger === 'click')
 				}
 			/>

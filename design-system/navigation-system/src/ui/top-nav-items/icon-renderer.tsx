@@ -27,7 +27,13 @@ function isIconRenderProp(
  * mitigate the same issue for IconButtons in navigation-system, especially for ThemedIconButton.
  *
  */
-const IconRenderer = ({ icon: Icon }: { icon: IconProp }): React.JSX.Element => {
+const IconRenderer = ({
+	icon: Icon,
+	motionOvershoot,
+}: {
+	icon: IconProp;
+	motionOvershoot?: string;
+}): React.JSX.Element => {
 	// React Compiler opt-out: RC-incompatible (memoization breaks runtime behaviour).
 	'use no memo';
 
@@ -36,6 +42,7 @@ const IconRenderer = ({ icon: Icon }: { icon: IconProp }): React.JSX.Element => 
 		label: '',
 		color: 'currentColor',
 		size: (iconName) => (iconName.startsWith('Chevron') ? 'small' : 'medium'),
+		...(isRenderProp && motionOvershoot !== undefined && { motionOvershoot }),
 	};
 
 	// @ts-expect-error -- The render-prop guard returns IconProp (a component type), which is not a ReactNode.

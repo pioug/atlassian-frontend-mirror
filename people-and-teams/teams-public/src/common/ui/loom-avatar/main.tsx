@@ -43,7 +43,6 @@ export function LoomSpaceAvatar({
 }: {
 	spaceName: string;
 	size?: 'small' | 'medium';
-	isDisabled?: boolean;
 	testId?: string;
 }): JSX.Element {
 	const avatarText = getAvatarText(spaceName);

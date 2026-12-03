@@ -6,9 +6,8 @@ import IconButton from '@atlaskit/button/icon/button';
 import AddIcon from '@atlaskit/icon/core/add';
 import HomeIcon from '@atlaskit/icon/core/home';
 import MoreIcon from '@atlaskit/icon/core/show-more-horizontal';
-import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 import { screen } from '@atlassian/testing-library/screen';
-import { render } from '@atlassian/testing-library/testing-library/react';
+import { render as rtlRender } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { ButtonMenuItem } from '../../button-menu-item';
@@ -16,11 +15,6 @@ import { ExpandableMenuItem } from '../../expandable-menu-item/expandable-menu-i
 import { ExpandableMenuItemContent } from '../../expandable-menu-item/expandable-menu-item-content';
 import { ExpandableMenuItemTrigger } from '../../expandable-menu-item/expandable-menu-item-trigger';
 import { MenuList } from '../../menu-list';
-
-// This file exposes one or more accessibility violations. Testing is currently skipped but violations need to
-// be fixed in a timely manner or result in escalation. Once all violations have been fixed, you can remove
-// the next line and associated import. For more information, see go/afm-a11y-tooling:jest
-skipAutoA11yFile();
 
 jest.mock('@atlaskit/icon/core/chevron-right', () => ({
 	__esModule: true,
@@ -36,11 +30,6 @@ jest.mock('@atlaskit/icon/core/chevron-down', () => ({
 	},
 }));
 
-// This file exposes one or more accessibility violations. Testing is currently skipped but violations need to
-// be fixed in a timely manner or result in escalation. Once all violations have been fixed, you can remove
-// the next line and associated import. For more information, see go/afm-a11y-tooling:jest
-skipAutoA11yFile();
-
 // Wrapper to reflect actual usage within a navigation menu
 const NavWrapper = ({ children }: { children: React.ReactNode }) => (
 	<nav>
@@ -48,10 +37,16 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => (
 	</nav>
 );
 
+// Menu items render as list items, so render them inside a list as they would be in real usage.
+const ListWrapper = ({ children }: { children: React.ReactNode }) => (
+	<MenuList>{children}</MenuList>
+);
+const render = (ui: React.ReactElement) => rtlRender(ui, { wrapper: ListWrapper });
+
 describe('ExpandableMenuItem', () => {
 	describe('accessibility', () => {
 		it('should pass a11y checks when expanded', async () => {
-			const { baseElement } = render(
+			const { baseElement } = rtlRender(
 				<NavWrapper>
 					<ExpandableMenuItem isDefaultExpanded>
 						<ExpandableMenuItemTrigger>Parent menu item</ExpandableMenuItemTrigger>
@@ -66,7 +61,7 @@ describe('ExpandableMenuItem', () => {
 		});
 
 		it('should pass a11y checks when collapsed', async () => {
-			const { baseElement } = render(
+			const { baseElement } = rtlRender(
 				<NavWrapper>
 					<ExpandableMenuItem>
 						<ExpandableMenuItemTrigger>Parent menu item</ExpandableMenuItemTrigger>
@@ -134,7 +129,7 @@ describe('ExpandableMenuItem', () => {
 
 	describe('when nested', () => {
 		it('should pass a11y checks', async () => {
-			const { baseElement } = render(
+			const { baseElement } = rtlRender(
 				<NavWrapper>
 					<ExpandableMenuItem isDefaultExpanded>
 						<ExpandableMenuItemTrigger>Top level trigger</ExpandableMenuItemTrigger>
@@ -498,7 +493,7 @@ describe('ExpandableMenuItemTrigger', () => {
 	];
 
 	it('should be accessible', async () => {
-		render(
+		rtlRender(
 			<NavWrapper>
 				<ExpandableMenuItem>
 					<ExpandableMenuItemTrigger elemBefore={<HomeIcon label="" />} actions={actions}>
@@ -752,9 +747,11 @@ describe('ExpandableMenuItemTrigger', () => {
 
 				return (
 					<>
-						<button type="button" onClick={() => setIsSelected(true)}>
-							Set selected
-						</button>
+						<div role="listitem">
+							<button type="button" onClick={() => setIsSelected(true)}>
+								Set selected
+							</button>
+						</div>
 						<ExpandableMenuItem isDefaultExpanded>
 							<ExpandableMenuItemTrigger
 								isSelected={isSelected}
@@ -788,9 +785,11 @@ describe('ExpandableMenuItemTrigger', () => {
 
 				return (
 					<>
-						<button type="button" onClick={() => setIsSelected(true)}>
-							Set selected
-						</button>
+						<div role="listitem">
+							<button type="button" onClick={() => setIsSelected(true)}>
+								Set selected
+							</button>
+						</div>
 						<ExpandableMenuItem isDefaultExpanded={false}>
 							<ExpandableMenuItemTrigger
 								isSelected={isSelected}
@@ -920,9 +919,11 @@ describe('ExpandableMenuItemTrigger', () => {
 								</ExpandableMenuItem>
 							</ExpandableMenuItemContent>
 						</ExpandableMenuItem>
-						<button type="button" onClick={() => setIsSelected((val) => !val)}>
-							Toggle selected
-						</button>
+						<div role="listitem">
+							<button type="button" onClick={() => setIsSelected((val) => !val)}>
+								Toggle selected
+							</button>
+						</div>
 					</>
 				);
 			};

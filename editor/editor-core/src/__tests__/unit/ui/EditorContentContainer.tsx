@@ -179,10 +179,8 @@ describe('Editor Content styles', () => {
 		});
 	});
 
-	describe('platform_editor_reduce_forced_layout_2: enabled', () => {
+	describe('extension scroll timeline styles', () => {
 		it('does not apply extension scroll timeline styles when CSS support is unavailable', () => {
-			mockExpEnabled('platform_editor_reduce_forced_layout_2');
-
 			render(
 				<BaseTheme baseFontSize={akEditorFullPageDefaultFontSize}>
 					<EditorContentContainer appearance="full-page" viewMode="edit">

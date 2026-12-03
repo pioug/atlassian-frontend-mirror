@@ -1,5 +1,25 @@
 # @atlaskit/editor-plugin-mentions
 
+## 38.0.3
+
+### Patch Changes
+
+- [`9b49b4880923b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9b49b4880923b) -
+  Remove the `editor_a11y_7152_profile_card_tab_order` experiment. The profile card opened from an
+  editor mention is always rendered as a portal card, so a keyboard-opened card moves focus to the
+  name heading and keeps its tab order next to the mention.
+- Updated dependencies
+
+## 38.0.2
+
+### Patch Changes
+
+- [`dab1c369766c9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dab1c369766c9) -
+  Use React.lazy with explicit loading and error boundaries when
+  platform_editor_loosely_lazy_migration is enabled. Keep existing loaders when the experiment is
+  disabled. Report lazy-render errors through the Editor analytics API.
+- Updated dependencies
+
 ## 38.0.1
 
 ### Patch Changes

@@ -540,6 +540,12 @@ const dividerSketchStyles = {
 	paddingBottom: 0,
 } as const;
 
+const dividerLeftFadePercent = 27.4;
+const dividerRightFadePercent = 26;
+
+const bodiedRuleLeftFade = `${(akEditorDefaultLayoutWidth * dividerLeftFadePercent) / 100}px`;
+const bodiedRuleRightFade = `${(akEditorDefaultLayoutWidth * dividerRightFadePercent) / 100}px`;
+
 const dividerFadeStyles = {
 	maskImage: 'linear-gradient(to right, transparent 0%, black 27.4%, black 74%, transparent 100%)',
 	maskRepeat: 'no-repeat',
@@ -1520,10 +1526,14 @@ const editorContentStyles = cssMapScoped({
 			{
 				...dividerSketchStyles,
 			},
-		'.ProseMirror [data-node-type="bodied-rule"][data-style="fade"]::before, .ProseMirror [data-node-type="bodied-rule"][data-style="fade"]::after':
-			{
-				...dividerFadeStyles,
+		'.ProseMirror [data-node-type="bodied-rule"][data-style="fade"]': {
+			'&:dir(ltr)::before, &:dir(rtl)::after': {
+				maskImage: `linear-gradient(to right, transparent, black min(100%, ${bodiedRuleLeftFade}))`,
 			},
+			'&:dir(ltr)::after, &:dir(rtl)::before': {
+				maskImage: `linear-gradient(to left, transparent, black min(100%, ${bodiedRuleRightFade}))`,
+			},
+		},
 		'.ProseMirror [data-node-type="bodied-rule"][data-weight="1"]::before, .ProseMirror [data-node-type="bodied-rule"][data-weight="1"]::after':
 			{
 				...dividerThinStyles,
@@ -1630,6 +1640,7 @@ const editorContentStyles = cssMapScoped({
 				'&::before': {
 					display: 'block',
 				},
+				'&[data-style="fade"]::before': dividerFadeStyles,
 			},
 		// Collapse the empty label without removing the content DOM ProseMirror needs for selection and typing.
 		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br:only-child)) > [data-bodied-rule-content], .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) [data-bodied-rule-label]':
@@ -8705,8 +8716,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.indentationStyles,
 				editorContentStyles.fontSizeStyles,
 				editorContentStyles.shadowStyles,
-				isExperimentEnabled('platform_editor_reduce_forced_layout_2') &&
-					editorContentStyles.extensionScrollInlineShadowStyles,
+				editorContentStyles.extensionScrollInlineShadowStyles,
 				editorContentStyles.InlineNodeViewSharedStyles,
 				isImproveInpEnabled
 					? editorContentStyles.scopedHideSelectionStyles

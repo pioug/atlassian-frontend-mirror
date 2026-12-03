@@ -1,5 +1,24 @@
 # @atlassian/navigation-system
 
+## 12.2.2
+
+### Patch Changes
+
+- [`c7a3b98d55411`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c7a3b98d55411) -
+  Add an optional `isHidden` prop to the conversation assistant button. It is passed to the Nav4
+  top-navigation button so the Ask Rovo action can hide while chat is open, under
+  platform-dst-motion-uplift-panel.
+
+  When a chat panel opens or closes beside the top navigation, the navigation takes its new width at
+  once and slides its middle and end groups with the panel. The hidden action stays painted until
+  the entering panel has covered it. Where chat opens below the top navigation, the action fades out
+  and then closes its slot.
+
+- [`c7a3b98d55411`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c7a3b98d55411) -
+  Hoist a zero `--rightPanelWidth` while a Panel is exiting under platform-dst-motion-uplift-panel,
+  so fixed elements outside the layout widen in the same frame as Main.
+- Updated dependencies
+
 ## 12.2.1
 
 ### Patch Changes

@@ -1,8 +1,6 @@
 import React from 'react';
 
 import Loadable from 'react-loadable';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
-import { lazy, LazySuspense } from 'react-loosely-lazy';
 
 import { date, dateWithLocalId } from '@atlaskit/adf-schema/date';
 import type { WeekDay } from '@atlaskit/calendar/types';
@@ -14,6 +12,7 @@ import {
 	INPUT_METHOD,
 } from '@atlaskit/editor-common/analytics/types/enums';
 import { IconDate } from '@atlaskit/editor-common/assets';
+import { ErrorBoundary } from '@atlaskit/editor-common/error-boundary';
 import { ToolTipContent } from '@atlaskit/editor-common/keymaps';
 import { annotationMessages } from '@atlaskit/editor-common/messages/annotation';
 import { toolbarInsertBlockMessages as messages } from '@atlaskit/editor-common/messages/insert-block';
@@ -47,12 +46,9 @@ const loadDatePicker = () =>
 		(mod) => mod.default,
 	) as Promise<React.ComponentType<React.PropsWithChildren<DatePickerProps>>>;
 
-const DatePickerLazy = lazy(
-	() =>
-		import(/* webpackChunkName: "@atlaskit-internal_editor-datepicker" */ './ui/DatePicker').then(
-			(mod) => mod.default,
-		) as Promise<React.ComponentType<React.PropsWithChildren<DatePickerProps>>>,
-);
+const loadDatePickerModule = () =>
+	import(/* webpackChunkName: "@atlaskit-internal_editor-datepicker" */ './ui/DatePicker');
+const DatePickerLazy = React.lazy(loadDatePickerModule);
 const DatePickerLoadable = Loadable({
 	loader: loadDatePicker,
 	loading: () => null,
@@ -60,19 +56,29 @@ const DatePickerLoadable = Loadable({
 
 const DatePicker = (props: React.PropsWithChildren<DatePickerProps>) =>
 	isExperimentEnabled('platform_editor_loosely_lazy_migration') ? (
-		<LazySuspense fallback={null}>
-			{/* eslint-disable-next-line react/jsx-props-no-spreading */}
-			<DatePickerLazy {...props} />
-		</LazySuspense>
+		<ErrorBoundary
+			component={ACTION_SUBJECT.EDITOR}
+			dispatchAnalyticsEvent={props.dispatchAnalyticsEvent}
+			fallbackComponent={null}
+		>
+			<React.Suspense fallback={null}>
+				{/* eslint-disable-next-line react/jsx-props-no-spreading */}
+				<DatePickerLazy {...props} />
+			</React.Suspense>
+		</ErrorBoundary>
 	) : (
 		// eslint-disable-next-line react/jsx-props-no-spreading
 		<DatePickerLoadable {...props} />
 	);
 
-DatePicker.preload = () =>
-	isExperimentEnabled('platform_editor_loosely_lazy_migration')
-		? DatePickerLazy.preload()
-		: DatePickerLoadable.preload();
+const preloadDatePicker = () => {
+	if (isExperimentEnabled('platform_editor_loosely_lazy_migration')) {
+		// The lazy boundary handles failures if the component is rendered.
+		void loadDatePickerModule().catch(() => {});
+	} else {
+		DatePickerLoadable.preload();
+	}
+};
 
 function getDateNode(editorView: EditorView | undefined, showDatePickerAt: number) {
 	if (!editorView) {
@@ -239,14 +245,14 @@ const datePlugin: DatePlugin = ({ config = {}, api }) => {
 				{
 					name: 'date',
 					plugin: (pmPluginFactoryParams) => {
-						DatePicker.preload();
+						preloadDatePicker();
 						return createDatePlugin(pmPluginFactoryParams);
 					},
 				},
 				{
 					name: 'dateKeymap',
 					plugin: () => {
-						DatePicker.preload();
+						preloadDatePicker();
 						return keymap();
 					},
 				},

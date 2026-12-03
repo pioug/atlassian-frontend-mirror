@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 
 import Loadable from 'react-loadable';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
-import { lazy, LazySuspense } from 'react-loosely-lazy';
 
 import type { ADFEntity } from '@atlaskit/adf-utils/types';
 import ButtonGroup from '@atlaskit/button/button-group';
+import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
+import { ACTION_SUBJECT } from '@atlaskit/editor-common/analytics/types/enums';
+import { ErrorBoundary } from '@atlaskit/editor-common/error-boundary';
 import type { ExtensionAPI } from '@atlaskit/editor-common/extensions/extension-handler';
 import type { ExtensionManifest } from '@atlaskit/editor-common/extensions/extension-manifest';
 import type { ExtensionToolbarButton } from '@atlaskit/editor-common/extensions/extension-manifest-toolbar-item';
@@ -27,6 +28,7 @@ import Dropdown from './Dropdown';
 interface Props {
 	alignDropdownWithToolbar?: boolean;
 	applyChangeToContextPanel: ApplyChangeHandler | undefined;
+	dispatchAnalyticsEvent?: DispatchAnalyticsEvent;
 	dispatchCommand?: (command: Function) => void;
 	editorView: EditorView;
 	extensionApi: ExtensionAPI | undefined;
@@ -43,6 +45,7 @@ interface Props {
 
 type ExtensionButtonProps = {
 	applyChangeToContextPanel: ApplyChangeHandler | undefined;
+	dispatchAnalyticsEvent: DispatchAnalyticsEvent | undefined;
 	editorView: EditorView;
 	extensionApi: ExtensionAPI | undefined;
 	item: ExtensionToolbarButton;
@@ -54,6 +57,10 @@ type ExtensionIconModule = ExtensionToolbarButton['icon'];
 type ExtensionIconProps = {
 	icon: ExtensionIconModule;
 	label: string;
+};
+
+type ExtensionIconLazyProps = ExtensionIconProps & {
+	dispatchAnalyticsEvent: DispatchAnalyticsEvent | undefined;
 };
 
 const noop = () => null;
@@ -70,13 +77,23 @@ const resolveExtensionIcon = async (getIcon: ExtensionIconModule) => {
 	return isDefaultExport(maybeIcon) ? maybeIcon.default : maybeIcon;
 };
 
-const ButtonIconLazy = ({ icon, label }: ExtensionIconProps) => {
-	const Icon = React.useMemo(() => lazy(() => resolveExtensionIcon(icon)), [icon]);
+const ButtonIconLazy = ({ icon, label, dispatchAnalyticsEvent }: ExtensionIconLazyProps) => {
+	const Icon = React.useMemo(
+		() =>
+			React.lazy(() => resolveExtensionIcon(icon).then((Component) => ({ default: Component }))),
+		[icon],
+	);
 
 	return (
-		<LazySuspense fallback={null}>
-			<Icon label={label} />
-		</LazySuspense>
+		<ErrorBoundary
+			component={ACTION_SUBJECT.EDITOR}
+			dispatchAnalyticsEvent={dispatchAnalyticsEvent}
+			fallbackComponent={null}
+		>
+			<React.Suspense fallback={null}>
+				<Icon label={label} />
+			</React.Suspense>
+		</ErrorBoundary>
 	);
 };
 
@@ -95,16 +112,16 @@ const ButtonIconLoadable = ({ icon, label }: ExtensionIconProps) => {
 	return <Icon label={label} />;
 };
 
-const ExtensionIcon = ({ icon, label }: ExtensionIconProps) => {
+const ExtensionIcon = ({ icon, label, dispatchAnalyticsEvent }: ExtensionIconLazyProps) => {
 	return isExperimentEnabled('platform_editor_loosely_lazy_migration') ? (
-		<ButtonIconLazy icon={icon} label={label} />
+		<ButtonIconLazy dispatchAnalyticsEvent={dispatchAnalyticsEvent} icon={icon} label={label} />
 	) : (
 		<ButtonIconLoadable icon={icon} label={label} />
 	);
 };
 
 const ExtensionButton = (props: ExtensionButtonProps) => {
-	const { item, node, extensionApi } = props;
+	const { item, node, extensionApi, dispatchAnalyticsEvent } = props;
 
 	const onClick = () => {
 		if (typeof item.action !== 'function') {
@@ -137,7 +154,15 @@ const ExtensionButton = (props: ExtensionButtonProps) => {
 		<Button
 			title={item.label}
 			ariaLabel={getAriaLabel()}
-			icon={item.icon ? <ExtensionIcon icon={item.icon} label={item.label || ''} /> : undefined}
+			icon={
+				item.icon ? (
+					<ExtensionIcon
+						dispatchAnalyticsEvent={dispatchAnalyticsEvent}
+						icon={item.icon}
+						label={item.label || ''}
+					/>
+				) : undefined
+			}
 			onClick={onClick}
 			tooltipContent={item.tooltip}
 			tooltipStyle={item.tooltipStyle}
@@ -248,6 +273,7 @@ export const ExtensionsPlaceholder = (props: Props): React.JSX.Element | null =>
 					item={item as ExtensionToolbarButton}
 					editorView={editorView}
 					applyChangeToContextPanel={applyChangeToContextPanel}
+					dispatchAnalyticsEvent={props.dispatchAnalyticsEvent}
 					extensionApi={extensionApi}
 				/>,
 			);

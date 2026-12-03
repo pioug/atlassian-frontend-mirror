@@ -13,7 +13,6 @@ import type { DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import { isPromise } from '@atlaskit/mention/is-promise';
 import { isResolvingMentionProvider } from '@atlaskit/mention/is-resolving-mention-provider';
 import { MentionNameStatus } from '@atlaskit/mention/types';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { getGlobalTheme } from '@atlaskit/tokens/get-global-theme';
 
 import type { FindReplacePlugin } from '../../findReplacePluginType';
@@ -192,7 +191,7 @@ export function findMatches({
 
 	const collectCardTitleMatch = (node: PmNode, pos: number) => {
 		// Populate cache
-		if (!registeredCardsByUrl && isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
+		if (!registeredCardsByUrl) {
 			registeredCardsByUrl = new Map();
 			for (const card of Object.values(api?.card?.actions?.getCardRegistrations?.() ?? {})) {
 				if (card.getPos() !== undefined) {
@@ -201,9 +200,7 @@ export function findMatches({
 			}
 		}
 
-		const relevantCard = isExperimentEnabled('platform_editor_reduce_forced_layout_2')
-			? registeredCardsByUrl?.get(node.attrs.url)
-			: api?.card?.sharedState.currentState()?.cards?.find((card) => card.url === node.attrs.url);
+		const relevantCard = registeredCardsByUrl.get(node.attrs.url);
 
 		if (relevantCard) {
 			if (relevantCard.title) {

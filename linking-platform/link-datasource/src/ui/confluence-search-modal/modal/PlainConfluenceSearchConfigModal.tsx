@@ -3,7 +3,6 @@ import React, { Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
 import { cssMap } from '@compiled/react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import IntlMessagesProvider from '@atlaskit/intl-messages-provider/main';
 import LinkComponent from '@atlaskit/link/link';
 import { CloseButton } from '@atlaskit/modal-dialog/close-button';
@@ -279,13 +278,7 @@ export const PlainConfluenceSearchConfigModal = (
 					<ModalLoadingError
 						errorMessage={
 							<FormattedMessage
-								{...(FeatureGates.getExperimentValue(
-									'project-terminology-refresh',
-									'isEnabled',
-									false,
-								)
-									? confluenceSearchModalMessages.checkConnectionWithSourceGalaxia
-									: confluenceSearchModalMessages.checkConnectionWithSource)}
+								{...confluenceSearchModalMessages.checkConnectionWithSourceGalaxia}
 								values={{
 									a: (urlText: React.ReactNode[]) => (
 										<LinkComponent href={selectedConfluenceSite.url}>{urlText}</LinkComponent>

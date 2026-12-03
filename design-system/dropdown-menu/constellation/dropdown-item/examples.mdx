@@ -16,7 +16,11 @@ import DropdownItemCustomComponent from '../../examples/constellation/dropdown-i
 
 Use `description` to add supplementary text under the main action.
 
-<Example Component={DropdownItemDescription} packageName="@atlaskit/dropdown-menu" />
+<Example
+	Component={DropdownItemDescription}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': false }}
+/>
 
 ## Multiline
 
@@ -24,12 +28,20 @@ Use `shouldTitleWrap` to let the dropdown item's visible label wrap over multipl
 is `true`. We recommend content wrapping over truncation, because truncation isn't usable or
 accessible.
 
-<Example Component={DropdownItemMultiline} packageName="@atlaskit/dropdown-menu" />
+<Example
+	Component={DropdownItemMultiline}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': false }}
+/>
 
 Use `shouldDescriptionWrap` to let the description wrap over multiple lines. Defaults to `true`. We
 recommend content wrapping over truncation, because truncation isn't usable or accessible.
 
-<Example Component={DropdownItemDescriptionMultiline} packageName="@atlaskit/dropdown-menu" />
+<Example
+	Component={DropdownItemDescriptionMultiline}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': false }}
+/>
 
 ## States
 
@@ -38,7 +50,11 @@ recommend content wrapping over truncation, because truncation isn't usable or a
 Use `isDisabled` to make the element appear disabled. This will remove interactivity and hide it
 from people who use assistive technology, so use this state with caution.
 
-<Example Component={DropdownItemDisabled} packageName="@atlaskit/dropdown-menu" />
+<Example
+	Component={DropdownItemDisabled}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': false }}
+/>
 
 ## With elements
 
@@ -47,17 +63,29 @@ from people who use assistive technology, so use this state with caution.
 Use `elemBefore` to show an element before the dropdown item text. Generally this is an
 [icon](/components/icon).
 
-<Example Component={DropdownItemElementBefore} packageName="@atlaskit/dropdown-menu" />
+<Example
+	Component={DropdownItemElementBefore}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': false }}
+/>
 
 ### Elem after
 
 Use `elemAfter` to show an element after the dropdown item text. Generally this is an
 [icon](/components/icon).
 
-<Example Component={DropdownItemElementAfter} packageName="@atlaskit/dropdown-menu" />
+<Example
+	Component={DropdownItemElementAfter}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': false }}
+/>
 
 ## Custom component
 
 Use `component` to pass the custom component.
 
-<Example Component={DropdownItemCustomComponent} packageName="@atlaskit/dropdown-menu" />
+<Example
+	Component={DropdownItemCustomComponent}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': false }}
+/>

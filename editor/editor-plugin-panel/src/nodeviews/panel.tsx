@@ -23,6 +23,7 @@ import { DOMSerializer } from '@atlaskit/editor-prosemirror/model';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorCustomIconSize } from '@atlaskit/editor-shared-styles/consts';
 import LightbulbIcon from '@atlaskit/icon/core/lightbulb';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { PanelPlugin, PanelPluginOptions } from '../panelPluginType';
 import { panelAttrsToDom } from '../pm-plugins/utils/utils';
@@ -87,6 +88,18 @@ export const PanelIcon = (props: PanelIconAttributes): React.JSX.Element | null 
 	return Icon ? <Icon label={`${panelType} panel`} /> : null;
 };
 
+const NATIVE_ICON_PANEL_TYPES = [
+	PanelType.INFO,
+	PanelType.NOTE,
+	PanelType.SUCCESS,
+	PanelType.WARNING,
+	PanelType.ERROR,
+];
+
+const isNativeIconPanel = (panelType: PanelType | undefined, includeTip: boolean): boolean =>
+	!!panelType &&
+	(NATIVE_ICON_PANEL_TYPES.includes(panelType) || (includeTip && panelType === PanelType.TIP));
+
 class PanelNodeView {
 	node: PMNode;
 	dom: HTMLElement;
@@ -98,6 +111,7 @@ class PanelNodeView {
 	nodeViewPortalProviderAPI: PortalProviderAPI;
 	pluginOptions: PanelPluginOptions;
 	key: string;
+	isPortalIcon = false;
 
 	constructor(
 		node: PMNode,
@@ -139,22 +153,16 @@ class PanelNodeView {
 
 		const panelAttrs = node.attrs as PanelAttributes;
 
-		// Determine if this is a standard panel type (info, note, success, warning, error)
-		const isStandardPanel =
-			panelAttrs.panelType &&
-			[
-				PanelType.INFO,
-				PanelType.NOTE,
-				PanelType.SUCCESS,
-				PanelType.WARNING,
-				PanelType.ERROR,
-			].includes(panelAttrs.panelType);
-
-		// For standard panels (info, note, success, warning, error), render icon directly as native DOM
-		// This avoids Portal rendering delays that cause flickering on SSR and page transitions
-		if (isStandardPanel) {
+		// Native DOM icons avoid Portal rendering delays that cause flickering on SSR and page transitions
+		if (
+			isNativeIconPanel(
+				panelAttrs.panelType,
+				isExperimentEnabled('platform_editor_live_page_ttvc_content'),
+			)
+		) {
 			renderPanelIcon(panelAttrs.panelType, this.icon);
 		} else {
+			this.isPortalIcon = true;
 			this.nodeViewPortalProviderAPI.render(
 				() => (
 					<PanelIcon
@@ -182,19 +190,7 @@ class PanelNodeView {
 	}
 
 	destroy(): void {
-		const panelAttrs = this.node.attrs as PanelAttributes;
-		// Determine if this is a standard panel type (info, note, success, warning, error)
-		const isStandardPanel =
-			panelAttrs.panelType &&
-			[
-				PanelType.INFO,
-				PanelType.NOTE,
-				PanelType.SUCCESS,
-				PanelType.WARNING,
-				PanelType.ERROR,
-			].includes(panelAttrs.panelType);
-		// Only remove Portal if it was used (for custom emoji panels)
-		if (!isStandardPanel) {
+		if (this.isPortalIcon) {
 			this.nodeViewPortalProviderAPI.remove(this.key);
 		}
 	}

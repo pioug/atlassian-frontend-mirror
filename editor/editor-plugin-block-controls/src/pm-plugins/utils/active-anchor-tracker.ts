@@ -2,8 +2,6 @@ import { EventEmitter } from 'events';
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
-
 export class ActiveAnchorTracker {
 	emitter: EventEmitter | null;
 	lastActiveAnchor: string = '';
@@ -62,7 +60,7 @@ export const useActiveAnchorTracker = (
 	};
 
 	useEffect(() => {
-		if (activeAnchorTracker && anchorName && editorExperiment('advanced_layouts', true)) {
+		if (activeAnchorTracker && anchorName) {
 			activeAnchorTracker.subscribe(anchorName, onActive);
 
 			if (activeAnchorTracker.getActiveAnchor() === anchorName) {

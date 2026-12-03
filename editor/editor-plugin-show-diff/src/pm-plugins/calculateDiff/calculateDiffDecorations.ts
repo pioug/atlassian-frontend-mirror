@@ -594,9 +594,10 @@ const calculateDiffDecorationsInner = ({
 		// A document parsed from ADF can hold adjacent text nodes with identical marks, while the
 		// editor joins them whenever it rebuilds a node (for example when local ids are assigned on
 		// load). Positions are identical either way, so the decorations still apply.
-		const recoveredViaTextNodeNormalisation =
-			isExperimentEnabled('platform_editor_show_diff_normalise_text_nodes') &&
-			areNodesEqualIgnoreAttrs(normalizeTextNodes(steppedDoc), normalizeTextNodes(tr.doc));
+		const recoveredViaTextNodeNormalisation = areNodesEqualIgnoreAttrs(
+			normalizeTextNodes(steppedDoc),
+			normalizeTextNodes(tr.doc),
+		);
 		const recoveredViaContentEquality = areDocsEqualByBlockStructureAndText(steppedDoc, tr.doc);
 
 		api?.analytics?.actions.fireAnalyticsEvent<NodesEqualEvent, 'customEventType'>({

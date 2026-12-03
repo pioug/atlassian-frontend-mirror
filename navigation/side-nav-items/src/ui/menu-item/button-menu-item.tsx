@@ -1,7 +1,5 @@
 import React, { forwardRef } from 'react';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import { MenuItemBase } from './menu-item';
 import { MenuListItem } from './menu-list-item';
 import type {
@@ -111,16 +109,13 @@ export const ButtonMenuItem: React.ForwardRefExoticComponent<
 		},
 		forwardedRef,
 	) => {
-		const isTypesEnabled = fg('navx_button_menu_item_types');
-		const isTab = isTypesEnabled && semantics === 'tab';
+		const isTab = semantics === 'tab';
 		const tabIndex = isSelected ? 0 : -1;
 		let isItemSelected = isSelected;
-		if (isTypesEnabled) {
-			if (type === 'default') {
-				isItemSelected = false;
-			} else if (type === 'popup') {
-				isItemSelected = ariaExpanded;
-			}
+		if (type === 'default') {
+			isItemSelected = false;
+		} else if (type === 'popup') {
+			isItemSelected = ariaExpanded;
 		}
 
 		return (
@@ -142,20 +137,16 @@ export const ButtonMenuItem: React.ForwardRefExoticComponent<
 					ariaExpanded={ariaExpanded}
 					ariaHasPopup={ariaHasPopup}
 					isSelected={isItemSelected}
-					hasSelectedIndicator={isTypesEnabled && type === 'location'}
-					buttonProps={
-						isTypesEnabled
-							? {
-									id,
-									tabIndex: isTab ? tabIndex : undefined,
-									onFocus,
-									onKeyDown,
-									role: isTab ? 'tab' : undefined,
-									'aria-selected': isTab ? Boolean(isSelected) : undefined,
-									'aria-current': !isTab && type === 'location' && isSelected ? 'page' : undefined,
-								}
-							: undefined
-					}
+					hasSelectedIndicator={type === 'location'}
+					buttonProps={{
+						id,
+						tabIndex: isTab ? tabIndex : undefined,
+						onFocus,
+						onKeyDown,
+						role: isTab ? 'tab' : undefined,
+						'aria-selected': isTab ? Boolean(isSelected) : undefined,
+						'aria-current': !isTab && type === 'location' && isSelected ? 'page' : undefined,
+					}}
 					ref={forwardedRef}
 					visualContentRef={visualContentRef}
 					interactionName={interactionName}

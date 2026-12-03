@@ -178,12 +178,16 @@ These values can be used to trigger state changes, routing, actions, for example
 
 - `clearPageRovoParams` - Removes rovoChat param and it’s value from the address bar.
 
-- `updatePageRovoParams` - Easily add properties to the `rovoChat` param in the address bar; this is
-  helpful to continually update the URL for bookmarking or sharing. This method uses
-  `addRovoParamsToUrl` under the hood.
+- `updatePageRovoParams` - Sets or removes `rovoChat` params in the address bar without reloading
+  the page; this is helpful to continually update the URL for bookmarking or sharing. Behind
+  `rovo_chat_url_param_fixes`, it changes the params you pass (an `undefined` value removes one)
+  and keeps the rest of the query string and the hash. Assigning a different conversation ID or removing it
+  clears the previous trigger, agent and journey unless you supply them for the new target. Opening a different conversation also clears omitted launch inputs such as
+  the previous prompt and preview. Updating the same ID preserves that context. Otherwise it rebuilds the URL from the pathname with
+  `addRovoParamsToUrl`, so only the params you pass remain.
 
-- `addRovoParamsToUrl` - The previous function uses this under the hood, but you can call it
-  directly to add them to an arbitrary URL string, so let’s say you want to redirect from embedded
+- `addRovoParamsToUrl` - You can call this directly to add `rovoChat` params to an arbitrary URL
+  string, so let’s say you want to redirect from embedded
   panel to Atlas and do a certain thing, you can call this and pass all the required data to ensure
   its’ picked up and triggers the right thing on Atlas
 

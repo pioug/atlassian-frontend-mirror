@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-hyperlink
 
+## 38.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.1
 
 ### Patch Changes

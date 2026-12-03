@@ -1,10 +1,21 @@
 import outdent from 'outdent';
 
-import { tester } from '../../__tests__/utils/_tester';
+import { typescriptEslintTester as tester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import rule, { useCheckboxFieldMessage, useRangeFieldMessage } from '../index';
 
+// @ts-expect-error -- `rule` doesn't work with `typescriptEslintTester`
 tester.run('use-correct-field', rule, {
 	valid: [
+		// Should pass for a generic field
+		`
+			import { Field } from '@atlaskit/form';
+			import Textfield from '@atlaskit/textfield';
+
+			<Field<boolean> name="remember" defaultValue={false} label="Remember me">
+				{({ fieldProps }) => <Textfield {...fieldProps} />}
+			</Field>
+		`,
 		// Should pass for normal field
 		`
 			import { Field } from '@atlaskit/form';
@@ -74,6 +85,34 @@ tester.run('use-correct-field', rule, {
 		`,
 	],
 	invalid: [
+		{
+			code: outdent`
+				import { Field } from '@atlaskit/form';
+				import Checkbox from '@atlaskit/checkbox';
+
+				<Field<boolean> name="remember" isRequired>
+					{({ fieldProps }) => <Checkbox {...fieldProps} label="Remember me" />}
+				</Field>
+			`,
+			errors: [
+				{
+					messageId: 'useCheckboxField',
+					suggestions: [
+						{
+							desc: useCheckboxFieldMessage,
+							output: outdent`
+								import { CheckboxField, Field } from '@atlaskit/form';
+								import Checkbox from '@atlaskit/checkbox';
+
+								<CheckboxField<boolean> name="remember" isRequired>
+									{({ fieldProps }) => <Checkbox {...fieldProps} label="Remember me" />}
+								</CheckboxField>
+							`,
+						},
+					],
+				},
+			],
+		},
 		// Should not pass if checkbox in normal field
 		{
 			code: outdent`

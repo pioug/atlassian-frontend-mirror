@@ -2,9 +2,7 @@ import type { ReactElement } from 'react';
 
 import { createIntl } from 'react-intl';
 
-import AiChatIcon from '@atlaskit/icon/core/ai-chat';
 import AiGenerativeTextSummaryIcon from '@atlaskit/icon/core/ai-generative-text-summary';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { getPromptAction, RovoChatPromptKey } from '../index';
 
@@ -19,14 +17,8 @@ describe('getPromptAction', () => {
 					?.icon as ReactElement
 			).type;
 
-		it('uses the summary icon when platform_sl_rovo_summarize_icon_consistency is on', () => {
-			passGate('platform_sl_rovo_summarize_icon_consistency');
+		it('uses the summary icon', () => {
 			expect(getIconType()).toBe(AiGenerativeTextSummaryIcon);
-		});
-
-		it('uses the chat icon when platform_sl_rovo_summarize_icon_consistency is off', () => {
-			failGate('platform_sl_rovo_summarize_icon_consistency');
-			expect(getIconType()).toBe(AiChatIcon);
 		});
 	});
 });

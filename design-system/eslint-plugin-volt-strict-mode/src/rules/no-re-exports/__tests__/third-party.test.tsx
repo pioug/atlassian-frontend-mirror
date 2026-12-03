@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { typescriptEslintTester } from '../../__tests__/utils/_ts-tester';
+import { typescriptEslintTester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import rule from '../index';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'volt-third-party-'));

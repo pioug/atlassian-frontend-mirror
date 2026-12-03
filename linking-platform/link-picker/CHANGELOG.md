@@ -1,5 +1,16 @@
 # @atlaskit/link-picker
 
+## 6.26.0
+
+### Minor Changes
+
+- [`d8caea813f3c5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d8caea813f3c5) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 6.25.1
 
 ### Patch Changes

@@ -1,6 +1,7 @@
 import outdent from 'outdent';
 
-import { typescriptEslintTester } from '../../__tests__/utils/_tester';
+import { typescriptEslintTester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import rule from '../index';
 
 typescriptEslintTester.run(

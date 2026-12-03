@@ -53,6 +53,7 @@
 		"@af/formatting": "workspace:^",
 		"@atlaskit/ds-lib": "workspace:^",
 		"@atlassian/codegen": "workspace:^",
+		"@atlassian/eslint-utils": "workspace:^",
 		"@atlassian/ts-loader": "workspace:^",
 		"@eslint/eslintrc": "root:*",
 		"@types/eslint": "root:*",

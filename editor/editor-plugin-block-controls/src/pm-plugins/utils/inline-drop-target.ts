@@ -1,10 +1,9 @@
 import { isEmptyParagraph } from '@atlaskit/editor-common/utils';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { ActiveNode } from '../../blockControlsPluginType';
 import { isWrappedMedia } from './check-media-layout';
-import { maxLayoutColumnSupported } from './consts';
+import { MAX_LAYOUT_COLUMN } from './consts';
 
 const syncedBlockTypes = ['syncBlock', 'bodiedSyncBlock'];
 
@@ -20,7 +19,7 @@ export const shouldAllowInlineDropTarget = (
 ): boolean => {
 	const isInsideBodiedSyncBlock = parentNode?.type.name === 'bodiedSyncBlock';
 
-	if (editorExperiment('advanced_layouts', false) || isNested) {
+	if (isNested) {
 		// If nested inside bodiedSyncBlock, enable inline drop target so user can drop to create a layout inside it
 		if (isInsideBodiedSyncBlock) {
 			return true;
@@ -43,7 +42,7 @@ export const shouldAllowInlineDropTarget = (
 	}
 
 	if (node?.type.name === 'layoutSection') {
-		return node.childCount < maxLayoutColumnSupported() || isSameLayout;
+		return node.childCount < MAX_LAYOUT_COLUMN || isSameLayout;
 	}
 	return !isEmptyParagraph(node);
 };

@@ -8,6 +8,8 @@ import React, { Component } from 'react';
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
 import { css, jsx } from '@emotion/react';
 
+import { DropdownMenu as ADSDropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
+import type { CustomTriggerProps, OnOpenChangeArgs } from '@atlaskit/dropdown-menu/types';
 import type { OpenChangedEvent } from '@atlaskit/editor-common/DropList';
 import Button from '@atlaskit/editor-common/FloatingToolbar/Button';
 import type { CommandDispatch } from '@atlaskit/editor-common/types/command';
@@ -22,10 +24,15 @@ import { DropdownContainer as UiDropdown } from '@atlaskit/editor-common/ui-menu
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { Divider } from './Divider';
-import DropdownMenu, { itemSpacing, menuItemDimensions } from './DropdownMenu';
+import DropdownMenu, {
+	NewDropdownMenuItems,
+	itemSpacing,
+	menuItemDimensions,
+} from './DropdownMenu';
 
 // eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 const dropdownExpandContainer = css({
@@ -98,7 +105,9 @@ export interface State {
 // eslint-disable-next-line @repo/internal/react/no-class-components
 export default class Dropdown extends Component<Props, State> {
 	state: State = { isOpen: false, isOpenedByKeyboard: false };
-	triggerRef: React.RefObject<HTMLDivElement> = React.createRef<HTMLDivElement>();
+	private adsTrigger: HTMLElement | null = null;
+	private adsMenuContent: HTMLDivElement | null = null;
+	private readonly adsReturnFocus: { current: HTMLElement | null } = { current: null };
 
 	render(): jsx.JSX.Element {
 		const { isOpen } = this.state;
@@ -124,6 +133,50 @@ export default class Dropdown extends Component<Props, State> {
 			shouldFitContainer,
 			alignX,
 		} = this.props;
+
+		if (fg('platform-dst-new-menu')) {
+			const menuOptions = isOpen
+				? typeof options === 'function'
+					? options()
+					: options
+				: undefined;
+			const placement =
+				alignX === 'right' ? 'bottom-end' : alignX === 'center' ? 'bottom' : 'bottom-start';
+			const minWidth = Array.isArray(menuOptions) ? dropdownWidth : menuOptions?.width;
+			// The floating toolbar already renders inside the editor's popup mount.
+			const shouldRenderToParent =
+				mountPoint || boundariesElement || scrollableElement ? true : undefined;
+			return (
+				<ADSDropdownMenu<HTMLElement>
+					isOpen={isOpen}
+					placement={placement}
+					shouldFitContainer={shouldFitContainer}
+					shouldRenderToParent={shouldRenderToParent}
+					// Fixed positioning can use the wrong origin inside a layout-contained editor.
+					strategy={shouldRenderToParent ? 'absolute' : undefined}
+					menuLabel={title}
+					onOpenChange={this.onADSOpenChange}
+					returnFocusRef={this.props.editorView ? this.adsReturnFocus : undefined}
+					trigger={this.renderADSTrigger}
+				>
+					<div
+						id={dropdownListId}
+						data-role="droplistContent"
+						ref={this.setADSMenuContent}
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- The menu width is supplied by the toolbar item at runtime.
+						style={minWidth === undefined ? undefined : { minWidth }}
+					>
+						{menuOptions && this.renderNewMenuOptions(menuOptions)}
+						{footer && (
+							<React.Fragment>
+								<Divider />
+								{footer}
+							</React.Fragment>
+						)}
+					</div>
+				</ADSDropdownMenu>
+			);
+		}
 
 		let trigger;
 		if (icon) {
@@ -229,6 +282,137 @@ export default class Dropdown extends Component<Props, State> {
 			</UiDropdown>
 		);
 	}
+
+	private renderADSTrigger = ({
+		triggerRef,
+		onClick,
+		onFocus,
+		onBlur,
+		isSelected,
+		'aria-controls': ariaControls,
+	}: CustomTriggerProps<HTMLElement>) => {
+		const {
+			buttonTestId,
+			title,
+			icon,
+			iconBefore,
+			hideExpandIcon,
+			disabled,
+			tooltip,
+			onMount,
+			pulse,
+		} = this.props;
+		const handleClick: React.MouseEventHandler = (event) => {
+			// The toolbar prevents mouse down from taking focus out of the editor.
+			// Focus the trigger before ADS captures the element to restore on Escape.
+			if (event.currentTarget instanceof HTMLElement) {
+				event.currentTarget.focus({ preventScroll: true });
+			}
+			const { onToggle, dispatchCommand } = this.props;
+			this.props.onClick?.();
+			onClick?.(event);
+			if (onToggle) {
+				requestAnimationFrame(() => dispatchCommand(onToggle));
+			}
+		};
+
+		return (
+			<Button
+				ref={triggerRef}
+				testId={buttonTestId}
+				title={title}
+				icon={icon ?? iconBefore}
+				iconAfter={
+					!hideExpandIcon ? <ChevronDownIcon label="" size="small" spacing="spacious" /> : undefined
+				}
+				onClick={handleClick}
+				onFocus={onFocus}
+				onBlur={onBlur}
+				selected={isSelected}
+				disabled={disabled}
+				tooltipContent={tooltip}
+				ariaHasPopup
+				areaControls={ariaControls}
+				onMount={onMount}
+				pulse={pulse}
+			>
+				{!icon && title}
+			</Button>
+		);
+	};
+
+	private onADSOpenChange = ({ isOpen, event }: OnOpenChangeArgs) => {
+		const target = event?.target;
+		if (isOpen) {
+			this.adsTrigger = target instanceof Element ? target.closest('button') : null;
+			this.adsReturnFocus.current = null;
+		}
+		if (!isOpen && this.props.editorView) {
+			if (
+				event instanceof KeyboardEvent &&
+				(event.key === 'Escape' || (event.key === 'Tab' && event.shiftKey))
+			) {
+				this.adsReturnFocus.current = this.adsTrigger;
+			} else if (
+				this.adsReturnFocus.current !== this.props.editorView.dom &&
+				event?.type === 'click' &&
+				target instanceof Node &&
+				(this.adsMenuContent?.contains(target) ||
+					(this.adsTrigger?.contains(target) &&
+						'detail' in event &&
+						typeof event.detail === 'number' &&
+						event.detail > 0))
+			) {
+				this.hideAndFocusEditor();
+				return;
+			}
+		}
+		this.setState({ isOpen, isOpenedByKeyboard: false });
+	};
+
+	private hideAndFocusEditor = () => {
+		this.adsReturnFocus.current = this.props.editorView?.dom ?? null;
+		this.setState({ isOpen: false, isOpenedByKeyboard: false });
+	};
+
+	private setADSMenuContent = (content: HTMLDivElement | null) => {
+		this.adsMenuContent = content;
+		const { editorView } = this.props;
+		if (content || !editorView || this.adsReturnFocus.current !== editorView.dom) {
+			return;
+		}
+
+		// The legacy popup traps focus until its exit animation unmounts the menu.
+		requestAnimationFrame(() => {
+			const { activeElement, body, documentElement } = editorView.dom.ownerDocument;
+			if (
+				editorView.dom.isConnected &&
+				this.adsReturnFocus.current === editorView.dom &&
+				(activeElement === body ||
+					activeElement === documentElement ||
+					activeElement === this.adsTrigger)
+			) {
+				editorView.focus();
+			}
+		});
+	};
+
+	private renderNewMenuOptions = (
+		options: DropdownOptions<Function> | FloatingToolbarOverflowDropdownOptions<Function>,
+	) => {
+		const { dispatchCommand, editorView, showSelected } = this.props;
+		return Array.isArray(options) ? (
+			<NewDropdownMenuItems
+				items={options}
+				dispatchCommand={dispatchCommand}
+				hide={this.hideAndFocusEditor}
+				editorView={editorView}
+				showSelected={showSelected}
+			/>
+		) : (
+			options.render({ hide: this.hideAndFocusEditor, dispatchCommand })
+		);
+	};
 
 	private makeArrayOptionsFromCallback = (makeOptions: () => DropdownOptions<Function>) => {
 		const options = makeOptions();

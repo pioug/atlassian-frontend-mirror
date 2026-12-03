@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 
 import { cssMap } from '@atlaskit/css';
+import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import type {
 	RegisteredMenuModel,
 	RegisteredMenuItemProps,
@@ -41,6 +42,7 @@ const styles = cssMap({
 });
 
 type Props = {
+	dispatchAnalyticsEvent: DispatchAnalyticsEvent | undefined;
 	emptyStateHandler?: EmptyStateHandler;
 	isPreviewOpen?: boolean;
 	Item: React.ComponentType<RegisteredMenuItemProps>;
@@ -62,6 +64,7 @@ type Props = {
 };
 
 export const ToolbarQuickInsertMenu = ({
+	dispatchAnalyticsEvent,
 	Item,
 	model,
 	emptyStateHandler,
@@ -148,7 +151,9 @@ export const ToolbarQuickInsertMenu = ({
 						/>
 					)}
 				</Box>
-				{query !== '' && hasNoSearchResults && <QuickInsertEmptyState mode="inline" />}
+				{query !== '' && hasNoSearchResults && (
+					<QuickInsertEmptyState dispatchAnalyticsEvent={dispatchAnalyticsEvent} mode="inline" />
+				)}
 				{externalControls && (
 					<Box testId="registered-insert-menu-external-controls" xcss={styles.externalControls}>
 						{externalControls}

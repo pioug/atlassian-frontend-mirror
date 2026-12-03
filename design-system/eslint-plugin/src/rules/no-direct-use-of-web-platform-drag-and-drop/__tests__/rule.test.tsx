@@ -1,4 +1,5 @@
-import { tester } from '../../__tests__/utils/_tester';
+import { babelRuleTester as tester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import rule from '../index';
 import { blockedEventNameLookup } from '../shared/blocked-event-name-lookup';
 import { blockedJSXAttributeLookup } from '../shared/blocked-jsx-attribute-lookup';

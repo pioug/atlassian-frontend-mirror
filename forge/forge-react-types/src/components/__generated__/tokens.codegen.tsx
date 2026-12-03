@@ -3,9 +3,9 @@
  *
  * Shared tokens file for UI Kit components. Contains design token maps for xcss support. Source: `packages/forge/forge-ui/src/components/UIKit/tokens.partial.tsx`
  *
- * @codegen <<SignedSource::2daf02ee03277efbd0d06a58f3a9e0de>>
+ * @codegen <<SignedSource::d277fd651577d94f33d5dc4879efedee>>
  * @codegenCommand afm workspace @atlaskit/forge-react-types codegen
- * @codegenDependency ../../../../forge-ui/src/components/UIKit/tokens.partial.tsx <<SignedSource::6f230f681f272a946ce5530dcc448737>>
+ * @codegenDependency ../../../../forge-ui/src/components/UIKit/tokens.partial.tsx <<SignedSource::3a1cd49365dbf28701a7c2b609dec37c>>
  */
 /* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766 */
 /* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766 */
@@ -29,13 +29,13 @@ import type { SerializedStyles } from '@emotion/serialize';
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::d5ee90394c1d73d78a580438d6674bf3>>
+ * @codegen <<SignedSource::ea7e46b46e9f8e0ce13d50631ba4b8ed>>
  * @codegenId forge-tokens
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
  * @codegenDependency ../../../../../design-system/primitives/scripts/codegen-file-templates/dimensions.tsx <<SignedSource::cc9b3f12104c6ede803da6a42daac0b0>>
  * @codegenDependency ../../../../../design-system/primitives/scripts/codegen-file-templates/layer.tsx <<SignedSource::92793ca02dbfdad66e53ffbe9f0baa0a>>
- * @codegenDependency ../../../../../design-system/tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::2d05e18dbb472322c67fd0bc8ec55082>>
- * @codegenDependency ../../../../../design-system/tokens/src/artifacts/tokens-raw/atlassian-spacing.tsx <<SignedSource::d315a72fd47775e37868465c88b3ebfb>>
+ * @codegenDependency ../../../../../design-system/tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::0253a5300db6fd421595dc5a771839ab>>
+ * @codegenDependency ../../../../../design-system/tokens/src/artifacts/tokens-raw/atlassian-spacing.tsx <<SignedSource::7dec71ad97d8266142fd46405e12a3dc>>
  * @codegenDependency ../../../../../design-system/tokens/src/artifacts/tokens-raw/atlassian-shape.tsx <<SignedSource::419cf7fccef8a341df2ce9890e3cdad2>>
  */
 /* eslint @repo/internal/codegen/signed-source-integrity: "warn", perfectionist/sort-object-types: "off" */
@@ -404,6 +404,9 @@ export const backgroundColorMap: {
 	'color.background.code.removed.highlight': 'var(--ds-background-code-removed-highlight)';
 	'color.background.code.removed.line': 'var(--ds-background-code-removed-line)';
 	'color.background.disabled': 'var(--ds-background-disabled)';
+	'color.background.draghandle': 'var(--ds-background-draghandle)';
+	'color.background.droptarget': 'var(--ds-background-droptarget)';
+	'color.background.droptarget.hovered': 'var(--ds-background-droptarget-hovered)';
 	'color.background.input': 'var(--ds-background-input)';
 	'color.background.input.hovered': 'var(--ds-background-input-hovered)';
 	'color.background.input.pressed': 'var(--ds-background-input-pressed)';
@@ -947,6 +950,9 @@ export const backgroundColorMap: {
 	),
 	'color.background.code.removed.line': token('color.background.code.removed.line', '#FFD5D266'),
 	'color.background.disabled': token('color.background.disabled', '#0515240F'),
+	'color.background.draghandle': token('color.background.draghandle', '#1868DB'),
+	'color.background.droptarget': token('color.background.droptarget', '#E9F2FE'),
+	'color.background.droptarget.hovered': token('color.background.droptarget.hovered', '#CFE1FD'),
 	'color.background.input': token('color.background.input', '#FFFFFF'),
 	'color.background.input.hovered': token('color.background.input.hovered', '#F8F8F8'),
 	'color.background.input.pressed': token('color.background.input.pressed', '#FFFFFF'),
@@ -1173,6 +1179,8 @@ export const borderColorMap: {
 	'color.border.accent.gray.subtle': 'var(--ds-border-accent-gray-subtle)';
 	'color.border.code': 'var(--ds-border-code)';
 	'color.border.disabled': 'var(--ds-border-disabled)';
+	'color.border.dropindicator': 'var(--ds-border-dropindicator)';
+	'color.border.dropindicator.warning': 'var(--ds-border-dropindicator-warning)';
 	'color.border.focused': 'var(--ds-border-focused)';
 	'color.border.input': 'var(--ds-border-input)';
 	'color.border.input.search': 'var(--ds-border-input-search)';
@@ -1214,6 +1222,8 @@ export const borderColorMap: {
 	'color.border.accent.gray.subtle': token('color.border.accent.gray.subtle', '#B7B9BE'),
 	'color.border.code': token('color.border.code', '#0B120E24'),
 	'color.border.disabled': token('color.border.disabled', '#0515240F'),
+	'color.border.dropindicator': token('color.border.dropindicator', '#357DE8'),
+	'color.border.dropindicator.warning': token('color.border.dropindicator.warning', '#E06C00'),
 	'color.border.focused': token('color.border.focused', '#4688EC'),
 	'color.border.input': token('color.border.input', '#8C8F97'),
 	'color.border.input.search': token('color.border.input.search', '#0B120E24'),

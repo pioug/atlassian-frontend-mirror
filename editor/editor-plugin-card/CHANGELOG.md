@@ -1,5 +1,32 @@
 # @atlaskit/editor-plugin-card
 
+## 43.0.1
+
+### Patch Changes
+
+- [`15a50d90e18cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15a50d90e18cf) -
+  [ux] Use the new ADS dropdown menu instead of custom menu implementations. Keep focus in the
+  editor after closing a floating toolbar menu with the mouse, and show block menu dividers only
+  between sections. Changes are behind `platform-dst-new-menu`.
+- Updated dependencies
+
+## 43.0.0
+
+### Major Changes
+
+- [`2a1fd052b341c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2a1fd052b341c) -
+  Clean up the `platform_editor_reduce_forced_layout_2` experiment, keeping the Test behaviour.
+  Smart cards now register only through the card registry actions. The legacy `cards`,
+  `overlayCandidatePosition`, `removeOverlay` and `removeOverlayCardId` fields are removed from
+  `CardPluginState`, along with the `REGISTER`, `REMOVE_CARD`,
+  `REGISTER_REMOVE_OVERLAY_ON_INSERTED_LINK` and `CLEAR_OVERLAY_CANDIDATE` actions. Read registered
+  cards with `card.actions.getCardRegistrations()` instead of
+  `card.sharedState.currentState().cards`.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 42.0.2
 
 ### Patch Changes

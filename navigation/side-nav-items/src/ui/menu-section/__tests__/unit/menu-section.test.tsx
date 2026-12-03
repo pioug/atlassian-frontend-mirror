@@ -2,16 +2,10 @@ import React from 'react';
 
 import { render, screen } from '@testing-library/react';
 
-import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
-
+import { MenuList } from '../../../menu-item/menu-list';
 import { Divider } from '../../divider';
 import { MenuSection } from '../../menu-section';
 import { MenuSectionHeading } from '../../menu-section-heading';
-
-// This file exposes one or more accessibility violations. Testing is currently skipped but violations need to
-// be fixed in a timely manner or result in escalation. Once all violations have been fixed, you can remove
-// the next line and associated import. For more information, see go/afm-a11y-tooling:jest
-skipAutoA11yFile();
 
 describe('Divider', () => {
 	// We have VR coverage in addition to this
@@ -88,9 +82,11 @@ describe('MenuSection', () => {
 
 		it('should be a list item when true', () => {
 			render(
-				<MenuSection isMenuListItem>
-					<MenuSectionHeading>Test title</MenuSectionHeading>
-				</MenuSection>,
+				<MenuList>
+					<MenuSection isMenuListItem>
+						<MenuSectionHeading>Test title</MenuSectionHeading>
+					</MenuSection>
+				</MenuList>,
 			);
 
 			const listitem = screen.getByRole('listitem');

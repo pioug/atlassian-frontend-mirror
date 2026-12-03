@@ -12,27 +12,26 @@ import {
 	type ResolvedPos,
 } from '@atlaskit/editor-prosemirror/model';
 import { findChildrenByType } from '@atlaskit/editor-prosemirror/utils';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
-export const isInsideTable = (nodeType: NodeType): Boolean => {
+export const isInsideTable = (nodeType: NodeType): boolean => {
 	const { tableCell, tableHeader } = nodeType.schema.nodes;
 	return [tableCell, tableHeader].indexOf(nodeType) >= 0;
 };
 
-export const isLayoutColumn = (nodeType: NodeType): Boolean => {
+export const isLayoutColumn = (nodeType: NodeType): boolean => {
 	return nodeType === nodeType.schema.nodes.layoutColumn;
 };
 
-export const isDoc = (nodeType: NodeType): Boolean => {
+export const isDoc = (nodeType: NodeType): boolean => {
 	return nodeType === nodeType.schema.nodes.doc;
 };
 
-export const isExpand = (nodeType: NodeType): Boolean => {
+export const isExpand = (nodeType: NodeType): boolean => {
 	return nodeType === nodeType.schema.nodes.expand;
 };
 
-export const isNestedExpand = (nodeType: NodeType): Boolean => {
+export const isNestedExpand = (nodeType: NodeType): boolean => {
 	return nodeType === nodeType.schema.nodes.nestedExpand;
 };
 
@@ -198,7 +197,7 @@ export function canMoveNodeToIndex(
 	const layoutColumnContent = srcNode.content;
 	const isNestingTablesSupported = isNestedTablesSupported(schema);
 
-	if (activeNodeType === layoutColumn && editorExperiment('advanced_layouts', true)) {
+	if (activeNodeType === layoutColumn) {
 		// Allow drag layout column and drop into layout section
 		if (destNode?.type === layoutSection || destParentNodeType === doc) {
 			return true;

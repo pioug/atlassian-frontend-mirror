@@ -1,4 +1,4 @@
-import { Device, snapshotInformational } from '@af/visual-regression';
+import { Device, expect as expectVR, snapshotInformational } from '@af/visual-regression';
 
 import {
 	ButtonMenuItemBasic,
@@ -52,14 +52,17 @@ snapshotInformational(MenuItemScrollIntoView, {
 		},
 	],
 	async prepare(page) {
-		const filtersMenuItem = await page.getByRole('link', { name: 'Filters' }).elementHandle();
-
-		// Navigate to filters, which will initiate a scroll into view
+		const filtersMenuItem = page.getByRole('link', { name: 'Filters' });
 		await page.getByRole('button', { name: 'Filters' }).click();
 
-		// Wait for the filters menu item to have a stable bounding box
-		// Which implies the scroll has finished
-		await filtersMenuItem?.waitForElementState('stable');
+		// A stable bounding box alone can also mean the scroll has not started yet.
+		await expectVR(filtersMenuItem).toHaveAttribute('aria-current', 'page');
+		await expectVR(filtersMenuItem).toBeInViewport({ ratio: 1 });
+		const filtersLink = await filtersMenuItem.elementHandle();
+		if (!filtersLink) {
+			throw new Error('Selected Filters link disappeared before scroll completion');
+		}
+		await filtersLink.waitForElementState('stable');
 	},
 });
 

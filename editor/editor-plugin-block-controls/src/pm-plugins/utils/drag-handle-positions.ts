@@ -1,7 +1,6 @@
 import memoizeOne from 'memoize-one';
 
 import { DRAG_HANDLE_WIDTH } from '@atlaskit/editor-common/styles/drag-handle';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import {
 	DRAG_HANDLE_DIVIDER_TOP_ADJUSTMENT,
@@ -105,9 +104,7 @@ export const getControlBottomCSSValue = (
 	isLayoutColumn?: boolean,
 	_fallbackAnchor?: string,
 ): { bottom: string } => {
-	return (editorExperiment('advanced_layouts', true) && isLayoutColumn) ||
-		!isSticky ||
-		!isTopLevelNode
+	return isLayoutColumn || !isSticky || !isTopLevelNode
 		? { bottom: 'unset' }
 		: { bottom: `anchor(${anchor} end)` };
 };
@@ -119,9 +116,7 @@ export const getControlHeightCSSValue = (
 	fallbackPxHeight: string,
 	isLayoutColumn?: boolean,
 ): { height: string } => {
-	return (editorExperiment('advanced_layouts', true) && isLayoutColumn) ||
-		!isSticky ||
-		!isTopLevelNode
+	return isLayoutColumn || !isSticky || !isTopLevelNode
 		? { height: 'unset' }
 		: { height: `${nodeHeight || fallbackPxHeight}px` };
 };

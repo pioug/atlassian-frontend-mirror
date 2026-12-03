@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::fa14c6c325d9ea773924546dcb95e174>>
+ * @codegen <<SignedSource::5f11f9420cde804b8361b3573e123f08>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { ESLint } from 'eslint';
@@ -19,6 +19,7 @@ const rules: ESLint.ConfigData = {
 		'@atlaskit/design-system/icon-label': 'warn',
 		'@atlaskit/design-system/lozenge-badge-tag-labelling-system-migration': 'warn',
 		'@atlaskit/design-system/no-banned-imports': 'error',
+		'@atlaskit/design-system/no-conditional-motion': 'warn',
 		'@atlaskit/design-system/no-css-map-scoped': 'error',
 		'@atlaskit/design-system/no-css-tagged-template-expression': 'error',
 		'@atlaskit/design-system/no-dark-theme-vr-tests': 'error',
@@ -72,6 +73,7 @@ const rules: ESLint.ConfigData = {
 		'@atlaskit/design-system/no-unused-css-map': 'warn',
 		'@atlaskit/design-system/prefer-primitives': 'warn',
 		'@atlaskit/design-system/require-reduced-motion': 'warn',
+		'@atlaskit/design-system/staggered-entrance-children': 'warn',
 		'@atlaskit/design-system/use-button-group-label': 'warn',
 		'@atlaskit/design-system/use-character-counter-field': 'warn',
 		'@atlaskit/design-system/use-correct-field': 'warn',

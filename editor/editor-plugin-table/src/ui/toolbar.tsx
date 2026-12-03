@@ -263,6 +263,7 @@ export const getToolbarCellOptionsConfig = (
 		},
 		{
 			id: 'editor.table.removeColumns',
+			appearance: 'danger',
 			title: formatMessage(messages.removeColumns, {
 				0: numberOfColumns,
 			}),
@@ -289,6 +290,7 @@ export const getToolbarCellOptionsConfig = (
 		},
 		{
 			id: 'editor.table.removeRows',
+			appearance: 'danger',
 			title: formatMessage(messages.removeRows, {
 				0: numberOfRows,
 			}),
@@ -729,7 +731,8 @@ export const getToolbarConfig =
 							{
 								type: 'custom',
 								fallback: [],
-								render: (editorView, dropdownOptions) => {
+								groupId: 'table-extension-actions',
+								render: (editorView, dropdownOptions, group) => {
 									if (!editorView) {
 										return null;
 									}
@@ -750,6 +753,7 @@ export const getToolbarConfig =
 												extensionApi: extensionApi,
 											}}
 											dropdownOptions={dropdownOptions}
+											group={group}
 											// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 											disabled={(key: string) => {
 												return isNestedTable && NESTED_TABLE_DISABLED_EXTENSION_KEYS.includes(key);

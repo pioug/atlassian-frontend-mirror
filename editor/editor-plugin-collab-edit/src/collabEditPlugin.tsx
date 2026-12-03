@@ -10,6 +10,7 @@ import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { AddMarkStep, AddNodeMarkStep } from '@atlaskit/editor-prosemirror/transform';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { collab, getCollabState, sendableSteps } from '@atlaskit/prosemirror-collab';
 import type { Rebaseable } from '@atlaskit/prosemirror-collab';
@@ -272,7 +273,12 @@ export const collabEditPlugin: CollabEditPlugin = ({ config: options, api }) => 
 				plugin: createTrackReconnectionConflictPlugin,
 			});
 
-			if (fg('platform_editor_ai_backend_persisted_analytics')) {
+			if (
+				fg('platform_editor_ai_backend_persisted_analytics') ||
+				// No exposure: every collab editor load runs this, not only agent edit sessions.
+				UNSAFE_expValNoExposure('platform_editor_agent_be_review_undo_exp', 'isEnabled', false) ===
+					true
+			) {
 				plugins.push({
 					name: 'agentInvocationOwnership',
 					plugin: createAgentInvocationOwnershipPlugin,

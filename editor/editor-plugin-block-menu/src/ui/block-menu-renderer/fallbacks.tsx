@@ -7,6 +7,7 @@ import { ToolbarDropdownItem } from '@atlaskit/editor-toolbar/toolbar-dropdown-i
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
 import { ToolbarNestedDropdownMenu } from '@atlaskit/editor-toolbar/toolbar-nested-dropdown-menu';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { useBlockMenuTargetVisibility } from '../block-menu-target-visibility-context';
 import type { BlockMenuFallbacks } from './types';
@@ -18,7 +19,9 @@ const FallbackNestedMenu = ({ children }: { children?: React.ReactNode }) => {
 		<ToolbarNestedDropdownMenu
 			isPopupVisible={targetVisible}
 			elemBefore={undefined}
-			elemAfter={<ChevronRightIcon label="" size="small" />}
+			elemAfter={
+				fg('platform-dst-new-menu') ? undefined : <ChevronRightIcon label="" size="small" />
+			}
 			text={formatMessage(blockMenuMessages.fallbackNestedMenu)}
 			enableMaxHeight
 			shouldFitContainer

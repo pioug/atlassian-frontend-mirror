@@ -3,14 +3,14 @@
  *
  * Extract component prop types from UIKit 2 components - PressableProps
  *
- * @codegen <<SignedSource::392c83d3ec6b5c775668d42c70d4fc4a>>
+ * @codegen <<SignedSource::3b7c9f6b0c68079ed034f01c72f7b19e>>
  * @codegenCommand afm workspace @atlaskit/forge-react-types codegen
- * @codegenDependency ../../../../forge-ui/src/components/UIKit/pressable/index.tsx <<SignedSource::d55e3c03d4f7d97c4a598fe6bf67eefb>>
+ * @codegenDependency ../../../../forge-ui/src/components/UIKit/pressable/index.tsx <<SignedSource::5af33d2b1d66eb4206cb6459623ba793>>
  */
 /* eslint @repo/internal/codegen/signed-source-integrity: "warn" */
 /* eslint-disable @atlaskit/design-system/ensure-design-token-usage/preview */
 import React from "react";
-import { type ColorValue, type Space, type MediaQuery, type XcssColorProp, type BorderRadius, tokensMap } from "./tokens.codegen";
+import { type ColorValue, type Space, type ThemeHexColor, type MediaQuery, type XcssColorProp, type BorderRadius, tokensMap } from "./tokens.codegen";
 import { type SerializedStyles, type CSSObject } from "@emotion/serialize";
 import type * as CSS from "csstype";
 
@@ -18,11 +18,11 @@ type CSSProperties = CSS.PropertiesFallback<number | string>;
 type TokensMap = typeof tokensMap;
 type TokensMapPropKey = keyof TokensMap;
 type TokenizedProps = {
-    [K in TokensMapPropKey]?: K extends XcssColorProp ? ColorValue : keyof TokensMap[K];
+    [K in TokensMapPropKey]?: K extends XcssColorProp ? string | ThemeHexColor : keyof TokensMap[K];
 };
 type RawCSSValue = string & Record<string, never>;
 type RelaxedTokenizedProps = {
-    [K in TokensMapPropKey]?: K extends XcssColorProp ? ColorValue | RawCSSValue : keyof TokensMap[K] | RawCSSValue;
+    [K in TokensMapPropKey]?: K extends XcssColorProp ? string | ThemeHexColor : keyof TokensMap[K] | RawCSSValue;
 };
 type AllMedia = MediaQuery | '@media screen and (forced-colors: active), screen and (-ms-high-contrast: active)' | '@media (prefers-color-scheme: dark)' | '@media (prefers-color-scheme: light)' | '@media (prefers-reduced-motion: reduce)';
 type StandardCSSProps = Omit<CSSProperties, TokensMapPropKey>;
@@ -219,12 +219,14 @@ type XCSSValidatorArg = {
 };
 type XCSSProp = ReturnType<XCSSPropsValidator<XCSSValidatorArg>>;
 
+type CustomSize = string & {};
+
 export type PressableProps = {
 	/**
 	 * A color token, or a light and dark hex pair.
 	 *
-	 * Any text, background, or border color token is accepted, including on a property from
-	 * another category.
+	 * Any color token is accepted. See [Design tokens](https://atlassian.design/components/tokens/all-tokens)
+	 * for a list of available colors.
 	 *
 	 * A hex pair follows the product color mode:
 	 * `{ light: '#FFCBD1', dark: '#8B0000' }`.
@@ -240,42 +242,57 @@ export type PressableProps = {
 	 */
 	onClick?: () => void;
 	/**
-	 * Tokens representing CSS shorthand for `paddingBlock` and `paddingInline` together.
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
+	 * Shorthand for `paddingBlock` and `paddingInline` together.
 	 *
 	 * @see paddingBlock
 	 * @see paddingInline
 	 */
-	padding?: Space;
+	padding?: Space | CustomSize;
 	/**
-	 * Tokens representing CSS shorthand `paddingBlock`.
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 *
 	 * @see paddingBlockStart
 	 * @see paddingBlockEnd
 	 */
-	paddingBlock?: Space;
+	paddingBlock?: Space | CustomSize;
 	/**
-	 * Tokens representing CSS `paddingBlockEnd`.
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 */
-	paddingBlockEnd?: Space;
+	paddingBlockEnd?: Space | CustomSize;
 	/**
-	 * Tokens representing CSS `paddingBlockStart`.
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 */
-	paddingBlockStart?: Space;
+	paddingBlockStart?: Space | CustomSize;
 	/**
-	 * Tokens representing CSS shorthand `paddingInline`.
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 *
 	 * @see paddingInlineStart
 	 * @see paddingInlineEnd
 	 */
-	paddingInline?: Space;
+	paddingInline?: Space | CustomSize;
 	/**
-	 * Tokens representing CSS `paddingInlineEnd`.
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 */
-	paddingInlineEnd?: Space;
+	paddingInlineEnd?: Space | CustomSize;
 	/**
-	 * Tokens representing CSS `paddingInlineStart`.
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 */
-	paddingInlineStart?: Space;
+	paddingInlineStart?: Space | CustomSize;
 	/**
 	 * A `testId` prop is a unique string that appears as a data attribute `data-testid`
 	 * in the rendered code, serving as a hook for automated tests.

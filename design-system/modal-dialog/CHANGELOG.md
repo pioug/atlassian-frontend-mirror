@@ -1,5 +1,14 @@
 # @atlaskit/modal-dialog
 
+## 17.4.2
+
+### Patch Changes
+
+- [`0fcd76de6e0e6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0fcd76de6e0e6) -
+  The workaround for drag and drop over an iframe of another origin now comes from
+  `@atlaskit/top-layer`. No change in behaviour.
+- Updated dependencies
+
 ## 17.4.1
 
 ### Patch Changes

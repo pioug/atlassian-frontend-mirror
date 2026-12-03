@@ -1,6 +1,6 @@
 /* eslint-disable testing-library/prefer-screen-queries */
 
-import { expect, test } from '@af/integration-testing';
+import { expect, type Page, test } from '@af/integration-testing';
 
 test.describe('DialogScrollLock', () => {
 	test('should prevent body scrolling when dialog is open', async ({ page }) => {
@@ -74,5 +74,105 @@ test.describe('DialogScrollLock', () => {
 		// Should restore original 'scroll' value, not empty string.
 		const overflowAfter = await page.evaluate(() => document.body.style.overflow);
 		expect(overflowAfter).toBe('scroll');
+	});
+});
+
+async function visitTwoLocksExample({ page }: { page: Page }): Promise<void> {
+	await page.visitExample<
+		typeof import('../../examples/183-testing-dialog-scroll-lock-nested.tsx')
+	>('design-system', 'top-layer', 'testing-dialog-scroll-lock-nested');
+	// The page is tall, and can scroll, only when the example is on the page.
+	await expect(page.getByTestId('first-trigger')).toBeVisible();
+}
+
+async function setBodyOverflow({ page, value }: { page: Page; value: string }): Promise<void> {
+	await page.evaluate((overflow) => {
+		document.body.style.overflow = overflow;
+	}, value);
+}
+
+function getBodyOverflow({ page }: { page: Page }): Promise<string> {
+	return page.evaluate(() => document.body.style.overflow);
+}
+
+// Turns the wheel beside the dialogs, on the page behind them. Then watches the page for half a
+// second: it reports a scroll as soon as it sees one. At the end it puts the page back at the top.
+async function doesWheelScrollPage({ page }: { page: Page }): Promise<boolean> {
+	await page.mouse.move(20, 400);
+	await page.mouse.wheel(0, 600);
+	const didScroll = await page.evaluate(
+		() =>
+			new Promise<boolean>((resolve) => {
+				const end = performance.now() + 500;
+				function check(): void {
+					if (window.scrollY > 0) {
+						resolve(true);
+						return;
+					}
+					if (performance.now() > end) {
+						resolve(false);
+						return;
+					}
+					requestAnimationFrame(check);
+				}
+				check();
+			}),
+	);
+	await page.evaluate(() => window.scrollTo(0, 0));
+	return didScroll;
+}
+
+/**
+ * Two locks are active at the same time, and the first lock is released before the lock that came
+ * after it. The page must stay locked while a lock is active, and must scroll again when the last
+ * lock is released.
+ */
+test.describe('DialogScrollLock with two locks', () => {
+	test('the page scrolls again when the first dialog closes with a dialog open inside it', async ({
+		page,
+	}) => {
+		await visitTwoLocksExample({ page });
+		await setBodyOverflow({ page, value: '' });
+		expect(await doesWheelScrollPage({ page })).toBe(true);
+
+		await page.getByTestId('first-trigger').click();
+		await page.getByTestId('nested-trigger').click();
+		await expect(page.getByTestId('nested-dialog')).toBeVisible();
+		expect(await getBodyOverflow({ page })).toBe('hidden');
+		expect(await doesWheelScrollPage({ page })).toBe(false);
+
+		// The first dialog closes, and it closes the nested dialog with it.
+		await page.getByTestId('nested-close-first').click();
+		await expect(page.getByTestId('first-dialog')).toBeHidden();
+		await expect(page.getByTestId('nested-dialog')).toBeHidden();
+
+		await expect.poll(() => getBodyOverflow({ page })).toBe('');
+		expect(await doesWheelScrollPage({ page })).toBe(true);
+	});
+
+	test('the page stays locked while the second dialog is open, and scrolls again after it closes', async ({
+		page,
+	}) => {
+		await visitTwoLocksExample({ page });
+		// A value of the page, to see that the last release puts it back.
+		await setBodyOverflow({ page, value: 'scroll' });
+
+		await page.getByTestId('first-trigger').click();
+		await page.getByTestId('second-trigger').click();
+		await expect(page.getByTestId('second-dialog')).toBeVisible();
+		expect(await getBodyOverflow({ page })).toBe('hidden');
+
+		// The first dialog closes. The second dialog is still open, so the page is still locked.
+		await page.getByTestId('second-close-first').click();
+		await expect(page.getByTestId('first-dialog')).toBeHidden();
+		await expect(page.getByTestId('second-dialog')).toBeVisible();
+		expect(await getBodyOverflow({ page })).toBe('hidden');
+		expect(await doesWheelScrollPage({ page })).toBe(false);
+
+		await page.getByTestId('second-close').click();
+		await expect(page.getByTestId('second-dialog')).toBeHidden();
+
+		await expect.poll(() => getBodyOverflow({ page })).toBe('scroll');
+		expect(await doesWheelScrollPage({ page })).toBe(true);
 	});
 });

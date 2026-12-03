@@ -93,6 +93,7 @@ export const DeleteColumnItem = ({ api }: TableMenuComponentsParams): React.JSX.
 
 	return (
 		<ToolbarDropdownItem
+			appearance="danger"
 			onClick={handleClick}
 			onFocus={handleMouseEnter}
 			onMouseEnter={handleMouseEnter}

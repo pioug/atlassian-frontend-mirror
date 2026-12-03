@@ -1,5 +1,12 @@
 # @atlaskit/teams-avatar
 
+## 4.3.0
+
+### Minor Changes
+
+- [`e40ed19927f5f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e40ed19927f5f) -
+  Remove the unused compact prop from TeamAvatar
+
 ## 4.2.2
 
 ### Patch Changes

@@ -1,7 +1,6 @@
 import { isNodeTypeValidChildOf } from '@atlaskit/editor-common/utils/node-type-utils';
 import type { Node as PMNode, NodeType, Schema } from '@atlaskit/editor-prosemirror/model';
 import { Fragment } from '@atlaskit/editor-prosemirror/model';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { getTargetNodeTypeNameInContext } from '../transform-node-utils/utils';
@@ -152,9 +151,7 @@ export const convertNodesToTargetType = ({
 		? TRANSFORMATION_MATRIX_PANEL_C1[selectedNodeTypeName][targetNodeTypeName]
 		: TRANSFORMATION_MATRIX[selectedNodeTypeName][targetNodeTypeName];
 
-	const shouldApplyTargetNodeMarkChanges =
-		isExperimentEnabled('platform_editor_block_menu_small_text') &&
-		Boolean(marksToAdd || marksToRemove);
+	const shouldApplyTargetNodeMarkChanges = Boolean(marksToAdd || marksToRemove);
 	const context: TransformStepContext = {
 		// sourceNode is incorrect now - what to do here?
 		fromNode: sourceNode,

@@ -5,7 +5,6 @@ import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } fr
 import { cssMap } from '@compiled/react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import IntlMessagesProvider from '@atlaskit/intl-messages-provider/main';
 import LinkComponent from '@atlaskit/link/link';
 import type { DatasourceParameters, Link } from '@atlaskit/linking-types/datasource';
@@ -366,13 +365,7 @@ const PlainJiraIssuesConfigModal = (props: ConnectedJiraConfigModalProps) => {
 					errorMessage={
 						jqlUrl ? (
 							<FormattedMessage
-								{...(FeatureGates.getExperimentValue(
-									'project-terminology-refresh',
-									'isEnabled',
-									false,
-								)
-									? modalMessages.checkConnectionWithSourceVisualRefreshSllvGalaxia
-									: modalMessages.checkConnectionWithSourceVisualRefreshSllv)}
+								{...modalMessages.checkConnectionWithSourceVisualRefreshSllvGalaxia}
 								values={{
 									a: (urlText: React.ReactNode[]) => (
 										<LinkComponent href={jqlUrl}>{urlText}</LinkComponent>

@@ -1,5 +1,3 @@
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-
 import { applyTargetTextTypeStep } from './steps/applyTargetTextTypeStep';
 import { convertEachNodeStep } from './steps/convertEachNodeStep';
 import { decisionListToListStep } from './steps/decisionListToListStep';
@@ -21,10 +19,6 @@ import type { NodeTypeName, TransformStep } from './types';
 type TransformationMatrix = Record<NodeTypeName, Partial<Record<NodeTypeName, TransformStep[]>>>;
 
 const applyTargetHeadingToParagraphStep: TransformStep = (nodes, context) => {
-	if (!isExperimentEnabled('platform_editor_block_menu_small_text')) {
-		return nodes;
-	}
-
 	return nodes.map((node) => {
 		if (node.type.name !== 'heading') {
 			return node;

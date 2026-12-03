@@ -170,4 +170,50 @@ describe('ReactSerializer', () => {
 		expect(screen.getByTestId('block-0')).toHaveTextContent('Centered');
 		expect(screen.getByTestId('block-1')).toHaveTextContent('Item');
 	});
+
+	it('lets a subclass serialize later top-level children after the first render, in order', () => {
+		let serializeRest: (() => React.ReactNode[]) | undefined;
+		class DeferringSerializer extends ReactSerializer {
+			protected serializeChildren(
+				childCount: number,
+				serializeChild: (index: number) => React.ReactNode,
+				parentInfo: { path: PMNode[] } | undefined,
+			): React.ReactNode[] {
+				// Nested fragments serialize every child now, as Platform's default does.
+				if (parentInfo) {
+					return Array.from({ length: childCount }, (_, index) => serializeChild(index));
+				}
+				serializeRest = () =>
+					Array.from({ length: childCount - 1 }, (_, index) => serializeChild(index + 1));
+				return [serializeChild(0)];
+			}
+		}
+		const heading = (text: string) => ({
+			type: 'heading',
+			attrs: { level: 1 },
+			content: [{ type: 'text', text }],
+		});
+		const doc = schema.nodeFromJSON({
+			type: 'doc',
+			content: [heading('Title'), heading('Title'), heading('Title')],
+		});
+		const full = new ReactSerializer({}).serializeFragment(doc.content)!;
+
+		const first = new DeferringSerializer({}).serializeFragment(doc.content)!;
+		const rest = serializeRest!();
+
+		// Positions, in the keys, and heading IDs continue from the first child, as in one pass.
+		const summarize = (children: React.ReactNode[]) =>
+			(children as React.ReactElement<{ headingId?: string }>[]).map((child) => ({
+				key: child.key,
+				headingId: child.props.headingId,
+			}));
+		const children = [...(first.props.children as React.ReactNode[]), ...rest];
+		expect(summarize(children)).toEqual(summarize(full.props.children));
+		expect(summarize(children).map(({ headingId }) => headingId)).toEqual([
+			'Title',
+			'Title.1',
+			'Title.2',
+		]);
+	});
 });

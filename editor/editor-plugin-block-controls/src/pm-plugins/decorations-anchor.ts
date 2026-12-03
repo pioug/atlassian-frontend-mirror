@@ -3,7 +3,6 @@ import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { Decoration } from '@atlaskit/editor-prosemirror/view';
 import type { DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import {
 	getNodeAnchor,
@@ -18,23 +17,9 @@ export const IGNORE_NODES: string[] = [
 	'tableRow',
 	'listItem',
 	'caption',
-	'layoutColumn',
 ];
 
-export const IGNORE_NODES_NEXT: string[] = [
-	'tableCell',
-	'tableHeader',
-	'tableRow',
-	'listItem',
-	'caption',
-];
-
-const IGNORE_NODE_DESCENDANTS = ['listItem', 'taskList', 'decisionList', 'mediaSingle'];
-export const IGNORE_NODE_DESCENDANTS_ADVANCED_LAYOUT: string[] = [
-	'listItem',
-	'taskList',
-	'decisionList',
-];
+export const IGNORE_NODE_DESCENDANTS: string[] = ['listItem', 'taskList', 'decisionList'];
 
 export const shouldDescendIntoNode = (node: PMNode): boolean => {
 	// Optimisation to avoid drawing node decorations for empty table cells
@@ -46,10 +31,6 @@ export const shouldDescendIntoNode = (node: PMNode): boolean => {
 		) {
 			return false;
 		}
-	}
-
-	if (editorExperiment('advanced_layouts', true)) {
-		return !IGNORE_NODE_DESCENDANTS_ADVANCED_LAYOUT.includes(node.type.name);
 	}
 
 	return !IGNORE_NODE_DESCENDANTS.includes(node.type.name);
@@ -78,8 +59,7 @@ const shouldIgnoreNode = (
 		parent?.type.name === 'table' &&
 		depth === 1 &&
 		node === parent.firstChild &&
-		'tableRow' === node.type.name &&
-		editorExperiment('advanced_layouts', true);
+		'tableRow' === node.type.name;
 
 	if (isFirstTableRow) {
 		return false;
@@ -144,9 +124,6 @@ export const nodeDecorations = (
 	const docFrom = from === undefined || from < 0 ? 0 : from;
 	const docTo = to === undefined || to > newState.doc.nodeSize - 2 ? newState.doc.nodeSize - 2 : to;
 
-	const ignore_nodes = editorExperiment('advanced_layouts', true)
-		? IGNORE_NODES_NEXT
-		: IGNORE_NODES;
 	newState.doc.nodesBetween(docFrom, docTo, (node, pos, parent, _) => {
 		let depth = 0;
 		const shouldDescend = shouldDescendIntoNode(node);
@@ -159,7 +136,7 @@ export const nodeDecorations = (
 		}
 		depth = newState.doc.resolve(pos).depth;
 
-		if (shouldIgnoreNode(node, ignore_nodes, depth, parent)) {
+		if (shouldIgnoreNode(node, IGNORE_NODES, depth, parent)) {
 			return shouldDescend; //skip over, don't consider it a valid depth
 		}
 

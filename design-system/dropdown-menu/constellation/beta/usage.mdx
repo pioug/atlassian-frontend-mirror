@@ -1,0 +1,233 @@
+---
+order: 2
+---
+
+import { AutoGrid } from '@af/design-system-docs-ui/auto-grid';
+
+import DropdownMenuImage from '@atlaskit/image/image';
+import DropdownMenuInlineCode from '@atlaskit/code/code';
+import { Box as DropdownMenuUsageBox } from '@atlaskit/primitives/compiled/box';
+
+import dropdownMenuBetaAnatomyLight from './images/dropdown-menu-light.png';
+import dropdownMenuBetaAnatomyDark from './images/dropdown-menu-dark.png';
+import dropdownMenuBetaIconLight from './images/dropdown-menu-icon-light.png';
+import dropdownMenuBetaIconDark from './images/dropdown-menu-icon-dark.png';
+import dropdownMenuBetaAvatarLight from './images/dropdown-menu-avatar-light.png';
+import dropdownMenuBetaAvatarDark from './images/dropdown-menu-avatar-dark.png';
+import dropdownMenuBetaActionDoLight from './images/dropdown-menu-action-do-light.png';
+import dropdownMenuBetaActionDoDark from './images/dropdown-menu-action-do-dark.png';
+import dropdownMenuBetaActionDontLight from './images/dropdown-menu-action-dont-light.png';
+import dropdownMenuBetaActionDontDark from './images/dropdown-menu-action-dont-dark.png';
+import dropdownMenuBetaAlignedItemsLight from './images/dropdown-align-do-light.png';
+import dropdownMenuBetaAlignedItemsDark from './images/dropdown-align-do-dark.png';
+import dropdownMenuBetaMisalignedItemsLight from './images/dropdown-align-dont-light.png';
+import dropdownMenuBetaMisalignedItemsDark from './images/dropdown-align-dont-dark.png';
+import dropdownMenuBetaSelectionDoLight from './images/dropdown-select-do-light.png';
+import dropdownMenuBetaSelectionDoDark from './images/dropdown-select-do-dark.png';
+import dropdownMenuBetaSelectionDontLight from './images/dropdown-selected-dont-light.png';
+import dropdownMenuBetaSelectionDontDark from './images/dropdown-selected-dont-dark.png';
+
+## Usage
+
+Use a dropdown menu to group related actions, links, or options that don’t need to be visible all
+the time.
+
+## Parts
+
+<DropdownMenuImage
+	src={dropdownMenuBetaAnatomyLight}
+	srcDark={dropdownMenuBetaAnatomyDark}
+	alt="Dropdown menu anatomy: 1 Manage trigger, 2 menu, 3 Rename menu item, 4 Sharing menu item group."
+/>
+
+<DropdownMenuUsageBox paddingBlockEnd="space.200">
+
+1. **Trigger:** A button that opens the menu.
+1. **Menu:** A container for menu items.
+1. **Menu item:** A selectable action, link, or option. Menu items can include
+   [radio buttons](/components/radio) and [checkboxes](/components/checkbox).
+1. **Menu item group:** A group of related menu items with an optional group title and an optional
+   separator.
+
+</DropdownMenuUsageBox>
+
+### Example uses for dropdown menus
+
+<AutoGrid gap="space.300">
+<div>
+
+A "more" menu, where the trigger contains an icon.
+
+<DropdownMenuImage
+	src={dropdownMenuBetaIconLight}
+	srcDark={dropdownMenuBetaIconDark}
+	alt="A dropdown menu opens under a three-dots menu icon."
+/>
+
+</div>
+<div>
+
+For user profiles, where the trigger is an [avatar](/components/avatar).
+
+<DropdownMenuImage
+	src={dropdownMenuBetaAvatarLight}
+	srcDark={dropdownMenuBetaAvatarDark}
+	alt="A dropdown menu opens under an avatar."
+/>
+
+</div>
+</AutoGrid>
+
+## Accessibility
+
+- The menu has a focus lock which traps the focus within the menu. If the menu is triggered using
+  the keyboard, the first item gets focused on automatically.
+- When using a nested menu, limit the menu to two layers wherever possible. Menus with a lot of
+  nested layers are difficult to operate.
+- When using a dropdown menu inside a modal dialog, use the `shouldRenderToParent` prop. This
+  prevents loss of focus and ensures proper voicing by screen reading programs to render content in
+  the nearest DOM node to the trigger element instead of `React.Portal`.
+- Disabled triggers are not supported - see the
+  [general button accessibility guidance](/components/button/usage#accessibility).
+- When a group needs a name to make its purpose clear, make that name available to screen reader
+  users.
+
+### Menu semantics
+
+<DropdownMenuUsageBox paddingBlockEnd="space.100">
+
+- Dropdown menus use the `menu` role. Arrow keys move focus between menu items, so each item should
+  provide only one action. Screen readers may skip nested buttons or controls shown only on hover.
+- For menu items with secondary actions, use
+  [List (internal)](https://atlaskit.stg.atlassian.com/packages/design-system-experimentation/list?bifrost-override=9f8f07fe567c).
+- Omit footers. Screen readers may skip controls in menu footers.
+- If you need extra controls or a footer, use a
+  [Popup](https://atlassian.design/components/popup/usage#accessibility) with `role="dialog"`, an
+  accessible name, and controls people can reach by keyboard.
+
+</DropdownMenuUsageBox>
+
+### Give each menu item one action
+
+Keep secondary controls out of menu items so people can reach every action with the keyboard.
+
+<DoDontGrid>
+	<DoDont
+		type="do"
+		image={{
+			url: dropdownMenuBetaActionDoLight,
+			urlDarkMode: dropdownMenuBetaActionDoDark,
+			alt: 'Edit, Duplicate, and Move appear as separate items in the dropdown menu.',
+		}}
+	>
+		Give each menu item a single action.
+	</DoDont>
+	<DoDont
+		type="dont"
+		image={{
+			url: dropdownMenuBetaActionDontLight,
+			urlDarkMode: dropdownMenuBetaActionDontDark,
+			alt: 'A More button appears inside the Duplicate menu item when the pointer hovers over it.',
+		}}
+	>
+		Don’t add additional actions inside a menu item, even if they only appear on hover.
+		<a href="#menu-semantics">Use a list instead of a dropdown menu</a>.
+	</DoDont>
+</DoDontGrid>
+
+## Best practices
+
+<DropdownMenuUsageBox paddingBlockEnd="space.100">
+
+- Use `appearance="danger"` for destructive actions.
+
+- You can use a number of components to give people the ability to select options. See the list of
+  related components below for advice on choosing the right one.
+- When organizing dropdown menu items, sort the list in a logical order by putting the most selected
+  option at the top, if known. Test and refine over time to re-evaluate if all menu items are
+  needed.
+
+- Use a short heading when it helps people scan, such as Sharing for Copy link and Manage access.
+  Headings are non-interactive.
+- Use a divider when the items make the groups clear, such as before Delete page.
+- Use both when a group needs a name and a stronger visual break.
+
+</DropdownMenuUsageBox>
+
+### Keep item text aligned
+
+Use consistently sized elements in `elemBefore` to keep item text aligned across the menu.
+
+<DoDontGrid>
+	<DoDont
+		type="do"
+		image={{
+			url: dropdownMenuBetaAlignedItemsLight,
+			urlDarkMode: dropdownMenuBetaAlignedItemsDark,
+			alt: 'Menu item labels align across both groups.',
+		}}
+	>
+		Keep item labels aligned across groups.
+	</DoDont>
+	<DoDont
+		type="dont"
+		image={{
+			url: dropdownMenuBetaMisalignedItemsLight,
+			urlDarkMode: dropdownMenuBetaMisalignedItemsDark,
+			alt: 'Larger leading elements in the second group shift its item labels to the right.',
+		}}
+	>
+		Don't mix leading element sizes that offset item text.
+	</DoDont>
+</DoDontGrid>
+
+### Use the built-in selection checkmark
+
+<DoDontGrid>
+	<DoDont
+		type="do"
+		image={{
+			url: dropdownMenuBetaSelectionDoLight,
+			urlDarkMode: dropdownMenuBetaSelectionDoDark,
+			alt: 'The selected Sidebar menu item displays one built-in checkmark.',
+		}}
+	>
+		Use <DropdownMenuInlineCode>isSelected</DropdownMenuInlineCode> to show the built-in checkmark.
+	</DoDont>
+	<DoDont
+		type="dont"
+		image={{
+			url: dropdownMenuBetaSelectionDontLight,
+			urlDarkMode: dropdownMenuBetaSelectionDontDark,
+			alt: 'The selected Sidebar menu item displays a duplicate checkmark beside its built-in checkmark.',
+		}}
+	>
+		Don’t add a tick with <DropdownMenuInlineCode>elemAfter</DropdownMenuInlineCode> to indicate
+		selection. Selected items already display a built-in checkmark.
+	</DoDont>
+</DoDontGrid>
+
+## Content guidelines
+
+- People navigate menus and choose menu items based on their labels, so it’s important that they're
+  accurate and informative.
+- Use sentence case and write concise labels that clearly indicate the purpose of the selection.
+- For action menu items, use verbs and verb phrases to describe the action that occurs when the item
+  is chosen (for example, “Move”, “Log time”, or “Hide epic labels”).
+- In most cases, links should be nouns. For example, Profile or Keyboard shortcuts.
+- Exclude articles in menu items. For example, use "Add flag" instead of "Add a flag".
+- Keep menu items to a single line of text.
+
+## Data Center apps
+
+For all new features, we recommend using Atlassian Design System and other
+[Atlaskit components](https://atlaskit.atlassian.com/). For existing code, you can continue to use
+[Atlassian User Interface (AUI)](https://aui.atlassian.com/).
+
+## Related
+
+- To allow users to search and select one or more options from a list, use the
+  [select](/components/select) component.
+- To collect user input from a related list of items use [checkboxes](/components/checkbox).
+- To allow users to make a single selection from a short list, use
+  [radio buttons](/components/radio).

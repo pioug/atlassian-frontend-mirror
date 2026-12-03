@@ -11,13 +11,6 @@ const variants: SnapshotTestOptions<Hooks>['variants'] = [
 ];
 
 snapshot(ButtonMenuItemTypes, {
-	description: 'Button menu item types with the feature gate disabled',
-	featureFlags: { navx_button_menu_item_types: false },
-	variants,
-});
-
-snapshot(ButtonMenuItemTypes, {
-	description: 'Button menu item types with the feature gate enabled',
-	featureFlags: { navx_button_menu_item_types: true },
+	description: 'Button menu item types',
 	variants,
 });

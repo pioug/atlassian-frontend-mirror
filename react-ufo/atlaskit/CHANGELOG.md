@@ -1,5 +1,35 @@
 # @atlaskit/ufo-interaction-ignore
 
+## 8.9.0
+
+### Minor Changes
+
+- [`3965bfa3ed6e6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3965bfa3ed6e6) -
+  Add the `unauthorized` abort reason and `abortEveryInteraction(abortReason)` to
+  `@atlaskit/react-ufo/interaction-metrics`. `abortEveryInteraction` calls `abort` with the given
+  reason for every open interaction, so interactions with no active holds are aborted too, where
+  `abortAll` finishes them as a success. An interaction aborted with `unauthorized` records the
+  `request_unauthorized` lifecycle observation, and it is aborted even when only third-party holds
+  are left, where other reasons finish it as a success. Existing abort reasons keep their lifecycle
+  observations.
+
+## 8.8.0
+
+### Minor Changes
+
+- [`9a927d5d51ee5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9a927d5d51ee5) -
+  Add an optional experienceAborted boolean to terminal error reports so callers can record whether
+  they aborted the experience. Reporting uses the existing terminalErrors.enabled configuration.
+
+  For example, report a 403 that caused your app to abort the experience.
+
+  ```javascript
+  import { setTerminalError } from '@atlaskit/react-ufo/set-terminal-error';
+
+  const error = new Error('Access denied');
+  setTerminalError(error, { statusCode: 403, experienceAborted: true });
+  ```
+
 ## 8.7.0
 
 ### Minor Changes

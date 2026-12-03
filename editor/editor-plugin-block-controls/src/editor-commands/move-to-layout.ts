@@ -17,7 +17,7 @@ import {
 } from '../pm-plugins/utils/analytics';
 import { containsNodeOfType, isFragmentOfType } from '../pm-plugins/utils/check-fragment';
 import { isCollapsedHeading } from '../pm-plugins/utils/collapsed-heading';
-import { maxLayoutColumnSupported } from '../pm-plugins/utils/consts';
+import { MAX_LAYOUT_COLUMN } from '../pm-plugins/utils/consts';
 import { removeFromSource } from '../pm-plugins/utils/remove-from-source';
 import { getMultiSelectionIfPosInside } from '../pm-plugins/utils/selection';
 import { isInSameLayout } from '../pm-plugins/utils/validation';
@@ -26,7 +26,7 @@ import { DEFAULT_COLUMN_DISTRIBUTIONS } from '../ui/consts';
 type LayoutContent = Fragment | PMNode;
 
 const createNewLayout = (schema: Schema, layoutContents: LayoutContent[]) => {
-	if (layoutContents.length === 0 || layoutContents.length > maxLayoutColumnSupported()) {
+	if (layoutContents.length === 0 || layoutContents.length > MAX_LAYOUT_COLUMN) {
 		return null;
 	}
 
@@ -100,7 +100,7 @@ const moveToExistingLayout = (
 			api,
 			hasSelectedMultipleNodes,
 		);
-	} else if (toLayout.childCount < maxLayoutColumnSupported()) {
+	} else if (toLayout.childCount < MAX_LAYOUT_COLUMN) {
 		removeFromSource(tr, tr.doc.resolve(from), sourceContentEndPos);
 		insertToDestinationNoWidthUpdate(tr, tr.mapping.map(to), sourceContent);
 

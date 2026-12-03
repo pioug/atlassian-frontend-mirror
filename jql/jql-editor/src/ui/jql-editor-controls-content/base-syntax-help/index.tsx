@@ -23,8 +23,16 @@ const LEGACY_SYNTAX_HELP_URL =
 const JIRA_CLOUD_SYNTAX_HELP_URL =
 	'https://support.atlassian.com/jira-software-cloud/docs/use-advanced-search-with-jira-query-language-jql/';
 
-const getSyntaxHelpUrl = (): string =>
-	fg('jira_link_fixes_fe_work_items_help') ? JIRA_CLOUD_SYNTAX_HELP_URL : LEGACY_SYNTAX_HELP_URL;
+type SyntaxHelpLinkProps = {
+	href: string;
+	rel?: string;
+	target: string;
+};
+
+const getSyntaxHelpLinkProps = (): SyntaxHelpLinkProps =>
+	fg('jira_link_fixes_fe_work_items_help')
+		? { href: JIRA_CLOUD_SYNTAX_HELP_URL, target: '_blank', rel: 'noopener noreferrer' }
+		: { href: LEGACY_SYNTAX_HELP_URL, target: 'blank' };
 
 type Props = {
 	describedby?: string;
@@ -39,7 +47,7 @@ export const BaseSyntaxHelp = ({
 	label,
 	onClick,
 }: Props): React.JSX.Element => {
-	const syntaxHelpUrl = getSyntaxHelpUrl();
+	const { href, rel, target } = getSyntaxHelpLinkProps();
 	return fg('platform-component-visual-refresh') ? (
 		<LinkIconButton
 			aria-describedby={describedby}
@@ -48,8 +56,9 @@ export const BaseSyntaxHelp = ({
 			appearance="subtle"
 			spacing="compact"
 			onClick={onClick}
-			target="blank"
-			href={syntaxHelpUrl}
+			target={target}
+			rel={rel}
+			href={href}
 			icon={(iconProps) => <QuestionCircleIcon {...iconProps} color={token('color.icon.subtle')} />}
 		/>
 	) : (
@@ -60,8 +69,9 @@ export const BaseSyntaxHelp = ({
 				isDisabled={isDisabled}
 				appearance={'subtle'}
 				spacing={'none'}
-				target={'blank'}
-				href={syntaxHelpUrl}
+				target={target}
+				rel={rel}
+				href={href}
 				iconBefore={
 					<Box xcss={iconStyle}>
 						<QuestionCircleIcon

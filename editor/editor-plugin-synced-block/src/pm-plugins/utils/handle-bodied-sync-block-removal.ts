@@ -7,7 +7,6 @@ import type {
 	DeletionReason,
 } from '@atlaskit/editor-synced-block-provider/common/types';
 import type { SyncBlockStoreManager } from '@atlaskit/editor-synced-block-provider/syncBlockStoreManager';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { SyncedBlockPlugin } from '../../syncedBlockPluginType';
 import { FLAG_ID } from '../../types';
@@ -150,20 +149,17 @@ export const handleBodiedSyncBlockRemoval = ({
 		deletionReason,
 		() => {
 			const closeBlockMenu = (confirmedTr: Transaction) => {
-				if (isExperimentEnabled('platform_editor_blocks_exp_patch_10')) {
-					// The original transaction's closeMenu meta was rejected along with it above,
-					// so re-apply it here to close the block menu once the change actually lands.
-					api?.blockControls?.commands?.toggleBlockMenu({ closeMenu: true })({
-						tr: confirmedTr,
-					});
-				}
+				// The original transaction's closeMenu meta was rejected along with it above,
+				// so re-apply it here to close the block menu once the change actually lands.
+				api?.blockControls?.commands?.toggleBlockMenu({ closeMenu: true })({
+					tr: confirmedTr,
+				});
 			};
 
 			// Any undo that removes a source block (creation, paste, ...) must restore what was
 			// there before. A recomputed whole-node delete drops the converted content and leaves
 			// the event on the undo stack, so replay the undo instead (EDITOR-8863).
-			const shouldReplayUndo =
-				mechanism === 'undo' && isExperimentEnabled('platform_editor_blocks_exp_patch_10');
+			const shouldReplayUndo = mechanism === 'undo';
 			if (
 				shouldReplayUndo &&
 				replayConfirmedUndo(api, isSourceBlock, removedAttrs, (undoTr) => {

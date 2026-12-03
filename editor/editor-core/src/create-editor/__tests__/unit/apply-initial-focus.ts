@@ -36,6 +36,15 @@ class ResizeObserverMock {
 	}
 }
 
+/** Gives `element` more content than fits (jsdom reports no layout, so nothing overflows by default). */
+const makeOverflow = (element: HTMLElement) => {
+	Object.defineProperty(element, 'clientHeight', { configurable: true, value: window.innerHeight });
+	Object.defineProperty(element, 'scrollHeight', {
+		configurable: true,
+		value: window.innerHeight * 5,
+	});
+};
+
 const triggerResize = () => {
 	resizeCallbacks.forEach((callback) => callback([], {} as ResizeObserver));
 };
@@ -130,6 +139,7 @@ describe('applyInitialFocus', () => {
 			throw new Error('editor mounted without a parent');
 		}
 		scrollContainer.style.overflowY = 'auto';
+		makeOverflow(scrollContainer);
 		jest.spyOn(scrollContainer, 'getBoundingClientRect').mockReturnValue({
 			top: 0,
 			bottom: window.innerHeight * 3,
@@ -264,6 +274,193 @@ describe('applyInitialFocus', () => {
 		applyInitialFocus(view, { pos: 10_000 });
 
 		expect(view.state.selection.head).toBe(view.state.doc.content.size - 1);
+		view.destroy();
+	});
+});
+
+describe('applyInitialFocus with viewportTop', () => {
+	const CLICKED_LINE_TOP = 120;
+	let caretTop: number;
+	let maxScrollTop: number;
+	let originalResizeObserver: typeof ResizeObserver;
+
+	const createScrollContainer = (initialScrollTop: number) => {
+		const container = document.createElement('div');
+		container.style.overflowY = 'auto';
+		let scrollTop = initialScrollTop;
+		Object.defineProperty(container, 'scrollTop', {
+			configurable: true,
+			get: () => scrollTop,
+			set: (value: number) => {
+				const clamped = Math.min(value, maxScrollTop);
+				// Scrolling the container moves its content up by the same amount.
+				caretTop -= clamped - scrollTop;
+				scrollTop = clamped;
+			},
+		});
+		makeOverflow(container);
+		jest
+			.spyOn(container, 'getBoundingClientRect')
+			.mockReturnValue({ top: 0, bottom: window.innerHeight } as DOMRect);
+		document.body.appendChild(container);
+		return container;
+	};
+
+	const createEditorViewIn = (parent: HTMLElement) => {
+		const view = createEditorView();
+		const mount = view.dom.parentElement;
+		if (!mount) {
+			throw new Error('The editor view has no mount element');
+		}
+		parent.appendChild(mount);
+		placeCaretLineAt(view, () => caretTop);
+		return view;
+	};
+
+	beforeEach(() => {
+		jest.useFakeTimers();
+		caretTop = 300;
+		maxScrollTop = Infinity;
+		resizeCallbacks = [];
+		originalResizeObserver = window.ResizeObserver;
+		window.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
+		jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+			callback(0);
+			return 0;
+		});
+	});
+
+	afterEach(() => {
+		jest.runOnlyPendingTimers();
+		jest.useRealTimers();
+		window.ResizeObserver = originalResizeObserver;
+		jest.restoreAllMocks();
+		document.body.innerHTML = '';
+	});
+
+	it('scrolls the caret line to the requested viewport top', () => {
+		const container = createScrollContainer(1000);
+		const view = createEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+		expect(view.hasFocus()).toBe(true);
+		expect(container.scrollTop).toBe(1000 + 300 - CLICKED_LINE_TOP);
+		view.destroy();
+	});
+
+	it('aligns the line instead of only scrolling the caret into view', () => {
+		const container = createScrollContainer(1000);
+		const view = createEditorViewIn(container);
+		const dispatched = recordDispatches(view);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+		expect(dispatched.some((tr) => tr.scrolledIntoView)).toBe(false);
+		view.destroy();
+	});
+
+	it('keeps the line in place when content above it resizes before the user interacts', () => {
+		const container = createScrollContainer(1000);
+		const view = createEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		const scrolled = container.scrollTop;
+
+		// A node view above grows by 50px, pushing the caret line down.
+		caretTop = CLICKED_LINE_TOP + 50;
+		triggerResize();
+
+		expect(container.scrollTop).toBe(scrolled + 50);
+		view.destroy();
+	});
+
+	it.each<[string, (view: EditorView) => void]>([
+		['a key press', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))],
+		['a wheel scroll', () => document.dispatchEvent(new Event('wheel'))],
+		['input', (view) => view.dom.dispatchEvent(new Event('beforeinput', { bubbles: true }))],
+		['a short time', () => jest.advanceTimersByTime(2000)],
+	])('lets go of the line after %s', (_, interact) => {
+		const container = createScrollContainer(1000);
+		const view = createEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		const scrolled = container.scrollTop;
+
+		interact(view);
+		caretTop = CLICKED_LINE_TOP + 50;
+		triggerResize();
+
+		expect(container.scrollTop).toBe(scrolled);
+		view.destroy();
+	});
+
+	it('scrolls the caret into view when the container cannot scroll far enough to align the line', () => {
+		const container = createScrollContainer(1000);
+		maxScrollTop = 1000;
+		caretTop = window.innerHeight + 100;
+		const view = createEditorViewIn(container);
+		const dispatched = recordDispatches(view);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+		expect(dispatched.some((tr) => tr.scrolledIntoView)).toBe(true);
+		view.destroy();
+	});
+
+	it('stops aligning the line after an edit moves positions', () => {
+		const container = createScrollContainer(1000);
+		const view = createEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		const scrolled = container.scrollTop;
+
+		// An incoming edit before the caret, then content above resizes.
+		view.dispatch(view.state.tr.insertText('x', 3));
+		caretTop = CLICKED_LINE_TOP + 50;
+		triggerResize();
+
+		expect(container.scrollTop).toBe(scrolled);
+		view.destroy();
+	});
+
+	it('measures the line from the caret range box when the range has no client rects', () => {
+		const container = createScrollContainer(1000);
+		const view = createEditorViewIn(container);
+		const rangeLineTop = 200;
+		jest.spyOn(document, 'createRange').mockImplementation(() => {
+			const range = new Range();
+			Object.assign(range, {
+				getClientRects: () => [],
+				getBoundingClientRect: () => ({ top: rangeLineTop, height: 20 }),
+			});
+			return range;
+		});
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+		expect(container.scrollTop).toBe(1000 + rangeLineTop - CLICKED_LINE_TOP);
+		view.destroy();
+	});
+
+	it('scrolls the real scroll container past an overflow:auto wrapper with nothing to scroll', () => {
+		const container = createScrollContainer(1000);
+		const wrapper = document.createElement('div');
+		wrapper.style.overflowY = 'auto';
+		container.appendChild(wrapper);
+		const view = createEditorViewIn(wrapper);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+		expect(container.scrollTop).toBe(1000 + 300 - CLICKED_LINE_TOP);
+		view.destroy();
+	});
+
+	it('does not scroll an ancestor that is not a scroll container', () => {
+		const notScrollable = createScrollContainer(1000);
+		notScrollable.style.overflowY = 'visible';
+		const view = createEditorViewIn(notScrollable);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+		expect(notScrollable.scrollTop).toBe(1000);
 		view.destroy();
 	});
 });

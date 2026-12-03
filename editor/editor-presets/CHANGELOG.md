@@ -1,5 +1,17 @@
 # @atlaskit/editor-presets
 
+## 31.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 31.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 31.0.2
 
 ### Patch Changes

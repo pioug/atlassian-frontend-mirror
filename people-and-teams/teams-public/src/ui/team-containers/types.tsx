@@ -69,7 +69,6 @@ export interface TeamContainerProps {
 	 * The maximum number of containers to show
 	 */
 	maxNumberOfContainersToShow?: number;
-	addFlag?: (flag: Flag) => void;
 	isReadOnly?: boolean;
 
 	onError?: (error: Error | boolean) => void;

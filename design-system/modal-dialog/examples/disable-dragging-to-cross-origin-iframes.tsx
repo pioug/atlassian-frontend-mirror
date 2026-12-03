@@ -20,13 +20,7 @@ import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
-
-// eslint-disable-next-line @atlaskit/platform/use-entrypoints-in-examples
-import { disableDraggingToCrossOriginIFramesForElement } from '../src/internal/pragmatic-drag-and-drop/disable-dragging-to-cross-origin-iframes/element';
-// eslint-disable-next-line @atlaskit/platform/use-entrypoints-in-examples
-import { disableDraggingToCrossOriginIFramesForExternal } from '../src/internal/pragmatic-drag-and-drop/disable-dragging-to-cross-origin-iframes/external';
-// eslint-disable-next-line @atlaskit/platform/use-entrypoints-in-examples
-import { disableDraggingToCrossOriginIFramesForTextSelection } from '../src/internal/pragmatic-drag-and-drop/disable-dragging-to-cross-origin-iframes/text-selection';
+import { useDisableDraggingToCrossOriginIFrames } from '@atlaskit/top-layer/use-disable-dragging-to-cross-origin-iframes';
 
 const inIframeStyles = cssMap({
 	root: {
@@ -289,25 +283,21 @@ const parentStyles = cssMap({
 	},
 });
 
+// The fix is active while this is mounted.
+function Fix(): null {
+	useDisableDraggingToCrossOriginIFrames();
+	return null;
+}
+
 function Parent() {
 	const iframeRef = useRef<HTMLIFrameElement | null>(null);
 	const [isIframeOnSameOrigin, setIsIframeOnSameOrigin] = useState<boolean>(true);
 	const [isOnTop, setIsOnTop] = useState<boolean>(true);
 	const [applyFix, setApplyFix] = useState<boolean>(false);
 
-	useEffect(() => {
-		if (!applyFix) {
-			return;
-		}
-		return combine(
-			disableDraggingToCrossOriginIFramesForElement(),
-			disableDraggingToCrossOriginIFramesForExternal(),
-			disableDraggingToCrossOriginIFramesForTextSelection(),
-		);
-	}, [applyFix]);
-
 	return (
 		<Box xcss={parentStyles.parentWindowContainer}>
+			{applyFix && <Fix />}
 			<Text color="color.text.accent.blue">Parent window</Text>
 			<Inline space="space.300" xcss={parentStyles.relativeParent}>
 				<Box xcss={parentStyles.iframeContainer}>

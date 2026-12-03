@@ -2,7 +2,6 @@ import { expandSelectionToBlockRange } from '@atlaskit/editor-common/selection/u
 import type { Mark, Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model';
 import { Fragment } from '@atlaskit/editor-prosemirror/model';
 import type { Selection } from '@atlaskit/editor-prosemirror/state';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { isTransformDisabledBasedOnStepsConfig } from '../editor-commands/transform-node-utils/transform';
 import { toNodeTypeValue } from '../editor-commands/transform-node-utils/types';
@@ -83,11 +82,7 @@ export const canParentContainNodeType = (
 		content = node.createAndFill();
 	}
 
-	if (
-		isExperimentEnabled('platform_editor_block_menu_small_text') &&
-		selectedNode &&
-		(marksToAdd || marksToRemove)
-	) {
+	if (selectedNode && (marksToAdd || marksToRemove)) {
 		const targetMarks = getTargetMarks(schema, selectedNode.marks, marksToAdd, marksToRemove);
 		const targetNode = nodeType.createAndFill(nodeTypeAttrs, content, targetMarks);
 

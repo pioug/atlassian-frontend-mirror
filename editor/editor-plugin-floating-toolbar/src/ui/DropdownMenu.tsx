@@ -2,15 +2,17 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { memo } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import type { ComponentType, FC } from 'react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { css, jsx } from '@emotion/react';
 // eslint-disable-next-line @atlaskit/design-system/no-deprecated-imports
 import type { WithIntlProps, WrappedComponentProps } from 'react-intl';
-import { injectIntl } from 'react-intl';
+import { injectIntl, useIntl } from 'react-intl';
 
+import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
+import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import { DropdownMenuItem } from '@atlaskit/editor-common/DropdownMenuItem';
 import { DropdownSeparator } from '@atlaskit/editor-common/DropdownSeparator';
 import type { ExtensionAPI } from '@atlaskit/editor-common/extensions/extension-handler';
@@ -18,11 +20,13 @@ import type { ExtensionProvider } from '@atlaskit/editor-common/extensions/exten
 import type {
 	DropdownOptionT,
 	FloatingToolbarOverflowDropdownOptions,
+	OverflowDropdownGroup,
 } from '@atlaskit/editor-common/types/floating-toolbar';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import HeadingItem from '@atlaskit/menu/heading-item';
 import type { ButtonItemProps } from '@atlaskit/menu/types';
 import { token } from '@atlaskit/tokens';
+import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 export const menuItemDimensions = {
 	width: 175,
@@ -122,3 +126,135 @@ const _default_1: FC<WithIntlProps<Props & WrappedComponentProps>> & {
 	WrappedComponent: ComponentType<Props & WrappedComponentProps>;
 } = injectIntl(Dropdown);
 export default _default_1;
+
+export const NewDropdownMenuItems = ({
+	items,
+	dispatchCommand,
+	hide,
+	editorView,
+	showSelected = true,
+}: Props): React.JSX.Element => {
+	const intl = useIntl();
+	const [visibleGroups, setVisibleGroups] = useState<Record<string, boolean>>({});
+	const onGroupVisibilityChange = useCallback((id: string, isVisible: boolean) => {
+		setVisibleGroups((current) =>
+			(current[id] === true) === isVisible ? current : { ...current, [id]: isVisible },
+		);
+	}, []);
+	const sections: {
+		customGroup?: (group: OverflowDropdownGroup) => React.ReactNode;
+		groupId?: string;
+		items: React.ReactNode[];
+		key: React.Key;
+		title?: string;
+	}[] = [{ key: -1, items: [] }];
+
+	for (const [index, item] of items.entries()) {
+		if (!item) {
+			continue;
+		}
+		if ('type' in item) {
+			switch (item.type) {
+				case 'separator':
+					sections.push({ key: index, items: [] });
+					break;
+				case 'overflow-dropdown-heading':
+					sections.push({ key: index, title: item.title, items: [] });
+					break;
+				case 'custom': {
+					if (item.hidden) {
+						break;
+					}
+					const dropdownOptions = { hide, dispatchCommand, editorView, showSelected, intl };
+					if (item.groupId) {
+						sections.push(
+							{
+								key: item.groupId,
+								groupId: item.groupId,
+								items: [],
+								customGroup: (group) => item.render(editorView, dropdownOptions, group),
+							},
+							{ key: index, items: [] },
+						);
+						break;
+					}
+					sections[sections.length - 1].items.push(
+						<React.Fragment key={index}>{item.render(editorView, dropdownOptions)}</React.Fragment>,
+					);
+					break;
+				}
+			}
+		} else if (!item.hidden) {
+			const runCommands =
+				(...commands: (typeof item.onMouseEnter)[]) =>
+				() => {
+					for (const command of commands) {
+						if (command) {
+							dispatchCommand(command);
+						}
+					}
+				};
+			const handleClick = () => {
+				dispatchCommand(item.onClick);
+				hide();
+			};
+			const menuItem = (
+				<DropdownItem
+					appearance={item.appearance}
+					elemBefore={item.icon}
+					elemAfter={item.elemAfter}
+					isDisabled={item.disabled}
+					isSelected={item.selected}
+					shouldHideSelectionIndicator={!showSelected}
+					description={item.description}
+					testId={item.testId}
+					role={item.domItemOptions?.type === 'item-checkbox' ? 'menuitemcheckbox' : 'menuitem'}
+					aria-checked={item.domItemOptions?.type === 'item-checkbox' ? item.selected : undefined}
+					onClick={handleClick}
+					onMouseEnter={runCommands(item.onMouseOver, item.onMouseEnter)}
+					onMouseLeave={runCommands(item.onMouseOut, item.onMouseLeave)}
+					onFocus={runCommands(item.onFocus ?? item.onMouseOver)}
+					onBlur={runCommands(item.onBlur ?? item.onMouseOut)}
+				>
+					{item.title}
+				</DropdownItem>
+			);
+			const entry = item.tooltip ? <Tooltip content={item.tooltip}>{menuItem}</Tooltip> : menuItem;
+			const key = item.id ?? item.testId ?? index;
+			sections[sections.length - 1].items.push(
+				item.onMouseDown ? (
+					<div key={key} role="presentation" onMouseDown={runCommands(item.onMouseDown)}>
+						{entry}
+					</div>
+				) : (
+					<React.Fragment key={key}>{entry}</React.Fragment>
+				),
+			);
+		}
+	}
+
+	const groups: React.JSX.Element[] = [];
+	let hasPreviousGroup = false;
+	for (const section of sections) {
+		if (section.customGroup && section.groupId) {
+			groups.push(
+				<React.Fragment key={section.key}>
+					{section.customGroup({
+						id: section.groupId,
+						hasSeparator: hasPreviousGroup,
+						onVisibilityChange: onGroupVisibilityChange,
+					})}
+				</React.Fragment>,
+			);
+			hasPreviousGroup ||= visibleGroups[section.groupId] === true;
+		} else if (section.title || section.items.length) {
+			groups.push(
+				<DropdownItemGroup key={section.key} title={section.title} hasSeparator={hasPreviousGroup}>
+					{section.items}
+				</DropdownItemGroup>,
+			);
+			hasPreviousGroup = true;
+		}
+	}
+	return <React.Fragment>{groups}</React.Fragment>;
+};

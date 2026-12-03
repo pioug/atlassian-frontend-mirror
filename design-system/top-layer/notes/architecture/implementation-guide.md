@@ -1267,16 +1267,19 @@ stacked press dismiss, use `popover="auto"` instead.
 
 ### `DialogScrollLock` Component
 
-Sets `overflow: hidden` on `document.body` while mounted, restoring on unmount.
+Sets `overflow: hidden` on `document.body` while `isOpen` is `true`, and puts the value back when
+`isOpen` becomes `false` or the component unmounts.
 
 ```tsx
 import { DialogScrollLock } from '@atlaskit/top-layer/dialog-scroll-lock';
 
-// Inside modal-dialog:
-{
-	isOpen && <DialogScrollLock />;
-}
+// Inside a `Dialog`, with the same `isOpen` value:
+<DialogScrollLock isOpen={isOpen} />;
 ```
+
+More than one lock can be active at the same time (for example, a modal that opens a second modal).
+The locks are counted: the page stays locked until the last lock is released, in any order, and then
+`document.body` gets back the value of `overflow` that it had before the first lock.
 
 **Note:** Native `<dialog>.showModal()` makes background content `inert`, which prevents interaction
 but does NOT prevent scrolling. `DialogScrollLock` adds the scroll prevention.

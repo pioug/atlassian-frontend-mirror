@@ -32,7 +32,10 @@ describe('BaseSyntaxHelp', () => {
 
 			renderSyntaxHelp();
 
-			expect(screen.getByRole('link', { name: LABEL })).toHaveAttribute('href', JIRA_CLOUD_URL);
+			const link = screen.getByRole('link', { name: new RegExp(LABEL) });
+			expect(link).toHaveAttribute('href', JIRA_CLOUD_URL);
+			expect(link).toHaveAttribute('target', '_blank');
+			expect(link).toHaveAttribute('rel', 'noopener noreferrer');
 		});
 
 		it('links to the legacy guide when jira_link_fixes_fe_work_items_help is disabled', () => {
@@ -40,7 +43,10 @@ describe('BaseSyntaxHelp', () => {
 
 			renderSyntaxHelp();
 
-			expect(screen.getByRole('link', { name: LABEL })).toHaveAttribute('href', LEGACY_URL);
+			const link = screen.getByRole('link', { name: LABEL });
+			expect(link).toHaveAttribute('href', LEGACY_URL);
+			expect(link).toHaveAttribute('target', 'blank');
+			expect(link).not.toHaveAttribute('rel');
 		});
 	});
 });

@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::fb20091191f3bcf1403332b786c0be46>>
+ * @codegen <<SignedSource::415ba701e6a740c684fc82e57ae3e553>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { Linter } from 'eslint';
@@ -20,6 +20,7 @@ const rules: Linter.FlatConfig = {
 		'@atlaskit/design-system/icon-label': 'warn',
 		'@atlaskit/design-system/lozenge-badge-tag-labelling-system-migration': 'warn',
 		'@atlaskit/design-system/no-banned-imports': 'error',
+		'@atlaskit/design-system/no-conditional-motion': 'warn',
 		'@atlaskit/design-system/no-css-map-scoped': 'error',
 		'@atlaskit/design-system/no-css-tagged-template-expression': 'error',
 		'@atlaskit/design-system/no-dark-theme-vr-tests': 'error',
@@ -73,6 +74,7 @@ const rules: Linter.FlatConfig = {
 		'@atlaskit/design-system/no-unused-css-map': 'warn',
 		'@atlaskit/design-system/prefer-primitives': 'warn',
 		'@atlaskit/design-system/require-reduced-motion': 'warn',
+		'@atlaskit/design-system/staggered-entrance-children': 'warn',
 		'@atlaskit/design-system/use-button-group-label': 'warn',
 		'@atlaskit/design-system/use-character-counter-field': 'warn',
 		'@atlaskit/design-system/use-correct-field': 'warn',

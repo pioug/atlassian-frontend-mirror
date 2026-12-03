@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/jql-ast",
-	"version": "4.3.0",
+	"version": "4.3.1",
 	"description": "JQL Abstract Syntax Tree",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -58,7 +58,6 @@
 	},
 	"dependencies": {
 		"@atlaskit/jql-parser": "workspace:^",
-		"@atlaskit/platform-feature-flags": "workspace:^",
 		"@babel/runtime": "root:*",
 		"antlr4ts": "root:*",
 		"lodash": "root:*",
@@ -68,10 +67,5 @@
 		"@atlaskit/docs": "workspace:^",
 		"@atlassian/feature-flags-test-utils": "workspace:^",
 		"fast-csv": "root:*"
-	},
-	"platform-feature-flags": {
-		"filter_jql_jracloud-100041": {
-			"type": "boolean"
-		}
 	}
 }

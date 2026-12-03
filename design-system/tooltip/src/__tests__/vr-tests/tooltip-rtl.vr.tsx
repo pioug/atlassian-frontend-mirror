@@ -9,6 +9,9 @@ const lightModeVariant: SnapshotTestOptions<Hooks>['variants'] = [
 	},
 ];
 
+// Hover returns before the tooltip show delay ends. Wait for the tooltip before capture.
+const tooltipVisible = { selector: { byRole: 'tooltip' }, state: 'visible' } as const;
+
 /**
  * In RTL, `position="right"` (inline-end) should resolve to the
  * physical-left of the trigger — i.e. the tooltip flips relative to LTR.
@@ -22,6 +25,7 @@ snapshot(VrPositionRtlExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -45,6 +49,7 @@ snapshot(VrPositionRtlExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,

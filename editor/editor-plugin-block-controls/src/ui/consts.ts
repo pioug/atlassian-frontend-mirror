@@ -5,7 +5,6 @@ import {
 	akRichMediaResizeZIndex,
 } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
 export const ACTIVE_DRAG_HANDLE_ATTR = 'data-active-drag-handle';
@@ -157,11 +156,8 @@ export const getNestedNodeLeftPaddingMargin = (
 };
 
 export const topPositionAdjustment = (nodeType: string, layout?: string): number => {
-	if (editorExperiment('advanced_layouts', true)) {
-		switch (nodeType) {
-			case 'layoutSection':
-				return DRAG_HANDLE_LAYOUT_SECTION_TOP_ADJUSTMENT;
-		}
+	if (nodeType === 'layoutSection') {
+		return DRAG_HANDLE_LAYOUT_SECTION_TOP_ADJUSTMENT;
 	}
 
 	if (

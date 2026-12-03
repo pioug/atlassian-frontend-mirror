@@ -4,7 +4,7 @@
  */
 import { startTransition, useCallback, useContext, useState } from 'react';
 
-import { cssMap, jsx, keyframes } from '@compiled/react';
+import { cssMap, jsx } from '@compiled/react';
 
 import type { StrictXCSSProp } from '@atlaskit/css';
 import type ContainerAtRule from '@atlaskit/css/at-rules/container';
@@ -37,14 +37,6 @@ import { useMeasuredTopNavBreakpoints } from './use-measured-top-nav-breakpoints
  * - The items sit above the expanded side nav
  * - The background sits below the expanded side nav
  */
-const followChatEnter = keyframes({
-	from: { width: 'calc(100% + var(--n_chatTrack, 0px))' },
-	to: { width: '100%' },
-});
-const followChatExit = keyframes({
-	from: { width: 'calc(100% - var(--n_chatExitW, 0px))' },
-	to: { width: '100%' },
-});
 
 const styles = cssMap({
 	remProbe: {
@@ -58,15 +50,29 @@ const styles = cssMap({
 	},
 	chatMotion: {
 		width: '100%',
-		// The chat track changes at once; redraw the navigation across it with the panel's timing.
+		// The chat track changes at once and the navigation takes its new width with it, so its
+		// layout runs once instead of on every frame. TopNavMiddle and TopNavEnd slide to their new
+		// places with a transform. Until the entering chat panel has covered the chat track, keep
+		// the navigation's surface drawn across it.
 		'@media (prefers-reduced-motion: no-preference)': {
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'[data-layout-chat-phase="entering"] &': {
-				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}`,
+				// The chat panel slides in over the navigation it is taking the track from.
+				zIndex: 'auto',
 			},
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'[data-layout-chat-phase="exiting"] &': {
-				animation: `${followChatExit} ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+			'[data-layout-chat-phase="entering"] &::after': {
+				content: '""',
+				position: 'absolute',
+				// Stay beneath the navigation's own items, which slide in across this strip.
+				zIndex: -1,
+				insetBlockStart: 0,
+				insetInlineStart: '100%',
+				boxSizing: 'content-box',
+				width: 'var(--n_chatTrack, 0px)',
+				height: '100%',
+				backgroundColor: 'inherit',
+				borderBlockEnd: 'inherit',
 			},
 		},
 	},

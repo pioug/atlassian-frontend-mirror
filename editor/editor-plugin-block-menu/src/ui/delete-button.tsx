@@ -20,6 +20,7 @@ import {
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { ToolbarDropdownItem } from '@atlaskit/editor-toolbar/toolbar-dropdown-item';
 import DeleteIcon from '@atlaskit/icon/core/delete';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
 import { Box } from '@atlaskit/primitives/box';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
@@ -108,6 +109,23 @@ const DeleteDropdownItemContent = ({ api }: Props) => {
 			onRemoveHoverDecoration();
 		};
 	}, [onRemoveHoverDecoration]);
+
+	if (fg('platform-dst-new-menu')) {
+		return (
+			<ToolbarDropdownItem
+				appearance="danger"
+				elemBefore={<DeleteIcon label="" />}
+				testId={BLOCK_MENU_ACTION_TEST_ID.DELETE}
+				onClick={onClick}
+				onMouseEnter={onShowHoverDecoration}
+				onMouseLeave={onRemoveHoverDecoration}
+				onFocus={onShowHoverDecoration}
+				onBlur={onRemoveHoverDecoration}
+			>
+				{formatMessage(blockMenuMessages.deleteBlock)}
+			</ToolbarDropdownItem>
+		);
+	}
 
 	return (
 		<Box

@@ -6,6 +6,7 @@ import { injectIntl } from 'react-intl';
 import Button from '@atlaskit/button/custom-theme-button/custom-theme-button';
 import { codeBlockButtonMessages } from '@atlaskit/editor-common/messages/codeBlockButton';
 import CopyIcon from '@atlaskit/icon/core/copy';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 import AnalyticsContext from '../../../../analytics/analyticsContext';
@@ -40,7 +41,11 @@ const CopyButton = ({ content, intl }: Props & WrappedComponentProps) => {
 								aria-label={tooltip}
 								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 								className={className}
-								iconBefore={<CopyIcon label={tooltip} />}
+								iconBefore={
+									<CopyIcon
+										label={isExperimentEnabled('platform_renderer_copy_icon_a11y') ? '' : tooltip}
+									/>
+								}
 								// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 								onClick={(event) => {
 									fireAnalyticsEvent({

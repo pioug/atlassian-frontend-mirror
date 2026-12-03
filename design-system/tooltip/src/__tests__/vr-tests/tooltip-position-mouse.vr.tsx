@@ -11,6 +11,9 @@ const lightModeVariant: SnapshotTestOptions<Hooks>['variants'] = [
 	},
 ];
 
+// Hover returns before the tooltip show delay ends. Wait for the tooltip before capture.
+const tooltipVisible = { selector: { byRole: 'tooltip' }, state: 'visible' } as const;
+
 snapshot(TooltipPosition, {
 	description: 'tooltip with dynamic mouse position',
 	states: [
@@ -20,6 +23,7 @@ snapshot(TooltipPosition, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -36,6 +40,7 @@ snapshot(TooltipPositionMouseExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -52,6 +57,7 @@ snapshot(TooltipPositionMouseExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	featureFlags: {
@@ -113,7 +119,10 @@ snapshot(TooltipPositionMouseExample, {
  */
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=right-start',
-	states: [{ selector: { byTestId: 'trigger-mouse-right-start' }, state: 'hovered' }],
+	states: [
+		{ selector: { byTestId: 'trigger-mouse-right-start' }, state: 'hovered' },
+		tooltipVisible,
+	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -121,7 +130,7 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=right',
-	states: [{ selector: { byTestId: 'trigger-mouse-right' }, state: 'hovered' }],
+	states: [{ selector: { byTestId: 'trigger-mouse-right' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -129,7 +138,7 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=right-end',
-	states: [{ selector: { byTestId: 'trigger-mouse-right-end' }, state: 'hovered' }],
+	states: [{ selector: { byTestId: 'trigger-mouse-right-end' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -137,7 +146,10 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=left-start',
-	states: [{ selector: { byTestId: 'trigger-mouse-left-start' }, state: 'hovered' }],
+	states: [
+		{ selector: { byTestId: 'trigger-mouse-left-start' }, state: 'hovered' },
+		tooltipVisible,
+	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -145,7 +157,7 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=left',
-	states: [{ selector: { byTestId: 'trigger-mouse-left' }, state: 'hovered' }],
+	states: [{ selector: { byTestId: 'trigger-mouse-left' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -153,7 +165,7 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=left-end',
-	states: [{ selector: { byTestId: 'trigger-mouse-left-end' }, state: 'hovered' }],
+	states: [{ selector: { byTestId: 'trigger-mouse-left-end' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -161,7 +173,7 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=top-start',
-	states: [{ selector: { byTestId: 'trigger-mouse-top-start' }, state: 'hovered' }],
+	states: [{ selector: { byTestId: 'trigger-mouse-top-start' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -169,7 +181,7 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=top',
-	states: [{ selector: { byTestId: 'trigger-mouse-top' }, state: 'hovered' }],
+	states: [{ selector: { byTestId: 'trigger-mouse-top' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -177,7 +189,7 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=top-end',
-	states: [{ selector: { byTestId: 'trigger-mouse-top-end' }, state: 'hovered' }],
+	states: [{ selector: { byTestId: 'trigger-mouse-top-end' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -185,7 +197,10 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=bottom-start',
-	states: [{ selector: { byTestId: 'trigger-mouse-bottom-start' }, state: 'hovered' }],
+	states: [
+		{ selector: { byTestId: 'trigger-mouse-bottom-start' }, state: 'hovered' },
+		tooltipVisible,
+	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -193,7 +208,7 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=bottom',
-	states: [{ selector: { byTestId: 'trigger-mouse-bottom' }, state: 'hovered' }],
+	states: [{ selector: { byTestId: 'trigger-mouse-bottom' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
@@ -201,7 +216,10 @@ snapshot(VrPositionMouseAllExample, {
 
 snapshot(VrPositionMouseAllExample, {
 	description: 'tooltip position=mouse mousePosition=bottom-end',
-	states: [{ selector: { byTestId: 'trigger-mouse-bottom-end' }, state: 'hovered' }],
+	states: [
+		{ selector: { byTestId: 'trigger-mouse-bottom-end' }, state: 'hovered' },
+		tooltipVisible,
+	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
 	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },

@@ -29,7 +29,6 @@ import {
 import { messages as blockMenuMessages } from '@atlaskit/editor-common/messages/block-menu';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type {
@@ -233,11 +232,7 @@ const getTurnIntoMenuComponents = (
 			component: ({ children }: { children: React.ReactNode } = { children: null }) => {
 				return (
 					<MenuSection
-						title={
-							isExperimentEnabled('platform_editor_block_menu_small_text')
-								? blockMenuMessages.textFormatting
-								: blockMenuMessages.headings
-						}
+						title={blockMenuMessages.textFormatting}
 						hasSeparator={hasContentBeforeTextFormatting(api)}
 					>
 						{children}

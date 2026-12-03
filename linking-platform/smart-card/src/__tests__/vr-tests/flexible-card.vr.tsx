@@ -31,6 +31,9 @@ import FlexibleUiHoverCard from '../../../examples/vr-flexible-card/vr-flexible-
 import FlexibleUiOptions from '../../../examples/vr-flexible-card/vr-flexible-ui-options.vr.ap';
 import FlexibleUiPlaceholderData from '../../../examples/vr-flexible-card/vr-flexible-ui-placeholder-data.vr.ap';
 
+// Hover can finish before the tooltip appears. Wait for it before capture.
+const tooltipVisible = { selector: { byRole: 'tooltip' }, state: 'visible' } as const;
+
 // Variants
 snapshot(FlexibleUiOptions, {
 	featureFlags: {
@@ -75,6 +78,7 @@ snapshot(FlexibleUiBlockTitle, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	featureFlags: {
 		'platform-component-visual-refresh': true,

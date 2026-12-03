@@ -3,6 +3,9 @@ import { snapshot } from '@af/visual-regression';
 import IconButtonExample from '../../../examples/07-icon-button.vr.ap';
 import { themeVariants } from './utils';
 
+// Hover can finish before the tooltip appears. Wait for it before capture.
+const tooltipVisible = { selector: { byRole: 'tooltip' }, state: 'visible' } as const;
+
 snapshot(IconButtonExample, {
 	description: 'Default',
 	variants: themeVariants,
@@ -16,6 +19,7 @@ snapshot(IconButtonExample, {
 			state: 'hovered',
 			selector: { byTestId: 'default' },
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 });
@@ -28,6 +32,7 @@ snapshot(IconButtonExample, {
 			state: 'hovered',
 			selector: { byTestId: 'label-overridden' },
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 });
@@ -52,6 +57,7 @@ snapshot(IconButtonExample, {
 			state: 'hovered',
 			selector: { byTestId: 'position-right' },
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 });
@@ -64,6 +70,7 @@ snapshot(IconButtonExample, {
 			state: 'hovered',
 			selector: { byTestId: 'link-icon-button' },
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 });

@@ -10,7 +10,6 @@ import { useIntl } from 'react-intl';
 import Button from '@atlaskit/button/default/button';
 import RemixIcon from '@atlaskit/icon-lab/core/ai-generative-remix';
 import { usePlugins } from '@atlaskit/link-provider/use-plugins';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import { WidthObserver } from '@atlaskit/width-detector/width-observer';
 
@@ -22,7 +21,6 @@ import type {
 import useInvokeClientAction from '../../../../state/hooks/use-invoke-client-action';
 import useRovoChat, { type SendPromptMessageData } from '../../../../state/hooks/use-rovo-chat';
 import { getPromptAction, type RovoChatPromptKey } from '../../../common/rovo-chat-utils';
-import AIEditIcon from '../../../FlexibleCard/assets/ai-edit-icon';
 
 type PromptAction = NonNullable<ReturnType<typeof getPromptAction>>;
 
@@ -145,17 +143,10 @@ const EmbedRovoActionsFooter = ({
 				}
 
 				const isPrimaryAction = actions.length === 0;
-				// The primary chat action normally uses the branded AI icon.
-				// With platform_sl_rovo_summarize_icon_consistency on, every action keeps its own
-				// prompt icon so Summarize matches the inline and block cards.
-				const shouldUseBrandedIcon = fg('platform_sl_rovo_summarize_icon_consistency')
-					? false
-					: isPrimaryAction;
-
 				actions.push(
 					<RovoPromptButton
 						hideContent={isPrimaryAction && !remixActionData && shouldHidePrimaryActionContent}
-						icon={shouldUseBrandedIcon ? <AIEditIcon /> : promptAction.icon}
+						icon={promptAction.icon}
 						key={promptKey}
 						onClick={onClick}
 						promptAction={promptAction}

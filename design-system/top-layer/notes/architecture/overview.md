@@ -177,6 +177,24 @@ Popper.js placement strings to top-layer placement objects.
 `@atlaskit/top-layer/dialog-scroll-lock` exports a component that prevents background scrolling when
 a modal dialog is open.
 
+More than one lock can be active at the same time (for example, a modal that opens a second modal).
+The locks are counted: the page stays locked until the last lock is released, in any order, and then
+`document.body` gets back the value of `overflow` that it had before the first lock.
+
+### `useDisableDraggingToCrossOriginIFrames`
+
+`@atlaskit/top-layer/use-disable-dragging-to-cross-origin-iframes` exports an optional hook. It is a
+workaround for a Chrome bug: drag and drop does not work in an element that is on top of an iframe
+of another origin (https://issues.chromium.org/issues/362301053). While a drag can start, and during
+a drag, each iframe of another origin gets `pointer-events: none`.
+
+`Dialog` and `Popover` do not apply it. A layer whose content can have drag and drop calls the hook.
+`ModalDialog` calls it.
+
+The fix is active while the component that calls the hook is mounted, and it changes the iframes of
+the whole page. So the hook goes in a component that is mounted only while the layer is open (for
+example, a component in the content of a `Dialog`).
+
 ---
 
 ## When to use what
@@ -220,6 +238,7 @@ re-export shims. Use the per-export subpaths below.
 | `@atlaskit/top-layer/use-manual-light-dismiss`                     | Light dismiss for manual popovers                   |
 | `@atlaskit/top-layer/placement-map/index`                          | Legacy placement string conversion                  |
 | `@atlaskit/top-layer/dialog-scroll-lock`                           | Background scroll prevention for modals             |
+| `@atlaskit/top-layer/use-disable-dragging-to-cross-origin-iframes` | Optional drag and drop fix for cross-origin iframes |
 | `@atlaskit/top-layer/dialog-aware-portal`                          | Render a layer inside the topmost open `Dialog`     |
 | `@atlaskit/top-layer/page-surface/has-open-dialog-or-popover`      | Whether an open layer exists                        |
 | `@atlaskit/top-layer/page-surface/use-close-on-unclaimed-escape`   | Close a page surface on Escape                      |

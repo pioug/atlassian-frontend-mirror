@@ -1,5 +1,24 @@
 # @atlaskit/link-datasource
 
+## 7.20.1
+
+### Patch Changes
+
+- [`cf6aa5b74595f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cf6aa5b74595f) -
+  Remove the `project-terminology-refresh` experiment and keep its enabled terminology behavior.
+- Updated dependencies
+
+## 7.20.0
+
+### Minor Changes
+
+- [`d8caea813f3c5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d8caea813f3c5) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 7.19.2
 
 ### Patch Changes

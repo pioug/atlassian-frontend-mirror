@@ -1,5 +1,13 @@
 # @atlaskit/side-nav-items
 
+## 2.8.6
+
+### Patch Changes
+
+- [`9860cbf91dd8d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9860cbf91dd8d) -
+  Remove the `navx_button_menu_item_types` feature gate so ButtonMenuItem always supports the
+  default, popup, and location types and opt-in tab semantics.
+
 ## 2.8.5
 
 ### Patch Changes

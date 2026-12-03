@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
 import { css, jsx } from '@emotion/react';
@@ -23,12 +23,9 @@ import { DiscoveryPulse } from '../Pulse';
 
 type AwarenessWrapperProps = {
 	children: JSX.Element;
-	isInserted?: boolean;
-	isOverlayEnabled?: boolean;
 	isPulseEnabled?: boolean;
 	isResolvedViewRendered?: boolean;
 	isSelected?: boolean;
-	markMostRecentlyInsertedLink: (isLinkMostRecentlyInserted: boolean) => void;
 	setOverlayHoveredStyles: (isHovered: boolean) => void;
 	url: string;
 } & Partial<SmartCardProps>;
@@ -47,11 +44,9 @@ export const AwarenessWrapper = ({
 	cardContext,
 	children,
 	getPos,
-	isOverlayEnabled,
 	isSelected,
 	isResolvedViewRendered,
 	isPulseEnabled,
-	markMostRecentlyInsertedLink,
 	pluginInjectionApi,
 	url,
 	appearance,
@@ -65,17 +60,11 @@ export const AwarenessWrapper = ({
 		return typeof pos === 'number' ? pos : undefined;
 	}, [getPos]);
 
-	const {
-		shouldShowLinkPulse,
-		shouldShowToolbarPulse,
-		shouldShowLinkOverlay,
-		isLinkMostRecentlyInserted,
-	} = useLinkUpgradeDiscoverability({
+	const { shouldShowLinkPulse, shouldShowToolbarPulse } = useLinkUpgradeDiscoverability({
 		url,
 		linkPosition: linkPosition || -1,
 		cardContext: cardContext?.value,
 		pluginInjectionApi,
-		isOverlayEnabled,
 		isPulseEnabled,
 	});
 
@@ -88,12 +77,6 @@ export const AwarenessWrapper = ({
 	) {
 		markLocalStorageKeyDiscovered(LOCAL_STORAGE_DISCOVERY_KEY_SMART_LINK);
 	}
-
-	useEffect(() => {
-		if (shouldShowLinkOverlay && isLinkMostRecentlyInserted) {
-			markMostRecentlyInsertedLink(true);
-		}
-	}, [isLinkMostRecentlyInserted, markMostRecentlyInsertedLink, shouldShowLinkOverlay]);
 
 	const isInline = appearance === 'inline';
 	const placeholderUniqId = linkPosition || 0;

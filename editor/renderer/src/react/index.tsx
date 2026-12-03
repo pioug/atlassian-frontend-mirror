@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import React from 'react';
 
 import type { EventHandlers } from '@atlaskit/editor-common/EventHandlers';
@@ -411,19 +411,48 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 			}
 		}
 
+		const childNodes = this.getChildNodes(fragment, !parentInfo?.path.length);
+		const serializeChild = (index: number) => {
+			const node = childNodes[index];
+			if (isTextWrapper(node)) {
+				return this.serializeTextWrapper(node.content, { index, parentInfo });
+			}
+			return this.serializeFragmentChild(node, { index, parentInfo });
+		};
 		return this.renderNode(
 			target,
 			props,
 			key,
-			mergeExpandBodyText(
-				this.getChildNodes(fragment, !parentInfo?.path.length).map((node, index) => {
-					if (isTextWrapper(node)) {
-						return this.serializeTextWrapper(node.content, { index, parentInfo });
-					}
-					return this.serializeFragmentChild(node, { index, parentInfo });
-				}),
-			),
+			mergeExpandBodyText(this.serializeChildren(childNodes.length, serializeChild, parentInfo)),
 		);
+	}
+
+	/**
+	 * A no-op in Platform: it serializes every child, in order. It exists only so a subclass, such
+	 * as Confluence's progressive renderer, can override it.
+	 *
+	 * A renderer that reveals a long document in batches can serialize the top-level children of
+	 * the first batches here and the rest later, one batch at a time, so no single task serializes
+	 * the whole document. `serializeChild` reads and advances the serializer's running state, such
+	 * as positions and heading IDs. Children serialized later must therefore be serialized in order,
+	 * continuing from the last child serialized here, and before anything else serializes with this
+	 * serializer.
+	 *
+	 * @param childCount The number of children.
+	 * @param serializeChild Serializes the child at an index.
+	 * @param _parentInfo The children's parent and position; undefined for top-level blocks.
+	 * @returns The serialized children to render now.
+	 */
+	protected serializeChildren(
+		childCount: number,
+		serializeChild: (index: number) => ReactNode,
+		_parentInfo: ParentInfo | undefined,
+	): ReactNode[] {
+		const children: ReactNode[] = [];
+		for (let index = 0; index < childCount; index++) {
+			children.push(serializeChild(index));
+		}
+		return children;
 	}
 
 	private serializeFragmentChild = (node: Node, { index, parentInfo }: FragmentChildContext) => {

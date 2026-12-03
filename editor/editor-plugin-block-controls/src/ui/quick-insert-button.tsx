@@ -228,7 +228,7 @@ export const TypeAheadControl = ({
 	// CHANGES - added an offset so quick insert button can be positioned beside drag handle
 	// CHANGES - removed `editorExperiment('nested-dnd', true)` check and rootNodeType calculation
 	// CHANGES - replace anchorName with rootAnchorName
-	// CHANGES - `removed editorExperiment('advanced_layouts', true) && isLayoutColumn` checks as quick insert button will not be positioned for layout column
+	// CHANGES - removed `isLayoutColumn` checks as quick insert button will not be positioned for layout column
 	const calculatePosition = useCallback((): CSSProperties => {
 		const supportsAnchor =
 			CSS.supports('top', `anchor(${rootAnchorName} start)`) &&

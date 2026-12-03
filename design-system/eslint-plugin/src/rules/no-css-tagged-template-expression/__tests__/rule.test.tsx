@@ -1,6 +1,6 @@
 import { CSS_IN_JS_IMPORTS } from '@atlaskit/eslint-utils/is-supported-import';
+import { babelRuleTester as tester } from '@atlassian/eslint-utils/test-utils/rule-testers';
 
-import { tester } from '../../__tests__/utils/_tester';
 import rule from '../index';
 
 const errors = [

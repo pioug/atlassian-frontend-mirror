@@ -260,6 +260,10 @@ for (const direction of ['ltr', 'rtl'] as const) {
 		await page.getByTestId('confluence-mock-panel--panel-slot').evaluate(async (panel) => {
 			await Promise.allSettled(panel.getAnimations({ subtree: true }).map((a) => a.finished));
 		});
+		await expect(page.getByTestId('confluence-mock-panel--panel-slot')).toHaveCSS(
+			'animation-name',
+			'none',
+		);
 		const frames = await page.evaluate(async (direction) => {
 			const root = document.getElementById('unsafe-design-system-page-layout-root')!;
 			const main = root.querySelector('[role="main"]')!;
@@ -314,6 +318,51 @@ for (const direction of ['ltr', 'rtl'] as const) {
 	});
 }
 
+test('toolbar stays beside the local panel when chat reallocates its width', async ({ page }) => {
+	await page.setViewportSize({ width: 960, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.visitExample<typeof import('../../../examples/confluence-mock')>(
+		'design-system',
+		'navigation-system',
+		'confluence-mock',
+		{ featureFlag: 'platform-dst-motion-uplift-panel' },
+	);
+	await page.getByRole('button', { name: 'Open project' }).click();
+	await page.getByTestId('confluence-mock-panel--panel-slot').evaluate(async (panel) => {
+		await Promise.allSettled(panel.getAnimations({ subtree: true }).map((a) => a.finished));
+	});
+	const frames = await page.getByTestId('mock-nav-rovo').evaluate(async (button) => {
+		const panel = document.querySelector('[data-testid="confluence-mock-panel--panel-slot"]')!;
+		const toolbar = document.querySelector('[data-testid="mock-floating-toolbar"]')!;
+		(button as HTMLElement).click();
+		await Promise.resolve();
+		const animations = document.getAnimations();
+		for (const animation of animations) {
+			animation.pause();
+		}
+		const frames = [];
+		for (const time of [20, 90, 150]) {
+			for (const animation of animations) {
+				animation.currentTime = time;
+			}
+			// Allow the size observer to publish the panel's actual width before sampling the frame.
+			await new Promise<void>((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+			);
+			const surface = panel.getBoundingClientRect();
+			frames.push({
+				width: surface.width,
+				gap: surface.left - toolbar.getBoundingClientRect().right,
+			});
+		}
+		return frames;
+	});
+	expect(frames.map(({ width }) => Math.round(width))).toEqual([400, 320, 320]);
+	for (const { gap } of frames) {
+		expect(gap).toBeCloseTo(24, 0);
+	}
+});
+
 for (const width of [600, 1280]) {
 	test(`Main preserves scroll position through chat motion at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 800 });
@@ -364,8 +413,7 @@ test('returning controls use the comments and chat fade timings', async ({ page 
 	const bar = page.getByTestId('mock-floating-toolbar').locator(':scope > div');
 	await expect(bar).toHaveCSS('opacity', '0');
 	await page.getByRole('button', { name: 'Close comments', exact: true }).click();
-	// Opacity fades over 150ms; the transform that follows chat keeps its own 200ms.
-	await expect(bar).toHaveCSS('transition-duration', '0.15s, 0.2s');
+	await expect(bar).toHaveCSS('transition-duration', '0.15s');
 	await expect(bar).toHaveCSS('opacity', '1');
 	await page.getByTestId('mock-nav-rovo').click();
 	const launcher = page.getByTestId('mock-floating-rovo').locator(':scope > div');
@@ -395,6 +443,10 @@ for (const direction of ['ltr', 'rtl'] as const) {
 		await page.getByTestId('confluence-mock-panel--panel-slot').evaluate(async (panel) => {
 			await Promise.allSettled(panel.getAnimations({ subtree: true }).map((a) => a.finished));
 		});
+		await expect(page.getByTestId('confluence-mock-panel--panel-slot')).toHaveCSS(
+			'animation-name',
+			'none',
+		);
 		const result = await page.evaluate(async (direction) => {
 			(document.querySelector('[data-testid="mock-nav-rovo"]') as HTMLElement).click();
 			// Flush the click update before capturing animations. Waiting for a frame can
@@ -462,53 +514,82 @@ for (const direction of ['ltr', 'rtl'] as const) {
 		await page.getByTestId('confluence-mock-panel--panel-slot').evaluate(async (panel) => {
 			await Promise.allSettled(panel.getAnimations({ subtree: true }).map((a) => a.finished));
 		});
+		await expect(page.getByTestId('confluence-mock-panel--panel-slot')).toHaveCSS(
+			'animation-name',
+			'none',
+		);
 		for (const { opening, trigger } of [
 			{ opening: true, trigger: page.getByTestId('mock-nav-rovo') },
 			{ opening: false, trigger: page.getByRole('button', { name: 'Close Rovo', exact: true }) },
 		]) {
-			const frames = await trigger.evaluate(async (trigger, direction) => {
-				(trigger as HTMLElement).click();
-				// Flush the click update before capturing animations. Waiting for a frame can
-				// miss short animations on a busy browser, before we can pause and seek them.
-				await Promise.resolve();
-				const root = document.getElementById('unsafe-design-system-page-layout-root')!;
-				const nav = root.querySelector('header')!;
-				const chat = document.querySelector('[data-testid="confluence-mock-chat"]')!;
-				const panel = document.querySelector('[data-testid="confluence-mock-panel--panel-slot"]')!;
-				const toolbar = document.querySelector('[data-testid="mock-floating-toolbar"]')!;
-				// Each surface runs its own animation with the same duration and easing.
-				const animations = document.getAnimations();
-				const frames = [20, 80, 150].map((time) => {
-					for (const animation of animations) {
-						animation.pause();
-						animation.currentTime = time;
-					}
-					const n = nav.getBoundingClientRect();
-					const c = chat.getBoundingClientRect();
-					const p = panel.getBoundingClientRect();
-					const bar = toolbar.firstElementChild!.getBoundingClientRect();
-					const visibleChat = (direction === 'ltr' ? innerWidth - c.left : c.right) / c.width;
-					return {
-						gap: direction === 'ltr' ? c.left - n.right : n.left - c.right,
-						toolbarGap: direction === 'ltr' ? p.left - bar.right : bar.left - p.right,
-						verticalGap: innerHeight - bar.bottom,
-						expectedVerticalGap: 24 + 56 * (1 - visibleChat),
-						width: n.width,
+			const { frames, rest } = await trigger.evaluate(
+				async (trigger, { direction, opening }) => {
+					(trigger as HTMLElement).click();
+					// Flush the click update before capturing animations. Waiting for a frame can
+					// miss short animations on a busy browser, before we can pause and seek them.
+					await Promise.resolve();
+					const root = document.getElementById('unsafe-design-system-page-layout-root')!;
+					const nav = root.querySelector('header')!;
+					const navEnd = nav.querySelector('nav[aria-label="Actions"]')!;
+					const chat = document.querySelector('[data-testid="confluence-mock-chat"]')!;
+					const panel = document.querySelector(
+						'[data-testid="confluence-mock-panel--panel-slot"]',
+					)!;
+					const toolbar = document.querySelector('[data-testid="mock-floating-toolbar"]')!;
+					// Each surface runs its own animation with the same duration and easing.
+					const animations = document.getAnimations();
+					const edges = () => {
+						const c = chat.getBoundingClientRect();
+						const e = navEnd.getBoundingClientRect();
+						return direction === 'ltr'
+							? { chatEdge: c.left, endEdge: e.right }
+							: { chatEdge: c.right, endEdge: e.left };
 					};
-				});
-				for (const animation of document.getAnimations()) {
-					animation.finish();
-				}
-				return frames;
-			}, direction);
+					const frames = [20, 80, 150].map((time) => {
+						for (const animation of animations) {
+							animation.pause();
+							animation.currentTime = time;
+						}
+						const c = chat.getBoundingClientRect();
+						const p = panel.getBoundingClientRect();
+						const bar = toolbar.firstElementChild!.getBoundingClientRect();
+						const visibleChat = (direction === 'ltr' ? innerWidth - c.left : c.right) / c.width;
+						return {
+							...edges(),
+							toolbarGap: direction === 'ltr' ? p.left - bar.right : bar.left - p.right,
+							verticalGap: innerHeight - bar.bottom,
+							expectedVerticalGap: 24 + 56 * (1 - visibleChat),
+							width: nav.getBoundingClientRect().width,
+						};
+					});
+					for (const animation of document.getAnimations()) {
+						animation.finish();
+					}
+					const closedChatEdge = direction === 'ltr' ? innerWidth : 0;
+					return {
+						frames,
+						rest: {
+							...edges(),
+							...(opening ? {} : { chatEdge: closedChatEdge }),
+							width: nav.getBoundingClientRect().width,
+						},
+					};
+				},
+				{ direction, opening },
+			);
+			// The navigation's end group covers a fixed share of the chat panel's remaining travel.
+			const share = (frame: { chatEdge: number; endEdge: number }) =>
+				(frame.endEdge - rest.endEdge) / (frame.chatEdge - rest.chatEdge);
+			expect(share(frames[0])).toBeGreaterThan(0);
+			expect(share(frames[0])).toBeLessThan(1);
 			for (const frame of frames) {
-				expect(frame.gap).toBeCloseTo(0, 0);
+				expect(share(frame)).toBeCloseTo(share(frames[0]), 2);
+				// The navigation takes its new width at once.
+				expect(frame.width).toBeCloseTo(rest.width, 0);
 				expect(frame.toolbarGap).toBeCloseTo(24, 0);
 				expect(frame.verticalGap).toBeCloseTo(frame.expectedVerticalGap, 0);
-				expect(frame.width).toBeGreaterThan(1244);
-				expect(frame.width).toBeLessThan(1644);
 			}
-			expect(frames[0].width > frames[2].width).toBe(opening);
+			expect(rest.width).toBeCloseTo(opening ? 1244 : 1644, 0);
 		}
 	});
 }
@@ -567,7 +648,7 @@ for (const direction of ['ltr', 'rtl'] as const) {
 	});
 }
 
-test('top-nav Ask Rovo stays inside navigation as it collapses and expands', async ({ page }) => {
+test('top-nav Ask Rovo rides behind the chat panel as it hides and shows', async ({ page }) => {
 	// Opening 400px chat crosses the threshold where regular nav actions move into overflow.
 	await page.setViewportSize({ width: 1100, height: 1000 });
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -585,8 +666,8 @@ test('top-nav Ask Rovo stays inside navigation as it collapses and expands', asy
 	] as const) {
 		const frames = await trigger.evaluate(async (trigger) => {
 			const button = document.querySelector<HTMLElement>('[data-testid="mock-nav-rovo"]')!;
-			const clip = button.parentElement!;
-			const wrapper = clip.parentElement!;
+			const wrapper = button.closest<HTMLElement>('[data-layout-top-nav-action]')!;
+			const icon = button.querySelector('svg')!;
 			const header = button.closest('header')!;
 			(trigger as HTMLElement).click();
 			await Promise.resolve();
@@ -596,13 +677,14 @@ test('top-nav Ask Rovo stays inside navigation as it collapses and expands', asy
 					animation.pause();
 					animation.currentTime = time;
 				}
+				const bounds = button.getBoundingClientRect();
 				return {
 					inert: wrapper.inert,
-					buttonWidth: button.getBoundingClientRect().width,
-					width: wrapper.getBoundingClientRect().width,
+					buttonStart: bounds.left,
+					buttonEnd: bounds.right,
+					iconInset: icon.getBoundingClientRect().left - bounds.left,
+					buttonPadding: parseFloat(getComputedStyle(button).paddingInlineStart),
 					opacity: Number(getComputedStyle(wrapper).opacity),
-					clipsButton: getComputedStyle(clip).overflowX === 'clip',
-					clipEnd: clip.getBoundingClientRect().right,
 					chatStart: document
 						.querySelector('[data-testid="confluence-mock-chat"]')!
 						.getBoundingClientRect().left,
@@ -615,17 +697,19 @@ test('top-nav Ask Rovo stays inside navigation as it collapses and expands', asy
 			}
 			return frames;
 		});
-		expect(frames[0].width).toBeCloseTo(Number(opening) * fullWidth, 1);
-		for (const frame of frames.slice(1)) {
+		for (const frame of frames) {
 			expect(frame.triggerConnected).toBe(true);
 			expect(frame.inert).toBe(opening);
-			expect(frame.clipsButton).toBe(true);
-			expect(frame.navEnd).toBeCloseTo(frame.chatStart, 0);
-			expect(frame.clipEnd).toBeLessThanOrEqual(frame.navEnd);
-			expect(frame.buttonWidth).toBeLessThan(fullWidth);
-			expect(frame.opacity).toBeCloseTo(frame.width / fullWidth, 2);
+			// The action keeps its size and stays painted, so only the panel hides it.
+			expect(frame.buttonEnd - frame.buttonStart).toBeCloseTo(fullWidth, 0);
+			expect(frame.iconInset).toBeCloseTo(frame.buttonPadding, 1);
+			expect(frame.opacity).toBe(1);
 		}
-		expect(frames[1].width > frames[3].width).toBe(opening);
+		expect(frames[1].buttonStart > frames[3].buttonStart).toBe(opening);
+		// Opening ends with the action behind the panel. Closing ends with it inside the navigation.
+		const last = frames[3];
+		expect(last.buttonStart > last.chatStart - 1).toBe(opening);
+		expect(last.buttonEnd <= last.navEnd).toBe(!opening);
 		await expect(button).toBeVisible({ visible: !opening });
 	}
 	await expect(button).toBeFocused();

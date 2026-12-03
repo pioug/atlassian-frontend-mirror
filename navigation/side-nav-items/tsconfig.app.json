@@ -44,9 +44,6 @@
 	},
 	"references": [
 		{
-			"path": "../../design-system/accessibility-testing/tsconfig.app.json"
-		},
-		{
 			"path": "../../design-system/design-system-docs-ui/tsconfig.app.json"
 		},
 		{
@@ -162,9 +159,6 @@
 		},
 		{
 			"path": "../../design-system/tooltip/tsconfig.app.json"
-		},
-		{
-			"path": "../../accessibility/axe-integration/a11y-jest-testing/tsconfig.app.json"
 		},
 		{
 			"path": "../../platform/feature-flags-test-utils/tsconfig.app.json"

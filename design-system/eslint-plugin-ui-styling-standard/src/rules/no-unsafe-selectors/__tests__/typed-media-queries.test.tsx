@@ -1,4 +1,5 @@
-import { typescriptEslintTester } from '../../__tests__/utils/_ts-tester';
+import { typescriptEslintTester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import rule from '../index';
 
 // @ts-expect-error -- `rule` doesn't work with `typescriptEslintTester`

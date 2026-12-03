@@ -46,9 +46,6 @@ export function ChatPanelResponsiveStyles({
       background-color: ${token('elevation.surface')};
       ${hasBorder ? `box-shadow: initial; border-inline-start: ${token('border.width')} solid ${token('color.border')};` : ''}
     }
-    @media (prefers-reduced-motion: no-preference) {
-      #${gridRootId} [data-layout-chat-motion="entering"] { animation-name: var(--n-chat-inline-keyframe); }
-    }
   }
 }
 `}</style>

@@ -1,5 +1,29 @@
 # @atlaskit/renderer
 
+## 160.1.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 160.1.1
+
+### Patch Changes
+
+- [`11b75bcd91bc0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/11b75bcd91bc0) -
+  Hide the decorative copy icon in the code block "Copy code text" button from assistive technology,
+  as the button's `aria-label` already names it. Behind `platform_renderer_copy_icon_a11y`.
+- Updated dependencies
+
+## 160.1.0
+
+### Minor Changes
+
+- [`aa7436adce703`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/aa7436adce703) -
+  Add a protected `ReactSerializer.serializeChildren` hook, a no-op in Platform, so a subclass can
+  serialize the later top-level children of a long document after the first render. Confluence uses
+  it behind the `cc_light_mode_incremental_serialization` experiment.
+
 ## 160.0.1
 
 ### Patch Changes

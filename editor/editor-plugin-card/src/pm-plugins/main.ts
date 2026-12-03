@@ -12,7 +12,6 @@ import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import { findDomRefAtPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { DATASOURCE_DEFAULT_LAYOUT } from '@atlaskit/linking-common/constants';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { cardPlugin } from '../index';
 import { blockCardNodeView } from '../nodeviews/blockCard';
@@ -23,11 +22,7 @@ import type { CardPluginOptions, CardPluginState } from '../types';
 import { eventsFromTransaction } from '../ui/analytics/events-from-tr';
 import { isDatasourceTableLayout } from '../ui/LayoutButton/utils';
 import { isLocalStorageKeyDiscovered } from '../ui/local-storage';
-import {
-	clearOverlayCandidate,
-	setCardLayoutAndDatasourceTableRef,
-	setDatasourceTableRef,
-} from './actions';
+import { setCardLayoutAndDatasourceTableRef, setDatasourceTableRef } from './actions';
 import { pluginKey } from './plugin-key';
 import reducer from './reducers';
 import {
@@ -37,24 +32,11 @@ import {
 } from './util/pasted-inline-link';
 import { handleProvider, resolveWithProvider } from './util/resolve';
 import { getNewRequests, getPluginState, getPluginStateWithUpdatedPos } from './util/state';
-import { isBlockSupportedAtPosition, isEmbedSupportedAtPosition } from './utils';
+import { isEmbedSupportedAtPosition } from './utils';
 
 const LOCAL_STORAGE_DISCOVERY_KEY_SMART_LINK = 'smart-link-upgrade-pulse';
 // Only the first resolved inline smart link is needed for PO spotlight targeting
 const MAX_RESOLVED_INLINE_SMART_LINKS = 1;
-
-const handleAwarenessOverlay = (view: EditorView): void => {
-	if (!isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-		const currentState = getPluginState(view.state);
-		const overlayCandidatePos = currentState?.overlayCandidatePosition;
-		if (overlayCandidatePos) {
-			currentState.removeOverlay?.();
-			const tr = view.state.tr;
-			clearOverlayCandidate(tr);
-			view.dispatch(tr);
-		}
-	}
-};
 
 export const createPlugin =
 	(
@@ -111,7 +93,6 @@ export const createPlugin =
 						requests: [],
 						...(trackPastedInlineLinks ? { pastedInlineLinks: [] } : {}),
 						provider: null,
-						cards: [],
 						datasourceStash: {},
 						resolvedToolbarAttributesByUrl: {},
 						showLinkingToolbar: false,
@@ -209,17 +190,8 @@ export const createPlugin =
 					}
 
 					const linkPosition = pluginState.requests[0].pos;
-					const canBeUpgradedToBlock =
-						allowBlockCards && isBlockSupportedAtPosition(linkPosition, prevEditorState, 'inline');
 					const canBeUpgradedToEmbed =
 						allowEmbeds && isEmbedSupportedAtPosition(linkPosition, prevEditorState, 'inline');
-
-					if (
-						!isExperimentEnabled('platform_editor_reduce_forced_layout_2') &&
-						(canBeUpgradedToBlock || canBeUpgradedToEmbed)
-					) {
-						newState.overlayCandidatePosition = linkPosition;
-					}
 
 					if (!isSmartLinkPulseDiscovered && canBeUpgradedToEmbed) {
 						newState.inlineCardAwarenessCandidatePosition = linkPosition;
@@ -387,16 +359,6 @@ export const createPlugin =
 						smartCardContext,
 					}),
 				},
-				...(enableInlineUpgradeFeatures && {
-					handleKeyDown: (view: EditorView): boolean => {
-						handleAwarenessOverlay(view);
-						return false;
-					},
-					handleClick: (view: EditorView): boolean => {
-						handleAwarenessOverlay(view);
-						return false;
-					},
-				}),
 			},
 
 			key: pluginKey,

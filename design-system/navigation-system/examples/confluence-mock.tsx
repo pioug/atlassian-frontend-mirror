@@ -602,7 +602,6 @@ export default function ConfluenceMockExample(): JSX.Element {
 						</Stack>
 					</PanelLayout>
 					<MockConfluenceFloatingControls
-						panelWidth={panelWidth}
 						isPanelOpen={isPanelOpen}
 						isChatOpen={isChatOpen}
 						isCommentsOpen={isCommentsOpen && isPanelOpen}

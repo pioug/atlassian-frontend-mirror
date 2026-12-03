@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 
 import {
 	ACTION_SUBJECT_ID,
@@ -11,17 +11,13 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { NamedPluginStatesFromInjectionAPI } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
-import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { extractSmartLinkEmbed } from '@atlaskit/link-extractors/extract-smart-link-embed';
 import { isWithinPreviewPanelIFrame } from '@atlaskit/linking-common/utils/is-within-preview-panel-iframe';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { getObjectAri, getObjectName, getObjectIconUrl } from '@atlaskit/smart-card';
 import { useSmartLinkDestinationUrl } from '@atlaskit/smart-card/hook/use-smart-link-destination-url';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { cardPlugin } from '../cardPlugin';
-import { registerRemoveOverlay } from '../pm-plugins/actions';
-import { pluginKey } from '../pm-plugins/plugin-key';
 import { AwarenessWrapper } from '../ui/AwarenessWrapper';
 import { PreviewInvoker } from '../ui/preview/PreviewInvoker';
 import type { SmartCardProps } from './genericCard';
@@ -32,12 +28,6 @@ export type InlineCardWithAwarenessProps = {
 	isPulseEnabled?: boolean;
 	isSelected?: boolean;
 };
-
-// Module scope so the stored callback's closure chain cannot reach the
-// component scope (getPos, node, view) via V8 context sharing.
-const createRemoveOverlay =
-	(setIsInsertedRef: React.MutableRefObject<((value: boolean) => void) | undefined>) => () =>
-		setIsInsertedRef.current?.(false);
 
 const selector = (
 	states: NamedPluginStatesFromInjectionAPI<
@@ -86,46 +76,15 @@ export const InlineCardWithAwareness: React.MemoExoticComponent<
 		appearance,
 	}: SmartCardProps & InlineCardWithAwarenessProps): React.JSX.Element => {
 		const [isHovered, setIsHovered] = useState(false);
-		const [isInserted, setIsInserted] = useState(false);
-		const setIsInsertedRef = useRef<((value: boolean) => void) | undefined>(setIsInserted);
-		useEffect(() => {
-			return () => {
-				setIsInsertedRef.current = undefined;
-			};
-		}, []);
 		const [isResolvedViewRendered, setIsResolvedViewRendered] = useState(false);
 		const editorAppearance = pluginInjectionApi?.card.sharedState.currentState()?.editorAppearance;
 		const destinationUrl = useSmartLinkDestinationUrl(node.attrs.url);
 
-		// Remove tr: Transaction | undefined parameter with platform_editor_reduce_forced_layout_2 cleanup.
-		const onResolve = useCallback((tr: Transaction | undefined, title?: string): void => {
-			if (tr) {
-				const metadata = tr.getMeta(pluginKey);
-				const removeOverlay = createRemoveOverlay(setIsInsertedRef);
-				if (metadata && metadata.type === 'REGISTER') {
-					registerRemoveOverlay(removeOverlay, metadata.info)(tr);
-				} else {
-					registerRemoveOverlay(removeOverlay)(tr);
-				}
-			}
-
+		const onResolve = useCallback((title?: string): void => {
 			if (title) {
 				setIsResolvedViewRendered(true);
 			}
 		}, []);
-
-		const markMostRecentlyInsertedLink = useCallback(
-			(isLinkMostRecentlyInserted: boolean) => {
-				if (isOverlayEnabled && !isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-					setIsInserted(isLinkMostRecentlyInserted);
-				}
-			},
-			[
-				isExperimentEnabled('platform_editor_reduce_forced_layout_2')
-					? undefined
-					: isOverlayEnabled,
-			],
-		);
 
 		const setOverlayHoveredStyles = useCallback(
 			(isHovered: boolean) => {
@@ -374,16 +333,13 @@ export const InlineCardWithAwareness: React.MemoExoticComponent<
 
 		return isOverlayEnabled || isPulseEnabled ? (
 			<AwarenessWrapper
-				isOverlayEnabled={isOverlayEnabled}
 				isPulseEnabled={isPulseEnabled}
 				cardContext={cardContext}
 				getPos={getPos}
 				isHovered={isHovered}
-				isInserted={isInserted}
 				url={node.attrs.url}
 				isSelected={isSelected}
 				isResolvedViewRendered={isResolvedViewRendered}
-				markMostRecentlyInsertedLink={markMostRecentlyInsertedLink}
 				pluginInjectionApi={pluginInjectionApi}
 				setOverlayHoveredStyles={setOverlayHoveredStyles}
 				appearance={appearance}

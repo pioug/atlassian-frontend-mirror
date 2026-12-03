@@ -1,5 +1,11 @@
 # @atlaskit/emoji
 
+## 73.11.8
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 73.11.7
 
 ### Patch Changes

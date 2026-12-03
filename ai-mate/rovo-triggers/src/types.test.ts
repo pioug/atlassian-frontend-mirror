@@ -1,9 +1,10 @@
 import type {
 	AutoActionApprovalMode,
+	EffortLevel as ServiceEffortLevel,
 	RovoChatSourceMode as ServiceRovoChatSourceMode,
 } from '@atlassian/conversation-assistant-service-api/types/assistance-service';
 
-import type { ChatNewPayload, RovoChatSourceMode } from './types';
+import type { ChatNewPayload, RovoChatEffortLevel, RovoChatSourceMode } from './types';
 
 type IsExactlyEqual<TLeft, TRight> =
 	(<T>() => T extends TLeft ? 1 : 2) extends <T>() => T extends TRight ? 1 : 2
@@ -27,4 +28,11 @@ const approvalModeTypesMatch: IsExactlyEqual<
 
 it('keeps action approval on chat-new aligned with the assistance service contract', () => {
 	expect(approvalModeTypesMatch).toBe(true);
+});
+
+describe('RovoChatEffortLevel', () => {
+	it('matches the assistance service contract', () => {
+		const effortLevelTypesMatch: IsExactlyEqual<RovoChatEffortLevel, ServiceEffortLevel> = true;
+		expect(effortLevelTypesMatch).toBe(true);
+	});
 });

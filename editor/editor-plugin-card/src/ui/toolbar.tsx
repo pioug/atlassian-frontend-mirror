@@ -55,7 +55,6 @@ import EditIcon from '@atlaskit/icon/core/edit';
 import LinkBrokenIcon from '@atlaskit/icon/core/link-broken';
 import LinkExternalIcon from '@atlaskit/icon/core/link-external';
 import CogIcon from '@atlaskit/icon/core/settings';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import type { CardAppearance } from '@atlaskit/smart-card/card/types';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
@@ -255,12 +254,10 @@ export const floatingToolbar = (
 
 		return {
 			title: intl.formatMessage(messages.card),
-			externalStore: isExperimentEnabled('platform_editor_reduce_forced_layout_2')
-				? pluginInjectionApi?.card?.actions && {
-						getSnapshot: pluginInjectionApi.card.actions.getCardRegistrations,
-						subscribe: pluginInjectionApi.card.actions.subscribeToCardRegistry,
-					}
-				: undefined,
+			externalStore: pluginInjectionApi?.card?.actions && {
+				getSnapshot: pluginInjectionApi.card.actions.getCardRegistrations,
+				subscribe: pluginInjectionApi.card.actions.subscribeToCardRegistry,
+			},
 			className,
 			nodeType,
 			preventPopupOverflow: isLinkPickerEnabled,
@@ -314,37 +311,21 @@ export const floatingToolbar = (
 
 const unlinkCard = (
 	node: Node,
-	state: EditorState,
 	editorAnalyticsApi: EditorAnalyticsAPI | undefined,
 	pluginInjectionApi?: ExtractInjectionAPI<typeof cardPlugin>,
 ): Command => {
-	if (isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-		return (currentState, dispatch, view) => {
-			const displayInfo = displayInfoForCard(
-				node,
-				findCardInfo(currentState, pluginInjectionApi?.card.actions),
-			);
-			const text = displayInfo.title || displayInfo.url;
-			return text
-				? commandWithMetadata(changeSelectedCardToText(text, editorAnalyticsApi), {
-						action: ACTION.UNLINK,
-					})(currentState, dispatch, view)
-				: false;
-		};
-	} else {
+	return (currentState, dispatch, view) => {
 		const displayInfo = displayInfoForCard(
 			node,
-			findCardInfo(state, pluginInjectionApi?.card.actions),
+			findCardInfo(currentState, pluginInjectionApi?.card.actions),
 		);
 		const text = displayInfo.title || displayInfo.url;
-		if (text) {
-			return commandWithMetadata(changeSelectedCardToText(text, editorAnalyticsApi), {
-				action: ACTION.UNLINK,
-			});
-		}
-
-		return () => false;
-	}
+		return text
+			? commandWithMetadata(changeSelectedCardToText(text, editorAnalyticsApi), {
+					action: ACTION.UNLINK,
+				})(currentState, dispatch, view)
+			: false;
+	};
 };
 
 const buildAlignmentOptions = (
@@ -688,6 +669,7 @@ const generateToolbarItems =
 							...hoverDecorationProps(node.type, akEditorSelectedNodeClassName),
 						},
 						{
+							appearance: 'danger',
 							title: intl.formatMessage(commonMessages.delete),
 							onClick: withToolbarMetadata(removeCard(editorAnalyticsApi)),
 							icon: <DeleteIcon label={intl.formatMessage(commonMessages.delete)} />,
@@ -719,9 +701,7 @@ const getUnlinkButtonGroup = (
 					title: intl.formatMessage(linkToolbarMessages.unlink),
 					icon: LinkBrokenIcon,
 					iconFallback: LinkBrokenIcon,
-					onClick: withToolbarMetadata(
-						unlinkCard(node, state, editorAnalyticsApi, pluginInjectionApi),
-					),
+					onClick: withToolbarMetadata(unlinkCard(node, editorAnalyticsApi, pluginInjectionApi)),
 				},
 			] as Array<FloatingToolbarItem<Command>>)
 		: [];
@@ -895,6 +875,7 @@ const getDatasourceButtonGroup = (
 					icon: <CopyIcon label={intl.formatMessage(commonMessages.copyToClipboard)} />,
 				},
 				{
+					appearance: 'danger',
 					title: intl.formatMessage(commonMessages.delete),
 					onClick: withToolbarMetadata(removeCard(editorAnalyticsApi)),
 					onMouseEnter: hoverDecoration?.(node.type, true),

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/jql-autocomplete",
-	"version": "3.1.2",
+	"version": "3.1.3",
 	"description": "JQL autocomplete engine",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -30,7 +30,6 @@
 	},
 	"dependencies": {
 		"@atlaskit/jql-parser": "workspace:^",
-		"@atlaskit/platform-feature-flags": "workspace:^",
 		"@babel/runtime": "root:*",
 		"antlr4-c3": "root:*",
 		"antlr4ts": "root:*",
@@ -38,12 +37,6 @@
 		"util": "root:*"
 	},
 	"devDependencies": {
-		"@atlaskit/docs": "workspace:^",
-		"@atlassian/feature-flags-test-utils": "workspace:^"
-	},
-	"platform-feature-flags": {
-		"filter_jql_jracloud-100041": {
-			"type": "boolean"
-		}
+		"@atlaskit/docs": "workspace:^"
 	}
 }

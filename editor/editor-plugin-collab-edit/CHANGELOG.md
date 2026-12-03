@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-collab-edit
 
+## 38.0.2
+
+### Patch Changes
+
+- [`873f8737c88f8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/873f8737c88f8) -
+  Record backend agent edits in undo history only in the tab that registered the invocation, so a
+  second tab of the same user can no longer undo them. Behind the
+  `platform_editor_agent_be_review_undo_exp` experiment.
+
 ## 38.0.1
 
 ### Patch Changes

@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 
 // Compiled supports the inherited container-layout widths outside @atlaskit/css's bounded values.
-import { cssMap, cx, jsx } from '@compiled/react';
+import { cssMap, cx, jsx, keyframes } from '@compiled/react';
 
 import mergeRefs from '@atlaskit/ds-lib/merge-refs';
 import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
@@ -23,7 +23,47 @@ import { openLayerObserverTopNavEndNamespace } from '../constants';
 import { useTopNavBreakpoints } from './use-top-nav-breakpoints';
 import { useTopNavEndFocus } from './use-top-nav-end-focus';
 
+// TopNavEnd hugs the navigation's end, so it moves by the chat track when chat opens or closes,
+// less the width of an action that hides while chat is open (`--n_tnHiddenW`): the others take
+// over its space. Slide it there with the chat panel's timing; the navigation resizes at once.
+const followChatEnter = keyframes({
+	from: { transform: 'translateX(calc(var(--n_chatTrack, 0px) - var(--n_tnHiddenW, 0px)))' },
+	to: { transform: 'translateX(0)' },
+});
+const followChatEnterRtl = keyframes({
+	from: { transform: 'translateX(calc(var(--n_tnHiddenW, 0px) - var(--n_chatTrack, 0px)))' },
+	to: { transform: 'translateX(0)' },
+});
+const followChatExit = keyframes({
+	from: { transform: 'translateX(calc(var(--n_tnHiddenW, 0px) - var(--n_chatExitW, 0px)))' },
+	to: { transform: 'translateX(0)' },
+});
+const followChatExitRtl = keyframes({
+	from: { transform: 'translateX(calc(var(--n_chatExitW, 0px) - var(--n_tnHiddenW, 0px)))' },
+	to: { transform: 'translateX(0)' },
+});
+
 const containerStyles = cssMap({
+	followChat: {
+		'@media (prefers-reduced-motion: no-preference)': {
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'[data-layout-chat-phase="entering"] &': {
+				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}`,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'[data-layout-chat-phase="exiting"] &': {
+				animation: `${followChatExit} ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			"[dir='rtl'] [data-layout-chat-phase='entering'] &": {
+				animationName: followChatEnterRtl,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			"[dir='rtl'] [data-layout-chat-phase='exiting'] &": {
+				animationName: followChatExitRtl,
+			},
+		},
+	},
 	focusScope: {
 		// Capture owned React portals without adding a flex item or changing gaps.
 		display: 'contents',
@@ -259,6 +299,7 @@ export function TopNavEnd({
 				containerStyles.root,
 				fg('platform-dst-chat-panel-layout') ? containerStyles.container : containerStyles.viewport,
 				hasPersistentItems && containerStyles.withPersistentItems,
+				fg('platform-dst-motion-uplift-panel') && containerStyles.followChat,
 			]}
 		>
 			{fg('platform-dst-chat-panel-layout') ? (

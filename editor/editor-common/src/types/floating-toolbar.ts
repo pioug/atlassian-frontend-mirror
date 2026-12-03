@@ -23,12 +23,20 @@ export type OverflowDropdownHeading = {
 	type: 'overflow-dropdown-heading';
 };
 
+export type OverflowDropdownGroup = {
+	hasSeparator: boolean;
+	id: string;
+	onVisibilityChange: (id: string, isVisible: boolean) => void;
+};
+
 type OverflowDropdownCustom<T extends object> = {
 	fallback: Array<FloatingToolbarFallbackItem<T>>;
+	groupId?: string;
 	hidden?: boolean;
 	render: (
 		view?: EditorView,
 		dropdownOption?: Omit<DropdownMenuItemProps, 'item'>,
+		group?: OverflowDropdownGroup,
 	) => React.ReactNode;
 	type: 'custom';
 };
@@ -64,6 +72,7 @@ export interface RenderOptionsPropsT<T extends object> {
 }
 
 export interface DropdownOptionT<T extends object> {
+	appearance?: 'danger';
 	confirmDialog?: ConfirmDialogOptions | (() => ConfirmDialogOptions);
 	description?: string;
 	disabled?: boolean;

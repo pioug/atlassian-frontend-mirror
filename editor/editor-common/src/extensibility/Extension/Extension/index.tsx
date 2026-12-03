@@ -179,9 +179,7 @@ function ExtensionWithPluginState(props: ExtensionWithPluginStateProps) {
 
 	const overflowClassNames = classnames('extension-overflow-wrapper', {
 		'extension-scroll-inline-shadow':
-			isExperimentEnabled('platform_editor_reduce_forced_layout_2') &&
-			!hasBody &&
-			node.attrs.extensionType !== 'com.atlassian.ai-blocks',
+			!hasBody && node.attrs.extensionType !== 'com.atlassian.ai-blocks',
 		'with-body': hasBody,
 		'with-margin-styles':
 			showMacroInteractionDesignUpdates && !isNodeNested && !showBodiedExtensionRendererView,
@@ -375,8 +373,6 @@ const Extension = (props: Props & OverflowShadowProps) => {
 const _default_1: React.ComponentClass<Props & OverflowShadowProps, OverflowShadowState> =
 	overflowShadow(Extension, {
 		overflowSelector: '.extension-overflow-wrapper',
-		isDisabled: () =>
-			isExperimentEnabled('platform_editor_reduce_forced_layout_2') &&
-			isCssScrollTimelineSupported(globalThis.CSS),
+		isDisabled: () => isCssScrollTimelineSupported(globalThis.CSS),
 	});
 export default _default_1;

@@ -1495,8 +1495,15 @@ export function abort(interactionId: string, abortReason: AbortReasonType): void
 		const shouldUseSeparatedMetricVariantBehavior =
 			shouldUseRawDataThirdParty || hasActiveMetricVariantCategory(interaction, 'gen-ai');
 
-		// If only extended metric variant holds are active, finish as successful instead of aborting
-		if (shouldUseSeparatedMetricVariantBehavior && noMoreActiveHolds && has3pHoldsActive) {
+		// If only extended metric variant holds are active, finish as successful instead of aborting.
+		// Not for `unauthorized`: the request for the content was rejected, so the content never
+		// loaded and the interaction must not count as a success.
+		if (
+			abortReason !== 'unauthorized' &&
+			shouldUseSeparatedMetricVariantBehavior &&
+			noMoreActiveHolds &&
+			has3pHoldsActive
+		) {
 			const endTime = interaction.end !== 0 ? interaction.end : performance.now();
 			// Excluded background-script holds that are still active at abort/timeout must not drag
 			// `end3p` (and thus the include-third-party window) past the real interaction end. Derive it
@@ -1520,7 +1527,12 @@ export function abort(interactionId: string, abortReason: AbortReasonType): void
 		callCancelCallbacks(interaction);
 		interaction.abortReason = abortReason;
 		addLifecycleObservation(interaction, {
-			type: abortReason === 'timeout' ? 'timeout_expired' : 'page_unloaded',
+			type:
+				abortReason === 'timeout'
+					? 'timeout_expired'
+					: abortReason === 'unauthorized'
+						? 'request_unauthorized'
+						: 'page_unloaded',
 			timestamp: performance.now(),
 			activeHoldCount: interaction.holdActive.size + (interaction.hold3pActive?.size ?? 0),
 		});
@@ -1528,6 +1540,18 @@ export function abort(interactionId: string, abortReason: AbortReasonType): void
 		postInteractionLog.reset();
 		postInteractionLog.stopVCObserver();
 	}
+}
+
+/**
+ * Calls `abort` with `abortReason` for every open interaction. As with `abort`, a pending press is
+ * discarded, and for every reason except `unauthorized` an interaction waiting only on third-party
+ * holds finishes as a success. Unlike `abortAll`, an interaction with no active holds is aborted.
+ * For example, call it with `unauthorized` when a request was rejected with 401 because the user's
+ * sign-in is no longer valid, so the interactions are reported as aborted rather than failed.
+ */
+export function abortEveryInteraction(abortReason: AbortReasonType): void {
+	// `abort` deletes each interaction from the map, so iterate over a copy of the IDs.
+	Array.from(interactions.keys()).forEach((interactionId) => abort(interactionId, abortReason));
 }
 
 export function abortByNewInteraction(interactionId: string, interactionName: string): void {

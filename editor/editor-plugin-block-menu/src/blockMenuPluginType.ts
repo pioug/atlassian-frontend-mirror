@@ -69,7 +69,6 @@ export type BlockMenuPluginOptions = {
 	 *
 	 * Copy link requires blocks to have localIds (e.g. via `@atlaskit/editor-plugin-local-id`)
 	 * and the product to handle block link hashes in the URL, so it is opt-in.
-	 * Only respected when `platform_editor_block_menu_copy_link_opt_in` is enabled.
 	 * @default false
 	 */
 	enableCopyLinkToSelection?: boolean;

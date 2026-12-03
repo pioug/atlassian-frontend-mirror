@@ -1,5 +1,21 @@
 # @atlaskit/jql-editor
 
+## 8.14.4
+
+### Patch Changes
+
+- [`dedfa08ec8cfc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dedfa08ec8cfc) -
+  Open the Syntax help link with `target="_blank"` and `rel="noopener noreferrer"` behind
+  `jira_link_fixes_fe_work_items_help`.
+
+## 8.14.3
+
+### Patch Changes
+
+- [`e40ed19927f5f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e40ed19927f5f) -
+  Stop passing the removed compact prop to TeamAvatar
+- Updated dependencies
+
 ## 8.14.2
 
 ### Patch Changes

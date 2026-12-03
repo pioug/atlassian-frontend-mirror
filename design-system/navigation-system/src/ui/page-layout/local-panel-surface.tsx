@@ -39,17 +39,28 @@ const panelSplitterResizingVar = '--p_lclPnlRsz';
 const localPanelSplitterId = Symbol('LocalPanel PanelSplitter');
 
 // Compiled preserves the existing container-relative widths and discrete motion styles.
+// Follow chat with a composited transform, measured from the panel's place before chat opened.
 const followChatEnter = keyframes({
-	from: { marginInlineEnd: 'calc(-1 * var(--n_chatTrack, 0px))' },
-	to: { marginInlineEnd: 0 },
+	from: { transform: 'translateX(0)' },
+	to: { transform: 'translateX(calc(-1 * var(--n_chatTrack, 0px)))' },
 });
-const holdBeforeSnap = keyframes({
-	from: { marginInlineEnd: 'var(--n_chatTrack, 0px)' },
-	to: { marginInlineEnd: 'var(--n_chatTrack, 0px)' },
+const followChatEnterRtl = keyframes({
+	from: { transform: 'translateX(0)' },
+	to: { transform: 'translateX(var(--n_chatTrack, 0px))' },
+});
+// Main's content snaps to its new width at 30%. Keep the panel's layout box in its old place from
+// then on, in the same layout pass as the snap, so the transform never has to jump.
+const holdPlaceAfterSnap = keyframes({
+	from: { marginInlineEnd: 'calc(-1 * var(--n_chatTrack, 0px))' },
+	to: { marginInlineEnd: 'calc(-1 * var(--n_chatTrack, 0px))' },
 });
 const followChatExit = keyframes({
-	from: { marginInlineEnd: 'var(--n_chatExitW, 0px)' },
-	to: { marginInlineEnd: 0 },
+	from: { transform: 'translateX(calc(-1 * var(--n_chatExitW, 0px)))' },
+	to: { transform: 'translateX(0)' },
+});
+const followChatExitRtl = keyframes({
+	from: { transform: 'translateX(var(--n_chatExitW, 0px))' },
+	to: { transform: 'translateX(0)' },
 });
 
 const styles = cssMap({
@@ -84,13 +95,19 @@ const styles = cssMap({
 		zIndex: 1,
 	},
 	followChat: {
-		// Follow inline chat in the same layout pass as the header.
+		// Follow inline chat with the chat panel's own timing.
 		'@media (prefers-reduced-motion: no-preference)': {
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'[data-layout-chat-phase="entering"] &': {
-				// Main's content keeps its old width for the first 30%, so shift back by the track until it snaps.
-				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}, ${holdBeforeSnap} calc(${token('motion.duration.medium')} * 0.3)`,
-				animationComposition: 'replace, add',
+				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}, ${holdPlaceAfterSnap} calc(${token('motion.duration.medium')} * 0.7) linear calc(${token('motion.duration.medium')} * 0.3)`,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			"[dir='rtl'] [data-layout-chat-phase='entering'] &": {
+				animationName: `${followChatEnterRtl}, ${holdPlaceAfterSnap}`,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			"[dir='rtl'] [data-layout-chat-phase='exiting'] &": {
+				animationName: followChatExitRtl,
 			},
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'[data-layout-chat-phase="exiting"] &': {

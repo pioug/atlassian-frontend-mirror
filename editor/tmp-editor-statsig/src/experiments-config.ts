@@ -55,13 +55,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-02-18
-	editor_a11y_7152_profile_card_tab_order: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// new format to avoid collisions with other users when updating the file
 	// Editor Platform experiments
 	// lwoollard experiments
@@ -179,13 +172,6 @@ export const editorExperimentsConfig: {
 	};
 	// Added 2026-06-12
 	prompt_tile_content_type_localizaiton: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-06-11
-	'cwr-reduce-prompt-suggestion-max-chars': {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -420,15 +406,6 @@ export const editorExperimentsConfig: {
 		defaultValue: false,
 	}),
 
-	// Added 2026-02-18
-	editor_a11y_7152_profile_card_tab_order: createBooleanExperiment({
-		productKeys: {
-			confluence: 'editor_a11y_7152_profile_card_tab_order',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-
 	// Added 2026-03-27 — Pre-auth unauthorised inline hover card UX
 	platform_sl_3p_preauth_better_hovercard: createBooleanExperiment({
 		productKeys: {
@@ -490,14 +467,6 @@ export const editorExperimentsConfig: {
 	prompt_tile_content_type_localizaiton: createBooleanExperiment({
 		productKeys: {
 			confluence: 'prompt_tile_content_type_localizaiton',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-06-11
-	'cwr-reduce-prompt-suggestion-max-chars': createBooleanExperiment({
-		productKeys: {
-			confluence: 'cwr-reduce-prompt-suggestion-max-chars',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

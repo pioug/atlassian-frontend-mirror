@@ -4,7 +4,12 @@ export type RovoChatPathway =
 	| 'agents-create'
 	| 'pulse'
 	| 'remix'
-	| 'all-conversations';
+	| 'all-conversations'
+	| 'library'
+	| 'all-spaces'
+	| 'recommended-spaces'
+	| 'ai-inbox'
+	| 'scheduled-details';
 
 export type RovoChatOpenMode = 'sidebar' | 'mini-modal' | 'large-modal';
 
@@ -23,6 +28,7 @@ export interface BaseRovoChatParams {
 	promptLibraryOpen: boolean;
 	rovoJourneyId: string;
 	searchQuery: string;
+	spaceId: string;
 }
 
 export type ValidPrefix = 'rovoChat';
@@ -32,22 +38,8 @@ export type BooleanValidParam = {
 }[ValidParam];
 export type ValidPrefixedParam = `${ValidPrefix}${ValidParam}`;
 
-type RovoParams<T extends RovoChatPathway, P = object> = BaseRovoChatParams & {
-	pathway: T;
-} & P;
+type ParamsByPathway = {
+	[P in RovoChatPathway]: BaseRovoChatParams & { pathway: P };
+};
 
-type ChatParams = RovoParams<'chat'>;
-type AgentBrowseParams = RovoParams<'agents-browse'>;
-type AgentCreateParams = RovoParams<'agents-create'>;
-type PulseParams = RovoParams<'pulse'>;
-type RemixParams = RovoParams<'remix'>;
-type AllConversationsParams = RovoParams<'all-conversations'>;
-
-export type RovoChatParams = Partial<
-	| ChatParams
-	| AgentCreateParams
-	| AgentBrowseParams
-	| PulseParams
-	| RemixParams
-	| AllConversationsParams
->;
+export type RovoChatParams = Partial<ParamsByPathway[RovoChatPathway]>;

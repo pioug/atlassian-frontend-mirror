@@ -31,6 +31,9 @@ Modal-dialog already tracks stack depth, so this is a modal-dialog concern — n
 concern. `DialogScrollLock` itself remains a clean, generic component. **Action:** Wire in
 `@atlaskit/modal-dialog` using existing `stackIndex`.
 
+**Update (D33):** `DialogScrollLock` now counts its locks, so every modal of a stack can hold a
+lock, and the locks can be released in any order. No stack logic is needed for the scroll lock.
+
 #### 3. Width fallback feature detection — Fixed
 
 **Decision:** Changed `CSS.supports('anchor-name', '--a')` to

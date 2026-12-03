@@ -1,5 +1,14 @@
 # @atlaskit/motion
 
+## 10.0.4
+
+### Patch Changes
+
+- [`c7a3b98d55411`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c7a3b98d55411) -
+  Behind `platform-dst-motion-prompt-exit`, start the exit animation of `Motion` in the render that
+  sets `action="exit"`, instead of one render later. `platform-dst-motion-uplift-panel` also turns
+  this on.
+
 ## 10.0.3
 
 ### Patch Changes

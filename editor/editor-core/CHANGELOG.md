@@ -1,5 +1,48 @@
 # @atlaskit/editor-core
 
+## 248.1.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 248.1.2
+
+### Patch Changes
+
+- [`08b77f538101e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/08b77f538101e) -
+  [ux] [EDITOR-10436] scale the fade on dividers with an empty label to match plain Fade dividers
+- Updated dependencies
+
+## 248.1.1
+
+### Patch Changes
+
+- [`2a1fd052b341c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2a1fd052b341c) -
+  Clean up the `platform_editor_reduce_forced_layout_2` experiment, keeping the Test behaviour.
+- Updated dependencies
+
+## 248.1.0
+
+### Minor Changes
+
+- [`419e53bda6f89`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/419e53bda6f89) -
+  initialFocus.viewportTop: scroll the caret's line to a viewport position and hold it while node
+  views settle
+
+### Patch Changes
+
+- Updated dependencies
+
+## 248.0.4
+
+### Patch Changes
+
+- [`b511eb0624d5b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b511eb0624d5b) -
+  [ux] [EDITOR-10436] keep Fade dividers opaque when there is text content so the divider only fades
+  at the outer edges, not the inner edges.
+- Updated dependencies
+
 ## 248.0.3
 
 ### Patch Changes

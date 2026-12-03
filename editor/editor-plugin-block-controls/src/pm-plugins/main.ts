@@ -30,7 +30,6 @@ import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-sc
 import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
 import type { CleanupFn } from '@atlaskit/pragmatic-drag-and-drop/internal-types';
 import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type {
 	ActiveDropTargetNode,
@@ -861,7 +860,6 @@ export const createPlugin = (
 	nativeTabs = false,
 ): SafePlugin<PluginState> => {
 	const { formatMessage } = getIntl();
-	const isAdvancedLayoutEnabled = editorExperiment('advanced_layouts', true, { exposure: true });
 
 	let anchorRectCache: AnchorRectCache | undefined;
 
@@ -1059,9 +1057,7 @@ export const createPlugin = (
 						return;
 					}
 
-					if (isAdvancedLayoutEnabled) {
-						defaultActiveAnchorTracker.reset();
-					}
+					defaultActiveAnchorTracker.reset();
 
 					anchorRectCache?.clear();
 

@@ -1,10 +1,8 @@
-import React, { type MouseEvent } from 'react';
+import React, { type MouseEvent, type ReactNode } from 'react';
 
 import { bind } from 'bind-event-listener';
 
-import { skipA11yAudit } from '@af/accessibility-testing/skip-a11y-audit';
 import HomeIcon from '@atlaskit/icon/core/home';
-import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 import { screen } from '@atlassian/testing-library/screen';
 import { render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -18,72 +16,52 @@ import { FlyoutMenuItem } from '../../flyout-menu-item/flyout-menu-item';
 import { FlyoutMenuItemContent } from '../../flyout-menu-item/flyout-menu-item-content';
 import { FlyoutMenuItemTrigger } from '../../flyout-menu-item/flyout-menu-item-trigger';
 import { LinkMenuItem } from '../../link-menu-item';
-
-// This file exposes one or more accessibility violations. Testing is currently skipped but violations need to
-// be fixed in a timely manner or result in escalation. Once all violations have been fixed, you can remove
-// the next line and associated import. For more information, see go/afm-a11y-tooling:jest
-skipAutoA11yFile();
-
-const NavWrapper = ({
-	children,
-	label = 'main',
-}: {
-	children: React.ReactNode;
-	label?: string;
-}) => (
-	<nav aria-label={label}>
-		<ul>{children}</ul>
-	</nav>
-);
+import { List } from '../../list';
 
 describe('FlyoutMenuItem', () => {
-	beforeEach(() => {
-		skipA11yAudit();
-	});
-
 	describe('accessibility', () => {
 		it('should pass a11y checks when popup is closed', async () => {
-			const { baseElement } = render(
-				<NavWrapper>
-					<FlyoutMenuItem>
-						<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
-						<FlyoutMenuItemContent>
+			const { baseElement } = setupComponent(
+				<FlyoutMenuItem>
+					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
+					<FlyoutMenuItemContent>
+						<List>
 							<ButtonMenuItem>Item 1</ButtonMenuItem>
-						</FlyoutMenuItemContent>
-					</FlyoutMenuItem>
-				</NavWrapper>,
+						</List>
+					</FlyoutMenuItemContent>
+				</FlyoutMenuItem>,
 			);
 
 			await expect(baseElement).toBeAccessible();
 		});
 
 		it('should pass a11y checks when popup is open', async () => {
-			const { baseElement } = render(
-				<NavWrapper>
-					<FlyoutMenuItem isDefaultOpen>
-						<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
-						<FlyoutMenuItemContent>
-							<FlyoutHeader title="Title" closeButtonLabel="Close flyout menu" />
-							<FlyoutBody>
-								<NavWrapper label="secondary">
-									<ButtonMenuItem>Item 1</ButtonMenuItem>
-								</NavWrapper>
-							</FlyoutBody>
-							<FlyoutFooter />
-						</FlyoutMenuItemContent>
-					</FlyoutMenuItem>
-				</NavWrapper>,
+			const { baseElement } = setupComponent(
+				<FlyoutMenuItem isDefaultOpen>
+					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
+					<FlyoutMenuItemContent>
+						<FlyoutHeader title="Title" closeButtonLabel="Close flyout menu" />
+						<FlyoutBody>
+							<NavWrapper label="secondary">
+								<ButtonMenuItem>Item 1</ButtonMenuItem>
+							</NavWrapper>
+						</FlyoutBody>
+						<FlyoutFooter />
+					</FlyoutMenuItemContent>
+				</FlyoutMenuItem>,
 			);
 
 			await expect(baseElement).toBeAccessible();
 		});
 
 		it('should have the correct aria attributes for the trigger', async () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -99,11 +77,13 @@ describe('FlyoutMenuItem', () => {
 		});
 
 		it('should have role set to dialog for the flyout menu container', async () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -115,13 +95,15 @@ describe('FlyoutMenuItem', () => {
 		});
 
 		it('should have aria-labelledby set to the title id for the flyout menu container', async () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent containerTestId="container-test">
 						<FlyoutHeader title="Title" closeButtonLabel="Close flyout menu" />
 						<FlyoutBody>
-							<ButtonMenuItem>Item 1</ButtonMenuItem>
+							<List>
+								<ButtonMenuItem>Item 1</ButtonMenuItem>
+							</List>
 						</FlyoutBody>
 						<FlyoutFooter />
 					</FlyoutMenuItemContent>
@@ -143,13 +125,15 @@ describe('FlyoutMenuItem', () => {
 		});
 
 		it('should set aria-labelledby on the outer Popup dialog', async () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent containerTestId="dialog">
 						<FlyoutHeader title="Title" closeButtonLabel="Close flyout menu" />
 						<FlyoutBody>
-							<ButtonMenuItem>Item 1</ButtonMenuItem>
+							<List>
+								<ButtonMenuItem>Item 1</ButtonMenuItem>
+							</List>
 						</FlyoutBody>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
@@ -172,11 +156,13 @@ describe('FlyoutMenuItem', () => {
 		});
 
 		it('dismisses dialog on escape and returns focus to the trigger', async () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -199,11 +185,13 @@ describe('FlyoutMenuItem', () => {
 	});
 
 	it('should only render the trigger by default', () => {
-		render(
+		setupComponent(
 			<FlyoutMenuItem>
 				<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 				<FlyoutMenuItemContent>
-					<ButtonMenuItem>Item 1</ButtonMenuItem>
+					<List>
+						<ButtonMenuItem>Item 1</ButtonMenuItem>
+					</List>
 				</FlyoutMenuItemContent>
 			</FlyoutMenuItem>,
 		);
@@ -213,11 +201,13 @@ describe('FlyoutMenuItem', () => {
 	});
 
 	it('should render the trigger and popup content when defaultOpen is true', () => {
-		render(
+		setupComponent(
 			<FlyoutMenuItem isDefaultOpen>
 				<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 				<FlyoutMenuItemContent>
-					<ButtonMenuItem>Item 1</ButtonMenuItem>
+					<List>
+						<ButtonMenuItem>Item 1</ButtonMenuItem>
+					</List>
 				</FlyoutMenuItemContent>
 			</FlyoutMenuItem>,
 		);
@@ -227,11 +217,13 @@ describe('FlyoutMenuItem', () => {
 	});
 
 	it('should render the popup when the trigger is clicked', async () => {
-		render(
+		setupComponent(
 			<FlyoutMenuItem>
 				<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 				<FlyoutMenuItemContent>
-					<ButtonMenuItem>Item 1</ButtonMenuItem>
+					<List>
+						<ButtonMenuItem>Item 1</ButtonMenuItem>
+					</List>
 				</FlyoutMenuItemContent>
 			</FlyoutMenuItem>,
 		);
@@ -242,11 +234,13 @@ describe('FlyoutMenuItem', () => {
 	});
 
 	it('should close the popup when the trigger is clicked and the popup is open', async () => {
-		render(
+		setupComponent(
 			<FlyoutMenuItem isDefaultOpen>
 				<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 				<FlyoutMenuItemContent>
-					<ButtonMenuItem>Item 1</ButtonMenuItem>
+					<List>
+						<ButtonMenuItem>Item 1</ButtonMenuItem>
+					</List>
 				</FlyoutMenuItemContent>
 			</FlyoutMenuItem>,
 		);
@@ -260,11 +254,13 @@ describe('FlyoutMenuItem', () => {
 
 	describe('flyout content should close when clicking outside of popup', () => {
 		test('no event stopping', async () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -288,11 +284,13 @@ describe('FlyoutMenuItem', () => {
 				options: { capture: false },
 			});
 
-			render(
+			setupComponent(
 				<FlyoutMenuItem isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -318,11 +316,13 @@ describe('FlyoutMenuItem', () => {
 				// capture phase listener
 				options: { capture: true, once: true },
 			});
-			render(
+			setupComponent(
 				<FlyoutMenuItem isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -351,15 +351,19 @@ describe('FlyoutMenuItem', () => {
 
 		test('react bubble event listener stops event', async () => {
 			const onClick = jest.fn((event: MouseEvent) => event.stopPropagation());
-			render(
+			setupComponent(
 				<>
-					<button type="button" data-testid="my-button" onClick={onClick}>
-						Hi there
-					</button>
+					<div role="listitem">
+						<button type="button" data-testid="my-button" onClick={onClick}>
+							Hi there
+						</button>
+					</div>
 					<FlyoutMenuItem isDefaultOpen>
 						<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 						<FlyoutMenuItemContent>
-							<ButtonMenuItem>Item 1</ButtonMenuItem>
+							<List>
+								<ButtonMenuItem>Item 1</ButtonMenuItem>
+							</List>
 						</FlyoutMenuItemContent>
 					</FlyoutMenuItem>
 				</>,
@@ -375,15 +379,19 @@ describe('FlyoutMenuItem', () => {
 
 		test('react capture event listener stops event', async () => {
 			const onClick = jest.fn((event: MouseEvent) => event.stopPropagation());
-			render(
+			setupComponent(
 				<>
-					<button type="button" data-testid="my-button" onClickCapture={onClick}>
-						Hi there
-					</button>
+					<div role="listitem">
+						<button type="button" data-testid="my-button" onClickCapture={onClick}>
+							Hi there
+						</button>
+					</div>
 					<FlyoutMenuItem isDefaultOpen>
 						<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 						<FlyoutMenuItemContent>
-							<ButtonMenuItem>Item 1</ButtonMenuItem>
+							<List>
+								<ButtonMenuItem>Item 1</ButtonMenuItem>
+							</List>
 						</FlyoutMenuItemContent>
 					</FlyoutMenuItem>
 				</>,
@@ -399,11 +407,13 @@ describe('FlyoutMenuItem', () => {
 	});
 
 	it('should close the popup when the escape key is pressed', async () => {
-		render(
+		setupComponent(
 			<FlyoutMenuItem isDefaultOpen>
 				<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 				<FlyoutMenuItemContent>
-					<ButtonMenuItem>Item 1</ButtonMenuItem>
+					<List>
+						<ButtonMenuItem>Item 1</ButtonMenuItem>
+					</List>
 				</FlyoutMenuItemContent>
 			</FlyoutMenuItem>,
 		);
@@ -419,11 +429,13 @@ describe('FlyoutMenuItem', () => {
 		it('should not call onOpenChange on initial render', () => {
 			const onOpenChange = jest.fn();
 
-			render(
+			setupComponent(
 				<FlyoutMenuItem onOpenChange={onOpenChange}>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -434,11 +446,13 @@ describe('FlyoutMenuItem', () => {
 		it('should call onOpenChange when the trigger is clicked and the popup is open', async () => {
 			const onOpenChange = jest.fn();
 
-			render(
+			setupComponent(
 				<FlyoutMenuItem onOpenChange={onOpenChange} isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -451,11 +465,13 @@ describe('FlyoutMenuItem', () => {
 		it('should call onOpenChange when the popup is open and the escape key is pressed', async () => {
 			const onOpenChange = jest.fn();
 
-			render(
+			setupComponent(
 				<FlyoutMenuItem onOpenChange={onOpenChange} isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -468,11 +484,13 @@ describe('FlyoutMenuItem', () => {
 		it('should call onOpenChange when the popup is open and a click occurs outside of the popup', async () => {
 			const onOpenChange = jest.fn();
 
-			render(
+			setupComponent(
 				<FlyoutMenuItem onOpenChange={onOpenChange} isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -484,11 +502,13 @@ describe('FlyoutMenuItem', () => {
 	});
 
 	it('should set the correct attributes when an id is provided', () => {
-		render(
+		setupComponent(
 			<FlyoutMenuItem id="my-id" isDefaultOpen>
 				<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 				<FlyoutMenuItemContent containerTestId="container">
-					<ButtonMenuItem>Item 1</ButtonMenuItem>
+					<List>
+						<ButtonMenuItem>Item 1</ButtonMenuItem>
+					</List>
 				</FlyoutMenuItemContent>
 			</FlyoutMenuItem>,
 		);
@@ -502,22 +522,22 @@ describe('FlyoutMenuItem', () => {
 
 	describe('trigger', () => {
 		it('should be accessible', async () => {
-			render(
-				<NavWrapper>
-					<FlyoutMenuItem>
-						<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
-						<FlyoutMenuItemContent>
+			setupComponent(
+				<FlyoutMenuItem>
+					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
+					<FlyoutMenuItemContent>
+						<List>
 							<ButtonMenuItem>Item 1</ButtonMenuItem>
-						</FlyoutMenuItemContent>
-					</FlyoutMenuItem>
-				</NavWrapper>,
+						</List>
+					</FlyoutMenuItemContent>
+				</FlyoutMenuItem>,
 			);
 
 			await expect(screen.getByRole('button', { name: 'Trigger' })).toBeAccessible();
 		});
 
 		it('should render the elemBefore when provided', () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem>
 					<FlyoutMenuItemTrigger
 						elemBefore={
@@ -531,7 +551,9 @@ describe('FlyoutMenuItem', () => {
 						Trigger
 					</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -542,11 +564,13 @@ describe('FlyoutMenuItem', () => {
 		it('should call onClick when the trigger is clicked', async () => {
 			const onClick = jest.fn();
 
-			render(
+			setupComponent(
 				<FlyoutMenuItem>
 					<FlyoutMenuItemTrigger onClick={onClick}>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -557,11 +581,13 @@ describe('FlyoutMenuItem', () => {
 		});
 
 		it('should have the correct aria attributes when the popup is open', async () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -575,11 +601,13 @@ describe('FlyoutMenuItem', () => {
 
 	describe('popup content', () => {
 		it('should close the popup when a menu item button inside the popup is clicked', async () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -592,11 +620,13 @@ describe('FlyoutMenuItem', () => {
 		});
 
 		it('should close the popup when a menu item link inside the popup is clicked', async () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<LinkMenuItem href="#">Item 1</LinkMenuItem>
+						<List>
+							<LinkMenuItem href="#">Item 1</LinkMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -611,11 +641,13 @@ describe('FlyoutMenuItem', () => {
 
 	describe('isOpen', () => {
 		it('should render the content when isOpen is true', () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem isOpen={true}>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -624,11 +656,13 @@ describe('FlyoutMenuItem', () => {
 		});
 
 		it('should not render the content when isOpen is false', () => {
-			render(
+			setupComponent(
 				<FlyoutMenuItem isOpen={false} isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -637,11 +671,13 @@ describe('FlyoutMenuItem', () => {
 		});
 
 		it('should remove the content from the document when isOpen is updated to false after the initial render', async () => {
-			const { rerender } = render(
+			const { rerender } = setupComponent(
 				<FlyoutMenuItem isDefaultOpen>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -653,7 +689,9 @@ describe('FlyoutMenuItem', () => {
 				<FlyoutMenuItem isDefaultOpen isOpen={false}>
 					<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 					<FlyoutMenuItemContent>
-						<ButtonMenuItem>Item 1</ButtonMenuItem>
+						<List>
+							<ButtonMenuItem>Item 1</ButtonMenuItem>
+						</List>
 					</FlyoutMenuItemContent>
 				</FlyoutMenuItem>,
 			);
@@ -669,15 +707,17 @@ describe('FlyoutMenuItem', () => {
 			it('should use the provided maxHeight value when maxHeight prop is provided', () => {
 				const customMaxHeight = 500;
 
-				render(
+				setupComponent(
 					<FlyoutMenuItem isDefaultOpen>
 						<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 						<FlyoutMenuItemContent maxHeight={customMaxHeight} containerTestId="content">
 							<FlyoutHeader title="Title" closeButtonLabel="Close" />
 							<FlyoutBody>
-								<ButtonMenuItem>Item 1</ButtonMenuItem>
-								<ButtonMenuItem>Item 2</ButtonMenuItem>
-								<ButtonMenuItem>Item 3</ButtonMenuItem>
+								<List>
+									<ButtonMenuItem>Item 1</ButtonMenuItem>
+									<ButtonMenuItem>Item 2</ButtonMenuItem>
+									<ButtonMenuItem>Item 3</ButtonMenuItem>
+								</List>
 							</FlyoutBody>
 						</FlyoutMenuItemContent>
 					</FlyoutMenuItem>,
@@ -694,15 +734,17 @@ describe('FlyoutMenuItem', () => {
 			it('should use the default maxHeight value (760px) when maxHeight prop is not provided', () => {
 				const defaultMaxHeight = 760;
 
-				render(
+				setupComponent(
 					<FlyoutMenuItem isDefaultOpen>
 						<FlyoutMenuItemTrigger>Trigger</FlyoutMenuItemTrigger>
 						<FlyoutMenuItemContent containerTestId="content">
 							<FlyoutHeader title="Title" closeButtonLabel="Close" />
 							<FlyoutBody>
-								<ButtonMenuItem>Item 1</ButtonMenuItem>
-								<ButtonMenuItem>Item 2</ButtonMenuItem>
-								<ButtonMenuItem>Item 3</ButtonMenuItem>
+								<List>
+									<ButtonMenuItem>Item 1</ButtonMenuItem>
+									<ButtonMenuItem>Item 2</ButtonMenuItem>
+									<ButtonMenuItem>Item 3</ButtonMenuItem>
+								</List>
 							</FlyoutBody>
 						</FlyoutMenuItemContent>
 					</FlyoutMenuItem>,
@@ -717,3 +759,15 @@ describe('FlyoutMenuItem', () => {
 		});
 	});
 });
+
+function NavWrapper({ children, label = 'main' }: { children: React.ReactNode; label?: string }) {
+	return (
+		<nav aria-label={label}>
+			<div role="list">{children}</div>
+		</nav>
+	);
+}
+
+function setupComponent(content: ReactNode) {
+	return render(<NavWrapper>{content}</NavWrapper>);
+}

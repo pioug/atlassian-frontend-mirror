@@ -19,7 +19,6 @@ import '../../src/view/EmbedCard/components/rovo-actions-footer';
 
 const REMIX_KILL_SWITCH = 'platform_sl_3p_auth_visualize_killswitch';
 const REMIX_EXPERIMENT = 'platform_sl_3p_auth_visualize_exp';
-const SUMMARIZE_ICON_CONSISTENCY = 'platform_sl_rovo_summarize_icon_consistency';
 
 const googleSheetUrl = 'https://docs.google.com/spreadsheets/d/vr-google-sheets-visualize/edit';
 
@@ -78,11 +77,7 @@ const createRemixExample = (
 	const Example = (): JSX.Element => {
 		const revision = useVrExperimentGateConfig({
 			experiments: [{ key: REMIX_EXPERIMENT, value: { isEnabled: isRemixEnabled } }],
-			gates: [
-				{ key: REMIX_KILL_SWITCH, value: isRemixEnabled },
-				// Summarize uses the same icon across inline, block and embed.
-				{ key: SUMMARIZE_ICON_CONSISTENCY, value: true },
-			],
+			gates: [{ key: REMIX_KILL_SWITCH, value: isRemixEnabled }],
 		});
 
 		if (!revision) {

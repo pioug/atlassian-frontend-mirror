@@ -289,6 +289,7 @@ const QuickInsertMenuRoot = ({
 				<MenuGroup>
 					{surface === 'typeahead' ? (
 						<TypeAheadQuickInsertMenu
+							dispatchAnalyticsEvent={fireAnalyticsEvent}
 							Item={RegisteredQuickInsertMenuItem}
 							isPreviewOpen={isPreviewOpen}
 							hasScrollPadding
@@ -310,6 +311,7 @@ const QuickInsertMenuRoot = ({
 						/>
 					) : (
 						<ToolbarQuickInsertMenu
+							dispatchAnalyticsEvent={fireAnalyticsEvent}
 							Item={RegisteredQuickInsertMenuItem}
 							isPreviewOpen={isPreviewOpen}
 							emptyStateHandler={emptyStateHandler}

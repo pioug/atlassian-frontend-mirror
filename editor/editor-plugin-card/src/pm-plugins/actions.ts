@@ -5,7 +5,6 @@ import type { DatasourceAdfView } from '@atlaskit/linking-common/types';
 import type { SmartLinkEvents } from '@atlaskit/smart-card/smart-link-events';
 
 import type {
-	CardInfo,
 	CardPluginAction,
 	PastedInlineLink,
 	Request,
@@ -32,31 +31,6 @@ export const queueCards =
 		cardAction(tr, {
 			type: 'QUEUE',
 			requests: requests,
-		});
-
-export const registerCard =
-	(info: CardInfo) =>
-	(tr: Transaction): Transaction =>
-		cardAction(tr, {
-			type: 'REGISTER',
-			info,
-		});
-
-export const removeCard =
-	(info: Partial<CardInfo>) =>
-	(tr: Transaction): Transaction =>
-		cardAction(tr, {
-			type: 'REMOVE_CARD',
-			info,
-		});
-
-export const registerRemoveOverlay =
-	(callback: () => void, info?: CardInfo) =>
-	(tr: Transaction): Transaction =>
-		cardAction(tr, {
-			type: 'REGISTER_REMOVE_OVERLAY_ON_INSERTED_LINK',
-			callback,
-			info,
 		});
 
 export const registerSmartCardEvents =
@@ -131,9 +105,6 @@ export const showDatasourceModal =
 
 export const hideDatasourceModal = (tr: Transaction): Transaction =>
 	cardAction(tr, { type: 'HIDE_DATASOURCE_MODAL' });
-
-export const clearOverlayCandidate = (tr: Transaction): Transaction =>
-	cardAction(tr, { type: 'CLEAR_OVERLAY_CANDIDATE' });
 
 export const setDatasourceStash = (
 	tr: Transaction,

@@ -1,0 +1,18 @@
+---
+order: 1
+props:
+  packageName: '@atlaskit/dropdown-menu/dropdown-menu'
+  exports:
+    - DropdownMenu
+---
+
+## Props
+
+<TSMorphProps
+	exportName="DropdownMenu"
+	packageName="@atlaskit/dropdown-menu/dropdown-menu"
+	filter={(prop) =>
+		prop.name !== 'spacing' &&
+		(prop.name === 'ref' || !(prop.isInternal ?? prop.description?.includes('@internal')))
+	}
+/>

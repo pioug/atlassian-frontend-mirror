@@ -29,6 +29,7 @@ export type InsightsEventPayload =
 			};
 	  }
 	| {
+			// https://data-portal.internal.atlassian.com/analytics/registry/110750
 			actionSubject: 'rovoAgent';
 			action: 'insightsValueTypeFilterChanged';
 			attributes: {
@@ -40,6 +41,7 @@ export type InsightsEventPayload =
 			};
 	  }
 	| {
+			// https://data-portal.internal.atlassian.com/analytics/registry/110751
 			actionSubject: 'rovoAgent';
 			action: 'insightsTrackingTabChanged';
 			attributes: {

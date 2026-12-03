@@ -3,7 +3,7 @@ import React from 'react';
 import type { RegisterBlockMenuComponent } from '../../blockMenuPluginType';
 import { BlockMenuComponents } from './BlockMenuComponents';
 import type { BlockMenuRenderingContext } from './types';
-import { getChildrenMapKey, willComponentRender } from './utils';
+import { getChildrenMapKey } from './utils';
 
 type BlockMenuComponentProps = BlockMenuRenderingContext & {
 	registeredComponent: RegisterBlockMenuComponent;
@@ -16,11 +16,7 @@ export const BlockMenuComponent = ({
 	registeredComponent,
 	childrenMap,
 	fallbacks,
-}: BlockMenuComponentProps): React.JSX.Element | null => {
-	if (!willComponentRender(registeredComponent, childrenMap)) {
-		return null;
-	}
-
+}: BlockMenuComponentProps): React.JSX.Element => {
 	if (registeredComponent.type === 'block-menu-item') {
 		const ItemComponent = registeredComponent.component || fallbacks['block-menu-item'];
 		return <ItemComponent key={registeredComponent.key} />;

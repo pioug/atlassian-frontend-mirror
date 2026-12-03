@@ -1,5 +1,28 @@
 # @atlaskit/editor-plugin-floating-toolbar
 
+## 38.1.0
+
+### Minor Changes
+
+- [`15a50d90e18cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15a50d90e18cf) -
+  [ux] Use the new ADS dropdown menu instead of custom menu implementations. Keep focus in the
+  editor after closing a floating toolbar menu with the mouse, and show block menu dividers only
+  between sections. Changes are behind `platform-dst-new-menu`.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.3
+
+### Patch Changes
+
+- [`dab1c369766c9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dab1c369766c9) -
+  Use React.lazy with explicit loading and error boundaries when
+  platform_editor_loosely_lazy_migration is enabled. Keep existing loaders when the experiment is
+  disabled. Report lazy-render errors through the Editor analytics API.
+- Updated dependencies
+
 ## 38.0.2
 
 ### Patch Changes

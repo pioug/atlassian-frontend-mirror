@@ -31,7 +31,8 @@ export type AbortReasonType =
 	| 'unload'
 	| 'transition'
 	| 'timeout'
-	| 'excluded_by_sampling';
+	| 'excluded_by_sampling'
+	| 'unauthorized';
 
 export interface ReactProfilerTiming {
 	type: 'mount' | 'update' | 'nested-update';
@@ -193,7 +194,8 @@ export type LifecycleObservationType =
 	| 'new_interaction_started'
 	| 'transition_started'
 	| 'timeout_expired'
-	| 'page_unloaded';
+	| 'page_unloaded'
+	| 'request_unauthorized';
 
 export type LifecycleObservation = {
 	type: LifecycleObservationType;

@@ -3,14 +3,14 @@
  *
  * Extract component prop types from UIKit 2 components - BoxProps
  *
- * @codegen <<SignedSource::0b83e3dfd8f6213c32d09c41442f7ef4>>
+ * @codegen <<SignedSource::ac77df94dfbd0f8e70f0e7c531bf31b3>>
  * @codegenCommand afm workspace @atlaskit/forge-react-types codegen
- * @codegenDependency ../../../../forge-ui/src/components/UIKit/box/index.tsx <<SignedSource::b6072c09d294edb68256db1d5ab5c0cb>>
+ * @codegenDependency ../../../../forge-ui/src/components/UIKit/box/index.tsx <<SignedSource::14e48487abda0a3f3400e97f726a7c8f>>
  */
 /* eslint @repo/internal/codegen/signed-source-integrity: "warn" */
 /* eslint-disable @atlaskit/design-system/ensure-design-token-usage/preview */
 import React from "react";
-import { type ColorValue, type Space, type MediaQuery, type XcssColorProp, type BorderRadius, tokensMap } from "./tokens.codegen";
+import { type ColorValue, type Space, type ThemeHexColor, type MediaQuery, type XcssColorProp, type BorderRadius, tokensMap } from "./tokens.codegen";
 import { type SerializedStyles, type CSSObject } from "@emotion/serialize";
 import type * as CSS from "csstype";
 
@@ -18,11 +18,11 @@ type CSSProperties = CSS.PropertiesFallback<number | string>;
 type TokensMap = typeof tokensMap;
 type TokensMapPropKey = keyof TokensMap;
 type TokenizedProps = {
-    [K in TokensMapPropKey]?: K extends XcssColorProp ? ColorValue : keyof TokensMap[K];
+    [K in TokensMapPropKey]?: K extends XcssColorProp ? string | ThemeHexColor : keyof TokensMap[K];
 };
 type RawCSSValue = string & Record<string, never>;
 type RelaxedTokenizedProps = {
-    [K in TokensMapPropKey]?: K extends XcssColorProp ? ColorValue | RawCSSValue : keyof TokensMap[K] | RawCSSValue;
+    [K in TokensMapPropKey]?: K extends XcssColorProp ? string | ThemeHexColor : keyof TokensMap[K] | RawCSSValue;
 };
 type AllMedia = MediaQuery | '@media screen and (forced-colors: active), screen and (-ms-high-contrast: active)' | '@media (prefers-color-scheme: dark)' | '@media (prefers-color-scheme: light)' | '@media (prefers-reduced-motion: reduce)';
 type StandardCSSProps = Omit<CSSProperties, TokensMapPropKey>;
@@ -219,12 +219,14 @@ type XCSSValidatorArg = {
 };
 type XCSSProp = ReturnType<XCSSPropsValidator<XCSSValidatorArg>>;
 
+type CustomSize = string & {};
+
 export type BoxProps = {
 	/**
 	 * A color token, or a light and dark hex pair.
 	 *
-	 * Any text, background, or border color token is accepted, including on a property from
-	 * another category. See [Design tokens](https://atlassian.design/components/tokens/all-tokens).
+	 * Any color token is accepted. See [Design tokens](https://atlassian.design/components/tokens/all-tokens)
+	 * for a list of available colors.
 	 *
 	 * A hex pair follows the product color mode:
 	 * `{ light: '#FFCBD1', dark: '#8B0000' }`.
@@ -240,53 +242,60 @@ export type BoxProps = {
 	children?: React.ReactNode;
 
 	/**
-	 * A shorthand for `paddingBlock` and `paddingInline` together.
+	 * A space token, or a CSS length such as `16px`.
 	 *
-	 * @type [Space tokens](https://atlassian.design/components/tokens/all-tokens#space)
+	 * A length is used as entered.
+	 * Shorthand for `paddingBlock` and `paddingInline` together.
 	 */
-	padding?: Space;
+	padding?: Space | CustomSize;
 
 	/**
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 * The logical block start and end padding of an element.
-	 *
-	 * @type [Space tokens](https://atlassian.design/components/tokens/all-tokens#space)
 	 */
-	paddingBlock?: Space;
+	paddingBlock?: Space | CustomSize;
 
 	/**
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 * The logical block end padding of an element.
-	 *
-	 * @type [Space tokens](https://atlassian.design/components/tokens/all-tokens#space)
 	 */
-	paddingBlockEnd?: Space;
+	paddingBlockEnd?: Space | CustomSize;
 
 	/**
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 * The logical block start padding of an element.
-	 *
-	 * @type [Space tokens](https://atlassian.design/components/tokens/all-tokens#space)
 	 */
-	paddingBlockStart?: Space;
+	paddingBlockStart?: Space | CustomSize;
 
 	/**
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 * The logical inline start and end padding of an element.
-	 *
-	 * @type [Space tokens](https://atlassian.design/components/tokens/all-tokens#space)
 	 */
-	paddingInline?: Space;
+	paddingInline?: Space | CustomSize;
 
 	/**
+	 * A space token, or a CSS length such as `16px`.
+	 *
+	 * A length is used as entered.
 	 * The logical inline end padding of an element.
-	 *
-	 * @type [Space tokens](https://atlassian.design/components/tokens/all-tokens#space)
 	 */
-	paddingInlineEnd?: Space;
+	paddingInlineEnd?: Space | CustomSize;
 
 	/**
-	 * The logical inline start padding of an element.
+	 * A space token, or a CSS length such as `16px`.
 	 *
-	 * @type [Space tokens](https://atlassian.design/components/tokens/all-tokens#space)
+	 * A length is used as entered.
+	 * The logical inline start padding of an element.
 	 */
-	paddingInlineStart?: Space;
+	paddingInlineStart?: Space | CustomSize;
 
 	/**
 	 * Accessible role.

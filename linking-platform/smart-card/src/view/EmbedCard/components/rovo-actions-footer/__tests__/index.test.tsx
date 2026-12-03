@@ -2,7 +2,6 @@ import React from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -201,15 +200,6 @@ describe('EmbedRovoActionsFooter', () => {
 		expect(screen.queryByRole('button', { name: 'Key highlights' })).not.toBeInTheDocument();
 	});
 
-	it('uses the branded AI icon for the primary action', () => {
-		setup([RovoChatPromptKey.SUMMARIZE_LINK, RovoChatPromptKey.KEY_HIGHLIGHTS]);
-
-		const summarizeButton = screen.getByRole('button', { name: 'Summarize' });
-
-		expect(within(summarizeButton).getByTestId('ai-edit-icon')).toBeInTheDocument();
-		expect(screen.getAllByTestId('ai-edit-icon')).toHaveLength(1);
-	});
-
 	it('keeps the Remix icon when Remix is rendered with prompt actions', () => {
 		setup([RovoChatPromptKey.SUMMARIZE_DOCUMENT], { remixActionData });
 
@@ -219,26 +209,13 @@ describe('EmbedRovoActionsFooter', () => {
 		expect(within(remixButton).queryByTestId('ai-edit-icon')).not.toBeInTheDocument();
 	});
 
-	describe('with platform_sl_rovo_summarize_icon_consistency', () => {
-		it('keeps the primary action prompt icon when the gate is on', () => {
-			passGate('platform_sl_rovo_summarize_icon_consistency');
-			setup([RovoChatPromptKey.SUMMARIZE_DOCUMENT, RovoChatPromptKey.KEY_HIGHLIGHTS]);
+	it('keeps the primary action prompt icon instead of the branded AI icon', () => {
+		setup([RovoChatPromptKey.SUMMARIZE_DOCUMENT, RovoChatPromptKey.KEY_HIGHLIGHTS]);
 
-			const summarizeButton = screen.getByRole('button', { name: 'Summarize' });
+		const summarizeButton = screen.getByRole('button', { name: 'Summarize' });
 
-			expect(within(summarizeButton).getByTestId('summary-icon')).toBeInTheDocument();
-			expect(screen.queryByTestId('ai-edit-icon')).not.toBeInTheDocument();
-		});
-
-		it('uses the branded AI icon for the primary action when the gate is off', () => {
-			failGate('platform_sl_rovo_summarize_icon_consistency');
-			setup([RovoChatPromptKey.SUMMARIZE_DOCUMENT, RovoChatPromptKey.KEY_HIGHLIGHTS]);
-
-			const summarizeButton = screen.getByRole('button', { name: 'Summarize' });
-
-			expect(within(summarizeButton).getByTestId('ai-edit-icon')).toBeInTheDocument();
-			expect(within(summarizeButton).queryByTestId('summary-icon')).not.toBeInTheDocument();
-		});
+		expect(within(summarizeButton).getByTestId('summary-icon')).toBeInTheDocument();
+		expect(screen.queryByTestId('ai-edit-icon')).not.toBeInTheDocument();
 	});
 
 	it('keeps the Remix icon in the icon-only view', async () => {

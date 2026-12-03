@@ -1,0 +1,128 @@
+---
+title: Dropdown item
+description: A dropdown item is an action or link presented as a selectable item in a list.
+order: 0
+---
+
+import KeyboardShortcuts from '../../../examples/constellation/beta/keyboard-shortcuts';
+import DangerAppearance from '../../../examples/constellation/beta/danger-appearance';
+import SelectedItems from '../../../examples/constellation/beta/selected-items';
+import ElemBeforeIcon from '../../../examples/constellation/beta/elem-before-icon';
+import ElemAfterLozenge from '../../../examples/constellation/beta/elem-after-lozenge';
+
+import DropdownItemDescription from '../../../examples/constellation/dropdown-item-description';
+import DropdownItemMultiline from '../../../examples/constellation/dropdown-item-multiline';
+import DropdownItemDescriptionMultiline from '../../../examples/constellation/dropdown-item-description-multiline';
+import DropdownItemDisabled from '../../../examples/constellation/dropdown-item-disabled';
+import ElemBeforeAvatar from '../../../examples/constellation/dropdown-item-elem-before';
+
+## Description
+
+Use `description` to add supplementary text under the main action.
+
+<Example
+	Component={DropdownItemDescription}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Multiline
+
+Use `shouldTitleWrap` to let the dropdown item's visible label wrap over multiple lines. The default
+is `true`. We recommend content wrapping over truncation, because truncation isn't usable or
+accessible. Dropdown menus have a maximum width of 800px, with longer text wrapping to fit the
+available width by default.
+
+<Example
+	Component={DropdownItemMultiline}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+Use `shouldDescriptionWrap` to let the description wrap over multiple lines. Defaults to `true`. We
+recommend content wrapping over truncation, because truncation isn't usable or accessible.
+
+<Example
+	Component={DropdownItemDescriptionMultiline}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Keyboard shortcuts
+
+Use `shortcut` to display a keyboard shortcut. Supply keys in order, matching the user’s operating
+system. Your application must handle the key combination.
+
+<Example
+	Component={KeyboardShortcuts}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## States
+
+### Disabled
+
+Use `isDisabled` to make the element appear disabled. This will remove interactivity and hide it
+from people who use assistive technology, so use this state with caution.
+
+Disabled links are not supported in the updated menu. Do not combine `href` with `isDisabled`.
+
+<Example
+	Component={DropdownItemDisabled}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Danger appearance
+
+Use `appearance="danger"` for destructive actions. A danger item cannot also be selected. Danger
+appearance is not available for checkbox or radio items.
+
+<Example
+	Component={DangerAppearance}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Selected items
+
+Use `isSelected` to show a checkmark on the right. Additional trailing content appears before the
+checkmark.
+
+<Example
+	Component={SelectedItems}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## With elements
+
+### Element before
+
+Use `elemBefore` to show an [icon](/components/icon) before the dropdown item text. Choose an icon
+that matches the action.
+
+<Example
+	Component={ElemBeforeIcon}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+Use an [avatar](/components/avatar) when the item represents a person.
+
+<Example
+	Component={ElemBeforeAvatar}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+### Element after
+
+Use `elemAfter` to show an element after the dropdown item text.
+
+<Example
+	Component={ElemAfterLozenge}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>

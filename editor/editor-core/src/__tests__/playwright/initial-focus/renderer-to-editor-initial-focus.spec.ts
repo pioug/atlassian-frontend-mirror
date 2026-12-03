@@ -173,8 +173,20 @@ const openEditorAt = async (page: Page, prefix: string, params: Record<string, s
 
 test.describe('renderer to editor with initialFocus', () => {
 	for (const prefix of ['Paragraph 8:', 'Work item view', 'Second item in a list']) {
-		test(`opens at the clicked character and keeps it on screen: "${prefix}"`, async ({ page }) => {
+		test(`opens at the clicked character and keeps its line in place: "${prefix}"`, async ({
+			page,
+		}) => {
 			const { target, after } = await openEditorAt(page, prefix);
+
+			expect(after.textBefore).toBe(target.textBefore);
+			const drift = after.lineTops.map((top) => Math.abs(top - target.lineTop));
+			expect(Math.max(...drift)).toBeLessThanOrEqual(2);
+		});
+
+		test(`without a line to align, opens at the clicked character and keeps it on screen: "${prefix}"`, async ({
+			page,
+		}) => {
+			const { target, after } = await openEditorAt(page, prefix, { alignLine: 'off' });
 
 			expect(after.textBefore).toBe(target.textBefore);
 			expect(after.caretOnScreen).toBe(true);

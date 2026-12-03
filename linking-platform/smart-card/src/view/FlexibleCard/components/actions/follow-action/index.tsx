@@ -2,8 +2,6 @@ import React, { lazy, type ComponentType } from 'react';
 
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
-
 import { ActionName } from '../../../../../constants';
 import { messages } from '../../../../../messages';
 import { useFlexibleUiContext } from '../../../../../state/flexible-ui-context/useFlexibleUiContext';
@@ -55,12 +53,8 @@ const FollowAction = (props: FollowActionProps): React.JSX.Element | null => {
 	const label = isStackItem ? stackMessage : message;
 
 	const projectTooltipMessage = value
-		? FeatureGates.getExperimentValue('project-terminology-refresh', 'isEnabled', false)
-			? messages.follow_project_descriptionGalaxia
-			: messages.follow_project_description
-		: FeatureGates.getExperimentValue('project-terminology-refresh', 'isEnabled', false)
-			? messages.unfollow_project_descriptionGalaxia
-			: messages.unfollow_project_description;
+		? messages.follow_project_descriptionGalaxia
+		: messages.unfollow_project_descriptionGalaxia;
 	const goalTooltipMessage = value
 		? messages.follow_goal_description
 		: messages.unfollow_goal_description;

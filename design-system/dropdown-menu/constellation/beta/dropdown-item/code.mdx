@@ -1,0 +1,27 @@
+---
+title: Dropdown item
+description: A dropdown item is an action or link presented as a selectable item in a list.
+order: 1
+props:
+  packageName: '@atlaskit/dropdown-menu'
+  exports:
+    - DropdownItem
+---
+
+## Props
+
+<TSMorphProps
+	exportName="DropdownItem"
+	packageName="@atlaskit/dropdown-menu"
+	filter={(prop) => prop.name !== 'component'}
+	descriptionOverrides={{
+		shortcut:
+			'Keys to display as the action’s keyboard shortcut, in the order people press them. Display the appropriate shortcut for the operating system. Available in the updated menu behind `platform-dst-new-menu`.',
+		appearance:
+			'Use `danger` for destructive actions. A danger item cannot also be selected. Available in the updated menu behind `platform-dst-new-menu`.',
+		isSelected:
+			'Makes the element appear selected. The updated menu displays a checkmark on the right.',
+		isDisabled:
+			"Makes the element appear disabled. This will remove interactivity and the item won't appear in the focus order. Disabled links are not supported in the updated menu; do not combine `href` with `isDisabled`.",
+	}}
+/>

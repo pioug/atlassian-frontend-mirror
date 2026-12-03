@@ -29,7 +29,17 @@
 				"platform-labs"
 			],
 			"name": "Dropdown menu",
-			"category": "Forms and input"
+			"category": "Forms and input",
+			"subPages": [
+				{
+					"title": "Dropdown menu",
+					"id": "beta",
+					"status": {
+						"type": "beta",
+						"description": "New and ready to use. These updates are currently behind the feature flag: `platform-dst-new-menu`. We'll provide comms and support for any major changes."
+					}
+				}
+			]
 		}
 	},
 	"dependencies": {
@@ -58,15 +68,18 @@
 	},
 	"devDependencies": {
 		"@af/accessibility-testing": "workspace:^",
+		"@af/design-system-docs-ui": "workspace:^",
 		"@af/integration-testing": "workspace:^",
 		"@af/visual-regression": "workspace:^",
 		"@atlaskit/app-provider": "workspace:^",
 		"@atlaskit/atlassian-navigation": "workspace:^",
 		"@atlaskit/avatar": "workspace:^",
 		"@atlaskit/checkbox": "workspace:^",
+		"@atlaskit/code": "workspace:^",
 		"@atlaskit/docs": "workspace:^",
 		"@atlaskit/form": "workspace:^",
 		"@atlaskit/heading": "workspace:^",
+		"@atlaskit/image": "workspace:^",
 		"@atlaskit/link": "workspace:^",
 		"@atlaskit/lozenge": "workspace:^",
 		"@atlaskit/modal-dialog": "workspace:^",

@@ -97,11 +97,14 @@ type PlaceholderParam = {
  */
 export type RovoChatSourceMode = 'GENERAL' | 'STRICT';
 
+export type RovoChatEffortLevel = 'auto' | 'low' | 'medium' | 'high';
+
 type ChatModeParam = {
 	autoActionApprovalMode?: 'ALWAYS_HUMAN' | 'SHADOW' | 'AUTO_APPROVE';
 	deepResearchEnabled?: boolean;
 	thinkDeeperEnabled?: boolean;
 	fastModeEnabled?: boolean;
+	effortLevel?: RovoChatEffortLevel;
 	taskModeEnabled?: boolean;
 	webSearchEnabled?: boolean;
 	sourceMode?: RovoChatSourceMode;

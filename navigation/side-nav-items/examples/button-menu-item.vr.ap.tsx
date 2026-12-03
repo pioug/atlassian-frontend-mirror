@@ -18,7 +18,6 @@ import MoreIcon from '@atlaskit/icon/core/show-more-horizontal';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
 import ButtonItem from '@atlaskit/menu/button-item';
 import { SideNavBody } from '@atlaskit/navigation-system/layout/side-nav';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Popup } from '@atlaskit/popup/popup';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -468,12 +467,6 @@ export const ButtonMenuItemTypes = (): JSX.Element => {
 		>
 			<Stack space="space.200">
 				<Heading size="small">Button types</Heading>
-				{!fg('navx_button_menu_item_types') && (
-					<Text>
-						Enable navx_button_menu_item_types in the feature flag control above to preview the new
-						types.
-					</Text>
-				)}
 				<Heading size="xsmall">Default: action</Heading>
 				<MenuList>
 					<ButtonMenuItem

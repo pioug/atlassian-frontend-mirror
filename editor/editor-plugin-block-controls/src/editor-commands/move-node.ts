@@ -1,12 +1,6 @@
 import type { IntlShape } from 'react-intl';
 
-import {
-	ACTION,
-	ACTION_SUBJECT,
-	ACTION_SUBJECT_ID,
-	EVENT_TYPE,
-	INPUT_METHOD,
-} from '@atlaskit/editor-common/analytics/types/enums';
+import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { expandedState } from '@atlaskit/editor-common/expand';
 import { messages as blockControlsMessages } from '@atlaskit/editor-common/messages/block-controls';
 import { expandSelectionBounds } from '@atlaskit/editor-common/selection';
@@ -38,7 +32,6 @@ import {
 import { findTable, isInTable, isTableSelected } from '@atlaskit/editor-tables/utils';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { ActiveNode, BlockControlsPlugin, MoveNodeMethod } from '../blockControlsPluginType';
@@ -267,7 +260,7 @@ export const moveNodeViaShortcut = (
 				selection instanceof NodeSelection && selection.node.type.name === 'layoutColumn';
 
 			if (direction === DIRECTION.LEFT) {
-				if (isTopLevelNode && editorExperiment('advanced_layouts', true)) {
+				if (isTopLevelNode) {
 					const nodeBefore = $currentNodePos.nodeBefore;
 
 					if (nodeBefore) {
@@ -313,7 +306,7 @@ export const moveNodeViaShortcut = (
 					moveToPos = $currentNodePos.start() - (previousNode?.nodeSize || 1);
 				}
 			} else if (direction === DIRECTION.RIGHT) {
-				if (isTopLevelNode && editorExperiment('advanced_layouts', true)) {
+				if (isTopLevelNode) {
 					const endOfDoc = $currentNodePos.end();
 					moveToPos = $currentNodePos.posAtIndex($currentNodePos.index() + 1);
 					if (moveToPos >= endOfDoc) {
@@ -602,34 +595,17 @@ export const moveNode =
 			}
 		}
 
-		if (editorExperiment('advanced_layouts', true)) {
-			attachMoveNodeAnalytics(
-				tr,
-				inputMethod,
-				$handlePos.depth,
-				sourceNodeTypes,
-				$mappedTo?.depth,
-				$mappedTo?.parent.type.name,
-				$handlePos.sameParent($mappedTo),
-				api,
-				hasSelectedMultipleNodes,
-			);
-		} else {
-			api?.analytics?.actions.attachAnalyticsEvent({
-				eventType: EVENT_TYPE.TRACK,
-				action: ACTION.MOVED,
-				actionSubject: ACTION_SUBJECT.ELEMENT,
-				actionSubjectId: ACTION_SUBJECT_ID.ELEMENT_DRAG_HANDLE,
-				attributes: {
-					nodeDepth: $handlePos.depth,
-					nodeTypes: sourceNodeTypes,
-					destinationNodeDepth: $mappedTo?.depth,
-					destinationNodeType: $mappedTo?.parent.type.name,
-					inputMethod,
-					hasSelectedMultipleNodes,
-				},
-			})(tr);
-		}
+		attachMoveNodeAnalytics(
+			tr,
+			inputMethod,
+			$handlePos.depth,
+			sourceNodeTypes,
+			$mappedTo?.depth,
+			$mappedTo?.parent.type.name,
+			$handlePos.sameParent($mappedTo),
+			api,
+			hasSelectedMultipleNodes,
+		);
 
 		const movedMessage =
 			to > sliceFrom ? blockControlsMessages.movedDown : blockControlsMessages.movedup;

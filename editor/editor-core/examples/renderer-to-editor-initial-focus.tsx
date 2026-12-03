@@ -52,7 +52,8 @@ type InitialFocus = NonNullable<EditorProps['initialFocus']>;
 /**
  * A read view that swaps to the editor on click, the way Jira's description does: the click is mapped to a
  * document position with `getPositionFromPoint` and passed to the editor as `initialFocus`, so the caret lands
- * on the clicked character and stays on screen.
+ * on the clicked character and its line stays where it was. `?alignLine=off` passes only the position (the
+ * caret is kept on screen, but its line can move).
  *
  * The editor uses an outset layout so its text sits exactly where the read view's did; `?outset=off` shows the
  * editor's default layout (text moves right by the gutter).
@@ -235,6 +236,7 @@ export default function RendererToEditorInitialFocus(): JSX.Element {
 	const params = new URLSearchParams(window.location.search);
 	const useInitialFocus = params.get('initialFocus') !== 'off';
 	const useOutset = params.get('outset') !== 'off';
+	const alignLine = params.get('alignLine') !== 'off';
 
 	const captureReadColumn = useCallback(() => {
 		const column = readViewRef.current
@@ -260,9 +262,13 @@ export default function RendererToEditorInitialFocus(): JSX.Element {
 				? getPositionFromPoint(readViewRef.current, event.clientX, event.clientY)
 				: null;
 			captureReadColumn();
-			setInitialFocus(useInitialFocus && anchor ? { pos: anchor.pos } : undefined);
+			if (!useInitialFocus || !anchor) {
+				setInitialFocus(undefined);
+				return;
+			}
+			setInitialFocus(alignLine ? anchor : { pos: anchor.pos });
 		},
-		[captureReadColumn, useInitialFocus],
+		[captureReadColumn, useInitialFocus, alignLine],
 	);
 
 	const onExit = useCallback((savedContent?: DocNode) => {

@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::527d0eefa4f31f7c31253f51290a449a>>
+ * @codegen <<SignedSource::dabce9faa2c7974d5ceea74448256aa1>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { Rule } from 'eslint';
@@ -16,6 +16,7 @@ import expandMotionShorthand from './expand-motion-shorthand';
 import iconLabel from './icon-label';
 import lozengeBadgeTagLabellingSystemMigration from './lozenge-badge-tag-labelling-system-migration';
 import noBannedImports from './no-banned-imports';
+import noConditionalMotion from './no-conditional-motion';
 import noCssMapScoped from './no-css-map-scoped';
 import noCssTaggedTemplateExpression from './no-css-tagged-template-expression';
 import noDarkThemeVrTests from './no-dark-theme-vr-tests';
@@ -67,6 +68,7 @@ import noUnsupportedDragAndDropLibraries from './no-unsupported-drag-and-drop-li
 import noUnusedCssMap from './no-unused-css-map';
 import preferPrimitives from './prefer-primitives';
 import requireReducedMotion from './require-reduced-motion';
+import staggeredEntranceChildren from './staggered-entrance-children';
 import useButtonGroupLabel from './use-button-group-label';
 import useCharacterCounterField from './use-character-counter-field';
 import useCorrectField from './use-correct-field';
@@ -111,6 +113,7 @@ export const rules: Record<string, Rule.RuleModule> = {
 	'icon-label': iconLabel,
 	'lozenge-badge-tag-labelling-system-migration': lozengeBadgeTagLabellingSystemMigration,
 	'no-banned-imports': noBannedImports,
+	'no-conditional-motion': noConditionalMotion,
 	'no-css-map-scoped': noCssMapScoped,
 	'no-css-tagged-template-expression': noCssTaggedTemplateExpression,
 	'no-dark-theme-vr-tests': noDarkThemeVrTests,
@@ -162,6 +165,7 @@ export const rules: Record<string, Rule.RuleModule> = {
 	'no-unused-css-map': noUnusedCssMap,
 	'prefer-primitives': preferPrimitives,
 	'require-reduced-motion': requireReducedMotion,
+	'staggered-entrance-children': staggeredEntranceChildren,
 	'use-button-group-label': useButtonGroupLabel,
 	'use-character-counter-field': useCharacterCounterField,
 	'use-correct-field': useCorrectField,

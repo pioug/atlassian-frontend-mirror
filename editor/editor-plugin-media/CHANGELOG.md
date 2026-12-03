@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-media
 
+## 38.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.3
+
+### Patch Changes
+
+- [`22d77407a9345`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/22d77407a9345) -
+  Clean up the ccaig_clear-remix-alt-on-replace experiment. Replacing a Rovo Remix image now always
+  clears its generated alt text.
+- Updated dependencies
+
 ## 38.0.2
 
 ### Patch Changes

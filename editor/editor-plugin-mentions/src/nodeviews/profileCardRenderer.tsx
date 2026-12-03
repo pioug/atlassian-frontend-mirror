@@ -128,6 +128,7 @@ export const profileCardRenderer = ({
 			<ProfileCardComponent
 				activeMention={activeMention}
 				profilecardProvider={options?.profilecardProvider}
+				dispatchAnalyticsEvent={api?.analytics?.actions.fireAnalyticsEvent}
 				onAgentMentionChatClick={
 					options?.onAgentMentionChatClick && fg('platform_editor_agent_mentions_drop_one_fixes')
 						? (agentId: string) => {

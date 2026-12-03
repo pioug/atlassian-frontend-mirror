@@ -1,5 +1,15 @@
 # @atlaskit/media-avatar-picker
 
+## 28.3.12
+
+### Patch Changes
+
+- [`a3ec50b5d6a18`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a3ec50b5d6a18) -
+  [ux] A11Y-41990: Avatar radio buttons in the expanded predefined avatar view
+  (`PredefinedAvatarView`, reached via "Show more") that have no name of their own now expose a
+  positional accessible name (e.g. "Default avatar option 1") so screen reader users can identify
+  each option. Gated behind `platform_media_a11y_avatar_view_radio_label`.
+
 ## 28.3.11
 
 ### Patch Changes

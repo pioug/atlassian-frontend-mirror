@@ -44,7 +44,6 @@ export const TeamNode = ({
 					src={team?.avatarUrl}
 					borderColor="transparent"
 					size="xxsmall"
-					compact={true}
 				/>
 			</AvatarWrapper>
 			<NameContainer>{name}</NameContainer>

@@ -1,5 +1,24 @@
 # @atlaskit/editor-plugin-synced-block
 
+## 34.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 34.0.4
+
+### Patch Changes
+
+- [`639588b7e8e07`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/639588b7e8e07) -
+  EDITOR-10539: always restore the original content when undoing a source synced block creation. The
+  EDITOR-8863 fix (replay the undo after the confirmed backend delete, unwrap instead of delete on
+  redo, and close the block menu once the confirmed change lands) was gated on the
+  `platform_editor_blocks_exp_patch_10` experiment, which has since been archived, so the legacy
+  path that deleted the whole block (e.g. a table) ran again. The gate is removed and the fixed path
+  now always runs.
+- Updated dependencies
+
 ## 34.0.3
 
 ### Patch Changes

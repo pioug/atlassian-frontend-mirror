@@ -1,5 +1,14 @@
 # @atlaskit/jql-ast
 
+## 4.3.1
+
+### Patch Changes
+
+- [`f6abfb618ff4f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f6abfb618ff4f) -
+  Clean up `filter_jql_jracloud-100041`: the lexer input is always built with `ANTLRInputStream`
+  (UTF-16 code units), so token and AST positions line up with the editor text after an emoji or
+  other astral character.
+
 ## 4.3.0
 
 ### Minor Changes

@@ -5,10 +5,9 @@ import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
 import type { Decoration } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
-import { findNodeDecs, IGNORE_NODES, IGNORE_NODES_NEXT } from '../pm-plugins/decorations-anchor';
+import { findNodeDecs, IGNORE_NODES } from '../pm-plugins/decorations-anchor';
 import { getNodeTypeWithLevel } from '../pm-plugins/decorations-common';
 import { getDecorations, key } from '../pm-plugins/main';
 import {
@@ -35,13 +34,10 @@ const findParentPosForHandle = (state: EditorState) => {
 			isExperimentEnabled('platform_editor_block_controls_registry_fixes')
 		) {
 			// Skip ancestors that have no drag handle, as the legacy decorations did.
-			const ignoredNodes = expValEqualsNoExposure('advanced_layouts', 'isEnabled', true)
-				? IGNORE_NODES_NEXT
-				: IGNORE_NODES;
 			let $parent = $activeNodePos;
 			while ($parent.depth > 0) {
 				const parentPos = $parent.before();
-				if (!ignoredNodes.includes(state.doc.nodeAt(parentPos)?.type.name ?? '')) {
+				if (!IGNORE_NODES.includes(state.doc.nodeAt(parentPos)?.type.name ?? '')) {
 					return parentPos;
 				}
 				$parent = state.doc.resolve(parentPos);

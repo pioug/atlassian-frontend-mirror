@@ -1,6 +1,7 @@
 import type { RuleTester } from 'eslint';
 
-import { typescriptEslintTester } from '../../__tests__/utils/_tester';
+import { typescriptEslintTester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import rule from '../index';
 
 type InvalidTestCase = Omit<RuleTester.InvalidTestCase, 'errors'>;

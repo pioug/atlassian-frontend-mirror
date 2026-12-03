@@ -1,5 +1,54 @@
 # @atlaskit/rovo-triggers
 
+## 13.0.0
+
+### Major Changes
+
+- [`f1f184f7e3d21`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f1f184f7e3d21) -
+  Add `rovoChatSpaceId` and `rovoChatInitiator` to the default list returned by
+  `getListOfRovoParams()`. The `resourceRouterQuery: true` option still returns the original query
+  predicates.
+
+  When constructing a `BaseRovoChatParams` object, supply the new `spaceId` string. For links that
+  provide only some parameters, use `RovoChatParams`, which still allows omitting `spaceId`.
+
+  Add Home’s `library`, `all-spaces`, `recommended-spaces`, `ai-inbox`, and `scheduled-details`
+  pathways.
+
+### Minor Changes
+
+- [`9ba69bdbf64a5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9ba69bdbf64a5) -
+  With `rovo_chat_effort_selector` enabled, pass the selected effort level from Home and Spaces to
+  the first Rovo Chat request. Retries and edits use the effort selected when the user resubmits the
+  message.
+
+## 12.23.0
+
+### Minor Changes
+
+- [`d952faf863516`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d952faf863516) -
+  `@atlaskit/rovo-triggers/params` now exports `URL_CONVERSATION_PARAMS_TO_CLEAR`. Pass it to
+  `updatePageRovoParams` to clear a consumed chat pathway, its conversation ID, and its associated
+  context.
+
+  Behind rovo_chat_url_param_fixes, preserve unrelated URL query parameters, their original
+  encoding, and the fragment when updating Chat parameters. Clear consumed one-shot parameters so
+  reloads do not repeat their actions. Preserve conversation-related parameters in hosts that retain
+  URL state and while a linked conversation ID remains for the agent-session card. Remove those
+  parameters together when the linked conversation becomes forbidden or is deleted. When an opener
+  assigns a different conversation ID, clear any previous trigger, agent, journey, prompt and
+  preview unless the opener supplies replacements. Replace consumed links so Back cannot replay a
+  forbidden conversation or preview, and keep the host router's state on the current history entry.
+
+## 12.22.1
+
+### Patch Changes
+
+- [`8a780744eaf76`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8a780744eaf76) -
+  Preserve the product URL and history state when Rovo consumes chat launch or preview parameters.
+  Replace the current history entry so Back cannot replay the consumed preview. This is gated by
+  rovo_chat_preserve_host_route_on_cleanup.
+
 ## 12.22.0
 
 ### Minor Changes

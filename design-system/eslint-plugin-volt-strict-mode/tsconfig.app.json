@@ -46,9 +46,6 @@
 			"path": "../codegen-utils/tsconfig.app.json"
 		},
 		{
-			"path": "../ds-lib/tsconfig.app.json"
-		},
-		{
 			"path": "../eslint-utils/tsconfig.app.json"
 		},
 		{

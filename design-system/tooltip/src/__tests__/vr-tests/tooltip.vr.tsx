@@ -14,6 +14,9 @@ const lightModeVariant: SnapshotTestOptions<Hooks>['variants'] = [
 	},
 ];
 
+// Hover returns before the tooltip show delay ends. Wait for the tooltip before capture.
+const tooltipVisible = { selector: { byRole: 'tooltip' }, state: 'visible' } as const;
+
 snapshot(TooltipBasic, {
 	states: [
 		{
@@ -22,6 +25,7 @@ snapshot(TooltipBasic, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -39,6 +43,7 @@ snapshot(TooltipCustom, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -58,6 +63,7 @@ snapshot(TooltipTruncateExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -79,6 +85,7 @@ snapshot(KeyboardShortcutsExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -100,6 +107,7 @@ snapshot(KeyboardShortcutsExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -121,6 +129,7 @@ snapshot(KeyboardShortcutsExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -142,6 +151,7 @@ snapshot(KeyboardShortcutGlobalStylesExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -160,6 +170,7 @@ snapshot(VrPositionAllExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -177,6 +188,7 @@ snapshot(VrPositionAllExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -194,6 +206,7 @@ snapshot(VrPositionAllExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
@@ -211,6 +224,7 @@ snapshot(VrPositionAllExample, {
 			},
 			state: 'hovered',
 		},
+		tooltipVisible,
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,

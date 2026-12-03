@@ -1,4 +1,5 @@
-import { tester } from '../../__tests__/utils/_tester';
+import { babelRuleTester as tester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import { addProp } from '../add-prop';
 import rule, { RULE_NAME } from '../index';
 import { setPropToTrue } from '../set-prop-to-true';

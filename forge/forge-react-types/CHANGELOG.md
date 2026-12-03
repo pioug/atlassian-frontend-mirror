@@ -1,5 +1,18 @@
 # @atlaskit/forge-react-types
 
+## 2.18.0
+
+### Minor Changes
+
+- [`9f78c6919dcc5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9f78c6919dcc5) -
+  Allow a CSS length on the Forge UI Kit Text size prop and on Box and Pressable padding. Text sizes
+  render between 12px and 48px. Padding lengths are used as entered. Custom lengths apply when
+  platform_forge_uikit_custom_colors is enabled.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.17.1
 
 ### Patch Changes

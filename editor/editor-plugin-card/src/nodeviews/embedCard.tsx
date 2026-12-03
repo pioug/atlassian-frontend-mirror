@@ -49,7 +49,6 @@ import { CardSSR } from '@atlaskit/smart-card/ssr';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { cardPlugin } from '../index';
-import { registerCard, removeCard } from '../pm-plugins/actions';
 import ResizableEmbedCard from '../ui/ResizableEmbedCard';
 import { SmartCardSSRReactContextsProvider } from '../ui/SmartCardSSRReactContextsProvider';
 import { BlockCardComponent } from './blockCard';
@@ -218,11 +217,7 @@ export class EmbedCardComponent extends React.PureComponent<
 			if (this.resolvedCardData?.nodeUrl !== this.props.node.attrs.url) {
 				this.resolvedCardData = undefined;
 			}
-			if (
-				isExperimentEnabled('platform_editor_reduce_forced_layout_2') &&
-				this.props.getPos !== prevProps.getPos &&
-				this.resolvedCardData
-			) {
+			if (this.props.getPos !== prevProps.getPos && this.resolvedCardData) {
 				const resolvedCardData = this.resolvedCardData;
 				rafSchedule(() => this.registerResolvedCard(resolvedCardData))();
 			}
@@ -231,12 +226,10 @@ export class EmbedCardComponent extends React.PureComponent<
 
 	constructor(props: SmartCardProps & { id: string }) {
 		super(props);
-		this.scrollContainer =
-			isExperimentEnabled('platform_editor_reduce_forced_layout_2') &&
-			isIntersectionObserverSupported()
-				? undefined
-				: // eslint-disable-next-line @atlaskit/editor/no-as-casting
-					findOverflowScrollParent(props.view.dom as HTMLElement) || undefined;
+		this.scrollContainer = isIntersectionObserverSupported()
+			? undefined
+			: // eslint-disable-next-line @atlaskit/editor/no-as-casting
+				findOverflowScrollParent(props.view.dom as HTMLElement) || undefined;
 		this.state = {
 			hasPreview: true,
 		};
@@ -268,8 +261,6 @@ export class EmbedCardComponent extends React.PureComponent<
 	};
 
 	private resolveCard = (data: { aspectRatio?: number; title?: string; url?: string }): void => {
-		const { view } = this.props;
-
 		const { title, url, aspectRatio: resolvedAspectRatio } = data;
 		const { originalHeight, originalWidth } = this.props.node.attrs;
 
@@ -292,31 +283,16 @@ export class EmbedCardComponent extends React.PureComponent<
 		// don't dispatch immediately since we might be in the middle of
 		// rendering a nodeview
 		rafSchedule(() => {
-			if (isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-				if (this.removeCardDispatched || this.getPosSafely() === undefined) {
-					return;
-				}
-				const { pluginInjectionApi, id } = this.props;
-				pluginInjectionApi?.card.actions?.registerCard({
-					id,
-					title,
-					url,
-					getPos: this.getPosSafely,
-				});
-			} else {
-				const pos = this.getPosSafely();
-				if (pos === undefined) {
-					return;
-				}
-				return view.dispatch(
-					registerCard({
-						title,
-						url,
-						pos,
-						id: this.props.id,
-					})(view.state.tr),
-				);
+			if (this.removeCardDispatched || this.getPosSafely() === undefined) {
+				return;
 			}
+			const { pluginInjectionApi, id } = this.props;
+			pluginInjectionApi?.card.actions?.registerCard({
+				id,
+				title,
+				url,
+				getPos: this.getPosSafely,
+			});
 		})();
 
 		try {
@@ -489,14 +465,8 @@ export class EmbedCardComponent extends React.PureComponent<
 		) {
 			return;
 		}
-		if (isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-			const { pluginInjectionApi, id } = this.props;
-			pluginInjectionApi?.card.actions?.removeRegisteredCard(id);
-		} else {
-			const { tr } = this.props.view.state;
-			removeCard({ id: this.props.id })(tr);
-			this.props.view.dispatch(tr);
-		}
+		const { pluginInjectionApi, id } = this.props;
+		pluginInjectionApi?.card.actions?.removeRegisteredCard(id);
 	}
 
 	render(): React.JSX.Element {

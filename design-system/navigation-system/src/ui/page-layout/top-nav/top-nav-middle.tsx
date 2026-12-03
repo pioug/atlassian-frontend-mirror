@@ -4,7 +4,7 @@
  */
 import React from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
+import { cssMap, jsx, keyframes } from '@compiled/react';
 
 import { OpenLayerObserverNamespaceProvider } from '@atlaskit/layering/open-layer-observer-namespace-provider';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
@@ -12,7 +12,47 @@ import { token } from '@atlaskit/tokens';
 
 import { openLayerObserverTopNavMiddleNamespace } from '../constants';
 
+// The middle group sits centred between the navigation's two sides, so it moves by half the chat
+// track when chat opens or closes. This is exact while the group has room to spare; once the
+// search has to shrink it is an approximation.
+const followChatEnter = keyframes({
+	from: { transform: 'translateX(calc(var(--n_chatTrack, 0px) / 2))' },
+	to: { transform: 'translateX(0)' },
+});
+const followChatEnterRtl = keyframes({
+	from: { transform: 'translateX(calc(var(--n_chatTrack, 0px) / -2))' },
+	to: { transform: 'translateX(0)' },
+});
+const followChatExit = keyframes({
+	from: { transform: 'translateX(calc(var(--n_chatExitW, 0px) / -2))' },
+	to: { transform: 'translateX(0)' },
+});
+const followChatExitRtl = keyframes({
+	from: { transform: 'translateX(calc(var(--n_chatExitW, 0px) / 2))' },
+	to: { transform: 'translateX(0)' },
+});
+
 const styles = cssMap({
+	followChat: {
+		'@media (prefers-reduced-motion: no-preference)': {
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'[data-layout-chat-phase="entering"] &': {
+				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}`,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'[data-layout-chat-phase="exiting"] &': {
+				animation: `${followChatExit} ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			"[dir='rtl'] [data-layout-chat-phase='entering'] &": {
+				animationName: followChatEnterRtl,
+			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			"[dir='rtl'] [data-layout-chat-phase='exiting'] &": {
+				animationName: followChatExitRtl,
+			},
+		},
+	},
 	root: {
 		gap: token('space.100'),
 		width: '100%',
@@ -103,7 +143,11 @@ export function TopNavMiddle({
 }): JSX.Element {
 	return (
 		<div
-			css={[styles.root, fg('platform-dst-chat-panel-layout') ? styles.container : styles.viewport]}
+			css={[
+				styles.root,
+				fg('platform-dst-chat-panel-layout') ? styles.container : styles.viewport,
+				fg('platform-dst-motion-uplift-panel') && styles.followChat,
+			]}
 		>
 			{/* Nothing reads this namespace. The observer is not used when the top-layer gate is on. */}
 			{fg('platform-dst-top-layer') ? (

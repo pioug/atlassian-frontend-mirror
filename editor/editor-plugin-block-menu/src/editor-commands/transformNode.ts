@@ -11,7 +11,6 @@ import { Fragment, Node } from '@atlaskit/editor-prosemirror/model';
 import { NodeSelection, Selection } from '@atlaskit/editor-prosemirror/state';
 import { Mapping, StepMap } from '@atlaskit/editor-prosemirror/transform';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { BlockMenuPlugin } from '../blockMenuPluginType';
 import {
@@ -43,8 +42,7 @@ export const transformNode: (
 		}
 		const isSmallTextTransform = metadata?.targetTypeName === 'smallText';
 		const isTextFormattingTransform =
-			(metadata?.marksToAdd !== undefined || metadata?.marksToRemove !== undefined) &&
-			isExperimentEnabled('platform_editor_block_menu_small_text');
+			metadata?.marksToAdd !== undefined || metadata?.marksToRemove !== undefined;
 		if (isSmallTextTransform && !isTextFormattingTransform) {
 			return null;
 		}

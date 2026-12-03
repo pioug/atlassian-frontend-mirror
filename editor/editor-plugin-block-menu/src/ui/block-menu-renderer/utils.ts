@@ -1,3 +1,5 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import type {
 	RegisterBlockMenuComponent,
 	RegisterBlockMenuComponentType,
@@ -94,7 +96,8 @@ export const buildChildrenMap = (components: RegisterBlockMenuComponent[]): Chil
  * Determines whether a component will render based on its type and children
  *
  * Rules:
- * - An item will not render if it has isHidden that returns true OR if its component returns null (fallback)
+ * - Items respect their isHidden callback
+ * - Nested menus respect their isHidden callback with the new menu enabled
  * - A nested menu will render if at least one section, that has at least one registered child
  * - A section will render if it has at least one registered child component that will render
  *
@@ -103,8 +106,16 @@ export const willComponentRender = (
 	registeredComponent: RegisterBlockMenuComponent,
 	childrenMap: ChildrenMap,
 ): boolean => {
+	if (
+		registeredComponent.type !== 'block-menu-section' &&
+		registeredComponent.isHidden &&
+		(registeredComponent.type !== 'block-menu-nested' || fg('platform-dst-new-menu')) &&
+		registeredComponent.isHidden()
+	) {
+		return false;
+	}
 	if (registeredComponent.type === 'block-menu-item') {
-		return !registeredComponent?.isHidden?.();
+		return true;
 	}
 	const childrenMapKey = getChildrenMapKey(registeredComponent.key, registeredComponent.type);
 	const registeredComponents = childrenMap.get(childrenMapKey) || [];

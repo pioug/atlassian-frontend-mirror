@@ -46,10 +46,6 @@ class TeamCentralCardClient extends CachingClient<TeamCentralReportingLinesData>
 		this.options = options;
 		this.bypassOnFailure = false;
 
-		if (!fg('ptc_profilecard_lazy_team_central_preload')) {
-			this.orgContainsAnyWorkspacePromise = this.createOrgContainsAnyWorkspacePromise(options);
-		}
-
 		this.workspaceExistsWithTypePromise = this.preloadWorkspaceExistsWithType(options.cloudId);
 		this.orgIdPromise = this.preloadOrgId(
 			options.gatewayGraphqlUrl,
@@ -62,9 +58,9 @@ class TeamCentralCardClient extends CachingClient<TeamCentralReportingLinesData>
 	 * Workspace probe shared by reporting lines and kudos visibility, and the only Team Central
 	 * request still made against the sharded Townsquare API.
 	 *
-	 * Under `ptc_profilecard_lazy_team_central_preload` the constructor leaves the promise unset
-	 * and it is created here instead, on the first call that actually needs it. Callers that only
-	 * construct a client never reach this method, and so never call Townsquare.
+	 * The constructor leaves the promise unset and it is created here instead, on the first call
+	 * that actually needs it. Callers that only construct a client never reach this method, and so
+	 * never call Townsquare.
 	 */
 	private resolveOrgContainsAnyWorkspace(): Promise<boolean> {
 		if (!this.orgContainsAnyWorkspacePromise) {

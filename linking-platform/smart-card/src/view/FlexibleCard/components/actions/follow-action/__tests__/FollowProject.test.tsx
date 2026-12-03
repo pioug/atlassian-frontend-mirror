@@ -60,7 +60,7 @@ describe('Follow Project Action', () => {
 			await user.hover(element);
 
 			const tooltip = await screen.findByRole('tooltip');
-			expect(tooltip).toHaveTextContent('Follow to get notifications on this project');
+			expect(tooltip).toHaveTextContent('Follow to get notifications on this space');
 		});
 
 		it('renders project icon', async () => {
@@ -105,7 +105,7 @@ describe('Follow Project Action', () => {
 
 		expect(mockErrorCallback).toHaveBeenCalledWith({
 			appearance: 'error',
-			title: <FormattedMessage {...messages.follow_project_error} />,
+			title: <FormattedMessage {...messages.follow_project_errorGalaxia} />,
 		});
 	});
 

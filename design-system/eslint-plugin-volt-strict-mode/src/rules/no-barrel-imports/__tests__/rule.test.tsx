@@ -160,7 +160,8 @@ jest.mock('@atlaskit/volt-components-entry-point-config', () => ({
 	},
 }));
 
-import { typescriptEslintTester } from '../../__tests__/utils/_ts-tester';
+import { typescriptEslintTester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import rule from '../index';
 
 typescriptEslintTester.run(

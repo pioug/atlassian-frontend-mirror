@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 
 import { cssMap } from '@atlaskit/css';
+import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import type {
 	RegisteredMenuItemProps,
 	RegisteredMenuModel,
@@ -30,6 +31,7 @@ const styles = cssMap({
 });
 
 type Props = {
+	dispatchAnalyticsEvent: DispatchAnalyticsEvent | undefined;
 	hasScrollPadding?: boolean;
 	isPreviewOpen?: boolean;
 	Item: React.ComponentType<RegisteredMenuItemProps>;
@@ -51,6 +53,7 @@ type Props = {
 };
 
 export const TypeAheadQuickInsertMenu = ({
+	dispatchAnalyticsEvent,
 	Item,
 	rows,
 	isPreviewOpen,
@@ -120,7 +123,13 @@ export const TypeAheadQuickInsertMenu = ({
 					onRenderedItemsChange={onRenderedItemsChange}
 				/>
 			) : (
-				query !== '' && <QuickInsertEmptyState mode="inline" spacing="spacious" />
+				query !== '' && (
+					<QuickInsertEmptyState
+						dispatchAnalyticsEvent={dispatchAnalyticsEvent}
+						mode="inline"
+						spacing="spacious"
+					/>
+				)
 			)}
 			{model.footer && (
 				<Box

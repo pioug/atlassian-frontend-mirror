@@ -1,5 +1,17 @@
 # @atlaskit/teams-public
 
+## 3.21.0
+
+### Minor Changes
+
+- [`e40ed19927f5f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e40ed19927f5f) -
+  Remove the unused testId from ContainerIcon, isDisabled from LoomSpaceAvatar and addFlag from
+  TeamContainers
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 3.20.1
 
 ### Patch Changes

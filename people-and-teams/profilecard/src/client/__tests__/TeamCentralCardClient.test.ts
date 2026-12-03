@@ -33,11 +33,9 @@ const mockGetOrgIdForCloudIdFromAGG = getOrgIdForCloudIdFromAGG as jest.Mock;
 const mockGates = ({
 	unsharded,
 	skipWorkspaceTypeFetch = false,
-	lazyPreload = false,
 }: {
 	unsharded: boolean;
 	skipWorkspaceTypeFetch?: boolean;
-	lazyPreload?: boolean;
 }) => {
 	mockFg.mockImplementation((gateName) => {
 		switch (gateName) {
@@ -45,8 +43,6 @@ const mockGates = ({
 				return unsharded;
 			case 'atlas_profilecard_skip_workspace_type_fetch':
 				return skipWorkspaceTypeFetch;
-			case 'ptc_profilecard_lazy_team_central_preload':
-				return lazyPreload;
 			default:
 				return false;
 		}
@@ -100,13 +96,17 @@ describe('TeamCentralCardClient', () => {
 					gatewayGraphqlUrl: mockGatewayGraphqlUrl,
 				});
 
-				expect(fetchMock.calls().length).toBe(2);
+				expect(fetchMock.calls().length).toBe(1);
 
-				expect(fetchMock.calls()[0][0]).toBe(expectedContainsAnyWorkspaceUrl);
-				expect(await client.orgContainsAnyWorkspacePromise).toBe(true);
-
-				expect(fetchMock.calls()[1][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
+				expect(fetchMock.calls()[0][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
 				expect(await client.getIsGlobalExperienceWorkspace()).toBe(true);
+
+				// The workspace probe is deferred until first use
+				expect(client.orgContainsAnyWorkspacePromise).toBeUndefined();
+				await client.getReportingLines('mock-user-id-successful-prefetch');
+				expect(fetchMock.calls().length).toBe(2);
+				expect(fetchMock.calls()[1][0]).toBe(expectedContainsAnyWorkspaceUrl);
+				expect(await client.orgContainsAnyWorkspacePromise).toBe(true);
 
 				expect(mockGetOrgIdForCloudIdFromAGG).toHaveBeenCalledTimes(1);
 				expect(mockGetOrgIdForCloudIdFromAGG).toHaveBeenCalledWith(
@@ -155,16 +155,21 @@ describe('TeamCentralCardClient', () => {
 					gatewayGraphqlUrl: mockGatewayGraphqlUrl,
 				});
 
-				expect(fetchMock.calls().length).toBe(2);
+				expect(fetchMock.calls().length).toBe(1);
 
-				expect(fetchMock.calls()[0][0]).toBe(expectedContainsAnyWorkspaceUrl);
+				expect(fetchMock.calls()[0][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
+
+				await client.getReportingLines('mock-user-id-reuse-prefetch');
+				await clientAgain.getReportingLines('mock-user-id-reuse-prefetch');
+
+				expect(fetchMock.calls().length).toBe(2);
+				expect(fetchMock.calls()[1][0]).toBe(expectedContainsAnyWorkspaceUrl);
 				expect(await client.orgContainsAnyWorkspacePromise).toBe(true);
 				expect(await clientAgain.orgContainsAnyWorkspacePromise).toBe(true);
 				expect(client.orgContainsAnyWorkspacePromise).toBe(
 					clientAgain.orgContainsAnyWorkspacePromise,
 				);
 
-				expect(fetchMock.calls()[1][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
 				expect(await client.getIsGlobalExperienceWorkspace()).toBe(true);
 				expect(await clientAgain.getIsGlobalExperienceWorkspace()).toBe(true);
 
@@ -186,8 +191,6 @@ describe('TeamCentralCardClient', () => {
 
 				expect(fetchMock.calls().length).toBe(0);
 
-				expect(await client.orgContainsAnyWorkspacePromise).toBe(true);
-
 				expect(await client.getIsGlobalExperienceWorkspace()).toBe(false);
 
 				expect(mockGetOrgIdForCloudIdFromAGG).not.toHaveBeenCalled();
@@ -206,15 +209,9 @@ describe('TeamCentralCardClient', () => {
 
 			const mockCloudId = `mock-cloud-id-successful-skip-prefetch`;
 
-			const expectedContainsAnyWorkspaceUrl = `/gateway/api/watermelon/organization/containsAnyWorkspace?cloudId=${mockCloudId}`;
 			const expectedExistsWithWorkspaceTypeUrl =
 				`/gateway/api/townsquare/s/${mockCloudId}` +
 				`/workspace/existsWithWorkspaceType?cloudId=${mockCloudId}`;
-
-			fetchMock.get(expectedContainsAnyWorkspaceUrl, {
-				status: 200,
-				body: '',
-			});
 
 			fetchMock.get(expectedExistsWithWorkspaceTypeUrl, {
 				status: 200,
@@ -227,12 +224,9 @@ describe('TeamCentralCardClient', () => {
 				orgId: mockOrgId,
 			});
 
-			expect(fetchMock.calls().length).toBe(2);
+			expect(fetchMock.calls().length).toBe(1);
 
-			expect(fetchMock.calls()[0][0]).toBe(expectedContainsAnyWorkspaceUrl);
-			expect(await client.orgContainsAnyWorkspacePromise).toBe(true);
-
-			expect(fetchMock.calls()[1][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
+			expect(fetchMock.calls()[0][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
 			expect(await client.getIsGlobalExperienceWorkspace()).toBe(true);
 
 			expect(mockGetOrgIdForCloudIdFromAGG).not.toHaveBeenCalled();
@@ -291,15 +285,9 @@ describe('TeamCentralCardClient', () => {
 
 			const mockCloudId = `mock-cloud-id-failed-prefetch`;
 
-			const expectedContainsAnyWorkspaceUrl = `/gateway/api/watermelon/organization/containsAnyWorkspace?cloudId=${mockCloudId}`;
 			const expectedExistsWithWorkspaceTypeUrl =
 				`/gateway/api/townsquare/s/${mockCloudId}` +
 				`/workspace/existsWithWorkspaceType?cloudId=${mockCloudId}`;
-
-			fetchMock.get(expectedContainsAnyWorkspaceUrl, {
-				status: 200,
-				body: '',
-			});
 
 			fetchMock.get(expectedExistsWithWorkspaceTypeUrl, {
 				status: 500,
@@ -311,13 +299,13 @@ describe('TeamCentralCardClient', () => {
 				gatewayGraphqlUrl: mockGatewayGraphqlUrl,
 			});
 
-			expect(fetchMock.calls().length).toBe(2);
-			expect(fetchMock.calls()[1][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
+			expect(fetchMock.calls().length).toBe(1);
+			expect(fetchMock.calls()[0][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
 			expect(await client.getIsGlobalExperienceWorkspace()).toBe(false);
 		});
 	});
 
-	describe('ptc_profilecard_lazy_team_central_preload', () => {
+	describe('lazy workspace probe', () => {
 		const buildClient = (mockCloudId: string) => {
 			const containsAnyWorkspaceUrl =
 				`/gateway/api/townsquare/s/${mockCloudId}` +
@@ -335,7 +323,7 @@ describe('TeamCentralCardClient', () => {
 		};
 
 		it('makes no Townsquare calls when only constructing the client', () => {
-			mockGates({ unsharded: false, skipWorkspaceTypeFetch: true, lazyPreload: true });
+			mockGates({ unsharded: false, skipWorkspaceTypeFetch: true });
 
 			buildClient('mock-cloud-id-lazy-construct-only');
 
@@ -343,7 +331,7 @@ describe('TeamCentralCardClient', () => {
 		});
 
 		it('resolves the workspace probe on first use rather than on construction', async () => {
-			mockGates({ unsharded: false, skipWorkspaceTypeFetch: true, lazyPreload: true });
+			mockGates({ unsharded: false, skipWorkspaceTypeFetch: true });
 
 			const { builtClient, containsAnyWorkspaceUrl } = buildClient('mock-cloud-id-lazy-first-read');
 			client = builtClient;
@@ -357,7 +345,7 @@ describe('TeamCentralCardClient', () => {
 		});
 
 		it('reuses the resolved probe across both consumers', async () => {
-			mockGates({ unsharded: false, skipWorkspaceTypeFetch: true, lazyPreload: true });
+			mockGates({ unsharded: false, skipWorkspaceTypeFetch: true });
 
 			const { builtClient } = buildClient('mock-cloud-id-lazy-single-probe');
 			client = builtClient;
@@ -371,7 +359,7 @@ describe('TeamCentralCardClient', () => {
 		});
 
 		it('still serves reporting lines and kudos visibility once read', async () => {
-			mockGates({ unsharded: false, skipWorkspaceTypeFetch: true, lazyPreload: true });
+			mockGates({ unsharded: false, skipWorkspaceTypeFetch: true });
 
 			const mockUserId = 'mock-user-id-lazy-consumers';
 			mockDirectoryGraphqlQuery.mockResolvedValue({
@@ -665,13 +653,6 @@ describe('TeamCentralCardClient', () => {
 
 			const mockCloudId = `mock-cloud-id-skip-workspace-type-fetch`;
 
-			const expectedContainsAnyWorkspaceUrl = `/gateway/api/townsquare/s/${mockCloudId}/organization/containsAnyWorkspace?cloudId=${mockCloudId}`;
-
-			fetchMock.get(expectedContainsAnyWorkspaceUrl, {
-				status: 200,
-				body: '',
-			});
-
 			mockGetOrgIdForCloudIdFromAGG.mockResolvedValue(mockOrgId);
 
 			client = new TeamCentralCardClient({
@@ -680,8 +661,7 @@ describe('TeamCentralCardClient', () => {
 			});
 
 			expect(await client.getIsGlobalExperienceWorkspace()).toBe(true);
-			expect(fetchMock.calls().length).toBe(1);
-			expect(fetchMock.calls()[0][0]).toBe(expectedContainsAnyWorkspaceUrl);
+			expect(fetchMock.calls().length).toBe(0);
 		});
 
 		it('ignores the existsWithWorkspaceType response when skip gate is on', async () => {

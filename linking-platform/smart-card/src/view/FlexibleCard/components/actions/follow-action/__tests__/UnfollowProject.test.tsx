@@ -80,7 +80,7 @@ describe('UnfollowAction', () => {
 			await user.hover(element);
 
 			const tooltip = await screen.findByRole('tooltip');
-			expect(tooltip).toHaveTextContent('Unfollow to stop receiving project notifications');
+			expect(tooltip).toHaveTextContent('Unfollow to stop receiving space notifications');
 		});
 
 		it('renders project icon', async () => {
@@ -125,7 +125,7 @@ describe('UnfollowAction', () => {
 
 		expect(mockErrorCallback).toHaveBeenCalledWith({
 			appearance: 'error',
-			title: <FormattedMessage {...messages.unfollow_project_error} />,
+			title: <FormattedMessage {...messages.unfollow_project_errorGalaxia} />,
 		});
 	});
 	it('should capture and report a11y violations', async () => {

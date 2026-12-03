@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 
 import { token } from '@atlaskit/tokens';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { act } from '@atlassian/testing-library/act';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
@@ -839,6 +840,45 @@ describe('<Motion />', () => {
 		);
 
 		expect(screen.getByTestId('target').style.animation).toContain('var(--ds-test-enter)');
+	});
+
+	const animationsAtEachCommit = () => {
+		const animations: string[] = [];
+		const Probe = () => {
+			useLayoutEffect(() => {
+				animations.push(screen.getByTestId('target').style.animation);
+			});
+			return null;
+		};
+
+		const { rerender } = renderWithMotionStyles(
+			<Motion action="enter" exitingAnimation={EXITING_ANIMATION} testId="target">
+				<Probe />
+			</Motion>,
+		);
+		rerender(
+			<Motion action="exit" exitingAnimation={EXITING_ANIMATION} testId="target">
+				<Probe />
+			</Motion>,
+		);
+		return animations;
+	};
+
+	it.each(['platform-dst-motion-prompt-exit', 'platform-dst-motion-uplift-panel'] as const)(
+		'should animate out in the render that sets the action to exit with %s on',
+		(gate) => {
+			passGate(gate);
+
+			expect(animationsAtEachCommit()[1]).toContain('var(--ds-test-exit)');
+		},
+	);
+
+	it('should animate out one render after the action is set to exit with both gates off', () => {
+		failGate('platform-dst-motion-prompt-exit');
+		failGate('platform-dst-motion-uplift-panel');
+
+		expect(animationsAtEachCommit()[1]).not.toContain('var(--ds-test-exit)');
+		expect(screen.getByTestId('target').style.animation).toContain('var(--ds-test-exit)');
 	});
 
 	it('should start hidden when the initial action is exit', () => {

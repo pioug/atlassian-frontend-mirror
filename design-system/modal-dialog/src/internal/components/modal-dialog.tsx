@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { type CSSProperties, forwardRef, useEffect, useMemo } from 'react';
+import { type CSSProperties, forwardRef, useMemo } from 'react';
 
 import { css, jsx } from '@compiled/react';
 
@@ -16,15 +16,12 @@ import { useLayering } from '@atlaskit/layering/use-layering';
 import Motion from '@atlaskit/motion/entering/motion';
 import FadeIn from '@atlaskit/motion/fade-in';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine';
 import { token } from '@atlaskit/tokens';
 import type { CURRENT_SURFACE_CSS_VAR } from '@atlaskit/tokens/constants';
+import { useDisableDraggingToCrossOriginIFrames } from '@atlaskit/top-layer/use-disable-dragging-to-cross-origin-iframes';
 
 import { ModalContext } from '../context';
 import useOnMotionFinish from '../hooks/use-on-motion-finish';
-import { disableDraggingToCrossOriginIFramesForElement } from '../pragmatic-drag-and-drop/disable-dragging-to-cross-origin-iframes/element';
-import { disableDraggingToCrossOriginIFramesForExternal } from '../pragmatic-drag-and-drop/disable-dragging-to-cross-origin-iframes/external';
-import { disableDraggingToCrossOriginIFramesForTextSelection } from '../pragmatic-drag-and-drop/disable-dragging-to-cross-origin-iframes/text-selection';
 import { ScrollContext } from '../scroll-context';
 import type { InternalModalDialogProps } from '../types';
 import { dialogHeight } from './dialog-height';
@@ -195,23 +192,14 @@ const ModalDialog: React.ForwardRefExoticComponent<
 	const titleId = `modal-dialog-title-${id}`;
 	const defaultTestId = testId || 'modal-dialog';
 
-	useEffect(
-		() =>
-			// Modal dialogs can appear on top of iframe elements that are on another domain.
-			// There is a Chrome bug where drag and drop in an element on top of a cross domain
-			// iframe is not working. We are applying the workaround for this bug in modal so
-			// that consumers of our modal don't have to worry about this bug and are free to
-			// create whatever drag and drop experience they like inside a modal
-			//
-			// Chrome bug: https://issues.chromium.org/issues/362301053
-
-			combine(
-				disableDraggingToCrossOriginIFramesForElement(),
-				disableDraggingToCrossOriginIFramesForTextSelection(),
-				disableDraggingToCrossOriginIFramesForExternal(),
-			),
-		[],
-	);
+	// Modal dialogs can appear on top of iframe elements that are on another domain.
+	// There is a Chrome bug where drag and drop in an element on top of a cross domain
+	// iframe is not working. We are applying the workaround for this bug in modal so
+	// that consumers of our modal don't have to worry about this bug and are free to
+	// create whatever drag and drop experience they like inside a modal
+	//
+	// Chrome bug: https://issues.chromium.org/issues/362301053
+	useDisableDraggingToCrossOriginIFrames();
 
 	useAutoFocus(
 		autoFocus,

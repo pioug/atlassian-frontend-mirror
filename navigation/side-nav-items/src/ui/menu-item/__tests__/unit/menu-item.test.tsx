@@ -6,10 +6,9 @@ import AddIcon from '@atlaskit/icon/core/add';
 import BugIcon from '@atlaskit/icon/core/bug';
 import MoreIcon from '@atlaskit/icon/core/show-more-horizontal';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
-import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
-import { render } from '@atlassian/testing-library/testing-library/react';
+import { render as rtlRender } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 import { within } from '@atlassian/testing-library/within';
 
@@ -18,13 +17,15 @@ import { ExpandableMenuItem } from '../../expandable-menu-item/expandable-menu-i
 import { ExpandableMenuItemContent } from '../../expandable-menu-item/expandable-menu-item-content';
 import { ExpandableMenuItemTrigger } from '../../expandable-menu-item/expandable-menu-item-trigger';
 import { LinkMenuItem } from '../../link-menu-item';
-
-// This file exposes one or more accessibility violations. Testing is currently skipped but violations need to
-// be fixed in a timely manner or result in escalation. Once all violations have been fixed, you can remove
-// the next line and associated import. For more information, see go/afm-a11y-tooling:jest
-skipAutoA11yFile();
+import { MenuList } from '../../menu-list';
 
 const menuItemText = 'Test';
+
+// Menu items render as list items, so render them inside a list as they would be in real usage.
+const ListWrapper = ({ children }: { children: React.ReactNode }) => (
+	<MenuList>{children}</MenuList>
+);
+const render = (ui: React.ReactElement) => rtlRender(ui, { wrapper: ListWrapper });
 
 describe('Menu items', () => {
 	const actionAddLabel = 'Add';
@@ -457,9 +458,11 @@ describe('Menu items', () => {
 
 				return (
 					<>
-						<button type="button" onClick={() => setIsSelected(true)}>
-							Set selected
-						</button>
+						<div role="listitem">
+							<button type="button" onClick={() => setIsSelected(true)}>
+								Set selected
+							</button>
+						</div>
 						<LinkMenuItem href={href} isSelected={isSelected}>
 							{menuItemText}
 						</LinkMenuItem>
@@ -555,9 +558,11 @@ describe('Menu items', () => {
 								</LinkMenuItem>
 							</ExpandableMenuItemContent>
 						</ExpandableMenuItem>
-						<button type="button" onClick={() => setIsSelected((val) => !val)}>
-							Toggle selected
-						</button>
+						<div role="listitem">
+							<button type="button" onClick={() => setIsSelected((val) => !val)}>
+								Toggle selected
+							</button>
+						</div>
 					</>
 				);
 			};

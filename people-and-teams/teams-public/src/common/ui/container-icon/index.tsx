@@ -12,7 +12,6 @@ export interface ContainerIconProps {
 	title: string;
 	containerIcon?: string;
 	size?: 'small' | 'medium';
-	testId?: string;
 }
 
 export const ContainerIcon = ({

@@ -120,6 +120,9 @@ snapshot(ExpandableMenuItemWithActionsOnHoverAndElemAfter, {
 snapshot(ExpandableMenuItemWithDropdownActionOpen, {
 	description: 'Expandable menu item - with dropdown action open',
 	variants: lightModeVariant,
+	states: [
+		{ state: 'visible', selector: { byRole: 'menuitem', options: { name: 'Manage starred' } } },
+	],
 	drawsOutsideBounds: true,
 });
 
@@ -136,6 +139,7 @@ snapshot(ExpandableMenuItemWithDropdownActionOpen, {
 				},
 			},
 		},
+		{ state: 'visible', selector: { byRole: 'menuitem', options: { name: 'Manage starred' } } },
 	],
 	drawsOutsideBounds: true,
 });
@@ -143,6 +147,9 @@ snapshot(ExpandableMenuItemWithDropdownActionOpen, {
 snapshot(ExpandableMenuItemSelectedWithDropdownActionOpen, {
 	description: 'Expandable menu item - selected with dropdown action open',
 	variants: lightModeVariant,
+	states: [
+		{ state: 'visible', selector: { byRole: 'menuitem', options: { name: 'Manage starred' } } },
+	],
 	drawsOutsideBounds: true,
 });
 

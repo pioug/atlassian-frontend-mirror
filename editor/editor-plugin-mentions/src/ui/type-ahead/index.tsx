@@ -3,6 +3,7 @@ import React from 'react';
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 import { v4 as uuid } from 'uuid';
 
+import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import { ACTION, INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { addLinkMetadata } from '@atlaskit/editor-common/card';
 import { mentionMessages } from '@atlaskit/editor-common/messages/mentions';
@@ -153,7 +154,9 @@ const makeMentionToTypeaheadItem =
 	({
 		useRefreshedItemHeight,
 		profilecardProvider,
+		dispatchAnalyticsEvent,
 	}: {
+		dispatchAnalyticsEvent: DispatchAnalyticsEvent | undefined;
 		profilecardProvider?: Promise<ProfilecardProvider>;
 		useRefreshedItemHeight: boolean;
 	}) =>
@@ -189,6 +192,7 @@ const makeMentionToTypeaheadItem =
 						onSelection={onClick}
 						height={itemHeight}
 						profilecardProvider={profilecardProvider}
+						dispatchAnalyticsEvent={dispatchAnalyticsEvent}
 					/>
 				),
 				getCustomComponentHeight: () => {
@@ -207,6 +211,7 @@ const makeMentionToTypeaheadItem =
 					onSelection={onClick}
 					height={itemHeight}
 					profilecardProvider={profilecardProvider}
+					dispatchAnalyticsEvent={dispatchAnalyticsEvent}
 				/>
 			),
 			getCustomComponentHeight: () => {
@@ -218,6 +223,7 @@ const makeMentionToTypeaheadItem =
 
 export const mentionToTypeaheadItem = (mention: MentionDescription): TypeAheadItem =>
 	makeMentionToTypeaheadItem({
+		dispatchAnalyticsEvent: undefined,
 		useRefreshedItemHeight: expVal('platform_editor_agent_mentions', 'isEnabled', false),
 	})(mention);
 
@@ -504,6 +510,7 @@ export const createTypeAheadConfig = ({
 			makeMentionToTypeaheadItem({
 				useRefreshedItemHeight: enableAgentSectioning,
 				profilecardProvider,
+				dispatchAnalyticsEvent: api?.analytics?.actions.fireAnalyticsEvent,
 			}),
 		).call,
 	});

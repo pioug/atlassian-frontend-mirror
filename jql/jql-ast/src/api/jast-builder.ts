@@ -1,7 +1,6 @@
 import {
 	type ANTLRErrorStrategy,
 	ANTLRInputStream,
-	CharStreams,
 	CommonTokenStream,
 	type ParserErrorListener,
 } from 'antlr4ts';
@@ -9,7 +8,6 @@ import memoize from 'memoize-one';
 
 import { JQLLexer } from '@atlaskit/jql-parser/JQLLexer';
 import { JQLParser } from '@atlaskit/jql-parser/JQLParser';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import creators from '../creators';
 import { JastBuilderErrorListener, JQLParseError } from '../errors';
@@ -32,10 +30,9 @@ export class JastBuilder {
 
 	private getTokens = memoize((value: string): CommonTokenStream => {
 		// AST positions are applied to the editor text, which is indexed in UTF-16 code units.
-		// `CharStreams.fromString` counts code points and shifts positions after an emoji.
-		const chars = fg('filter_jql_jracloud-100041')
-			? new ANTLRInputStream(value)
-			: CharStreams.fromString(value);
+		// `ANTLRInputStream` indexes UTF-16 code units; `CharStreams.fromString` counts code points and
+		// shifts positions after an emoji.
+		const chars = new ANTLRInputStream(value);
 		const lexer = new JQLLexer(chars);
 		return new CommonTokenStream(lexer);
 	});

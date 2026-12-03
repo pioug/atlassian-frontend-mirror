@@ -4,7 +4,6 @@ import { isMultiBlockSelection } from '@atlaskit/editor-common/selection/utils';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import {
@@ -13,7 +12,7 @@ import {
 	getTypeNameFromDom,
 	NODE_ANCHOR_ATTR_NAME,
 } from '../ui/utils/dom-attr-name';
-import { IGNORE_NODE_DESCENDANTS_ADVANCED_LAYOUT, IGNORE_NODES_NEXT } from './decorations-anchor';
+import { IGNORE_NODE_DESCENDANTS, IGNORE_NODES } from './decorations-anchor';
 import { selectionPreservationPluginKey } from './selection-preservation/plugin-key';
 
 const isEmptyNestedParagraphOrHeading = (target: EventTarget | null) => {
@@ -58,10 +57,7 @@ const getNodeSelector = (ignoreNodes: string[], ignoreNodeDescendants: string[])
 
 const getDefaultNodeSelector = memoizeOne(() => {
 	// we don't show handler for node nested in table
-	return getNodeSelector(
-		[...IGNORE_NODES_NEXT, 'media'],
-		[...IGNORE_NODE_DESCENDANTS_ADVANCED_LAYOUT, 'table'],
-	);
+	return getNodeSelector([...IGNORE_NODES, 'media'], [...IGNORE_NODE_DESCENDANTS, 'table']);
 });
 
 const isPanelNodeTypeName = (nodeTypeName: string | null | undefined): boolean =>
@@ -217,11 +213,7 @@ export const handleMouseOver = (
 			return false;
 		}
 
-		if (
-			rootElement.getAttribute(getTypeNameAttrName()) === 'media' &&
-			editorExperiment('advanced_layouts', true) &&
-			!isNativeAnchorSupported
-		) {
+		if (rootElement.getAttribute(getTypeNameAttrName()) === 'media' && !isNativeAnchorSupported) {
 			rootElement = rootElement.closest(
 				`[${getAnchorAttrName()}][${getTypeNameAttrName()}="mediaSingle"]`,
 			);
@@ -236,26 +228,17 @@ export const handleMouseOver = (
 			? getTypeNameFromDom(parentElement)
 			: parentElement?.getAttribute('data-drag-handler-node-type');
 
-		if (editorExperiment('advanced_layouts', true)) {
-			// We want to exclude handles from showing for direct descendant of table nodes (i.e. nodes in cells)
-			if (parentElement && parentElementType === 'table') {
-				rootElement = parentElement;
-			} else if (parentElement && parentElementType === 'tableRow') {
-				const grandparentElement = parentElement?.parentElement?.closest(
-					`[${getAnchorAttrName()}]`,
-				);
-				const grandparentElementType = isNativeAnchorSupported
-					? getTypeNameFromDom(grandparentElement)
-					: grandparentElement?.getAttribute('data-drag-handler-node-type');
+		// We want to exclude handles from showing for direct descendant of table nodes (i.e. nodes in cells)
+		if (parentElement && parentElementType === 'table') {
+			rootElement = parentElement;
+		} else if (parentElement && parentElementType === 'tableRow') {
+			const grandparentElement = parentElement?.parentElement?.closest(`[${getAnchorAttrName()}]`);
+			const grandparentElementType = isNativeAnchorSupported
+				? getTypeNameFromDom(grandparentElement)
+				: grandparentElement?.getAttribute('data-drag-handler-node-type');
 
-				if (grandparentElement && grandparentElementType === 'table') {
-					rootElement = grandparentElement;
-				}
-			}
-		} else {
-			// We want to exclude handles from showing for direct descendant of table nodes (i.e. nodes in cells)
-			if (parentElement && parentElementType === 'table') {
-				rootElement = parentElement;
+			if (grandparentElement && grandparentElementType === 'table') {
+				rootElement = grandparentElement;
 			}
 		}
 

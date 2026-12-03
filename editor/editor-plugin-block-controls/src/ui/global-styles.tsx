@@ -24,7 +24,6 @@ import {
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import type { NATIVE_TABS_EXTENSION_KEY, NATIVE_TABS_EXTENSION_TYPE } from '../native-tabs';
@@ -221,7 +220,7 @@ const layoutColumnExtendedHoverZone = css({
 const layoutColumnWithoutHoverZone = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'.ProseMirror': {
-		// when advanced_layouts is off, layout columns should not have hover zones, because there aren't any drag handles for layout columns
+		// hide layout column hover zones when native anchor is not enabled
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 		[`&&& ${dragHandlerAnchorSelectorWithTaskExclusion}[data-layout-column]::after`]: {
 			display: 'none',
@@ -668,7 +667,7 @@ export const GlobalStylesWrapper = ({
 				withMediaSingleStyleFix,
 				legacyBreakoutWideLayoutStyle,
 				headingWithIndentationInLayoutStyleFix,
-				editorExperiment('advanced_layouts', true) ? blockCardWithoutLayout : undefined,
+				blockCardWithoutLayout,
 				withDividerInPanelStyleFix,
 				isExperimentEnabled('platform_editor_lovability_dividers') && withRuleOverflowStyleFix,
 				withFormatInLayoutStyleFix,
@@ -681,8 +680,7 @@ export const GlobalStylesWrapper = ({
 						? withAnchorNameZindexStyleNext
 						: withAnchorNameZindexStyle),
 				(!sparseSurfacesEnabled || isDragging) &&
-					(isExperimentEnabled('platform_editor_block_control_migration') &&
-					expValEquals('advanced_layouts', 'isEnabled', true)
+					(isExperimentEnabled('platform_editor_block_control_migration')
 						? layoutColumnExtendedHoverZone
 						: layoutColumnWithoutHoverZone),
 				sparseSurfaceAnchorsEnabled

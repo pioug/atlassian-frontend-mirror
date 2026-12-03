@@ -52,6 +52,11 @@ import type { ExtensionConfig } from './extension-config';
 export type InitialFocus = {
 	/** Document position to put the caret at. */
 	pos: number;
+	/**
+	 * Viewport top, in px, to scroll the caret's line to (for example where it was in the read view), held while
+	 * node views settle. Without it the caret is only kept on screen.
+	 */
+	viewportTop?: number;
 };
 
 export type ReactComponents = ReactElement | ReactElement[];
@@ -182,9 +187,10 @@ interface EditorBaseProps {
 	/**
 	 * Opens the editor with the caret at `pos`, for editors that replace a read view on click (get it from the
 	 * renderer with `getPositionFromPoint` in `@atlaskit/renderer/position-from-point`). Applied once when the
-	 * editor mounts, before it paints: the caret is scrolled into view only if it would be off screen, and is
-	 * put back if a node view rewrite moves it before the user interacts. Focuses the editor; `shouldFocus` is
-	 * not needed with it.
+	 * editor mounts, before it paints. With `viewportTop`, the caret's line is scrolled there and kept there while
+	 * node views settle; without it, the caret is scrolled into view only if it would be off screen. Either way
+	 * the caret is put back if a node view rewrite moves it before the user interacts. Focuses the editor;
+	 * `shouldFocus` is not needed with it.
 	 */
 	initialFocus?: InitialFocus;
 

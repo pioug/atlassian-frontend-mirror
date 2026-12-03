@@ -87,6 +87,7 @@ export const isTransformedEmbedSupportedInParent = (
 
 type Props = LinkToolbarAppearanceProps & {
 	allowDatasource?: boolean;
+	closeDropdownMenu?: () => void;
 	dispatchCommand: (command: Command) => void;
 	settingsConfig: FloatingToolbarItem<Command>;
 };
@@ -103,6 +104,7 @@ export const LinkAppearanceMenu = ({
 	isDatasourceView,
 	dispatchCommand,
 	settingsConfig,
+	closeDropdownMenu,
 }: Props): React.JSX.Element | null => {
 	const cardContext = useSmartCardContext();
 
@@ -217,8 +219,8 @@ export const LinkAppearanceMenu = ({
 	// TODO: ED-26961 - this implementation does not support change boarding via pulse
 	const useNewMenu = fg('platform-dst-new-menu');
 	const ItemGroup = useNewMenu ? DropdownItemGroup : Section;
-	return (
-		<MenuGroup role={useNewMenu ? 'menu' : undefined}>
+	const contents = (
+		<>
 			<ItemGroup>
 				{finalOptions.map((option) => {
 					const item = useNewMenu ? (
@@ -270,6 +272,7 @@ export const LinkAppearanceMenu = ({
 					{useNewMenu ? (
 						<DropdownItem
 							elemBefore={Icon && <Icon label="Settings" />}
+							onClick={closeDropdownMenu}
 							href={settingsConfig.href}
 							target={'target' in settingsConfig ? settingsConfig.target : undefined}
 						>
@@ -286,7 +289,13 @@ export const LinkAppearanceMenu = ({
 					)}
 				</ItemGroup>
 			)}
-		</MenuGroup>
+		</>
+	);
+
+	return useNewMenu && closeDropdownMenu ? (
+		contents
+	) : (
+		<MenuGroup role={useNewMenu ? 'menu' : undefined}>{contents}</MenuGroup>
 	);
 };
 
@@ -320,7 +329,15 @@ export const getLinkAppearanceDropdown = ({
 					showUpgradeDiscoverability={showUpgradeDiscoverability}
 					isDatasourceView={isDatasourceView}
 					allowDatasource={allowDatasource}
-					dispatchCommand={props.dispatchCommand}
+					dispatchCommand={
+						fg('platform-dst-new-menu')
+							? (command) => {
+									props.dispatchCommand(command);
+									props.hide();
+								}
+							: props.dispatchCommand
+					}
+					closeDropdownMenu={fg('platform-dst-new-menu') ? props.hide : undefined}
 					settingsConfig={settingsConfig}
 				/>
 			);

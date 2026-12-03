@@ -38,12 +38,22 @@ export type AgentEditChromeData = {
 	agentType?: string;
 	/** Lifetime of both the highlight and telepointer. Omission uses the shared static default; 0 prevents rendering. */
 	autoDismissAfterMs?: number;
+	/**
+	 * How long the highlight fades out for once its lifetime ends, in ms. Omission, or 0, removes it
+	 * at once.
+	 */
+	fadeOutMs?: number;
 	/** Runtime CSS color value. Consumers should pass an ADS token value. */
 	highlightBackgroundColor?: string;
 	/** Runtime CSS color value. Consumers should pass an ADS token value. */
 	highlightBorderColor?: string;
 	highlightTextColor?: string;
 	invocationId?: string;
+	/**
+	 * The producer's `autoDismissAfterMs` is the lifetime: neither a host-configured lifetime nor an
+	 * experiment overrides it. The chrome also applies whatever its own experiments are set to.
+	 */
+	isFixedLifetime?: boolean;
 	/**
 	 * True for a Forge / third-party / remote agent. Drives the third-party telepointer treatment
 	 * (neutral pill plus the agent name) for producers that only observe step attribution.

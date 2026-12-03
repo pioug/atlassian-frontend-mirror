@@ -39,12 +39,6 @@ export const getPluginStateWithUpdatedPos = (
 ): {
 	allowBlockCards?: boolean;
 	allowEmbeds?: boolean;
-	cards: {
-		id?: string;
-		pos: number;
-		title?: string;
-		url?: string;
-	}[];
 	datasourceModalType?: DatasourceModalType;
 	datasourceStash: {
 		[x: string]: {
@@ -55,13 +49,10 @@ export const getPluginStateWithUpdatedPos = (
 	editorAppearance?: EditorAppearance;
 	inlineCardAwarenessCandidatePosition?: number;
 	layout?: DatasourceTableLayout;
-	overlayCandidatePosition?: number;
 	pastedInlineLinks?: PastedInlineLink[];
 	pastedInlineLinksDropped?: number;
 	pastedInlineLinkShown?: boolean;
 	provider: CardProvider | null;
-	removeOverlay?: () => void;
-	removeOverlayCardId?: string;
 	requests: {
 		analyticsAction?: ACTION;
 		appearance: CardAppearance;
@@ -91,10 +82,6 @@ export const getPluginStateWithUpdatedPos = (
 	requests: pluginState.requests.map((request) => ({
 		...request,
 		pos: tr.mapping.map(request.pos),
-	})),
-	cards: pluginState.cards.map((card) => ({
-		...card,
-		pos: tr.mapping.map(card.pos),
 	})),
 	resolvedInlineSmartLinks: pluginState.resolvedInlineSmartLinks?.map((card) => ({
 		...card,

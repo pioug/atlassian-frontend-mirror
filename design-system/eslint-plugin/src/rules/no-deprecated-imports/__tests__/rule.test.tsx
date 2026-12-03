@@ -1,4 +1,5 @@
-import { tester } from '../../__tests__/utils/_tester';
+import { babelRuleTester as tester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import { getConfig } from '../../utils/get-deprecated-config';
 import { importNameWithCustomMessageId, pathWithCustomMessageId } from '../constants';
 import rule from '../index';

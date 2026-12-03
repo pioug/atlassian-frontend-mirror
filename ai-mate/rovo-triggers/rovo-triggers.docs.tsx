@@ -191,6 +191,25 @@ const documentation: StructuredContentSource = {
 	],
 	utilities: [
 		{
+			name: 'URL_CONVERSATION_PARAMS_TO_CLEAR',
+			description: 'Parameters to clear when the conversation targeted by a Chat URL is removed.',
+			status: 'general-availability',
+			import: {
+				name: 'URL_CONVERSATION_PARAMS_TO_CLEAR',
+				package: `${packageName}/params`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'constant',
+			usageGuidelines: [
+				'Pass to updatePageRovoParams with replace history when the linked conversation is deleted or becomes inaccessible.',
+			],
+			examples: [],
+			keywords: ['rovo', 'chat', 'conversation', 'url'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
 			name: 'getRovoParams',
 			description: 'Parses supported Rovo Chat parameters from a URL or the current page.',
 			status: 'general-availability',
@@ -301,7 +320,7 @@ const documentation: StructuredContentSource = {
 			},
 			kind: 'function',
 			usageGuidelines: [
-				'Use when configuring routers to preserve supported Rovo Chat query parameters.',
+				'For react-resource-router, append `?` to each name to match any value and expose present parameters on `match.query`. The legacy `resourceRouterQuery: true` option returns the original set of `!=false` predicates.',
 			],
 			examples: [
 				// TODO: Add AI-first example(s); see `afm-platform-documentation` skill

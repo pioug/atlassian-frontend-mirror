@@ -26,7 +26,6 @@ import type { ForceFocusSelector } from '@atlaskit/editor-plugin-floating-toolba
 import type { Node } from '@atlaskit/editor-prosemirror/model';
 import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { cardPlugin } from '../cardPlugin';
 import { hideLinkToolbar, showLinkToolbar } from '../pm-plugins/actions';
@@ -224,9 +223,10 @@ export const buildEditLinkToolbar = ({
 					forceFocusSelector={pluginInjectionApi?.floatingToolbar?.actions?.forceFocusSelector}
 					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 					onSubmit={(newHref, newText, inputMethod, analytic) => {
-						const currentDisplayInfo = isExperimentEnabled('platform_editor_reduce_forced_layout_2')
-							? displayInfoForCard(node, findCardInfo(view.state, pluginInjectionApi?.card.actions))
-							: displayInfo;
+						const currentDisplayInfo = displayInfoForCard(
+							node,
+							findCardInfo(view.state, pluginInjectionApi?.card.actions),
+						);
 						const urlChanged = newHref !== currentDisplayInfo.url;
 						const titleChanged = newText !== currentDisplayInfo.title;
 

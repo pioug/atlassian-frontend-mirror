@@ -425,6 +425,7 @@ const ToolbarItems = React.memo(
 							extensionProvider={extensionsProvider}
 							separator={item.separator}
 							applyChangeToContextPanel={api?.contextPanel?.actions.applyChange}
+							dispatchAnalyticsEvent={api?.analytics?.actions.fireAnalyticsEvent}
 							extensionApi={api?.extension?.actions.api()}
 							dispatchCommand={dispatchCommand}
 							popupsMountPoint={popupsMountPoint}

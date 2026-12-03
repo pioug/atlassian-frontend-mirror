@@ -1,5 +1,45 @@
 # @atlaskit/smart-card
 
+## 46.25.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.25.1
+
+### Patch Changes
+
+- [`cf6aa5b74595f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cf6aa5b74595f) -
+  Remove the `project-terminology-refresh` experiment and keep its enabled terminology behavior.
+- Updated dependencies
+
+## 46.25.0
+
+### Minor Changes
+
+- [`d8caea813f3c5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d8caea813f3c5) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.24.7
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.24.6
+
+### Patch Changes
+
+- [`b494121cb3e9a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b494121cb3e9a) -
+  Cleanup `feature_gate` `platform_sl_rovo_summarize_icon_consistency`. Block and embed Smart Link
+  Rovo chat actions now always use the Summarize icon consistently with the inline card.
+- Updated dependencies
+
 ## 46.24.5
 
 ### Patch Changes

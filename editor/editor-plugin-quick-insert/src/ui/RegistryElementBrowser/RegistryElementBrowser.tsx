@@ -629,6 +629,7 @@ export const RegistryElementBrowser = ({
 								/>
 								<RegistryElementBrowserSearchResults
 									editorView={editorView}
+									dispatchAnalyticsEvent={fireAnalyticsEvent}
 									emptyStateHandler={emptyStateHandler}
 									isOffline={isOffline}
 									items={regularItems}

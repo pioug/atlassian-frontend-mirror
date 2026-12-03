@@ -8,8 +8,6 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import type { BlockMenuItemComponentProps } from '@atlaskit/editor-plugin-block-menu/blockMenuPluginType';
 import { ToolbarDropdownItem } from '@atlaskit/editor-toolbar/toolbar-dropdown-item';
 import TextNormalIcon from '@atlaskit/icon-lab/core/text-normal';
-import TextParagraphIcon from '@atlaskit/icon-lab/core/text-paragraph';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { BlockTypePlugin } from '../blockTypePluginType';
 
@@ -22,7 +20,6 @@ const NODE_NAME = 'paragraph';
 
 const ParagraphBlockMenuItem = ({ api, isSuggested }: ParagraphBlockMenuItemProps) => {
 	const { formatMessage } = useIntl();
-	const isNormalTextLabelEnabled = isExperimentEnabled('platform_editor_block_menu_small_text');
 
 	const handleClick = (event: React.MouseEvent | React.KeyboardEvent) => {
 		const triggeredFrom =
@@ -35,7 +32,7 @@ const ParagraphBlockMenuItem = ({ api, isSuggested }: ParagraphBlockMenuItemProp
 			const command = api?.blockMenu?.commands.transformNode(tr.doc.type.schema.nodes.paragraph, {
 				inputMethod,
 				isSuggested,
-				marksToRemove: isNormalTextLabelEnabled ? ['fontSize'] : undefined,
+				marksToRemove: ['fontSize'],
 				triggeredFrom,
 				targetTypeName: NODE_NAME,
 			});
@@ -46,17 +43,9 @@ const ParagraphBlockMenuItem = ({ api, isSuggested }: ParagraphBlockMenuItemProp
 	return (
 		<ToolbarDropdownItem
 			onClick={handleClick}
-			elemBefore={
-				isNormalTextLabelEnabled ? (
-					<TextNormalIcon label="" size="small" />
-				) : (
-					<TextParagraphIcon label="" size="small" />
-				)
-			}
+			elemBefore={<TextNormalIcon label="" size="small" />}
 		>
-			{formatMessage(
-				isNormalTextLabelEnabled ? blockMenuMessages.normalText : blockMenuMessages.paragraph,
-			)}
+			{formatMessage(blockMenuMessages.normalText)}
 		</ToolbarDropdownItem>
 	);
 };

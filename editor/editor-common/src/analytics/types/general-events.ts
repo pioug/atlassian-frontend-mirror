@@ -631,10 +631,18 @@ type AskRovoButtonClickedAEP = ButtonAEP<
 	}
 >;
 
+type SmartLinkButtonDisplay = 'inline' | 'block' | 'embed' | 'url';
+
+type SmartLinkButtonEmbedNodeType = 'extension' | 'embedCard';
+
 type SmartLinkRovoButtonClickedAEP = ButtonAEP<
 	ACTION_SUBJECT_ID.SMART_LINK_ROVO_BUTTON,
 	{
+		display?: SmartLinkButtonDisplay;
+		embedNodeType?: SmartLinkButtonEmbedNodeType;
+		extensionKey?: string;
 		has3pSources?: boolean;
+		nativeEmbedKey?: string;
 		sourceProduct?: string | null;
 	}
 >;
@@ -642,7 +650,11 @@ type SmartLinkRovoButtonClickedAEP = ButtonAEP<
 type SmartLinkSummarizeButtonClickedAEP = ButtonAEP<
 	ACTION_SUBJECT_ID.SMART_LINK_SUMMARIZE_BUTTON,
 	{
+		display?: SmartLinkButtonDisplay;
+		embedNodeType?: SmartLinkButtonEmbedNodeType;
+		extensionKey?: string;
 		has3pSources?: boolean;
+		nativeEmbedKey?: string;
 		sourceProduct?: string | null;
 	}
 >;

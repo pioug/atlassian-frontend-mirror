@@ -8,6 +8,7 @@ import React, { forwardRef, type Ref, useEffect, useImperativeHandle } from 'rea
 import type { XCSSProp } from '@compiled/react';
 
 import { cssMap, cx, jsx, type XCSSAllProperties, type XCSSAllPseudos } from '@atlaskit/css';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { type Motion as MotionToken } from '@atlaskit/tokens/css-type-schema';
 
 import { Reanimate } from './reanimate';
@@ -137,6 +138,12 @@ const Motion: React.ForwardRefExoticComponent<
 		if (state === 'hidden') {
 			return null;
 		}
+		// The effect above starts the exit a render late, after the layout around it has changed.
+		// Animate from the render that asks for it. Panel motion depends on this, so its gate turns
+		// it on too.
+		const isPromptExit =
+			fg('platform-dst-motion-prompt-exit') || fg('platform-dst-motion-uplift-panel');
+		const phase = isPromptExit && action === 'exit' ? 'exiting' : state;
 
 		// `xcss` and `style` apply to the wrapper `<div>` the `Motion` component renders,
 		// so they are merged here (not in the hook) alongside the hook's animation output.
@@ -145,18 +152,18 @@ const Motion: React.ForwardRefExoticComponent<
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/local-cx-xcss, @compiled/local-cx-xcss
 				className={cx(
 					xcss,
-					state === 'entering' && enteringAnimationXcss,
-					state === 'exiting' && exitingAnimationXcss,
+					phase === 'entering' && enteringAnimationXcss,
+					phase === 'exiting' && exitingAnimationXcss,
 				)}
-				css={[state === 'init' && styles.hidden]}
+				css={[phase === 'init' && styles.hidden]}
 				ref={motionRef}
 				style={{
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 					...styleProp,
 					animation:
-						state === 'entering'
+						phase === 'entering'
 							? enteringAnimation
-							: state === 'exiting'
+							: phase === 'exiting'
 								? exitingAnimation
 								: undefined,
 				}}

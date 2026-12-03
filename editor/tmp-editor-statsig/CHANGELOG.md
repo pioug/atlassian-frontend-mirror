@@ -1,5 +1,17 @@
 # @atlaskit/editor-statsig-tmp
 
+## 292.0.0
+
+### Major Changes
+
+- [`9b49b4880923b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9b49b4880923b) -
+  Remove the `editor_a11y_7152_profile_card_tab_order` experiment. The profile card opened from an
+  editor mention is always rendered as a portal card, so a keyboard-opened card moves focus to the
+  name heading and keeps its tab order next to the mention.
+- [`a785896d81327`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a785896d81327) -
+  Read `cwr-reduce-prompt-suggestion-max-chars` through `@atlaskit/platform-feature-experiments` and
+  remove the old registry entry. Keep its Statsig assignment.
+
 ## 291.0.0
 
 ### Major Changes

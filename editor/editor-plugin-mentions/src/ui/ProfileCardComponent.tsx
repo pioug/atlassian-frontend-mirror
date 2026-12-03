@@ -2,16 +2,17 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 import { bind } from 'bind-event-listener';
 import Loadable from 'react-loadable';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
-import { lazyForPaint, LazySuspense } from 'react-loosely-lazy';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import type { MentionAttributes } from '@atlaskit/adf-schema/mention';
 import { cssMap, jsx } from '@atlaskit/css';
+import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
+import { ACTION_SUBJECT } from '@atlaskit/editor-common/analytics/types/enums';
+import { ErrorBoundary } from '@atlaskit/editor-common/error-boundary';
 import type { ProfilecardProvider } from '@atlaskit/editor-common/provider-factory/profile-card-provider';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
@@ -22,7 +23,6 @@ import type {
 	ProfileCardClientData,
 	TeamCentralReportingLinesData,
 } from '@atlaskit/profilecard/types';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 import { Popup } from './PopperWrapper';
@@ -36,23 +36,34 @@ const loadAgentProfileCardResourced = () =>
 		'@atlaskit/profilecard/agent-profile-card-resourced'
 	).then(({ AgentProfileCardResourced }) => AgentProfileCardResourced);
 
-const AgentProfileCardResourcedLazy = lazyForPaint(() =>
+const loadAgentProfileCardResourcedModule = () =>
 	import(
 		/* webpackChunkName: "@atlaskit-internal_editor-plugin-mentions-agent-profile-card-resourced" */
 		'@atlaskit/profilecard/agent-profile-card-resourced'
-	).then(({ AgentProfileCardResourced }) => AgentProfileCardResourced),
-);
+	).then((module) => ({ default: module.AgentProfileCardResourced }));
+const AgentProfileCardResourcedLazy = React.lazy(loadAgentProfileCardResourcedModule);
 const AgentProfileCardResourcedLoadable = Loadable<AgentProfileCardResourcedProps, never>({
 	loader: loadAgentProfileCardResourced,
 	loading: () => null,
 });
 
-const AgentProfileCardResourced = (props: AgentProfileCardResourcedProps) =>
+const AgentProfileCardResourced = ({
+	dispatchAnalyticsEvent,
+	...props
+}: AgentProfileCardResourcedProps & {
+	dispatchAnalyticsEvent: DispatchAnalyticsEvent | undefined;
+}) =>
 	isExperimentEnabled('platform_editor_loosely_lazy_migration') ? (
-		<LazySuspense fallback={null}>
-			{/* eslint-disable-next-line react/jsx-props-no-spreading -- forward the loader props to the profile card */}
-			<AgentProfileCardResourcedLazy {...props} />
-		</LazySuspense>
+		<ErrorBoundary
+			component={ACTION_SUBJECT.EDITOR}
+			dispatchAnalyticsEvent={dispatchAnalyticsEvent}
+			fallbackComponent={null}
+		>
+			<React.Suspense fallback={null}>
+				{/* eslint-disable-next-line react/jsx-props-no-spreading -- forward the loader props to the profile card */}
+				<AgentProfileCardResourcedLazy {...props} />
+			</React.Suspense>
+		</ErrorBoundary>
 	) : (
 		// eslint-disable-next-line react/jsx-props-no-spreading -- forward the loader props to the profile card
 		<AgentProfileCardResourcedLoadable {...props} />
@@ -151,9 +162,11 @@ export function ProfileCardComponent({
 	offset,
 	disableFocusTrap,
 	hideActions,
+	dispatchAnalyticsEvent,
 }: {
 	activeMention: { attrs: MentionAttributes };
 	closeComponent: () => void;
+	dispatchAnalyticsEvent?: DispatchAnalyticsEvent;
 	disableFocusTrap?: boolean;
 	dom: HTMLElement;
 	hideActions?: boolean;
@@ -195,6 +208,7 @@ export function ProfileCardComponent({
 				<AgentProfileCardContent
 					accountId={id}
 					provider={provider}
+					dispatchAnalyticsEvent={dispatchAnalyticsEvent}
 					hideActions={hideActions}
 					text={text}
 					onChatClick={
@@ -267,11 +281,7 @@ const UserProfileCardContent = ({
 				reportingLines={reportingLinesData}
 				isKudosEnabled={shouldShowGiveKudos}
 				teamCentralBaseUrl={teamCentralBaseUrl}
-				isRenderedInPortal={expValEquals(
-					'editor_a11y_7152_profile_card_tab_order',
-					'isEnabled',
-					true,
-				)}
+				isRenderedInPortal
 			/>
 		</LoadingWrapper>
 	);
@@ -283,8 +293,10 @@ const AgentProfileCardContent = ({
 	text,
 	onChatClick,
 	hideActions,
+	dispatchAnalyticsEvent,
 }: {
 	accountId: MentionAttributes['id'];
+	dispatchAnalyticsEvent: DispatchAnalyticsEvent | undefined;
 	hideActions?: boolean;
 	onChatClick?: (event: React.MouseEvent, agentStudioId?: string) => void;
 	provider: ProfilecardProvider;
@@ -303,6 +315,7 @@ const AgentProfileCardContent = ({
 		<AgentProfileCardResourced
 			accountId={accountId}
 			cloudId={provider.cloudId}
+			dispatchAnalyticsEvent={dispatchAnalyticsEvent}
 			resourceClient={provider.resourceClient}
 			agentName={agentName}
 			onChatClick={onChatClick}

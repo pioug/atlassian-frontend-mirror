@@ -1,0 +1,67 @@
+---
+title: Dropdown item radio
+description: A dropdown item radio lets users select one option from a list of options.
+order: 0
+---
+
+import RadioDescription from '../../../examples/constellation/beta/radio-description';
+import RadioShortcuts from '../../../examples/constellation/beta/radio-shortcuts';
+import RadioDisabled from '../../../examples/constellation/beta/radio-disabled';
+
+import DropdownItemRadioDefaultSelected from '../../../examples/constellation/dropdown-item-radio-default-selected';
+import DropdownItemRadioSelected from '../../../examples/constellation/dropdown-item-radio-selected';
+
+## Default selected
+
+This makes the radio item selected when initially opened. Use `defaultSelected` when not controlling
+the radio item state.
+
+<Example
+	Component={DropdownItemRadioDefaultSelected}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Selected
+
+This makes the radio item selected when `true`. Use `isSelected` when controlling the radio item
+state.
+
+<Example
+	Component={DropdownItemRadioSelected}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Description
+
+Use `description` to add supporting text below the option’s label.
+
+<Example
+	Component={RadioDescription}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Keyboard shortcuts
+
+Use `shortcut` to display a keyboard shortcut. Supply keys in order, matching the user’s operating
+system. Your application must handle the key combination.
+
+<Example
+	Component={RadioShortcuts}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## States
+
+### Disabled
+
+Use `isDisabled` sparingly for specific unavailable radio options.
+
+<Example
+	Component={RadioDisabled}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>

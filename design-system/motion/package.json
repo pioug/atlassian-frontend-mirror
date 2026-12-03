@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/motion",
-	"version": "10.0.3",
+	"version": "10.0.4",
 	"description": "A set of utilities to apply motion in your application.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -206,6 +206,13 @@
 		},
 		"platform-dst-motion-uplift": {
 			"type": "boolean"
+		},
+		"platform-dst-motion-prompt-exit": {
+			"type": "boolean"
+		},
+		"platform-dst-motion-uplift-panel": {
+			"type": "boolean",
+			"referenceOnly": true
 		}
 	}
 }

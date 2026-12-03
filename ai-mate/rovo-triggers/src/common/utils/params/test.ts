@@ -46,6 +46,24 @@ describe('Rovo Query', () => {
 			expect(params).toEqual({ pathway: 'chat' });
 		});
 
+		it.each([
+			'library',
+			'all-spaces',
+			'recommended-spaces',
+			'ai-inbox',
+			'scheduled-details',
+		] as const)('should read the %s pathway', (pathway) => {
+			const expected: RovoChatParams = { pathway };
+			expect(getRovoParams(`http://example.com/?rovoChatPathway=${pathway}`)).toEqual(expected);
+		});
+
+		it('should read rovoChatSpaceId and rovoChatInitiator', () => {
+			const expected: RovoChatParams = { spaceId: 'space-1', initiator: 'campaign' };
+			expect(
+				getRovoParams(`http://example.com/?rovoChatSpaceId=space-1&rovoChatInitiator=campaign`),
+			).toEqual(expected);
+		});
+
 		it('should decode rovoChatRovoJourneyId through the shared rovoJourneyId contract', () => {
 			const params = getRovoParams(`http://example.com/?rovoChatRovoJourneyId=journey-123`);
 			expect(params).toEqual({ rovoJourneyId: 'journey-123' });
@@ -141,6 +159,66 @@ describe('Rovo Query', () => {
 	});
 
 	describe('updatePageRovoParams', () => {
+		it.each(['/jira/browse/KAN-4', '/jira/software/projects/KAN/settings/automation'])(
+			'preserves the host route and history state while restoring chat on %s',
+			(pathname) => {
+				passGate('rovo_chat_preserve_host_route_on_cleanup');
+				const hostQuery =
+					'jql=project%20%3D%20KAN&flag&&filter=a/b:c,d&filter=a+b&bad%ZZ=x&deepLinkTarget=jira';
+				const hash = '#/rule/rule-id/log-action';
+				const route = `http://example.com${pathname}?${hostQuery}`;
+				const launch =
+					'rovoChatTriggerOpen=true&rovoChatPathway=chat&%72ovoChatConversationId=original';
+				const state = { key: 'host-router-key' };
+				jsdom.reconfigure({ url: `${route}&${launch}${hash}` });
+				Object.defineProperty(window.history, 'state', { configurable: true, value: state });
+				try {
+					updatePageRovoParams({ conversationId: undefined }, { historyMode: 'replace' });
+					expect(window.history.replaceState).toHaveBeenCalledWith(state, '', route + hash);
+					expect(window.history.pushState).not.toHaveBeenCalled();
+				} finally {
+					Reflect.deleteProperty(window.history, 'state');
+					jsdom.reconfigure({ url: 'http://example.com' });
+				}
+			},
+		);
+
+		it('leaves an editor link committed during a layout switch alone', () => {
+			passGate('rovo_chat_preserve_host_route_on_cleanup');
+			jsdom.reconfigure({
+				url: 'http://example.com/automation?deepLinkTarget=jira&rovoChatTriggerOpen=true#/rule/id/component',
+			});
+			try {
+				updatePageRovoParams({ conversationId: undefined }, { historyMode: 'replace' });
+				expect(window.history.replaceState).not.toHaveBeenCalled();
+				expect(window.history.pushState).not.toHaveBeenCalled();
+			} finally {
+				jsdom.reconfigure({ url: 'http://example.com' });
+			}
+		});
+
+		it.each([
+			'stagingAreaOpen',
+			'messageIdSelectedForPreview',
+			'invocationIdSelectedForPreview',
+		] as const)('replaces the Automation history entry when clearing %s', (field) => {
+			passGate('rovo_chat_preserve_host_route_on_cleanup');
+			const route =
+				'http://example.com/wiki/admin/automation?filter=mine%20only&deepLinkTarget=confluence&rovoChatConversationId=original';
+			const hash = '#/rule/rule-id/log-action';
+			const state = { key: 'automation-router-key' };
+			jsdom.reconfigure({ url: `${route}&${addPrefix(field)}=true${hash}` });
+			Object.defineProperty(window.history, 'state', { configurable: true, value: state });
+			try {
+				updatePageRovoParams({ [field]: undefined });
+				expect(window.history.replaceState).toHaveBeenCalledWith(state, '', route + hash);
+				expect(window.history.pushState).not.toHaveBeenCalled();
+			} finally {
+				Reflect.deleteProperty(window.history, 'state');
+				jsdom.reconfigure({ url: 'http://example.com' });
+			}
+		});
+
 		// Adding params is a user-initiated navigation, so it must keep pushing a new entry.
 		it('should push the updated params by default', () => {
 			const params: RovoChatParams = { pathway: 'chat' };
@@ -165,6 +243,7 @@ describe('Rovo Query', () => {
 		});
 
 		it('should replace the updated params when historyMode is replace', () => {
+			failGate('rovo_chat_preserve_host_route_on_cleanup');
 			const params: RovoChatParams = { conversationId: undefined };
 			updatePageRovoParams(params, { historyMode: 'replace' });
 			expect(window.history.replaceState).toHaveBeenCalledWith(
@@ -173,6 +252,318 @@ describe('Rovo Query', () => {
 				addRovoParamsToUrl(window.location.pathname, params),
 			);
 			expect(window.history.pushState).not.toHaveBeenCalled();
+		});
+
+		describe('with rovo_chat_url_param_fixes enabled', () => {
+			const setCurrentUrl = (url: string) => jsdom.reconfigure({ url });
+
+			beforeEach(() => {
+				passGate('rovo_chat_url_param_fixes');
+			});
+
+			afterEach(() => {
+				setCurrentUrl('http://example.com');
+			});
+
+			it.each([false, true])(
+				'consumes lowercase launch keys with host-route cleanup enabled: %s',
+				(preserveHostRoute) => {
+					(preserveHostRoute ? passGate : failGate)('rovo_chat_preserve_host_route_on_cleanup');
+					const hostQuery =
+						'prompt=host&filter=a%20b&?rovoChatprompt=keep&rovoChatTriggeropen=keep';
+					setCurrentUrl(
+						`http://example.com/chat?${hostQuery}&rovoChatprompt=old&%72ovoChatprompt=new&rovoChattriggerOpen=true#here`,
+					);
+					expect(getRovoParams().prompt).toBe('new');
+
+					updatePageRovoParams(
+						{ prompt: undefined, triggerOpen: undefined },
+						{ historyMode: 'replace' },
+					);
+
+					const expected = `/chat?${hostQuery}#here`;
+					expect(window.history.replaceState).toHaveBeenCalledWith(
+						window.history.state,
+						'',
+						expected,
+					);
+					setCurrentUrl(`http://example.com${expected}`);
+					expect(getRovoParams()).toEqual({ triggeropen: 'keep' });
+				},
+			);
+
+			it.each(['push', 'replace'] as const)(
+				'clears only the consumed prompt on the current host entry in %s mode',
+				(historyMode) => {
+					passGate('rovo_chat_preserve_host_route_on_cleanup');
+					const route = '/issues?jql=a%20b&rovoChatConversationId=active&rovoChatTriggerOpen=true';
+					const state = { key: 'host-router-key' };
+					setCurrentUrl(`http://example.com${route}&rovoChatPrompt=hello#details`);
+					Object.defineProperty(window.history, 'state', { configurable: true, value: state });
+					try {
+						updatePageRovoParams({ prompt: undefined }, { historyMode });
+						expect(window.history.replaceState).toHaveBeenCalledWith(state, '', route + '#details');
+						setCurrentUrl('http://example.com/other?rovoChatTriggerOpen=true');
+						updatePageRovoParams({ prompt: undefined }, { historyMode });
+						expect(window.history.replaceState).toHaveBeenCalledTimes(1);
+						expect(window.history.pushState).not.toHaveBeenCalled();
+					} finally {
+						Reflect.deleteProperty(window.history, 'state');
+					}
+				},
+			);
+
+			it('keeps other query parameters and the hash when removing a Chat parameter', () => {
+				setCurrentUrl(
+					'http://example.com/wiki/spaces?atlOrigin=abc123&cloudId=site-1&rovoChatPrompt=hello#comments',
+				);
+
+				updatePageRovoParams({ prompt: undefined }, { historyMode: 'replace' });
+
+				expect(window.history.replaceState).toHaveBeenCalledWith(
+					window.history.state,
+					'',
+					'/wiki/spaces?atlOrigin=abc123&cloudId=site-1#comments',
+				);
+			});
+
+			it('removes only the named Chat parameters and keeps unread ones', () => {
+				setCurrentUrl(
+					'http://example.com/chat?rovoChatPathway=chat&rovoChatPrompt=hello&rovoChatInsertPrompt=highlight-action&rovoChatTriggerOpen=true&rovoChatCloudId=site-1',
+				);
+
+				updatePageRovoParams(
+					{ prompt: undefined, insertPrompt: undefined },
+					{ historyMode: 'replace' },
+				);
+
+				expect(window.history.replaceState).toHaveBeenCalledWith(
+					window.history.state,
+					'',
+					'/chat?rovoChatPathway=chat&rovoChatTriggerOpen=true&rovoChatCloudId=site-1',
+				);
+			});
+
+			it('keeps the encoding of untouched parameters unchanged', () => {
+				setCurrentUrl(
+					'http://example.com/chat?q=a+b%20c&&flag&?rovoChatConversationId=keep&rovoChatConversationId=123&next=%2Fhome&',
+				);
+
+				updatePageRovoParams({ conversationId: undefined }, { historyMode: 'replace' });
+
+				expect(window.history.replaceState).toHaveBeenCalledWith(
+					window.history.state,
+					'',
+					'/chat?q=a+b%20c&&flag&?rovoChatConversationId=keep&next=%2Fhome&',
+				);
+			});
+
+			it('does not add the pathname as a query key when the last parameter is removed', () => {
+				setCurrentUrl('http://example.com/chat?rovoChatConversationId=123');
+
+				updatePageRovoParams({ conversationId: undefined }, { historyMode: 'replace' });
+
+				expect(window.history.replaceState).toHaveBeenCalledWith(window.history.state, '', '/chat');
+			});
+
+			it('replaces a Chat parameter value and keeps the rest of the URL when pushing', () => {
+				setCurrentUrl(
+					'http://example.com/wiki/pages/1?atlOrigin=abc123&rovoChatConversationId=old#heading',
+				);
+
+				updatePageRovoParams({ pathway: 'chat', conversationId: 'new' });
+
+				expect(window.history.pushState).toHaveBeenCalledWith(
+					{},
+					'',
+					'/wiki/pages/1?atlOrigin=abc123&rovoChatPathway=chat&rovoChatConversationId=new#heading',
+				);
+				expect(window.history.replaceState).not.toHaveBeenCalled();
+			});
+
+			it('retains the router state when replacing a preview with host-route cleanup disabled', () => {
+				failGate('rovo_chat_preserve_host_route_on_cleanup');
+				const state = { key: 'wiki-route', position: 3 };
+				Object.defineProperty(window.history, 'state', { configurable: true, value: state });
+				try {
+					setCurrentUrl(
+						'http://example.com/chat?filter=a%20b&rovoChatMessageIdSelectedForPreview=m#here',
+					);
+					updatePageRovoParams(
+						{ messageIdSelectedForPreview: undefined },
+						{ historyMode: 'replace' },
+					);
+					expect(window.history.replaceState).toHaveBeenCalledWith(
+						state,
+						'',
+						'/chat?filter=a%20b#here',
+					);
+					expect(window.history.pushState).not.toHaveBeenCalled();
+				} finally {
+					Reflect.deleteProperty(window.history, 'state');
+				}
+			});
+
+			it('replaces history when historyMode is replace', () => {
+				setCurrentUrl('http://example.com/chat?atlOrigin=abc123&rovoChatConversationId=123');
+
+				updatePageRovoParams({ conversationId: undefined }, { historyMode: 'replace' });
+
+				expect(window.history.replaceState).toHaveBeenCalledWith(
+					window.history.state,
+					'',
+					'/chat?atlOrigin=abc123',
+				);
+				expect(window.history.pushState).not.toHaveBeenCalled();
+			});
+
+			describe('conversation context', () => {
+				const linkedUrl =
+					'http://example.com/wiki/spaces?atlOrigin=a%20b&rovoChatPathway=chat&rovoChatConversationId=linked-conversation&rovoChatAgentId=agent-a&rovoChatRovoJourneyId=journey-a&rovoChatTriggerOpen=true#comments';
+
+				it('drops stale launch inputs and preserves the host URL when opening another conversation', () => {
+					const route = '/wiki?filter=a%20b&rovoChatCloudId=site';
+					const launch =
+						'rovoChatConversationId=old&rovoChatPrompt=50%25&rovoChatInsertPrompt=highlight-action&rovoChatStagingAreaOpen=true&rovoChatMessageIdSelectedForPreview=old-message&rovoChatInvocationIdSelectedForPreview=old-invocation&rovoChatInitiator=old&rovoChatPromptLibraryOpen=true&rovoChatSearchQuery=old';
+					setCurrentUrl(`http://example.com${route}&${launch}#anchor`);
+
+					updatePageRovoParams({ pathway: 'chat', conversationId: 'new' });
+					const updated = jest.mocked(window.history.pushState).mock.calls[0][2];
+					expect(updated).toBe(route + '&rovoChatPathway=chat&rovoChatConversationId=new#anchor');
+					expect(getRovoParams('http://example.com' + updated)).toEqual({
+						cloudId: 'site',
+						pathway: 'chat',
+						conversationId: 'new',
+					});
+				});
+
+				it('clears the previous agent and journey when switching conversations', () => {
+					setCurrentUrl(linkedUrl);
+
+					updatePageRovoParams({ pathway: 'chat', conversationId: 'second-conversation' });
+
+					expect(window.history.pushState).toHaveBeenCalledWith(
+						{},
+						'',
+						'/wiki/spaces?atlOrigin=a%20b&rovoChatPathway=chat&rovoChatConversationId=second-conversation#comments',
+					);
+				});
+
+				it.each([
+					{ prompt: 'new draft', messageIdSelectedForPreview: 'new-message' },
+					{ agentId: 'agent-b' },
+					{ rovoJourneyId: 'journey-b' },
+					{ agentId: 'agent-b', rovoJourneyId: 'journey-b', triggerOpen: true },
+				])('uses explicitly supplied context %p for the new conversation', (context) => {
+					setCurrentUrl(linkedUrl);
+
+					updatePageRovoParams({ conversationId: 'second-conversation', ...context });
+
+					expect(window.history.pushState).toHaveBeenCalledWith(
+						{},
+						'',
+						`/wiki/spaces?atlOrigin=a%20b&rovoChatPathway=chat&${encodeRovoParams({
+							conversationId: 'second-conversation',
+							...context,
+						})}#comments`,
+					);
+				});
+
+				it.each([
+					'rovoChatConversationId=linked-conversation',
+					'rovoChatConversationId=linked%252Dconversation',
+					'rovoChatConversationId=older-conversation&rovoChatConversationId=linked-conversation',
+					'rovoChatConversationId=older-conversation&rovoChatconversationId=linked-conversation',
+					'rovoChatconversationId=older-conversation&rovoChatConversationId=linked-conversation',
+				])('keeps context when retaining the same conversation from %s', (conversationParam) => {
+					setCurrentUrl(
+						`http://example.com/chat?${conversationParam}&rovoChatAgentId=agent-a&rovoChatRovoJourneyId=journey-a`,
+					);
+
+					updatePageRovoParams({ conversationId: 'linked-conversation' });
+
+					expect(window.history.pushState).toHaveBeenCalledWith(
+						{},
+						'',
+						'/chat?rovoChatAgentId=agent-a&rovoChatRovoJourneyId=journey-a&rovoChatConversationId=linked-conversation',
+					);
+				});
+
+				it('clears unbound context when an opener assigns the first conversation ID', () => {
+					setCurrentUrl(
+						'http://example.com/chat?rovoChatAgentId=agent-a&rovoChatRovoJourneyId=journey-a',
+					);
+
+					updatePageRovoParams({ conversationId: 'first-conversation' });
+
+					expect(window.history.pushState).toHaveBeenCalledWith(
+						{},
+						'',
+						'/chat?rovoChatConversationId=first-conversation',
+					);
+				});
+
+				it('keeps context when updating an unrelated parameter', () => {
+					setCurrentUrl(linkedUrl);
+
+					updatePageRovoParams({ promptLibraryOpen: undefined });
+
+					expect(window.history.pushState).toHaveBeenCalledWith(
+						{},
+						'',
+						linkedUrl.replace('http://example.com', ''),
+					);
+				});
+
+				it('clears context when removing the conversation ID', () => {
+					setCurrentUrl(linkedUrl);
+
+					updatePageRovoParams({ conversationId: undefined }, { historyMode: 'replace' });
+
+					expect(window.history.replaceState).toHaveBeenCalledWith(
+						window.history.state,
+						'',
+						'/wiki/spaces?atlOrigin=a%20b&rovoChatPathway=chat#comments',
+					);
+				});
+
+				it.each(['linked-conversation', 'malformed%25'])(
+					'can switch from %s despite malformed URL values',
+					(conversationId) => {
+						setCurrentUrl(
+							`http://example.com/chat?rovoChatConversationId=${conversationId}&rovoChatPrompt=malformed%25&rovoChatAgentId=agent-a&rovoChatRovoJourneyId=journey-a`,
+						);
+
+						updatePageRovoParams({ conversationId: 'second-conversation' });
+
+						expect(window.history.pushState).toHaveBeenCalledWith(
+							{},
+							'',
+							'/chat?rovoChatConversationId=second-conversation',
+						);
+					},
+				);
+			});
+		});
+
+		describe('with rovo_chat_url_param_fixes disabled', () => {
+			beforeEach(() => {
+				failGate('rovo_chat_url_param_fixes');
+			});
+
+			afterEach(() => {
+				jsdom.reconfigure({ url: 'http://example.com' });
+			});
+
+			it('keeps rebuilding the URL from the pathname only', () => {
+				jsdom.reconfigure({
+					url: 'http://example.com/chat?atlOrigin=abc123&rovoChatConversationId=123#comments',
+				});
+
+				updatePageRovoParams({ conversationId: undefined }, { historyMode: 'replace' });
+
+				expect(window.history.replaceState).toHaveBeenCalledWith({}, '', '/chat?%2Fchat=&');
+			});
 		});
 	});
 
@@ -247,7 +638,9 @@ describe('Rovo Query', () => {
 			it('decodes a value that was encoded twice', () => {
 				expect(
 					getRovoParams(
-						`${BASE_URL}?rovoChatPrompt=${encodeURIComponent(encodeURIComponent('café & 50% off'))}`,
+						`${BASE_URL}?rovoChatPrompt=${encodeURIComponent(
+							encodeURIComponent('café & 50% off'),
+						)}`,
 					),
 				).toEqual({ prompt: 'café & 50% off' });
 			});
@@ -376,10 +769,12 @@ describe('Rovo Query', () => {
 				'rovoChatPromptLibraryOpen',
 				'rovoChatRovoJourneyId',
 				'rovoChatSearchQuery',
+				'rovoChatSpaceId',
+				'rovoChatInitiator',
 			]);
 		});
 
-		it('should return a list of all rovoChat params including resourceRouterQuery', () => {
+		it('keeps the original resourceRouterQuery predicates in order', () => {
 			const params = getListOfRovoParams({ resourceRouterQuery: true });
 			expect(params).toEqual([
 				'rovoChatPathway!=false',

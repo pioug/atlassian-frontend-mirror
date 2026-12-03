@@ -16,6 +16,7 @@ export interface TerminalErrorAdditionalAttributes {
 	errorHash?: string;
 	fallbackType?: 'page' | 'flag' | 'custom';
 	statusCode?: number;
+	experienceAborted?: boolean;
 }
 
 export interface TerminalErrorData extends TerminalErrorAdditionalAttributes {
@@ -113,6 +114,7 @@ export function setTerminalError(
 		errorBoundaryId: additionalAttributes?.errorBoundaryId,
 		errorHash: additionalAttributes?.errorHash,
 		fallbackType: additionalAttributes?.fallbackType,
+		experienceAborted: additionalAttributes?.experienceAborted,
 	};
 
 	// Calculate time since previous interaction

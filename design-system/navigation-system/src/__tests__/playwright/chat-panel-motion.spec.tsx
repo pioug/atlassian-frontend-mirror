@@ -62,7 +62,7 @@ for (const width of [1440, 600]) {
 					width === 600
 						? `SlideIn100Percent${direction === 'rtl' ? 'Left' : 'Right'}`
 						: expect.any(String),
-				usesTransform: width === 600,
+				usesTransform: true,
 				duration: 200,
 				easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
 				inert: false,
@@ -80,7 +80,7 @@ for (const width of [1440, 600]) {
 					width === 600
 						? `SlideOut100Percent${direction === 'rtl' ? 'Left' : 'Right'}`
 						: expect.any(String),
-				usesTransform: width === 600,
+				usesTransform: true,
 				duration: 200,
 				easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
 				inert: true,

@@ -1,5 +1,12 @@
 # @atlaskit/eslint-plugin-design-system
 
+## 16.22.0
+
+### Minor Changes
+
+- [`be44dd6f35895`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/be44dd6f35895) -
+  Register the motion lint rules as warnings in the design-system all and recommended presets.
+
 ## 16.21.0
 
 ### Minor Changes

@@ -18,7 +18,10 @@ import {
 	AGENT_EDIT_CHROME_DATA,
 	getAgentEditChromeDynamicConfig,
 } from '@atlaskit/editor-common/collab-agent-edit-chrome';
-import { AGENT_INVOCATION_REVIEW_BATCHES } from '@atlaskit/editor-common/collab-agent-invocation';
+import {
+	AGENT_INVOCATION_REVIEW_BATCHES,
+	getAgentInvocationRegistration,
+} from '@atlaskit/editor-common/collab-agent-invocation';
 import { AGENT_REMOTE_EDIT_REVIEW_DATA } from '@atlaskit/editor-common/collab-agent-remote-edit-review';
 import { logException } from '@atlaskit/editor-common/monitoring/error';
 import type { Selection, Transaction } from '@atlaskit/editor-prosemirror/state';
@@ -125,7 +128,19 @@ export const applyRemoteSteps = (
 
 	if (tr) {
 		const agentEditRequester = getAgentEditRequester(json, view);
-		const shouldRecordAgentEditInHistory = agentEditRequester?.isLocalUserRequester === true;
+		const invocationId = agentEditRequester?.invocationId;
+		let shouldRecordAgentEditInHistory = agentEditRequester?.isLocalUserRequester === true;
+		if (
+			shouldRecordAgentEditInHistory &&
+			invocationId &&
+			isExperimentEnabled('platform_editor_agent_be_review_undo_exp')
+		) {
+			// The same user can have several tabs open. Only the tab that registered the invocation
+			// owns the edit; steps without an invocation id can't be registered, so they keep the
+			// user-level check. The experiment is read only here so plain edits don't log exposures.
+			shouldRecordAgentEditInHistory =
+				getAgentInvocationRegistration(view.state, invocationId) !== undefined;
+		}
 		tr.setMeta('addToHistory', shouldRecordAgentEditInHistory);
 		tr.setMeta('isRemote', true);
 

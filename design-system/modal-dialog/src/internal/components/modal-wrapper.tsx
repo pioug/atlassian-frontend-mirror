@@ -25,7 +25,6 @@ import FadeIn from '@atlaskit/motion/fade-in';
 import MotionPresenceBoundary from '@atlaskit/motion/motion-presence-boundary';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Portal from '@atlaskit/portal/portal';
-import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine';
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { token } from '@atlaskit/tokens';
@@ -34,14 +33,12 @@ import { createCloseEvent } from '@atlaskit/top-layer/create-close-event';
 import { Dialog } from '@atlaskit/top-layer/dialog-content';
 import { DialogScrollLock } from '@atlaskit/top-layer/dialog-scroll-lock';
 import type { TDialogCloseReason, TDialogDismissedBy } from '@atlaskit/top-layer/dialog/types';
+import { useDisableDraggingToCrossOriginIFrames } from '@atlaskit/top-layer/use-disable-dragging-to-cross-origin-iframes';
 
 import type { KeyboardOrMouseEvent, ModalDialogProps, WidthNames } from '../../types';
 import { ModalContext } from '../context';
 import useModalStack from '../hooks/use-modal-stack';
 import usePreventProgrammaticScroll from '../hooks/use-prevent-programmatic-scroll';
-import { disableDraggingToCrossOriginIFramesForElement } from '../pragmatic-drag-and-drop/disable-dragging-to-cross-origin-iframes/element';
-import { disableDraggingToCrossOriginIFramesForExternal } from '../pragmatic-drag-and-drop/disable-dragging-to-cross-origin-iframes/external';
-import { disableDraggingToCrossOriginIFramesForTextSelection } from '../pragmatic-drag-and-drop/disable-dragging-to-cross-origin-iframes/text-selection';
 import { ScrollContext } from '../scroll-context';
 import type { InternalModalWrapperProps } from '../types';
 import { width } from '../width';
@@ -528,13 +525,7 @@ function ModalWrapperTopLayer({
 	);
 
 	// Chrome cross-origin iframe DnD workaround (crbug.com/362301053)
-	useEffect(() => {
-		return combine(
-			disableDraggingToCrossOriginIFramesForElement(),
-			disableDraggingToCrossOriginIFramesForTextSelection(),
-			disableDraggingToCrossOriginIFramesForExternal(),
-		);
-	}, []);
+	useDisableDraggingToCrossOriginIFrames();
 
 	const scrollMode = getScrollMode({ isFullScreen, shouldScrollInViewport });
 

@@ -140,6 +140,24 @@ describe('terminal-error', () => {
 			);
 		});
 
+		it('reports experienceAborted as true when the caller aborted the experience', () => {
+			setTerminalError(mockError, { experienceAborted: true });
+
+			expect(mockSink.mock.calls[0][0]).toHaveProperty('experienceAborted', true);
+		});
+
+		it('reports experienceAborted as false when the caller did not abort the experience', () => {
+			setTerminalError(mockError, { experienceAborted: false });
+
+			expect(mockSink.mock.calls[0][0]).toHaveProperty('experienceAborted', false);
+		});
+
+		it('leaves experienceAborted undefined when only a status code is provided', () => {
+			setTerminalError(mockError, { statusCode: 403 });
+
+			expect(mockSink.mock.calls[0][0].experienceAborted).toBeUndefined();
+		});
+
 		it('should include errorCategory in errorData', () => {
 			const productError = new Error('Cannot read properties of undefined');
 			productError.name = 'TypeError';

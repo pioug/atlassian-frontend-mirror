@@ -8,7 +8,6 @@ import {
 	FlyoutMenuItemRTL,
 	FlyoutMenuItemSingleItemDefaultOpen,
 	FlyoutMenuItemSlotsManyDefaultOpen,
-	FlyoutMenuItemWithNestedPopupDefaultOpenExample,
 } from '../../../../../examples/flyout-menu-item.vr.ap';
 
 const variants = {
@@ -34,6 +33,12 @@ snapshot(FlyoutMenuItemDefaultOpenExample, {
 
 snapshot(FlyoutMenuItemDefaultOpenSelectedVR, {
 	variants: [variants.desktop],
+	states: [
+		{
+			state: 'visible',
+			selector: { byRole: 'button', options: { name: 'Button Menu Item 1', exact: true } },
+		},
+	],
 	drawsOutsideBounds: true,
 });
 
@@ -42,12 +47,6 @@ snapshot(FlyoutMenuItemRTL, {
 });
 
 snapshot(FlyoutMenuItemDefaultOpenRTL, {
-	variants: [variants.desktop],
-	drawsOutsideBounds: true,
-});
-
-snapshot(FlyoutMenuItemWithNestedPopupDefaultOpenExample, {
-	description: 'A flyout menu with a nested popup using `shouldRenderToParent`',
 	variants: [variants.desktop],
 	drawsOutsideBounds: true,
 });
@@ -65,6 +64,12 @@ snapshot(FlyoutMenuItemSlotsManyDefaultOpen, {
 	description:
 		'A flyout menu with many items does not exceed the bounds of the window and should have a visible footer',
 	variants: [variants.desktop],
+	states: [
+		{
+			state: 'visible',
+			selector: { byRole: 'button', options: { name: 'View all recent items', exact: true } },
+		},
+	],
 	drawsOutsideBounds: true,
 });
 // TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), compositional

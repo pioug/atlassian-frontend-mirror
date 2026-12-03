@@ -3,6 +3,7 @@ import invariant from 'tiny-invariant';
 
 import {
 	Device,
+	expect as expectVR,
 	type Hooks,
 	snapshotInformational,
 	type SnapshotTestOptions,
@@ -37,6 +38,8 @@ async function reorderAfter({
 	dropTarget: Locator;
 	page: Page;
 }) {
+	// The PDD adapter sets this attribute when its drag handlers are registered.
+	await expectVR(draggable).toHaveAttribute('draggable', 'true');
 	const draggableBox = await draggable.boundingBox();
 	invariant(draggableBox, 'unable to get bounding box for draggable');
 
@@ -46,7 +49,7 @@ async function reorderAfter({
 	// Start a drag
 	await page.mouse.move(draggableBox.x + 1, draggableBox.y + 1);
 	await page.mouse.down();
-	await page.mouse.move(draggableBox.y + 10, draggableBox.y + 1);
+	await page.mouse.move(draggableBox.x + 10, draggableBox.y + 1);
 
 	// Move over drop target
 	await page.mouse.move(dropTargetBox.x, dropTargetBox.y + dropTargetBox.height - 2);

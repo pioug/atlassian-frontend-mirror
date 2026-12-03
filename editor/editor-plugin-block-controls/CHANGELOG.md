@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 37.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.3
+
+### Patch Changes
+
+- [`2cac7e765e67a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2cac7e765e67a) -
+  Clean up experiment `advanced_layouts` (`platform_editor_advanced_layouts`) in block controls
+- Updated dependencies
+
 ## 37.0.2
 
 ### Patch Changes

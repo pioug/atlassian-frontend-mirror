@@ -1435,25 +1435,17 @@ export const createPlugin = (
 						// from (e.g. a table), and undoing that delete re-added the block and hit
 						// this guard again, so the content was unrecoverable (EDITOR-8863).
 						const { tr } = newState;
-						if (isExperimentEnabled('platform_editor_blocks_exp_patch_10')) {
-							// Unwrap in reverse document order so earlier replacements keep later
-							// positions valid.
-							[...added]
-								.sort((a, b) => (b.from ?? 0) - (a.from ?? 0))
-								.forEach(({ node, from, to }) => {
-									if (node && from !== undefined && to !== undefined) {
-										// This is ProseMirror's Transaction.replace (a document edit), not String.replace.
-										// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace
-										tr.replace(from, to, new Slice(node.content, 0, 0));
-									}
-								});
-						} else {
-							added.forEach((node) => {
-								if (node.from !== undefined && node.to !== undefined) {
-									tr.delete(node.from, node.to);
+						// Unwrap in reverse document order so earlier replacements keep later
+						// positions valid.
+						[...added]
+							.sort((a, b) => (b.from ?? 0) - (a.from ?? 0))
+							.forEach(({ node, from, to }) => {
+								if (node && from !== undefined && to !== undefined) {
+									// This is ProseMirror's Transaction.replace (a document edit), not String.replace.
+									// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace
+									tr.replace(from, to, new Slice(node.content, 0, 0));
 								}
 							});
-						}
 
 						return tr;
 					}

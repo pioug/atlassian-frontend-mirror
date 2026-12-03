@@ -12,7 +12,7 @@ import {
 	useState,
 } from 'react';
 
-import { cssMap, jsx, keyframes } from '@compiled/react';
+import { cssMap, jsx } from '@compiled/react';
 import { bind } from 'bind-event-listener';
 
 import type { StrictXCSSProp } from '@atlaskit/css';
@@ -62,17 +62,6 @@ function getPixelCustomProperty(
 		? resolveLayoutWidth(raw.endsWith('vw') ? `${value}vw` : value, window.innerWidth)
 		: fallback;
 }
-
-// Inline chat and TopNav both change layout on each frame. A composited transform
-// can advance while the header is still painting its preceding width.
-const inlineEnter = keyframes({
-	from: { marginInlineEnd: 'calc(-1 * var(--n_chatTrack))' },
-	to: { marginInlineEnd: 0 },
-});
-const inlineExit = keyframes({
-	from: { marginInlineEnd: 0 },
-	to: { marginInlineEnd: 'calc(-1 * var(--n_chatMotionW))' },
-});
 
 const styles = cssMap({
 	responsiveOverlay: {
@@ -130,7 +119,6 @@ const styles = cssMap({
 		},
 	},
 	entering: {
-		'--n-chat-inline-keyframe': `${inlineEnter}`,
 		'@media (prefers-reduced-motion: no-preference)': {
 			animation: token('motion.panel.enter.right'),
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
@@ -138,7 +126,6 @@ const styles = cssMap({
 		},
 	},
 	exiting: {
-		'--n-chat-inline-keyframe': `${inlineExit}`,
 		// Keep the measured surface over the expanded layout after releasing its track.
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
 		'&&': {
@@ -151,13 +138,6 @@ const styles = cssMap({
 			animation: token('motion.panel.exit.right'),
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 			"[dir='rtl'] &": { animation: token('motion.panel.exit.left') },
-		},
-	},
-	inlineMotion: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			// Keep the panel token's timing and fill, including in RTL.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'&&[data-layout-chat-motion]': { animationName: 'var(--n-chat-inline-keyframe)' },
 		},
 	},
 	contentEntering: {
@@ -459,7 +439,6 @@ export function ChatPanel({
 					styles.managedOverlayBorder,
 				isMotionEnabled && motionState === 'entering' && styles.entering,
 				isExiting && styles.exiting,
-				(isExiting ? exitWidth !== '0px' : layout === 'inline') && styles.inlineMotion,
 			]}
 			className={xcss}
 			style={

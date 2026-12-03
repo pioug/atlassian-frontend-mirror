@@ -1,13 +1,10 @@
 import React, { createRef } from 'react';
 
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { ButtonMenuItem, type ButtonMenuItemProps } from '../../button-menu-item';
-
-const gate = 'navx_button_menu_item_types';
 
 describe('ButtonMenuItem types', () => {
 	it('should preserve the legacy selected appearance when type is omitted', () => {
@@ -186,36 +183,12 @@ describe('ButtonMenuItem types', () => {
 		await userEvent.click(screen.getByRole('tab'));
 		expect(onClickMock).not.toHaveBeenCalled();
 	});
-
-	it('should preserve existing behavior when the rollout gate is off', () => {
-		setupComponent({
-			semantics: 'tab',
-			type: 'location',
-			isSelected: true,
-			id: 'ignored',
-			isLegacy: true,
-		});
-		expect(screen.getByRole('listitem')).toBeVisible();
-		expect(screen.getByRole('button')).not.toHaveAttribute('id');
-		expect(screen.getByRole('button')).not.toHaveAttribute('aria-selected');
-		expect(screen.getByRole('button')).not.toHaveAttribute('tabindex');
-		expect(screen.getByTestId('item-container')).toHaveAttribute('data-selected', 'true');
-		expect(screen.queryByTestId('item-selected-indicator')).not.toBeInTheDocument();
-	});
 });
 
-function setupComponent({
-	// Use the legacy list arrangement when the rollout gate is disabled.
-	isLegacy = false,
-	...props
-}: Partial<ButtonMenuItemProps> &
-	React.RefAttributes<HTMLButtonElement> & { isLegacy?: boolean } = {}) {
-	if (isLegacy) {
-		failGate(gate);
-	} else {
-		passGate(gate);
-	}
-	const isTab = props.semantics === 'tab' && !isLegacy;
+function setupComponent(
+	props: Partial<ButtonMenuItemProps> & React.RefAttributes<HTMLButtonElement> = {},
+) {
+	const isTab = props.semantics === 'tab';
 	return render(
 		<>
 			<div role={isTab ? 'tablist' : 'list'} aria-label="Settings">

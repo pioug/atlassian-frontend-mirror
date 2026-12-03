@@ -1,7 +1,6 @@
 import React from 'react';
 
 import type { NodeType } from '@atlaskit/editor-prosemirror/model';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 
 import type { BlockMenuPlugin, RegisterBlockMenuComponent } from './blockMenuPluginType';
@@ -89,9 +88,7 @@ export const blockMenuPlugin: BlockMenuPlugin = ({ api, config }) => {
 					selection: currentSelection,
 					targetNodeTypeName: optionNodeTypeName,
 					targetNodeTypeAttrs: optionNodeTypeAttrs,
-					targetNodeMarkChanges: isExperimentEnabled('platform_editor_block_menu_small_text')
-						? targetNodeMarkChanges
-						: undefined,
+					targetNodeMarkChanges,
 					transformRegistry: transformSourceRegistry,
 				});
 			},

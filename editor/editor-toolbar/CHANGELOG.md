@@ -1,5 +1,18 @@
 # @atlaskit/editor-toolbar
 
+## 2.13.0
+
+### Minor Changes
+
+- [`15a50d90e18cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15a50d90e18cf) -
+  [ux] Use the new ADS dropdown menu instead of custom menu implementations. Keep focus in the
+  editor after closing a floating toolbar menu with the mouse, and show block menu dividers only
+  between sections. Changes are behind `platform-dst-new-menu`.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.12.8
 
 ### Patch Changes

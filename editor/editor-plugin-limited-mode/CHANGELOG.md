@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-limited-mode
 
+## 33.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 33.0.1
 
 ### Patch Changes

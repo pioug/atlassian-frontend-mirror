@@ -1,5 +1,22 @@
 # @atlaskit/top-layer
 
+## 8.3.1
+
+### Patch Changes
+
+- [`16b69aa0a3136`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/16b69aa0a3136) -
+  `DialogScrollLock` is now safe when more than one lock is active: the page stays locked until the
+  last lock is released, in any order.
+
+## 8.3.0
+
+### Minor Changes
+
+- [`0fcd76de6e0e6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0fcd76de6e0e6) -
+  New optional hook `useDisableDraggingToCrossOriginIFrames`
+  (`@atlaskit/top-layer/use-disable-dragging-to-cross-origin-iframes`): the `ModalDialog` workaround
+  for drag and drop over an iframe of another origin in Chrome.
+
 ## 8.2.5
 
 ### Patch Changes

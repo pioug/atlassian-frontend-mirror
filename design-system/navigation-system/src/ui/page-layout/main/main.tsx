@@ -29,9 +29,11 @@ const contentInsetBlockStartStatic =
 const contentHeightWhenFixedStatic =
 	`calc(100vh - var(--n_bnrM, 0px) - var(--n_tNvM, 0px))` satisfies typeof ContentHeightWhenFixedType;
 
-const followChatEdge = keyframes({
+// Main's box stays over the chat track while chat enters, so a local panel sliding across that
+// track is not clipped. The value is fixed: nothing here needs layout on each frame.
+const holdBoxOverChatTrack = keyframes({
 	from: { paddingInlineEnd: 'var(--n_chatTrack, 0px)' },
-	to: { paddingInlineEnd: '0px' },
+	to: { paddingInlineEnd: 'var(--n_chatTrack, 0px)' },
 });
 const holdContentWidth = keyframes({
 	from: { width: 'calc(100% + var(--n_chatTrack, 0px))', paddingInlineEnd: '0px' },
@@ -48,7 +50,7 @@ const mainElementStyles = cssMap({
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'[data-layout-chat-phase="entering"] &': {
 				// The later animation wins while it runs: content keeps its old width, then snaps once.
-				animation: `${followChatEdge} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}, ${holdContentWidth} calc(${token('motion.duration.medium')} * 0.3)`,
+				animation: `${holdBoxOverChatTrack} ${token('motion.duration.medium')}, ${holdContentWidth} calc(${token('motion.duration.medium')} * 0.3)`,
 			},
 		},
 	},

@@ -232,7 +232,7 @@ closes), which modal-dialog uses to signal `ExitingPersistence` to unmount. The 
 | Visual styling (background, shadow, border-radius)    | `@atlaskit/modal-dialog` (cssMap)                        |
 | `ModalContext` / `ScrollContext`                      | `@atlaskit/modal-dialog`                                 |
 | ExitingPersistence integration                        | `@atlaskit/modal-dialog`                                 |
-| DnD iframe workaround                                 | `@atlaskit/modal-dialog`                                 |
+| DnD iframe workaround                                 | `@atlaskit/top-layer` (opt-in hook, `ModalDialog` calls) |
 | Custom width/height/fullscreen                        | `@atlaskit/modal-dialog` (via `Dialog` style prop)       |
 
 ---

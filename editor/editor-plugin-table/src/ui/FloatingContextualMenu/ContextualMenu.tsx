@@ -317,6 +317,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 				testId={testId}
 				elemBefore={item.elemBefore}
 				shortcut={item.shortcutKeys}
+				appearance={hasDeletePreview ? 'danger' : undefined}
 				isDisabled={item.isDisabled}
 				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Captures the current cell menu item
 				onClick={() => this.onMenuItemActivated({ item })}

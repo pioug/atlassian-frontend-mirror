@@ -12,11 +12,19 @@ import DropdownItemCheckboxSelected from '../../examples/constellation/dropdown-
 This makes the checkbox item selected when initially opened. Use `defaultSelected` when not
 controlling the checkbox item state.
 
-<Example Component={DropdownItemCheckboxDefaultSelected} packageName="@atlaskit/dropdown-menu" />
+<Example
+	Component={DropdownItemCheckboxDefaultSelected}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': false }}
+/>
 
 ## Selected
 
 This makes the checkbox item selected when `true`. Use `isSelected` when controlling the checkbox
 item state.
 
-<Example Component={DropdownItemCheckboxSelected} packageName="@atlaskit/dropdown-menu" />
+<Example
+	Component={DropdownItemCheckboxSelected}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': false }}
+/>

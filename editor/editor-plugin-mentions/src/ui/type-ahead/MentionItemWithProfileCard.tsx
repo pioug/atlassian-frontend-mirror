@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { MentionAttributes, MentionUserType } from '@atlaskit/adf-schema/mention';
 import { cssMap } from '@atlaskit/css';
+import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import type { ProfilecardProvider } from '@atlaskit/editor-common/provider-factory/profile-card-provider';
 import MentionItem from '@atlaskit/mention/mention-item';
 import type { MentionDescription } from '@atlaskit/mention/types';
@@ -90,6 +91,7 @@ function UserTypeaheadProfileCard({
 }
 
 type Props = {
+	dispatchAnalyticsEvent?: DispatchAnalyticsEvent;
 	height?: number;
 	mention: MentionDescription;
 	onSelection: () => void;
@@ -107,6 +109,7 @@ export function MentionItemWithProfileCard({
 	onSelection,
 	height,
 	profilecardProvider,
+	dispatchAnalyticsEvent,
 }: Props): JSX.Element {
 	const [referenceElement, setReferenceElement] = useState<HTMLElement | null>(null);
 	const showTimerRef = useRef<ReturnType<typeof setTimeout>>();
@@ -223,6 +226,7 @@ export function MentionItemWithProfileCard({
 					<ProfileCardComponent
 						activeMention={activeMention}
 						profilecardProvider={profilecardProvider}
+						dispatchAnalyticsEvent={dispatchAnalyticsEvent}
 						dom={referenceElement}
 						closeComponent={closeCard}
 						placement="right"

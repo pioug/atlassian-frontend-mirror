@@ -649,12 +649,8 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 			}
 
 			// Alt text that Rovo Remix generated describes the image being replaced, so clear it.
-			// Alt text on other images is kept. The experiment is only checked when there is
-			// Remix alt text to clear.
-			const shouldClearRemixAlt =
-				Boolean(mediaNode.attrs.alt) &&
-				isRemixGeneratedMedia(mediaNode) &&
-				isExperimentEnabled('ccaig_clear-remix-alt-on-replace');
+			// Alt text on other images is kept.
+			const shouldClearRemixAlt = Boolean(mediaNode.attrs.alt) && isRemixGeneratedMedia(mediaNode);
 
 			// Build a single transaction that:
 			// 1. Updates the media child node attrs (new file identity + cleared dimensions)

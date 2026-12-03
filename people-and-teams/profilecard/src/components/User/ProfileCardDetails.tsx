@@ -6,7 +6,6 @@ import { FormattedMessage } from 'react-intl';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -118,13 +117,7 @@ const renderName = (
 				)}
 				testId="profilecard-name"
 				id="profilecard-name-label"
-				tabIndex={
-					isTriggeredUsingKeyboard &&
-					isRenderedInPortal &&
-					expValEquals('editor_a11y_7152_profile_card_tab_order', 'isEnabled', true)
-						? -1
-						: undefined
-				}
+				tabIndex={isTriggeredUsingKeyboard && isRenderedInPortal ? -1 : undefined}
 			>
 				{displayName}
 			</Box>
@@ -260,12 +253,7 @@ export const ProfileCardDetails = (
 	const nameRef = useRef<HTMLHeadingElement>(null);
 
 	React.useEffect(() => {
-		if (
-			nameRef?.current &&
-			isRenderedInPortal &&
-			isTriggeredUsingKeyboard &&
-			expValEquals('editor_a11y_7152_profile_card_tab_order', 'isEnabled', true)
-		) {
+		if (nameRef?.current && isRenderedInPortal && isTriggeredUsingKeyboard) {
 			const rafId = requestAnimationFrame(() => {
 				nameRef.current?.focus();
 			});

@@ -1,7 +1,5 @@
 import type { MessageDescriptor } from 'react-intl';
 
-import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
-
 import { messages } from '../../../../../messages';
 
 export const getFollowActionErrorMessage = (
@@ -9,15 +7,11 @@ export const getFollowActionErrorMessage = (
 	isFollow = false,
 ): MessageDescriptor => {
 	if (isProject && isFollow) {
-		return FeatureGates.getExperimentValue('project-terminology-refresh', 'isEnabled', false)
-			? messages.follow_project_errorGalaxia
-			: messages.follow_project_error;
+		return messages.follow_project_errorGalaxia;
 	}
 
 	if (isProject && !isFollow) {
-		return FeatureGates.getExperimentValue('project-terminology-refresh', 'isEnabled', false)
-			? messages.unfollow_project_errorGalaxia
-			: messages.unfollow_project_error;
+		return messages.unfollow_project_errorGalaxia;
 	}
 
 	if (!isProject && isFollow) {

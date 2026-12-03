@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-help-dialog
 
+## 36.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.2
+
+### Patch Changes
+
+- [`dab1c369766c9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dab1c369766c9) -
+  Use React.lazy with explicit loading and error boundaries when
+  platform_editor_loosely_lazy_migration is enabled. Keep existing loaders when the experiment is
+  disabled. Report lazy-render errors through the Editor analytics API.
+- Updated dependencies
+
 ## 36.0.1
 
 ### Patch Changes

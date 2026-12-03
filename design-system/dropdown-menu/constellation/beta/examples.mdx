@@ -1,0 +1,203 @@
+---
+order: 0
+---
+
+import DropdownMenuDefault from '../../examples/constellation/dropdown-menu-default';
+import DropdownMenuTall from '../../examples/constellation/dropdown-menu-tall';
+import DropdownMenuCustomTrigger from '../../examples/constellation/dropdown-menu-custom-trigger';
+import DropdownMenuCustomTriggerButton from '../../examples/constellation/dropdown-menu-custom-trigger-button';
+import DropdownMenuLoading from '../../examples/constellation/dropdown-menu-loading';
+import DropdownMenuNested from '../../examples/constellation/dropdown-menu-nested';
+import DropdownMenuOpen from '../../examples/constellation/dropdown-menu-open';
+import DropdownMenuPlacementDefault from '../../examples/constellation/dropdown-menu-placement-default';
+import DropdownMenuPlacement from '../../examples/constellation/dropdown-menu-placement';
+import DropdownMenuShouldFlip from '../../examples/constellation/dropdown-menu-should-flip';
+import DropdownMenuZIndex from '../../examples/constellation/dropdown-menu-z-index';
+import DropdownMenuWithoutPortal from '../../examples/constellation/dropdown-menu-without-portal';
+import FullWidthContained from '../../examples/constellation/beta/full-width-contained';
+import DropdownMenuLabel from '../../examples/constellation/dropdown-menu-label';
+import DropdownItemGroupTitle from '../../examples/constellation/dropdown-item-group-title';
+
+## Appearance
+
+### Default
+
+The default menu scrolls when it exceeds its maximum height.
+
+<Example
+	Component={DropdownMenuDefault}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+### Tall
+
+Use `tall` to control the height of the menu. The tall menu will not scroll until the height exceeds
+the height of the viewport.
+
+<Example
+	Component={DropdownMenuTall}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Custom triggers
+
+There are three recommended ways to customize a trigger.
+
+### Using trigger
+
+Set `trigger` to a custom react component which accepts the provided props.
+
+<Example
+	Component={DropdownMenuCustomTriggerButton}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+Use the `trigger` prop and pass in an html element.
+
+<Example
+	Component={DropdownMenuCustomTrigger}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+Use the `trigger` prop and pass in a string.
+
+<Example
+	Component={DropdownMenuDefault}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Nested dropdown menu
+
+You can nest dropdown menus inside other dropdown menus.
+
+However, be mindful that nested menus quickly become confusing, inaccessible, and difficult to
+navigate. We recommend limiting nesting to two layers only.
+
+<Example
+	Component={DropdownMenuNested}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## States
+
+### Loading
+
+If `isLoading` is true, a spinner is rendered instead of the dropdown items.
+
+<Example
+	Component={DropdownMenuLoading}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+### Open
+
+Use `isOpen` to control the open state of the dropdown menu.
+
+<Example
+	Component={DropdownMenuOpen}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Positioning
+
+### Default placement
+
+By default, the dropdown menu will be placed next to your trigger.
+
+<Example
+	Component={DropdownMenuPlacementDefault}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+### Placement
+
+Use `placement` to set the menu placement to the bottom end, for example.
+
+<Example
+	Component={DropdownMenuPlacement}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+### Should flip
+
+If it doesn't fit in the viewport, use `shouldFlip` to place to the dropdown menu on the opposite
+side of its trigger.
+
+<Example
+	Component={DropdownMenuShouldFlip}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+### Z-index
+
+Use `zIndex` to resolve clashes with other layered components with competing z-index values, such as
+popup.
+
+<Example
+	Component={DropdownMenuZIndex}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Content without portal
+
+By default, the dropdown menu content is rendered inside `React.Portal`. Use `shouldRenderToParent`
+prop to render the content directly after the trigger element.
+
+<Example
+	Component={DropdownMenuWithoutPortal}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Full width dropdown menu
+
+Use `shouldFitContainer` to fit the dropdown menu width to its parent's width. When set to `true`,
+the trigger and dropdown menu elements will be wrapped in a `div` with `position: relative`. The
+dropdown menu will be rendered as a sibling to the trigger element, and will be full width.
+
+<Example
+	Component={FullWidthContained}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+## Accessibility
+
+### Accessible trigger labels
+
+Sometimes multiple instances of a dropdown menu with the same visible label are required. In order
+to provide more context to assistive technologies, you can specify a unique `aria-label` for each
+unique menu.
+
+When providing the `aria-label` along with a visible label, make sure that the first few words of
+the `aria-label` match the visible label. This is to support Voice Input users that use the visible
+label to interact with controls.
+
+<Example
+	Component={DropdownMenuLabel}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>
+
+### Accessible group labels
+
+If multiple dropdown item groups are used, a `title` should be provided for the user to understand
+the menu's structure.
+
+<Example
+	Component={DropdownItemGroupTitle}
+	packageName="@atlaskit/dropdown-menu"
+	featureFlagDefaults={{ 'platform-dst-new-menu': true }}
+/>

@@ -4,7 +4,11 @@ import { useIntl } from 'react-intl';
 import { lazy, LazySuspense } from 'react-loosely-lazy';
 
 import { cssMap, cx } from '@atlaskit/css';
+import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
+import { ACTION_SUBJECT } from '@atlaskit/editor-common/analytics/types/enums';
+import { ErrorBoundary } from '@atlaskit/editor-common/error-boundary';
 import { messages } from '@atlaskit/editor-common/quick-insert/messages';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
@@ -16,7 +20,14 @@ const NoResultsIllustration = lazy(() =>
 	).then((module) => module.default),
 );
 
+const loadNoResultsIllustration = () =>
+	import(
+		/* webpackChunkName: "@atlaskit-internal_editor-quick-insert-no-results" */ './assets/no-results'
+	);
+const NativeNoResultsIllustration = React.lazy(loadNoResultsIllustration);
+
 type Props = {
+	dispatchAnalyticsEvent?: DispatchAnalyticsEvent;
 	mode: 'inline' | 'full';
 	spacing?: 'compact' | 'spacious';
 };
@@ -47,6 +58,7 @@ const styles = cssMap({
 });
 
 export const QuickInsertEmptyState = ({
+	dispatchAnalyticsEvent,
 	mode,
 	spacing = mode === 'full' ? 'spacious' : 'compact',
 }: Props): React.JSX.Element => {
@@ -56,9 +68,27 @@ export const QuickInsertEmptyState = ({
 	return (
 		<Box testId="quick-insert-empty-state" xcss={cx(styles.base, styles[spacing])}>
 			<Box xcss={mode === 'full' ? styles.fullIllustration : styles.inlineIllustration}>
-				<LazySuspense fallback={null}>
-					<NoResultsIllustration width={illustrationSize.width} height={illustrationSize.height} />
-				</LazySuspense>
+				{isExperimentEnabled('platform_editor_loosely_lazy_migration') ? (
+					<ErrorBoundary
+						component={ACTION_SUBJECT.EDITOR}
+						dispatchAnalyticsEvent={dispatchAnalyticsEvent}
+						fallbackComponent={null}
+					>
+						<React.Suspense fallback={null}>
+							<NativeNoResultsIllustration
+								width={illustrationSize.width}
+								height={illustrationSize.height}
+							/>
+						</React.Suspense>
+					</ErrorBoundary>
+				) : (
+					<LazySuspense fallback={null}>
+						<NoResultsIllustration
+							width={illustrationSize.width}
+							height={illustrationSize.height}
+						/>
+					</LazySuspense>
+				)}
 			</Box>
 			<Text align="center">{formatMessage(messages.noSearchResults)}</Text>
 		</Box>

@@ -1,5 +1,19 @@
 # @atlaskit/smart-hooks
 
+## 2.24.0
+
+### Minor Changes
+
+- [`34fca8e36f138`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/34fca8e36f138) -
+  Add React 19 support while retaining React 18 compatibility.
+
+## 2.23.0
+
+### Minor Changes
+
+- [`d8caea813f3c5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d8caea813f3c5) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
 ## 2.22.1
 
 ### Patch Changes

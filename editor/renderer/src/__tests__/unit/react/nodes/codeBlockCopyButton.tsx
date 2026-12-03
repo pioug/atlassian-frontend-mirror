@@ -5,6 +5,8 @@ import userEvent from '@testing-library/user-event';
 
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 const mockCopyTextToClipboard = jest.fn();
 jest.mock('../../../../react/utils/clipboard', () => {
@@ -51,6 +53,26 @@ describe('CopyButton', () => {
 
 		expect(copyButton).not.toHaveClass('clicked');
 		expect(copyButton).toHaveAttribute('aria-label', 'Copy code text');
+	});
+
+	describe('copy icon', () => {
+		it('should be hidden from assistive technology when platform_renderer_copy_icon_a11y is enabled', () => {
+			mockExpEnabled('platform_renderer_copy_icon_a11y');
+			renderCopyButton();
+
+			const button = screen.getByRole('button', { name: 'Copy code text' });
+
+			expect(button.querySelector('span[aria-hidden="true"] svg')).toBeInTheDocument();
+			expect(button.querySelector('[role="img"]')).not.toBeInTheDocument();
+			expect(button.querySelector('[aria-label]')).not.toBeInTheDocument();
+		});
+
+		it('should keep the icon label when platform_renderer_copy_icon_a11y is disabled', () => {
+			mockExpDisabled('platform_renderer_copy_icon_a11y');
+			renderCopyButton();
+
+			expect(screen.getByRole('img', { name: 'Copy code text', hidden: true })).toBeInTheDocument();
+		});
 	});
 
 	it('should capture and report a11y violations', async () => {

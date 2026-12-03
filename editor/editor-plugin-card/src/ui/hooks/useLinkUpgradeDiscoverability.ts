@@ -8,7 +8,6 @@ import { isLocalStorageKeyDiscovered, LOCAL_STORAGE_DISCOVERY_KEY_TOOLBAR } from
 
 export type LinkUpgradeDiscoverabilityProps = {
 	cardContext?: CardContext;
-	isOverlayEnabled?: boolean;
 	isPulseEnabled?: boolean;
 	linkPosition: number;
 	pluginInjectionApi?: ExtractInjectionAPI<typeof cardPlugin>;
@@ -21,15 +20,12 @@ const useLinkUpgradeDiscoverability = ({
 	cardContext,
 	pluginInjectionApi,
 	isPulseEnabled,
-	isOverlayEnabled,
 }: LinkUpgradeDiscoverabilityProps): {
-	shouldShowToolbarPulse: boolean | undefined;
 	shouldShowLinkPulse: boolean | undefined;
-	shouldShowLinkOverlay: boolean | undefined;
-	isLinkMostRecentlyInserted: boolean;
+	shouldShowToolbarPulse: boolean | undefined;
 } => {
 	const [urlState, setUrlState] = useState(cardContext?.store?.getState()[url]);
-	const { overlayCandidatePosition, inlineCardAwarenessCandidatePosition } =
+	const { inlineCardAwarenessCandidatePosition } =
 		pluginInjectionApi?.card?.sharedState?.currentState() || {};
 
 	useEffect(() => {
@@ -57,10 +53,6 @@ const useLinkUpgradeDiscoverability = ({
 		);
 	}, [canBeUpgradedToEmbed, isPulseEnabled, linkPosition, inlineCardAwarenessCandidatePosition]);
 
-	const shouldShowLinkOverlay = urlState?.status === 'resolved' && isOverlayEnabled;
-
-	const isLinkMostRecentlyInserted = overlayCandidatePosition === linkPosition;
-
 	const shouldShowToolbarPulse = useMemo(
 		() =>
 			isPulseEnabled &&
@@ -72,8 +64,6 @@ const useLinkUpgradeDiscoverability = ({
 	return {
 		shouldShowToolbarPulse,
 		shouldShowLinkPulse,
-		shouldShowLinkOverlay,
-		isLinkMostRecentlyInserted,
 	};
 };
 

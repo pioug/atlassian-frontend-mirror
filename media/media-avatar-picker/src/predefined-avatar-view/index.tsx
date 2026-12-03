@@ -11,6 +11,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import Button from '@atlaskit/button/standard-button';
 import ArrowLeftIcon from '@atlaskit/icon/core/arrow-left';
 import { messages } from '@atlaskit/media-ui/messages';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { type Avatar } from '../avatar-list';
@@ -122,6 +123,11 @@ export const PredefinedAvatarView: ForwardRefExoticComponent<
 
 		const cards = avatars.map((avatar, idx) => {
 			const elementKey = `predefined-avatar-${idx}`;
+
+			const fallbackAvatarLabel = fg('platform_media_a11y_avatar_view_radio_label')
+				? intl.formatMessage(messages.select_an_avatar_option, { number: idx + 1 })
+				: undefined;
+
 			return (
 				<label key={elementKey} css={labelStyles}>
 					{/* eslint-disable-next-line @atlaskit/design-system/no-html-radio */}
@@ -129,7 +135,7 @@ export const PredefinedAvatarView: ForwardRefExoticComponent<
 						type="radio"
 						name="avatar"
 						value={avatar.dataURI}
-						aria-label={avatar.name || undefined}
+						aria-label={avatar.name || fallbackAvatarLabel}
 						checked={avatar === selectedAvatar}
 						onChange={createOnItemClickHandler(avatar)}
 						css={inputStyles}

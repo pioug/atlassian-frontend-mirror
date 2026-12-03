@@ -4,9 +4,7 @@ import type {
 	HideDatasourceModal,
 	HideLinkToolbar,
 	Queue,
-	Register,
 	RegisterSmartCardEvents,
-	RemoveCard,
 	RemoveDatasourceStash,
 	Request,
 	Resolve,
@@ -41,21 +39,6 @@ const resolve = (state: CardPluginState, action: Resolve) => {
 		...state,
 		requests,
 	};
-};
-
-const register = (state: CardPluginState, action: Register) => {
-	return {
-		...state,
-		cards: state.cards.filter((card) => card.pos !== action.info.pos).concat(action.info),
-	};
-};
-
-const removeCard = (state: CardPluginState, action: RemoveCard) => {
-	const cards = state.cards.filter((card) => card.id !== action.info.id);
-	if (state.removeOverlayCardId !== undefined && state.removeOverlayCardId === action.info.id) {
-		return { ...state, cards, removeOverlay: undefined, removeOverlayCardId: undefined };
-	}
-	return { ...state, cards };
 };
 
 const setProvider = (state: CardPluginState, action: SetProvider) => {
@@ -124,29 +107,6 @@ const hideDatasourceModal = (state: CardPluginState) => {
 	};
 };
 
-const clearOverlayCandidate = (state: CardPluginState) => {
-	return {
-		...state,
-		overlayCandidatePosition: undefined,
-		removeOverlay: undefined,
-		removeOverlayCardId: undefined,
-	};
-};
-
-const registerRemoveOverlayOnInsertedLink = (
-	state: CardPluginState,
-	action: { callback: () => void; info?: Register['info'] },
-) => {
-	return {
-		...state,
-		cards: action.info
-			? state.cards.filter((card) => card.pos !== action.info?.pos).concat(action.info)
-			: state.cards,
-		removeOverlay: action.callback,
-		removeOverlayCardId: action.info?.id,
-	};
-};
-
 const setDatasourceStash = (
 	state: CardPluginState,
 	action: SetDatasourceStash,
@@ -197,10 +157,6 @@ export default (state: CardPluginState, action: CardPluginAction): CardPluginSta
 			return setProvider(state, action);
 		case 'RESOLVE':
 			return resolve(state, action);
-		case 'REGISTER':
-			return register(state, action);
-		case 'REMOVE_CARD':
-			return removeCard(state, action);
 		case 'REGISTER_EVENTS':
 			return registerEvents(state, action);
 		case 'SET_DATASOURCE_TABLE_REF':
@@ -218,10 +174,6 @@ export default (state: CardPluginState, action: CardPluginAction): CardPluginSta
 			return showDatasourceModal(state, action);
 		case 'HIDE_DATASOURCE_MODAL':
 			return hideDatasourceModal(state);
-		case 'CLEAR_OVERLAY_CANDIDATE':
-			return clearOverlayCandidate(state);
-		case 'REGISTER_REMOVE_OVERLAY_ON_INSERTED_LINK':
-			return registerRemoveOverlayOnInsertedLink(state, action);
 		case 'SET_DATASOURCE_STASH':
 			return setDatasourceStash(state, action);
 		case 'REMOVE_DATASOURCE_STASH':

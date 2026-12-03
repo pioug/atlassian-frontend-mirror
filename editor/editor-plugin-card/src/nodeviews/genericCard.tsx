@@ -19,7 +19,6 @@ import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSha
 import type { NamedPluginStatesFromInjectionAPI } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { getAnalyticsEditorAppearance } from '@atlaskit/editor-common/utils/analytics';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import type { CardContext } from '@atlaskit/link-provider/types';
 import Link from '@atlaskit/link/link';
@@ -71,7 +70,7 @@ export interface SmartCardProps extends CardProps {
 	isHovered?: boolean;
 	isPageSSRed?: boolean;
 	onClick?: EventHandler<MouseEvent | KeyboardEvent> | undefined;
-	onResolve?: (tr: Transaction | undefined, title?: string) => void;
+	onResolve?: (title?: string) => void;
 	pluginInjectionApi?: ExtractInjectionAPI<typeof cardPlugin>;
 	provider?: Providers['cardProvider'];
 	smartCardContext?: CardContext;

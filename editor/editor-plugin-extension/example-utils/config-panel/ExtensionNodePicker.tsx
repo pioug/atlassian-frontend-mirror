@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 import React, { useState } from 'react';
 
 import Loadable from 'react-loadable';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
-import { lazy, LazySuspense } from 'react-loosely-lazy';
 
+import { ACTION_SUBJECT } from '@atlaskit/editor-common/analytics/types/enums';
+import { ErrorBoundary } from '@atlaskit/editor-common/error-boundary';
 import type {
 	ExtensionManifest,
 	ExtensionModule,
@@ -15,6 +15,7 @@ import type {
 } from '@atlaskit/editor-common/extensions/extension-manifest';
 import type { Parameters } from '@atlaskit/editor-common/extensions/extension-parameters';
 import type { ExtensionProvider } from '@atlaskit/editor-common/extensions/extension-provider';
+import { resolveImport } from '@atlaskit/editor-common/extensions/manifest-helpers';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import ButtonItem from '@atlaskit/menu/button-item';
 import HeadingItem from '@atlaskit/menu/heading-item';
@@ -48,7 +49,7 @@ const getExtensionIconComponents = (icon: ExtensionIconLoader): ExtensionIconCom
 	}
 
 	const components = {
-		lazy: lazy(icon),
+		lazy: React.lazy(() => resolveImport(icon()).then((Component) => ({ default: Component }))),
 		loadable: Loadable<{ label: string }, never>({
 			loader: icon,
 			loading: () => null,
@@ -130,21 +131,23 @@ export default function ExtensionNodePicker({
 											setHasSelection(isSelected);
 										}
 
-										const iconProp: { elemBefore?: ReactNode } = {};
+										const iconProp: { elemBefore?: ReactNode; iconBefore?: ReactNode } = {};
 
 										if (item.icon) {
 											const { lazy: ExtensionIconLazy, loadable: ExtensionIconLoadable } =
 												getExtensionIconComponents(item.icon);
 
-											iconProp['elemBefore'] = isExperimentEnabled(
-												'platform_editor_loosely_lazy_migration',
-											) ? (
-												<LazySuspense fallback={null}>
-													<ExtensionIconLazy label={action.key} />
-												</LazySuspense>
-											) : (
-												<ExtensionIconLoadable label={action.key} />
-											);
+											if (isExperimentEnabled('platform_editor_loosely_lazy_migration')) {
+												iconProp.iconBefore = (
+													<ErrorBoundary component={ACTION_SUBJECT.EDITOR} fallbackComponent={null}>
+														<React.Suspense fallback={null}>
+															<ExtensionIconLazy label={action.key} />
+														</React.Suspense>
+													</ErrorBoundary>
+												);
+											} else {
+												iconProp.elemBefore = <ExtensionIconLoadable label={action.key} />;
+											}
 										}
 
 										return (

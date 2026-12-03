@@ -31,7 +31,6 @@ import { Card as SmartCard } from '@atlaskit/smart-card/card/lazy';
 import { CardSSR } from '@atlaskit/smart-card/ssr';
 
 import { Datasource } from '../nodeviews/datasource';
-import { registerCard, removeCard } from '../pm-plugins/actions';
 import { isDatasourceNode } from '../pm-plugins/utils';
 import { SmartCardSSRReactContextsProvider } from '../ui/SmartCardSSRReactContextsProvider';
 import type { SmartCardProps } from './genericCard';
@@ -48,16 +47,14 @@ export class BlockCardComponent extends React.PureComponent<
 
 	constructor(props: SmartCardProps & { id: string }) {
 		super(props);
-		this.scrollContainer =
-			isExperimentEnabled('platform_editor_reduce_forced_layout_2') &&
-			isIntersectionObserverSupported()
-				? undefined
-				: // eslint-disable-next-line @atlaskit/editor/no-as-casting
-					findOverflowScrollParent(props.view.dom as HTMLElement) || undefined;
+		this.scrollContainer = isIntersectionObserverSupported()
+			? undefined
+			: // eslint-disable-next-line @atlaskit/editor/no-as-casting
+				findOverflowScrollParent(props.view.dom as HTMLElement) || undefined;
 	}
 
 	onResolve = (data: { title?: string; url?: string }): void => {
-		const { getPos, view } = this.props;
+		const { getPos } = this.props;
 		if (!getPos || typeof getPos === 'boolean') {
 			return;
 		}
@@ -67,28 +64,11 @@ export class BlockCardComponent extends React.PureComponent<
 		// don't dispatch immediately since we might be in the middle of
 		// rendering a nodeview
 		const scheduleRegisterCard = rafSchedule(() => {
-			if (isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-				if (this.removeCardDispatched || getPos() === undefined) {
-					return;
-				}
-				const { pluginInjectionApi, id } = this.props;
-				pluginInjectionApi?.card.actions?.registerCard({ id, title, url, getPos });
-			} else {
-				const pos = getPos();
-
-				if (typeof pos !== 'number') {
-					return;
-				}
-
-				view.dispatch(
-					registerCard({
-						title,
-						url,
-						pos,
-						id: this.props.id,
-					})(view.state.tr),
-				);
+			if (this.removeCardDispatched || getPos() === undefined) {
+				return;
 			}
+			const { pluginInjectionApi, id } = this.props;
+			pluginInjectionApi?.card.actions?.registerCard({ id, title, url, getPos });
 		});
 
 		this.pendingRegisterCard = scheduleRegisterCard;
@@ -120,14 +100,8 @@ export class BlockCardComponent extends React.PureComponent<
 		) {
 			return;
 		}
-		if (isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-			const { pluginInjectionApi, id } = this.props;
-			pluginInjectionApi?.card.actions?.removeRegisteredCard(id);
-		} else {
-			const { tr } = this.props.view.state;
-			removeCard({ id: this.props.id })(tr);
-			this.props.view.dispatch(tr);
-		}
+		const { pluginInjectionApi, id } = this.props;
+		pluginInjectionApi?.card.actions?.removeRegisteredCard(id);
 	}
 
 	gapCursorSpan = (): React.JSX.Element | undefined => {

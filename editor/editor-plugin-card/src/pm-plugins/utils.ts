@@ -10,16 +10,9 @@ import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/as
 import { CONFLUENCE_SEARCH_DATASOURCE_ID } from '@atlaskit/link-datasource/confluence-search-modal';
 import { JIRA_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/jira-issues-modal';
 import type { CardContext } from '@atlaskit/link-provider/types';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { CardPlugin } from '../cardPluginType';
-import type {
-	CardInfo,
-	CardPluginState,
-	DatasourceNode,
-	ToolbarResolvedAttributes,
-} from '../types';
-import { pluginKey } from './plugin-key';
+import type { CardInfo, DatasourceNode, ToolbarResolvedAttributes } from '../types';
 
 export const appearanceForNodeType = (spec: NodeType): CardAppearance | undefined => {
 	if (spec.name === 'inlineCard') {
@@ -68,18 +61,13 @@ export const findCardInfo = (
 	state: EditorState,
 	cardActions?: Pick<ReturnType<CardPlugin>['actions'], 'getCardRegistrations'>,
 ): CardInfo | undefined => {
-	if (isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-		const registrations = cardActions?.getCardRegistrations?.() ?? {};
-		const card = Object.values(registrations).find(
-			(registration) => registration.getPos() === state.selection.from,
-		);
-		return card
-			? { id: card.id, title: card.title, url: card.url, pos: state.selection.from }
-			: undefined;
-	} else {
-		const pluginState: CardPluginState | undefined = pluginKey.getState(state);
-		return pluginState?.cards.find((cardInfo) => cardInfo.pos === state.selection.from);
-	}
+	const registrations = cardActions?.getCardRegistrations?.() ?? {};
+	const card = Object.values(registrations).find(
+		(registration) => registration.getPos() === state.selection.from,
+	);
+	return card
+		? { id: card.id, title: card.title, url: card.url, pos: state.selection.from }
+		: undefined;
 };
 
 const isAppearanceSupportedInParent = (

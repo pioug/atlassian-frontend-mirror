@@ -1,4 +1,8 @@
-import { tester, typescriptEslintTester } from '../../__tests__/utils/_tester';
+import {
+	babelRuleTester as tester,
+	typescriptEslintTester,
+} from '@atlassian/eslint-utils/test-utils/rule-testers';
+
 import rule from '../index';
 
 const error = (value: number | string) => ({

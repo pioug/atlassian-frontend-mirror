@@ -1,6 +1,6 @@
 import renameMapping from '@atlaskit/tokens/rename-mapping';
+import { babelRuleTester as tester } from '@atlassian/eslint-utils/test-utils/rule-testers';
 
-import { tester } from '../../../__tests__/utils/_tester';
 import rule from '../../index';
 
 // Mock rename mapping in case it changes

@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-find-replace
 
+## 36.0.1
+
+### Patch Changes
+
+- [`2a1fd052b341c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2a1fd052b341c) -
+  Clean up the `platform_editor_reduce_forced_layout_2` experiment, keeping the Test behaviour.
+- Updated dependencies
+
 ## 36.0.0
 
 ### Patch Changes

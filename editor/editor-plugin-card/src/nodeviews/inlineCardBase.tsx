@@ -6,12 +6,10 @@ import { v4 as uuid } from 'uuid';
 
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { findOverflowScrollParent } from '@atlaskit/editor-common/Popup/utils';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { Card as SmartCard } from '@atlaskit/smart-card/card/lazy';
 import type { OnClickCallback } from '@atlaskit/smart-card/card/types';
 import { CardSSR } from '@atlaskit/smart-card/ssr';
 
-import { registerCard, removeCard } from '../pm-plugins/actions';
 import { visitCardLinkAnalytics } from '../ui/toolbar';
 import type { SmartCardProps } from './genericCard';
 import { isIntersectionObserverSupported } from './isIntersectionObserverSupported';
@@ -78,25 +76,12 @@ export const InlineCard: React.MemoExoticComponent<
 					return;
 				}
 				removeCardDispatched.current = true;
-				if (isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-					removeRegisteredCard?.(id);
-				} else {
-					const { tr } = view.state;
-					removeCard({ id })(tr);
-					view.dispatch(tr);
-				}
+				removeRegisteredCard?.(id);
 			};
-		}, [
-			getPos,
-			isExperimentEnabled('platform_editor_reduce_forced_layout_2') ? undefined : view,
-			isExperimentEnabled('platform_editor_reduce_forced_layout_2')
-				? removeRegisteredCard
-				: undefined,
-		]);
+		}, [getPos, removeRegisteredCard]);
 
 		const scrollContainer: HTMLElement | undefined = useMemo(
 			() =>
-				isExperimentEnabled('platform_editor_reduce_forced_layout_2') &&
 				isIntersectionObserverSupported()
 					? undefined
 					: // eslint-disable-next-line @atlaskit/editor/no-as-casting
@@ -114,48 +99,19 @@ export const InlineCard: React.MemoExoticComponent<
 				// don't dispatch immediately since we might be in the middle of
 				// rendering a nodeview
 				const scheduleRegisterCard = rafSchedule(() => {
-					if (isExperimentEnabled('platform_editor_reduce_forced_layout_2')) {
-						if (removeCardDispatched.current || getPos() === undefined) {
-							return;
-						}
-						const id = refId.current;
-						registerResolvedCard?.({ id, title, url, getPos });
-						onRes?.(undefined, title);
-					} else {
-						// prosemirror-bump-fix
-						const pos = getPos();
-
-						if (typeof pos !== 'number') {
-							return;
-						}
-
-						const tr = view.state.tr;
-
-						registerCard({
-							title,
-							url,
-							pos,
-							id: refId.current,
-						})(tr);
-
-						onRes?.(tr, title);
-
-						view.dispatch(tr);
+					if (removeCardDispatched.current || getPos() === undefined) {
+						return;
 					}
+					const id = refId.current;
+					registerResolvedCard?.({ id, title, url, getPos });
+					onRes?.(title);
 				});
 
 				pendingRegisterCard.current = scheduleRegisterCard;
 
 				scheduleRegisterCard();
 			},
-			[
-				getPos,
-				isExperimentEnabled('platform_editor_reduce_forced_layout_2') ? undefined : view,
-				onRes,
-				isExperimentEnabled('platform_editor_reduce_forced_layout_2')
-					? registerResolvedCard
-					: undefined,
-			],
+			[getPos, onRes, registerResolvedCard],
 		);
 
 		const onError = useCallback(

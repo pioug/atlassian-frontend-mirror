@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-block-type
 
+## 40.0.2
+
+### Patch Changes
+
+- [`29e12a6eeb5ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/29e12a6eeb5ba) -
+  Clean up the `platform_editor_block_menu_small_text` experiment. The block menu now always uses
+  the Text formatting section, the Normal text option, and small text transforms.
+- Updated dependencies
+
 ## 40.0.1
 
 ### Patch Changes

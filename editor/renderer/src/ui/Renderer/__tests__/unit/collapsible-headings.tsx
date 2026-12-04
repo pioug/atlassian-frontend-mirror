@@ -1,3 +1,8 @@
+jest.mock('@atlaskit/react-ufo/interaction-metrics', () => ({
+	...jest.requireActual('@atlaskit/react-ufo/interaction-metrics'),
+	abortAll: jest.fn(),
+}));
+
 import React from 'react';
 
 import { IntlProvider } from 'react-intl';
@@ -7,8 +12,10 @@ import { PanelType } from '@atlaskit/adf-schema/panel';
 import { defaultSchema, getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
+import { abortAll } from '@atlaskit/react-ufo/interaction-metrics';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { act } from '@atlassian/testing-library/act';
 import { fireEvent } from '@atlassian/testing-library/fire-event';
 import { render } from '@atlassian/testing-library/render';
@@ -1059,6 +1066,69 @@ describe('collapsible headings', () => {
 			// Child heading should now be visible with its own toggle still available
 			expect(getDirectRendererChild(childHeading)).not.toHaveAttribute('hidden');
 			expect(childButton).toHaveAttribute('aria-expanded', 'true');
+		});
+	});
+
+	describe('TTVC fixes (platform_editor_collapsible_headings_vc_fix)', () => {
+		const getWrapperClassMutations = (records: MutationRecord[]) =>
+			records.filter(
+				(record) =>
+					record.type === 'attributes' &&
+					record.attributeName === 'class' &&
+					record.target instanceof HTMLElement &&
+					record.target.classList.contains('renderer-heading-wrapper'),
+			);
+
+		const renderAndCollectWrapperClassMutations = () => {
+			const container = document.createElement('div');
+			document.body.appendChild(container);
+			const observer = new MutationObserver(() => {});
+			observer.observe(container, { attributes: true, attributeFilter: ['class'], subtree: true });
+
+			const result = render(<RendererWithIntl />, { container });
+			const records = observer.takeRecords();
+			observer.disconnect();
+
+			return { records: getWrapperClassMutations(records), result };
+		};
+
+		beforeEach(() => {
+			mockExpDisabled('platform_editor_empty_section_toggle');
+			mockExpEnabled('platform_editor_collapsible_headings');
+			jest.mocked(abortAll).mockClear();
+		});
+
+		it.each([true, false])(
+			'aborts TTVC when hovering a collapsible heading (vc fix gate on: %s)',
+			async (isGateOn) => {
+				if (isGateOn) {
+					passGate('platform_editor_collapsible_headings_vc_fix');
+				} else {
+					failGate('platform_editor_collapsible_headings_vc_fix');
+				}
+				renderRenderer();
+
+				await userEvent.hover(screen.getByRole('heading', { name: 'Alpha' }));
+
+				expect(abortAll).toHaveBeenCalledWith('new_interaction');
+			},
+		);
+
+		it('keeps heading wrapper classes stable after mount when the gate is on', () => {
+			passGate('platform_editor_collapsible_headings_vc_fix');
+			const { records, result } = renderAndCollectWrapperClassMutations();
+
+			expect(screen.getAllByRole('button', { name: 'Collapse section' }).length).toBeGreaterThan(0);
+			expect(records).toHaveLength(0);
+			result.unmount();
+		});
+
+		it('changes heading wrapper classes after mount when the gate is off', () => {
+			failGate('platform_editor_collapsible_headings_vc_fix');
+			const { records, result } = renderAndCollectWrapperClassMutations();
+
+			expect(records.length).toBeGreaterThan(0);
+			result.unmount();
 		});
 	});
 });

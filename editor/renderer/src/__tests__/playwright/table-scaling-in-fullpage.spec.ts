@@ -22,10 +22,10 @@ test.describe('numbered column table scaling in full page renderer', () => {
 		const beforeWidth = (await table.boundingBox())?.width;
 		expect(beforeWidth).toBe(760);
 		// The table container is sized by a CSS container query, so it tracks the renderer width
-		// (viewport 300 minus the 32px full page gutter on each side) instead of being clamped to
-		// the 30% maximum column scale down.
+		// (viewport 300 minus the reduced 24px narrow-viewport full page gutter on each side) instead
+		// of being clamped to the 30% maximum column scale down.
 		await renderer.page.setViewportSize({ width: 300, height: 600 });
-		const targetWidth = 236;
+		const targetWidth = 252;
 
 		await renderer.page.waitForFunction(
 			(targetWidth) => {
@@ -37,7 +37,7 @@ test.describe('numbered column table scaling in full page renderer', () => {
 		);
 
 		const afterWidth = (await table.boundingBox())?.width;
-		expect(afterWidth).toBeCloseTo(236, 0);
+		expect(afterWidth).toBeCloseTo(252, 0);
 	});
 
 	test('table should scale down when scale percent is smaller than 0.3', async ({ renderer }) => {

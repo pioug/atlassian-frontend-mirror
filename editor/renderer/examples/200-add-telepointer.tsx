@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Renderer } from '../src/entry-points/renderer-default';
+import { Renderer } from '@atlaskit/renderer/default';
 
 type Document = {
 	content: {

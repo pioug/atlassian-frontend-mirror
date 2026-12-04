@@ -77,6 +77,9 @@ The first known value fills the session in; a different one ends it with `endRea
 next. A key's type is that of its initial value, so a key not known yet needs a type that also
 allows the known ones, such as a function returning `string | undefined`.
 
+An interaction belongs to the session its press started in, so the press that changed a session key
+is not counted in the session it opened.
+
 ## Snapshots
 
 `emit` receives a session-to-date snapshot:

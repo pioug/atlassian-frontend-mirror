@@ -9,7 +9,6 @@ import PageObject from '@atlaskit/object/page';
 import StoryObject from '@atlaskit/object/story';
 import TaskObject from '@atlaskit/object/task';
 import WorkItemObject from '@atlaskit/object/work-item';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { LinkContentType } from '../../../provider-factory';
 import { utilMessages } from './utilMessages';
@@ -18,11 +17,7 @@ const Issue16 = (props: WrappedComponentProps) => {
 	const { intl } = props;
 	return (
 		<WorkItemObject
-			label={intl.formatMessage(
-				fg('confluence-issue-terminology-refresh')
-					? utilMessages.hyperlinkIconIssueLabelIssueTermRefresh
-					: utilMessages.hyperlinkIconIssueLabel,
-			)}
+			label={intl.formatMessage(utilMessages.hyperlinkIconIssueLabelIssueTermRefresh)}
 		/>
 	);
 };

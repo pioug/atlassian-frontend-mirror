@@ -5,7 +5,7 @@ import { type Option, OPTIONS } from './constants.mock';
 
 import React from 'react';
 
-import { type EventType, fireEvent, render, screen } from '@testing-library/react';
+import { type EventType, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import cases from 'jest-in-case';
 
@@ -31,11 +31,14 @@ function toggleMenuOpen() {
 	fireEvent.click(indicator);
 }
 
-function closeMenu() {
+async function closeMenu() {
 	expect(screen.getByTestId(`${testId}-select--listbox-container`)).toBeInTheDocument();
 
 	toggleMenuOpen();
-	expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument();
+	// On the top layer the closing menu stays mounted until its exit settles.
+	await waitFor(() =>
+		expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument(),
+	);
 }
 
 interface BasicProps {
@@ -69,12 +72,12 @@ test('passes down the className prop', () => {
 
 cases(
 	'click on dropdown indicator',
-	({ props }) => {
+	async ({ props }) => {
 		render(<Select {...props} />);
 		// Menu not open by default
 		expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument();
 		openMenu();
-		closeMenu();
+		await closeMenu();
 	},
 	{
 		'single select > should toggle Menu': { props: BASIC_PROPS },
@@ -95,15 +98,17 @@ test('If menuIsOpen prop is passed Menu should not close on clicking Dropdown In
 	expect(screen.getByTestId(`${testId}-select--listbox-container`)).toBeInTheDocument();
 });
 
-test('defaultMenuIsOpen prop > should open by menu default and clicking on Dropdown Indicator should toggle menu', () => {
+test('defaultMenuIsOpen prop > should open by menu default and clicking on Dropdown Indicator should toggle menu', async () => {
 	render(<Select defaultMenuIsOpen {...BASIC_PROPS} />);
 	expect(screen.getByTestId(`${testId}-select--listbox-container`)).toBeInTheDocument();
 
 	toggleMenuOpen();
-	expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument();
+	await waitFor(() =>
+		expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument(),
+	);
 });
 
-test('Menu is controllable by menuIsOpen prop', () => {
+test('Menu is controllable by menuIsOpen prop', async () => {
 	const { rerender } = render(<Select {...BASIC_PROPS} />);
 	expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument();
 
@@ -111,7 +116,9 @@ test('Menu is controllable by menuIsOpen prop', () => {
 	expect(screen.getByTestId(`${testId}-select--listbox-container`)).toBeInTheDocument();
 
 	rerender(<Select menuIsOpen={false} {...BASIC_PROPS} />);
-	expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument();
+	await waitFor(() =>
+		expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument(),
+	);
 });
 
 interface MenuToOpenByDefaultOptsProps extends Partial<BasicProps> {

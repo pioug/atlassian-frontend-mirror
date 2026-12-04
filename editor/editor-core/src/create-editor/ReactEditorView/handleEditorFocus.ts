@@ -2,7 +2,10 @@ import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
-export function handleEditorFocus(view: EditorView | undefined): number | undefined | void {
+export function handleEditorFocus(
+	view: EditorView | undefined,
+	autoFocusGuard?: (editor: HTMLElement) => boolean,
+): number | undefined | void {
 	if (view?.hasFocus()) {
 		return;
 	}
@@ -11,6 +14,9 @@ export function handleEditorFocus(view: EditorView | undefined): number | undefi
 	// where the view (and its internal docView) may have been destroyed, the timeout callback may fire on a stale view.
 	// Bail out in that scenario to prevent operating on an unmounted view.
 	if (view?.isDestroyed) {
+		return;
+	}
+	if (view && autoFocusGuard?.(view.dom) === false) {
 		return;
 	}
 

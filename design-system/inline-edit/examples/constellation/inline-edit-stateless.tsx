@@ -34,8 +34,8 @@ const InlineEditStatelessExample = (): React.JSX.Element => {
 		<Box xcss={containerStyles.root}>
 			<InlineEdit
 				defaultValue={editValue}
-				label="Description"
-				editButtonLabel={editValue || initialValue}
+				inputLabel="Description"
+				valueLabel={editValue || initialValue}
 				isEditing={isEditing}
 				editView={({ errorMessage, ...fieldProps }) => <Textfield {...fieldProps} autoFocus />}
 				readView={() => (

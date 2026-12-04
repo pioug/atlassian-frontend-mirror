@@ -105,7 +105,6 @@ export type MessageKey =
 	| 'go_back'
 	| 'invalid_permissions'
 	| 'invalid_permissions_description'
-	| 'join_to_view'
 	| 'connect_link_account'
 	| 'created_by'
 	| 'created_on_relative'
@@ -123,7 +122,6 @@ export type MessageKey =
 	| 'more_actions'
 	| 'not_found_title'
 	| 'not_found_description'
-	| 'open_issue_in_jira'
 	| 'open_link_in_a_new_tab'
 	| 'owned_by'
 	| 'owned_by_override'
@@ -152,12 +150,10 @@ export type MessageKey =
 	| 'pending_request'
 	| 'read_time'
 	| 'restricted_link'
-	| 'request_access_to_view'
 	| 'request_denied'
 	| 'sent_on_relative'
 	| 'sent_on_absolute'
 	| 'status_change_load_error'
-	| 'status_change_permission_error'
 	| 'status_change_update_error'
 	| 'try_again'
 	| 'try_another_account'
@@ -661,11 +657,6 @@ export const messages: Messages = defineMessages({
 		description:
 			'Message shown when a user does not have permissions to view an item. Displayed as description.',
 	},
-	join_to_view: {
-		id: 'fabric.linking.join_to_view',
-		defaultMessage: 'Join {context} to view this issue',
-		description: 'Allows the user join the product or service immediately',
-	},
 	learn_more_about_smart_links: {
 		id: 'fabric.linking.learn_more_about_smart_links',
 		defaultMessage: 'Learn more about Smart Links.',
@@ -701,12 +692,6 @@ export const messages: Messages = defineMessages({
 		id: 'fabric.linking.more_actions',
 		defaultMessage: 'More actions',
 		description: 'Allows the users to see more link actions',
-	},
-	open_issue_in_jira: {
-		id: 'fabric.linking.open_issue_in_jira',
-		defaultMessage: 'Open issue in Jira',
-		description:
-			'Label for the action button on a smart link card that opens the linked Jira issue in Jira.',
 	},
 	open_link_in_a_new_tab: {
 		id: 'fabric.linking.open_link_in_a_new_tab',
@@ -868,11 +853,6 @@ export const messages: Messages = defineMessages({
 		defaultMessage: 'Restricted link, try another account',
 		description: 'Message shown when a user does not have permissions to view an item',
 	},
-	request_access_to_view: {
-		id: 'fabric.linking.request_access_to_view',
-		defaultMessage: 'Request access to {context} to view this issue',
-		description: 'Allows the user to request access to a product or service',
-	},
 	request_denied: {
 		id: 'fabric.linking.request_denied',
 		defaultMessage: 'Your access request was denied',
@@ -904,11 +884,6 @@ export const messages: Messages = defineMessages({
 		id: 'fabric.linking.status_change_load_error',
 		defaultMessage: 'We couldn’t load the statuses and transitions',
 		description: 'Informs the user that the loading of status transitions failed',
-	},
-	status_change_permission_error: {
-		id: 'fabric.linking.status_change_permission_error',
-		defaultMessage: 'You don’t have permission to transition this issue. ',
-		description: 'Informs the user that they do not have enough permissions to update a status',
 	},
 	status_change_update_error: {
 		id: 'fabric.linking.status_change_update_error',

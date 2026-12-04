@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-block-menu
 
+## 36.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 35.1.0
 
 ### Minor Changes

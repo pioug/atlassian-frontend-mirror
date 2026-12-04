@@ -1,5 +1,33 @@
 # @atlaskit/editor-plugin-media
 
+## 39.0.2
+
+### Patch Changes
+
+- [`4c014360fcb04`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c014360fcb04) -
+  Clean up the reduced editor and renderer gutter changes of
+  `platform_editor_preview_panel_responsiveness` as enabled. Containers up to 600px wide now always
+  use the 24px gutter, and widths that depend on the gutter always match it.
+- Updated dependencies
+
+## 39.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.4
 
 ### Patch Changes

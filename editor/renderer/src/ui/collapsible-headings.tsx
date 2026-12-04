@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { bind } from 'bind-event-listener';
 import isEqual from 'lodash/isEqual';
 
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import {
 	COLLAPSED_CONTENT_OWNERS_ATTRIBUTE,
@@ -29,7 +30,17 @@ export type CollapsibleHeading = {
 	toggle: () => void;
 };
 
-const CollapsibleHeadingsContext = React.createContext<CollapsibleHeadingsController | null>(null);
+type CollapsibleHeadingsContextValue = {
+	/** Null until the post-mount browser support check passes. */
+	controller: CollapsibleHeadingsController | null;
+	/** Known from the first (SSR) render, so markup that depends on it matches on server and client. */
+	isEnabled: boolean;
+};
+
+const CollapsibleHeadingsContext = React.createContext<CollapsibleHeadingsContextValue>({
+	controller: null,
+	isEnabled: false,
+});
 const emptyCollapsedHeadings = new Set<number>();
 
 function isSameDocument(currentDocument?: PMNode, nextDocument?: PMNode): boolean {
@@ -85,7 +96,16 @@ export function CollapsibleHeadingsProvider({
 	const isActive = isEnabled && isBrowserFindSupported && Boolean(pmDocument);
 
 	useEffect(() => {
-		setIsBrowserFindSupported(isEnabled && supportsHiddenUntilFound(rendererRef));
+		const isSupported = isEnabled && supportsHiddenUntilFound(rendererRef);
+		if (fg('platform_editor_collapsible_headings_vc_fix')) {
+			// Low priority so this update never forces still-dehydrated boundaries under the
+			// renderer to hydrate synchronously (or fall back to client rendering).
+			startTransition(() => {
+				setIsBrowserFindSupported(isSupported);
+			});
+		} else {
+			setIsBrowserFindSupported(isSupported);
+		}
 	}, [isEnabled, rendererRef]);
 
 	const updateCollapsedHeadings = useCallback(
@@ -169,7 +189,7 @@ export function CollapsibleHeadingsProvider({
 		[collapsibleSectionPositions, updateCollapsedHeadings],
 	);
 
-	const contextValue = useMemo<CollapsibleHeadingsController | null>(
+	const controller = useMemo<CollapsibleHeadingsController | null>(
 		() =>
 			isActive
 				? {
@@ -192,6 +212,13 @@ export function CollapsibleHeadingsProvider({
 			isActive,
 			toggle,
 		],
+	);
+
+	const isEnabledForDocument =
+		fg('platform_editor_collapsible_headings_vc_fix') && isEnabled && Boolean(pmDocument);
+	const contextValue = useMemo<CollapsibleHeadingsContextValue>(
+		() => ({ controller, isEnabled: isEnabledForDocument }),
+		[controller, isEnabledForDocument],
 	);
 
 	useEffect(() => {
@@ -278,12 +305,20 @@ export function CollapsibleHeadingsProvider({
 	);
 }
 
+/**
+ * Returns whether a top-level heading should reserve the collapsible heading wrapper layout.
+ * Stable between SSR and hydration, so applying styles from it causes no post-hydration mutation.
+ */
+export function useIsCollapsibleHeadingsEnabled(isTopLevel: boolean): boolean {
+	return React.useContext(CollapsibleHeadingsContext).isEnabled && isTopLevel;
+}
+
 /** Returns collapse state for a top-level heading when the provider is enabled. */
 export function useCollapsibleHeading(
 	startPos: number,
 	isTopLevel: boolean,
 ): CollapsibleHeading | null {
-	const context = React.useContext(CollapsibleHeadingsContext);
+	const context = React.useContext(CollapsibleHeadingsContext).controller;
 	const contextToggle = context?.toggle;
 	const isCollapsible = Boolean(context && isTopLevel && context.canCollapse(startPos));
 	const isCollapsed = Boolean(isCollapsible && context?.isCollapsed(startPos));
@@ -297,5 +332,5 @@ export function useCollapsibleHeading(
 
 /** Returns the collapse controller for integrations such as renderer Find. */
 export function useCollapsibleHeadingsController(): CollapsibleHeadingsController | null {
-	return React.useContext(CollapsibleHeadingsContext);
+	return React.useContext(CollapsibleHeadingsContext).controller;
 }

@@ -630,7 +630,7 @@ describe('wrapper resize', () => {
 			{
 				trigger: 'zooming',
 				interact: () => {
-					fireEvent.click(screen.getByRole('button', { name: 'zoom in' }));
+					fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
 				},
 			},
 			{

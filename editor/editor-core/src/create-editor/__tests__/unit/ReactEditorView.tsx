@@ -246,6 +246,47 @@ describe('@atlaskit/editor-core', () => {
 			// eslint-disable-next-line react/jsx-props-no-spreading
 			renderWithIntl(<ReactEditorView {...requiredProps(editorProps)} />);
 
+		it('leaves focus on the answer link when only the guard changes', () => {
+			const props = requiredProps({ appearance: 'chromeless', shouldFocus: true });
+			const renderEditor = () => (
+				<>
+					<a href="#answer">Answer</a>
+					<ReactEditorView
+						{...props}
+						editorProps={{ ...props.editorProps, autoFocusGuard: () => true }}
+					/>
+				</>
+			);
+			const { rerender } = renderWithIntl(renderEditor());
+			const link = screen.getByRole('link', { name: 'Answer' });
+			link.focus();
+
+			rerender(renderEditor());
+
+			expect(link).toHaveFocus();
+		});
+
+		it('rechecks the guard when a disabled editor becomes editable', () => {
+			const props = requiredProps({
+				appearance: 'chromeless',
+				shouldFocus: true,
+			});
+			const renderEditor = (disabled: boolean) => (
+				<>
+					<a href="#answer">Answer</a>
+					<ReactEditorView
+						{...props}
+						editorProps={{ ...props.editorProps, disabled, autoFocusGuard: () => disabled }}
+					/>
+				</>
+			);
+			const { rerender } = renderWithIntl(renderEditor(true));
+			const link = screen.getByRole('link', { name: 'Answer' });
+			link.focus();
+			rerender(renderEditor(false));
+			expect(link).toHaveFocus();
+		});
+
 		it('should focus a document with content when the interaction plugin is absent', () => {
 			const result = renderFullPage({
 				appearance: 'full-page',
@@ -339,6 +380,50 @@ describe('@atlaskit/editor-core', () => {
 			expect(getView()?.state.selection.head).toBe(IN_SECOND_LINE);
 			readView.remove();
 		});
+
+		it.each([false, true])(
+			'preserves focus after an initialFocus veto and later re-enable (mounted disabled: %s)',
+			(mountedDisabled) => {
+				const { getByRole } = renderWithIntl(<a href="#answer">Answer</a>);
+				const link = getByRole('link', { name: 'Answer' });
+				link.focus();
+
+				let createdView: EditorView | undefined;
+				const props = requiredProps({
+					appearance: 'comment',
+					defaultValue,
+					initialFocus: { pos: IN_SECOND_LINE },
+				});
+				const onEditorCreated = ({ view }: { view: EditorView }) => {
+					createdView = view;
+				};
+				const renderEditor = (disabled: boolean, allowAutoFocus = disabled) => (
+					<ReactEditorView
+						{...props}
+						editorProps={{
+							...props.editorProps,
+							disabled,
+							autoFocusGuard: () => allowAutoFocus,
+						}}
+						onEditorCreated={onEditorCreated}
+					/>
+				);
+				const { rerender } = renderWithIntl(renderEditor(mountedDisabled));
+				if (mountedDisabled) {
+					rerender(renderEditor(false));
+				}
+
+				expect(createdView).toBeDefined();
+				expect(link).toHaveFocus();
+				expect(createdView?.state.selection.head).not.toBe(IN_SECOND_LINE);
+
+				rerender(renderEditor(true, true));
+				rerender(renderEditor(false, true));
+
+				expect(link).toHaveFocus();
+				expect(createdView?.state.selection.head).not.toBe(IN_SECOND_LINE);
+			},
+		);
 
 		it('applies it when an editor mounted disabled is enabled', () => {
 			let createdView: EditorView | undefined;

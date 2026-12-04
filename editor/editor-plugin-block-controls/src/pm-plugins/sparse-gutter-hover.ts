@@ -9,7 +9,6 @@ import {
 	akEditorGutterPaddingReduced,
 } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import { BLOCK_CONTROLS_SURFACE_SELECTOR, DRAG_HANDLE_MAX_WIDTH_PLUS_GAP } from '../ui/consts';
@@ -29,7 +28,7 @@ const LAYOUT_COLUMN_SELECTOR = '[data-prosemirror-node-name="layoutColumn"]';
 const LAYOUT_COLUMN_STRIP_REACH = DRAG_HANDLE_WIDTH / 2;
 
 type GutterWidths = {
-	narrowTopLevel: number | undefined;
+	narrowTopLevel: number;
 	topLevel: number;
 };
 
@@ -73,13 +72,7 @@ export const isPossibleGutterElement = (
 
 const getGutterWidths = (): GutterWidths => ({
 	topLevel: akEditorGutterPaddingDynamic(),
-	narrowTopLevel: expValEqualsNoExposure(
-		'platform_editor_preview_panel_responsiveness',
-		'isEnabled',
-		true,
-	)
-		? akEditorGutterPaddingReduced
-		: undefined,
+	narrowTopLevel: akEditorGutterPaddingReduced,
 });
 
 const getTopLevelGutterWidth = (
@@ -87,9 +80,7 @@ const getTopLevelGutterWidth = (
 	widths: GutterWidths,
 ): number => {
 	const editorWidth = api?.width?.sharedState.currentState()?.width;
-	return widths.narrowTopLevel !== undefined &&
-		editorWidth !== undefined &&
-		editorWidth <= akEditorFullPageNarrowBreakout
+	return editorWidth !== undefined && editorWidth <= akEditorFullPageNarrowBreakout
 		? widths.narrowTopLevel
 		: widths.topLevel;
 };

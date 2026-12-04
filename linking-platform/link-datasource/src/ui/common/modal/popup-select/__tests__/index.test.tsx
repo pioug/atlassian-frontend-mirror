@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
+import { failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { FilterPopupSelect, type FilterPopupSelectProps } from '../index';
 import * as inlinePopupLayout from '../useInlinePopupLayout';
@@ -70,6 +71,9 @@ describe('FilterPopupSelect', () => {
 	);
 
 	it('should pass shouldPreventEscapePropagation as true to PopupSelect', async () => {
+		// The prop stops Escape on the legacy path only. On the top layer the browser closes only the
+		// topmost layer on Escape, and the event is not stopped.
+		failGate('platform-dst-top-layer');
 		const user = userEvent.setup();
 
 		renderFilterPopupSelect();

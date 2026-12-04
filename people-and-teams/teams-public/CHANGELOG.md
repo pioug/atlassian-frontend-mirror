@@ -1,5 +1,29 @@
 # @atlaskit/teams-public
 
+## 3.22.0
+
+### Minor Changes
+
+- [`95141df6e0606`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/95141df6e0606) -
+  Update i18n NPM package versions for people-and-teams,identity (Group 8)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 3.21.1
+
+### Patch Changes
+
+- [`14b491569e27f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/14b491569e27f) -
+  Remove the unused hovered, focused, isDropdownOpen, showKeyboardFocus and onDropdownOpenChange
+  props from TeamLinkCardActions
+- [`7790eb25f143b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7790eb25f143b) -
+  Cleanup `feature_gate` `teams_a11y_20261102`. The accessible labels, reflow layouts and responsive
+  container grid it guarded are now permanent.
+- [`1633baf94a744`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1633baf94a744) -
+  Remove an unused store argument from fetchWebLinkTitle
+
 ## 3.21.0
 
 ### Minor Changes

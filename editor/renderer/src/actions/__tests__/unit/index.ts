@@ -35,6 +35,41 @@ const mockArg = {} as any;
 const mockArg2 = {} as any;
 const annotationId = '<<<ANNOTATION-ID>>>';
 
+// Shared by the getMediaNodeContext tests.
+const fileId = 'file-id-1';
+
+type MediaAttrs = Record<string, unknown>;
+type MediaMark = { attrs: Record<string, unknown>; type: string };
+
+const inlineCommentMark = (id: string): MediaMark => ({
+	type: 'annotation',
+	attrs: { annotationType: 'inlineComment', id },
+});
+
+const mediaSingle = (attrs: MediaAttrs, marks?: MediaMark[]) => ({
+	type: 'mediaSingle',
+	attrs: { layout: 'center' },
+	content: [
+		{
+			type: 'media',
+			attrs: { collection: 'test-collection', type: 'file', ...attrs },
+			...(marks ? { marks } : {}),
+		},
+	],
+});
+
+const docWith = (content: unknown[]) => ({
+	type: 'doc',
+	version: 1,
+	content,
+});
+
+function initActions(doc: unknown) {
+	const actions = new RendererActions(true);
+	actions._privateRegisterRenderer(mockArg, defaultSchema.nodeFromJSON(doc), defaultSchema);
+	return actions;
+}
+
 describe.skip('RendererActions', () => {
 	it(`can't register the same RendererActions instance on more than one ref`, () => {
 		const actions = new RendererActions(true);
@@ -551,40 +586,7 @@ describe.skip('RendererActions', () => {
 	});
 
 	describe('getMediaNodeContext', () => {
-		const fileId = 'file-id-1';
 		const otherFileId = 'file-id-2';
-
-		type MediaAttrs = Record<string, unknown>;
-		type MediaMark = { attrs: Record<string, unknown>; type: string };
-
-		const inlineCommentMark = (id: string): MediaMark => ({
-			type: 'annotation',
-			attrs: { annotationType: 'inlineComment', id },
-		});
-
-		const mediaSingle = (attrs: MediaAttrs, marks?: MediaMark[]) => ({
-			type: 'mediaSingle',
-			attrs: { layout: 'center' },
-			content: [
-				{
-					type: 'media',
-					attrs: { collection: 'test-collection', type: 'file', ...attrs },
-					...(marks ? { marks } : {}),
-				},
-			],
-		});
-
-		const docWith = (content: unknown[]) => ({
-			type: 'doc',
-			version: 1,
-			content,
-		});
-
-		function initActions(doc: unknown) {
-			const actions = new RendererActions(true);
-			actions._privateRegisterRenderer(mockArg, defaultSchema.nodeFromJSON(doc), defaultSchema);
-			return actions;
-		}
 
 		it('returns missing when no document is registered', () => {
 			const actions = new RendererActions(true);
@@ -803,6 +805,51 @@ describe.skip('RendererActions', () => {
 				status: 'ambiguous',
 			});
 		});
+	});
+});
+
+describe('RendererActions.getMediaNodeContext for external media', () => {
+	const url = 'https://example.com/cat.png';
+
+	const externalMedia = (attrs: MediaAttrs = {}, marks?: MediaMark[]) =>
+		mediaSingle({ type: 'external', url, ...attrs }, marks);
+
+	it('resolves an external media node by url with its context', () => {
+		const actions = initActions(
+			docWith([externalMedia({ alt: 'a-cat.png' }, [inlineCommentMark('annotation-1')])]),
+		);
+
+		expect(actions.getMediaNodeContext({ url })).toEqual({
+			status: 'resolved',
+			context: {
+				url,
+				annotationIds: ['annotation-1'],
+				position: expect.any(Number),
+				displayText: 'a-cat.png',
+				occurrenceKey: undefined,
+			},
+		});
+	});
+
+	it.each([
+		[
+			'an external media node looked up by id',
+			[externalMedia({ id: fileId })],
+			{ id: fileId },
+			'missing',
+		],
+		['file media looked up by url', [mediaSingle({ id: fileId, url })], { url }, 'missing'],
+		[
+			'a url no media node has',
+			[externalMedia()],
+			{ url: 'https://example.com/dog.png' },
+			'missing',
+		],
+		['an external url placed twice', [externalMedia(), externalMedia()], { url }, 'ambiguous'],
+	])('does not resolve %s', (_, content, identifier, status) => {
+		const actions = initActions(docWith(content));
+
+		expect(actions.getMediaNodeContext(identifier)).toEqual({ status });
 	});
 });
 

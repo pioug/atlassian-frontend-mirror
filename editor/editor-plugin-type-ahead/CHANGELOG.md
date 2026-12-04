@@ -1,5 +1,26 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 38.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.0
+
+### Patch Changes
+
+- [`c1eafd6148696`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c1eafd6148696) -
+  Keep the caret after the restored trigger and query when a typeahead menu loses focus. This fix is
+  controlled by the `platform_editor_typeahead_caret_on_dismiss` experiment.
+- Updated dependencies
+
+## 37.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.2
 
 ### Patch Changes

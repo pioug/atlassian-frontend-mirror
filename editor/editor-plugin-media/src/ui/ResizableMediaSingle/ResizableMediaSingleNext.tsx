@@ -61,7 +61,6 @@ import {
 	akEditorGutterPaddingReduced,
 	akEditorFullPageNarrowBreakout,
 } from '@atlaskit/editor-shared-styles/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import {
 	MEDIA_PLUGIN_IS_RESIZING_KEY,
@@ -178,10 +177,7 @@ const calcUnwrappedLayout = (
 	}
 
 	const padding =
-		containerWidth <= akEditorFullPageNarrowBreakout &&
-		editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-			exposure: true,
-		})
+		containerWidth <= akEditorFullPageNarrowBreakout
 			? akEditorGutterPaddingReduced
 			: akEditorGutterPaddingDynamic();
 

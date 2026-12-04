@@ -12,6 +12,7 @@ export type {
 	A2UIv09CardTitleProps,
 	A2UIv09CheckBoxProps,
 	A2UIv09CodeDiffProps,
+	A2UIv09CollapsibleProps,
 	A2UIv09ColumnProps,
 	A2UIv09ComponentInstance,
 	A2UIv09ComponentName,
@@ -22,6 +23,7 @@ export type {
 	A2UIv09FormSectionProps,
 	A2UIv09MultipleChoiceProps,
 	A2UIv09RowProps,
+	A2UIv09SystemMessageProps,
 	A2UIv09TextFieldProps,
 	A2UIv09TextProps,
 } from '../v0_9/types';

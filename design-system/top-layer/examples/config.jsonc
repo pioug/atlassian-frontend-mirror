@@ -78,6 +78,7 @@
 		"181-testing-dialog-initial-focus.tsx",
 		"182-testing-dialog-focus-return-timing.tsx",
 		"183-testing-dialog-scroll-lock-nested.tsx",
+		"184-testing-dialog-cancelled-tab.tsx",
 		// The VR examples in the 80-89 band are imported by their spec rather than
 		// visited by URL, and the others are unregistered. The ones listed here are
 		// the ones recent changes added: a missing entry cannot fail anything, it

@@ -37,6 +37,7 @@ const allComposableEditorProps: Complete<EditorNextProps> = {
 	quickInsert: undefined,
 	shouldFocus: undefined,
 	initialFocus: undefined,
+	autoFocusGuard: undefined,
 	disabled: undefined,
 	contextPanel: undefined,
 	errorReporterHandler: undefined,

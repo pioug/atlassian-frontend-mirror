@@ -128,7 +128,7 @@ describe('JiraIssuesConfigModal', () => {
 		const { getConfigModalTitleText } = await setup();
 		const modalTitle = await getConfigModalTitleText();
 
-		expect(modalTitle).toEqual('Insert Jira issues from hello');
+		expect(modalTitle).toEqual('Insert Jira work items from hello');
 	});
 
 	it('should display the expected title for a single jira site', async () => {
@@ -136,7 +136,7 @@ describe('JiraIssuesConfigModal', () => {
 		await setup({ dontWaitForSitesToLoad: true });
 		const modalTitle = await screen.findByTestId('jira-datasource-modal--title');
 
-		expect(modalTitle.innerText).toContain('Insert Jira issues');
+		expect(modalTitle.innerText).toContain('Insert Jira work items');
 	});
 
 	describe('when selecting a different jira site', () => {
@@ -153,7 +153,7 @@ describe('JiraIssuesConfigModal', () => {
 	it('should update title with new site name when cloudId updates', async () => {
 		const { getConfigModalTitleText, rerender } = await setup();
 		const modalTitle = await getConfigModalTitleText();
-		expect(modalTitle).toEqual('Insert Jira issues from hello');
+		expect(modalTitle).toEqual('Insert Jira work items from hello');
 
 		rerender(
 			<IntlProvider locale="en">
@@ -172,7 +172,7 @@ describe('JiraIssuesConfigModal', () => {
 		await screen.findByTestId(`jira-datasource-modal--site-selector--trigger`);
 
 		const modalTitle2 = await getConfigModalTitleText();
-		expect(modalTitle2).toEqual('Insert Jira issues from test1');
+		expect(modalTitle2).toEqual('Insert Jira work items from test1');
 	});
 
 	describe('when cloudId', () => {
@@ -312,7 +312,7 @@ describe('JiraIssuesConfigModal', () => {
 			viewMode: 'inline',
 		});
 
-		expect(screen.getByText('### Issues')).toBeInTheDocument();
+		expect(screen.getByText('### work items')).toBeInTheDocument();
 	});
 
 	describe('when onSearch is called from JiraSearchContainer', () => {
@@ -755,7 +755,7 @@ describe('JiraIssuesConfigModal', () => {
 				hookState,
 			});
 			expect(screen.getByTestId('jira-datasource-modal-total-issues-count').textContent).toEqual(
-				'3 issues',
+				'3 work items',
 			);
 
 			const issueCountLink = screen.getByTestId('item-count-url');

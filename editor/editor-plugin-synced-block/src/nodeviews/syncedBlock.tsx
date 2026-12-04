@@ -19,10 +19,8 @@ import type { getPosHandlerNode } from '@atlaskit/editor-common/types/editor-plu
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { PMPluginFactoryParams } from '@atlaskit/editor-common/types/plugin-factory';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView, Decoration, DecorationSource } from '@atlaskit/editor-prosemirror/view';
 import type { SyncBlockStoreManager } from '@atlaskit/editor-synced-block-provider/syncBlockStoreManager';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { removeSyncedBlockAtPos } from '../editor-commands';
 import type { SyncedBlockPlugin, SyncedBlockPluginOptions } from '../syncedBlockPluginType';
@@ -124,14 +122,13 @@ export class SyncBlock extends ReactNodeView<SyncBlockNodeViewProps> {
 	 * through to the browser so that users can select and copy text within a
 	 * reference sync block.
 	 *
-	 * With patch_11, native selection changes select the containing node without taking focus.
-	 * Without it, events inside the content area (but not the label) are stopped
-	 * and mousedown explicitly selects the node.
+	 * Native selection changes select the containing node without taking focus.
+	 * Events inside the content area (but not the label) are stopped.
 	 * This includes the full click-drag cycle (mousedown, mousemove, mouseup),
 	 * click, dblclick, selectstart and cut. The `cut` event is stopped because
-	 * mousedown explicitly sets a NodeSelection on the sync block — without
-	 * stopping `cut`, a subsequent Ctrl+X would cause ProseMirror to delete the
-	 * entire sync block node instead of cutting the user's text selection.
+	 * the sync block may hold a NodeSelection — without stopping `cut`, a
+	 * subsequent Ctrl+X would cause ProseMirror to delete the entire sync block
+	 * node instead of cutting the user's text selection.
 	 *
 	 * Copy events are conditionally stopped: when the user has an active native
 	 * text selection inside the renderer, `copy` is stopped so the browser handles
@@ -169,9 +166,6 @@ export class SyncBlock extends ReactNodeView<SyncBlockNodeViewProps> {
 				const selection = this.view.dom.ownerDocument.getSelection();
 				if (!selection || selection.toString().length === 0) {
 					return false;
-				}
-				if (!isExperimentEnabled('platform_editor_blocks_patch_11')) {
-					return true;
 				}
 				// A native whole-node selection also contains text; only delegate renderer highlights.
 				const renderer = target.closest(`.${SyncBlockSharedCssClassName.renderer}`);
@@ -212,33 +206,7 @@ export class SyncBlock extends ReactNodeView<SyncBlockNodeViewProps> {
 			}
 
 			if (STOPPED_EVENT_TYPES.includes(eventType)) {
-				if (isExperimentEnabled('platform_editor_blocks_patch_11')) {
-					// Preserve renderer focus; the selection listener tracks the containing node.
-					return true;
-				}
-				// Ensure the syncBlock has a NodeSelection so the floating
-				// toolbar is visible while the user interacts with the renderer.
-				// stopEvent prevents PM from processing the mousedown, so we
-				// need to explicitly set the selection ourselves.
-				if (
-					eventType === 'mousedown' &&
-					!(
-						this.view.state.selection instanceof NodeSelection &&
-						this.view.state.selection.node === this.node
-					)
-				) {
-					if (typeof this.getPos === 'function') {
-						const pos = this.getPos();
-						if (typeof pos === 'number') {
-							try {
-								const { tr } = this.view.state;
-								this.view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)));
-							} catch {
-								// pos no longer valid — leave selection unchanged
-							}
-						}
-					}
-				}
+				// Preserve renderer focus; the selection listener tracks the containing node.
 				return true;
 			}
 		}

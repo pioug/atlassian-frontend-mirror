@@ -1,8 +1,8 @@
 import React from 'react';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
+import { Renderer } from '@atlaskit/renderer/default';
 
-import { Renderer } from '../src/entry-points/renderer-default';
 import linksForSafetyCheckADF from './helper/links-for-safety-check.json';
 
 export default function LinksWithSafetyCheck(): React.JSX.Element {

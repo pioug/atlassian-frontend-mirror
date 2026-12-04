@@ -60,7 +60,50 @@
 							"description": "ADS Button appearance — mirrors `@atlaskit/button/new` `ButtonAppearance`."
 						},
 						"disabled": { "type": "boolean" },
-						"loading": { "type": "boolean" }
+						"loading": { "type": "boolean" },
+						"validate": {
+							"type": "string",
+							"enum": ["form"],
+							"description": "Set to `\"form\"` on the submit Button of a form. The Button stays enabled; on press it shows every field's errors and, if any field fails (checks or a server `errorMessage`), reveals and focuses the first failing field instead of dispatching `action`. While a check is still running the Button shows loading and ignores the press. Inside a `Form` it covers that form's fields; outside one, every field on the surface. Prefer this over `checks` for submit buttons."
+						},
+						"checks": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"condition": {
+										"anyOf": [
+											{ "type": "boolean" },
+											{
+												"type": "object",
+												"properties": { "path": { "type": "string" } },
+												"required": ["path"],
+												"additionalProperties": false
+											},
+											{
+												"type": "object",
+												"properties": {
+													"call": { "type": "string" },
+													"args": { "type": "object", "additionalProperties": {} },
+													"returnType": { "type": "string" }
+												},
+												"required": ["call"],
+												"additionalProperties": false,
+												"description": "A function call evaluated by the renderer, e.g. `required`, `regex` or `getData`."
+											}
+										]
+									},
+									"message": {
+										"type": "string",
+										"description": "Message shown when the check fails."
+									}
+								},
+								"required": ["condition", "message"],
+								"additionalProperties": false,
+								"description": "A check rule: a condition plus the message shown when it fails."
+							},
+							"description": "Spec `checks`: the Button is disabled while any check fails or is still running (e.g. a `getData` validation source). Prefer `validate: \"form\"` for submit buttons, which keeps the Button enabled."
+						}
 					},
 					"required": ["component", "child", "action"]
 				}
@@ -88,6 +131,15 @@
 							"type": "string",
 							"enum": ["h1", "h2", "h3", "h4", "h5", "body", "caption"],
 							"description": "Style hint that selects between Heading and Text rendering. Defaults to `body` when omitted."
+						},
+						"maxLines": {
+							"type": "integer",
+							"minimum": 1,
+							"description": "`body`/`caption` only: clamp the text to this many lines with a \"Show more\" / \"Show less\" toggle when it overflows."
+						},
+						"expandable": {
+							"type": "boolean",
+							"description": "With `maxLines`: `true` keeps line breaks, fades the clamped text and shows a \"Show more\" / \"Show less\" pill, as on the Jira repository confirmation card; `false` clamps without a toggle."
 						}
 					},
 					"required": ["component", "text"]
@@ -223,6 +275,10 @@
 							],
 							"description": "A literal boolean OR a `{ path }` JSON-pointer binding into the surface data model."
 						},
+						"hidden": {
+							"$ref": "#/components/CheckBox/allOf/1/properties/disabled",
+							"description": "When `true` the checkbox is not rendered (its value is kept), e.g. bound to a RepositoryPicker's `hasDeniedSelection` path."
+						},
 						"indeterminate": {
 							"$ref": "#/components/CheckBox/allOf/1/properties/disabled",
 							"description": "Shows the indeterminate (mixed) state. Single mode only."
@@ -242,6 +298,44 @@
 								}
 							],
 							"description": "Muted helper text rendered below the checkbox / group. Spec: DSP-25086."
+						},
+						"checks": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"condition": {
+										"anyOf": [
+											{ "type": "boolean" },
+											{
+												"type": "object",
+												"properties": { "path": { "type": "string" } },
+												"required": ["path"],
+												"additionalProperties": false
+											},
+											{
+												"type": "object",
+												"properties": {
+													"call": { "type": "string" },
+													"args": { "type": "object", "additionalProperties": {} },
+													"returnType": { "type": "string" }
+												},
+												"required": ["call"],
+												"additionalProperties": false,
+												"description": "A function call evaluated by the renderer, e.g. `required`, `regex` or `getData`."
+											}
+										]
+									},
+									"message": {
+										"type": "string",
+										"description": "Message shown when the check fails."
+									}
+								},
+								"required": ["condition", "message"],
+								"additionalProperties": false,
+								"description": "A check rule: a condition plus the message shown when it fails."
+							},
+							"description": "Client-side checks, e.g. `{ condition: { call: \"required\", args: { value: { path } } }, message }`. Run on toggle and on a `validate: \"form\"` press."
 						},
 						"group": {
 							"type": "array",
@@ -386,6 +480,19 @@
 								}
 							],
 							"description": "Optional action dispatched when the Card is clicked."
+						},
+						"collapsible": {
+							"type": "boolean",
+							"description": "If true, the `CardHeader` gets a chevron toggle that shows or hides the `CardBody` and `CardFooter`."
+						},
+						"defaultExpanded": {
+							"type": "boolean",
+							"description": "Initial state of a `collapsible` Card. Defaults to `true`."
+						},
+						"headerIcon": {
+							"type": "string",
+							"enum": ["code", "none"],
+							"description": "Platform only. Icon tile shown before the `CardHeader` content of a `collapsible` Card. Defaults to `code`. On a Card that is not `collapsible`, `code` adds the tile and the header divider and keeps the Card undimmed when its surface is disabled (a summary such as \"Repository selected\")."
 						}
 					},
 					"required": ["component", "children"]
@@ -585,7 +692,45 @@
 						},
 						"errorMessage": {
 							"$ref": "#/components/TextField/allOf/1/properties/label",
-							"description": "Error text rendered below the field in danger color. When present, the field is also visually marked invalid."
+							"description": "Error text rendered below the field in danger color. When present, the field is also visually marked invalid. Bind it to a server-written path (e.g. `/errors/<field>`): a non-empty value fails the field for `validate: \"form\"` until the value changes."
+						},
+						"checks": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"condition": {
+										"anyOf": [
+											{ "type": "boolean" },
+											{
+												"type": "object",
+												"properties": { "path": { "type": "string" } },
+												"required": ["path"],
+												"additionalProperties": false
+											},
+											{
+												"type": "object",
+												"properties": {
+													"call": { "type": "string" },
+													"args": { "type": "object", "additionalProperties": {} },
+													"returnType": { "type": "string" }
+												},
+												"required": ["call"],
+												"additionalProperties": false,
+												"description": "A function call evaluated by the renderer, e.g. `required`, `regex` or `getData`."
+											}
+										]
+									},
+									"message": {
+										"type": "string",
+										"description": "Message shown when the check fails."
+									}
+								},
+								"required": ["condition", "message"],
+								"additionalProperties": false,
+								"description": "A check rule: a condition plus the message shown when it fails."
+							},
+							"description": "Client-side checks, e.g. `{ condition: { call: \"regex\", args: { value: { path }, pattern } }, message }`. Run as the user types (results show 300 ms after typing stops, or on blur) and on a `validate: \"form\"` press."
 						},
 						"onChange": {
 							"anyOf": [
@@ -764,7 +909,7 @@
 						"children": {
 							"type": "array",
 							"items": { "type": "string" },
-							"description": "Child component IDs rendered vertically as form rows."
+							"description": "Child component IDs rendered vertically as form rows. Checkable fields inside (TextField, CheckBox, agentic-jira pickers) take part in form validation; give the submit Button `validate: \"form\"`."
 						},
 						"label": {
 							"anyOf": [
@@ -908,6 +1053,34 @@
 						}
 					},
 					"required": ["component", "children"]
+				}
+			]
+		},
+		"SystemMessage": {
+			"allOf": [
+				{ "$ref": "#/$defs/ComponentCommon" },
+				{
+					"properties": {
+						"component": { "const": "SystemMessage" },
+						"text": {
+							"anyOf": [
+								{ "type": "string" },
+								{
+									"type": "object",
+									"properties": { "path": { "type": "string" } },
+									"required": ["path"],
+									"additionalProperties": false
+								}
+							],
+							"description": "Message text: a literal string OR a `{ path }` binding."
+						},
+						"appearance": {
+							"type": "string",
+							"enum": ["success", "neutral"],
+							"description": "`success` (default): green check icon. `neutral`: subtle cross icon."
+						}
+					},
+					"required": ["component", "text"]
 				}
 			]
 		}

@@ -5,7 +5,6 @@ import {
 	akEditorGutterPaddingReduced,
 	akEditorFullPageNarrowBreakout,
 } from '@atlaskit/editor-shared-styles/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { EditorAppearance } from '../types';
 
@@ -18,11 +17,7 @@ export const calcMediaSingleMaxWidth = (
 	editorAppearance?: EditorAppearance,
 ): number => {
 	const fullPagePadding =
-		editorAppearance === 'full-page' &&
-		containerWidth <= akEditorFullPageNarrowBreakout &&
-		editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-			exposure: true,
-		})
+		editorAppearance === 'full-page' && containerWidth <= akEditorFullPageNarrowBreakout
 			? akEditorGutterPaddingReduced
 			: akEditorGutterPaddingDynamic();
 

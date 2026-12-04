@@ -34,7 +34,6 @@ import {
 } from '@atlaskit/editor-tables/utils/select-nodes';
 import { selectionCell } from '@atlaskit/editor-tables/utils/selection-cell';
 import { setCellAttrs } from '@atlaskit/editor-tables/utils/set-cell-attrs';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { WidthToWidest } from '../../types';
 import { TableCssClassName as ClassName, TableDecorations } from '../../types';
@@ -89,10 +88,7 @@ export const setEditorFocus = (editorHasFocus: boolean): Command =>
 	createCommand((state) => {
 		const pluginState = getPluginState(state);
 
-		if (
-			pluginState.editorHasFocus === editorHasFocus &&
-			isExperimentEnabled('platform_editor_improve_inp')
-		) {
+		if (pluginState.editorHasFocus === editorHasFocus) {
 			return false;
 		}
 

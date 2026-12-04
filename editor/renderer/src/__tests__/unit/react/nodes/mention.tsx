@@ -1,11 +1,12 @@
 import React from 'react';
 
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { IntlProvider } from 'react-intl';
 
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
+import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 import type { EventHandlers, MentionEventHandler } from '@atlaskit/editor-common/EventHandlers';
 import type { MentionNodeDataProvider } from '@atlaskit/editor-common/mention';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
@@ -15,6 +16,7 @@ import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 import getMockProfileClient from '@atlaskit/profilecard/mock-profile-client';
 import ProfileCardClient from '@atlaskit/profilecard/profile-card-client';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { resetAllExperiments } from '@atlassian/experiment-test-utils/reset-all-experiments';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
@@ -196,5 +198,52 @@ describe('Renderer - React/Nodes/Mention', () => {
 		expect(html).toContain('/wiki/aa-avatar/agent-1');
 		expect(html).toContain('Agent');
 		expect(html).not.toContain('@Agent');
+	});
+
+	it('reports a caught Rovo profile card import failure on the Editor analytics channel', async () => {
+		mockExpEnabled('platform_editor_loosely_lazy_migration');
+		mockExpEnabled('rovo_chat_mention_agents');
+		const importError = new Error('Failed to load the Rovo profile card');
+		jest.doMock('@atlaskit/profilecard/agent-profile-card-trigger', () => {
+			throw importError;
+		});
+		const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+		const providers = new ProviderFactory();
+		providers.setProvider(
+			'profilecardProvider',
+			Promise.resolve({
+				cloudId: 'test-cloud-id',
+				resourceClient: getMockProfileClient(ProfileCardClient, 0),
+				getActions: () => [],
+			}),
+		);
+		const onEvent = jest.fn();
+
+		const { unmount } = renderWithIntl(
+			<AnalyticsListener channel="editor" onEvent={onEvent}>
+				<MentionNode id={mentionId} text="@Agent" userType="APP" providers={providers} />
+			</AnalyticsListener>,
+		);
+
+		try {
+			await waitFor(() => {
+				expect(onEvent).toHaveBeenCalledWith(
+					expect.objectContaining({
+						payload: expect.objectContaining({
+							action: 'unhandledErrorCaught',
+							actionSubject: 'editor',
+							eventType: 'operational',
+							attributes: expect.objectContaining({ error: importError, errorRethrown: false }),
+						}),
+					}),
+					'editor',
+				);
+			});
+		} finally {
+			unmount();
+			providers.destroy();
+			consoleError.mockRestore();
+			jest.dontMock('@atlaskit/profilecard/agent-profile-card-trigger');
+		}
 	});
 });

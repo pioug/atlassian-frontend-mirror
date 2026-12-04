@@ -1,5 +1,3 @@
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-
 import type { TablePluginState } from '../types';
 
 export const shallowEqualExcept = <T extends object>(
@@ -40,11 +38,7 @@ export class FocusOnlyUpdateGuard {
 	/** Returns true and records the state when this is a skippable focus-only update. */
 	skipIfFocusOnly(state: TablePluginState): boolean {
 		const lastProcessedState = this.lastProcessedState;
-		if (
-			lastProcessedState !== undefined &&
-			isFocusOnlyChange(lastProcessedState, state) &&
-			isExperimentEnabled('platform_editor_improve_inp')
-		) {
+		if (lastProcessedState !== undefined && isFocusOnlyChange(lastProcessedState, state)) {
 			this.lastProcessedState = state;
 			return true;
 		}

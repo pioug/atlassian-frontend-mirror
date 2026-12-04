@@ -171,6 +171,7 @@ business rules. The author workflow is the package unit tests
 | `FormSection` | `@atlaskit/form` FormSection |
 | `FormHeader` | `@atlaskit/form` FormHeader |
 | `FormFooter` | `@atlaskit/form` FormFooter |
+| `SystemMessage` | `@atlaskit/primitives` status pill with `@atlaskit/icon` check / cross |
 
 See [`ADS_CATALOG_COMPONENT_APIS`](./src/v0_9/catalog-component-apis.ts) for current ADS catalog membership and
 [the component schemas](./src/v0_9/schemas.ts) for supported props.

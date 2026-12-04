@@ -1,5 +1,31 @@
 # @atlaskit/forge-react-types
 
+## 2.20.0
+
+### Minor Changes
+
+- [`69c5672561dc0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/69c5672561dc0) -
+  Add an `assistiveLabel` prop to the UI Kit `CommentEditor` that sets the accessible name of the
+  editable area.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 2.19.0
+
+### Minor Changes
+
+- [`c925dbdf69f61`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c925dbdf69f61) -
+  Allow a CSS length on the Forge UI Kit Text size prop, on Box and Pressable padding, and on xcss
+  margin, padding, border radius, and border width. Allow a number from 0 to 1 on xcss opacity. Text
+  sizes render between 12px and 48px. Padding, margin, border radius, and border width lengths are
+  used as entered. Custom values apply when platform_forge_uikit_custom_colors is enabled.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.18.0
 
 ### Minor Changes

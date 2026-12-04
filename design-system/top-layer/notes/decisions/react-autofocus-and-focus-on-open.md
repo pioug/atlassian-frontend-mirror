@@ -195,7 +195,7 @@ itself:
 
 - **Popup** (not `PopupContent`): `UNSAFE__disableInitialAutoFocus`. The open moves no focus, so the
   content (or its entry point wrapper) moves it when it is ready. The entry-points `PopupTrigger`
-  sets it behind `platform_dst-automated_focus`.
+  sets it.
 - **`DropdownMenu`**: the menu focuses an item only as it opens (2026-11-09). Entry point code moves
   focus to items that mount later. See
   [`../migrations/dropdown-menu-migration.md`](../migrations/dropdown-menu-migration.md).
@@ -206,7 +206,7 @@ itself:
   `autoFocus={ref}` moves focus to a ref target that is there at the open (in an effect after
   `showModal()`). `UNSAFE__disableInitialAutoFocus` turns off only that `autoFocus` ref focus.
   Content that needs focus later moves it itself, after the open. The entry-points `ModalTrigger`
-  sets the opt-out behind `platform_dst-automated_focus`.
+  sets the opt-out.
 
 A `setInitialFocusRef` target, an `autoFocus` ref target or an `[autofocus]` element that is in the
 layer when it opens still takes focus, as before. An element with React `autoFocus` that mounts in a

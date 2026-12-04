@@ -142,6 +142,37 @@ describe('RovoPostMessagePubsubListener', () => {
 			},
 		);
 	});
+
+	test('drops a chat-link-draft event from an allowed origin without acknowledging it', async () => {
+		render(<RovoPostMessagePubsubListener />);
+
+		const postMessageMock = jest.fn();
+		const event = new MessageEvent('message', {
+			data: {
+				eventType: ROVO_POST_MESSAGE_EVENT_TYPE,
+				payload: {
+					type: 'chat-link-draft',
+					source: 'embedded-frame',
+					data: { input: { prompt: 'Summarize my open work' } },
+				},
+				payloadId: '13413',
+			},
+			origin: 'https://pug.jira-dev.com',
+			source: {
+				postMessage: postMessageMock,
+			} as any,
+		});
+
+		await waitFor(() => {
+			expect(bindMock).toHaveBeenCalled();
+		});
+
+		const handler = bindMock.mock.calls[0][1].listener;
+		handler(event);
+
+		expect(publishMock).not.toHaveBeenCalled();
+		expect(postMessageMock).not.toHaveBeenCalled();
+	});
 });
 
 describe('useRovoPostMessageToPubsub publishWithPostMessage', () => {
@@ -190,6 +221,85 @@ describe('useRovoPostMessageToPubsub publishWithPostMessage', () => {
 		});
 
 		rerender();
+		expect(result.current.isWaitingForAck).toBe(false);
+	});
+
+	test('does not post a chat-link-draft event and reports it as unacknowledged', async () => {
+		const { result } = renderHook(() => useRovoPostMessageToPubsub());
+
+		await waitFor(() => {
+			expect(bindMock).toHaveBeenCalled();
+		});
+
+		const targetWindow = { postMessage: jest.fn() } as unknown as Window;
+		const onAcknowledgeTimeout = jest.fn();
+		const payload = {
+			type: 'chat-link-draft' as const,
+			source: 'test source',
+			data: { input: { prompt: 'Summarize my week' }, claim: () => true },
+		};
+
+		act(() => {
+			result.current.publishWithPostMessage({ targetWindow, payload, onAcknowledgeTimeout });
+		});
+		act(() => {
+			jest.runAllTimers();
+		});
+
+		expect(targetWindow.postMessage).not.toHaveBeenCalled();
+		expect(onAcknowledgeTimeout).toHaveBeenCalledWith({ payload });
+	});
+
+	test('a blocked chat-link-draft event does not disturb a message already waiting', async () => {
+		const postMessageSpy = jest.spyOn(window.parent, 'postMessage');
+		const { result, rerender } = renderHook(() => useRovoPostMessageToPubsub());
+
+		await waitFor(() => {
+			expect(bindMock).toHaveBeenCalled();
+		});
+
+		const onWaitingTimeout = jest.fn();
+		const onBlockedTimeout = jest.fn();
+		const blockedPayload = {
+			type: 'chat-link-draft' as const,
+			source: 'test source',
+			data: { input: { prompt: 'Summarize my week' }, claim: () => true },
+		};
+		act(() => {
+			result.current.publishWithPostMessage({
+				payload: {
+					type: 'chat-new' as const,
+					source: 'test source',
+					data: { dialogues: [], name: 'test name' },
+				},
+				onAcknowledgeTimeout: onWaitingTimeout,
+			});
+			result.current.publishWithPostMessage({
+				payload: blockedPayload,
+				onAcknowledgeTimeout: onBlockedTimeout,
+			});
+		});
+
+		expect(postMessageSpy).toHaveBeenCalledTimes(1);
+		const handler = bindMock.mock.calls[0][1].listener;
+		act(() =>
+			handler(
+				new MessageEvent('message', {
+					data: {
+						eventType: ROVO_POST_MESSAGE_ACK_EVENT_TYPE,
+						payloadId: postMessageSpy.mock.calls[0][0].payloadId,
+					},
+					origin: 'https://pug.jira-dev.com',
+				}),
+			),
+		);
+		act(() => {
+			jest.runAllTimers();
+		});
+		rerender();
+
+		expect(onWaitingTimeout).not.toHaveBeenCalled();
+		expect(onBlockedTimeout).toHaveBeenCalledWith({ payload: blockedPayload });
 		expect(result.current.isWaitingForAck).toBe(false);
 	});
 

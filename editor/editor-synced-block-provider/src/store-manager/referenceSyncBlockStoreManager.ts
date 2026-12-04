@@ -7,7 +7,6 @@ import type { MediaProvider } from '@atlaskit/editor-common/provider-factory/med
 import type ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import type { ViewMode } from '@atlaskit/editor-plugin-editor-viewmode/editorViewmodePluginType';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { isProviderNotReadyError, ProviderNotReadyError, SyncBlockError } from '../common/types';
 import type {
@@ -1046,9 +1045,7 @@ export class ReferenceSyncBlockStoreManager {
 		localId: string,
 		callback: SubscriptionCallback,
 	): () => void {
-		if (isExperimentEnabled('platform_editor_blocks_patch_11')) {
-			this.subscribedSinceLastFlush = true;
-		}
+		this.subscribedSinceLastFlush = true;
 		const sameDocumentParts = this.getSameDocumentReferenceParts(resourceId);
 		let localReference = this.getLocalReference(resourceId);
 
@@ -1187,8 +1184,7 @@ export class ReferenceSyncBlockStoreManager {
 		} else {
 			this.isFlushInProgress = true;
 		}
-		const subscribedSinceLastFlushToFlush =
-			isExperimentEnabled('platform_editor_blocks_patch_11') && this.subscribedSinceLastFlush;
+		const subscribedSinceLastFlushToFlush = this.subscribedSinceLastFlush;
 		this.subscribedSinceLastFlush = false;
 
 		let success = true;

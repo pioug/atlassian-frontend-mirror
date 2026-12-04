@@ -230,6 +230,8 @@ const NewDropdownItem: MemoExoticComponent<
 		): JSX.Element => {
 			const isDropdownTrigger = useContext(DropdownTriggerContext);
 			const hasNestedMenu = hasNestedMenuProp ?? isDropdownTrigger;
+			// A selected submenu button opens another menu, so announcing it as the current item would mislead.
+			const isSelectedItem = isSelected && !hasNestedMenu && !isDropdownTrigger && !ariaHasPopup;
 
 			const isLink = !!href;
 			const isDisabled = !isLink && isDisabledProp;
@@ -285,18 +287,14 @@ const NewDropdownItem: MemoExoticComponent<
 							<ChevronRightIcon size="small" label="" />
 						</span>
 					)}
-					{isSelected &&
-						!shouldHideSelectionIndicator &&
-						!hasNestedMenu &&
-						!isDropdownTrigger &&
-						!ariaHasPopup && (
-							<span
-								css={[styles.beforeAfterElement, styles.afterElement]}
-								data-testid={testId && `${testId}--selected`}
-							>
-								<CheckMarkIcon label="" />
-							</span>
-						)}
+					{isSelectedItem && !shouldHideSelectionIndicator && (
+						<span
+							css={[styles.beforeAfterElement, styles.afterElement]}
+							data-testid={testId && `${testId}--selected`}
+						>
+							<CheckMarkIcon label="" />
+						</span>
+					)}
 				</Fragment>
 			);
 
@@ -351,6 +349,7 @@ const NewDropdownItem: MemoExoticComponent<
 					)}
 					testId={testId}
 					role={role}
+					aria-current={isSelectedItem && role === 'menuitem' ? true : undefined}
 					aria-checked={ariaChecked}
 					aria-haspopup={ariaHasPopup}
 					aria-expanded={ariaExpanded}

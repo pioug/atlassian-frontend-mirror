@@ -315,20 +315,18 @@ export const actions = {
 			});
 		},
 
-	fetchWebLinkTitle:
-		(url: string) =>
-		async ({ setState }: StoreApi<TeamWebLinksState>): Promise<string | undefined> => {
-			if (!url) {
-				return undefined;
-			}
+	fetchWebLinkTitle: (url: string) => async (): Promise<string | undefined> => {
+		if (!url) {
+			return undefined;
+		}
 
-			try {
-				const title = await teamsClient.getWebLinkTitle(url);
-				return title;
-			} catch {
-				return undefined;
-			}
-		},
+		try {
+			const title = await teamsClient.getWebLinkTitle(url);
+			return title;
+		} catch {
+			return undefined;
+		}
+	},
 
 	initialState:
 		() =>

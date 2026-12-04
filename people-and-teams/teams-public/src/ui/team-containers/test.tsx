@@ -6,7 +6,6 @@ import { IntlProvider } from 'react-intl';
 
 import { useProductPermissions } from '@atlaskit/teams-app-internal-product-permissions/main';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { renderWithAnalyticsListener as render } from '@atlassian/ptc-test-utils/analytics';
 
 import { messages } from '../../common/utils/get-container-properties';
@@ -742,8 +741,7 @@ describe('TeamLinks', () => {
 		expect(listItems.length).toBeGreaterThan(0);
 	});
 
-	it('keeps the 300px card column minimum in wide containers and caps it at the container width in narrow ones when teams_a11y_20261102 is on', () => {
-		passGate('teams_a11y_20261102');
+	it('keeps the 300px card column minimum in wide containers and caps it at the container width in narrow ones', () => {
 		(useTeamLinksAndContainers as jest.Mock).mockReturnValue({
 			teamLinks: [JiraProject, ConfluenceSpace],
 		});
@@ -752,19 +750,6 @@ describe('TeamLinks', () => {
 
 		expect(screen.getByRole('list')).toHaveCompiledCss({
 			gridTemplateColumns: 'repeat(auto-fill,minmax(min(300px,100%),1fr))',
-		});
-	});
-
-	it('keeps the fixed 300px minimum card column width when teams_a11y_20261102 is off', () => {
-		failGate('teams_a11y_20261102');
-		(useTeamLinksAndContainers as jest.Mock).mockReturnValue({
-			teamLinks: [JiraProject, ConfluenceSpace],
-		});
-
-		renderTeamContainers(teamId);
-
-		expect(screen.getByRole('list')).toHaveCompiledCss({
-			gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))',
 		});
 	});
 });

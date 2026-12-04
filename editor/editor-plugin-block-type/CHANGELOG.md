@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-block-type
 
+## 41.0.0
+
+### Patch Changes
+
+- [`ca71fcd5115ed`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca71fcd5115ed) -
+  Clean up experiment platform_editor_improve_inp
+- Updated dependencies
+
 ## 40.0.2
 
 ### Patch Changes

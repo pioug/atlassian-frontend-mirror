@@ -23,7 +23,6 @@ import {
 } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import type { NATIVE_TABS_EXTENSION_KEY, NATIVE_TABS_EXTENSION_TYPE } from '../native-tabs';
@@ -655,10 +654,7 @@ export const GlobalStylesWrapper = ({
 					(isExperimentEnabled('platform_editor_block_control_migration')
 						? extendedDragZoneNext
 						: extendedDragZone),
-				(!sparseSurfacesEnabled || isDragging) &&
-				editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-					exposure: true,
-				})
+				!sparseSurfacesEnabled || isDragging
 					? isExperimentEnabled('platform_editor_block_control_migration')
 						? extendHoverZoneReducedNext
 						: extendHoverZoneReduced

@@ -28,13 +28,11 @@ import {
 	akEditorMaxWidthLayoutWidth,
 } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 import { RendererCssClassName } from '../../consts';
 import { useRendererContext } from '../../renderer-context';
-import { FullPagePadding } from '../../ui/Renderer/style';
 import type { RendererAppearance, StickyHeaderConfig } from '../../ui/Renderer/types';
 import type { WithSmartCardStorageProps } from '../../ui/SmartCardStorage';
 import { withSmartCardStorage } from '../../ui/SmartCardStorage';
@@ -705,15 +703,7 @@ export class TableContainer extends React.Component<
 		const lineLengthFixedWidth = akEditorDefaultLayoutWidth;
 		let updatedLayout: TableLayout | 'custom';
 
-		const fullPageRendererWidthCSS = editorExperiment(
-			'platform_editor_preview_panel_responsiveness',
-			true,
-			{
-				exposure: true,
-			},
-		)
-			? 'calc(100cqw - var(--ak-renderer--full-page-gutter) * 2)'
-			: `100cqw - ${FullPagePadding}px * 2`;
+		const fullPageRendererWidthCSS = 'calc(100cqw - var(--ak-renderer--full-page-gutter) * 2)';
 
 		const renderWidthCSS = rendererAppearance === 'full-page' ? fullPageRendererWidthCSS : `100cqw`;
 

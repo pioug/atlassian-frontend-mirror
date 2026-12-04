@@ -17,8 +17,8 @@ const InlineEditExample = (): React.JSX.Element => {
 		<Box paddingInlineStart="space.100" paddingInlineEnd="space.600">
 			<InlineEditableTextfield
 				defaultValue={editValue}
-				label="Inline editable textfield"
-				editButtonLabel={editValue}
+				inputLabel="Inline editable textfield"
+				valueLabel={editValue}
 				onConfirm={(value) => setEditValue(value)}
 				placeholder="Click to enter text"
 				validate={validate}

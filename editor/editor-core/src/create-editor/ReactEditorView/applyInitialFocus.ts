@@ -3,7 +3,7 @@ import { bindAll, type UnbindFn } from 'bind-event-listener';
 import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 
-import type { InitialFocus } from '../../types/editor-props';
+import type { EditorProps, InitialFocus } from '../../types/editor-props';
 
 /** How long node views get to settle before the editor stops holding the caret. */
 const HOLD_MS = 1500;
@@ -213,7 +213,15 @@ const holdCaret = (
  * without scrolling. With `viewportTop`, the caret's line is scrolled there; either way the caret is then
  * scrolled into view if it is off screen. Both are held while node views settle.
  */
-export const applyInitialFocus = (editorView: EditorView, initialFocus: InitialFocus): void => {
+export const applyInitialFocus = (
+	editorView: EditorView,
+	initialFocus: InitialFocus,
+	autoFocusGuard?: EditorProps['autoFocusGuard'],
+): void => {
+	if (autoFocusGuard?.(editorView.dom) === false) {
+		return;
+	}
+
 	const { doc, tr } = editorView.state;
 	const target = TextSelection.near(
 		doc.resolve(Math.max(0, Math.min(initialFocus.pos, doc.content.size))),

@@ -12,8 +12,8 @@ const InlineEditableTextfieldCompactExample = (): React.JSX.Element => {
 			<InlineEditableTextfield
 				testId="editable-text-field"
 				defaultValue={editValue}
-				label="Team name"
-				editButtonLabel={editValue || placeholderLabel}
+				inputLabel="Team name"
+				valueLabel={editValue || placeholderLabel}
 				onConfirm={(value) => setEditValue(value)}
 				placeholder={placeholderLabel}
 				isCompact

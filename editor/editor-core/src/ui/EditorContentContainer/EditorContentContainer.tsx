@@ -43,7 +43,6 @@ import type { FeatureFlags } from '@atlaskit/editor-common/types/feature-flags';
 import {
 	akEditorFullPageDefaultFontSize,
 	type akEditorFullPageDenseFontSize,
-	akEditorGutterPaddingDynamic,
 	type akEditorShadowZIndex,
 	type akEditorSwoopCubicBezier,
 	type akEditorTableNumberColumnWidth,
@@ -3209,13 +3208,6 @@ const editorContentStyles = cssMapScoped({
 			borderLeft: `1px solid ${token('color.border.focused')}`,
 		},
 	},
-	hideCursorWhenHideSelectionStyles: {
-		// Hide cursor when hide selection styles are applied
-		// https://github.com/ProseMirror/prosemirror-view/blob/f37ebb29befdbde3cd194fe13fe17b78e743d2f2/style/prosemirror.css#L24
-		'.ProseMirror-hideselection': {
-			caretColor: 'transparent',
-		},
-	},
 	scopedHideCursorStyles: {
 		// Suppress native carets within selected nodes and table cells without
 		// changing the inherited caret color across the entire editor.
@@ -3231,18 +3223,6 @@ const editorContentStyles = cssMapScoped({
 			{
 				caretColor: 'transparent',
 			},
-	},
-	hideSelectionStyles: {
-		// Hide selection styles for ProseMirror editor
-		'.ProseMirror-hideselection': {
-			'*::selection': {
-				background: 'transparent',
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'*::-moz-selection': {
-				background: 'transparent',
-			},
-		},
 	},
 	scopedHideSelectionStyles: {
 		// Keep highlight invalidation within selected subtrees instead of depending on
@@ -8673,22 +8653,14 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 		() => ({
 			'--ak-editor--table-overflow-shadow': tableOverflowShadow,
 			...tableCellBackgroundColorVariables,
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
-			...(!editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-				exposure: true,
-			}) && {
-				'--ak-editor--large-gutter-padding': `${akEditorGutterPaddingDynamic()}px`,
-			}),
 		}),
 		[tableOverflowShadow],
 	);
 
 	const browser = getBrowserInfo();
-	const isImproveInpEnabled = isExperimentEnabled('platform_editor_improve_inp');
 	// Highlight inheritance shipped in Chromium 134. Keep explicit descendant rules for
 	// other engines and older versions; supporting ::selection alone is not sufficient.
-	const isSelectionHighlightInheritanceActive =
-		browser.chrome_version >= 134 && isImproveInpEnabled;
+	const isSelectionHighlightInheritanceActive = browser.chrome_version >= 134;
 
 	const isFloatingTocEnabled = isExperimentEnabled('platform_editor_floating_toc');
 	const isStatusStylesTeam26 = fg('platform-dst-lozenge-tag-badge-visual-uplifts');
@@ -8709,21 +8681,15 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.maxModeReizeFixStyles,
 				editorContentStyles.baseStylesMaxContainerWidthFixes,
 				editorContentStyles.editorGutterPaddingBaseStyles,
-				editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-					exposure: true,
-				}) && editorContentStyles.editorLargeGutterPuddingReducedBaseStyles,
+				editorContentStyles.editorLargeGutterPuddingReducedBaseStyles,
 				editorContentStyles.whitespaceStyles,
 				editorContentStyles.indentationStyles,
 				editorContentStyles.fontSizeStyles,
 				editorContentStyles.shadowStyles,
 				editorContentStyles.extensionScrollInlineShadowStyles,
 				editorContentStyles.InlineNodeViewSharedStyles,
-				isImproveInpEnabled
-					? editorContentStyles.scopedHideSelectionStyles
-					: editorContentStyles.hideSelectionStyles,
-				isImproveInpEnabled
-					? editorContentStyles.scopedHideCursorStyles
-					: editorContentStyles.hideCursorWhenHideSelectionStyles,
+				editorContentStyles.scopedHideSelectionStyles,
+				editorContentStyles.scopedHideCursorStyles,
 				editorContentStyles.selectedNodeStyles,
 				editorContentStyles.cursorStyles,
 				editorContentStyles.firstFloatingToolbarButtonStyles,
@@ -8919,8 +8885,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 					editorContentStyles.pragmaticResizerStylesHiddenForCollapsedContent,
 				editorContentStyles.pragmaticStylesLayoutFirstNodeResizeHandleFix,
 				editorContentStyles.pragmaticResizerStylesForTooltip,
-				editorExperiment('platform_editor_preview_panel_responsiveness', true) &&
-					editorContentStyles.pragmaticResizerStylesWithReducedEditorGutter,
+				editorContentStyles.pragmaticResizerStylesWithReducedEditorGutter,
 				editorContentStyles.aiPanelBaseStyles,
 				isFirefox && editorContentStyles.aiPanelBaseFirefoxStyles,
 				colorMode === 'dark' && editorContentStyles.aiPanelDarkStyles,

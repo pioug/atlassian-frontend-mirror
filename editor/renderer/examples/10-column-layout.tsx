@@ -1,8 +1,8 @@
 import React from 'react';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
+import { Renderer } from '@atlaskit/renderer/default';
 
-import { Renderer } from '../src/entry-points/renderer-default';
 import document from './helper/column-layout.adf.json';
 
 export default function Example(): React.JSX.Element {

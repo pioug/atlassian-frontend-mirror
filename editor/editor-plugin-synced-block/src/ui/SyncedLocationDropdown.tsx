@@ -59,7 +59,6 @@ import { AtlassianIcon } from '@atlaskit/logo/atlassian-icon';
 import { ConfluenceIcon } from '@atlaskit/logo/confluence-icon';
 import { JiraIcon } from '@atlaskit/logo/jira-icon';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
@@ -210,12 +209,6 @@ const styles = cssMap({
 	learnMoreLink: {
 		textDecoration: 'none',
 	},
-	requestAccess: {
-		width: '106px',
-		whiteSpace: 'nowrap',
-		marginInlineStart: token('space.075'),
-		color: token('color.text.subtlest'),
-	},
 	restrictedIcon: {
 		display: 'flex',
 		alignItems: 'center',
@@ -224,20 +217,14 @@ const styles = cssMap({
 	},
 });
 
-const isRestrictedLocation = (reference: SyncBlockSourceInfo): boolean =>
-	!reference.hasAccess && isExperimentEnabled('platform_editor_blocks_patch_11');
+const isRestrictedLocation = (reference: SyncBlockSourceInfo): boolean => !reference.hasAccess;
 
 /** The user requests access on the location itself, so a restricted row only shows a lock. */
-const NoAccessIndicator = ({ formatMessage }: { formatMessage: IntlShape['formatMessage'] }) =>
-	isExperimentEnabled('platform_editor_blocks_patch_11') ? (
-		<Box as="span" xcss={styles.restrictedIcon}>
-			<LockLockedIcon label="" size="small" color={token('color.icon.danger')} />
-		</Box>
-	) : (
-		<Box as="span" xcss={styles.requestAccess}>
-			{formatMessage(messages.syncedLocationDropdownRequestAccess)}
-		</Box>
-	);
+const NoAccessIndicator = () => (
+	<Box as="span" xcss={styles.restrictedIcon}>
+		<LockLockedIcon label="" size="small" color={token('color.icon.danger')} />
+	</Box>
+);
 
 type FetchStatus = 'none' | 'loading' | 'success' | 'error';
 
@@ -315,7 +302,7 @@ const ItemTitle = ({
 					<Lozenge>{formatMessage(messages.syncedLocationDropdownSourceLozenge)}</Lozenge>
 				</Box>
 			)}
-			{!hasAccess && <NoAccessIndicator formatMessage={formatMessage} />}
+			{!hasAccess && <NoAccessIndicator />}
 		</Inline>
 	);
 };
@@ -356,8 +343,8 @@ const ProductIcon = ({ product }: { product?: SyncBlockProduct }) => {
 };
 
 // Map AGG issue-type names to ADS icons. The mapping is by the English `name` returned
-// from AGG because Jira's REST/GraphQL API does not localise it at this layer. With
-// `platform_editor_blocks_patch_11` the AGG `iconUrl` wins and these icons are the fallback.
+// from AGG because Jira's REST/GraphQL API does not localise it at this layer. The AGG
+// `iconUrl` wins and these icons are the fallback.
 //
 // Type the icons as the same shape as `TaskIcon` so we don't import `NewCoreIconProps`
 // from a private icon entrypoint.
@@ -372,28 +359,6 @@ const jiraIssueTypeIconMap: Record<
 	Epic: { icon: EpicIcon, messageKey: 'syncedLocationDropdownIssueTypeEpic' },
 	Subtask: { icon: SubtaskIcon, messageKey: 'syncedLocationDropdownIssueTypeSubtask' },
 	'Sub-task': { icon: SubtaskIcon, messageKey: 'syncedLocationDropdownIssueTypeSubtask' },
-};
-
-/**
- * Creates an icon component from a custom Jira issue-type `iconUrl` that conforms to the
- * ADS icon component contract expected by `IconTile`. This lets us reuse `IconTile` for
- * custom issue types — ensuring consistent sizing, background, and border-radius with the
- * standard ADS icons used for known issue types (Bug, Story, etc.).
- *
- * The returned component ignores ADS icon props (color, spacing, etc.) because the image
- * is an external raster/SVG asset that doesn't respond to design tokens.
- */
-const customIconCache = new Map<string, IssueTypeIconComponent>();
-
-const createCustomIssueTypeIcon = (iconUrl: string): IssueTypeIconComponent => {
-	const cached = customIconCache.get(iconUrl);
-	if (cached) {
-		return cached;
-	}
-	const CustomIssueTypeIcon = () => <img src={iconUrl} alt="" width="12" height="12" />;
-	CustomIssueTypeIcon.displayName = 'CustomIssueTypeIcon';
-	customIconCache.set(iconUrl, CustomIssueTypeIcon);
-	return CustomIssueTypeIcon;
 };
 
 /**
@@ -415,7 +380,7 @@ const renderJiraIssueTypeIcon = (
 		mapped ? messages[mapped.messageKey] : messages.syncedLocationDropdownIssueTypeGeneric,
 	);
 
-	if (issueType.iconUrl && isExperimentEnabled('platform_editor_blocks_patch_11')) {
+	if (issueType.iconUrl) {
 		return (
 			<span css={issueTypeAvatarStyles}>
 				<img src={issueType.iconUrl} alt={label} width="16" height="16" />
@@ -425,13 +390,6 @@ const renderJiraIssueTypeIcon = (
 
 	if (mapped) {
 		return <IconTile icon={mapped.icon} label={label} appearance={'gray'} size="xsmall" />;
-	}
-
-	// Custom Jira issue types — render inside `IconTile` using a wrapper component so the
-	// icon gets the same tile background, border-radius, and sizing as known issue types.
-	if (issueType.iconUrl) {
-		const CustomIcon = createCustomIssueTypeIcon(issueType.iconUrl);
-		return <IconTile icon={CustomIcon} label={label} appearance={'gray'} size="xsmall" />;
 	}
 
 	return null;
@@ -1095,14 +1053,10 @@ const ControlLocationRows = ({
 						: reference.title || reference.url || '';
 
 				return (
-					<div
-						key={
-							isExperimentEnabled('platform_editor_blocks_patch_11')
-								? `${reference.sourceAri}#${index}`
-								: reference.title
-						}
-						css={dropdownItemStyles}
-					>
+					// Several rows can share a sourceAri (e.g. multiple fields on one Jira work item), so the
+					// index disambiguates them while the ARI keeps the key stable across reorders.
+					// eslint-disable-next-line react/no-array-index-key -- sourceAri is not unique per row
+					<div key={`${reference.sourceAri}#${index}`} css={dropdownItemStyles}>
 						<Tooltip content={title}>
 							<DropdownItem
 								elemBefore={<ItemIcon reference={reference} intl={intl} />}
@@ -1152,7 +1106,7 @@ const FieldAwareItemTitle = ({
 					<Lozenge>{formatMessage(messages.syncedLocationDropdownSourceLozenge)}</Lozenge>
 				</Box>
 			)}
-			{!reference.hasAccess && <NoAccessIndicator formatMessage={formatMessage} />}
+			{!reference.hasAccess && <NoAccessIndicator />}
 		</Inline>
 	);
 

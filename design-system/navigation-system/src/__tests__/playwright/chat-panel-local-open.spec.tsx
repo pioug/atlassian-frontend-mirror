@@ -1,5 +1,9 @@
 import { expect, test } from '@af/integration-testing';
 
+// The example sets its own resolver from `featureFlag` (`enableChatPanelLayout`), so the default-on
+// gates of the test harness do not reach it. List them, so the panel runs on the top layer.
+const topLayerGates = 'platform-dst-top-layer,platform-dst-top-layer-tooltip';
+
 for (const motionEnabled of [false, true]) {
 	test(`opening a local panel preserves resized chat width throughout rendering (motion: ${motionEnabled})`, async ({
 		page,
@@ -9,7 +13,11 @@ for (const motionEnabled of [false, true]) {
 			'design-system',
 			'navigation-system',
 			'page-layout-chat-panel',
-			motionEnabled ? { featureFlag: 'platform-dst-motion-uplift-panel' } : undefined,
+			{
+				featureFlag: motionEnabled
+					? `platform-dst-motion-uplift-panel,${topLayerGates}`
+					: topLayerGates,
+			},
 		);
 		await page.getByRole('button', { name: 'Ask Rovo', exact: true }).click();
 		const chat = page.getByRole('region', { name: 'Chat panel', exact: true });

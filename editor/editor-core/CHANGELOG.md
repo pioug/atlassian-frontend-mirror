@@ -1,5 +1,42 @@
 # @atlaskit/editor-core
 
+## 249.0.2
+
+### Patch Changes
+
+- [`4c014360fcb04`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c014360fcb04) -
+  Clean up the reduced editor and renderer gutter changes of
+  `platform_editor_preview_panel_responsiveness` as enabled. Containers up to 600px wide now always
+  use the 24px gutter, and widths that depend on the gutter always match it.
+- Updated dependencies
+
+## 249.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 249.0.0
+
+### Minor Changes
+
+- [`86ca2583e1679`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/86ca2583e1679) -
+  Let chat hosts opt into preserving keyboard focus in Floating chat. With the
+  `jira_rovo_floating_chat_deep_links` flag enabled, Jira Floating chat keeps keyboard focus on a
+  response link while its composer mounts.
+
+### Patch Changes
+
+- [`ca71fcd5115ed`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca71fcd5115ed) -
+  Clean up experiment platform_editor_improve_inp
+- Updated dependencies
+
+## 248.1.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 248.1.3
 
 ### Patch Changes

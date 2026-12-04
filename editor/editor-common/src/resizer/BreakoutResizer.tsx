@@ -192,8 +192,7 @@ const BreakoutResizer = ({
 			widthState.width !== undefined
 		) {
 			const padding =
-				widthState.width <= akEditorFullPageNarrowBreakout &&
-				editorExperiment('platform_editor_preview_panel_responsiveness', true, { exposure: true })
+				widthState.width <= akEditorFullPageNarrowBreakout
 					? akEditorGutterPaddingReduced
 					: akEditorGutterPaddingDynamic();
 

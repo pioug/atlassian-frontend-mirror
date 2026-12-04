@@ -95,6 +95,11 @@ describe.each(CATALOG_DEFINITIONS.map((definition) => [definition.catalogId, def
 			expect(Object.keys(catalogJson.$defs).sort()).toEqual([...referenced].sort());
 		});
 
+		it('uses numeric exclusive bounds, as its 2019-09 $schema requires', () => {
+			const serialized = JSON.stringify(catalogJson);
+			expect(serialized).not.toMatch(/"exclusiveM(in|ax)imum":(true|false)/);
+		});
+
 		it('matches the checked-in catalog.json', () => {
 			const filePath = join(packageRoot, getCatalogJsonPath(definition));
 			expect(existsSync(filePath)).toBe(true);

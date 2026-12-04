@@ -18,16 +18,6 @@ export const initialStateViewMessages: {
 		description: string;
 		defaultMessage: string;
 	};
-	searchDescriptionForBasicSearch: {
-		id: string;
-		description: string;
-		defaultMessage: string;
-	};
-	searchDescriptionForJQLSearch: {
-		id: string;
-		description: string;
-		defaultMessage: string;
-	};
 	learnMoreLinkOld: {
 		id: string;
 		description: string;
@@ -73,18 +63,6 @@ export const initialStateViewMessages: {
 		description:
 			'The initial modal search state title that gives the user some idea about how to get information',
 		defaultMessage: 'Search for Jira work items',
-	},
-	searchDescriptionForBasicSearch: {
-		id: 'linkDataSource.modal-initial-state.searchDescription-basic',
-		description:
-			'The initial modal search state helper message displayed under the search title when basic search mode is selected',
-		defaultMessage: 'Search by keyword for issues to insert.',
-	},
-	searchDescriptionForJQLSearch: {
-		id: 'linkDataSource.modal-initial-state.searchDescription-jql',
-		description:
-			'The initial modal search state helper message displayed under the search title when JQL search mode is selected',
-		defaultMessage: 'Use JQL (Jira Query Language) to search for issues.',
 	},
 	learnMoreLinkOld: {
 		id: 'linkDataSource.modal-initial-state.learnMoreLinkOld',

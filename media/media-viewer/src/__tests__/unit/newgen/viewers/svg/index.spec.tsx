@@ -258,7 +258,7 @@ describe('SvgViewer wrapper resize', () => {
 			await renderSvg(true);
 			const [observerBefore] = [...liveResizeObservers];
 
-			fireEvent.click(screen.getByRole('button', { name: 'zoom in' }));
+			fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
 
 			expect(liveResizeObservers.size).toBe(1);
 			expect([...liveResizeObservers][0]).toBe(observerBefore);
@@ -268,7 +268,7 @@ describe('SvgViewer wrapper resize', () => {
 			{
 				trigger: 'zooming',
 				interact: () => {
-					fireEvent.click(screen.getByRole('button', { name: 'zoom in' }));
+					fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
 				},
 			},
 			{

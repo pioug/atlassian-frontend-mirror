@@ -29,6 +29,12 @@ const allowedSubdomains = [
 ];
 const allowedOrigins = ['bitbucket.org', 'trello.com'];
 
+// Events that only code on this page may publish. Any allowed origin can post to this listener,
+// including embedded frames and extensions, so these are dropped and never acknowledged.
+const SAME_PAGE_ONLY_PAYLOAD_TYPES: ReadonlySet<Payload['type']> = new Set<Payload['type']>([
+	'chat-link-draft',
+]);
+
 export const isAllowedOrigin = (origin: string | undefined): boolean => {
 	if (!origin) {
 		return false;
@@ -57,6 +63,10 @@ export const RovoPostMessagePubsubListener = () => {
 
 				if (event.data.eventType === ROVO_POST_MESSAGE_EVENT_TYPE) {
 					const eventData = event.data as PostMessageSendEventType;
+
+					if (SAME_PAGE_ONLY_PAYLOAD_TYPES.has(eventData.payload?.type)) {
+						return;
+					}
 
 					const ackPayload: PostMessageAckEventType = {
 						eventType: ROVO_POST_MESSAGE_ACK_EVENT_TYPE,
@@ -144,6 +154,15 @@ export const useRovoPostMessageToPubsub = (): {
 			onAcknowledgeTimeout: (params: { payload: Payload }) => void;
 		}): void => {
 			if (!targetWindow) {
+				return;
+			}
+
+			// A same-page-only event is not posted. The listener would drop it, and it can carry a
+			// function, which postMessage cannot copy and throws on. The caller is told after the
+			// usual wait, as for any message the listener ignores. This is done apart from the
+			// acknowledgment state below, so a message already waiting on this hook is not disturbed.
+			if (SAME_PAGE_ONLY_PAYLOAD_TYPES.has(payload.type)) {
+				window.setTimeout(() => onAcknowledgeTimeout({ payload }), TIMEOUT_WAIT_FOR_ACK);
 				return;
 			}
 

@@ -1,5 +1,31 @@
 # @atlaskit/editor-plugin-placeholder
 
+## 37.0.2
+
+### Patch Changes
+
+- [`c1f0fba30e27b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c1f0fba30e27b) -
+  Remove the Firefox placeholder's extra Tab stop in enabled and disabled editors, behind
+  `platform_editor_firefox_disabled_placeholder_fix`.
+
+## 37.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 36.0.2
 
 ### Patch Changes

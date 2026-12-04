@@ -205,7 +205,8 @@ const DatePicker: React.ForwardRefExoticComponent<
 	}
 
 	useEffect(() => {
-		// Only move focus when the dedicated calendar button opened the menu.
+		// Only move focus when Enter or Space on the calendar button opened the menu. A click leaves
+		// focus on the button: the calendar's popover has no role, so it takes no focus on open.
 		if (!isKeyDown) {
 			return;
 		}
@@ -456,9 +457,6 @@ const DatePicker: React.ForwardRefExoticComponent<
 
 	// This event handler is triggered from both keydown and click. It's weird.
 	const onCalendarButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-		if (!getIsOpen() && fg('platform-dst-top-layer')) {
-			setIsKeyDown(true);
-		}
 		if (fg('platform-dst-top-layer')) {
 			// The consumer's callbacks may set state, so call them here and not in a state updater.
 			// Read what is shown, so a controlled `isOpen` closes on the press too.

@@ -1,5 +1,3 @@
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
-
 import type { InteractionMetrics } from '../../common';
 import type { PreloadInfo } from '../../common/common/types';
 import { setUFOConfig } from '../../config';
@@ -97,9 +95,7 @@ describe('Payload creation with preloadInfo', () => {
 		global.PerformanceObserver = originalPerformanceObserver;
 	});
 
-	it('emits preloadInfo (relativised to start) when the gate is on', async () => {
-		passGate('platform_ufo_preload_hold_adoption');
-
+	it('emits preloadInfo (relativised to start)', async () => {
 		const interaction = buildInteraction([
 			{
 				source: 'rrr-entrypoint-test',
@@ -122,7 +118,6 @@ describe('Payload creation with preloadInfo', () => {
 	});
 
 	it('emits a readable name on the corresponding optimized preload hold', async () => {
-		passGate('platform_ufo_preload_hold_adoption');
 		const source = 'rrr-resource-CURRENT_USER';
 		const interaction = buildInteraction([
 			{ source, preloadStartedAt: 900, adoptedAt: 1050, settledAt: 1600 },
@@ -147,18 +142,7 @@ describe('Payload creation with preloadInfo', () => {
 		]);
 	});
 
-	it('omits preloadInfo when the gate is off', async () => {
-		failGate('platform_ufo_preload_hold_adoption');
-		const interaction = buildInteraction([
-			{ source: 'rrr-entrypoint-test', preloadStartedAt: 900, adoptedAt: 1050, settledAt: 1600 },
-		]);
-
-		const interactionMetrics = await getInteractionMetricsPayload(interaction);
-		expect(interactionMetrics.preloadInfo).toBeUndefined();
-	});
-
-	it('omits preloadInfo when empty even if the gate is on', async () => {
-		passGate('platform_ufo_preload_hold_adoption');
+	it('omits preloadInfo when empty', async () => {
 		const interaction = buildInteraction([]);
 
 		const interactionMetrics = await getInteractionMetricsPayload(interaction);
@@ -166,7 +150,6 @@ describe('Payload creation with preloadInfo', () => {
 	});
 
 	it('omits settledAt for a preload that has not settled', async () => {
-		passGate('platform_ufo_preload_hold_adoption');
 		const interaction = buildInteraction([
 			{ source: 'rrr-resource-test', preloadStartedAt: 950, adoptedAt: 1010 },
 		]);

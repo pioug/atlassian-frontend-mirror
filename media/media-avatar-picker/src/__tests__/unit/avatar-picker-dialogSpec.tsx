@@ -914,48 +914,23 @@ describe('Avatar Picker Dialog', () => {
 			fireEvent.drop(dragZone, mockDropEvent(niceImage));
 		};
 
-		describe('when the max image size gate is on', () => {
-			beforeEach(() => {
-				passGate('platform_media_avatar_picker_max_image_size');
-			});
+		it('shows an error when the image is larger than maxImageSize', async () => {
+			await renderAndDrop(4.01, 4);
 
-			it('shows an error when the image is larger than maxImageSize', async () => {
-				await renderAndDrop(4.01, 4);
-
-				expect(await screen.findByText(tooLargeText(4))).toBeInTheDocument();
-			});
-
-			it('accepts the image when it is within maxImageSize', async () => {
-				await renderAndDrop(3.99, 4);
-
-				await waitFor(() => expect(screen.queryByTestId('dragzone')).not.toBeInTheDocument());
-				expect(screen.queryByText(/Image is too large/)).not.toBeInTheDocument();
-			});
-
-			it('falls back to the default 10Mb limit when maxImageSize is not passed', async () => {
-				await renderAndDrop(10.01);
-
-				expect(await screen.findByText(tooLargeText(10))).toBeInTheDocument();
-			});
+			expect(await screen.findByText(tooLargeText(4))).toBeInTheDocument();
 		});
 
-		describe('when the max image size gate is off', () => {
-			beforeEach(() => {
-				failGate('platform_media_avatar_picker_max_image_size');
-			});
+		it('accepts the image when it is within maxImageSize', async () => {
+			await renderAndDrop(3.99, 4);
 
-			it('accepts an image above maxImageSize because the default limit applies', async () => {
-				await renderAndDrop(5, 4);
+			await waitFor(() => expect(screen.queryByTestId('dragzone')).not.toBeInTheDocument());
+			expect(screen.queryByText(/Image is too large/)).not.toBeInTheDocument();
+		});
 
-				await waitFor(() => expect(screen.queryByTestId('dragzone')).not.toBeInTheDocument());
-				expect(screen.queryByText(/Image is too large/)).not.toBeInTheDocument();
-			});
+		it('falls back to the default 10Mb limit when maxImageSize is not passed', async () => {
+			await renderAndDrop(10.01);
 
-			it('shows the default 10Mb error when the image is larger than 10Mb', async () => {
-				await renderAndDrop(10.01, 4);
-
-				expect(await screen.findByText(tooLargeText(10))).toBeInTheDocument();
-			});
+			expect(await screen.findByText(tooLargeText(10))).toBeInTheDocument();
 		});
 	});
 

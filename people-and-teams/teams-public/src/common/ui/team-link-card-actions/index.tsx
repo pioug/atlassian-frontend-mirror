@@ -52,13 +52,8 @@ export interface TeamLinkCardActionsProps {
 	containerType: ContainerTypes;
 	title: string;
 	containerId?: string;
-	hovered: boolean;
-	focused: boolean;
-	isDropdownOpen: boolean;
-	showKeyboardFocus: boolean;
 	onDisconnectButtonClick: () => void;
 	onEditLinkClick?: () => void;
-	onDropdownOpenChange: (isOpen: boolean) => void;
 }
 
 export const TeamLinkCardActions = ({
@@ -67,7 +62,6 @@ export const TeamLinkCardActions = ({
 	containerId,
 	onDisconnectButtonClick,
 	onEditLinkClick,
-	onDropdownOpenChange,
 }: TeamLinkCardActionsProps): React.JSX.Element => {
 	const { formatMessage } = useIntl();
 	const { fireEvent } = useAnalyticsEvents();
@@ -117,9 +111,6 @@ export const TeamLinkCardActions = ({
 					)}
 					placement="bottom-end"
 					shouldRenderToParent
-					onOpenChange={(attrs) => {
-						onDropdownOpenChange(attrs.isOpen);
-					}}
 				>
 					<DropdownItemGroup>
 						<DropdownItem onClick={handleEditLinkClick}>

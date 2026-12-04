@@ -1,5 +1,3 @@
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
-
 import { beginUFOPreloadHold } from '../../preload-hold';
 import { createUfoRrrPlugin, UFO_RRR_PLUGIN_ID, type UfoRrrPrefetchPromise } from '../index';
 
@@ -60,19 +58,7 @@ describe('createUfoRrrPlugin', () => {
 		expect(plugin).not.toHaveProperty('routePrefetch');
 	});
 
-	it('creates no holds when the feature gate is off', () => {
-		failGate('platform_ufo_preload_hold_adoption');
-
-		observe(createUfoRrrPlugin(), [collectedPromise()]);
-
-		expect(mockBeginHold).not.toHaveBeenCalled();
-	});
-
-	describe('when the feature gate is on', () => {
-		beforeEach(() => {
-			passGate('platform_ufo_preload_hold_adoption');
-		});
-
+	describe('onAfterRoutePrefetch', () => {
 		it.each([
 			['the destination has no ufoName', [collectedPromise()], context()],
 			['there are no promises', [], context('backlog')],

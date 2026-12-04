@@ -139,15 +139,15 @@ export const ExternalImageCard = ({
 	const [previewDidRender, setPreviewDidRender] = useState(false);
 	const [error, setError] = useState<MediaCardError | undefined>();
 
-	const [mediaViewerSelectedItem, setMediaViewerSelectedItemState] = useState<Identifier | null>(
-		null,
-	);
 	// Extension passing added as part of the comments-in-media-viewer work, so it follows that
 	// experiment to avoid shipping ungated changes.
 	const enabledMediaViewerExtensions =
 		mediaViewerExtensions && isExperimentEnabled('cc_comments_media_viewer_sidebar')
 			? mediaViewerExtensions
 			: undefined;
+	const [mediaViewerSelectedItem, setMediaViewerSelectedItemState] = useState<Identifier | null>(
+		() => enabledMediaViewerExtensions?.getMediaViewerSelectedItem?.(identifier) ?? null,
+	);
 	const setMediaViewerSelectedItem = (item: Identifier | null) => {
 		setMediaViewerSelectedItemState(item);
 		enabledMediaViewerExtensions?.onSelectedItemChange?.(item);

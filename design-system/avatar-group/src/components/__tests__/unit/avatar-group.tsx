@@ -852,6 +852,8 @@ describe('UNSAFE_isUpdatedGeometry', () => {
 describe('Accessibility', () => {
 	// FIXME: Jest 29 upgrade - this test suite is failing when running with flag IS_REACT_18
 	it('Avatar Group items inside more should have role equal to button and get focus', async () => {
+		// The legacy popup overflow: its items are buttons. The top-layer overflow is a menu.
+		failGate('platform-dst-top-layer');
 		const user = userEvent.setup();
 		render(
 			<AvatarGroup

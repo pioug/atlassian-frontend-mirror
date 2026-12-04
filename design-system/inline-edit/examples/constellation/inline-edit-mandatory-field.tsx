@@ -12,7 +12,7 @@ const InlineEditMandatoryFieldExample = (): React.JSX.Element => {
 			<InlineEditableTextfield
 				testId="editable-text-field"
 				defaultValue={editValue}
-				editButtonLabel={editValue || placeholderLabel}
+				valueLabel={editValue || placeholderLabel}
 				onConfirm={(value) => setEditValue(value)}
 				placeholder={placeholderLabel}
 				isRequired

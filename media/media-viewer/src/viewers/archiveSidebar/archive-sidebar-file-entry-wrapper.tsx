@@ -21,12 +21,12 @@ const archiveSidebarFileEntryWrapperStyles = css({
 });
 
 // A full-width 40px row: the hover, pressed and selected states cover the name and the download
-// button.
+// button. The side padding matches the viewer's, so the download buttons line up with Close.
 const insetViewerRowStyles = css({
 	height: token('space.500'),
 	paddingBottom: token('space.0'),
-	paddingLeft: token('space.200'),
-	paddingRight: token('space.200'),
+	paddingLeft: token('space.300'),
+	paddingRight: token('space.300'),
 	boxSizing: 'border-box',
 	'&:hover': {
 		backgroundColor: token('color.background.neutral.subtle.hovered'),

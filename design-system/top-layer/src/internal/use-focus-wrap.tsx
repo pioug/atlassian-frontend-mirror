@@ -21,6 +21,11 @@ import { type TPhase } from './use-animated-visibility';
  * The listener runs in the capture phase, so a Tab listener inside the element
  * sees the new `document.activeElement`. Use `event.target` there.
  *
+ * The hook takes the place of the browser's Tab move, so it skips a Tab that an
+ * earlier listener cancelled (`defaultPrevented`), as the browser does. For
+ * example, a `focus-trap` inside the element listens on `document` in the capture
+ * phase and has already moved focus.
+ *
  * Always call this hook unconditionally. See `notes/decisions/role-and-focus.md`.
  */
 export function useFocusWrap({
@@ -47,6 +52,12 @@ export function useFocusWrap({
 			type: 'keydown',
 			listener: (event: KeyboardEvent) => {
 				if (event.key !== 'Tab') {
+					return;
+				}
+
+				// An earlier listener cancelled this Tab and moved focus itself (or chose no move). The
+				// browser makes no move for a cancelled Tab, so this hook makes none either.
+				if (event.defaultPrevented) {
 					return;
 				}
 

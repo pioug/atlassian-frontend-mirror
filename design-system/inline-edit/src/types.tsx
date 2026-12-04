@@ -21,9 +21,13 @@ interface CommonProps {
 	 */
 	defaultValue: any;
 	/**
-	 * Label above the input field that communicates what value should be entered.
+	 * @deprecated Use `inputLabel` instead.
 	 */
 	label?: ReactNode;
+	/**
+	 * Visible label for the input shown in `editView`. Also supplies field context for the edit trigger.
+	 */
+	inputLabel?: ReactNode;
 	/**
 	 * Displays an inline dialog with a message when the field input is invalid. This is handled by `react-final-form`.
 	 */
@@ -50,14 +54,21 @@ interface CommonProps {
 	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
 	readViewFitContainerWidth?: boolean;
 	/**
-	 * Accessibility label for button, which is used to enter `editView` from keyboard.
+	 * @deprecated Use `valueLabel` instead.
 	 */
 	editButtonLabel?: string;
 	/**
-	 * Append 'edit' to the end of the button label (`editButtonLabel`)which allows
-	 * users of assistive technologies to understand the purpose of the button
+	 * Accessible representation of the value currently displayed in `readView`.
+	 */
+	valueLabel?: string;
+	/**
+	 * @deprecated Use `editInstructionLabel` instead.
 	 */
 	editLabel?: string;
+	/**
+	 * Translation of the word "edit" that tells assistive-technology users that the trigger starts editing.
+	 */
+	editInstructionLabel?: string;
 	/**
 	 * Exits `editView` and switches back to `readView`. This is called when the cancel action button (x) is clicked.
 	 */

@@ -1,5 +1,45 @@
 # @atlaskit/media-viewer
 
+## 54.13.1
+
+### Patch Changes
+
+- [`66ce0be1548b2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/66ce0be1548b2) -
+  Fix inset Media Viewer details found in testing. The footer's zoom buttons are labelled "Zoom in"
+  and "Zoom out", using the new `footer_zoom_in` and `footer_zoom_out` messages. The previous and
+  next arrows sit 12px inside the media's frame. A zip file's list has 24px side padding, and its
+  download buttons are the size of the header's buttons, so they line up with Close. A folder's name
+  no longer moves when it becomes the Back row. Double-clicking audio no longer goes fullscreen.
+  Only the inset viewer changes, which is behind the `cc_comments_inset_media_viewer` gate.
+- Updated dependencies
+
+## 54.13.0
+
+### Minor Changes
+
+- [`ca203e921a389`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca203e921a389) -
+  Add `shouldUseInsetViewer`, exported from `@atlaskit/media-viewer/should-use-inset-viewer`, which
+  decides whether the Media Viewer renders as an inset card. An explicit `extensions.useInsetViewer`
+  wins; otherwise it defaults to on in the `confluence_web`, `canvas_web` and `cc-databases_web`
+  target apps while the `cc_comments_media_viewer_sidebar` experiment is on. It always needs the
+  `cc_comments_inset_media_viewer` gate. The Media Viewer and the file card's inline player use it.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 54.12.56
+
+### Patch Changes
+
+- Updated dependencies
+
+## 54.12.55
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 54.12.54
 
 ### Patch Changes

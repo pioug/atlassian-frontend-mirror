@@ -218,10 +218,12 @@ describe('standalone hover card', () => {
 		});
 
 		const hoverCard = await screen.findByTestId('hover-card');
+		// Legacy puts these on the hover card. On the top layer they are on the layer host around it,
+		// and a `titleId` names the dialog alone: `aria-labelledby` wins over `aria-label` anyway.
+		const dialog = hoverCard.closest('[role="dialog"]');
 
-		expect(hoverCard).toHaveAttribute('role', 'dialog');
-		expect(hoverCard).toHaveAttribute('aria-label', 'test-label');
-		expect(hoverCard).toHaveAttribute('aria-labelledby', 'test-titleId');
+		expect(dialog).toContainElement(hoverCard);
+		expect(dialog).toHaveAttribute('aria-labelledby', 'test-titleId');
 	});
 
 	it('should call onVisibilityChange when the hover card is visible or hidden', async () => {

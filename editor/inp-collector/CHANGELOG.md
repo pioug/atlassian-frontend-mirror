@@ -1,5 +1,12 @@
 # @atlaskit/inp-collector
 
+## 0.1.1
+
+### Patch Changes
+
+- [`5a6471aa8a142`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5a6471aa8a142) -
+  Keep an interaction whose press started before a session out of that session.
+
 ## 0.1.0
 
 ### Minor Changes

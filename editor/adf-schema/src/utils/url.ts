@@ -8,8 +8,6 @@
 
 import LinkifyIt, { type Rule } from 'linkify-it';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 export interface Match {
 	index: number;
 	input?: string;
@@ -23,16 +21,12 @@ export interface Match {
 
 export const linkify: LinkifyIt = new LinkifyIt();
 
-const URI_WITHOUT_SPACES = /[^\s]+/u;
 const URI_WITHOUT_SPACES_ANCHORED = /^[^\s]+/u;
 
 const urlWithoutSpacesValidator: Rule = {
 	validate: (text: string, pos: number): number => {
 		const tail = text.slice(pos);
-		const pattern = fg('platform_bugfix_invalid_urls_parsing_in_editor')
-			? URI_WITHOUT_SPACES_ANCHORED
-			: URI_WITHOUT_SPACES;
-		const match = tail.match(pattern);
+		const match = tail.match(URI_WITHOUT_SPACES_ANCHORED);
 		return match ? match[0].length : 0;
 	},
 };

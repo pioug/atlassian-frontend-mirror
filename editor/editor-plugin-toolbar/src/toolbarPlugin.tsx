@@ -261,10 +261,7 @@ export const toolbarPlugin: ToolbarPlugin = ({
 										if (mouseState.isMouseDown) {
 											return;
 										}
-										if (
-											editorToolbarPluginKey.getState(view.state)?.shouldShowToolbar &&
-											isExperimentEnabled('platform_editor_improve_inp')
-										) {
+										if (editorToolbarPluginKey.getState(view.state)?.shouldShowToolbar) {
 											return;
 										}
 										view.dispatch(

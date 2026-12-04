@@ -1,5 +1,9 @@
 import { expect, test } from '@af/integration-testing';
 
+// The example sets its own resolver from `featureFlag` (`enableChatPanelLayout`), so the default-on
+// gates of the test harness do not reach it. List them, so the panel runs on the top layer.
+const topLayerGates = 'platform-dst-top-layer,platform-dst-top-layer-tooltip';
+
 for (const [direction, dragDelta] of [
 	['ltr', -140],
 	['rtl', 140],
@@ -12,7 +16,7 @@ for (const [direction, dragDelta] of [
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag: 'platform-dst-motion-uplift-panel' },
+			{ featureFlag: `platform-dst-motion-uplift-panel,${topLayerGates}` },
 		);
 		await page.evaluate((dir) => {
 			document.documentElement.dir = dir;
@@ -107,7 +111,9 @@ for (const [direction, expectedShift] of [
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel' },
+			{
+				featureFlag: `platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel,${topLayerGates}`,
+			},
 		);
 		await expect(page.getByTestId('mock-floating-toolbar')).toBeVisible();
 		const gaps = await page.evaluate(async (direction) => {
@@ -165,7 +171,7 @@ for (const [direction, expectedShift] of [
 			'navigation-system',
 			'confluence-mock',
 			{
-				featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel',
+				featureFlag: `platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel,${topLayerGates}`,
 			},
 		);
 		await page.evaluate((dir) => {
@@ -219,7 +225,7 @@ for (const [scenario, reducedMotion, featureFlag] of [
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag },
+			{ featureFlag: `${featureFlag},${topLayerGates}` },
 		);
 		await page.getByTestId('mock-nav-rovo').click();
 		const state = await page.evaluate(() => {
@@ -251,7 +257,9 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel' },
+			{
+				featureFlag: `platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel,${topLayerGates}`,
+			},
 		);
 		await page.evaluate((direction) => {
 			document.documentElement.dir = direction;
@@ -325,7 +333,7 @@ test('toolbar stays beside the local panel when chat reallocates its width', asy
 		'design-system',
 		'navigation-system',
 		'confluence-mock',
-		{ featureFlag: 'platform-dst-motion-uplift-panel' },
+		{ featureFlag: `platform-dst-motion-uplift-panel,${topLayerGates}` },
 	);
 	await page.getByRole('button', { name: 'Open project' }).click();
 	await page.getByTestId('confluence-mock-panel--panel-slot').evaluate(async (panel) => {
@@ -370,7 +378,7 @@ for (const width of [600, 1280]) {
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag: 'platform-dst-motion-uplift-panel' },
+			{ featureFlag: `platform-dst-motion-uplift-panel,${topLayerGates}` },
 		);
 		const main = page.getByRole('main');
 		await main.evaluate((element) => {
@@ -407,7 +415,9 @@ test('returning controls use the comments and chat fade timings', async ({ page 
 		'design-system',
 		'navigation-system',
 		'confluence-mock',
-		{ featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel' },
+		{
+			featureFlag: `platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel,${topLayerGates}`,
+		},
 	);
 	await page.getByRole('button', { name: 'Open comments', exact: true }).click();
 	const bar = page.getByTestId('mock-floating-toolbar').locator(':scope > div');
@@ -434,7 +444,9 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel' },
+			{
+				featureFlag: `platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel,${topLayerGates}`,
+			},
 		);
 		await page.evaluate((direction) => {
 			document.documentElement.dir = direction;
@@ -505,7 +517,9 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel' },
+			{
+				featureFlag: `platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel,${topLayerGates}`,
+			},
 		);
 		await page.evaluate((direction) => {
 			document.documentElement.dir = direction;
@@ -602,7 +616,9 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel' },
+			{
+				featureFlag: `platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel,${topLayerGates}`,
+			},
 		);
 		await page.evaluate((direction) => {
 			document.documentElement.dir = direction;
@@ -656,7 +672,7 @@ test('top-nav Ask Rovo rides behind the chat panel as it hides and shows', async
 		'design-system',
 		'navigation-system',
 		'confluence-mock',
-		{ featureFlag: 'platform-dst-motion-uplift-panel' },
+		{ featureFlag: `platform-dst-motion-uplift-panel,${topLayerGates}` },
 	);
 	const button = page.getByTestId('mock-nav-rovo');
 	const fullWidth = (await button.boundingBox())!.width;
@@ -725,7 +741,7 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag: 'platform-dst-motion-uplift-panel' },
+			{ featureFlag: `platform-dst-motion-uplift-panel,${topLayerGates}` },
 		);
 		await page.evaluate((direction) => {
 			document.documentElement.dir = direction;
@@ -763,7 +779,7 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			'design-system',
 			'navigation-system',
 			'confluence-mock',
-			{ featureFlag: 'platform-dst-motion-uplift-panel' },
+			{ featureFlag: `platform-dst-motion-uplift-panel,${topLayerGates}` },
 		);
 		await page.evaluate((direction) => {
 			document.documentElement.dir = direction;

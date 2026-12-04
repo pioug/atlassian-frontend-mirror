@@ -99,54 +99,6 @@ describe('InteractionTracker', () => {
 		});
 	});
 
-	it('ignores an entry for an interaction that a previous tracker already counted', () => {
-		// `interactionId` counts up over the page, so a tracker that starts after id 10 knows
-		// anything at or below it belongs to the session before it.
-		const tracker = new InteractionTracker(10);
-
-		expect(updateFor(tracker, entry(4, 24))).toBeUndefined();
-		expect(updateFor(tracker, entry(10, 120))).toBeUndefined();
-		expect(updateFor(tracker, entry(11, 24))).toEqual({
-			type: 'new',
-			interactionId: 11,
-			latencyMs: 24,
-		});
-	});
-
-	it('ignores an interaction the user started before the session opened', () => {
-		// The click that mounted the editor: its entry is produced after the paint that presented
-		// it, so an observer subscribing inside its handlers is still reported it.
-		const tracker = new InteractionTracker(0, 1_000);
-
-		expect(updateFor(tracker, entry(1, 700, { startTime: 300 }))).toBeUndefined();
-		expect(updateFor(tracker, entry(2, 24, { startTime: 999 }))).toBeUndefined();
-		expect(updateFor(tracker, entry(3, 24, { startTime: 1_000 }))).toEqual({
-			type: 'new',
-			interactionId: 3,
-			latencyMs: 24,
-		});
-	});
-
-	it('takes an entry of any age when it is told of no session start', () => {
-		expect(updateFor(new InteractionTracker(), entry(1, 24, { startTime: 0 }))).toMatchObject({
-			type: 'new',
-		});
-	});
-
-	it('reports the highest interaction it has seen', () => {
-		const tracker = new InteractionTracker();
-		updateFor(tracker, entry(7, 24));
-		updateFor(tracker, entry(21, 24));
-		updateFor(tracker, entry(14, 24));
-
-		expect(tracker.lastInteractionId).toBe(21);
-	});
-
-	it('reports where it started when it has seen nothing', () => {
-		expect(new InteractionTracker(10).lastInteractionId).toBe(10);
-		expect(new InteractionTracker().lastInteractionId).toBe(0);
-	});
-
 	describe('the regions’ events', () => {
 		let tracker: InteractionTracker;
 

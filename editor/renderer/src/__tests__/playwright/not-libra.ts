@@ -21,7 +21,10 @@ import {
 	type Locator,
 	type Page,
 } from '@af/integration-testing';
-import type { PlaywrightCoverageOptions } from '@af/integration-testing/fixtures';
+import {
+	DEFAULT_ON_TEST_FEATURE_FLAGS,
+	type PlaywrightCoverageOptions,
+} from '@af/integration-testing/fixtures';
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import type { GasPurePayload } from '@atlaskit/analytics-gas-types';
 import type { EditorExperimentOverrides } from '@atlaskit/tmp-editor-statsig/setup';
@@ -249,7 +252,7 @@ class RendererPageModel implements RendererPageInterface {
 				_props: rendererProps,
 				_mountOptions: rendererMountOptions,
 				_adf: adf,
-				platformFeatureFlags: platformFeatureFlags,
+				platformFeatureFlags: { ...DEFAULT_ON_TEST_FEATURE_FLAGS, ...platformFeatureFlags },
 				editorExperiments: editorExperiments,
 			};
 			await (

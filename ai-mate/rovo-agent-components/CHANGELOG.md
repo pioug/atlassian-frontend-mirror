@@ -1,5 +1,23 @@
 # @atlaskit/rovo-agent-components
 
+## 10.19.8
+
+### Patch Changes
+
+- Updated dependencies
+
+## 10.19.7
+
+### Patch Changes
+
+- Updated dependencies
+
+## 10.19.6
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 10.19.5
 
 ### Patch Changes

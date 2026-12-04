@@ -29,6 +29,8 @@
 
 import { z } from 'zod';
 
+import { ChecksSchema, FunctionCallSchema } from '../v0_9/schemas';
+
 /**
  * v0.9 action shape, mirroring the canonical basic_catalog `action` union.
  *
@@ -82,13 +84,50 @@ const BooleanDynamicValueSchema: z.ZodType = z
 	.union([z.boolean(), z.object({ path: z.string() })])
 	.describe('A literal boolean OR a `{ path }` JSON-pointer binding into the surface data model.');
 
+/** A `{ path }` JSON-pointer binding. */
+const PathBindingSchema: z.ZodObject<{ path: z.ZodString }> = z.object({ path: z.string() });
+
+/**
+ * Arguments of the `getData` catalog function. `source` names a host data
+ * source, `default` is the value used while loading or when the call fails,
+ * `enabled` gates the request, and every other top-level key is passed to the
+ * source as a parameter (kept when it resolves to `undefined`, so the host can
+ * tell an unset param from an absent one).
+ */
+export const GetDataFunctionArgsSchema: z.ZodType = z
+	.object({
+		source: z.string().min(1).describe('Host data source id, e.g. `bitbucket.repositories`.'),
+		default: z.unknown().optional().describe('Value used while loading or on failure.'),
+		enabled: z
+			.unknown()
+			.optional()
+			.describe(
+				'When given and not `true` (e.g. a `{ path }` that is unset or false), no request is made and the result is `idle` with `default`.',
+			),
+	})
+	.catchall(z.unknown());
+
+/**
+ * Arguments of the `itemsMatch` catalog function: `true` when every item of
+ * `value` matches `pattern`. Nothing, or an empty array, passes (pair with
+ * `required`). A string or a single object is one item. With `field`, an
+ * object item is matched by that property; a string item is matched as is.
+ */
+export const ItemsMatchFunctionArgsSchema: z.ZodType = z.object({
+	value: z.unknown().describe('A string, an object, or an array of them.'),
+	pattern: z
+		.preprocess((pattern) => (pattern === undefined ? undefined : String(pattern)), z.string())
+		.describe('ECMAScript regular expression each item must match (no flags).'),
+	field: z.string().optional().describe('Property of an object item to match, e.g. `url`.'),
+});
+
 /**
  * One selectable option inside a `MultipleChoiceQuestions` question.
  */
 const MultipleChoiceQuestionOptionSchema: z.ZodObject<{
+	description: z.ZodOptional<z.ZodString>;
 	id: z.ZodString;
 	label: z.ZodString;
-	description: z.ZodOptional<z.ZodString>;
 }> = z.object({
 	id: z.string().describe('Stable option identifier persisted into the answer record.'),
 	label: z.string().describe('Visible option label.'),
@@ -99,10 +138,10 @@ const MultipleChoiceQuestionOptionSchema: z.ZodObject<{
  * One question inside `MultipleChoiceQuestions`.
  */
 const MultipleChoiceQuestionSchema: z.ZodObject<{
-	id: z.ZodString;
-	question: z.ZodString;
 	description: z.ZodOptional<z.ZodString>;
+	id: z.ZodString;
 	options: z.ZodArray<typeof MultipleChoiceQuestionOptionSchema>;
+	question: z.ZodString;
 }> = z.object({
 	id: z.string().describe('Stable question identifier — the key in the bound answer record.'),
 	question: z.string().describe('The question text.'),
@@ -130,14 +169,14 @@ const MultipleChoiceQuestionSchema: z.ZodObject<{
  * ```
  */
 export const MultipleChoiceQuestionsSchema: z.ZodObject<{
-	questions: z.ZodArray<typeof MultipleChoiceQuestionSchema>;
-	value: z.ZodType;
 	allowOther: z.ZodOptional<z.ZodBoolean>;
 	allowSkip: z.ZodOptional<z.ZodBoolean>;
 	disabled: z.ZodOptional<z.ZodType>;
-	submitLabel: z.ZodOptional<z.ZodString>;
 	onAnswer: z.ZodOptional<z.ZodType>;
 	onSubmit: z.ZodOptional<z.ZodType>;
+	questions: z.ZodArray<typeof MultipleChoiceQuestionSchema>;
+	submitLabel: z.ZodOptional<z.ZodString>;
+	value: z.ZodType;
 }> = z.object({
 	questions: z.array(MultipleChoiceQuestionSchema).describe('Ordered list of questions to ask.'),
 	value: RecordBindingSchema.describe(
@@ -172,12 +211,15 @@ export const MultipleChoiceQuestionsSchema: z.ZodObject<{
  * One selectable repository inside `RepositoryPicker`.
  */
 const RepositoryOptionSchema: z.ZodObject<{
-	name: z.ZodString;
-	url: z.ZodString;
-	id: z.ZodOptional<z.ZodString>;
-	group: z.ZodOptional<z.ZodEnum<['suggested', 'available', 'matching']>>;
+	avatarUrl: z.ZodOptional<z.ZodString>;
 	confidenceScore: z.ZodOptional<z.ZodNumber>;
 	explanation: z.ZodOptional<z.ZodString>;
+	group: z.ZodOptional<z.ZodEnum<['suggested', 'available', 'matching']>>;
+	id: z.ZodOptional<z.ZodString>;
+	name: z.ZodString;
+	provider: z.ZodOptional<z.ZodEnum<['github', 'bitbucket', 'gitlab']>>;
+	source: z.ZodOptional<z.ZodString>;
+	url: z.ZodString;
 }> = z.object({
 	name: z.string().describe('Display name, e.g. `org/repo`.'),
 	url: z.string().describe('Repository URL — the stable identifier written to the data model.'),
@@ -194,6 +236,28 @@ const RepositoryOptionSchema: z.ZodObject<{
 		.optional()
 		.describe('Optional 0–1 suggestion confidence (rendered as supporting text for `suggested`).'),
 	explanation: z.string().optional().describe('Why this repository was suggested.'),
+	source: z
+		.string()
+		.optional()
+		.describe(
+			'Where the option came from, e.g. `default`, `suggested`, `search`, or a server ' +
+				'suggestion source such as `RECENTLY_USED` or `LINKED_TO_SPACE`. Suggested entries ' +
+				'without a `group` render first; `RECENTLY_USED` ones go under "Recents" and ' +
+				'`LINKED_TO_SPACE` ones under "Space".',
+		),
+	avatarUrl: z
+		.string()
+		.optional()
+		.describe('Repository avatar; the renderer falls back to the provider icon.'),
+	provider: z
+		.enum(['github', 'bitbucket', 'gitlab'])
+		.optional()
+		.describe('Source-control provider, used for the fallback icon.'),
+});
+
+const HelperLinkSchema: z.ZodObject<{ label: z.ZodString; url: z.ZodString }> = z.object({
+	label: z.string().describe('Link text.'),
+	url: z.string().describe('Link target, opened in a new tab.'),
 });
 
 /**
@@ -203,7 +267,8 @@ const RepositoryOptionSchema: z.ZodObject<{
  * optional free-typed custom URL entry. When `onSubmit` is provided a
  * primary confirm button is rendered underneath.
  *
- * **Wire contract for `value`** — the adapter writes:
+ * **Wire contract for `value`** — the adapter writes one selection, or an
+ * array of them when `multiple` is true:
  *
  * ```json
  * { "url": "https://…", "name": "org/repo", "custom": false }
@@ -213,30 +278,94 @@ const RepositoryOptionSchema: z.ZodObject<{
  * `repositories`.)
  */
 export const RepositoryPickerSchema: z.ZodObject<{
-	repositories: z.ZodArray<typeof RepositoryOptionSchema>;
-	value: z.ZodType;
-	label: z.ZodOptional<z.ZodType>;
-	placeholder: z.ZodOptional<z.ZodType>;
 	allowCustomUrl: z.ZodOptional<z.ZodBoolean>;
+	checks: z.ZodOptional<z.ZodType>;
+	customUrlCheck: z.ZodOptional<z.ZodType>;
 	disabled: z.ZodOptional<z.ZodType>;
-	submitLabel: z.ZodOptional<z.ZodString>;
+	errorMessage: z.ZodOptional<z.ZodType>;
+	hasDeniedSelection: z.ZodOptional<z.ZodType>;
+	helperLink: z.ZodOptional<typeof HelperLinkSchema>;
+	helperText: z.ZodOptional<z.ZodType>;
+	label: z.ZodOptional<z.ZodType>;
+	menuOpened: z.ZodOptional<z.ZodType>;
+	multiple: z.ZodOptional<z.ZodBoolean>;
 	onChange: z.ZodOptional<z.ZodType>;
 	onSubmit: z.ZodOptional<z.ZodType>;
+	placeholder: z.ZodOptional<z.ZodType>;
+	repositories: z.ZodType;
+	searchText: z.ZodOptional<z.ZodType>;
+	submitLabel: z.ZodOptional<z.ZodString>;
+	supportedHosts: z.ZodOptional<z.ZodArray<z.ZodString>>;
+	value: z.ZodType;
 }> = z.object({
 	repositories: z
-		.array(RepositoryOptionSchema)
-		.describe('Selectable repositories, bucketed by `group`.'),
-	value: RecordBindingSchema.describe(
-		'Write target for the selection: `{ url, name, custom? }`. Author as a `{ path }` binding; ' +
-			'written on every selection change.',
+		.union([z.array(RepositoryOptionSchema), PathBindingSchema, FunctionCallSchema])
+		.describe(
+			'Selectable repositories, bucketed by `group` (or `source: suggested`): a literal array, a ' +
+				'`{ path }` binding, or a `getData` call whose result is `{ items }`.',
+		),
+	searchText: z
+		.union([z.string(), PathBindingSchema])
+		.optional()
+		.describe('`{ path }` binding the adapter writes the typed search text to.'),
+	checks: ChecksSchema.optional().describe(
+		'Checks on the selection (e.g. `required`, `getData` permission), run on select. A failing ' +
+			'or pending check blocks a `validate: "form"` Button (and the built-in confirm button) ' +
+			'and its message is shown under the field.',
 	),
+	customUrlCheck: z
+		.union([PathBindingSchema, FunctionCallSchema])
+		.optional()
+		.describe(
+			'Access check for a typed repository URL, normally a `getData` permission call whose ' +
+				'`repoUrls` param is a `{ path }` binding. After a pause in typing a valid URL (or on ' +
+				'blur) the adapter writes `[url]` to that path and adds the URL only when the result is ' +
+				'`{ valid: true }`; otherwise the result message is shown under the field.',
+		),
+	value: z
+		.union([PathBindingSchema, z.record(z.string(), z.unknown()), z.array(z.unknown())])
+		.describe(
+			'Write target for the selection: `{ url, name, custom, id?, provider?, avatarUrl? }`, or ' +
+				'an array of them when `multiple` is true. Author as a `{ path }` binding; written on ' +
+				'every selection change.',
+		),
+	multiple: z
+		.boolean()
+		.optional()
+		.describe('Allow selecting several repositories. Defaults to `false`.'),
 	label: StringBindingSchema.optional().describe('Visible label for the repository selector.'),
+	helperText: StringBindingSchema.optional().describe(
+		'Muted text under the picker, e.g. why the preselected repository was suggested.',
+	),
+	helperLink: HelperLinkSchema.optional().describe('A link shown after `helperText`.'),
+	errorMessage: StringBindingSchema.optional().describe(
+		'Error shown under the picker, bound to a server-written path such as ' +
+			'`/errors/repository`. A non-empty value fails the field for a `validate: "form"` ' +
+			'Button until the selection changes.',
+	),
+	menuOpened: PathBindingSchema.optional().describe(
+		'`{ path }` set to `true` the first time the menu opens or the user types. Pass the same ' +
+			'path as the `getData` `enabled` arg so the search runs only once the user opens the menu.',
+	),
+	hasDeniedSelection: PathBindingSchema.optional().describe(
+		'`{ path }` the adapter keeps set to `true` while a selected repository is in a failing ' +
+			"check's `deniedUrls` (or a typed URL was denied), else `false`. Bind e.g. a " +
+			'"Save as defaults" CheckBox `hidden` to it.',
+	),
 	placeholder: StringBindingSchema.optional(),
 	allowCustomUrl: z
 		.boolean()
 		.optional()
 		.describe(
 			'Allow free-typing a repository URL not present in `repositories`. Defaults to `true`.',
+		),
+	supportedHosts: z
+		.array(z.string())
+		.optional()
+		.describe(
+			'Hosts the agent can use, e.g. `["github.com"]` (provider names such as `github` also ' +
+				'match). Repositories on other hosts are left out of the menu, and a typed or pasted URL ' +
+				'on another host shows an error and is not added. Absent or empty: any host.',
 		),
 	disabled: BooleanDynamicValueSchema.optional(),
 	submitLabel: z
@@ -255,12 +384,104 @@ export const RepositoryPickerSchema: z.ZodObject<{
 });
 
 /**
+ * Agentic Jira v0.9 `RepositoryLabel` schema: a read-only repository row
+ * (avatar, else the provider logo, then the name), e.g. on a completion card,
+ * or, with `repositories`, the confirmed repositories as chips.
+ */
+export const RepositoryLabelSchema: z.ZodObject<{
+	maxVisible: z.ZodOptional<z.ZodNumber>;
+	repositories: z.ZodOptional<z.ZodType>;
+	repository: z.ZodOptional<z.ZodType>;
+}> = z.object({
+	repository: RecordBindingSchema.optional().describe(
+		'The repository: `{ url, name?, avatarUrl?, provider? }`, normally a `{ path }` binding ' +
+			'to an entry such as `/completed/repositories/0`.',
+	),
+	repositories: z
+		.union([z.array(z.record(z.string(), z.unknown())), PathBindingSchema])
+		.optional()
+		.describe(
+			'Several repositories (`{ url, name?, avatarUrl?, provider? }` each), normally a `{ path }` ' +
+				'binding such as `/completed/repositories`. One renders as a row; more render as chips, ' +
+				'the first `maxVisible` with a "+ N more" toggle for the rest. Wins over `repository`.',
+		),
+	maxVisible: z
+		.number()
+		.int()
+		.min(1)
+		.optional()
+		.describe('Chips shown before the "+ N more" toggle. Defaults to 4.'),
+});
+
+/**
+ * One option inside `ChoicePicker`.
+ */
+const ChoicePickerOptionSchema: z.ZodObject<{
+	description: z.ZodOptional<z.ZodString>;
+	label: z.ZodString;
+	value: z.ZodString;
+}> = z.object({
+	value: z.string().describe('Stable value written to the data model.'),
+	label: z.string().describe('Visible option label.'),
+	description: z.string().optional().describe('Muted secondary line under the label.'),
+});
+
+/**
+ * Agentic Jira v0.9 `ChoicePicker` schema (Base Catalog v1 props).
+ *
+ * Pick one (`variant: mutuallyExclusive`, the default) or several
+ * (`multipleSelection`) options. `displayStyle` adds Rovo's `dropdown`
+ * (the default) and `radio` to the upstream `checkbox` / `chips`.
+ *
+ * **Wire contract for `value`** — always a `string[]` of option values;
+ * `mutuallyExclusive` writes at most one.
+ *
+ * Distinct from the ADS `MultipleChoice` component, which is left as is.
+ */
+export const ChoicePickerSchema: z.ZodObject<{
+	checks: z.ZodOptional<z.ZodType>;
+	displayStyle: z.ZodOptional<z.ZodEnum<['dropdown', 'radio', 'checkbox', 'chips']>>;
+	errorMessage: z.ZodOptional<z.ZodType>;
+	label: z.ZodOptional<z.ZodType>;
+	options: z.ZodType;
+	value: z.ZodType;
+	variant: z.ZodOptional<z.ZodEnum<['mutuallyExclusive', 'multipleSelection']>>;
+}> = z.object({
+	options: z
+		.union([z.array(ChoicePickerOptionSchema), PathBindingSchema, FunctionCallSchema])
+		.describe(
+			'Options: a literal array, a `{ path }` binding, or a `getData` call whose result is ' +
+				'`{ items }`.',
+		),
+	value: z
+		.union([z.array(z.string()), PathBindingSchema])
+		.describe('Selected option values (`string[]`). Author as a `{ path }` binding.'),
+	label: StringBindingSchema.optional().describe('Visible label for the group of options.'),
+	variant: z
+		.enum(['mutuallyExclusive', 'multipleSelection'])
+		.optional()
+		.describe('Single or multiple selection. Defaults to `mutuallyExclusive`.'),
+	displayStyle: z
+		.enum(['dropdown', 'radio', 'checkbox', 'chips'])
+		.optional()
+		.describe(
+			'Control used: `dropdown` (select, the default), `radio`, `checkbox` list, or `chips` ' +
+				'(rendered as the radio or checkbox list).',
+		),
+	checks: ChecksSchema.optional(),
+	errorMessage: StringBindingSchema.optional().describe(
+		'Error shown under the field, e.g. bound to a server-written `/errors/<field>` path. A ' +
+			'non-empty value fails the field for a `validate: "form"` Button until the value changes.',
+	),
+});
+
+/**
  * One pending tool call inside `ToolApproval`.
  */
 const PendingToolSchema: z.ZodObject<{
+	description: z.ZodOptional<z.ZodString>;
 	id: z.ZodString;
 	name: z.ZodString;
-	description: z.ZodOptional<z.ZodString>;
 }> = z.object({
 	id: z.string().describe('Stable tool-call identifier.'),
 	name: z.string().describe('Tool name shown to the user.'),
@@ -289,14 +510,14 @@ const PendingToolSchema: z.ZodObject<{
  * written when it fires).
  */
 export const ToolApprovalSchema: z.ZodObject<{
-	tools: z.ZodArray<typeof PendingToolSchema>;
-	value: z.ZodType;
-	title: z.ZodOptional<z.ZodType>;
 	allowLabel: z.ZodOptional<z.ZodString>;
-	rejectLabel: z.ZodOptional<z.ZodString>;
 	disabled: z.ZodOptional<z.ZodType>;
 	onDecide: z.ZodOptional<z.ZodType>;
 	onSubmit: z.ZodOptional<z.ZodType>;
+	rejectLabel: z.ZodOptional<z.ZodString>;
+	title: z.ZodOptional<z.ZodType>;
+	tools: z.ZodArray<typeof PendingToolSchema>;
+	value: z.ZodType;
 }> = z.object({
 	tools: z.array(PendingToolSchema).describe('Pending tool calls awaiting user approval.'),
 	value: RecordBindingSchema.describe(

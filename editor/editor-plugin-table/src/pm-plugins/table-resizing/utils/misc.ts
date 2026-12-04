@@ -17,7 +17,6 @@ import {
 	akEditorGutterPaddingReduced,
 	akEditorFullPageNarrowBreakout,
 } from '@atlaskit/editor-shared-styles/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { TableOptions } from '../../../nodeviews/types';
 import { hasTableBeenResized, hasTableColumnBeenResized } from './colgroup';
@@ -37,12 +36,7 @@ export function getLayoutSize(
 
 	if (isFullWidthModeEnabled) {
 		let padding: number = akEditorGutterPaddingDynamic();
-		if (
-			containerWidth <= akEditorFullPageNarrowBreakout &&
-			editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-				exposure: true,
-			})
-		) {
+		if (containerWidth <= akEditorFullPageNarrowBreakout) {
 			padding = akEditorGutterPaddingReduced;
 		}
 

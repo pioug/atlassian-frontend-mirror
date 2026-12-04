@@ -6,17 +6,7 @@ export const modalMessages: {
 		description: string;
 		defaultMessage: string;
 	};
-	insertIssuesTitle: {
-		id: string;
-		description: string;
-		defaultMessage: string;
-	};
 	insertIssuesTitleManySites: {
-		id: string;
-		description: string;
-		defaultMessage: string;
-	};
-	issuesCountSmartCardPlaceholderText: {
 		id: string;
 		description: string;
 		defaultMessage: string;
@@ -27,11 +17,6 @@ export const modalMessages: {
 		defaultMessage: string;
 	};
 	// delete and remove duplicate from title above once EDM-9407 is merged
-	searchJiraTitle: {
-		id: string;
-		description: string;
-		defaultMessage: string;
-	};
 	searchDescriptionForJiraBasicSearchDuplicate: {
 		id: string;
 		description: string;
@@ -133,21 +118,11 @@ export const modalMessages: {
 		description: 'Button text to insert the displayed content',
 		defaultMessage: 'Insert issues',
 	},
-	insertIssuesTitle: {
-		id: 'linkDataSource.jira-issues.configmodal.insertIssuesTitle',
-		description: 'Title for the Jira Issues Datasource config modal',
-		defaultMessage: 'Insert Jira issues',
-	},
 	insertIssuesTitleManySites: {
 		id: 'linkDataSource.jira-issues.configmodal.insertIssuesTitleManySites',
 		description:
 			'Title for the Jira Issues modal when a user has to select a site to inserting issues from',
 		defaultMessage: 'Insert Jira issues from',
-	},
-	issuesCountSmartCardPlaceholderText: {
-		id: 'linkDataSource.jira-issues.configmodal.placeholder.issues',
-		description: 'Placeholder text that will be placed next to a count of jira issues',
-		defaultMessage: '### Issues',
 	},
 	searchJiraTitleDuplicate: {
 		id: 'linkDataSource.jira-issues.searchJiraTitle',
@@ -156,12 +131,6 @@ export const modalMessages: {
 		defaultMessage: 'Search for Jira work items',
 	},
 	// delete and remove duplicate from title above once EDM-9407 is merged
-	searchJiraTitle: {
-		id: 'linkDataSource.modal-initial-state.searchTitle',
-		description:
-			'The initial modal search state title that gives the user some idea about how to get information',
-		defaultMessage: 'Search for Jira issues',
-	},
 	searchDescriptionForJiraBasicSearchDuplicate: {
 		id: 'linkDataSource.jira-issues.searchDescription-basic',
 		description:

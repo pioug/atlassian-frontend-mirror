@@ -1,5 +1,26 @@
 # @atlaskit/editor-plugin-paste
 
+## 38.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.0
+
+### Patch Changes
+
+- [`eb4ecbb54a17d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/eb4ecbb54a17d) -
+  Remove the shipped platform_editor_preserve_mention_on_paste experiment and unused experiment
+  dependencies, keeping mention avatars intact when pasting.
+- Updated dependencies
+
+## 37.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.3
 
 ### Patch Changes

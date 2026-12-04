@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-mentions
 
+## 39.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.3
 
 ### Patch Changes

@@ -21,7 +21,6 @@ import {
 	akEditorFullPageNarrowBreakout,
 	akEditorMobileBreakoutPoint,
 } from '@atlaskit/editor-shared-styles/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import { setTableAlignmentWithTableContentWithPosWithAnalytics } from '../pm-plugins/commands/commands-with-analytics';
 import {
@@ -209,10 +208,7 @@ const selector = (
 });
 
 const getPadding = (containerWidth: number) => {
-	return containerWidth <= akEditorFullPageNarrowBreakout &&
-		editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-			exposure: true,
-		})
+	return containerWidth <= akEditorFullPageNarrowBreakout
 		? akEditorGutterPaddingReduced
 		: akEditorGutterPaddingDynamic();
 };

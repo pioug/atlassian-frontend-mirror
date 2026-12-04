@@ -1,5 +1,9 @@
 import { expect, test } from '@af/integration-testing';
 
+// The example sets its own resolver from `featureFlag` (`enableChatPanelLayout`), so the default-on
+// gates of the test harness do not reach it. List them, so the panel runs on the top layer.
+const topLayerGates = 'platform-dst-top-layer,platform-dst-top-layer-tooltip';
+
 type MotionRecord = {
 	usesTransform: boolean;
 	name: string;
@@ -100,7 +104,10 @@ for (const mode of ['gate off', 'reduced motion']) {
 			'design-system',
 			'navigation-system',
 			'page-layout-chat-panel',
-			mode === 'gate off' ? undefined : { featureFlag: 'platform-dst-motion-uplift-panel' },
+			{
+				featureFlag:
+					mode === 'gate off' ? topLayerGates : `platform-dst-motion-uplift-panel,${topLayerGates}`,
+			},
 		);
 		await page.getByRole('button', { name: 'Ask Rovo', exact: true }).click();
 		const chat = page.getByRole('region', { name: 'Chat panel', exact: true });

@@ -72,7 +72,6 @@ import { default as LibraExample } from './99-libra';
 import { default as LibraComposableEditorExample } from './99-libra-composable-editor';
 import { default as LibraConfluenceFullPageEditorExample } from './99-libra-confluence-full-page-editor';
 import { default as LibraNcsViewModeExample } from './99-libra-ncs-view-mode';
-import { default as MultiFormatStreamingExample } from './99-multi-format-streaming';
 import { default as RovodevExample } from './99-rovodev';
 import { default as TestingExample } from './99-testing';
 import { default as VrTestingExample } from './99-vr-testing';
@@ -245,9 +244,6 @@ export const LibraConfluenceFullPageEditor: WorkbenchExample<
 export const LibraNcsViewMode: WorkbenchExample<typeof LibraNcsViewModeExample> =
 	wb(LibraNcsViewModeExample);
 export const Libra: WorkbenchExample<typeof LibraExample> = wb(LibraExample);
-export const MultiFormatStreaming: WorkbenchExample<typeof MultiFormatStreamingExample> = wb(
-	MultiFormatStreamingExample,
-);
 export const Rovodev: WorkbenchExample<typeof RovodevExample> = wb(RovodevExample);
 export const Testing: WorkbenchExample<typeof TestingExample> = wb(TestingExample);
 export const VrTesting: WorkbenchExample<typeof VrTestingExample> = wb(VrTestingExample);

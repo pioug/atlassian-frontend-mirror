@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import type { IntlShape } from 'react-intl';
 import Loadable from 'react-loadable';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
-import { lazy, LazySuspense } from 'react-loosely-lazy';
 
 import type { ADFEntity } from '@atlaskit/adf-utils/types';
 import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
@@ -13,6 +11,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
+import { ACTION_SUBJECT } from '../analytics/types/enums';
 import type {
 	ExtensionAPI,
 	ExtensionManifest,
@@ -21,6 +20,7 @@ import type {
 } from '../extensions';
 import { getContextualToolbarItemsFromModule } from '../extensions';
 import type { DropdownOptionT, OverflowDropdownGroup } from '../types/floating-toolbar';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { nodeToJSON } from '../utils';
 import { DropdownMenuItem } from './DropdownMenuItem';
 import { DropdownSeparator } from './DropdownSeparator';
@@ -126,25 +126,28 @@ const DropdownMenuExtensionItem = ({
 	const iconRef = useRef<React.ComponentType<{ label: string }> | null>(null);
 	if (!iconRef.current && item.icon) {
 		const loadIcon = () => resolveExtensionIcon(item.icon);
-		const IconLazy = lazy(() => resolveExtensionIcon(item.icon));
-		IconLazy.displayName = 'lazy(ExtensionIcon)';
+		const loadIconModule = () => loadIcon().then((Component) => ({ default: Component }));
+		const IconLazy = React.lazy(loadIconModule);
+
 		const IconLoadable = Loadable({
 			loader: loadIcon,
 			loading: noop,
 		});
 		const Icon = (props: { label: string }) =>
 			isExperimentEnabled('platform_editor_loosely_lazy_migration') ? (
-				<LazySuspense fallback={null}>
-					{/* eslint-disable-next-line react/jsx-props-no-spreading -- pass icon props to the lazy component */}
-					<IconLazy {...props} />
-				</LazySuspense>
+				<ErrorBoundary component={ACTION_SUBJECT.EDITOR} fallbackComponent={null}>
+					<React.Suspense fallback={null}>
+						{/* eslint-disable-next-line react/jsx-props-no-spreading -- pass icon props to the lazy component */}
+						<IconLazy {...props} />
+					</React.Suspense>
+				</ErrorBoundary>
 			) : (
 				// eslint-disable-next-line react/jsx-props-no-spreading -- pass icon props to the legacy component
 				<IconLoadable {...props} />
 			);
 		Icon.preload = () =>
 			isExperimentEnabled('platform_editor_loosely_lazy_migration')
-				? IconLazy.preload()
+				? undefined
 				: IconLoadable.preload();
 		iconRef.current = Icon;
 	}

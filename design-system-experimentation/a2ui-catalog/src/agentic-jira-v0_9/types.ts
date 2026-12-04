@@ -8,7 +8,9 @@
 import type { z } from 'zod';
 
 import type {
+	ChoicePickerSchema,
 	MultipleChoiceQuestionsSchema,
+	RepositoryLabelSchema,
 	RepositoryPickerSchema,
 	ToolApprovalSchema,
 } from './schemas';
@@ -16,6 +18,8 @@ import type {
 export type AgenticJiraV09MultipleChoiceQuestionsProps = z.infer<
 	typeof MultipleChoiceQuestionsSchema
 >;
+export type AgenticJiraV09ChoicePickerProps = z.infer<typeof ChoicePickerSchema>;
+export type AgenticJiraV09RepositoryLabelProps = z.infer<typeof RepositoryLabelSchema>;
 export type AgenticJiraV09RepositoryPickerProps = z.infer<typeof RepositoryPickerSchema>;
 export type AgenticJiraV09ToolApprovalProps = z.infer<typeof ToolApprovalSchema>;
 
@@ -24,8 +28,8 @@ export type AgenticJiraV09ToolApprovalProps = z.infer<typeof ToolApprovalSchema>
  * record (`Record<questionId, AgenticJiraV09MultipleChoiceAnswer>`).
  */
 export type AgenticJiraV09MultipleChoiceAnswer =
-	| { type: 'PROVIDED_OPTION'; selectedOptionId: string }
-	| { type: 'OTHER_OPTION'; customText: string }
+	| { selectedOptionId: string; type: 'PROVIDED_OPTION' }
+	| { customText: string; type: 'OTHER_OPTION' }
 	| { type: 'SKIP' };
 
 /**
@@ -38,26 +42,43 @@ export type AgenticJiraV09ToolDecision = 'ALLOW' | 'REJECT';
  * The selection value `RepositoryPicker` writes to its bound `value` path.
  */
 export type AgenticJiraV09RepositorySelection = {
-	url: string;
-	name: string;
+	avatarUrl?: string;
 	/** True when the user typed a URL not present in `repositories`. */
 	custom?: boolean;
+	id?: string;
+	name: string;
+	provider?: 'github' | 'bitbucket' | 'gitlab';
+	url: string;
+};
+
+/** Result of a `getData` validation source used as a check condition. */
+export type AgenticJiraV09ValidationResult = {
+	code?: string;
+	/** Every denied repository URL among the requested ones. */
+	deniedUrls?: string[];
+	message?: string;
+	repoUrl?: string;
+	valid: boolean;
 };
 
 /** Discriminated union of the net-new agentic-jira component instances. */
 export type AgenticJiraV09ComponentInstance =
+	| { component: { ChoicePicker: AgenticJiraV09ChoicePickerProps }; id: string }
 	| {
-			id: string;
 			component: { MultipleChoiceQuestions: AgenticJiraV09MultipleChoiceQuestionsProps };
+			id: string;
 	  }
-	| { id: string; component: { RepositoryPicker: AgenticJiraV09RepositoryPickerProps } }
-	| { id: string; component: { ToolApproval: AgenticJiraV09ToolApprovalProps } };
+	| { component: { RepositoryLabel: AgenticJiraV09RepositoryLabelProps }; id: string }
+	| { component: { RepositoryPicker: AgenticJiraV09RepositoryPickerProps }; id: string }
+	| { component: { ToolApproval: AgenticJiraV09ToolApprovalProps }; id: string };
 
 /**
  * Component names registered by this catalog. Further components are
  * added as concrete needs arise.
  */
 export type AgenticJiraV09ComponentName =
+	| 'ChoicePicker'
 	| 'MultipleChoiceQuestions'
+	| 'RepositoryLabel'
 	| 'RepositoryPicker'
 	| 'ToolApproval';

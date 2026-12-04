@@ -4,12 +4,12 @@
 import React from 'react';
 
 import Loadable from 'react-loadable';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
-import { lazy, LazySuspense } from 'react-loosely-lazy';
 
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
+import { ACTION_SUBJECT } from '../analytics/types/enums';
 import type { IconProps } from '../types';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 
 export { PanelInfoIcon } from './shared/PanelInfoIcon';
 export { PanelWarningIcon } from './shared/PanelWarningIcon';
@@ -31,15 +31,12 @@ const loadIconTable = () =>
 		React.ComponentType<React.PropsWithChildren<IconProps>>
 	>;
 
-const IconTableLazy = lazy(
-	() =>
-		import(
-			/* webpackChunkName: "@atlaskit-internal_editor-icon-table" */ '../icons/shared/table'
-		).then((module) => module.default) as Promise<
-			React.ComponentType<React.PropsWithChildren<IconProps>>
-		>,
-);
-IconTableLazy.displayName = 'lazy(IconTable)';
+const loadIconTableModule = (): Promise<{
+	default: React.ComponentType<React.PropsWithChildren<IconProps>>;
+}> =>
+	import(/* webpackChunkName: "@atlaskit-internal_editor-icon-table" */ '../icons/shared/table');
+const IconTableLazy = React.lazy(loadIconTableModule);
+
 const IconTableLoadable = Loadable({
 	loader: loadIconTable,
 	loading: () => null,
@@ -49,10 +46,12 @@ export const IconTable: {
 	preload: () => void;
 } = (props) =>
 	isExperimentEnabled('platform_editor_loosely_lazy_migration') ? (
-		<LazySuspense fallback={null}>
-			{/* eslint-disable-next-line react/jsx-props-no-spreading -- pass icon props to the lazy component */}
-			<IconTableLazy {...props} />
-		</LazySuspense>
+		<ErrorBoundary component={ACTION_SUBJECT.EDITOR} fallbackComponent={null}>
+			<React.Suspense fallback={null}>
+				{/* eslint-disable-next-line react/jsx-props-no-spreading -- pass icon props to the lazy component */}
+				<IconTableLazy {...props} />
+			</React.Suspense>
+		</ErrorBoundary>
 	) : (
 		// eslint-disable-next-line react/jsx-props-no-spreading -- pass icon props to the legacy component
 		<IconTableLoadable {...props} />
@@ -60,5 +59,5 @@ export const IconTable: {
 
 IconTable.preload = () =>
 	isExperimentEnabled('platform_editor_loosely_lazy_migration')
-		? IconTableLazy.preload()
+		? loadIconTableModule().then((module) => module.default)
 		: IconTableLoadable.preload();

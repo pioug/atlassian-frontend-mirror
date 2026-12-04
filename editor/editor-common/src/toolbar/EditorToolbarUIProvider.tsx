@@ -39,6 +39,11 @@ export const EditorToolbarUIProvider = ({
 				// The browser moves focus on Escape and Tab. On an outside press, focus goes where the
 				// user pressed, for example the editor. After a toolbar action (an item pick, a trigger
 				// click, a close from code), the editor takes focus back.
+				//
+				// Known difference, left on purpose (4 Dec 2026): when the picked item opens the
+				// non-streaming AI modal, the table floating toolbar stays on screen beside the
+				// modal. With the gate off it hides, but only through the order of the legacy
+				// focus calls. The streaming AI path is the same on both gates.
 				if (event === null || event.target instanceof Element) {
 					// After the design system's focus return as the menu hides.
 					setTimeout(

@@ -18,8 +18,8 @@ const InlineEditableTextfieldDefault = (): React.JSX.Element => {
 		<Box paddingInline="space.100" paddingBlockStart="space.100" paddingBlockEnd="space.600">
 			<InlineEditableTextfield
 				defaultValue={editValue}
-				label="Description"
-				editButtonLabel={editValue || placeholderLabel}
+				inputLabel="Description"
+				valueLabel={editValue || placeholderLabel}
 				onConfirm={(value) => setEditValue(value)}
 				placeholder={placeholderLabel}
 				validate={validate}

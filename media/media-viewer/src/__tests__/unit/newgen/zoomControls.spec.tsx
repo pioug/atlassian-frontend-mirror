@@ -62,6 +62,20 @@ describe('Zooming', () => {
 			expect(onChange).not.toHaveBeenCalled();
 		});
 
+		it('should label the zoom buttons with the overlay messages', () => {
+			render(
+				<ZoomControlsBase
+					createAnalyticsEvent={jest.fn().mockReturnValue({ fire: jest.fn() })}
+					zoomLevel={new ZoomLevel(1)}
+					onChange={jest.fn()}
+					intl={createIntl({ locale: 'en' })}
+				/>,
+			);
+
+			expect(screen.getByRole('button', { name: 'zoom out' })).toBeInTheDocument();
+			expect(screen.getByRole('button', { name: 'zoom in' })).toBeInTheDocument();
+		});
+
 		describe('zoom level indicator', () => {
 			it('shows 100% zoom level', async () => {
 				setupBase();
@@ -170,20 +184,36 @@ describe('Zooming', () => {
 				).toBeInTheDocument();
 			});
 
+			it('should label the zoom buttons with the footer messages', () => {
+				render(
+					<ZoomControlsBase
+						createAnalyticsEvent={jest.fn().mockReturnValue({ fire: jest.fn() })}
+						zoomLevel={new ZoomLevel(1)}
+						onChange={jest.fn()}
+						intl={createIntl({ locale: 'en' })}
+						isInsetViewer
+						mediaFooterControls={document.body}
+					/>,
+				);
+
+				expect(screen.getByRole('button', { name: 'Zoom out' })).toBeInTheDocument();
+				expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
+			});
+
 			it('should zoom in and out from the footer controls', async () => {
 				const { onChange } = setupInset();
 				const zoomLevel = new ZoomLevel(1);
 
-				await userEvent.click(screen.getByRole('button', { name: 'fakeIntl["zoom out"]' }));
+				await userEvent.click(screen.getByRole('button', { name: 'fakeIntl["Zoom out"]' }));
 				expect(onChange).toHaveBeenLastCalledWith(zoomLevel.zoomOut());
-				await userEvent.click(screen.getByRole('button', { name: 'fakeIntl["zoom in"]' }));
+				await userEvent.click(screen.getByRole('button', { name: 'fakeIntl["Zoom in"]' }));
 				expect(onChange).toHaveBeenLastCalledWith(zoomLevel.zoomIn());
 			});
 
 			it('should disable zoom in at the upper limit', () => {
 				setupInset({ zoomLevel: new ZoomLevel(1).fullyZoomIn() });
 
-				expect(screen.getByRole('button', { name: 'fakeIntl["zoom in"]' })).toBeDisabled();
+				expect(screen.getByRole('button', { name: 'fakeIntl["Zoom in"]' })).toBeDisabled();
 			});
 
 			it('should fit the media to the screen from the zoom percentage', async () => {

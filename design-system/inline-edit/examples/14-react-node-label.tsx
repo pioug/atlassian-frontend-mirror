@@ -23,8 +23,8 @@ const InlineEditReactNodeLabelExample = (): React.JSX.Element => {
 		<Box paddingInlineStart="space.100" paddingInlineEnd="space.600">
 			<InlineEdit
 				defaultValue={editValue}
-				label={<>Team name ReactNode</>}
-				editButtonLabel={editValue || initialValue}
+				inputLabel={<>Team name ReactNode</>}
+				valueLabel={editValue || initialValue}
 				editView={({ errorMessage: _errorMessage, ...fieldProps }) => (
 					<Textfield {...fieldProps} autoFocus />
 				)}

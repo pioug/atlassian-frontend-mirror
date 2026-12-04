@@ -1,9 +1,8 @@
 import React from 'react';
 
 import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
-
-import { Renderer } from '../src/entry-points/renderer-default';
-import type { RendererProps } from '../src/ui/renderer-props';
+import type { RendererProps } from '@atlaskit/renderer/core';
+import { Renderer } from '@atlaskit/renderer/default';
 
 const namedSizes = ['small', 'medium', 'large', 'xlarge'];
 const extensionId = (size: string) =>

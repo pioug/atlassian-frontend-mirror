@@ -1,5 +1,12 @@
 # @atlaskit/datetime-picker
 
+## 19.5.7
+
+### Patch Changes
+
+- [`36145629e5cd2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/36145629e5cd2) -
+  With `platform-dst-top-layer` on, a click on the calendar button leaves focus on the button.
+
 ## 19.5.6
 
 ### Patch Changes

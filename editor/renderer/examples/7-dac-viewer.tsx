@@ -16,10 +16,9 @@ import {
 	SmartCardProvider,
 	SmartCardProvider as SmartCardContextProvider,
 } from '@atlaskit/link-provider/smart-card-provider';
+import { Renderer } from '@atlaskit/renderer/default';
 import { token } from '@atlaskit/tokens';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
-
-import { Renderer } from '../src/entry-points/renderer-default';
 
 export interface State {
 	err?: Error;

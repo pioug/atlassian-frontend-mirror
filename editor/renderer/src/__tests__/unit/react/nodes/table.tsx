@@ -1036,11 +1036,13 @@ describe('Renderer - React/Nodes/Table', () => {
 
 			const tableContainer = getTableContainer(container);
 
-			expect(tableContainer.style.width).toBe('calc(min(700px, 100cqw - 32px * 2))');
+			expect(tableContainer.style.width).toBe(
+				'calc(min(700px, calc(100cqw - var(--ak-renderer--full-page-gutter) * 2)))',
+			);
 			// In full-page the table is allowed to break out of the line length, so `left` is a
 			// container query expression that resolves to 0 while the table fits the line length.
 			expect(tableContainer.style.left).toBe(
-				'calc(min(0px, 760px - min(700px, 100cqw - 32px * 2)) / 2)',
+				'calc(min(0px, 760px - min(700px, calc(100cqw - var(--ak-renderer--full-page-gutter) * 2))) / 2)',
 			);
 		});
 
@@ -1095,11 +1097,13 @@ describe('Renderer - React/Nodes/Table', () => {
 
 			const tableContainer = getTableContainer(container);
 
-			expect(tableContainer.style.width).toBe('calc(min(700px, 100cqw - 32px * 2))');
+			expect(tableContainer.style.width).toBe(
+				'calc(min(700px, calc(100cqw - var(--ak-renderer--full-page-gutter) * 2)))',
+			);
 			// Sizing is resolved by the container query, so the same CSS is emitted regardless of
 			// the measured renderer width - it just resolves to a different value at runtime.
 			expect(tableContainer.style.left).toBe(
-				'calc(min(0px, 760px - min(700px, 100cqw - 32px * 2)) / 2)',
+				'calc(min(0px, 760px - min(700px, calc(100cqw - var(--ak-renderer--full-page-gutter) * 2))) / 2)',
 			);
 		});
 
@@ -1291,7 +1295,7 @@ describe('Renderer - React/Nodes/Table', () => {
 			// The offset is expressed as a container query so it stays correct as the container
 			// resizes; it resolves to -80px at the 600px table width used here.
 			expect(getTableContainer(container).style.left).toBe(
-				'calc((min(600px, 100cqw - 32px * 2) - 760px) / 2)',
+				'calc((min(600px, calc(100cqw - var(--ak-renderer--full-page-gutter) * 2)) - 760px) / 2)',
 			);
 		});
 
@@ -1303,7 +1307,7 @@ describe('Renderer - React/Nodes/Table', () => {
 
 			// Clamped to a maximum of 0px, so the table is never shifted left.
 			expect(getTableContainer(container).style.left).toBe(
-				'calc(min(0px, 760px - min(600px, 100cqw - 32px * 2)) / 2)',
+				'calc(min(0px, 760px - min(600px, calc(100cqw - var(--ak-renderer--full-page-gutter) * 2))) / 2)',
 			);
 		});
 
@@ -1324,7 +1328,7 @@ describe('Renderer - React/Nodes/Table', () => {
 
 			// Clamped to a maximum of 0px, so the table is never shifted left.
 			expect(getTableContainer(container).style.left).toBe(
-				'calc(min(0px, 760px - min(600px, 100cqw - 32px * 2)) / 2)',
+				'calc(min(0px, 760px - min(600px, calc(100cqw - var(--ak-renderer--full-page-gutter) * 2))) / 2)',
 			);
 		});
 	});

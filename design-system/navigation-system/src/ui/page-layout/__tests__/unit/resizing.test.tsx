@@ -232,6 +232,9 @@ describe('Resizing layout slots', () => {
 				fireEvent.dragEnter(splitter, { clientX: 420 });
 				fireEvent.drop(splitter);
 
+				// A top-layer popover unmounts its content after the exit, so let the exit finish
+				await flushPopoverExit();
+
 				// Layers should now be closed
 				expect(screen.queryByText('Option 1 inside side nav')).not.toBeInTheDocument();
 				expect(screen.queryByText('Option 1 inside main')).not.toBeInTheDocument();
@@ -264,6 +267,9 @@ describe('Resizing layout slots', () => {
 				fireEvent.dragStart(splitter, { clientX: 360 });
 				fireEvent.dragEnter(splitter, { clientX: 420 });
 				fireEvent.drop(splitter);
+
+				// A top-layer popover unmounts its content after the exit, so let the exit finish
+				await flushPopoverExit();
 
 				// Layers should now be closed
 				expect(screen.queryByText('Option 1 inside side nav')).not.toBeInTheDocument();
@@ -301,6 +307,9 @@ describe('Resizing layout slots', () => {
 				splitter.focus();
 				fireEvent.change(splitter, { target: { value: 120 } });
 
+				// A top-layer popover unmounts its content after the exit, so let the exit finish
+				await flushPopoverExit();
+
 				// Layers should now be closed
 				expect(screen.queryByText('Option 1 inside side nav')).not.toBeInTheDocument();
 				expect(screen.queryByText('Option 1 inside main')).not.toBeInTheDocument();
@@ -332,6 +341,9 @@ describe('Resizing layout slots', () => {
 				const splitter = screen.getByRole('slider', { name: 'Resize side nav', hidden: true });
 				splitter.focus();
 				fireEvent.change(splitter, { target: { value: 120 } });
+
+				// A top-layer popover unmounts its content after the exit, so let the exit finish
+				await flushPopoverExit();
 
 				// Layers should now be closed
 				expect(screen.queryByText('Option 1 inside side nav')).not.toBeInTheDocument();

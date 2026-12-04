@@ -1,5 +1,17 @@
 # @atlaskit/media-ui
 
+## 31.16.0
+
+### Minor Changes
+
+- [`66ce0be1548b2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/66ce0be1548b2) -
+  Fix inset Media Viewer details found in testing. The footer's zoom buttons are labelled "Zoom in"
+  and "Zoom out", using the new `footer_zoom_in` and `footer_zoom_out` messages. The previous and
+  next arrows sit 12px inside the media's frame. A zip file's list has 24px side padding, and its
+  download buttons are the size of the header's buttons, so they line up with Close. A folder's name
+  no longer moves when it becomes the Back row. Double-clicking audio no longer goes fullscreen.
+  Only the inset viewer changes, which is behind the `cc_comments_inset_media_viewer` gate.
+
 ## 31.15.1
 
 ### Patch Changes

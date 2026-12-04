@@ -20,7 +20,6 @@ import { FlagGroup } from '@atlaskit/flag/flag-group';
 import MegaphoneIcon from '@atlaskit/icon/core/megaphone';
 import StatusSuccessIcon from '@atlaskit/icon/core/status-success';
 import StatusWarningIcon from '@atlaskit/icon/core/status-warning';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { token } from '@atlaskit/tokens';
 
@@ -109,9 +108,8 @@ const flagMap: Record<FLAG_ID, FlagConfig> = {
 
 export const getSyncBlockCopiedDescription = (
 	activeFlag: ActiveFlag,
-	isCopiedDescriptionEnabled: boolean,
 ): MessageDescriptor | undefined => {
-	if (!activeFlag || activeFlag.id !== FLAG_ID.SYNC_BLOCK_COPIED || !isCopiedDescriptionEnabled) {
+	if (!activeFlag || activeFlag.id !== FLAG_ID.SYNC_BLOCK_COPIED) {
 		return undefined;
 	}
 	if (activeFlag.sourceProduct === 'jira-work-item') {
@@ -215,12 +213,7 @@ export const Flag = ({
 	} = flagMap[activeFlag.id];
 	const { onRetry, onDismissed: onDismissedCallback } = activeFlag;
 
-	const isCopiedFlag = activeFlag.id === FLAG_ID.SYNC_BLOCK_COPIED;
-	const isCopiedDescriptionEnabled =
-		isCopiedFlag &&
-		(isExperimentEnabled('platform_editor_blocks_patch_11') ||
-			activeFlag.sourceProduct === 'confluence-page');
-	const copiedDescription = getSyncBlockCopiedDescription(activeFlag, isCopiedDescriptionEnabled);
+	const copiedDescription = getSyncBlockCopiedDescription(activeFlag);
 	const title = isJiraUnpublishedPaste
 		? messages.unpublishedSyncBlockPastedTitleJiraWorkItem
 		: defaultTitle;

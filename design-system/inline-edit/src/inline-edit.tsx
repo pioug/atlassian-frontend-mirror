@@ -39,8 +39,11 @@ const InnerInlineEdit = <FieldValue extends unknown>(props: InlineEditProps<Fiel
 		hideActionButtons = false,
 		isRequired = false,
 		readViewFitContainerWidth = false,
-		editButtonLabel = 'Edit',
-		editLabel = 'edit',
+		editButtonLabel,
+		editLabel,
+		valueLabel,
+		inputLabel,
+		editInstructionLabel,
 		confirmButtonLabel = 'Confirm',
 		cancelButtonLabel = 'Cancel',
 		defaultValue,
@@ -168,12 +171,44 @@ const InnerInlineEdit = <FieldValue extends unknown>(props: InlineEditProps<Fiel
 	}, []);
 
 	const concatenatedEditButtonLabel = () => {
-		if (label) {
-			const labelText = typeof label === 'string' ? label : getTextFromReactNode(label);
-			return `${editButtonLabel}, ${labelText}, ${editLabel}`;
+		if (!fg('platform_inline_edit_accessible_name')) {
+			const legacyValue = editButtonLabel ?? valueLabel ?? 'Edit';
+			const legacyInput = label ?? inputLabel;
+			const legacyInstruction = editLabel ?? editInstructionLabel ?? 'edit';
+
+			if (legacyInput) {
+				const labelText =
+					typeof legacyInput === 'string' ? legacyInput : getTextFromReactNode(legacyInput);
+				return `${legacyValue}, ${labelText}, ${legacyInstruction}`;
+			}
+			return `${legacyValue}, ${legacyInstruction}`;
 		}
-		return `${editButtonLabel}, ${editLabel}`;
+
+		const value = valueLabel !== undefined ? valueLabel : editButtonLabel;
+		const input = inputLabel !== undefined ? inputLabel : label;
+		const explicitInstruction =
+			editInstructionLabel !== undefined ? editInstructionLabel : editLabel;
+		const inputText = typeof input === 'string' ? input : getTextFromReactNode(input);
+
+		// The edit trigger must never be rendered without an accessible name. When neither a value
+		// nor an input label was supplied, fall back to the legacy `Edit, <instruction>` name while
+		// keeping any instruction the consumer supplied (it may be translated).
+		if (!value && !inputText) {
+			return `Edit, ${explicitInstruction || 'edit'}`;
+		}
+
+		// Always announce that the trigger edits the field. An explicitly supplied instruction is
+		// kept as-is, so `editInstructionLabel=""` is the only way to omit it.
+		const instruction = explicitInstruction !== undefined ? explicitInstruction : 'edit';
+
+		return [value, inputText, instruction]
+			.filter((part): part is string => Boolean(part))
+			.join(', ');
 	};
+
+	const fieldLabel = fg('platform_inline_edit_accessible_name')
+		? (inputLabel ?? label)
+		: (label ?? inputLabel);
 
 	const renderReadView = () => {
 		return (
@@ -254,7 +289,7 @@ const InnerInlineEdit = <FieldValue extends unknown>(props: InlineEditProps<Fiel
 					{shouldBeEditing ? (
 						<Field
 							name="inlineEdit"
-							label={label}
+							label={fieldLabel}
 							defaultValue={defaultValue}
 							validate={validate}
 							isRequired={isRequired}
@@ -310,7 +345,7 @@ const InnerInlineEdit = <FieldValue extends unknown>(props: InlineEditProps<Fiel
 						 */
 						<Field
 							name="inlineEdit"
-							label={label}
+							label={fieldLabel}
 							defaultValue=""
 							isRequired={isRequired}
 							key="read-view" // used for reset to default value

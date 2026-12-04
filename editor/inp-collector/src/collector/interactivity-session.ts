@@ -1,6 +1,7 @@
 import { InteractionGroup } from './interaction-group';
 import { InteractionObserver } from './interaction-observer';
 import { InteractionTracker } from './interaction-tracker';
+import { SessionBoundary } from './session-boundary';
 import type { InteractionKind, SessionKeys } from './types';
 
 function createSessionId(): string {
@@ -17,9 +18,9 @@ export type RegionGroups = Record<InteractionKind | 'all', InteractionGroup>;
 
 export type InteractivitySessionStart<Keys extends SessionKeys> = {
 	hidden: boolean;
+	lastOutsideInteractionId: number;
 	regions: readonly string[];
 	sessionKeys: Keys;
-	startsAfterInteractionId: number;
 };
 
 /**
@@ -33,7 +34,10 @@ export class InteractivitySession<Keys extends SessionKeys> {
 	readonly startedAt: number = performance.now();
 	/** Page interaction count when the session opened, subtracted to get its own total. */
 	readonly interactionCountAtStart: number = InteractionObserver.readPageInteractionCount();
-	readonly tracker: InteractionTracker;
+	/** Interactions the page counted since that are outside the session, subtracted as well. */
+	outsideInteractionCount = 0;
+	readonly boundary: SessionBoundary;
+	readonly tracker: InteractionTracker = new InteractionTracker();
 	readonly page: InteractionGroup = new InteractionGroup();
 	readonly regionGroups: Map<string, RegionGroups> = new Map();
 
@@ -57,7 +61,10 @@ export class InteractivitySession<Keys extends SessionKeys> {
 	constructor(start: InteractivitySessionStart<Keys>) {
 		this.sessionKeys = start.sessionKeys;
 		this.hiddenSince = start.hidden ? this.startedAt : undefined;
-		this.tracker = new InteractionTracker(start.startsAfterInteractionId, this.startedAt);
+		this.boundary = new SessionBoundary({
+			startedAt: this.startedAt,
+			lastOutsideInteractionId: start.lastOutsideInteractionId,
+		});
 
 		for (const region of start.regions) {
 			this.regionGroups.set(region, {

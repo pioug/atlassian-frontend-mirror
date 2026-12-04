@@ -21,6 +21,7 @@ import type { MentionProvider } from '@atlaskit/mention/types';
 // eslint-disable-next-line no-restricted-imports -- the test harness restores URL experiment overrides inside the loaded entry before mounting the renderer
 import { UNSAFE_overrideExperiment } from '@atlaskit/platform-feature-experiments/dev-override';
 import { setBooleanFeatureFlagResolver } from '@atlaskit/platform-feature-flags/setBooleanFeatureFlagResolver';
+import { Renderer } from '@atlaskit/renderer/default';
 import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
 import type { EditorExperimentOverrides } from '@atlaskit/tmp-editor-statsig/setup';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
@@ -28,12 +29,13 @@ import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decis
 
 import { AnnotationsWrapper } from '../../src/entry-points/annotations';
 import { RendererActionsContext } from '../../src/entry-points/renderer-actions-context';
-import { Renderer, type RendererProps } from '../../src/entry-points/renderer-default';
 import { ValidationContextProvider } from '../../src/ui/Renderer/ValidationContext';
 import { WithRendererActions } from '../../src/ui/RendererActionsContext/WithRendererActions';
 import { ExampleSelectionInlineComponent } from './annotations/selection';
 import Sidebar from './NavigationNext';
 import { document as defaultDoc } from './story-data';
+
+type RendererProps = React.ComponentProps<typeof Renderer>;
 
 const rootMap = new WeakMap<Element, Root>();
 

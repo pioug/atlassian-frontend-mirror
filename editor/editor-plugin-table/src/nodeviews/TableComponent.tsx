@@ -153,6 +153,7 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 	private isNestedInTable: boolean;
 	private initialOverflowCaptureTimerId?: ReturnType<typeof setTimeout>;
 	private resizeObserver?: ResizeObserver;
+	private pendingTableWrapperWidth?: number;
 
 	private wrapperWidth?: number;
 	private wrapperReisizeObserver?: ResizeObserver;
@@ -189,6 +190,17 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 
 		this.resizeObserver = new ResizeObserver((entries) => {
 			for (const entry of entries) {
+				if (isExperimentEnabled('platform_editor_table_resize_scaling_perf')) {
+					// Only the floating controls read the width, and they are hidden while resizing.
+					if (
+						this.props.isResizing &&
+						entry.contentRect?.height === this.state.tableWrapperHeight
+					) {
+						this.pendingTableWrapperWidth = entry.contentRect.width;
+						continue;
+					}
+					this.pendingTableWrapperWidth = undefined;
+				}
 				this.setState((prev) => {
 					return prev?.tableWrapperWidth === entry.contentRect?.width &&
 						prev?.tableWrapperHeight === entry.contentRect?.height
@@ -592,6 +604,19 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
 	componentDidUpdate(_: any, prevState: TableState) {
+		if (
+			isExperimentEnabled('platform_editor_table_resize_scaling_perf') &&
+			!this.props.isResizing &&
+			this.pendingTableWrapperWidth !== undefined
+		) {
+			const tableWrapperWidth = this.pendingTableWrapperWidth;
+			this.pendingTableWrapperWidth = undefined;
+			// oxlint-disable-next-line react/no-did-update-set-state -- Guarded: runs once when a resize ends, replacing a re-render per frame.
+			this.setState((prev) =>
+				prev.tableWrapperWidth === tableWrapperWidth ? prev : { ...prev, tableWrapperWidth },
+			);
+		}
+
 		const {
 			getNode,
 			isMediaFullscreen,

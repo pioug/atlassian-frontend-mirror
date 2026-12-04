@@ -79,8 +79,8 @@ describe('Tables with a width attribute', () => {
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				const styleAttr = (container.firstChild as HTMLElement).getAttribute('style') || '';
 				if (appearance === 'full-page') {
-					expect(styleAttr).toContain('width: calc(min(800px, 100cqw');
-					expect(styleAttr).toContain('left: calc(min(0px, 760px - min(800px, 100cqw');
+					expect(styleAttr).toContain('width: calc(min(800px, calc(100cqw');
+					expect(styleAttr).toContain('left: calc(min(0px, 760px - min(800px, calc(100cqw');
 				} else if (appearance === 'full-width' || appearance === 'comment') {
 					// width attribute present → min(800px, 100cqw) in full-width/comment
 					expect(styleAttr).toContain('width: calc(min(800px, 100cqw');
@@ -119,8 +119,8 @@ describe('Tables without a width attribute', () => {
 				const styleAttr = (container.firstChild as HTMLElement).getAttribute('style') || '';
 				if (appearance === 'full-page') {
 					// full-page uses fixed 760px line length in left calculation
-					expect(styleAttr).toContain('width: calc(min(760px, 100cqw');
-					expect(styleAttr).toContain('left: calc(min(0px, 760px - min(760px, 100cqw');
+					expect(styleAttr).toContain('width: calc(min(760px, calc(100cqw');
+					expect(styleAttr).toContain('left: calc(min(0px, 760px - min(760px, calc(100cqw');
 				} else if (appearance === 'full-width') {
 					// full-width without width attribute → min(1800px, 100cqw)
 					expect(styleAttr).toContain('width: calc(min(1800px, 100cqw');

@@ -5,6 +5,7 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { DomAtPos } from '@atlaskit/editor-prosemirror/utils';
 import { akEditorTableNumberColumnWidth } from '@atlaskit/editor-shared-styles/constants';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { PluginInjectionAPI } from '../../../types';
 import { updateColumnWidths } from '../../transforms/column-width';
@@ -18,7 +19,7 @@ import {
 	updateColgroup,
 } from '../utils/resize-state';
 import type { ResizeState } from '../utils/types';
-import { hasTableBeenResized, insertColgroupFromNode } from './colgroup';
+import { getColWidthFix, hasTableBeenResized, insertColgroupFromNode } from './colgroup';
 import { syncStickyRowToTable } from './dom';
 
 interface ScaleOptions {
@@ -150,6 +151,94 @@ export function scaleTableTo(state: ResizeState, maxSize: number): ResizeState {
 	return adjustColumnsWidths(newState, maxSize);
 }
 
+// Content doesn't change mid-drag, so the first measurement is scaled for every frame.
+const previewResizeStateCache = new WeakMap<HTMLElement, { node: PMNode; state: ResizeState }>();
+
+/** Clears the cached column state; call when a table width resize starts. */
+export const resetPreviewScaleTable = (tableRef: HTMLElement | null | undefined): void => {
+	if (tableRef) {
+		previewResizeStateCache.delete(tableRef);
+	}
+};
+
+// A non-stuck header row is synced again when it becomes stuck.
+const isStickyRowActive = (tableRef: HTMLElement): boolean =>
+	!!tableRef.querySelector(':scope > tbody > tr.sticky');
+
+const applyPreviewColWidths = (state: ResizeState, tableRef: HTMLElement): void => {
+	const cols = tableRef.querySelectorAll<HTMLElement>(':scope > colgroup > col');
+	state.cols
+		.filter((column) => column && !!column.width)
+		.forEach((column, i) => {
+			if (cols[i]) {
+				cols[i].style.width = `${getColWidthFix(column.width, cols.length)}px`;
+			}
+		});
+};
+
+const getPreviewResizeState = (
+	tableRef: HTMLTableElement,
+	node: PMNode,
+	start: number,
+	maxSize: number,
+	domAtPos: DomAtPos,
+	shouldUseIncreasedScalingPercent: boolean,
+): ResizeState => {
+	const cached = previewResizeStateCache.get(tableRef);
+	if (cached?.node === node) {
+		return cached.state;
+	}
+	const state = getResizeState({
+		minWidth: tableCellMinWidth,
+		maxSize,
+		table: node,
+		tableRef,
+		start,
+		domAtPos,
+		isTableScalingEnabled: false,
+		shouldUseIncreasedScalingPercent,
+		isCommentEditor: false,
+	});
+	previewResizeStateCache.set(tableRef, { node, state });
+	return state;
+};
+
+const previewScaleTableWithCachedState = (
+	tableRef: HTMLTableElement,
+	{ node, start }: ScaleOptions,
+	parentWidth: number,
+	domAtPos: DomAtPos,
+	isTableScalingEnabled: boolean,
+	allowFixedColumnWidthOption: boolean,
+	isCommentOrChromelessEditor: boolean,
+): void => {
+	const tableWidth = node.attrs.isNumberColumnEnabled
+		? parentWidth - akEditorTableNumberColumnWidth
+		: parentWidth;
+	tableRef.style.width = `${tableWidth}px`;
+
+	const isFixedColumnWidthOptionEnabled = isTableScalingEnabled && allowFixedColumnWidthOption;
+	const isTableScalingEnabledOnCurrentTable = isFixedColumnWidthOptionEnabled
+		? node.attrs.displayMode !== 'fixed'
+		: isTableScalingEnabled;
+
+	if (hasTableBeenResized(node) || isTableScalingEnabledOnCurrentTable) {
+		const state = getPreviewResizeState(
+			tableRef,
+			node,
+			start,
+			parentWidth,
+			domAtPos,
+			isFixedColumnWidthOptionEnabled || (isTableScalingEnabled && isCommentOrChromelessEditor),
+		);
+		applyPreviewColWidths(scaleTableTo(state, Math.floor(tableWidth)), tableRef);
+	}
+
+	if (isStickyRowActive(tableRef)) {
+		syncStickyRowToTable(tableRef);
+	}
+};
+
 export const previewScaleTable = (
 	tableRef: HTMLTableElement | null | undefined,
 	options: ScaleOptions,
@@ -161,6 +250,19 @@ export const previewScaleTable = (
 	const { node, start, parentWidth } = options;
 
 	if (!tableRef) {
+		return;
+	}
+
+	if (isExperimentEnabled('platform_editor_table_resize_scaling_perf') && parentWidth) {
+		previewScaleTableWithCachedState(
+			tableRef,
+			options,
+			parentWidth,
+			domAtPos,
+			isTableScalingEnabled,
+			allowFixedColumnWidthOption,
+			isCommentOrChromelessEditor,
+		);
 		return;
 	}
 

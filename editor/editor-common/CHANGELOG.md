@@ -1,5 +1,68 @@
 # @atlaskit/editor-common
 
+## 141.0.2
+
+### Patch Changes
+
+- [`4c014360fcb04`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c014360fcb04) -
+  Clean up the reduced editor and renderer gutter changes of
+  `platform_editor_preview_panel_responsiveness` as enabled. Containers up to 600px wide now always
+  use the 24px gutter, and widths that depend on the gutter always match it.
+- Updated dependencies
+
+## 141.0.1
+
+### Patch Changes
+
+- [`f8a3e57da3da2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f8a3e57da3da2) -
+  Vertically centre the inline smart link hover overlay (Open button) by matching its height to the
+  line content height. Behind the platform_editor_center_hover_link_overlay experiment.
+- Updated dependencies
+
+## 141.0.0
+
+### Major Changes
+
+- [`a28eb8a93526f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a28eb8a93526f) -
+  Clean up the fully rolled out platform_editor_blocks_patch_11 experiment.
+
+  Remove the unused `syncBlockMessages.syncedLocationDropdownRequestAccess` descriptor. Consumers of
+  the old label should use `syncedLocationDropdownRestrictedContent` for inaccessible synced
+  locations.
+
+### Patch Changes
+
+- [`e12b92a6517f5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e12b92a6517f5) -
+  Add a Compiled version of `AssistiveText`, behind the `platform_editor_quick_insert_inp`
+  experiment, so it no longer inserts a style rule when it first renders.
+- Updated dependencies
+
+## 140.6.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 140.6.0
+
+### Minor Changes
+
+- [`16a088fcd27a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/16a088fcd27a3) -
+  Add an opt-in synchronous path for rendering extensions. ProviderFactory can hold a resolved
+  provider (setResolvedProvider / getResolvedProvider) next to the Promise provider, and
+  getResolvedNodeRenderer (new entry point
+  `@atlaskit/editor-common/extensions/get-resolved-node-renderer`) renders a manifest node without a
+  lazy wrapper. A resolved extension provider is asked through the existing getPreloadedExtension,
+  so the ExtensionProvider interface does not change. Nothing changes unless a product registers a
+  resolved provider; the first adopter is Confluence, behind its experiment
+  confluence_unified_ext_phase_1.
+
+### Patch Changes
+
+- [`596f98c90a4fc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/596f98c90a4fc) -
+  Remove the confluence-issue-terminology-refresh gate and retain the shipped work item terminology.
+- Updated dependencies
+
 ## 140.5.0
 
 ### Minor Changes

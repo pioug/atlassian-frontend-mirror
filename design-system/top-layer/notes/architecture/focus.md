@@ -42,6 +42,13 @@ background content.
 `useFocusWrap` hook (`src/internal/use-focus-wrap.tsx`):
 
 - Intercepts `Tab` and `Shift+Tab` (capture phase, `preventDefault()`)
+- Skips a `Tab` that an earlier listener cancelled (`defaultPrevented`): the hook takes the place of
+  the browser's Tab move, and the browser makes no move for a cancelled Tab. A third-party focus
+  trap inside the dialog (for example `focus-trap` in the editor's media picker, on `document` in
+  the capture phase) has already moved focus. Before, the hook moved it again from the new position.
+  This is not behind a feature gate, so it applies to every `Dialog` and every `role="dialog"`
+  `Popover`, also in ungated callers such as Spotlight
+  (`spotlight/src/ui/popover-content/index.tsx`).
 - Remaps them to `getNextFocusable({ container, direction })`, which handles wrapping
 - Uses a non-tabbable focused element only as the navigation origin so focus can leave it;
   `tabindex="-1"` elements remain excluded as destinations
@@ -227,15 +234,14 @@ shows in step 3, as before, and content `autoFocus` does not work. See
 [`../decisions/react-autofocus-and-focus-on-open.md`](../decisions/react-autofocus-and-focus-on-open.md).
 
 Entry-point triggers (`PopupTrigger` and `ModalTrigger` from `@atlassian/entry-points`) also move
-focus with `FocusInsideOnLoad` after the entry point loads. With `platform_dst-automated_focus` on,
-they use `applyInitialFocus`, so focus that the loaded content took (React `autoFocus`) stays. A
-`setInitialFocusRef` target or a modal `autoFocus` ref target still comes first. When the module
-loads before the content (the content still waits for its query), `PopupTrigger`'s loading element
-still has focus. That focus is the trigger's, so it moves it to the container first. `ModalTrigger`
-does not move focus into a `<dialog>` that closed before the content was ready. With the gate off,
-they move focus to the first focusable element or the container, so content `autoFocus` loses. The
-modal `FocusInsideOnLoad` finds the modal through the `ModalDialog` `ref`. On the top-layer path,
-`ModalDialog` forwards its `ref` to the native `<dialog>` (see
+focus with `FocusInsideOnLoad` after the entry point loads. They use `applyInitialFocus`, so focus
+that the loaded content took (React `autoFocus`) stays. A `setInitialFocusRef` target or a modal
+`autoFocus` ref target still comes first. When the module loads before the content (the content
+still waits for its query), `PopupTrigger`'s loading element still has focus. That focus is the
+trigger's, so it moves it to the container first. `ModalTrigger` does not move focus into a
+`<dialog>` that closed before the content was ready. The modal `FocusInsideOnLoad` finds the modal
+through the `ModalDialog` `ref`. On the top-layer path, `ModalDialog` forwards its `ref` to the
+native `<dialog>` (see
 [`../follow-ups/modal-dialog-ref-forwarding.md`](../follow-ups/modal-dialog-ref-forwarding.md)).
 Browser tests: `focus-inside-on-load.spec.tsx` in
 `entry-points/src/popup-trigger/__tests__/playwright/` and in
@@ -287,12 +293,13 @@ that needs focus later moves it itself (see
   instead of relying on the "no role = no focus movement" fall-through. The
   `container.contains(referenced)` wrapper-shape match makes it tempting to apply to all
   popup-shaped roles, but it is over-broad for `dialog` popups that themselves contain a separate
-  combobox widget. `@atlaskit/datetime-picker`'s calendar dialog renders `react-select` inside it;
-  the active combobox's `aria-controls` resolves to a listbox inside the dialog container, which
-  falsely matches the wrapper-shape rule and suppresses the dialog's own focus contract. A per-role
-  opt-in for the wrapper-shape match was prototyped and discarded as added complexity for a
-  hypothetical future caller — current consumers (`react-select`, `TimePicker`, `DatePicker`) all
-  work correctly under the role-specific placement.
+  combobox widget. When this was decided, `@atlaskit/datetime-picker`'s calendar was a `dialog` with
+  `react-select` inside it (#441180 later made it a role-less Select menu popover). The active
+  combobox's `aria-controls` resolved to a listbox inside the dialog container, which falsely
+  matched the wrapper-shape rule and suppressed the dialog's own focus contract. A per-role opt-in
+  for the wrapper-shape match was prototyped and discarded as added complexity for a hypothetical
+  future caller — current consumers (`react-select`, `TimePicker`, `DatePicker`) all work correctly
+  under the role-specific placement.
 
 - Fires each time the popover shows, once its content effects have run. `useInitialFocus` returns
   `setInitialFocus`. The popover shows from `FirstSibling`, before the content effects, and
@@ -426,11 +433,12 @@ Restoration returns focus to whatever was focused when the overlay opened. On th
 (focus the trigger, then Enter) that is the trigger, so close returns focus to the trigger in
 Chrome, Firefox, and Safari alike (verified against WebKit 26 and real Safari 26.5).
 
-Safari, and Firefox on macOS, do not focus a `<button>` on a pointer click, so a mouse-opened
-overlay has no trigger focus to restore and focus is left on `<body>` on close. This is native
-behavior for both `<dialog>` and `[popover]`. Chrome, and Firefox on other platforms, focus the
-button on click, so they restore to the trigger for pointer activation too. We lean into the
-platform here rather than normalizing it.
+Safari, and Firefox on macOS, do not focus a `<button>` on a pointer click (except a design system
+button in Safari: `Pressable` gives it `tabindex="0"` there), so a mouse-opened overlay has no
+trigger focus to restore and focus is left on `<body>` on close. This is native behavior for both
+`<dialog>` and `[popover]`. Chrome, and Firefox on other platforms, focus the button on click, so
+they restore to the trigger for pointer activation too. We lean into the platform here rather than
+normalizing it.
 
 Practical consequence for tests: exercise restoration by opening via the keyboard (focus the
 trigger, then Enter), not `trigger.click()`, which never focuses the trigger on Safari.

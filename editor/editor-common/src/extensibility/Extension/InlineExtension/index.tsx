@@ -15,7 +15,6 @@ import {
 	akEditorFullPageNarrowBreakout,
 } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { token } from '@atlaskit/tokens';
 
 import { useSharedPluginStateWithSelector } from '../../../hooks';
@@ -124,21 +123,13 @@ const InlineExtension = (props: Props): jsx.JSX.Element => {
 	});
 
 	let rendererContainerWidth = 0;
-	if (
-		editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-			exposure: true,
-		})
-	) {
-		if (width) {
-			const padding =
-				width > akEditorFullPageNarrowBreakout
-					? akEditorGutterPaddingDynamic()
-					: akEditorGutterPaddingReduced;
+	if (width) {
+		const padding =
+			width > akEditorFullPageNarrowBreakout
+				? akEditorGutterPaddingDynamic()
+				: akEditorGutterPaddingReduced;
 
-			rendererContainerWidth = width - padding * 2;
-		}
-	} else {
-		rendererContainerWidth = width ? width - akEditorGutterPaddingDynamic() * 2 : 0;
+		rendererContainerWidth = width - padding * 2;
 	}
 
 	const handleMouseEvent = (didHover: boolean) => {

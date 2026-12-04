@@ -87,35 +87,14 @@ export const TeamLinkCard = ({
 	});
 
 	const [hovered, setHovered] = useState(false);
-	const [focused, setFocused] = useState(false);
-	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-	const [showKeyboardFocus, setShowKeyboardFocus] = useState(false);
 	const { fireEvent } = useAnalyticsEvents();
 
 	const handleMouseEnter = () => {
 		setHovered(true);
 	};
 
-	const handleFocus = () => {
-		setFocused(true);
-	};
-
-	const handleBlur = () => {
-		setFocused(false);
-	};
-
 	const handleMouseLeave = () => {
 		setHovered(false);
-	};
-
-	const handleIconClick = () => {
-		setShowKeyboardFocus(false);
-	};
-
-	const handleKeyDown = (e: React.KeyboardEvent) => {
-		if (e.key === 'Enter' || e.key === ' ' || e.key === 'Tab' || e.key === 'Escape') {
-			setShowKeyboardFocus(true);
-		}
 	};
 
 	const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -139,9 +118,6 @@ export const TeamLinkCard = ({
 			xcss={styles.container}
 			onMouseEnter={handleMouseEnter}
 			onMouseLeave={handleMouseLeave}
-			onFocus={handleFocus}
-			onBlur={handleBlur}
-			onKeyDown={handleKeyDown}
 			testId="team-link-card-inner"
 		>
 			<Inline space="space.100" xcss={styles.card}>
@@ -184,19 +160,8 @@ export const TeamLinkCard = ({
 						containerType={containerType}
 						title={title}
 						containerId={containerId}
-						hovered={hovered}
-						focused={focused}
-						isDropdownOpen={isDropdownOpen}
-						showKeyboardFocus={showKeyboardFocus}
-						onDisconnectButtonClick={() => {
-							handleIconClick();
-							onDisconnectButtonClick();
-						}}
-						onEditLinkClick={() => {
-							handleIconClick();
-							onEditLinkClick?.();
-						}}
-						onDropdownOpenChange={setIsDropdownOpen}
+						onDisconnectButtonClick={onDisconnectButtonClick}
+						onEditLinkClick={onEditLinkClick}
 					/>
 				)}
 			</Inline>

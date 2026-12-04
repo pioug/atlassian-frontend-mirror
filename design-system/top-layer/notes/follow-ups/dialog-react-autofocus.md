@@ -68,14 +68,10 @@ Tests that mount the field after the modal opened cover both (`AddNewWorkflowPan
 `CreateIssueTypeModalWrapper.test.tsx`).
 
 Entry-point modals (`ModalTrigger` from `@atlassian/entry-points`) also run `FocusInsideOnLoad`
-after the entry point loads. It focuses the `autoFocus` ref of the modal. Else, with
-`platform_dst-automated_focus` on, it keeps focus that the content took (`applyInitialFocus`), so
-React's `autoFocus` wins. With `platform_dst-automated_focus` off, it focuses the first focusable
-element, so it overrides both the native attribute and React's `autoFocus`. In that case, with
-`platform-dst-top-layer` off, the header close button comes first in `AddIssueTypeForm`, so focus
-most likely moves there (not verified in the product). With `platform-dst-top-layer` on, the same
-rules apply: the top-layer `ModalDialog` forwards its `ref` to the native `<dialog>`, so
-`FocusInsideOnLoad` finds the modal.
+after the entry point loads. It focuses the `autoFocus` ref of the modal. Else, it keeps focus that
+the content took (`applyInitialFocus`), so React's `autoFocus` wins. With `platform-dst-top-layer`
+on, the same rules apply: the top-layer `ModalDialog` forwards its `ref` to the native `<dialog>`,
+so `FocusInsideOnLoad` finds the modal.
 
 Other consumers can have the same problem. A search for `autoFocus` inside `ModalDialog` content
 finds more.
@@ -95,7 +91,6 @@ finds more.
 ## To explore
 
 - Should `FocusInsideOnLoad` prefer an `[autofocus]` element before the first focusable element, as
-  the dialog focusing steps do? With `platform_dst-automated_focus` on, it does: `applyInitialFocus`
-  picks the first `[autofocus]` element. With the gate off, it does not.
+  the dialog focusing steps do? It does: `applyInitialFocus` picks the first `[autofocus]` element.
 - How many Jira and Confluence consumers use JSX `autoFocus` inside `ModalDialog` content?
 - Can a lint rule find JSX `autoFocus` inside `ModalDialog` content?

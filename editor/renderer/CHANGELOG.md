@@ -1,5 +1,58 @@
 # @atlaskit/renderer
 
+## 161.0.2
+
+### Patch Changes
+
+- [`4c014360fcb04`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c014360fcb04) -
+  Clean up the reduced editor and renderer gutter changes of
+  `platform_editor_preview_panel_responsiveness` as enabled. Containers up to 600px wide now always
+  use the 24px gutter, and widths that depend on the gutter always match it.
+- Updated dependencies
+
+## 161.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 161.0.0
+
+### Patch Changes
+
+- [`85ebef3f42d1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/85ebef3f42d1c) -
+  Fix collapsible headings VC90 regression on View Page, behind
+  `platform_editor_collapsible_headings_vc_fix`.
+- Updated dependencies
+
+## 160.2.0
+
+### Minor Changes
+
+- [`2e5564f6bbf2f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2e5564f6bbf2f) -
+  Let external images take comments like images in a media single.
+  `RendererActions.getMediaNodeContext` accepts `{ url }` to find external media by URL;
+  `MediaNodeContext` gains `url`, and `fileId` is now unset for external media. Behind the
+  `cc_comments_media_viewer_sidebar` experiment, external image cards reopen an open Media Viewer
+  after a remount, as file cards already do.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 160.1.3
+
+### Patch Changes
+
+- [`16a088fcd27a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/16a088fcd27a3) -
+  ExtensionRenderer asks an opt-in resolved extension provider for the manifest of block and bodied
+  extension nodes before falling back to the asynchronous provider, so a product that already holds
+  its manifests can render an extension in the first pass, including on the server. Rendering is
+  unchanged unless a product registers a resolved provider whose getPreloadedExtension returns a
+  manifest for the extension; a provider or resolved node that throws falls back to the asynchronous
+  provider. The first adopter is Confluence, behind its experiment confluence_unified_ext_phase_1.
+- Updated dependencies
+
 ## 160.1.2
 
 ### Patch Changes

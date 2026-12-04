@@ -84,8 +84,8 @@ const InlineEditValidationExample = (): React.JSX.Element => {
 			</Button>
 			<InlineEdit
 				defaultValue={editValue}
-				label="Description"
-				editButtonLabel={editValue || initialValue}
+				inputLabel="Description"
+				valueLabel={editValue || initialValue}
 				editView={({ errorMessage, ...fieldProps }) => (
 					<InlineDialog
 						isOpen={fieldProps.isInvalid}

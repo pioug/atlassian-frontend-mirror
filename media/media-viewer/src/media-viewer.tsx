@@ -29,6 +29,7 @@ import { Content } from './content';
 import { InsetSidebarHeader } from './inset-sidebar-header';
 import { InsetViewerProvider } from './insetViewerContext';
 import { List } from './list';
+import { shouldUseInsetViewer } from './shouldUseInsetViewer';
 import {
 	Blanket,
 	BlanketCloseButton,
@@ -88,7 +89,7 @@ const MediaViewerComponent = ({
 	// The inset presentation has its own feature gate, separate from the functionality above. The
 	// value flows out through InsetViewerProvider, so with the gate off every downstream
 	// useIsInsetViewer() is false and the full-bleed overlay renders unchanged.
-	const isInsetViewer = fg('cc_comments_inset_media_viewer') && !!extensions?.useInsetViewer;
+	const isInsetViewer = shouldUseInsetViewer(extensions);
 	const setIsSidebarVisible = useCallback(
 		(isVisible: boolean) => {
 			setIsSidebarVisibleState(isVisible);

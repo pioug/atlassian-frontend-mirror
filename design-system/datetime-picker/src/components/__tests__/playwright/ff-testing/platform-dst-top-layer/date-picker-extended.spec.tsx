@@ -138,10 +138,11 @@ test.describe('DatePicker top-layer — WCAG 2.1.2 No Keyboard Trap - Extended',
 		const calendar = page.getByRole('grid');
 
 		await popupTrigger.click();
-		await calendarButtonInPopup.click();
+		await calendarButtonInPopup.focus();
+		await page.keyboard.press('Enter');
 		await expect(calendar).toBeVisible();
 
-		// DatePicker moves focus to the first calendar control
+		// A keyboard open moves focus to the first calendar control
 		// (previous-year). Verify the natural Tab order through the
 		// available nav controls — this proves keyboard reachability of
 		// every focusable calendar control without trapping the user.
@@ -158,27 +159,6 @@ test.describe('DatePicker top-layer — WCAG 2.1.2 No Keyboard Trap - Extended',
 });
 
 test.describe('DatePicker top-layer — WCAG 2.4.3 Focus Order - Extended', () => {
-	test('focus moves to the first calendar button when opened via button click', async ({
-		page,
-	}) => {
-		await page.visitExample<
-			typeof import('../../../../../../examples/14-date-picker-tabcheck.tsx')
-		>('design-system', 'datetime-picker', 'date-picker-tabcheck', {
-			featureFlag,
-			'react-18-mode': 'modern',
-		});
-
-		const calendarButton = page.locator('[data-testid$="open-calendar-button"]').first();
-		const previousYearButton = page.locator('button[data-testid$="previous-year"]');
-		const calendar = page.getByRole('grid');
-
-		await calendarButton.click();
-		await expect(calendar).toBeVisible();
-		// DatePicker preserves the previous top-layer behavior by moving focus
-		// to the first calendar control after its dedicated button opens it.
-		await expect(previousYearButton).toBeFocused();
-	});
-
 	test('focus moves to first calendar button when opened via keyboard', async ({ page }) => {
 		await page.visitExample<
 			typeof import('../../../../../../examples/14-date-picker-tabcheck.tsx')

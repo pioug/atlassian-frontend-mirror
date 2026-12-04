@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/renderer",
-	"version": "160.1.2",
+	"version": "161.0.2",
 	"description": "Renderer component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -188,6 +188,9 @@
 			"referenceOnly": true
 		},
 		"platform-dst-lozenge-tag-badge-visual-uplifts": {
+			"type": "boolean"
+		},
+		"platform_editor_collapsible_headings_vc_fix": {
 			"type": "boolean"
 		}
 	},

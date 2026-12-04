@@ -9,7 +9,6 @@ import type { NodeType, Node as PMNode } from '@atlaskit/editor-prosemirror/mode
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { hasParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { WRAPPER_BLOCK_TYPES, FORMATTING_NODE_TYPES, FORMATTING_MARK_TYPES } from './block-types';
 import type { BlockType } from './types';
@@ -239,11 +238,7 @@ const blockStylingIsPresent = (state: EditorState): boolean => {
 };
 
 const marksArePresent = (state: EditorState) => {
-	if (
-		state.selection instanceof CellSelection &&
-		!state.selection.empty &&
-		isExperimentEnabled('platform_editor_improve_inp')
-	) {
+	if (state.selection instanceof CellSelection && !state.selection.empty) {
 		return cellSelectionHasAnyMark(
 			state.selection,
 			getSupportedMarkTypes(state.schema, FORMATTING_MARK_TYPES),

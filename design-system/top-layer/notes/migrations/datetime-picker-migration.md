@@ -25,11 +25,18 @@ When the flag is on, the react-select **`Menu`** component is **`MenuTopLayer`**
 **Focus on close.** When Select's menu closes with focus inside the calendar (after a pick or
 Escape), Select hides the menu's popover and unmounts it after the close. The platform then returns
 focus to whatever had focus when the menu opened, usually the calendar button or the combobox. There
-is no fallback: Safari, like Firefox on macOS, does not focus a clicked button, so focus can fall to
-`<body>`. See [`../architecture/focus.md`](../architecture/focus.md#focus-restoration).
+is no fallback: Firefox on macOS does not focus a clicked button, so after a mouse open focus can
+fall to `<body>`. Safari does focus the calendar button: `Pressable` gives a design system button
+`tabindex="0"` there (from the code and a Playwright WebKit probe; no CI test). See
+[`../architecture/focus.md`](../architecture/focus.md#focus-restoration).
 
-On the top-layer path, `date-picker.tsx` does not move focus. While the calendar is closed but still
-mounted, Select's menu is closing. DatePicker handles focus events in that window as follows:
+**Focus on open.** The calendar's popover has no role, so it takes no focus when it opens. A click
+on the calendar button leaves focus on the button, as on the legacy path. Enter or Space on the
+button moves focus to the first calendar control (`date-picker.tsx`), on both paths.
+
+On close, the top-layer path of `date-picker.tsx` does not move focus. While the calendar is closed
+but still mounted, Select's menu is closing. DatePicker handles focus events in that window as
+follows:
 
 - A focus that returns to the input does not change the open state. The calendar counts as closed
   when an `isOpen={false}` prop closed it, so it shows again when the consumer removes that prop
@@ -112,10 +119,11 @@ in the datetime-picker adopter and a long tail of test mis-attribution. Nothing 
 - Multiple `expect(input).toBeFocused()` assertions before the input had been clicked or before the
   relevant async focus shift completed. Replaced with auto-waiting `aria-expanded` checks where
   react-select's combobox pattern is the source of truth.
-- Multiple Tab-order tests asserting wrong focus targets after open. Native `<dialog>`/popover
-  `showModal()`-style focus delegate lands on the first focusable descendant of the popover
-  (previous-year button), not on the trigger or input. Tests updated to match the standards-aligned
-  behaviour.
+- Multiple Tab-order tests asserting wrong focus targets after open. The calendar was then a
+  `role="dialog"` popover, which focused its first control (previous-year) when it opened. Since
+  #441180 it is in Select's role-less menu popover, and only a keyboard open on the calendar button
+  moves focus into it. A click kept that move by hand until #585100 (4 Dec 2026) removed it; the
+  tests that expect focus in the calendar now open it with the keyboard.
 - Stable testIds replacing fragile DOM-shape selectors in `time-picker.spec.tsx` (selected-value
   text now read via `timePicker-select--value-container`).
 - Locator scoping for the popup-nested datepicker tab-order tests (the tabcheck example renders both

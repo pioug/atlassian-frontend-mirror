@@ -95,7 +95,7 @@ export class ZoomControlsBase extends Component<
 							isDisabled={!zoomLevel.canZoomOut}
 							onClick={this.zoomOut}
 							icon={MinusIcon}
-							label={formatMessage(messages.zoom_out)}
+							label={formatMessage(messages.footer_zoom_out)}
 						/>
 						<Tooltip content={formatMessage(messages.zoom_to_fit)} position="top" tag="span">
 							<Button
@@ -115,7 +115,7 @@ export class ZoomControlsBase extends Component<
 							isDisabled={!zoomLevel.canZoomIn}
 							onClick={this.zoomIn}
 							icon={AddIcon}
-							label={formatMessage(messages.zoom_in)}
+							label={formatMessage(messages.footer_zoom_in)}
 						/>
 					</ZoomCenterControls>
 					{children ? <ZoomRightControls>{children}</ZoomRightControls> : null}

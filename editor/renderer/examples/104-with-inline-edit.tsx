@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import InlineEdit from '@atlaskit/inline-edit/inline-edit';
+import { Renderer } from '@atlaskit/renderer/default';
 import Textfield from '@atlaskit/textfield/text-field';
 
-import { Renderer } from '../src/entry-points/renderer-default';
 import codeBlockADF from './helper/codeblock.adf.json';
 
 export default function InlineEditWithRenderer(): React.JSX.Element {

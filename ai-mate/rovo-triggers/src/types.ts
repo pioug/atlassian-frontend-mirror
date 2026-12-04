@@ -454,6 +454,40 @@ export type JiraCreateContextPayload = PayloadCore<'jira-create-context-payload'
 
 export type ChatDraftPayload = PayloadCore<'chat-draft'>;
 
+/** The surfaces a link can ask Chat to open in. */
+export type ChatLinkDraftSurface = Extract<RovoChatOpenMode, 'sidebar' | 'mini-modal'>;
+
+/**
+ * What an in-product message hands to Chat to open a link's draft without a page reload: either
+ * the configured button URL, or the link's fields by their exact names. Chat reads a URL with the
+ * same rules as a direct link and ignores anything else sent alongside it.
+ */
+export type ChatLinkDraftInput =
+	| { url: string }
+	| {
+			prompt: string;
+			surface?: ChatLinkDraftSurface;
+	  };
+
+/**
+ * Opens Chat in place with an editable draft that came from a link. Publish it only through
+ * `openChatLinkDraft`. Chat validates `input` itself, never sends it, shows the review banner for
+ * it, and drops one relayed over postMessage. Unlike `chat-new`, it cannot send.
+ */
+export type ChatLinkDraftPayload = PayloadCore<
+	'chat-link-draft',
+	{
+		input: ChatLinkDraftInput;
+		/**
+		 * Chat calls this once it will deliver the draft, and gets false if the helper has already
+		 * handed the launch to navigation. A true result is final: the helper will not load the
+		 * link, also when a subscriber throws afterwards, so the claimer owns delivery and recovery.
+		 * A function cannot cross postMessage. Never serialized.
+		 */
+		claim: () => boolean;
+	}
+>;
+
 export type SmartLink3PProjectContext = {
 	projectId: string;
 	projectName: string;
@@ -1019,6 +1053,7 @@ export type Payload =
 	| SmartCreationModalOpenPayload
 	| ChatNewPayload
 	| ChatDraftPayload
+	| ChatLinkDraftPayload
 	| ChatSmartLink3PPostAuthLaunchPayload
 	| EditorContextPayload
 	| ConversationReadPayload

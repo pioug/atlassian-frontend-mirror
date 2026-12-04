@@ -1,7 +1,6 @@
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import { extractSmartLinkProvider } from '@atlaskit/link-extractors/extract-smart-link-provider';
 import type { SmartLinkResponse } from '@atlaskit/linking-types/smart-link';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { SmartLinkStatus } from '../../constants';
 import { extractRequestAccessContextImproved } from '../../extractors/common/context/extractAccessContext';
@@ -14,13 +13,9 @@ const getForbiddenMessageKey = (meta: JsonLd.Meta.BaseMeta): MessageKey => {
 	const accessType = meta?.requestAccess?.accessType;
 	switch (accessType) {
 		case 'DIRECT_ACCESS':
-			return fg('confluence-issue-terminology-refresh')
-				? 'join_to_viewIssueTermRefresh'
-				: 'join_to_view';
+			return 'join_to_viewIssueTermRefresh';
 		case 'REQUEST_ACCESS':
-			return fg('confluence-issue-terminology-refresh')
-				? 'request_access_to_viewIssueTermRefresh'
-				: 'request_access_to_view';
+			return 'request_access_to_viewIssueTermRefresh';
 		case 'PENDING_REQUEST_EXISTS':
 			return 'pending_request';
 		case 'FORBIDDEN':

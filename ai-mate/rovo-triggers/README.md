@@ -169,6 +169,60 @@ subscribe to it.
 
 This will be documented as integrations are developed.
 
+## Opening a link's draft from an in-product message
+
+An in-product message can open Rovo Chat on the current site with a link's prompt as an editable
+draft. Pass the button URL the message is configured with, or the link's fields:
+
+```ts
+import { openChatLinkDraft } from '@atlaskit/rovo-triggers/chat-link-draft';
+
+openChatLinkDraft({ url: buttonUrl });
+openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface: 'mini-modal' });
+```
+
+- The prompt is never sent. Chat shows it as an editable draft.
+- Pass only copy the message is configured with. When the page loads the link, the prompt is part
+  of the request URL, where request logs can keep it, so never pass text the user typed or text
+  taken from the page.
+- The result reports what the helper did, not what the user sees. `'opened'` means something on
+  the page claimed the launch during the call, not that the draft is on screen. `'navigated'`
+  means the helper started loading the link; a page that does not open Chat from a link will
+  reload and show no draft. A launch goes one way or the other, so the draft is delivered at most
+  once.
+- A button URL's `atlOrigin` is carried into the link when the page loads it, so the landing is
+  attributed to the click. Only its shape is checked here; the page validates it. An `atlOrigin`
+  already in the page's address belongs to an earlier visit and is left out.
+- From a URL only the Chat query params and `atlOrigin` are read, with the rules a direct link
+  goes through, and anything passed beside `url` is ignored. The URL you pass is never loaded.
+- Chat does not take the launch in place yet. Until it does, every accepted call loads the same
+  link on the current site and returns `'navigated'`, so the page reloads. Once Chat on the page
+  takes the launch, the call returns `'opened'` and nothing reloads.
+- When the page loads the link, Chat opens in the host's default surface, and the link does not
+  carry the requested `surface`. It applies only once Chat takes the launch in place, until Chat
+  opened from a URL reads it (TREX-2844).
+- A claim is final. If a subscriber throws after the launch was claimed, the call still returns
+  `'opened'` and the page does not load the link; the claimer owns delivery and recovery. If a
+  subscriber throws and nothing claimed the launch, the page loads the link as usual. Either way
+  the error is thrown again afterwards for error tracking.
+- Input that is not a chat link with a prompt returns `'rejected'` and does nothing. On
+  `'rejected'` a caller can do what it did before the helper, such as loading its button URL.
+- The page is not loaded again when its own address already carries Chat state: any `rovoChat`
+  param Chat reads from a URL, other than the cloud ID and a plain `rovoChatPathway=chat`, or a
+  `rovoPendingChatId`. That covers Home's Chat page in a Space, the Library or a conversation, and
+  a page with an earlier link Chat has not consumed yet. A key Chat does not read, such as
+  `rovoChatSurface`, does not count, because Chat never removes it. Loading the link there would replace that state, so if nothing on the page claims the
+  launch the call returns `'blocked'` and does nothing. On `'blocked'` a caller should do nothing
+  either: loading its own link would discard the same state.
+- The helper is behind the `rovo_chat_campaign_new_params` gate and also needs
+  `rovo_chat_url_param_fixes` and `rovo_chat_params_single_decode`, so that Chat keeps the page's
+  own query and hash when it removes the prompt, and one unreadable Chat param cannot lose the
+  rest. With any of the three off, every call returns `'rejected'` and does nothing.
+- The prompt is read as a link's prompt is, so it can be a serialized Atlassian Document Format
+  document as well as plain text.
+- Do not publish the `chat-link-draft` event yourself. It is not replayed to late subscribers, and
+  the postMessage bridge drops it, so frames and extensions cannot use it.
+
 ## Params utility
 
 Rovo Chat uses a strongly typed set of query params encoded to `rovoChat` which can be used

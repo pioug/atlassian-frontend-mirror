@@ -2,8 +2,6 @@ import React from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import { ItemCountWrapper } from './ItemCountWrapper';
 import { searchCountMessages } from './messages';
 
@@ -23,10 +21,9 @@ const TableSearchCount = ({
 	prefixTextType = 'issue',
 }: TableSearchCountProps): React.JSX.Element => {
 	const isIssue = prefixTextType === 'issue';
-	const messageKey: keyof typeof searchCountMessages =
-		isIssue && fg('confluence-issue-terminology-refresh')
-			? 'issueCountTextIssueTermRefresh'
-			: (`${prefixTextType}CountText` as keyof typeof searchCountMessages);
+	const messageKey: keyof typeof searchCountMessages = isIssue
+		? 'issueCountTextIssueTermRefresh'
+		: (`${prefixTextType}CountText` as keyof typeof searchCountMessages);
 	return (
 		<ItemCountWrapper testId={testId} url={url} styles={additionalStyles}>
 			<FormattedMessage {...searchCountMessages[messageKey]} values={{ searchCount }} />

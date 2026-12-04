@@ -81,5 +81,6 @@ it('supports an explicit submenu indicator without dropdown trigger context', ()
 	expect(screen.getByTestId('custom-submenu--chevron')).toBeInTheDocument();
 	expect(screen.queryByTestId('custom-submenu--selected')).not.toBeInTheDocument();
 	expect(screen.getByText('Trailing content')).toBeInTheDocument();
+	expect(screen.getByTestId('custom-submenu')).not.toHaveAttribute('aria-current');
 	expect(screen.getByTestId('custom-submenu')).not.toHaveAttribute('hasNestedMenu');
 });

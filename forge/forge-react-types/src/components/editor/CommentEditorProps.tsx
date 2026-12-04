@@ -4,6 +4,11 @@ import type { EditorProps } from './types';
 
 export type CommentEditorProps = EditorProps & {
 	/**
+	 * Sets the accessible name of the editable area, announced by assistive technologies such as screen readers.
+	 * This label is not displayed visually.
+	 */
+	assistiveLabel?: string;
+	/**
 	 * Renders a Save button at the bottom of the editor. Handler is called when this button is clicked.
 	 */
 	onSave?: (value?: JSONDocNode) => void;

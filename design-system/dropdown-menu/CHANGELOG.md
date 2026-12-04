@@ -1,5 +1,13 @@
 # @atlaskit/dropdown-menu
 
+## 22.2.11
+
+### Patch Changes
+
+- [`fb38a90518f46`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fb38a90518f46) -
+  Expose the current selected button menu item to assistive technology when platform-dst-new-menu is
+  enabled.
+
 ## 22.2.10
 
 ### Patch Changes

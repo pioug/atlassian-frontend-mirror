@@ -220,6 +220,7 @@ describe('Toolbar menu detection', () => {
 	});
 
 	it('recognises items inside a portalled toolbar submenu', async () => {
+		failGate('platform-dst-top-layer');
 		const { container, unmount } = render(
 			<ToolbarMenuContainer>
 				<ToolbarNestedDropdownMenu isOpen elemBefore={null} elemAfter={null} text="More actions">

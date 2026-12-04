@@ -31,28 +31,28 @@ const ForgeAndConnectItems = (): React.JSX.Element => {
 							href="https://www.google.com"
 							data-vc="menuitem"
 							data-key="connect-app"
-							data-testid="connect-app-test-id"
+							testId="connect-app-test-id"
 						>
 							Connect App
 						</ToolbarDropdownItem>
 						<ToolbarDropdownItem
 							title="Forge App 1"
 							data-key="forge-app-1"
-							data-testid="forge-app-1-test-id"
+							testId="forge-app-1-test-id"
 						>
 							Forge App
 						</ToolbarDropdownItem>
 						<ToolbarDropdownItem
 							title="Forge App 2"
 							data-key="forge-app-2"
-							data-testid="forge-app-2-test-id"
+							testId="forge-app-2-test-id"
 						>
 							Forge App
 						</ToolbarDropdownItem>
 						<ToolbarDropdownItem
 							title="Forge App 3"
 							data-key="forge-app-3"
-							data-testid="forge-app-3-test-id"
+							testId="forge-app-3-test-id"
 						>
 							Forge App
 						</ToolbarDropdownItem>

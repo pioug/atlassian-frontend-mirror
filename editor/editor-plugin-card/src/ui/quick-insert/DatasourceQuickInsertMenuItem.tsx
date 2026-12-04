@@ -16,7 +16,6 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import AssetsIcon from '@atlaskit/icon/core/assets';
 import PagesIcon from '@atlaskit/icon/core/pages';
 import WorkItemsIcon from '@atlaskit/icon/core/work-items';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { CardPlugin } from '../../cardPluginType';
 import { showDatasourceModal } from '../../pm-plugins/actions';
@@ -37,9 +36,7 @@ export const DatasourceQuickInsertMenuItem = ({
 	const isConfluenceSearch = type === 'confluence-search';
 	const description = formatMessage(
 		isJira
-			? fg('confluence-issue-terminology-refresh')
-				? messages.datasourceJiraIssueDescriptionIssueTermRefresh
-				: messages.datasourceJiraIssueDescription
+			? messages.datasourceJiraIssueDescriptionIssueTermRefresh
 			: isConfluenceSearch
 				? messages.datasourceConfluenceSearchDescription
 				: messages.datasourceAssetsObjectsDescription,
@@ -91,9 +88,7 @@ export const DatasourceQuickInsertMenuItem = ({
 			preview={preview}
 			title={formatMessage(
 				isJira
-					? fg('confluence-issue-terminology-refresh')
-						? messages.datasourceJiraIssueIssueTermRefresh
-						: messages.datasourceJiraIssue
+					? messages.datasourceJiraIssueIssueTermRefresh
 					: isConfluenceSearch
 						? messages.datasourceConfluenceList
 						: messages.datasourceAssetsObjectsGeneralAvailability,

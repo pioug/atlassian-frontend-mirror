@@ -26,7 +26,8 @@ const createTimePicker = (props: TimePickerBaseProps = {}) => (
 // eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('TimePicker', () => {
 	const getInput = () => screen.getByRole('combobox');
-	const queryMenu = () => screen.queryByTestId(`${testId}--popper--container`);
+	// The Select menu: in the legacy fixed layer, or in the top layer.
+	const queryMenu = () => screen.queryByTestId(`${testId}-select--listbox-container`);
 	/**
 	 * This is necessary for entering values in the mock time picker above. Why we
 	 * use this mock and not the real deal is beyond me at this point. I would
@@ -656,7 +657,7 @@ describe('TimePicker', () => {
 			await user.click(clearButton);
 
 			expect(onChangeSpy).toHaveBeenCalledWith('', expect.any(Object));
-			expect(screen.queryByTestId(`${testId}--popper--container`)).not.toBeInTheDocument();
+			expect(queryMenu()).not.toBeInTheDocument();
 		});
 
 		it('should clear the value and leave the menu open if the clear button is pressed while menu is open', async () => {
@@ -680,7 +681,7 @@ describe('TimePicker', () => {
 			await user.click(clearButton);
 
 			expect(onChangeSpy).toHaveBeenCalledWith('', expect.any(Object));
-			expect(screen.getByTestId(`${testId}--popper--container`)).toBeInTheDocument();
+			expect(queryMenu()).toBeInTheDocument();
 		});
 
 		it('should render the custom clear label', () => {

@@ -5,7 +5,6 @@ import type { Experience } from '@atlaskit/editor-common/experiences/Experience'
 import { logException } from '@atlaskit/editor-common/monitoring/error';
 import type { ViewMode } from '@atlaskit/editor-plugin-editor-viewmode/editorViewmodePluginType';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { getProductFromSourceAri } from '../clients/block-service/ari';
 import { SyncBlockError } from '../common/types';
@@ -147,7 +146,7 @@ export class SyncBlockStoreManager {
 			this.fetchReferencesExperience?.success();
 
 			const sourceInfoPromises = references.map(async (reference) => {
-				if (!reference.hasAccess && isExperimentEnabled('platform_editor_blocks_patch_11')) {
+				if (!reference.hasAccess) {
 					return this.fetchRestrictedReferenceInfo(reference.documentAri);
 				}
 

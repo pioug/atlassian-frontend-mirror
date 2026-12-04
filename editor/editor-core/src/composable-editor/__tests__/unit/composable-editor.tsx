@@ -1,13 +1,13 @@
 import React from 'react';
 
-import { render } from '@testing-library/react';
-
 import { EditorPresetBuilder } from '@atlaskit/editor-common/preset/builder';
 import { basePlugin } from '@atlaskit/editor-plugins/base';
 import { featureFlagsPlugin } from '@atlaskit/editor-plugins/feature-flags';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { resetAllExperiments } from '@atlassian/experiment-test-utils/reset-all-experiments';
+import { render } from '@atlassian/testing-library/render';
+import { screen } from '@atlassian/testing-library/screen';
 
 import createUniversalPreset from '../../../presets/universal';
 import { RenderTracking } from '../../../utils/performance/components/RenderTracking';
@@ -20,6 +20,32 @@ jest.mock('../../../utils/performance/components/RenderTracking', () => {
 describe('ComposableEditor', () => {
 	afterEach(jest.clearAllMocks);
 	describe('render with presets passed in', () => {
+		it.each([true, false])(
+			'checks the autofocus guard at editor readiness (guarded: %s)',
+			(guarded) => {
+				const preset = new EditorPresetBuilder().add(basePlugin);
+				const autoFocusGuard = (editor: HTMLElement) =>
+					editor.ownerDocument.activeElement?.tagName !== 'A';
+				render(
+					<>
+						<a href="#rule">View rule</a>
+						<ComposableEditor
+							appearance="chromeless"
+							preset={preset}
+							shouldFocus
+							autoFocusGuard={guarded ? autoFocusGuard : undefined}
+							onEditorReady={() => screen.getByRole('link', { name: 'View rule' }).focus()}
+						/>
+					</>,
+				);
+				if (guarded) {
+					expect(screen.getByRole('link', { name: 'View rule' })).toHaveFocus();
+				} else {
+					expect(document.activeElement).toHaveClass('ProseMirror');
+				}
+			},
+		);
+
 		it('should capture and report a11y violations', async () => {
 			const preset = createUniversalPreset({
 				appearance: 'full-page',

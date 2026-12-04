@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
 import type { CustomTriggerProps } from '@atlaskit/dropdown-menu/types';
 import type { ThemeAppearance } from '@atlaskit/lozenge/lozenge';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { useAnalyticsEvents } from '../../../../../../../common/analytics/generated/use-analytics-events';
 import extractLozengeActionItems from '../../../../../../../extractors/action/extract-lozenge-action-items';
@@ -83,11 +82,7 @@ const LozengeAction = ({
 
 						if (validItems?.length === 0) {
 							fireEvent('track.smartLinkQuickAction.failed', permissionLoadErrorAnalyticsPayload);
-							setErrorMessage(
-								fg('confluence-issue-terminology-refresh')
-									? LozengeActionErrorMessages.noDataIssueTermRefresh
-									: LozengeActionErrorMessages.noData,
-							);
+							setErrorMessage(LozengeActionErrorMessages.noData);
 							setIsLoaded(false);
 						}
 					} catch {

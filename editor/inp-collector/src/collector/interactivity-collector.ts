@@ -1,10 +1,12 @@
 import { getDocument } from '@atlaskit/browser-apis';
 
 import { SCHEMA_VERSION } from './bucket-boundaries';
+import { interactionEventKind } from './interaction-events';
 import { InteractionObserver } from './interaction-observer';
 import type { InteractionEntry } from './interaction-tracker';
 import { InteractivitySession } from './interactivity-session';
 import { LifecycleObserver } from './lifecycle-observer';
+import { PressObserver } from './press-observer';
 import { RegionEventObserver } from './region-event-observer';
 import { SnapshotScheduler } from './snapshot-scheduler';
 import type {
@@ -105,13 +107,14 @@ export class InteractivityCollector<
 
 	private readonly interactionObserver: InteractionObserver;
 	private readonly regionEventObservers = new Map<string, RegionEventObserver>();
+	private readonly pressObserver: PressObserver;
 	private readonly snapshotScheduler: SnapshotScheduler;
 	private readonly lifecycleObserver: LifecycleObserver;
 
 	/** There only while collecting. */
 	private session: InteractivitySession<Keys> | undefined;
-	/** The highest interaction a session saw, so the next one does not count it again. */
-	private startsAfterInteractionId = 0;
+	/** The last interaction the sessions so far collected, so the next one does not count it again. */
+	private lastCollectedInteractionId = 0;
 
 	/** Touches nothing of the page until `start`, so an owner can create it while rendering. */
 	constructor(options: InteractivityCollectorOptions<RegionName, Keys, EndReason>) {
@@ -131,6 +134,9 @@ export class InteractivityCollector<
 		for (const region of this.regions) {
 			this.regionEventObservers.set(region, new RegionEventObserver());
 		}
+		this.pressObserver = new PressObserver((event, pressStartedAt) =>
+			this.recordPressEnd(event, pressStartedAt),
+		);
 		this.snapshotScheduler = new SnapshotScheduler(() => this.onTimer());
 		this.lifecycleObserver = new LifecycleObserver({
 			onHidden: () => this.onHidden(),
@@ -156,6 +162,7 @@ export class InteractivityCollector<
 
 		this.session = this.createSession();
 		this.interactionObserver.start();
+		this.pressObserver.start();
 		for (const [region, regionEventObserver] of this.regionEventObservers) {
 			regionEventObserver.start((event) => this.recordRegionEvent(region, event));
 		}
@@ -174,6 +181,7 @@ export class InteractivityCollector<
 
 		this.endSession(endReason, { immediate: true });
 		this.interactionObserver.stop();
+		this.pressObserver.stop();
 		for (const regionEventObserver of this.regionEventObservers.values()) {
 			regionEventObserver.stop();
 		}
@@ -270,7 +278,7 @@ export class InteractivityCollector<
 			hidden: getDocument()?.visibilityState === 'hidden',
 			regions: this.regions,
 			sessionKeys: { ...this.sessionKeys },
-			startsAfterInteractionId: this.startsAfterInteractionId,
+			lastOutsideInteractionId: this.lastCollectedInteractionId,
 		});
 	}
 
@@ -278,7 +286,8 @@ export class InteractivityCollector<
 	private endSession(endReason: EndReason, { immediate }: SnapshotSendHints): void {
 		this.takeSnapshot(endReason, { immediate });
 		if (this.session) {
-			this.startsAfterInteractionId = this.session.tracker.lastInteractionId;
+			this.lastCollectedInteractionId =
+				this.session.boundary.lastInsideInteractionId ?? this.lastCollectedInteractionId;
 		}
 		this.session = undefined;
 	}
@@ -322,6 +331,18 @@ export class InteractivityCollector<
 		}
 	}
 
+	private recordPressEnd(event: Event, pressStartedAt: number | undefined): void {
+		const session = this.session;
+		if (!session || session.boundary.locatePressEnd(event, pressStartedAt) === 'inside') {
+			return;
+		}
+
+		// The page counts a pointer press when it ends, so it counted this one during the session.
+		if (interactionEventKind(event.type)?.counts) {
+			session.outsideInteractionCount += 1;
+		}
+	}
+
 	/**
 	 * Counts an interaction with a region, including the ones Event Timing never reports because
 	 * they were faster than its threshold — which is why a count alone moves the session on.
@@ -329,7 +350,7 @@ export class InteractivityCollector<
 	private recordRegionEvent(region: string, event: Event): void {
 		// An event a script dispatched is no interaction: the browser counts none of them either.
 		const session = this.session;
-		if (!session || !event.isTrusted) {
+		if (!session || !event.isTrusted || session.boundary.locateEvent(event) === 'outside') {
 			return;
 		}
 
@@ -352,6 +373,10 @@ export class InteractivityCollector<
 		}
 
 		for (const entry of entries) {
+			if (session.boundary.locateEntry(entry) === 'outside') {
+				continue;
+			}
+
 			const update = session.tracker.merge(entry);
 			if (!update) {
 				continue;
@@ -409,7 +434,9 @@ export class InteractivityCollector<
 		const hiddenMs =
 			session.hiddenMs + (session.hiddenSince === undefined ? 0 : now - session.hiddenSince);
 		const pageTotalCount =
-			InteractionObserver.readPageInteractionCount() - session.interactionCountAtStart;
+			InteractionObserver.readPageInteractionCount() -
+			session.interactionCountAtStart -
+			session.outsideInteractionCount;
 
 		const regions: Record<string, RegionSnapshot> = {};
 		for (const [region, regionGroups] of session.regionGroups) {

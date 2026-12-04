@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
@@ -137,45 +137,9 @@ export const TeamLinkCard = ({
 		containerTypeProperties,
 	});
 
-	const [hovered, setHovered] = useState(false);
-	const [focused, setFocused] = useState(false);
-	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-	const [showKeyboardFocus, setShowKeyboardFocus] = useState(false);
 	const { formatMessage } = useIntl();
 	const { fireEvent } = useAnalyticsEvents();
 	const isOpenWebLinkInNewTabEnabled = containerType === 'WebLink';
-
-	const handleMouseEnter = () => {
-		if (isReadOnly) {
-			return;
-		}
-		setHovered(true);
-	};
-
-	const handleFocus = () => {
-		if (isReadOnly) {
-			return;
-		}
-		setFocused(true);
-	};
-
-	const handleBlur = () => {
-		setFocused(false);
-	};
-
-	const handleMouseLeave = () => {
-		setHovered(false);
-	};
-
-	const handleIconClick = () => {
-		setShowKeyboardFocus(false);
-	};
-
-	const handleKeyDown = (e: React.KeyboardEvent) => {
-		if (e.key === 'Enter' || e.key === ' ' || e.key === 'Tab' || e.key === 'Escape') {
-			setShowKeyboardFocus(true);
-		}
-	};
 
 	const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
 		e.stopPropagation();
@@ -194,15 +158,7 @@ export const TeamLinkCard = ({
 	};
 
 	return (
-		<Box
-			xcss={styles.container}
-			onMouseEnter={handleMouseEnter}
-			onMouseLeave={handleMouseLeave}
-			onFocus={handleFocus}
-			onBlur={handleBlur}
-			onKeyDown={handleKeyDown}
-			testId="team-link-card-inner"
-		>
+		<Box xcss={styles.container} testId="team-link-card-inner">
 			<Inline space="space.150" xcss={styles.card}>
 				<ContainerIcon
 					containerType={containerType}
@@ -251,19 +207,8 @@ export const TeamLinkCard = ({
 						containerType={containerType}
 						title={title}
 						containerId={containerId}
-						hovered={hovered}
-						focused={focused}
-						isDropdownOpen={isDropdownOpen}
-						showKeyboardFocus={showKeyboardFocus}
-						onDisconnectButtonClick={() => {
-							handleIconClick();
-							onDisconnectButtonClick();
-						}}
-						onEditLinkClick={() => {
-							handleIconClick();
-							onEditLinkClick?.();
-						}}
-						onDropdownOpenChange={setIsDropdownOpen}
+						onDisconnectButtonClick={onDisconnectButtonClick}
+						onEditLinkClick={onEditLinkClick}
 					/>
 				)}
 			</Inline>

@@ -243,7 +243,7 @@ cases(
 
 cases(
 	'menuIsOpen prop',
-	({ props = BASIC_PROPS }) => {
+	async ({ props = BASIC_PROPS }) => {
 		let { rerender } = render(<Select {...props} />);
 		expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument();
 
@@ -251,7 +251,10 @@ cases(
 		expect(screen.getByTestId(`${testId}-select--listbox-container`)).toBeInTheDocument();
 
 		rerender(<Select {...props} />);
-		expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument();
+		// On the top layer the closing menu stays mounted until its exit settles.
+		await waitFor(() =>
+			expect(screen.queryByTestId(`${testId}-select--listbox-container`)).not.toBeInTheDocument(),
+		);
 	},
 	{
 		'single select > should show menu if menuIsOpen is true and hide menu if menuIsOpen prop is false':

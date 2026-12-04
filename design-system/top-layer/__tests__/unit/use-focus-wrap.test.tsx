@@ -1,5 +1,7 @@
 import React, { useRef } from 'react';
 
+import { bind } from 'bind-event-listener';
+
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -112,5 +114,46 @@ describe('useFocusWrap', () => {
 
 		// Listener IS bound during exiting, so the Tab keydown is intercepted.
 		expect(event.defaultPrevented).toBe(true);
+	});
+
+	it('does not move focus for a Tab that an earlier listener cancelled', () => {
+		render(
+			<FocusWrapHarness>
+				<button type="button" data-testid="inner-a">
+					A
+				</button>
+				<button type="button" data-testid="inner-b">
+					B
+				</button>
+			</FocusWrapHarness>,
+		);
+		const innerA = screen.getByTestId('inner-a');
+		const innerB = screen.getByTestId('inner-b');
+		innerA.focus();
+
+		// A focus trap inside the container: it cancels the Tab and moves focus itself, as
+		// `focus-trap` does from a `document` capture listener.
+		const unbind = bind(document, {
+			type: 'keydown',
+			listener(event: KeyboardEvent) {
+				if (event.key !== 'Tab') {
+					return;
+				}
+				event.preventDefault();
+				innerB.focus();
+			},
+			options: { capture: true },
+		});
+
+		try {
+			innerA.dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
+			);
+		} finally {
+			unbind();
+		}
+
+		// Without the `defaultPrevented` check, the wrap moves focus on from B and wraps to A.
+		expect(innerB).toHaveFocus();
 	});
 });

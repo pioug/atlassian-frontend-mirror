@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/inp-collector",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Collects the latencies of interactions with a page and with named regions of it",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",

@@ -1,0 +1,272 @@
+[
+	{
+		"query": "need a new semantic surface token for the raised elevation, where do I put the source so codegen picks it up",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#workflow"
+	},
+	{
+		"query": "adding a border radius token for large cards, it has to appear in the generated outputs and figma export",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#when-to-use"
+	},
+	{
+		"query": "rename the old body text color token to the new name in the token schema",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#when-to-use"
+	},
+	{
+		"query": "deprecate the overlay blanket color token and update its theme mappings",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#when-to-use"
+	},
+	{
+		"query": "new neutral background token needs default hovered and pressed states, the TS union types are erroring with TS2353",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "yarn build tokens fails with token 'space.075' does not exist only in CI, what do I rerun",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#workflow"
+	},
+	{
+		"query": "I rebased my token branch onto master and the prebuilt files changed, do I just keep going",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "added spacing scale tokens, they need to show in the forge partials and the figma token outputs",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#when-to-use"
+	},
+	{
+		"query": "help-center ssr snapshot with the whole token set broke after I added two tokens, regenerate it",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#workflow"
+	},
+	{
+		"query": "check-clean-git is green locally but I still want proof the prebuilt tokens are fresh before the PR",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "add a brand palette base token and the docs examples for it so it is visible to designers",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "dark mode theme mapping for the new surface tokens, which source files do I edit",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#workflow"
+	},
+	{
+		"query": "I ran codegen-tokens and my new token is still missing from the package, what is the full command I should run",
+		"should_trigger": true,
+		"intent": "use",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "rerun the token codegen but only read the generated src/artifacts listing and tell me which token names it contains, change nothing",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#non-negotiables",
+		"note": "operation: lists existing generated token names and writes nothing; the skill's rules govern writes"
+	},
+	{
+		"query": "add a new chevron glyph to the icon package svg set and export it",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "artifact: adds an icon glyph, a neighbouring asset the skill does not own, not a token schema change"
+	},
+	{
+		"query": "use the existing color.text.subtle token for the helper text in this product settings panel",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "owner: consuming an existing token in product UI belongs to atlassian-design-system"
+	},
+	{
+		"query": "should we create a new reusable token for the sidebar hover color or just reuse an existing one, write the proposal",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "owner: deciding whether a token should exist is add-frontend-offering's job, before implementation"
+	},
+	{
+		"query": "the token PR was merged and released last week, just update the changelog wording for it",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#when-to-use",
+		"note": "stage: the token change is already merged and released, so no token work remains"
+	},
+	{
+		"query": "eslint reports a no-literal-string error in the Confluence sidebar component, fix the lint",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "scope: general frontend lint failure unrelated to tokens, handed to the relevant pipeline skill"
+	},
+	{
+		"query": "add a Storybook story for the Button in the button package with the primary variant",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "artifact: a Storybook story for a component is non-token ADS component work"
+	},
+	{
+		"query": "the Jira frontend build fails on an unrelated CSS module import, find the cause",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "owner: a bundler failure in an unrelated product build, not a token build failure"
+	},
+	{
+		"query": "count how many files in the tokens package still reference the legacy prefix, report the number only",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#non-negotiables",
+		"note": "operation: counts matches in the token package and reports, performs no token change or regeneration"
+	},
+	{
+		"query": "the token PR already has generated artifacts committed and two approvals, just click merge",
+		"should_trigger": false,
+		"intent": "use",
+		"source": "SKILL.md#workflow",
+		"note": "stage: approved and already generated, nothing left for the pre-merge gate to decide"
+	},
+	{
+		"query": "review this PR that adds a new surface token to tokens/src and check the widened TS types in types.tsx",
+		"should_trigger": true,
+		"intent": "review",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "PR adds prebuilt token-names changes but the src/artifacts diff is empty, is that right",
+		"should_trigger": true,
+		"intent": "review",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "PR regenerates signed codegen outputs and also sweeps in an old dist/cjs theme file that the change never touched",
+		"should_trigger": true,
+		"intent": "review",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "PR adds new public tokens to the generated docs metadata but leaves tokens/examples untouched",
+		"should_trigger": true,
+		"intent": "review",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "PR bumps one of the full-token snapshots in another workspace but misses the second one that embeds the same token set",
+		"should_trigger": true,
+		"intent": "review",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "token PR touches the tokens package source but has no changeset file added",
+		"should_trigger": true,
+		"intent": "review",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "PR only reformats the generated tokens output after a formatter upgrade, same files, same values",
+		"should_trigger": false,
+		"intent": "review",
+		"source": "SKILL.md#non-negotiables",
+		"note": "operation: a formatting-only diff to generated files with no token decision for this skill to judge"
+	},
+	{
+		"query": "PR changes the card padding to use an existing space token in the Jira board component",
+		"should_trigger": false,
+		"intent": "review",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "owner: consuming an existing token in product UI, reviewed under atlassian-design-system rules"
+	},
+	{
+		"query": "PR adds a new icon svg to the icon package and updates its index exports",
+		"should_trigger": false,
+		"intent": "review",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "artifact: an icon asset change in the same review queue, not a design token change"
+	},
+	{
+		"query": "approved token PR with every check green and the build already passing, merge it now",
+		"should_trigger": false,
+		"intent": "review",
+		"source": "SKILL.md#workflow",
+		"note": "stage: already approved with nothing left to judge in the diff"
+	},
+	{
+		"query": "why does a stale prebuilt token-names.js break CI when check-clean-git reports the tree clean?",
+		"should_trigger": true,
+		"intent": "understand",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "why do I need the full yarn build tokens and not just codegen-tokens, what does the second step refresh?",
+		"should_trigger": true,
+		"intent": "understand",
+		"source": "SKILL.md#workflow"
+	},
+	{
+		"query": "explain why nested default hovered and pressed token types have to be widened by hand in the schema",
+		"should_trigger": true,
+		"intent": "understand",
+		"source": "SKILL.md#workflow"
+	},
+	{
+		"query": "why does the prebuilt copy step drag stale dist/cjs leftovers into a token PR?",
+		"should_trigger": true,
+		"intent": "understand",
+		"source": "SKILL.md#non-negotiables"
+	},
+	{
+		"query": "what does the Babel plugin token() allow-list depend on, and where does that list come from?",
+		"should_trigger": true,
+		"intent": "understand",
+		"source": "SKILL.md#workflow"
+	},
+	{
+		"query": "explain how the button component picks its colors from the token CSS custom properties",
+		"should_trigger": false,
+		"intent": "understand",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "scope: explains product consumption of tokens, which the body leaves to atlassian-design-system"
+	},
+	{
+		"query": "what does the icons package dist/cjs folder contain and why is it committed",
+		"should_trigger": false,
+		"intent": "understand",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "artifact: describes a neighbouring icon package's build output, not token artifacts"
+	},
+	{
+		"query": "why do we use a useStyles hook instead of inline styles in the navigation component",
+		"should_trigger": false,
+		"intent": "understand",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "owner: a React styling architecture question owned by ui-styling-standard, not token codegen"
+	},
+	{
+		"query": "explain what a semantic color token is in general terms for a designer who has never seen the system",
+		"should_trigger": false,
+		"intent": "understand",
+		"source": "SKILL.md#when-not-to-use",
+		"note": "scope: a conceptual explanation that is right without the skill, with no token files or build involved"
+	}
+]

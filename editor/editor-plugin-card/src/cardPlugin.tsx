@@ -350,16 +350,8 @@ export const cardPlugin: CardPlugin = ({ config: options = {} as CardPluginOptio
 							quickInsertArray.push({
 								id: 'datasource',
 								registeredKey: JIRA_WORK_ITEMS_MENU_ITEM.key,
-								title: formatMessage(
-									fg('confluence-issue-terminology-refresh')
-										? messages.datasourceJiraIssueIssueTermRefresh
-										: messages.datasourceJiraIssue,
-								),
-								description: formatMessage(
-									fg('confluence-issue-terminology-refresh')
-										? messages.datasourceJiraIssueDescriptionIssueTermRefresh
-										: messages.datasourceJiraIssueDescription,
-								),
+								title: formatMessage(messages.datasourceJiraIssueIssueTermRefresh),
+								description: formatMessage(messages.datasourceJiraIssueDescriptionIssueTermRefresh),
 								isDisabledOffline: true,
 								categories: ['external-content', 'development'],
 								keywords: ['jira'],

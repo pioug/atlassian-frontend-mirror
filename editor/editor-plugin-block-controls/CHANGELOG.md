@@ -1,5 +1,37 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 38.0.2
+
+### Patch Changes
+
+- [`4c014360fcb04`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c014360fcb04) -
+  Clean up the reduced editor and renderer gutter changes of
+  `platform_editor_preview_panel_responsiveness` as enabled. Containers up to 600px wide now always
+  use the 24px gutter, and widths that depend on the gutter always match it.
+- Updated dependencies
+
+## 38.0.1
+
+### Patch Changes
+
+- [`7984d69b1f0fa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7984d69b1f0fa) -
+  Behind `platform_editor_block_controls_layout_schema_check`: hide the inline (left/right) drop
+  targets that create layouts when the editor schema has no `layoutSection` or `layoutColumn` nodes,
+  such as Jira.
+- Updated dependencies
+
+## 38.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.4
 
 ### Patch Changes

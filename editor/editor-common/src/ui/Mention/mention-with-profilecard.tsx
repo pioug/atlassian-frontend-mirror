@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 
 import Loadable from 'react-loadable';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
-import { lazy, LazySuspense } from 'react-loosely-lazy';
 
 import type { UserType as MentionUserType } from '@atlaskit/adf-schema/mention';
+import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
 import ResourcedMention from '@atlaskit/mention/resourced-mention';
 import type { MentionProvider } from '@atlaskit/mention/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
@@ -12,7 +11,11 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { Anchor } from '@atlaskit/primitives/anchor';
 import { navigateToTeamsApp } from '@atlaskit/teams-app-config/utils/teams-app-navigation/navigate-to-teams-app';
 
+import { editorAnalyticsChannel } from '../../analytics/editorAnalyticsChannel';
+import type { DispatchAnalyticsEvent } from '../../analytics/types/dispatch-analytics-event';
+import { ACTION_SUBJECT } from '../../analytics/types/enums';
 import type { ProfilecardProvider } from '../../provider-factory/profile-card-provider';
+import { ErrorBoundary } from '../ErrorBoundary';
 import type { MentionEventHandler } from '../EventHandlers';
 
 // Lazy-loaded so the agent profile card chunk (and its `@atlaskit/rovo-agent-components`
@@ -24,32 +27,47 @@ const loadAgentProfileCardTrigger = () =>
 		'@atlaskit/profilecard/agent-profile-card-trigger'
 	).then((mod) => mod.AgentProfileCardTrigger);
 
-const AgentProfileCardTriggerLazy = lazy(() =>
+const loadAgentProfileCardTriggerModule = () =>
 	import(
 		/* webpackChunkName: "@atlaskit-internal_profilecard/agent-profile-card-trigger" */
 		'@atlaskit/profilecard/agent-profile-card-trigger'
-	).then((mod) => mod.AgentProfileCardTrigger),
-);
-AgentProfileCardTriggerLazy.displayName = 'lazy(AgentProfileCardTrigger)';
+	).then((module) => ({ default: module.AgentProfileCardTrigger }));
+const AgentProfileCardTriggerLazy = React.lazy(loadAgentProfileCardTriggerModule);
+
 const AgentProfileCardTriggerLoadable = Loadable({
 	loader: loadAgentProfileCardTrigger,
 	loading: () => null,
 });
 
-const AgentProfileCardTrigger: React.ComponentType<
-	React.ComponentProps<
-		(typeof import('@atlaskit/profilecard/agent-profile-card-trigger'))['AgentProfileCardTrigger']
-	>
-> = (props) =>
-	isExperimentEnabled('platform_editor_loosely_lazy_migration') ? (
-		<LazySuspense fallback={null}>
-			{/* eslint-disable-next-line react/jsx-props-no-spreading */}
-			<AgentProfileCardTriggerLazy {...props} />
-		</LazySuspense>
+type AgentProfileCardTriggerProps = React.ComponentPropsWithRef<
+	(typeof import('@atlaskit/profilecard/agent-profile-card-trigger'))['AgentProfileCardTrigger']
+>;
+
+const AgentProfileCardTrigger: React.ComponentType<AgentProfileCardTriggerProps> = (props) => {
+	const { createAnalyticsEvent } = useAnalyticsEvents();
+	const fireAnalyticsEvent = useCallback<DispatchAnalyticsEvent>(
+		(event) => {
+			createAnalyticsEvent(event).fire(editorAnalyticsChannel);
+		},
+		[createAnalyticsEvent],
+	);
+
+	return isExperimentEnabled('platform_editor_loosely_lazy_migration') ? (
+		<ErrorBoundary
+			component={ACTION_SUBJECT.EDITOR}
+			dispatchAnalyticsEvent={fireAnalyticsEvent}
+			fallbackComponent={null}
+		>
+			<React.Suspense fallback={null}>
+				{/* eslint-disable-next-line react/jsx-props-no-spreading */}
+				<AgentProfileCardTriggerLazy {...props} />
+			</React.Suspense>
+		</ErrorBoundary>
 	) : (
 		// eslint-disable-next-line react/jsx-props-no-spreading
 		<AgentProfileCardTriggerLoadable {...props} />
 	);
+};
 
 // Ignored via go/ees005
 // eslint-disable-next-line require-unicode-regexp

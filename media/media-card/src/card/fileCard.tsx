@@ -46,6 +46,7 @@ import type { ProcessingFailedState, FileState } from '@atlaskit/media-state/fil
 import { AbuseModal } from '@atlaskit/media-ui/abuseModal';
 import MediaViewer from '@atlaskit/media-viewer/media-viewer-loader';
 import { preloadMediaViewer } from '@atlaskit/media-viewer/preload';
+import { shouldUseInsetViewer } from '@atlaskit/media-viewer/should-use-inset-viewer';
 import type { MediaViewerExtensions } from '@atlaskit/media-viewer/types';
 import type { ViewerOptionsProps } from '@atlaskit/media-viewer/viewer-options';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
@@ -1234,9 +1235,7 @@ export const FileCard = ({
 						cardPreview={preview}
 						videoControlsWrapperRef={videoControlsWrapperRef}
 						// The same check the Media Viewer makes to present itself as inset
-						useInsetFullscreen={
-							fg('cc_comments_inset_media_viewer') && !!mediaViewerExtensions?.useInsetViewer
-						}
+						useInsetFullscreen={shouldUseInsetViewer(mediaViewerExtensions)}
 					/>
 				</Suspense>
 			) : (

@@ -1,5 +1,30 @@
 # @atlaskit/editor-plugin-synced-block
 
+## 35.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.0
+
+### Patch Changes
+
+- [`a28eb8a93526f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a28eb8a93526f) -
+  Clean up the fully rolled out platform_editor_blocks_patch_11 experiment.
+
+  Remove the unused `syncBlockMessages.syncedLocationDropdownRequestAccess` descriptor. Consumers of
+  the old label should use `syncedLocationDropdownRestrictedContent` for inaccessible synced
+  locations.
+
+- Updated dependencies
+
+## 34.0.6
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 34.0.5
 
 ### Patch Changes

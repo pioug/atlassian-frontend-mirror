@@ -1,5 +1,29 @@
 # @atlaskit/editor-statsig-tmp
 
+## 295.0.0
+
+### Major Changes
+
+- [`ab6745c7e1584`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ab6745c7e1584) -
+  Clean up the `cfe_cwr_outcome_picker_respect_site_settings` experiment. The outcome type picker
+  now always honours host-supplied `enabledOutcomeTypes`.
+
+## 294.0.0
+
+### Major Changes
+
+- [`dbce12485303d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dbce12485303d) -
+  Migrate `platform_editor_fix_sticky_header_row` to the Platform experiment API. Both experiment
+  variants retain their existing sticky-header behaviour.
+
+## 293.0.0
+
+### Major Changes
+
+- [`a955ce7789419`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a955ce7789419) -
+  Clean up the `platform_a11y_fixes_emoji_title_shortname` experiment, retaining the shipped
+  `isEnabled: true` behaviour and removing the experiment from the editor experiments config.
+
 ## 292.0.0
 
 ### Major Changes

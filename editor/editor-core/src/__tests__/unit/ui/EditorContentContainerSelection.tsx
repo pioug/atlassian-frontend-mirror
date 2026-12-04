@@ -1,9 +1,6 @@
 import React from 'react';
 
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -49,22 +46,9 @@ describe('selected-node highlight inheritance', () => {
 		jest.clearAllMocks();
 	});
 
-	it('keeps descendant selection rules in the experiment control', () => {
-		mockExpDisabled('platform_editor_improve_inp');
-		mockGetBrowserInfo.mockReturnValue({ chrome_version: 134 });
-		renderContainer();
-		expect(wasExperimentExposed('platform_editor_improve_inp')).toBe(true);
-
-		expect(getActiveSelectedNodeSelectors()).toEqual(
-			expect.arrayContaining([expect.stringMatching(/\s+(?:\*)?::selection/u)]),
-		);
-	});
-
 	it('keeps the parent highlight and omits descendant rules in Chromium 134+', async () => {
-		mockExpEnabled('platform_editor_improve_inp');
 		mockGetBrowserInfo.mockReturnValue({ chrome_version: 134 });
 		renderContainer();
-		expect(wasExperimentExposed('platform_editor_improve_inp')).toBe(true);
 
 		const selectors = getActiveSelectedNodeSelectors();
 		expect(selectors.length).toBeGreaterThanOrEqual(2);
@@ -77,8 +61,7 @@ describe('selected-node highlight inheritance', () => {
 		['Firefox', { gecko: true, chrome_version: Number.NaN }],
 		['Safari', { safari: true, chrome_version: Number.NaN }],
 		['unknown browser / SSR', { chrome_version: 0 }],
-	])('keeps descendant rules for %s even in the experiment treatment', (_name, browser) => {
-		mockExpEnabled('platform_editor_improve_inp');
+	])('keeps descendant rules for %s', (_name, browser) => {
 		mockGetBrowserInfo.mockReturnValue(browser);
 		renderContainer();
 

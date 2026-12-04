@@ -957,6 +957,7 @@ of the native behavior (A → B → C → body → A).
 **Implementation:**
 
 - Binds a `keydown` listener in capture phase on the popover element
+- Skips a Tab that an earlier listener cancelled (`event.defaultPrevented`), as the browser does
 - On `Tab`: `event.preventDefault()`, calls `getNextFocusable({ container, direction: 'forwards' })`
 - On `Shift+Tab`: `event.preventDefault()`, calls
   `getNextFocusable({ container, direction: 'backwards' })`

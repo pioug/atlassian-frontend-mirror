@@ -20,6 +20,8 @@ import type {
 import { getNodeRenderer } from '@atlaskit/editor-common/extensions/extension-handlers';
 import type { Parameters } from '@atlaskit/editor-common/extensions/extension-parameters';
 import type { ExtensionProvider } from '@atlaskit/editor-common/extensions/extension-provider';
+import { getResolvedNodeRenderer } from '@atlaskit/editor-common/extensions/get-resolved-node-renderer';
+import { getExtensionKeyAndNodeKey } from '@atlaskit/editor-common/extensions/manifest-helpers';
 import type ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import { WithProviders } from '@atlaskit/editor-common/provider-factory/with-providers';
 import { getExtensionRenderer } from '@atlaskit/editor-common/utils/extension-handler';
@@ -89,7 +91,22 @@ const plainTextMacroStyle = css({
 	},
 });
 
-/** Renders extension (macro) nodes inside the ADF renderer. */
+/**
+ * Renders extension (macro) nodes inside the ADF renderer.
+ *
+ * A node is resolved in this order, and the first step that produces a result wins:
+ *
+ * 1. `extensionHandlers[extensionType]`: a product handler, synchronous.
+ * 2. The resolved extension provider (`ProviderFactory.setResolvedProvider`), asked for the
+ *    node's manifest with `getPreloadedExtension`: synchronous, opt-in, and controlled by the
+ *    product through what that provider returns.
+ * 3. The extension provider Promise (`ProviderFactory.setProvider`): asynchronous, so the node
+ *    renders after the Promise settles and never during a server render.
+ *
+ * Steps 2 and 3 are the two supported flows for manifest-based extensions. They have to render the
+ * same thing for the same node; `extension-renderer-resolver.spec.tsx` pins that. A change to one
+ * of them has to account for the other.
+ */
 export default function ExtensionRenderer(props: Props): jsx.JSX.Element {
 	const {
 		extensionHandlers,
@@ -108,6 +125,18 @@ export default function ExtensionRenderer(props: Props): jsx.JSX.Element {
 
 	const isMounted = React.useRef(true);
 	const localGetNodeRenderer = React.useMemo(() => memoizeOne(getNodeRenderer), []);
+	// Memoized on the manifest object, so the component type stays the same across re-renders for
+	// as long as the resolver returns the same manifest. A new component type would remount the
+	// extension.
+	const localGetResolvedNodeRenderer = React.useMemo(() => memoizeOne(getResolvedNodeRenderer), []);
+	// Read during render, not subscribed to: unlike the Promise provider it has to be usable in the
+	// first pass, including on the server, where no state update ever arrives. `undefined` unless a
+	// product registered one, which is what keeps this flow opt-in.
+	//
+	// The method itself is called optionally: the factory is the consumer's, so it can be an
+	// instance from a copy of editor-common that predates resolved providers. A consumer that
+	// never opted in must not fail here.
+	const resolvedExtensionProvider = props.providers?.getResolvedProvider?.('extensionProvider');
 	/**
 	 * null -> provider promise not yet settled (pending)
 	 * undefined -> provider promise rejected (settled, no provider available)
@@ -166,6 +195,72 @@ export default function ExtensionRenderer(props: Props): jsx.JSX.Element {
 					result = render(node, rendererContext.adDoc);
 				}
 
+				// Synchronous, product-controlled resolution.
+				//
+				// Intent: let a product that already has its extension manifests render an extension
+				// in the first pass, so the server HTML contains it and the client hydrates the same
+				// tree instead of swapping a handler for the provider after the manifest loads.
+				//
+				// Control: there is deliberately no platform feature gate here. This branch runs only
+				// when a product registered a resolved provider AND that provider's
+				// `getPreloadedExtension` returns a manifest for this extension. The product decides
+				// both, behind its own experiment (the first adopter is Confluence's unified extension
+				// rendering, rolled out in phases `confluence_unified_ext_phase_N`). When the provider
+				// is absent, returns nothing or throws, the code below runs exactly as it did before
+				// this branch existed.
+				//
+				// What a registered provider has to keep to:
+				// - Return the same manifest object for the same type and key on every call. The
+				//   component type is keyed on it, and a new object remounts the extension.
+				// - Give the same answer during the server render and the hydrating client render, or
+				//   hydration fails for the surrounding content.
+				// - The module node has to implement `renderSync` (`PreloadableExtensionModuleNode`).
+				//   Without it the node takes the asynchronous path below.
+				//
+				// Upcoming work (tracked in CCP-10411):
+				// - Inline extensions are not offered to the provider yet. `InlineNodeRendererWrapper`
+				//   is a `div` inside the inline node's `span` inside a paragraph; an HTML parser
+				//   closes the paragraph at the `div`, so server HTML for an inline node on this path
+				//   would not hydrate. They join once this path has an inline wrapper that survives
+				//   parsing, and this condition is then removed.
+				// - A provider may answer with a manifest whose node renders a pending or not-found
+				//   state of its own. That is the product's concern and needs nothing here.
+				if (!result && node.type !== 'inlineExtension') {
+					try {
+						// The same arguments `getExtension` gets on the asynchronous path: the key
+						// without its module node part, which `getResolvedNodeRenderer` reads itself.
+						const [resolvedExtensionKey] = getExtensionKeyAndNodeKey(extensionKey, extensionType);
+						const resolvedManifest = resolvedExtensionProvider?.getPreloadedExtension?.(
+							extensionType,
+							resolvedExtensionKey,
+						);
+						// `undefined` when the manifest's node cannot render synchronously: fall through
+						// to the asynchronous provider below.
+						const ResolvedNodeRenderer =
+							resolvedManifest &&
+							localGetResolvedNodeRenderer(
+								resolvedManifest,
+								extensionType,
+								extensionKey,
+								ACTION_SUBJECT.RENDERER,
+							);
+
+						if (ResolvedNodeRenderer) {
+							result =
+								node.type === 'multiBodiedExtension' ? (
+									<ResolvedNodeRenderer node={node} actions={actions} />
+								) : (
+									<ResolvedNodeRenderer node={node} />
+								);
+						}
+					} catch {
+						// `getPreloadedExtension` is product code and `renderSync` belongs to the manifest it
+						// returned; both run while this node renders. A failure in either must cost the
+						// node its first-pass render only. Caught here, not by the outer `catch`, which
+						// would skip the asynchronous provider below too, and on every later render.
+					}
+				}
+
 				if (!result && extensionProvider) {
 					const NodeRenderer = localGetNodeRenderer(
 						extensionProvider,
@@ -200,10 +295,12 @@ export default function ExtensionRenderer(props: Props): jsx.JSX.Element {
 			extensionKey,
 			extensionType,
 			localGetNodeRenderer,
+			localGetResolvedNodeRenderer,
 			localId,
 			marks,
 			parameters,
 			rendererContext?.adDoc,
+			resolvedExtensionProvider,
 			text,
 			type,
 		],

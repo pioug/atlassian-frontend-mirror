@@ -29,8 +29,8 @@ import { ArchiveSideBar } from './styleWrappers';
 const styles = cssMap({
 	heading: {
 		paddingBottom: token('space.150'),
-		paddingLeft: token('space.200'),
-		paddingRight: token('space.200'),
+		paddingLeft: token('space.300'),
+		paddingRight: token('space.300'),
 	},
 });
 

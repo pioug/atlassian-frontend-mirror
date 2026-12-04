@@ -12,7 +12,6 @@ import { AgentAvatar } from '@atlaskit/rovo-agent-components/ui/AgentAvatar';
 export default function (): React.JSX.Element {
 	return (
 		<IntlProvider locale="en">
-			{/* eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage -- the rule does not yet recognise @atlaskit/primitives subpath entry points */}
 			<Box padding="space.300" backgroundColor="color.background.accent.gray.subtlest.pressed">
 				<Grid templateColumns="1fr 1fr" gap="space.200">
 					{Array.from({ length: TOTAL_AVATAR_COMBINATIONS }, (_, i) => {

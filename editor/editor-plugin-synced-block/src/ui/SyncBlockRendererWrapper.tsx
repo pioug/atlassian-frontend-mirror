@@ -10,7 +10,6 @@ import type { SyncBlockSourceInfo } from '@atlaskit/editor-synced-block-provider
 import type { SyncBlockStoreManager } from '@atlaskit/editor-synced-block-provider/syncBlockStoreManager';
 import { useFetchSyncBlockData } from '@atlaskit/editor-synced-block-provider/useFetchSyncBlockData';
 import { useFetchSyncBlockTitle } from '@atlaskit/editor-synced-block-provider/useFetchSyncBlockTitle';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { SyncedBlockPlugin, SyncedBlockRendererProps } from '../syncedBlockPluginType';
 import { getUnpublishedSourceType } from './getUnpublishedSourceType';
@@ -84,10 +83,9 @@ const SyncBlockRendererWrapperComponent = ({
 	// ourselves. A native listener (rather than an onClick on the div) is used
 	// so we delegate link clicks without making the container itself interactive.
 	const rendererRef = useRef<HTMLDivElement>(null);
-	const preventReferenceEditing = isExperimentEnabled('platform_editor_blocks_patch_11');
 	useEffect(() => {
 		const container = rendererRef.current;
-		if (!preventReferenceEditing || !container) {
+		if (!container) {
 			return;
 		}
 		return bind(container, {
@@ -95,7 +93,7 @@ const SyncBlockRendererWrapperComponent = ({
 			type: 'beforeinput',
 			listener: (event) => event.preventDefault(),
 		});
-	}, [preventReferenceEditing]);
+	}, []);
 
 	useEffect(() => {
 		const containerEl = rendererRef.current;

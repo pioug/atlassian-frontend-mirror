@@ -39,6 +39,7 @@ import {
 	CardTitleSchema,
 	CheckBoxSchema,
 	CodeDiffSchema,
+	CollapsibleSchema,
 	ColumnSchema,
 	FieldSchema,
 	FormFooterSchema,
@@ -47,6 +48,7 @@ import {
 	FormSectionSchema,
 	MultipleChoiceSchema,
 	RowSchema,
+	SystemMessageSchema,
 	TextFieldSchema,
 	TextSchema,
 } from './schemas';
@@ -66,6 +68,10 @@ const apiOf = <S extends ZodTypeAny>(name: A2UIv09ComponentName, schema: S): Com
 // ── primitives ───────────────────────────────────────────────────────
 export const ButtonApi: ComponentApi<typeof ButtonSchema> = apiOf('Button', ButtonSchema);
 export const TextApi: ComponentApi<typeof TextSchema> = apiOf('Text', TextSchema);
+export const SystemMessageApi: ComponentApi<typeof SystemMessageSchema> = apiOf(
+	'SystemMessage',
+	SystemMessageSchema,
+);
 
 // ── layout ───────────────────────────────────────────────────────────
 export const RowApi: ComponentApi<typeof RowSchema> = apiOf('Row', RowSchema);
@@ -103,6 +109,11 @@ export const CardBodyApi: ComponentApi<typeof CardBodySchema> = apiOf('CardBody'
 export const CardFooterApi: ComponentApi<typeof CardFooterSchema> = apiOf(
 	'CardFooter',
 	CardFooterSchema,
+);
+
+export const CollapsibleApi: ComponentApi<typeof CollapsibleSchema> = apiOf(
+	'Collapsible',
+	CollapsibleSchema,
 );
 
 // ── inputs ───────────────────────────────────────────────────────────

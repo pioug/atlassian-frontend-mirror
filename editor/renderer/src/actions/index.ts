@@ -46,9 +46,12 @@ type Annotation = { annotationId: string; annotationType: AnnotationTypes };
 export type MediaNodeContext = {
 	annotationIds: AnnotationId[];
 	displayText?: string;
-	fileId: string;
+	// The file id. Unset for external media.
+	fileId?: string;
 	occurrenceKey?: string;
 	position: number;
+	// The URL of external media.
+	url?: string;
 };
 
 export type MediaNodeContextResult =
@@ -427,23 +430,37 @@ export default class RendererActions
 		return Array.from(uniqueMarks.values());
 	}
 
-	getMediaNodeContext(identifier: { id: string; occurrenceKey?: string }): MediaNodeContextResult {
+	/**
+	 * Finds the media node for an identifier: file media by id, or external media by `url`.
+	 */
+	getMediaNodeContext(
+		identifier: { id: string; occurrenceKey?: string } | { url: string },
+	): MediaNodeContextResult {
 		if (!this.doc) {
 			return { status: 'missing' };
 		}
 
+		const isMatchingNode = (node: Node): boolean => {
+			if ('url' in identifier) {
+				return (
+					node.type.name === 'media' &&
+					node.attrs.type === 'external' &&
+					node.attrs.url === identifier.url
+				);
+			}
+			return (
+				node.type.name === 'media' && node.attrs.type === 'file' && node.attrs.id === identifier.id
+			);
+		};
+
 		const candidates: MediaNodeContext[] = [];
 		this.doc.descendants((node, position) => {
-			if (
-				node.type.name !== 'media' ||
-				node.attrs.type !== 'file' ||
-				node.attrs.id !== identifier.id
-			) {
+			if (!isMatchingNode(node)) {
 				return true;
 			}
 
 			candidates.push({
-				fileId: identifier.id,
+				...('url' in identifier ? { url: identifier.url } : { fileId: identifier.id }),
 				annotationIds: node.marks
 					.filter(
 						(mark) =>
@@ -462,8 +479,9 @@ export default class RendererActions
 			return false;
 		});
 
-		const exactMatches = identifier.occurrenceKey
-			? candidates.filter((candidate) => candidate.occurrenceKey === identifier.occurrenceKey)
+		const occurrenceKey = 'occurrenceKey' in identifier ? identifier.occurrenceKey : undefined;
+		const exactMatches = occurrenceKey
+			? candidates.filter((candidate) => candidate.occurrenceKey === occurrenceKey)
 			: [];
 		const matches = exactMatches.length > 0 ? exactMatches : candidates;
 

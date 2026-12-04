@@ -708,7 +708,6 @@ export const debarrelPackageFolders = [
 	'platform/packages/monorepo-tooling/storybook-test-runner',
 	'platform/packages/monorepo-tooling/test-selection',
 	'platform/packages/monorepo-tooling/tests-rerunner',
-	'platform/packages/monorepo-tooling/ts-boundary-files',
 	'platform/packages/monorepo-tooling/ts-references-utils',
 	'platform/packages/monorepo-tooling/typecheck-junit-reporter',
 	'platform/packages/monorepo-tooling/update-repo-file-utimes-cli',

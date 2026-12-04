@@ -1,17 +1,16 @@
 import React from 'react';
 
-import { useIntl } from 'react-intl';
 import type { LoadingComponentProps } from 'react-loadable';
 import Loadable from 'react-loadable';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
-import { lazy, LazySuspense } from 'react-loosely-lazy';
 
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { ACTION_SUBJECT } from '../analytics/types/enums';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
+import { ExtensionLoading } from './ExtensionLoading';
 import { getExtensionKeyAndNodeKey, resolveImport } from './manifest-helpers';
-import { messages } from './messages';
+import { renderExtensionLoadingError } from './renderExtensionLoadingError';
+import type { NodeRendererProps } from './renderExtensionLoadingError';
 import { resolveImportSync } from './resolveImportSync';
 import type {
 	ExtensionParams,
@@ -27,7 +26,6 @@ import type {
 } from './types/extension-manifest';
 import type { Parameters } from './types/extension-parameters';
 import type { ExtensionProvider } from './types/extension-provider';
-import { UnknownMacroPlaceholder } from './UnknownMacroPlaceholder';
 
 function getNodeFromManifest(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -116,77 +114,6 @@ export async function getExtensionModuleNodePrivateProps(
 		);
 }
 
-function isUnknownConfluenceMacroWithBody(
-	extensionNode: ExtensionParams<Parameters> | null,
-): extensionNode is ExtensionParams<Parameters> {
-	return (
-		extensionNode !== null &&
-		extensionNode.type === 'extension' &&
-		extensionNode.extensionType === 'com.atlassian.confluence.macro.core' &&
-		!!extensionNode.parameters?.macroParams?.__bodyContent?.value
-	);
-}
-
-type ExtensionLoadingProps = LoadingComponentProps & {
-	actions?: MultiBodiedExtensionActions;
-	loadingFallback?: React.ReactNode;
-	node: ExtensionParams<Parameters> | null;
-	references?: ReferenceEntity[];
-	showUnknownMacroPlaceholder?: boolean;
-};
-
-type NodeRendererProps = {
-	actions?: MultiBodiedExtensionActions;
-	isSelected?: boolean;
-	loadingFallback?: React.ReactNode;
-	node: ExtensionParams<Parameters>;
-	references?: ReferenceEntity[];
-	showUnknownMacroPlaceholder?: boolean;
-};
-
-const noop = (): void => {};
-
-function renderExtensionLoadingError(error: Error, props: NodeRendererProps): React.JSX.Element {
-	// Needed because the old react-loadable (older code-splitting library) error handling behaviour might be relied on by extensions.
-	// https://unpkg.com/react-loadable@5.2.2/lib/index.js
-	return (
-		<ExtensionLoading
-			isLoading={false}
-			pastDelay
-			timedOut={false}
-			error={error}
-			retry={noop}
-			// eslint-disable-next-line react/jsx-props-no-spreading
-			{...props}
-		/>
-	);
-}
-
-function ExtensionLoading(props: ExtensionLoadingProps) {
-	const intl = useIntl();
-	const extensionNode = props.node;
-
-	if (!props.error && !props.timedOut && props.loadingFallback) {
-		return <>{props.loadingFallback}</>;
-	}
-
-	if (props.error || props.timedOut) {
-		// eslint-disable-next-line no-console
-		console.error('Error rendering extension', props.error);
-		if (
-			props.error &&
-			props.showUnknownMacroPlaceholder &&
-			extensionNode &&
-			isUnknownConfluenceMacroWithBody(extensionNode)
-		) {
-			return <UnknownMacroPlaceholder extensionNode={extensionNode} />;
-		}
-		return <div>{intl.formatMessage(messages.extensionLoadingError)}</div>;
-	} else {
-		return null;
-	}
-}
-
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function getNodeRenderer<T extends Parameters>(
 	extensionProvider: ExtensionProvider,
@@ -201,27 +128,22 @@ export function getNodeRenderer<T extends Parameters>(
 	showUnknownMacroPlaceholder?: boolean;
 }> &
 	Loadable.LoadableComponent {
-	// Async is needed to wrap the getExtensionModuleNodeMaybePreloaded call in a promise so that we can use the lazy() API
-	const loadNodeRenderer = async () => {
+	// Returns a component when the preloaded renderer is available synchronously, or a promise otherwise.
+	const loadNodeRenderer = () => {
 		const maybePromise = getExtensionModuleNodeMaybePreloaded(
 			extensionProvider,
 			extensionType,
 			extensionKey,
 		);
 		if (maybePromise instanceof Promise) {
-			return resolveImport((await maybePromise).render());
+			return maybePromise.then((node) => resolveImport(node.render()));
 		}
 
 		const preloaded = (maybePromise as PreloadableExtensionModuleNode)?.renderSync?.();
 		// Only product implemented preloading will return sync result
 		// However the out-of-box won't handle this. Confluence uses a custom implementation
-		return preloaded
-			? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-				resolveImportSync(preloaded)
-			: resolveImport((await maybePromise).render());
+		return preloaded ? resolveImportSync(preloaded) : resolveImport(maybePromise.render());
 	};
-	const LazyNodeRenderer = lazy(() => loadNodeRenderer());
-	LazyNodeRenderer.displayName = 'lazy(NodeRenderer)';
 
 	const loadNodeRendererNoWrappedPromise = () => {
 		const maybePromise = getExtensionModuleNodeMaybePreloaded(
@@ -255,6 +177,24 @@ export function getNodeRenderer<T extends Parameters>(
 	// This loadable name is used by Babel to inject _maybeSyncLoader: true.
 	// confluence/next/tools/config/loadableBabelPluginOptions.config.js (see HOT-307098)
 	const LoadableNodeRenderer = getNodeRenderer;
+	type LoadedNodeRenderer =
+		| React.ComponentType<NodeRendererProps>
+		| React.LazyExoticComponent<React.ComponentType<NodeRendererProps>>;
+
+	// Keep component identity and state if loadNodeRenderer() changes
+	let CachedNodeRenderer: LoadedNodeRenderer | undefined;
+	const LazyNodeRenderer = (props: NodeRendererProps): React.JSX.Element => {
+		if (!CachedNodeRenderer) {
+			const result = loadNodeRenderer();
+			CachedNodeRenderer =
+				result instanceof Promise
+					? React.lazy(() => result.then((Component) => ({ default: Component })))
+					: result;
+		}
+
+		// eslint-disable-next-line react/jsx-props-no-spreading
+		return <CachedNodeRenderer {...props} />;
+	};
 
 	const NodeRenderer = (props: NodeRendererProps): React.JSX.Element => {
 		const errorFallback = React.useCallback(
@@ -268,17 +208,17 @@ export function getNodeRenderer<T extends Parameters>(
 
 		return (
 			<ErrorBoundary component={errorActionSubject} fallbackComponent={errorFallback}>
-				<LazySuspense fallback={props.loadingFallback ?? null}>
+				<React.Suspense fallback={props.loadingFallback ?? null}>
 					{/* eslint-disable-next-line react/jsx-props-no-spreading */}
 					<LazyNodeRenderer {...props} />
-				</LazySuspense>
+				</React.Suspense>
 			</ErrorBoundary>
 		);
 	};
 
 	NodeRenderer.preload = () =>
 		isExperimentEnabled('platform_editor_loosely_lazy_migration')
-			? LazyNodeRenderer.preload()
+			? undefined
 			: LoadableNodeRenderer.preload();
 
 	return NodeRenderer;

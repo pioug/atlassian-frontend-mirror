@@ -38,7 +38,6 @@ import {
 } from '@atlaskit/editor-shared-styles/constants';
 import type { akEditorGutterPaddingReduced as AkEditorGutterPaddingReducedType } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { token } from '@atlaskit/tokens';
 
 // Ignored via go/ees005
@@ -358,9 +357,7 @@ const Content = React.forwardRef<
 						css={[
 							compiledStyles.editorContentGutterStyles,
 							compiledStyles.editorContentGutterStyleFG,
-							editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-								exposure: true,
-							}) && compiledStyles.editorContentReducedGutterStyles,
+							compiledStyles.editorContentReducedGutterStyles,
 						]}
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 						className={classnames('ak-editor-content-area', 'appearance-full-page', {

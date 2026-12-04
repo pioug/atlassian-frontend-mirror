@@ -1,5 +1,9 @@
 import { type Page, expect, test } from '@af/integration-testing';
 
+// The example sets its own resolver from `featureFlag` (`enableChatPanelLayout`), so the default-on
+// gates of the test harness do not reach it. List them, so the panel runs on the top layer.
+const topLayerGates = 'platform-dst-top-layer,platform-dst-top-layer-tooltip';
+
 // Below 1200px, Main and the three slot minimums cannot all fit inline.
 const localOverlayViewportWidth = 1190;
 
@@ -39,6 +43,7 @@ for (const { mode, viewportWidth, buttons, expected } of [
 			'design-system',
 			'navigation-system',
 			'page-layout-chat-panel-direct',
+			{ featureFlag: topLayerGates },
 		);
 		// Give the two surface tokens distinct, accessible colours so this also
 		// catches the background mismatch hidden by the default light theme.
@@ -90,6 +95,7 @@ async function prepareLocalOverlay(page: Page) {
 		'design-system',
 		'navigation-system',
 		'page-layout-chat-panel-direct',
+		{ featureFlag: topLayerGates },
 	);
 	await page.getByRole('button', { name: 'Ask Rovo', exact: true }).click();
 	await page.getByRole('button', { name: 'open local panel', exact: true }).click();
@@ -206,6 +212,7 @@ test('collapsed SideNav flyout does not consume an inline track', async ({ page 
 		'design-system',
 		'navigation-system',
 		'page-layout-chat-panel-direct',
+		{ featureFlag: topLayerGates },
 	);
 	await page.getByRole('button', { name: 'Collapse side navigation', exact: true }).click();
 	const main = page.getByRole('main');
@@ -230,6 +237,7 @@ test('mounting Chat after sizing activation reallocates the adopted widths', asy
 		'design-system',
 		'navigation-system',
 		'page-layout-chat-panel-direct',
+		{ featureFlag: topLayerGates },
 	);
 	const slider = page.getByRole('slider', { name: 'Resize side navigation', exact: true });
 	await slider.focus();
@@ -328,6 +336,7 @@ for (const width of [600, 300]) {
 			'design-system',
 			'navigation-system',
 			'page-layout-chat-panel-direct',
+			{ featureFlag: topLayerGates },
 		);
 		const slider = page.getByRole('slider', { name: 'Resize chat panel', exact: true });
 		await page.getByRole('button', { name: 'Collapse side navigation', exact: true }).click();

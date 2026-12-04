@@ -171,13 +171,11 @@ export class EmojiResource
 
 	constructor(config: EmojiResourceConfig) {
 		super();
-		const migrateRemainingEmojiProviders = fg('migrate-remaining-emoji-provider-integrations');
-		const rewriteEmojiGatewayPath = (url: string): string =>
-			migrateRemainingEmojiProviders
-				? url.replace('gateway/api/emoji', 'gateway/api/elements/emoji')
-				: url.replace('/gateway/api/emoji', '/gateway/api/elements/emoji');
 		const stargateEmojiPathEnabled =
-			fg('use-elements-stargate-emoji-path') || migrateRemainingEmojiProviders;
+			fg('migrate-remaining-emoji-provider-integrations') ||
+			fg('migrate-remaining-emoji-provider-integrations-pt-2');
+		const rewriteEmojiGatewayPath = (url: string): string =>
+			url.replace('gateway/api/emoji', 'gateway/api/elements/emoji');
 		const singleEmojiApi = config.singleEmojiApi;
 		const optimisticImageApi = config.optimisticImageApi;
 		const providers = config.providers.map((provider) => {

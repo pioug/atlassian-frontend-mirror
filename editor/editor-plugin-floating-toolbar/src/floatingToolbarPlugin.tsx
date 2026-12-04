@@ -42,7 +42,6 @@ import type { EditorState, Selection } from '@atlaskit/editor-prosemirror/state'
 import { AllSelection, PluginKey, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { findDomRefAtPos, findSelectedNodeOfType } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type {
 	ConfigWithNodeInfo,
@@ -191,18 +190,13 @@ export const floatingToolbarPlugin: FloatingToolbarPlugin = ({ api }) => {
 			return undefined;
 		}
 
-		const memoizePreviousState = isExperimentEnabled('platform_editor_improve_inp');
-		if (memoizePreviousState) {
-			// Current-state reads remain live: handlers can depend on mutable values
-			// outside EditorState. Only historical reads may reuse a computed result.
-			if (editorView && editorState !== editorView.state) {
-				const cached = sharedStateCache?.get(editorState);
-				if (cached) {
-					return cached;
-				}
+		// Current-state reads remain live: handlers can depend on mutable values
+		// outside EditorState. Only historical reads may reuse a computed result.
+		if (editorView && editorState !== editorView.state) {
+			const cached = sharedStateCache?.get(editorState);
+			if (cached) {
+				return cached;
 			}
-		} else {
-			sharedStateCache = undefined;
 		}
 
 		const interactionState = api?.interaction?.sharedState.currentState()?.interactionState;
@@ -216,7 +210,7 @@ export const floatingToolbarPlugin: FloatingToolbarPlugin = ({ api }) => {
 			configWithNodeInfo,
 			floatingToolbarData: dataPluginKey.getState(editorState),
 		};
-		if (memoizePreviousState && editorView) {
+		if (editorView) {
 			sharedStateCache ??= new WeakMap();
 			sharedStateCache.set(editorState, sharedState);
 		}
@@ -247,10 +241,7 @@ export const floatingToolbarPlugin: FloatingToolbarPlugin = ({ api }) => {
 					name: 'forceFocus',
 					plugin: () => forceFocusPlugin(),
 				},
-			];
-
-			if (isExperimentEnabled('platform_editor_improve_inp')) {
-				plugins.push({
+				{
 					name: 'floatingToolbarSharedStateCache',
 					plugin: () =>
 						new SafePlugin({
@@ -265,8 +256,8 @@ export const floatingToolbarPlugin: FloatingToolbarPlugin = ({ api }) => {
 								};
 							},
 						}),
-				});
-			}
+				},
+			];
 
 			return plugins;
 		},

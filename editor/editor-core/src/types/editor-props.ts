@@ -117,6 +117,9 @@ interface EditorBaseProps {
 	/** ID of a visible element that labels the editor. Takes precedence over assistiveLabel. */
 	assistiveLabelledBy?: string;
 
+	/** Return false to skip autofocus when the editor mounts or becomes editable. */
+	autoFocusGuard?: (editor: HTMLElement) => boolean;
+
 	// React components declared in this prop will be inserted into the editor content area
 	contentComponents?: ContentComponents;
 

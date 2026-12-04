@@ -1,5 +1,23 @@
 # @atlaskit/mention
 
+## 30.14.11
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.14.10
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.14.9
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 30.14.8
 
 ### Patch Changes

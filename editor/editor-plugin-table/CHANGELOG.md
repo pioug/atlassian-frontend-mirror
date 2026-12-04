@@ -1,5 +1,43 @@
 # @atlaskit/editor-plugin-table
 
+## 49.0.2
+
+### Patch Changes
+
+- [`4c014360fcb04`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c014360fcb04) -
+  Clean up the reduced editor and renderer gutter changes of
+  `platform_editor_preview_panel_responsiveness` as enabled. Containers up to 600px wide now always
+  use the 24px gutter, and widths that depend on the gutter always match it.
+- Updated dependencies
+
+## 49.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 49.0.0
+
+### Patch Changes
+
+- [`ca71fcd5115ed`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca71fcd5115ed) -
+  Clean up experiment platform_editor_improve_inp
+- [`dbce12485303d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dbce12485303d) -
+  Migrate `platform_editor_fix_sticky_header_row` to the Platform experiment API. Both experiment
+  variants retain their existing sticky-header behaviour.
+- [`410171e34384c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/410171e34384c) -
+  Behind `platform_editor_table_resize_scaling_perf`: cheaper table width resize frames. Column
+  state is measured once per resize instead of every frame, the fallback sticky header is synced
+  only while stuck, guidelines are dispatched only when the highlight changes, and width-only
+  `ResizeObserver` updates are applied once the resize ends.
+- Updated dependencies
+
+## 48.1.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 48.1.2
 
 ### Patch Changes

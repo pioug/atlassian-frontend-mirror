@@ -61,8 +61,5 @@ snapshot(VrOverflow, {
 
 snapshot(FocusRing, {
 	description: 'shows the focus ring for an interactive element in a single-line cell',
-	featureFlags: {
-		platform_dst_table_tree_single_line_focus_ring: [false, true],
-	},
 	states: [{ state: 'focused', selector: { byTestId: 'single-line-cell-link' } }],
 });

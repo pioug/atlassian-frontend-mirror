@@ -14,6 +14,7 @@ export {
 	CardTitleSchema,
 	CheckBoxSchema,
 	CodeDiffSchema,
+	CollapsibleSchema,
 	ColumnSchema,
 	FieldSchema,
 	FormFooterSchema,
@@ -22,6 +23,7 @@ export {
 	FormSectionSchema,
 	MultipleChoiceSchema,
 	RowSchema,
+	SystemMessageSchema,
 	TextFieldSchema,
 	TextSchema,
 } from '../v0_9/schemas';

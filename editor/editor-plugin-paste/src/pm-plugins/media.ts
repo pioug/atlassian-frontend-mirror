@@ -7,7 +7,6 @@ import type { Schema, Slice } from '@atlaskit/editor-prosemirror/model';
 import type { Selection } from '@atlaskit/editor-prosemirror/state';
 import { hasParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
 import { getRandomHex } from '@atlaskit/media-common/helpers';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { PastePlugin } from '../pastePluginType';
 
@@ -231,10 +230,7 @@ export const unwrapNestedMediaElements = (html: string): string => {
 		// (never a valid container), so it would otherwise get hoisted out of the mention's
 		// DOM subtree and parsed as a standalone image instead of leaving the mention intact
 		// for its own parseDOM rule to match.
-		if (
-			isExperimentEnabled('platform_editor_preserve_mention_on_paste') &&
-			imageTag.closest('[data-mention-id]')
-		) {
+		if (imageTag.closest('[data-mention-id]')) {
 			return;
 		}
 

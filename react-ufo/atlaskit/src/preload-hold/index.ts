@@ -1,5 +1,3 @@
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import {
 	adoptPreloadHoldForActiveInteraction,
 	registerPreloadInfo,
@@ -26,9 +24,6 @@ function makeRegistryKey(overwriteKey: string): string {
 }
 
 export function beginUFOPreloadHold(args: BeginUFOPreloadHoldArgs): () => void {
-	if (!fg('platform_ufo_preload_hold_adoption')) {
-		return NOOP_RELEASE;
-	}
 	if (!preloadHoldState.adoptionHookRegistered) {
 		setPreloadHoldAdoptionHook(adoptPendingPreloadHolds);
 		preloadHoldState.adoptionHookRegistered = true;
@@ -120,10 +115,6 @@ function adoptPendingPreloadHolds(
 	ufoName: string,
 	interactionPreloadKey?: string,
 ): void {
-	if (!fg('platform_ufo_preload_hold_adoption')) {
-		return;
-	}
-
 	for (const [key, entry] of pending) {
 		if (
 			entry.name !== ufoName ||

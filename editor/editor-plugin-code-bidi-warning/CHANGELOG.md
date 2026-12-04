@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-code-bidi-warning
 
+## 37.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 36.0.0
 
 ### Patch Changes

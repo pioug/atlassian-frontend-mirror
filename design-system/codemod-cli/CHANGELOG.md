@@ -1,5 +1,15 @@
 # @atlaskit/codemod-cli
 
+## 2.2.0
+
+### Minor Changes
+
+- [`c1af90129118b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c1af90129118b) -
+  Add semantic accessible-name props (`inputLabel`, `valueLabel`, `editInstructionLabel`) to Inline
+  Edit, mark the legacy label props as deprecated, and add the `inline-edit-accessible-name`
+  codemod. The new accessible-name and field-label composition is behind the
+  `platform_inline_edit_accessible_name` feature gate.
+
 ## 2.1.5
 
 ### Patch Changes

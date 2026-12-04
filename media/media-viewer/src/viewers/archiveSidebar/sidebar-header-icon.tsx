@@ -7,6 +7,7 @@ import { jsx, css } from '@compiled/react'; // eslint-disable-line @atlaskit/ui-
 
 import { token } from '@atlaskit/tokens';
 
+import { useIsInsetViewer } from '../../insetViewerContext';
 import type { Children } from './styleWrappers';
 
 const sidebarHeaderIconStyles = css({
@@ -16,6 +17,16 @@ const sidebarHeaderIconStyles = css({
 	flexShrink: 0,
 });
 
+// The same gap as the list's entry icons, so a folder's name doesn't move when it becomes the Back row.
+const insetViewerSidebarHeaderIconStyles = css({
+	marginRight: token('space.150'),
+});
+
 export const SidebarHeaderIcon = ({ children }: Children): JSX.Element => {
-	return <div css={sidebarHeaderIconStyles}>{children}</div>;
+	const isInsetViewer = useIsInsetViewer();
+	return (
+		<div css={[sidebarHeaderIconStyles, isInsetViewer && insetViewerSidebarHeaderIconStyles]}>
+			{children}
+		</div>
+	);
 };

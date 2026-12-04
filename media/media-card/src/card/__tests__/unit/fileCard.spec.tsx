@@ -9,9 +9,10 @@ import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import { createMockedMediaApi } from '@atlaskit/media-client/test-helpers/mocked-media-api';
 import { generateSampleFileItem } from '@atlaskit/media-test-data/sample-file-items';
 import { preloadMediaViewer } from '@atlaskit/media-viewer/preload';
+import { shouldUseInsetViewer } from '@atlaskit/media-viewer/should-use-inset-viewer';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import type { MediaViewerOpener } from '../../../types';
 import { FileCard } from '../../fileCard';
@@ -52,6 +53,10 @@ jest.mock('@atlaskit/media-viewer/preload', () => ({
 	preloadMediaViewer: jest.fn(),
 }));
 
+jest.mock('@atlaskit/media-viewer/should-use-inset-viewer', () => ({
+	shouldUseInsetViewer: jest.fn(),
+}));
+
 const renderFileCard = (
 	identifier: Parameters<typeof FileCard>[0]['identifier'],
 	props?: Partial<Parameters<typeof FileCard>[0]>,
@@ -71,6 +76,7 @@ describe('<FileCard />', () => {
 		// Disable SSR feature gate to avoid uninitialized client errors in test environment
 		failGate('platform_media_ssr_data_seed');
 		mockInlinePlayerLazy.mockClear();
+		jest.mocked(shouldUseInsetViewer).mockReset().mockReturnValue(false);
 	});
 
 	describe('fallback media name in FileCard when media service name is missing (HOT-301450)', () => {
@@ -505,41 +511,13 @@ describe('<FileCard />', () => {
 	});
 
 	describe('useInsetFullscreen', () => {
-		it.each([
-			{
-				gate: 'on',
-				setGate: passGate,
-				mediaViewerExtensions: { useInsetViewer: true },
-				extensions: 'useInsetViewer is true',
-				expected: true,
-			},
-			{
-				gate: 'off',
-				setGate: failGate,
-				mediaViewerExtensions: { useInsetViewer: true },
-				extensions: 'useInsetViewer is true',
-				expected: false,
-			},
-			{
-				gate: 'on',
-				setGate: passGate,
-				mediaViewerExtensions: { useInsetViewer: false },
-				extensions: 'useInsetViewer is false',
-				expected: false,
-			},
-			{
-				gate: 'on',
-				setGate: passGate,
-				mediaViewerExtensions: undefined,
-				extensions: 'no extensions are supplied',
-				expected: false,
-			},
-		])(
-			'should pass useInsetFullscreen $expected to the inline player when cc_comments_inset_media_viewer is $gate and $extensions',
-			async ({ setGate, mediaViewerExtensions, expected }) => {
-				setGate('cc_comments_inset_media_viewer');
+		it.each([true, false])(
+			'should pass useInsetFullscreen %s to the inline player when shouldUseInsetViewer returns it',
+			async (isInsetViewer) => {
+				jest.mocked(shouldUseInsetViewer).mockReturnValue(isInsetViewer);
 				const [fileItem, identifier] = generateSampleFileItem.workingVideo();
 				const { mediaApi } = createMockedMediaApi(fileItem);
+				const mediaViewerExtensions = { useInsetViewer: true };
 				const testId = 'file-card-inline-player';
 
 				// `disableOverlay` with `useInlinePlayer` switches a playable video to the inline player on mount.
@@ -551,9 +529,10 @@ describe('<FileCard />', () => {
 
 				await waitFor(() =>
 					expect(mockInlinePlayerLazy).toHaveBeenLastCalledWith(
-						expect.objectContaining({ identifier, useInsetFullscreen: expected }),
+						expect.objectContaining({ identifier, useInsetFullscreen: isInsetViewer }),
 					),
 				);
+				expect(shouldUseInsetViewer).toHaveBeenCalledWith(mediaViewerExtensions);
 			},
 		);
 	});

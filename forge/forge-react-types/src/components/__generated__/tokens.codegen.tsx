@@ -3,9 +3,9 @@
  *
  * Shared tokens file for UI Kit components. Contains design token maps for xcss support. Source: `packages/forge/forge-ui/src/components/UIKit/tokens.partial.tsx`
  *
- * @codegen <<SignedSource::d277fd651577d94f33d5dc4879efedee>>
+ * @codegen <<SignedSource::eec1afe9ca5b30098155a9282a14e22f>>
  * @codegenCommand afm workspace @atlaskit/forge-react-types codegen
- * @codegenDependency ../../../../forge-ui/src/components/UIKit/tokens.partial.tsx <<SignedSource::3a1cd49365dbf28701a7c2b609dec37c>>
+ * @codegenDependency ../../../../forge-ui/src/components/UIKit/tokens.partial.tsx <<SignedSource::fd70f41361540b90e194f36a702ce5ab>>
  */
 /* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766 */
 /* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766 */
@@ -1619,6 +1619,11 @@ export type MetricTextSize = keyof typeof metricTextSizeMap;
 
 export const isSurfaceColorToken = (color: unknown): color is SurfaceColor =>
 	surfaceColorMap[color as SurfaceColor] !== undefined;
+
+/**
+ * A CSS length such as `16px`, `1.5em`, or `2rem`.
+ */
+export type CustomSize = string & {};
 
 /**
  * Light and dark hex colors. `light` is the default and the light color mode value.

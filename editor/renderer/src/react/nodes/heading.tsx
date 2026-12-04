@@ -17,13 +17,17 @@ import {
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { akEditorSwoopCubicBezier } from '@atlaskit/editor-shared-styles/constants';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { abortAll } from '@atlaskit/react-ufo/interaction-metrics';
 import { token } from '@atlaskit/tokens';
 
 import AnalyticsContext from '../../analytics/analyticsContext';
 import { MODE, PLATFORM } from '../../analytics/events';
 import { collapsibleHeadingMessages } from '../../messages';
-import { useCollapsibleHeading } from '../../ui/collapsible-headings';
+import {
+	useCollapsibleHeading,
+	useIsCollapsibleHeadingsEnabled,
+} from '../../ui/collapsible-headings';
 import type { HeadingAnchorLinksProps } from '../../ui/Renderer/types';
 import type { NodeProps } from '../types';
 import { copyTextToClipboard } from '../utils/clipboard';
@@ -257,7 +261,10 @@ function CollapsibleHeadingButton({
  * - Better accessibility: heading contains only text, button is a sibling
  */
 function HeadingWithWrapper(
-	props: HeadingProps & { collapsibleHeading: CollapsibleHeadingState | null },
+	props: HeadingProps & {
+		collapsibleHeading: CollapsibleHeadingState | null;
+		hasCollapsibleHeadingWrapper: boolean;
+	},
 ): React.JSX.Element {
 	const {
 		headingId,
@@ -305,7 +312,15 @@ function HeadingWithWrapper(
 			className={RENDERER_HEADING_WRAPPER}
 			data-testid={RENDERER_HEADING_WRAPPER}
 			data-level={props.level}
-			css={[wrapperStyles, collapsibleHeading && collapsibleHeadingWrapperStyles]}
+			css={[
+				wrapperStyles,
+				fg('platform_editor_collapsible_headings_vc_fix') &&
+					props.hasCollapsibleHeadingWrapper &&
+					collapsibleHeadingWrapperStyles,
+				!fg('platform_editor_collapsible_headings_vc_fix') &&
+					collapsibleHeading &&
+					collapsibleHeadingWrapperStyles,
+			]}
 			onMouseEnter={collapsibleHeading ? handleWrapperMouseEnter : undefined}
 			onMouseLeave={collapsibleHeading ? handleWrapperMouseLeave : undefined}
 			onFocus={collapsibleHeading ? handleWrapperFocus : undefined}
@@ -368,10 +383,12 @@ function Heading({
 	serializer,
 	asInline,
 }: HeadingProps): React.JSX.Element {
+	const isTopLevel = path?.length === 0;
 	const collapsibleHeading = useCollapsibleHeading(
 		dataAttributes['data-renderer-start-pos'],
-		path?.length === 0,
+		isTopLevel,
 	);
+	const hasCollapsibleHeadingWrapper = useIsCollapsibleHeadingsEnabled(isTopLevel);
 	return (
 		<HeadingWithWrapper
 			allowHeadingAnchorLinks={allowHeadingAnchorLinks}
@@ -387,6 +404,7 @@ function Heading({
 			showAnchorLink={showAnchorLink}
 			asInline={asInline}
 			collapsibleHeading={collapsibleHeading}
+			hasCollapsibleHeadingWrapper={hasCollapsibleHeadingWrapper}
 		>
 			{children}
 		</HeadingWithWrapper>

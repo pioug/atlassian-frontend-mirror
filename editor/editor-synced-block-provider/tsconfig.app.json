@@ -68,9 +68,6 @@
 			"path": "../node-data-provider/tsconfig.app.json"
 		},
 		{
-			"path": "../../platform/feature-experiments/tsconfig.app.json"
-		},
-		{
 			"path": "../../elements/task-decision/tsconfig.app.json"
 		}
 	]

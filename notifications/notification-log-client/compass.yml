@@ -36,3 +36,6 @@ customFields:
   - name: Required Reviewer Approvals
     type: number
     value: 1
+  - name: Trusted Reviewer Teams
+    type: text
+    value: ari:cloud:identity::team/f5e7ca84-0709-4a37-9471-dff9e140ee0a,ari:cloud:identity::team/9342e79e-de86-4292-895f-174127a18ff4

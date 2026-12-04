@@ -12,8 +12,8 @@ const InlineEditRequiredFieldExample = (): React.JSX.Element => {
 			<InlineEditableTextfield
 				testId="editable-text-field"
 				defaultValue={editValue}
-				label="Description"
-				editButtonLabel={editValue || placeholderLabel}
+				inputLabel="Description"
+				valueLabel={editValue || placeholderLabel}
 				onConfirm={(value) => setEditValue(value)}
 				placeholder={placeholderLabel}
 				isRequired

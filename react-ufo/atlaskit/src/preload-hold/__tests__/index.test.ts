@@ -1,5 +1,3 @@
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
-
 import {
 	adoptPreloadHoldForActiveInteraction,
 	registerPreloadInfo,
@@ -52,26 +50,13 @@ describe('preload-hold', () => {
 		clearPendingPreloadHolds();
 	});
 
-	it('does not register the adoption hook at module load or while the gate is off', () => {
-		expect(mockHookHolder?.current).toBeFalsy();
-		failGate('platform_ufo_preload_hold_adoption');
-		beginUFOPreloadHold({ name: 'backlog' });
+	it('does not register the adoption hook at module load', () => {
 		expect(mockHookHolder?.current).toBeFalsy();
 	});
 
-	it('registers the adoption hook after an enabled preload begins', () => {
-		passGate('platform_ufo_preload_hold_adoption');
+	it('registers the adoption hook after a preload begins', () => {
 		beginUFOPreloadHold({ name: 'backlog' });
 		expect(mockHookHolder.current).toEqual(expect.any(Function));
-	});
-
-	describe('gating', () => {
-		it('is a no-op when the feature gate is off', () => {
-			failGate('platform_ufo_preload_hold_adoption');
-			const release = beginUFOPreloadHold({ name: 'backlog' });
-			expect(getPendingPreloadHoldsSize()).toBe(0);
-			expect(() => release()).not.toThrow();
-		});
 	});
 
 	describe('keying', () => {
@@ -103,7 +88,6 @@ describe('preload-hold', () => {
 		});
 
 		it('drops keyless (empty name) tasks', () => {
-			passGate('platform_ufo_preload_hold_adoption');
 			const release = beginUFOPreloadHold({ name: '' });
 			expect(getPendingPreloadHoldsSize()).toBe(0);
 			expect(() => release()).not.toThrow();
@@ -111,10 +95,6 @@ describe('preload-hold', () => {
 	});
 
 	describe('pending registry', () => {
-		beforeEach(() => {
-			passGate('platform_ufo_preload_hold_adoption');
-		});
-
 		it('adds a task to the pending registry', () => {
 			beginUFOPreloadHold({ name: 'backlog', source: 'rrr-resource-a' });
 			expect(getPendingPreloadHoldsSize()).toBe(1);
@@ -264,10 +244,6 @@ describe('preload-hold', () => {
 	});
 
 	describe('immediate adoption (interaction already active)', () => {
-		beforeEach(() => {
-			passGate('platform_ufo_preload_hold_adoption');
-		});
-
 		it('adopts immediately and does not add to the pending registry', () => {
 			const releaseActive = jest.fn();
 			mockAdoptActive.mockReturnValue(releaseActive);
@@ -287,10 +263,6 @@ describe('preload-hold', () => {
 	});
 
 	describe('adoption via hook (interaction starts later)', () => {
-		beforeEach(() => {
-			passGate('platform_ufo_preload_hold_adoption');
-		});
-
 		it('converts pending tasks into holds when the adoption hook runs', () => {
 			const releaseAdopted = jest.fn();
 			mockRegisterPreloadInfo.mockReturnValue(releaseAdopted);

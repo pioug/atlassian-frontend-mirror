@@ -1,5 +1,13 @@
 # @atlaskit/media-avatar-picker
 
+## 28.3.13
+
+### Patch Changes
+
+- [`d20557d75f5af`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d20557d75f5af) -
+  Remove the fully rolled-out max image size feature gate; AvatarPickerDialog always forwards
+  maxImageSize to ImageNavigator.
+
 ## 28.3.12
 
 ### Patch Changes

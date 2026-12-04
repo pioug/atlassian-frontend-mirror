@@ -1,7 +1,5 @@
 /* eslint-disable require-unicode-regexp */
 
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-
 import type { SyncBlockLocationScope, SyncBlockProduct } from '../../common/types';
 import { parseJiraFieldLocation } from '../jira/ari';
 
@@ -92,14 +90,14 @@ export const getLocationScope = ({
 };
 
 export const getProductFromSourceAri = (ari?: string): SyncBlockProduct | undefined => {
-	if (!ari && isExperimentEnabled('platform_editor_blocks_patch_11')) {
+	if (!ari) {
 		return undefined;
 	}
-	const jiraMatch = ari?.search(JIRA_SOURCE_ARI_REGEX);
+	const jiraMatch = ari.search(JIRA_SOURCE_ARI_REGEX);
 	if (jiraMatch !== -1) {
 		return 'jira-work-item';
 	}
-	const confluenceMatch = ari?.search(CONFLUENCE_SOURCE_ARI_REGEX);
+	const confluenceMatch = ari.search(CONFLUENCE_SOURCE_ARI_REGEX);
 	if (confluenceMatch !== -1) {
 		return 'confluence-page';
 	}

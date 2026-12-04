@@ -981,6 +981,9 @@ We have some formatting here
 		});
 
 		it('should keep Escape inside an open feedback type select', async () => {
+			// Legacy Select stops Escape at the menu. On the top layer the browser closes only the
+			// topmost layer on Escape, and the event is not stopped.
+			failGate('platform-dst-top-layer');
 			const mockOnEscape = jest.fn();
 
 			render(
@@ -1116,10 +1119,14 @@ We have some formatting here
 	});
 
 	describe('width', () => {
-		const dialogWidth = () =>
-			screen
-				.getByTestId('feedbackCollectorModalDialog')
-				.style.getPropertyValue('--modal-dialog-width');
+		// Legacy sets the size on the dialog. On the top layer it is on the surface inside the
+		// `<dialog>`.
+		const dialogWidth = () => {
+			const dialog = screen.getByTestId('feedbackCollectorModalDialog');
+			return [dialog, ...dialog.querySelectorAll<HTMLElement>('[style*="--modal-dialog-width"]')]
+				.map((element) => element.style.getPropertyValue('--modal-dialog-width'))
+				.find(Boolean);
+		};
 
 		it('should keep the default modal width when FeedbackForm has no width', () => {
 			render(<FeedbackForm locale={'en'} onClose={() => {}} onSubmit={async () => {}} />);

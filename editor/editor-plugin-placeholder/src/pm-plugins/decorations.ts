@@ -5,6 +5,7 @@ import { ZERO_WIDTH_SPACE } from '@atlaskit/editor-common/whitespace/whitespace'
 import { DOMSerializer } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { Decoration, DecorationSet } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 
 import { cycleThroughPlaceholderPrompts } from './animation';
@@ -38,6 +39,9 @@ export function createPlaceholderDecoration(
 	if (browser.gecko) {
 		const placeholderNode = document.createElement('span');
 		placeholderNode.setAttribute('contenteditable', 'true'); // explicitly overriding the default Decoration behaviour
+		if (isExperimentEnabled('platform_editor_firefox_disabled_placeholder_fix')) {
+			placeholderNode.tabIndex = -1;
+		}
 		placeholderDecoration.appendChild(placeholderNode);
 		placeholderNodeWithText = placeholderNode;
 	}

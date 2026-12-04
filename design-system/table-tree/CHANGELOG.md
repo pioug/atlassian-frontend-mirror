@@ -1,5 +1,12 @@
 # @atlaskit/table-tree
 
+## 13.3.9
+
+### Patch Changes
+
+- [`f63a9079ce392`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f63a9079ce392) -
+  Make the inset focus indicator permanent for interactive content in single-line table tree cells.
+
 ## 13.3.8
 
 ### Patch Changes

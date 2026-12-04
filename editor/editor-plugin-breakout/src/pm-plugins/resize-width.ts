@@ -9,7 +9,6 @@ import {
 	akEditorGutterPaddingReduced,
 	akEditorMaxLayoutWidth,
 } from '@atlaskit/editor-shared-styles/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { BreakoutPlugin } from '../breakoutPluginType';
 
@@ -32,10 +31,7 @@ export const getResizeContainerWidth = (
 ): number => {
 	const editorWidth = api?.width.sharedState?.currentState()?.width ?? 0;
 	const padding =
-		editorWidth <= akEditorFullPageNarrowBreakout &&
-		editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-			exposure: true,
-		})
+		editorWidth <= akEditorFullPageNarrowBreakout
 			? akEditorGutterPaddingReduced
 			: akEditorGutterPaddingDynamic();
 

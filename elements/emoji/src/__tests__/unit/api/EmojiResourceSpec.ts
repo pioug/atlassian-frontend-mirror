@@ -255,95 +255,42 @@ describe('EmojiResource', () => {
 			expect(resource.getActiveLoaders()).toEqual(0);
 		});
 
-		it('rewrites provider, single emoji and optimistic image urls when migration flag is enabled', () => {
+		it.each([
+			{ enabled: false, path: 'gateway/api/emoji' },
+			{ enabled: true, path: 'gateway/api/elements/emoji' },
+		])('routes emoji URLs when the migration gate is $enabled', ({ enabled, path }) => {
 			jest
 				.mocked(fg)
-				.mockImplementation((flag) => flag === 'migrate-remaining-emoji-provider-integrations');
-			const config: EmojiResourceConfig = {
-				...defaultApiConfig,
-				providers: [
-					{
-						url: 'https://example.com/gateway/api/emoji/site',
-					},
-				],
-				singleEmojiApi: {
-					getUrl: (emojiId) =>
-						`https://example.com/gateway/api/emoji/single/${emojiId.id || emojiId.shortName}`,
-				},
-				optimisticImageApi: {
-					getUrl: (emojiId) =>
-						`https://example.com/gateway/api/emoji/image/${emojiId.id || emojiId.shortName}`,
-				},
-			};
-
-			const resource = new EmojiResource(config);
-			const emojiId = { id: 'abc', shortName: ':abc:' };
-
-			expect(resource.emojiProviderConfig.providers[0].url).toEqual(
-				'https://example.com/gateway/api/elements/emoji/site',
-			);
-			expect(resource.emojiProviderConfig.singleEmojiApi?.getUrl(emojiId)).toEqual(
-				'https://example.com/gateway/api/elements/emoji/single/abc',
-			);
-			expect(resource.emojiProviderConfig.optimisticImageApi?.getUrl(emojiId)).toEqual(
-				'https://example.com/gateway/api/elements/emoji/image/abc',
-			);
-		});
-
-		it('rewrites relative provider urls when both path flags are enabled', () => {
-			jest.mocked(fg).mockReturnValue(true);
+				.mockImplementation(
+					(flag) => flag === 'migrate-remaining-emoji-provider-integrations' && enabled,
+				);
 			const resource = new EmojiResource({
 				...defaultApiConfig,
-				providers: [{ url: 'gateway/api/emoji/standard' }],
-			});
-
-			expect(resource.emojiProviderConfig.providers[0].url).toEqual(
-				'gateway/api/elements/emoji/standard',
-			);
-		});
-
-		it('rewrites only URLs with a leading slash when only the old flag is enabled', () => {
-			jest.mocked(fg).mockImplementation((flag) => flag === 'use-elements-stargate-emoji-path');
-			const config: EmojiResourceConfig = {
-				...defaultApiConfig,
 				providers: [
-					{
-						url: 'https://example.com/gateway/api/emoji/site',
-					},
+					{ url: 'https://example.com/gateway/api/emoji/site' },
 					{ url: 'gateway/api/emoji/standard' },
+					{ url: 'https://example.com/custom/emoji/standard' },
 				],
 				singleEmojiApi: {
-					getUrl: (emojiId: EmojiId) =>
-						`https://example.com/gateway/api/emoji/single/${emojiId.id || emojiId.shortName}`,
+					getUrl: ({ id }) => `/gateway/api/emoji/single/${id}`,
 				},
 				optimisticImageApi: {
-					getUrl: (emojiId: EmojiId) =>
-						`https://example.com/gateway/api/emoji/image/${emojiId.id || emojiId.shortName}`,
+					getUrl: ({ id }) => `gateway/api/emoji/image/${id}`,
 				},
-			};
-
-			const resource = new EmojiResource(config);
+			});
 			const emojiId = { id: 'abc', shortName: ':abc:' };
 
-			expect(resource.emojiProviderConfig.providers[0].url).toEqual(
-				'https://example.com/gateway/api/elements/emoji/site',
-			);
-			expect(resource.emojiProviderConfig.providers[1].url).toEqual('gateway/api/emoji/standard');
+			expect(resource.emojiProviderConfig.providers.map(({ url }) => url)).toEqual([
+				`https://example.com/${path}/site`,
+				`${path}/standard`,
+				'https://example.com/custom/emoji/standard',
+			]);
 			expect(resource.emojiProviderConfig.singleEmojiApi?.getUrl(emojiId)).toEqual(
-				'https://example.com/gateway/api/elements/emoji/single/abc',
+				`/${path}/single/abc`,
 			);
 			expect(resource.emojiProviderConfig.optimisticImageApi?.getUrl(emojiId)).toEqual(
-				'https://example.com/gateway/api/elements/emoji/image/abc',
+				`${path}/image/abc`,
 			);
-		});
-
-		it('does not rewrite URLs when both path flags are disabled', () => {
-			const resource = new EmojiResource({
-				...defaultApiConfig,
-				providers: [{ url: '/gateway/api/emoji/standard' }],
-			});
-
-			expect(resource.emojiProviderConfig.providers[0].url).toEqual('/gateway/api/emoji/standard');
 		});
 
 		it('adds teamoji 26 query parameter to atlassian provider urls', () => {
@@ -372,6 +319,28 @@ describe('EmojiResource', () => {
 			);
 			expect(resource.emojiProviderConfig.providers[2].url).toEqual(
 				'https://example.com/gateway/api/emoji/atlassian?foo=bar&useTeamoji26=true#section',
+			);
+		});
+
+		it('rewrites absolute and relative provider urls when the part 2 migration flag is enabled', () => {
+			jest
+				.mocked(fg)
+				.mockImplementation(
+					(flag) => flag === 'migrate-remaining-emoji-provider-integrations-pt-2',
+				);
+			const resource = new EmojiResource({
+				...defaultApiConfig,
+				providers: [
+					{ url: 'https://example.com/gateway/api/emoji/site' },
+					{ url: 'gateway/api/emoji/standard' },
+				],
+			});
+
+			expect(resource.emojiProviderConfig.providers[0].url).toEqual(
+				'https://example.com/gateway/api/elements/emoji/site',
+			);
+			expect(resource.emojiProviderConfig.providers[1].url).toEqual(
+				'gateway/api/elements/emoji/standard',
 			);
 		});
 	});

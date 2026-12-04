@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-extension
 
+## 40.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 40.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.4
 
 ### Patch Changes

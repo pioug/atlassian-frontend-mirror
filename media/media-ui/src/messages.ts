@@ -116,6 +116,8 @@ export type MessageKey =
 	| 'insert_files'
 	| 'zoom_out'
 	| 'zoom_in'
+	| 'footer_zoom_out'
+	| 'footer_zoom_in'
 	| 'zoom_to_fit'
 	| 'zoom_to_fit_with_level'
 	| 'hide_sidebar'
@@ -820,6 +822,18 @@ export const messages: Messages = defineMessages({
 		defaultMessage: 'zoom in',
 		description:
 			'The text is shown as the accessible label for the zoom-in button in the media viewer toolbar, allowing the user to increase the zoom level of the currently displayed file.',
+	},
+	footer_zoom_out: {
+		id: 'fabric.media.footer_zoom_out',
+		defaultMessage: 'Zoom out',
+		description:
+			'The text is shown as the tooltip and accessible label for the zoom-out button in the media viewer footer, allowing the user to decrease the zoom level of the currently displayed file.',
+	},
+	footer_zoom_in: {
+		id: 'fabric.media.footer_zoom_in',
+		defaultMessage: 'Zoom in',
+		description:
+			'The text is shown as the tooltip and accessible label for the zoom-in button in the media viewer footer, allowing the user to increase the zoom level of the currently displayed file.',
 	},
 	zoom_to_fit: {
 		id: 'fabric.media.zoom_to_fit',

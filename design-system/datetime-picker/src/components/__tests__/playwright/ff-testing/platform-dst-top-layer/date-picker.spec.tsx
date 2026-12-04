@@ -76,6 +76,40 @@ for (const [topLayerEnabled, options] of [
 				expect(gap).toBeLessThanOrEqual(9);
 			}).toPass({ timeout: 5_000 });
 		});
+
+		// The calendar's popover has no role, so a click moves no focus.
+		test('a click on the calendar button leaves focus on the button', async ({ page }) => {
+			await page.visitExample<
+				typeof import('../../../../../../examples/14-date-picker-tabcheck.tsx')
+			>('design-system', 'datetime-picker', 'date-picker-tabcheck', options);
+			const calendarButton = page.getByTestId('datepicker-1--open-calendar-button');
+			const calendar = page.getByTestId('datepicker-1--calendar--calendar');
+
+			await calendarButton.click();
+			await expect(calendar).toBeVisible();
+			// Let the effects of the open run before the check.
+			await page.evaluate(
+				() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+			);
+
+			await expect(calendarButton).toBeFocused();
+		});
+
+		for (const key of ['Enter', 'Space']) {
+			test(`${key} on the calendar button moves focus into the calendar`, async ({ page }) => {
+				await page.visitExample<
+					typeof import('../../../../../../examples/14-date-picker-tabcheck.tsx')
+				>('design-system', 'datetime-picker', 'date-picker-tabcheck', options);
+				const calendarButton = page.getByTestId('datepicker-1--open-calendar-button');
+				const calendar = page.getByTestId('datepicker-1--calendar--calendar');
+
+				await calendarButton.focus();
+				await page.keyboard.press(key);
+				await expect(calendar).toBeVisible();
+
+				await expect(calendar.locator('button[data-testid$="previous-year"]')).toBeFocused();
+			});
+		}
 	});
 }
 
@@ -258,7 +292,7 @@ test.describe('DatePicker top-layer — WCAG 2.4.3 Focus Order', () => {
 		const calendarButton = page.getByTestId('datepicker-1--open-calendar-button');
 		const calendar = page.getByTestId('datepicker-1--calendar--calendar');
 
-		// Open with the keyboard: Safari does not focus a clicked button.
+		// Open with the keyboard, so focus moves into the calendar.
 		await calendarButton.focus();
 		await page.keyboard.press('Enter');
 		await expect(calendar.locator('button[data-testid$="previous-year"]')).toBeFocused();
@@ -274,11 +308,7 @@ test.describe('DatePicker top-layer — WCAG 2.4.3 Focus Order', () => {
 		await expect(calendarButton).toBeFocused();
 	});
 
-	test('focus returns to the calendar button after a mouse pick', async ({ page, browserName }) => {
-		test.skip(
-			browserName === 'webkit',
-			'Safari, like Firefox on macOS, does not focus a clicked button, so focus has no opener to return to.',
-		);
+	test('focus returns to the calendar button after a mouse pick', async ({ page }) => {
 		await page.visitExample<
 			typeof import('../../../../../../examples/14-date-picker-tabcheck.tsx')
 		>('design-system', 'datetime-picker', 'date-picker-tabcheck', {
@@ -289,9 +319,11 @@ test.describe('DatePicker top-layer — WCAG 2.4.3 Focus Order', () => {
 		const calendarButton = page.getByTestId('datepicker-1--open-calendar-button');
 		const calendar = page.getByTestId('datepicker-1--calendar--calendar');
 
-		// A click on the calendar button moves focus into the calendar (DSP-25706).
+		// A click on the calendar button leaves focus on it. In Safari too: `Pressable` gives the
+		// button `tabindex="0"` there, so the click focuses it.
 		await calendarButton.click();
-		await expect(calendar.locator('button[data-testid$="previous-year"]')).toBeFocused();
+		await expect(calendar).toBeVisible();
+		await expect(calendarButton).toBeFocused();
 		// The 15th is in the shown month and appears once in the grid.
 		await calendar.getByRole('button', { name: /^15, / }).click();
 

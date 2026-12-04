@@ -11,7 +11,6 @@ import { FormattedMessage } from 'react-intl';
 import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
 import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import ErrorIcon from '@atlaskit/icon/core/status-error';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 
@@ -140,11 +139,7 @@ const LozengeActionError = ({
 							onClick={handlePreviewOpen}
 							xcss={styles.openIssueInJiraStyles}
 						>
-							{fg('confluence-issue-terminology-refresh') ? (
-								<FormattedMessage {...messages.open_issue_in_jiraIssueTermRefresh} />
-							) : (
-								<FormattedMessage {...messages.open_issue_in_jira} />
-							)}
+							<FormattedMessage {...messages.open_issue_in_jiraIssueTermRefresh} />
 						</Pressable>
 					</div>
 				) : null}

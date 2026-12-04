@@ -4,7 +4,7 @@ import type { EditorState, Selection } from '@atlaskit/editor-prosemirror/state'
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { findTable } from '@atlaskit/editor-tables/utils';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 export const isIsolating = (node: PmNode): boolean => {
 	return !!node.type.spec.isolating;
@@ -186,7 +186,7 @@ export const supportedHeaderRow = (node: PmNode, rowIndex: number = 0): boolean 
 	const allHeaders = mapChildren(node, (child) => child.type.name === 'tableHeader').every(Boolean);
 	const someMergedAcrossRow = anyChildCellMergedAcrossRow(node);
 	const isFirstStickyRowExempt =
-		expValEquals('platform_editor_fix_sticky_header_row', 'isEnabled', true) && rowIndex === 0;
+		isExperimentEnabled('platform_editor_fix_sticky_header_row') && rowIndex === 0;
 	const someMergedAcrossColumn = isFirstStickyRowExempt
 		? false
 		: anyChildCellMergedAcrossColumn(node);

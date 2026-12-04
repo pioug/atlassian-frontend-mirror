@@ -1,5 +1,13 @@
 # @atlaskit/ufo-interaction-ignore
 
+## 8.9.1
+
+### Patch Changes
+
+- [`2fe36bf6179b3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2fe36bf6179b3) -
+  Cleanup `feature_gate` `platform_ufo_preload_hold_adoption`. Preload hold adoption, the RRR plugin
+  preload holds and `preloadInfo` payload emission are now always enabled.
+
 ## 8.9.0
 
 ### Minor Changes

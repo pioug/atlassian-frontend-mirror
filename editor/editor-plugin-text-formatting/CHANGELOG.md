@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-text-formatting
 
+## 38.0.0
+
+### Patch Changes
+
+- [`ca71fcd5115ed`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca71fcd5115ed) -
+  Clean up experiment platform_editor_improve_inp
+- Updated dependencies
+
 ## 37.0.1
 
 ### Patch Changes

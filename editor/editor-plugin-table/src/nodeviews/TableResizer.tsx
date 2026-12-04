@@ -30,7 +30,7 @@ import {
 	akEditorFullPageNarrowBreakout,
 } from '@atlaskit/editor-shared-styles/constants';
 import { findTable } from '@atlaskit/editor-tables/utils';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 
 import { setTableAlignmentWithTableContentWithPosWithAnalytics } from '../pm-plugins/commands/commands-with-analytics';
@@ -43,7 +43,11 @@ import {
 	TABLE_OFFSET_IN_COMMENT_EDITOR,
 	RESIZE_HANDLE_SPACING,
 } from '../pm-plugins/table-resizing/utils/consts';
-import { previewScaleTable, scaleTable } from '../pm-plugins/table-resizing/utils/scale-table';
+import {
+	previewScaleTable,
+	resetPreviewScaleTable,
+	scaleTable,
+} from '../pm-plugins/table-resizing/utils/scale-table';
 import { pluginKey as tableWidthPluginKey } from '../pm-plugins/table-width';
 import {
 	ALIGN_CENTER,
@@ -146,10 +150,7 @@ const getResizerMinWidth = (node: PMNode) => {
 };
 
 const getPadding = (containerWidth: number) => {
-	return containerWidth <= akEditorFullPageNarrowBreakout &&
-		editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-			exposure: true,
-		})
+	return containerWidth <= akEditorFullPageNarrowBreakout
 		? akEditorGutterPaddingReduced
 		: akEditorGutterPaddingDynamic();
 };
@@ -245,6 +246,9 @@ export const TableResizer = ({
 	disabled,
 }: PropsWithChildren<TableResizerProps>): React.JSX.Element => {
 	const currentGap = useRef(0);
+	const lastGuidelineDispatch = useRef<{ guidelines?: GuidelineConfig[]; highlight: string }>({
+		highlight: '',
+	});
 	// track resizing state - use ref over state to avoid re-render
 	const isResizing = useRef(false);
 	const areResizeMetaKeysPressed = useRef(false);
@@ -311,8 +315,52 @@ export const TableResizer = ({
 		[isFullWidthModeEnabled, isTableAlignmentEnabled],
 	);
 
+	const memoizedVisibleGuidelines = useMemo(
+		() =>
+			isExperimentEnabled('platform_editor_table_resize_scaling_perf')
+				? getVisibleGuidelines(
+						isTableScalingEnabled
+							? defaultGuidelinesForPreserveTable(
+									PRESERVE_TABLE_GUIDELINES_LENGTH_OFFSET,
+									isFullWidthModeEnabled
+										? lineLength + 2 * getPadding(containerWidth)
+										: containerWidth,
+									excludeGuidelineConfig,
+								)
+							: defaultGuidelines,
+						containerWidth,
+						lineLength,
+						Boolean(isTableScalingEnabled),
+						Boolean(isFullWidthModeEnabled),
+					)
+				: undefined,
+		[
+			isTableScalingEnabled,
+			isFullWidthModeEnabled,
+			lineLength,
+			containerWidth,
+			excludeGuidelineConfig,
+		],
+	);
+
 	const updateActiveGuidelines = useCallback(
 		({ gap, keys }: { gap: number; keys: string[] }) => {
+			if (isExperimentEnabled('platform_editor_table_resize_scaling_perf')) {
+				// The highlight only depends on whether the gap is within TABLE_SNAP_GAP.
+				const highlight = gap < TABLE_SNAP_GAP ? keys.join(',') : '';
+				const last = lastGuidelineDispatch.current;
+				if (
+					memoizedVisibleGuidelines &&
+					(highlight !== last.highlight || memoizedVisibleGuidelines !== last.guidelines)
+				) {
+					lastGuidelineDispatch.current = { highlight, guidelines: memoizedVisibleGuidelines };
+					displayGuideline(
+						getGuidelinesWithHighlights(gap, TABLE_SNAP_GAP, keys, memoizedVisibleGuidelines),
+					);
+				}
+				return;
+			}
+
 			if (gap !== currentGap.current) {
 				currentGap.current = gap;
 
@@ -341,6 +389,7 @@ export const TableResizer = ({
 			displayGuideline,
 			lineLength,
 			isFullWidthModeEnabled,
+			memoizedVisibleGuidelines,
 		],
 	);
 
@@ -423,6 +472,11 @@ export const TableResizer = ({
 	}, [editorView, displayGuideline, displayGapCursor]);
 
 	const handleResizeStart = useCallback(() => {
+		if (isExperimentEnabled('platform_editor_table_resize_scaling_perf')) {
+			resetPreviewScaleTable(tableRef);
+			lastGuidelineDispatch.current = { highlight: '' };
+		}
+
 		startMeasure();
 		isResizing.current = true;
 		const {

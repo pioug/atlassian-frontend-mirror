@@ -535,17 +535,18 @@ const insetViewerPlayerArrowWrapperStyles = css({
 	top: `calc(50% + ${INSET_PLAYER_FOOTER_HEIGHT} / 2)`,
 });
 
+// The arrows sit `space.150` inside the media's grey box, so they don't touch its edge.
 const insetViewerLeftWrapperStyles = css({
-	left: token('space.300'),
+	left: `calc(${token('space.300')} + ${token('space.150')})`,
 });
 
 const insetViewerRightWrapperStyles = css({
-	right: token('space.300'),
+	right: `calc(${token('space.300')} + ${token('space.150')})`,
 });
 
 // Keeps the next arrow in the preview area, left of a zip file's list.
 const insetViewerArchiveColumnRightWrapperStyles = css({
-	right: INSET_ARCHIVE_COLUMN_OFFSET,
+	right: `calc(${INSET_ARCHIVE_COLUMN_OFFSET} + ${token('space.150')})`,
 });
 
 const arrowsWrapperStyles = css({

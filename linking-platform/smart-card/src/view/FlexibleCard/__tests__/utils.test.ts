@@ -1,5 +1,4 @@
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { IconType, SmartLinkStatus } from '../../../constants';
 import { CONFLUENCE_GENERATOR_ID, JIRA_GENERATOR_ID } from '../../../extractors/constants';
@@ -304,9 +303,7 @@ describe('getRetryOptions', () => {
 
 			expect(retry).toEqual(
 				expect.objectContaining({
-					descriptor: fg('confluence-issue-terminology-refresh')
-						? messages.join_to_viewIssueTermRefresh
-						: messages.join_to_view,
+					descriptor: messages.join_to_viewIssueTermRefresh,
 					onClick: expect.any(Function),
 				}),
 			);
@@ -317,9 +314,7 @@ describe('getRetryOptions', () => {
 
 			expect(retry).toEqual(
 				expect.objectContaining({
-					descriptor: fg('confluence-issue-terminology-refresh')
-						? messages.request_access_to_viewIssueTermRefresh
-						: messages.request_access_to_view,
+					descriptor: messages.request_access_to_viewIssueTermRefresh,
 					onClick: expect.any(Function),
 				}),
 			);

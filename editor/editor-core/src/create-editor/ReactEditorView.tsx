@@ -174,6 +174,7 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 			errorReporterHandler,
 			defaultValue,
 			shouldFocus,
+			autoFocusGuard,
 		},
 		onEditorCreated,
 		onEditorDestroyed,
@@ -190,7 +191,8 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 	const editorRef = useRef<HTMLDivElement | null>(null);
 	const viewRef = useRef<EditorView | undefined>();
 	const focusTimeoutId = useRef<number | undefined | void>();
-	const initialFocusAppliedRef = useRef(false);
+	// A veto consumes the one-time request, so a later editability change cannot replay it.
+	const initialFocusHandledRef = useRef(false);
 	// Mount-time only: a changed object must not recreate the view (it is read in handleEditorViewRef).
 	const initialFocusRef = useRef(props.editorProps.initialFocus);
 	// ProseMirror is instantiated prior to the initial React render cycle,
@@ -851,6 +853,11 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 	);
 
 	const [editorView, setEditorView] = useState<EditorView | undefined>(undefined);
+	const autoFocusGuardRef = useRef(autoFocusGuard);
+
+	useLayoutEffect(() => {
+		autoFocusGuardRef.current = autoFocusGuard;
+	}, [autoFocusGuard]);
 
 	useLayoutEffect(() => {
 		if (isSSR()) {
@@ -865,7 +872,7 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 				pluginInjectionAPI.current.api()?.interaction === undefined;
 
 			if (focusesImmediately) {
-				focusTimeoutId.current = handleEditorFocus(editorView);
+				focusTimeoutId.current = handleEditorFocus(editorView, autoFocusGuardRef.current);
 			}
 		}
 	}, [editorView, shouldFocus, disabled, props.editorProps.appearance]);
@@ -965,11 +972,11 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 				const initialFocus = initialFocusRef.current;
 				if (
 					initialFocus &&
-					!initialFocusAppliedRef.current &&
+					!initialFocusHandledRef.current &&
 					view.props.editable?.(view.state) !== false
 				) {
-					applyInitialFocus(view, initialFocus);
-					initialFocusAppliedRef.current = true;
+					applyInitialFocus(view, initialFocus, autoFocusGuardRef.current);
+					initialFocusHandledRef.current = true;
 				}
 
 				React.startTransition(() => {
@@ -1072,9 +1079,9 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 			} as DirectEditorProps);
 
 			const initialFocus = initialFocusRef.current;
-			if (!disabled && initialFocus && !initialFocusAppliedRef.current) {
-				applyInitialFocus(viewRef.current, initialFocus);
-				initialFocusAppliedRef.current = true;
+			if (!disabled && initialFocus && !initialFocusHandledRef.current) {
+				applyInitialFocus(viewRef.current, initialFocus, autoFocusGuardRef.current);
+				initialFocusHandledRef.current = true;
 				return;
 			}
 
@@ -1083,7 +1090,7 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 				pluginInjectionAPI.current.api()?.interaction === undefined;
 
 			if (!disabled && shouldFocus && focusesImmediately) {
-				focusTimeoutId.current = handleEditorFocus(viewRef.current);
+				focusTimeoutId.current = handleEditorFocus(viewRef.current, autoFocusGuardRef.current);
 			}
 		}
 	}, [disabled, shouldFocus, previousDisabledState]);

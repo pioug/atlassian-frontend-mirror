@@ -21,6 +21,7 @@ import { storyContextIdentifierProviderFactory } from '@atlaskit/editor-test-hel
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
 import type { CardEvent, InlineCardEvent } from '@atlaskit/media-card/types';
 import type { MentionProvider } from '@atlaskit/mention/types';
+import { Renderer } from '@atlaskit/renderer/default';
 import { token } from '@atlaskit/tokens';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
 import { simpleMockProfilecardClient } from '@atlaskit/util-data-test/get-mock-profilecard-client';
@@ -29,11 +30,12 @@ import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decis
 import { renderDocument } from '../../src';
 import { AnnotationsWrapper } from '../../src/entry-points/annotations';
 import { RendererActionsContext } from '../../src/entry-points/renderer-actions-context';
-import { Renderer, type RendererProps } from '../../src/entry-points/renderer-default';
 import TextSerializer from '../../src/text';
 import type { RendererAppearance, HeadingAnchorLinksProps } from '../../src/ui/Renderer/types';
 import Sidebar, { getDefaultShowSidebarState } from './NavigationNext';
 import { document as storyDataDocument } from './story-data';
+
+type RendererProps = React.ComponentProps<typeof Renderer>;
 
 const MockProfileClient: any = simpleMockProfilecardClient();
 
@@ -183,10 +185,8 @@ export default class RendererDemo extends React.Component<DemoRendererProps, Dem
 	textSerializer: TextSerializer = new TextSerializer(
 		this.props.schema ? this.props.schema : defaultSchema,
 	);
-	emailRef?: HTMLIFrameElement;
 	inputBox?: HTMLTextAreaElement | null;
 	inputCopies?: HTMLInputElement | null;
-	emailTextareaRef?: any;
 
 	constructor(props: DemoRendererProps) {
 		super(props);

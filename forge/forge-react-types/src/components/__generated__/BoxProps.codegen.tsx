@@ -3,26 +3,44 @@
  *
  * Extract component prop types from UIKit 2 components - BoxProps
  *
- * @codegen <<SignedSource::ac77df94dfbd0f8e70f0e7c531bf31b3>>
+ * @codegen <<SignedSource::8403c8ba0a7182b637d16a80ab0f52ce>>
  * @codegenCommand afm workspace @atlaskit/forge-react-types codegen
- * @codegenDependency ../../../../forge-ui/src/components/UIKit/box/index.tsx <<SignedSource::14e48487abda0a3f3400e97f726a7c8f>>
+ * @codegenDependency ../../../../forge-ui/src/components/UIKit/box/index.tsx <<SignedSource::4019c9c818b55f7fd5c37ed5abfcb48c>>
  */
 /* eslint @repo/internal/codegen/signed-source-integrity: "warn" */
 /* eslint-disable @atlaskit/design-system/ensure-design-token-usage/preview */
 import React from "react";
-import { type ColorValue, type Space, type ThemeHexColor, type MediaQuery, type XcssColorProp, type BorderRadius, tokensMap } from "./tokens.codegen";
+import { type ColorValue, type CustomSize, type Space, type ThemeHexColor, type MediaQuery, type XcssColorProp, type BorderRadius, tokensMap } from "./tokens.codegen";
 import { type SerializedStyles, type CSSObject } from "@emotion/serialize";
 import type * as CSS from "csstype";
 
+/**
+ * xcss margin and padding. A custom value is one length, the same grammar Box and Pressable padding
+ * use: `16px`, `1.5em`, or `2rem`.
+ */
+declare const XCSS_SPACE_PROPS: readonly ["margin", "marginBlock", "marginBlockEnd", "marginBlockStart", "marginBottom", "marginInline", "marginInlineEnd", "marginInlineStart", "marginLeft", "marginRight", "marginTop", "padding", "paddingBlock", "paddingBlockEnd", "paddingBlockStart", "paddingBottom", "paddingInline", "paddingInlineEnd", "paddingInlineStart", "paddingLeft", "paddingRight", "paddingTop"];
+type XcssSpaceProp = (typeof XCSS_SPACE_PROPS)[number];
+/**
+ * xcss border radius. A custom value is one length, the same grammar as margin and padding:
+ * `16px`, `1.5em`, or `2rem`.
+ */
+declare const XCSS_RADIUS_PROPS: readonly ["borderBottomLeftRadius", "borderBottomRightRadius", "borderEndEndRadius", "borderEndStartRadius", "borderRadius", "borderStartEndRadius", "borderStartStartRadius", "borderTopLeftRadius", "borderTopRightRadius"];
+type XcssRadiusProp = (typeof XCSS_RADIUS_PROPS)[number];
+/**
+ * xcss border width. A custom value is one length, the same grammar as margin and padding:
+ * `3px`, `0.25em`, or `0.5rem`.
+ */
+declare const XCSS_BORDER_WIDTH_PROPS: readonly ["borderBlockEndWidth", "borderBlockStartWidth", "borderBlockWidth", "borderBottomWidth", "borderInlineEndWidth", "borderInlineStartWidth", "borderInlineWidth", "borderLeftWidth", "borderRightWidth", "borderTopWidth", "borderWidth"];
+type XcssBorderWidthProp = (typeof XCSS_BORDER_WIDTH_PROPS)[number];
 type CSSProperties = CSS.PropertiesFallback<number | string>;
 type TokensMap = typeof tokensMap;
 type TokensMapPropKey = keyof TokensMap;
 type TokenizedProps = {
-    [K in TokensMapPropKey]?: K extends XcssColorProp ? string | ThemeHexColor : keyof TokensMap[K];
+    [K in TokensMapPropKey]?: K extends XcssColorProp ? string | ThemeHexColor : K extends XcssSpaceProp | XcssBorderWidthProp ? keyof TokensMap[K] | (string & {}) : K extends 'opacity' ? keyof TokensMap[K] | number : keyof TokensMap[K];
 };
 type RawCSSValue = string & Record<string, never>;
 type RelaxedTokenizedProps = {
-    [K in TokensMapPropKey]?: K extends XcssColorProp ? string | ThemeHexColor : keyof TokensMap[K] | RawCSSValue;
+    [K in TokensMapPropKey]?: K extends XcssColorProp ? string | ThemeHexColor : K extends XcssSpaceProp | XcssBorderWidthProp | XcssRadiusProp ? keyof TokensMap[K] | (string & {}) : K extends 'opacity' ? keyof TokensMap[K] | number | RawCSSValue : keyof TokensMap[K] | RawCSSValue;
 };
 type AllMedia = MediaQuery | '@media screen and (forced-colors: active), screen and (-ms-high-contrast: active)' | '@media (prefers-color-scheme: dark)' | '@media (prefers-color-scheme: light)' | '@media (prefers-reduced-motion: reduce)';
 type StandardCSSProps = Omit<CSSProperties, TokensMapPropKey>;
@@ -54,7 +72,7 @@ type RestrictedPropKeys<U extends XCSSValidatorParam> = Extract<{
 type RestrictedProps<U extends XCSSValidatorParam> = {
     [K in RestrictedPropKeys<U>]?: U[K] extends {
         supportedValues: infer V;
-    } ? V extends ReadonlyArray<infer E> ? E : Exclude<V[keyof V], number | ((...args: any[]) => any)> : never;
+    } ? V extends ReadonlyArray<infer E> ? K extends XcssRadiusProp ? E | (string & {}) : E : Exclude<V[keyof V], number | ((...args: any[]) => any)> : never;
 };
 type XCSSPropsValidator<U extends XCSSValidatorParam> = (styleObj: SafeCSSObject<keyof CSSProperties, keyof CSSProperties, RestrictedPropsSpec> | SafeCSSObject<SupportedPropKeys<U>, RawCSSPropKeys<U>, RestrictedProps<U>>) => SafeCSSObject<SupportedPropKeys<U>, RawCSSPropKeys<U>, RestrictedProps<U>>;
 /**
@@ -218,8 +236,6 @@ type XCSSValidatorArg = {
 	},
 };
 type XCSSProp = ReturnType<XCSSPropsValidator<XCSSValidatorArg>>;
-
-type CustomSize = string & {};
 
 export type BoxProps = {
 	/**

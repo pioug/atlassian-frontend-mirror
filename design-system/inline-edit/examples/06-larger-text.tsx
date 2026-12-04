@@ -35,8 +35,8 @@ const InlineEditExample: () => JSX.Element = () => {
 		<Box paddingInlineStart="space.100" paddingInlineEnd="space.600">
 			<InlineEdit
 				defaultValue={editValue}
-				label="Larger text inline edit"
-				editButtonLabel={editValue || initialValue}
+				inputLabel="Larger text inline edit"
+				valueLabel={editValue || initialValue}
 				onConfirm={(value) => setEditValue(value)}
 				editView={(fieldProps) => <Textfield {...fieldProps} autoFocus css={textFieldStyles} />}
 				readView={() => (

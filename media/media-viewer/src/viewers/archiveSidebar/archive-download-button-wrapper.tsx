@@ -56,12 +56,13 @@ const archiveDownloadButtonWrapperStyleFix = css({
 	},
 });
 
-// The row around the button owns the padding and the hover in the inset viewer.
+// The row around the button owns the hover in the inset viewer. The button is the size of the
+// header's icon buttons, so its icon and focus ring line up with Close.
 const insetViewerArchiveDownloadButtonWrapperStyles = css({
-	paddingTop: token('space.0'),
-	paddingRight: token('space.0'),
-	paddingBottom: token('space.0'),
-	paddingLeft: token('space.0'),
+	paddingTop: token('space.050'),
+	paddingRight: token('space.050'),
+	paddingBottom: token('space.050'),
+	paddingLeft: token('space.050'),
 	'&:hover': {
 		backgroundColor: 'transparent',
 	},

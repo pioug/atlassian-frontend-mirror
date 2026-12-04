@@ -541,7 +541,7 @@ describe('LozengeAction', () => {
 			// making sure error link is present
 			const link = await screen.findByTestId(`${testId}-open-embed`);
 			expect(link).toBeDefined();
-			expect(link).toHaveTextContent('Open issue in Jira');
+			expect(link).toHaveTextContent('Open work item in Jira');
 		});
 
 		it('does not render error with a link when preview data is not available', async () => {

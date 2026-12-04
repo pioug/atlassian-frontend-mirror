@@ -36,8 +36,8 @@ const InlineEditCustomTextareaExample = (): React.JSX.Element => {
 		<Box xcss={containerStyles.root}>
 			<InlineEdit
 				defaultValue={editValue}
-				label="Send feedback"
-				editButtonLabel={editValue || initialValue}
+				inputLabel="Send feedback"
+				valueLabel={editValue || initialValue}
 				editView={({ errorMessage, ...fieldProps }, ref) => (
 					// @ts-ignore - textarea does not pass through ref as a prop
 					<TextArea {...fieldProps} ref={ref} />

@@ -1,5 +1,35 @@
 # @atlaskit/media-card
 
+## 82.4.30
+
+### Patch Changes
+
+- [`ca203e921a389`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca203e921a389) -
+  Add `shouldUseInsetViewer`, exported from `@atlaskit/media-viewer/should-use-inset-viewer`, which
+  decides whether the Media Viewer renders as an inset card. An explicit `extensions.useInsetViewer`
+  wins; otherwise it defaults to on in the `confluence_web`, `canvas_web` and `cc-databases_web`
+  target apps while the `cc_comments_media_viewer_sidebar` experiment is on. It always needs the
+  `cc_comments_inset_media_viewer` gate. The Media Viewer and the file card's inline player use it.
+- Updated dependencies
+
+## 82.4.29
+
+### Patch Changes
+
+- Updated dependencies
+
+## 82.4.28
+
+### Patch Changes
+
+- [`2e5564f6bbf2f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2e5564f6bbf2f) -
+  Let external images take comments like images in a media single.
+  `RendererActions.getMediaNodeContext` accepts `{ url }` to find external media by URL;
+  `MediaNodeContext` gains `url`, and `fileId` is now unset for external media. Behind the
+  `cc_comments_media_viewer_sidebar` experiment, external image cards reopen an open Media Viewer
+  after a remount, as file cards already do.
+- Updated dependencies
+
 ## 82.4.27
 
 ### Patch Changes

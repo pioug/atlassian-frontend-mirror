@@ -14,6 +14,7 @@ export {
 	CardTitleApi,
 	CheckBoxApi,
 	CodeDiffApi,
+	CollapsibleApi,
 	ColumnApi,
 	FieldApi,
 	FormApi,
@@ -22,6 +23,7 @@ export {
 	FormSectionApi,
 	MultipleChoiceApi,
 	RowApi,
+	SystemMessageApi,
 	TextApi,
 	TextFieldApi,
 } from '../v0_9/apis';

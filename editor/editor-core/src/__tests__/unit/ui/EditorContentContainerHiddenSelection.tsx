@@ -2,8 +2,6 @@
 import React from 'react';
 
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -83,7 +81,6 @@ describe('hidden native selection highlighting', () => {
 	afterEach(() => jest.clearAllMocks());
 
 	it('scopes highlighting to selected nodes and cells', () => {
-		mockExpEnabled('platform_editor_improve_inp');
 		renderSelection();
 
 		for (const pseudo of ['::selection', '::-moz-selection']) {
@@ -118,20 +115,6 @@ describe('hidden native selection highlighting', () => {
 			expect(isSuppressed('pm-child')).toBe(true);
 			expect(isSuppressed('cell-child')).toBe(true);
 			screen.getByTestId('editor').classList.add('ProseMirror-hideselection');
-		}
-	});
-
-	it('preserves root-wide suppression in control', () => {
-		mockExpDisabled('platform_editor_improve_inp');
-		renderSelection();
-
-		for (const pseudo of ['::selection', '::-moz-selection']) {
-			const selectors = getActiveHighlightSelectors(pseudo);
-			expect(
-				selectors.some((selector) =>
-					screen.getByTestId('other-paragraph').matches(withoutHighlightPseudo(selector, pseudo)),
-				),
-			).toBe(true);
 		}
 	});
 });

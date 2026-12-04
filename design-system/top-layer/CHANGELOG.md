@@ -1,5 +1,13 @@
 # @atlaskit/top-layer
 
+## 8.3.2
+
+### Patch Changes
+
+- [`76b39d0b65fc9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/76b39d0b65fc9) -
+  The Tab focus wrap of a `Dialog` (and a `role="dialog"` `Popover`) now skips a Tab that an earlier
+  listener cancelled, as the browser does (not behind a feature gate).
+
 ## 8.3.1
 
 ### Patch Changes

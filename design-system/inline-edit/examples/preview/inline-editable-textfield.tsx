@@ -22,7 +22,7 @@ export default function Preview(): React.JSX.Element {
 			<Box testId="component-preview" xcss={styles.subject}>
 				<InlineEditableTextfield
 					defaultValue="Release planning"
-					label="Title"
+					inputLabel="Title"
 					placeholder="Enter a title"
 					startWithEditViewOpen
 					onConfirm={() => {}}

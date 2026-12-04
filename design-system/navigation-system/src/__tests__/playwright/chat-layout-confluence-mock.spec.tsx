@@ -1,11 +1,17 @@
 import { expect, test } from '@af/integration-testing';
 
+// The example sets its own resolver from `featureFlag` (`enableChatPanelLayout`), so the default-on
+// gates of the test harness do not reach it. List them, so the panel runs on the top layer.
+const topLayerGates = 'platform-dst-top-layer,platform-dst-top-layer-tooltip';
+
 for (const width of [320, 375, 639, 640, 767, 768, 800, 1023]) {
 	test(`Confluence mock uses compact defaults independently at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
 		await page.visitExample<
 			typeof import('../../../examples/page-layout-chat-panel-confluence-mock.tsx')
-		>('design-system', 'navigation-system', 'page-layout-chat-panel-confluence-mock');
+		>('design-system', 'navigation-system', 'page-layout-chat-panel-confluence-mock', {
+			featureFlag: topLayerGates,
+		});
 		const chat = page.getByRole('region', { name: 'Chat panel', exact: true });
 		await expect.poll(async () => (await chat.boundingBox())?.width).toBe(320);
 		await page.getByRole('slider', { name: 'Resize Rovo', exact: true }).focus();
@@ -26,7 +32,9 @@ for (const width of [800, 1023]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.visitExample<
 			typeof import('../../../examples/page-layout-chat-panel-confluence-mock.tsx')
-		>('design-system', 'navigation-system', 'page-layout-chat-panel-confluence-mock');
+		>('design-system', 'navigation-system', 'page-layout-chat-panel-confluence-mock', {
+			featureFlag: topLayerGates,
+		});
 		await page
 			.getByRole('button', { name: 'ADS layout updates for chat panel – Beta release On track' })
 			.click();
@@ -44,7 +52,9 @@ test('the Chat resize rail stays visible beside TopNav across its full width', a
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.visitExample<
 		typeof import('../../../examples/page-layout-chat-panel-confluence-mock.tsx')
-	>('design-system', 'navigation-system', 'page-layout-chat-panel-confluence-mock');
+	>('design-system', 'navigation-system', 'page-layout-chat-panel-confluence-mock', {
+		featureFlag: topLayerGates,
+	});
 	const slider = page.getByRole('slider', { name: 'Resize Rovo', exact: true });
 	await slider.focus();
 	const line = slider.locator('..').locator('..').locator(':scope > span').last();

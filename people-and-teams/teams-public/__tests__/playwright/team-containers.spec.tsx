@@ -1,13 +1,10 @@
 import { expect, test } from '@af/integration-testing';
 
-test('keeps the 300px minimum card column width in wide containers when teams_a11y_20261102 is on', async ({
-	page,
-}) => {
+test('keeps the 300px minimum card column width in wide containers', async ({ page }) => {
 	await page.visitExample<typeof import('../../examples/TeamContainers.example.tsx')>(
 		'people-and-teams',
 		'teams-public',
 		'TeamContainers',
-		{ featureFlag: 'teams_a11y_20261102' },
 	);
 
 	const cards = [

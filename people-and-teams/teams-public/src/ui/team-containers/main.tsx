@@ -5,7 +5,6 @@ import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
 import ModalTransition from '@atlaskit/modal-dialog/modal-transition';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Grid } from '@atlaskit/primitives/compiled/grid';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
@@ -31,9 +30,6 @@ import { type TeamContainerProps } from './types';
 
 const gridStyles = cssMap({
 	templateColumns: {
-		gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-	},
-	templateColumnsReflow: {
 		gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
 	},
 });
@@ -288,11 +284,7 @@ export const TeamContainers = ({
 					const GridComponent = components?.Grid || Grid;
 					return (
 						<GridComponent
-							xcss={
-								fg('teams_a11y_20261102')
-									? gridStyles.templateColumnsReflow
-									: gridStyles.templateColumns
-							}
+							xcss={gridStyles.templateColumns}
 							gap={isDisplayedOnProfileCard ? 'space.0' : 'space.100'}
 							role="list"
 						>

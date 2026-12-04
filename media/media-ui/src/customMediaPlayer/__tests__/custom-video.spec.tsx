@@ -1805,6 +1805,26 @@ describe('<CustomMediaPlayer />', () => {
 			expect(getFullscreenButton()).toBeInTheDocument();
 		});
 
+		it.each([
+			{ isInsetViewer: true, type: 'audio', fullscreenToggles: 0 },
+			{ isInsetViewer: true, type: 'video', fullscreenToggles: 1 },
+		] as const)(
+			'should toggle fullscreen $fullscreenToggles times when the $type blanket is double clicked and isInsetViewer is $isInsetViewer',
+			async ({ isInsetViewer, type, fullscreenToggles }) => {
+				renderPlayer({ isInsetViewer, type, controlsPortalElement });
+
+				const playPauseBlanket = await screen.findByTestId('play-pause-blanket');
+				fireEvent.click(playPauseBlanket);
+				fireEvent.click(playPauseBlanket);
+				fireEvent.doubleClick(playPauseBlanket);
+
+				expect(toggleFullscreen).toHaveBeenCalledTimes(fullscreenToggles);
+				// The double click cancels the clicks' play toggle either way.
+				jest.runOnlyPendingTimers();
+				expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+			},
+		);
+
 		describe('fullscreen footer', () => {
 			const onDownloadClick = jest.fn();
 

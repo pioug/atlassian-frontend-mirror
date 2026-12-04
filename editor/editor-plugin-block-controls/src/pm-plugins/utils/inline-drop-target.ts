@@ -1,11 +1,15 @@
 import { isEmptyParagraph } from '@atlaskit/editor-common/utils';
-import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
+import type { Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { ActiveNode } from '../../blockControlsPluginType';
 import { isWrappedMedia } from './check-media-layout';
 import { MAX_LAYOUT_COLUMN } from './consts';
 
 const syncedBlockTypes = ['syncBlock', 'bodiedSyncBlock'];
+
+const isLayoutSupported = (schema?: Schema): boolean =>
+	!!schema?.nodes.layoutSection && !!schema?.nodes.layoutColumn;
 
 export const shouldAllowInlineDropTarget = (
 	isNested: boolean,
@@ -17,6 +21,14 @@ export const shouldAllowInlineDropTarget = (
 	activeNode?: ActiveNode,
 	parentNode?: PMNode,
 ): boolean => {
+	// Inline drop targets create layouts, so hide them when the schema has no layout nodes
+	if (
+		isExperimentEnabled('platform_editor_block_controls_layout_schema_check') &&
+		!isLayoutSupported((node ?? parentNode)?.type.schema)
+	) {
+		return false;
+	}
+
 	const isInsideBodiedSyncBlock = parentNode?.type.name === 'bodiedSyncBlock';
 
 	if (isNested) {

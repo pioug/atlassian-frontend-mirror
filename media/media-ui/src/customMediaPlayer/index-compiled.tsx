@@ -771,6 +771,10 @@ export class CustomMediaPlayerBase extends Component<
 
 	private doubleClickToFullscreen = () => {
 		this.resetPendingPlayPauseToggleTimer();
+		// Audio in the inset viewer has no fullscreen, as it has no fullscreen button.
+		if (this.props.isInsetViewer && this.props.type === 'audio') {
+			return;
+		}
 		this.toggleFullscreen();
 		// TODO Add an event similar to "playPauseBlanketClick" but for fullscreen trigger
 	};

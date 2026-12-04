@@ -33,7 +33,6 @@ import {
 	getSourceProductFromResourceIdSafe,
 	convertPMNodesToSyncBlockNodes,
 } from '@atlaskit/editor-synced-block-provider/utils';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { bodiedSyncBlockNodeView } from '../nodeviews/bodiedSyncedBlock';
 import { SyncBlock as SyncBlockView } from '../nodeviews/syncedBlock';
@@ -1263,12 +1262,7 @@ export const createPlugin = (
 				return transformedSlice;
 			},
 		},
-		view: (view) => {
-			if (!isExperimentEnabled('platform_editor_blocks_patch_11')) {
-				return {};
-			}
-			return createReferenceSelectionView(view);
-		},
+		view: (view) => createReferenceSelectionView(view),
 
 		filterTransaction: (tr, state) => {
 			// Lazy-init: when no synced block currently exists in the doc and the

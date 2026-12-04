@@ -1,5 +1,31 @@
 # @atlaskit/editor-plugin-card
 
+## 44.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 44.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 43.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 43.0.2
+
+### Patch Changes
+
+- [`596f98c90a4fc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/596f98c90a4fc) -
+  Remove the confluence-issue-terminology-refresh gate and retain the shipped work item terminology.
+- Updated dependencies
+
 ## 43.0.1
 
 ### Patch Changes

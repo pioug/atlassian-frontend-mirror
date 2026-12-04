@@ -191,6 +191,215 @@ const documentation: StructuredContentSource = {
 	],
 	utilities: [
 		{
+			name: 'takeLinkHydration',
+			description:
+				'Lets Chat hydration and the opener each consume their part of a URL launch once, in either mount order.',
+			status: 'general-availability',
+			import: {
+				name: 'takeLinkHydration',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Used by the conversation-assistant packages. When checkLinkLaunchGateAndCancelIfDisabled() is true, pass the current URL parameters to takeLinkOpen in the opener and takeLinkHydration in the store. A disabled gate cancels pending work. After applying batched URL cleanup, call releaseLinkInputAfterCleanup() so a fresh visit can use the same link.',
+				'For a URL prompt, call beginLinkDraft with the selected conversation ID and pass its signal to the editor. Claim the signal with claimLinkDraft and the same conversation ID immediately before inserting the prompt, including after async work.',
+				'On a local edit, call cancelPendingLinkDraft with the conversation ID. Cancel the launch when Chat closes or starts a new chat. Pending work also expires on back navigation, page hide or timeout.',
+			],
+			examples: [],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'isLinkLaunchInput',
+			description: 'Identifies a Chat URL with a prompt or a request to open a new conversation.',
+			status: 'general-availability',
+			import: {
+				name: 'isLinkLaunchInput',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Leave a promptless link to an existing conversation for the session card to handle.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'checkLinkLaunchGateAndCancelIfDisabled',
+			description:
+				'Checks the URL fixes gate and cancels pending launch actions and drafts when it is off.',
+			status: 'general-availability',
+			import: {
+				name: 'checkLinkLaunchGateAndCancelIfDisabled',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Call before consuming URL actions so turning off the gate also stops work from an earlier mount.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'takeLinkOpen',
+			description: 'Consumes the request to open Chat once, even if hydration read the link first.',
+			status: 'general-availability',
+			import: {
+				name: 'takeLinkOpen',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Open Chat on true. False suppresses a repeated open. Only undefined allows the opener to fall back to its initial trigger.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'releaseLinkInputAfterCleanup',
+			description:
+				'Allows an identical link to launch again once the previous launch inputs have disappeared from the URL.',
+			status: 'general-availability',
+			import: {
+				name: 'releaseLinkInputAfterCleanup',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Call after writing batched URL cleanup. If supplying parameters, pass the ones actually visible after the write.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'beginLinkDraft',
+			description:
+				'Starts a pending URL draft for the selected conversation and returns its abort signal.',
+			status: 'general-availability',
+			import: {
+				name: 'beginLinkDraft',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Use the conversation ID even when the host stores drafts under a space or editor key. Pass the signal through asynchronous prompt resolution.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'hasPendingLinkDraft',
+			description:
+				'Checks whether a draft awaits delivery to the given conversation on the current path.',
+			status: 'general-availability',
+			import: {
+				name: 'hasPendingLinkDraft',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Use during conversation restoration to preserve a pending prompt across a Chat remount.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'claimLinkDraft',
+			description:
+				'Claims a pending URL draft once for the conversation and abort signal that created it.',
+			status: 'general-availability',
+			import: {
+				name: 'claimLinkDraft',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Claim immediately before changing the editor, after asynchronous work finishes. Leave the editor untouched if the claim fails.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'cancelPendingLinkDraft',
+			description:
+				'Cancels a pending URL prompt and its launch if the conversation IDs match or the link has no target conversation yet.',
+			status: 'general-availability',
+			import: {
+				name: 'cancelPendingLinkDraft',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Pass the conversation ID on a local edit so a late prompt cannot replace the edited text. Omit the ID to cancel any pending draft.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'leaveLinkConversation',
+			description:
+				'Cancels a pending draft on a conversation switch and discards launch actions targeting a different conversation.',
+			status: 'general-availability',
+			import: {
+				name: 'leaveLinkConversation',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Call when selection changes. Preserve a pending draft for a conversation being restored by checking hasPendingLinkDraft first.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'cancelLinkLaunch',
+			description: 'Discards outstanding open and hydration actions and aborts the pending draft.',
+			status: 'general-availability',
+			import: {
+				name: 'cancelLinkLaunch',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Call when Chat closes or the user starts a new chat. The same URL inputs stay consumed until cleanup completes.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
 			name: 'URL_CONVERSATION_PARAMS_TO_CLEAR',
 			description: 'Parameters to clear when the conversation targeted by a Chat URL is removed.',
 			status: 'general-availability',
@@ -449,6 +658,45 @@ const documentation: StructuredContentSource = {
 			],
 			keywords: ['rovo', 'postmessage', 'event type', 'pubsub'],
 			categories: ['rovo', 'events'],
+		},
+		{
+			name: 'openChatLinkDraft',
+			description:
+				"Validates an in-product message's Rovo Chat link and opens its prompt on the current site as an editable draft that is never sent.",
+			status: 'early-access',
+			import: {
+				name: 'openChatLinkDraft',
+				package: `${packageName}/chat-link-draft`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Do not adopt this in a producer yet. Chat does not take the launch in place until the receiver lands, so every accepted call reloads the page.',
+				"Pass either { url } with the button URL the message is configured with, or { prompt, surface? } where surface is 'sidebar' or 'mini-modal'. Only the Chat query params and atlOrigin of a URL are read, and the URL itself is never loaded.",
+				'The result reports what the helper did, not what the user sees.',
+				"'opened': something on the page claimed the launch during the call. A claim is final, also when a subscriber threw after it was made. It does not confirm that the draft is on screen.",
+				"'navigated': nothing claimed the launch, so the helper started loading the same link on the current site. It does not confirm that the page opens Chat.",
+				"'blocked': nothing claimed the launch and the page's address already carries Chat state, as on Home's Chat page in a Space or the Library. Nothing happens, and the caller should not load a link of its own, which would discard that state.",
+				'Chat state is a rovoChat param Chat reads from a URL, other than the cloud ID and a plain rovoChatPathway=chat, or rovoPendingChatId. A key Chat does not read, such as rovoChatSurface, does not count.',
+				"'rejected': the input is not a chat link with a usable prompt, or any of the rovo_chat_campaign_new_params, rovo_chat_url_param_fixes and rovo_chat_params_single_decode gates is off. Nothing happens, and the caller can do what it did before the helper.",
+				"The prompt is read as a link's prompt is, so it can be a serialized Atlassian Document Format document as well as plain text.",
+				"When the page loads the link, Chat opens in the host's default surface and the link does not carry the requested surface. It applies only once Chat takes the launch in place.",
+				'Pass only copy the message is configured with. When the page loads the link, the prompt is part of the request URL, where request logs can keep it, so never pass text the user typed or text taken from the page.',
+				'Do not publish the chat-link-draft event yourself. It is not replayed to late subscribers and the postMessage bridge drops it.',
+			],
+			returns: { type: "'opened' | 'navigated' | 'blocked' | 'rejected'" },
+			examples: [
+				{
+					name: "Open a message button's link as a draft",
+					description:
+						'Passes the configured button URL to the helper from a click handler and reads the result.',
+					source: `${packagePath}/examples/ai/open-chat-link-draft.tsx`,
+				},
+			],
+			keywords: ['rovo', 'chat', 'link', 'draft', 'prompt'],
+			categories: ['rovo', 'utilities'],
 		},
 	],
 };

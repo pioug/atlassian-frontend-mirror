@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import DatePicker from '../../date-picker';
 
@@ -66,5 +66,39 @@ describe('DatePicker calendar button with the top layer', () => {
 		await userEvent.click(calendarButton);
 
 		expect(onOpenChange.mock.calls).toEqual([[false]]);
+	});
+});
+
+// The calendar's popover has no role, so a click moves no focus. Enter or Space moves focus into
+// the calendar, on both paths.
+describe.each([true, false])('DatePicker calendar button focus (top layer: %s)', (isTopLayer) => {
+	beforeEach(() => {
+		(isTopLayer ? passGate : failGate)('platform-dst-top-layer');
+	});
+
+	it('leaves focus on the calendar button after a click', async () => {
+		const user = userEvent.setup();
+		render(<DatePicker label="Date" shouldShowCalendarButton openCalendarLabel="open calendar" />);
+		const calendarButton = screen.getByRole('button', { name: /open calendar/ });
+
+		await user.click(calendarButton);
+
+		expect(screen.getByRole('grid')).toBeInTheDocument();
+		expect(calendarButton).toHaveFocus();
+	});
+
+	it.each([
+		['Enter', '{Enter}'],
+		['Space', ' '],
+	])('moves focus into the calendar on %s', async (_name, key) => {
+		const user = userEvent.setup();
+		render(<DatePicker label="Date" shouldShowCalendarButton openCalendarLabel="open calendar" />);
+		const calendarButton = screen.getByRole('button', { name: /open calendar/ });
+		act(() => calendarButton.focus());
+
+		await user.keyboard(key);
+
+		expect(screen.getByRole('grid')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /Previous year/ })).toHaveFocus();
 	});
 });

@@ -1141,6 +1141,136 @@ describe('InteractivityCollector', () => {
 		});
 	});
 
+	describe('presses spanning a session rotation', () => {
+		/** Rotates one second into the page, with nothing in the first session. */
+		const rotate = () => {
+			jest.advanceTimersByTime(1_000);
+			objectId = 'page-2';
+			navigate();
+		};
+
+		const nextSessionSnapshot = () => {
+			jest.advanceTimersByTime(10_000);
+			return emit.mock.calls[0][0];
+		};
+
+		it('leaves the release of a key pressed before the rotation out of the next session', async () => {
+			start();
+			// Faster than Event Timing reports, so no entry tells that the press started before.
+			dispatchInteraction(document.body, 'keydown', 900, { code: 'Enter' });
+			rotate();
+			dispatchInteraction(document.body, 'keyup', 1_100, { code: 'Enter' });
+			await deliver([entry(7, 168, { name: 'keyup', startTime: 1_100 })]);
+
+			setPageInteractionCount(1);
+			await deliver([entry(14, 24, { name: 'keydown', startTime: 1_200 })]);
+
+			expect(nextSessionSnapshot().page).toMatchObject({
+				totalCount: 1,
+				observedCount: 1,
+				maxMs: 24,
+			});
+		});
+
+		it('counts the release of a key pressed in the next session', async () => {
+			start();
+			rotate();
+			setPageInteractionCount(1);
+			dispatchInteraction(document.body, 'keydown', 1_100, { code: 'Enter' });
+			dispatchInteraction(document.body, 'keyup', 1_200, { code: 'Enter' });
+			await deliver([entry(7, 168, { name: 'keyup', startTime: 1_200 })]);
+
+			expect(nextSessionSnapshot().page).toMatchObject({
+				totalCount: 1,
+				observedCount: 1,
+				maxMs: 168,
+			});
+		});
+
+		it('leaves a pointer press that started before the rotation out of the next session', async () => {
+			start();
+			dispatchInteraction(document.body, 'pointerdown', 900, { pointerId: 1 });
+			rotate();
+			// The page counts a pointer press when it ends, which is in the next session.
+			setPageInteractionCount(1);
+			dispatchInteraction(document.body, 'pointerup', 1_100, { pointerId: 1 });
+			dispatchInteraction(document.body, 'click', 1_100, { pointerId: 1 });
+			await deliver([
+				entry(7, 168, { name: 'pointerup', startTime: 1_100 }),
+				entry(7, 168, { name: 'click', startTime: 1_100 }),
+			]);
+
+			setPageInteractionCount(2);
+			await deliver([entry(14, 24, { name: 'keydown', startTime: 1_200 })]);
+
+			expect(nextSessionSnapshot().page).toMatchObject({
+				totalCount: 1,
+				observedCount: 1,
+				maxMs: 24,
+			});
+		});
+
+		it('leaves that press out of the region it ended in', async () => {
+			document.body.appendChild(main);
+			start(main);
+			dispatchInteraction(main, 'pointerdown', 900, { pointerId: 1 });
+			rotate();
+			dispatchInteraction(main, 'pointerup', 1_100, { pointerId: 1 });
+			await deliver([entry(7, 168, { name: 'pointerup', startTime: 1_100 })]);
+
+			dispatchInteraction(main, 'keydown', 1_200, { code: 'KeyA' });
+			main.remove();
+
+			const { regions } = nextSessionSnapshot();
+			expect(regions.main.pointer).toMatchObject({ totalCount: 0, observedCount: 0 });
+			expect(regions.main.typing).toMatchObject({ totalCount: 1 });
+		});
+	});
+
+	describe('presses that started before collecting did', () => {
+		const firstSnapshot = () => {
+			jest.advanceTimersByTime(10_000);
+			return emit.mock.calls[0][0];
+		};
+
+		it('leaves out a pointer press that was going on when collecting started', async () => {
+			jest.advanceTimersByTime(1_000);
+			start();
+			// The page counts the press when it ends, which is in the session.
+			setPageInteractionCount(1);
+			dispatchInteraction(document.body, 'pointerup', 1_100, { pointerId: 1 });
+			await deliver([entry(7, 168, { name: 'pointerup', startTime: 1_100 })]);
+
+			setPageInteractionCount(2);
+			await deliver([entry(14, 24, { name: 'keydown', startTime: 1_200 })]);
+
+			expect(firstSnapshot().page).toMatchObject({ totalCount: 1, observedCount: 1, maxMs: 24 });
+		});
+
+		it('leaves out a key press that was going on when collecting started', async () => {
+			jest.advanceTimersByTime(1_000);
+			start();
+			dispatchInteraction(document.body, 'keyup', 1_100, { code: 'KeyE' });
+			await deliver([entry(7, 168, { name: 'keyup', startTime: 1_100 })]);
+
+			setPageInteractionCount(1);
+			await deliver([entry(14, 24, { name: 'keydown', startTime: 1_200 })]);
+
+			expect(firstSnapshot().page).toMatchObject({ totalCount: 1, observedCount: 1, maxMs: 24 });
+		});
+
+		it('counts the click a key makes', async () => {
+			jest.advanceTimersByTime(1_000);
+			start();
+			setPageInteractionCount(1);
+			dispatchInteraction(document.body, 'keydown', 1_100, { code: 'Enter' });
+			dispatchInteraction(document.body, 'click', 1_100, { pointerId: -1 });
+			await deliver([entry(7, 168, { name: 'click', startTime: 1_100 })]);
+
+			expect(firstSnapshot().page).toMatchObject({ totalCount: 1, observedCount: 1, maxMs: 168 });
+		});
+	});
+
 	describe('interactions that started before the session', () => {
 		/**
 		 * The click on Edit on the view page, whose handler mounts the editor. Event Timing creates

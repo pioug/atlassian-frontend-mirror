@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import selectEvent from 'react-select-event';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
@@ -10,6 +11,7 @@ import Textfield from '@atlaskit/textfield/text-field';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import InlineEdit from '../../inline-edit';
+import InlineEditableTextfield from '../../inline-editable-textfield';
 
 const packageName = process.env._PACKAGE_NAME_ as string;
 const packageVersion = process.env._PACKAGE_VERSION_ as string;
@@ -457,6 +459,274 @@ describe('InlineEdit component', () => {
 	});
 
 	describe('accessible edit button label', () => {
+		it('omits a non-string default value from the accessible name', () => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEditableTextfield
+					defaultValue={['Design System Team']}
+					inputLabel="Team name"
+					onConfirm={() => {}}
+					placeholder="Enter team name"
+				/>,
+			);
+
+			expect(screen.getByRole('button', { name: 'Team name, edit' })).toBeInTheDocument();
+		});
+
+		it('announces the visible placeholder when the textfield value is empty', () => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEditableTextfield
+					defaultValue=""
+					inputLabel="Team name"
+					onConfirm={() => {}}
+					placeholder="Enter team name"
+				/>,
+			);
+
+			expect(
+				screen.getByRole('button', { name: 'Enter team name, Team name, edit' }),
+			).toBeInTheDocument();
+		});
+
+		it('preserves the legacy edit button label when the gate is enabled', () => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEditableTextfield
+					defaultValue="Design System Team"
+					editButtonLabel="Edit the team"
+					inputLabel="Team name"
+					onConfirm={() => {}}
+					placeholder="Enter team name"
+				/>,
+			);
+
+			expect(
+				screen.getByRole('button', { name: 'Edit the team, Team name, edit' }),
+			).toBeInTheDocument();
+		});
+
+		it('uses semantic labels when the accessible-name API gate is enabled', () => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEdit
+					valueLabel="Design System Team"
+					inputLabel="Team name"
+					editInstructionLabel="Edit"
+					defaultValue=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(
+				screen.getByRole('button', { name: 'Design System Team, Team name, Edit' }),
+			).toBeInTheDocument();
+		});
+
+		it('prefers semantic labels and omits empty segments when the gate is enabled', () => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEdit
+					valueLabel=""
+					inputLabel="Team name"
+					editInstructionLabel=""
+					editButtonLabel="Legacy value"
+					label="Legacy input"
+					editLabel="Legacy instruction"
+					defaultValue=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(screen.getByRole('button', { name: 'Team name' })).toBeInTheDocument();
+		});
+
+		it('falls back to the default edit label when no labels are supplied and the gate is enabled', () => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEdit
+					defaultValue=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(screen.getByRole('button', { name: 'Edit, edit' })).toBeInTheDocument();
+		});
+
+		it.each([
+			['inputLabel', { inputLabel: 'Team name' }],
+			['label', { label: 'Team name' }],
+		])('adds the default edit instruction when only %s is supplied', (_, inputProps) => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEdit
+					{...inputProps}
+					defaultValue=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(screen.getByRole('button', { name: 'Team name, edit' })).toBeInTheDocument();
+		});
+
+		it('gives the same name whether valueLabel is omitted or empty', () => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<>
+					<InlineEdit
+						inputLabel="Team name"
+						defaultValue=""
+						onConfirm={() => {}}
+						readView={() => <div>Read view</div>}
+						editView={() => <div>Edit view</div>}
+					/>
+					<InlineEdit
+						inputLabel="Team name"
+						valueLabel=""
+						defaultValue=""
+						onConfirm={() => {}}
+						readView={() => <div>Read view</div>}
+						editView={() => <div>Edit view</div>}
+					/>
+				</>,
+			);
+
+			expect(screen.getAllByRole('button', { name: 'Team name, edit' })).toHaveLength(2);
+		});
+
+		it('omits the edit instruction only when editInstructionLabel is explicitly empty', () => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEdit
+					inputLabel="Team name"
+					editInstructionLabel=""
+					defaultValue=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(screen.getByRole('button', { name: 'Team name' })).toBeInTheDocument();
+		});
+
+		it('keeps an explicit edit instruction when only an input label is supplied', () => {
+			passGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEdit
+					inputLabel="Team name"
+					editInstructionLabel="Modifier"
+					defaultValue=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(screen.getByRole('button', { name: 'Team name, Modifier' })).toBeInTheDocument();
+		});
+
+		it.each([
+			['editInstructionLabel', { editInstructionLabel: 'Modifier' }],
+			['editLabel', { editLabel: 'Modifier' }],
+		])(
+			'keeps a supplied %s in the fallback name when no value or input label is supplied',
+			(_, instructionProps) => {
+				passGate('platform_inline_edit_accessible_name');
+
+				render(
+					<InlineEdit
+						{...instructionProps}
+						defaultValue=""
+						onConfirm={() => {}}
+						readView={() => <div>Read view</div>}
+						editView={() => <div>Edit view</div>}
+					/>,
+				);
+
+				expect(screen.getByRole('button', { name: 'Edit, Modifier' })).toBeInTheDocument();
+			},
+		);
+
+		it('uses legacy labels when the accessible-name API gate is disabled', () => {
+			failGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEdit
+					valueLabel="Semantic value"
+					inputLabel="Semantic input"
+					editInstructionLabel="Semantic instruction"
+					editButtonLabel="Legacy value"
+					label="Legacy input"
+					editLabel="Legacy instruction"
+					defaultValue=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(
+				screen.getByRole('button', { name: 'Legacy value, Legacy input, Legacy instruction' }),
+			).toBeInTheDocument();
+		});
+
+		it('uses the legacy input label in the edit field when the gate is disabled', async () => {
+			failGate('platform_inline_edit_accessible_name');
+
+			const user = userEvent.setup();
+			render(
+				<InlineEditableTextfield
+					label="Legacy input"
+					inputLabel="Semantic input"
+					defaultValue="Design System Team"
+					onConfirm={() => {}}
+					placeholder="Enter team name"
+				/>,
+			);
+
+			await user.click(screen.getByRole('button', { name: 'Edit, Legacy input, edit' }));
+
+			expect(screen.getByRole('textbox', { name: 'Legacy input' })).toBeInTheDocument();
+		});
+
+		it('uses semantic labels as a gate-off fallback after the codemod removes legacy labels', () => {
+			failGate('platform_inline_edit_accessible_name');
+
+			render(
+				<InlineEdit
+					valueLabel="Design System Team"
+					inputLabel="Team name"
+					editInstructionLabel="Edit"
+					defaultValue=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(
+				screen.getByRole('button', { name: 'Design System Team, Team name, Edit' }),
+			).toBeInTheDocument();
+		});
 		it('should contain the default label', () => {
 			render(
 				<InlineEdit

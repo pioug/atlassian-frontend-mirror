@@ -123,10 +123,12 @@ focus. ArrowDown/Up cycle through focusable items, Home/End jump to first/last, 
 is a `manual` popover that asks first (see
 [`../decisions/wrappers-ask-first-close.md`](../decisions/wrappers-ask-first-close.md)), so
 `Popover` (`mode="manual"`) returns focus after the commit that hides it. There is no other focus
-code for a close.
+code for a close, apart from an item select (below).
 
-- Escape, Tab, Left arrow and item select → focus returns to the element that had focus when the
-  menu opened (usually the trigger). Tab and Shift+Tab then move on from the trigger.
+- Escape, Tab and Left arrow → focus returns to the element that had focus when the menu opened
+  (usually the trigger). Tab and Shift+Tab then move on from it.
+- Item select → the menu focuses the trigger in the click (`handleMenuClick`), also after a mouse
+  open that did not focus it. If the item's handler moved focus out of the menu, focus stays there.
 - Mouse open, then Escape (accepted 27 Nov) → focus returns to the element that had focus when the
   menu opened, which is not always the trigger. Legacy `handleTriggerClicked` focused the trigger on
   a pointer click. The top-layer one does not. So when the trigger cancels `mousedown`, the press
@@ -137,6 +139,18 @@ code for a close.
   test opens the menu with the keyboard or expects focus in the editor. Measured for the text colour
   menu only. With the gate on, Escape does not close that menu on master: its swatch cancels Escape.
   The gated `editor-toolbar` fix for that is not on master yet.
+- Mouse open, then Tab or Shift+Tab (accepted 4 Dec) → the same cause. When the trigger cancels
+  `mousedown`, Tab and Shift+Tab move on from the element that had focus before the press, not from
+  the trigger. Example: the Jira create modal "More actions" menu (old `@atlaskit/button`) moves on
+  from the Summary field. When nothing had focus before the press, nothing returns, and the browser
+  keeps the menu's place: Tab goes to the element after the trigger, and Shift+Tab goes to the
+  trigger (Chromium; WebKit not measured). Legacy has gaps here too: in the Jira
+  `shouldRenderToParent` menus, Tab loses focus to `<body>` and Shift+Tab ends on the trigger; the
+  editor Text styles menu (also `shouldRenderToParent`) stays open and focus moves on from the
+  trigger; a portal menu stays open and focus does not move. On the top-layer path, a keyboard open
+  moves on from the trigger. No code in the menu, as for Escape. A fix belongs in the trigger: the
+  old `@atlaskit/button` always cancels `mousedown`, and the new Button does not. The editor toolbar
+  opts in to the cancel (`preventDefaultOnMouseDown` in `EditorToolbarUIProvider`).
 - Outside press (`reason: 'light-dismiss'`) → no focus return. Focus stays where the user pressed. A
   press on text leaves focus on the body. Legacy moved it back to the trigger.
 - Nested menu → Escape and Left arrow close only the nested menu, and focus returns to its trigger

@@ -71,11 +71,7 @@ export function useBreakoutGuidelines(
 			: wideCalWithRatio;
 
 		const padding =
-			width &&
-			width <= akEditorFullPageNarrowBreakout &&
-			editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-				exposure: true,
-			})
+			width && width <= akEditorFullPageNarrowBreakout
 				? akEditorGutterPaddingReduced
 				: akEditorGutterPaddingDynamic();
 

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-common",
-	"version": "140.5.0",
+	"version": "141.0.2",
 	"description": "A package that contains common classes and components for editor and renderer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -233,7 +233,7 @@
 		"./ui-menu/ArrowKeyNavigationProvider": "./src/ui-menu/ArrowKeyNavigationProvider/index.tsx",
 		"./card/assets/card": "./src/card/ui/assets/card.tsx",
 		"./assets": "./src/quick-insert/assets/index.tsx",
-		"./AssistiveText": "./src/ui/AssistiveText/AssistiveText.tsx",
+		"./AssistiveText": "./src/ui/AssistiveText/AssistiveTextWithExperiment.tsx",
 		"./provider-factory/autoformatting-provider": "./src/provider-factory/autoformatting-provider.ts",
 		"./utils/autojoin": "./src/utils/prosemirror/autojoin.ts",
 		"./messages/avatar-group": "./src/messages/avatar-group.ts",
@@ -370,6 +370,7 @@
 		"./extensions/extension-fields-helpers": "./src/extensions/extension-fields-helpers.tsx",
 		"./extensions/extension-handler": "./src/extensions/types/extension-handler.ts",
 		"./extensions/extension-handlers": "./src/extensions/extension-handlers.tsx",
+		"./extensions/get-resolved-node-renderer": "./src/extensions/getResolvedNodeRenderer.tsx",
 		"./extensions/extension-manifest": "./src/extensions/types/extension-manifest.ts",
 		"./extensions/extension-manifest-common": "./src/extensions/types/extension-manifest-common.ts",
 		"./extensions/extension-manifest-toolbar-item": "./src/extensions/types/extension-manifest-toolbar-item.ts",
@@ -898,9 +899,6 @@
 			"type": "boolean"
 		},
 		"platform_editor_inline_node_virt_threshold_override": {
-			"type": "boolean"
-		},
-		"confluence-issue-terminology-refresh": {
 			"type": "boolean"
 		},
 		"platform_editor_bordered_panel_nested_in_table": {

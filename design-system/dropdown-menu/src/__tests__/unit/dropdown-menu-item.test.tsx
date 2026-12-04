@@ -64,6 +64,23 @@ describe('DropdownMenu Item', () => {
 		});
 
 		describe('aria-current', () => {
+			it('exposes only the current button in the new menu', () => {
+				passGate('platform-dst-new-menu');
+				render(
+					<>
+						<DropdownItem isSelected>Current item</DropdownItem>
+						<DropdownItem>Another item</DropdownItem>
+					</>,
+				);
+				expect(screen.getByRole('menuitem', { name: 'Current item' })).toHaveAttribute(
+					'aria-current',
+					'true',
+				);
+				expect(screen.getByRole('menuitem', { name: 'Another item' })).not.toHaveAttribute(
+					'aria-current',
+				);
+			});
+
 			it('should set aria-current when selected', () => {
 				render(
 					<DropdownItem isSelected testId="item">

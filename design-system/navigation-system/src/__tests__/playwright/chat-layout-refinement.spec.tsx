@@ -1,11 +1,16 @@
 import { expect, type Page, test } from '@af/integration-testing';
 
+// The example sets its own resolver from `featureFlag` (`enableChatPanelLayout`), so the default-on
+// gates of the test harness do not reach it. List them, so the panel runs on the top layer.
+const topLayerGates = 'platform-dst-top-layer,platform-dst-top-layer-tooltip';
+
 async function visit(page: Page, width: number) {
 	await page.setViewportSize({ width, height: 900 });
 	await page.visitExample<typeof import('../../../examples/page-layout-chat-panel-direct.tsx')>(
 		'design-system',
 		'navigation-system',
 		'page-layout-chat-panel-direct',
+		{ featureFlag: topLayerGates },
 	);
 }
 

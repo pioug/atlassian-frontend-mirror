@@ -17,7 +17,6 @@ import {
 	akEditorDefaultLayoutWidth,
 	akEditorMaxLayoutWidth,
 } from '@atlaskit/editor-shared-styles/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 const WIDTHS = {
 	MIN: akEditorDefaultLayoutWidth,
@@ -88,11 +87,7 @@ export const getGuidelines: MemoizedFn<
 		const { width } = getEditorWidth() || {};
 
 		const padding =
-			width &&
-			width <= akEditorFullPageNarrowBreakout &&
-			editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-				exposure: true,
-			})
+			width && width <= akEditorFullPageNarrowBreakout
 				? akEditorGutterPaddingReduced
 				: akEditorGutterPaddingDynamic();
 

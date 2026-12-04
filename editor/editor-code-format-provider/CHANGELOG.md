@@ -1,5 +1,11 @@
 # @atlaskit/editor-code-format-provider
 
+## 1.0.25
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 1.0.24
 
 ### Patch Changes

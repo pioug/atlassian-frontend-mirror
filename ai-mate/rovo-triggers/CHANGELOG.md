@@ -1,5 +1,39 @@
 # @atlaskit/rovo-triggers
 
+## 13.2.0
+
+### Minor Changes
+
+- [`1ea8da1e68a71`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1ea8da1e68a71) -
+  Preserve edited Chat drafts when a URL prompt arrives late or the editor remounts. The link-launch
+  entry point coordinates opening Chat and delivering the initial draft under
+  `rovo_chat_url_param_fixes`.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 13.1.0
+
+### Minor Changes
+
+- [`6a4001d82565f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6a4001d82565f) -
+  Add `openChatLinkDraft` at `@atlaskit/rovo-triggers/chat-link-draft`. It validates an in-product
+  message's chat link and loads it on the current site as an editable draft, behind the
+  `rovo_chat_campaign_new_params`, `rovo_chat_url_param_fixes` and `rovo_chat_params_single_decode`
+  gates. The new `chat-link-draft` event is not relayed over postMessage, not replayed to late
+  subscribers, and does not open Chat.
+
+  ```ts
+  import { openChatLinkDraft } from '@atlaskit/rovo-triggers/chat-link-draft';
+
+  const result = openChatLinkDraft({ url: buttonUrl }); // 'opened' | 'navigated' | 'blocked' | 'rejected'
+  ```
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 13.0.0
 
 ### Major Changes

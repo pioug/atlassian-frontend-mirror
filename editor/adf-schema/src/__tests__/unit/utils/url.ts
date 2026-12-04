@@ -1,5 +1,3 @@
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
-
 import { getLinkMatch } from '../../../utils/get-link-match';
 import { isRootRelative } from '../../../utils/is-root-relative';
 import { linkifyMatch } from '../../../utils/linkify-match';
@@ -19,17 +17,14 @@ describe(`${packageName}/url url utils`, () => {
 			['mailto:prettyandsimple@example.com', 'mailto:prettyandsimple@example.com'],
 			['tel:1234', 'tel:1234'],
 			['tel:1234', 'tel:1234'],
-
 			// Examples from https://datatracker.ietf.org/doc/html/rfc3966#section-6
 			['tel:+1-201-555-0123', 'tel:+1-201-555-0123'],
 			['tel:+1-201-555-0123', 'tel:+1-201-555-0123'],
 			['tel:+1(800)555-0123', 'tel:+1(800)555-0123'],
-
 			// adf-schema didn't previously support notes:, even though linking-common does.
 			// This isn't a valid scheme, so we're not adding support
 			['notes:somenoteurl', ''],
 			['notes://somenoteurl', 'notes://somenoteurl'],
-
 			['example.com', 'http://example.com'],
 			['http://example.com', 'http://example.com'],
 			['', ''],
@@ -106,46 +101,21 @@ describe(`${packageName}/url url utils`, () => {
 		// JSDCLOUD-19450: `file:` and `tel:` are registered with a validator that must be anchored.
 		// Unanchored, a scheme-like word followed by whitespace swallows the rest of the text and
 		// reports a match whose length is measured at the wrong offset.
-		describe('with platform_bugfix_invalid_urls_parsing_in_editor enabled', () => {
-			beforeEach(() => {
-				passGate('platform_bugfix_invalid_urls_parsing_in_editor');
-			});
-
-			it('should not match a scheme followed by whitespace', () => {
-				expect(
-					getLinkMatch('File: C:\\ProgramData\\SystemTools\\Diagnostic\\Snapshots\\Backup'),
-				).toEqual(null);
-				expect(getLinkMatch('FILE: hello world')).toEqual(null);
-				expect(getLinkMatch('The file: report.txt')).toEqual(null);
-				expect(getLinkMatch('tel: 12345')).toEqual(null);
-			});
-
-			it('should match file: and tel: URIs', () => {
-				expect(getLinkMatch('file:///C:/ProgramData/Diagnostic')!.raw).toEqual(
-					'file:///C:/ProgramData/Diagnostic',
-				);
-				expect(getLinkMatch('file://server/share/x')!.raw).toEqual('file://server/share/x');
-				expect(getLinkMatch('tel:+61400000000')!.raw).toEqual('tel:+61400000000');
-			});
+		it('should not match a scheme followed by whitespace', () => {
+			expect(
+				getLinkMatch('File: C:\\ProgramData\\SystemTools\\Diagnostic\\Snapshots\\Backup'),
+			).toEqual(null);
+			expect(getLinkMatch('FILE: hello world')).toEqual(null);
+			expect(getLinkMatch('The file: report.txt')).toEqual(null);
+			expect(getLinkMatch('tel: 12345')).toEqual(null);
 		});
 
-		describe('with platform_bugfix_invalid_urls_parsing_in_editor disabled', () => {
-			beforeEach(() => {
-				failGate('platform_bugfix_invalid_urls_parsing_in_editor');
-			});
-
-			it('matches a scheme followed by whitespace and drops the last character', () => {
-				expect(
-					getLinkMatch('File: C:\\ProgramData\\SystemTools\\Diagnostic\\Snapshots\\Backup')!.raw,
-				).toEqual('File: C:\\ProgramData\\SystemTools\\Diagnostic\\Snapshots\\Backu');
-			});
-
-			it('should match file: and tel: URIs', () => {
-				expect(getLinkMatch('file:///C:/ProgramData/Diagnostic')!.raw).toEqual(
-					'file:///C:/ProgramData/Diagnostic',
-				);
-				expect(getLinkMatch('tel:+61400000000')!.raw).toEqual('tel:+61400000000');
-			});
+		it('should match file: and tel: URIs', () => {
+			expect(getLinkMatch('file:///C:/ProgramData/Diagnostic')!.raw).toEqual(
+				'file:///C:/ProgramData/Diagnostic',
+			);
+			expect(getLinkMatch('file://server/share/x')!.raw).toEqual('file://server/share/x');
+			expect(getLinkMatch('tel:+61400000000')!.raw).toEqual('tel:+61400000000');
 		});
 		it('should not match markdown headings', () => {
 			expect(getLinkMatch('#hello')).toEqual(null);

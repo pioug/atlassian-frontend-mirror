@@ -13,13 +13,8 @@ const defaultProps = {
 	containerType: 'ConfluenceSpace' as ContainerTypes,
 	title: 'Test Container',
 	containerId: 'test-id',
-	hovered: true,
-	focused: false,
-	isDropdownOpen: false,
-	showKeyboardFocus: false,
 	onDisconnectButtonClick: jest.fn(),
 	onEditLinkClick: jest.fn(),
-	onDropdownOpenChange: jest.fn(),
 };
 
 const renderWithIntl = (component: React.ReactElement) => {
@@ -35,13 +30,6 @@ describe('TeamLinkCardActions', () => {
 		it('should render cross icon when showCloseIcon is true', () => {
 			renderWithIntl(<TeamLinkCardActions {...defaultProps} />);
 
-			expect(
-				screen.getByRole('button', { name: /disconnect the container Test Container/i }),
-			).toBeVisible();
-		});
-
-		it('keeps the disconnect button visible without hover or keyboard focus', () => {
-			renderWithIntl(<TeamLinkCardActions {...defaultProps} hovered={false} />);
 			expect(
 				screen.getByRole('button', { name: /disconnect the container Test Container/i }),
 			).toBeVisible();
@@ -74,13 +62,6 @@ describe('TeamLinkCardActions', () => {
 		it('should render show more icon when hovered', () => {
 			renderWithIntl(<TeamLinkCardActions {...webLinkProps} />);
 
-			expect(
-				screen.getByRole('button', { name: /more options for Test Container/i }),
-			).toBeVisible();
-		});
-
-		it('keeps the menu button visible without hover or keyboard focus', () => {
-			renderWithIntl(<TeamLinkCardActions {...webLinkProps} hovered={false} />);
 			expect(
 				screen.getByRole('button', { name: /more options for Test Container/i }),
 			).toBeVisible();
@@ -121,16 +102,6 @@ describe('TeamLinkCardActions', () => {
 			await user.click(removeButton);
 
 			expect(defaultProps.onDisconnectButtonClick).toHaveBeenCalledTimes(1);
-		});
-
-		it('should show dropdown when isDropdownOpen is true even if not hovered', () => {
-			renderWithIntl(
-				<TeamLinkCardActions {...webLinkProps} hovered={false} isDropdownOpen={true} />,
-			);
-
-			const button = screen.getByRole('button', { name: /more options for Test Container/i });
-			const boxWrapper = button.parentElement;
-			expect(boxWrapper).toHaveStyle({ display: 'flex' });
 		});
 
 		it('should capture and report a11y violations', async () => {

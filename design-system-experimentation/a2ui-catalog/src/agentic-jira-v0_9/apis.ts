@@ -11,7 +11,9 @@ import type { ComponentApi } from '@a2ui/web_core/v0_9';
 import type { ZodTypeAny } from 'zod';
 
 import {
+	ChoicePickerSchema,
 	MultipleChoiceQuestionsSchema,
+	RepositoryLabelSchema,
 	RepositoryPickerSchema,
 	ToolApprovalSchema,
 } from './schemas';
@@ -31,9 +33,17 @@ const apiOf = <S extends ZodTypeAny>(
 	schema,
 });
 
+export const ChoicePickerApi: ComponentApi<typeof ChoicePickerSchema> = apiOf(
+	'ChoicePicker',
+	ChoicePickerSchema,
+);
 export const MultipleChoiceQuestionsApi: ComponentApi<typeof MultipleChoiceQuestionsSchema> = apiOf(
 	'MultipleChoiceQuestions',
 	MultipleChoiceQuestionsSchema,
+);
+export const RepositoryLabelApi: ComponentApi<typeof RepositoryLabelSchema> = apiOf(
+	'RepositoryLabel',
+	RepositoryLabelSchema,
 );
 export const RepositoryPickerApi: ComponentApi<typeof RepositoryPickerSchema> = apiOf(
 	'RepositoryPicker',

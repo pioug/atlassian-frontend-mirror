@@ -28,8 +28,8 @@ const InlineEditDefaultExample = (): React.JSX.Element => {
 		<Box paddingInlineStart="space.100" paddingInlineEnd="space.600">
 			<InlineEdit
 				defaultValue={editValue}
-				label="Team name"
-				editButtonLabel={editValue || initialValue}
+				inputLabel="Team name"
+				valueLabel={editValue || initialValue}
 				editView={({ errorMessage, ...fieldProps }) => <Textfield {...fieldProps} autoFocus />}
 				readView={() => (
 					<Box xcss={readViewContainerStyles.root} testId="read-view">

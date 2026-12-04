@@ -17,6 +17,7 @@ import {
 	CardTitleSchema,
 	CheckBoxSchema,
 	CodeDiffSchema,
+	CollapsibleSchema,
 	ColumnSchema,
 	FieldSchema,
 	FormFooterSchema,
@@ -24,6 +25,8 @@ import {
 	FormSchema,
 	FormSectionSchema,
 	RowSchema,
+	SystemMessageSchema,
+	TextFieldSchema,
 	TextSchema,
 } from '../schemas';
 
@@ -141,6 +144,13 @@ describe('v0.9 ADS catalog schemas', () => {
 
 		it('rejects missing `value`', () => {
 			expect(() => CheckBoxSchema.parse({ label: 'orphan' })).toThrow();
+		});
+
+		it('keeps `hidden` as a literal or a `{ path }` binding', () => {
+			expect(CheckBoxSchema.parse({ value: false, hidden: true }).hidden).toBe(true);
+			expect(
+				CheckBoxSchema.parse({ value: false, hidden: { path: '/ui/hasDeniedSelection' } }).hidden,
+			).toEqual({ path: '/ui/hasDeniedSelection' });
 		});
 
 		it('preserves `disabled`/`indeterminate`/`invalid` and `onChange`', () => {
@@ -453,6 +463,98 @@ describe('v0.9 ADS catalog schemas', () => {
 
 		it('rejects invalid align values', () => {
 			expect(() => FormFooterSchema.parse({ children: ['x'], align: 'center' })).toThrow();
+		});
+	});
+
+	describe('form validation props', () => {
+		const required = {
+			condition: { call: 'required', args: { value: { path: '/branch' } } },
+			message: 'Required',
+		};
+
+		it('Button keeps validate and checks', () => {
+			const parsed = ButtonSchema.parse({
+				child: 'lbl',
+				action: { event: { name: 'submit' } },
+				validate: 'form',
+				checks: [required],
+			});
+			expect(parsed.validate).toBe('form');
+			expect(parsed.checks).toEqual([required]);
+			expect(() =>
+				ButtonSchema.parse({ child: 'lbl', action: { event: { name: 'x' } }, validate: 'all' }),
+			).toThrow();
+		});
+
+		it('TextField keeps checks and errorMessage; CheckBox keeps checks and hidden', () => {
+			const errorMessage = { path: '/errors/branch' };
+			expect(
+				TextFieldSchema.parse({ value: { path: '/branch' }, checks: [required], errorMessage }),
+			).toEqual(expect.objectContaining({ checks: [required], errorMessage }));
+			const hidden = { path: '/ui/hasDeniedSelection' };
+			expect(
+				CheckBoxSchema.parse({ value: { path: '/agree' }, checks: [required], hidden }),
+			).toEqual(expect.objectContaining({ checks: [required], hidden }));
+		});
+
+		it('Text keeps a positive integer maxLines', () => {
+			expect(TextSchema.parse({ text: 'x', maxLines: 3 }).maxLines).toBe(3);
+			expect(() => TextSchema.parse({ text: 'x', maxLines: 0 })).toThrow();
+		});
+
+		it('Text keeps expandable', () => {
+			expect(TextSchema.parse({ text: 'x', maxLines: 3, expandable: true }).expandable).toBe(true);
+			expect(TextSchema.safeParse({ text: 'x', expandable: 'yes' }).success).toBe(false);
+		});
+
+		it('Card keeps headerIcon and rejects unknown icons', () => {
+			expect(CardSchema.parse({ children: ['c'], headerIcon: 'none' })).toEqual(
+				expect.objectContaining({ headerIcon: 'none' }),
+			);
+			expect(CardSchema.safeParse({ children: ['c'], headerIcon: 'star' }).success).toBe(false);
+		});
+
+		it('Card keeps collapsible and defaultExpanded', () => {
+			expect(
+				CardSchema.parse({ children: ['c'], collapsible: true, defaultExpanded: false }),
+			).toEqual(expect.objectContaining({ collapsible: true, defaultExpanded: false }));
+		});
+
+		it('Collapsible accepts section and tile variants', () => {
+			const tile = CollapsibleSchema.parse({
+				title: 'Add guidance to Claude',
+				child: 'prompt',
+				variant: 'tile',
+				collapseWhenEmpty: { path: '/prompt' },
+			});
+			expect(tile.collapseWhenEmpty).toEqual({ path: '/prompt' });
+			expect(
+				CollapsibleSchema.parse({
+					title: 'Advanced',
+					description: 'Modify your settings',
+					child: 'fields',
+				}).description,
+			).toBe('Modify your settings');
+			expect(() =>
+				CollapsibleSchema.parse({ title: 'x', child: 'y', variant: 'drawer' }),
+			).toThrow();
+		});
+	});
+
+	describe('SystemMessageSchema', () => {
+		it('keeps text and appearance', () => {
+			expect(SystemMessageSchema.parse({ text: 'Done', appearance: 'neutral' })).toEqual({
+				text: 'Done',
+				appearance: 'neutral',
+			});
+			expect(SystemMessageSchema.parse({ text: { path: '/status' } })).toEqual({
+				text: { path: '/status' },
+			});
+		});
+
+		it('rejects a missing text and an unknown appearance', () => {
+			expect(() => SystemMessageSchema.parse({})).toThrow();
+			expect(() => SystemMessageSchema.parse({ text: 'Done', appearance: 'error' })).toThrow();
 		});
 	});
 });

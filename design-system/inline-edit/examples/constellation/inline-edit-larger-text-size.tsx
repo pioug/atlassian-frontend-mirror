@@ -35,7 +35,7 @@ const InlineEditExample: () => JSX.Element = () => {
 		<Box padding="space.100">
 			<InlineEdit
 				defaultValue={editValue}
-				editButtonLabel={editValue || initialValue}
+				valueLabel={editValue || initialValue}
 				editView={({ errorMessage, ...fieldProps }) => (
 					// eslint-disable-next-line @atlaskit/design-system/no-unsafe-style-overrides
 					<Textfield {...fieldProps} autoFocus css={textFieldStyles} />

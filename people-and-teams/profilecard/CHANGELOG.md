@@ -1,5 +1,28 @@
 # @atlaskit/profilecard
 
+## 27.19.0
+
+### Minor Changes
+
+- [`95141df6e0606`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/95141df6e0606) -
+  Update i18n NPM package versions for people-and-teams,identity (Group 8)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.18.9
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.18.8
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 27.18.7
 
 ### Patch Changes

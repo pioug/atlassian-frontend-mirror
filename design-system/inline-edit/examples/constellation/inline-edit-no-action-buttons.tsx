@@ -12,8 +12,8 @@ const InlineEditNoActionsExample = (): React.JSX.Element => {
 			<InlineEditableTextfield
 				testId="editable-text-field"
 				defaultValue={editValue}
-				label="Postcode"
-				editButtonLabel={editValue || placeholderLabel}
+				inputLabel="Postcode"
+				valueLabel={editValue || placeholderLabel}
 				onConfirm={(value) => setEditValue(value)}
 				placeholder={placeholderLabel}
 				hideActionButtons

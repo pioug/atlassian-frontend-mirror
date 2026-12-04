@@ -6,6 +6,8 @@ import {
 	ROVO_PARAM_PREFIX,
 	ROVO_VALID_PARAMS,
 } from './constants';
+import { getQueryPartName } from './getQueryPartName';
+import { getRovoParamName } from './getRovoParamName';
 import { type BaseRovoChatParams, type RovoChatParams, type ValidParam } from './types';
 
 // URLSearchParams has already decoded the value once. A second decode keeps live links that were
@@ -41,9 +43,6 @@ export const addPrefix = (param: ValidParam): string =>
 export const removePrefix = (param: string): string => {
 	return firstCharLower(param.replace(ROVO_PARAM_PREFIX, ''));
 };
-
-const getRovoParamName = (key: string | undefined): string | undefined =>
-	key?.startsWith(ROVO_PARAM_PREFIX) ? removePrefix(key) : undefined;
 
 // Behind `rovo_chat_strict_boolean_url_params`, boolean params are true only when the value is
 // exactly `true`, and any other value is false. With the gate off, they stay raw strings.
@@ -124,10 +123,6 @@ export const getRovoParams = (url?: string): RovoChatParams => {
 		return {};
 	}
 };
-
-const getQueryPartName = (part: string): string | undefined =>
-	// Supply the query delimiter so a literal leading '?' in a key remains part of its name.
-	new URLSearchParams(`?${part}`).keys().next().value;
 
 const getUrlConversationId = (search: string): string | undefined => {
 	// Match the reader's last value across both spellings of the conversation ID.

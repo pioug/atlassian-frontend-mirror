@@ -20,7 +20,7 @@ function ValidationExample({ message }: { message: string }) {
 			<InlineEditableTextfield
 				defaultValue="Existing name"
 				placeholder=""
-				label="Name"
+				inputLabel="Name"
 				startWithEditViewOpen
 				validate={(value) => (value.trim() ? undefined : message)}
 				onConfirm={() => {}}

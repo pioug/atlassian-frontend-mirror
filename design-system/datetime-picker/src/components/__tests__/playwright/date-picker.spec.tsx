@@ -265,8 +265,7 @@ test(`When focusing on input via keyboard, calendar picker should open`, async (
 });
 
 test(`When clicking the open calendar button, focus should stay on trigger`, async ({ page }) => {
-	// Legacy only: on top layer a click moves focus into the calendar, which
-	// ff-testing/platform-dst-top-layer/date-picker-extended.spec.tsx covers.
+	// The gate is off here. ff-testing/platform-dst-top-layer/date-picker.spec.tsx checks both gates.
 	await page.visitExample<typeof import('../../../../examples/14-date-picker-tabcheck.tsx')>(
 		'design-system',
 		'datetime-picker',

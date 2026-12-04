@@ -441,11 +441,6 @@ export const syncBlockMessages: {
 		description: string;
 		id: string;
 	};
-	syncedLocationDropdownRequestAccess: {
-		defaultMessage: string;
-		description: string;
-		id: string;
-	};
 	syncedLocationDropdownRestrictedContent: {
 		defaultMessage: string;
 		description: string;
@@ -1072,12 +1067,6 @@ export const syncBlockMessages: {
 		defaultMessage: 'Source',
 		description:
 			'Lozenge label shown in the synced location dropdown option when the sync block is source',
-	},
-	syncedLocationDropdownRequestAccess: {
-		id: 'fabric.editor.syncedLocationDropdownRequestAccess',
-		defaultMessage: 'Request access',
-		description:
-			'Label shown in the synced location dropdown option when the sync block is not accessible to the user',
 	},
 	syncedLocationDropdownRestrictedContent: {
 		id: 'fabric.editor.syncedLocationDropdownRestrictedContent',

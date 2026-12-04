@@ -35,9 +35,6 @@ export const LozengeActionErrorMessages: {
 	noData: {
 		descriptor: MessageDescriptor;
 	};
-	noDataIssueTermRefresh: {
-		descriptor: MessageDescriptor;
-	};
 	unknown: {
 		descriptor: MessageDescriptor;
 	};
@@ -46,9 +43,6 @@ export const LozengeActionErrorMessages: {
 	};
 } = {
 	noData: {
-		descriptor: messages['status_change_permission_error'],
-	},
-	noDataIssueTermRefresh: {
 		descriptor: messages['status_change_permission_errorIssueTermRefresh'],
 	},
 	unknown: {

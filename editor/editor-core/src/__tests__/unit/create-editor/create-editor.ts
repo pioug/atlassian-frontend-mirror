@@ -42,36 +42,38 @@ describe(name, () => {
 
 		describe('#createPMPlugins', () => {
 			it('should not add plugin if its factory returns falsy value', () => {
+				const mockedPlugin = {
+					spec: {},
+					props: {},
+					getState() {},
+				} as unknown as SafePlugin;
 				const editorConfig: Partial<EditorConfig> = {
 					pmPlugins: [
 						{ name: 'skipped', plugin: () => undefined },
 						{
 							name: 'mocked',
-							plugin: () =>
-								({
-									spec: {},
-									props: {},
-									getState() {},
-								}) as unknown as SafePlugin,
+							plugin: () => mockedPlugin,
 						},
 					],
 				};
-				expect(
-					createPMPlugins({
-						editorConfig: editorConfig as EditorConfig,
-						schema: {} as any,
-						dispatch: () => {},
-						eventDispatcher: {} as any,
-						providerFactory: {} as any,
-						errorReporter: {} as any,
-						portalProviderAPI: { render() {}, remove() {} } as any,
-						nodeViewPortalProviderAPI: { render() {}, remove() {} } as any,
-						dispatchAnalyticsEvent: () => {},
-						featureFlags: {},
-						getIntl: () => ({}) as any,
-						onEditorStateUpdated: undefined,
-					}).length,
-				).toEqual(1);
+				// The editor can add its own plugins after these (the top-layer gate adds an Escape
+				// plugin), so check the configured ones, not the total.
+				const plugins = createPMPlugins({
+					editorConfig: editorConfig as EditorConfig,
+					schema: {} as any,
+					dispatch: () => {},
+					eventDispatcher: {} as any,
+					providerFactory: {} as any,
+					errorReporter: {} as any,
+					portalProviderAPI: { render() {}, remove() {} } as any,
+					nodeViewPortalProviderAPI: { render() {}, remove() {} } as any,
+					dispatchAnalyticsEvent: () => {},
+					featureFlags: {},
+					getIntl: () => ({}) as any,
+					onEditorStateUpdated: undefined,
+				});
+				expect(plugins).not.toContain(undefined);
+				expect(plugins.filter((plugin) => plugin === mockedPlugin)).toHaveLength(1);
 			});
 		});
 	});

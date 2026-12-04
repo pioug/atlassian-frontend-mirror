@@ -14,7 +14,6 @@ import { canRenderDatasource } from '@atlaskit/editor-common/utils/datasource';
 import type { RegisterMenuItem } from '@atlaskit/editor-ui-control-model/types';
 import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/assets-modal';
 import { CONFLUENCE_SEARCH_DATASOURCE_ID } from '@atlaskit/link-datasource/confluence-search-modal';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { CardPlugin } from '../../cardPluginType';
 import { isDatasourceConfigEditable } from '../../pm-plugins/utils';
@@ -58,17 +57,9 @@ export const getCardQuickInsertComponents = ({ api, options }: Params): Register
 				},
 			],
 			match: createQuickInsertMatcher(({ formatMessage }) => ({
-				description: formatMessage(
-					fg('confluence-issue-terminology-refresh')
-						? messages.datasourceJiraIssueDescriptionIssueTermRefresh
-						: messages.datasourceJiraIssueDescription,
-				),
+				description: formatMessage(messages.datasourceJiraIssueDescriptionIssueTermRefresh),
 				keywords: ['jira'],
-				title: formatMessage(
-					fg('confluence-issue-terminology-refresh')
-						? messages.datasourceJiraIssueIssueTermRefresh
-						: messages.datasourceJiraIssue,
-				),
+				title: formatMessage(messages.datasourceJiraIssueIssueTermRefresh),
 			})),
 			component: () => (
 				<DatasourceQuickInsertMenuItem

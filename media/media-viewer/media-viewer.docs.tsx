@@ -39,6 +39,35 @@ const documentation: StructuredContentSource = {
 			categories: ['media', 'overlay'],
 		},
 	],
+	utilities: [
+		{
+			kind: 'function',
+			name: 'shouldUseInsetViewer',
+			description: 'Returns whether the Media Viewer uses its inset presentation.',
+			status: 'internal',
+			import: {
+				name: 'shouldUseInsetViewer',
+				package: '@atlaskit/media-viewer/should-use-inset-viewer',
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			signature: '(extensions?: MediaViewerExtensions) => boolean',
+			parameters: [
+				{
+					name: 'extensions',
+					type: 'MediaViewerExtensions',
+					description:
+						'The extensions passed to MediaViewer. `useInsetViewer` overrides the default.',
+					isOptional: true,
+				},
+			],
+			returns: { type: 'boolean' },
+			usageGuidelines: ['Use it to match the Media Viewer presentation across surfaces.'],
+			keywords: ['media', 'viewer', 'inset'],
+			categories: ['media', 'utilities'],
+		},
+	],
 };
 
 export default documentation;

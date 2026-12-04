@@ -15,10 +15,10 @@ import {
 	atlassianProjectUrl,
 	atlassianProjectCardState,
 } from '@atlaskit/media-test-helpers/smart-card-state';
+import type { RendererProps } from '@atlaskit/renderer/core';
+import { Renderer } from '@atlaskit/renderer/default';
 import { token } from '@atlaskit/tokens';
 
-import { Renderer } from '../src/entry-points/renderer-default';
-import type { RendererProps } from '../src/ui/renderer-props';
 import smartCardAdf from './helper/ssr-smart-card.json';
 
 type PageProps = {

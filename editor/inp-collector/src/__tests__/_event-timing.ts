@@ -79,6 +79,14 @@ const trust = (event: Event): void => {
 	Object.defineProperty(impl, 'isTrusted', { get: () => true, set: () => {} });
 };
 
+export type InteractionEventOptions = {
+	/** The key of a keyboard event. */
+	code?: string;
+	/** The pointer of a pointer event. */
+	pointerId?: number;
+	trusted?: boolean;
+};
+
 /**
  * One event of an interaction. `timeStamp` is read-only on a constructed event, so it is defined
  * onto it: it is what ties the event to the entry that measures it.
@@ -86,10 +94,16 @@ const trust = (event: Event): void => {
 export const interactionEvent = (
 	type: string,
 	timeStamp: number,
-	{ trusted = true }: { trusted?: boolean } = {},
+	{ trusted = true, code, pointerId }: InteractionEventOptions = {},
 ): Event => {
 	const event = new Event(type, { bubbles: true });
 	Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+	if (code !== undefined) {
+		Object.defineProperty(event, 'code', { value: code });
+	}
+	if (pointerId !== undefined) {
+		Object.defineProperty(event, 'pointerId', { value: pointerId });
+	}
 
 	if (trusted) {
 		trust(event);
@@ -103,7 +117,7 @@ export const dispatchInteraction = (
 	target: EventTarget,
 	type: string,
 	timeStamp: number,
-	options: { trusted?: boolean } = {},
+	options: InteractionEventOptions = {},
 ): void => {
 	target.dispatchEvent(interactionEvent(type, timeStamp, options));
 };

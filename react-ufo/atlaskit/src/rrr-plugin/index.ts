@@ -1,5 +1,3 @@
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import { beginUFOPreloadHold } from '../preload-hold';
 import { makePreloadKey } from '../preload-hold/make-preload-key';
 
@@ -36,10 +34,6 @@ export function createUfoRrrPlugin<
 	return {
 		id: UFO_RRR_PLUGIN_ID,
 		onAfterRoutePrefetch: ({ nextContext, promises }) => {
-			if (!fg('platform_ufo_preload_hold_adoption')) {
-				return;
-			}
-
 			const name = nextContext.route.ufoName;
 			if (!name || promises.length === 0) {
 				return;

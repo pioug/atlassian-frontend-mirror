@@ -18,6 +18,7 @@ import { typeAheadListMessages } from '@atlaskit/editor-common/type-ahead/messag
 import type { TypeAheadItem } from '@atlaskit/editor-common/types/type-ahead';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { blockNodesVerticalMargin } from '@atlaskit/editor-shared-styles/constants';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 
 import {
@@ -443,7 +444,9 @@ export const InputQuery: React.MemoExoticComponent<
 				cancel({
 					addPrefixTrigger: !removePrefixTriggerOnCancel,
 					text: cleanedInputContent(),
-					setSelectionAt: CloseSelectionOptions.BEFORE_TEXT_INSERTED,
+					setSelectionAt: isExperimentEnabled('platform_editor_typeahead_caret_on_dismiss')
+						? CloseSelectionOptions.AFTER_TEXT_INSERTED
+						: CloseSelectionOptions.BEFORE_TEXT_INSERTED,
 					forceFocusOnEditor: false,
 				});
 			};

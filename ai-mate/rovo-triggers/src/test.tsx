@@ -353,6 +353,30 @@ describe('PubSub', () => {
 				unmount();
 			});
 
+			it('delivers `chat-link-draft` live but never replays it to a later subscriber', () => {
+				const linkDraft: Payload = {
+					type: 'chat-link-draft',
+					data: { input: { prompt: 'Summarize my open work' }, claim: () => true },
+					source: 'test-source',
+				};
+				const liveCallback = jest.fn();
+				const replayCallback = jest.fn();
+				const { unmount: unmountLive } = renderHook(() => useSubscribe({ topic }, liveCallback));
+
+				publish(topic, linkDraft);
+
+				expect(liveCallback).toHaveBeenCalledTimes(1);
+				expect(liveCallback).toHaveBeenCalledWith(linkDraft);
+
+				const { unmount: unmountReplay } = renderHook(() =>
+					useSubscribe({ topic, triggerLatest: true }, replayCallback),
+				);
+
+				expect(replayCallback).not.toHaveBeenCalled();
+				unmountLive();
+				unmountReplay();
+			});
+
 			it('does not let `jira-create-context-payload` overwrite a queued action event', () => {
 				const chatNew: Payload = {
 					type: 'chat-new',

@@ -163,13 +163,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-05-11
-	cfe_cwr_outcome_picker_respect_site_settings: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-06-12
 	prompt_tile_content_type_localizaiton: {
 		defaultValue: boolean;
@@ -226,13 +219,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-07-17
-	platform_editor_fix_sticky_header_row: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	platform_editor_paste_actions_menu_v2: {
 		defaultValue: 'control' | 'hasSpellingAndGrammar' | 'hasAltAiActions';
 		param: string;
@@ -249,13 +235,6 @@ export const editorExperimentsConfig: {
 	};
 	// Added 2026-05-18
 	platform_editor_nest_table_in_panel: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-07-16
-	platform_a11y_fixes_emoji_title_shortname: {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -455,14 +434,6 @@ export const editorExperimentsConfig: {
 		param: 'isEnabled',
 		defaultValue: false,
 	}),
-	// Added 2026-05-11
-	cfe_cwr_outcome_picker_respect_site_settings: createBooleanExperiment({
-		productKeys: {
-			confluence: 'cfe_cwr_outcome_picker_respect_site_settings',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-06-12
 	prompt_tile_content_type_localizaiton: createBooleanExperiment({
 		productKeys: {
@@ -547,27 +518,10 @@ export const editorExperimentsConfig: {
 		param: 'isEnabled',
 		defaultValue: false,
 	}),
-	// Added 2026-07-17
-	platform_editor_fix_sticky_header_row: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_fix_sticky_header_row',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-06-10
 	confluence_editor_paste_3p_link_actions_menu: createBooleanExperiment({
 		productKeys: {
 			confluence: 'confluence_editor_paste_3p_link_actions_menu',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-07-16
-	platform_a11y_fixes_emoji_title_shortname: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_a11y_fixes_emoji_title_shortname',
-			jira: 'platform_a11y_fixes_emoji_title_shortname',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

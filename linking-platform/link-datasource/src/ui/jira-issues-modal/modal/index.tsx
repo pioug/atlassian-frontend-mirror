@@ -316,11 +316,7 @@ const PlainJiraIssuesConfigModal = (props: ConnectedJiraConfigModalProps) => {
 		} else if (status === 'empty' || !jql || !selectedJiraSiteUrl) {
 			return (
 				<SmartCardPlaceholder
-					placeholderText={
-						fg('confluence-issue-terminology-refresh')
-							? modalMessages.issuesCountSmartCardPlaceholderTextIssueTermRefresh
-							: modalMessages.issuesCountSmartCardPlaceholderText
-					}
+					placeholderText={modalMessages.issuesCountSmartCardPlaceholderTextIssueTermRefresh}
 				/>
 			);
 		} else {
@@ -348,15 +344,9 @@ const PlainJiraIssuesConfigModal = (props: ConnectedJiraConfigModalProps) => {
 				return initialStateViewMessages.searchDescriptionForBasicSearchSllv;
 			}
 
-			if (fg('confluence-issue-terminology-refresh')) {
-				return currentSearchMethod === 'jql'
-					? initialStateViewMessages.searchDescriptionForJQLSearchIssueTermRefresh
-					: initialStateViewMessages.searchDescriptionForBasicSearchIssueTermRefresh;
-			}
-
 			return currentSearchMethod === 'jql'
-				? initialStateViewMessages.searchDescriptionForJQLSearch
-				: initialStateViewMessages.searchDescriptionForBasicSearch;
+				? initialStateViewMessages.searchDescriptionForJQLSearchIssueTermRefresh
+				: initialStateViewMessages.searchDescriptionForBasicSearchIssueTermRefresh;
 		};
 
 		if (status === 'rejected' && jqlUrl) {
@@ -394,19 +384,11 @@ const PlainJiraIssuesConfigModal = (props: ConnectedJiraConfigModalProps) => {
 						<InitialStateView
 							icon={
 								<RichIconSearch
-									alt={formatMessage(
-										fg('confluence-issue-terminology-refresh')
-											? modalMessages.searchJiraTitleIssueTermRefresh
-											: modalMessages.searchJiraTitle,
-									)}
+									alt={formatMessage(modalMessages.searchJiraTitleIssueTermRefresh)}
 									size={'xlarge'}
 								/>
 							}
-							title={
-								fg('confluence-issue-terminology-refresh')
-									? modalMessages.searchJiraTitleIssueTermRefresh
-									: modalMessages.searchJiraTitle
-							}
+							title={modalMessages.searchJiraTitleIssueTermRefresh}
 							description={getDescriptionMessage()}
 							learnMoreLink={
 								currentSearchMethod === 'jql'
@@ -444,16 +426,10 @@ const PlainJiraIssuesConfigModal = (props: ConnectedJiraConfigModalProps) => {
 		reset,
 	]);
 
-	const siteSelectorLabel = useMemo(() => {
-		if (fg('confluence-issue-terminology-refresh')) {
-			return availableSites && availableSites.length > 1
-				? modalMessages.insertIssuesTitleManySitesIssueTermRefresh
-				: modalMessages.insertIssuesTitleIssueTermRefresh;
-		}
-		return availableSites && availableSites.length > 1
-			? modalMessages.insertIssuesTitleManySites
-			: modalMessages.insertIssuesTitle;
-	}, [availableSites]);
+	const siteSelectorLabel =
+		availableSites && availableSites.length > 1
+			? modalMessages.insertIssuesTitleManySitesIssueTermRefresh
+			: modalMessages.insertIssuesTitleIssueTermRefresh;
 
 	const getCancelButtonAnalyticsPayload = useCallback(() => {
 		return {

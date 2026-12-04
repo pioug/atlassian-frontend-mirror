@@ -7,6 +7,7 @@ import { jsx, css } from '@compiled/react'; // eslint-disable-line @atlaskit/ui-
 
 import { token } from '@atlaskit/tokens';
 
+import { useIsInsetViewer } from '../../insetViewerContext';
 import type { Children } from './styleWrappers';
 
 const disabledArchiveDownloadButtonWrapperStyles = css({
@@ -25,10 +26,22 @@ const disabledArchiveDownloadButtonWrapperStyles = css({
 	cursor: 'not-allowed',
 });
 
+// The same size as the enabled download button in the inset viewer, so its icon lines up with Close.
+const insetViewerDisabledArchiveDownloadButtonWrapperStyles = css({
+	paddingTop: token('space.050'),
+	paddingRight: token('space.050'),
+	paddingBottom: token('space.050'),
+	paddingLeft: token('space.050'),
+});
+
 export const DisabledArchiveDownloadButtonWrapper = ({ children }: Children): JSX.Element => {
+	const isInsetViewer = useIsInsetViewer();
 	return (
 		<div
-			css={disabledArchiveDownloadButtonWrapperStyles}
+			css={[
+				disabledArchiveDownloadButtonWrapperStyles,
+				isInsetViewer && insetViewerDisabledArchiveDownloadButtonWrapperStyles,
+			]}
 			data-testid="media-disabledArchiveDownloadButton"
 		>
 			{children}

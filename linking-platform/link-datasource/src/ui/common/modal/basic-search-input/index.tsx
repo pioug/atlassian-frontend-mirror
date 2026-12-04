@@ -8,7 +8,6 @@ import { type MessageDescriptor, useIntl } from 'react-intl';
 
 import IconButton from '@atlaskit/button/icon/button';
 import SearchIcon from '@atlaskit/icon/core/search';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import Textfield from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
@@ -84,11 +83,7 @@ export const BasicSearchInput = ({
 								)}
 								spacing="compact"
 								type="submit"
-								label={formatMessage(
-									fg('confluence-issue-terminology-refresh')
-										? basicSearchInputMessages.basicTextSearchLabelIssueTermRefresh
-										: basicSearchInputMessages.basicTextSearchLabel,
-								)}
+								label={formatMessage(basicSearchInputMessages.basicTextSearchLabelIssueTermRefresh)}
 								isDisabled={isDisabled}
 								testId={`${testId}--basic-search-button`}
 								onClick={handleSearchWithAnalytics}

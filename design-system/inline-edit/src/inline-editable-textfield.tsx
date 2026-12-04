@@ -59,6 +59,7 @@ const InlineEditableTextfield = (props: InlineEditableTextfieldProps): React.JSX
 		placeholder,
 		testId,
 		onCancel: providedOnCancel,
+		valueLabel,
 	} = props;
 	const textFieldRef = useRef<HTMLInputElement>();
 
@@ -75,6 +76,15 @@ const InlineEditableTextfield = (props: InlineEditableTextfieldProps): React.JSX
 			{...props}
 			onCancel={onCancel}
 			defaultValue={defaultValue}
+			valueLabel={
+				valueLabel ??
+				props.editButtonLabel ??
+				// Match the visible read view (`defaultValue || placeholder`) so an empty value
+				// announces the placeholder that sighted users see.
+				(fg('platform_inline_edit_accessible_name') && typeof defaultValue === 'string'
+					? defaultValue || placeholder
+					: undefined)
+			}
 			editView={({ errorMessage, isInvalid, ...props }) => {
 				const field = (
 					<Textfield

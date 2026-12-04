@@ -1,11 +1,6 @@
 import { defineMessages } from 'react-intl';
 
 export const utilMessages: {
-	hyperlinkIconIssueLabel: {
-		id: string;
-		defaultMessage: string;
-		description: string;
-	};
 	hyperlinkIconBugLabel: {
 		id: string;
 		defaultMessage: string;
@@ -37,12 +32,6 @@ export const utilMessages: {
 		description: string;
 	};
 } = defineMessages({
-	hyperlinkIconIssueLabel: {
-		id: 'fabric.editor.headingLink.hyperlinkIconIssueLabel',
-		defaultMessage: 'Issue',
-		description:
-			'Accessible label for the Jira issue icon displayed in the hyperlink add toolbar when users search for or insert a link to a Jira issue.',
-	},
 	hyperlinkIconBugLabel: {
 		id: 'fabric.editor.headingLink.hyperlinkIconBugLabel',
 		defaultMessage: 'Bug',

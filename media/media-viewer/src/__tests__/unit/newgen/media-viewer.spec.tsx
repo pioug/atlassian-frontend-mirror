@@ -27,6 +27,7 @@ import { InsetSidebarHeader } from '../../../inset-sidebar-header';
 import { InsetViewerProvider } from '../../../insetViewerContext';
 import { List } from '../../../list';
 import { nextNavButtonId, prevNavButtonId } from '../../../navigation';
+import { shouldUseInsetViewer } from '../../../shouldUseInsetViewer';
 import {
 	BlanketCloseButton,
 	ContentWrapper,
@@ -69,6 +70,7 @@ jest.mock('../../../styleWrappers', () => {
 		SidebarColumn: jest.fn(original.SidebarColumn),
 	};
 });
+jest.mock('../../../shouldUseInsetViewer', () => ({ shouldUseInsetViewer: jest.fn() }));
 
 const fireAnalyticsMock = jest.spyOn(fireAnalyticsModule, 'fireAnalytics');
 const mocksucceedMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'succeedMediaFileUfoExperience');
@@ -89,6 +91,7 @@ describe('<MediaViewer />', () => {
 	beforeEach(() => {
 		getFileStreamsCache().removeAll();
 		jest.clearAllMocks();
+		jest.mocked(shouldUseInsetViewer).mockReturnValue(false);
 	});
 
 	afterEach(() => {
@@ -576,31 +579,14 @@ describe('<MediaViewer />', () => {
 			);
 		};
 
-		it.each([
-			{
-				state: 'useInsetViewer is not set',
-				extensions: {},
-				setGate: passGate,
-				isInsetViewer: false,
-			},
-			{
-				state: 'the feature gate is off',
-				extensions: { useInsetViewer: true },
-				setGate: failGate,
-				isInsetViewer: false,
-			},
-			{
-				state: 'useInsetViewer is set with the feature gate on',
-				extensions: { useInsetViewer: true },
-				setGate: passGate,
-				isInsetViewer: true,
-			},
-		])(
-			'should render the inset presentation: $isInsetViewer when $state',
-			async ({ extensions, setGate, isInsetViewer }) => {
-				setGate('cc_comments_inset_media_viewer');
+		it.each([false, true])(
+			'should render the inset presentation: %s when shouldUseInsetViewer returns it',
+			async (isInsetViewer) => {
+				jest.mocked(shouldUseInsetViewer).mockReturnValue(isInsetViewer);
+				const extensions: MediaViewerExtensions = { useInsetViewer: true };
 				renderViewer(extensions);
 
+				expect(shouldUseInsetViewer).toHaveBeenCalledWith(extensions);
 				expect(InsetViewerProvider).toHaveBeenLastCalledWith(
 					expect.objectContaining({ isInsetViewer }),
 					expect.anything(),
@@ -615,13 +601,13 @@ describe('<MediaViewer />', () => {
 		);
 
 		it.each([
-			{ presentation: 'overlay', extensions: {}, variant: 'default' },
-			{ presentation: 'inset', extensions: { useInsetViewer: true }, variant: 'insetText' },
+			{ presentation: 'overlay', isInset: false, variant: 'default' },
+			{ presentation: 'inset', isInset: true, variant: 'insetText' },
 		])(
 			'should render the error view download button with the $variant variant in the $presentation presentation',
-			async ({ extensions, variant }) => {
-				passGate('cc_comments_inset_media_viewer');
-				renderViewer(extensions, undefined, generateSampleFileItem.failedVideo);
+			async ({ isInset, variant }) => {
+				jest.mocked(shouldUseInsetViewer).mockReturnValue(isInset);
+				renderViewer({}, undefined, generateSampleFileItem.failedVideo);
 
 				await screen.findByTestId('media-viewer-error-download-button');
 				expect(DownloadButton).toHaveBeenCalledWith(
@@ -632,9 +618,9 @@ describe('<MediaViewer />', () => {
 		);
 
 		it('should close and fire a blanket close event from the blanket close button', () => {
-			passGate('cc_comments_inset_media_viewer');
+			jest.mocked(shouldUseInsetViewer).mockReturnValue(true);
 			const onClose = jest.fn();
-			renderViewer({ useInsetViewer: true }, onClose);
+			renderViewer({}, onClose);
 
 			act(() => jest.mocked(BlanketCloseButton).mock.lastCall?.[0].onClick());
 
@@ -650,14 +636,14 @@ describe('<MediaViewer />', () => {
 		});
 
 		it.each([
-			{ presentation: 'overlay', extensions: {}, closes: true },
-			{ presentation: 'inset', extensions: { useInsetViewer: true }, closes: false },
+			{ presentation: 'overlay', isInset: false, closes: true },
+			{ presentation: 'inset', isInset: true, closes: false },
 		])(
 			'should close on an SVG surface click in the $presentation presentation: $closes',
-			async ({ extensions, closes }) => {
-				passGate('cc_comments_inset_media_viewer');
+			async ({ isInset, closes }) => {
+				jest.mocked(shouldUseInsetViewer).mockReturnValue(isInset);
 				const onClose = jest.fn();
-				renderViewer(extensions, onClose, generateSampleFileItem.svg);
+				renderViewer({}, onClose, generateSampleFileItem.svg);
 
 				fireEvent.load(await screen.findByTestId('media-viewer-svg'));
 				fireEvent.click(screen.getByTestId('media-viewer-svg-wrapper'));
@@ -700,8 +686,8 @@ describe('<MediaViewer />', () => {
 		};
 
 		it('should give List the inset header handlers and render the footer and a closed sidebar column', () => {
-			passGate('cc_comments_inset_media_viewer');
-			renderViewer({ useInsetViewer: true });
+			jest.mocked(shouldUseInsetViewer).mockReturnValue(true);
+			renderViewer({});
 
 			expect(List).toHaveBeenLastCalledWith(
 				expect.objectContaining({
@@ -718,12 +704,8 @@ describe('<MediaViewer />', () => {
 			);
 		});
 
-		it.each([
-			{ state: 'useInsetViewer is not set', extensions: {}, setGate: passGate },
-			{ state: 'the feature gate is off', extensions: { useInsetViewer: true }, setGate: failGate },
-		])('should keep the overlay layout when $state', ({ extensions, setGate }) => {
-			setGate('cc_comments_inset_media_viewer');
-			renderViewer(extensions);
+		it('should keep the overlay layout when shouldUseInsetViewer returns false', () => {
+			renderViewer({});
 
 			expect(List).toHaveBeenLastCalledWith(
 				expect.objectContaining({ onHeaderClose: undefined, sidebarToggleRef: undefined }),
@@ -734,9 +716,9 @@ describe('<MediaViewer />', () => {
 		});
 
 		it('should close and fire a button close event from the inset header', () => {
-			passGate('cc_comments_inset_media_viewer');
+			jest.mocked(shouldUseInsetViewer).mockReturnValue(true);
 			const onClose = jest.fn();
-			renderViewer({ useInsetViewer: true }, onClose);
+			renderViewer({}, onClose);
 
 			act(() => jest.mocked(List).mock.lastCall?.[0].onHeaderClose?.());
 
@@ -752,8 +734,8 @@ describe('<MediaViewer />', () => {
 		});
 
 		it('should open and close the sidebar column from the inset header toggle', () => {
-			passGate('cc_comments_inset_media_viewer');
-			renderViewer({ useInsetViewer: true });
+			jest.mocked(shouldUseInsetViewer).mockReturnValue(true);
+			renderViewer({});
 
 			act(() => jest.mocked(List).mock.lastCall?.[0].onSidebarButtonClick?.());
 
@@ -775,8 +757,8 @@ describe('<MediaViewer />', () => {
 		});
 
 		it('should expose the open sidebar column', async () => {
-			passGate('cc_comments_inset_media_viewer');
-			renderViewer({ useInsetViewer: true });
+			jest.mocked(shouldUseInsetViewer).mockReturnValue(true);
+			renderViewer({});
 			act(() => jest.mocked(List).mock.lastCall?.[0].onSidebarButtonClick?.());
 
 			expect(SidebarColumn).toHaveBeenLastCalledWith(
@@ -789,11 +771,10 @@ describe('<MediaViewer />', () => {
 		});
 
 		it('should give the open sidebar column its own header', () => {
-			passGate('cc_comments_inset_media_viewer');
+			jest.mocked(shouldUseInsetViewer).mockReturnValue(true);
 			const onClose = jest.fn();
 			const { identifier } = renderViewer(
 				{
-					useInsetViewer: true,
 					sidebar: {
 						icon: <EditorPanelIcon label="" />,
 						title: 'Comments',
@@ -814,8 +795,8 @@ describe('<MediaViewer />', () => {
 		});
 
 		it('should keep focus on the sidebar toggle as it moves between the headers', async () => {
-			passGate('cc_comments_inset_media_viewer');
-			renderViewer({ useInsetViewer: true });
+			jest.mocked(shouldUseInsetViewer).mockReturnValue(true);
+			renderViewer({});
 
 			fireEvent.click(await screen.findByRole('button', { name: /Show sidebar/ }));
 			await waitFor(() =>
@@ -842,7 +823,7 @@ describe('<MediaViewer />', () => {
 		])(
 			'should hide the open sidebar while extensions.sidebar is undefined and show it again once it is defined, in the $presentation presentation',
 			async ({ isInset }) => {
-				passGate('cc_comments_inset_media_viewer');
+				jest.mocked(shouldUseInsetViewer).mockReturnValue(isInset);
 				// onSelectedItemChange is only honoured with the experiment on
 				mockExpEnabled('cc_comments_media_viewer_sidebar');
 				const [fileItem1, identifier1] = generateSampleFileItem.workingVideo();
@@ -852,7 +833,6 @@ describe('<MediaViewer />', () => {
 				let currentId = identifier1.id;
 				const renderer = jest.fn(() => <div>Sidebar Content</div>);
 				const extensions: MediaViewerExtensions = {
-					useInsetViewer: isInset,
 					onSelectedItemChange: (identifier) => {
 						currentId = identifier && 'id' in identifier ? identifier.id : '';
 					},
@@ -920,7 +900,7 @@ describe('<MediaViewer />', () => {
 		])(
 			'should ignore that extensions.sidebar is undefined when the experiment is disabled, in the $presentation presentation',
 			({ isInset }) => {
-				passGate('cc_comments_inset_media_viewer');
+				jest.mocked(shouldUseInsetViewer).mockReturnValue(isInset);
 				mockExpDisabled('cc_comments_media_viewer_sidebar');
 				const [fileItem, identifier] = generateSampleFileItem.workingVideo();
 				const { mediaApi } = createMockedMediaApi(fileItem);
@@ -946,7 +926,7 @@ describe('<MediaViewer />', () => {
 						<MediaViewer
 							selectedItem={identifier}
 							items={[identifier]}
-							extensions={{ useInsetViewer: isInset }}
+							extensions={{}}
 							collectionName={identifier.collectionName || ''}
 							mediaClientConfig={fakeMediaClientConfig}
 						/>

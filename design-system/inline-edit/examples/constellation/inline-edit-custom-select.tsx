@@ -69,8 +69,8 @@ const InlineEditCustomSelectExample: () => JSX.Element = () => {
 		<Box xcss={containerStyles.root}>
 			<InlineEdit<ValueType<OptionType, true>>
 				defaultValue={editValue}
-				label={inlineEditLabel}
-				editButtonLabel={editValue.length > 0 ? inlineEditLabel : selectLabel}
+				inputLabel={inlineEditLabel}
+				valueLabel={editValue.length > 0 ? inlineEditLabel : selectLabel}
 				editView={(fieldProps) => (
 					<Box xcss={editViewContainerStyles.root}>
 						<Select {...fieldProps} options={selectOptions} isMulti autoFocus openMenuOnFocus />

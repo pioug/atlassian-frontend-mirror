@@ -5,8 +5,8 @@ import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-f
 import { getExampleExtensionProviders } from '@atlaskit/editor-test-helpers/example-helpers/get-example-extension-providers';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { extensionHandlers } from '@atlaskit/editor-test-helpers/extensions';
+import { Renderer } from '@atlaskit/renderer/default';
 
-import { Renderer } from '../src/entry-points/renderer-default';
 import adf from './helper/multi-bodied-extension-demo.adf.json';
 import { createRendererWindowBindings } from './helper/testing-setup';
 

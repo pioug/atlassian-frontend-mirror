@@ -60,7 +60,50 @@
 							"description": "ADS Button appearance — mirrors `@atlaskit/button/new` `ButtonAppearance`."
 						},
 						"disabled": { "type": "boolean" },
-						"loading": { "type": "boolean" }
+						"loading": { "type": "boolean" },
+						"validate": {
+							"type": "string",
+							"enum": ["form"],
+							"description": "Set to `\"form\"` on the submit Button of a form. The Button stays enabled; on press it shows every field's errors and, if any field fails (checks or a server `errorMessage`), reveals and focuses the first failing field instead of dispatching `action`. While a check is still running the Button shows loading and ignores the press. Inside a `Form` it covers that form's fields; outside one, every field on the surface. Prefer this over `checks` for submit buttons."
+						},
+						"checks": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"condition": {
+										"anyOf": [
+											{ "type": "boolean" },
+											{
+												"type": "object",
+												"properties": { "path": { "type": "string" } },
+												"required": ["path"],
+												"additionalProperties": false
+											},
+											{
+												"type": "object",
+												"properties": {
+													"call": { "type": "string" },
+													"args": { "type": "object", "additionalProperties": {} },
+													"returnType": { "type": "string" }
+												},
+												"required": ["call"],
+												"additionalProperties": false,
+												"description": "A function call evaluated by the renderer, e.g. `required`, `regex` or `getData`."
+											}
+										]
+									},
+									"message": {
+										"type": "string",
+										"description": "Message shown when the check fails."
+									}
+								},
+								"required": ["condition", "message"],
+								"additionalProperties": false,
+								"description": "A check rule: a condition plus the message shown when it fails."
+							},
+							"description": "Spec `checks`: the Button is disabled while any check fails or is still running (e.g. a `getData` validation source). Prefer `validate: \"form\"` for submit buttons, which keeps the Button enabled."
+						}
 					},
 					"required": ["component", "child", "action"]
 				}
@@ -88,6 +131,15 @@
 							"type": "string",
 							"enum": ["h1", "h2", "h3", "h4", "h5", "body", "caption"],
 							"description": "Style hint that selects between Heading and Text rendering. Defaults to `body` when omitted."
+						},
+						"maxLines": {
+							"type": "integer",
+							"minimum": 1,
+							"description": "`body`/`caption` only: clamp the text to this many lines with a \"Show more\" / \"Show less\" toggle when it overflows."
+						},
+						"expandable": {
+							"type": "boolean",
+							"description": "With `maxLines`: `true` keeps line breaks, fades the clamped text and shows a \"Show more\" / \"Show less\" pill, as on the Jira repository confirmation card; `false` clamps without a toggle."
 						}
 					},
 					"required": ["component", "text"]
@@ -223,6 +275,10 @@
 							],
 							"description": "A literal boolean OR a `{ path }` JSON-pointer binding into the surface data model."
 						},
+						"hidden": {
+							"$ref": "#/components/CheckBox/allOf/1/properties/disabled",
+							"description": "When `true` the checkbox is not rendered (its value is kept), e.g. bound to a RepositoryPicker's `hasDeniedSelection` path."
+						},
 						"indeterminate": {
 							"$ref": "#/components/CheckBox/allOf/1/properties/disabled",
 							"description": "Shows the indeterminate (mixed) state. Single mode only."
@@ -242,6 +298,44 @@
 								}
 							],
 							"description": "Muted helper text rendered below the checkbox / group. Spec: DSP-25086."
+						},
+						"checks": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"condition": {
+										"anyOf": [
+											{ "type": "boolean" },
+											{
+												"type": "object",
+												"properties": { "path": { "type": "string" } },
+												"required": ["path"],
+												"additionalProperties": false
+											},
+											{
+												"type": "object",
+												"properties": {
+													"call": { "type": "string" },
+													"args": { "type": "object", "additionalProperties": {} },
+													"returnType": { "type": "string" }
+												},
+												"required": ["call"],
+												"additionalProperties": false,
+												"description": "A function call evaluated by the renderer, e.g. `required`, `regex` or `getData`."
+											}
+										]
+									},
+									"message": {
+										"type": "string",
+										"description": "Message shown when the check fails."
+									}
+								},
+								"required": ["condition", "message"],
+								"additionalProperties": false,
+								"description": "A check rule: a condition plus the message shown when it fails."
+							},
+							"description": "Client-side checks, e.g. `{ condition: { call: \"required\", args: { value: { path } } }, message }`. Run on toggle and on a `validate: \"form\"` press."
 						},
 						"group": {
 							"type": "array",
@@ -386,6 +480,19 @@
 								}
 							],
 							"description": "Optional action dispatched when the Card is clicked."
+						},
+						"collapsible": {
+							"type": "boolean",
+							"description": "If true, the `CardHeader` gets a chevron toggle that shows or hides the `CardBody` and `CardFooter`."
+						},
+						"defaultExpanded": {
+							"type": "boolean",
+							"description": "Initial state of a `collapsible` Card. Defaults to `true`."
+						},
+						"headerIcon": {
+							"type": "string",
+							"enum": ["code", "none"],
+							"description": "Platform only. Icon tile shown before the `CardHeader` content of a `collapsible` Card. Defaults to `code`. On a Card that is not `collapsible`, `code` adds the tile and the header divider and keeps the Card undimmed when its surface is disabled (a summary such as \"Repository selected\")."
 						}
 					},
 					"required": ["component", "children"]
@@ -585,7 +692,45 @@
 						},
 						"errorMessage": {
 							"$ref": "#/components/TextField/allOf/1/properties/label",
-							"description": "Error text rendered below the field in danger color. When present, the field is also visually marked invalid."
+							"description": "Error text rendered below the field in danger color. When present, the field is also visually marked invalid. Bind it to a server-written path (e.g. `/errors/<field>`): a non-empty value fails the field for `validate: \"form\"` until the value changes."
+						},
+						"checks": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"condition": {
+										"anyOf": [
+											{ "type": "boolean" },
+											{
+												"type": "object",
+												"properties": { "path": { "type": "string" } },
+												"required": ["path"],
+												"additionalProperties": false
+											},
+											{
+												"type": "object",
+												"properties": {
+													"call": { "type": "string" },
+													"args": { "type": "object", "additionalProperties": {} },
+													"returnType": { "type": "string" }
+												},
+												"required": ["call"],
+												"additionalProperties": false,
+												"description": "A function call evaluated by the renderer, e.g. `required`, `regex` or `getData`."
+											}
+										]
+									},
+									"message": {
+										"type": "string",
+										"description": "Message shown when the check fails."
+									}
+								},
+								"required": ["condition", "message"],
+								"additionalProperties": false,
+								"description": "A check rule: a condition plus the message shown when it fails."
+							},
+							"description": "Client-side checks, e.g. `{ condition: { call: \"regex\", args: { value: { path }, pattern } }, message }`. Run as the user types (results show 300 ms after typing stops, or on blur) and on a `validate: \"form\"` press."
 						},
 						"onChange": {
 							"anyOf": [
@@ -764,7 +909,7 @@
 						"children": {
 							"type": "array",
 							"items": { "type": "string" },
-							"description": "Child component IDs rendered vertically as form rows."
+							"description": "Child component IDs rendered vertically as form rows. Checkable fields inside (TextField, CheckBox, agentic-jira pickers) take part in form validation; give the submit Button `validate: \"form\"`."
 						},
 						"label": {
 							"anyOf": [
@@ -908,6 +1053,34 @@
 						}
 					},
 					"required": ["component", "children"]
+				}
+			]
+		},
+		"SystemMessage": {
+			"allOf": [
+				{ "$ref": "#/$defs/ComponentCommon" },
+				{
+					"properties": {
+						"component": { "const": "SystemMessage" },
+						"text": {
+							"anyOf": [
+								{ "type": "string" },
+								{
+									"type": "object",
+									"properties": { "path": { "type": "string" } },
+									"required": ["path"],
+									"additionalProperties": false
+								}
+							],
+							"description": "Message text: a literal string OR a `{ path }` binding."
+						},
+						"appearance": {
+							"type": "string",
+							"enum": ["success", "neutral"],
+							"description": "`success` (default): green check icon. `neutral`: subtle cross icon."
+						}
+					},
+					"required": ["component", "text"]
 				}
 			]
 		},
@@ -1282,49 +1455,127 @@
 					"properties": {
 						"component": { "const": "RepositoryPicker" },
 						"repositories": {
-							"type": "array",
-							"items": {
-								"type": "object",
-								"properties": {
-									"name": { "type": "string", "description": "Display name, e.g. `org/repo`." },
-									"url": {
-										"type": "string",
-										"description": "Repository URL — the stable identifier written to the data model."
-									},
-									"id": {
-										"type": "string",
-										"description": "Optional provider-side repository id."
-									},
-									"group": {
-										"type": "string",
-										"enum": ["suggested", "available", "matching"],
-										"description": "Grouping bucket. `suggested` entries (e.g. from Teamwork Graph) render first. Ungrouped entries fall into `available`."
-									},
-									"confidenceScore": {
-										"type": "number",
-										"description": "Optional 0–1 suggestion confidence (rendered as supporting text for `suggested`)."
-									},
-									"explanation": {
-										"type": "string",
-										"description": "Why this repository was suggested."
+							"anyOf": [
+								{
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"name": { "type": "string", "description": "Display name, e.g. `org/repo`." },
+											"url": {
+												"type": "string",
+												"description": "Repository URL — the stable identifier written to the data model."
+											},
+											"id": {
+												"type": "string",
+												"description": "Optional provider-side repository id."
+											},
+											"group": {
+												"type": "string",
+												"enum": ["suggested", "available", "matching"],
+												"description": "Grouping bucket. `suggested` entries (e.g. from Teamwork Graph) render first. Ungrouped entries fall into `available`."
+											},
+											"confidenceScore": {
+												"type": "number",
+												"description": "Optional 0–1 suggestion confidence (rendered as supporting text for `suggested`)."
+											},
+											"explanation": {
+												"type": "string",
+												"description": "Why this repository was suggested."
+											},
+											"source": {
+												"type": "string",
+												"description": "Where the option came from, e.g. `default`, `suggested`, `search`, or a server suggestion source such as `RECENTLY_USED` or `LINKED_TO_SPACE`. Suggested entries without a `group` render first; `RECENTLY_USED` ones go under \"Recents\" and `LINKED_TO_SPACE` ones under \"Space\"."
+											},
+											"avatarUrl": {
+												"type": "string",
+												"description": "Repository avatar; the renderer falls back to the provider icon."
+											},
+											"provider": {
+												"type": "string",
+												"enum": ["github", "bitbucket", "gitlab"],
+												"description": "Source-control provider, used for the fallback icon."
+											}
+										},
+										"required": ["name", "url"],
+										"additionalProperties": false
 									}
 								},
-								"required": ["name", "url"],
-								"additionalProperties": false
-							},
-							"description": "Selectable repositories, bucketed by `group`."
-						},
-						"value": {
-							"anyOf": [
 								{
 									"type": "object",
 									"properties": { "path": { "type": "string" } },
 									"required": ["path"],
 									"additionalProperties": false
 								},
-								{ "type": "object", "additionalProperties": {} }
+								{
+									"type": "object",
+									"properties": {
+										"call": { "type": "string" },
+										"args": { "type": "object", "additionalProperties": {} },
+										"returnType": { "type": "string" }
+									},
+									"required": ["call"],
+									"additionalProperties": false,
+									"description": "A function call evaluated by the renderer, e.g. `required`, `regex` or `getData`."
+								}
 							],
-							"description": "Write target for the selection: `{ url, name, custom? }`. Author as a `{ path }` binding; written on every selection change."
+							"description": "Selectable repositories, bucketed by `group` (or `source: suggested`): a literal array, a `{ path }` binding, or a `getData` call whose result is `{ items }`."
+						},
+						"searchText": {
+							"anyOf": [
+								{ "type": "string" },
+								{ "$ref": "#/components/RepositoryPicker/allOf/1/properties/repositories/anyOf/1" }
+							],
+							"description": "`{ path }` binding the adapter writes the typed search text to."
+						},
+						"checks": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"condition": {
+										"anyOf": [
+											{ "type": "boolean" },
+											{
+												"type": "object",
+												"properties": { "path": { "type": "string" } },
+												"required": ["path"],
+												"additionalProperties": false
+											},
+											{
+												"$ref": "#/components/RepositoryPicker/allOf/1/properties/repositories/anyOf/2"
+											}
+										]
+									},
+									"message": {
+										"type": "string",
+										"description": "Message shown when the check fails."
+									}
+								},
+								"required": ["condition", "message"],
+								"additionalProperties": false,
+								"description": "A check rule: a condition plus the message shown when it fails."
+							},
+							"description": "Checks on the selection (e.g. `required`, `getData` permission), run on select. A failing or pending check blocks a `validate: \"form\"` Button (and the built-in confirm button) and its message is shown under the field."
+						},
+						"customUrlCheck": {
+							"anyOf": [
+								{ "$ref": "#/components/RepositoryPicker/allOf/1/properties/repositories/anyOf/1" },
+								{ "$ref": "#/components/RepositoryPicker/allOf/1/properties/repositories/anyOf/2" }
+							],
+							"description": "Access check for a typed repository URL, normally a `getData` permission call whose `repoUrls` param is a `{ path }` binding. After a pause in typing a valid URL (or on blur) the adapter writes `[url]` to that path and adds the URL only when the result is `{ valid: true }`; otherwise the result message is shown under the field."
+						},
+						"value": {
+							"anyOf": [
+								{ "$ref": "#/components/RepositoryPicker/allOf/1/properties/repositories/anyOf/1" },
+								{ "type": "object", "additionalProperties": {} },
+								{ "type": "array", "items": {} }
+							],
+							"description": "Write target for the selection: `{ url, name, custom, id?, provider?, avatarUrl? }`, or an array of them when `multiple` is true. Author as a `{ path }` binding; written on every selection change."
+						},
+						"multiple": {
+							"type": "boolean",
+							"description": "Allow selecting several repositories. Defaults to `false`."
 						},
 						"label": {
 							"anyOf": [
@@ -1338,6 +1589,32 @@
 							],
 							"description": "Visible label for the repository selector."
 						},
+						"helperText": {
+							"$ref": "#/components/RepositoryPicker/allOf/1/properties/label",
+							"description": "Muted text under the picker, e.g. why the preselected repository was suggested."
+						},
+						"helperLink": {
+							"type": "object",
+							"properties": {
+								"label": { "type": "string", "description": "Link text." },
+								"url": { "type": "string", "description": "Link target, opened in a new tab." }
+							},
+							"required": ["label", "url"],
+							"additionalProperties": false,
+							"description": "A link shown after `helperText`."
+						},
+						"errorMessage": {
+							"$ref": "#/components/RepositoryPicker/allOf/1/properties/label",
+							"description": "Error shown under the picker, bound to a server-written path such as `/errors/repository`. A non-empty value fails the field for a `validate: \"form\"` Button until the selection changes."
+						},
+						"menuOpened": {
+							"$ref": "#/components/RepositoryPicker/allOf/1/properties/repositories/anyOf/1",
+							"description": "`{ path }` set to `true` the first time the menu opens or the user types. Pass the same path as the `getData` `enabled` arg so the search runs only once the user opens the menu."
+						},
+						"hasDeniedSelection": {
+							"$ref": "#/components/RepositoryPicker/allOf/1/properties/repositories/anyOf/1",
+							"description": "`{ path }` the adapter keeps set to `true` while a selected repository is in a failing check's `deniedUrls` (or a typed URL was denied), else `false`. Bind e.g. a \"Save as defaults\" CheckBox `hidden` to it."
+						},
 						"placeholder": {
 							"$ref": "#/components/RepositoryPicker/allOf/1/properties/label",
 							"description": "A literal string OR a `{ path }` JSON-pointer binding into the surface data model."
@@ -1345,6 +1622,11 @@
 						"allowCustomUrl": {
 							"type": "boolean",
 							"description": "Allow free-typing a repository URL not present in `repositories`. Defaults to `true`."
+						},
+						"supportedHosts": {
+							"type": "array",
+							"items": { "type": "string" },
+							"description": "Hosts the agent can use, e.g. `[\"github.com\"]` (provider names such as `github` also match). Repositories on other hosts are left out of the menu, and a typed or pasted URL on another host shows an error and is not added. Absent or empty: any host."
 						},
 						"disabled": {
 							"anyOf": [

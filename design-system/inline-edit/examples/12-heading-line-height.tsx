@@ -65,8 +65,8 @@ const InlineEditExample: () => JSX.Element = () => {
 		>
 			<InlineEdit
 				defaultValue={editValue}
-				label="Inline edit"
-				editButtonLabel={editValue || initialValue}
+				inputLabel="Inline edit"
+				valueLabel={editValue || initialValue}
 				editView={({ errorMessage, ...fieldProps }) => (
 					<Textfield
 						{...fieldProps}

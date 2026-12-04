@@ -30,6 +30,35 @@
 
 import { z } from 'zod';
 
+/** A `{ call, args }` function call evaluated by the renderer (e.g. `required`, `regex`, `getData`). */
+export const FunctionCallSchema: z.ZodType = z
+	.object({
+		call: z.string(),
+		args: z.record(z.string(), z.unknown()).optional(),
+		returnType: z.string().optional(),
+	})
+	.describe('A function call evaluated by the renderer, e.g. `required`, `regex` or `getData`.');
+
+/**
+ * Base Catalog `CheckRule`. `condition` is a boolean, a `{ path }` binding or
+ * a function call; a `getData` validation source may return
+ * `{ valid, code?, message? }`, whose `message` wins over the static one.
+ */
+export const CheckRuleSchema: z.ZodType = z
+	.object({
+		condition: z.union([z.boolean(), z.object({ path: z.string() }), FunctionCallSchema]),
+		message: z.string().describe('Message shown when the check fails.'),
+	})
+	.describe('A check rule: a condition plus the message shown when it fails.');
+
+export const ChecksSchema: z.ZodType = z
+	.array(CheckRuleSchema)
+	.describe(
+		'Client-side checks on the current value, re-run whenever the value changes. Failing ' +
+			'checks show their message under the field once it is touched or after a ' +
+			'`validate: "form"` Button is pressed. The server re-validates on submit.',
+	);
+
 /**
  * v0.9 action shape, mirroring the canonical basic_catalog `action` union.
  *
@@ -92,13 +121,15 @@ const ButtonVariantSchema: z.ZodEnum<
  * end-to-end.
  */
 export const ButtonSchema: z.ZodObject<{
-	child: z.ZodString;
 	action: z.ZodType;
+	checks: z.ZodOptional<z.ZodType>;
+	child: z.ZodString;
+	disabled: z.ZodOptional<z.ZodBoolean>;
+	loading: z.ZodOptional<z.ZodBoolean>;
+	validate: z.ZodOptional<z.ZodEnum<['form']>>;
 	variant: z.ZodOptional<
 		z.ZodEnum<['default', 'danger', 'primary', 'subtle', 'warning', 'discovery']>
 	>;
-	disabled: z.ZodOptional<z.ZodBoolean>;
-	loading: z.ZodOptional<z.ZodBoolean>;
 }> = z.object({
 	child: z
 		.string()
@@ -107,6 +138,22 @@ export const ButtonSchema: z.ZodObject<{
 	variant: ButtonVariantSchema.optional(),
 	disabled: z.boolean().optional(),
 	loading: z.boolean().optional(),
+	validate: z
+		.enum(['form'])
+		.optional()
+		.describe(
+			'Set to `"form"` on the submit Button of a form. The Button stays enabled; on press it ' +
+				"shows every field's errors and, if any field fails (checks or a server " +
+				'`errorMessage`), reveals and focuses the first failing field instead of dispatching ' +
+				'`action`. While a check is still running the Button shows loading and ignores the ' +
+				"press. Inside a `Form` it covers that form's fields; outside one, every field on the " +
+				'surface. Prefer this over `checks` for submit buttons.',
+		),
+	checks: ChecksSchema.optional().describe(
+		'Spec `checks`: the Button is disabled while any check fails or is still running ' +
+			'(e.g. a `getData` validation source). Prefer `validate: "form"` for submit buttons, ' +
+			'which keeps the Button enabled.',
+	),
 });
 
 /**
@@ -126,6 +173,8 @@ export const ButtonSchema: z.ZodObject<{
  *  - omitted    → defaults to `body`
  */
 export const TextSchema: z.ZodObject<{
+	expandable: z.ZodOptional<z.ZodBoolean>;
+	maxLines: z.ZodOptional<z.ZodNumber>;
 	text: z.ZodType;
 	variant: z.ZodOptional<z.ZodEnum<['h1', 'h2', 'h3', 'h4', 'h5', 'body', 'caption']>>;
 }> = z.object({
@@ -138,6 +187,20 @@ export const TextSchema: z.ZodObject<{
 		.optional()
 		.describe(
 			'Style hint that selects between Heading and Text rendering. Defaults to `body` when omitted.',
+		),
+	maxLines: z
+		.number()
+		.int()
+		.min(1)
+		.optional()
+		.describe(
+			'`body`/`caption` only: clamp the text to this many lines with a "Show more" / "Show less" toggle when it overflows.',
+		),
+	expandable: z
+		.boolean()
+		.optional()
+		.describe(
+			'With `maxLines`: `true` keeps line breaks, fades the clamped text and shows a "Show more" / "Show less" pill, as on the Jira repository confirmation card; `false` clamps without a toggle.',
 		),
 });
 
@@ -161,12 +224,12 @@ export const TextSchema: z.ZodObject<{
  * Renders as `@atlaskit/primitives` `Inline`.
  */
 export const RowSchema: z.ZodObject<{
+	align: z.ZodOptional<z.ZodEnum<['start', 'center', 'end', 'stretch']>>;
 	children: z.ZodArray<z.ZodString>;
 	gap: z.ZodOptional<z.ZodNumber>;
 	justify: z.ZodOptional<
 		z.ZodEnum<['start', 'center', 'end', 'spaceBetween', 'spaceAround', 'spaceEvenly', 'stretch']>
 	>;
-	align: z.ZodOptional<z.ZodEnum<['start', 'center', 'end', 'stretch']>>;
 	wrap: z.ZodOptional<z.ZodBoolean>;
 }> = z.object({
 	children: z.array(z.string()).describe('Child component IDs to render in a horizontal stack.'),
@@ -211,12 +274,12 @@ export const RowSchema: z.ZodObject<{
  * Renders as `@atlaskit/primitives` `Stack`.
  */
 export const ColumnSchema: z.ZodObject<{
+	align: z.ZodOptional<z.ZodEnum<['start', 'center', 'end', 'stretch']>>;
 	children: z.ZodArray<z.ZodString>;
 	gap: z.ZodOptional<z.ZodNumber>;
 	justify: z.ZodOptional<
 		z.ZodEnum<['start', 'center', 'end', 'spaceBetween', 'spaceAround', 'spaceEvenly', 'stretch']>
 	>;
-	align: z.ZodOptional<z.ZodEnum<['start', 'center', 'end', 'stretch']>>;
 	wrap: z.ZodOptional<z.ZodBoolean>;
 }> = z.object({
 	children: z.array(z.string()).describe('Child component IDs to render in a vertical stack.'),
@@ -284,12 +347,15 @@ const BooleanDynamicValueSchema: z.ZodType = z
  *               └─ CardFooter?
  */
 export const CardSchema: z.ZodObject<{
-	children: z.ZodArray<z.ZodString>;
 	appearance: z.ZodOptional<z.ZodEnum<['flat', 'raised']>>;
-	spacing: z.ZodOptional<z.ZodEnum<['comfy', 'compact']>>;
-	isSelected: z.ZodOptional<z.ZodType>;
+	children: z.ZodArray<z.ZodString>;
+	collapsible: z.ZodOptional<z.ZodBoolean>;
+	defaultExpanded: z.ZodOptional<z.ZodBoolean>;
+	headerIcon: z.ZodOptional<z.ZodEnum<['code', 'none']>>;
 	isDisabled: z.ZodOptional<z.ZodType>;
+	isSelected: z.ZodOptional<z.ZodType>;
 	onClick: z.ZodOptional<z.ZodType>;
+	spacing: z.ZodOptional<z.ZodEnum<['comfy', 'compact']>>;
 }> = z.object({
 	children: z
 		.array(z.string())
@@ -311,6 +377,24 @@ export const CardSchema: z.ZodObject<{
 		'If true, renders the Card disabled state and suppresses `onClick` dispatch.',
 	),
 	onClick: ActionSchema.optional().describe('Optional action dispatched when the Card is clicked.'),
+	collapsible: z
+		.boolean()
+		.optional()
+		.describe(
+			'If true, the `CardHeader` gets a chevron toggle that shows or hides the `CardBody` and `CardFooter`.',
+		),
+	defaultExpanded: z
+		.boolean()
+		.optional()
+		.describe('Initial state of a `collapsible` Card. Defaults to `true`.'),
+	headerIcon: z
+		.enum(['code', 'none'])
+		.optional()
+		.describe(
+			'Platform only. Icon tile shown before the `CardHeader` content of a `collapsible` Card. Defaults to `code`. ' +
+				'On a Card that is not `collapsible`, `code` adds the tile and the header divider and keeps the Card undimmed ' +
+				'when its surface is disabled (a summary such as "Repository selected").',
+		),
 });
 
 /**
@@ -394,8 +478,8 @@ export const CardHeaderSchema: z.ZodObject<{
  * (per catalog convention) rather than React children.
  */
 export const CardTitleSchema: z.ZodObject<{
-	text: z.ZodString;
 	as: z.ZodOptional<z.ZodEnum<['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span']>>;
+	text: z.ZodString;
 }> = z.object({
 	text: z.string().describe('The Card title text.'),
 	as: z
@@ -482,14 +566,16 @@ export const CardFooterSchema: z.ZodObject<{
  *    that lives behind a different component name.)
  */
 export const CheckBoxSchema: z.ZodObject<{
-	value: z.ZodType;
-	label: z.ZodOptional<z.ZodType>;
+	checks: z.ZodOptional<z.ZodType>;
 	disabled: z.ZodOptional<z.ZodType>;
+	group: z.ZodOptional<z.ZodArray<z.ZodObject<{ label: z.ZodType; value: z.ZodString }>>>;
+	helpText: z.ZodOptional<z.ZodType>;
+	hidden: z.ZodOptional<z.ZodType>;
 	indeterminate: z.ZodOptional<z.ZodType>;
 	invalid: z.ZodOptional<z.ZodType>;
-	helpText: z.ZodOptional<z.ZodType>;
-	group: z.ZodOptional<z.ZodArray<z.ZodObject<{ label: z.ZodType; value: z.ZodString }>>>;
+	label: z.ZodOptional<z.ZodType>;
 	onChange: z.ZodOptional<z.ZodType>;
+	value: z.ZodType;
 }> = z.object({
 	value: z
 		.union([z.boolean(), z.array(z.string()), z.object({ path: z.string() })])
@@ -501,6 +587,10 @@ export const CheckBoxSchema: z.ZodObject<{
 		.optional()
 		.describe('Visible label next to the checkbox (single mode) or above the group.'),
 	disabled: BooleanDynamicValueSchema.optional(),
+	hidden: BooleanDynamicValueSchema.optional().describe(
+		'When `true` the checkbox is not rendered (its value is kept), e.g. bound to a ' +
+			"RepositoryPicker's `hasDeniedSelection` path.",
+	),
 	indeterminate: BooleanDynamicValueSchema.optional().describe(
 		'Shows the indeterminate (mixed) state. Single mode only.',
 	),
@@ -509,6 +599,9 @@ export const CheckBoxSchema: z.ZodObject<{
 		.union([z.string(), z.object({ path: z.string() })])
 		.optional()
 		.describe('Muted helper text rendered below the checkbox / group. Spec: DSP-25086.'),
+	checks: ChecksSchema.optional().describe(
+		'Client-side checks, e.g. `{ condition: { call: "required", args: { value: { path } } }, message }`. Run on toggle and on a `validate: "form"` press.',
+	),
 	group: z
 		.array(
 			z.object({
@@ -549,9 +642,9 @@ const StringBindingSchema: z.ZodType = z
  * uses `variant: shortText|longText|...` which is the same intent with
  * a richer vocabulary.
  *
- * **Spec deviation:** the upstream spec also has a `checks` field
- * (engine-evaluated validation rules) and a `validationRegexp` field
- * (client-side regex). We don't expose either:
+ * **Spec deviation:** the upstream spec also has a `validationRegexp` field
+ * (client-side regex), which we don't expose. Spec `checks` are supported
+ * (behind `platform_labs_a2ui_form_validation`); for anything beyond them:
  *
  * - `@atlaskit/textfield` has NO Textfield-level validation API. The
  *   canonical AK pattern is `@atlaskit/form`'s `<Field validate={fn}>` —
@@ -581,15 +674,16 @@ const StringBindingSchema: z.ZodType = z
  * danger border without a message).
  */
 export const TextFieldSchema: z.ZodObject<{
+	checks: z.ZodOptional<z.ZodType>;
+	disabled: z.ZodOptional<z.ZodType>;
+	errorMessage: z.ZodOptional<z.ZodType>;
+	helpText: z.ZodOptional<z.ZodType>;
+	invalid: z.ZodOptional<z.ZodType>;
 	label: z.ZodOptional<z.ZodType>;
+	onChange: z.ZodOptional<z.ZodType>;
+	placeholder: z.ZodOptional<z.ZodType>;
 	value: z.ZodOptional<z.ZodType>;
 	variant: z.ZodOptional<z.ZodEnum<['shortText', 'longText', 'number', 'obscured']>>;
-	placeholder: z.ZodOptional<z.ZodType>;
-	disabled: z.ZodOptional<z.ZodType>;
-	invalid: z.ZodOptional<z.ZodType>;
-	helpText: z.ZodOptional<z.ZodType>;
-	errorMessage: z.ZodOptional<z.ZodType>;
-	onChange: z.ZodOptional<z.ZodType>;
 }> = z.object({
 	label: StringBindingSchema.optional().describe(
 		'Visible label for the input field. Omit (or set to empty string) when wrapping the field in a parent `Field` that already provides a label — empty/omitted labels do NOT render an empty `<Label>` element.',
@@ -608,7 +702,10 @@ export const TextFieldSchema: z.ZodObject<{
 		'Muted helper text rendered below the field. Hidden when `errorMessage` is shown.',
 	),
 	errorMessage: StringBindingSchema.optional().describe(
-		'Error text rendered below the field in danger color. When present, the field is also visually marked invalid.',
+		'Error text rendered below the field in danger color. When present, the field is also visually marked invalid. Bind it to a server-written path (e.g. `/errors/<field>`): a non-empty value fails the field for `validate: "form"` until the value changes.',
+	),
+	checks: ChecksSchema.optional().describe(
+		'Client-side checks, e.g. `{ condition: { call: "regex", args: { value: { path }, pattern } }, message }`. Run as the user types (results show 300 ms after typing stops, or on blur) and on a `validate: "form"` press.',
 	),
 	onChange: ActionSchema.optional().describe(
 		'Optional action dispatched after the data write completes.',
@@ -657,16 +754,16 @@ const StringListDataBindingSchema: z.ZodType = z
  * payload).
  */
 export const MultipleChoiceSchema: z.ZodObject<{
-	options: z.ZodArray<z.ZodObject<{ label: z.ZodType; value: z.ZodString }>>;
-	value: z.ZodType;
+	disabled: z.ZodOptional<z.ZodType>;
+	filterable: z.ZodOptional<z.ZodBoolean>;
+	invalid: z.ZodOptional<z.ZodType>;
 	label: z.ZodOptional<z.ZodType>;
 	multiple: z.ZodOptional<z.ZodBoolean>;
-	style: z.ZodOptional<z.ZodEnum<['select', 'action']>>;
-	placeholder: z.ZodOptional<z.ZodType>;
-	disabled: z.ZodOptional<z.ZodType>;
-	invalid: z.ZodOptional<z.ZodType>;
-	filterable: z.ZodOptional<z.ZodBoolean>;
 	onChange: z.ZodOptional<z.ZodType>;
+	options: z.ZodArray<z.ZodObject<{ label: z.ZodType; value: z.ZodString }>>;
+	placeholder: z.ZodOptional<z.ZodType>;
+	style: z.ZodOptional<z.ZodEnum<['select', 'action']>>;
+	value: z.ZodType;
 }> = z.object({
 	options: z
 		.array(
@@ -730,7 +827,11 @@ export const FormSchema: z.ZodObject<{
 	children: z.ZodArray<z.ZodString>;
 	label: z.ZodOptional<z.ZodType>;
 }> = z.object({
-	children: z.array(z.string()).describe('Child component IDs rendered vertically as form rows.'),
+	children: z
+		.array(z.string())
+		.describe(
+			'Child component IDs rendered vertically as form rows. Checkable fields inside (TextField, CheckBox, agentic-jira pickers) take part in form validation; give the submit Button `validate: "form"`.',
+		),
 	label: StringBindingSchema.optional().describe(
 		'Accessible label for the form region (`aria-label`). Not visually rendered — use `FormHeader.title` for that.',
 	),
@@ -759,11 +860,11 @@ export const FormSchema: z.ZodObject<{
  */
 export const FieldSchema: z.ZodObject<{
 	child: z.ZodString;
-	label: z.ZodOptional<z.ZodType>;
-	helpText: z.ZodOptional<z.ZodType>;
 	errorMessage: z.ZodOptional<z.ZodType>;
-	validMessage: z.ZodOptional<z.ZodType>;
+	helpText: z.ZodOptional<z.ZodType>;
+	label: z.ZodOptional<z.ZodType>;
 	required: z.ZodOptional<z.ZodBoolean>;
+	validMessage: z.ZodOptional<z.ZodType>;
 }> = z.object({
 	child: z
 		.string()
@@ -806,8 +907,8 @@ export const FieldSchema: z.ZodObject<{
  */
 export const FormSectionSchema: z.ZodObject<{
 	children: z.ZodArray<z.ZodString>;
-	title: z.ZodOptional<z.ZodType>;
 	description: z.ZodOptional<z.ZodType>;
+	title: z.ZodOptional<z.ZodType>;
 }> = z.object({
 	children: z.array(z.string()).describe('Child component IDs grouped under the section title.'),
 	title: StringBindingSchema.optional().describe('Section heading (AK Heading `size="medium"`).'),
@@ -829,9 +930,9 @@ export const FormSectionSchema: z.ZodObject<{
  *  - `children` (optional, ComponentId[]) — extra slots below the description.
  */
 export const FormHeaderSchema: z.ZodObject<{
-	title: z.ZodOptional<z.ZodType>;
-	description: z.ZodOptional<z.ZodType>;
 	children: z.ZodOptional<z.ZodArray<z.ZodString>>;
+	description: z.ZodOptional<z.ZodType>;
+	title: z.ZodOptional<z.ZodType>;
 }> = z.object({
 	title: StringBindingSchema.optional().describe('Form heading (AK Heading `size="large"`).'),
 	description: StringBindingSchema.optional().describe('Supporting copy under the title.'),
@@ -865,18 +966,18 @@ const CodeDiffCountSchema: z.ZodNumber = z.number().int().nonnegative();
 const CodeDiffLineNumberSchema: z.ZodNumber = z.number().int().min(1);
 
 const CodeDiffFileSchema: z.ZodObject<{
-	path: z.ZodString;
-	changeType: typeof CodeDiffFileChangeTypeSchema;
-	patch: z.ZodOptional<z.ZodString>;
-	oldText: z.ZodOptional<z.ZodString>;
-	newText: z.ZodOptional<z.ZodString>;
-	oldContentRef: z.ZodOptional<z.ZodString>;
-	newContentRef: z.ZodOptional<z.ZodString>;
 	additions: z.ZodOptional<z.ZodNumber>;
+	changeType: typeof CodeDiffFileChangeTypeSchema;
 	deletions: z.ZodOptional<z.ZodNumber>;
-	language: z.ZodOptional<z.ZodString>;
 	isBinary: z.ZodOptional<z.ZodBoolean>;
 	isTruncated: z.ZodOptional<z.ZodBoolean>;
+	language: z.ZodOptional<z.ZodString>;
+	newContentRef: z.ZodOptional<z.ZodString>;
+	newText: z.ZodOptional<z.ZodString>;
+	oldContentRef: z.ZodOptional<z.ZodString>;
+	oldText: z.ZodOptional<z.ZodString>;
+	patch: z.ZodOptional<z.ZodString>;
+	path: z.ZodString;
 	totalLines: z.ZodOptional<z.ZodNumber>;
 	updatedAt: z.ZodOptional<z.ZodString>;
 }> = z.object({
@@ -897,12 +998,12 @@ const CodeDiffFileSchema: z.ZodObject<{
 });
 
 const CodeDiffCommitSchema: z.ZodObject<{
+	authoredAt: z.ZodOptional<z.ZodString>;
+	filePaths: z.ZodArray<z.ZodString>;
 	id: z.ZodString;
 	label: z.ZodOptional<z.ZodString>;
 	message: z.ZodOptional<z.ZodString>;
 	sha: z.ZodOptional<z.ZodString>;
-	authoredAt: z.ZodOptional<z.ZodString>;
-	filePaths: z.ZodArray<z.ZodString>;
 }> = z.object({
 	id: z.string(),
 	label: z.string().optional(),
@@ -913,14 +1014,14 @@ const CodeDiffCommitSchema: z.ZodObject<{
 });
 
 const CodeDiffSourceSchema: z.ZodObject<{
-	sessionAri: z.ZodOptional<z.ZodString>;
-	commitSha: z.ZodOptional<z.ZodString>;
-	branchName: z.ZodOptional<z.ZodString>;
-	repositoryUrl: z.ZodOptional<z.ZodString>;
-	pullRequestUrl: z.ZodOptional<z.ZodString>;
-	sandboxUrl: z.ZodOptional<z.ZodString>;
 	agentType: z.ZodOptional<z.ZodString>;
+	branchName: z.ZodOptional<z.ZodString>;
+	commitSha: z.ZodOptional<z.ZodString>;
 	isDraft: z.ZodOptional<z.ZodBoolean>;
+	pullRequestUrl: z.ZodOptional<z.ZodString>;
+	repositoryUrl: z.ZodOptional<z.ZodString>;
+	sandboxUrl: z.ZodOptional<z.ZodString>;
+	sessionAri: z.ZodOptional<z.ZodString>;
 }> = z.object({
 	sessionAri: z.string().optional(),
 	commitSha: z.string().optional(),
@@ -943,16 +1044,16 @@ const CodeDiffTotalsSchema: z.ZodObject<{
 });
 
 const CodeDiffRiskSchema: z.ZodObject<{
-	severity: z.ZodEnum<['low', 'medium', 'high']>;
 	description: z.ZodString;
+	severity: z.ZodEnum<['low', 'medium', 'high']>;
 }> = z.object({
 	severity: z.enum(['low', 'medium', 'high']),
 	description: z.string(),
 });
 
 const CodeDiffTestResultsSchema: z.ZodObject<{
-	passed: z.ZodNumber;
 	failed: z.ZodNumber;
+	passed: z.ZodNumber;
 	skipped: z.ZodNumber;
 }> = z.object({
 	passed: CodeDiffCountSchema,
@@ -961,10 +1062,10 @@ const CodeDiffTestResultsSchema: z.ZodObject<{
 });
 
 const CodeDiffSummarySchema: z.ZodObject<{
+	agentReasoning: z.ZodOptional<z.ZodString>;
 	description: z.ZodOptional<z.ZodString>;
 	risks: z.ZodOptional<z.ZodArray<typeof CodeDiffRiskSchema>>;
 	testResults: z.ZodOptional<typeof CodeDiffTestResultsSchema>;
-	agentReasoning: z.ZodOptional<z.ZodString>;
 }> = z.object({
 	description: z.string().optional(),
 	risks: z.array(CodeDiffRiskSchema).optional(),
@@ -973,12 +1074,12 @@ const CodeDiffSummarySchema: z.ZodObject<{
 });
 
 const CodeDiffAnnotationSchema: z.ZodObject<{
-	side: z.ZodEnum<['additions', 'deletions']>;
-	line: z.ZodNumber;
-	content: z.ZodString;
 	author: z.ZodOptional<z.ZodString>;
 	authorType: z.ZodOptional<z.ZodEnum<['user', 'agent']>>;
+	content: z.ZodString;
 	createdAt: z.ZodOptional<z.ZodString>;
+	line: z.ZodNumber;
+	side: z.ZodEnum<['additions', 'deletions']>;
 }> = z.object({
 	side: z.enum(['additions', 'deletions']),
 	line: CodeDiffLineNumberSchema,
@@ -989,29 +1090,29 @@ const CodeDiffAnnotationSchema: z.ZodObject<{
 });
 
 export const CodeDiffSchema: z.ZodObject<{
-	files: z.ZodArray<typeof CodeDiffFileSchema>;
-	source: z.ZodOptional<typeof CodeDiffSourceSchema>;
-	totals: z.ZodOptional<typeof CodeDiffTotalsSchema>;
-	summary: z.ZodOptional<typeof CodeDiffSummarySchema>;
+	annotations: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodArray<typeof CodeDiffAnnotationSchema>>>;
 	commits: z.ZodOptional<z.ZodArray<typeof CodeDiffCommitSchema>>;
 	createPullRequestUrl: z.ZodOptional<z.ZodString>;
-	openPullRequestUrl: z.ZodOptional<z.ZodString>;
-	mode: z.ZodOptional<z.ZodEnum<['compact', 'full']>>;
+	files: z.ZodArray<typeof CodeDiffFileSchema>;
 	maxVisibleFiles: z.ZodOptional<z.ZodNumber>;
-	onOpenSandbox: z.ZodOptional<z.ZodType>;
-	onOpenPR: z.ZodOptional<z.ZodType>;
-	onOpenFullScreen: z.ZodOptional<z.ZodType>;
-	onCloseFullScreen: z.ZodOptional<z.ZodType>;
-	onToggleHeader: z.ZodOptional<z.ZodType>;
-	onToggleFile: z.ZodOptional<z.ZodType>;
+	mode: z.ZodOptional<z.ZodEnum<['compact', 'full']>>;
+	onChangeFileSort: z.ZodOptional<z.ZodType>;
 	onChangeViewMode: z.ZodOptional<z.ZodType>;
+	onCloseFullScreen: z.ZodOptional<z.ZodType>;
+	onOpenFullScreen: z.ZodOptional<z.ZodType>;
+	onOpenPR: z.ZodOptional<z.ZodType>;
+	onOpenSandbox: z.ZodOptional<z.ZodType>;
+	onSearchFiles: z.ZodOptional<z.ZodType>;
+	onSelectCommit: z.ZodOptional<z.ZodType>;
+	onSubmitSelectedLinesFeedback: z.ZodOptional<z.ZodType>;
+	onToggleFile: z.ZodOptional<z.ZodType>;
+	onToggleHeader: z.ZodOptional<z.ZodType>;
 	onToggleHighlights: z.ZodOptional<z.ZodType>;
 	onToggleWrapText: z.ZodOptional<z.ZodType>;
-	onChangeFileSort: z.ZodOptional<z.ZodType>;
-	onSelectCommit: z.ZodOptional<z.ZodType>;
-	onSearchFiles: z.ZodOptional<z.ZodType>;
-	onSubmitSelectedLinesFeedback: z.ZodOptional<z.ZodType>;
-	annotations: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodArray<typeof CodeDiffAnnotationSchema>>>;
+	openPullRequestUrl: z.ZodOptional<z.ZodString>;
+	source: z.ZodOptional<typeof CodeDiffSourceSchema>;
+	summary: z.ZodOptional<typeof CodeDiffSummarySchema>;
+	totals: z.ZodOptional<typeof CodeDiffTotalsSchema>;
 }> = z.object({
 	files: z.array(CodeDiffFileSchema),
 	source: CodeDiffSourceSchema.optional(),
@@ -1039,8 +1140,8 @@ export const CodeDiffSchema: z.ZodObject<{
 });
 
 export const FormFooterSchema: z.ZodObject<{
-	children: z.ZodArray<z.ZodString>;
 	align: z.ZodOptional<z.ZodEnum<['start', 'end']>>;
+	children: z.ZodArray<z.ZodString>;
 }> = z.object({
 	children: z.array(z.string()).describe('Footer content IDs (typically Buttons).'),
 	align: z
@@ -1049,4 +1150,60 @@ export const FormFooterSchema: z.ZodObject<{
 		.describe(
 			'Horizontal alignment of footer children. Defaults to `end` (matches AK FormFooter).',
 		),
+});
+
+/**
+ * v0.9 ADS `Collapsible` schema (ADS extension; no basic-catalog equivalent).
+ *
+ * - `section`: a header (title, optional description, chevron) that shows or
+ *   hides `child`. Use for optional settings such as "Advanced".
+ * - `tile`: a "+" tile labelled `title` that expands into `child`. With
+ *   `collapseWhenEmpty`, it folds back into the tile when focus leaves and
+ *   the bound value is empty. Use for optional inputs such as a prompt.
+ *
+ * The child stays mounted while collapsed, so its fields still take part in
+ * form validation; a `validate: "form"` press opens it when a field inside
+ * fails.
+ */
+export const CollapsibleSchema: z.ZodObject<{
+	child: z.ZodString;
+	collapseWhenEmpty: z.ZodOptional<z.ZodObject<{ path: z.ZodString }>>;
+	description: z.ZodOptional<z.ZodType>;
+	title: z.ZodType;
+	variant: z.ZodOptional<z.ZodEnum<['section', 'tile']>>;
+}> = z.object({
+	title: StringBindingSchema.describe('Header text (`section`) or tile label (`tile`).'),
+	description: StringBindingSchema.optional().describe(
+		'`section` only: supporting text under the title.',
+	),
+	child: z.string().describe('ID of the component shown when expanded.'),
+	variant: z
+		.enum(['section', 'tile'])
+		.optional()
+		.describe('`section` (default): chevron header. `tile`: "+" tile that expands into the child.'),
+	collapseWhenEmpty: z
+		.object({ path: z.string() })
+		.optional()
+		.describe(
+			"`tile` only: data-model path of the child's value; when focus leaves and the value is empty, the tile collapses again.",
+		),
+});
+
+/**
+ * v0.9 ADS `SystemMessage` schema (ADS extension; no basic-catalog equivalent).
+ *
+ * A centred, non-interactive status pill, as in Rovo Chat's system messages:
+ * `success` (default) shows a green check, `neutral` a subtle cross. Use it to
+ * record a decision the user made in the surface, e.g. "You confirmed your
+ * repository". It is not dimmed when the surface is disabled.
+ */
+export const SystemMessageSchema: z.ZodObject<{
+	appearance: z.ZodOptional<z.ZodEnum<['success', 'neutral']>>;
+	text: z.ZodType;
+}> = z.object({
+	text: StringBindingSchema.describe('Message text: a literal string OR a `{ path }` binding.'),
+	appearance: z
+		.enum(['success', 'neutral'])
+		.optional()
+		.describe('`success` (default): green check icon. `neutral`: subtle cross icon.'),
 });

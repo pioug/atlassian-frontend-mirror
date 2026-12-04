@@ -1,5 +1,27 @@
 # @atlaskit/adf-schema
 
+## 57.7.77
+
+### Patch Changes
+
+- [`d563cfd599f2d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d563cfd599f2d) -
+  Cleanup `feature_gate` `platform_bugfix_invalid_urls_parsing_in_editor`. The `file:` and `tel:`
+  linkify validators now always anchor their match, so a scheme followed by whitespace is no longer
+  linkified.
+- Updated dependencies
+
+## 57.7.76
+
+### Patch Changes
+
+- Updated dependencies
+
+## 57.7.75
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 57.7.74
 
 ### Patch Changes

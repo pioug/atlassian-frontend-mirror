@@ -517,7 +517,8 @@ describe('FlyoutMenuItem', () => {
 			'aria-controls',
 			'my-id',
 		);
-		expect(screen.getByTestId('container')).toHaveAttribute('id', 'my-id');
+		// Legacy puts the id on the content container. On the top layer it is on the layer host around it.
+		expect(document.getElementById('my-id')).toContainElement(screen.getByTestId('container'));
 	});
 
 	describe('trigger', () => {

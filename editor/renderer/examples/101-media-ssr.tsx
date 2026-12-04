@@ -10,8 +10,8 @@ import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import type { SSR } from '@atlaskit/media-common/main-types';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
+import { Renderer } from '@atlaskit/renderer/default';
 
-import { Renderer } from '../src/entry-points/renderer-default';
 import doc from './helper/ssr-media-adf.json';
 
 const getMediaClientConfig = async () => {

@@ -44,6 +44,11 @@ import type { HoverLinkOverlayProps } from './types';
  */
 const DYNAMIC_PADDING_BLOCK = `clamp(1px, calc((var(--ak-editor-base-font-size, ${akEditorFullPageDefaultFontSize}px) - ${akEditorFullPageDenseFontSize}px) * 999), ${token('space.025')})`;
 
+// Matches the line's content height so the overlay is vertically centred.
+// On cleanup of platform_editor_center_hover_link_overlay, set `height` in
+// `linkStylesCommon` to this value directly and remove this constant.
+const CENTERED_OVERLAY_HEIGHT = '1.25em';
+
 const containerStyles = css({
 	position: 'relative',
 });
@@ -331,7 +336,11 @@ const HoverLinkOverlay = ({
 					href={destinationUrl ?? url}
 					target="_blank"
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- dynamic paddingBlock value based on experiment flags
-					style={hoverLinkStyles}
+					style={
+						isExperimentEnabled('platform_editor_center_hover_link_overlay')
+							? { ...hoverLinkStyles, height: CENTERED_OVERLAY_HEIGHT }
+							: hoverLinkStyles
+					}
 					onClick={handleClick}
 					testId="inline-card-hoverlink-overlay"
 				>

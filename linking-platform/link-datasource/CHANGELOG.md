@@ -1,5 +1,13 @@
 # @atlaskit/link-datasource
 
+## 7.20.2
+
+### Patch Changes
+
+- [`596f98c90a4fc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/596f98c90a4fc) -
+  Remove the confluence-issue-terminology-refresh gate and retain the shipped work item terminology.
+- Updated dependencies
+
 ## 7.20.1
 
 ### Patch Changes

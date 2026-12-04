@@ -74,7 +74,7 @@ describe('LozengeActionError', () => {
 		// make sure an error link is present
 		const link = await screen.findByTestId(`${testId}-open-embed`);
 		expect(link).toBeDefined();
-		expect(link).toHaveTextContent('Open issue in Jira');
+		expect(link).toHaveTextContent('Open work item in Jira');
 	});
 
 	it('does not render preview modal link if a preview action is not available', async () => {
@@ -155,7 +155,7 @@ describe('LozengeActionError', () => {
 		// make sure an error link is present
 		const link = await screen.findByTestId(`${testId}-open-embed`);
 		expect(link).toBeDefined();
-		expect(link).toHaveTextContent('Open issue in Jira');
+		expect(link).toHaveTextContent('Open work item in Jira');
 
 		link.click();
 

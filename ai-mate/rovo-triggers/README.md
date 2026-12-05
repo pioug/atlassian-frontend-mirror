@@ -192,15 +192,27 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
   once.
 - A button URL's `atlOrigin` is carried into the link when the page loads it, so the landing is
   attributed to the click. Only its shape is checked here; the page validates it. An `atlOrigin`
-  already in the page's address belongs to an earlier visit and is left out.
+  already in the page's address belongs to an earlier visit and is left out. When Chat takes the
+  launch in place there is no page load, and the origin is not reported until Chat records a
+  landing for the launch (TREX-2923).
 - From a URL only the Chat query params and `atlOrigin` are read, with the rules a direct link
   goes through, and anything passed beside `url` is ignored. The URL you pass is never loaded.
-- Chat does not take the launch in place yet. Until it does, every accepted call loads the same
-  link on the current site and returns `'navigated'`, so the page reloads. Once Chat on the page
-  takes the launch, the call returns `'opened'` and nothing reloads.
+- Chat on the page takes the launch in place when its host has opted in (`linkDraftsEnabled` on
+  `ChatOpenerSubscriber`), Rovo is enabled there and the `rovo_chat_strict_boolean_url_params`
+  gate is on as well as the helper's own gates. The draft then opens in a new conversation, the
+  call returns `'opened'` and nothing reloads. Otherwise the call loads the same link on the
+  current site and returns `'navigated'`, so the page reloads, unless loading it would replace
+  Chat state, when it returns `'blocked'` (see below).
+- Chat keeps text and attachments the user already has unsent in a new chat, as far as they are
+  saved to the new chat's draft. It opens as it is, the prompt is dropped, and the call still
+  returns `'opened'`.
+- Of two launches Chat takes before it has inserted the first prompt, only the later prompt
+  appears. Both calls return `'opened'`.
 - When the page loads the link, Chat opens in the host's default surface, and the link does not
-  carry the requested `surface`. It applies only once Chat takes the launch in place, until Chat
-  opened from a URL reads it (TREX-2844).
+  carry the requested `surface`. It applies only when Chat takes the launch in place, until Chat
+  opened from a URL reads it (TREX-2844). What a Chat that is already open does with it is up to
+  the host: Confluence keeps the current surface, and Jira uses the requested one when its
+  current mode and layout allow it.
 - A claim is final. If a subscriber throws after the launch was claimed, the call still returns
   `'opened'` and the page does not load the link; the claimer owns delivery and recovery. If a
   subscriber throws and nothing claimed the launch, the page loads the link as usual. Either way
@@ -210,7 +222,8 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
 - The page is not loaded again when its own address already carries Chat state: any `rovoChat`
   param Chat reads from a URL, other than the cloud ID and a plain `rovoChatPathway=chat`, or a
   `rovoPendingChatId`. That covers Home's Chat page in a Space, the Library or a conversation, and
-  a page with an earlier link Chat has not consumed yet. A key Chat does not read, such as
+  a page with an earlier link Chat has not consumed yet, also once Chat has taken that link out
+  of the address but not shown its prompt. A key Chat does not read, such as
   `rovoChatSurface`, does not count, because Chat never removes it. Loading the link there would replace that state, so if nothing on the page claims the
   launch the call returns `'blocked'` and does nothing. On `'blocked'` a caller should do nothing
   either: loading its own link would discard the same state.

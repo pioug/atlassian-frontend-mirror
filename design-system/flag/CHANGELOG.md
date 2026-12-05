@@ -1,5 +1,13 @@
 # @atlaskit/flag
 
+## 19.0.9
+
+### Patch Changes
+
+- [`38385236597b6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/38385236597b6) -
+  Use zero-spacing actions for normal flags under platform_dst_flag_action_padding_fix so action
+  text aligns with the description without a compensating translation.
+
 ## 19.0.8
 
 ### Patch Changes

@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
-import type { CardAuthFlowOpts, CardProviderRenderers } from '@atlaskit/link-provider/types';
+import type {
+	CardAuthFlowOpts,
+	CardContext,
+	CardProviderRenderers,
+} from '@atlaskit/link-provider/types';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
 import type { CardState } from '@atlaskit/linking-common/store';
 import type { CardAppearance } from '@atlaskit/linking-common/types';
@@ -28,7 +32,7 @@ export function useSmartLink(
 	appearance?: CardAppearance,
 ): {
 	actions: {
-		authorize: (appearance: CardInnerAppearance) => void;
+		authorize: ReturnType<typeof useSmartLinkActions>['authorize'];
 		invoke: (
 			opts: InvokeClientOpts | InvokeServerOpts,
 			appearance: CardInnerAppearance,
@@ -41,17 +45,7 @@ export function useSmartLink(
 	error: Error | null;
 	isPreviewPanelAvailable: ((props: { ari: string }) => boolean) | undefined;
 	isPreviewRestricted: ((props: { ari: string }) => boolean) | undefined;
-	openPreviewPanel:
-		| ((props: {
-				ari: string;
-				iconUrl: string | undefined;
-				name: string;
-				panelData: {
-					embedUrl?: string;
-				};
-				url: string;
-		  }) => void)
-		| undefined;
+	openPreviewPanel: CardContext['openPreviewPanel'];
 	renderers: CardProviderRenderers | undefined;
 	state: CardState;
 } {

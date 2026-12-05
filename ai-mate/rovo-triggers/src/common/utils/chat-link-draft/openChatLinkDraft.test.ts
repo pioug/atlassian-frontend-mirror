@@ -3,6 +3,13 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 
 import { publish } from '../../../main';
 import type { ChatLinkDraftPayload } from '../../../types';
+import { getRovoParams } from '../params/index';
+import {
+	beginLinkDraft,
+	cancelLinkLaunch,
+	takeLinkHydration,
+	takeLinkOpen,
+} from '../params/link-launch';
 import { navigateToUrl } from './navigateToUrl';
 import { openChatLinkDraft } from './openChatLinkDraft';
 
@@ -55,6 +62,49 @@ describe('openChatLinkDraft', () => {
 
 		expect(openChatLinkDraft({ prompt: 'Summarize my week' })).toBe('opened');
 		expect(claims).toEqual([true, false]);
+	});
+
+	it('does not load a link over one from the address whose draft is not yet shown', () => {
+		window.history.replaceState(
+			null,
+			'',
+			'/wiki/home?rovoChatPathway=chat&rovoChatTriggerOpen=true&rovoChatPrompt=From%20the%20link',
+		);
+		// The opener stages the link and takes its prompt out of the address.
+		takeLinkOpen(getRovoParams());
+		try {
+			expect(window.location.search).not.toContain('rovoChatPrompt');
+
+			expect(openChatLinkDraft({ prompt: 'Summarize my week' })).toBe('blocked');
+
+			// Hydration has taken the link, and its draft now waits for the editor.
+			takeLinkHydration(getRovoParams(), true);
+			const signal = beginLinkDraft('conversation-1');
+			expect(openChatLinkDraft({ prompt: 'Summarize my week' })).toBe('blocked');
+			expect(signal.aborted).toBe(false);
+			expect(navigateToUrlMock).not.toHaveBeenCalled();
+		} finally {
+			cancelLinkLaunch();
+		}
+	});
+
+	it('loads the link after a link from the address that only opened Chat', () => {
+		window.history.replaceState(
+			null,
+			'',
+			'/wiki/home?rovoChatPathway=chat&rovoChatTriggerOpen=true',
+		);
+		// The opener opens Chat and clears the trigger. Hydration has not run yet, and the link
+		// has no draft to protect.
+		takeLinkOpen(getRovoParams());
+		try {
+			expect(window.location.search).not.toContain('rovoChatTriggerOpen');
+
+			expect(openChatLinkDraft({ prompt: 'Summarize my week' })).toBe('navigated');
+			expect(navigateToUrlMock).toHaveBeenCalledTimes(1);
+		} finally {
+			cancelLinkLaunch();
+		}
 	});
 
 	it('loads the equivalent link on the current page when nothing claims the launch', () => {

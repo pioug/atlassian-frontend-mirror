@@ -9,12 +9,13 @@ import { useAnalyticsEvents } from '../../common/analytics/generated/use-analyti
 import { CardDisplay } from '../../constants';
 import { failUfoExperience } from '../../state/analytics/failUfoExperience';
 import { startUfoExperience } from '../../state/analytics/startUfoExperience';
+import { isConnectAuthFlagEnabled } from '../../state/connect-auth-prompt/eligibility';
 import { SmartLinkModalProvider } from '../../state/modal/SmartLinkModalProvider';
 import { useSmartLinkAnalyticsContext } from '../../utils/analytics/useSmartLinkAnalyticsContext';
 import { HOVER_CARD_SOURCE, HoverCardComponent } from './components/HoverCardComponent';
 import { type HoverCardInternalProps, type HoverCardProps } from './types';
 
-const HoverCardWithErrorBoundary = (props: HoverCardProps & HoverCardInternalProps) => {
+const HoverCardWithErrorBoundary = (props: HoverCardInternalProps) => {
 	di(HoverCardComponent);
 	const { fireEvent } = useAnalyticsEvents();
 
@@ -46,7 +47,7 @@ const HoverCardWithErrorBoundary = (props: HoverCardProps & HoverCardInternalPro
 
 	return (
 		<ErrorBoundary fallback={children} onError={onError}>
-			<SmartLinkModalProvider>
+			<SmartLinkModalProvider reuseParentConnectAuthStore={isConnectAuthFlagEnabled()}>
 				<HoverCardComponent {...props}>{children}</HoverCardComponent>
 			</SmartLinkModalProvider>
 		</ErrorBoundary>

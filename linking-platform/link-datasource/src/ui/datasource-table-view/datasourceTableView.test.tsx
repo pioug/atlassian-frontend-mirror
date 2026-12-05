@@ -839,6 +839,7 @@ describe('DatasourceTableView', () => {
 			expect(queryByTestId('datasource-table-view--no-results-row')).not.toBeInTheDocument();
 			expect(onRequestSettled).toHaveBeenCalledWith({
 				status: 'resolved',
+				itemAris: [],
 				itemCount: 0,
 				totalCount: 0,
 			});
@@ -899,6 +900,7 @@ describe('DatasourceTableView', () => {
 			expect(onRequestSettled).toHaveBeenCalledTimes(1);
 			expect(onRequestSettled).toHaveBeenCalledWith({
 				status: 'resolved',
+				itemAris: ['some-id1'],
 				itemCount: 1,
 				totalCount: 1,
 			});
@@ -911,6 +913,7 @@ describe('DatasourceTableView', () => {
 			expect(onRequestSettled).toHaveBeenCalledTimes(1);
 			expect(onRequestSettled).toHaveBeenCalledWith({
 				status: 'resolved',
+				itemAris: [],
 				itemCount: 0,
 				totalCount: 0,
 			});
@@ -923,6 +926,7 @@ describe('DatasourceTableView', () => {
 			expect(onRequestSettled).toHaveBeenCalledTimes(1);
 			expect(onRequestSettled).toHaveBeenCalledWith({
 				status: 'resolved',
+				itemAris: [],
 				itemCount: 0,
 				totalCount: 0,
 			});
@@ -937,6 +941,7 @@ describe('DatasourceTableView', () => {
 				expect(onRequestSettled).toHaveBeenCalledTimes(1);
 				expect(onRequestSettled).toHaveBeenCalledWith({
 					status,
+					itemAris: [],
 					itemCount: 0,
 					totalCount: undefined,
 				});
@@ -962,6 +967,7 @@ describe('DatasourceTableView', () => {
 			expect(onRequestSettled).toHaveBeenCalledTimes(1);
 			expect(onRequestSettled).toHaveBeenCalledWith({
 				status: 'resolved',
+				itemAris: ['some-id1'],
 				itemCount: 1,
 				totalCount: 1,
 			});

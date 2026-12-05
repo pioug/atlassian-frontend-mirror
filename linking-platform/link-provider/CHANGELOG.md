@@ -1,5 +1,35 @@
 # @atlaskit/link-provider
 
+## 6.7.0
+
+### Minor Changes
+
+- [`d1e753a4742dc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d1e753a4742dc) -
+  Add an optional host registration function for Smart Links connection flags. In the flag
+  treatment, Connect opens a pending flag. When authentication finishes, Smart Links dismisses
+  pending and shows a new success or retry flag, including when the user already dismissed pending.
+
+## 6.6.0
+
+### Minor Changes
+
+- [`271d3dcba7a13`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/271d3dcba7a13) -
+  Track a Connect flag's authorization attempts and retries across Smart Card hover previews. Each
+  sign-in result gets a new flag, including when the user dismissed the pending flag. On an eligible
+  Connect click, `platform_sl_connect_auth_winback_enabled_fg` controls enrollment in the flag
+  treatment of `platform_sl_connect_auth_winback_exp`. Hosts can supply
+  `renderers.connectAuthFallbackProduct` when the Smart Card product is absent.
+
+## 6.5.0
+
+### Minor Changes
+
+- [`9656070711f5e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9656070711f5e) -
+  When `platform_smart_link_preview_embed_url` is enabled, direct clicks in both cohorts of
+  `platform_hover_card_preview_panel` expand Confluence tiny links on the host selected by the
+  preview provider. Full Confluence page links keep their original destinations and headings. The
+  optional `panelData.preservePanelUrlOrigin` hint tells the panel to retain the provider’s origin.
+
 ## 6.4.0
 
 ### Minor Changes

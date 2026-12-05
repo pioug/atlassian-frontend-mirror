@@ -1,5 +1,32 @@
 # @atlaskit/mention
 
+## 30.15.0
+
+### Minor Changes
+
+- [`8a1ff2663527f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8a1ff2663527f) -
+  Adds a mention-shaped inline query with a Search placeholder and active mention preview behind the
+  platform_editor_mention_typeahead_placeholder experiment's isEnabled parameter. Keeps the
+  placeholder aligned when undo reopens a mention query and its text is cleared. Uses consistent
+  spacing after @ for Search, name previews, and typed queries. Keeps Search visibility in sync when
+  queries are restored, and limits experiment exposure to mention menus.
+
+  Exposes the existing primitive mention pill through `@atlaskit/mention/primitive-mention`, with an
+  `isInteractive` prop that defaults to `true`. Set it to `false` for a passive presentation without
+  hover or pressed styles, such as editable mention queries:
+
+  ```tsx
+  import PrimitiveMention from '@atlaskit/mention/primitive-mention';
+  import { MentionType } from '@atlaskit/mention/types';
+
+  <PrimitiveMention mentionType={MentionType.DEFAULT} isInteractive={false}>
+  	@query
+  </PrimitiveMention>;
+  ```
+
+  Memoizes mention query options and shares disabled-item checks between mention previews and
+  insertion.
+
 ## 30.14.11
 
 ### Patch Changes

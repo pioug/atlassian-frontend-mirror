@@ -1,5 +1,51 @@
 # @atlaskit/smart-card
 
+## 46.25.10
+
+### Patch Changes
+
+- [`d1e753a4742dc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d1e753a4742dc) -
+  Add an optional host registration function for Smart Links connection flags. In the flag
+  treatment, Connect opens a pending flag. When authentication finishes, Smart Links dismisses
+  pending and shows a new success or retry flag, including when the user already dismissed pending.
+- Updated dependencies
+
+## 46.25.9
+
+### Patch Changes
+
+- [`a3b1d7238d608`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a3b1d7238d608) -
+  Add the localized flag view for pending, retryable, and successful Smart Links account
+  connections. The flag is intended for the flag treatment of `platform_sl_connect_auth_winback_exp`
+  behind `platform_sl_connect_auth_winback_enabled_fg`.
+- [`271d3dcba7a13`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/271d3dcba7a13) -
+  Track a Connect flag's authorization attempts and retries across Smart Card hover previews. Each
+  sign-in result gets a new flag, including when the user dismissed the pending flag. On an eligible
+  Connect click, `platform_sl_connect_auth_winback_enabled_fg` controls enrollment in the flag
+  treatment of `platform_sl_connect_auth_winback_exp`. Hosts can supply
+  `renderers.connectAuthFallbackProduct` when the Smart Card product is absent.
+- Updated dependencies
+
+## 46.25.8
+
+### Patch Changes
+
+- [`6579a805b2fa8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6579a805b2fa8) -
+  Add the platform_sl_slack_post_auth_chat_open_fg rollout gate and Slack post-auth audience
+  eligibility helpers. Evaluate platform_sl_slack_post_auth_chat_open_exp only after an eligible
+  conversation resolves; live auth integration follows separately.
+
+## 46.25.7
+
+### Patch Changes
+
+- [`9656070711f5e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9656070711f5e) -
+  When `platform_smart_link_preview_embed_url` is enabled, direct clicks in both cohorts of
+  `platform_hover_card_preview_panel` expand Confluence tiny links on the host selected by the
+  preview provider. Full Confluence page links keep their original destinations and headings. The
+  optional `panelData.preservePanelUrlOrigin` hint tells the panel to retain the provider’s origin.
+- Updated dependencies
+
 ## 46.25.6
 
 ### Patch Changes

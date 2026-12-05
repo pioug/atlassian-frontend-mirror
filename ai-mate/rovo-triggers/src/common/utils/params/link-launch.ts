@@ -11,12 +11,16 @@ type Landing = {
 	conversationId?: string;
 	open: boolean;
 	hydrate?: RovoChatParams;
+	/** Staged by the in-product message helper, not read from the address. */
+	fromHelper?: boolean;
 };
 
 // Canceling pending actions must not re-arm their input while it is still in the URL.
 let consumedInputKey: string | undefined;
 let landing: Landing | undefined;
-let draft: { conversationId: string; controller: AbortController } | undefined;
+let draft: { conversationId: string; controller: AbortController; fromHelper: boolean } | undefined;
+// The source of the launch hydration last took, for the draft it then begins.
+let hydratedFromHelper = false;
 let hostRoute: ReturnType<typeof getHostRoute> | undefined;
 let deadline: ReturnType<typeof setTimeout> | undefined;
 
@@ -75,6 +79,7 @@ function waitForConsumer(): void {
 }
 
 export function cancelLinkLaunch(): void {
+	hydratedFromHelper = false;
 	if (!landing && !draft) return;
 	landing = undefined;
 	const previous = draft;
@@ -171,6 +176,50 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 	}
 }
 
+/**
+ * Starts the launch a link would, from a prompt Chat has already validated and accepted from the
+ * in-product message helper. Nothing is written to the address, and hydration takes the draft
+ * once, as it does for a link. Chat is opened by whoever accepted the launch, not from here.
+ */
+export function beginLinkLaunchFromPrompt(prompt: string): void {
+	cancelLinkLaunch();
+	// capture() drops a launch whose site or conversation differs from the page's.
+	const { cloudId, conversationId } = getRovoParams();
+	landing = {
+		cloudId,
+		conversationId,
+		open: false,
+		fromHelper: true,
+		hydrate: {
+			pathway: 'chat',
+			prompt,
+			// The draft goes to a new conversation, whatever the page's address names.
+			conversationId: undefined,
+			agentId: undefined,
+			rovoJourneyId: undefined,
+			insertPrompt: undefined,
+			triggerOpen: undefined,
+			initiator: undefined,
+		},
+	};
+	waitForConsumer();
+}
+
+/**
+ * Whether a launch from the given source still has a draft that no hydration has taken. A launch
+ * from the address also counts until the editor has inserted its draft, so nothing replaces it.
+ * A link that only opens Chat has no draft, so it does not count.
+ */
+export function hasPendingLinkHydration(source: 'address' | 'helper'): boolean {
+	cancelIfHostRouteChanged();
+	if (landing?.hydrate) {
+		return source === 'helper'
+			? Boolean(landing.fromHelper)
+			: !landing.fromHelper && Boolean(landing.hydrate.prompt);
+	}
+	return source === 'address' && draft !== undefined && !draft.fromHelper;
+}
+
 /** Both the opener and hydration can mount first. Each takes only its own action. */
 export function takeLinkOpen(params: RovoChatParams): boolean | undefined {
 	if (!params.triggerOpen && !landing) {
@@ -201,6 +250,7 @@ export function takeLinkHydration(
 		return undefined;
 	}
 	const hydration = landing.hydrate;
+	hydratedFromHelper = Boolean(landing.fromHelper);
 	landing.hydrate = undefined;
 	finishLandingAction();
 	return hydration;
@@ -232,7 +282,7 @@ export function beginLinkDraft(conversationId: string): AbortSignal {
 	cancelIfHostRouteChanged();
 	draft?.controller.abort();
 	const controller = new AbortController();
-	draft = { conversationId, controller };
+	draft = { conversationId, controller, fromHelper: hydratedFromHelper };
 	waitForConsumer();
 	return controller.signal;
 }

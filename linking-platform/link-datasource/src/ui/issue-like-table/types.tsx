@@ -161,6 +161,7 @@ export interface HeaderRowCellType {
 }
 
 export interface RowType {
+	ari?: string;
 	cells: Array<RowCellType>;
 	key?: string;
 	ref?: Ref<HTMLTableRowElement>;

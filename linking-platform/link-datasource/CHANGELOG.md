@@ -1,5 +1,19 @@
 # @atlaskit/link-datasource
 
+## 7.21.0
+
+### Minor Changes
+
+- [`8e39c74efced6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8e39c74efced6) -
+  Add `itemAris` to the `onRequestSettled` result of `DatasourceTableView`. Under
+  `kd_jira_card_result_analytics`, add the item ARI to the analytics context of each table row, and
+  add `resultCount`, `resultsShown`, `resultClicked` and `resultIndex` to the smart link Jira card
+  loaded and work item click events.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 7.20.2
 
 ### Patch Changes

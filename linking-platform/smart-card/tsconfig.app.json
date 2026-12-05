@@ -184,6 +184,9 @@
 			"path": "../../design-system/modal-dialog/tsconfig.app.json"
 		},
 		{
+			"path": "../../design-system/motion/tsconfig.app.json"
+		},
+		{
 			"path": "../../design-system/object/tsconfig.app.json"
 		},
 		{
@@ -263,6 +266,9 @@
 		},
 		{
 			"path": "../../design-system/tooltip/tsconfig.app.json"
+		},
+		{
+			"path": "../../design-system/top-layer/tsconfig.app.json"
 		},
 		{
 			"path": "../../data/ufo-external/tsconfig.app.json"

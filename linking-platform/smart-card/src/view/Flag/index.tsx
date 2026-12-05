@@ -64,7 +64,14 @@ const FLAG_GROUP_MOUNT_POINT_ID = 'smart-link-flags-mount';
 //    └── FlagGroup receives flag as new child
 //    └── ExitingPersistence sees new child with appear=true → ANIMATES
 // ---------------------------------------------------------------------------
-let flagGroupState: FlagProps[] = [];
+type FlagContent = {
+	content: React.ReactElement;
+	id: FlagProps['id'];
+	onDismiss: () => void;
+};
+
+let flagGroupState: (FlagProps | FlagContent)[] = [];
+const connectPresentations = new Set<React.ReactElement>();
 let root: Root | null = null;
 // True after ensureRoot() creates a new root but before ExitingPersistence's useEffect
 // has flipped `appear` to true. While pending, the first renderToRoot is deferred via
@@ -72,8 +79,19 @@ let root: Root | null = null;
 let pendingFirstRender = false;
 
 const removeFlag = (id: string | number) => {
-	flagGroupState = flagGroupState.filter((f: FlagProps) => f.id !== id);
-	renderToRoot();
+	const remaining = flagGroupState.filter((flag) => flag.id !== id);
+	if (remaining.length !== flagGroupState.length) {
+		flagGroupState = remaining;
+		renderToRoot();
+	}
+};
+
+const dismissFlag = (id: FlagProps['id']) => {
+	const flag = flagGroupState.find((flag) => flag.id === id);
+	removeFlag(id);
+	if (flag && 'content' in flag) {
+		flag.onDismiss();
+	}
 };
 
 const renderToRoot = () => {
@@ -83,8 +101,11 @@ const renderToRoot = () => {
 
 	root.render(
 		<IntlProvider locale="en">
-			<FlagGroup onDismissed={removeFlag}>
+			<FlagGroup onDismissed={dismissFlag}>
 				{flagGroupState.map((flagProps) => {
+					if ('content' in flagProps) {
+						return React.cloneElement(flagProps.content, { key: flagProps.id });
+					}
 					return (
 						<AIPrism borderRadius={'large'} isVisible={true} key={flagProps.id}>
 							<AutoDismissFlag {...flagProps} key={flagProps.id} />
@@ -92,11 +113,12 @@ const renderToRoot = () => {
 					);
 				})}
 			</FlagGroup>
+			{Array.from(connectPresentations)}
 		</IntlProvider>,
 	);
 };
 
-const ensureRoot = () => {
+const ensureRoot = (mountSynchronously: boolean) => {
 	if (root !== null || typeof document === 'undefined') {
 		return;
 	}
@@ -121,27 +143,61 @@ const ensureRoot = () => {
 	const renderEmptyFlagGroup = () =>
 		root!.render(
 			<IntlProvider locale={locale}>
-				<FlagGroup onDismissed={removeFlag} />
+				<FlagGroup onDismissed={dismissFlag} />
 			</IntlProvider>,
 		);
 
-	// Use flushSync to synchronously commit an empty FlagGroup before any flag is added.
-	// This mounts ExitingPersistence (inside FlagGroup) in an empty state so that when the
-	// first flag arrives (deferred via setTimeout below), ExitingPersistence recognises it
-	// as a genuinely new child and runs the slide-in animation.
-	try {
-		flushSync(renderEmptyFlagGroup);
-	} catch {
-		// flushSync cannot be called during React rendering or from a lifecycle (e.g. useEffect).
-		// We try it and fall back to a regular async render if React throws — in that case the
-		// first flag may appear without a slide-in animation, but all subsequent flags will
-		// animate correctly (ExitingPersistence will have mounted and flipped appear=true by then).
+	// Mount ExitingPersistence in an empty state before queuing the first flag's animation.
+	if (mountSynchronously) {
+		try {
+			flushSync(renderEmptyFlagGroup);
+		} catch {
+			renderEmptyFlagGroup();
+		}
+	} else {
+		// Connect flags register from an effect, where flushSync cannot force a commit.
 		renderEmptyFlagGroup();
 	}
-	// After flushSync commits the empty FlagGroup, ExitingPersistence's useEffect runs
-	// asynchronously to flip `appear` from false → true (enabling enter animations).
-	// We store a pending flag to signal that the first renderToRoot should be deferred.
 	pendingFirstRender = true;
+};
+
+const registerFlag = (flag: FlagProps | FlagContent) => {
+	const index = flagGroupState.findIndex(({ id }) => id === flag.id);
+	if (index === -1) {
+		flagGroupState = [flag, ...flagGroupState];
+	} else {
+		flagGroupState = flagGroupState.map((existing, i) => (i === index ? flag : existing));
+	}
+
+	ensureRoot(!('content' in flag));
+
+	if (pendingFirstRender) {
+		// Give the empty FlagGroup time to mount so the first flag can animate in.
+		pendingFirstRender = false;
+		setTimeout(() => {
+			renderToRoot();
+		}, 0);
+	} else {
+		renderToRoot();
+	}
+};
+
+/** Register or update Connect content in the standalone Smart Links flag group. */
+export const showFlagContent = (flag: FlagContent): (() => void) => {
+	registerFlag(flag);
+	return () => removeFlag(flag.id);
+};
+
+/** Hosts without a SmartCardProvider use the existing standalone flag root. */
+export const mountConnectAuthFlag = (flag: React.ReactElement): (() => void) => {
+	connectPresentations.add(flag);
+	ensureRoot(false);
+	renderToRoot();
+	return () => {
+		if (connectPresentations.delete(flag)) {
+			renderToRoot();
+		}
+	};
 };
 
 /**
@@ -152,33 +208,10 @@ const ensureRoot = () => {
  */
 type ShowFlagOptions = Omit<FlagProps, 'id'> & { id?: FlagProps['id'] };
 export const showFlag = (options: ShowFlagOptions): void => {
-	const flagProps: FlagProps = {
+	registerFlag({
 		...options,
 		id: options.id || crypto.randomUUID(),
-	};
-
-	const index = flagGroupState.findIndex((f: FlagProps) => f.id === flagProps.id);
-	if (index === -1) {
-		flagGroupState = [flagProps, ...flagGroupState];
-	} else {
-		flagGroupState = flagGroupState.map((f: FlagProps, i: number) => (i === index ? flagProps : f));
-	}
-
-	ensureRoot();
-
-	if (pendingFirstRender) {
-		// ensureRoot() just created a new root and committed an empty FlagGroup via flushSync.
-		// ExitingPersistence's useEffect (which flips `appear` false→true) runs asynchronously
-		// after the commit. We defer renderToRoot via setTimeout(0) to ensure that useEffect
-		// has already fired before the flag is added — only then will ExitingPersistence
-		// treat it as a new entering child and run the slide-in animation.
-		pendingFirstRender = false;
-		setTimeout(() => {
-			renderToRoot();
-		}, 0);
-	} else {
-		renderToRoot();
-	}
+	});
 };
 
 /**
@@ -194,6 +227,7 @@ export const showFlag = (options: ShowFlagOptions): void => {
  * to use `require()` instead of top-level imports and is significantly slower).
  */
 export const _resetFlagsForTesting = (): void => {
+	connectPresentations.clear();
 	flagGroupState = [];
 	pendingFirstRender = false;
 	if (root) {

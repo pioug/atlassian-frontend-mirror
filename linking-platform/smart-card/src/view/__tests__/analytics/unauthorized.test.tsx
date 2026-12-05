@@ -18,16 +18,20 @@ import { auth } from '@atlaskit/outbound-auth-flow-client/auth';
 import { AuthError } from '@atlaskit/outbound-auth-flow-client/error';
 import { eeTest } from '@atlaskit/tmp-editor-statsig/editor-experiments-test-utils';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
+import { mockExp } from '@atlassian/experiment-test-utils/mock-exp';
+import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { fireEvent, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
+import { within } from '@atlassian/testing-library/within';
 
 import * as startUfoExperienceModule from '../../../state/analytics/startUfoExperience';
 import * as succeedUfoExperienceModule from '../../../state/analytics/succeedUfoExperience';
 import { fakeFactory } from '../../../utils/fake-factory';
 import { mocks } from '../../../utils/mocks';
 import { Card, type CardAppearance } from '../../Card';
+import TitleBlock from '../../FlexibleCard/components/blocks/title-block';
 // ShouldSample needs to be loaded for beforeEach inside to be picked up before test runs
 import '../../../utils/shouldSample';
 
@@ -64,7 +68,180 @@ describe('smart-card: unauthorized analytics', () => {
 	});
 
 	afterEach(() => {
+		asMockFunction(auth).mockReset();
 		jest.clearAllMocks();
+	});
+
+	describe('Connect prompt enrollment', () => {
+		const promptGate = 'platform_sl_connect_auth_winback_enabled_fg';
+		const promptExperiment = 'platform_sl_connect_auth_winback_exp';
+
+		const renderConnectOffer = async (
+			host: Pick<React.ComponentProps<typeof Provider>, 'product' | 'renderers'> = {
+				product: 'CONFLUENCE',
+			},
+			children?: React.ReactNode,
+		) => {
+			mockFetch.mockResolvedValue(mocks.unauthorized);
+			asMockFunction(auth).mockImplementationOnce(() => new Promise(() => {}));
+
+			const card = () => (
+				<FabricAnalyticsListeners client={mockAnalyticsClient}>
+					<IntlProvider locale="en">
+						<Provider client={mockClient} {...host}>
+							<Card url="https://example.com/link" appearance="inline">
+								{children}
+							</Card>
+						</Provider>
+					</IntlProvider>
+				</FabricAnalyticsListeners>
+			);
+			const view = render(card());
+			const offer = within(view.container);
+			const connect = children
+				? await offer.findByRole('button', { name: /^Connect\b/i }, { timeout: 10000 })
+				: await offer.findByTestId('button-connect-account', {}, { timeout: 10000 });
+
+			return { connect, rerender: () => view.rerender(card()), unmount: view.unmount };
+		};
+
+		const expectAuthStarts = (oauthStarts: number, trackedStarts = oauthStarts) => {
+			expect(auth).toHaveBeenCalledTimes(oauthStarts);
+			expect(
+				mockAnalyticsClient.sendTrackEvent.mock.calls.filter(
+					([event]) =>
+						event.actionSubject === 'applicationAccount' && event.action === 'authStarted',
+				),
+			).toHaveLength(trackedStarts);
+		};
+
+		const expectNoPrompt = () => {
+			expect(screen.queryByTestId('connect-auth-flag')).not.toBeInTheDocument();
+		};
+
+		it('opens OAuth on Connect without reading the experiment when the gate is off', async () => {
+			failGate(promptGate);
+			mockExp(promptExperiment, { presentation: 'flag' });
+			const { connect, rerender } = await renderConnectOffer();
+
+			expectAuthStarts(0);
+			fireEvent.click(connect);
+			expectAuthStarts(1);
+			expectNoPrompt();
+
+			rerender();
+			expectAuthStarts(1);
+			expectNoPrompt();
+			expect(wasExperimentExposed(promptExperiment)).toBe(false);
+		});
+
+		it('reads the control assignment once on Connect and opens OAuth on that click', async () => {
+			passGate(promptGate);
+			const readPresentation = jest.fn(() => 'off');
+			mockExp(promptExperiment, {
+				get presentation() {
+					return readPresentation();
+				},
+			});
+			const { connect, rerender } = await renderConnectOffer();
+
+			expect(wasExperimentExposed(promptExperiment)).toBe(false);
+			expectAuthStarts(0);
+			fireEvent.click(connect);
+
+			expectAuthStarts(1);
+			expect(wasExperimentExposed(promptExperiment)).toBe(true);
+			expect(readPresentation).toHaveBeenCalledTimes(1);
+			expectNoPrompt();
+
+			rerender();
+			expectAuthStarts(1);
+			expect(readPresentation).toHaveBeenCalledTimes(1);
+			expectNoPrompt();
+		});
+
+		it.each(['off', 'flag'])(
+			'tracks an enrolled Flexible Card %s assignment only once',
+			async (presentation) => {
+				passGate(promptGate);
+				const readPresentation = jest.fn(() => presentation);
+				mockExp(promptExperiment, {
+					get presentation() {
+						return readPresentation();
+					},
+				});
+				const { connect, rerender } = await renderConnectOffer(
+					{ renderers: { connectAuthFallbackProduct: 'jira' } },
+					<TitleBlock />,
+				);
+
+				expectAuthStarts(0);
+				expect(readPresentation).not.toHaveBeenCalled();
+				await userEvent.click(connect);
+				expectAuthStarts(1);
+				expect(readPresentation).toHaveBeenCalledTimes(1);
+				rerender();
+				expectAuthStarts(1);
+				expect(readPresentation).toHaveBeenCalledTimes(1);
+			},
+		);
+
+		it('keeps the legacy Flexible Card measurement when the rollout gate is off', async () => {
+			failGate(promptGate);
+			mockExp(promptExperiment, { presentation: 'flag' });
+			const { connect } = await renderConnectOffer({ product: 'CONFLUENCE' }, <TitleBlock />);
+
+			await userEvent.click(connect);
+			expectAuthStarts(1, 0);
+			expect(wasExperimentExposed(promptExperiment)).toBe(false);
+		});
+
+		it('excludes an unsupported Flexible Card host even when the gate is enabled', async () => {
+			passGate(promptGate);
+			const readPresentation = jest.fn(() => 'flag');
+			mockExp(promptExperiment, {
+				get presentation() {
+					return readPresentation();
+				},
+			});
+			const eligible = await renderConnectOffer({ product: 'CONFLUENCE' }, <TitleBlock />);
+			await userEvent.click(eligible.connect);
+			expectAuthStarts(1);
+			expect(readPresentation).toHaveBeenCalledTimes(1);
+			eligible.unmount();
+
+			const excluded = await renderConnectOffer(
+				{ product: 'TRELLO', renderers: { connectAuthFallbackProduct: 'jira' } },
+				<TitleBlock />,
+			);
+			await userEvent.click(excluded.connect);
+			expectAuthStarts(2, 1);
+			expect(readPresentation).toHaveBeenCalledTimes(1);
+		});
+
+		it('keeps the legacy Flexible Card measurement for an unsupported assignment', async () => {
+			passGate(promptGate);
+			mockExp(promptExperiment, { presentation: 'modal' });
+			const { connect } = await renderConnectOffer({ product: 'CONFLUENCE' }, <TitleBlock />);
+
+			await userEvent.click(connect);
+			expectAuthStarts(1, 0);
+			expect(wasExperimentExposed(promptExperiment)).toBe(true);
+		});
+
+		it('enrolls an explicit Jira host when the project has no Smart Card product', async () => {
+			passGate(promptGate);
+			mockExp(promptExperiment, { presentation: 'flag' });
+			const { connect } = await renderConnectOffer({
+				renderers: { connectAuthFallbackProduct: 'jira' },
+			});
+
+			expect(wasExperimentExposed(promptExperiment)).toBe(false);
+			fireEvent.click(connect);
+
+			expectAuthStarts(1);
+			expect(wasExperimentExposed(promptExperiment)).toBe(true);
+		});
 	});
 
 	describe('unauthorized', () => {

@@ -12,6 +12,8 @@ import type { CardProviderStoreOpts } from '@atlaskit/link-provider/types';
 import { mockSimpleIntersectionObserver } from '@atlaskit/link-test-helpers/intersection-observer';
 import { SmartLinkActionType } from '@atlaskit/linking-types/smart-link-actions';
 import '@atlaskit/link-test-helpers/jest';
+import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -22,6 +24,7 @@ import { mockGenerator, mocks } from '../../../utils/mocks';
 import { getIsDataExportEnabled } from '../../../utils/should-data-export';
 import { Card } from '../../Card';
 import type { InternalCardActionOptions as CardActionOptions } from '../../Card/types';
+import TitleBlock from '../../FlexibleCard/components/blocks/title-block';
 
 const mockUrl = 'https://some.url';
 
@@ -34,10 +37,6 @@ jest.mock('../../../utils/should-data-export', () => ({
 	getIsDataExportEnabled: jest.fn(),
 }));
 const getIsDataExportEnabledMock = getIsDataExportEnabled as jest.Mock;
-
-jest.mock('@atlaskit/tmp-editor-statsig/exp-val-equals', () => ({
-	expValEquals: jest.fn(),
-}));
 
 describe('smart-card: card states, block', () => {
 	const mockOnError = jest.fn();
@@ -59,11 +58,10 @@ describe('smart-card: card states, block', () => {
 			shouldControlDataExport: false,
 		});
 		getIsDataExportEnabledMock.mockReturnValue(false);
-		const { expValEquals } = require('@atlaskit/tmp-editor-statsig/exp-val-equals');
-		expValEquals.mockReturnValue(false);
 	});
 
 	afterEach(() => {
+		setupEditorExperiments('test');
 		jest.clearAllMocks();
 	});
 
@@ -113,15 +111,64 @@ describe('smart-card: card states, block', () => {
 			);
 		});
 
-		it.each([true, false])(
-			'delegates the click to the preview panel handler if the object type is supported as a preview panel and exp is %s',
-			async (exp) => {
+		const confluencePageAri = 'ari:cloud:confluence:site-id:page/21463041';
+		const fullPageUrl = 'https://example.atlassian.net/wiki/spaces/MT/pages/21463041/Release+notes';
+		const tinyLink = { ari: confluencePageAri, url: 'https://example.atlassian.net/wiki/x/AYBHAQ' };
+		const headingLink = {
+			ari: confluencePageAri,
+			url: `${fullPageUrl}?ref=/wiki/x/AYBHAQ#Heading`,
+		};
+		const otherResource = { ari: 'ari:cloud:jira:site-id:issue/123', url: tinyLink.url };
+		const legacyPageLink = {
+			ari: confluencePageAri,
+			url: 'https://example.atlassian.net/wiki/pages/viewpage.action?pageId=21463041',
+		};
+		const embedUrl =
+			'https://embed.example.com/?hostname=example.atlassian.net&spaceKey=MT&contentId=21463041';
+		const legacyPreview = { embedUrl };
+		const expandedPreview = { embedUrl, preservePanelUrlOrigin: true };
+		const originalUrlPreview = { embedUrl: undefined };
+
+		it.each([
+			{ link: tinyLink, gate: 'off', cohort: 'control', expected: originalUrlPreview },
+			{ link: tinyLink, gate: 'off', cohort: 'test', expected: legacyPreview },
+			{ link: tinyLink, gate: 'on', cohort: 'control', expected: expandedPreview },
+			{ link: tinyLink, gate: 'on', cohort: 'test', expected: expandedPreview },
+			{ link: headingLink, gate: 'off', cohort: 'control', expected: originalUrlPreview },
+			{ link: headingLink, gate: 'off', cohort: 'test', expected: legacyPreview },
+			{ link: headingLink, gate: 'on', cohort: 'control', expected: originalUrlPreview },
+			{ link: headingLink, gate: 'on', cohort: 'test', expected: originalUrlPreview },
+			{ link: legacyPageLink, gate: 'on', cohort: 'control', expected: originalUrlPreview },
+			{ link: legacyPageLink, gate: 'on', cohort: 'test', expected: legacyPreview },
+			{
+				link: otherResource,
+				gate: 'out of scope',
+				cohort: 'control',
+				expected: originalUrlPreview,
+			},
+			{ link: otherResource, gate: 'out of scope', cohort: 'test', expected: legacyPreview },
+		] as const)(
+			'opens the preview for $link.ari at $link.url on direct click with the gate $gate in the $cohort cohort',
+			async ({ link: { ari, url }, gate, cohort, expected }) => {
+				if (gate === 'on') {
+					passGate('platform_smart_link_preview_embed_url');
+				} else if (gate === 'off') {
+					failGate('platform_smart_link_preview_embed_url');
+				}
+				setupEditorExperiments('test', { platform_hover_card_preview_panel: cohort });
+				const name = 'Release notes';
+				mockFetch.mockResolvedValue({
+					...mocks.success,
+					data: {
+						...mocks.success.data,
+						'atlassian:ari': ari,
+						name,
+						url: fullPageUrl,
+						preview: { href: embedUrl },
+					},
+				});
 				const isPreviewPanelAvailable = jest.fn().mockReturnValue(true);
 				const openPreviewPanel = jest.fn();
-				if (exp) {
-					const { expValEquals } = require('@atlaskit/tmp-editor-statsig/exp-val-equals');
-					expValEquals.mockReturnValue(true);
-				}
 
 				render(
 					<FabricAnalyticsListeners client={mockAnalyticsClient}>
@@ -131,41 +178,24 @@ describe('smart-card: card states, block', () => {
 								isPreviewPanelAvailable={isPreviewPanelAvailable}
 								openPreviewPanel={openPreviewPanel}
 							>
-								<Card appearance="block" url={mockUrl} id="some-id" />
+								<Card appearance="inline" url={url} ui={{ clickableContainer: true }}>
+									<TitleBlock anchorTarget="_blank" />
+								</Card>
 							</Provider>
 						</IntlProvider>
 					</FabricAnalyticsListeners>,
 				);
-				await screen.findByText('I love cheese');
-				await screen.findByText('Here is your serving of cheese: 🧀');
+				const title = await screen.findByText(name, { selector: 'a[data-smart-element="Title"]' });
+				await userEvent.click(title);
 
-				const link = screen.getByRole('link');
-				await userEvent.click(link);
-
-				expect(isPreviewPanelAvailable).toHaveBeenCalledWith({
-					ari: 'ari:cloud:example:1234',
+				expect(isPreviewPanelAvailable).toHaveBeenCalledWith({ ari });
+				expect(openPreviewPanel).toHaveBeenCalledWith({
+					ari,
+					url,
+					name,
+					iconUrl: 'https://www.ilovecheese.com/icon.png',
+					panelData: expected,
 				});
-				if (!exp) {
-					expect(openPreviewPanel).toHaveBeenCalledWith({
-						ari: 'ari:cloud:example:1234',
-						url: mockUrl,
-						name: 'I love cheese',
-						iconUrl: 'https://www.ilovecheese.com/icon.png',
-						panelData: {
-							embedUrl: undefined,
-						},
-					});
-				} else {
-					expect(openPreviewPanel).toHaveBeenCalledWith({
-						ari: 'ari:cloud:example:1234',
-						url: mockUrl,
-						name: 'I love cheese',
-						iconUrl: 'https://www.ilovecheese.com/icon.png',
-						panelData: {
-							embedUrl: 'https://www.ilovecheese.com',
-						},
-					});
-				}
 				expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
 					expect.objectContaining({
 						action: 'clicked',

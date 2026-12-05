@@ -22,8 +22,8 @@ Jira has a copy of the trigger with the same shape:
 
 These keep their own Escape listeners on the top-layer path:
 
-- `jira/src/packages/servicedesk/knowledge-suggestions/src/ImprovementArticleModal.tsx:632-660`: a
-  document listener shows the discard confirm. It runs before every layer, so with a menu open in
+- `jira/src/packages/servicedesk/knowledge-suggestions/src/KnowledgeArticleSuggestionsView.tsx:570-581`:
+  a document listener shows the discard confirm. It runs before every layer, so with a menu open in
   the modal, Escape shows the confirm instead of closing the menu.
 - `jira/src/packages/growth/premium-upgrade-modal/src/ui/modal-contents/index.tsx:253-266`: a
   document listener stops Escape and closes with analytics. On top-layer the Dialog never sees the

@@ -187,6 +187,9 @@ const DatasourceTableViewWithoutAnalytics = ({
 		}
 
 		const result: DatasourceTableRequestSettledResult = {
+			itemAris: responseItems.flatMap(({ ari }) =>
+				typeof ari?.data === 'string' ? [ari.data] : [],
+			),
 			itemCount: responseItems.length,
 			status,
 			totalCount,
@@ -198,7 +201,7 @@ const DatasourceTableViewWithoutAnalytics = ({
 
 		lastSettledResultRef.current = result;
 		onRequestSettled?.(result);
-	}, [status, responseItems.length, totalCount, onRequestSettled]);
+	}, [status, responseItems, totalCount, onRequestSettled]);
 
 	useEffect(() => {
 		const shouldStartUfoExperience =

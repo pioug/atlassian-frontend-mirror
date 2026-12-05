@@ -21,6 +21,9 @@ import { type InvokeClientOpts, type InvokeServerOpts } from '../../model/invoke
 import { getIsRovoChatEnabled } from '../../utils/rovo';
 import { type CardInnerAppearance } from '../../view/Card/types';
 import { startUfoExperience } from '../analytics/startUfoExperience';
+import { useBeginConnectAuthPrompt } from '../connect-auth-prompt/context';
+import { isConnectAuthFlagHost } from '../connect-auth-prompt/eligibility';
+import type { ConnectAuthPromptAttempt } from '../connect-auth-prompt/types';
 import { getByDefinitionId } from '../getByDefinitionId';
 import { getDefinitionId } from '../getDefinitionId';
 import { getExtensionKey } from '../getExtensionKey';
@@ -44,9 +47,9 @@ const getAuthServiceKey = (authUrl: string): string | undefined => {
 	}
 };
 
-const getProviderName = (details: Parameters<typeof extractSmartLinkProvider>[0]) => {
+const getProviderIfAvailable = (details: Parameters<typeof extractSmartLinkProvider>[0]) => {
 	try {
-		return extractSmartLinkProvider(details)?.text || undefined;
+		return extractSmartLinkProvider(details);
 	} catch {
 		return undefined;
 	}
@@ -106,7 +109,7 @@ export const useSmartCardActions = (
 	id: string,
 	url: string,
 ): {
-	authorize: (appearance: CardInnerAppearance) => void;
+	authorize: (appearance: CardInnerAppearance, onConnectAuthEnrolled?: () => void) => void;
 	invoke: (
 		opts: InvokeClientOpts | InvokeServerOpts,
 		appearance: CardInnerAppearance,
@@ -120,8 +123,11 @@ export const useSmartCardActions = (
 	const { fireEvent } = useAnalyticsEvents();
 
 	const flags = useActionFlags();
+	const beginConnectAuthPrompt = useBeginConnectAuthPrompt();
 
-	const { store, rovoOptions, onSmartLinkAuthFailed } = useSmartLinkContext();
+	const context = useSmartLinkContext();
+	const { store, rovoOptions, onSmartLinkAuthFailed } = context;
+	const isFlagHost = isConnectAuthFlagHost(context);
 	const rovoOptionsRef = useRef(rovoOptions);
 	rovoOptionsRef.current = rovoOptions;
 	const { getState, dispatch } = store;
@@ -212,12 +218,12 @@ export const useSmartCardActions = (
 	}, [getSmartLinkState, resolveNew, setMetadataStatus, url]);
 
 	const authorize = useCallback(
-		(appearance: CardInnerAppearance) => {
+		(appearance: CardInnerAppearance, onConnectAuthEnrolled?: () => void) => {
 			const { details, status } = getSmartLinkState();
 			const definitionId = getDefinitionId(details);
 			const extensionKey = getExtensionKey(details);
 			const isSupportedPostAuthChatExtensionKey = extensionKey === POST_AUTH_CHAT_EXTENSION_KEY;
-			const services = getServices(details);
+			const [service] = getServices(details);
 			// When authentication is triggered, let GAS know!
 			if (status === 'unauthorized') {
 				fireEvent('ui.button.clicked.connectAccount', {
@@ -231,7 +237,14 @@ export const useSmartCardActions = (
 					definitionId: definitionId ?? null,
 				});
 			}
-			if (services.length > 0) {
+			if (!service) {
+				return;
+			}
+
+			// A pending retry can reuse the provider window, so its message can settle both launches.
+			let currentAttempt: ConnectAuthPromptAttempt | undefined;
+			const launchProviderAuth = (promptAttempt?: ConnectAuthPromptAttempt) => {
+				currentAttempt = promptAttempt;
 				fireEvent('screen.consentModal.viewed', {
 					definitionId: definitionId ?? null,
 				});
@@ -241,8 +254,8 @@ export const useSmartCardActions = (
 					if (!onSmartLinkAuthFailed) {
 						return;
 					}
-					const serviceKey = getAuthServiceKey(services[0].url);
-					const providerName = getProviderName(details);
+					const serviceKey = getAuthServiceKey(service.url);
+					const providerName = getProviderIfAvailable(details)?.text;
 					try {
 						void Promise.resolve(
 							onSmartLinkAuthFailed({
@@ -256,8 +269,11 @@ export const useSmartCardActions = (
 					} catch {}
 				};
 
-				auth(services[0].url).then(
+				auth(service.url).then(
 					() => {
+						if (currentAttempt !== promptAttempt) {
+							return;
+						}
 						fireEvent('track.applicationAccount.connected', {
 							definitionId: definitionId ?? null,
 						});
@@ -278,11 +294,18 @@ export const useSmartCardActions = (
 							getIsRovoChatEnabled(rovoOptionsRef.current);
 
 						if (status === 'unauthorized' && !isEligibleForPostAuthChat) {
-							const provider = extractSmartLinkProvider(details);
-							flags.showConnectFlag({
-								id: `smart-link-connect-success-${extensionKey}`,
-								provider,
-							});
+							const showDefaultSuccessFlag = () =>
+								flags.showConnectFlag({
+									id: `smart-link-connect-success-${extensionKey}`,
+									provider: extractSmartLinkProvider(details),
+								});
+							const suppressDefaultSuccessFlag =
+								promptAttempt?.handleAuthSuccess(showDefaultSuccessFlag);
+							if (!suppressDefaultSuccessFlag) {
+								showDefaultSuccessFlag();
+							}
+						} else {
+							promptAttempt?.handleAuthSuccess();
 						}
 
 						reload();
@@ -292,6 +315,10 @@ export const useSmartCardActions = (
 						}
 					},
 					(err: AuthError) => {
+						if (currentAttempt !== promptAttempt) {
+							return;
+						}
+						promptAttempt?.handleAuthFailure();
 						startUfoExperience('smart-link-authenticated', id, {
 							extensionKey,
 							status: err.type,
@@ -310,9 +337,33 @@ export const useSmartCardActions = (
 						reload();
 					},
 				);
-			}
+			};
+
+			const promptAttempt =
+				status === 'unauthorized' && isFlagHost
+					? beginConnectAuthPrompt?.({
+							getProvider: () => getProviderIfAvailable(details),
+							onEnrolled: onConnectAuthEnrolled,
+							retry: (attempt) => {
+								fireEvent('track.applicationAccount.authStarted', {});
+								launchProviderAuth(attempt);
+							},
+						})
+					: undefined;
+
+			launchProviderAuth(promptAttempt);
 		},
-		[getSmartLinkState, id, reload, fireEvent, flags, url, onSmartLinkAuthFailed],
+		[
+			getSmartLinkState,
+			id,
+			reload,
+			fireEvent,
+			flags,
+			url,
+			onSmartLinkAuthFailed,
+			beginConnectAuthPrompt,
+			isFlagHost,
+		],
 	);
 
 	const invoke = useCallback(

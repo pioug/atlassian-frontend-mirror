@@ -1,5 +1,20 @@
 # @atlaskit/rovo-triggers
 
+## 13.3.0
+
+### Minor Changes
+
+- [`97ca752e4ff48`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/97ca752e4ff48) -
+  Rovo Chat can take a launch from `openChatLinkDraft` in place: it opens on the current page with
+  the prompt as an unsent draft in a new conversation, with no reload. A host opts in with
+  `linkDraftsEnabled` on `ChatOpenerSubscriber`, and Chat needs the `rovo_chat_campaign_new_params`,
+  `rovo_chat_strict_boolean_url_params`, `rovo_chat_params_single_decode` and
+  `rovo_chat_url_param_fixes` gates on. When Chat does not take the launch, the helper loads the
+  equivalent link where that is safe, and otherwise returns `'blocked'` or `'rejected'`. One case is
+  new on every host: the helper returns `'blocked'`, where it used to load the link, while a link
+  the page was opened with has a draft Chat has not shown yet. Adds the
+  `@atlaskit/rovo-triggers/chat-link-draft/accept` entry point for Chat's side of the launch.
+
 ## 13.2.0
 
 ### Minor Changes

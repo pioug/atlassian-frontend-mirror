@@ -1,7 +1,18 @@
+import React, { type ReactNode } from 'react';
+
+import { AUTO_DISMISS_SECONDS } from '@atlaskit/flag/auto-dismiss-flag';
+import Flag from '@atlaskit/flag/flag';
 import { screen } from '@atlassian/testing-library/screen';
 import { act } from '@atlassian/testing-library/testing-library/react';
+import { userEvent } from '@atlassian/testing-library/user-event';
+import { waitFor } from '@atlassian/testing-library/wait-for';
 
-import { _resetFlagsForTesting, showFlag } from '../index';
+import { _resetFlagsForTesting, showFlag, showFlagContent } from '../index';
+
+jest.mock('../../common/ai-prism', () => ({
+	__esModule: true,
+	default: ({ children }: { children: ReactNode }) => children,
+}));
 
 const FLAG_GROUP_MOUNT_POINT_ID = 'smart-link-flags-mount';
 
@@ -63,6 +74,62 @@ describe('showFlag (module-level singleton)', () => {
 
 		expect(await screen.findByText('Replaced')).toBeInTheDocument();
 		expect(screen.queryByText('Original')).not.toBeInTheDocument();
+	});
+
+	it('notifies a regular flag once when it automatically dismisses', async () => {
+		jest.useFakeTimers();
+		const onDismissed = jest.fn();
+		try {
+			act(() => showFlag({ id: 'legacy-success', title: 'Connected', onDismissed }));
+			act(() => jest.advanceTimersByTime(1));
+			expect(screen.getByText('Connected')).toBeInTheDocument();
+
+			act(() => jest.advanceTimersByTime(AUTO_DISMISS_SECONDS * 1000));
+
+			expect(onDismissed).toHaveBeenCalledTimes(1);
+			await waitFor(() => expect(screen.queryByText('Connected')).not.toBeInTheDocument());
+		} finally {
+			act(() => _resetFlagsForTesting());
+			jest.useRealTimers();
+		}
+	});
+
+	it('updates custom content in place and reports only a user dismissal', async () => {
+		const user = userEvent.setup();
+		const previousDismiss = jest.fn();
+		const currentDismiss = jest.fn();
+		const register = (title: string, onDismiss: () => void) =>
+			showFlagContent({
+				id: 'custom',
+				content: <Flag id="custom" icon={<span />} title={title} testId="custom" />,
+				onDismiss,
+			});
+
+		act(() => showFlag({ id: 'older', title: 'Earlier notification' }));
+		const sibling = await screen.findByText('Earlier notification');
+		act(() => {
+			register('Pending', previousDismiss);
+		});
+		const flag = await screen.findByTestId('custom');
+		act(() => {
+			register('Updated', currentDismiss);
+		});
+		expect(screen.getByTestId('custom')).toBe(flag);
+		expect(flag).toHaveTextContent('Updated');
+		await user.click(screen.getByTestId('custom-dismiss'));
+		await waitFor(() => expect(flag).not.toBeInTheDocument());
+		expect(currentDismiss).toHaveBeenCalledTimes(1);
+		expect(previousDismiss).not.toHaveBeenCalled();
+		expect(screen.getByText('Earlier notification')).toBe(sibling);
+
+		let unregister: () => void;
+		act(() => {
+			unregister = register('Temporary', currentDismiss);
+		});
+		await screen.findByText('Temporary');
+		act(() => unregister());
+		await waitFor(() => expect(screen.queryByText('Temporary')).not.toBeInTheDocument());
+		expect(currentDismiss).toHaveBeenCalledTimes(1);
 	});
 
 	it('assigns a random id when none is provided', () => {

@@ -122,7 +122,9 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 	return (
 		<span
 			css={[
-				!isBold && appearanceNormalActionsContainerStyles,
+				!isBold &&
+					!fg('platform_dst_flag_action_padding_fix') &&
+					appearanceNormalActionsContainerStyles,
 				/**
 				 * We are setting the font styles here for the custom theme button to inherit.
 				 * Custom theme sets its font to "inherit", so picks up these font styles.
@@ -151,7 +153,7 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 							target={action.target}
 							appearance={isBold ? 'default' : 'link'}
 							component={linkComponent}
-							spacing="compact"
+							spacing={isBold ? 'compact' : 'none'}
 							testId={action.testId}
 							key={index}
 							style={

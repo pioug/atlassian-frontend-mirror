@@ -10,6 +10,7 @@ import { css, jsx, styled } from '@compiled/react';
 import { useIntl } from 'react-intl';
 import invariant from 'tiny-invariant';
 
+import AnalyticsContext from '@atlaskit/analytics-next/AnalyticsContext';
 import Button from '@atlaskit/button/default/button';
 import { FlagsProvider } from '@atlaskit/flag/flags-provider';
 import SortAscendingIcon from '@atlaskit/icon/core/sort-ascending';
@@ -19,6 +20,7 @@ import {
 	type DatasourceResponseSchemaProperty,
 	type DatasourceType,
 } from '@atlaskit/linking-types/datasource';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge';
 import { reorderWithEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/reorder-with-edge';
 import { autoScroller } from '@atlaskit/pragmatic-drag-and-drop-react-beautiful-dnd-autoscroll/auto-scroller';
@@ -58,6 +60,21 @@ import { useIsOnScreen } from './useIsOnScreen';
 import { COLUMN_BASE_WIDTH } from './utils';
 
 const tableSidePadding = token('space.200');
+
+const DatasourceItemAnalyticsContext = ({
+	ari,
+	children,
+	isEnabled,
+}: {
+	ari?: string;
+	children: React.ReactElement;
+	isEnabled: boolean;
+}) =>
+	isEnabled ? (
+		<AnalyticsContext data={{ datasourceItemAri: ari }}>{children}</AnalyticsContext>
+	) : (
+		children
+	);
 const columnPickerWidth = 80;
 const columnPickerWithSettingsWidth = 95;
 
@@ -407,6 +424,7 @@ export const IssueLikeDataTableView = ({
 	const [hasFullSchema, setHasFullSchema] = useState(false);
 
 	const isInPDFRender = useIsInPDFRender();
+	const isResultAnalyticsEnabled = fg('kd_jira_card_result_analytics');
 
 	const isBottomOfTableVisibleRaw = useIsOnScreen(lastRowElement) && !isInPDFRender;
 
@@ -671,8 +689,10 @@ export const IssueLikeDataTableView = ({
 	const tableRows: Array<RowType> = useMemo(
 		() =>
 			itemIds.map<RowType>((id, rowIndex) => {
+				const ari = items[rowIndex]?.ari?.data;
 				return {
 					key: id,
+					ari: typeof ari === 'string' ? ari : undefined,
 					cells: visibleSortedColumns.map<RowCellType>(({ key, type, title }, cellIndex) => {
 						return {
 							key,
@@ -974,31 +994,37 @@ export const IssueLikeDataTableView = ({
 							</InlineEditableTableCell>
 						</tr>
 					)}
-					{rows.map(({ key, cells, ref }) => (
-						<tr key={key} data-testid={testId && `${testId}--row-${key}`} ref={ref}>
-							{cells.map(({ key: cellKey, type: cellType, content, width }, cellIndex) => {
-								const isLastCell = cellIndex === cells.length - 1;
-								let loadingRowStyle: React.CSSProperties = getWidthCss({
-									shouldUseWidth,
-									width,
-								});
-								return (
-									<InlineEditableTableCell
-										key={cellKey}
-										data-testid={testId && `${testId}--cell-${cellIndex}`}
-										colSpan={isEditable && isLastCell ? 2 : undefined}
-										// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-										style={loadingRowStyle}
-										css={[
-											wrappedColumnKeys?.includes(cellKey) ? wrappedStyles : truncateStyles,
-											cellType === 'richtext' && richTextCellStyles,
-										]}
-									>
-										{content}
-									</InlineEditableTableCell>
-								);
-							})}
-						</tr>
+					{rows.map(({ key, cells, ref, ari }) => (
+						<DatasourceItemAnalyticsContext
+							key={key}
+							ari={ari}
+							isEnabled={isResultAnalyticsEnabled}
+						>
+							<tr data-testid={testId && `${testId}--row-${key}`} ref={ref}>
+								{cells.map(({ key: cellKey, type: cellType, content, width }, cellIndex) => {
+									const isLastCell = cellIndex === cells.length - 1;
+									let loadingRowStyle: React.CSSProperties = getWidthCss({
+										shouldUseWidth,
+										width,
+									});
+									return (
+										<InlineEditableTableCell
+											key={cellKey}
+											data-testid={testId && `${testId}--cell-${cellIndex}`}
+											colSpan={isEditable && isLastCell ? 2 : undefined}
+											// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+											style={loadingRowStyle}
+											css={[
+												wrappedColumnKeys?.includes(cellKey) ? wrappedStyles : truncateStyles,
+												cellType === 'richtext' && richTextCellStyles,
+											]}
+										>
+											{content}
+										</InlineEditableTableCell>
+									);
+								})}
+							</tr>
+						</DatasourceItemAnalyticsContext>
 					))}
 				</tbody>
 			</Table>

@@ -15,4 +15,5 @@ export type SmartLinkModalAPI = {
 
 export type SmartLinkModalProviderProps = {
 	children?: ReactNode;
+	reuseParentConnectAuthStore?: boolean;
 };

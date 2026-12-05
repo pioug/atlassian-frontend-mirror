@@ -34,23 +34,31 @@ describe('actions prop', () => {
 		expect(actions).toHaveTextContent('Hello!·Goodbye!·with href');
 	});
 
-	it('actions with normal appearance should have no padding', () => {
-		passGate('platform_dst_flag_action_padding_fix');
+	it.each([undefined, 'https://example.com/usage'])(
+		'normal actions have no padding or label margin (href: %s)',
+		(href) => {
+			passGate('platform_dst_flag_action_padding_fix');
 
-		render(
-			generateFlag({
-				actions: [{ content: 'Hello!', onClick: noop }],
-			}),
-		);
+			render(
+				generateFlag({
+					actions: [{ content: 'Hello!', onClick: noop, href }],
+				}),
+			);
 
-		const action = screen.getByRole('button', { name: 'Hello!' });
-		const styles = window.getComputedStyle(action);
+			const action = screen.getByRole(href ? 'link' : 'button', { name: 'Hello!' });
+			const styles = window.getComputedStyle(action);
 
-		expect(styles.paddingTop).toBe('0px');
-		expect(styles.paddingRight).toBe('0px');
-		expect(styles.paddingBottom).toBe('0px');
-		expect(styles.paddingLeft).toBe('0px');
-	});
+			expect(styles.paddingTop).toBe('0px');
+			expect(styles.paddingRight).toBe('0px');
+			expect(styles.paddingBottom).toBe('0px');
+			expect(styles.paddingLeft).toBe('0px');
+			// Check the label as well: zero button padding alone does not remove
+			// the compact button's internal content margin.
+			const labelStyles = window.getComputedStyle(within(action).getByText('Hello!'));
+			expect(labelStyles.marginLeft).toBe('0px');
+			expect(labelStyles.marginRight).toBe('0px');
+		},
+	);
 
 	it('actions should retain legacy default appearance padding when the new style model is disabled', () => {
 		failGate('platform_dst_flag_action_padding_fix');

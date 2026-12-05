@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/rovo-triggers",
-	"version": "13.2.0",
+	"version": "13.3.0",
 	"description": "Provides various trigger events to drive Rovo Chat functionality, such as a publish-subscribe and URL parameter hooks",
 	"author": "Atlassian Pty Ltd",
 	"publishConfig": {
@@ -37,6 +37,7 @@
 		"./chat-context/types": "./src/common/utils/chat-context/types.tsx",
 		"./chat-context": "./src/common/utils/chat-context/index.tsx",
 		"./chat-entry-point": "./src/chat-entry-point.ts",
+		"./chat-link-draft/accept": "./src/common/utils/chat-link-draft/acceptChatLinkDraft.ts",
 		"./chat-link-draft": "./src/common/utils/chat-link-draft/openChatLinkDraft.ts",
 		"./extension-context-bridge/analytics": "./src/common/utils/extension-context-bridge/analytics.ts",
 		"./extension-context-bridge/client": "./src/common/utils/extension-context-bridge/ExtensionContextBridgeClient.tsx",

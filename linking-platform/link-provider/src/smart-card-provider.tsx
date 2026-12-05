@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import merge from 'lodash/merge';
 import { createStore, type Reducer } from 'redux';
@@ -48,6 +48,11 @@ export function SmartCardProvider({
 	xpcSubProduct,
 }: CardProviderProps): React.JSX.Element {
 	const parentContext = useContext(SmartCardContext);
+	const [connectFlags, setConnectFlags] = useState<React.ReactElement[]>([]);
+	const mountConnectAuthFlag = useCallback((flag: React.ReactElement) => {
+		setConnectFlags((current) => [...current, flag]);
+		return () => setConnectFlags((current) => current.filter((entry) => entry !== flag));
+	}, []);
 
 	const defaultInitialState = useMemo(() => {
 		return {};
@@ -148,6 +153,7 @@ export function SmartCardProvider({
 
 		return {
 			plugins: availablePlugins,
+			mountConnectAuthFlag,
 			renderers,
 			store,
 			prefetchStore: {},
@@ -173,6 +179,7 @@ export function SmartCardProvider({
 		};
 	}, [
 		customAuthFlow,
+		mountConnectAuthFlag,
 		bridgeProduct,
 		client,
 		isAdminHubAIEnabled,
@@ -214,6 +221,8 @@ export function SmartCardProvider({
 	return (
 		<SmartCardContext.Provider value={value}>
 			{children}
+			{/* Keep native registrations active when a connecting card suspends during refresh. */}
+			{connectFlags}
 			{/* Plugin UI follows the existing parent-first provider ownership. */}
 			{arePluginsEnabled && !parentContext && availablePlugins && plugins ? (
 				<PluginUI plugins={plugins} />

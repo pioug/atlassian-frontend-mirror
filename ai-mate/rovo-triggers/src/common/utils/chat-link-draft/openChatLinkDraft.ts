@@ -6,6 +6,7 @@ import { ROVO_VALID_PARAMS } from '../params/constants';
 import { getQueryPartName } from '../params/getQueryPartName';
 import { getRovoParamName } from '../params/getRovoParamName';
 import { addPrefix, getRovoParams } from '../params/index';
+import { hasPendingLinkHydration } from '../params/link-launch';
 import type { ValidParam } from '../params/types';
 import { ATL_ORIGIN_PARAM } from './atlOriginParam';
 import { navigateToUrl } from './navigateToUrl';
@@ -16,9 +17,10 @@ import { type ChatLinkDraftFields, readChatLinkDraftInput } from './readChatLink
  *   also when a subscriber failed afterwards. It does not confirm that the draft is on screen.
  * - `navigated`: nothing claimed it, so the helper started loading the equivalent link. It does
  *   not confirm that the page opens Chat once it has loaded.
- * - `blocked`: the launch is usable, but nothing claimed it and the page's address already carries
- *   Chat state that loading a link would replace. Nothing was opened or loaded, and the caller
- *   should not load a link of its own either.
+ * - `blocked`: the launch is usable, but nothing claimed it and loading a link would replace Chat
+ *   state: state the page's address already carries, or a link the page was opened with whose
+ *   draft Chat has not shown yet. Nothing was opened or loaded, and the caller should not load a
+ *   link of its own either.
  * - `rejected`: the input is not a usable chat link, or the rollout is off. Nothing was opened or
  *   loaded, and the caller can do what it did before the helper.
  */
@@ -100,9 +102,10 @@ const getLinkUrl = ({ prompt, atlOrigin }: ChatLinkDraftFields): string => {
  * Opens a link's prompt in Rovo Chat on the current site as an editable draft. It never sends the
  * prompt. Pass the button URL an in-product message is configured with, or the link's fields.
  *
- * Today every accepted call loads the equivalent link, so the page reloads. Once Chat on the page
- * takes the launch, the draft opens in place with no reload. A launch goes one way or the other,
- * never both, so the draft is delivered at most once.
+ * When Chat on the page takes the launch, the draft opens in place with no reload. Otherwise the
+ * call loads the equivalent link, so the page reloads, unless that would replace Chat state (see
+ * `'blocked'`). A launch goes one way or the other, never both, so the draft is delivered at most
+ * once.
  *
  * The link carries the prompt in the page's request URL, where request logs can keep it. Pass
  * only copy a message is configured with, never text the user typed or text taken from the page.
@@ -162,7 +165,9 @@ export const openChatLinkDraft = (input: ChatLinkDraftInput): ChatLinkDraftResul
 	isSettled = true;
 	// Read after subscribers have run, since they can change the address, for example by opening a
 	// Space or a conversation. The link is built from the same address just below.
-	if (hasChatStateInAddress()) {
+	// A link the page was opened with can already be out of the address and waiting for Chat.
+	// Loading this launch's link would discard it too.
+	if (hasChatStateInAddress() || hasPendingLinkHydration('address')) {
 		return 'blocked';
 	}
 	navigateToUrl(getLinkUrl(fields));

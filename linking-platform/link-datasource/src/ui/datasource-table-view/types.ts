@@ -6,6 +6,8 @@ import { type IssueLikeDataTableViewProps } from '../issue-like-table/types';
 
 /** Outcome of a datasource data request, reported to hosts via `onRequestSettled`. */
 export type DatasourceTableRequestSettledResult = {
+	/** ARIs of the items loaded so far, in table order. */
+	itemAris: string[];
 	/** Number of items loaded so far (0 when the request resolved with no results). */
 	itemCount: number;
 	status: 'resolved' | 'rejected' | 'unauthorized' | 'forbidden';

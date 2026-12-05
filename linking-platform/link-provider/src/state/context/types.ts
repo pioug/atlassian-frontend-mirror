@@ -39,6 +39,8 @@ export type CardContext = {
 	extractors: {
 		getPreview: (url: string, platform?: CardPlatform) => LinkPreview | undefined;
 	};
+	/** @internal Mount a flag beside the provider's cards, within the product's native UI context. */
+	mountConnectAuthFlag?: (flag: React.ReactElement) => () => void;
 	onSmartLinkAuthFailed?: (request: SmartLinkAuthFailure) => void | Promise<void>;
 	openPreviewPanel?: (props: {
 		ari: string;
@@ -46,7 +48,11 @@ export type CardContext = {
 		name: string;
 		// In this version of openPreviewPanel panelData is required where is in CardProviderProps it is ommited completely
 		// hence the reason for it defined here explicitly
-		panelData: { embedUrl?: string };
+		panelData: {
+			embedUrl?: string;
+			/** Keep the origin selected by the host app when expanding a Confluence tiny link. */
+			preservePanelUrlOrigin?: boolean;
+		};
 		url: string;
 	}) => void;
 	/**
@@ -82,8 +88,22 @@ export interface RovoOptions {
 	isRovoLLMEnabled: boolean;
 }
 
+/** The content renderer and dismissal callback are stable for the lifetime of this flag ID. */
+export type ConnectAuthFlagRegistrationProps = {
+	/** Identity of the active Smart Links connection flag. */
+	smartLinkFlagId: string;
+	/** Release this prompt when the native stack dismisses or suppresses it. */
+	releasePrompt: () => void;
+	/** Render with the native flag instance ID so its own stack handles dismissal and focused Escape. */
+	renderFlagContent: (hostFlagId: string | number) => React.ReactElement;
+};
+
 export interface CardProviderRenderers {
 	adf?: (adf: string) => React.ReactNode;
+	/** Create an element that registers one Connect flag with the host when mounted. */
+	createConnectAuthFlagRegistration?: (props: ConnectAuthFlagRegistrationProps) => React.ReactNode;
+	/** Host product for Connect prompts when the Smart Card product is unavailable. */
+	connectAuthFallbackProduct?: 'confluence' | 'jira';
 	emoji?: (emoji?: string, parentComponent?: CardAppearance) => React.ReactNode;
 	snippet?: (props: SnippetRendererProps) => React.ReactNode;
 }

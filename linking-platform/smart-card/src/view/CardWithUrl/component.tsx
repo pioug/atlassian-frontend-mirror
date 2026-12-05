@@ -49,6 +49,23 @@ import { type CardWithUrlContentProps } from './types';
 
 const thirdPartyARIPrefix = 'ari:third-party';
 
+function getConfluencePageLinkKind(url: string): 'tiny' | 'page' | undefined {
+	try {
+		const { protocol, pathname } = new URL(url);
+		if (protocol === 'https:' || protocol === 'http:') {
+			if (/^\/wiki\/x\/[^/]+\/?$/.test(pathname)) {
+				return 'tiny';
+			}
+			if (/^\/wiki\/spaces\/[^/]+\/pages\/\d+(?:\/[^/]+)?\/?$/.test(pathname)) {
+				return 'page';
+			}
+		}
+	} catch {
+		// Unrecognized URLs use the existing preview experiment.
+	}
+	return undefined;
+}
+
 function Component({
 	id,
 	url,
@@ -192,15 +209,25 @@ function Component({
 				event.preventDefault();
 				event.stopPropagation();
 
+				const confluenceLinkKind =
+					/^ari:cloud:confluence:[^:]*:page\//.test(ari) &&
+					fg('platform_smart_link_preview_embed_url')
+						? getConfluencePageLinkKind(url)
+						: undefined;
+				const expandTinyLink = confluenceLinkKind === 'tiny';
+				const shouldPassEmbedUrl =
+					expandTinyLink ||
+					(confluenceLinkKind !== 'page' &&
+						expValEquals('platform_hover_card_preview_panel', 'cohort', 'test'));
+
 				openPreviewPanel({
 					url,
 					ari,
 					name,
 					iconUrl: getObjectIconUrl(state.details),
 					panelData: {
-						embedUrl: expValEquals('platform_hover_card_preview_panel', 'cohort', 'test')
-							? extractSmartLinkEmbed(state.details)?.src
-							: undefined,
+						embedUrl: shouldPassEmbedUrl ? extractSmartLinkEmbed(state.details)?.src : undefined,
+						...(expandTinyLink && { preservePanelUrlOrigin: true }),
 					},
 				});
 
@@ -321,7 +348,12 @@ function Component({
 	);
 
 	const { reload } = actions;
-	const handleAuthorize = useCallback(() => actions.authorize(appearance), [actions, appearance]);
+	const handleAuthorize = useCallback(() => {
+		actions.authorize(
+			appearance,
+			isFlexibleUi ? () => fireEvent('track.applicationAccount.authStarted', {}) : undefined,
+		);
+	}, [actions, appearance, fireEvent, isFlexibleUi]);
 	const handleRetry = useCallback(() => {
 		reload();
 	}, [reload]);

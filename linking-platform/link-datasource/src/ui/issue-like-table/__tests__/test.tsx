@@ -17,6 +17,7 @@ import { defaultRegistry } from 'react-sweet-state';
 import invariant from 'tiny-invariant';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
+import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import {
 	MockIntersectionObserverFactory,
@@ -34,6 +35,7 @@ import { ActionOperationStatus } from '@atlaskit/linking-types/datasource-action
 import type { Input } from '@atlaskit/pragmatic-drag-and-drop/internal-types';
 import type { ConcurrentExperience } from '@atlaskit/ufo/concurrent-experience';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import SmartLinkClient from '../../../../examples-helpers/smartLinkCustomClient';
 import { DatasourceExperienceIdProvider } from '../../../contexts/datasource-experience-id/datasource-experience-id-provider';
@@ -820,6 +822,46 @@ describe('IssueLikeDataTableView', () => {
 			});
 			expect(screen.getByTestId('sometable--cell-0')).toHaveTextContent('0');
 			expect(screen.getByTestId('sometable--cell-1')).toHaveTextContent('No');
+		});
+
+		describe('cell analytics context', () => {
+			const ClickableCell = () => {
+				const { createAnalyticsEvent } = useAnalyticsEvents();
+				return (
+					<button
+						onClick={() =>
+							createAnalyticsEvent({ action: 'clicked', actionSubject: 'testCell' }).fire('media')
+						}
+					>
+						Cell
+					</button>
+				);
+			};
+
+			const clickCell = () => {
+				const items = getComplexItems();
+				const { onAnalyticsEvent } = setup({
+					itemIds: setupItemIds(items),
+					items,
+					columns: getComplexColumns(),
+					visibleColumnKeys: ['id'],
+					renderItem: () => <ClickableCell />,
+				});
+				fireEvent.click(screen.getByRole('button', { name: 'Cell' }));
+				return onAnalyticsEvent.mock.calls.find(
+					([event]) => event.payload.actionSubject === 'testCell',
+				)?.[0].context;
+			};
+
+			it('should add the item ARI when kd_jira_card_result_analytics is enabled', () => {
+				passGate('kd_jira_card_result_analytics');
+				expect(clickCell()).toContainEqual({ datasourceItemAri: 'ari/blah' });
+			});
+
+			it('should not add the item ARI when kd_jira_card_result_analytics is disabled', () => {
+				failGate('kd_jira_card_result_analytics');
+				expect(clickCell()).not.toContainEqual({ datasourceItemAri: 'ari/blah' });
+			});
 		});
 
 		it('should call onNextPage again when scrolled to the bottom and actually has a next page', async () => {

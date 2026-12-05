@@ -1,5 +1,21 @@
 # @atlaskit/editor-common
 
+## 141.1.0
+
+### Minor Changes
+
+- [`3c8c29c195991`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3c8c29c195991) -
+  Pass the Editor API analytics dispatcher to non-icon lazy error boundaries, so boundary errors are
+  reported when platform_editor_loosely_lazy_migration is enabled. Keep existing loaders when the
+  experiment is disabled.
+
+### Patch Changes
+
+- [`3c8c29c195991`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3c8c29c195991) -
+  Use React.lazy with explicit loading and error boundaries when
+  platform_editor_loosely_lazy_migration is enabled. Keep existing loaders when the experiment is
+  disabled.
+
 ## 141.0.2
 
 ### Patch Changes

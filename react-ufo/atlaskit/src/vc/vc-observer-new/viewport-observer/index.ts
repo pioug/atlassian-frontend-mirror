@@ -1,5 +1,3 @@
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import type { SearchPageConfig } from '../../types';
 import { isContainedWithinMediaWrapper } from '../../vc-observer/media-wrapper/vc-utils';
 import isAnchorNameStyleMutation from '../../vc-observer/observers/non-visual-styles/is-anchor-name-style-mutation';
@@ -555,10 +553,7 @@ export default class ViewportObserver {
 
 			// Pragmatic Drag and Drop attributes added during post-paint
 			// registration; do not affect layout or paint.
-			if (
-				isPdndAttribute({ target, attributeName }) &&
-				fg('platform_ufo_exclude_pdnd_attributes_from_vc')
-			) {
+			if (isPdndAttribute({ target, attributeName })) {
 				return {
 					type: 'mutation:attribute:non-visual-style',
 					mutationData: {

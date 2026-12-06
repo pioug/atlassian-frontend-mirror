@@ -2,8 +2,6 @@
 
 import { bind } from 'bind-event-listener';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import type { InteractionType } from '../common';
 import type { PageVisibility } from '../common/react-ufo-payload-schema';
 
@@ -101,10 +99,6 @@ function setup() {
 		const results = performance.getEntriesByType('visibility-state');
 
 		results?.forEach((result) => {
-			if (fg('platform_ufo_use_native_page_visibility_api')) {
-				pushHidden(result.name === 'hidden', result.startTime);
-			}
-
 			if (result.name === 'hidden') {
 				hasHiddenTimingBeforeSetup = true;
 			}

@@ -1,5 +1,3 @@
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import {
 	getEarliestHiddenTiming,
 	getPageVisibilityState,
@@ -10,13 +8,6 @@ import {
 	setupThrottleDetection,
 	stopThrottleDetection,
 } from '../../index';
-
-jest.mock('@atlaskit/platform-feature-flags/fg', () => ({
-	...jest.requireActual('@atlaskit/platform-feature-flags/fg'),
-	fg: jest.fn(),
-}));
-
-const mockedFg = fg as jest.MockedFunction<typeof fg>;
 
 const performanceWithEntries = window.performance as Performance & {
 	getEntriesByType?: Performance['getEntriesByType'];
@@ -62,11 +53,6 @@ afterAll(() => {
 	}
 });
 
-beforeEach(() => {
-	mockedFg.mockReset();
-	mockedFg.mockReturnValue(false);
-});
-
 describe('hidden-timing without timings', () => {
 	it('should return visible as default value when setupHiddenTimingCapture() is not called', () => {
 		expect(getPageVisibilityState(0, 99)).toBe('visible');
@@ -74,40 +60,25 @@ describe('hidden-timing without timings', () => {
 });
 
 describe('hidden-timing with timings which is smaller than 50(SIZE)', () => {
-	it('should return the correct status for the given time period', () => {
+	it('should return the correct status for the given time period with event-based entries (native entries not inserted)', () => {
 		// eslint-disable-next-line no-restricted-properties
 		const performanceSpy = jest.spyOn(window.performance, 'now');
 		const visibilitySpy = jest.spyOn(window.document, 'visibilityState', 'get');
 		const getEntriesSpy = jest.spyOn(window.performance, 'getEntriesByType');
-		const visibilityEntries = [
+
+		getEntriesSpy.mockReturnValue([
 			createVisibilityEntry('hidden', 10),
 			createVisibilityEntry('visible', 40),
-		];
-
-		getEntriesSpy.mockReturnValue(visibilityEntries);
+		]);
 		visibilitySpy.mockReturnValue('visible');
-		mockedFg.mockReturnValue(true);
 
 		setupHiddenTimingCapture();
 
+		// Native entries inform pre-setup detection without populating the event timeline.
 		expect(getEntriesSpy).toHaveBeenCalledWith('visibility-state');
-		expect(getPageVisibilityState(11, 39)).toBe('hidden');
-		expect(getPageVisibilityState(41, 69)).toBe('visible');
-		expect(getPageVisibilityState(11, 69)).toBe('mixed');
-
-		// Test getEarliestHiddenTiming with initial visibility entries
-		// After setup, we have: visible at 0, hidden at 10, visible at 40
-		// Returns the offset from start time: 10 - 5 = 5
-		const hiddenResult = getEarliestHiddenTiming(5, 50);
-		expect(hiddenResult).toBe(5);
-
-		// Query range where no hidden timing exists
-		const noHiddenResult = getEarliestHiddenTiming(41, 100);
-		expect(noHiddenResult).toBeUndefined();
-
-		// Query range before any hidden timing
-		const beforeHiddenResult = getEarliestHiddenTiming(0, 5);
-		expect(beforeHiddenResult).toBeUndefined();
+		expect(getPageVisibilityTimeline(0, 100)).toEqual([{ time: 0, hidden: false }]);
+		expect(getPageVisibilityState(0, 100)).toBe('visible');
+		expect(getEarliestHiddenTiming(0, 100)).toBeUndefined();
 
 		// When hidden-timing with timings which is smaller than 50(SIZE)
 		for (let i = 1; i < 10; i++) {
@@ -277,7 +248,7 @@ describe('getHasHiddenTimingBeforeSetup', () => {
 		});
 	});
 
-	it('should work correctly with platform_ufo_use_native_page_visibility_api enabled', () => {
+	it('should check native visibility-state entries when setup is called', () => {
 		jest.isolateModules(() => {
 			const {
 				getHasHiddenTimingBeforeSetup: isolatedGetHasHiddenTimingBeforeSetup,
@@ -290,7 +261,6 @@ describe('getHasHiddenTimingBeforeSetup', () => {
 				createVisibilityEntry('visible', 40),
 			];
 			getEntriesSpy.mockReturnValue(visibilityEntries);
-			mockedFg.mockReturnValue(true);
 
 			isolatedSetup();
 
@@ -431,13 +401,6 @@ describe('isOpenedInBackground', () => {
 	});
 
 	describe('fallback with time threshold', () => {
-		beforeEach(() => {
-			// The time-threshold fallback path is gated by
-			// `platform_ufo_use_native_page_visibility_api`; the outer beforeEach sets
-			// the gate to false, so enable it here for these fallback-specific tests.
-			mockedFg.mockReturnValue(true);
-		});
-
 		it('should return true when setup runs early (< 100ms) and page is hidden', () => {
 			jest.isolateModules(() => {
 				const {
@@ -613,16 +576,20 @@ describe('getPageVisibilityTimeline', () => {
 			const getEntriesSpy = jest.spyOn(window.performance, 'getEntriesByType');
 			const performanceSpy = jest.spyOn(window.performance, 'now');
 
-			const visibilityEntries = [
-				createVisibilityEntry('hidden', 10),
-				createVisibilityEntry('visible', 40),
-			];
-
-			getEntriesSpy.mockReturnValue(visibilityEntries);
+			getEntriesSpy.mockReturnValue([]);
 			visibilitySpy.mockReturnValue('visible');
-			mockedFg.mockReturnValue(true);
 
 			isolatedSetup();
+
+			// Generate visibility state transitions via visibilitychange events
+			// to test event-based capture (not native entries)
+			performanceSpy.mockReturnValue(10);
+			visibilitySpy.mockReturnValue('hidden');
+			document.dispatchEvent(new Event('visibilitychange'));
+
+			performanceSpy.mockReturnValue(40);
+			visibilitySpy.mockReturnValue('visible');
+			document.dispatchEvent(new Event('visibilitychange'));
 
 			// Query window that spans a transition: visible at 0, hidden at 10, visible at 40
 			// Window from 5 to 50: initial state at 5 is visible (from t=0), then hidden at 10, visible at 40
@@ -650,7 +617,6 @@ describe('getPageVisibilityTimeline', () => {
 
 			getEntriesSpy.mockReturnValue([]);
 			visibilitySpy.mockReturnValue('visible');
-			mockedFg.mockReturnValue(false);
 
 			isolatedSetup();
 
@@ -710,7 +676,6 @@ describe('getPageVisibilityTimeline', () => {
 
 			getEntriesSpy.mockReturnValue([]);
 			visibilitySpy.mockReturnValue('visible');
-			mockedFg.mockReturnValue(false);
 
 			isolatedSetup();
 
@@ -754,7 +719,6 @@ describe('getPageVisibilityTimeline', () => {
 
 			getEntriesSpy.mockReturnValue([]);
 			visibilitySpy.mockReturnValue('visible');
-			mockedFg.mockReturnValue(false);
 
 			isolatedSetup();
 

@@ -1,5 +1,24 @@
 # @atlaskit/ufo-interaction-ignore
 
+## 8.9.3
+
+### Patch Changes
+
+- [`59c1812a0ed94`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/59c1812a0ed94) -
+  Cleanup `feature_gate` `platform_ufo_data-is-hovered-v4-exclusion`. `data-is-hovered` attribute
+  mutations are no longer excluded from the fy26.04 VC calculation.
+
+## 8.9.2
+
+### Patch Changes
+
+- [`8707e6b8ea7e1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8707e6b8ea7e1) -
+  Cleanup `feature_gate` `platform_ufo_exclude_pdnd_attributes_from_vc`. Pragmatic Drag and Drop
+  attribute mutations are now always treated as non-visual and excluded from VC.
+- [`e9d258a820bec`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e9d258a820bec) -
+  Remove the platform_ufo_use_native_page_visibility_api gate, preserving event-based visibility
+  timing and native background detection.
+
 ## 8.9.1
 
 ### Patch Changes

@@ -333,13 +333,15 @@ describe('useAnchoredPopover', () => {
 			);
 		});
 
-		it('leaves inline-size alone with shouldPreserveInlineSize, for a consumer-owned element', () => {
+		it('leaves inline-size and its cap alone with shouldPreserveInlineSize, for a consumer-owned element', () => {
 			render(<SizedPopover shouldPreserveInlineSize />);
 
 			const popover = screen.getByTestId('popover');
 			expect(popover.style.getPropertyValue('inline-size')).toBe('');
-			// Everything else is still written.
-			expect(popover.style.getPropertyValue('max-inline-size')).toBe('calc(100dvw - 2 * 5px)');
+			// An inline cap would replace the element's own `max-width`.
+			expect(popover.style.getPropertyValue('max-inline-size')).toBe('');
+			// The block axis keeps its cap.
+			expect(popover.style.getPropertyValue('max-block-size')).toBe('calc(100dvh - 2 * 5px)');
 		});
 
 		it("uses anchor-size() for 'match-anchor' on the CSS path", () => {

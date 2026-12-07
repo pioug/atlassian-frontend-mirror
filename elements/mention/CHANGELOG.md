@@ -1,5 +1,26 @@
 # @atlaskit/mention
 
+## 30.16.0
+
+### Minor Changes
+
+- [`f5dfa4ecd0b21`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5dfa4ecd0b21) -
+  Add an optional provider-owned inline invite option resolver for the
+  inline_invite_from_mentions_v2 variation and let the host supply the invite popup width. Providers
+  can decline the inline lookup synchronously to show the conventional invite row.
+
+## 30.15.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.15.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 30.15.0
 
 ### Minor Changes

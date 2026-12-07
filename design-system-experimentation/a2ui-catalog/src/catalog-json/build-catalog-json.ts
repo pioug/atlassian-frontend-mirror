@@ -180,9 +180,48 @@ const convertComponents = (
 	return converted;
 };
 
+const isJsonObject = (value: unknown): value is JsonObject =>
+	value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * Charts and other components with no accessibility prop must not inherit the
+ * shared envelope's `accessibility` field. Agents would otherwise be told to
+ * send a property the component does not accept.
+ */
+const dropAccessibilityEnvelope = (
+	components: Record<string, JsonObject>,
+	names: ReadonlyArray<string> | undefined,
+): void => {
+	names?.forEach((name) => {
+		const schema = components[name];
+		if (schema === undefined) {
+			throw new Error(
+				`componentsWithoutAccessibility lists "${name}", which is not in this catalog.`,
+			);
+		}
+		const branches = schema.allOf;
+		if (!Array.isArray(branches) || !isJsonObject(branches[1])) {
+			throw new Error(`Component "${name}" is not wrapped in the A2UI component envelope.`);
+		}
+		branches[0] = {
+			type: 'object',
+			description: 'Identifier for a component that does not take accessibility attributes.',
+			properties: {
+				id: { $ref: `${DEFS_PREFIX}ComponentId` },
+			},
+			required: ['id'],
+		};
+		const properties = branches[1].properties;
+		if (isJsonObject(properties)) {
+			delete properties.accessibility;
+		}
+	});
+};
+
 /** Builds the publishable catalog JSON document for `definition`. */
 export const buildCatalogJson = (definition: CatalogDefinition): CatalogJsonDocument => {
 	const components = convertComponents(definition.catalogId, definition.components);
+	dropAccessibilityEnvelope(components, definition.componentsWithoutAccessibility);
 	const allDefs = buildAllCommonDefs();
 	const $defs: Record<string, JsonObject> = {};
 	collectReferencedDefs(Object.values(components), allDefs).forEach((name) => {

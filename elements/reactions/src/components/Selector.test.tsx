@@ -114,4 +114,27 @@ describe('@atlaskit/reactions/components/selector', () => {
 		expect(list?.children).toHaveLength(TeamojiDefaultReactions.length);
 		expect(Array.from(list?.children ?? []).every((item) => item.tagName === 'LI')).toBe(true);
 	});
+
+	it('uses the supplied quick reactions in the supplied order and preserves their identity on selection', () => {
+		const onSelection = jest.fn();
+		const emojis = [TeamojiDefaultReactions[1], TeamojiDefaultReactions[0]];
+		renderWithIntl(renderSelector(onSelection, false, jest.fn(), false, emojis));
+
+		const buttons = screen.getAllByRole('button');
+		expect(buttons).toHaveLength(2);
+		expect(buttons[0]).toHaveAccessibleName(`React with ${emojis[0].shortName} emoji`);
+		expect(buttons[1]).toHaveAccessibleName(`React with ${emojis[1].shortName} emoji`);
+
+		fireEvent.click(buttons[0]);
+
+		expect(onSelection).toHaveBeenCalledWith(emojis[0], undefined, expect.anything());
+	});
+
+	it('respects an explicitly empty quick-reaction list but still offers more emojis', () => {
+		renderWithIntl(renderSelector(jest.fn(), true, jest.fn(), false, []));
+
+		expect(screen.getAllByRole('button')).toEqual([
+			screen.getByRole('button', { name: 'More emojis' }),
+		]);
+	});
 });

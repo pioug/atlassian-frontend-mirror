@@ -1,0 +1,68 @@
+import React from 'react';
+
+import { fireEvent, screen, within } from '@testing-library/react';
+
+import EmojiPickerEmojiRow from '../../../../components/picker/EmojiPickerEmojiRow';
+import { EmojiPickerListContextProvider } from '../../../../context/EmojiPickerListContext';
+import { renderWithIntl } from '../../_testing-library';
+import { teamWaveEmoji } from '../_component-test-data';
+
+const smile = { ...teamWaveEmoji, id: 'team-smile', name: 'Team smile', shortName: ':team-smile:' };
+
+describe('EmojiPickerEmojiRow', () => {
+	it('renders list items and updates the roving tab stop on focus', () => {
+		const onFocus = jest.fn();
+		const onSelected = jest.fn();
+		renderWithIntl(
+			<EmojiPickerListContextProvider initialEmojisFocus={{ rowIndex: 0, columnIndex: 1 }}>
+				<EmojiPickerEmojiRow
+					category="CUSTOM"
+					emojis={[teamWaveEmoji, smile]}
+					title="Custom"
+					showDelete={false}
+					onFocus={onFocus}
+					onSelected={onSelected}
+				/>
+			</EmojiPickerListContextProvider>,
+		);
+
+		const items = within(screen.getByRole('list')).getAllByRole('listitem');
+		const waveButton = within(items[0]).getByRole('button');
+		const smileButton = within(items[1]).getByRole('button');
+		expect(waveButton).toHaveAttribute('tabindex', '-1');
+		expect(smileButton).toHaveAttribute('tabindex', '0');
+
+		fireEvent.focus(waveButton);
+		expect(waveButton).toHaveAttribute('tabindex', '0');
+		expect(smileButton).toHaveAttribute('tabindex', '-1');
+		expect(onFocus).toHaveBeenCalledWith(
+			expect.objectContaining({ id: 'team-wave' }),
+			teamWaveEmoji,
+			expect.anything(),
+		);
+
+		fireEvent.keyDown(waveButton, { key: 'Enter' });
+		expect(onSelected).toHaveBeenCalledWith(
+			expect.objectContaining({ id: 'team-wave' }),
+			teamWaveEmoji,
+			expect.anything(),
+		);
+	});
+
+	it('clears the hover preview when the pointer leaves an emoji', () => {
+		const onMouseLeave = jest.fn();
+		renderWithIntl(
+			<EmojiPickerEmojiRow
+				category="CUSTOM"
+				emojis={[teamWaveEmoji, smile]}
+				title="Custom"
+				showDelete={false}
+				onMouseLeave={onMouseLeave}
+			/>,
+		);
+		const items = screen.getAllByRole('listitem');
+
+		fireEvent.mouseLeave(within(items[0]).getByRole('button'));
+		expect(onMouseLeave).toHaveBeenCalledTimes(1);
+	});
+});

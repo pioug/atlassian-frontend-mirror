@@ -71,9 +71,23 @@ describe.each(CATALOG_DEFINITIONS.map((definition) => [definition.catalogId, def
 		});
 
 		it('wraps each component in the A2UI component envelope', () => {
+			const withoutAccessibility = new Set(definition.componentsWithoutAccessibility ?? []);
 			Object.entries(catalogJson.components).forEach(([name, schema]) => {
 				const [common, own] = schema.allOf as [Record<string, any>, Record<string, any>];
-				expect(common).toEqual({ $ref: '#/$defs/ComponentCommon' });
+				expect(common).toEqual(
+					withoutAccessibility.has(name)
+						? {
+								type: 'object',
+								description:
+									'Identifier for a component that does not take accessibility attributes.',
+								properties: { id: { $ref: '#/$defs/ComponentId' } },
+								required: ['id'],
+							}
+						: { $ref: '#/$defs/ComponentCommon' },
+				);
+				if (withoutAccessibility.has(name)) {
+					expect(own.properties.accessibility).toBeUndefined();
+				}
 				expect(own.properties.component).toEqual({ const: name });
 				expect(own.required).toContain('component');
 			});

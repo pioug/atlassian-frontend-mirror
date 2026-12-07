@@ -33,7 +33,7 @@ const DEFAULT_SENTRY_CONFIG = {
 // return value is an Sentry configuration object:
 // https://docs.sentry.io/learn/configuration/?platform=javascript
 export function getSentryConfig(options: SentryInstallConfig): SentryOptions {
-	const { env, version, noGlobals: _, ...otherOptions } = options;
+	const { env, ...otherOptions } = options;
 	return {
 		...otherOptions,
 		...DEFAULT_SENTRY_CONFIG,

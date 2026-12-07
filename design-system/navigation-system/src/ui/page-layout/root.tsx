@@ -188,19 +188,21 @@ const styles = cssMap({
 		// A chat panel beside the top nav covers the hidden action as it slides in. The action's slot
 		// closes at once, so nothing shifts later, while the action itself stays painted just past
 		// the navigation's end and rides along with TopNavEnd while the panel is entering. On
-		// exit the slot reopens at once beneath the panel. The panel's own attribute matches before
-		// the first frame; the mode stays through its exit.
+		// exit the slot reopens at once beneath the panel. ChatPanel reports its mode before the
+		// first frame, and the mode stays through its exit. Match the mode here, not the panel with
+		// `:has()`: that made every insertion under Root restyle the whole layout.
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'&[data-layout-chat-mode] > header, &:has(> [data-layout-chat-panel]) > header': {
+		'&[data-layout-chat-mode] > header': {
 			'--n_topNavActionShow': 'none',
 			'--n_topNavActionHide': 'none',
 		},
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'&:has(> [data-layout-chat-panel]) > header [data-layout-top-nav-action="hidden"] > span': {
-			// The closed slot normally clips the action. Let it show past the slot instead; it stays
-			// in flow, so the slot keeps its height and the action does not move vertically.
-			overflow: 'visible',
-		},
+		'&[data-layout-chat-mode]:not([data-layout-chat-mode="exiting"]) > header [data-layout-top-nav-action="hidden"] > span':
+			{
+				// The closed slot normally clips the action. Let it show past the slot instead; it stays
+				// in flow, so the slot keeps its height and the action does not move vertically.
+				overflow: 'visible',
+			},
 		'@media (prefers-reduced-motion: no-preference)': {
 			// Keep the hidden action painted for exactly as long as the panel is entering. The
 			// navigation returns above the panel when that phase ends, so the action must be gone in
@@ -232,11 +234,12 @@ const styles = cssMap({
 				},
 		},
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'&:has(> [data-layout-chat-panel]) > header [data-layout-top-nav-action="hidden"] > span > *': {
-			// Inside a closed slot the button would shrink to its padding. Hold the width it had;
-			// a minimum is needed because the button limits its own width to its container.
-			minWidth: 'var(--n_tnHiddenW, 0px)',
-		},
+		'&[data-layout-chat-mode]:not([data-layout-chat-mode="exiting"]) > header [data-layout-top-nav-action="hidden"] > span > *':
+			{
+				// Inside a closed slot the button would shrink to its padding. Hold the width it had;
+				// a minimum is needed because the button limits its own width to its container.
+				minWidth: 'var(--n_tnHiddenW, 0px)',
+			},
 	},
 });
 

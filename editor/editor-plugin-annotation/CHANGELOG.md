@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-annotation
 
+## 37.0.1
+
+### Patch Changes
+
+- [`66bafbfb915ca`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/66bafbfb915ca) -
+  Clean up `cc_editor_annotation_decoration_improv`, which shipped enabled. Annotation highlights
+  are always maintained incrementally by the `annotationDecorations` plugin, and the whole-document
+  decoration walk on every state update is removed.
+
 ## 37.0.0
 
 ### Patch Changes

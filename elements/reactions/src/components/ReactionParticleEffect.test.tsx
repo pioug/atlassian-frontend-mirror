@@ -2,6 +2,7 @@ import React from 'react';
 
 import { screen } from '@testing-library/react';
 
+import ResourcedEmoji from '@atlaskit/emoji/resourced-emoji';
 import type { EmojiDescription, EmojiProvider } from '@atlaskit/emoji/types';
 import { getTestEmojiRepository } from '@atlaskit/util-data-test/get-test-emoji-repository';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
@@ -21,7 +22,7 @@ const grinning: EmojiDescription = emojiRepository.findByShortName(
 jest.mock('@atlaskit/emoji/resourced-emoji', () => ({
 	...jest.requireActual('@atlaskit/emoji/resourced-emoji'),
 	__esModule: true,
-	default: () => <>ResourcedEmoji</>,
+	default: jest.fn(() => <>ResourcedEmoji</>),
 }));
 
 const renderReactionParticleEffect = () =>
@@ -65,5 +66,23 @@ describe('@atlaskit/reactions/components/ReactionParticleEffect', () => {
 			const particleContainer = container.querySelector('div') as HTMLElement;
 			expect(particleContainer).toHaveAttribute('aria-hidden', 'true');
 		});
+	});
+
+	it('gives every particle the requested emoji and optimistic image', () => {
+		const emojiProvider = getTestEmojiResource() as Promise<EmojiProvider>;
+		const emojiId = { id: grinning.id, shortName: grinning.shortName };
+		const optimisticImageURL = '/optimistic-particle.png';
+
+		const renderEmoji = jest.mocked(ResourcedEmoji);
+		renderEmoji.mockClear();
+
+		renderWithIntl(<ReactionParticleEffect {...{ emojiProvider, emojiId, optimisticImageURL }} />);
+
+		expect(renderEmoji).toHaveBeenCalledTimes(PARTICLE_COUNT);
+		for (const [props] of renderEmoji.mock.calls) {
+			expect(props).toEqual(
+				expect.objectContaining({ emojiProvider, emojiId, optimisticImageURL }),
+			);
+		}
 	});
 });

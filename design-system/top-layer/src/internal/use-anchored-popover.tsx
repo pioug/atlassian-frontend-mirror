@@ -198,10 +198,12 @@ export type TAnchoredPopoverOptions = {
 	blockSize?: TPopoverAxisSize;
 	/**
 	 * Leaves `inline-size` to the popover element's own styles, skipping
-	 * `TPopoverAxisSize` rule 4. For an element that the consumer owns and may have
-	 * given its own `width`, for example in `@atlaskit/popper`'s imperative
-	 * `createPopper` adapter. Leave this `false` when you position an unstyled
-	 * `Popover` host.
+	 * `TPopoverAxisSize` rule 4. With a `'content'` inline size it also leaves
+	 * `max-inline-size` to them, with no viewport cap, so the element's own
+	 * `max-width` applies. For an element that the consumer owns and may have
+	 * given its own `width` or `max-width`, for example in `@atlaskit/popper`'s
+	 * imperative `createPopper` adapter. Leave this `false` when you position an
+	 * unstyled `Popover` host.
 	 */
 	shouldPreserveInlineSize?: boolean;
 	/**

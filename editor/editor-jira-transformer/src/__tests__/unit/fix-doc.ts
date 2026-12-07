@@ -84,6 +84,23 @@ function getBody(html: string): HTMLBodyElement {
 
 // @see https://extranet.atlassian.com/pages/viewpage.action?pageId=3280965835
 describe('fixDoc', () => {
+	it('keeps attachments in their original order when repairing multiple paragraphs', () => {
+		const secondAttachment =
+			'<span class="nobr"><a data-attachment-type="file" data-media-services-id="43" ' +
+			'data-attachment-name="notes.txt">notes.txt</a></span>';
+		const body = getBody(`<p>before<br>${attachments}</p><p>${secondAttachment}<br>after</p>`);
+
+		expect(
+			Array.from(body.children, (paragraph) =>
+				Array.from(paragraph.querySelectorAll('[data-attachment-name]'), (attachment) =>
+					attachment.getAttribute('data-attachment-name'),
+				),
+			),
+		).toEqual([[], ['foo.png', 'bar.pdf', 'baz.png'], ['notes.txt'], []]);
+		expect(body.firstElementChild?.textContent).toBe('before');
+		expect(body.lastElementChild?.textContent).toBe('after');
+	});
+
 	it('should match case 1', () => {
 		const body = getBody(`<p>foo<br>${attachments}<br>bar</p>`);
 		expect(body.children.length).toEqual(3);

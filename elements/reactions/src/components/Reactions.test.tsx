@@ -34,7 +34,7 @@ import { RENDER_SUMMARY_BUTTON_TESTID } from './ReactionSummaryButton';
 import { RENDER_SUMMARY_VIEW_POPUP_TESTID } from './ReactionSummaryView';
 import { RENDER_SELECTOR_TESTID } from './Selector';
 import { RENDER_SHOWMORE_TESTID } from './ShowMore';
-import { RENDER_TRIGGER_BUTTON_TESTID } from './Trigger';
+import { RENDER_TOOLTIP_TRIGGER_TESTID, RENDER_TRIGGER_BUTTON_TESTID } from './Trigger';
 
 jest.mock('../shared/constants', () => ({
 	...jest.requireActual('../shared/constants'),
@@ -348,6 +348,59 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		it('status is set to disabled', async () => {
 			const tooltip = getTooltip(ReactionStatus.disabled);
 			expect(tooltip).toBeNull();
+		});
+	});
+
+	describe('reaction picker tooltip announcement', () => {
+		const hiddenTooltipTestId = `${RENDER_TOOLTIP_TRIGGER_TESTID}-hidden`;
+
+		it('shows the default tooltip on focus without repeating the button name', async () => {
+			passGate('platform_reactions_dedupe_picker_tooltip');
+			renderReactions({ onlyRenderPicker: true });
+			const user = userEvent.setup();
+			const trigger = screen.getByRole('button', { name: 'Add a reaction' });
+
+			await user.tab();
+
+			expect(trigger).toHaveFocus();
+			expect(await screen.findByTestId(RENDER_TOOLTIP_TRIGGER_TESTID)).toHaveTextContent(
+				'Add reaction',
+			);
+			expect(trigger).not.toHaveAccessibleDescription();
+			expect(screen.queryByTestId(hiddenTooltipTestId)).not.toBeInTheDocument();
+		});
+
+		it('renders the default screen reader tooltip content when the gate is off', async () => {
+			failGate('platform_reactions_dedupe_picker_tooltip');
+			renderReactions({ onlyRenderPicker: true });
+			const trigger = screen.getByRole('button', { name: 'Add a reaction' });
+
+			await userEvent.setup().hover(trigger);
+
+			expect(await screen.findByTestId(RENDER_TOOLTIP_TRIGGER_TESTID)).toHaveTextContent(
+				'Add reaction',
+			);
+			const hiddenTooltip = screen.getByTestId(hiddenTooltipTestId);
+			expect(hiddenTooltip).toHaveAttribute('hidden');
+			expect(hiddenTooltip).toHaveTextContent('Add reaction');
+		});
+
+		it('renders custom screen reader tooltip content when the gate is on', async () => {
+			passGate('platform_reactions_dedupe_picker_tooltip');
+			renderReactions({
+				onlyRenderPicker: true,
+				reactionPickerTriggerTooltipContent: 'Choose an emoji from the list',
+			});
+			const trigger = screen.getByRole('button', { name: 'Add a reaction' });
+
+			await userEvent.setup().hover(trigger);
+
+			expect(await screen.findByTestId(RENDER_TOOLTIP_TRIGGER_TESTID)).toHaveTextContent(
+				'Choose an emoji from the list',
+			);
+			const hiddenTooltip = screen.getByTestId(hiddenTooltipTestId);
+			expect(hiddenTooltip).toHaveAttribute('hidden');
+			expect(hiddenTooltip).toHaveTextContent('Choose an emoji from the list');
 		});
 	});
 
@@ -1163,5 +1216,32 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			expect(reactionButtons.length).toBeGreaterThan(0);
 			expect(getOptimisticImageURL).toHaveBeenCalled();
 		});
+	});
+
+	it.each([
+		{ status: ReactionStatus.notLoaded, expectedLoads: 1 },
+		{ status: ReactionStatus.loading, expectedLoads: 0 },
+		{ status: ReactionStatus.ready, expectedLoads: 0 },
+		{ status: ReactionStatus.disabled, expectedLoads: 0 },
+		{ status: ReactionStatus.error, expectedLoads: 0 },
+	])('loads missing reaction state once ($status)', ({ status, expectedLoads }) => {
+		const loadReaction = jest.fn();
+		renderReactions({ status, loadReaction, reactions: [] });
+
+		expect(loadReaction).toHaveBeenCalledTimes(expectedLoads);
+	});
+
+	it('requests details for the specific hovered or keyboard-focused reaction', async () => {
+		const getReactionDetails = jest.fn();
+		renderReactions({
+			getReactionDetails,
+			reactions: reactions.slice(0, 2).map((reaction) => ({ ...reaction, users: [] })),
+		});
+		const [first, second] = await screen.findAllByTestId('render_reaction_wrapper');
+
+		fireEvent.mouseEnter(first);
+		fireEvent.focus(second);
+
+		expect(getReactionDetails.mock.calls).toEqual([[reactions[0].emojiId], [reactions[1].emojiId]]);
 	});
 });

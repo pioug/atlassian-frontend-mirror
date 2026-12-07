@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, waitFor, screen } from '@testing-library/react';
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils';
 import * as sinon from 'sinon';
 
@@ -251,5 +251,40 @@ describe('Offline', () => {
 		fireEvent.error(image);
 		const fallback = result.getByText('😬');
 		expect(fallback).not.toBeNull();
+	});
+});
+
+describe('CachingEmoji with a media provider', () => {
+	const renderMediaEmoji = (emojiProvider: EmojiResource) =>
+		renderWithIntl(
+			<EmojiContextProvider emojiContextValue={{ emoji: { emojiProvider } }}>
+				<CachingEmoji emoji={mediaEmoji} />
+			</EmojiContextProvider>,
+		);
+
+	it('replaces the placeholder with the tokenized image and restores it on image failure', async () => {
+		const provider = sinon.createStubInstance(EmojiResource);
+		provider.getMediaEmojiDescriptionURLWithInlineToken.resolves(imageEmoji);
+		renderMediaEmoji(provider);
+
+		expect(screen.getByRole('status', { name: mediaEmoji.shortName })).toBeInTheDocument();
+		const image = await screen.findByAltText(imageEmoji.name);
+		expect(image).toHaveAttribute('src', imageEmoji.representation.imagePath);
+		expect(screen.queryByRole('status')).toBeNull();
+
+		fireEvent.error(image);
+		expect(screen.getByRole('status', { name: mediaEmoji.shortName })).toBeInTheDocument();
+	});
+
+	it('retains the placeholder if the token request fails', async () => {
+		const provider = sinon.createStubInstance(EmojiResource);
+		provider.getMediaEmojiDescriptionURLWithInlineToken.rejects(new Error('Token expired'));
+		renderMediaEmoji(provider);
+
+		await waitFor(() =>
+			expect(provider.getMediaEmojiDescriptionURLWithInlineToken.calledWith(mediaEmoji)).toBe(true),
+		);
+		expect(screen.getByRole('status', { name: mediaEmoji.shortName })).toBeInTheDocument();
+		expect(screen.queryByRole('img')).toBeNull();
 	});
 });

@@ -5,6 +5,15 @@ import { mapImageToEmoji } from '../../emojiHelper';
 import { checkParse, checkEncode } from './_test-helpers';
 
 describe('emojiHelper', () => {
+	it('distinguishes Jira status icons with similar filenames', () => {
+		const image = new Image();
+		image.src = '/images/icons/lightbulb_on.png';
+		expect(mapImageToEmoji(image)).toBe('💡');
+
+		image.src = '/images/icons/lightbulb.png';
+		expect(mapImageToEmoji(image)).toBe('⛔️');
+	});
+
 	it(`maps correctly formed image tags`, () => {
 		const imageElement = new Image();
 		imageElement.src = '/images/icons/emoticons/smile.png';

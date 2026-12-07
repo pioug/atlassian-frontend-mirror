@@ -4,7 +4,6 @@ import { useIntl } from 'react-intl';
 
 import AutoDismissFlag from '@atlaskit/flag/auto-dismiss-flag';
 import SuccessIcon from '@atlaskit/icon/core/status-success';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { messages } from '../messages';
@@ -22,14 +21,7 @@ const FeedbackFlag = ({ description, title }: AkProps) => {
 		<AutoDismissFlag
 			icon={<SuccessIcon spacing="spacious" color={token('color.icon.success')} label="Success" />}
 			id="feedbackSent"
-			description={
-				description ||
-				formatMessage(
-					fg('product-terminology-refresh')
-						? messages.feedbackSuccessFlagDescriptionAppify
-						: messages.feedbackSuccessFlagDescription,
-				)
-			}
+			description={description || formatMessage(messages.feedbackSuccessFlagDescriptionAppify)}
 			title={title || formatMessage(messages.feedbackSuccessFlagTitle)}
 		/>
 	);

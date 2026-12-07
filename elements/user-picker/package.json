@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/user-picker",
-	"version": "14.13.1",
+	"version": "14.13.2",
 	"description": "Fabric component for display a dropdown to select a user from",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -195,6 +195,9 @@
 			"type": "boolean"
 		},
 		"rovo_credits_shared_query_cache": {
+			"type": "boolean"
+		},
+		"platform-user-picker-truncate-verified-team-name": {
 			"type": "boolean"
 		}
 	}

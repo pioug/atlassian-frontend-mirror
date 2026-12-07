@@ -47,6 +47,17 @@ describe('<ToneSelector />', () => {
 		expect((await screen.findAllByRole('radio')).length).toEqual(6);
 	});
 
+	it('offers only the base emoji when no skin variations are available', () => {
+		const onToneSelected = jest.fn();
+		renderWithIntl(
+			<ToneSelector emoji={baseHandEmoji} onToneSelected={onToneSelected} isVisible />,
+		);
+
+		const radio = screen.getByRole('radio');
+		fireEvent.keyDown(radio, { key: 'Enter' });
+		expect(onToneSelected).toHaveBeenCalledWith(0);
+	});
+
 	it('should call onToneSelected on click', async () => {
 		const handleToneSelectedMock = jest.fn();
 

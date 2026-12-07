@@ -1,5 +1,12 @@
 # @atlaskit/teams-public
 
+## 3.23.0
+
+### Minor Changes
+
+- [`dc314ce5f3772`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dc314ce5f3772) -
+  Remove an unused web links store file that nothing imported.
+
 ## 3.22.0
 
 ### Minor Changes

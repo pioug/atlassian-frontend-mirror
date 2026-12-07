@@ -6,10 +6,10 @@ import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import type { CardProviderRenderers } from '@atlaskit/link-provider/types';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
 import type { CardState } from '@atlaskit/linking-common/store';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { componentWithCondition } from '@atlaskit/platform-feature-flags-react/component-with-condition';
 import { functionUnionWithCondition } from '@atlaskit/platform-feature-flags-react/function-union-with-condition';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { useAnalyticsEvents } from '../../../common/analytics/generated/use-analytics-events';
 import { type ActionName, CardDisplay, SmartLinkPosition, SmartLinkSize } from '../../../constants';
@@ -73,7 +73,7 @@ const useIsShowPreauthBetterHovercard = (
 	return Boolean(
 		useIsUnauthorisedView(props) &&
 		rovoConfig?.isRovoEnabled &&
-		expValEquals('platform_sl_3p_preauth_better_hovercard', 'isEnabled', true),
+		isExperimentEnabled('platform_sl_3p_preauth_better_hovercard'),
 	);
 };
 

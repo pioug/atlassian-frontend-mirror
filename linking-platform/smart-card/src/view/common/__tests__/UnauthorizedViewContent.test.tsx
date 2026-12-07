@@ -2,7 +2,6 @@ import React from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -13,12 +12,6 @@ jest.mock('../../../common/analytics/generated/use-analytics-events', () => ({
 	useAnalyticsEvents: () => ({
 		fireEvent: mockFireEvent,
 	}),
-}));
-
-const mockFg = fg as jest.MockedFunction<typeof fg>;
-jest.mock('@atlaskit/platform-feature-flags/fg', () => ({
-	...jest.requireActual('@atlaskit/platform-feature-flags/fg'),
-	fg: jest.fn(),
 }));
 
 describe('UnauthorisedViewContent', () => {
@@ -39,10 +32,6 @@ describe('UnauthorisedViewContent', () => {
 		);
 	};
 
-	beforeEach(() => {
-		mockFg.mockReturnValue(false);
-	});
-
 	afterEach(() => {
 		jest.clearAllMocks();
 	});
@@ -58,7 +47,7 @@ describe('UnauthorisedViewContent', () => {
 		expect(screen.getByText('Turn your URLs into rich, interactive previews.')).toBeInTheDocument();
 	});
 
-	describe('product-terminology-refresh feature flag logic', () => {
+	describe('description wording', () => {
 		describe('with provider name', () => {
 			it('shows the short description', () => {
 				render(<TestComponent providerName="Google" />);
@@ -70,19 +59,7 @@ describe('UnauthorisedViewContent', () => {
 		});
 
 		describe('without provider name', () => {
-			it('shows "products" terminology when feature flag is OFF', () => {
-				mockFg.mockReturnValue(false);
-				render(<TestComponent />);
-
-				expect(
-					screen.getByText(
-						'Connect your account to collaborate on work across Atlassian products.',
-					),
-				).toBeInTheDocument();
-			});
-
-			it('shows "apps" terminology when feature flag is ON', () => {
-				mockFg.mockReturnValue(true);
+			it('shows "apps" terminology', () => {
 				render(<TestComponent />);
 
 				expect(
@@ -97,25 +74,14 @@ describe('UnauthorisedViewContent', () => {
 			render(<TestComponent />);
 
 			expect(
-				screen.getByText('Connect your account to collaborate on work across Atlassian products.'),
+				screen.getByText('Connect your account to collaborate on work across Atlassian apps.'),
 			).toBeInTheDocument();
 		});
 	});
 
 	describe('learn more text content', () => {
 		describe('when isProductIntegrationSupported is true', () => {
-			it('shows standard learn more text when feature flag is OFF', () => {
-				mockFg.mockReturnValue(false);
-				render(<TestComponent providerName="Google" isProductIntegrationSupported={true} />);
-
-				const learnMoreLink = screen.getByTestId('unauthorised-view-content-learn-more');
-				expect(learnMoreLink).toHaveTextContent(
-					'Learn more about connecting your account to Atlassian products.',
-				);
-			});
-
-			it('shows appify learn more text when feature flag is ON', () => {
-				mockFg.mockReturnValue(true);
+			it('shows Apps in the learn more text', () => {
 				render(<TestComponent providerName="Google" isProductIntegrationSupported={true} />);
 
 				const learnMoreLink = screen.getByTestId('unauthorised-view-content-learn-more');
@@ -126,8 +92,7 @@ describe('UnauthorisedViewContent', () => {
 		});
 
 		describe('when isProductIntegrationSupported is false', () => {
-			it('shows standard learn more text regardless of feature flag state', () => {
-				mockFg.mockReturnValue(false);
+			it('shows the standard learn more text', () => {
 				render(<TestComponent providerName="Google" isProductIntegrationSupported={false} />);
 
 				const learnMoreLink = screen.getByTestId('unauthorised-view-content-learn-more');

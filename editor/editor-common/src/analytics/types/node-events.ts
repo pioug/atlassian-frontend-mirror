@@ -125,6 +125,26 @@ type ChangedLayoutAEP = TrackAEP<
 	undefined
 >;
 
+/**
+ * Alignment or layout chosen for an embedded smart link from its floating toolbar.
+ * `extensionKey` is the native embed's extension key for `extension` nodes and the
+ * resolved link provider's extension key for `embedCard` nodes.
+ */
+type ChangedEmbedLayoutAEP = TrackAEP<
+	ACTION.CHANGED_LAYOUT,
+	ACTION_SUBJECT.SMART_LINK | ACTION_SUBJECT.NATIVE_EMBED,
+	undefined,
+	{
+		experienceId?: string;
+		extensionKey?: string | null;
+		inputMethod: INPUT_METHOD.FLOATING_TB;
+		newLayout: string;
+		nodeType: 'embedCard' | 'extension';
+		previousLayout: string;
+	},
+	undefined
+>;
+
 type DeletedLayoutAEP = TrackAEP<
 	ACTION.DELETED,
 	ACTION_SUBJECT.LAYOUT,
@@ -287,6 +307,7 @@ export type NodeEventPayload =
 	| VisitedSmartLink
 	| VisitedHyperlink
 	| ChangedLayoutAEP
+	| ChangedEmbedLayoutAEP
 	| DeletedLayoutAEP
 	| OpenedLayoutColumnMenuAEP
 	| DeletedLayoutColumnAEP

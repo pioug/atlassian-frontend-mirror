@@ -216,6 +216,16 @@ export default function ExtensionRenderer(props: Props): jsx.JSX.Element {
 				//   hydration fails for the surrounding content.
 				// - The module node has to implement `renderSync` (`PreloadableExtensionModuleNode`).
 				//   Without it the node takes the asynchronous path below.
+				// - Code-split what the module node renders. This branch renders the component that
+				//   `renderSync` returns as it is. There is no lazy wrapper around it, unlike on
+				//   the asynchronous path below, so the platform does not split it. Return a
+				//   component that loads its heavy part lazily inside, or one that is static on
+				//   purpose. `React.lazy` with its own Suspense boundary is the default for code
+				//   that runs in every product; a product may use its own lazy mechanism
+				//   (Confluence uses `@confluence/loadable`). A component that is itself a
+				//   `React.lazy` component is not supported yet: nothing here puts a Suspense
+				//   boundary around it. Add one to `getResolvedNodeRenderer` first, with tests for
+				//   both flows.
 				//
 				// Upcoming work (tracked in CCP-10411):
 				// - Inline extensions are not offered to the provider yet. `InlineNodeRendererWrapper`

@@ -288,7 +288,7 @@ const createAnnotationPluginFactory = (
 			let hasMappedDecorations = false;
 
 			// Maintained here because `mapping` runs before `onDocChanged`. `undefined` means the
-			// experiment is off and `onDocChanged` falls back to a full walk.
+			// state was created without counts and `onDocChanged` falls back to a full walk.
 			const annotationIdCounts =
 				pluginState.annotationIdCounts && tr.docChanged
 					? updateAnnotationIdCounts(pluginState.annotationIdCounts, tr)

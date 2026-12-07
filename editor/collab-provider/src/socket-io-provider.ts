@@ -98,12 +98,7 @@ export function createSocketIOSocket(
 	});
 
 	if (webSocketFirst) {
-		addPollingFallback(
-			client,
-			url,
-			isPresenceOnly ? fg('platform_editor_presence_ws_restore_after_upgrade') : true,
-			analyticsHelper,
-		);
+		addPollingFallback(client, url, analyticsHelper);
 	}
 
 	return client;
@@ -114,20 +109,13 @@ export const WEBSOCKET_CONNECT_TIMEOUT_MS = 8000;
 
 /**
  * `tryAllTransports` only covers a WebSocket that fails fast. Some proxies hang the upgrade, or accept it and
- * drop every frame, and then no error fires. Switch to polling-first when WebSocket does not connect in time,
- * or fails at the transport level. A server rejection (error with `data`) proves WebSocket works, so it never
- * triggers the fallback. Once switched, all reconnects of this socket use polling-first.
+ * drop every frame, and then no error fires. Switch to polling-first when WebSocket does not connect in time.
  *
- * With `restoreAfterUpgrade`, the fallback is no longer sticky and errors no longer
- * trigger it. Errors that reach `connect_error` mean polling failed too (network down), or WebSocket already opened.
- * Once WebSocket carries data, on open or after an upgrade from polling, go back to WebSocket-first.
+ * The fallback is not sticky and errors do not trigger it. Errors that reach `connect_error` mean polling
+ * failed too (network down), or WebSocket already opened. Once WebSocket carries data, on open or after an
+ * upgrade from polling, go back to WebSocket-first.
  */
-function addPollingFallback(
-	client: Socket,
-	url: string,
-	restoreAfterUpgrade: boolean,
-	analyticsHelper?: AnalyticsHelper,
-) {
+function addPollingFallback(client: Socket, url: string, analyticsHelper?: AnalyticsHelper) {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let webSocketWorks = false;
 	const isWebSocketFirst = () => !webSocketWorks && client.io.opts.transports?.[0] === 'websocket';
@@ -163,33 +151,14 @@ function addPollingFallback(
 	startTimer();
 	client.io.on('reconnect_attempt', startTimer);
 
-	if (restoreAfterUpgrade) {
-		// The engine opens when the server handshake arrives, so the auth token fetch is not timed
-		client.io.on('open', () => {
-			clearTimeout(timer);
-			const { engine } = client.io;
-			if (engine.transport.name === 'websocket') {
-				markWebSocketWorks();
-			} else {
-				engine.once(
-					'upgrade',
-					(transport) => transport.name === 'websocket' && markWebSocketWorks(),
-				);
-			}
-		});
-		return;
-	}
-
-	client.on('connect', () => {
+	// The engine opens when the server handshake arrives, so the auth token fetch is not timed
+	client.io.on('open', () => {
 		clearTimeout(timer);
-		webSocketWorks ||= client.io.engine.transport.name === 'websocket';
-	});
-	client.on('connect_error', (error: Error & { data?: unknown; type?: string }) => {
-		if (error.data) {
-			clearTimeout(timer);
-			webSocketWorks ||= client.io.opts.transports?.[0] === 'websocket';
-		} else if (error.type === 'TransportError' || error.message === 'timeout') {
-			fallbackToPolling(error.message);
+		const { engine } = client.io;
+		if (engine.transport.name === 'websocket') {
+			markWebSocketWorks();
+		} else {
+			engine.once('upgrade', (transport) => transport.name === 'websocket' && markWebSocketWorks());
 		}
 	});
 }

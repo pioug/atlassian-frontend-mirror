@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 
 import { toEmojiId } from '@atlaskit/emoji';
 import type { EmojiDescription, EmojiProvider, OnEmojiEvent } from '@atlaskit/emoji/types';
@@ -53,4 +53,22 @@ describe('@atlaskit/reactions/components/EmojiButton', () => {
 		expect(onClick).toHaveBeenCalled();
 		expect(onClick).toHaveBeenCalledTimes(1);
 	});
+
+	it('exposes the emoji in the accessible name of the compact variant', async () => {
+		await renderButton(jest.fn(), true);
+
+		expect(screen.getByRole('button', { name: 'React with :smiley: emoji' })).toBeInTheDocument();
+	});
+
+	it.each([{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }])(
+		'ignores modified clicks (%j)',
+		async (modifiers) => {
+			const onClick = jest.fn();
+			await renderButton(onClick);
+
+			fireEvent.click(screen.getByRole('button'), modifiers);
+
+			expect(onClick).not.toHaveBeenCalled();
+		},
+	);
 });

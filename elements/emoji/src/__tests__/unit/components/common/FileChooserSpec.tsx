@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { render } from '@testing-library/react';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
@@ -70,6 +70,21 @@ describe('File Chooser', () => {
 		expect(onFileDialogOpen).toHaveBeenCalled();
 	});
 
+	it('omits drag highlighting and does not deliver files while dropping is disabled', () => {
+		const onChange = jest.fn();
+		render(<FileChooser label="drop a file" isDropDisabled onChange={onChange} />);
+		const config = jest.mocked(dropTargetForExternal).mock.calls[0][0];
+		type DropPayload = Parameters<NonNullable<typeof config.onDrop>>[0];
+		const payload = { source: {} } as DropPayload;
+
+		act(() => config.onDragEnter?.(payload));
+		expect(screen.getByTestId(dropzoneTestId)).not.toHaveAttribute('data-dragging');
+
+		act(() => config.onDrop?.(payload));
+		expect(onChange).not.toHaveBeenCalled();
+		expect(getFiles).not.toHaveBeenCalled();
+	});
+
 	it('cancels native file drag events on the dropzone', async () => {
 		render(<FileChooser label="drop a file" />);
 
@@ -113,7 +128,7 @@ describe('File Chooser', () => {
 		expect(Array.from(event.target.files)).toEqual(Array.from(dataTransfer.files));
 	});
 
-	it('highlights the dropzone during a window-level file drag over the dropzone', async () => {
+	it('highlights the dropzone until the file drag leaves the window', async () => {
 		render(<FileChooser label="drop a file" />);
 
 		const dropzone = await screen.findByTestId(dropzoneTestId);
@@ -129,10 +144,9 @@ describe('File Chooser', () => {
 			toJSON: jest.fn(),
 		});
 		const dragOverEvent = new Event('dragover', { bubbles: true, cancelable: true });
+		const dataTransfer = { types: ['Files'] };
 		Object.defineProperty(dragOverEvent, 'dataTransfer', {
-			value: {
-				types: ['Files'],
-			},
+			value: dataTransfer,
 		});
 		Object.defineProperty(dragOverEvent, 'clientX', { value: 150 });
 		Object.defineProperty(dragOverEvent, 'clientY', { value: 150 });
@@ -145,6 +159,15 @@ describe('File Chooser', () => {
 		await waitFor(() => {
 			expect(dropzone).toHaveAttribute('data-dragging', 'true');
 		});
+
+		fireEvent(
+			window,
+			Object.assign(new Event('dragleave'), { dataTransfer, relatedTarget: dropzone }),
+		);
+		expect(dropzone).toHaveAttribute('data-dragging', 'true');
+
+		fireEvent(window, Object.assign(new Event('dragleave'), { dataTransfer, relatedTarget: null }));
+		expect(dropzone).not.toHaveAttribute('data-dragging');
 	});
 
 	it('passes files dropped on the window to onChange when the pointer is over the dropzone', async () => {
@@ -223,5 +246,44 @@ describe('File Chooser', () => {
 
 		expect(dropEvent.defaultPrevented).toBe(false);
 		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('leaves a non-file drop on the chooser to the browser', () => {
+		const onChange = jest.fn();
+		render(<FileChooser label="drop a file" onChange={onChange} />);
+		const dropzone = screen.getByRole('region', { name: 'drop a file' });
+		const drop = Object.assign(new Event('drop', { bubbles: true, cancelable: true }), {
+			dataTransfer: { types: ['text/plain'] },
+		});
+
+		expect(fireEvent(dropzone, drop)).toBe(true);
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('releases the drop target and native window listeners when the chooser unmounts', () => {
+		const cleanupDropTarget = jest.fn();
+		jest.mocked(dropTargetForExternal).mockReturnValueOnce(cleanupDropTarget);
+		const onChange = jest.fn();
+		const { unmount } = render(<FileChooser label="drop a file" onChange={onChange} />);
+		const dropzone = screen.getByRole('region', { name: 'drop a file' });
+		jest.spyOn(dropzone, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 10, 100, 100));
+
+		const dataTransfer = new DataTransfer();
+		dataTransfer.items.add(new File(['emoji'], 'emoji.png', { type: 'image/png' }));
+		const drop = () =>
+			Object.assign(new Event('drop', { cancelable: true }), {
+				dataTransfer,
+				clientX: 20,
+				clientY: 20,
+			});
+
+		expect(fireEvent(window, drop())).toBe(false);
+		expect(onChange).toHaveBeenCalledTimes(1);
+
+		unmount();
+
+		expect(cleanupDropTarget).toHaveBeenCalledTimes(1);
+		expect(fireEvent(window, drop())).toBe(true);
+		expect(onChange).toHaveBeenCalledTimes(1);
 	});
 });

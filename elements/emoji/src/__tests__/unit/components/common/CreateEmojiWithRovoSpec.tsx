@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import * as sinon from 'sinon';
 
 import { generateEmojiImage } from '../../../../api/ai/generateEmojiImage';
@@ -71,6 +72,55 @@ describe('CreateEmojiWithRovo', () => {
 		expect(generateButton).toBeEnabled();
 	});
 
+	it('keeps a whitespace-only prompt disabled and trims a valid prompt on submit', async () => {
+		mockGenerateEmojiImage.mockResolvedValue({ imageData: 'BASE64DATA' });
+		const { onEmojiGenerated } = renderComponent();
+		const generateButton = screen.getByTestId(createEmojiWithRovoGenerateTestId);
+		typePrompt('   ');
+		expect(generateButton).toBeDisabled();
+		expect(mockGenerateEmojiImage).not.toHaveBeenCalled();
+
+		typePrompt('  cat in space  ');
+		fireEvent.click(generateButton);
+
+		expect(mockGenerateEmojiImage).toHaveBeenCalledWith({ contentId, prompt: 'cat in space' });
+		await waitFor(() =>
+			expect(onEmojiGenerated).toHaveBeenCalledWith(
+				'data:image/png;base64,BASE64DATA',
+				'cat_in_space',
+			),
+		);
+	});
+
+	it('prevents a second request while generation is pending and re-enables the form on completion', async () => {
+		const user = userEvent.setup();
+		let finishGeneration!: (result: { imageData: string }) => void;
+		mockGenerateEmojiImage.mockReturnValueOnce(
+			new Promise((resolve) => {
+				finishGeneration = resolve;
+			}),
+		);
+		const { onEmojiGenerated } = renderComponent();
+
+		const prompt = typePrompt('happy dog');
+		const generate = screen.getByTestId(createEmojiWithRovoGenerateTestId);
+		await user.click(generate);
+
+		expect(prompt).toBeDisabled();
+		expect(generate).toBeDisabled();
+		await user.click(generate);
+		expect(mockGenerateEmojiImage).toHaveBeenCalledTimes(1);
+		expect(onEmojiGenerated).not.toHaveBeenCalled();
+
+		await act(async () => {
+			finishGeneration({ imageData: 'BASE64DATA' });
+		});
+
+		expect(prompt).toBeEnabled();
+		expect(generate).toBeEnabled();
+		expect(onEmojiGenerated).toHaveBeenCalledTimes(1);
+	});
+
 	it('wires the generated image and slugified name into onEmojiGenerated', async () => {
 		mockGenerateEmojiImage.mockResolvedValue({ imageData: 'BASE64DATA' });
 		const { onEmojiGenerated } = renderComponent();
@@ -112,6 +162,24 @@ describe('CreateEmojiWithRovo', () => {
 
 		await waitFor(() =>
 			expect(fireAnalytics.mock.calls.map(([event]) => event.action)).toContain('failed'),
+		);
+		expect(onEmojiGenerated).not.toHaveBeenCalled();
+	});
+
+	it('records a generic generation failure when the rejection has no Error message', async () => {
+		mockGenerateEmojiImage.mockRejectedValueOnce('unavailable');
+		const { fireAnalytics, onEmojiGenerated } = renderComponent();
+
+		typePrompt('happy dog');
+		fireEvent.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
+
+		await waitFor(() =>
+			expect(fireAnalytics).toHaveBeenCalledWith(
+				expect.objectContaining({
+					action: 'failed',
+					attributes: expect.objectContaining({ errorType: 'generation_failed' }),
+				}),
+			),
 		);
 		expect(onEmojiGenerated).not.toHaveBeenCalled();
 	});

@@ -1,5 +1,13 @@
 # @atlassian/a2ui-catalog
 
+## 2.4.0
+
+### Minor Changes
+
+- [`c8de284b081ae`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c8de284b081ae) -
+  Add BarChart, LineChart, and PieChart to the Agentic Forge catalog. They use the Forge UI Kit
+  chart props and show the title, subtitle, and caption on the surrounding card.
+
 ## 2.3.1
 
 ### Patch Changes

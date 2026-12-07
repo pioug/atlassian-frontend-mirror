@@ -1,5 +1,28 @@
 # @atlaskit/editor-common
 
+## 141.2.1
+
+### Patch Changes
+
+- [`8d49f3b9448ef`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8d49f3b9448ef) -
+  Behind native_embeds_ssr_whiteboard_iframe: start the server iframe for whiteboard embeds without
+  a macro ID (made from a link) in live docs, keyed by the node's localId
+- Updated dependencies
+
+## 141.2.0
+
+### Minor Changes
+
+- [`dd3bb250c0a59`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dd3bb250c0a59) -
+  Add embedded smart link layout change and native embed full screen preview analytics behind an
+  experiment
+
+## 141.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 141.1.0
 
 ### Minor Changes

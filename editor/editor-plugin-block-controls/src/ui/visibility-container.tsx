@@ -10,11 +10,6 @@ import { css, jsx } from '@emotion/react';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { akEditorFullPageNarrowBreakout } from '@atlaskit/editor-shared-styles/constants';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 
@@ -37,7 +32,6 @@ type VisibilityWrapperProps = Pick<
 	'children' | 'shouldUseDisplayContents'
 > & {
 	shouldHide: boolean;
-	useCssStyles: boolean;
 };
 
 type BlockControlsVisibilityOptions = Omit<
@@ -45,25 +39,7 @@ type BlockControlsVisibilityOptions = Omit<
 	'children' | 'shouldUseDisplayContents'
 >;
 
-const baseStyles = xcss({
-	transition: 'opacity 0.1s ease-in-out, visibility 0.1s ease-in-out',
-});
-
-const visibleStyles = xcss({
-	opacity: 1,
-	visibility: 'visible',
-});
-
-const hiddenStyles = xcss({
-	opacity: 0,
-	visibility: 'hidden',
-});
-
-const displayContentsStyles = xcss({
-	display: 'contents',
-});
-
-const baseStylesCSS = css({
+const baseStyles = css({
 	transition: 'opacity 0.1s ease-in-out, visibility 0.1s ease-in-out',
 
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
@@ -73,17 +49,17 @@ const baseStylesCSS = css({
 	},
 });
 
-const visibleStylesCSS = css({
+const visibleStyles = css({
 	opacity: 1,
 	visibility: 'visible',
 });
 
-const hiddenStylesCSS = css({
+const hiddenStyles = css({
 	opacity: 0,
 	visibility: 'hidden',
 });
 
-const displayContentsStylesCSS = css({
+const displayContentsStyles = css({
 	display: 'contents',
 });
 
@@ -98,7 +74,6 @@ export const useBlockControlsVisibility = ({
 	isPersistent,
 }: BlockControlsVisibilityOptions): {
 	shouldHide: boolean;
-	useCssStyles: boolean;
 } => {
 	const {
 		isTypeAheadOpen,
@@ -184,46 +159,25 @@ export const useBlockControlsVisibility = ({
 	}, [shouldHideImmediate, isRightControlViewMode]);
 
 	const shouldHide = isRightControlViewMode ? delayedShouldHide : shouldHideImmediate;
-	const useCssStyles = editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-		exposure: true,
-	});
 
-	return { shouldHide, useCssStyles };
+	return { shouldHide };
 };
 
 export const VisibilityWrapper = ({
 	children,
 	shouldHide,
 	shouldUseDisplayContents,
-	useCssStyles,
-}: VisibilityWrapperProps): jsx.JSX.Element => {
-	if (useCssStyles) {
-		return (
-			<div
-				css={[
-					baseStylesCSS,
-					shouldHide ? hiddenStylesCSS : visibleStylesCSS,
-					shouldUseDisplayContents && displayContentsStylesCSS,
-				]}
-			>
-				{children}
-			</div>
-		);
-	}
-
-	return (
-		<Box
-			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-			xcss={[
-				baseStyles,
-				shouldHide ? hiddenStyles : visibleStyles,
-				shouldUseDisplayContents && displayContentsStyles,
-			]}
-		>
-			{children}
-		</Box>
-	);
-};
+}: VisibilityWrapperProps): jsx.JSX.Element => (
+	<div
+		css={[
+			baseStyles,
+			shouldHide ? hiddenStyles : visibleStyles,
+			shouldUseDisplayContents && displayContentsStyles,
+		]}
+	>
+		{children}
+	</div>
+);
 
 export const VisibilityContainer = ({
 	api,
@@ -233,7 +187,7 @@ export const VisibilityContainer = ({
 	isPersistent,
 	shouldUseDisplayContents,
 }: VisibilityContainerProps): jsx.JSX.Element => {
-	const { shouldHide, useCssStyles } = useBlockControlsVisibility({
+	const { shouldHide } = useBlockControlsVisibility({
 		api,
 		controlSide,
 		forceVisibleOnMouseOut,
@@ -241,11 +195,7 @@ export const VisibilityContainer = ({
 	});
 
 	return (
-		<VisibilityWrapper
-			shouldHide={shouldHide}
-			shouldUseDisplayContents={shouldUseDisplayContents}
-			useCssStyles={useCssStyles}
-		>
+		<VisibilityWrapper shouldHide={shouldHide} shouldUseDisplayContents={shouldUseDisplayContents}>
 			{children}
 		</VisibilityWrapper>
 	);

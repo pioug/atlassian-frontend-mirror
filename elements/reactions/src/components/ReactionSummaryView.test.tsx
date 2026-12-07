@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
-import type { EmojiProvider } from '@atlaskit/emoji/types';
+import type { EmojiProvider, OnEmojiEvent } from '@atlaskit/emoji/types';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
@@ -18,7 +18,20 @@ import { RENDER_SUMMARY_VIEW_POPUP_TESTID, ReactionSummaryView } from './Reactio
 jest.mock('@atlaskit/emoji/emoji-picker', () => ({
 	...jest.requireActual('@atlaskit/emoji/emoji-picker'),
 	__esModule: true,
-	default: () => <div>EmojiPicker</div>,
+	default: ({ onSelection }: { onSelection: OnEmojiEvent }) => (
+		<div>
+			EmojiPicker
+			<button type="button" onClick={() => onSelection({ shortName: ':unknown:' }, undefined)}>
+				Select unresolved emoji
+			</button>
+			<button
+				type="button"
+				onClick={() => onSelection({ id: '2764', shortName: ':heart:' }, undefined)}
+			>
+				Select heart emoji
+			</button>
+		</div>
+	),
 }));
 
 jest.mock('../hooks/useDelayedState', () => ({
@@ -389,5 +402,22 @@ describe.each([
 				expect(screen.queryByTestId(RENDER_SUMMARY_VIEW_POPUP_TESTID)).not.toBeInTheDocument(),
 			);
 		});
+	});
+
+	it('ignores a picker selection without an ID and reports valid selections with their source', async () => {
+		const onSelection = jest.fn();
+		renderComponent({ allowSelectFromSummaryView: true, onSelection });
+
+		await userEvent.click(screen.getByTestId(RENDER_SUMMARY_BUTTON_TESTID));
+		await userEvent.click(screen.getByRole('button', { name: 'Add a reaction Add new' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Select unresolved emoji' }));
+
+		expect(onSelection).not.toHaveBeenCalled();
+		expect(screen.getByText('EmojiPicker')).toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole('button', { name: 'Select heart emoji' }));
+
+		expect(onSelection).toHaveBeenCalledWith('2764', 'emojiPicker');
+		expect(screen.queryByText('EmojiPicker')).not.toBeInTheDocument();
 	});
 });

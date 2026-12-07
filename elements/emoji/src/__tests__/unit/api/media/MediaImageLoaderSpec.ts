@@ -314,4 +314,402 @@ describe('MediaImageLoader', () => {
 			});
 		});
 	});
+
+	describe('#getQueueSize and #getActiveDownloads', () => {
+		it('are zero before anything has been loaded', () => {
+			const mediaImageLoader = createMediaImageLoader();
+
+			expect(mediaImageLoader.getQueueSize()).toEqual(0);
+			expect(mediaImageLoader.getActiveDownloads()).toEqual(0);
+		});
+
+		it('are zero again once a download has failed', async () => {
+			const mediaImageLoader = createMediaImageLoader();
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: 500,
+				name: 'media-emoji',
+			});
+
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toBeDefined();
+
+			expect(mediaImageLoader.getQueueSize()).toEqual(0);
+			expect(mediaImageLoader.getActiveDownloads()).toEqual(0);
+		});
+	});
+
+	describe('concurrent download limit', () => {
+		it('defaults to 16 concurrent downloads when no options are supplied', async () => {
+			const mediaImageLoader = new MediaImageLoader(createTokenManager());
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: () => new Promise(() => {}),
+				name: 'media-emoji',
+			});
+
+			for (let i = 0; i < 17; i++) {
+				mediaImageLoader.loadMediaImage(`${mediaEmojiImagePath}${i}`);
+			}
+
+			await waitFor(() => {
+				expect(fetchMock.calls('media-emoji')).toHaveLength(16);
+			});
+			expect(mediaImageLoader.getActiveDownloads()).toEqual(16);
+			expect(mediaImageLoader.getQueueSize()).toEqual(1);
+		});
+
+		it('starts a queued download once an active download fails', async () => {
+			const mediaImageLoader = createMediaImageLoader();
+			const blob = new Blob();
+			const resolvers: Array<(response: unknown) => void> = [];
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: () =>
+					new Promise((resolve) => {
+						resolvers.push(resolve);
+					}),
+				name: 'media-emoji',
+			});
+			const p0 = mediaImageLoader.loadMediaImage(`${mediaEmojiImagePath}0`);
+			const p1 = mediaImageLoader.loadMediaImage(`${mediaEmojiImagePath}1`);
+			const p2 = mediaImageLoader.loadMediaImage(`${mediaEmojiImagePath}2`);
+			await waitFor(() => {
+				expect(fetchMock.calls('media-emoji')).toHaveLength(2);
+			});
+			expect(mediaImageLoader.getQueueSize()).toEqual(1);
+
+			resolvers[0](500);
+
+			await expect(p0).rejects.toBeDefined();
+			await waitFor(() => {
+				expect(fetchMock.calls('media-emoji')).toHaveLength(3);
+			});
+			expect(mediaImageLoader.getQueueSize()).toEqual(0);
+			expect(mediaImageLoader.getActiveDownloads()).toEqual(2);
+
+			resolvers[1](blobResponse(blob));
+			resolvers[2](blobResponse(blob));
+			const dataURLs = await Promise.all([p1, p2]);
+			dataURLs.forEach((dataURL) => expect(isDataURL(dataURL)).toEqual(true));
+			expect(mediaImageLoader.getActiveDownloads()).toEqual(0);
+		});
+
+		it('starts a queued download once the token for an active download fails to load', async () => {
+			const getToken = jest
+				.fn()
+				.mockRejectedValueOnce('get token failure')
+				.mockResolvedValue(defaultMediaApiToken());
+			const mediaImageLoader = new MediaImageLoader({ getToken } as unknown as TokenManager, {
+				concurrentDownloadLimit: 1,
+			});
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: blobResponse(new Blob()),
+				name: 'media-emoji',
+			});
+
+			const p0 = mediaImageLoader.loadMediaImage(`${mediaEmojiImagePath}0`);
+			const p1 = mediaImageLoader.loadMediaImage(`${mediaEmojiImagePath}1`);
+			expect(mediaImageLoader.getActiveDownloads()).toEqual(1);
+			expect(mediaImageLoader.getQueueSize()).toEqual(1);
+
+			await expect(p0).rejects.toEqual('get token failure');
+			const dataURL = await p1;
+
+			expect(isDataURL(dataURL)).toEqual(true);
+			expect(fetchMock.calls('media-emoji')).toHaveLength(1);
+			expect(fetchMock.calls('media-emoji')[0][0]).toEqual(`${mediaEmojiImagePath}1`);
+			expect(mediaImageLoader.getActiveDownloads()).toEqual(0);
+			expect(mediaImageLoader.getQueueSize()).toEqual(0);
+		});
+	});
+
+	describe('pending requests', () => {
+		it('returns the same promise for concurrent loads of the same url', () => {
+			const mediaImageLoader = createMediaImageLoader();
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: blobResponse(new Blob()),
+				name: 'media-emoji',
+			});
+
+			const first = mediaImageLoader.loadMediaImage(mediaEmojiImagePath);
+			const second = mediaImageLoader.loadMediaImage(mediaEmojiImagePath);
+
+			expect(second).toBe(first);
+			return first;
+		});
+
+		it('requests the image again once a previous load of the same url has completed', async () => {
+			const mediaImageLoader = createMediaImageLoader();
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: blobResponse(new Blob()),
+				name: 'media-emoji',
+			});
+
+			await mediaImageLoader.loadMediaImage(mediaEmojiImagePath);
+			await mediaImageLoader.loadMediaImage(mediaEmojiImagePath);
+
+			expect(fetchMock.calls('media-emoji')).toHaveLength(2);
+		});
+
+		it('requests the image again once a previous load of the same url has failed', async () => {
+			const mediaImageLoader = createMediaImageLoader();
+			fetchMock
+				.mock({
+					matcher: `begin:${mediaEmojiImagePath}`,
+					response: 500,
+					name: 'media-emoji-500',
+					repeat: 1,
+				})
+				.mock({
+					matcher: `begin:${mediaEmojiImagePath}`,
+					response: blobResponse(new Blob()),
+					name: 'media-emoji',
+				});
+
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toBeDefined();
+			const dataURL = await mediaImageLoader.loadMediaImage(mediaEmojiImagePath);
+
+			expect(isDataURL(dataURL)).toEqual(true);
+			expect(fetchMock.calls('media-emoji-500')).toHaveLength(1);
+			expect(fetchMock.calls('media-emoji')).toHaveLength(1);
+		});
+
+		it('loads different urls independently', async () => {
+			const mediaImageLoader = createMediaImageLoader();
+			const otherImage = `${mediaBaseUrl}/other.png`;
+			fetchMock
+				.mock({
+					matcher: mediaEmojiImagePath,
+					response: blobResponse(new Blob()),
+					name: 'media-emoji',
+				})
+				.mock({ matcher: otherImage, response: 500, name: 'media-emoji-other' });
+
+			const results = await Promise.all([
+				mediaImageLoader.loadMediaImage(mediaEmojiImagePath),
+				mediaImageLoader.loadMediaImage(otherImage).catch((error) => error),
+			]);
+
+			expect(isDataURL(results[0])).toEqual(true);
+			expect(results[1]).toBeInstanceOf(Error);
+			expect(fetchMock.calls('media-emoji')).toHaveLength(1);
+			expect(fetchMock.calls('media-emoji-other')).toHaveLength(1);
+		});
+	});
+
+	describe('image content', () => {
+		it('resolves with a data URL containing the base64 encoded image', async () => {
+			const mediaImageLoader = createMediaImageLoader();
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: new Response('cheese', {
+					status: 200,
+					headers: { 'Content-Type': 'image/png' },
+				}),
+				name: 'media-emoji',
+			});
+
+			const dataURL = await mediaImageLoader.loadMediaImage(mediaEmojiImagePath);
+
+			// the mime type reported depends on the fetch implementation, so only check the payload
+			expect(isDataURL(dataURL)).toEqual(true);
+			expect(dataURL.split(';base64,')[1]).toEqual('Y2hlZXNl');
+		});
+
+		it('rejects with the reader error when the image cannot be read', async () => {
+			const readError = new Error('cannot read blob');
+			class FailingFileReader {
+				error = readError;
+				result = null;
+				private listeners: Map<string, () => void> = new Map();
+				addEventListener(type: string, callback: () => void) {
+					this.listeners.set(type, callback);
+				}
+				readAsDataURL() {
+					this.listeners.get('error')!();
+				}
+			}
+			const fileReaderSpy = jest
+				.spyOn(window, 'FileReader')
+				.mockImplementation(() => new FailingFileReader() as unknown as FileReader);
+			const mediaImageLoader = createMediaImageLoader();
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: blobResponse(new Blob()),
+				name: 'media-emoji',
+			});
+
+			try {
+				await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toBe(readError);
+				expect(mediaImageLoader.getActiveDownloads()).toEqual(0);
+			} finally {
+				fileReaderSpy.mockRestore();
+			}
+		});
+	});
+
+	describe('error responses', () => {
+		it('rejects without retrying when the server responds with an error other than 403 or 404', async () => {
+			const mediaImageLoader = createMediaImageLoader();
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: new Response('boom', { status: 500, statusText: 'Internal Server Error' }),
+				name: 'media-emoji',
+			});
+
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toThrow(
+				'Unable to load media image. Status=500 Internal Server Error',
+			);
+			expect(fetchMock.calls('media-emoji')).toHaveLength(1);
+		});
+
+		it('rejects with the fetch error when the request itself fails', async () => {
+			const mediaImageLoader = createMediaImageLoader();
+			const networkError = new TypeError('Failed to fetch');
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: { throws: networkError },
+				name: 'media-emoji',
+			});
+
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toBe(networkError);
+			expect(fetchMock.calls('media-emoji')).toHaveLength(1);
+			expect(mediaImageLoader.getActiveDownloads()).toEqual(0);
+		});
+
+		it('rejects with the status of the second response when a 403 is returned twice', async () => {
+			const mediaImageLoader = createMediaImageLoader();
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: () => new Response('forbidden', { status: 403, statusText: 'Forbidden' }),
+				name: 'media-emoji',
+			});
+
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toThrow(
+				'Unable to load media image. Status=403 Forbidden',
+			);
+			expect(fetchMock.calls('media-emoji')).toHaveLength(2);
+		});
+	});
+
+	describe('token handling', () => {
+		const refreshedToken = {
+			...defaultMediaApiToken(),
+			jwt: 'refreshed-jwt',
+			clientId: 'refreshed-client',
+		};
+
+		it('requests a read token without forcing a refresh for the first attempt', async () => {
+			const getToken = jest.fn().mockResolvedValue(defaultMediaApiToken());
+			const mediaImageLoader = createMediaImageLoader({ getToken } as unknown as TokenManager);
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: blobResponse(new Blob()),
+				name: 'media-emoji',
+			});
+
+			await mediaImageLoader.loadMediaImage(mediaEmojiImagePath);
+
+			expect(getToken).toHaveBeenCalledTimes(1);
+			expect(getToken).toHaveBeenCalledWith('read', false);
+		});
+
+		it('forces a token refresh after a 403 and retries with the refreshed token', async () => {
+			const getToken = jest
+				.fn()
+				.mockResolvedValueOnce(defaultMediaApiToken())
+				.mockResolvedValueOnce(refreshedToken);
+			const mediaImageLoader = createMediaImageLoader({ getToken } as unknown as TokenManager);
+			fetchMock
+				.mock({
+					matcher: `begin:${mediaEmojiImagePath}`,
+					response: 403,
+					name: 'media-emoji-403',
+					repeat: 1,
+				})
+				.mock({
+					matcher: `begin:${mediaEmojiImagePath}`,
+					response: blobResponse(new Blob()),
+					name: 'media-emoji',
+				});
+
+			const dataURL = await mediaImageLoader.loadMediaImage(mediaEmojiImagePath);
+
+			expect(isDataURL(dataURL)).toEqual(true);
+			expect(getToken.mock.calls).toEqual([
+				['read', false],
+				['read', true],
+			]);
+			const originalToken = defaultMediaApiToken();
+			const firstHeaders = fetchMock.calls('media-emoji-403')[0][1].headers;
+			expect(firstHeaders['Authorization']).toEqual(`Bearer ${originalToken.jwt}`);
+			expect(firstHeaders['X-Client-Id']).toEqual(originalToken.clientId);
+			const retryHeaders = fetchMock.calls('media-emoji')[0][1].headers;
+			expect(retryHeaders['Authorization']).toEqual('Bearer refreshed-jwt');
+			expect(retryHeaders['X-Client-Id']).toEqual('refreshed-client');
+		});
+
+		it('only refreshes the token once when a 403 is returned twice', async () => {
+			const getToken = jest
+				.fn()
+				.mockResolvedValueOnce(defaultMediaApiToken())
+				.mockResolvedValueOnce(refreshedToken);
+			const mediaImageLoader = createMediaImageLoader({ getToken } as unknown as TokenManager);
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: 403,
+				name: 'media-emoji',
+			});
+
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toBeDefined();
+
+			expect(getToken).toHaveBeenCalledTimes(2);
+			expect(fetchMock.calls('media-emoji')).toHaveLength(2);
+		});
+
+		it('rejects when the token refresh after a 403 fails', async () => {
+			const getToken = jest
+				.fn()
+				.mockResolvedValueOnce(defaultMediaApiToken())
+				.mockRejectedValueOnce('token refresh failure');
+			const mediaImageLoader = createMediaImageLoader({ getToken } as unknown as TokenManager);
+			fetchMock.mock({
+				matcher: `begin:${mediaEmojiImagePath}`,
+				response: 403,
+				name: 'media-emoji',
+			});
+
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toEqual(
+				'token refresh failure',
+			);
+			expect(fetchMock.calls('media-emoji')).toHaveLength(1);
+			expect(mediaImageLoader.getActiveDownloads()).toEqual(0);
+		});
+
+		it('does not refresh the token when retrying after a 404', async () => {
+			const getToken = jest.fn().mockResolvedValue(defaultMediaApiToken());
+			const mediaImageLoader = createMediaImageLoader({ getToken } as unknown as TokenManager);
+			fetchMock
+				.mock({
+					matcher: `begin:${mediaEmojiImagePath}`,
+					response: 404,
+					name: 'media-emoji-404',
+					repeat: 1,
+				})
+				.mock({
+					matcher: `begin:${mediaEmojiImagePath}`,
+					response: blobResponse(new Blob()),
+					name: 'media-emoji',
+				});
+
+			await mediaImageLoader.loadMediaImage(mediaEmojiImagePath);
+
+			expect(getToken).toHaveBeenCalledTimes(1);
+			const retryHeaders = fetchMock.calls('media-emoji')[0][1].headers;
+			expect(retryHeaders['Authorization']).toEqual(`Bearer ${defaultMediaApiToken().jwt}`);
+		});
+	});
 });

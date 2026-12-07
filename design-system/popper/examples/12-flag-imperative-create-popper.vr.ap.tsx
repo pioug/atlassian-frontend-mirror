@@ -12,7 +12,7 @@ import { token } from '@atlaskit/tokens';
 /**
  * FF-on examples for the imperative `createPopper` escape hatch.
  *
- * Both fixtures put the popper element inside a narrow
+ * The first two fixtures put the popper element inside a narrow
  * `position: relative; overflow: hidden` clipping ancestor, so the flag-off
  * Popper.js engine renders it clipped while the flag-on top-layer adapter
  * paints it in the browser top layer.
@@ -23,6 +23,8 @@ import { token } from '@atlaskit/tokens';
  * - `ImperativeCallerOwnedPopover` mirrors editor's `VanillaTooltip`: the
  *   caller owns `popover="hint"` and visibility, and the adapter only
  *   positions. The tooltip is a DOM child of its own trigger, as it is there.
+ * - `ImperativeTooltipMaxWidth` is a `VanillaTooltip` with long text: its own
+ *   stylesheet gives it `max-width: 240px` and no width, so the text wraps.
  */
 const styles = cssMap({
 	clipper: {
@@ -63,6 +65,30 @@ const styles = cssMap({
 		display: 'flex',
 		gap: token('space.100'),
 		marginBlockStart: token('space.200'),
+	},
+	tooltipPage: {
+		// Room above the trigger, so the tooltip keeps its `top` placement. The
+		// trigger is far enough from the start edge that a 240px tooltip centred
+		// on it needs no slide in a wide viewport, so both engines place it the
+		// same way. In a narrow viewport it is off-centre, so the tooltip must
+		// slide to stay on screen.
+		paddingBlockStart: '200px',
+		paddingInlineStart: '128px',
+	},
+	tooltip: {
+		// The box rules of `VanillaTooltip`'s default class: a cap of its own and
+		// no width, so the text wraps at 240px.
+		boxSizing: 'border-box',
+		maxWidth: '240px',
+		whiteSpace: 'normal',
+		overflowWrap: 'break-word',
+		borderStyle: 'none',
+		backgroundColor: token('color.background.neutral.bold'),
+		color: token('color.text.inverse'),
+		paddingBlock: token('space.050'),
+		paddingInline: token('space.075'),
+		borderRadius: token('radius.small'),
+		font: token('font.body.small'),
 	},
 });
 
@@ -181,6 +207,59 @@ export function ImperativeCallerOwnedPopover(): React.JSX.Element {
 					css={styles.surface}
 				>
 					caller-owned popover
+				</span>
+			</button>
+		</div>
+	);
+}
+
+export function ImperativeTooltipMaxWidth(): React.JSX.Element {
+	const anchorRef = useRef<HTMLButtonElement | null>(null);
+	const tooltipRef = useRef<HTMLSpanElement | null>(null);
+
+	useLayoutEffect(() => {
+		const anchor = anchorRef.current;
+		const tooltip = tooltipRef.current;
+		if (!anchor || !tooltip) {
+			return;
+		}
+
+		// As in `VanillaTooltip`: the caller shows its own hint popover, and the
+		// adapter only positions it.
+		tooltip.showPopover();
+		const instance = createPopper(anchor, tooltip, {
+			placement: 'top',
+			modifiers: [{ name: 'offset', options: { offset: [0, 8] } }],
+		});
+
+		return function cleanup() {
+			instance.destroy();
+			tooltip.hidePopover();
+		};
+	}, []);
+
+	return (
+		<div css={styles.tooltipPage}>
+			<button
+				type="button"
+				ref={anchorRef}
+				data-testid="trigger"
+				aria-describedby="imperative-tooltip-max-width"
+				css={styles.trigger}
+			>
+				trigger
+				<span
+					ref={tooltipRef}
+					id="imperative-tooltip-max-width"
+					role="tooltip"
+					data-testid="tooltip"
+					// @ts-expect-error -- popover attribute not yet in React types
+					// eslint-disable-next-line react/no-unknown-property, @atlaskit/design-system/no-native-popover-or-dialog -- popover attribute not yet in React types; testing example for a caller-owned hint popover, as in VanillaTooltip
+					popover="hint"
+					css={styles.tooltip}
+				>
+					This tooltip has long text. It wraps at its own maximum width of 240px, as it does with
+					Popper.js.
 				</span>
 			</button>
 		</div>

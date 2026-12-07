@@ -439,7 +439,7 @@ describe('EmbedCard view component', () => {
 
 			const description = getByTestId(descriptionTestId);
 			expect(description).toHaveTextContent(
-				'Turn your URLs into rich, interactive previews.Learn more about connecting your account to Atlassian products.',
+				'Turn your URLs into rich, interactive previews.Learn more about connecting your account to Atlassian apps.',
 			);
 
 			const action = getByTestId(buttonTestId);

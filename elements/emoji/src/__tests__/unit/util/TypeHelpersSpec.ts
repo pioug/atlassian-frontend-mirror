@@ -1,7 +1,26 @@
 import type { EmojiDescriptionWithVariations, MediaApiRepresentation } from '../../../types';
 import { buildEmojiDescriptionWithAltRepresentation } from '../../../util/build-emoji-description-with-alt-representation';
+import { containsEmojiId } from '../../../util/contains-emoji-id';
+import { convertImageToMediaRepresentation } from '../../../util/convert-image-to-media-representation';
 import { convertMediaToImageEmoji } from '../../../util/convert-media-to-image-emoji';
 import { convertMediaToImageRepresentation } from '../../../util/convert-media-to-image-representation';
+import { getCategoryId } from '../../../util/get-category-id';
+import { hasDataURLImage } from '../../../util/has-data-url-image';
+import { isEmojiDescription } from '../../../util/is-emoji-description';
+import { isEmojiDescriptionWithVariations } from '../../../util/is-emoji-description-with-variations';
+import { isEmojiIdEqual } from '../../../util/is-emoji-id-equal';
+import { isEmojiVariationDescription } from '../../../util/is-emoji-variation-description';
+import { isImageRepresentation } from '../../../util/is-image-representation';
+import { isLoadedMediaEmoji } from '../../../util/is-loaded-media-emoji';
+import { isMediaEmoji } from '../../../util/is-media-emoji';
+import { isMediaRepresentation } from '../../../util/is-media-representation';
+import { isMessagesKey } from '../../../util/is-messages-key';
+import { isPromise } from '../../../util/is-promise';
+import { isSpriteRepresentation } from '../../../util/is-sprite-representation';
+import { isSpriteServiceRepresentation } from '../../../util/is-sprite-service-representation';
+import { toEmojiId } from '../../../util/to-emoji-id';
+import { toOptionalEmojiId } from '../../../util/to-optional-emoji-id';
+import * as typeHelpers from '../../../util/type-helpers';
 import { evilburnsEmoji, mediaEmoji } from '../_test-data';
 
 const newPath = 'http://new-path/';
@@ -108,5 +127,45 @@ describe('#buildEmojiDescriptionWithAltRepresentation', () => {
 			...emoji,
 			altRepresentation,
 		});
+	});
+});
+
+describe('type-helpers deprecated re-exports', () => {
+	const dedicatedModules: Record<string, unknown> = {
+		isSpriteServiceRepresentation,
+		isSpriteRepresentation,
+		isImageRepresentation,
+		isMediaRepresentation,
+		isPromise,
+		isEmojiDescription,
+		isMediaEmoji,
+		hasDataURLImage,
+		isLoadedMediaEmoji,
+		isEmojiDescriptionWithVariations,
+		isEmojiVariationDescription,
+		isMessagesKey,
+		toEmojiId,
+		toOptionalEmojiId,
+		isEmojiIdEqual,
+		containsEmojiId,
+		convertImageToMediaRepresentation,
+		convertMediaToImageRepresentation,
+		convertMediaToImageEmoji,
+		buildEmojiDescriptionWithAltRepresentation,
+		getCategoryId,
+	};
+
+	it.each(Object.keys(dedicatedModules))(
+		're-exports %s from its dedicated module',
+		(helperName) => {
+			expect(typeof dedicatedModules[helperName]).toBe('function');
+			expect((typeHelpers as Record<string, unknown>)[helperName]).toBe(
+				dedicatedModules[helperName],
+			);
+		},
+	);
+
+	it('does not expose anything beyond the documented helpers', () => {
+		expect(Object.keys(typeHelpers).sort()).toEqual(Object.keys(dedicatedModules).sort());
 	});
 });

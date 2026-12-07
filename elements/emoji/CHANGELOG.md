@@ -1,5 +1,28 @@
 # @atlaskit/emoji
 
+## 73.12.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.12.0
+
+### Minor Changes
+
+- [`0657cffaba89e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0657cffaba89e) -
+  Add opt-in `shouldFitContainer` and `onUploadCancelled` props to `EmojiUploader`.
+  `shouldFitContainer` lets the uploader fill its container and grow to the form's height, instead
+  of the emoji picker footer's fixed 350 × 120px box, so it can be hosted in a modal or on a page.
+  `onUploadCancelled` is called when the user cancels with the Cancel button or the Escape key.
+  Existing usage is unchanged.
+
+## 73.11.13
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 73.11.12
 
 ### Patch Changes

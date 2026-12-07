@@ -1,11 +1,5 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React, { Fragment, useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { css, jsx } from '@emotion/react';
 import type { IntlShape } from 'react-intl';
 import { useIntl } from 'react-intl';
 import { keyName as keyNameNormalized } from 'w3c-keyname';
@@ -17,9 +11,7 @@ import { SelectItemMode } from '@atlaskit/editor-common/type-ahead';
 import { typeAheadListMessages } from '@atlaskit/editor-common/type-ahead/messages';
 import type { TypeAheadItem } from '@atlaskit/editor-common/types/type-ahead';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { blockNodesVerticalMargin } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { token } from '@atlaskit/tokens';
 
 import {
 	CloseSelectionOptions,
@@ -27,26 +19,7 @@ import {
 	TYPE_AHEAD_POPUP_CONTENT_CLASS,
 } from '../pm-plugins/constants';
 import { getPluginState } from '../pm-plugins/utils';
-
-const querySpanStyles = css({
-	outline: 'none',
-
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
-	'& input': {
-		width: '5px',
-		border: 'none',
-		background: 'transparent',
-		padding: 0,
-		margin: 0,
-		// TODO: ED-17022 - Fixes firefox caret position
-		// Do not migrate font when em is used as unit
-		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
-		fontSize: '1em',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
-		height: blockNodesVerticalMargin,
-		caretColor: token('color.text.accent.blue'),
-	},
-});
+import { QuerySpanWrapper } from './styled/QuerySpanWrapper';
 
 const isNavigationKey = (event: KeyboardEvent): boolean => {
 	return ['Enter', 'Tab', 'ArrowDown', 'ArrowUp'].includes(event.key);
@@ -168,7 +141,7 @@ export const InputQuery: React.MemoExoticComponent<
 		listId,
 		optionCount,
 		shouldKeepOpenOnRegisteredMenu,
-	}: InputQueryProps) => jsx.JSX.Element
+	}: InputQueryProps) => React.JSX.Element
 > = React.memo(
 	({
 		activeDescendantId,
@@ -189,7 +162,7 @@ export const InputQuery: React.MemoExoticComponent<
 		listId,
 		optionCount,
 		shouldKeepOpenOnRegisteredMenu,
-	}: InputQueryProps): jsx.JSX.Element => {
+	}: InputQueryProps): React.JSX.Element => {
 		const resolvedOptionCount = menuInteraction?.optionCount ?? optionCount ?? items?.length ?? 0;
 		const resolvedActiveDescendantId = menuInteraction
 			? menuInteraction.activeDescendantId
@@ -604,12 +577,10 @@ export const InputQuery: React.MemoExoticComponent<
 		return (
 			<Fragment>
 				{triggerQueryPrefix}
-				<span
-					css={[querySpanStyles]}
+				<QuerySpanWrapper
 					contentEditable={true}
 					ref={ref}
 					onKeyUp={onKeyUp}
-					tabIndex={-1}
 					role="combobox"
 					aria-activedescendant={resolvedActiveDescendantId}
 					aria-controls={resolvedListId}
@@ -637,7 +608,7 @@ export const InputQuery: React.MemoExoticComponent<
 					) : (
 						query
 					)}
-				</span>
+				</QuerySpanWrapper>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
 				<span id={assistiveHintID} style={{ display: 'none' }}>
 					{intl.formatMessage(typeAheadListMessages.inputQueryAssistiveLabel)}

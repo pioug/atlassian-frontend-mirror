@@ -216,5 +216,5 @@ rule, type-only exports are excluded from automock splitting since types don't e
   and jest mocks
 - [no-jest-mock-barrel-files](../no-jest-mock-barrel-files/README.md) - Companion rule for relative
   barrel jest mocks (documented here)
-- [Barrel Files Guide](/docs/llm/agent-instructions/common/barrel-files.md)
+- [Platform barrel rules](../../../../../../../AGENTS.md#barrel-file-rules)
 - [Barrel File Removal Initiative](https://hello.atlassian.net/wiki/spaces/cacu/pages/5982553652)

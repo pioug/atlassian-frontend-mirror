@@ -10,7 +10,13 @@
 import type { ComponentApi } from '@a2ui/web_core/v0_9';
 import type { ZodTypeAny } from 'zod';
 
-import { MultipleChoiceSchema, ResultPanelSchema } from './schemas';
+import {
+	BarChartSchema,
+	LineChartSchema,
+	MultipleChoiceSchema,
+	PieChartSchema,
+	ResultPanelSchema,
+} from './schemas';
 import type { AgenticForgeV09ComponentName } from './types';
 
 /**
@@ -27,10 +33,19 @@ const apiOf = <S extends ZodTypeAny>(
 	schema,
 });
 
+export const BarChartApi: ComponentApi<typeof BarChartSchema> = apiOf('BarChart', BarChartSchema);
+
+export const LineChartApi: ComponentApi<typeof LineChartSchema> = apiOf(
+	'LineChart',
+	LineChartSchema,
+);
+
 export const MultipleChoiceApi: ComponentApi<typeof MultipleChoiceSchema> = apiOf(
 	'MultipleChoice',
 	MultipleChoiceSchema,
 );
+
+export const PieChartApi: ComponentApi<typeof PieChartSchema> = apiOf('PieChart', PieChartSchema);
 
 export const ResultPanelApi: ComponentApi<typeof ResultPanelSchema> = apiOf(
 	'ResultPanel',

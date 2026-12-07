@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
 
 import { isGoogleCloudPlatform } from '@atlaskit/atlassian-context/cloud-provider';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
+import * as fgModule from '@atlaskit/platform-feature-flags/fg';
 import { passGate, failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { SOCKET_IO_OPTIONS, SOCKET_IO_OPTIONS_WITH_HIGH_JITTER } from '../../config';
@@ -87,12 +87,12 @@ describe('Socket io provider', () => {
 
 			it('not send the header for presence on GCP', () => {
 				jest.mocked(isGoogleCloudPlatform).mockReturnValue(true);
-				passGate('platform_editor_presence_ws_restore_after_upgrade');
+				const fgSpy = jest.spyOn(fgModule, 'fg');
 				const socket = createSocketIOSocket(gcpUrl, undefined, undefined, true);
 
 				expect(socket.io.opts.extraHeaders).not.toHaveProperty(header);
 				expect(socket.io.opts.transports).toEqual(['websocket', 'polling']);
-				expect(fg).not.toHaveBeenCalledWith('platform_editor_gcp_sticky_session');
+				expect(fgSpy).not.toHaveBeenCalledWith('platform_editor_gcp_sticky_session');
 			});
 		});
 
@@ -122,7 +122,6 @@ describe('Socket io provider', () => {
 						.mockReturnValue(provider === 'edge' ? 'Atl-Ctx-Cloud-Service-Provider=GCP' : '');
 					jest.mocked(isGoogleCloudPlatform).mockReturnValue(provider === 'bifrost');
 					failGate('platform_editor_gcp_sticky_session');
-					jest.mocked(fg).mockClear();
 					const socket = createSocketIOSocket(url, undefined, { product: 'confluence' });
 
 					expect(socket.io.opts.transports).toEqual(['websocket', 'polling']);
@@ -134,7 +133,6 @@ describe('Socket io provider', () => {
 					});
 					expect(socket.io.opts.reconnectionDelay).toBe(SOCKET_IO_OPTIONS.RECONNECTION_DELAY);
 					expect(socket.io.opts.randomizationFactor).toBe(SOCKET_IO_OPTIONS.RANDOMIZATION_FACTOR);
-					expect(fg).not.toHaveBeenCalledWith('platform_editor_presence_ws_restore_after_upgrade');
 				},
 			);
 
@@ -177,12 +175,8 @@ describe('Socket io provider', () => {
 		describe.each(['presence', 'gcp-collab'] as const)('%s polling fallback', (connectionCase) => {
 			const isPresenceOnly = connectionCase === 'presence';
 			const analyticsHelper = { sendActionEvent: jest.fn() };
-			const createWebSocketFirstSocket = (restoreAfterUpgrade = true) => {
-				if (isPresenceOnly) {
-					(restoreAfterUpgrade ? passGate : failGate)(
-						'platform_editor_presence_ws_restore_after_upgrade',
-					);
-				} else {
+			const createWebSocketFirstSocket = () => {
+				if (!isPresenceOnly) {
 					jest.mocked(isGoogleCloudPlatform).mockReturnValue(true);
 					failGate('platform_editor_gcp_sticky_session');
 				}
@@ -216,61 +210,6 @@ describe('Socket io provider', () => {
 			afterEach(() => {
 				jest.useRealTimers();
 			});
-
-			if (isPresenceOnly) {
-				describe('restore after upgrade FG off', () => {
-					const transportError = () =>
-						Object.assign(new Error('websocket error'), { type: 'TransportError' });
-
-					it('switch to polling first on a websocket transport error', () => {
-						const socket = createWebSocketFirstSocket(false);
-						socket.emitReserved('connect_error', transportError());
-
-						expect(socket.io.opts.transports).toEqual(['polling', 'websocket']);
-						expect(socket.disconnect).toHaveBeenCalled();
-						expect(socket.connect).toHaveBeenCalled();
-						expect(analyticsHelper.sendActionEvent).toHaveBeenCalledWith(
-							'pollingFallback',
-							'INFO',
-							{
-								url,
-								reason: 'websocket error',
-							},
-						);
-					});
-
-					it('keep websocket first when the server rejects the connection', () => {
-						const socket = createWebSocketFirstSocket(false);
-						socket.emitReserved(
-							'connect_error',
-							Object.assign(new Error('No permission'), { data: { status: 401 } }),
-						);
-						jest.advanceTimersByTime(WEBSOCKET_CONNECT_TIMEOUT_MS);
-						socket.emitReserved('connect_error', transportError());
-
-						expect(socket.io.opts.transports).toEqual(['websocket', 'polling']);
-						expect(analyticsHelper.sendActionEvent).not.toHaveBeenCalled();
-					});
-
-					it('stay polling first after the upgrade from polling succeeds', () => {
-						const socket = createWebSocketFirstSocket(false);
-						socket.emitReserved('connect_error', transportError());
-						openEngine(socket, 'polling');
-						socket.io.engine.emit('upgrade', { name: 'websocket' });
-
-						expect(socket.io.opts.transports).toEqual(['polling', 'websocket']);
-					});
-
-					it('fall back only once', () => {
-						const socket = createWebSocketFirstSocket(false);
-						socket.emitReserved('connect_error', transportError());
-						socket.emitReserved('connect_error', transportError());
-						jest.advanceTimersByTime(WEBSOCKET_CONNECT_TIMEOUT_MS);
-
-						expect(analyticsHelper.sendActionEvent).toHaveBeenCalledTimes(1);
-					});
-				});
-			}
 
 			it('switch to polling first when the connection does not open in time', () => {
 				const socket = createWebSocketFirstSocket();

@@ -3,6 +3,8 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+
 import { TeamOption } from '../../../components/TeamOption/main';
 import { type Team } from '../../../types';
 
@@ -101,6 +103,45 @@ describe('Team Option', () => {
 
 		expect(screen.getByText('Verified team')).toBeInTheDocument();
 		await expect(document.body).toBeAccessible();
+	});
+
+	describe('platform-user-picker-truncate-verified-team-name', () => {
+		it('should render the team name in a truncating element with the verified icon after it', async () => {
+			passGate('platform-user-picker-truncate-verified-team-name');
+			renderTeam({ verified: true });
+
+			expect(screen.getByTestId('user-picker-truncated-name')).toHaveTextContent('Team-1');
+			expect(screen.getByTestId('user-picker-truncated-name')).not.toHaveTextContent(
+				'Verified team',
+			);
+			expect(screen.getByText('Verified team')).toBeInTheDocument();
+			await expect(document.body).toBeAccessible();
+		});
+
+		it('should keep the verified icon in the byline when includeTeamsUpdates is true', async () => {
+			passGate('platform-user-picker-truncate-verified-team-name');
+			renderTeam(
+				{ verified: true, memberCount: 5, teamTypeName: 'Official' },
+				{
+					includeTeamsUpdates: true,
+				},
+			);
+
+			expect(screen.getByTestId('user-picker-truncated-name')).toHaveTextContent('Team-1');
+			expect(screen.getByTestId('user-picker-team-secondary-text')).toHaveTextContent(
+				'Verified team',
+			);
+			await expect(document.body).toBeAccessible();
+		});
+
+		it('should not render the truncating element when the gate is off', async () => {
+			failGate('platform-user-picker-truncate-verified-team-name');
+			renderTeam({ verified: true });
+
+			expect(screen.queryByTestId('user-picker-truncated-name')).not.toBeInTheDocument();
+			expect(screen.getByText('Verified team')).toBeInTheDocument();
+			await expect(document.body).toBeAccessible();
+		});
 	});
 
 	it('should render a custom byline', async () => {

@@ -10,6 +10,7 @@ import { jsx } from '@emotion/react';
 import { FormattedMessage } from 'react-intl';
 
 import { VerifiedTeamIcon } from '@atlaskit/people-teams-ui-public/verified-team-icon/main';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { token } from '@atlaskit/tokens';
 
@@ -20,6 +21,7 @@ import { HighlightText } from '../HighlightText';
 import { messages } from '../i18n';
 import { SizeableAvatar } from '../SizeableAvatar';
 import { textWrapper } from '../textWrapper';
+import { TruncatedName } from '../TruncatedName';
 
 export type TeamOptionProps = {
 	includeTeamsUpdates?: boolean;
@@ -42,12 +44,19 @@ export class TeamOption extends React.PureComponent<TeamOptionProps> {
 					this.props.isSelected ? token('color.text.selected') : token('color.text'),
 				)}
 			>
-				{
+				{fg('platform-user-picker-truncate-verified-team-name') ? (
+					<TruncatedName
+						tooltipContent={name}
+						elemAfter={verified && !includeTeamsUpdates ? this.renderVerifiedIcon() : undefined}
+					>
+						<HighlightText highlights={highlight && highlight.name}>{name}</HighlightText>
+					</TruncatedName>
+				) : (
 					<Inline alignBlock="center">
 						<HighlightText highlights={highlight && highlight.name}>{name}</HighlightText>
 						{verified && !includeTeamsUpdates && this.renderVerifiedIcon()}
 					</Inline>
-				}
+				)}
 			</span>,
 		];
 	};

@@ -1,5 +1,12 @@
 # @atlaskit/teams-app-config
 
+## 3.2.0
+
+### Minor Changes
+
+- [`005ab92b25594`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/005ab92b25594) -
+  Remove the unused origin helper that nothing imported.
+
 ## 3.1.1
 
 ### Patch Changes

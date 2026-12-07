@@ -135,6 +135,15 @@ describe('<EmojiPickerList />', () => {
 		);
 
 	describe('list', () => {
+		it('offers the upload action in a refreshed empty search and forwards it', async () => {
+			const onOpenUpload = jest.fn();
+			renderEmojiPickerList({ emojis: [], query: 'missing', uploadEnabled: true, onOpenUpload });
+
+			const upload = await screen.findByRole('button', { name: 'Add custom emoji' });
+			fireEvent.click(upload);
+			expect(onOpenUpload).toHaveBeenCalledTimes(1);
+		});
+
 		it('should contain search ', async () => {
 			renderEmojiPickerList();
 

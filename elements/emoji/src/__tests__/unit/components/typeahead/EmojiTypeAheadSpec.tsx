@@ -98,6 +98,37 @@ describe('EmojiTypeAhead', () => {
 
 	afterEach(jest.clearAllMocks);
 
+	it('waits for an anchor before displaying a positioned typeahead', async () => {
+		const emojiProvider = getEmojiResourcePromise();
+		const onOpen = jest.fn();
+		const { rerender } = await setupTypeAhead({
+			emojiProvider,
+			query: 'grin',
+			position: 'below',
+			onOpen,
+		});
+
+		await emojiProvider;
+		expect(screen.queryByText(grinEmoji.shortName)).toBeNull();
+		expect(emojiTypeAheadRef.current?.count()).toBe(0);
+
+		const anchor = document.createElement('div');
+		rerender(
+			<EmojiTypeAhead
+				ref={emojiTypeAheadRef}
+				emojiProvider={emojiProvider}
+				query="grin"
+				position="below"
+				target={anchor}
+				onOpen={onOpen}
+			/>,
+		);
+
+		expect(await screen.findByText(grinEmoji.shortName)).toBeVisible();
+		expect(onOpen).toHaveBeenCalledTimes(1);
+		expect(emojiTypeAheadRef.current?.count()).toBeGreaterThan(0);
+	});
+
 	it('should display max emoji by default', async () => {
 		const { container } = await setupTypeAhead();
 		const emojiItems = await findEmojiItems(container);

@@ -168,6 +168,18 @@ describe('<EmojiPicker />', () => {
 
 	const getUpdatedList = () => screen.getByTestId(virtualListScrollContainerTestId);
 
+	it('exposes the loading container while waiting for the provider', () => {
+		const onPickerRef = jest.fn();
+		const emojiProvider = new Promise<EmojiProvider>(() => {});
+		const { unmount } = renderEmojiPicker({ emojiProvider, onPickerRef });
+
+		const spinner = screen.getByTestId('spinner-wrapper');
+		expect(onPickerRef.mock.calls[0][0]).toContainElement(spinner);
+		expect(screen.queryByRole('dialog')).toBeNull();
+		unmount();
+		expect(onPickerRef).toHaveBeenLastCalledWith(null);
+	});
+
 	describe('analytics for component lifecycle', () => {
 		it('should fire analytics when component unmounts', async () => {
 			const component = await helper.setupPicker(undefined, undefined, onEvent);

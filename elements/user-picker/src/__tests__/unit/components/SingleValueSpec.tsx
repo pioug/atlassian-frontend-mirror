@@ -5,6 +5,7 @@ import noop from 'lodash/noop';
 import { IntlProvider } from 'react-intl';
 
 import getAppearanceForAppType from '@atlaskit/avatar/get-appearance';
+import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { type Props } from '../../../components/SingleValue';
 import { SingleValue } from '../../../components/SingleValue';
@@ -79,6 +80,101 @@ describe('SingleValue', () => {
 		await expect(document.body).toBeAccessible();
 	});
 
+	describe('platform-user-picker-truncate-verified-team-name', () => {
+		beforeEach(() => {
+			passGate('platform-user-picker-truncate-verified-team-name');
+		});
+
+		it('should render the truncating name element for a user without a verified icon', async () => {
+			render(<SingleValue {...defaultSingleValueProps} />);
+
+			expect(screen.getByTestId('user-picker-truncated-name')).toHaveTextContent('Jace Beleren');
+			expect(screen.queryByText('VerifiedTeamIcon')).not.toBeInTheDocument();
+			expect(screen.getByTestId('user-picker-truncated-name-elem-after')).toBeEmptyDOMElement();
+
+			await expect(document.body).toBeAccessible();
+		});
+
+		it('should render the truncating name element for an unverified team', async () => {
+			const team: Team = { name: 'team name', type: 'team', id: 'team-id', verified: false };
+			render(
+				<SingleValue
+					{...defaultSingleValueProps}
+					data={{ label: team.name, value: team.id, data: team }}
+				/>,
+			);
+
+			expect(screen.getByTestId('user-picker-truncated-name')).toHaveTextContent('team name');
+			expect(screen.queryByText('VerifiedTeamIcon')).not.toBeInTheDocument();
+			expect(screen.getByTestId('user-picker-truncated-name-elem-after')).toBeEmptyDOMElement();
+
+			await expect(document.body).toBeAccessible();
+		});
+
+		it('should keep the archived lozenge after the name for a disbanded unverified team', async () => {
+			const team: Team = {
+				name: 'team name',
+				type: 'team',
+				id: 'team-id',
+				verified: false,
+				state: 'DISBANDED',
+			};
+			render(
+				<IntlProvider locale="en">
+					<SingleValue
+						{...defaultSingleValueProps}
+						data={{ label: team.name, value: team.id, data: team }}
+					/>
+				</IntlProvider>,
+			);
+
+			expect(screen.getByTestId('user-picker-truncated-name')).toHaveTextContent('team name');
+			expect(screen.getByTestId('user-picker-truncated-name-elem-after')).toHaveTextContent(
+				'Archived',
+			);
+
+			await expect(document.body).toBeAccessible();
+		});
+
+		it('should render the truncating name element for a group with includeTeamsUpdates', async () => {
+			const group: Group = { name: 'group name', type: 'group', id: 'group-id' };
+			render(
+				<SingleValue
+					{...defaultSingleValueProps}
+					data={{
+						label: group.name,
+						value: group.id,
+						data: { ...group, includeTeamsUpdates: true },
+					}}
+				/>,
+			);
+
+			expect(screen.getByTestId('user-picker-truncated-name')).toHaveTextContent('group name');
+			expect(screen.getByText('VerifiedTeamIcon')).toBeInTheDocument();
+			expect(screen.getByTestId('user-picker-truncated-name-elem-after')).toBeInTheDocument();
+
+			await expect(document.body).toBeAccessible();
+		});
+
+		it('should render the truncating name element when shouldShowVerifiedIcon returns true', async () => {
+			const shouldShowVerifiedIcon = jest.fn(() => true);
+			render(
+				<SingleValue
+					{...defaultSingleValueProps}
+					shouldShowVerifiedIcon={shouldShowVerifiedIcon}
+				/>,
+			);
+
+			expect(shouldShowVerifiedIcon).toHaveBeenCalledTimes(1);
+
+			expect(screen.getByTestId('user-picker-truncated-name')).toHaveTextContent('Jace Beleren');
+			expect(screen.getByText('VerifiedTeamIcon')).toBeInTheDocument();
+			expect(screen.getByTestId('user-picker-truncated-name-elem-after')).toBeInTheDocument();
+
+			await expect(document.body).toBeAccessible();
+		});
+	});
+
 	it('should render SizeableAvatar when the appearance is compact', async () => {
 		render(
 			<SingleValue
@@ -142,6 +238,22 @@ describe('SingleValue', () => {
 				verified: true,
 			});
 
+			expect(await screen.findByText('VerifiedTeamIcon')).toBeInTheDocument();
+
+			await expect(document.body).toBeAccessible();
+		});
+
+		it('should render the team name in a truncating element with the verified icon after it when platform-user-picker-truncate-verified-team-name is on', async () => {
+			passGate('platform-user-picker-truncate-verified-team-name');
+			renderTeamValue({
+				...mockTeam,
+				verified: true,
+			});
+
+			expect(screen.getByTestId('user-picker-truncated-name')).toHaveTextContent('team name');
+			expect(screen.getByTestId('user-picker-truncated-name')).not.toHaveTextContent(
+				'VerifiedTeamIcon',
+			);
 			expect(await screen.findByText('VerifiedTeamIcon')).toBeInTheDocument();
 
 			await expect(document.body).toBeAccessible();

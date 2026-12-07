@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { type ComponentProps } from 'react';
 
-import { fireEvent, waitFor, screen, cleanup } from '@testing-library/react';
+import * as reactVirtual from '@tanstack/react-virtual';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 
 import {
 	VirtualList,
+	type ListRef,
 	virtualListScrollContainerTestId,
 } from '../../../../components/picker/VirtualList';
 import { renderWithIntl } from '../../_testing-library';
@@ -18,14 +20,19 @@ skipAutoA11yFile();
 
 describe('VirtualList', () => {
 	const onRowsRendered = jest.fn();
-	let getExperimentValueSpy: jest.SpiedFunction<typeof FeatureGates.getExperimentValue>;
 
-	const renderList = () => {
+	const renderList = (
+		ref?: React.Ref<ListRef>,
+		rowRenderer: ComponentProps<typeof VirtualList>['rowRenderer'] = ({ index }) => (
+			<div>{index}</div>
+		),
+	) => {
 		return renderWithIntl(
 			<VirtualList
+				ref={ref}
 				overscanRowCount={3}
 				rowHeight={() => 40}
-				rowRenderer={(virtualRow) => <div>{virtualRow.index}</div>}
+				rowRenderer={rowRenderer}
 				onRowsRendered={onRowsRendered}
 				rowCount={40}
 				scrollToAlignment={'start'}
@@ -57,20 +64,51 @@ describe('VirtualList', () => {
 	};
 
 	beforeEach(() => {
-		getExperimentValueSpy = jest
+		jest
 			.spyOn(FeatureGates, 'getExperimentValue')
 			.mockImplementation((_experimentName, _parameterName, defaultValue) => defaultValue);
 	});
 
 	afterEach(() => {
-		getExperimentValueSpy.mockRestore();
+		jest.restoreAllMocks();
 		jest.resetAllMocks();
 		cleanup();
+		jest.useRealTimers();
 	});
 
 	it('renders', async () => {
 		const { container } = renderList();
 		expect(container).toBeDefined();
+	});
+
+	it('only scrolls or moves focus when an imperative scroll has a row', () => {
+		jest.useFakeTimers();
+		const useVirtualizer = jest.spyOn(reactVirtual, 'useVirtualizer');
+		const ref = React.createRef<ListRef>();
+		renderList(ref, ({ index }) => (
+			<button type="button" data-focus-index={`${index}-0`}>
+				Emoji {index}
+			</button>
+		));
+		const scrollToIndex = jest.spyOn(useVirtualizer.mock.results[0].value, 'scrollToIndex');
+		const firstEmoji = screen.getByRole('button', { name: 'Emoji 0' });
+		const targetEmoji = screen.getByRole('button', { name: 'Emoji 1' });
+		firstEmoji.focus();
+
+		ref.current!.scrollToRow();
+		ref.current!.scrollToRowAndFocusLastEmoji();
+		act(() => jest.advanceTimersByTime(100));
+
+		expect(scrollToIndex).not.toHaveBeenCalled();
+		expect(firstEmoji).toHaveFocus();
+
+		ref.current!.scrollToRow(1);
+		expect(scrollToIndex).toHaveBeenCalledWith(1, { align: 'start' });
+
+		ref.current!.scrollToRowAndFocusLastEmoji(1);
+		act(() => jest.advanceTimersByTime(100));
+
+		expect(targetEmoji).toHaveFocus();
 	});
 
 	it('renders the correct list when scrolled', async () => {

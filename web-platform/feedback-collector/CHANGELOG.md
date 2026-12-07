@@ -1,5 +1,12 @@
 # @atlaskit/feedback-collector
 
+## 16.23.1
+
+### Patch Changes
+
+- [`13da9699a93d5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/13da9699a93d5) -
+  Use the wording shipped by the terminology refresh.
+
 ## 16.23.0
 
 ### Minor Changes

@@ -1,6 +1,19 @@
-import { escapeHtmlAttribute, unescapeHtmlAttribute, parseMarkdownFormatting } from '../../util';
+import {
+	escapeMarkdown,
+	escapeHtmlAttribute,
+	unescapeHtmlAttribute,
+	parseMarkdownFormatting,
+} from '../../util';
 
 describe('Utility Functions Tests', () => {
+	it('escapes ordered-list prefixes and table separators only in their Markdown contexts', () => {
+		const text = '12. a|b';
+		expect(escapeMarkdown(text)).toBe('12. a|b');
+		expect(escapeMarkdown(text, true)).toBe('12\\. a|b');
+		expect(escapeMarkdown(text, false, true)).toBe('12. a\\|b');
+		expect(escapeMarkdown(text, true, true)).toBe('12\\. a\\|b');
+	});
+
 	describe('escapeHtmlAttribute', () => {
 		it('should escape all dangerous HTML characters', () => {
 			const input = `Text with & < > " ' characters`;

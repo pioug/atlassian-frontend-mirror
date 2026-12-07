@@ -1,5 +1,28 @@
 # @atlaskit/editor-presets
 
+## 32.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 32.0.3
+
+### Patch Changes
+
+- [`dcd7df1f988b6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dcd7df1f988b6) -
+  Remove `platform_editor_mention_provider_via_plugin_config` and keep the CONTROL behavior. The
+  mentions plugin no longer accepts a `mentionProvider` configuration option or exposes
+  `actions.setProvider`. Supply mention providers through the editor's `mentionProvider` prop or
+  `ProviderFactory`.
+- Updated dependencies
+
+## 32.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 32.0.1
 
 ### Patch Changes

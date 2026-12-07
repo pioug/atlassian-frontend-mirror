@@ -20,4 +20,13 @@ describe('@atlaskit/reactions/components/ShowMore', () => {
 		fireEvent.click(btn);
 		expect(onClick).toHaveBeenCalledTimes(1);
 	});
+
+	it('shows the picker action as both an accessible name and a hover tooltip', async () => {
+		renderWithIntl(renderShowMore({ onClick: jest.fn() }));
+
+		const button = screen.getByRole('button', { name: 'More emojis' });
+		fireEvent.mouseEnter(button);
+
+		expect(await screen.findByRole('tooltip')).toHaveTextContent('More emojis');
+	});
 });

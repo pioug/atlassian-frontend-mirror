@@ -210,6 +210,252 @@ describe('MediaEmojiCache', () => {
 			return;
 		});
 	});
+
+	describe('#getCache - additional cases', () => {
+		const otherMediaPath = `${mediaEmojiImagePath}-other`;
+
+		it('shares a single initialisation between concurrent calls', async () => {
+			const supportedStub = sinon
+				.stub(BrowserCacheStrategy, 'supported')
+				.returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			const first = cache.callGetCache(mediaEmojiImagePath);
+			const second = cache.callGetCache(otherMediaPath);
+
+			expect(isPromise(first)).toEqual(true);
+			expect(second).toBe(first);
+			const strategies = await Promise.all([first, second]);
+			expect(strategies[0]).toBe(strategies[1]);
+			expect(supportedStub.callCount).toEqual(1);
+			expect(supportedStub.firstCall.args[0]).toEqual(mediaEmojiImagePath);
+		});
+
+		it('checks support using the internal MediaImageLoader', async () => {
+			const supportedStub = sinon
+				.stub(BrowserCacheStrategy, 'supported')
+				.returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			await cache.callGetCache(mediaEmojiImagePath);
+
+			expect(supportedStub.firstCall.args[1] instanceof MediaImageLoader).toEqual(true);
+		});
+
+		it('returns the same strategy instance for every call once initialised', async () => {
+			sinon.stub(BrowserCacheStrategy, 'supported').returns(Promise.resolve(false));
+			const cache = new TestMediaEmojiCache();
+
+			const strategy = await cache.callGetCache(mediaEmojiImagePath);
+
+			expect(cache.callGetCache(mediaEmojiImagePath)).toBe(strategy);
+			expect(cache.callGetCache(otherMediaPath)).toBe(strategy);
+		});
+
+		it('does not check support again once initialised', async () => {
+			const supportedStub = sinon
+				.stub(BrowserCacheStrategy, 'supported')
+				.returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+			await cache.callGetCache(mediaEmojiImagePath);
+
+			cache.callGetCache(otherMediaPath);
+
+			expect(supportedStub.callCount).toEqual(1);
+		});
+
+		it('falls back to another waiting url when support cannot be checked with the first', async () => {
+			const supportedStub = sinon.stub(BrowserCacheStrategy, 'supported');
+			supportedStub.onFirstCall().returns(Promise.reject('bad url'));
+			supportedStub.onSecondCall().returns(Promise.resolve(false));
+			const cache = new TestMediaEmojiCache();
+
+			const first = cache.callGetCache(mediaEmojiImagePath);
+			const second = cache.callGetCache(otherMediaPath);
+
+			const strategies = await Promise.all([first, second]);
+			expect(strategies[0] instanceof MemoryCacheStrategy).toEqual(true);
+			expect(strategies[1]).toBe(strategies[0]);
+			expect(supportedStub.args.map((args) => args[0])).toEqual([
+				mediaEmojiImagePath,
+				otherMediaPath,
+			]);
+		});
+
+		it('rejects when support cannot be checked with any of the waiting urls', async () => {
+			const supportedStub = sinon
+				.stub(BrowserCacheStrategy, 'supported')
+				.returns(Promise.reject('bad url'));
+			const cache = new TestMediaEmojiCache();
+
+			const first = cache.callGetCache(mediaEmojiImagePath);
+			const second = cache.callGetCache(otherMediaPath);
+
+			await expect(first).rejects.toEqual('Unable to initialise cache based on provided url(s)');
+			await expect(second).rejects.toEqual('Unable to initialise cache based on provided url(s)');
+			expect(supportedStub.callCount).toEqual(2);
+		});
+	});
+
+	describe('#loadEmoji - additional cases', () => {
+		afterEach(() => {
+			restoreStub(MediaImageLoader.prototype.loadMediaImage);
+		});
+
+		it('passes useAlt through to the cache strategy before and after the cache is ready', async () => {
+			const loadEmojiStub = sinon
+				.stub(BrowserCacheStrategy.prototype, 'loadEmoji')
+				.returns(loadedAltMediaEmoji);
+			sinon.stub(BrowserCacheStrategy, 'supported').returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.loadEmoji(mediaEmoji, true)).resolves.toEqual(loadedAltMediaEmoji);
+			expect(cache.loadEmoji(mediaEmoji, true)).toEqual(loadedAltMediaEmoji);
+
+			expect(loadEmojiStub.callCount).toEqual(2);
+			expect(loadEmojiStub.firstCall.args).toEqual([mediaEmoji, true]);
+			expect(loadEmojiStub.secondCall.args).toEqual([mediaEmoji, true]);
+		});
+
+		it('initialises the cache with the alt media path when useAlt is true', async () => {
+			sinon.stub(BrowserCacheStrategy.prototype, 'loadEmoji').returns(loadedAltMediaEmoji);
+			const supportedStub = sinon
+				.stub(BrowserCacheStrategy, 'supported')
+				.returns(Promise.resolve(true));
+			const emoji: EmojiDescriptionWithVariations = {
+				...mediaEmoji,
+				altRepresentation: {
+					mediaPath: `${mediaEmojiImagePath}-alt`,
+					width: 48,
+					height: 48,
+				},
+			};
+			const cache = new TestMediaEmojiCache();
+
+			await cache.loadEmoji(emoji, true);
+
+			expect(supportedStub.callCount).toEqual(1);
+			expect(supportedStub.firstCall.args[0]).toEqual(`${mediaEmojiImagePath}-alt`);
+		});
+
+		it('returns the emoji immediately when useAlt is true and there is no media alt representation', () => {
+			const supportedStub = sinon
+				.stub(BrowserCacheStrategy, 'supported')
+				.returns(Promise.resolve(true));
+			const emoji: EmojiDescriptionWithVariations = {
+				...mediaEmoji,
+				altRepresentation: undefined,
+			};
+			const cache = new TestMediaEmojiCache();
+
+			const loadedEmoji = cache.loadEmoji(emoji, true);
+
+			expect(isPromise(loadedEmoji)).toEqual(false);
+			expect(loadedEmoji).toBe(emoji);
+			expect(supportedStub.callCount).toEqual(0);
+		});
+
+		it('resolves undefined when the strategy rejects while the cache is initialising', async () => {
+			sinon
+				.stub(BrowserCacheStrategy.prototype, 'loadEmoji')
+				.returns(Promise.reject('failed to load'));
+			sinon.stub(BrowserCacheStrategy, 'supported').returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.loadEmoji(mediaEmoji)).resolves.toEqual(undefined);
+		});
+
+		it('resolves undefined when the strategy throws while the cache is initialising', async () => {
+			sinon.stub(BrowserCacheStrategy.prototype, 'loadEmoji').throws(new Error('doh'));
+			sinon.stub(BrowserCacheStrategy, 'supported').returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.loadEmoji(mediaEmoji)).resolves.toEqual(undefined);
+		});
+
+		it('can load an emoji again after the cache previously failed to initialise', async () => {
+			sinon.stub(BrowserCacheStrategy.prototype, 'loadEmoji').returns(loadedMediaEmoji);
+			const supportedStub = sinon.stub(BrowserCacheStrategy, 'supported');
+			supportedStub.onFirstCall().returns(Promise.reject('fail'));
+			supportedStub.onSecondCall().returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.loadEmoji(mediaEmoji)).resolves.toEqual(undefined);
+			await expect(cache.loadEmoji(mediaEmoji)).resolves.toEqual(loadedMediaEmoji);
+		});
+
+		it('loads media through the MemoryCacheStrategy when browser caching is not supported', async () => {
+			sinon.stub(BrowserCacheStrategy, 'supported').returns(Promise.resolve(false));
+			const loadMediaImageStub = sinon
+				.stub(MediaImageLoader.prototype, 'loadMediaImage')
+				.returns(Promise.resolve('data:;base64,'));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.loadEmoji(mediaEmoji)).resolves.toEqual(loadedMediaEmoji);
+			// second time the image comes from the in memory cache
+			expect(cache.loadEmoji(mediaEmoji)).toEqual(loadedMediaEmoji);
+			expect(loadMediaImageStub.callCount).toEqual(1);
+		});
+
+		it('returns the original media emoji through the BrowserCacheStrategy when browser caching is supported', async () => {
+			sinon.stub(BrowserCacheStrategy, 'supported').returns(Promise.resolve(true));
+			sinon
+				.stub(MediaImageLoader.prototype, 'loadMediaImage')
+				.returns(Promise.resolve('data:;base64,'));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.loadEmoji(mediaEmoji)).resolves.toBe(mediaEmoji);
+			expect(cache.loadEmoji(mediaEmoji)).toBe(mediaEmoji);
+		});
+	});
+
+	describe('#optimisticRendering - additional cases', () => {
+		it('is false when the MemoryCacheStrategy is used', async () => {
+			sinon.stub(BrowserCacheStrategy, 'supported').returns(Promise.resolve(false));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.optimisticRendering(mediaEmojiImagePath)).resolves.toEqual(false);
+			expect(cache.optimisticRendering(mediaEmojiImagePath)).toEqual(false);
+		});
+
+		it('is true when the BrowserCacheStrategy is used', async () => {
+			sinon.stub(BrowserCacheStrategy, 'supported').returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.optimisticRendering(mediaEmojiImagePath)).resolves.toEqual(true);
+			expect(cache.optimisticRendering(mediaEmojiImagePath)).toEqual(true);
+		});
+
+		it('initialises the cache using the supplied url', async () => {
+			const supportedStub = sinon
+				.stub(BrowserCacheStrategy, 'supported')
+				.returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			await cache.optimisticRendering(mediaEmojiImagePath);
+
+			expect(supportedStub.callCount).toEqual(1);
+			expect(supportedStub.firstCall.args[0]).toEqual(mediaEmojiImagePath);
+		});
+
+		it('resolves false when the strategy throws while the cache is initialising', async () => {
+			sinon.stub(BrowserCacheStrategy.prototype, 'optimisticRendering').throws(new Error('doh'));
+			sinon.stub(BrowserCacheStrategy, 'supported').returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.optimisticRendering(mediaEmojiImagePath)).resolves.toEqual(false);
+		});
+
+		it('can be primed again after the cache previously failed to initialise', async () => {
+			const supportedStub = sinon.stub(BrowserCacheStrategy, 'supported');
+			supportedStub.onFirstCall().returns(Promise.reject('fail'));
+			supportedStub.onSecondCall().returns(Promise.resolve(true));
+			const cache = new TestMediaEmojiCache();
+
+			await expect(cache.optimisticRendering(mediaEmojiImagePath)).resolves.toEqual(false);
+			await expect(cache.optimisticRendering(mediaEmojiImagePath)).resolves.toEqual(true);
+		});
+	});
 });
 
 describe('BrowserCacheStrategy', () => {

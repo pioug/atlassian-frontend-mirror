@@ -148,4 +148,21 @@ describe('@atlaskit/reactions/components/Trigger', () => {
 		expect(icon).toHaveAttribute('aria-label', 'リアクションを追加');
 		expect(icon).not.toHaveAttribute('lang');
 	});
+
+	it('preserves popup state and the controls relationship supplied by the caller', () => {
+		renderWithIntl(
+			<>
+				<Trigger
+					tooltipContent=""
+					ariaAttributes={{ 'aria-expanded': true, 'aria-controls': 'picker-panel' }}
+				/>
+				<div id="picker-panel">Pick a reaction</div>
+			</>,
+		);
+
+		expect(screen.getByRole('button', { name: 'Add a reaction', expanded: true })).toHaveAttribute(
+			'aria-controls',
+			'picker-panel',
+		);
+	});
 });

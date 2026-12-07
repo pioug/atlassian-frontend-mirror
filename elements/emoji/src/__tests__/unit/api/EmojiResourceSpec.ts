@@ -12,6 +12,7 @@ import type {
 import type EmojiRepository from '../../../api/EmojiRepository';
 import EmojiResource, { type EmojiResourceConfig } from '../../../api/EmojiResource';
 import type { SingleEmojiApiLoaderConfig } from '../../../api/EmojiUtils';
+import SiteEmojiResource from '../../../api/media/SiteEmojiResource';
 import {
 	type EmojiDescription,
 	type EmojiId,
@@ -1712,4 +1713,1097 @@ describe('EmojiResource', () => {
 			return done;
 		});
 	});
+
+	/* eslint-disable testing-library/await-async-queries -- the find* methods under test are not testing-library queries */
+	describe('additional coverage', () => {
+		/**
+		 * Exposes the protected state of the EmojiResource needed to set up and verify the tests below.
+		 */
+		class TestEmojiResource extends EmojiResource {
+			getRepository(): EmojiRepository | undefined {
+				return this.emojiRepository;
+			}
+
+			getSiteEmojiResource(): SiteEmojiResource | undefined {
+				return this.siteEmojiResource;
+			}
+
+			setSiteEmojiResource(siteEmojiResource?: SiteEmojiResource): void {
+				this.siteEmojiResource = siteEmojiResource;
+			}
+		}
+
+		const grinId: EmojiId = { shortName: ':grin:', id: '1f601' };
+		const unknownId: EmojiId = { shortName: ':not-a-real-emoji:', id: 'not-a-real-emoji-id' };
+
+		const mockProvider1 = (response: any = providerServiceData1) =>
+			fetchMock.mock({
+				matcher: `begin:${provider1.url}`,
+				response,
+				name: 'provider1',
+			});
+
+		const createLoadedResource = async (config: EmojiResourceConfig = defaultApiConfig) => {
+			mockProvider1();
+			const resource = new TestEmojiResource(config);
+			await resource.fetchEmojiProvider();
+			return resource;
+		};
+
+		const createFailedResource = async () => {
+			mockProvider1(500);
+			const resource = new TestEmojiResource(defaultApiConfig);
+			await resource.getEmojiProvider();
+			return resource;
+		};
+
+		const createSiteEmojiResourceStub = () => sinon.createStubInstance(SiteEmojiResource) as any;
+
+		afterEach(() => {
+			localStorage.clear();
+		});
+
+		describe('#constructor', () => {
+			it('throws when no providers are specified', () => {
+				expect(() => new EmojiResource({ ...defaultApiConfig, providers: [] })).toThrow(
+					'No providers specified',
+				);
+			});
+
+			it('does not add the teamoji 26 query parameter when the url already has one', () => {
+				const resource = new EmojiResource({
+					...defaultApiConfig,
+					providers: [
+						{ url: 'https://example.com/gateway/api/emoji/atlassian?useTeamoji26=false' },
+						{ url: 'https://example.com/gateway/api/emoji/atlassian?foo=bar&useTeamoji26=true' },
+					],
+				});
+
+				expect(resource.emojiProviderConfig.providers.map(({ url }) => url)).toEqual([
+					'https://example.com/gateway/api/emoji/atlassian?useTeamoji26=false',
+					'https://example.com/gateway/api/emoji/atlassian?foo=bar&useTeamoji26=true',
+				]);
+			});
+
+			it('keeps the hash at the end when adding the teamoji 26 query parameter to a url without a query', () => {
+				const resource = new EmojiResource({
+					...defaultApiConfig,
+					providers: [{ url: 'https://example.com/gateway/api/emoji/atlassian#section' }],
+				});
+
+				expect(resource.emojiProviderConfig.providers[0].url).toEqual(
+					'https://example.com/gateway/api/emoji/atlassian?useTeamoji26=true#section',
+				);
+			});
+
+			it('keeps the other settings of each provider and of the config', () => {
+				const securityProvider = () => header(defaultSecurityCode);
+				const config: EmojiResourceConfig = {
+					...defaultApiConfig,
+					allowUpload: true,
+					providers: [{ url: 'https://example.com/gateway/api/emoji/atlassian', securityProvider }],
+				};
+
+				const resource = new EmojiResource(config);
+
+				expect(resource.emojiProviderConfig.providers[0].securityProvider).toBe(securityProvider);
+				expect(resource.emojiProviderConfig.allowUpload).toEqual(true);
+				expect(resource.emojiProviderConfig.recordConfig).toBe(defaultApiConfig.recordConfig);
+				// the supplied config is left untouched
+				expect(config.providers[0].url).toEqual('https://example.com/gateway/api/emoji/atlassian');
+			});
+
+			it('leaves singleEmojiApi and optimisticImageApi undefined when they are not configured', () => {
+				jest.mocked(fg).mockReturnValue(true);
+
+				const resource = new EmojiResource(defaultApiConfig);
+
+				expect(resource.emojiProviderConfig.singleEmojiApi).toBeUndefined();
+				expect(resource.emojiProviderConfig.optimisticImageApi).toBeUndefined();
+			});
+
+			it('keeps the other settings of singleEmojiApi when rewriting its url', () => {
+				jest.mocked(fg).mockReturnValue(true);
+				const securityProvider = () => header(defaultSecurityCode);
+
+				const resource = new EmojiResource({
+					...defaultApiConfig,
+					singleEmojiApi: {
+						getUrl: ({ id }) => `/gateway/api/emoji/single/${id}`,
+						securityProvider,
+					},
+				});
+
+				expect(resource.emojiProviderConfig.singleEmojiApi!.securityProvider).toBe(
+					securityProvider,
+				);
+				expect(resource.emojiProviderConfig.singleEmojiApi!.getUrl(grinId)).toEqual(
+					'/gateway/api/elements/emoji/single/1f601',
+				);
+			});
+		});
+
+		describe('#getSelectedTone and #setSelectedTone', () => {
+			it('has no selected tone when nothing has been stored', () => {
+				const resource = new EmojiResource(defaultApiConfig);
+
+				expect(resource.getSelectedTone()).toBeUndefined();
+			});
+
+			it('uses the tone that was previously stored', () => {
+				localStorage.setItem(constants.selectedToneStorageKey, '3');
+
+				const resource = new EmojiResource(defaultApiConfig);
+
+				expect(resource.getSelectedTone()).toEqual(3);
+			});
+
+			it('has no selected tone when the stored value is not a number', () => {
+				localStorage.setItem(constants.selectedToneStorageKey, 'not-a-number');
+
+				const resource = new EmojiResource(defaultApiConfig);
+
+				expect(resource.getSelectedTone()).toBeUndefined();
+			});
+
+			it('returns the tone that was set and makes it available to new resources', () => {
+				const resource = new EmojiResource(defaultApiConfig);
+
+				resource.setSelectedTone(4);
+
+				expect(resource.getSelectedTone()).toEqual(4);
+				expect(new EmojiResource(defaultApiConfig).getSelectedTone()).toEqual(4);
+			});
+
+			it('clears the stored tone when the tone is unset', () => {
+				const resource = new EmojiResource(defaultApiConfig);
+				resource.setSelectedTone(4);
+
+				resource.setSelectedTone(undefined);
+
+				expect(resource.getSelectedTone()).toBeUndefined();
+				expect(new EmojiResource(defaultApiConfig).getSelectedTone()).toBeUndefined();
+			});
+
+			it('still selects the tone when it cannot be stored', () => {
+				const setItem = localStorage.setItem as jest.Mock;
+				const originalSetItem = setItem.getMockImplementation()!;
+				const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+				const resource = new EmojiResource(defaultApiConfig);
+				setItem.mockImplementation((key: string, value: string) => {
+					if (key === constants.selectedToneStorageKey) {
+						throw new Error('storage is full');
+					}
+					return originalSetItem(key, value);
+				});
+
+				try {
+					expect(() => resource.setSelectedTone(2)).not.toThrow();
+					expect(resource.getSelectedTone()).toEqual(2);
+					expect(consoleError).toHaveBeenCalledTimes(1);
+				} finally {
+					setItem.mockImplementation(originalSetItem);
+					consoleError.mockRestore();
+				}
+			});
+		});
+
+		describe('#getCurrentUser', () => {
+			it('returns the user from the config', () => {
+				const resource = new EmojiResource({ ...defaultApiConfig, currentUser: { id: 'user-1' } });
+
+				expect(resource.getCurrentUser()).toEqual({ id: 'user-1' });
+			});
+
+			it('returns undefined when no user is configured', () => {
+				const resource = new EmojiResource(defaultApiConfig);
+
+				expect(resource.getCurrentUser()).toBeUndefined();
+			});
+		});
+
+		describe('#getOptimisticImageURL', () => {
+			it('returns the url from the optimisticImageApi config', () => {
+				const resource = new EmojiResource({
+					...defaultApiConfig,
+					optimisticImageApi: {
+						getUrl: ({ id }) => `https://p1/emoji/image/${id}`,
+					},
+				});
+
+				expect(resource.getOptimisticImageURL(grinId)).toEqual('https://p1/emoji/image/1f601');
+			});
+
+			it('returns undefined when no optimisticImageApi is configured', () => {
+				const resource = new EmojiResource(defaultApiConfig);
+
+				expect(resource.getOptimisticImageURL(grinId)).toBeUndefined();
+			});
+		});
+
+		describe('#getEmojiProvider', () => {
+			it('resolves to the resource itself once the providers are fetched', async () => {
+				mockProvider1();
+				const resource = new TestEmojiResource(defaultApiConfig);
+
+				await expect(resource.getEmojiProvider()).resolves.toBe(resource);
+				expect(fetchMock.calls('provider1')).toHaveLength(1);
+				expect(resource.getRepository()).toBeDefined();
+			});
+
+			it('resolves to the resource itself when fetching the providers fails', async () => {
+				mockProvider1(500);
+				const resource = new TestEmojiResource(defaultApiConfig);
+
+				await expect(resource.getEmojiProvider()).resolves.toBe(resource);
+				expect(resource.getRepository()).toBeUndefined();
+			});
+
+			it('does not fetch the providers by default when only fetching on demand', async () => {
+				mockProvider1();
+				const resource = new TestEmojiResource({
+					...defaultApiConfig,
+					options: { onlyFetchOnDemand: true },
+				});
+
+				await expect(resource.getEmojiProvider()).resolves.toBe(resource);
+				expect(fetchMock.calls('provider1')).toHaveLength(0);
+			});
+
+			it('fetches the providers when asked to, even when only fetching on demand', async () => {
+				mockProvider1();
+				const resource = new TestEmojiResource({
+					...defaultApiConfig,
+					options: { onlyFetchOnDemand: true },
+				});
+
+				await resource.getEmojiProvider({ fetchAtStart: true });
+
+				expect(fetchMock.calls('provider1')).toHaveLength(1);
+			});
+		});
+
+		describe('#fetchEmojiProvider', () => {
+			it('resolves the repository holding the emoji of the provider', async () => {
+				mockProvider1();
+				const resource = new TestEmojiResource(defaultApiConfig);
+
+				const repository = await resource.fetchEmojiProvider();
+
+				expect(repository).toBe(resource.getRepository());
+				checkOrder(providerData1, repository!.all().emojis);
+			});
+
+			it('sends the security headers of the provider', async () => {
+				mockProvider1();
+				const resource = new TestEmojiResource(defaultApiConfig);
+
+				await resource.fetchEmojiProvider();
+
+				const headers = fetchMock.calls('provider1')[0][1].headers;
+				expect(headers[defaultSecurityHeader]).toEqual(defaultSecurityCode);
+			});
+
+			it('does not fetch again once the providers have been fetched', async () => {
+				mockProvider1();
+				const resource = new TestEmojiResource(defaultApiConfig);
+				const repository = await resource.fetchEmojiProvider();
+
+				await expect(resource.fetchEmojiProvider()).resolves.toBe(repository);
+				expect(fetchMock.calls('provider1')).toHaveLength(1);
+			});
+
+			it('fetches again and replaces the repository when forced', async () => {
+				mockProvider1();
+				const resource = new TestEmojiResource(defaultApiConfig);
+				const repository = await resource.fetchEmojiProvider();
+
+				const refetchedRepository = await resource.fetchEmojiProvider(true);
+
+				expect(fetchMock.calls('provider1')).toHaveLength(2);
+				expect(refetchedRepository).toBeDefined();
+				expect(refetchedRepository).not.toBe(repository);
+				checkOrder(providerData1, refetchedRepository!.all().emojis);
+			});
+
+			it('rejects and notifies subscribers when a provider cannot be fetched', async () => {
+				mockProvider1(500);
+				const resource = new TestEmojiResource(defaultApiConfig);
+				const onChange = new MockOnProviderChange();
+				resource.subscribe(onChange);
+
+				await expect(resource.fetchEmojiProvider()).rejects.toThrow(
+					`failed to fetch emoji from ${provider1.url}`,
+				);
+				expect(onChange.errorCalls).toHaveLength(1);
+				expect(resource.getRepository()).toBeUndefined();
+			});
+		});
+
+		describe('site emoji resource initialisation', () => {
+			let optimisticRenderingSpy: jest.SpyInstance;
+
+			const siteConfig: EmojiResourceConfig = { providers: [{ url: siteUrl }] };
+
+			const mockSiteProvider = (response: any) =>
+				fetchMock.mock({
+					matcher: `begin:${siteUrl}`,
+					response,
+					name: 'site-provider',
+				});
+
+			beforeEach(() => {
+				optimisticRenderingSpy = jest.spyOn(SiteEmojiResource.prototype, 'optimisticRendering');
+			});
+
+			afterEach(() => {
+				optimisticRenderingSpy.mockRestore();
+			});
+
+			it('creates a site emoji resource and primes it with the first emoji when the provider returns a media token', async () => {
+				optimisticRenderingSpy.mockReturnValue(Promise.resolve(true));
+				mockSiteProvider(siteServiceEmojis());
+				const resource = new TestEmojiResource(siteConfig);
+
+				await resource.fetchEmojiProvider();
+
+				expect(resource.getSiteEmojiResource()).toBeInstanceOf(SiteEmojiResource);
+				expect(optimisticRenderingSpy).toHaveBeenCalledTimes(1);
+				expect(optimisticRenderingSpy.mock.calls[0][0].id).toEqual(
+					siteServiceEmojis().emojis[0].id,
+				);
+			});
+
+			it('still loads the provider when priming the site emoji resource fails', async () => {
+				optimisticRenderingSpy.mockReturnValue(Promise.reject('cannot prime'));
+				mockSiteProvider(siteServiceEmojis());
+				const resource = new TestEmojiResource(siteConfig);
+
+				const repository = await resource.fetchEmojiProvider();
+
+				expect(resource.getSiteEmojiResource()).toBeInstanceOf(SiteEmojiResource);
+				expect(repository!.findById(mediaEmoji.id!)).toBeDefined();
+			});
+
+			it('loads the provider when the site emoji resource is already primed', async () => {
+				optimisticRenderingSpy.mockReturnValue(true);
+				mockSiteProvider(siteServiceEmojis());
+				const resource = new TestEmojiResource(siteConfig);
+
+				const repository = await resource.fetchEmojiProvider();
+
+				expect(resource.getSiteEmojiResource()).toBeInstanceOf(SiteEmojiResource);
+				expect(repository!.findById(mediaEmoji.id!)).toBeDefined();
+			});
+
+			it('creates a site emoji resource without priming it when the provider has no emoji', async () => {
+				mockSiteProvider({ emojis: [], meta: { mediaApiToken: defaultMediaApiToken() } });
+				const resource = new TestEmojiResource(siteConfig);
+
+				await resource.fetchEmojiProvider();
+
+				expect(resource.getSiteEmojiResource()).toBeInstanceOf(SiteEmojiResource);
+				expect(optimisticRenderingSpy).not.toHaveBeenCalled();
+			});
+
+			it('does not create a site emoji resource when the provider returns no media token', async () => {
+				mockSiteProvider({ emojis: siteServiceEmojis().emojis });
+				const resource = new TestEmojiResource(siteConfig);
+
+				await resource.fetchEmojiProvider();
+
+				expect(resource.getSiteEmojiResource()).toBeUndefined();
+				expect(optimisticRenderingSpy).not.toHaveBeenCalled();
+			});
+		});
+
+		describe('#filter', () => {
+			it('notifies subscribers that the resource is not ready before any emoji are loaded', () => {
+				const resource = new EmojiResource(defaultApiConfig);
+				const onChange = new MockOnProviderChange();
+				resource.subscribe(onChange);
+
+				resource.filter('grin');
+
+				expect(onChange.notReadyCalls).toEqual(1);
+				expect(onChange.resultCalls).toHaveLength(0);
+			});
+
+			it('notifies subscribers with the search result, applying the search options', async () => {
+				const resource = await createLoadedResource();
+				const onChange = new MockOnProviderChange();
+				resource.subscribe(onChange);
+
+				resource.filter('', { limit: 2, sort: SearchSort.None });
+
+				expect(onChange.resultCalls).toHaveLength(1);
+				expect(onChange.resultCalls[0].query).toEqual('');
+				checkOrder(providerData1.slice(0, 2), onChange.resultCalls[0].emojis);
+			});
+
+			it('notifies subscribers with an empty result when nothing matches', async () => {
+				const resource = await createLoadedResource();
+				const onChange = new MockOnProviderChange();
+				resource.subscribe(onChange);
+
+				resource.filter(':not-a-real-emoji');
+
+				expect(onChange.resultCalls).toHaveLength(1);
+				expect(onChange.resultCalls[0]).toEqual({ emojis: [], query: ':not-a-real-emoji' });
+			});
+
+			it('repeats the last filter once the providers have loaded', async () => {
+				mockProvider1();
+				const resource = new TestEmojiResource(defaultApiConfig);
+				const onChange = new MockOnProviderChange();
+				resource.subscribe(onChange);
+				resource.filter(':grin');
+				expect(onChange.notReadyCalls).toEqual(1);
+
+				await resource.fetchEmojiProvider();
+
+				expect(onChange.resultCalls).toHaveLength(1);
+				expect(onChange.resultCalls[0].query).toEqual(':grin');
+				checkEmoji(grinEmoji, onChange.resultCalls[0].emojis[0]);
+			});
+		});
+
+		describe('#findByShortName', () => {
+			it('passes the provider lookup order on to the repository', async () => {
+				const resource = await createLoadedResource();
+				const findByShortName = jest.spyOn(resource.getRepository()!, 'findByShortName');
+
+				const emoji = await resource.findByShortName(':grin:', ['SITE', 'STANDARD']);
+
+				checkEmoji(grinEmoji, emoji);
+				expect(findByShortName).toHaveBeenCalledWith(':grin:', ['SITE', 'STANDARD']);
+			});
+
+			it('resolves undefined when the providers failed to load', async () => {
+				const resource = await createFailedResource();
+
+				await expect(alwaysPromise(resource.findByShortName(':grin:'))).resolves.toBeUndefined();
+			});
+		});
+
+		describe('#findById', () => {
+			it('resolves undefined when the providers failed to load', async () => {
+				const resource = await createFailedResource();
+
+				await expect(alwaysPromise(resource.findById('1f601'))).resolves.toBeUndefined();
+			});
+		});
+
+		describe('#findByEmojiId', () => {
+			it('resolves undefined when the providers failed to load', async () => {
+				const resource = await createFailedResource();
+
+				await expect(alwaysPromise(resource.findByEmojiId(grinId))).resolves.toBeUndefined();
+			});
+
+			it('does not ask the site emoji resource for an emoji that is in the repository', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				const emoji = await resource.findByEmojiId(grinId);
+
+				checkEmoji(grinEmoji, emoji);
+				expect(siteEmojiResource.findEmoji.called).toEqual(false);
+			});
+
+			it('does not ask the site emoji resource when the emoji id has no id', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				const emoji = await resource.findByEmojiId({ shortName: ':grin:' });
+
+				checkEmoji(grinEmoji, emoji);
+				expect(siteEmojiResource.findEmoji.called).toEqual(false);
+			});
+
+			it('finds an unknown emoji through the site emoji resource and adds it to the repository', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				siteEmojiResource.findEmoji.returns(Promise.resolve(missingMediaEmoji));
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				const emoji = await resource.findByEmojiId(missingMediaEmojiId);
+
+				expect(emoji).toEqual(missingMediaEmoji);
+				expect(siteEmojiResource.findEmoji.calledWithExactly(missingMediaEmojiId)).toEqual(true);
+				expect(resource.getRepository()!.findById(missingMediaEmojiId.id!)).toEqual(
+					missingMediaEmoji,
+				);
+
+				// now known, so the site emoji resource is not asked again
+				await resource.findByEmojiId(missingMediaEmojiId);
+				expect(siteEmojiResource.findEmoji.callCount).toEqual(1);
+			});
+
+			it('falls back to the shortName when the site emoji resource does not know the emoji either', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				siteEmojiResource.findEmoji.returns(Promise.resolve(undefined));
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				const emoji = await resource.findByEmojiId({
+					id: 'not-a-real-emoji-id',
+					shortName: ':grin:',
+				});
+
+				checkEmoji(grinEmoji, emoji);
+				expect(siteEmojiResource.findEmoji.callCount).toEqual(1);
+			});
+
+			it('resolves undefined when the emoji cannot be found by id or shortName', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				siteEmojiResource.findEmoji.returns(Promise.resolve(undefined));
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				await expect(alwaysPromise(resource.findByEmojiId(unknownId))).resolves.toBeUndefined();
+			});
+		});
+
+		describe('#fetchByEmojiId', () => {
+			const singleEmojiUrl = (emojiId: EmojiId) => `${singleEmojiApiUrl}${emojiId.id}`;
+			const singleEmojiConfig: EmojiResourceConfig = {
+				providers: [provider1],
+				singleEmojiApi: {
+					getUrl: singleEmojiUrl,
+					securityProvider: () => header(defaultSecurityCode),
+				},
+			};
+			const grinServiceEmoji = standardServiceEmojis.emojis.find(
+				(emoji: EmojiDescription) => emoji.id === grinId.id,
+			);
+
+			const mockSingleEmojiApi = (response: any) =>
+				fetchMock.mock({
+					matcher: `begin:${singleEmojiApiUrl}`,
+					response,
+					name: 'single-emoji',
+				});
+
+			it('returns a loaded emoji without using the single emoji api', async () => {
+				mockSingleEmojiApi({ emojis: [grinServiceEmoji] });
+				const resource = await createLoadedResource(singleEmojiConfig);
+
+				const emoji = await resource.fetchByEmojiId(grinId, true);
+
+				checkEmoji(grinEmoji, emoji);
+				expect(fetchMock.calls('single-emoji')).toHaveLength(0);
+			});
+
+			it('fetches a single emoji when optimistic and the providers have not been loaded', async () => {
+				mockProvider1();
+				mockSingleEmojiApi({ emojis: [grinServiceEmoji] });
+				const resource = new TestEmojiResource(singleEmojiConfig);
+
+				const emoji = await resource.fetchByEmojiId(grinId, true);
+
+				checkEmoji(grinEmoji, emoji);
+				const singleEmojiCalls = fetchMock.calls('single-emoji');
+				expect(singleEmojiCalls).toHaveLength(1);
+				expect(singleEmojiCalls[0][0]).toContain(singleEmojiUrl(grinId));
+				expect(singleEmojiCalls[0][1].headers[defaultSecurityHeader]).toEqual(defaultSecurityCode);
+				expect(fetchMock.calls('provider1')).toHaveLength(0);
+			});
+
+			it('resolves undefined when the single emoji api returns no emoji', async () => {
+				mockSingleEmojiApi({ emojis: [] });
+				const resource = new TestEmojiResource(singleEmojiConfig);
+
+				await expect(resource.fetchByEmojiId(grinId, true)).resolves.toBeUndefined();
+				expect(fetchMock.calls('single-emoji')).toHaveLength(1);
+			});
+
+			it('falls back to the providers when the single emoji api fails', async () => {
+				mockProvider1();
+				mockSingleEmojiApi(500);
+				const resource = new TestEmojiResource(singleEmojiConfig);
+				resource.getEmojiProvider();
+
+				const emoji = await resource.fetchByEmojiId(grinId, true);
+
+				checkEmoji(grinEmoji, emoji);
+				expect(fetchMock.calls('single-emoji')).toHaveLength(1);
+				expect(fetchMock.calls('provider1')).toHaveLength(1);
+			});
+
+			it('resolves undefined when the single emoji api fails and the providers do not have the emoji', async () => {
+				mockSingleEmojiApi(500);
+				const resource = await createLoadedResource(singleEmojiConfig);
+
+				await expect(resource.fetchByEmojiId(unknownId, true)).resolves.toBeUndefined();
+				expect(fetchMock.calls('single-emoji')).toHaveLength(1);
+			});
+
+			it('does not use the single emoji api when not optimistic', async () => {
+				mockSingleEmojiApi({ emojis: [grinServiceEmoji] });
+				const resource = await createLoadedResource(singleEmojiConfig);
+
+				await expect(resource.fetchByEmojiId(unknownId, false)).resolves.toBeUndefined();
+				expect(fetchMock.calls('single-emoji')).toHaveLength(0);
+			});
+
+			it('resolves undefined for an unknown emoji when no single emoji api is configured', async () => {
+				const resource = await createLoadedResource();
+
+				await expect(resource.fetchByEmojiId(unknownId, true)).resolves.toBeUndefined();
+			});
+
+			it('returns a loaded emoji with tokenised media urls when there is a site emoji resource', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				const tokenisedRepresentation = {
+					mediaPath: 'https://media.example.com/image?token=abc&client=def',
+					width: 24,
+					height: 24,
+				};
+				siteEmojiResource.generateTokenisedMediaURLS.returns(
+					Promise.resolve({
+						representation: tokenisedRepresentation,
+						altRepresentation: undefined,
+					}),
+				);
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				const emoji = await resource.fetchByEmojiId(grinId, false);
+
+				checkEmoji(grinEmoji, emoji);
+				expect(emoji!.representation).toEqual(tokenisedRepresentation);
+			});
+
+			it('creates a site emoji resource from a single media emoji and returns it with tokenised media urls', async () => {
+				const optimisticRenderingSpy = jest
+					.spyOn(SiteEmojiResource.prototype, 'optimisticRendering')
+					.mockReturnValue(true);
+				const serviceResponse: EmojiServiceResponse = {
+					emojis: [missingMediaServiceEmoji],
+					meta: {
+						mediaApiToken: defaultMediaApiToken(),
+					},
+				};
+				mockSingleEmojiApi(serviceResponse);
+				const resource = new TestEmojiResource(singleEmojiConfig);
+
+				try {
+					const emoji = await resource.fetchByEmojiId(missingMediaEmojiId, true);
+
+					expect(resource.getSiteEmojiResource()).toBeInstanceOf(SiteEmojiResource);
+					expect(emoji!.id).toEqual(missingMediaEmojiId.id);
+					const token = defaultMediaApiToken();
+					const mediaPath = (emoji!.representation as MediaApiRepresentation).mediaPath;
+					const params = new URL(mediaPath).searchParams;
+					expect(params.get('token')).toEqual(token.jwt);
+					expect(params.get('client')).toEqual(token.clientId);
+				} finally {
+					optimisticRenderingSpy.mockRestore();
+				}
+			});
+		});
+
+		describe('#findInCategory', () => {
+			it('resolves the emoji of the category once the providers have loaded', async () => {
+				let resolveProvider1: (value?: any | PromiseLike<any>) => void;
+				mockProvider1(
+					new Promise((resolve) => {
+						resolveProvider1 = resolve;
+					}),
+				);
+				const resource = new EmojiResource(defaultApiConfig);
+				resource.getEmojiProvider();
+
+				const emojisPromise = resource.findInCategory('PEOPLE');
+				resolveProvider1!(providerServiceData1);
+				const emojis = await emojisPromise;
+
+				const expected = providerData1.filter(
+					(emoji: EmojiDescription) => emoji.category === 'PEOPLE',
+				);
+				expect(expected.length).toBeGreaterThan(0);
+				expect(emojis.map((emoji) => emoji.id).sort()).toEqual(
+					expected.map((emoji: EmojiDescription) => emoji.id).sort(),
+				);
+			});
+
+			it('resolves an empty list for a category without emoji', async () => {
+				const resource = await createLoadedResource();
+
+				await expect(resource.findInCategory('CUSTOM')).resolves.toEqual([]);
+			});
+
+			it('resolves an empty list when the providers failed to load', async () => {
+				const resource = await createFailedResource();
+
+				await expect(resource.findInCategory('PEOPLE')).resolves.toEqual([]);
+			});
+		});
+
+		describe('#getAsciiMap', () => {
+			it('resolves the ascii map of the loaded emoji', async () => {
+				const resource = await createLoadedResource();
+
+				const asciiMap = await resource.getAsciiMap();
+
+				expect(asciiMap.size).toBeGreaterThan(0);
+				expect(asciiMap.get(':D')!.shortName).toEqual(':smiley:');
+			});
+
+			it('resolves once the providers have loaded when requested earlier', async () => {
+				mockProvider1();
+				const resource = new EmojiResource(defaultApiConfig);
+				const asciiMapPromise = resource.getAsciiMap();
+
+				await resource.fetchEmojiProvider();
+
+				expect((await asciiMapPromise).get(':D')!.shortName).toEqual(':smiley:');
+			});
+
+			it('resolves an empty map when the providers failed to load', async () => {
+				const resource = await createFailedResource();
+
+				const asciiMap = await resource.getAsciiMap();
+
+				expect(asciiMap).toBeInstanceOf(Map);
+				expect(asciiMap.size).toEqual(0);
+			});
+		});
+
+		describe('#getFrequentlyUsed', () => {
+			it('resolves the frequently used emoji of the repository, passing on the options', async () => {
+				const resource = await createLoadedResource();
+				const getFrequentlyUsed = jest
+					.spyOn(resource.getRepository()!, 'getFrequentlyUsed')
+					.mockReturnValue([grinEmoji]);
+				const options = { limit: 5 };
+
+				await expect(resource.getFrequentlyUsed(options)).resolves.toEqual([grinEmoji]);
+				expect(getFrequentlyUsed).toHaveBeenCalledWith(options);
+			});
+
+			it('resolves an empty list when the providers failed to load', async () => {
+				const resource = await createFailedResource();
+
+				await expect(resource.getFrequentlyUsed()).resolves.toEqual([]);
+			});
+		});
+
+		describe('#calculateDynamicCategories', () => {
+			it('resolves the dynamic categories of the loaded emoji', async () => {
+				fetchMock.mock({
+					matcher: `begin:${provider2.url}`,
+					response: providerServiceData2,
+				});
+				const resource = await createLoadedResource({
+					...defaultApiConfig,
+					providers: [provider1, provider2],
+				});
+
+				await expect(resource.calculateDynamicCategories()).resolves.toContain('ATLASSIAN');
+			});
+
+			it('resolves an empty list when the providers failed to load', async () => {
+				const resource = await createFailedResource();
+
+				await expect(resource.calculateDynamicCategories()).resolves.toEqual([]);
+			});
+		});
+
+		describe('#recordSelection', () => {
+			it('resolves without a request when there is no recordConfig and no emoji have been loaded', async () => {
+				fetchMock.mock({ matcher: '*', response: 200, name: 'any-request' });
+				const resource = new EmojiResource({ providers: [provider1] });
+
+				await expect(resource.recordSelection(grinEmoji)).resolves.toBeUndefined();
+				expect(fetchMock.calls('any-request')).toHaveLength(0);
+			});
+
+			it('rejects when the record endpoint fails', async () => {
+				fetchMock.mock({
+					name: 'record',
+					matcher: `begin:${baseUrl}`,
+					response: 500,
+					method: 'POST',
+				});
+				const resource = new EmojiResource(defaultApiConfig);
+
+				await expect(resource.recordSelection(grinEmoji)).rejects.toBeDefined();
+				expect(fetchMock.calls('record')).toHaveLength(1);
+			});
+
+			it('sends the security headers of the recordConfig', async () => {
+				fetchMock.mock({
+					name: 'record',
+					matcher: `begin:${baseUrl}`,
+					response: { body: '' },
+					method: 'POST',
+				});
+				const resource = new EmojiResource(defaultApiConfig);
+
+				await resource.recordSelection(grinEmoji);
+
+				const headers = fetchMock.calls('record')[0][1].headers;
+				expect(headers[defaultSecurityHeader]).toEqual(defaultSecurityCode);
+			});
+		});
+
+		describe('#deleteSiteEmoji', () => {
+			let consoleError: jest.SpyInstance;
+
+			beforeEach(() => {
+				consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+			});
+
+			afterEach(() => {
+				consoleError.mockRestore();
+			});
+
+			it('removes the emoji from the repository once the site emoji resource has deleted it', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				siteEmojiResource.deleteEmoji.returns(Promise.resolve(true));
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				await expect(resource.deleteSiteEmoji(grinEmoji)).resolves.toEqual(true);
+
+				expect(siteEmojiResource.deleteEmoji.calledWithExactly(grinEmoji)).toEqual(true);
+				expect(resource.getRepository()!.findById(grinEmoji.id)).toBeUndefined();
+			});
+
+			it('keeps the emoji in the repository when the site emoji resource could not delete it', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				siteEmojiResource.deleteEmoji.returns(Promise.resolve(false));
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				await expect(resource.deleteSiteEmoji(grinEmoji)).resolves.toEqual(false);
+
+				expect(resource.getRepository()!.findById(grinEmoji.id)).toBeDefined();
+			});
+
+			it('resolves false and keeps the emoji when the site emoji resource rejects', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				siteEmojiResource.deleteEmoji.returns(Promise.reject(false));
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				await expect(resource.deleteSiteEmoji(grinEmoji)).resolves.toEqual(false);
+
+				expect(consoleError).toHaveBeenCalledTimes(1);
+				expect(resource.getRepository()!.findById(grinEmoji.id)).toBeDefined();
+			});
+
+			it('resolves false without calling the site emoji resource for an emoji without an id', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				await expect(resource.deleteSiteEmoji({ ...mediaEmoji, id: undefined })).resolves.toEqual(
+					false,
+				);
+
+				expect(siteEmojiResource.deleteEmoji.called).toEqual(false);
+			});
+
+			it('resolves false when the providers failed to load', async () => {
+				const resource = await createFailedResource();
+
+				await expect(resource.deleteSiteEmoji(mediaEmoji)).resolves.toEqual(false);
+			});
+		});
+
+		describe('#loadMediaEmoji', () => {
+			it('returns the emoji as is when there is no site emoji resource', async () => {
+				const resource = await createLoadedResource();
+
+				expect(resource.loadMediaEmoji(mediaEmoji)).toBe(mediaEmoji);
+			});
+
+			it('returns a non-media emoji as is without using the site emoji resource', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				expect(resource.loadMediaEmoji(grinEmoji)).toBe(grinEmoji);
+				expect(siteEmojiResource.loadMediaEmoji.called).toEqual(false);
+			});
+
+			it('loads a media emoji through the site emoji resource', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				const loadedEmoji = { ...mediaEmoji, name: 'loaded' };
+				siteEmojiResource.loadMediaEmoji.returns(Promise.resolve(loadedEmoji));
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				await expect(resource.loadMediaEmoji(mediaEmoji, true)).resolves.toBe(loadedEmoji);
+				expect(siteEmojiResource.loadMediaEmoji.calledWithExactly(mediaEmoji, true)).toEqual(true);
+			});
+		});
+
+		describe('#optimisticMediaRendering', () => {
+			it('is true for a non-media emoji', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				expect(resource.optimisticMediaRendering(grinEmoji)).toEqual(true);
+				expect(siteEmojiResource.optimisticRendering.called).toEqual(false);
+			});
+
+			it('is false for a media emoji when there is no site emoji resource', async () => {
+				const resource = await createLoadedResource();
+
+				expect(resource.optimisticMediaRendering(mediaEmoji)).toEqual(false);
+			});
+
+			it.each([true, false])(
+				'is %s when the site emoji resource says so for the media emoji',
+				async (optimistic) => {
+					const resource = await createLoadedResource();
+					const siteEmojiResource = createSiteEmojiResourceStub();
+					siteEmojiResource.optimisticRendering.returns(optimistic);
+					resource.setSiteEmojiResource(siteEmojiResource);
+
+					expect(resource.optimisticMediaRendering(mediaEmoji, true)).toEqual(optimistic);
+					expect(siteEmojiResource.optimisticRendering.calledWithExactly(mediaEmoji, true)).toEqual(
+						true,
+					);
+				},
+			);
+
+			it('is false while the site emoji resource does not know yet', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				siteEmojiResource.optimisticRendering.returns(Promise.resolve(true));
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				expect(resource.optimisticMediaRendering(mediaEmoji)).toEqual(false);
+			});
+		});
+
+		describe('#getMediaEmojiDescriptionURLWithInlineToken', () => {
+			it('resolves the emoji as is when there is no site emoji resource', async () => {
+				const resource = await createLoadedResource();
+
+				await expect(resource.getMediaEmojiDescriptionURLWithInlineToken(mediaEmoji)).resolves.toBe(
+					mediaEmoji,
+				);
+			});
+
+			it('resolves the emoji with the tokenised representations of the site emoji resource', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				const representation = { mediaPath: 'https://media/rep?token=abc', width: 24, height: 24 };
+				const altRepresentation = {
+					mediaPath: 'https://media/alt?token=abc',
+					width: 48,
+					height: 48,
+				};
+				siteEmojiResource.generateTokenisedMediaURLS.returns(
+					Promise.resolve({ representation, altRepresentation }),
+				);
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				const emoji = await resource.getMediaEmojiDescriptionURLWithInlineToken(mediaEmoji);
+
+				expect(emoji).toEqual({ ...mediaEmoji, representation, altRepresentation });
+				expect(
+					siteEmojiResource.generateTokenisedMediaURLS.calledWithExactly(
+						mediaEmoji.representation,
+						mediaEmoji.altRepresentation,
+					),
+				).toEqual(true);
+			});
+		});
+
+		describe('uploading', () => {
+			const upload = {
+				name: 'cheese',
+				shortName: ':cheese:',
+				filename: 'cheese.png',
+				dataURL: 'data:image/png;base64,Y2hlZXNl',
+				width: 32,
+				height: 32,
+			};
+
+			const uploadedEmoji = (): EmojiDescription => ({
+				id: 'uploaded-cheese',
+				shortName: ':cheese:',
+				name: 'cheese',
+				type: 'SITE',
+				category: 'CUSTOM',
+				searchable: true,
+				representation: { mediaPath: 'https://media.example.com/cheese', width: 32, height: 32 },
+			});
+
+			const uploadConfig: EmojiResourceConfig = { ...defaultApiConfig, allowUpload: true };
+
+			it('uploads are not supported when allowUpload is not configured, even with an upload token', async () => {
+				const resource = await createLoadedResource();
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				siteEmojiResource.hasUploadToken.returns(Promise.resolve(true));
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				await expect(resource.isUploadSupported()).resolves.toEqual(false);
+				expect(siteEmojiResource.hasUploadToken.called).toEqual(false);
+			});
+
+			it('uploads are not supported when the providers failed to load', async () => {
+				mockProvider1(500);
+				const resource = new TestEmojiResource(uploadConfig);
+				await resource.getEmojiProvider();
+
+				await expect(resource.isUploadSupported()).resolves.toEqual(false);
+			});
+
+			it('rejects an upload when uploads are not supported', async () => {
+				const resource = await createLoadedResource(uploadConfig);
+
+				await expect(resource.uploadCustomEmoji(upload)).rejects.toEqual(
+					'No media api support is configured',
+				);
+			});
+
+			it('shows the uploaded image for the new emoji, adds it to the repository and repeats the last filter', async () => {
+				const resource = await createLoadedResource(uploadConfig);
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				siteEmojiResource.hasUploadToken.returns(Promise.resolve(true));
+				siteEmojiResource.uploadEmoji.returns(Promise.resolve(uploadedEmoji()));
+				resource.setSiteEmojiResource(siteEmojiResource);
+				const onChange = new MockOnProviderChange();
+				resource.subscribe(onChange);
+				resource.filter(':cheese');
+				expect(onChange.resultCalls[0].emojis).toEqual([]);
+
+				const emoji = await resource.uploadCustomEmoji(upload);
+
+				expect(siteEmojiResource.uploadEmoji.calledWithExactly(upload, false)).toEqual(true);
+				expect(emoji.id).toEqual('uploaded-cheese');
+				expect((emoji.representation as any).imagePath).toEqual(upload.dataURL);
+				expect(resource.getRepository()!.findById('uploaded-cheese')).toBe(emoji);
+				expect(onChange.resultCalls).toHaveLength(2);
+				expect(onChange.resultCalls[1].emojis.map(({ id }) => id)).toEqual(['uploaded-cheese']);
+			});
+
+			it('does not prepare for upload without a site emoji resource', async () => {
+				const resource = await createLoadedResource(uploadConfig);
+
+				await expect(resource.prepareForUpload()).resolves.toBeUndefined();
+			});
+
+			it('prepares the site emoji resource for upload', async () => {
+				const resource = await createLoadedResource(uploadConfig);
+				const siteEmojiResource = createSiteEmojiResourceStub();
+				resource.setSiteEmojiResource(siteEmojiResource);
+
+				await expect(resource.prepareForUpload()).resolves.toBeUndefined();
+				expect(siteEmojiResource.prepareForUpload.calledOnce).toEqual(true);
+			});
+		});
+	});
+	/* eslint-enable testing-library/await-async-queries */
 });

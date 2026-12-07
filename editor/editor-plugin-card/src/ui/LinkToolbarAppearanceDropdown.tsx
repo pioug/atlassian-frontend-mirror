@@ -120,8 +120,6 @@ export const LinkAppearanceMenu = ({
 		}
 	}
 
-	const showUnsupportedOptionsDisabled = fg('platform_editor_link_appearance_disabled_options');
-
 	const isBlockCardLinkSupportedInParent = allowBlockCards
 		? isSupportedInParent(
 				editorState,
@@ -135,9 +133,7 @@ export const LinkAppearanceMenu = ({
 				editorState,
 				Fragment.from(editorState.schema.nodes.embedCard.createChecked({})),
 				currentAppearance,
-			) ||
-			(showUnsupportedOptionsDisabled &&
-				isTransformedEmbedSupportedInParent(editorState, currentAppearance))
+			) || isTransformedEmbedSupportedInParent(editorState, currentAppearance)
 		: false;
 
 	const embedOption = allowEmbeds &&
@@ -230,7 +226,7 @@ export const LinkAppearanceMenu = ({
 							// eslint-disable-next-line @atlassian/perf-linting/detect-unnecessary-rerenders, @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 							onClick={() => option.onClick()}
 							isSelected={option.selected}
-							isDisabled={showUnsupportedOptionsDisabled && option.disabled}
+							isDisabled={option.disabled}
 							description={option.description}
 							shouldDescriptionWrap={true}
 						>
@@ -243,14 +239,14 @@ export const LinkAppearanceMenu = ({
 							// eslint-disable-next-line @atlassian/perf-linting/detect-unnecessary-rerenders, @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 							onClick={() => option.onClick()}
 							isSelected={option.selected}
-							isDisabled={showUnsupportedOptionsDisabled && option.disabled}
+							isDisabled={option.disabled}
 							description={option.description}
 							shouldDescriptionWrap={true}
 						>
 							{option.title}
 						</ButtonItem>
 					);
-					return showUnsupportedOptionsDisabled && option.tooltip ? (
+					return option.tooltip ? (
 						<Tooltip key={option.title} content={option.tooltip}>
 							{item}
 						</Tooltip>

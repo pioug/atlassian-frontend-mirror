@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-rule
 
+## 37.0.1
+
+### Patch Changes
+
+- [`0be941e4c5e16`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0be941e4c5e16) -
+  Clean up experiment `platform_editor_lovability_dividers_patch_1`, keeping the arrow-key
+  navigation, auto-focus and grouped accessible label for the divider options menu.
+
 ## 37.0.0
 
 ### Patch Changes

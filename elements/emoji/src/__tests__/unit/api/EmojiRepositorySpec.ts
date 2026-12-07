@@ -4,8 +4,11 @@ import pWaitFor from 'p-wait-for';
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
 
-import EmojiRepository from '../../../api/EmojiRepository';
+import EmojiRepository, {
+	getEmojiVariation as deprecatedGetEmojiVariation,
+} from '../../../api/EmojiRepository';
 import { getEmojiVariation } from '../../../api/getEmojiVariation';
+import type { UsageFrequencyTracker } from '../../../api/internal/UsageFrequencyTracker';
 import { type EmojiDescription, SearchSort } from '../../../types';
 import { customCategory, customType, frequentCategory } from '../../../util/constants';
 import { containsEmojiId } from '../../../util/contains-emoji-id';
@@ -972,4 +975,640 @@ describe('EmojiRepository', () => {
 			});
 		});
 	});
+
+	/* eslint-disable testing-library/await-async-queries -- the find* methods under test are not testing-library queries */
+	describe('additional coverage', () => {
+		// The repository assigns default values onto the emoji it is given, so build fresh emoji for every test.
+		const makeEmoji = (overrides: Partial<EmojiDescription> = {}): EmojiDescription => ({
+			id: 'emoji-a',
+			name: 'Alpha',
+			shortName: ':alpha:',
+			type: 'STANDARD',
+			category: 'PEOPLE',
+			order: 1,
+			searchable: true,
+			representation: {
+				imagePath: 'https://emoji.example.com/alpha.png',
+				width: 24,
+				height: 24,
+			},
+			...overrides,
+		});
+
+		const makeEmojis = () => ({
+			alpha: makeEmoji(),
+			bravo: makeEmoji({ id: 'emoji-b', name: 'Bravo', shortName: ':bravo:', order: 2 }),
+			charlie: makeEmoji({
+				id: 'emoji-c',
+				name: 'Charlie',
+				shortName: ':charlie:',
+				category: 'NATURE',
+				order: 3,
+			}),
+			hidden: makeEmoji({
+				id: 'emoji-h',
+				name: 'Hidden',
+				shortName: ':hidden:',
+				order: 4,
+				searchable: false,
+			}),
+		});
+
+		const trackerWithOrder = (order: string[] = []) => {
+			const recordUsage = jest.fn();
+			return {
+				recordUsage,
+				tracker: { getOrder: () => order, recordUsage } as unknown as UsageFrequencyTracker,
+			};
+		};
+
+		const ids = (emojis: EmojiDescription[]) => emojis.map((emoji) => emoji.id);
+
+		describe('empty repository', () => {
+			it('returns empty results for every lookup', () => {
+				const repository = new EmojiRepository([], trackerWithOrder().tracker);
+
+				expect(repository.all()).toEqual({ emojis: [], query: '' });
+				expect(repository.search(':alpha').emojis).toEqual([]);
+				expect(repository.findById('emoji-a')).toBeUndefined();
+				expect(repository.findByShortName(':alpha:')).toBeUndefined();
+				expect(repository.findAllMatchingShortName(':alpha:')).toEqual([]);
+				expect(repository.findByAsciiRepresentation(':D')).toBeUndefined();
+				expect(repository.findInCategory('PEOPLE')).toEqual([]);
+				expect(repository.getFrequentlyUsed()).toEqual([]);
+				expect(repository.getDynamicCategoryList()).toEqual([]);
+				expect(repository.getAsciiMap().size).toEqual(0);
+			});
+		});
+
+		describe('#all', () => {
+			it('returns the searchable emoji in the order they were supplied', () => {
+				const { alpha, bravo, charlie, hidden } = makeEmojis();
+				const repository = new EmojiRepository(
+					[charlie, hidden, alpha, bravo],
+					trackerWithOrder(['emoji-b']).tracker,
+				);
+
+				const result = repository.all();
+
+				expect(ids(result.emojis)).toEqual(['emoji-c', 'emoji-a', 'emoji-b']);
+				expect(result.query).toEqual('');
+			});
+		});
+
+		describe('#search - additional cases', () => {
+			it('returns the query that was searched for alongside the results', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+
+				expect(repository.search(':alp').query).toEqual(':alp');
+				expect(repository.search('bravo').query).toEqual('bravo');
+				expect(repository.search().query).toBeUndefined();
+			});
+
+			it('returns all searchable emoji when no query is supplied', () => {
+				const { alpha, bravo, charlie, hidden } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, bravo, charlie, hidden],
+					trackerWithOrder().tracker,
+				);
+
+				expect(ids(repository.search().emojis).sort()).toEqual(['emoji-a', 'emoji-b', 'emoji-c']);
+			});
+
+			it('matches on the emoji name as well as the shortName', () => {
+				const named = makeEmoji({ id: 'emoji-n', name: 'Zebra crossing', shortName: ':stripes:' });
+				const repository = new EmojiRepository([makeEmoji(), named], trackerWithOrder().tracker);
+
+				expect(ids(repository.search('zebra').emojis)).toEqual(['emoji-n']);
+				expect(ids(repository.search(':stripes').emojis)).toEqual(['emoji-n']);
+			});
+
+			it('returns no emoji when nothing matches the query', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+
+				expect(repository.search(':nomatch').emojis).toEqual([]);
+			});
+
+			it('sorts by usage first when sorting by usage frequency', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, bravo, charlie],
+					trackerWithOrder(['emoji-c', 'emoji-b']).tracker,
+				);
+
+				const result = repository.search('', { sort: SearchSort.UsageFrequency });
+
+				expect(ids(result.emojis)).toEqual(['emoji-c', 'emoji-b', 'emoji-a']);
+			});
+
+			it('falls back to the emoji order when sorting by usage frequency without any usage', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository([charlie, bravo, alpha], trackerWithOrder().tracker);
+
+				const result = repository.search('', { sort: SearchSort.UsageFrequency });
+
+				expect(ids(result.emojis)).toEqual(['emoji-a', 'emoji-b', 'emoji-c']);
+			});
+
+			it('sorts emoji with no order, or an order of -1, after emoji with an explicit order', () => {
+				const noOrder = makeEmoji({ id: 'no-order', shortName: ':noorder:', order: undefined });
+				const minusOne = makeEmoji({ id: 'minus-one', shortName: ':minusone:', order: -1 });
+				const ordered = makeEmoji({ id: 'ordered', shortName: ':ordered:', order: 500 });
+				const repository = new EmojiRepository(
+					[noOrder, minusOne, ordered],
+					trackerWithOrder().tracker,
+				);
+
+				const result = repository.search('', { sort: SearchSort.UsageFrequency });
+
+				expect(result.emojis).toHaveLength(3);
+				expect(result.emojis[0].id).toEqual('ordered');
+			});
+
+			it('does not sort when SearchSort.None is requested', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository(
+					[charlie, alpha, bravo],
+					trackerWithOrder(['emoji-b']).tracker,
+				);
+
+				const result = repository.search('', { sort: SearchSort.None });
+
+				expect(ids(result.emojis)).toEqual(['emoji-c', 'emoji-a', 'emoji-b']);
+			});
+
+			it('ignores a limit of zero or less', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo, charlie], trackerWithOrder().tracker);
+
+				expect(repository.search('', { limit: 0 }).emojis).toHaveLength(3);
+				expect(repository.search('', { limit: -1 }).emojis).toHaveLength(3);
+			});
+
+			it('returns everything when the limit is larger than the number of results', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo, charlie], trackerWithOrder().tracker);
+
+				expect(repository.search('', { limit: 10 }).emojis).toHaveLength(3);
+			});
+
+			it('applies the limit after sorting', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, bravo, charlie],
+					trackerWithOrder(['emoji-c']).tracker,
+				);
+
+				const result = repository.search('', { sort: SearchSort.UsageFrequency, limit: 1 });
+
+				expect(ids(result.emojis)).toEqual(['emoji-c']);
+			});
+
+			it('returns the skin tone variation for emoji that have one and the emoji itself otherwise', () => {
+				const result = emojiRepository.search(':thumbsup', { skinTone: 3 });
+				expect(result.emojis[0]).toEqual(thumbsupEmoji.skinVariations[2]);
+
+				const noVariations = emojiRepository.search(':smiley', { skinTone: 3 });
+				expect(noVariations.emojis[0].id).toEqual(smileyEmoji.id);
+				expect(noVariations.emojis[0].shortName).toEqual(smileyEmoji.shortName);
+			});
+		});
+
+		describe('#findById - additional cases', () => {
+			it('returns undefined for an unknown id', () => {
+				expect(emojiRepository.findById('not-a-real-emoji-id')).toBeUndefined();
+			});
+
+			it('finds a non-searchable emoji', () => {
+				const { alpha, hidden } = makeEmojis();
+				const repository = new EmojiRepository([alpha, hidden], trackerWithOrder().tracker);
+
+				expect(repository.findById('emoji-h')).toBe(hidden);
+			});
+
+			it('finds a skin tone variation by its own id', () => {
+				const variation = thumbsupEmoji.skinVariations[1];
+
+				expect(emojiRepository.findById(variation.id)).toEqual(variation);
+			});
+		});
+
+		describe('#findByShortName - additional cases', () => {
+			it('returns undefined for an unknown shortName', () => {
+				expect(emojiRepository.findByShortName(':not-a-real-emoji:')).toBeUndefined();
+			});
+
+			it('finds a skin tone variation by its own shortName', () => {
+				const variation = thumbsupEmoji.skinVariations[1];
+
+				expect(emojiRepository.findByShortName(variation.shortName)).toEqual(variation);
+			});
+
+			it('returns the last matching emoji when the lookup order is empty', () => {
+				const standard = makeEmoji({ id: 'standard-dup', shortName: ':dup:', type: 'STANDARD' });
+				const site = makeEmoji({ id: 'site-dup', shortName: ':dup:', type: 'SITE' });
+				const repository = new EmojiRepository([standard, site], trackerWithOrder().tracker);
+
+				expect(repository.findByShortName(':dup:', [])).toBe(site);
+			});
+
+			it('prefers earlier entries of the lookup order over later ones', () => {
+				const standard = makeEmoji({ id: 'standard-dup', shortName: ':dup:', type: 'STANDARD' });
+				const atlassian = makeEmoji({ id: 'atl-dup', shortName: ':dup:', type: 'ATLASSIAN' });
+				const site = makeEmoji({ id: 'site-dup', shortName: ':dup:', type: 'SITE' });
+				const repository = new EmojiRepository(
+					[standard, atlassian, site],
+					trackerWithOrder().tracker,
+				);
+
+				expect(repository.findByShortName(':dup:', ['ATLASSIAN', 'STANDARD'])).toBe(atlassian);
+				expect(repository.findByShortName(':dup:', ['STANDARD', 'ATLASSIAN'])).toBe(standard);
+			});
+		});
+
+		describe('#findAllMatchingShortName - additional cases', () => {
+			it('returns every emoji sharing the shortName in the order they were supplied', () => {
+				const standard = makeEmoji({ id: 'standard-dup', shortName: ':dup:', type: 'STANDARD' });
+				const site = makeEmoji({ id: 'site-dup', shortName: ':dup:', type: 'SITE' });
+				const repository = new EmojiRepository(
+					[standard, makeEmoji(), site],
+					trackerWithOrder().tracker,
+				);
+
+				expect(repository.findAllMatchingShortName(':dup:')).toEqual([standard, site]);
+			});
+		});
+
+		describe('#findInCategory', () => {
+			it('returns only the searchable emoji in the category', () => {
+				const { alpha, bravo, charlie, hidden } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, bravo, charlie, hidden],
+					trackerWithOrder().tracker,
+				);
+
+				expect(ids(repository.findInCategory('PEOPLE'))).toEqual(['emoji-a', 'emoji-b']);
+				expect(ids(repository.findInCategory('NATURE'))).toEqual(['emoji-c']);
+			});
+
+			it('returns an empty list for a category without emoji', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+
+				expect(repository.findInCategory('FLAGS')).toEqual([]);
+			});
+
+			it('returns the frequently used emoji, most used first, for the FREQUENT category', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, bravo, charlie],
+					trackerWithOrder(['emoji-c', 'emoji-a']).tracker,
+				);
+
+				expect(repository.findInCategory(frequentCategory)).toEqual([charlie, alpha]);
+			});
+
+			it('returns an empty list for the FREQUENT category when nothing has been used', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+
+				expect(repository.findInCategory(frequentCategory)).toEqual([]);
+			});
+
+			it('does not include emoji of other types in the ATLASSIAN category', () => {
+				const atlassian = makeEmoji({
+					id: 'atl',
+					shortName: ':atl:',
+					type: 'ATLASSIAN',
+					category: 'ATLASSIAN',
+				});
+				const repository = new EmojiRepository(
+					[makeEmoji(), atlassian],
+					trackerWithOrder().tracker,
+				);
+
+				expect(repository.findInCategory('ATLASSIAN')).toEqual([atlassian]);
+			});
+		});
+
+		describe('#getAsciiMap', () => {
+			it('maps every ascii representation to its emoji', () => {
+				const asciiMap = emojiRepository.getAsciiMap();
+
+				expect(asciiMap.get(':D')).toEqual(smileyEmoji);
+				expect(asciiMap.get('=D')).toEqual(smileyEmoji);
+				smileyEmoji.ascii.forEach((ascii: string) => {
+					expect(asciiMap.get(ascii)).toEqual(smileyEmoji);
+				});
+			});
+
+			it('does not contain entries for emoji without an ascii representation', () => {
+				const { alpha, bravo } = makeEmojis();
+				const withAscii = makeEmoji({ id: 'ascii', shortName: ':ascii:', ascii: [':-]', '=]'] });
+				const repository = new EmojiRepository(
+					[alpha, withAscii, bravo],
+					trackerWithOrder().tracker,
+				);
+
+				expect(Array.from(repository.getAsciiMap().keys())).toEqual([':-]', '=]']);
+				expect(repository.getAsciiMap().get('=]')).toBe(withAscii);
+			});
+		});
+
+		describe('#getFrequentlyUsed - additional cases', () => {
+			it('returns an empty list when nothing has been used', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+
+				expect(repository.getFrequentlyUsed()).toEqual([]);
+			});
+
+			it('returns the used emoji from most to least used', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, bravo, charlie],
+					trackerWithOrder(['emoji-b', 'emoji-c', 'emoji-a']).tracker,
+				);
+
+				expect(repository.getFrequentlyUsed()).toEqual([bravo, charlie, alpha]);
+			});
+
+			it('ignores used emoji that are not in the repository', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, bravo],
+					trackerWithOrder(['unknown-id', 'emoji-b']).tracker,
+				);
+
+				expect(repository.getFrequentlyUsed()).toEqual([bravo]);
+			});
+
+			it('includes non-searchable emoji that have been used', () => {
+				const { alpha, hidden } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, hidden],
+					trackerWithOrder(['emoji-h']).tracker,
+				);
+
+				expect(repository.getFrequentlyUsed()).toEqual([hidden]);
+			});
+
+			it('keeps the usage order when limited without sorting', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, bravo, charlie],
+					trackerWithOrder(['emoji-c', 'emoji-b', 'emoji-a']).tracker,
+				);
+
+				const result = repository.getFrequentlyUsed({ sort: SearchSort.None, limit: 2 });
+
+				expect(result).toEqual([charlie, bravo]);
+			});
+		});
+
+		describe('#getDynamicCategoryList - additional cases', () => {
+			it('includes FREQUENT when the usage tracker already has usage', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository(
+					[alpha, bravo],
+					trackerWithOrder(['emoji-a']).tracker,
+				);
+
+				expect(repository.getDynamicCategoryList()).toEqual([frequentCategory]);
+			});
+
+			it('returns a copy that can be changed without affecting the repository', () => {
+				const custom = makeEmoji({
+					id: 'site',
+					shortName: ':site:',
+					type: customType,
+					category: customCategory,
+				});
+				const repository = new EmojiRepository([custom], trackerWithOrder().tracker);
+
+				const categories = repository.getDynamicCategoryList();
+				categories.push('ATLASSIAN');
+				categories.shift();
+
+				expect(repository.getDynamicCategoryList()).toEqual([customCategory]);
+			});
+		});
+
+		describe('#used', () => {
+			it('records the usage on the usage tracker', () => {
+				const { alpha, bravo } = makeEmojis();
+				const { tracker, recordUsage } = trackerWithOrder();
+				const repository = new EmojiRepository([alpha, bravo], tracker);
+
+				repository.used(bravo);
+
+				expect(recordUsage).toHaveBeenCalledTimes(1);
+				expect(recordUsage).toHaveBeenCalledWith(bravo);
+			});
+
+			it('does not add the FREQUENT category until after the usage has been recorded', async () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+
+				repository.used(alpha);
+
+				expect(repository.getDynamicCategoryList()).toEqual([]);
+				await pWaitFor(() => repository.getDynamicCategoryList().length > 0);
+				expect(repository.getDynamicCategoryList()).toEqual([frequentCategory]);
+			});
+
+			it('does not add the FREQUENT category again when it is already present', async () => {
+				const { alpha, bravo } = makeEmojis();
+				const { tracker, recordUsage } = trackerWithOrder(['emoji-a']);
+				const repository = new EmojiRepository([alpha, bravo], tracker);
+
+				repository.used(bravo);
+				await new Promise((resolve) => window.setTimeout(resolve, 0));
+
+				expect(recordUsage).toHaveBeenCalledWith(bravo);
+				expect(repository.getDynamicCategoryList()).toEqual([frequentCategory]);
+			});
+		});
+
+		describe('#addUnknownEmoji - additional cases', () => {
+			it('adds the custom category the first time a custom emoji is added, and only once', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+				expect(repository.getDynamicCategoryList()).toEqual([]);
+
+				repository.addUnknownEmoji(
+					makeEmoji({
+						id: 'site-1',
+						shortName: ':site1:',
+						type: customType,
+						category: customCategory,
+					}),
+				);
+				expect(repository.getDynamicCategoryList()).toEqual([customCategory]);
+
+				repository.addUnknownEmoji(
+					makeEmoji({
+						id: 'site-2',
+						shortName: ':site2:',
+						type: customType,
+						category: customCategory,
+					}),
+				);
+				expect(repository.getDynamicCategoryList()).toEqual([customCategory]);
+			});
+
+			it('does not add a dynamic category for an emoji in a default category', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+
+				repository.addUnknownEmoji(charlie);
+
+				expect(repository.getDynamicCategoryList()).toEqual([]);
+				expect(repository.findInCategory('NATURE')).toEqual([charlie]);
+			});
+
+			it('groups an added Atlassian emoji under the ATLASSIAN category', () => {
+				const { alpha } = makeEmojis();
+				const repository = new EmojiRepository([alpha], trackerWithOrder().tracker);
+				const atlassian = makeEmoji({
+					id: 'atl',
+					shortName: ':atl:',
+					type: 'ATLASSIAN',
+					category: 'atlassian-productivity',
+				});
+
+				repository.addUnknownEmoji(atlassian);
+
+				expect(repository.getDynamicCategoryList()).toEqual(['ATLASSIAN']);
+				expect(repository.findInCategory('ATLASSIAN')).toEqual([atlassian]);
+			});
+
+			it('makes the ascii representations of the added emoji available', () => {
+				const { alpha } = makeEmojis();
+				const repository = new EmojiRepository([alpha], trackerWithOrder().tracker);
+				const withAscii = makeEmoji({ id: 'ascii', shortName: ':ascii:', ascii: [':-]'] });
+
+				repository.addUnknownEmoji(withAscii);
+
+				expect(repository.findByAsciiRepresentation(':-]')).toBe(withAscii);
+				expect(repository.getAsciiMap().get(':-]')).toBe(withAscii);
+			});
+
+			it('finds the added emoji exactly once by text search when the search index was not built yet', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+				const added = makeEmoji({ id: 'added', name: 'Newthing', shortName: ':newthing:' });
+
+				repository.addUnknownEmoji(added);
+
+				expect(repository.search(':newthing').emojis).toEqual([added]);
+			});
+
+			it('finds the added emoji exactly once by text search when the search index was already built', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+				expect(repository.search(':newthing').emojis).toEqual([]);
+				const added = makeEmoji({ id: 'added', name: 'Newthing', shortName: ':newthing:' });
+
+				repository.addUnknownEmoji(added);
+
+				expect(repository.search(':newthing').emojis).toEqual([added]);
+				expect(ids(repository.all().emojis)).toEqual(['emoji-a', 'emoji-b', 'added']);
+			});
+
+			it('does not change the list of emoji the repository was created with', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const suppliedEmojis = [alpha, bravo];
+				const repository = new EmojiRepository(suppliedEmojis, trackerWithOrder().tracker);
+
+				repository.addUnknownEmoji(charlie);
+
+				expect(suppliedEmojis).toEqual([alpha, bravo]);
+			});
+		});
+
+		describe('#delete - additional cases', () => {
+			it('does nothing when the emoji is not in the repository', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+
+				repository.delete(charlie);
+
+				expect(ids(repository.all().emojis)).toEqual(['emoji-a', 'emoji-b']);
+				expect(repository.findById('emoji-a')).toBe(alpha);
+				expect(repository.findById('emoji-b')).toBe(bravo);
+			});
+
+			it('only deletes the emoji with the matching id', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo, charlie], trackerWithOrder().tracker);
+
+				repository.delete({ ...bravo });
+
+				expect(ids(repository.all().emojis)).toEqual(['emoji-a', 'emoji-c']);
+				expect(repository.findById('emoji-b')).toBeUndefined();
+				expect(repository.findByShortName(':bravo:')).toBeUndefined();
+				expect(repository.findAllMatchingShortName(':bravo:')).toEqual([]);
+			});
+
+			it('no longer finds the deleted emoji by text search after the search index was built', () => {
+				const { alpha, bravo } = makeEmojis();
+				const repository = new EmojiRepository([alpha, bravo], trackerWithOrder().tracker);
+				expect(ids(repository.search(':bravo').emojis)).toEqual(['emoji-b']);
+
+				repository.delete(bravo);
+
+				expect(repository.search(':bravo').emojis).toEqual([]);
+				expect(ids(repository.search(':alpha').emojis)).toEqual(['emoji-a']);
+			});
+
+			it('removes a dynamic category once its last emoji is deleted', () => {
+				const { alpha } = makeEmojis();
+				const custom = makeEmoji({
+					id: 'site',
+					shortName: ':site:',
+					type: customType,
+					category: customCategory,
+				});
+				const repository = new EmojiRepository([alpha, custom], trackerWithOrder().tracker);
+				expect(repository.getDynamicCategoryList()).toEqual([customCategory]);
+
+				repository.delete(custom);
+
+				expect(repository.getDynamicCategoryList()).toEqual([]);
+			});
+
+			it('removes the ascii representations of the deleted emoji only', () => {
+				const withAscii = makeEmoji({ id: 'ascii', shortName: ':ascii:', ascii: [':-]'] });
+				const otherAscii = makeEmoji({ id: 'other', shortName: ':other:', ascii: [':-['] });
+				const repository = new EmojiRepository([withAscii, otherAscii], trackerWithOrder().tracker);
+
+				repository.delete(withAscii);
+
+				expect(repository.findByAsciiRepresentation(':-]')).toBeUndefined();
+				expect(repository.findByAsciiRepresentation(':-[')).toBe(otherAscii);
+			});
+
+			it('keeps tracking usage with the same usage tracker', () => {
+				const { alpha, bravo, charlie } = makeEmojis();
+				const { tracker, recordUsage } = trackerWithOrder(['emoji-b', 'emoji-c']);
+				const repository = new EmojiRepository([alpha, bravo, charlie], tracker);
+
+				repository.delete(bravo);
+				repository.used(alpha);
+
+				expect(repository.getFrequentlyUsed()).toEqual([charlie]);
+				expect(recordUsage).toHaveBeenCalledWith(alpha);
+			});
+		});
+
+		describe('getEmojiVariation re-export', () => {
+			it('re-exports getEmojiVariation for backwards compatibility', () => {
+				expect(deprecatedGetEmojiVariation).toBe(getEmojiVariation);
+			});
+		});
+	});
+	/* eslint-enable testing-library/await-async-queries */
 });

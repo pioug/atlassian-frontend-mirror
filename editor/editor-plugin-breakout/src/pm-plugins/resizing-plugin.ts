@@ -9,7 +9,7 @@ import {
 	getBreakoutResizableNodeTypes,
 	getBreakoutResizableNodeTypesNew,
 } from '@atlaskit/editor-common/utils';
-import { getChangedNodes, isReplaceDocOperation } from '@atlaskit/editor-common/utils/document';
+import { getChangedNodes } from '@atlaskit/editor-common/utils/document';
 import { stepAddsOneOf } from '@atlaskit/editor-common/utils/editor-core-utils';
 import type { Mark, Node, NodeType } from '@atlaskit/editor-prosemirror/model';
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
@@ -263,19 +263,11 @@ export const createResizingPlugin = (
 			handleKeyDown: handleKeyDown(api),
 		},
 		view: (editorView: EditorView) => {
-			const isPageLoadNormalizationEnabled =
-				expValEquals('platform_editor_add_breakout_marks_on_page_load', 'isEnabled', true) ||
-				isExperimentEnabled('platform_editor_lovability_resize_extensions');
-
 			const isRuleAndPanelResizingEnabled = expValEquals(
 				'platform_editor_lovability_resize_dividers_panels',
 				'isEnabled',
 				true,
 			);
-
-			if (!isPageLoadNormalizationEnabled && !isRuleAndPanelResizingEnabled) {
-				return {};
-			}
 
 			/**
 			 * This performs a one-time scan of the document to add breakout marks
@@ -371,54 +363,29 @@ export const createResizingPlugin = (
 			const isFullWidthEnabled = !(options?.allowBreakoutButton === true);
 			const isMaxWidthEnabled = options?.appearance === 'max';
 
-			const isPageLoadNormalizationEnabled =
-				expValEquals('platform_editor_add_breakout_marks_on_page_load', 'isEnabled', true) ||
-				isExperimentEnabled('platform_editor_lovability_resize_extensions');
+			transactions.forEach((tr: Transaction) => {
+				const isAddingResizableNodes = tr.steps.some((step: Step) =>
+					stepAddsOneOf(step, breakoutResizableNodes),
+				);
 
-			if (
-				!isPageLoadNormalizationEnabled &&
-				!isRuleAndPanelResizingEnabled &&
-				isReplaceDocOperation(transactions, oldState)
-			) {
-				newState.doc.forEach((node: Node, pos: number) => {
-					const { updatedTr, updatedDocChanged } = addBreakoutToResizableNode({
-						node,
-						pos,
-						newState,
-						newTr,
-						breakoutResizableNodes,
-						isFullWidthEnabled,
-						isMaxWidthEnabled,
-					});
-
-					newTr = updatedTr;
-					hasDocChanged = hasDocChanged || updatedDocChanged;
-				});
-			} else {
-				transactions.forEach((tr: Transaction) => {
-					const isAddingResizableNodes = tr.steps.some((step: Step) =>
-						stepAddsOneOf(step, breakoutResizableNodes),
-					);
-
-					if (isAddingResizableNodes) {
-						const changedNodes = getChangedNodes(tr);
-						changedNodes.forEach(({ node, pos }) => {
-							const { updatedTr, updatedDocChanged } = addBreakoutToResizableNode({
-								node,
-								pos,
-								newState,
-								newTr,
-								breakoutResizableNodes,
-								isFullWidthEnabled,
-								isMaxWidthEnabled,
-							});
-
-							newTr = updatedTr;
-							hasDocChanged = hasDocChanged || updatedDocChanged;
+				if (isAddingResizableNodes) {
+					const changedNodes = getChangedNodes(tr);
+					changedNodes.forEach(({ node, pos }) => {
+						const { updatedTr, updatedDocChanged } = addBreakoutToResizableNode({
+							node,
+							pos,
+							newState,
+							newTr,
+							breakoutResizableNodes,
+							isFullWidthEnabled,
+							isMaxWidthEnabled,
 						});
-					}
-				});
-			}
+
+						newTr = updatedTr;
+						hasDocChanged = hasDocChanged || updatedDocChanged;
+					});
+				}
+			});
 
 			if (hasDocChanged) {
 				// This transaction normalizes a newly inserted node to the editor's default breakout

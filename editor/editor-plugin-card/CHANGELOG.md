@@ -1,5 +1,32 @@
 # @atlaskit/editor-plugin-card
 
+## 44.1.1
+
+### Patch Changes
+
+- [`4444ac435e497`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4444ac435e497) -
+  Remove platform_editor_link_appearance_disabled_options gate and retain disabled unsupported link
+  appearances.
+- Updated dependencies
+
+## 44.1.0
+
+### Minor Changes
+
+- [`dd3bb250c0a59`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dd3bb250c0a59) -
+  Add embedded smart link layout change and native embed full screen preview analytics behind an
+  experiment
+
+### Patch Changes
+
+- Updated dependencies
+
+## 44.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 44.0.1
 
 ### Patch Changes

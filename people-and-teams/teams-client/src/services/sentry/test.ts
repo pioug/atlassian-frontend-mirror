@@ -26,19 +26,11 @@ describe('installSentry', () => {
 	it.skip('should install global sentry with passed config', async () => {
 		const init = jest.spyOn(sentry, 'init');
 
-		const options = {
-			test: 'abc',
-			dsn: 'test-sentry-dsn',
-		};
+		const options = { env: 'test' };
 		const config = getSentryConfig(options);
 		await initialiseSentry(sentry, options);
 
-		expect(init).toHaveBeenCalledWith(
-			expect.objectContaining({
-				dsn: 'test-sentry-dsn',
-				...config,
-			}),
-		);
+		expect(init).toHaveBeenCalledWith(expect.objectContaining(config));
 	});
 });
 

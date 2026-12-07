@@ -9,6 +9,43 @@ const transformer = new JSONTransformer();
 const toJSON = (node: PMNode) => transformer.encode(node);
 
 describe('Bitbucket Transformer', () => {
+	it('drops incomplete expand blocks without dropping surrounding paragraphs', () => {
+		const transformer = new BitbucketTransformer(bitbucketSchema);
+		const root = transformer.buildDOMTree(
+			'<p>before</p><div class="language-expand">title only</div>' +
+				'<div class="language-expand">empty body\n  </div><div class="language-expand">valid\none\n\n two </div><p>after</p>',
+		);
+
+		expect(root.children).toHaveLength(3);
+		expect(root.firstElementChild?.textContent).toBe('before');
+		expect(root.children[1].getAttribute('data-title')).toBe('valid');
+		expect(Array.from(root.children[1].children, (p) => p.textContent)).toEqual(['one', ' two']);
+		expect(root.lastElementChild?.textContent).toBe('after');
+	});
+
+	it('combines constructor link options with per-call code suggestion parsing', () => {
+		const transformer = new BitbucketTransformer(bitbucketSchema, {
+			disableBitbucketLinkStripping: true,
+		});
+		const html =
+			'<p><a href="/issue/1">issue</a></p><div class="language-suggestion">change\n</div>';
+		const enabled = transformer.buildDOMTree(html, { shouldParseCodeSuggestions: true });
+		const defaults = transformer.buildDOMTree(html);
+
+		expect(enabled.querySelector('a')?.getAttribute('href')).toBe('/issue/1');
+		expect(
+			enabled.querySelector('[data-node-type="extension"]')?.getAttribute('data-parameters'),
+		).toBe(
+			JSON.stringify({
+				suggestionIndex: 0,
+				suggestionText: 'change',
+				extensionTitle: 'Suggesting',
+			}),
+		);
+		expect(defaults.querySelector('div.language-suggestion')?.textContent).toBe('change\n');
+		expect(defaults.querySelector('[data-node-type="extension"]')).toBeNull();
+	});
+
 	describe('encode', () => {
 		const standardEmptyAdf: JSONDocNode = {
 			type: 'doc',

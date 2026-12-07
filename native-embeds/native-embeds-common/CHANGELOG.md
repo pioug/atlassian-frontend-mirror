@@ -1,5 +1,17 @@
 # @atlaskit/native-embeds-common
 
+## 2.16.0
+
+### Minor Changes
+
+- [`8d49f3b9448ef`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8d49f3b9448ef) -
+  Behind native_embeds_ssr_whiteboard_iframe: start the server iframe for whiteboard embeds without
+  a macro ID (made from a link) in live docs, keyed by the node's localId
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.15.4
 
 ### Patch Changes

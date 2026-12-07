@@ -12,6 +12,14 @@ import { EmojiUploaderInternal } from './EmojiUploaderInternal';
 
 export interface Props extends LoadingProps {
 	createAnalyticsEvent?: CreateUIAnalyticsEvent;
+	/** Called when the user cancels the upload, with the Cancel button or the Escape key. */
+	onUploadCancelled?: () => void;
+	/**
+	 * Fill the container's width and grow to the form's height, instead of the fixed 350 × 120px box
+	 * the uploader uses inside the emoji picker's footer. Set it when rendering the uploader outside
+	 * the emoji picker, such as in a modal or on a page.
+	 */
+	shouldFitContainer?: boolean;
 }
 
 // oxlint-disable-next-line eslint/no-redeclare

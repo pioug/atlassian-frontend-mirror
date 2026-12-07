@@ -15,7 +15,8 @@ import { SmartCardProvider as Provider } from '@atlaskit/link-provider/smart-car
 import { mockSimpleIntersectionObserver } from '@atlaskit/link-test-helpers/intersection-observer';
 import { asMockFunction, type JestFunction } from '@atlaskit/media-test-helpers/jestHelpers';
 import { auth } from '@atlaskit/outbound-auth-flow-client/auth';
-import { eeTest } from '@atlaskit/tmp-editor-statsig/editor-experiments-test-utils';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render, waitFor } from '@atlassian/testing-library/testing-library/react';
@@ -157,124 +158,124 @@ describe('smart-card: unauthorized hover card (platform_sl_3p_preauth_better_hov
 	} as const;
 
 	describe('platform_sl_3p_preauth_better_hovercard_killswitch is on', () => {
-		eeTest
-			.describe('platform_sl_3p_preauth_better_hovercard', 'Rovo unauthorised hover card analytics')
-			.variant(false, () => {
-				it('should fire connect analytics when experiment is off (legacy unauthorised hover)', async () => {
-					passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+		describe('Rovo unauthorised hover card analytics [false]', () => {
+			it('should fire connect analytics when experiment is off (legacy unauthorised hover)', async () => {
+				passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+				mockExpDisabled('platform_sl_3p_preauth_better_hovercard');
 
-					await expectConnectAccountClickedAnalyticsForUnauthorisedHover(
-						legacyUnauthorisedHoverSelectors,
-					);
-				});
+				await expectConnectAccountClickedAnalyticsForUnauthorisedHover(
+					legacyUnauthorisedHoverSelectors,
+				);
 			});
+		});
 	});
 
 	describe('platform_sl_3p_preauth_better_hovercard_killswitch is on', () => {
-		eeTest
-			.describe('platform_sl_3p_preauth_better_hovercard', 'Rovo unauthorised hover card analytics')
-			.variant(true, () => {
-				it('should fire connect analytics when experiment is on and Rovo is enabled (Rovo unauthorised hover)', async () => {
-					passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+		describe('Rovo unauthorised hover card analytics [true]', () => {
+			it('should fire connect analytics when experiment is on and Rovo is enabled (Rovo unauthorised hover)', async () => {
+				passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+				mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
 
-					await expectConnectAccountClickedAnalyticsForUnauthorisedHover(
-						rovoUnauthorisedHoverSelectors,
-						{ isRovoEnabled: true, isRovoLLMEnabled: true },
-						{ expectedViewVariant: 'rovo-unauthorised-view' },
-					);
-				});
+				await expectConnectAccountClickedAnalyticsForUnauthorisedHover(
+					rovoUnauthorisedHoverSelectors,
+					{ isRovoEnabled: true, isRovoLLMEnabled: true },
+					{ expectedViewVariant: 'rovo-unauthorised-view' },
+				);
+			});
 
-				it('should fire connect analytics when experiment is on but Rovo is disabled (legacy unauthorised hover)', async () => {
-					passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+			it('should fire connect analytics when experiment is on but Rovo is disabled (legacy unauthorised hover)', async () => {
+				passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+				mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
 
-					await expectConnectAccountClickedAnalyticsForUnauthorisedHover(
-						legacyUnauthorisedHoverSelectors,
-						{ isRovoEnabled: false, isRovoLLMEnabled: true },
-					);
-				});
+				await expectConnectAccountClickedAnalyticsForUnauthorisedHover(
+					legacyUnauthorisedHoverSelectors,
+					{ isRovoEnabled: false, isRovoLLMEnabled: true },
+				);
+			});
 
-				it('should include viewVariant on hoverCard viewed and dismissed for Rovo pre-auth unauthorised hover', async () => {
-					passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+			it('should include viewVariant on hoverCard viewed and dismissed for Rovo pre-auth unauthorised hover', async () => {
+				passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+				mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
 
-					const mockUrl = 'https://https://this.is.a.url';
-					mockFetch.mockImplementationOnce(async () => mocks.unauthorized);
+				const mockUrl = 'https://https://this.is.a.url';
+				mockFetch.mockImplementationOnce(async () => mocks.unauthorized);
 
-					render(
-						<FabricAnalyticsListeners client={mockAnalyticsClient}>
-							<IntlProvider locale="en">
-								<AnalyticsContext
-									data={{
-										attributes: {
-											definitionId: 'd1',
-										},
-									}}
+				render(
+					<FabricAnalyticsListeners client={mockAnalyticsClient}>
+						<IntlProvider locale="en">
+							<AnalyticsContext
+								data={{
+									attributes: {
+										definitionId: 'd1',
+									},
+								}}
+							>
+								<Provider
+									client={mockClient}
+									rovoOptions={{ isRovoEnabled: true, isRovoLLMEnabled: true }}
 								>
-									<Provider
-										client={mockClient}
-										rovoOptions={{ isRovoEnabled: true, isRovoLLMEnabled: true }}
-									>
-										<Card
-											url={mockUrl}
-											appearance="inline"
-											testId="unauthorized-inline-card"
-											showHoverPreview={true}
-										/>
-									</Provider>
-								</AnalyticsContext>
-							</IntlProvider>
-						</FabricAnalyticsListeners>,
-					);
+									<Card
+										url={mockUrl}
+										appearance="inline"
+										testId="unauthorized-inline-card"
+										showHoverPreview={true}
+									/>
+								</Provider>
+							</AnalyticsContext>
+						</IntlProvider>
+					</FabricAnalyticsListeners>,
+				);
 
-					const unauthorizedLink = await screen.findByTestId(
-						'unauthorized-inline-card-unauthorized-view',
-						{},
-						{ timeout: 10000 },
-					);
+				const unauthorizedLink = await screen.findByTestId(
+					'unauthorized-inline-card-unauthorized-view',
+					{},
+					{ timeout: 10000 },
+				);
 
-					await userEvent.hover(unauthorizedLink);
-					await screen.findByTestId(rovoUnauthorisedHoverSelectors.hoverCardTestId);
+				await userEvent.hover(unauthorizedLink);
+				await screen.findByTestId(rovoUnauthorisedHoverSelectors.hoverCardTestId);
 
-					const viewedAttributes = expect.objectContaining({
-						display: 'hoverCardPreview',
-						previewDisplay: 'card',
-						previewInvokeMethod: 'mouse_hover',
-						definitionId: 'd1',
-						extensionKey: 'object-provider',
-						id: 'some-uuid-1',
-						status: 'unauthorized',
-						viewVariant: 'rovo-unauthorised-view',
-					});
+				const viewedAttributes = expect.objectContaining({
+					display: 'hoverCardPreview',
+					previewDisplay: 'card',
+					previewInvokeMethod: 'mouse_hover',
+					definitionId: 'd1',
+					extensionKey: 'object-provider',
+					id: 'some-uuid-1',
+					status: 'unauthorized',
+					viewVariant: 'rovo-unauthorised-view',
+				});
 
+				expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
+					expect.objectContaining({
+						action: 'viewed',
+						actionSubject: 'hoverCard',
+						attributes: viewedAttributes,
+					}),
+				);
+
+				await userEvent.unhover(unauthorizedLink);
+
+				await waitFor(() => {
 					expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
 						expect.objectContaining({
-							action: 'viewed',
+							action: 'dismissed',
 							actionSubject: 'hoverCard',
-							attributes: viewedAttributes,
+							attributes: expect.objectContaining({
+								display: 'hoverCardPreview',
+								previewDisplay: 'card',
+								previewInvokeMethod: 'mouse_hover',
+								definitionId: 'd1',
+								extensionKey: 'object-provider',
+								id: 'some-uuid-1',
+								status: 'unauthorized',
+								hoverTime: expect.any(Number),
+								viewVariant: 'rovo-unauthorised-view',
+							}),
 						}),
 					);
-
-					await userEvent.unhover(unauthorizedLink);
-
-					await waitFor(() => {
-						expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
-							expect.objectContaining({
-								action: 'dismissed',
-								actionSubject: 'hoverCard',
-								attributes: expect.objectContaining({
-									display: 'hoverCardPreview',
-									previewDisplay: 'card',
-									previewInvokeMethod: 'mouse_hover',
-									definitionId: 'd1',
-									extensionKey: 'object-provider',
-									id: 'some-uuid-1',
-									status: 'unauthorized',
-									hoverTime: expect.any(Number),
-									viewVariant: 'rovo-unauthorised-view',
-								}),
-							}),
-						);
-					});
 				});
 			});
+		});
 	});
 });

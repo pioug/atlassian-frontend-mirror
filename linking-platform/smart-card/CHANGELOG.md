@@ -1,5 +1,22 @@
 # @atlaskit/smart-card
 
+## 46.25.12
+
+### Patch Changes
+
+- [`13da9699a93d5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/13da9699a93d5) -
+  Use the wording shipped by the terminology refresh.
+- Updated dependencies
+
+## 46.25.11
+
+### Patch Changes
+
+- [`ddcc689c927a4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ddcc689c927a4) -
+  Migrate `platform_sl_3p_preauth_better_hovercard` to the Platform experiment API. The experiment
+  keeps its existing Smart Link hovercard behaviour.
+- Updated dependencies
+
 ## 46.25.10
 
 ### Patch Changes

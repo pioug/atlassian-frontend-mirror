@@ -1,5 +1,15 @@
 # @atlaskit/user-picker
 
+## 14.13.2
+
+### Patch Changes
+
+- [`cada70f85b0d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cada70f85b0d6) -
+  Truncate long names in team options and the selected single value with an ellipsis, so the
+  verified team icon (and archived lozenge) always stays visible. Team options show the full name in
+  a tooltip when it is truncated. Behind the platform-user-picker-truncate-verified-team-name
+  feature gate.
+
 ## 14.13.1
 
 ### Patch Changes

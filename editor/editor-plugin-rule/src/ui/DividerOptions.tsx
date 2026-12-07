@@ -15,7 +15,6 @@ import StrokeWeightLargeIcon from '@atlaskit/icon/core/stroke-weight-large';
 import StrokeWeightMediumIcon from '@atlaskit/icon/core/stroke-weight-medium';
 import StrokeWeightSmallIcon from '@atlaskit/icon/core/stroke-weight-small';
 import type { NewCoreIconProps } from '@atlaskit/icon/types';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
@@ -66,10 +65,6 @@ const dividerOptionsButtonStyles = css({
 		justifyContent: 'center',
 		width: '100%',
 	},
-});
-
-const dividerOptionsButtonStylesOld = css({
-	overflow: 'hidden',
 });
 
 const SmallWeightIcon = (iconProps: NewCoreIconProps) => (
@@ -140,13 +135,7 @@ const DividerOptionButton = <Value extends DividerWeight | DividerStyle>({
 		[Icon, isSelected],
 	);
 	return (
-		<div
-			css={[
-				dividerOptionsButtonStyles,
-				!isExperimentEnabled('platform_editor_lovability_dividers_patch_1') &&
-					dividerOptionsButtonStylesOld,
-			]}
-		>
+		<div css={dividerOptionsButtonStyles}>
 			<IconButton
 				autoFocus={autoFocus}
 				icon={renderIcon}
@@ -208,14 +197,13 @@ export const DividerOptions = ({
 
 	const selectedStyle = style ?? DEFAULT_DIVIDER_STYLE;
 	const selectedWeight = weight ?? DEFAULT_DIVIDER_WEIGHT;
-	const isPatchEnabled = isExperimentEnabled('platform_editor_lovability_dividers_patch_1');
 
 	return (
 		<Box
 			xcss={styles.container}
-			ref={isPatchEnabled ? containerRef : undefined}
-			role={isPatchEnabled ? 'group' : undefined}
-			aria-label={isPatchEnabled ? formatMessage(messages.dividerOptions) : undefined}
+			ref={containerRef}
+			role="group"
+			aria-label={formatMessage(messages.dividerOptions)}
 		>
 			<Box xcss={styles.section}>
 				<Text weight="bold" color="color.text.subtle">
@@ -229,12 +217,12 @@ export const DividerOptions = ({
 								autoFocus={
 									// when there is no custom mount point, Dropdown sends ArrowDown
 									// on keyboard open so autofocusing is not required.
-									isPatchEnabled && Boolean(popupsMountPoint) && value === weightOptions[0].value
+									Boolean(popupsMountPoint) && value === weightOptions[0].value
 								}
 								icon={icon}
 								isSelected={selectedWeight === value}
 								label={formatMessage(label)}
-								onKeyDownCapture={isPatchEnabled ? handleKeyDown : undefined}
+								onKeyDownCapture={handleKeyDown}
 								onSelect={onWeightChange}
 								value={value}
 							/>
@@ -255,7 +243,7 @@ export const DividerOptions = ({
 									icon={icon}
 									isSelected={selectedStyle === value}
 									label={formatMessage(label)}
-									onKeyDownCapture={isPatchEnabled ? handleKeyDown : undefined}
+									onKeyDownCapture={handleKeyDown}
 									onSelect={onStyleChange}
 									value={value}
 								/>

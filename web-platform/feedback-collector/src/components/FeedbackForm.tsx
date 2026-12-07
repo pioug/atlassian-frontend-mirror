@@ -237,14 +237,6 @@ const FeedbackForm = ({
 		return messages.canBeContactedLabelAppifyWithResponse;
 	};
 
-	const renderContactLabel = () => {
-		if (fg('jfp_a11y_team_feedback_collector_nested_elements')) {
-			return messages.canBeContactedLabelWithResponseWithoutLink;
-		}
-
-		return messages.canBeContactedLabelWithResponse;
-	};
-
 	const requiredFieldsSummary = (
 		// eslint-disable-next-line @atlaskit/design-system/use-primitives-text
 		<p
@@ -380,9 +372,7 @@ const FeedbackForm = ({
 														label={
 															canBeContactedLabel || (
 																<FormattedMessage
-																	{...(fg('product-terminology-refresh')
-																		? renderContactLabelAppify()
-																		: renderContactLabel())}
+																	{...renderContactLabelAppify()}
 																	{...(!fg('jfp_a11y_team_feedback_collector_nested_elements') && {
 																		values: {
 																			a: (chunks: React.ReactNode[]) => (

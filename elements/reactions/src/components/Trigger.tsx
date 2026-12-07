@@ -6,7 +6,7 @@ import { type AriaAttributes } from 'react';
 import React from 'react';
 
 import { cssMap, jsx, cx, css } from '@compiled/react';
-import { defineMessages, useIntl } from 'react-intl';
+import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
 import type AnalyticsEvent from '@atlaskit/analytics-next/AnalyticsEvent';
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
@@ -17,6 +17,12 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
+
+import { messages } from '../shared/i18n';
+
+export const defaultAddReactionTooltip: React.JSX.Element = (
+	<FormattedMessage {...messages.addReaction} />
+);
 
 const styles = cssMap({
 	trigger: {
@@ -292,6 +298,12 @@ export const Trigger: React.ForwardRefExoticComponent<
 				testId={RENDER_TOOLTIP_TRIGGER_TESTID}
 				content={tooltipContent}
 				canAppear={() => !showAddReactionText}
+				isScreenReaderAnnouncementDisabled={
+					fg('platform_reactions_dedupe_picker_tooltip') &&
+					!disabled &&
+					!reactionPickerTriggerIcon &&
+					tooltipContent === defaultAddReactionTooltip
+				}
 			>
 				{isListItem ? (
 					<li data-testid={RENDER_LIST_ITEM_WRAPPER_TESTID} css={noMarkerListStyle}>

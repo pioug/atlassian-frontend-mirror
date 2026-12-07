@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/reactions",
-	"version": "37.10.11",
+	"version": "37.10.14",
 	"description": "Reactions component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -147,6 +147,9 @@
 			"type": "boolean"
 		},
 		"a11y_reactions_reading_order": {
+			"type": "boolean"
+		},
+		"platform_reactions_dedupe_picker_tooltip": {
 			"type": "boolean"
 		},
 		"platform_dst_modal-dialog-use-modal-title": {

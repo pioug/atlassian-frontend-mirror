@@ -16,8 +16,8 @@ import React from 'react';
 
 import type CardClient from '@atlaskit/link-provider/client';
 import { SmartCardProvider as Provider } from '@atlaskit/link-provider/smart-card-provider';
-import { eeTest } from '@atlaskit/tmp-editor-statsig/editor-experiments-test-utils';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { act, render, waitFor } from '@atlassian/testing-library/testing-library/react';
@@ -294,27 +294,27 @@ describe('HoverCard', () => {
 			};
 
 			describe('platform_sl_3p_preauth_better_hovercard_killswitch is on', () => {
-				eeTest
-					.describe('platform_sl_3p_preauth_better_hovercard', 'unauthorised hover card')
-					.variant(true, () => {
-						it('renders Rovo unauthorised hover when killswitch and experiment are on and Rovo is enabled', async () => {
-							passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+				describe('unauthorised hover card [true]', () => {
+					it('renders Rovo unauthorised hover when killswitch and experiment are on and Rovo is enabled', async () => {
+						passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+						mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
 
-							await assertUnauthorisedHoverPreviewWhenPreauthExperimentOn(
-								{ isRovoEnabled: true, isRovoLLMEnabled: true },
-								true,
-							);
-						});
-
-						it('renders legacy unauthorised hover when killswitch and experiment are on but Rovo is disabled', async () => {
-							passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-
-							await assertUnauthorisedHoverPreviewWhenPreauthExperimentOn(
-								{ isRovoEnabled: false, isRovoLLMEnabled: true },
-								false,
-							);
-						});
+						await assertUnauthorisedHoverPreviewWhenPreauthExperimentOn(
+							{ isRovoEnabled: true, isRovoLLMEnabled: true },
+							true,
+						);
 					});
+
+					it('renders legacy unauthorised hover when killswitch and experiment are on but Rovo is disabled', async () => {
+						passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+						mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
+
+						await assertUnauthorisedHoverPreviewWhenPreauthExperimentOn(
+							{ isRovoEnabled: false, isRovoLLMEnabled: true },
+							false,
+						);
+					});
+				});
 			});
 		});
 	});

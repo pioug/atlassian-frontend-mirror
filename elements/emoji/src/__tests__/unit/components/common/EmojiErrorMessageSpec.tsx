@@ -1,10 +1,12 @@
 import React from 'react';
 
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import EmojiErrorMessage, {
+	emojiErrorIconTestId,
 	emojiErrorMessageTestId,
 } from '../../../../components/common/EmojiErrorMessage';
 import { messages } from '../../../../components/i18n';
@@ -29,5 +31,23 @@ describe('<EmojiErrorMessage />', () => {
 			const errorMessage = screen.getByTestId(emojiErrorMessageTestId);
 			expect(within(errorMessage).getByRole('img', { name: 'error' })).toBeInTheDocument();
 		});
+	});
+});
+
+describe('EmojiErrorMessage content', () => {
+	it('shows the error message inline when the tooltip is disabled', () => {
+		renderWithIntl(<EmojiErrorMessage errorStyle="chooseFile" message="Image is too large" />);
+
+		const message = screen.getByTestId(emojiErrorMessageTestId);
+		expect(within(message).getByText('Image is too large')).toBeInTheDocument();
+	});
+
+	it('shows the message on hovering over the error icon when tooltips are enabled', async () => {
+		const user = userEvent.setup();
+		renderWithIntl(<EmojiErrorMessage errorStyle="delete" message="Try again" tooltip />);
+
+		expect(screen.queryByRole('tooltip')).toBeNull();
+		await user.hover(screen.getByTestId(emojiErrorIconTestId));
+		expect(await screen.findByRole('tooltip')).toHaveTextContent('Try again');
 	});
 });

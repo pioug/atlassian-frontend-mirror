@@ -120,7 +120,7 @@ describe('Unauthorised Hover Card', () => {
 		expect(iconElement).toBeTruthy();
 		expect(titleElement).toHaveTextContent('Connect your Google Drive account');
 		expect(mainContentElement).toHaveTextContent(
-			'Turn your URLs into rich, interactive previews.Learn more about connecting your account to Atlassian products.',
+			'Turn your URLs into rich, interactive previews.Learn more about connecting your account to Atlassian apps.',
 		);
 		expect(buttonElement).toHaveTextContent('Connect to Google Drive');
 	});

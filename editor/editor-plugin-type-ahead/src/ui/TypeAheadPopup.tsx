@@ -1,11 +1,5 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { css, jsx } from '@emotion/react';
 import rafSchedule from 'raf-schd';
 
 import {
@@ -26,7 +20,6 @@ import type { DecorationSet, EditorView } from '@atlaskit/editor-prosemirror/vie
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { token } from '@atlaskit/tokens';
 
 import { fireTypeAheadClosedAnalyticsEvent } from '../pm-plugins/analytics';
 import type { CloseActionType, InputMethodType } from '../pm-plugins/analytics';
@@ -43,6 +36,7 @@ import type {
 	TypeAheadInputMethod,
 	TypeAheadResolvedSection,
 } from '../types';
+import { PopupContentWrapper } from './styled/PopupContentWrapper';
 import { TypeAheadErrorFallback } from './TypeAheadErrorFallback';
 import { TypeAheadList } from './TypeAheadList';
 
@@ -51,27 +45,6 @@ const VIEWMORE_BUTTON_HEIGHT = 53;
 const DEFAULT_TYPEAHEAD_MENU_HEIGHT_NEW = 480;
 
 const ITEM_PADDING = 12;
-
-const typeAheadContent = css({
-	background: token('elevation.surface.overlay'),
-	borderRadius: token('radius.small', '3px'),
-	boxShadow: token('elevation.shadow.overlay'),
-	padding: `${token('space.050')} 0`,
-	width: '320px',
-	maxHeight: '380px' /* ~5.5 visibile items */,
-	overflowY: 'auto',
-	MsOverflowStyle: '-ms-autohiding-scrollbar',
-	position: 'relative',
-});
-
-const typeAheadContentOverride = css({
-	maxHeight: `${DEFAULT_TYPEAHEAD_MENU_HEIGHT_NEW}px`,
-});
-
-const typeAheadWrapperWithViewMoreOverride = css({
-	display: 'flex',
-	flexDirection: 'column',
-});
 
 type TypeAheadPopupProps = {
 	anchorElement: HTMLElement;
@@ -112,8 +85,8 @@ const Highlight = ({ state, triggerHandler }: HighlightProps) => {
 const OFFSET = [0, 8];
 
 export const TypeAheadPopup: React.MemoExoticComponent<
-	(props: TypeAheadPopupProps) => jsx.JSX.Element
-> = React.memo((props: TypeAheadPopupProps): jsx.JSX.Element => {
+	(props: TypeAheadPopupProps) => React.JSX.Element
+> = React.memo((props: TypeAheadPopupProps): React.JSX.Element => {
 	const {
 		editorView,
 		triggerHandler,
@@ -457,14 +430,9 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 				}
 			}}
 		>
-			<div
-				css={[
-					typeAheadContent,
-					moreElementsInQuickInsertViewEnabled && typeAheadContentOverride,
-					showMoreOptionsButton && typeAheadWrapperWithViewMoreOverride,
-				]}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
-				className={TYPE_AHEAD_POPUP_CONTENT_CLASS}
+			<PopupContentWrapper
+				moreElementsInQuickInsertViewEnabled={moreElementsInQuickInsertViewEnabled}
+				showMoreOptionsButton={showMoreOptionsButton}
 				ref={ref}
 			>
 				{errorInfo ? (
@@ -498,7 +466,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 						/>
 					</React.Fragment>
 				)}
-			</div>
+			</PopupContentWrapper>
 		</Popup>
 	);
 });

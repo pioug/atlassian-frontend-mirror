@@ -39,7 +39,7 @@ import { type ReactionSource } from '../types';
 import { PickerRender } from '../ufo';
 import { RepositionOnUpdate } from './RepositionOnUpdate';
 import { Selector, type SelectorProps } from './Selector';
-import { Trigger, type TriggerProps } from './Trigger';
+import { defaultAddReactionTooltip, Trigger, type TriggerProps } from './Trigger';
 
 const isReadingOrderInlineEnabled = (): boolean =>
 	fg('a11y_reactions_reading_order') || fg('a11y_reactions_reading_order_other_apps');
@@ -216,7 +216,7 @@ export const ReactionPicker: React.MemoExoticComponent<
 		onShowMore = () => {},
 		onOpen = () => {},
 		onCancel = () => {},
-		tooltipContent = <FormattedMessage {...messages.addReaction} />,
+		tooltipContent = defaultAddReactionTooltip,
 		emojiPickerSize,
 		showOpaqueBackground = false,
 		subtleReactionsSummaryAndPicker = false,

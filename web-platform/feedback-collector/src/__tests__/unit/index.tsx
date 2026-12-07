@@ -909,11 +909,10 @@ We have some formatting here
 
 	describe('Feedback Flag', () => {
 		test('FeedbackFlag should have default content', () => {
-			failGate('product-terminology-refresh');
 			const { getByText } = render(<FeedbackFlag />);
 			const title = getByText('Thanks!');
 			const description = getByText(
-				'Your valuable feedback helps us continually improve our products.',
+				'Your valuable feedback helps us continually improve our apps.',
 			);
 			expect(title).toBeInTheDocument();
 			expect(description).toBeInTheDocument();

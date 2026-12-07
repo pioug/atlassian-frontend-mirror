@@ -1,10 +1,12 @@
 import React from 'react';
 
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { IntlProvider } from 'react-intl';
 
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { renderWithIntl } from '../__tests__/_testing-library';
+import { messages } from '../shared/i18n';
 import { AgentReactionName } from './AgentReactionName';
 
 it('replaces the whole label with a flexible skeleton until the agent loads', () => {
@@ -49,4 +51,27 @@ it('keeps the previous display when the gate is off', () => {
 	);
 	expect(screen.getByText('External agent with Person')).toBeInTheDocument();
 	expect(screen.queryByTestId('agent-name-skeleton')).not.toBeInTheDocument();
+});
+
+it('uses the translated name order and loading label when a locale provides them', () => {
+	passGate('platform_reactions_agent_name_skeleton');
+	const label = (isLoading: boolean) => (
+		<IntlProvider
+			locale="en"
+			messages={{
+				[messages.agentWithPerson.id]: '{personName} via {agentName}',
+				[messages.loadingReactions.id]: 'Loading agent identity',
+			}}
+		>
+			<AgentReactionName agent={{ name: 'Writing agent', isLoading }} personName="Taylor" />
+		</IntlProvider>
+	);
+	const { rerender } = render(label(true));
+
+	expect(screen.getByRole('status', { name: 'Loading agent identity' })).toBeInTheDocument();
+
+	rerender(label(false));
+
+	expect(screen.getByText('Taylor via Writing agent')).toBeInTheDocument();
+	expect(screen.queryByRole('status')).not.toBeInTheDocument();
 });

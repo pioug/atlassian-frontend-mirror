@@ -76,6 +76,12 @@ describe('<EmojiActions />', () => {
 	});
 
 	describe('tone', () => {
+		it('omits the skin-tone trigger when the provider has no tone emoji', () => {
+			renderWithIntl(<EmojiActions {...props} />);
+
+			expect(screen.queryByRole('button', { name: /choose your skin tone/i })).toBeNull();
+			expect(screen.getByRole('searchbox')).toBeVisible();
+		});
 		it('should display tone selector after clicking on the tone button', async () => {
 			await renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 

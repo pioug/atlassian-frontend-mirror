@@ -30,12 +30,10 @@ import { VisibilityWrapper } from './visibility-container';
 
 type BlockControlsVisibility = {
 	shouldHideHoverControls: boolean;
-	useCssStyles: boolean;
 };
 
 const BlockControlsVisibilityContext = createContext<BlockControlsVisibility>({
 	shouldHideHoverControls: false,
-	useCssStyles: false,
 });
 
 const BlockControlItem = ({ children }: { children: React.ReactNode }): React.JSX.Element => (
@@ -43,25 +41,19 @@ const BlockControlItem = ({ children }: { children: React.ReactNode }): React.JS
 );
 
 const HoverBlockControlItem = ({ children }: CommonComponentProps): React.JSX.Element => {
-	const { shouldHideHoverControls, useCssStyles } = useContext(BlockControlsVisibilityContext);
+	const { shouldHideHoverControls } = useContext(BlockControlsVisibilityContext);
 
 	return (
 		<BlockControlItem>
-			<VisibilityWrapper shouldHide={shouldHideHoverControls} useCssStyles={useCssStyles}>
-				{children}
-			</VisibilityWrapper>
+			<VisibilityWrapper shouldHide={shouldHideHoverControls}>{children}</VisibilityWrapper>
 		</BlockControlItem>
 	);
 };
 
 const PersistentBlockControlItem = ({ children }: CommonComponentProps): React.JSX.Element => {
-	const { useCssStyles } = useContext(BlockControlsVisibilityContext);
-
 	return (
 		<BlockControlItem>
-			<VisibilityWrapper shouldHide={false} useCssStyles={useCssStyles}>
-				{children}
-			</VisibilityWrapper>
+			<VisibilityWrapper shouldHide={false}>{children}</VisibilityWrapper>
 		</BlockControlItem>
 	);
 };
@@ -73,14 +65,11 @@ const StableBlockControlItem = ({
 	children,
 	isPersistent,
 }: StableBlockControlItemProps): React.JSX.Element => {
-	const { shouldHideHoverControls, useCssStyles } = useContext(BlockControlsVisibilityContext);
+	const { shouldHideHoverControls } = useContext(BlockControlsVisibilityContext);
 
 	return (
 		<BlockControlItem>
-			<VisibilityWrapper
-				shouldHide={!isPersistent && shouldHideHoverControls}
-				useCssStyles={useCssStyles}
-			>
+			<VisibilityWrapper shouldHide={!isPersistent && shouldHideHoverControls}>
 				{children}
 			</VisibilityWrapper>
 		</BlockControlItem>
@@ -94,12 +83,8 @@ type BlockControlsVisibilityProviderProps = BlockControlsVisibility & {
 export const BlockControlsVisibilityProvider = ({
 	children,
 	shouldHideHoverControls,
-	useCssStyles,
 }: BlockControlsVisibilityProviderProps): React.JSX.Element => {
-	const value = useMemo(
-		() => ({ shouldHideHoverControls, useCssStyles }),
-		[shouldHideHoverControls, useCssStyles],
-	);
+	const value = useMemo(() => ({ shouldHideHoverControls }), [shouldHideHoverControls]);
 
 	return (
 		<BlockControlsVisibilityContext.Provider value={value}>

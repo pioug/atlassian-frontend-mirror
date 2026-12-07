@@ -14,6 +14,9 @@ const lightModeVariant: SnapshotTestOptions<Hooks>['variants'] = [
 // Hover returns before the tooltip show delay ends. Wait for the tooltip before capture.
 const tooltipVisible = { selector: { byRole: 'tooltip' }, state: 'visible' } as const;
 
+// The `platform-dst-top-layer-tooltip` false variant is the legacy tooltip. It uses `Popper`, and
+// `Popper` uses its top-layer adapter when `platform-dst-top-layer` is on. So each snapshot pins
+// `platform-dst-top-layer` off. The top-layer tooltip does not read that gate.
 snapshot(TooltipPosition, {
 	description: 'tooltip with dynamic mouse position',
 	states: [
@@ -28,6 +31,7 @@ snapshot(TooltipPosition, {
 	drawsOutsideBounds: true,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -45,6 +49,7 @@ snapshot(TooltipPositionMouseExample, {
 	drawsOutsideBounds: true,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -62,6 +67,7 @@ snapshot(TooltipPositionMouseExample, {
 	drawsOutsideBounds: true,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -78,6 +84,7 @@ snapshot(TooltipPosition, {
 	drawsOutsideBounds: true,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -94,6 +101,7 @@ snapshot(TooltipPositionMouseExample, {
 	drawsOutsideBounds: true,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -110,6 +118,7 @@ snapshot(TooltipPositionMouseExample, {
 	drawsOutsideBounds: true,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -125,7 +134,10 @@ snapshot(VrPositionMouseAllExample, {
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -133,7 +145,10 @@ snapshot(VrPositionMouseAllExample, {
 	states: [{ selector: { byTestId: 'trigger-mouse-right' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -141,7 +156,10 @@ snapshot(VrPositionMouseAllExample, {
 	states: [{ selector: { byTestId: 'trigger-mouse-right-end' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -152,7 +170,10 @@ snapshot(VrPositionMouseAllExample, {
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -160,7 +181,10 @@ snapshot(VrPositionMouseAllExample, {
 	states: [{ selector: { byTestId: 'trigger-mouse-left' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -168,7 +192,10 @@ snapshot(VrPositionMouseAllExample, {
 	states: [{ selector: { byTestId: 'trigger-mouse-left-end' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -176,7 +203,10 @@ snapshot(VrPositionMouseAllExample, {
 	states: [{ selector: { byTestId: 'trigger-mouse-top-start' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -184,7 +214,10 @@ snapshot(VrPositionMouseAllExample, {
 	states: [{ selector: { byTestId: 'trigger-mouse-top' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -192,7 +225,10 @@ snapshot(VrPositionMouseAllExample, {
 	states: [{ selector: { byTestId: 'trigger-mouse-top-end' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -203,7 +239,10 @@ snapshot(VrPositionMouseAllExample, {
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -211,7 +250,10 @@ snapshot(VrPositionMouseAllExample, {
 	states: [{ selector: { byTestId: 'trigger-mouse-bottom' }, state: 'hovered' }, tooltipVisible],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });
 
 snapshot(VrPositionMouseAllExample, {
@@ -222,5 +264,8 @@ snapshot(VrPositionMouseAllExample, {
 	],
 	drawsOutsideBounds: true,
 	variants: lightModeVariant,
-	featureFlags: { 'platform-dst-top-layer-tooltip': [true, false] },
+	featureFlags: {
+		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
+	},
 });

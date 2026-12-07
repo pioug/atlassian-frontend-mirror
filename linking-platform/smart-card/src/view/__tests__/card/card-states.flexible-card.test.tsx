@@ -402,7 +402,7 @@ describe('smart-card: card states, flexible block withUrl', () => {
 			const unauthorizedContent = screen.getByTestId('smart-block-unauthorized-view-content');
 			expect(unauthorizedContent).toBeTruthy();
 			expect(unauthorizedContent).toHaveTextContent(
-				'Connect your account to collaborate on work across Atlassian products.Learn more about Smart Links.',
+				'Connect your account to collaborate on work across Atlassian apps.Learn more about Smart Links.',
 			);
 
 			const providerImage = screen.queryByTestId('smart-block-card-footer-provider-image');

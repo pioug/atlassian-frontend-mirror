@@ -19,6 +19,126 @@ const toJSON = (node: PMNode) => transformer.encode(node);
 
 describe('Confluence Transformer', () => {
 	const confluenceTransformer = new ConfluenceTransformer(defaultSchema);
+	it('maps Confluence date, placeholder, and emoji attributes in both directions', () => {
+		const html =
+			'<p><time datetime="2024-02-29"/><ac:placeholder>Choose a date</ac:placeholder>' +
+			'<ac:emoticon ac:name="smile" ac:emoji-id="1f642" ac:emoji-shortname=":slight_smile:" ac:emoji-fallback="🙂"/></p>';
+		const parsed = confluenceTransformer.parse(html);
+		const paragraph = parsed.child(0);
+		expect(Number(paragraph.child(0).attrs.timestamp)).toBe(Date.UTC(2024, 1, 29));
+		expect(paragraph.child(1).attrs.text).toBe('Choose a date');
+		expect(paragraph.child(2).attrs).toMatchObject({
+			id: '1f642',
+			shortName: ':slight_smile:',
+			text: '🙂',
+		});
+		expect(confluenceTransformer.parse(confluenceTransformer.encode(parsed)).eq(parsed)).toBe(true);
+	});
+
+	it('retains file metadata and defaults an unknown single-media layout to center', () => {
+		const input =
+			'<fab:media-single layout="unknown"><fab:media media-id="attachment" media-type="file" media-collection="page"' +
+			' width="240" height="160" file-name="figure.png" file-size="4096" file-mime-type="image/png"/></fab:media-single>';
+		const parsed = confluenceTransformer.parse(input);
+		const single = parsed.child(0);
+
+		expect(single.attrs.layout).toBe('center');
+		expect(single.child(0).attrs).toMatchObject({
+			id: 'attachment',
+			collection: 'page',
+			width: 240,
+			height: 160,
+			__fileName: 'figure.png',
+			__fileSize: 4096,
+			__fileMimeType: 'image/png',
+		});
+		expect(confluenceTransformer.parse(confluenceTransformer.encode(parsed)).eq(parsed)).toBe(true);
+	});
+
+	it('keeps overlapping inline comment references in storage order', () => {
+		const storage =
+			'<p><ac:inline-comment-marker ac:ref="outer"><ac:inline-comment-marker ac:ref="inner">' +
+			'text</ac:inline-comment-marker></ac:inline-comment-marker></p>';
+
+		const parsed = confluenceTransformer.parse(storage);
+		expect(
+			parsed
+				.child(0)
+				.child(0)
+				.marks.map((mark) => mark.attrs.reference),
+		).toEqual(['inner', 'outer']);
+		expect(confluenceTransformer.encode(parsed)).toBe(storage);
+	});
+
+	it('preserves fixed column widths, spans, and header cells across a table round trip', () => {
+		const markup =
+			'<table style="width: 400px"><colgroup><col style="width: 25%"/><col style="width: 300px"/></colgroup>' +
+			'<tbody><tr><th colspan="2" data-highlight-colour="#123456"><p>header</p></th></tr>' +
+			'<tr><td><p>one</p></td><td><p>two</p></td></tr></tbody></table>';
+		const parsed = confluenceTransformer.parse(markup);
+		const header = parsed.child(0).child(0).child(0);
+
+		expect(header.type).toBe(defaultSchema.nodes.tableHeader);
+		expect(header.attrs).toMatchObject({ colspan: 2, colwidth: [100, 300], background: '#123456' });
+		const encoded = confluenceTransformer.encode(parsed);
+		expect(encoded).toContain('class="wrapped fixed-table"');
+		expect(confluenceTransformer.parse(encoded).eq(parsed)).toBe(true);
+	});
+
+	it('retains opaque storage markup at both block and inline positions', () => {
+		const storage =
+			'<widget kind="block"><b>opaque</b></widget><p>before<widget kind="inline"><i>hidden</i></widget>after</p>';
+		const parsed = confluenceTransformer.parse(storage);
+
+		expect(parsed.child(0).type).toBe(defaultSchema.nodes.confluenceUnsupportedBlock);
+		expect(parsed.child(1).child(1).type).toBe(defaultSchema.nodes.confluenceUnsupportedInline);
+		expect(confluenceTransformer.encode(parsed)).toBe(storage);
+	});
+
+	it('preserves panel type, title, and rich body when editing a tip macro', () => {
+		const storage =
+			'<ac:structured-macro ac:name="tip" ac:schema-version="1">' +
+			'<ac:parameter ac:name="title">Remember</ac:parameter>' +
+			'<ac:rich-text-body><p>Save first.</p></ac:rich-text-body></ac:structured-macro>';
+		const parsed = confluenceTransformer.parse(storage);
+		const panel = parsed.child(0);
+
+		expect(panel.attrs.panelType).toBe('success');
+		expect(panel.child(0).attrs.level).toBe(3);
+		expect(panel.child(0).textContent).toBe('Remember');
+		expect(confluenceTransformer.encode(parsed)).toBe(storage);
+	});
+
+	it('preserves task states and omits the storage body for an empty task', () => {
+		const xml =
+			'<ac:task-list><ac:task><ac:task-id>1</ac:task-id><ac:task-status>incomplete</ac:task-status>' +
+			'<ac:task-body><span class="placeholder-inline-tasks">open</span></ac:task-body></ac:task>' +
+			'<ac:task><ac:task-id>2</ac:task-id><ac:task-status>complete</ac:task-status></ac:task></ac:task-list>';
+		const parsed = confluenceTransformer.parse(xml);
+
+		expect(confluenceTransformer.encode(parsed)).toBe(xml);
+	});
+
+	it('preserves formatting in nested lists and emits canonical storage tag names', () => {
+		const input =
+			'<ol><li><p><b>b</b><i>i</i><del>s</del><u>u</u><code>c</code><sub>1</sub><sup>2</sup></p>' +
+			'<ul><li><p><a href="https://example.org/">link</a><br/>more</p></li></ul></li></ol><hr/>';
+		const expected =
+			'<ol><li><p><strong>b</strong><em>i</em><s>s</s><u>u</u><code>c</code><sub>1</sub><sup>2</sup></p>' +
+			'<ul><li><p><a href="https://example.org/">link</a><br/>more</p></li></ul></li></ol><hr/>';
+
+		expect(confluenceTransformer.encode(confluenceTransformer.parse(input))).toBe(expected);
+	});
+
+	it('round-trips formatted text and block boundaries through the public transformer', () => {
+		const transformer = new ConfluenceTransformer(defaultSchema);
+		const html = '<h2>Summary</h2><p>one <strong>two</strong></p>';
+
+		const parsed = transformer.parse(html);
+		expect(parsed.child(0).attrs.level).toBe(2);
+		expect(parsed.child(1).child(1).marks[0].type).toBe(defaultSchema.marks.strong);
+		expect(transformer.parse(transformer.encode(parsed)).eq(parsed)).toBe(true);
+	});
 
 	describe('encode', () => {
 		it('should encode a document with a codeblock nested in a blockquote', () => {

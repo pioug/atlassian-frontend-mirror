@@ -45,6 +45,12 @@ const emojiUploadWidget = css({
 	marginRight: token('space.negative.150'),
 });
 
+const containerFittingEmojiUploadWidget = css({
+	display: 'flex',
+	flexDirection: 'column',
+	alignItems: 'stretch',
+});
+
 const emojiUploadFooter = css({
 	flex: '0 0 auto',
 });
@@ -54,11 +60,20 @@ export interface Props {
 	contentId?: string;
 	createAnalyticsEvent?: CreateUIAnalyticsEvent;
 	emojiProvider: EmojiProvider;
+	onUploadCancelled?: () => void;
 	onUploaderRef?: UploadRefHandler;
+	shouldFitContainer?: boolean;
 }
 
 const EmojiUploadComponent = (props: Props): JSX.Element => {
-	const { emojiProvider, createAnalyticsEvent, onUploaderRef, contentId } = props;
+	const {
+		emojiProvider,
+		createAnalyticsEvent,
+		onUploaderRef,
+		contentId,
+		shouldFitContainer,
+		onUploadCancelled,
+	} = props;
 	const [uploadErrorMessage, setUploadErrorMessage] = useState<MessageDescriptor>();
 
 	useEffect(() => {
@@ -130,9 +145,10 @@ const EmojiUploadComponent = (props: Props): JSX.Element => {
 		fireAnalytics(selectedFileEvent());
 	};
 
-	const onUploadCancelled = () => {
+	const onCancel = () => {
 		fireAnalytics(uploadCancelButton());
 		onUploaded();
+		onUploadCancelled?.();
 	};
 
 	const fireAnalytics = (analyticsEvent: AnalyticsEventPayload) => {
@@ -142,11 +158,17 @@ const EmojiUploadComponent = (props: Props): JSX.Element => {
 	};
 
 	return (
-		<div css={emojiUploadWidget} ref={onUploaderRef}>
+		<div
+			css={[
+				!shouldFitContainer && emojiUploadWidget,
+				shouldFitContainer && containerFittingEmojiUploadWidget,
+			]}
+			ref={onUploaderRef}
+		>
 			<div css={emojiUploadFooter}>
 				<EmojiUploadPickerWithIntl
 					onFileChooserClicked={onFileChooserClicked}
-					onUploadCancelled={onUploadCancelled}
+					onUploadCancelled={onCancel}
 					onUploadEmoji={onUploadEmoji}
 					errorMessage={uploadErrorMessage ? <FormattedMessage {...uploadErrorMessage} /> : null}
 					contentId={contentId}

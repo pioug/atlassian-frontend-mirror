@@ -1026,7 +1026,7 @@ describe('DatasourceTableView', () => {
 			expect(getByRole('heading')).toHaveTextContent('Connect your Amplitude account');
 			expect(getByRole('link')).toHaveTextContent('Learn more about Smart Links.');
 			expect(authUI).toHaveTextContent(
-				`Connect your Amplitude account to collaborate on work across Atlassian products.`,
+				`Connect your Amplitude account to collaborate on work across Atlassian apps.`,
 			);
 		});
 
@@ -1043,7 +1043,7 @@ describe('DatasourceTableView', () => {
 			});
 			expect(getByRole('heading')).toHaveTextContent('Connect your account');
 			expect(getByTestId('datasource--access-required-with-auth')).toHaveTextContent(
-				'Connect your account to collaborate on work across Atlassian products.',
+				'Connect your account to collaborate on work across Atlassian apps.',
 			);
 		});
 

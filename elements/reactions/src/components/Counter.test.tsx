@@ -137,4 +137,16 @@ describe('@atlaskit/reactions/components/Counter', () => {
 			expect(labelWrapper).toHaveTextContent('4');
 		});
 	});
+
+	it('clears the label at zero and switches to the overflow label at the limit', () => {
+		const options = { limit: 10, overLimitLabel: '9+' };
+		const { rerender } = renderCounter({ ...options, value: 9 });
+		expect(screen.getByTestId(RENDER_LABEL_TESTID)).toHaveTextContent(/^9$/);
+
+		rerender(<Counter {...options} value={10} />);
+		expect(screen.getByTestId(RENDER_LABEL_TESTID)).toHaveTextContent('9+');
+
+		rerender(<Counter {...options} value={0} />);
+		expect(screen.getByTestId(RENDER_LABEL_TESTID)).toBeEmptyDOMElement();
+	});
 });

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/link-datasource",
-	"version": "7.21.0",
+	"version": "7.21.2",
 	"description": "UI Components to support linking platform dataset feature",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -173,9 +173,6 @@
 		"./jira-search-state": "./src/ui/jira-search-state/index.tsx"
 	},
 	"platform-feature-flags": {
-		"product-terminology-refresh": {
-			"type": "boolean"
-		},
 		"cc-units-ga": {
 			"type": "boolean",
 			"referenceOnly": true

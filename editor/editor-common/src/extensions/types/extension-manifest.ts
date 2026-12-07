@@ -102,6 +102,9 @@ export type PreloadableExtensionModuleNode<T extends Parameters = Parameters> =
 	ExtensionModuleNode<T> & {
 		preloadRender: () => Promise<void>;
 		// sync version of render. call after preloadRender()
+		// On the resolved path (`getResolvedNodeRenderer`) the result is rendered with no lazy
+		// wrapper and no Suspense boundary: split the component inside, or keep it static on
+		// purpose.
 		renderSync: () => MaybeESModule<ExtensionComponent<T>>;
 	};
 

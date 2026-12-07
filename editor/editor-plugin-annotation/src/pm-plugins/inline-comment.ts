@@ -6,10 +6,9 @@ import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { CommandDispatch } from '@atlaskit/editor-common/types/command';
 import type { FeatureFlags } from '@atlaskit/editor-common/types/feature-flags';
 import { getAnnotationInlineNodeTypes } from '@atlaskit/editor-common/utils/annotation';
-import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { Decoration, DecorationSet } from '@atlaskit/editor-prosemirror/view';
+import { DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
@@ -28,7 +27,6 @@ import {
 	setInlineCommentsFetched,
 } from '../editor-commands';
 import { resetUserIntent, setUserIntent } from '../editor-commands/utils';
-import { getAnnotationViewClassname, getBlockAnnotationViewClassname } from '../nodeviews';
 import type { InlineCommentAnnotationProvider } from '../types';
 import type { AnnotationIdCounts } from './annotation-id-counts';
 import { createAnnotationIdCounts } from './annotation-id-counts';
@@ -49,14 +47,7 @@ import type {
 	InlineCommentPluginOptions,
 	InlineCommentPluginState,
 } from './types';
-import {
-	decorationKey,
-	getAllAnnotations,
-	getPluginState,
-	inlineCommentPluginKey,
-	isSupportedBlockNode,
-	shouldHideRemixAnnotation,
-} from './utils';
+import { getAllAnnotations, getPluginState, inlineCommentPluginKey } from './utils';
 
 const fetchProviderStates = async (
 	provider: InlineCommentAnnotationProvider,
@@ -134,115 +125,6 @@ const hideToolbar = (state: EditorState, dispatch: CommandDispatch) => () => {
 	updateMouseState({ isSelecting: true })(state, dispatch);
 };
 
-/** Control cohort of `cc_editor_annotation_decoration_improv`, and the oracle its tests match. */
-export const getAnnotationDecorationsForState = (
-	state: EditorState,
-	supportedBlockNodes: string[] | undefined,
-	isBlockNodeSupported: InlineCommentAnnotationProvider['isBlockNodeSupported'],
-): Decoration[] => {
-	const {
-		annotations,
-		selectedAnnotations,
-		isVisible,
-		isInlineCommentViewClosed,
-		hoveredAnnotations,
-	} = getPluginState(state) || {};
-
-	const focusDecorations: Decoration[] = [];
-
-	state.doc.descendants((node: PMNode, pos: number) => {
-		// Do not render saved chart marks as text highlights when annotation support is off.
-		if (shouldHideRemixAnnotation(node)) {
-			return false;
-		}
-		// Inline comment on mediaInline is not supported as part of comments on media project
-		// Thus, we skip the decoration for mediaInline node
-		if (node.type.name === 'mediaInline') {
-			return false;
-		}
-		const isSupportedBlock =
-			node.isBlock && isSupportedBlockNode(node, supportedBlockNodes, isBlockNodeSupported);
-
-		node.marks
-			.filter((mark) => mark.type === state.schema.marks.annotation)
-			.forEach((mark) => {
-				if (isVisible) {
-					const isUnresolved = !!annotations && annotations[mark.attrs.id] === false;
-					const isSelected =
-						!isInlineCommentViewClosed &&
-						!!selectedAnnotations?.some(
-							(selectedAnnotation) => selectedAnnotation.id === mark.attrs.id,
-						);
-
-					const isHovered =
-						!isInlineCommentViewClosed &&
-						!!hoveredAnnotations?.some(
-							(hoveredAnnotation) => hoveredAnnotation.id === mark.attrs.id,
-						);
-
-					if (isSupportedBlock) {
-						focusDecorations.push(
-							Decoration.node(
-								pos,
-								pos + node.nodeSize,
-								{
-									class: `${getBlockAnnotationViewClassname(
-										isUnresolved,
-										isSelected,
-									)} ${isUnresolved}`,
-								},
-								{ key: decorationKey.block },
-							),
-						);
-					} else {
-						if (fg('editor_inline_comments_on_inline_nodes')) {
-							if (node.isText) {
-								focusDecorations.push(
-									Decoration.inline(pos, pos + node.nodeSize, {
-										class: `${getAnnotationViewClassname(
-											isUnresolved,
-											isSelected,
-											isHovered,
-										)} ${isUnresolved}`,
-										nodeName: 'span',
-									}),
-								);
-							} else {
-								focusDecorations.push(
-									Decoration.node(
-										pos,
-										pos + node.nodeSize,
-										{
-											class: `${getAnnotationViewClassname(
-												isUnresolved,
-												isSelected,
-												isHovered,
-											)} ${isUnresolved}`,
-										},
-										{ key: decorationKey.block },
-									),
-								);
-							}
-						} else {
-							focusDecorations.push(
-								Decoration.inline(pos, pos + node.nodeSize, {
-									class: `${getAnnotationViewClassname(
-										isUnresolved,
-										isSelected,
-										isHovered,
-									)} ${isUnresolved}`,
-									nodeName: 'span',
-								}),
-							);
-						}
-					}
-				}
-			});
-	});
-
-	return focusDecorations;
-};
-
 // Subscribe to updates from consumer
 const onResolve =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined) =>
@@ -289,10 +171,6 @@ export const inlineCommentPlugin = (
 ): SafePlugin<InlineCommentPluginState> => {
 	const { provider, featureFlagsPluginState, annotationManager } = options;
 
-	const isIncrementalAnnotationDecorations = isExperimentEnabled(
-		'cc_editor_annotation_decoration_improv',
-	);
-
 	return new SafePlugin({
 		key: inlineCommentPluginKey,
 		state: createPluginState(options.dispatch, (state: EditorState) =>
@@ -301,7 +179,7 @@ export const inlineCommentPlugin = (
 				featureFlagsPluginState,
 				!!annotationManager,
 				// Seeded counts are what switch the document-change handler onto the incremental path
-				isIncrementalAnnotationDecorations ? createAnnotationIdCounts(state.doc) : undefined,
+				createAnnotationIdCounts(state.doc),
 			),
 		),
 
@@ -669,24 +547,8 @@ export const inlineCommentPlugin = (
 			},
 			decorations(state: EditorState) {
 				const { draftDecorationSet } = getPluginState(state) || {};
-				const decorations = draftDecorationSet ?? DecorationSet.empty;
-
-				// Highlights come from the `annotationDecorations` plugin on this path
-				if (isIncrementalAnnotationDecorations) {
-					return decorations;
-				}
-
-				// TODO: EDITOR-760 - This needs to be optimised, it's not a good idea to scan the entire document
-				// everytime we need to update the decorations. This handler will be called alot. We should be caching
-				// the decorations in plugin state and only updating them when required.
-				return decorations.add(
-					state.doc,
-					getAnnotationDecorationsForState(
-						state,
-						provider.supportedBlockNodes,
-						provider.isBlockNodeSupported,
-					),
-				);
+				// Highlights come from the `annotationDecorations` plugin
+				return draftDecorationSet ?? DecorationSet.empty;
 			},
 		},
 	});

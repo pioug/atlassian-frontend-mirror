@@ -10,6 +10,7 @@
 		"13-flag-clipped-anchor.tsx",
 		"14-flag-anchor-switch.vr.ap.tsx",
 		"15-flag-manager-anchor.tsx",
+		"16-flag-imperative-tooltip-max-width.tsx",
 	],
 	"exampleDependencies": [],
 }

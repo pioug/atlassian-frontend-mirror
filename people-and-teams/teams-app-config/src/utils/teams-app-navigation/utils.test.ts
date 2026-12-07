@@ -39,9 +39,6 @@ jest.mock('../../common/utils/hostname', () => ({
 jest.mock('../../common/utils/openInNewTab', () => ({
 	openInNewTab: jest.fn(),
 }));
-jest.mock('../../common/utils/origin', () => ({
-	origin: jest.fn(() => 'https://hello.atlassian.net'),
-}));
 jest.mock('../../common/utils/pathname', () => ({
 	pathname: jest.fn(() => '/jira/somepath'),
 }));

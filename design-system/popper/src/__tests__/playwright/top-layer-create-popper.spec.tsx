@@ -138,3 +138,98 @@ test('flag-off leaves the element clipped by its ancestor', async ({ page }) => 
 	await expect(popper).not.toHaveAttribute('popover');
 	expect(await isPopperPaintedOutsideTheClipper(page)).toBe(false);
 });
+
+/**
+ * A caller-owned tooltip with long text, as editor's `VanillaTooltip` makes
+ * it. Its own stylesheet gives it `max-width: 240px` and no width.
+ */
+const tooltipExample = 'flag-imperative-tooltip-max-width';
+const TOOLTIP_MAX_WIDTH = 240;
+
+type TTooltipGeometry = {
+	left: number;
+	right: number;
+	width: number;
+	height: number;
+	lineHeight: number;
+	viewportWidth: number;
+};
+
+/**
+ * Measured in the tooltip's own document, so the viewport is the one it is
+ * positioned against.
+ */
+function getTooltipGeometry(page: Page): Promise<TTooltipGeometry> {
+	return page.getByTestId('tooltip').evaluate((element) => {
+		const rect = element.getBoundingClientRect();
+		return {
+			left: rect.left,
+			right: rect.right,
+			width: rect.width,
+			height: rect.height,
+			lineHeight: parseFloat(getComputedStyle(element).lineHeight),
+			viewportWidth: element.ownerDocument.documentElement.clientWidth,
+		};
+	});
+}
+
+/**
+ * Waits for the adapter's first write. Before it, the hint popover has only
+ * the UA and caller styles, so it is 240px wide whatever the adapter does.
+ * Popper.js never writes `max-block-size`, so this also proves the top-layer
+ * path ran.
+ */
+async function waitForTopLayerPositioning(page: Page): Promise<void> {
+	const tooltip = page.getByTestId('tooltip');
+	await expect
+		.poll(() => tooltip.evaluate((element) => element.style.getPropertyValue('max-block-size')))
+		.not.toBe('');
+}
+
+test('a caller-owned tooltip keeps its own max-width, so long text wraps', async ({ page }) => {
+	await page.visitExample<
+		typeof import('../../../examples/16-flag-imperative-tooltip-max-width.tsx')
+	>('design-system', 'popper', tooltipExample, { featureFlag });
+	await expect(page.getByTestId('tooltip')).toBeVisible();
+	await waitForTopLayerPositioning(page);
+
+	const geometry = await getTooltipGeometry(page);
+
+	expect(geometry.width).toBeLessThanOrEqual(TOOLTIP_MAX_WIDTH);
+	// Two lines or more: the text wrapped.
+	expect(geometry.height).toBeGreaterThanOrEqual(2 * geometry.lineHeight);
+});
+
+test('flag-off: a caller-owned tooltip keeps its own max-width, so long text wraps', async ({
+	page,
+}) => {
+	await page.visitExample<
+		typeof import('../../../examples/16-flag-imperative-tooltip-max-width.tsx')
+	>('design-system', 'popper', tooltipExample, { featureFlag: `${featureFlag}=false` });
+	const tooltip = page.getByTestId('tooltip');
+	await expect(tooltip).toBeVisible();
+	// Popper.js has positioned it.
+	await expect(tooltip).toHaveAttribute('data-popper-placement');
+
+	const geometry = await getTooltipGeometry(page);
+
+	expect(geometry.width).toBeLessThanOrEqual(TOOLTIP_MAX_WIDTH);
+	expect(geometry.height).toBeGreaterThanOrEqual(2 * geometry.lineHeight);
+});
+
+test('a long tooltip stays inside a viewport narrower than its max-width', async ({ page }) => {
+	// Narrower than the tooltip's 240px, so only the viewport bounds it. The
+	// trigger is off-centre, so the tooltip must also slide.
+	await page.setViewportSize({ width: 200, height: 600 });
+	await page.visitExample<
+		typeof import('../../../examples/16-flag-imperative-tooltip-max-width.tsx')
+	>('design-system', 'popper', tooltipExample, { featureFlag });
+	await expect(page.getByTestId('tooltip')).toBeVisible();
+	await waitForTopLayerPositioning(page);
+
+	const geometry = await getTooltipGeometry(page);
+
+	expect(geometry.left).toBeGreaterThanOrEqual(0);
+	expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth);
+	expect(geometry.height).toBeGreaterThanOrEqual(2 * geometry.lineHeight);
+});

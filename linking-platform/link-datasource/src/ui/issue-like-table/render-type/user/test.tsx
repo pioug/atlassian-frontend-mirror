@@ -1,12 +1,13 @@
 import React from 'react';
 
 import { act, render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
 import type { WidthObserver } from '@atlaskit/width-detector/width-observer';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
-import UserType, { USER_TYPE_TEST_ID, type UserProps } from './index';
+import UserType, { PEOPLE_NAMED_CHIP_LIMIT, USER_TYPE_TEST_ID, type UserProps } from './index';
 
 const trelloAvatarSource = 'https://example.test/trello-avatar.png';
 
@@ -24,6 +25,9 @@ jest.mock('@atlaskit/width-detector/width-observer', () => ({
 		return null;
 	}) as WidthObserverType,
 }));
+
+const buildPeople = (count: number): UserProps[] =>
+	new Array(count).fill(null).map((_, index) => ({ displayName: `Person ${index}` }));
 
 describe('User Type', () => {
 	const setup = (props: UserProps[] = [], options?: { showNamedChips?: boolean }) => {
@@ -254,6 +258,120 @@ describe('User Type', () => {
 		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--avatar-group`)).toBeInTheDocument();
 		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}-0`)).not.toBeInTheDocument();
 		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--group-icon`)).not.toBeInTheDocument();
+	});
+
+	it('renders all People lozenges when there are exactly 20 values', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup(buildPeople(PEOPLE_NAMED_CHIP_LIMIT), { showNamedChips: true });
+
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--people-count`)).not.toBeInTheDocument();
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-0`)).toHaveTextContent('Person 0');
+		expect(
+			screen.getByTestId(`${USER_TYPE_TEST_ID}-${PEOPLE_NAMED_CHIP_LIMIT - 1}`),
+		).toHaveTextContent(`Person ${PEOPLE_NAMED_CHIP_LIMIT - 1}`);
+	});
+
+	it('collapses more than 20 People values into a count lozenge', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup(buildPeople(PEOPLE_NAMED_CHIP_LIMIT + 2), { showNamedChips: true });
+
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}-0`)).not.toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--avatar-group`)).not.toBeInTheDocument();
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-count`)).toHaveTextContent(
+			`People${PEOPLE_NAMED_CHIP_LIMIT + 2}`,
+		);
+	});
+
+	it('opens a searchable People list modal from the count lozenge', async () => {
+		passGate('assets_tempeh_lol_people_user');
+		const user = userEvent.setup({ delay: null });
+
+		setup(buildPeople(PEOPLE_NAMED_CHIP_LIMIT + 2), { showNamedChips: true });
+
+		await user.click(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-count`));
+
+		expect(await screen.findByTestId(`${USER_TYPE_TEST_ID}--people-modal`)).toBeInTheDocument();
+		expect(screen.getByText(`Linked people: ${PEOPLE_NAMED_CHIP_LIMIT + 2}`)).toBeInTheDocument();
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-list`)).toBeInTheDocument();
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-0`)).not.toHaveAttribute('data-lozenge');
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-0`)).toHaveTextContent('Person 0');
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-21`)).toHaveTextContent('Person 21');
+	});
+
+	it('filters the People list modal by display name', async () => {
+		passGate('assets_tempeh_lol_people_user');
+		const user = userEvent.setup({ delay: null });
+
+		setup(buildPeople(PEOPLE_NAMED_CHIP_LIMIT + 2), { showNamedChips: true });
+
+		await user.click(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-count`));
+		await user.type(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-search`), 'Person 21');
+
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}-0`)).not.toBeInTheDocument();
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-21`)).toHaveTextContent('Person 21');
+	});
+
+	it('shows the exact People count when there are more than 99 values', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup(buildPeople(120), { showNamedChips: true });
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-count`)).toHaveTextContent('People120');
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-count`)).not.toHaveTextContent('99+');
+	});
+
+	it('labels the People modal search field for assistive tech', async () => {
+		passGate('assets_tempeh_lol_people_user');
+		const user = userEvent.setup({ delay: null });
+
+		setup(buildPeople(PEOPLE_NAMED_CHIP_LIMIT + 2), { showNamedChips: true });
+
+		await user.click(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-count`));
+
+		expect(await screen.findByLabelText('Search people')).toBeInTheDocument();
+	});
+
+	it('exposes the People modal values as a list', async () => {
+		passGate('assets_tempeh_lol_people_user');
+		const user = userEvent.setup({ delay: null });
+
+		setup(buildPeople(PEOPLE_NAMED_CHIP_LIMIT + 2), { showNamedChips: true });
+
+		await user.click(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-count`));
+
+		const peopleList = await screen.findByTestId(`${USER_TYPE_TEST_ID}--people-list`);
+		expect(peopleList.tagName).toBe('UL');
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}-0`).tagName).toBe('LI');
+	});
+
+	it('labels the group icon in the People modal list', async () => {
+		passGate('assets_tempeh_lol_people_user');
+		const user = userEvent.setup({ delay: null });
+
+		setup(
+			[
+				...buildPeople(PEOPLE_NAMED_CHIP_LIMIT),
+				{ displayName: 'jira-software-users', type: 'group' },
+			],
+			{ showNamedChips: true },
+		);
+
+		await user.click(screen.getByTestId(`${USER_TYPE_TEST_ID}--people-count`));
+
+		expect(
+			await screen.findByTestId(`${USER_TYPE_TEST_ID}-${PEOPLE_NAMED_CHIP_LIMIT}--group-icon`),
+		).toHaveAccessibleName('Group');
+	});
+
+	it('keeps avatarGroup for more than 20 user-attribute values when the People gate is on', async () => {
+		passGate('assets_tempeh_lol_people_user');
+
+		setup(buildPeople(PEOPLE_NAMED_CHIP_LIMIT + 2));
+
+		expect(screen.getByTestId(`${USER_TYPE_TEST_ID}--avatar-group`)).toBeInTheDocument();
+		expect(screen.queryByTestId(`${USER_TYPE_TEST_ID}--people-count`)).not.toBeInTheDocument();
 	});
 
 	it('renders with avatarGroup when provided information of multiple users', async () => {

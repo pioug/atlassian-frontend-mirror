@@ -10,6 +10,7 @@ import {
 import FlagFitViewportRight from '../../../examples/06-flag-fit-viewport-right.vr.ap';
 import FlagImperativeCreatePopper, {
 	ImperativeCallerOwnedPopover,
+	ImperativeTooltipMaxWidth,
 } from '../../../examples/12-flag-imperative-create-popper.vr.ap';
 
 // Each existing fixture is now captured under both states of the
@@ -44,3 +45,7 @@ snapshot(FlagImperativeCreatePopper, { drawsOutsideBounds: true, featureFlags: f
 // engine changes. These two baselines ARE expected to match — that parity is
 // what makes the adapter safe for the one existing imperative caller.
 snapshot(ImperativeCallerOwnedPopover, { drawsOutsideBounds: true, featureFlags: flagStates });
+// The same `VanillaTooltip` shape with long text. The tooltip's own stylesheet
+// gives it `max-width: 240px` and no width. These two baselines ARE expected to
+// match: the tooltip wraps at its own 240px under both engines.
+snapshot(ImperativeTooltipMaxWidth, { drawsOutsideBounds: true, featureFlags: flagStates });

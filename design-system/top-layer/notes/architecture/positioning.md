@@ -119,7 +119,8 @@ along the placement axis, valued at the anchor's size when that axis is anchor-r
 it; where `calc-size()` is supported, the content's own size up to that clamp instead, with no 150px
 term). A consumer cannot turn it off: `placement.minSize` was removed on 2026-11-12, unused. Unlike
 the cap that is not per-axis, because flipping is a whole-popover outcome. A viewport cap on both
-axes is unconditional. And a non-anchor-relative inline axis is its natural width
+axes is unconditional, except on a `'content'` inline axis with `shouldPreserveInlineSize`, where
+the element's own `max-width` applies. And a non-anchor-relative inline axis is its natural width
 (`inline-size: max-content`), so a popover too wide for the span beside its anchor overflows it and
 slides to the roomier side rather than wrapping into it.
 

@@ -1,12 +1,15 @@
 # Tooltip inside composite roles is an accepted transient violation
 
 > Why an open top-layer tooltip inside `role="menu"` or `role="tablist"` trips axe's
-> `aria-required-children`, what was considered, and why nothing changes in `@atlaskit/tooltip`.
+> `aria-required-children`, why its text can join the name of a parent, what was considered, and why
+> nothing changes in `@atlaskit/tooltip`.
 
 ## Status
 
 **Decision recorded 2026-09-21.** No portal, no change to tooltip. The violation is accepted as
 transient and exempted per test file. Revisit triggers are listed below.
+
+**Re-checked 2026-12-07.** Same call. Added the name-from-content case and the fresh test cost.
 
 ## Context
 
@@ -38,6 +41,26 @@ the `role="menu"` node (editor floating-toolbar `DropdownMenu`) and on the `role
 
 A closed popover is `display: none` and excluded from the tree, so the violation exists only while a
 tooltip is open.
+
+### Name from content
+
+The same shape has a second effect. While open, the bubble's text joins the accessible name of an
+ancestor that takes its name from content: `columnheader`, `cell`, `row`, `link`, `heading`, `tab`,
+`menuitem`, `option`, `treeitem` and others. Example: the adminhub groups table (7 Dec 2026,
+Playwright aria snapshot, gate on):
+
+```text
+columnheader "Group Sort ascending"
+  button "Group"
+  tooltip "Sort ascending"
+```
+
+With the tooltip gate off, the header is `columnheader "Group"` (the bubble is in a portal). A test
+that found the header by its exact name failed while the sort tooltip was open. The fix in #589610
+finds the header by its sort button
+(`adminhub/packages/pages/unified-user-management/unified-user-profile/playwright/page-objects/groups-tab.ts`).
+The trigger's own description is not affected: it still comes from the hidden copy through
+`aria-describedby`.
 
 ## Evidence
 
@@ -138,13 +161,33 @@ bubble out of the tree and carrying meaning on the trigger.
 
 ## Options considered
 
-| Option                                               | Why not                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Portal escape hatch for triggers inside composites   | Breaks Requirement 1 and re-enters the interlacing hazards above. Anchoring by `anchor-name` would survive a portal, but the host would sit in the base layer, `inert` under a modal `<dialog>`, and lose hint nesting.                                                                                                                                                                                                                                  |
-| `aria-hidden` on the bubble, always                  | The most correct end state (Open UI plain-hint model; Primer, Angular). Cost is the test contract: Testing Library and Playwright skip `aria-hidden` nodes, so every `ByRole('tooltip')` needs `{ hidden: true }` / `{ includeHidden: true }`. Counts at the time of writing: platform 227 files / 613 occurrences / 13 Playwright specs; jira 382 / 817 / 8; confluence 117 / 244 / 0; plus other products and external consumers. Deferred, see below. |
-| `aria-hidden` only when inside a composite           | Tooltip semantics would depend on where the trigger lives; tests inside composites still need `hidden: true`; a heuristic to maintain.                                                                                                                                                                                                                                                                                                                   |
-| Testing Library `configure({ defaultHidden: true })` | Zeroes the codemod but makes every role query in the monorepo match inaccessible nodes, so tests stop catching elements wrongly hidden from assistive technology.                                                                                                                                                                                                                                                                                        |
-| Render the bubble inside the item                    | A `<div popover>` inside a `<button>` is invalid HTML; `menuitem` does not flatten its children; `tab` does in spec but browsers do not honour it reliably ([w3c/aria#2509](https://github.com/w3c/aria/issues/2509)).                                                                                                                                                                                                                                   |
+| Option                                               | Why not                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Portal escape hatch for triggers inside composites   | Breaks Requirement 1 and re-enters the interlacing hazards above. Anchoring by `anchor-name` would survive a portal, but the host would sit in the base layer, `inert` under a modal `<dialog>`, and lose hint nesting.                                                                                                                                                                                                                                                                                  |
+| `aria-hidden` on the bubble, always                  | The most correct end state (Open UI plain-hint model; Primer, Angular). Cost is the test contract: Testing Library and Playwright skip `aria-hidden` nodes, so every `ByRole('tooltip')` needs `{ hidden: true }` / `{ includeHidden: true }`. Counts on 21 Sep 2026: platform 227 files / 613 occurrences / 13 Playwright specs; jira 382 / 817 / 8; confluence 117 / 244 / 0; plus other products and external consumers. For 7 Dec 2026, see [Test cost](#test-cost-7-dec-2026). Deferred, see below. |
+| `aria-hidden` only when inside a composite           | Tooltip semantics would depend on where the trigger lives; tests inside composites still need `hidden: true`; a heuristic to maintain.                                                                                                                                                                                                                                                                                                                                                                   |
+| Testing Library `configure({ defaultHidden: true })` | Zeroes the codemod but makes every role query in the monorepo match inaccessible nodes, so tests stop catching elements wrongly hidden from assistive technology.                                                                                                                                                                                                                                                                                                                                        |
+| Render the bubble inside the item                    | A `<div popover>` inside a `<button>` is invalid HTML; `menuitem` does not flatten its children; `tab` does in spec but browsers do not honour it reliably ([w3c/aria#2509](https://github.com/w3c/aria/issues/2509)).                                                                                                                                                                                                                                                                                   |
+
+### Test cost (7 Dec 2026)
+
+`ByRole('tooltip')` queries (`get`, `query`, `find` and their `All` forms) on master
+`03b2ddabc81aad`, in products that take `@atlaskit/tooltip` from the workspace:
+
+| Product              | Jest files / uses | Playwright and Gemini VR files / uses |
+| -------------------- | ----------------- | ------------------------------------- |
+| platform             | 297 / 813         | 61 / 126                              |
+| jira                 | 534 / 1,225       | 48 / 69                               |
+| confluence           | 136 / 316         | 3 / 7                                 |
+| others (11 products) | 185 / 359         | 10 / 11                               |
+| total                | 1,152 / 2,713     | 122 / 213                             |
+
+- These are upper bounds. Some queries find chart tooltips or test mocks of `@atlaskit/tooltip`, not
+  the ADS bubble.
+- 563 Jest queries use `name`. `{ hidden: true }` does not fix them: Testing Library gives an
+  `aria-hidden` element an empty name (accname step 2A), so they need another form, for example
+  `toHaveTextContent`. Playwright `{ includeHidden: true }` keeps the name.
+- With `aria-hidden`, the 9 exemption entries and 2 test workarounds that cite this note could go.
 
 ## Decision
 
@@ -165,6 +208,14 @@ If this is revisited, the preferred end state is `aria-hidden` on the bubble wit
 carried on the trigger. That also retires the possible double announcement recorded as item 17 in
 [`accessibility-audit-report.md`](./accessibility-audit-report.md).
 
+**Re-checked 2026-12-07: same call.** The name-from-content case does not change the balance:
+
+- For users, the gain from `aria-hidden` is small. The effects exist only while a tooltip is open,
+  and no evidence of harm was found.
+- `aria-hidden` also has a loss: tools that read the text under the mouse pointer (for example NVDA
+  mouse tracking or ZoomText) can no longer read the bubble. Not tested.
+- The test cost has grown (see [Test cost](#test-cost-7-dec-2026)).
+
 ## Revisit triggers
 
 Reopen this decision when any of these happens:
@@ -175,8 +226,19 @@ Reopen this decision when any of these happens:
 - Screen reader testing shows the open tooltip changing item counts, positions or announcements.
 - `@atlaskit/dropdown-menu` moves `role="menu"` off its Popover host, which changes how often this
   is hit.
+- More product tests fail because an open tooltip's text joins the name of a parent.
 
 ## Guidance for consumers
+
+When a tooltip can be open, find an element that takes its name from content (a column header, cell,
+row, link or heading) by a stable inner control or a test id, not by its full name. Example from the
+adminhub groups tab (#589610):
+
+```ts
+const groupHeader = this.tableLocators.header().filter({
+	has: this.page.getByRole('button', { name: 'Group', exact: true }),
+});
+```
 
 If a test hovers or focuses a tooltip whose trigger sits inside `role="menu"`, `menubar`, `tablist`,
 `listbox`, `radiogroup`, `tree`, `grid` or `row`, the shared auto-a11y check will report

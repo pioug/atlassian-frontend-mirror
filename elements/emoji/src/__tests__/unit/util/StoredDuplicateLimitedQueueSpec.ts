@@ -132,4 +132,180 @@ describe('StoredDuplicateLimitedQueue', () => {
 		expect(queue.getItemsOrderedByDuplicateCount()).toHaveLength(0);
 		expect(mockRemoveItem.calledOnce).toEqual(true);
 	});
+
+	describe('storage keys', () => {
+		it('should read the stored queue from the prefixed key exactly once', () => {
+			mockGetItem.returns(null);
+			new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+			expect(mockGetItem.callCount).toEqual(1);
+			expect(mockGetItem.getCall(0).args).toEqual([`${storagePrefix}.lastUsed`]);
+		});
+
+		it('should use the supplied prefix for the storage key', () => {
+			mockGetItem.returns(null);
+			const queue = new StoredDuplicateLimitedQueue<string>({
+				...queueOptions,
+				storagePrefix: 'another.prefix',
+			});
+			queue.enqueue('a');
+
+			expect(mockGetItem.getCall(0).args).toEqual(['another.prefix.lastUsed']);
+			expect(mockSetItem.getCall(0).args[0]).toEqual('another.prefix.lastUsed');
+		});
+
+		it('should remove the prefixed key on clear', () => {
+			mockGetItem.returns(JSON.stringify(['a', 'b']));
+			const queue = new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+			queue.clear();
+
+			expect(mockRemoveItem.callCount).toEqual(1);
+			expect(mockRemoveItem.getCall(0).args).toEqual([`${storagePrefix}.lastUsed`]);
+		});
+	});
+
+	describe('loading edge cases', () => {
+		it('should construct an empty queue when an empty string is found in storage', () => {
+			mockGetItem.returns('');
+			const queue = new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+			expect(queue.getItemsOrderedByDuplicateCount()).toEqual([]);
+		});
+
+		it.each([['null'], ['42'], ['"a string"'], ['{"a":1}']])(
+			'should construct an empty queue when the stored JSON is %s rather than an array',
+			(storedJson) => {
+				mockGetItem.returns(storedJson);
+				const queue = new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+				expect(queue.getItemsOrderedByDuplicateCount()).toEqual([]);
+			},
+		);
+
+		it('should not write to or remove from storage while loading', () => {
+			mockGetItem.returns(JSON.stringify(['a', 'b', 'a']));
+			new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+			expect(mockSetItem.callCount).toEqual(0);
+			expect(mockRemoveItem.callCount).toEqual(0);
+		});
+
+		it('should still accept new items after failing to parse the stored data', () => {
+			mockGetItem.returns(' a "b:" ] c []');
+			const queue = new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+			queue.enqueue('a');
+
+			expect(queue.getItemsOrderedByDuplicateCount()).toEqual(['a']);
+			expect(mockSetItem.getCall(0).args[1]).toEqual(JSON.stringify(['a']));
+		});
+
+		it('should throw for illegal queue options before reading storage', () => {
+			expect(
+				() => new StoredDuplicateLimitedQueue<string>({ ...queueOptions, maxDuplicates: 0 }),
+			).toThrow(RangeError);
+			expect(mockGetItem.callCount).toEqual(0);
+		});
+	});
+
+	describe('persisting', () => {
+		it('should save the whole queue on every enqueue', () => {
+			mockGetItem.returns(null);
+			const queue = new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+			queue.enqueue('a');
+			queue.enqueue('b');
+			queue.enqueue('a');
+
+			expect(mockSetItem.callCount).toEqual(3);
+			expect(mockSetItem.getCall(0).args[1]).toEqual(JSON.stringify(['a']));
+			expect(mockSetItem.getCall(1).args[1]).toEqual(JSON.stringify(['a', 'b']));
+			expect(mockSetItem.getCall(2).args[1]).toEqual(JSON.stringify(['a', 'b', 'a']));
+		});
+
+		it('should not save items evicted by the duplicate limit', () => {
+			mockGetItem.returns(JSON.stringify(['a', 'b', 'a', 'a', 'a']));
+			const queue = new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+			// a fifth 'a' exceeds maxDuplicates of 4, so the earliest 'a' is dropped
+			queue.enqueue('a');
+
+			expect(mockSetItem.getCall(0).args[1]).toEqual(JSON.stringify(['b', 'a', 'a', 'a', 'a']));
+		});
+
+		it('should not save items evicted by the size limit', () => {
+			mockGetItem.returns(null);
+			const queue = new StoredDuplicateLimitedQueue<string>({
+				...queueOptions,
+				maxDuplicates: 1,
+				minUniqueItems: 2,
+			});
+
+			queue.enqueue('a');
+			queue.enqueue('b');
+			queue.enqueue('c');
+
+			expect(mockSetItem.lastCall.args[1]).toEqual(JSON.stringify(['b', 'c']));
+		});
+
+		it('should keep saving on later enqueues after a storage write failure', () => {
+			mockGetItem.returns(null);
+			const queue = new StoredDuplicateLimitedQueue<string>(queueOptions);
+			mockSetItem.onFirstCall().throws(new Error('storage error'));
+
+			queue.enqueue('a');
+			queue.enqueue('b');
+
+			expect(mockSetItem.callCount).toEqual(2);
+			expect(mockSetItem.getCall(1).args[1]).toEqual(JSON.stringify(['a', 'b']));
+		});
+
+		it('should not save anything on clear', () => {
+			mockGetItem.returns(JSON.stringify(['a', 'b']));
+			const queue = new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+			queue.clear();
+
+			expect(mockSetItem.callCount).toEqual(0);
+		});
+
+		it('should save only items enqueued after a clear', () => {
+			mockGetItem.returns(JSON.stringify(['a', 'b']));
+			const queue = new StoredDuplicateLimitedQueue<string>(queueOptions);
+
+			queue.clear();
+			queue.enqueue('c');
+
+			expect(mockSetItem.lastCall.args[1]).toEqual(JSON.stringify(['c']));
+		});
+
+		it('should restore the same queue from what a previous queue saved', () => {
+			const stored = new Map<string, string>();
+			const inMemoryStorage = {
+				getItem: (key: string) => (stored.has(key) ? stored.get(key)! : null),
+				setItem: (key: string, value: string) => {
+					stored.set(key, value);
+				},
+				removeItem: (key: string) => {
+					stored.delete(key);
+				},
+			} as Storage;
+			const options = { ...queueOptions, storage: inMemoryStorage };
+			const first = new StoredDuplicateLimitedQueue<string>(options);
+			['b', 'a', 'a', 'c', 'c', 'c'].map((value) => first.enqueue(value));
+
+			const second = new StoredDuplicateLimitedQueue<string>(options);
+
+			expect(second.getItemsOrderedByDuplicateCount()).toEqual(['c', 'a', 'b']);
+			expect(second.getItemsOrderedByDuplicateCount()).toEqual(
+				first.getItemsOrderedByDuplicateCount(),
+			);
+
+			first.clear();
+			const third = new StoredDuplicateLimitedQueue<string>(options);
+
+			expect(third.getItemsOrderedByDuplicateCount()).toEqual([]);
+		});
+	});
 });

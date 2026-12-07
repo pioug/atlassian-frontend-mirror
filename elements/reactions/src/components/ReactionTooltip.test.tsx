@@ -64,6 +64,7 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		handleOpenReactionsDialog = () => {},
 		allowUserDialog = false,
 		wideTooltip = false,
+		isEnabled = true,
 	}) =>
 		renderWithIntl(
 			<ReactionTooltip
@@ -74,6 +75,7 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 				dismissTooltip={dismissTooltip}
 				allowUserDialog={allowUserDialog}
 				wideTooltip={wideTooltip}
+				isEnabled={isEnabled}
 			>
 				<div id="content" data-testid={RENDER_CONTENT_TESTID}>
 					content
@@ -337,5 +339,38 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		expect(screen.queryByRole('button')).not.toBeInTheDocument();
 		const footerItems = screen.getAllByText('and 2 others');
 		expect(footerItems.length).toBeGreaterThan(0);
+	});
+
+	it('keeps a disabled tooltip hidden after the hover delay and can be re-enabled', async () => {
+		jest.useFakeTimers();
+		try {
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+			const reactionTooltip = (isEnabled: boolean) => (
+				<ReactionTooltip
+					reaction={demoReaction}
+					emojiName="thumbs up"
+					isEnabled={isEnabled}
+					dismissTooltip={jest.fn()}
+				>
+					<button type="button">Thumbs up reaction</button>
+				</ReactionTooltip>
+			);
+			const { rerender } = renderWithIntl(reactionTooltip(false));
+			const button = screen.getByRole('button', { name: 'Thumbs up reaction' });
+
+			await user.hover(button);
+			act(() => jest.advanceTimersByTime(500));
+
+			expect(button).toBeVisible();
+			expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+			await user.unhover(button);
+			rerender(reactionTooltip(true));
+			await user.hover(button);
+
+			expect(await screen.findByRole('tooltip')).toHaveTextContent('User 1');
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 });

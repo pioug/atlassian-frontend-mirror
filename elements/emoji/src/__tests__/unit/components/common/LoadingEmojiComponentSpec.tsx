@@ -2,7 +2,7 @@
 
 import React, { Component } from 'react';
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 
 import type { EmojiProvider } from '../../../../api/EmojiResource';
 import LoadingEmojiComponent, {
@@ -39,6 +39,24 @@ describe('<LoadingEmojiComponent />', () => {
 	});
 
 	describe('#render', () => {
+		it('returns to loading when the replacement provider rejects', async () => {
+			const provider = Promise.resolve({} as EmojiProvider);
+			const { container, rerender } = render(<TestLoadingComponent emojiProvider={provider} />);
+			await act(async () => {
+				await provider;
+			});
+			expect(container).not.toBeEmptyDOMElement();
+			await expect(container).toBeAccessible();
+
+			const rejected = Promise.reject(new Error('Provider unavailable'));
+			await act(async () => {
+				rerender(<TestLoadingComponent emojiProvider={rejected} />);
+				await rejected.catch(() => {});
+			});
+
+			expect(container).toBeEmptyDOMElement();
+		});
+
 		it('renders nothing if the provider Promise has not resolved', () => {
 			const providerPromise = new Promise<EmojiProvider>(() => {});
 			const { container } = render(<TestLoadingComponent emojiProvider={providerPromise} />);

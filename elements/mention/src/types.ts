@@ -427,7 +427,24 @@ export type InlineInvitePopupResult = {
 	requested: { email: string; id: string }[];
 };
 
+export type InlineInviteOption = {
+	email?: string;
+	isDisabled: boolean;
+	render: (props: {
+		onMount: () => void;
+		onMouseEnter: () => void;
+		onSelection: () => void;
+		selected: boolean;
+	}) => React.ReactElement | null;
+};
+
 export interface InviteFromMentionProvider {
+	/**
+	 * Return undefined to use the conventional invite row immediately.
+	 * Resolving to undefined or rejecting the lookup also uses the conventional row.
+	 * TODO: Clean up with the `inline_invite_from_mentions_v2` experiment.
+	 */
+	getInlineInviteOption?: (query: string) => Promise<InlineInviteOption | undefined> | undefined;
 	// TODO: to be replaced with shouldEnablInlineInvite during experiment cleanup
 	getShouldEnableInlineInvite?: () => boolean;
 	InlineInvitePopup?: React.ComponentType<{
@@ -435,11 +452,12 @@ export interface InviteFromMentionProvider {
 		onDismiss: () => void;
 		onInviteComplete: (result: InlineInvitePopupResult) => void;
 		onReady: (show: ((email: string) => void) | null) => void;
+		width?: number;
 	}> | null;
 	onInviteItemClick?(flow: InviteFlow): void;
 	productName?: string;
 	shouldEnableInvite?: boolean;
-	showInlineInvitePopup?: (email: string, localId: string) => void;
+	showInlineInvitePopup?: (email: string, localId: string, width?: number) => void;
 	userEmailDomain?: string;
 	userRole?: UserRole;
 }

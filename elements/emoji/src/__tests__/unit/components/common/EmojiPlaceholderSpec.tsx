@@ -9,6 +9,20 @@ import { renderWithIntl } from '../../_testing-library';
 expect.extend(toHaveNoViolations);
 
 describe('<EmojiPlaceholder />', () => {
+	it('shows the short name as a tooltip only when requested', () => {
+		const shortName = ':wave:';
+		const { getByRole, rerender } = renderWithIntl(
+			<EmojiPlaceholder shortName={shortName} showTooltip />,
+		);
+		const placeholder = getByRole('status', { name: shortName });
+		expect(placeholder).toHaveAttribute('title', shortName);
+
+		rerender(<EmojiPlaceholder shortName={shortName} />);
+
+		expect(placeholder).toHaveAttribute('title', '');
+		expect(placeholder).toHaveAccessibleName(shortName);
+	});
+
 	it('renders with the dense emoji minimum size', async () => {
 		const shortName = ':rage:';
 		const wrapper = await renderWithIntl(

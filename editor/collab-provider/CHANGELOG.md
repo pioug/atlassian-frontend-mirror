@@ -1,5 +1,14 @@
 # @atlaskit/collab-provider
 
+## 46.0.1
+
+### Patch Changes
+
+- [`8c27074ed0275`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8c27074ed0275) -
+  Clean up `platform_editor_presence_ws_restore_after_upgrade`: presence connections always go back
+  to WebSocket first once WebSocket works, and network errors no longer trigger the polling
+  fallback.
+
 ## 46.0.0
 
 ### Patch Changes

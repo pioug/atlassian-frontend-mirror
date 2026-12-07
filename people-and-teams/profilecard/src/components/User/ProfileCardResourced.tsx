@@ -166,7 +166,7 @@ class ProfileCardResourced extends React.PureComponent<
 			isKudosEnabled,
 			teamCentralBaseUrl,
 		} = this.state;
-		const { onReportingLinesClick, cloudId, userId, addFlag } = this.props;
+		const { onReportingLinesClick, cloudId, userId } = this.props;
 
 		const isFetchingOrNotStartToFetchYet = isLoading === true || isLoading === undefined;
 
@@ -196,7 +196,6 @@ class ProfileCardResourced extends React.PureComponent<
 			onReportingLinesClick: onReportingLinesClick,
 			cloudId,
 			userId,
-			addFlag,
 			...data,
 			isKudosEnabled,
 			teamCentralBaseUrl,

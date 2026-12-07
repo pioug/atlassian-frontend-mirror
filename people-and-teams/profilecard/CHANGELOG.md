@@ -1,5 +1,34 @@
 # @atlaskit/profilecard
 
+## 27.20.0
+
+### Minor Changes
+
+- [`94fbee5c654f5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/94fbee5c654f5) -
+  Remove props that nothing reads. `AgentProfileCardResourced` loses `trigger` and `children`.
+  `ProfileCardResourcedProps` loses `reportingLinesProfileUrl`, `position`, `trigger` and
+  `children`. `ProfilecardProps` loses `accountType`, `addFlag`, `disabledAriaAttributes` and
+  `agentActions`. None of them had any effect. No caller in AFM or in any other repo in the
+  Atlassian Bitbucket workspace passes them.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.19.2
+
+### Patch Changes
+
+- [`3687186635b11`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3687186635b11) -
+  Remove the unused `conversationId` parameter type from the agent chat URL helper
+- Updated dependencies
+
+## 27.19.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 27.19.0
 
 ### Minor Changes

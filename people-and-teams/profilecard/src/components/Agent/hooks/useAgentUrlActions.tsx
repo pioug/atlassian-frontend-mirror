@@ -20,7 +20,6 @@ const createRovoParams = (params: {
 	agentId?: string;
 	cloudId?: string;
 	pathway?: string;
-	conversationId?: string;
 	prompt?: string;
 }) => {
 	const rovoParams: Record<string, string> = {};

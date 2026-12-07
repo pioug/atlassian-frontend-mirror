@@ -3363,7 +3363,7 @@ test('close menu on hitting escape and clear input value if menu is open even if
 	});
 });
 
-test('top layer: clearing the value on Escape takes the Escape', () => {
+test('top layer: Escape with a closed menu preserves the value and allows layer dismissal', () => {
 	passGate('platform-dst-top-layer');
 	const onChangeSpy = jest.fn();
 	render(
@@ -3381,8 +3381,8 @@ test('top layer: clearing the value on Escape takes the Escape', () => {
 	// `false` when a handler called `preventDefault()`.
 	const isNotPrevented = fireEvent.keyDown(input, { key: 'Escape' });
 
-	expect(isNotPrevented).toBe(false);
-	expect(onChangeSpy).toHaveBeenCalledWith(null, expect.objectContaining({ action: 'clear' }));
+	expect(isNotPrevented).toBe(true);
+	expect(onChangeSpy).not.toHaveBeenCalled();
 });
 
 test('top layer: with no value to clear, Escape is not taken', () => {
@@ -3433,6 +3433,7 @@ test('to not clear value when hitting escape if escapeClearsValue is false (defa
 });
 
 test('to clear value when hitting escape if escapeClearsValue and isClearable are true', async () => {
+	failGate('platform-dst-top-layer');
 	let onInputChangeSpy = jest.fn();
 	let props = { ...BASIC_PROPS, onChange: onInputChangeSpy, value: OPTIONS[0] };
 	render(<Select {...props} isClearable escapeClearsValue />);

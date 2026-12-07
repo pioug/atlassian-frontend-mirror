@@ -43,6 +43,14 @@ import type { Parameters } from './types/extension-parameters';
  * same error fallback (`renderExtensionLoadingError`). `extension-handlers.spec.tsx` pins that.
  * Keep it passing when changing either one.
  *
+ * Code splitting is the product's job on this path. `getNodeRenderer` puts the node behind a lazy
+ * wrapper, so a manifest whose `render` is a dynamic import is split there. Here the component is
+ * rendered as it is: the product returns a component that is split inside, or one that is static
+ * on purpose. This function adds no Suspense boundary, so a component that is itself a
+ * `React.lazy` component is not supported yet. `extension-handlers.spec.tsx` pins that ("the
+ * synchronous flow puts no Suspense boundary around the component"). Whoever adds the boundary
+ * changes that test with it and covers both flows.
+ *
  * The result is a new component type on every call. Callers memoize on the manifest object, the
  * way they memoize `getNodeRenderer` on the provider.
  */

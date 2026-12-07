@@ -70,10 +70,11 @@ function MyPopup() {
   on its own without `useAnchoredPopover`, or pass `isEnabled: false` to turn positioning off.
 - `useAnchoredPopover` also owns anchor-relative sizing via `inlineSize` / `blockSize`
   (`'content' | 'match-anchor' | 'min-anchor' | 'max-available'`, both defaulting to `'content'`). A
-  viewport cap is written on both axes whatever you pass, and only a placement-axis minimum can beat
-  it. A `'content'` inline axis is the content's natural width, so a popover too wide for the space
-  beside its anchor slides to a roomier side rather than wrapping; `shouldPreserveInlineSize` opts
-  an element you own and have styled out of that write. See the hook's JSDoc and
+  viewport cap is written on both axes, and only a placement-axis minimum can beat it. A `'content'`
+  inline axis is the content's natural width, so a popover too wide for the space beside its anchor
+  slides to a roomier side rather than wrapping. `shouldPreserveInlineSize` opts an element you own
+  and have styled out of that write, and out of the inline cap on a `'content'` inline axis, so its
+  own `width` and `max-width` apply. See the hook's JSDoc and
   [`notes/decisions/fit-available-space.md`](notes/decisions/fit-available-space.md).
 
 ## Dialog

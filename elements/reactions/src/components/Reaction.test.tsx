@@ -447,4 +447,20 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 			expect(screen.queryByText('ReactionParticleEffect')).not.toBeInTheDocument();
 		});
 	});
+
+	it('does not toggle the reaction on a modified click', async () => {
+		const onClick = jest.fn();
+		renderReaction({ reacted: false, count: 2, onClick });
+
+		fireEvent.click(await screen.findByRole('button'), { metaKey: true });
+
+		expect(onClick).not.toHaveBeenCalled();
+	});
+
+	it('includes the emoji ID on the button and reflects whether the user has reacted', async () => {
+		renderReaction({ reacted: true, count: 2 });
+
+		const button = await screen.findByRole('button', { pressed: true });
+		expect(button).toHaveAttribute('data-emoji-id', toEmojiId(grinning).id);
+	});
 });

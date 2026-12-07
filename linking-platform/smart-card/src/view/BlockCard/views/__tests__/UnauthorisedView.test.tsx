@@ -107,7 +107,7 @@ describe('UnauthorisedView', () => {
 
 		const description = await screen.findByTestId(descriptionTestId);
 		expect(description).toHaveTextContent(
-			'Turn your URLs into rich, interactive previews.Learn more about connecting your account to Atlassian products.',
+			'Turn your URLs into rich, interactive previews.Learn more about connecting your account to Atlassian apps.',
 		);
 
 		const learnMoreUrl = (await screen.findByRole('link', { name: /learn more/i })).getAttribute(
@@ -132,7 +132,7 @@ describe('UnauthorisedView', () => {
 
 		const description = await screen.findByTestId(descriptionTestId);
 		expect(description).toHaveTextContent(
-			'Connect your account to collaborate on work across Atlassian products.Learn more about Smart Links.',
+			'Connect your account to collaborate on work across Atlassian apps.Learn more about Smart Links.',
 		);
 
 		const button = await screen.findByTestId(buttonTestId);

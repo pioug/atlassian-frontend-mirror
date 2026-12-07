@@ -166,11 +166,7 @@ export interface ProfileCardResourcedProps {
 	cloudId: string;
 	resourceClient: ProfileClient;
 	actions?: ProfileCardAction[];
-	reportingLinesProfileUrl?: string;
 	onReportingLinesClick?: (user: ReportingLinesUser) => void;
-	position?: ProfilecardTriggerPosition;
-	trigger?: TriggerType;
-	children?: React.ReactNode;
 	addFlag?: (flag: any) => void;
 }
 
@@ -416,7 +412,6 @@ export interface ProfilecardProps {
 	isLoading?: boolean;
 	hasError?: boolean;
 	errorType?: ProfileCardErrorType;
-	accountType?: string;
 	status?: StatusType;
 	isBot?: boolean;
 	isServiceAccount?: boolean;
@@ -444,7 +439,6 @@ export interface ProfilecardProps {
 	onReportingLinesClick?: (user: ReportingLinesUser) => void | false;
 	isKudosEnabled?: boolean;
 	teamCentralBaseUrl?: string;
-	addFlag?: (flag: any) => void;
 	cloudId?: string;
 	/**
 	 * Indicates whether the profile card is rendered in a portal.
@@ -465,9 +459,6 @@ export interface ProfilecardProps {
 	customLozenges?: LozengeProps[];
 	openKudosDrawer?: () => void;
 	isTriggeredUsingKeyboard?: boolean;
-	disabledAriaAttributes?: boolean;
-	//overriding agent actions
-	agentActions?: AgentActionsType;
 }
 
 export type AnalyticsFromDuration = <K extends keyof AnalyticsEventAttributes>(

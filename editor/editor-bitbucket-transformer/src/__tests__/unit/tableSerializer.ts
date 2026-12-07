@@ -18,6 +18,15 @@ const markdownSerializer = new MarkdownSerializer(nodes, marks);
 
 describe('BitbucketTransformer: serializer', () => {
 	describe('tables', () => {
+		it('escapes pipes inside a table without escaping pipes in the following paragraph', () => {
+			const content = doc(
+				table()(tr(th({})(p('a|b'))), tr(td({})(p('c|d')))),
+				p('e|f'),
+			)(defaultSchema);
+
+			expect(markdownSerializer.serialize(content)).toBe('| a\\|b |\n| --- |\n| c\\|d |\n\ne|f');
+		});
+
 		it('should serialized table correctly', () => {
 			expect(
 				markdownSerializer.serialize(

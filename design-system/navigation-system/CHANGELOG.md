@@ -1,5 +1,15 @@
 # @atlassian/navigation-system
 
+## 12.2.3
+
+### Patch Changes
+
+- [`4ed70b8db73ea`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4ed70b8db73ea) -
+  Stop every insertion under the page layout Root from restyling the whole layout when
+  platform-dst-motion-uplift-panel is on. Root's top navigation styles for an open chat panel now
+  match Root's own chat mode attribute instead of using `:has()`.
+- Updated dependencies
+
 ## 12.2.2
 
 ### Patch Changes

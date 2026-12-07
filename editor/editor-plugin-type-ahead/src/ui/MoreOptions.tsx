@@ -1,28 +1,10 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
 import React, { useEffect, useRef } from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { css, jsx } from '@emotion/react';
 
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
 import ButtonItem from '@atlaskit/menu/button-item';
 import Section from '@atlaskit/menu/section';
-import { token } from '@atlaskit/tokens';
 
-const buttonStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
-	'& > button:hover': {
-		backgroundColor: token('color.background.neutral.subtle.hovered'),
-	},
-
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
-	'& > button:focus': {
-		backgroundColor: token('color.background.neutral.subtle.hovered'),
-	},
-});
+import { MoreOptionsButtonWrapper } from './styled/MoreOptionsButtonWrapper';
 
 type Props = {
 	ariaLabel?: string;
@@ -40,7 +22,7 @@ export const MoreOptions = ({
 	ariaLabel,
 	iconBefore,
 	lastInputMethodRef,
-}: Props): jsx.JSX.Element => {
+}: Props): React.JSX.Element => {
 	const ref = useRef<HTMLElement>(null);
 	const isSafari = getBrowserInfo().safari;
 
@@ -80,7 +62,7 @@ export const MoreOptions = ({
 	});
 	return (
 		<Section hasSeparator>
-			<span css={buttonStyles}>
+			<MoreOptionsButtonWrapper>
 				<ButtonItem
 					ref={ref}
 					/* eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed) */
@@ -96,7 +78,7 @@ export const MoreOptions = ({
 				>
 					{title}
 				</ButtonItem>
-			</span>
+			</MoreOptionsButtonWrapper>
 		</Section>
 	);
 };

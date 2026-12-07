@@ -1,5 +1,20 @@
 # @atlaskit/editor-statsig-tmp
 
+## 297.0.0
+
+### Major Changes
+
+- [`9885effe3c727`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9885effe3c727) -
+  Clean up experiment `platform_editor_add_breakout_marks_on_page_load`
+
+## 296.0.0
+
+### Major Changes
+
+- [`ddcc689c927a4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ddcc689c927a4) -
+  Migrate `platform_sl_3p_preauth_better_hovercard` to the Platform experiment API. The experiment
+  keeps its existing Smart Link hovercard behaviour.
+
 ## 295.0.0
 
 ### Major Changes

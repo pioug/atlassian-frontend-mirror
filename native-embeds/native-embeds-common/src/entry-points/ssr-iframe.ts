@@ -22,7 +22,7 @@ import { getDocument } from '@atlaskit/browser-apis';
 /** Rollout gate shared by the platform and Confluence halves of the feature. */
 export const NATIVE_EMBED_SSR_IFRAME_GATE = 'native_embeds_ssr_whiteboard_iframe';
 
-/** Marks an SSR-started iframe. Value: the macro ID it belongs to. */
+/** Marks an SSR-started iframe. Value: the key of the embed it belongs to (`getSsrIframeKey`). */
 export const SSR_IFRAME_ATTR = 'data-native-embed-ssr-iframe';
 /** Bridge host (parent) client ID the SSR iframe was started with. */
 export const SSR_IFRAME_HOST_ID_ATTR = 'data-native-embed-ssr-host-id';
@@ -32,7 +32,8 @@ export const SSR_IFRAME_CHILD_ID_ATTR = 'data-native-embed-ssr-child-id';
 export const SSR_IFRAME_PARKING_ATTR = 'data-native-embed-ssr-parking';
 /**
  * Marks a slot that an SSR iframe was parked in outside this module's registry, e.g. by the editor
- * before ProseMirror replaces its server HTML (live docs). Value: the macro ID.
+ * before ProseMirror replaces its server HTML (live docs). Value: the SSR iframe key
+ * (`getSsrIframeKey`).
  */
 export const SSR_IFRAME_PARKING_SLOT_ATTR = 'data-native-embed-ssr-parking-slot';
 /**
@@ -44,10 +45,29 @@ export const SSR_IFRAME_WIDTH_ATTR = 'data-native-embed-ssr-width';
 export const SSR_IFRAME_HEIGHT_ATTR = 'data-native-embed-ssr-height';
 
 /**
- * Deterministic child client ID for an SSR-started embed. Only needs to be unique among the
- * embeds of one host window; macro IDs are unique per page.
+ * The key that ties an SSR-started iframe to its embed, on the server and on the client: the
+ * `SSR_IFRAME_ATTR` value, the base of the child client ID, and the ID parking and adoption use.
+ *
+ * The embed's macro ID, or its ADF `localId` when it has none. An embed made from a link (the
+ * editor's card-to-native-embed transform) has no macro ID in a live doc's collab draft, which the
+ * editor's server render reads. Confluence adds one only to the published body, and generates a new
+ * one on every load. The editor's parking (`parkNativeEmbedSsrIframe` in editor-common) reads the
+ * same key.
  */
-export const getSsrEmbedChildClientId = (macroId: string): string => `native-embed-ssr-${macroId}`;
+export const getSsrIframeKey = ({
+	localId,
+	macroId,
+}: {
+	localId?: string | null;
+	macroId?: string | null;
+}): string | undefined => macroId || localId || undefined;
+
+/**
+ * Deterministic child client ID for an SSR-started embed, from its `getSsrIframeKey`. Only needs to
+ * be unique among the embeds of one host window; macro IDs and local IDs are unique per page.
+ */
+export const getSsrEmbedChildClientId = (ssrIframeKey: string): string =>
+	`native-embed-ssr-${ssrIframeKey}`;
 
 /**
  * Deterministic host client ID for a page that SSR-started embeds. Includes the content ID so a
@@ -70,6 +90,7 @@ const escapeAttr = (value: string): string =>
 		? CSS.escape(value)
 		: value.replace(/["\\]/g, '\\$&');
 
+/** Iframes parked by `parkSsrIframe`, by SSR iframe key. */
 const parked = new Map<string, HTMLIFrameElement>();
 let parkingLot: HTMLDivElement | null = null;
 
@@ -90,15 +111,15 @@ const getExternalParkingSlot = (iframe: HTMLIFrameElement): Element | null => {
 	return parent?.hasAttribute(SSR_IFRAME_PARKING_SLOT_ATTR) ? parent : null;
 };
 
-/** Finds the SSR iframe for a macro: parked, or still inside its SSR placeholder. */
-export function findSsrIframe(macroId: string): HTMLIFrameElement | undefined {
-	const parkedIframe = parked.get(macroId);
+/** Finds the SSR iframe for an SSR iframe key: parked, or still inside its SSR placeholder. */
+export function findSsrIframe(ssrIframeKey: string): HTMLIFrameElement | undefined {
+	const parkedIframe = parked.get(ssrIframeKey);
 	if (parkedIframe?.isConnected) {
 		return parkedIframe;
 	}
 	return (
 		getDocument()?.querySelector<HTMLIFrameElement>(
-			`iframe[${SSR_IFRAME_ATTR}="${escapeAttr(macroId)}"]`,
+			`iframe[${SSR_IFRAME_ATTR}="${escapeAttr(ssrIframeKey)}"]`,
 		) ?? undefined
 	);
 }
@@ -109,9 +130,14 @@ export function findSsrIframe(macroId: string): HTMLIFrameElement | undefined {
  * placeholder for the native-embed component. Call before React removes the placeholder, e.g.
  * from a `useLayoutEffect` cleanup. Returns false when the iframe could not be parked.
  */
-export function parkSsrIframe(macroId: string, iframe: HTMLIFrameElement): boolean {
+export function parkSsrIframe(ssrIframeKey: string, iframe: HTMLIFrameElement): boolean {
 	const doc = getDocument();
-	if (!doc || !isMoveBeforeSupported() || !iframe.isConnected || parked.get(macroId) === iframe) {
+	if (
+		!doc ||
+		!isMoveBeforeSupported() ||
+		!iframe.isConnected ||
+		parked.get(ssrIframeKey) === iframe
+	) {
 		return false;
 	}
 	const rect = iframe.getBoundingClientRect();
@@ -126,39 +152,42 @@ export function parkSsrIframe(macroId: string, iframe: HTMLIFrameElement): boole
 		slot.remove();
 		return false;
 	}
-	parked.set(macroId, iframe);
+	parked.set(ssrIframeKey, iframe);
 	return true;
 }
 
 /**
- * Moves the SSR iframe for `macroId` into `container` without reloading it. Returns the iframe,
+ * Moves the SSR iframe for `ssrIframeKey` into `container` without reloading it. Returns the iframe,
  * or undefined when there is none or it cannot be moved without a reload.
  */
-export function adoptSsrIframe(macroId: string, container: Element): HTMLIFrameElement | undefined {
+export function adoptSsrIframe(
+	ssrIframeKey: string,
+	container: Element,
+): HTMLIFrameElement | undefined {
 	if (!isMoveBeforeSupported()) {
 		return undefined;
 	}
-	const iframe = findSsrIframe(macroId);
+	const iframe = findSsrIframe(ssrIframeKey);
 	if (!iframe) {
 		return undefined;
 	}
 	const slot =
-		parked.get(macroId) === iframe ? iframe.parentElement : getExternalParkingSlot(iframe);
+		parked.get(ssrIframeKey) === iframe ? iframe.parentElement : getExternalParkingSlot(iframe);
 	try {
 		moveInto(container, iframe);
 	} catch {
 		return undefined;
 	}
-	parked.delete(macroId);
+	parked.delete(ssrIframeKey);
 	slot?.remove();
 	return iframe;
 }
 
 /** Removes a parked iframe nobody adopted (e.g. the embed fell back to another UI). */
-export function releaseSsrIframe(macroId: string): void {
-	const registered = parked.get(macroId);
-	parked.delete(macroId);
-	const iframe = registered ?? findSsrIframe(macroId);
+export function releaseSsrIframe(ssrIframeKey: string): void {
+	const registered = parked.get(ssrIframeKey);
+	parked.delete(ssrIframeKey);
+	const iframe = registered ?? findSsrIframe(ssrIframeKey);
 	if (!iframe) {
 		return;
 	}

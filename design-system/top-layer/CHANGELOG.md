@@ -1,5 +1,12 @@
 # @atlaskit/top-layer
 
+## 8.3.3
+
+### Patch Changes
+
+- [`4ce1f20b1d563`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4ce1f20b1d563) -
+  `shouldPreserveInlineSize` now also leaves the element's own `max-width` in place.
+
 ## 8.3.2
 
 ### Patch Changes

@@ -31,6 +31,25 @@ describe('<Emoji />', () => {
 		jest.restoreAllMocks();
 	});
 
+	it('selects an interactive emoji with Enter or Space and ignores unrelated keys', () => {
+		const onSelected = jest.fn();
+		const result = renderWithIntl(
+			<Emoji emoji={imageEmoji} onSelected={onSelected} shouldBeInteractive />,
+		);
+		const button = result.getByRole('button');
+
+		expect(fireEvent.keyDown(button, { key: 'ArrowLeft' })).toBe(true);
+		expect(onSelected).not.toHaveBeenCalled();
+		expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(false);
+		expect(fireEvent.keyDown(button, { key: ' ' })).toBe(false);
+		expect(onSelected).toHaveBeenCalledTimes(2);
+		expect(onSelected).toHaveBeenLastCalledWith(
+			expect.objectContaining({ id: imageEmoji.id }),
+			imageEmoji,
+			expect.anything(),
+		);
+	});
+
 	describe('as sprite', () => {
 		it('should use spritesheet if present', async () => {
 			const result = await renderWithIntl(<Emoji emoji={spriteEmoji} />);

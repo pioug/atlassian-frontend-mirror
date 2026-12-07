@@ -1,5 +1,15 @@
 # @atlaskit/teams-client
 
+## 6.3.0
+
+### Minor Changes
+
+- [`821468c898706`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/821468c898706) -
+  Remove `version`, `noGlobals`, `dsn` and `attachStacktrace` from `SentryInstallConfig`. `version`
+  and `noGlobals` were dropped before reaching Sentry. `dsn` and `attachStacktrace` were always
+  replaced by the package defaults. The config sent to Sentry is unchanged. No caller in AFM or in
+  any other repo in the Atlassian Bitbucket workspace passes them.
+
 ## 6.2.4
 
 ### Patch Changes

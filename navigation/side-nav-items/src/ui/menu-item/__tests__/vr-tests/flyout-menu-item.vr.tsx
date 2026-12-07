@@ -46,6 +46,9 @@ snapshot(FlyoutMenuItemRTL, {
 	variants: [variants.desktop],
 });
 
+// The example sets `dir="rtl"` on a wrapper, not on the page. `@atlaskit/top-layer` supports right
+// to left at page level only, so with the gate on the flyout sits 5px from its trigger, not 8px.
+// See `design-system/top-layer/notes/decisions/rtl-page-level-only.md`.
 snapshot(FlyoutMenuItemDefaultOpenRTL, {
 	variants: [variants.desktop],
 	drawsOutsideBounds: true,

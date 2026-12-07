@@ -44,7 +44,7 @@ import { canRenderDatasource } from '@atlaskit/editor-common/utils/datasource';
 import type { HoverDecorationHandler } from '@atlaskit/editor-plugin-decorations/main';
 import type { WidthPlugin } from '@atlaskit/editor-plugin-width/width-plugin-type';
 import type { Node, NodeType } from '@atlaskit/editor-prosemirror/model';
-import type { EditorState } from '@atlaskit/editor-prosemirror/state';
+import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import { findDomRefAtPos, removeSelectedNode } from '@atlaskit/editor-prosemirror/utils';
 import { akEditorSelectedNodeClassName } from '@atlaskit/editor-shared-styles/constants';
@@ -55,6 +55,7 @@ import EditIcon from '@atlaskit/icon/core/edit';
 import LinkBrokenIcon from '@atlaskit/icon/core/link-broken';
 import LinkExternalIcon from '@atlaskit/icon/core/link-external';
 import CogIcon from '@atlaskit/icon/core/settings';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import type { CardAppearance } from '@atlaskit/smart-card/card/types';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
@@ -328,14 +329,51 @@ const unlinkCard = (
 	};
 };
 
+const withEmbedLayoutChangedAnalytics =
+	(
+		changeLayout: Command,
+		analyticsApi: EditorAnalyticsAPI | undefined,
+		resolvedAttributes: ToolbarResolvedAttributes,
+	): Command =>
+	(state, dispatch, view) => {
+		if (!dispatch) {
+			return changeLayout(state, dispatch, view);
+		}
+
+		const selectedPos = state.selection.from;
+		const previousLayout = state.doc.nodeAt(selectedPos)?.attrs.layout;
+		const dispatchWithLayoutAnalytics = (tr: Transaction) => {
+			const newLayout = tr.doc.nodeAt(selectedPos)?.attrs.layout;
+			const isLayoutChange = newLayout !== previousLayout;
+			if (isLayoutChange && isExperimentEnabled('platform_editor_embed_usage_analytics')) {
+				analyticsApi?.attachAnalyticsEvent({
+					action: ACTION.CHANGED_LAYOUT,
+					actionSubject: ACTION_SUBJECT.SMART_LINK,
+					eventType: EVENT_TYPE.TRACK,
+					attributes: {
+						extensionKey: resolvedAttributes.extensionKey,
+						inputMethod: INPUT_METHOD.FLOATING_TB,
+						newLayout,
+						nodeType: 'embedCard',
+						previousLayout,
+					},
+				})(tr);
+			}
+			dispatch(tr);
+		};
+
+		return changeLayout(state, dispatchWithLayoutAnalytics, view);
+	};
+
 const buildAlignmentOptions = (
 	state: EditorState,
 	intl: IntlShape,
 	widthPluginDependencyApi: PluginDependenciesAPI<WidthPlugin> | undefined,
 	analyticsApi: EditorAnalyticsAPI | undefined,
+	resolvedAttributes: ToolbarResolvedAttributes,
 	cardOptions?: CardOptions,
 ): FloatingToolbarItem<Command>[] => {
-	return buildLayoutDropdown(
+	const layoutItems = buildLayoutDropdown(
 		state,
 		intl,
 		state.schema.nodes.embedCard,
@@ -346,6 +384,19 @@ const buildAlignmentOptions = (
 		cardOptions?.allowWrapping,
 		cardOptions?.allowAlignment,
 	);
+
+	return layoutItems.map((item) => {
+		if (item.type !== 'dropdown' || !Array.isArray(item.options)) {
+			return item;
+		}
+		return {
+			...item,
+			options: item.options.map((option) => ({
+				...option,
+				onClick: withEmbedLayoutChangedAnalytics(option.onClick, analyticsApi, resolvedAttributes),
+			})),
+		};
+	});
 };
 
 const withToolbarMetadata = (command: Command) =>
@@ -607,6 +658,7 @@ const generateToolbarItems =
 					intl,
 					pluginInjectionApi?.width,
 					pluginInjectionApi?.analytics?.actions,
+					resolvedToolbarAttributes,
 					cardOptions,
 				);
 				toolbarItems.unshift(...alignmentOptions);

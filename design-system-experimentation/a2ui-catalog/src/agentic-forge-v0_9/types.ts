@@ -7,9 +7,18 @@
 
 import type { z } from 'zod';
 
-import type { MultipleChoiceSchema, ResultPanelSchema } from './schemas';
+import type {
+	BarChartSchema,
+	LineChartSchema,
+	MultipleChoiceSchema,
+	PieChartSchema,
+	ResultPanelSchema,
+} from './schemas';
 
+export type AgenticForgeV09BarChartProps = z.infer<typeof BarChartSchema>;
+export type AgenticForgeV09LineChartProps = z.infer<typeof LineChartSchema>;
 export type AgenticForgeV09MultipleChoiceProps = z.infer<typeof MultipleChoiceSchema>;
+export type AgenticForgeV09PieChartProps = z.infer<typeof PieChartSchema>;
 export type AgenticForgeV09ResultPanelProps = z.infer<typeof ResultPanelSchema>;
 
 /**
@@ -19,9 +28,21 @@ export type AgenticForgeV09ResultPanelProps = z.infer<typeof ResultPanelSchema>;
  */
 export type AgenticForgeV09ComponentInstance =
 	| ({
+			component: 'BarChart';
+			id: string;
+	  } & AgenticForgeV09BarChartProps)
+	| ({
+			component: 'LineChart';
+			id: string;
+	  } & AgenticForgeV09LineChartProps)
+	| ({
 			component: 'MultipleChoice';
 			id: string;
 	  } & AgenticForgeV09MultipleChoiceProps)
+	| ({
+			component: 'PieChart';
+			id: string;
+	  } & AgenticForgeV09PieChartProps)
 	| {
 			component: 'ResultPanel';
 			id: string;
@@ -33,4 +54,9 @@ export type AgenticForgeV09ComponentInstance =
 /**
  * Component names registered by this catalog.
  */
-export type AgenticForgeV09ComponentName = 'MultipleChoice' | 'ResultPanel';
+export type AgenticForgeV09ComponentName =
+	| 'BarChart'
+	| 'LineChart'
+	| 'MultipleChoice'
+	| 'PieChart'
+	| 'ResultPanel';

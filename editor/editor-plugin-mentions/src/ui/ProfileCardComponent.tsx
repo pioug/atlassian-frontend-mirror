@@ -261,7 +261,6 @@ const UserProfileCardContent = ({
 		<LoadingWrapper isLoading={isLoading}>
 			<ProfileCardLazy
 				avatarUrl={data?.avatarUrl}
-				accountType={data?.accountType}
 				status={data?.status}
 				statusModifiedDate={data?.statusModifiedDate}
 				timestring={data?.timestring}

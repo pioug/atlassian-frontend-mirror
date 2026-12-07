@@ -58,8 +58,8 @@ placement with axis `A`, cross axis `C`, edge `E` and gap `G`:
 | property                                        | value                                                                                                                                                     | when                                                                                           |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `max-{A}-size`                                  | `calc(100% - 5px - {G})` — the position-area cell                                                                                                         | **`A` itself** is fitting, on the CSS path                                                     |
-| `max-{A}-size`                                  | `calc(100d{vw\|vh} - 2 * 5px)` — the viewport                                                                                                             | otherwise — the **unconditional** backstop                                                     |
-| `max-{C}-size`                                  | `calc(100d{vw\|vh} - 2 * 5px)` — the viewport, never the cell                                                                                             | **always**                                                                                     |
+| `max-{A}-size`                                  | `calc(100d{vw\|vh} - 2 * 5px)` — the viewport                                                                                                             | otherwise — the **unconditional** backstop §                                                   |
+| `max-{C}-size`                                  | `calc(100d{vw\|vh} - 2 * 5px)` — the viewport, never the cell                                                                                             | **always** §                                                                                   |
 | `inline-size`                                   | `max-content` — the natural width, a definite size the caps beat                                                                                          | inline is `'content'` or `'max-available'`, on the CSS path, unless `shouldPreserveInlineSize` |
 | `{axis}-size`                                   | `anchor-size(self-{axis})`                                                                                                                                | that axis is `'match-anchor'`                                                                  |
 | `min-{A}-size`                                  | `<anchor floor>`                                                                                                                                          | `A` is anchor-relative †                                                                       |
@@ -82,6 +82,10 @@ Everywhere else the property is undefined and the `var()` falls back to `--ds-po
 which is the floor this table listed before 2026-11-02, unchanged. See
 [Update (2026-11-02)](#update-2026-11-02-the-default-floor-hugs-its-content-where-calc-size-is-supported)
 and [Update (2026-11-12)](#update-2026-11-12-the-content-sized-floor-has-no-150px-term).
+
+§ Except on the inline axis when it is `'content'` (after rule 1) and the consumer passes
+`shouldPreserveInlineSize`. Then no `max-inline-size` is written, and the element's own `max-width`
+applies. See the rule 4 section below.
 
 At most one `min-{A}-size` declaration is written, and the rows are read top down. The anchor floor
 wins, because the consumer asked for it. The `150px` default is the alternative: it never composes
@@ -983,6 +987,13 @@ Pinned by "a content-sized popover overflows a narrow span cell and slides" in
 has a min-content width equal to its max-content width, so with the existing fixtures "wrapped" and
 "overflowed" measured the same — which is how the change went unnoticed by 22 geometry tests.
 `none-narrow-span--default.png` was regenerated and shows the slide again.
+
+**Update (2026-12-07).** On a `'content'` inline axis, `shouldPreserveInlineSize` also leaves out
+the inline viewport cap. The inline `max-inline-size` replaced the caller's own `max-width`, so an
+editor `VanillaTooltip` with long text ran on one line, 462px wide, not 240px and wrapped. Legacy
+Popper.js wrote no size at all. The tooltip still stays on screen in a narrow viewport, because its
+`auto` inline size shrink-to-fits a containing block that is never wider than the viewport. Pinned
+by `popper/src/__tests__/playwright/top-layer-create-popper.spec.tsx`.
 
 ### Tests
 

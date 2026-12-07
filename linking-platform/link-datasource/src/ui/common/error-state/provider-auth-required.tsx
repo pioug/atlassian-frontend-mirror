@@ -12,7 +12,6 @@ import EmptyState from '@atlaskit/empty-state/empty-state';
 import type { DatasourceMeta } from '@atlaskit/linking-types/datasource';
 import { auth as outboundAuth } from '@atlaskit/outbound-auth-flow-client/auth';
 import { AuthError } from '@atlaskit/outbound-auth-flow-client/error';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
@@ -80,14 +79,9 @@ export const ProviderAuthRequired = ({
 
 	const renderAuthDescription = () => (
 		<React.Fragment>
-			{formatMessage(
-				fg('product-terminology-refresh')
-					? loadingErrorMessages.authScreenDescriptionTextAppify
-					: loadingErrorMessages.authScreenDescriptionText,
-				{
-					providerName,
-				},
-			)}{' '}
+			{formatMessage(loadingErrorMessages.authScreenDescriptionTextAppify, {
+				providerName,
+			})}{' '}
 			<Anchor href={learnMoreAboutSmartLinksUrl} target="_blank" rel="noreferrer noopener">
 				{formatMessage(loadingErrorMessages.learnMoreAboutSmartLinks)}
 			</Anchor>

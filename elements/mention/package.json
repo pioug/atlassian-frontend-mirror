@@ -166,5 +166,5 @@
 		"*.compiled.css"
 	],
 	"types": "dist/types/index.d.ts",
-	"version": "30.15.0"
+	"version": "30.16.0"
 }

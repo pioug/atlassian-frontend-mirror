@@ -43,7 +43,7 @@ import { ReactionPicker, type ReactionPickerProps } from './ReactionPicker';
 import { ReactionsDialog } from './ReactionsDialog';
 import { ReactionSummaryView } from './ReactionSummaryView';
 import { type SelectorProps } from './Selector';
-import { RENDER_TRIGGER_BUTTON_TESTID } from './Trigger';
+import { defaultAddReactionTooltip, RENDER_TRIGGER_BUTTON_TESTID } from './Trigger';
 
 const wrapperStyle = css({
 	display: 'flex',
@@ -320,7 +320,7 @@ export function getTooltip(
 		case ReactionStatus.loading:
 			return <FormattedMessage {...messages.loadingReactions} />;
 		case ReactionStatus.ready:
-			return !!tooltipContent ? tooltipContent : <FormattedMessage {...messages.addReaction} />;
+			return tooltipContent || defaultAddReactionTooltip;
 	}
 }
 

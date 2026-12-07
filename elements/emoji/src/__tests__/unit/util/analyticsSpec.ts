@@ -1,3 +1,7 @@
+import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
+
+import * as analytics from '../../../util/analytics/analytics';
+import { createAndFireEventInElementsChannel } from '../../../util/analytics/analytics';
 import { pickerClickedEvent } from '../../../util/analytics/pickerClickedEvent';
 import { ufoExperiences } from '../../../util/analytics/ufoExperiences';
 import { withSampling } from '../../../util/analytics/withSampling';
@@ -157,5 +161,111 @@ describe('Sampling UFO experience', () => {
 		expect(successSpy2).not.toHaveBeenCalled();
 		expect(successSpy3).toHaveBeenCalled();
 		expect(successSpy4).not.toHaveBeenCalled();
+	});
+});
+
+describe('createAndFireEventInElementsChannel', () => {
+	const createAnalyticsEventMock = () => {
+		const fire = jest.fn();
+		const consumerEvent = { clone: jest.fn(() => ({ fire })) };
+		const createAnalyticsEvent = jest.fn(() => consumerEvent);
+		return { createAnalyticsEvent, consumerEvent, fire };
+	};
+
+	it('creates the event from the payload and fires a clone of it on the fabric-elements channel', () => {
+		const { createAnalyticsEvent, consumerEvent, fire } = createAnalyticsEventMock();
+		const payload = pickerClickedEvent({
+			queryLength: 2,
+			emojiId: '1f600',
+			category: 'PEOPLE',
+			type: 'STANDARD',
+			duration: 10,
+		});
+
+		createAndFireEventInElementsChannel(payload)(
+			createAnalyticsEvent as unknown as CreateUIAnalyticsEvent,
+		);
+
+		expect(createAnalyticsEvent).toHaveBeenCalledTimes(1);
+		expect(createAnalyticsEvent).toHaveBeenCalledWith(payload);
+		expect(consumerEvent.clone).toHaveBeenCalledTimes(1);
+		expect(fire).toHaveBeenCalledTimes(1);
+		expect(fire).toHaveBeenCalledWith('fabric-elements');
+	});
+
+	it('returns the created event so the consumer can still fire it on their own channel', () => {
+		const { createAnalyticsEvent, consumerEvent } = createAnalyticsEventMock();
+
+		const result = createAndFireEventInElementsChannel({ action: 'opened' })(
+			createAnalyticsEvent as unknown as CreateUIAnalyticsEvent,
+		);
+
+		expect(result).toBe(consumerEvent);
+	});
+
+	it('does not fire anything until it is given createAnalyticsEvent', () => {
+		const { createAnalyticsEvent } = createAnalyticsEventMock();
+
+		createAndFireEventInElementsChannel({ action: 'opened' });
+
+		expect(createAnalyticsEvent).not.toHaveBeenCalled();
+	});
+
+	it('does not throw when the created event cannot be cloned', () => {
+		const consumerEvent = { clone: jest.fn(() => null) };
+		const createAnalyticsEvent = jest.fn(() => consumerEvent);
+
+		const result = createAndFireEventInElementsChannel({ action: 'opened' })(
+			createAnalyticsEvent as unknown as CreateUIAnalyticsEvent,
+		);
+
+		expect(result).toBe(consumerEvent);
+	});
+});
+
+describe('deprecated analytics re-exports', () => {
+	it.each([
+		'recordSucceededEmoji',
+		'recordSucceeded',
+		'recordFailedEmoji',
+		'recordFailed',
+		'openedPickerEvent',
+		'closedPickerEvent',
+		'pickerClickedEvent',
+		'categoryClickedEvent',
+		'pickerSearchedEvent',
+		'toneSelectedEvent',
+		'toneSelectorOpenedEvent',
+		'toneSelectorClosedEvent',
+		'uploadBeginButton',
+		'uploadConfirmButton',
+		'uploadCancelButton',
+		'uploadSucceededEvent',
+		'uploadFailedEvent',
+		'aiGenerationStartedEvent',
+		'aiGenerationCompletedEvent',
+		'aiGenerationFailedEvent',
+		'deleteBeginEvent',
+		'deleteConfirmEvent',
+		'deleteCancelEvent',
+		'selectedFileEvent',
+		'typeaheadCancelledEvent',
+		'typeaheadSelectedEvent',
+		'typeaheadRenderedEvent',
+		'recordSelectionSucceededSli',
+		'recordSelectionFailedSli',
+		'extractErrorInfo',
+		'createEvent',
+		'emojiPickerEvent',
+		'skinTones',
+		'getSkinTone',
+		'skintoneSelectorEvent',
+		'emojiUploaderEvent',
+		'extractCommonAttributes',
+	] as const)('re-exports %s from its own module', (name) => {
+		const source = jest.requireActual(`../../../util/analytics/${name}`);
+
+		expect(analytics[name]).toBeDefined();
+		expect(analytics[name]).toBe(source[name]);
 	});
 });

@@ -24,7 +24,6 @@ import {
 	type ProfileCardTriggerProps,
 	type ProfileClient,
 	type TeamCentralReportingLinesData,
-	type TriggerType,
 } from '../../types';
 import { PACKAGE_META_DATA } from '../../util/analytics';
 import { DELAY_MS_HIDE, DELAY_MS_SHOW } from '../../util/config';
@@ -38,7 +37,6 @@ function ProfileCardContent({
 	userId,
 	cloudId,
 	resourceClient,
-	trigger,
 	isAgent,
 	profileCardAction,
 	hasError,
@@ -53,7 +51,6 @@ function ProfileCardContent({
 	userId: string;
 	cloudId: string;
 	resourceClient: ProfileClient;
-	trigger?: TriggerType;
 	product?: string;
 	isAgent: boolean;
 	/**
@@ -77,7 +74,6 @@ function ProfileCardContent({
 				accountId={userId}
 				cloudId={cloudId!}
 				resourceClient={resourceClient}
-				trigger={trigger}
 				onChatClick={agentActions?.onChatClick}
 				onConversationStartersClick={agentActions?.onConversationStartersClick}
 				addFlag={addFlag}
@@ -436,7 +432,6 @@ export default function ProfilecardTriggerNext({
 		cloudId: cloudId,
 		openKudosDrawer: openKudosDrawer,
 		isTriggeredUsingKeyboard: isTriggeredUsingKeyboard,
-		disabledAriaAttributes: disabledAriaAttributes,
 	};
 
 	const ssrPlaceholderProp = ssrPlaceholderId
@@ -465,7 +460,6 @@ export default function ProfilecardTriggerNext({
 									userId={userId}
 									cloudId={cloudId!}
 									resourceClient={resourceClient}
-									trigger={trigger}
 									product={product}
 									profileCardAction={filterActions()}
 									errorType={error}

@@ -33,11 +33,6 @@ export const loadingErrorMessages: {
 		description: string;
 		id: string;
 	};
-	authScreenDescriptionText: {
-		defaultMessage: string;
-		description: string;
-		id: string;
-	};
 	authScreenDescriptionTextAppify: {
 		defaultMessage: string;
 		description: string;
@@ -224,12 +219,6 @@ export const loadingErrorMessages: {
 		id: 'linkDataSource.datasource.table.authScreenHeaderText',
 		defaultMessage: 'Connect your {providerName} account',
 		description: 'Header text to be displayed in the auth screen UI.',
-	},
-	authScreenDescriptionText: {
-		id: 'linkDataSource.datasource.table.authScreenDescriptionText',
-		defaultMessage:
-			'Connect your {providerName} account to collaborate on work across Atlassian products.',
-		description: 'Description text to be displayed in the auth screen UI.',
 	},
 	learnMoreAboutSmartLinks: {
 		id: 'linkDataSource.datasource.table.learnMoreAboutSmartLinks',

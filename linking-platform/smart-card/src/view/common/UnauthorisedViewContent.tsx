@@ -2,7 +2,6 @@ import React, { useCallback } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 
 import { useAnalyticsEvents } from '../../common/analytics/generated/use-analytics-events';
@@ -46,9 +45,7 @@ const UnauthorisedViewContent = ({
 	}, [fireEvent]);
 
 	const learnMoreMessage = isProductIntegrationSupported
-		? fg('product-terminology-refresh')
-			? messages.learn_more_about_connecting_account_appify
-			: messages.learn_more_about_connecting_account
+		? messages.learn_more_about_connecting_account_appify
 		: messages.learn_more_about_smart_links;
 
 	const unauthorizedAccountDescriptionMessage =
@@ -63,9 +60,7 @@ const UnauthorisedViewContent = ({
 				/>
 			) : (
 				<FormattedMessage
-					{...(fg('product-terminology-refresh')
-						? messages.connect_unauthorised_account_description_no_provider_appify
-						: messages.connect_unauthorised_account_description_no_provider)}
+					{...messages.connect_unauthorised_account_description_no_provider_appify}
 				/>
 			)}
 			<br />

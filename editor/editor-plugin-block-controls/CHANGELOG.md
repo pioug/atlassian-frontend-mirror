@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 38.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.3
+
+### Patch Changes
+
+- [`edb0aea04c364`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/edb0aea04c364) -
+  Clean up the block controls visibility change of `platform_editor_preview_panel_responsiveness` as
+  enabled. Block controls always use the CSS visibility styles, so they are always hidden in editors
+  up to 600px wide.
+- Updated dependencies
+
 ## 38.0.2
 
 ### Patch Changes

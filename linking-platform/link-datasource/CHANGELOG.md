@@ -1,5 +1,21 @@
 # @atlaskit/link-datasource
 
+## 7.21.2
+
+### Patch Changes
+
+- [`d915f551a652e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d915f551a652e) -
+  ORION-12107: Collapse more than 20 Assets People named chips into a count lozenge that opens a
+  searchable list modal.
+
+## 7.21.1
+
+### Patch Changes
+
+- [`13da9699a93d5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/13da9699a93d5) -
+  Use the wording shipped by the terminology refresh.
+- Updated dependencies
+
 ## 7.21.0
 
 ### Minor Changes

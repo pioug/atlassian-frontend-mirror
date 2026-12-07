@@ -1,5 +1,26 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 38.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.4
+
+### Patch Changes
+
+- [`a6e3e27636d78`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a6e3e27636d78) -
+  Add Compiled (build-time styles) versions of the type-ahead query input, popup content and "more
+  options" wrappers behind the `platform_editor_quick_insert_inp` experiment, so opening the `/`
+  menu no longer inserts runtime emotion style rules.
+
+## 38.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.2
 
 ### Patch Changes

@@ -95,4 +95,65 @@ describe('useDelayedState', () => {
 		// Verify clearTimeout was called
 		expect(clearTimeoutSpy).toHaveBeenCalled();
 	});
+
+	it('restarts the full delay when a pending update is replaced', () => {
+		const { result } = renderHook(() => useDelayedState('initial', 1000));
+		act(() => result.current[1]('first'));
+		act(() => jest.advanceTimersByTime(500));
+		act(() => result.current[1]('second'));
+
+		act(() => jest.advanceTimersByTime(500));
+		expect(result.current[0]).toBe('initial');
+		act(() => jest.advanceTimersByTime(499));
+		expect(result.current[0]).toBe('initial');
+		act(() => jest.advanceTimersByTime(1));
+		expect(result.current[0]).toBe('second');
+	});
+
+	it('cancels a pending delayed value when an immediate value is set', () => {
+		const { result } = renderHook(() => useDelayedState('initial', 1000));
+		act(() => result.current[1]('delayed'));
+		act(() => result.current[1]('immediate', true));
+
+		expect(result.current[0]).toBe('immediate');
+		act(() => jest.advanceTimersByTime(1000));
+		expect(result.current[0]).toBe('immediate');
+	});
+
+	it('cancels a pending value when the delay becomes zero and a new value is set', () => {
+		const { result, rerender } = renderHook(({ delay }) => useDelayedState('initial', delay), {
+			initialProps: { delay: 1000 },
+		});
+		act(() => result.current[1]('delayed'));
+
+		rerender({ delay: 0 });
+		act(() => result.current[1]('immediate'));
+		expect(result.current[0]).toBe('immediate');
+		act(() => jest.advanceTimersByTime(1000));
+		expect(result.current[0]).toBe('immediate');
+	});
+
+	it('uses the latest delay for future updates', () => {
+		const { result, rerender } = renderHook(({ delay }) => useDelayedState('initial', delay), {
+			initialProps: { delay: 1000 },
+		});
+
+		rerender({ delay: 100 });
+		act(() => result.current[1]('updated'));
+		act(() => jest.advanceTimersByTime(99));
+		expect(result.current[0]).toBe('initial');
+		act(() => jest.advanceTimersByTime(1));
+		expect(result.current[0]).toBe('updated');
+	});
+
+	it('preserves the updater across state changes with the same delay', () => {
+		const { result, rerender } = renderHook(() => useDelayedState('initial', 1000));
+		const update = result.current[1];
+
+		act(() => update('updated', true));
+		rerender();
+
+		expect(result.current[0]).toBe('updated');
+		expect(result.current[1]).toBe(update);
+	});
 });

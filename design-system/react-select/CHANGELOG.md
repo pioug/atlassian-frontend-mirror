@@ -1,5 +1,13 @@
 # @atlaskit/react-select
 
+## 4.13.5
+
+### Patch Changes
+
+- [`364aba30c5a12`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/364aba30c5a12) -
+  With `platform-dst-top-layer` enabled, pressing Escape in a closed Select preserves its value and
+  allows an enclosing layer to dismiss, even when `escapeClearsValue` is set.
+
 ## 4.13.4
 
 ### Patch Changes

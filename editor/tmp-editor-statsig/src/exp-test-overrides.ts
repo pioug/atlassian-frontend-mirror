@@ -32,7 +32,6 @@ export const testMultivariateOverrides: EditorExperimentOverridesMultivariate = 
 };
 
 export const testBooleanOverrides: EditorExperimentOverridesBoolean = {
-	platform_sl_3p_preauth_better_hovercard: true,
 	platform_editor_preview_panel_responsiveness: false,
 	advanced_layouts: false,
 	single_column_layouts: false,

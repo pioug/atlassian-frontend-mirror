@@ -38,4 +38,15 @@ describe('@atlaskit/reactions/components/FlashAnimation', () => {
 			animationTimingFunction: 'ease-in-out',
 		});
 	});
+
+	it('keeps the content and caller styling when a flash is turned off', () => {
+		const { rerender } = renderWithIntl(renderFlash({ flash: true, className: 'reaction-flash' }));
+
+		rerender(renderFlash({ flash: false, className: 'reaction-flash' }));
+
+		const wrapper = screen.getByTestId(RENDER_FLASHANIMATION_TESTID);
+		expect(wrapper).toHaveClass('reaction-flash');
+		expect(wrapper).toHaveTextContent('my background will flash');
+		expect(wrapper).not.toHaveCompiledCss({ animationDuration: '.7s' });
+	});
 });

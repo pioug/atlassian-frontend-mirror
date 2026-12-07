@@ -49,17 +49,14 @@ export const BlockControlsSurfaceWithClsFix = ({
 		side === 'left'
 			? getBlockControlsSurfaceControlSide(surfaceContext.get(BLOCK_CONTROL_UI_CONTEXT))
 			: 'right';
-	const { shouldHide: shouldHideHoverControls, useCssStyles } = useBlockControlsVisibility({
+	const { shouldHide: shouldHideHoverControls } = useBlockControlsVisibility({
 		api,
 		controlSide,
 		forceVisibleOnMouseOut,
 	});
 	return (
 		<SurfaceWrapper placement={placement} source={source} surfaceContext={surfaceContext}>
-			<BlockControlsVisibilityProvider
-				shouldHideHoverControls={shouldHideHoverControls}
-				useCssStyles={useCssStyles}
-			>
+			<BlockControlsVisibilityProvider shouldHideHoverControls={shouldHideHoverControls}>
 				<SurfaceRenderer
 					components={components}
 					surface={side === 'left' ? BLOCK_CONTROLS_LEFT_SURFACE : BLOCK_CONTROLS_RIGHT_SURFACE}

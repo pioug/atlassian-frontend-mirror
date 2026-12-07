@@ -107,7 +107,11 @@ function viewportUnit({
  *    hold it. See `getPlacementAxisFloorDeclarations`.
  * 3. The viewport cap is unconditional, so a non-fitting axis still cannot
  *    overhang the screen. `'max-available'` and `'content'` are therefore
- *    indistinguishable on the cross axis.
+ *    indistinguishable on the cross axis. The one exception:
+ *    `shouldPreserveInlineSize` leaves a `'content'` inline axis to the
+ *    element, cap included, because an inline cap replaces the element's own
+ *    `max-width`. Its `auto` inline size still shrink-to-fits a containing
+ *    block that is never wider than the viewport.
  * 4. A non-anchor-relative inline axis gets `inline-size: max-content`. Under
  *    `position-area` the containing block is the cell, so a CSS `auto` inline
  *    size shrink-to-fits a too-narrow cell and WRAPS into it, never overflowing
@@ -447,8 +451,10 @@ export function getAnchoredPopoverSizeDeclarations({
 	 */
 	writingMode: TPopoverWritingMode;
 	/**
-	 * `true` skips rule 4, for an element the consumer owns and may have given a
-	 * `width` that an inline `max-content` would override.
+	 * For an element the consumer owns and has styled. `true` skips rule 4, so
+	 * an inline `max-content` cannot override its `width`. On a `'content'`
+	 * inline axis it also skips the rule 3 cap, so an inline cap cannot replace
+	 * its `max-width`. An inline size the consumer asks for keeps its cap.
 	 */
 	shouldPreserveInlineSize?: boolean;
 }): TStyleDeclaration<TPopoverSizeProperty>[] {
@@ -474,9 +480,10 @@ export function getAnchoredPopoverSizeDeclarations({
 	// would flip a popover that fits.
 	const canFlip = isFitting && isUsingAdjacentCssPlacement;
 
-	const declarations: TStyleDeclaration<TPopoverSizeProperty>[] = [
-		// Rule 3: both caps are always written. Only the placement axis can take the
-		// cell cap.
+	// Rule 3: both caps, except on a preserved `'content'` inline axis, which
+	// keeps the element's own cap. Only the placement axis can take the cell cap.
+	const isInlineCapPreserved = shouldPreserveInlineSize && size.inline === 'content';
+	const caps: TStyleDeclaration<TPopoverSizeProperty>[] = [
 		{
 			property: `max-${placementAxis}-size`,
 			value:
@@ -486,6 +493,10 @@ export function getAnchoredPopoverSizeDeclarations({
 		},
 		{ property: `max-${crossAxis}-size`, value: viewportCap({ axis: crossAxis, writingMode }) },
 	];
+
+	const declarations: TStyleDeclaration<TPopoverSizeProperty>[] = caps.filter(
+		({ property }) => !(isInlineCapPreserved && property === 'max-inline-size'),
+	);
 
 	// Rule 4. Only for a non-anchor-relative inline axis, so `'match-anchor'` below
 	// stays the one writer of `inline-size` when it applies. CSS path only: the

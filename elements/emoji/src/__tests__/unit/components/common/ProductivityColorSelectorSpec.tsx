@@ -1,0 +1,74 @@
+import React from 'react';
+
+import { fireEvent, render, screen } from '@testing-library/react';
+
+import ProductivityColorSelector from '../../../../components/common/ProductivityColorSelector';
+import { teamWaveEmoji } from '../_component-test-data';
+
+const colorPreviewEmojis = { blue: teamWaveEmoji, red: teamWaveEmoji };
+
+describe('ProductivityColorSelector', () => {
+	it('renders no selector when there are no available colours', () => {
+		render(
+			<ProductivityColorSelector
+				colorPreviewEmojis={{}}
+				selectedColor="blue"
+				onColorSelected={jest.fn()}
+			/>,
+		);
+
+		expect(screen.queryByRole('group')).toBeNull();
+	});
+
+	it('lists available colours, focuses the selected colour and wraps arrow-key navigation', async () => {
+		const onColorSelected = jest.fn();
+		render(
+			<ProductivityColorSelector
+				colorPreviewEmojis={colorPreviewEmojis}
+				selectedColor="blue"
+				onColorSelected={onColorSelected}
+				focusSelectedColorOnMount
+			/>,
+		);
+		const blue = screen.getByRole('radio', { name: 'Blue productivity emoji colour' });
+		const red = screen.getByRole('radio', { name: 'Red productivity emoji colour' });
+		expect(
+			screen.getByRole('group', { name: 'Productivity emoji colour selector' }),
+		).toBeInTheDocument();
+		expect(screen.getAllByRole('radio')).toHaveLength(2);
+		expect(blue).toBeChecked();
+		expect(blue).toHaveFocus();
+		expect(red).not.toBeChecked();
+
+		fireEvent.keyDown(blue, { key: 'ArrowUp' });
+		expect(red).toHaveFocus();
+		fireEvent.keyDown(red, { key: 'ArrowRight' });
+		expect(blue).toHaveFocus();
+		fireEvent.keyDown(blue, { key: 'ArrowLeft' });
+		expect(red).toHaveFocus();
+		expect(onColorSelected).not.toHaveBeenCalled();
+
+		fireEvent.keyDown(red, { key: ' ' });
+		expect(onColorSelected).toHaveBeenCalledWith('red');
+		await expect(screen.getByRole('group')).toBeAccessible();
+	});
+
+	it('selects a colour on pointer down and prevents dismissal', () => {
+		const onColorSelected = jest.fn();
+		const onPointerDown = jest.fn();
+		render(
+			<div onPointerDown={onPointerDown}>
+				<ProductivityColorSelector
+					colorPreviewEmojis={colorPreviewEmojis}
+					selectedColor="blue"
+					onColorSelected={onColorSelected}
+				/>
+			</div>,
+		);
+
+		expect(fireEvent.pointerDown(screen.getByRole('radio', { name: /red/i }))).toBe(false);
+		expect(onColorSelected).toHaveBeenCalledTimes(1);
+		expect(onColorSelected).toHaveBeenCalledWith('red');
+		expect(onPointerDown).not.toHaveBeenCalled();
+	});
+});

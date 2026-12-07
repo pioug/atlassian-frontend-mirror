@@ -3,12 +3,15 @@
  * @jsx jsx
  */
 
+import { Fragment } from 'react';
+
 import { cssMap, jsx } from '@compiled/react';
 import { FormattedMessage } from 'react-intl';
 
 import getAppearanceForAppType from '@atlaskit/avatar/get-appearance';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
 import { VerifiedTeamIcon } from '@atlaskit/people-teams-ui-public/verified-team-icon/main';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
@@ -23,6 +26,7 @@ import { messages } from './i18n';
 import { isGroup } from './isGroup';
 import { isTeam } from './isTeam';
 import { SizeableAvatar } from './SizeableAvatar';
+import { TruncatedName } from './TruncatedName';
 
 const styles = cssMap({
 	avatarItem: {
@@ -77,6 +81,13 @@ export const SingleValue = (props: Props): JSX.Element | null => {
 		selectProps: { appearance, isFocused },
 	} = props;
 	const canShowArchivedLozenge = isTeam(data) && data?.state === 'DISBANDED';
+	const archivedLozenge = canShowArchivedLozenge ? (
+		<Box xcss={styles.archivedLozengeWrapper}>
+			<Lozenge appearance="neutral">
+				<FormattedMessage {...messages.archivedLozenge} />
+			</Lozenge>
+		</Box>
+	) : null;
 
 	return !isFocused ? (
 		<components.SingleValue {...(props as any)}>
@@ -101,19 +112,24 @@ export const SingleValue = (props: Props): JSX.Element | null => {
 				<Box xcss={styles.avatarItem}>
 					<div css={styles.avatarItemTextWrapper}>
 						<Box xcss={styles.avatarItemText}>
-							{
+							{fg('platform-user-picker-truncate-verified-team-name') ? (
+								<TruncatedName
+									elemAfter={
+										<Fragment>
+											<ElementAfter {...props} />
+											{archivedLozenge}
+										</Fragment>
+									}
+								>
+									{label}
+								</TruncatedName>
+							) : (
 								<Inline alignBlock="center">
 									{label}
 									<ElementAfter {...props} />
-									{canShowArchivedLozenge ? (
-										<Box xcss={styles.archivedLozengeWrapper}>
-											<Lozenge appearance="neutral">
-												<FormattedMessage {...messages.archivedLozenge} />
-											</Lozenge>
-										</Box>
-									) : null}
+									{archivedLozenge}
 								</Inline>
-							}
+							)}
 						</Box>
 					</div>
 				</Box>

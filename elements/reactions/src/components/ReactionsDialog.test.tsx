@@ -384,3 +384,13 @@ it('fills the agent description with a skeleton while the full label loads', asy
 	});
 	expect(screen.queryByText(/with Bette Davis-test/)).not.toBeInTheDocument();
 });
+
+it('renders a zero count and no tabs or navigation when reactions are empty', async () => {
+	await renderReactionsDialog({ reactions: [] });
+
+	expect(screen.getByText('0 total reactions')).toBeVisible();
+	expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+	expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
+	expect(screen.queryByRole('button', { name: 'Left Navigate' })).not.toBeInTheDocument();
+	expect(screen.queryByRole('button', { name: 'Right Navigate' })).not.toBeInTheDocument();
+});

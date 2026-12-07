@@ -14,9 +14,15 @@
  * labels) and `accessibility` are literal JSON: only `value` (writable) and
  * `disabled` accept a `{ path }` binding.
  *
- * Both components redeclare `accessibility` as literal-only. The shared
- * `ComponentCommon` envelope and `DynamicString` are unchanged; the component's
- * own `accessibility` property narrows them for this catalog only.
+ * `BarChart`, `LineChart`, and `PieChart` match the Forge UI Kit chart props.
+ * `data` is an array of arrays or an array of objects, and accessors are a
+ * column index or a property name. Titles, captions, colors, borders, menus,
+ * and plot margins are literals. The title and subtitle are the card heading,
+ * not the plot's own title.
+ *
+ * `ResultPanel` and `MultipleChoice` redeclare `accessibility` as literal-only.
+ * The shared `ComponentCommon` envelope and `DynamicString` are unchanged; the
+ * component's own `accessibility` property narrows them for this catalog only.
  */
 
 import { z } from 'zod';
@@ -161,3 +167,156 @@ export const MultipleChoiceSchema: z.ZodObject<{
 		'Fired after the selection is written to value. It has no arguments. Read the value path to see the choice, or put context on the action, for example { "event": { "name": "picked", "context": { "from": "fruit-menu" } } }.',
 	),
 });
+
+/** A column index or an object property name. Functions are not accepted. */
+const ChartAccessorSchema: z.ZodUnion<[z.ZodNumber, z.ZodString]> = z
+	.union([z.number(), z.string()])
+	.describe('A column index or an object property name. Not a function.');
+
+const ChartColorEntrySchema: z.ZodObject<{ key: z.ZodString; value: z.ZodString }, 'strict'> = z
+	.object({
+		key: z.string() satisfies z.ZodString as z.ZodString,
+		value: z.string() satisfies z.ZodString as z.ZodString,
+	})
+	.strict();
+
+const ChartColorPaletteSchema: z.ZodUnion<
+	[z.ZodArray<z.ZodString>, z.ZodArray<typeof ChartColorEntrySchema>]
+> = z
+	.union([z.array(z.string()), z.array(ChartColorEntrySchema)])
+	.describe(
+		'Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color.',
+	);
+
+type ChartCardFields = {
+	caption: z.ZodOptional<z.ZodString>;
+	captionSubtitle: z.ZodOptional<z.ZodString>;
+	colorPalette: z.ZodOptional<typeof ChartColorPaletteSchema>;
+	height: z.ZodOptional<z.ZodNumber>;
+	hideMenu: z.ZodOptional<z.ZodBoolean>;
+	showBorder: z.ZodOptional<z.ZodBoolean>;
+	subtitle: z.ZodOptional<z.ZodString>;
+	title: z.ZodOptional<z.ZodString>;
+	width: z.ZodOptional<z.ZodNumber>;
+};
+
+type PlotMarginFields = {
+	plotMargin: z.ZodOptional<z.ZodString>;
+	plotMarginBottom: z.ZodOptional<z.ZodString>;
+	plotMarginLeft: z.ZodOptional<z.ZodString>;
+	plotMarginRight: z.ZodOptional<z.ZodString>;
+	plotMarginTop: z.ZodOptional<z.ZodString>;
+};
+
+type CartesianChartFields = ChartCardFields &
+	PlotMarginFields & {
+		colorAccessor: z.ZodOptional<typeof ChartAccessorSchema>;
+		data: z.ZodArray<z.ZodUnknown>;
+		xAccessor: typeof ChartAccessorSchema;
+		yAccessor: typeof ChartAccessorSchema;
+	};
+
+type PieChartFields = ChartCardFields & {
+	colorAccessor: typeof ChartAccessorSchema;
+	data: z.ZodArray<z.ZodUnknown>;
+	labelAccessor: typeof ChartAccessorSchema;
+	showMarkLabels: z.ZodOptional<z.ZodBoolean>;
+	valueAccessor: typeof ChartAccessorSchema;
+};
+
+const chartCardShape = {
+	title: z
+		.string()
+		.optional()
+		.describe('Card heading. A literal string. This is not drawn inside the plot.'),
+	subtitle: z
+		.string()
+		.optional()
+		.describe('Secondary line under the card heading. A literal string.'),
+	caption: z
+		.string()
+		.optional()
+		.describe('Bold line under the plot, for example a team and date range. A literal string.'),
+	captionSubtitle: z
+		.string()
+		.optional()
+		.describe('Secondary line under the caption. A literal string.'),
+	width: z.number().optional().describe('Plot width in pixels. Omit it for a responsive width.'),
+	height: z.number().optional().describe('Plot height in pixels. Defaults to 400 when omitted.'),
+	showBorder: z
+		.boolean()
+		.optional()
+		.describe('Draw a border around the plot. Defaults to false because the card is the frame.'),
+	hideMenu: z.boolean().optional().describe('Hide the plot menu in the top right corner.'),
+	colorPalette: ChartColorPaletteSchema.optional(),
+};
+
+const plotMarginShape = {
+	plotMargin: z
+		.string()
+		.optional()
+		.describe('Space token applied to every side of the plot, for example "space.200".'),
+	plotMarginTop: z.string().optional().describe('Space token for the top plot margin.'),
+	plotMarginRight: z.string().optional().describe('Space token for the right plot margin.'),
+	plotMarginBottom: z.string().optional().describe('Space token for the bottom plot margin.'),
+	plotMarginLeft: z.string().optional().describe('Space token for the left plot margin.'),
+};
+
+/**
+ * Agentic Forge v0.9 `BarChart` schema. Data and accessors match Forge UI Kit.
+ * The surrounding title, subtitle, and caption are card text, not plot chrome.
+ */
+export const BarChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
+	.object({
+		...chartCardShape,
+		...plotMarginShape,
+		data: z
+			.array(z.unknown())
+			.min(1)
+			.describe('Rows as an array of arrays or an array of objects. At least one row.'),
+		xAccessor: ChartAccessorSchema.describe('Column or property for the x axis.'),
+		yAccessor: ChartAccessorSchema.describe('Column or property for the y axis.'),
+		colorAccessor: ChartAccessorSchema.optional().describe(
+			'Column or property for the series color.',
+		),
+	})
+	.strict();
+
+/**
+ * Agentic Forge v0.9 `LineChart` schema. Same props as `BarChart`.
+ */
+export const LineChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
+	.object({
+		...chartCardShape,
+		...plotMarginShape,
+		data: z
+			.array(z.unknown())
+			.min(1)
+			.describe('Rows as an array of arrays or an array of objects. At least one row.'),
+		xAccessor: ChartAccessorSchema.describe('Column or property for the x axis.'),
+		yAccessor: ChartAccessorSchema.describe('Column or property for the y axis.'),
+		colorAccessor: ChartAccessorSchema.optional().describe(
+			'Column or property for the series color.',
+		),
+	})
+	.strict();
+
+/**
+ * Agentic Forge v0.9 `PieChart` schema. Slice accessors match Forge UI Kit.
+ */
+export const PieChartSchema: z.ZodObject<PieChartFields, 'strict'> = z
+	.object({
+		...chartCardShape,
+		data: z
+			.array(z.unknown())
+			.min(1)
+			.describe('Slices as an array of arrays or an array of objects. At least one slice.'),
+		colorAccessor: ChartAccessorSchema.describe('Column or property for the slice color.'),
+		valueAccessor: ChartAccessorSchema.describe('Column or property for the slice size.'),
+		labelAccessor: ChartAccessorSchema.describe('Column or property for the slice label.'),
+		showMarkLabels: z
+			.boolean()
+			.optional()
+			.describe('Show the value on each slice. Defaults to false.'),
+	})
+	.strict();

@@ -12,7 +12,6 @@ import {
 	type ProfileClient,
 	type RovoAgentAgg,
 	type RovoAgentProfileCardInfo,
-	type TriggerType,
 } from '../../types';
 import { getAAIDFromARI } from '../../util/rovoAgentUtils';
 import ErrorMessage from '../Error/ErrorMessage';
@@ -26,8 +25,6 @@ export type AgentProfileCardResourcedProps = {
 
 	cloudId: string;
 	resourceClient: ProfileClient;
-	trigger?: TriggerType;
-	children?: React.ReactNode;
 	addFlag?: (flag: Flag) => void;
 	onDeleteAgent?: (agentId: string) => { restore: () => void };
 	/** Hide the Agent more actions dropdown when true, is also hidden when hideAgentActions is true */

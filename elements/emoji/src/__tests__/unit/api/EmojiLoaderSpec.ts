@@ -223,6 +223,95 @@ describe('EmojiLoader', () => {
 				});
 		});
 
+		it('rejects when the service responds with a server error', async () => {
+			fetchMock.mock({
+				matcher: `begin:${provider1.url}`,
+				response: 500,
+			});
+
+			await expect(new EmojiLoader(provider1).loadEmoji()).rejects.toMatchObject({ code: 500 });
+		});
+
+		it('resolves with no emojis when the service returns an empty list', async () => {
+			fetchMock.mock({
+				matcher: `begin:${provider1.url}`,
+				response: fetchResponse([]),
+			});
+
+			const emojiResponse = await new EmojiLoader(provider1).loadEmoji();
+
+			expect(emojiResponse.emojis).toEqual([]);
+			expect(emojiResponse.mediaApiToken).toBeUndefined();
+		});
+
+		it('denormalises the service response into emoji descriptions', async () => {
+			const mediaApiToken = {
+				url: 'https://media.example.com/',
+				clientId: 'client-id',
+				jwt: 'jwt',
+				collectionName: 'emoji-collection',
+				expiresAt: 1234,
+			};
+			const spriteRef = 'https://example.com/sprite.png';
+			const spriteSheet = { url: spriteRef, row: 1, column: 2, height: 64, width: 128 };
+			fetchMock.mock({
+				matcher: `begin:${provider1.url}`,
+				response: {
+					emojis: [
+						{
+							id: 'sprite',
+							representation: {
+								spriteRef,
+								x: 64,
+								y: 0,
+								height: 64,
+								width: 64,
+								xIndex: 1,
+								yIndex: 0,
+							},
+						},
+						{
+							id: 'media',
+							representation: {
+								imagePath: 'https://media.example.com/file/media/image',
+								height: 32,
+								width: 32,
+							},
+						},
+					],
+					meta: { mediaApiToken, spriteSheets: { [spriteRef]: spriteSheet } },
+				},
+			});
+
+			const emojiResponse = await new EmojiLoader(provider1).loadEmoji();
+
+			expect(emojiResponse.mediaApiToken).toEqual(mediaApiToken);
+			expect(emojiResponse.emojis).toEqual([
+				{
+					id: 'sprite',
+					representation: {
+						sprite: spriteSheet,
+						x: 64,
+						y: 0,
+						height: 64,
+						width: 64,
+						xIndex: 1,
+						yIndex: 0,
+					},
+					skinVariations: [],
+				},
+				{
+					id: 'media',
+					representation: {
+						mediaPath: 'https://media.example.com/file/media/image',
+						height: 32,
+						width: 32,
+					},
+					skinVariations: [],
+				},
+			]);
+		});
+
 		describe('promise caching', () => {
 			// The promise cache is module-level and persists across tests, so each test uses a
 			// unique URL to avoid cross-test pollution.
@@ -260,6 +349,54 @@ describe('EmojiLoader', () => {
 				const retryResponse = await new EmojiLoader({ ...provider1, url }).loadEmoji();
 				checkOrder(providerData1, retryResponse.emojis);
 				expect(fetchMock.calls(`begin:${url}`)).toHaveLength(2);
+			});
+
+			it('reuses an already resolved promise for loaders created later', async () => {
+				const url = 'https://cache-resolved/';
+				fetchMock.mock({
+					matcher: `begin:${url}`,
+					response: fetchResponse(providerData1),
+				});
+
+				const firstResponse = await new EmojiLoader({ ...provider1, url }).loadEmoji();
+				const secondResponse = await new EmojiLoader({ ...provider1, url }).loadEmoji();
+
+				expect(secondResponse).toBe(firstResponse);
+				expect(fetchMock.calls(`begin:${url}`)).toHaveLength(1);
+			});
+
+			it('reuses the same promise when the same loader is asked to load twice', async () => {
+				const url = 'https://cache-same-loader/';
+				fetchMock.mock({
+					matcher: `begin:${url}`,
+					response: fetchResponse(providerData1),
+				});
+				const loader = new EmojiLoader({ ...provider1, url });
+
+				const first = loader.loadEmoji();
+				const second = loader.loadEmoji();
+
+				expect(second).toBe(first);
+				await first;
+				expect(fetchMock.calls(`begin:${url}`)).toHaveLength(1);
+			});
+
+			it('fetches separately for loaders with different config urls', async () => {
+				const urlA = 'https://cache-separate-a/';
+				const urlB = 'https://cache-separate-b/';
+				const providerDataB = [{ id: 'x' }, { id: 'y' }];
+				fetchMock.mock({ matcher: `begin:${urlA}`, response: fetchResponse(providerData1) });
+				fetchMock.mock({ matcher: `begin:${urlB}`, response: fetchResponse(providerDataB) });
+
+				const first = new EmojiLoader({ ...provider1, url: urlA }).loadEmoji();
+				const second = new EmojiLoader({ ...provider1, url: urlB }).loadEmoji();
+
+				expect(second).not.toBe(first);
+				const [responseA, responseB] = await Promise.all([first, second]);
+				checkOrder(providerData1, responseA.emojis);
+				checkOrder(providerDataB, responseB.emojis);
+				expect(fetchMock.calls(`begin:${urlA}`)).toHaveLength(1);
+				expect(fetchMock.calls(`begin:${urlB}`)).toHaveLength(1);
 			});
 
 			it('does not cache in a test environment, so each loader refetches', async () => {

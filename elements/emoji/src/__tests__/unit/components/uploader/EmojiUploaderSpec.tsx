@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
@@ -15,6 +15,7 @@ import EmojiUploadPicker, {
 } from '../../../../components/common/EmojiUploadPicker';
 import { messages } from '../../../../components/i18n';
 import EmojiUploader, { type Props } from '../../../../components/uploader/EmojiUploader';
+import type { EmojiProvider } from '../../../../types';
 import { selectedFileEvent } from '../../../../util/analytics/selectedFileEvent';
 import { uploadCancelButton } from '../../../../util/analytics/uploadCancelButton';
 import { uploadConfirmButton } from '../../../../util/analytics/uploadConfirmButton';
@@ -105,6 +106,12 @@ describe('<EmojiUploader />', () => {
 	};
 
 	describe('display', () => {
+		it('waits for the emoji provider before mounting the upload panel', () => {
+			setupUploader({ emojiProvider: new Promise<EmojiProvider>(() => {}) });
+
+			expect(screen.queryByTestId(uploadEmojiComponentTestId)).toBeNull();
+		});
+
 		it('should display emoji file chooser initially', async () => {
 			setupUploader();
 			const fileChooser = await screen.findByTestId('choose-file-button');
@@ -122,6 +129,74 @@ describe('<EmojiUploader />', () => {
 			setupUploader();
 			const component = await screen.findByTestId('upload-emoji-component');
 			expect(component).toBeInTheDocument();
+		});
+	});
+
+	describe('layout', () => {
+		const findUploaderWrapper = async () => {
+			const component = await screen.findByTestId(uploadEmojiComponentTestId);
+			return component.parentElement?.parentElement as HTMLElement;
+		};
+
+		it('fits the emoji picker footer by default', async () => {
+			setupUploader();
+			const wrapper = await findUploaderWrapper();
+			expect(wrapper).toHaveCompiledCss('width', '350px');
+			expect(wrapper).toHaveCompiledCss('min-width', '350px');
+		});
+
+		it('fills its container when shouldFitContainer is set', async () => {
+			setupUploader({ shouldFitContainer: true } as Props);
+			const wrapper = await findUploaderWrapper();
+			expect(wrapper).toHaveCompiledCss('display', 'flex');
+			expect(wrapper).not.toHaveCompiledCss('width', '350px');
+			expect(wrapper).not.toHaveCompiledCss('min-width', '350px');
+		});
+	});
+
+	describe('onUploadCancelled', () => {
+		let onEvent: jest.Mock;
+		let onUploadCancelled: jest.Mock;
+		let emojiProvider: Promise<any>;
+
+		beforeEach(() => {
+			jest.spyOn(ImageUtil, 'parseImage').mockImplementation(() => Promise.resolve(new Image()));
+			jest.spyOn(ImageUtil, 'hasFileExceededSize').mockImplementation(() => false);
+			jest
+				.spyOn(ImageUtil, 'getNaturalImageSize')
+				.mockImplementation(() => Promise.resolve({ width: 30, height: 30 }));
+
+			onEvent = jest.fn();
+			onUploadCancelled = jest.fn();
+			emojiProvider = getEmojiResourcePromise({ uploadSupported: true });
+			setupUploader({ emojiProvider, onUploadCancelled } as Props, onEvent);
+		});
+
+		it('is called when Cancel is clicked, after the cancel analytics event', async () => {
+			(await screen.findByTestId(cancelEmojiUploadPickerTestId)).click();
+
+			expect(onUploadCancelled).toHaveBeenCalledTimes(1);
+			expect(onEvent).toHaveBeenLastCalledWith(
+				expect.objectContaining({ payload: uploadCancelButton() }),
+				'fabric-elements',
+			);
+		});
+
+		it('is called when Escape is pressed in the name field', async () => {
+			const input = await screen.findByTestId(uploadEmojiNameInputTestId);
+			fireEvent.keyDown(input, { key: 'Escape' });
+
+			expect(onUploadCancelled).toHaveBeenCalledTimes(1);
+		});
+
+		it('is not called when an emoji is uploaded', async () => {
+			const provider = await emojiProvider;
+			await typeEmojiName();
+			await helperTestingLibrary.chooseFile(createPngFile());
+			(await screen.findByRole('button', { name: messages.addEmojiLabel.defaultMessage })).click();
+
+			await waitFor(() => expect(provider.getUploads()).toHaveLength(1));
+			expect(onUploadCancelled).not.toHaveBeenCalled();
 		});
 	});
 

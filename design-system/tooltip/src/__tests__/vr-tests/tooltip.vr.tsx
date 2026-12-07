@@ -17,6 +17,9 @@ const lightModeVariant: SnapshotTestOptions<Hooks>['variants'] = [
 // Hover returns before the tooltip show delay ends. Wait for the tooltip before capture.
 const tooltipVisible = { selector: { byRole: 'tooltip' }, state: 'visible' } as const;
 
+// The `platform-dst-top-layer-tooltip` false variant is the legacy tooltip. It uses `Popper`, and
+// `Popper` uses its top-layer adapter when `platform-dst-top-layer` is on. So each snapshot pins
+// `platform-dst-top-layer` off. The top-layer tooltip does not read that gate.
 snapshot(TooltipBasic, {
 	states: [
 		{
@@ -32,6 +35,7 @@ snapshot(TooltipBasic, {
 	featureFlags: {
 		'platform-component-visual-refresh': true,
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -50,6 +54,7 @@ snapshot(TooltipCustom, {
 	featureFlags: {
 		'platform-component-visual-refresh': true,
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -70,6 +75,7 @@ snapshot(TooltipTruncateExample, {
 	featureFlags: {
 		'platform-component-visual-refresh': true,
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -92,6 +98,7 @@ snapshot(KeyboardShortcutsExample, {
 	featureFlags: {
 		'platform-component-visual-refresh': true,
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -114,6 +121,7 @@ snapshot(KeyboardShortcutsExample, {
 	featureFlags: {
 		'platform-component-visual-refresh': true,
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -136,6 +144,7 @@ snapshot(KeyboardShortcutsExample, {
 	featureFlags: {
 		'platform-component-visual-refresh': true,
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -158,6 +167,7 @@ snapshot(KeyboardShortcutGlobalStylesExample, {
 	featureFlags: {
 		'platform-component-visual-refresh': true,
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -176,6 +186,7 @@ snapshot(VrPositionAllExample, {
 	variants: lightModeVariant,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -194,6 +205,7 @@ snapshot(VrPositionAllExample, {
 	variants: lightModeVariant,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -212,6 +224,7 @@ snapshot(VrPositionAllExample, {
 	variants: lightModeVariant,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });
 
@@ -230,5 +243,6 @@ snapshot(VrPositionAllExample, {
 	variants: lightModeVariant,
 	featureFlags: {
 		'platform-dst-top-layer-tooltip': [true, false],
+		'platform-dst-top-layer': false,
 	},
 });

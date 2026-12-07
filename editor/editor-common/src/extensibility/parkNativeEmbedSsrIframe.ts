@@ -41,28 +41,35 @@ const escapeAttr = (value: string): string =>
  */
 export const SSR_IFRAME_PARKING_TIMEOUT_MS = 30_000;
 
-const getMacroId = (node: PMNode): string | undefined => {
-	const value = node.attrs?.parameters?.macroMetadata?.macroId?.value;
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
-};
+const getNonEmptyString = (value: unknown): string | undefined =>
+	typeof value === 'string' && value.length > 0 ? value : undefined;
 
 /**
- * Macro IDs already tried, per editor root. A server iframe can only be parked on the editor's first
+ * The key the server iframe was rendered with: the embed's macro ID, or its `localId` when it has
+ * none (an embed made from a link has no macro ID in a live doc's collab draft). Mirrors
+ * `getSsrIframeKey` in `@atlaskit/native-embeds-common/ssr-iframe`.
+ */
+const getSsrIframeKey = (node: PMNode): string | undefined =>
+	getNonEmptyString(node.attrs?.parameters?.macroMetadata?.macroId?.value) ??
+	getNonEmptyString(node.attrs?.localId);
+
+/**
+ * SSR iframe keys already tried, per editor root. A server iframe can only be parked on the editor's first
  * mount over its server HTML. Later node views for the same embed (drag and drop, undo, cut and paste,
  * layout changes) skip the DOM scan, and can't take an iframe that still carries the SSR attribute.
  */
-const attemptedMacroIdsByRoot = new WeakMap<Element, Set<string>>();
+const attemptedSsrIframeKeysByRoot = new WeakMap<Element, Set<string>>();
 
-const markAttempted = (root: Element, macroId: string): boolean => {
-	let attempted = attemptedMacroIdsByRoot.get(root);
+const markAttempted = (root: Element, ssrIframeKey: string): boolean => {
+	let attempted = attemptedSsrIframeKeysByRoot.get(root);
 	if (!attempted) {
 		attempted = new Set<string>();
-		attemptedMacroIdsByRoot.set(root, attempted);
+		attemptedSsrIframeKeysByRoot.set(root, attempted);
 	}
-	if (attempted.has(macroId)) {
+	if (attempted.has(ssrIframeKey)) {
 		return false;
 	}
-	attempted.add(macroId);
+	attempted.add(ssrIframeKey);
 	return true;
 };
 
@@ -111,16 +118,16 @@ const getSlotStyle = (iframe: HTMLIFrameElement): string => {
 
 /**
  * Parks the server-started iframe for this native-embed node, if the editor's SSR DOM (`root`)
- * still contains one. Only the first call for a macro ID in an editor scans the DOM. Returns true when
- * an iframe was parked.
+ * still contains one. Only the first call for an SSR iframe key in an editor scans the DOM. Returns
+ * true when an iframe was parked.
  */
 export const parkNativeEmbedSsrIframe = (root: Element, node: PMNode): boolean => {
-	const macroId = getMacroId(node);
-	if (!macroId || !isMoveBeforeSupported() || !markAttempted(root, macroId)) {
+	const ssrIframeKey = getSsrIframeKey(node);
+	if (!ssrIframeKey || !isMoveBeforeSupported() || !markAttempted(root, ssrIframeKey)) {
 		return false;
 	}
 	const iframe = root.querySelector<HTMLIFrameElement>(
-		`iframe[${SSR_IFRAME_ATTR}="${escapeAttr(macroId)}"]`,
+		`iframe[${SSR_IFRAME_ATTR}="${escapeAttr(ssrIframeKey)}"]`,
 	);
 	const doc = root.ownerDocument;
 	if (!iframe || !doc?.body) {
@@ -128,7 +135,7 @@ export const parkNativeEmbedSsrIframe = (root: Element, node: PMNode): boolean =
 	}
 	const view = doc.defaultView;
 	const slot = doc.createElement('div');
-	slot.setAttribute(SSR_IFRAME_PARKING_SLOT_ATTR, macroId);
+	slot.setAttribute(SSR_IFRAME_PARKING_SLOT_ATTR, ssrIframeKey);
 	slot.style.cssText = getSlotStyle(iframe);
 	getParkingLot(doc).appendChild(slot);
 	try {

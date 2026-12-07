@@ -110,8 +110,10 @@ Architectural decisions, design rationale, and decision logs.
   it accepts
 - **[tooltip-inside-composite-roles.md](./decisions/tooltip-inside-composite-roles.md)** — Decision:
   an open tooltip inside `role="menu"` / `role="tablist"` is an accepted transient
-  `aria-required-children` violation; no portal, no `aria-hidden` codemod. Spec, browser, axe and
-  peer evidence, the rejected options, revisit triggers, and the per-file exemption recipe
+  `aria-required-children` violation, and its text can join the name of a parent (re-checked 7 Dec
+  2026); no portal, no `aria-hidden` codemod. Spec, browser, axe and peer evidence, the rejected
+  options, the test cost, revisit triggers, the per-file exemption recipe and how to find a named
+  parent in tests
 - **[inline-modal-surface.md](./decisions/inline-modal-surface.md)** — Decision: a custom modal
   surface rendered inline in its host stays out of the top layer; only its Escape and Tab handling
   changes, so nested top-layer layers own their keys first (Rovo mini-modal navigation; the keyboard
@@ -160,6 +162,10 @@ Architectural decisions, design rationale, and decision logs.
   at rollout): a layer on a `display: inline` trigger is placed against the trigger's own line box,
   not the box of its children, so it can sit a few pixels from the legacy position. Measured for the
   smart-card hover card (3px higher)
+- **[rtl-page-level-only.md](./decisions/rtl-page-level-only.md)**: Decision (the user's): right to
+  left is supported at page level only (`dir` on `<html>`). In a `dir="rtl"` subtree of a
+  left-to-right page, an anchored popover can sit 5px from its trigger, not 8px. Why, and the
+  options not taken
 - **[panel-splitter-tooltip.md](./decisions/panel-splitter-tooltip.md)**: Decision (accepted): with
   the top-layer tooltip, the side nav panel splitter tooltip is not clamped below the top nav. The
   horizontal position does not change
@@ -267,6 +273,9 @@ actually happened.
 - **[follow-ups/popper-callers-migration.md](./follow-ups/popper-callers-migration.md)** — TODO:
   migrate Popper callers on the top-layer path (Popup, or Popover + useAnchoredPopover +
   useManualLightDismiss); inventory and decisions
+- **[follow-ups/editor-popup-top-layer.md](./follow-ups/editor-popup-top-layer.md)** — TODO: editor
+  `Popup` inside an open modal dialog (editor-core mount), then on the top layer; replaces the Jira
+  `usePortalTarget` fix
 - **[follow-ups/aui-escape-prevent-default.md](./follow-ups/aui-escape-prevent-default.md)** — TODO:
   legacy AUI prevents every Escape on some jira pages; investigate listener order
 - **[follow-ups/consumer-cleanup-after-gap-fixes.md](./follow-ups/consumer-cleanup-after-gap-fixes.md)**

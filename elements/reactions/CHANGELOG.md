@@ -1,5 +1,25 @@
 # @atlaskit/reactions
 
+## 37.10.14
+
+### Patch Changes
+
+- [`f5193061640ac`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5193061640ac) -
+  [ux] Prevent the default reaction picker tooltip from repeating the button name for screen reader
+  users behind the `platform_reactions_dedupe_picker_tooltip` feature gate.
+
+## 37.10.13
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.10.12
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.10.11
 
 ### Patch Changes

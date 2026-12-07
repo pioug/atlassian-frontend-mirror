@@ -1,4 +1,13 @@
+import { calculateScale } from '../../../api/calculateScale';
 import { denormaliseEmojiServiceResponse } from '../../../api/denormaliseEmojiServiceResponse';
+import { denormaliseServiceAltRepresentation } from '../../../api/denormaliseServiceAltRepresentation';
+import { denormaliseServiceRepresentation } from '../../../api/denormaliseServiceRepresentation';
+import { denormaliseSkinEmoji } from '../../../api/denormaliseSkinEmoji';
+import { emojiRequest } from '../../../api/emojiRequest';
+import * as EmojiUtils from '../../../api/EmojiUtils';
+import { getAltRepresentation } from '../../../api/getAltRepresentation';
+import { getPixelRatio } from '../../../api/getPixelRatio';
+import { isMediaApiUrl } from '../../../api/isMediaApiUrl';
 import { shouldUseAltRepresentation } from '../../../api/shouldUseAltRepresentation';
 import type {
 	EmojiDescription,
@@ -398,6 +407,38 @@ describe('EmojiUtils', () => {
 
 		it('is false if fitToHeight is less than representation.height', () => {
 			expect(shouldUseAltRepresentation(emoji, 48)).toEqual(false);
+		});
+	});
+
+	describe('deprecated re-exports', () => {
+		it.each([
+			['emojiRequest', emojiRequest],
+			['getPixelRatio', getPixelRatio],
+			['getAltRepresentation', getAltRepresentation],
+			['isMediaApiUrl', isMediaApiUrl],
+			['denormaliseServiceRepresentation', denormaliseServiceRepresentation],
+			['denormaliseServiceAltRepresentation', denormaliseServiceAltRepresentation],
+			['denormaliseSkinEmoji', denormaliseSkinEmoji],
+			['denormaliseEmojiServiceResponse', denormaliseEmojiServiceResponse],
+			['shouldUseAltRepresentation', shouldUseAltRepresentation],
+			['calculateScale', calculateScale],
+		] as const)('still exposes %s from its dedicated module', (exportName, implementation) => {
+			expect(EmojiUtils[exportName]).toBe(implementation);
+		});
+
+		it('does not expose anything beyond the documented re-exports', () => {
+			expect(Object.keys(EmojiUtils).sort()).toEqual([
+				'calculateScale',
+				'denormaliseEmojiServiceResponse',
+				'denormaliseServiceAltRepresentation',
+				'denormaliseServiceRepresentation',
+				'denormaliseSkinEmoji',
+				'emojiRequest',
+				'getAltRepresentation',
+				'getPixelRatio',
+				'isMediaApiUrl',
+				'shouldUseAltRepresentation',
+			]);
 		});
 	});
 });

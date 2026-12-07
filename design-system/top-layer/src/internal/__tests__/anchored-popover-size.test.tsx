@@ -495,14 +495,61 @@ describe('Rule 4: a non-anchor-relative inline axis is its natural width', () =>
 		// `@atlaskit/popper`'s imperative `createPopper` positions the CALLER's
 		// element, whose own stylesheet `width` an inline `max-content` would
 		// override - it shrank a 200px-wide element to its content before this
-		// opt-out existed. The caps are still written, being a max not a size.
+		// opt-out existed.
 		const declarations = sizesFor({
 			placement: { axis: 'block', edge: 'end' },
 			shouldPreserveInlineSize: true,
 		});
 
 		expect(declarations).not.toHaveProperty('inline-size');
-		expect(declarations['max-inline-size']).toBe('calc(100dvw - 2 * 5px)');
+	});
+
+	it.each([
+		{ path: 'the CSS path', axis: 'block', isUsingCssAnchorPositioning: true },
+		{ path: 'the CSS path', axis: 'inline', isUsingCssAnchorPositioning: true },
+		{ path: 'the JavaScript fallback', axis: 'block', isUsingCssAnchorPositioning: false },
+	] as const)(
+		"leaves a 'content' inline axis uncapped with shouldPreserveInlineSize: $axis placement on $path",
+		({ axis, isUsingCssAnchorPositioning }) => {
+			// An inline cap would replace the element's own `max-width`, as it did
+			// for editor's `VanillaTooltip` (240px): its long text ran on one line.
+			// The block axis keeps its cap.
+			const declarations = sizesFor({
+				placement: { axis, edge: 'end' },
+				isUsingCssAnchorPositioning,
+				shouldPreserveInlineSize: true,
+			});
+
+			expect(declarations).not.toHaveProperty('max-inline-size');
+			expect(declarations).toHaveProperty('max-block-size');
+		},
+	);
+
+	it('keeps the inline cap for an inline size the consumer asks for, with shouldPreserveInlineSize', () => {
+		// Only the default cap is left to the element.
+		expect(
+			sizesFor({
+				placement: { axis: 'inline', edge: 'end' },
+				inlineSize: 'max-available',
+				shouldPreserveInlineSize: true,
+			}),
+		).toHaveProperty('max-inline-size', 'calc(100% - 5px - var(--ds-space-100, 8px))');
+		expect(
+			sizesFor({
+				placement: { axis: 'block', edge: 'end' },
+				inlineSize: 'match-anchor',
+				anchorSize: ANCHOR,
+				shouldPreserveInlineSize: true,
+			}),
+		).toHaveProperty('max-inline-size', 'calc(100dvw - 2 * 5px)');
+		// Rule 1 fills the `'content'` inline axis, so it is fitting too.
+		expect(
+			sizesFor({
+				placement: { axis: 'block', edge: 'end' },
+				blockSize: 'max-available',
+				shouldPreserveInlineSize: true,
+			}),
+		).toHaveProperty('max-inline-size', 'calc(100dvw - 2 * 5px)');
 	});
 
 	it("does not stop 'match-anchor' when shouldPreserveInlineSize is set", () => {

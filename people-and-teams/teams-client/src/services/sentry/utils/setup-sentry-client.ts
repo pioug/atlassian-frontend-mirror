@@ -1,4 +1,3 @@
-import { SENTRY_DSN } from '../constants';
 import { type SentryClient } from '../types';
 import { initialiseSentry } from './initialise-sentry';
 import type { SentryClientConfig } from './sentry-client';
@@ -42,8 +41,5 @@ export async function setupSentryClient({ appName, env }: SentryClientConfig): P
 			},
 		},
 		env,
-		noGlobals: true,
-		dsn: SENTRY_DSN,
-		attachStacktrace: true,
 	});
 }

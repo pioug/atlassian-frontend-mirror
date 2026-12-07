@@ -12,6 +12,7 @@ import * as sinon from 'sinon';
 import * as MediaClientReactModule from '@atlaskit/media-client-react/get-media-client';
 import type { FileState } from '@atlaskit/media-client/media-state';
 
+import MediaEmojiCache from '../../../../api/media/MediaEmojiCache';
 import SiteEmojiResource, {
 	type EmojiProgress,
 	type EmojiProgessCallback,
@@ -656,6 +657,610 @@ describe('SiteEmojiResource', () => {
 				expect(emoji).toEqual(undefined);
 				const fetchSiteEmojiCalls = fetchMock.calls('fetch-site-emoji');
 				expect(fetchSiteEmojiCalls).toHaveLength(1);
+			});
+		});
+
+		it('rejects without calling the service when the emoji id has no id', async () => {
+			const tokenManagerStub = sinon.createStubInstance(TokenManager) as any;
+			const siteEmojiResource = new TestSiteEmojiResource(tokenManagerStub);
+			fetchMock.mock({ matcher: '*', response: 200, name: 'any-request' });
+
+			await expect(siteEmojiResource.findEmoji({ shortName: ':no-id:' })).rejects.toEqual(false);
+			await expect(siteEmojiResource.findEmoji({ shortName: ':no-id:', id: '' })).rejects.toEqual(
+				false,
+			);
+			expect(fetchMock.calls('any-request')).toHaveLength(0);
+		});
+
+		it('URL encodes the emoji id in the request path', async () => {
+			const tokenManagerStub = sinon.createStubInstance(TokenManager) as any;
+			const siteEmojiResource = new TestSiteEmojiResource(tokenManagerStub);
+			const serviceResponse: EmojiServiceResponse = {
+				emojis: [missingMediaServiceEmoji],
+			};
+			fetchMock.mock({
+				method: 'GET',
+				matcher: '*',
+				response: serviceResponse,
+				name: 'fetch-site-emoji',
+			});
+
+			await siteEmojiResource.findEmoji({ shortName: ':odd:', id: 'odd id/with?chars' });
+
+			const fetchSiteEmojiCalls = fetchMock.calls('fetch-site-emoji');
+			expect(fetchSiteEmojiCalls).toHaveLength(1);
+			expect(fetchSiteEmojiCalls[0][0]).toContain('/odd%20id%2Fwith%3Fchars?');
+		});
+
+		it('returns the first emoji when the service returns more than one', async () => {
+			const tokenManagerStub = sinon.createStubInstance(TokenManager) as any;
+			const siteEmojiResource = new TestSiteEmojiResource(tokenManagerStub);
+			const serviceResponse: EmojiServiceResponse = {
+				emojis: [missingMediaServiceEmoji, atlassianServiceEmojis.emojis[0]],
+				meta: {
+					mediaApiToken: defaultMediaApiToken(),
+				},
+			};
+			fetchMock.mock({
+				method: 'GET',
+				matcher: 'end:?altScale=XXXHDPI&preferredRepresentation=IMAGE',
+				response: serviceResponse,
+				name: 'fetch-site-emoji',
+			});
+
+			await expect(siteEmojiResource.findEmoji(missingMediaEmojiId)).resolves.toEqual(
+				missingMediaEmoji,
+			);
+		});
+	});
+
+	describe('additional coverage', () => {
+		const mediaPath = 'https://media.example.com/file/abc/image';
+		const altMediaPath = 'https://media.example.com/file/abc-alt/image';
+
+		const mediaEmoji: EmojiDescription = {
+			id: 'media-emoji-id',
+			shortName: ':media-emoji:',
+			type: 'SITE',
+			category: 'CUSTOM',
+			searchable: true,
+			representation: { mediaPath, width: 24, height: 24 },
+			altRepresentation: { mediaPath: altMediaPath, width: 48, height: 48 },
+		};
+
+		const imageEmoji: EmojiDescription = {
+			id: 'image-emoji-id',
+			shortName: ':image-emoji:',
+			type: 'ATLASSIAN',
+			category: 'ATLASSIAN',
+			searchable: true,
+			representation: {
+				imagePath: 'https://emoji.example.com/image.png',
+				width: 24,
+				height: 24,
+			},
+		};
+
+		describe('#constructor', () => {
+			it('uses the supplied media api token as the read token without requesting a new one', async () => {
+				fetchMock.mock({ matcher: '*', response: 500, name: 'any-request' });
+				const siteEmojiResource = new SiteEmojiResource(siteServiceConfig, defaultMediaApiToken());
+
+				const { representation } = await siteEmojiResource.generateTokenisedMediaURLS(
+					mediaEmoji.representation,
+				);
+
+				const token = defaultMediaApiToken();
+				const params = new URL((representation as any).mediaPath).searchParams;
+				expect(params.get('token')).toEqual(token.jwt);
+				expect(params.get('client')).toEqual(token.clientId);
+				expect(fetchMock.calls('any-request')).toHaveLength(0);
+			});
+		});
+
+		describe('#generateTokenisedMediaURLS', () => {
+			let tokenManagerStub: any;
+			let siteEmojiResource: SiteEmojiResource;
+
+			beforeEach(() => {
+				tokenManagerStub = sinon.createStubInstance(TokenManager);
+				tokenManagerStub.getToken.returns(Promise.resolve({ clientId: 'foo', jwt: 'bar' }));
+				siteEmojiResource = new TestSiteEmojiResource(tokenManagerStub);
+			});
+
+			it('requests the read token', async () => {
+				await siteEmojiResource.generateTokenisedMediaURLS(mediaEmoji.representation);
+
+				expect(tokenManagerStub.getToken.calledOnce).toEqual(true);
+				expect(tokenManagerStub.getToken.firstCall.args).toEqual(['read']);
+			});
+
+			it('replaces stale token and client query parameters instead of duplicating them', async () => {
+				const { representation } = await siteEmojiResource.generateTokenisedMediaURLS({
+					mediaPath: `${mediaPath}?token=stale&client=old&width=64`,
+					width: 24,
+					height: 24,
+				});
+
+				const params = new URL((representation as any).mediaPath).searchParams;
+				expect(params.getAll('token')).toEqual(['bar']);
+				expect(params.getAll('client')).toEqual(['foo']);
+				expect(params.get('width')).toEqual('64');
+			});
+
+			it('leaves a media path that already has the current token and client unchanged', async () => {
+				const tokenisedPath = `${mediaPath}?token=bar&client=foo`;
+
+				const { representation } = await siteEmojiResource.generateTokenisedMediaURLS({
+					mediaPath: tokenisedPath,
+					width: 24,
+					height: 24,
+				});
+
+				expect(representation).toEqual({ mediaPath: tokenisedPath, width: 24, height: 24 });
+			});
+
+			it('keeps the dimensions and does not mutate the supplied representations', async () => {
+				const representation = { mediaPath, width: 24, height: 24 };
+				const altRepresentation = { mediaPath: altMediaPath, width: 48, height: 48 };
+
+				const result = await siteEmojiResource.generateTokenisedMediaURLS(
+					representation,
+					altRepresentation,
+				);
+
+				expect(result).toEqual({
+					representation: { mediaPath: `${mediaPath}?token=bar&client=foo`, width: 24, height: 24 },
+					altRepresentation: {
+						mediaPath: `${altMediaPath}?token=bar&client=foo`,
+						width: 48,
+						height: 48,
+					},
+				});
+				expect(representation).toEqual({ mediaPath, width: 24, height: 24 });
+				expect(altRepresentation).toEqual({ mediaPath: altMediaPath, width: 48, height: 48 });
+			});
+
+			it('only tokenises the representation when the alt representation is not media', async () => {
+				const altRepresentation = {
+					imagePath: 'https://emoji.example.com/alt.png',
+					width: 48,
+					height: 48,
+				};
+
+				const result = await siteEmojiResource.generateTokenisedMediaURLS(
+					mediaEmoji.representation,
+					altRepresentation,
+				);
+
+				expect(result.representation).toEqual({
+					mediaPath: `${mediaPath}?token=bar&client=foo`,
+					width: 24,
+					height: 24,
+				});
+				expect(result.altRepresentation).toBe(altRepresentation);
+			});
+
+			it('returns the original representations when a media path is not a valid absolute url', async () => {
+				const representation = { mediaPath: '/relative/media/path', width: 24, height: 24 };
+				const altRepresentation = { mediaPath: altMediaPath, width: 48, height: 48 };
+
+				const result = await siteEmojiResource.generateTokenisedMediaURLS(
+					representation,
+					altRepresentation,
+				);
+
+				expect(result.representation).toBe(representation);
+				expect(result.altRepresentation).toBe(altRepresentation);
+			});
+
+			it('returns undefined representations without requesting a token when there is no representation', async () => {
+				const result = await siteEmojiResource.generateTokenisedMediaURLS(undefined);
+
+				expect(result).toEqual({ representation: undefined, altRepresentation: undefined });
+				expect(tokenManagerStub.getToken.called).toEqual(false);
+			});
+		});
+
+		describe('#loadMediaEmoji', () => {
+			let loadEmojiSpy: jest.SpyInstance;
+			let siteEmojiResource: SiteEmojiResource;
+
+			beforeEach(() => {
+				loadEmojiSpy = jest.spyOn(MediaEmojiCache.prototype, 'loadEmoji');
+				siteEmojiResource = new TestSiteEmojiResource(
+					sinon.createStubInstance(TokenManager) as any,
+				);
+			});
+
+			afterEach(() => {
+				loadEmojiSpy.mockRestore();
+			});
+
+			it('throws for an emoji that is not a media emoji', () => {
+				expect(() => siteEmojiResource.loadMediaEmoji(imageEmoji)).toThrow(
+					'Only supported for media emoji',
+				);
+				expect(loadEmojiSpy).not.toHaveBeenCalled();
+			});
+
+			it('throws for a media emoji that has already been loaded as an image', () => {
+				expect(() => siteEmojiResource.loadMediaEmoji(loadedMediaEmoji)).toThrow(
+					'Only supported for media emoji',
+				);
+			});
+
+			it('returns the emoji loaded synchronously by the media emoji cache', () => {
+				loadEmojiSpy.mockReturnValue(loadedMediaEmoji);
+
+				expect(siteEmojiResource.loadMediaEmoji(mediaEmoji)).toBe(loadedMediaEmoji);
+				expect(loadEmojiSpy).toHaveBeenCalledWith(mediaEmoji, undefined);
+			});
+
+			it('returns the promise from the media emoji cache and passes on useAlt', async () => {
+				loadEmojiSpy.mockReturnValue(Promise.resolve(loadedMediaEmoji));
+
+				await expect(siteEmojiResource.loadMediaEmoji(mediaEmoji, true)).resolves.toBe(
+					loadedMediaEmoji,
+				);
+				expect(loadEmojiSpy).toHaveBeenCalledWith(mediaEmoji, true);
+			});
+		});
+
+		describe('#optimisticRendering', () => {
+			let optimisticRenderingSpy: jest.SpyInstance;
+			let siteEmojiResource: SiteEmojiResource;
+
+			beforeEach(() => {
+				optimisticRenderingSpy = jest.spyOn(MediaEmojiCache.prototype, 'optimisticRendering');
+				siteEmojiResource = new TestSiteEmojiResource(
+					sinon.createStubInstance(TokenManager) as any,
+				);
+			});
+
+			afterEach(() => {
+				optimisticRenderingSpy.mockRestore();
+			});
+
+			it('throws for an emoji that is not a media emoji', () => {
+				expect(() => siteEmojiResource.optimisticRendering(imageEmoji)).toThrow(
+					'Only supported for media emoji',
+				);
+				expect(optimisticRenderingSpy).not.toHaveBeenCalled();
+			});
+
+			it('throws when useAlt is true and the alt representation is not media', () => {
+				const emoji: EmojiDescription = { ...mediaEmoji, altRepresentation: undefined };
+
+				expect(() => siteEmojiResource.optimisticRendering(emoji, true)).toThrow(
+					'Only supported for media emoji',
+				);
+				expect(optimisticRenderingSpy).not.toHaveBeenCalled();
+			});
+
+			it('asks the media emoji cache using the media path of the representation', () => {
+				optimisticRenderingSpy.mockReturnValue(true);
+
+				expect(siteEmojiResource.optimisticRendering(mediaEmoji)).toEqual(true);
+				expect(optimisticRenderingSpy).toHaveBeenCalledTimes(1);
+				expect(optimisticRenderingSpy).toHaveBeenCalledWith(mediaPath);
+			});
+
+			it('asks the media emoji cache using the media path of the alt representation when useAlt is true', () => {
+				optimisticRenderingSpy.mockReturnValue(false);
+
+				expect(siteEmojiResource.optimisticRendering(mediaEmoji, true)).toEqual(false);
+				expect(optimisticRenderingSpy).toHaveBeenCalledWith(altMediaPath);
+			});
+
+			it('returns the promise from the media emoji cache while the cache is initialising', async () => {
+				optimisticRenderingSpy.mockReturnValue(Promise.resolve(true));
+
+				await expect(siteEmojiResource.optimisticRendering(mediaEmoji)).resolves.toEqual(true);
+			});
+		});
+
+		describe('#uploadEmoji', () => {
+			const upload: EmojiUpload = {
+				name: 'Cheese',
+				shortName: ':cheese:',
+				filename: 'cheese.png',
+				dataURL: 'data:image/png;base64,Y2hlZXNl',
+				width: 20,
+				height: 30,
+			};
+
+			const serviceEmoji = {
+				id: 'emoji-id-234',
+				shortName: upload.shortName,
+				name: upload.name,
+				fallback: upload.shortName,
+				order: -1,
+				type: 'SITE',
+				category: 'CUSTOM',
+				representation: {
+					imagePath: 'http://media/123.png',
+					width: 20,
+					height: 30,
+				},
+				searchable: true,
+			};
+
+			const setupMediaClient = (states: Array<Partial<FileState>>) => {
+				const unsubscribe = jest.fn();
+				const uploadExternal = jest.fn().mockResolvedValue({
+					uploadableFileUpfrontIds: { id: '123', occurrenceKey: 'occurrence-key' },
+					mimeType: 'image/png',
+					dimensions: { width: 20, height: 30 },
+				});
+				const getFileState = jest.fn().mockReturnValue(
+					new Observable((observer) => {
+						// emit asynchronously so the subscription exists when the states are handled
+						window.setTimeout(() => {
+							states.forEach((state) => observer.next({ id: '123', ...state }));
+						});
+						return unsubscribe;
+					}),
+				);
+				mockGetMediaClient.mockReturnValue({
+					// @ts-ignore partial media client used for testing
+					file: { uploadExternal, getFileState },
+				});
+				return { uploadExternal, getFileState, unsubscribe };
+			};
+
+			const createResource = (
+				uploadToken: Promise<any> = Promise.resolve(defaultMediaApiToken()),
+			) => {
+				const tokenManagerStub = sinon.createStubInstance(TokenManager) as any;
+				tokenManagerStub.getToken.returns(uploadToken);
+				return {
+					tokenManagerStub,
+					siteEmojiResource: new TestSiteEmojiResource(tokenManagerStub),
+				};
+			};
+
+			const mockEmojiService = (response: any) =>
+				fetchMock.post({
+					matcher: siteServiceConfig.url,
+					response,
+					name: 'emoji-upload',
+				});
+
+			it('requests an upload token without forcing a refresh by default', async () => {
+				setupMediaClient([{ status: 'processed' }]);
+				mockEmojiService({ body: { emojis: [serviceEmoji] } });
+				const { siteEmojiResource, tokenManagerStub } = createResource();
+
+				await siteEmojiResource.uploadEmoji(upload);
+
+				expect(tokenManagerStub.getToken.callCount).toEqual(1);
+				expect(tokenManagerStub.getToken.firstCall.args).toEqual(['upload', false]);
+			});
+
+			it('forces a refresh of the upload token when retrying', async () => {
+				setupMediaClient([{ status: 'processed' }]);
+				mockEmojiService({ body: { emojis: [serviceEmoji] } });
+				const { siteEmojiResource, tokenManagerStub } = createResource();
+
+				await siteEmojiResource.uploadEmoji(upload, true);
+
+				expect(tokenManagerStub.getToken.firstCall.args).toEqual(['upload', true]);
+			});
+
+			it('creates the media client with the credentials of the upload token', async () => {
+				setupMediaClient([{ status: 'processed' }]);
+				mockEmojiService({ body: { emojis: [serviceEmoji] } });
+				const uploadToken = {
+					...defaultMediaApiToken(),
+					url: 'https://media.example.com',
+					clientId: 'upload-client',
+					jwt: 'upload-jwt',
+				};
+				const { siteEmojiResource } = createResource(Promise.resolve(uploadToken));
+
+				await siteEmojiResource.uploadEmoji(upload);
+
+				expect(mockGetMediaClient).toHaveBeenCalledTimes(1);
+				const mediaClientConfig: any = mockGetMediaClient.mock.calls[0][0];
+				expect(mediaClientConfig.useSha256ForUploads).toEqual(true);
+				await expect(mediaClientConfig.authProvider()).resolves.toEqual({
+					clientId: 'upload-client',
+					token: 'upload-jwt',
+					baseUrl: 'https://media.example.com',
+				});
+			});
+
+			it('rejects without uploading when the upload token cannot be loaded', async () => {
+				const { uploadExternal } = setupMediaClient([{ status: 'processed' }]);
+				mockEmojiService({ body: { emojis: [serviceEmoji] } });
+				const { siteEmojiResource } = createResource(Promise.reject('no upload token'));
+
+				await expect(siteEmojiResource.uploadEmoji(upload)).rejects.toEqual('no upload token');
+				expect(mockGetMediaClient).not.toHaveBeenCalled();
+				expect(uploadExternal).not.toHaveBeenCalled();
+				expect(fetchMock.calls('emoji-upload')).toHaveLength(0);
+			});
+
+			it('rejects when the emoji service does not return the uploaded emoji', async () => {
+				setupMediaClient([{ status: 'processed' }]);
+				mockEmojiService({ body: { emojis: [] } });
+				const { siteEmojiResource } = createResource();
+
+				await expect(siteEmojiResource.uploadEmoji(upload)).rejects.toThrow(
+					'No emoji returns from upload. Upload failed.',
+				);
+				expect(fetchMock.calls('emoji-upload')).toHaveLength(1);
+			});
+
+			it('resolves a media emoji without an alt representation when the service returns none', async () => {
+				setupMediaClient([{ status: 'processed' }]);
+				mockEmojiService({ body: { emojis: [serviceEmoji] } });
+				const { siteEmojiResource } = createResource();
+
+				const emoji = await siteEmojiResource.uploadEmoji(upload);
+
+				expect(emoji).toEqual({
+					...serviceEmoji,
+					representation: { mediaPath: 'http://media/123.png', width: 20, height: 30 },
+				});
+				expect('altRepresentation' in emoji).toEqual(false);
+			});
+
+			it('reports each uploading state to the progress callback before resolving', async () => {
+				setupMediaClient([
+					{ status: 'uploading', progress: 0.2 },
+					{ status: 'uploading', progress: 1 },
+					{ status: 'processing' },
+				]);
+				mockEmojiService({ body: { emojis: [serviceEmoji] } });
+				const { siteEmojiResource } = createResource();
+				const progressCallback = jest.fn();
+
+				const emoji = await siteEmojiResource.uploadEmoji(upload, false, progressCallback);
+
+				expect(emoji.id).toEqual(serviceEmoji.id);
+				expect(progressCallback).toHaveBeenCalledTimes(2);
+				expect(progressCallback.mock.calls[0][0].percent).toBeCloseTo(
+					0.2 * mediaProportionOfProgress,
+				);
+				expect(progressCallback.mock.calls[1][0].percent).toBeCloseTo(mediaProportionOfProgress);
+			});
+
+			it('ignores uploading states when no progress callback is supplied', async () => {
+				setupMediaClient([{ status: 'uploading', progress: 0.5 }, { status: 'processed' }]);
+				mockEmojiService({ body: { emojis: [serviceEmoji] } });
+				const { siteEmojiResource } = createResource();
+
+				const emoji = await siteEmojiResource.uploadEmoji(upload);
+
+				expect(emoji.id).toEqual(serviceEmoji.id);
+				expect(fetchMock.calls('emoji-upload')).toHaveLength(1);
+			});
+
+			it('does not create the emoji while the file is still uploading', async () => {
+				setupMediaClient([{ status: 'uploading', progress: 0.5 }]);
+				mockEmojiService({ body: { emojis: [serviceEmoji] } });
+				const { siteEmojiResource } = createResource();
+				const progressCallback = jest.fn();
+
+				siteEmojiResource.uploadEmoji(upload, false, progressCallback);
+
+				await waitFor(() => expect(progressCallback).toHaveBeenCalledTimes(1));
+				expect(fetchMock.calls('emoji-upload')).toHaveLength(0);
+			});
+
+			it('stops listening to the file state and creates the emoji only once after the upload is processed', async () => {
+				const { unsubscribe } = setupMediaClient([
+					{ status: 'processing' },
+					{ status: 'processed' },
+				]);
+				mockEmojiService({ body: { emojis: [serviceEmoji] } });
+				const { siteEmojiResource } = createResource();
+
+				await siteEmojiResource.uploadEmoji(upload);
+
+				expect(unsubscribe).toHaveBeenCalledTimes(1);
+				expect(fetchMock.calls('emoji-upload')).toHaveLength(1);
+			});
+		});
+
+		describe('#hasUploadToken', () => {
+			it('resolves true when an upload token is available', async () => {
+				const tokenManagerStub = sinon.createStubInstance(TokenManager) as any;
+				tokenManagerStub.getToken.returns(Promise.resolve(defaultMediaApiToken()));
+				const siteEmojiResource = new TestSiteEmojiResource(tokenManagerStub);
+
+				await expect(siteEmojiResource.hasUploadToken()).resolves.toEqual(true);
+				expect(tokenManagerStub.getToken.firstCall.args).toEqual(['upload']);
+			});
+
+			it('resolves false when the upload token cannot be loaded', async () => {
+				const tokenManagerStub = sinon.createStubInstance(TokenManager) as any;
+				tokenManagerStub.getToken.returns(Promise.reject('no upload token'));
+				const siteEmojiResource = new TestSiteEmojiResource(tokenManagerStub);
+
+				await expect(siteEmojiResource.hasUploadToken()).resolves.toEqual(false);
+			});
+
+			it('resolves false when no upload token is returned', async () => {
+				const tokenManagerStub = sinon.createStubInstance(TokenManager) as any;
+				tokenManagerStub.getToken.returns(Promise.resolve(undefined));
+				const siteEmojiResource = new TestSiteEmojiResource(tokenManagerStub);
+
+				await expect(siteEmojiResource.hasUploadToken()).resolves.toEqual(false);
+			});
+		});
+
+		describe('#prepareForUpload', () => {
+			it('requests the upload token only', () => {
+				const tokenManagerStub = sinon.createStubInstance(TokenManager) as any;
+				tokenManagerStub.getToken.returns(Promise.resolve(defaultMediaApiToken()));
+				const siteEmojiResource = new TestSiteEmojiResource(tokenManagerStub);
+
+				siteEmojiResource.prepareForUpload();
+
+				expect(tokenManagerStub.getToken.callCount).toEqual(1);
+				expect(tokenManagerStub.getToken.firstCall.args).toEqual(['upload']);
+			});
+		});
+
+		describe('#deleteEmoji', () => {
+			let siteEmojiResource: SiteEmojiResource;
+
+			beforeEach(() => {
+				siteEmojiResource = new TestSiteEmojiResource(
+					sinon.createStubInstance(TokenManager) as any,
+				);
+			});
+
+			it('rejects without calling the service for an emoji that is neither a media nor a loaded media emoji', async () => {
+				fetchMock.mock({ matcher: '*', response: 204, name: 'any-request' });
+
+				await expect(siteEmojiResource.deleteEmoji(imageEmoji)).rejects.toEqual(false);
+				expect(fetchMock.calls('any-request')).toHaveLength(0);
+			});
+
+			it('rejects without calling the service for a loaded emoji that is not in the custom category', async () => {
+				fetchMock.mock({ matcher: '*', response: 204, name: 'any-request' });
+
+				await expect(
+					siteEmojiResource.deleteEmoji({ ...loadedMediaEmoji, category: 'PEOPLE' }),
+				).rejects.toEqual(false);
+				expect(fetchMock.calls('any-request')).toHaveLength(0);
+			});
+
+			it('rejects without calling the service for a media emoji without an id', async () => {
+				fetchMock.mock({ matcher: '*', response: 204, name: 'any-request' });
+
+				await expect(
+					siteEmojiResource.deleteEmoji({ ...mediaEmoji, id: undefined }),
+				).rejects.toEqual(false);
+				expect(fetchMock.calls('any-request')).toHaveLength(0);
+			});
+
+			it('sends a DELETE request for the URL encoded emoji id and resolves true', async () => {
+				fetchMock.mock({ matcher: '*', response: 204, name: 'delete-site-emoji' });
+
+				await expect(
+					siteEmojiResource.deleteEmoji({ ...mediaEmoji, id: 'odd id/with?chars' }),
+				).resolves.toEqual(true);
+
+				const deleteEmojiCalls = fetchMock.calls('delete-site-emoji');
+				expect(deleteEmojiCalls).toHaveLength(1);
+				expect(deleteEmojiCalls[0][0]).toEqual(`${siteServiceConfig.url}/odd%20id%2Fwith%3Fchars`);
+				expect(deleteEmojiCalls[0][1].method).toEqual('DELETE');
+			});
+
+			it('resolves false when the service fails to delete the emoji', async () => {
+				fetchMock.delete({
+					matcher: `${siteServiceConfig.url}/${mediaEmoji.id}`,
+					response: 500,
+					name: 'delete-site-emoji',
+				});
+
+				await expect(siteEmojiResource.deleteEmoji(mediaEmoji)).resolves.toEqual(false);
+				expect(fetchMock.calls('delete-site-emoji')).toHaveLength(1);
 			});
 		});
 	});

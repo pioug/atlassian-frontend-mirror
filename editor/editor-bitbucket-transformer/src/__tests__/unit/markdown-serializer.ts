@@ -35,7 +35,7 @@ import {
 } from '@atlaskit/editor-test-helpers/doc-builder';
 import { defaultSchema } from '@atlaskit/editor-test-helpers/schema';
 
-import { MarkdownSerializer, marks, nodes } from '../../serializer';
+import { generateOuterBacktickChain, MarkdownSerializer, marks, nodes } from '../../serializer';
 import { stringRepeat } from '../../util';
 
 // @ts-expect-error - Our node definitions are not compatible with prosemirror-markdown types
@@ -43,6 +43,11 @@ const markdownSerializer = new MarkdownSerializer(nodes, marks);
 
 describe('BitbucketTransformer: serializer', () => {
 	const pre = code_block();
+	it('chooses a code fence longer than the longest embedded backtick run', () => {
+		expect(generateOuterBacktickChain('plain', 3)).toBe('```');
+		expect(generateOuterBacktickChain('`one` and ```two``', 3)).toBe('````');
+		expect(generateOuterBacktickChain('`one`', 5)).toBe('`````');
+	});
 
 	it('should serialize paragraphs', () => {
 		expect(markdownSerializer.serialize(doc(p('foo'))(defaultSchema))).toEqual('foo');

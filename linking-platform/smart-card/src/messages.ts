@@ -85,7 +85,6 @@ export type MessageKey =
 	| 'social_proof_inline_cta_tag_low_with_context'
 	| 'social_proof_inline_cta_tag_low_no_context'
 	| 'connect_unauthorised_account_description'
-	| 'connect_unauthorised_account_description_no_provider'
 	| 'continue'
 	| 'copy_url_to_clipboard'
 	| 'copied_url_to_clipboard'
@@ -113,7 +112,6 @@ export type MessageKey =
 	| 'delete'
 	| 'edit'
 	| 'learn_more_about_smart_links'
-	| 'learn_more_about_connecting_account'
 	| 'loading'
 	| 'link_safety_warning_message'
 	| 'modified_by'
@@ -493,12 +491,6 @@ export const messages: Messages = defineMessages({
 		description:
 			'Shown when a user does not have access to a link, but can connect their external account to view the link on card view.',
 	},
-	connect_unauthorised_account_description_no_provider: {
-		id: 'fabric.linking.connect_unauthorised_account_description_no_provider',
-		defaultMessage: 'Connect your account to collaborate on work across Atlassian products.',
-		description:
-			'Shown when a user does not have access to a link, but can connect their external account to view the link on card view and we do not have the providers name.',
-	},
 	continue: {
 		id: 'fabric.linking.continue',
 		defaultMessage: 'Continue',
@@ -661,12 +653,6 @@ export const messages: Messages = defineMessages({
 		id: 'fabric.linking.learn_more_about_smart_links',
 		defaultMessage: 'Learn more about Smart Links.',
 		description: 'An anchor link to redirect user to a page about Smart Links.',
-	},
-	learn_more_about_connecting_account: {
-		id: 'fabric.linking.learn_more_about_connecting_account',
-		defaultMessage: 'Learn more about connecting your account to Atlassian products.',
-		description:
-			'An anchor link to redirect user to a page about authorization with 3rd party accounts.',
 	},
 	loading: {
 		id: 'fabric.linking.loading',

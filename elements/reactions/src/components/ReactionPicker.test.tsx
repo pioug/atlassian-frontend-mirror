@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type Stub, replaceRaf } from 'raf-stub';
 
@@ -21,10 +21,6 @@ import {
 } from './ReactionPicker';
 import { RENDER_SHOWMORE_TESTID } from './ShowMore';
 import { RENDER_TRIGGER_BUTTON_TESTID, RENDER_LIST_ITEM_WRAPPER_TESTID } from './Trigger';
-
-jest.mock('../hooks/useDelayedState', () => ({
-	useDelayedState: (defaultState: any) => useState(defaultState),
-}));
 
 // override requestAnimationFrame letting us execute it when we need
 replaceRaf();
@@ -307,6 +303,50 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 			});
 			expect(triggerButton).not.toHaveAttribute('aria-owns');
 		});
+	});
+
+	it('reports the emoji ID and quick-selector source when a quick reaction is chosen', async () => {
+		const onSelection = jest.fn();
+		renderWithIntl(renderPicker(onSelection, false, jest.fn(), false, true));
+
+		await user.click(screen.getByTestId(RENDER_TRIGGER_BUTTON_TESTID));
+		const [firstEmoji] = await screen.findAllByTestId(RENDER_BUTTON_TESTID);
+		await user.click(firstEmoji);
+
+		expect(onSelection).toHaveBeenCalledWith(DefaultReactions[0].id, 'quickSelector');
+		expect(screen.queryByTestId(RENDER_REACTIONPICKERPANEL_TESTID)).not.toBeInTheDocument();
+	});
+
+	it('keeps the hover tray open while moving into it and closes it after leaving', async () => {
+		jest.useFakeTimers({ doNotFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+		try {
+			const hoverDelay = 50;
+			renderWithIntl(
+				<ReactionPicker
+					emojiProvider={getTestEmojiResource() as Promise<EmojiProvider>}
+					onSelection={jest.fn()}
+					pickerQuickReactionEmojiIds={DefaultReactions}
+					hoverableReactionPicker
+					hoverableReactionPickerDelay={hoverDelay}
+				/>,
+			);
+
+			await user.hover(screen.getByTestId(RENDER_TRIGGER_BUTTON_TESTID));
+			act(() => jest.advanceTimersByTime(hoverDelay));
+
+			const panel = screen.getByTestId(RENDER_REACTIONPICKERPANEL_TESTID);
+			const [emojiButton] = within(panel).getAllByTestId(RENDER_BUTTON_TESTID);
+			await user.hover(emojiButton);
+			act(() => jest.advanceTimersByTime(hoverDelay));
+
+			expect(panel).toBeInTheDocument();
+
+			await user.unhover(emojiButton);
+			act(() => jest.advanceTimersByTime(hoverDelay));
+			expect(panel).not.toBeInTheDocument();
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 });
 

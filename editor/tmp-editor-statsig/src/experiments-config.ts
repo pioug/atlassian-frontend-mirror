@@ -122,13 +122,6 @@ export const editorExperimentsConfig: {
 		typeGuard: (value: unknown) => value is 'control' | 'test';
 		values: ('control' | 'test')[];
 	};
-	// Added 2026-03-27 — Pre-auth inline smart link: improved unauthorised hover card (boolean: isEnabled)
-	platform_sl_3p_preauth_better_hovercard: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2025-3-15
 	// https://console.statsig.com/LqivKg6ADZZaGczRfBKfX/experiments/platform_editor_single_column_layout/setup
 	single_column_layouts: {
@@ -261,13 +254,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-07-16
-	platform_editor_add_breakout_marks_on_page_load: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-07-01
 	platform_editor_remove_pause_streaming: {
 		defaultValue: boolean;
@@ -385,15 +371,6 @@ export const editorExperimentsConfig: {
 		defaultValue: false,
 	}),
 
-	// Added 2026-03-27 — Pre-auth unauthorised inline hover card UX
-	platform_sl_3p_preauth_better_hovercard: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_sl_3p_preauth_better_hovercard',
-			jira: 'platform_sl_3p_preauth_better_hovercard',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	platform_editor_toolbar_submenu_open_click: createBooleanExperiment({
 		productKeys: {
 			confluence: 'platform_editor_toolbar_submenu_open_click',
@@ -547,14 +524,6 @@ export const editorExperimentsConfig: {
 	platform_editor_lovability_resize_dividers_panels: createBooleanExperiment({
 		productKeys: {
 			confluence: 'platform_editor_lovability_resize_dividers_panels',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-07-16
-	platform_editor_add_breakout_marks_on_page_load: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_add_breakout_marks_on_page_load',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

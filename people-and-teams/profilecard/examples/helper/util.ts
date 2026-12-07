@@ -2,12 +2,16 @@ import { modifyResponse } from '../../src/client/modifyResponse';
 import ProfileClient from '../../src/client/ProfileCardClient';
 import getMockProfileClientUtil from '../../src/mocks/mock-profile-client';
 import getMockTeamClient from '../../src/mocks/mock-team-client';
-import type { ProfilecardProps, ProfileClientOptions } from '../../src/types';
+import type {
+	ProfileCardClientData,
+	ProfilecardProps,
+	ProfileClientOptions,
+} from '../../src/types';
 
 export const getMockProfileClient = (
 	cacheSize: number,
 	cacheMaxAge: number,
-	extraProps: ProfilecardProps = {},
+	extraProps: ProfilecardProps & Partial<ProfileCardClientData> = {},
 	extraOptions?: ProfileClientOptions,
 ): any => {
 	const MockProfileClient = getMockProfileClientUtil(

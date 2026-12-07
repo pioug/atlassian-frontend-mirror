@@ -39,8 +39,6 @@ export interface SentryClient {
 
 export interface SentryInstallConfig {
 	env?: string;
-	version?: string;
-	noGlobals?: boolean;
 	/**
 	 * @deprecated use `initialScope` instead
 	 */
@@ -49,6 +47,4 @@ export interface SentryInstallConfig {
 	initialScope?: {
 		tags?: SentryTags;
 	};
-	dsn?: string;
-	attachStacktrace?: boolean;
 }

@@ -1,5 +1,17 @@
 # @atlaskit/task-decision
 
+## 21.20.13
+
+### Patch Changes
+
+- Updated dependencies
+
+## 21.20.12
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 21.20.11
 
 ### Patch Changes

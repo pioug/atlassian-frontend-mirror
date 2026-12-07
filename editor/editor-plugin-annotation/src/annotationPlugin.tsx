@@ -10,7 +10,6 @@ import {
 	useSharedPluginStateWithSelector,
 } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { AnnotationPlugin } from './annotationPluginType';
@@ -170,10 +169,7 @@ export const annotationPlugin: AnnotationPlugin = ({ config: annotationProviders
 				// decoration order from
 				name: 'annotationDecorations',
 				plugin: () => {
-					if (
-						annotationProviders &&
-						isExperimentEnabled('cc_editor_annotation_decoration_improv')
-					) {
+					if (annotationProviders) {
 						return annotationDecorationsPlugin(annotationProviders.inlineComment);
 					}
 

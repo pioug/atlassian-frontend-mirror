@@ -335,7 +335,7 @@ export interface SelectProps<Option, IsMulti extends boolean, Group extends Grou
 	 */
 	descriptionId?: string;
 	/**
-	 * Clear all values when the user presses escape AND the menu is closed.
+	 * Clear the value on Escape when the menu is closed. Ignored when `platform-dst-top-layer` is enabled.
 	 *
 	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}. Will soon be handled automatically to support expected keyboard accessibility.
 	 */
@@ -2394,19 +2394,7 @@ export default class Select<
 						// open. `shouldPreventEscapePropagation` does nothing here, because
 						// `stopPropagation()` would hide Escape from document listeners.
 						this.setState({ inputIsHiddenAfterUpdate: false });
-						return;
 					}
-
-					// Clearing the value is the action for this Escape, so the Select consumes it, and a layer
-					// around it (for example an inline edit or a modal) stays open. With no value there is
-					// nothing to clear, so the Escape goes on.
-					if (isClearable && escapeClearsValue && this.hasValue()) {
-						this.clearValue();
-						event.preventDefault();
-						return;
-					}
-
-					// With no open menu, leave native dismissal of containing popovers alone.
 					return;
 				}
 

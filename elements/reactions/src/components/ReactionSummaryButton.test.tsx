@@ -234,4 +234,22 @@ describe('ReactionSummaryButton', () => {
 			expect(button).toHaveAttribute('aria-expanded', 'true');
 		});
 	});
+
+	it('requests optimistic images only for the emojis shown in the summary', () => {
+		const getOptimisticImageURL = jest.fn().mockReturnValue('/optimistic-reaction.png');
+
+		renderComponent({ emojisToShow: 2, summaryGetOptimisticImageURL: getOptimisticImageURL });
+
+		expect(getOptimisticImageURL.mock.calls).toEqual([
+			[reactions[3].emojiId],
+			[reactions[0].emojiId],
+		]);
+	});
+
+	it('keeps the summary button labelled when there are no reactions', () => {
+		renderComponent({ reactions: [] });
+
+		expect(screen.getByRole('button', { name: /0 reactions/i })).toBeInTheDocument();
+		expect(screen.queryByTestId(RENDER_SUMMARY_EMOJI_TESTID)).not.toBeInTheDocument();
+	});
 });

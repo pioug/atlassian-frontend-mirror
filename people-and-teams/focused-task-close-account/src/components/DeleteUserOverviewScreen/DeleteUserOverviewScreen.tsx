@@ -4,7 +4,6 @@ import { FormattedMessage, type MessageDescriptor } from 'react-intl';
 
 import Button from '@atlaskit/button/button';
 import InfoIcon from '@atlaskit/icon/core/status-information';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 
@@ -118,12 +117,8 @@ export class DeleteUserOverviewScreen extends React.Component<DeleteUserOverview
 								/>
 								<FormattedMessage
 									{...this.selectAdminOrSelfCopy(
-										fg('product-terminology-refresh')
-											? overviewMessages.inlineDialogDataWillBeDeletedP2AdminAppify
-											: overviewMessages.inlineDialogDataWillBeDeletedP2Admin,
-										fg('product-terminology-refresh')
-											? overviewMessages.inlineDialogDataWillBeDeletedP2SelfAppify
-											: overviewMessages.inlineDialogDataWillBeDeletedP2Self,
+										overviewMessages.inlineDialogDataWillBeDeletedP2AdminAppify,
+										overviewMessages.inlineDialogDataWillBeDeletedP2SelfAppify,
 									)}
 									tagName="p"
 								/>
@@ -149,12 +144,8 @@ export class DeleteUserOverviewScreen extends React.Component<DeleteUserOverview
 			<li>
 				<FormattedMessage
 					{...this.selectAdminOrSelfCopy(
-						fg('product-terminology-refresh')
-							? overviewMessages.paragraphListOfAppsWithPersonalDataAdminAppify
-							: overviewMessages.paragraphListOfAppsWithPersonalDataAdmin,
-						fg('product-terminology-refresh')
-							? overviewMessages.paragraphListOfAppsWithPersonalDataSelfAppify
-							: overviewMessages.paragraphListOfAppsWithPersonalDataSelf,
+						overviewMessages.paragraphListOfAppsWithPersonalDataAdminAppify,
+						overviewMessages.paragraphListOfAppsWithPersonalDataSelfAppify,
 					)}
 				/>
 				<Styled.IconHoverWrapper>
@@ -164,12 +155,8 @@ export class DeleteUserOverviewScreen extends React.Component<DeleteUserOverview
 						content={
 							<FormattedMessage
 								{...this.selectAdminOrSelfCopy(
-									fg('product-terminology-refresh')
-										? overviewMessages.inlineDialogDataAppsAdminAppify
-										: overviewMessages.inlineDialogDataAppsAdmin,
-									fg('product-terminology-refresh')
-										? overviewMessages.inlineDialogDataAppsSelfAppify
-										: overviewMessages.inlineDialogDataAppsSelf,
+									overviewMessages.inlineDialogDataAppsAdminAppify,
+									overviewMessages.inlineDialogDataAppsSelfAppify,
 								)}
 							/>
 						}
@@ -196,12 +183,8 @@ export class DeleteUserOverviewScreen extends React.Component<DeleteUserOverview
 						content={
 							<FormattedMessage
 								{...this.selectAdminOrSelfCopy(
-									fg('product-terminology-refresh')
-										? overviewMessages.inlineDialogContentCreatedAdminissuetermrefreshAppify
-										: overviewMessages.inlineDialogContentCreatedAdminissuetermrefresh,
-									fg('product-terminology-refresh')
-										? overviewMessages.inlineDialogContentCreatedSelfAppify
-										: overviewMessages.inlineDialogContentCreatedSelf,
+									overviewMessages.inlineDialogContentCreatedAdminissuetermrefreshAppify,
+									overviewMessages.inlineDialogContentCreatedSelfAppify,
 								)}
 							/>
 						}

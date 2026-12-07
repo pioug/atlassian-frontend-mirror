@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-breakout
 
+## 37.0.4
+
+### Patch Changes
+
+- [`9885effe3c727`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9885effe3c727) -
+  Clean up experiment `platform_editor_add_breakout_marks_on_page_load`
+- Updated dependencies
+
+## 37.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.2
 
 ### Patch Changes

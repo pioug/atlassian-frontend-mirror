@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-find-replace
 
+## 37.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.0
 
 ### Patch Changes

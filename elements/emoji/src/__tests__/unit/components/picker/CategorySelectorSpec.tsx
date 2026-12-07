@@ -121,6 +121,17 @@ describe('<CategorySelector />', () => {
 		});
 	});
 
+	it('does not activate a category through a disabled tab', () => {
+		const onCategorySelected = jest.fn();
+		setupComponent({ disableCategories: true, onCategorySelected });
+
+		const people = screen.getByRole('tab', { name: 'People' });
+		expect(people).toBeDisabled();
+		fireEvent.click(people);
+		fireEvent.keyDown(people, { key: 'Enter' });
+		expect(onCategorySelected).not.toHaveBeenCalled();
+	});
+
 	it('onCategorySelected called which clicking a category', async () => {
 		let selectedCategoryId;
 		await setupComponent({

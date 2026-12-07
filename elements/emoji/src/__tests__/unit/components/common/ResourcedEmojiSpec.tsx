@@ -35,6 +35,27 @@ const mockConstants = constants as {
 Loadable.preloadAll();
 
 describe('<ResourcedEmoji />', () => {
+	it('looks up the same emoji again when the resource provider is replaced', async () => {
+		const emojiId = { id: grinEmoji.id, shortName: grinEmoji.shortName };
+		const first = {
+			fetchByEmojiId: jest.fn().mockResolvedValue(grinEmoji),
+		} as unknown as EmojiProvider;
+		const second = {
+			fetchByEmojiId: jest.fn().mockResolvedValue(undefined),
+		} as unknown as EmojiProvider;
+		const { rerender } = renderWithIntl(
+			<ResourcedEmoji emojiId={emojiId} emojiProvider={Promise.resolve(first)} />,
+		);
+		await waitFor(() =>
+			expect(first.fetchByEmojiId).toHaveBeenCalledWith(emojiId, false, undefined),
+		);
+
+		rerender(<ResourcedEmoji emojiId={emojiId} emojiProvider={Promise.resolve(second)} />);
+
+		expect(await screen.findByText(grinEmoji.shortName)).toBeInTheDocument();
+		expect(second.fetchByEmojiId).toHaveBeenCalledWith(emojiId, false, undefined);
+	});
+
 	describe('adaptive image size', () => {
 		const imageURL = '/emoji/atlassian-thumbs_up/path?scale=MDPI';
 		const catalogueURL = 'https://example.com/emoji-128px.png';

@@ -522,7 +522,7 @@ export const createTypeAheadConfig = ({
 		if (agentSectionLozenge !== undefined) {
 			return agentSectionLozenge;
 		}
-		if (!fg('platform_editor_agent_mentions_drop_one_fixes') || showAgentMentionsLabsLozenge) {
+		if (showAgentMentionsLabsLozenge) {
 			return <Lozenge appearance="discovery">{label}</Lozenge>;
 		}
 		return null;
@@ -792,12 +792,7 @@ export const createTypeAheadConfig = ({
 				});
 				// Cache the agent name so pasted mentions (where attrs.text is stripped)
 				// can recover it synchronously via resolveMentionName() cache hit.
-				if (
-					name &&
-					mentionProvider &&
-					isResolvingMentionProvider(mentionProvider) &&
-					fg('platform_editor_agent_mentions_drop_one_fixes')
-				) {
+				if (name && mentionProvider && isResolvingMentionProvider(mentionProvider)) {
 					mentionProvider.cacheMentionName(id, name);
 				}
 			}

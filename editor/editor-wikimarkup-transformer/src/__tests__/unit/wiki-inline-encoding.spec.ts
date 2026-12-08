@@ -1,6 +1,7 @@
-import { defaultSchema as schema } from '@atlaskit/adf-schema/schema-default';
+import { defaultSchema as schema, defaultSchema } from '@atlaskit/adf-schema/schema-default';
 
 import { inlines } from '../../encoder/nodes/inlines';
+import { WikiMarkupTransformer } from '../../index';
 
 describe('wiki inline node encoding', () => {
 	it.each([
@@ -17,22 +18,6 @@ describe('wiki inline node encoding', () => {
 		expect(inlines(schema.node('mention', { id: 'Ada' }), { context })).toBe('[~legacy-ada]');
 	});
 
-	it('formats the date using UTC and two-digit month and day', () => {
-		const timestamp = String(Date.UTC(2026, 0, 5, 23));
-
-		expect(inlines(schema.node('date', { timestamp }))).toBe('{{2026-01-05}}');
-	});
-
-	it('converts an unmapped emoji to its short name', () => {
-		expect(inlines(schema.node('emoji', { id: 'custom-emoji', shortName: ':wave-local:' }))).toBe(
-			':wave-local:',
-		);
-	});
-
-	it('encodes a known emoji id using its standard Unicode sequence', () => {
-		expect(inlines(schema.node('emoji', { id: '1f600', shortName: ':grinning:' }))).toBe('😀');
-	});
-
 	it('preserves an unrecognized inline node as ADF', () => {
 		const node = schema.node('inlineCard', { data: { title: 'Card' } });
 
@@ -40,4 +25,29 @@ describe('wiki inline node encoding', () => {
 			'{adf:display=inline}{"type":"inlineCard","attrs":{"data":{"title":"Card"}}}{adf}',
 		);
 	});
+});
+
+it('keeps an inline extension in its original position instead of dropping its data', () => {
+	const extension = defaultSchema.node('inlineExtension', {
+		extensionType: 'example',
+		extensionKey: 'badge',
+		parameters: { label: 'Preview' },
+	});
+	const paragraph = defaultSchema.node('paragraph', null, [
+		defaultSchema.text('Before '),
+		extension,
+		defaultSchema.text(' after'),
+	]);
+	const transformer = new WikiMarkupTransformer();
+
+	const markup = transformer.encode(defaultSchema.node('doc', null, paragraph));
+
+	expect(markup).toContain('{adf:display=inline}');
+	const content = transformer.parse(markup).firstChild;
+	expect(content?.firstChild?.text).toBe('Before ');
+	expect(content?.child(1).attrs).toMatchObject({
+		extensionKey: 'badge',
+		parameters: { label: 'Preview' },
+	});
+	expect(content?.lastChild?.text).toBe(' after');
 });

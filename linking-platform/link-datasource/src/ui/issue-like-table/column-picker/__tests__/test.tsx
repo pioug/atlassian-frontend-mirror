@@ -245,6 +245,253 @@ describe('Column picker', () => {
 		).toBeInTheDocument();
 	});
 
+	it('opens the focused attribute details without changing selection or expanding a reference', async () => {
+		passGate('astral_assets_macro_attribute_tooltips');
+		const onExpand = jest.fn().mockResolvedValue(undefined);
+		const { openPopUpMenu } = renderColumnPicker(
+			[
+				{
+					key: 'serial',
+					title: 'Serial',
+					type: 'number',
+					assetsAttributeType: 'integer',
+					sourceObjectTypes: [
+						{ id: '1', name: 'Compute' },
+						{ id: '2', name: 'Hardware' },
+					],
+				},
+			],
+			[],
+			undefined,
+			onExpand,
+		);
+		openPopUpMenu();
+		const input = await screen.findByRole('combobox');
+		fireEvent.keyDown(input, { key: 'ArrowDown' });
+		expect(screen.getByText('Press F2 for details on attributes with an info icon.')).toBeVisible();
+		fireEvent.keyDown(input, { key: 'F2' });
+		const tooltip = await screen.findByRole('tooltip');
+		await expect(tooltip).toBeAccessible();
+		expect(within(tooltip).getByText('Integer')).toBeVisible();
+		expect(within(tooltip).getByText('Multiple')).toBeVisible();
+		expect(input).toHaveFocus();
+		fireEvent.keyDown(input, { key: 'F2' });
+		await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+		expect(mockOnChange).not.toHaveBeenCalled();
+		expect(onExpand).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		{ tooltipGate: false, sourceObjectTypes: [{ id: '1', name: 'Hardware' }] },
+		{ tooltipGate: true, sourceObjectTypes: [] },
+	])(
+		'omits the shortcut when details are unavailable (tooltip gate $tooltipGate)',
+		async ({ tooltipGate, sourceObjectTypes }) => {
+			(tooltipGate ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
+			const { openPopUpMenu } = renderColumnPicker(
+				[{ key: 'serial', title: 'Serial', type: 'string', sourceObjectTypes }],
+				[],
+				undefined,
+				jest.fn(),
+			);
+			openPopUpMenu();
+			const input = await screen.findByRole('combobox');
+			fireEvent.keyDown(input, { key: 'ArrowDown' });
+			expect(screen.queryByText(/Press F2/)).not.toBeInTheDocument();
+			fireEvent.keyDown(input, { key: 'F2' });
+			expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+			await userEvent.keyboard('{Escape}');
+			expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+		},
+	);
+
+	it('lets Escape close the legacy picker when an unrelated tooltip is visible', async () => {
+		passGate('astral_assets_macro_attribute_tooltips');
+		failGate('platform-dst-top-layer');
+		const { openPopUpMenu } = renderColumnPicker(
+			[
+				{
+					key: 'key',
+					title: 'Key',
+					type: 'string',
+					sourceObjectTypes: [{ id: '1', name: 'Hardware' }],
+				},
+			],
+			[],
+			undefined,
+			jest.fn(),
+		);
+		openPopUpMenu();
+		const input = await screen.findByRole('combobox');
+		const unrelatedTooltip = document.createElement('div');
+		unrelatedTooltip.setAttribute('role', 'tooltip');
+		screen.getByTestId('column-picker-popup--menu').append(unrelatedTooltip);
+		fireEvent.keyDown(input, { key: 'Escape' });
+		expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+	});
+
+	it.each([
+		[false, false],
+		[false, true],
+		[true, false],
+		[true, true],
+	])(
+		'keeps only one details panel and preserves filtering (top layer %s, grouping %s)',
+		async (topLayer, grouping) => {
+			(grouping ? passGate : failGate)('astral_assets_macro_table_ui_coloumn_reorder');
+			passGate('astral_assets_macro_attribute_tooltips');
+			(topLayer ? passGate : failGate)('platform-dst-top-layer');
+			const { openPopUpMenu } = renderColumnPicker(
+				[
+					{
+						key: 'first',
+						title: 'Field first',
+						type: 'string',
+						sourceObjectTypes: [{ id: '1', name: 'First' }],
+					},
+					{
+						key: 'last',
+						title: 'Field last',
+						type: 'string',
+						sourceObjectTypes: [{ id: '2', name: 'Last' }],
+					},
+					...Array.from({ length: 5 }, (_, index) => ({
+						key: `other-${index}`,
+						title: `Other ${index}`,
+						type: 'string' as const,
+					})),
+				],
+				['last'],
+				undefined,
+				jest.fn(),
+				true,
+			);
+			openPopUpMenu();
+			const input = await screen.findByRole('combobox');
+			await userEvent.type(input, 'Field');
+			expect(input).toHaveValue('Field');
+			fireEvent.keyDown(input, { key: 'ArrowDown' });
+			fireEvent.keyDown(input, { key: 'F2' });
+			expect(
+				within(await screen.findByRole('tooltip')).getByText(
+					'\u2068First\u2069 / \u2068Field first\u2069',
+				),
+			).toBeVisible();
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+			expect(screen.getByRole('listbox')).toBeVisible();
+			expect(input).toHaveFocus();
+			expect(input).toHaveValue('Field');
+			fireEvent.mouseEnter(screen.getByText('Details for Field last'));
+			await waitFor(() => expect(screen.getAllByRole('tooltip')).toHaveLength(1));
+			const location = within(screen.getByRole('tooltip')).getByText(
+				'\u2068Last\u2069 / \u2068Field last\u2069',
+			);
+			expect(screen.getByRole('listbox')).not.toContainElement(location);
+			expect(screen.getByTestId('column-picker-popup--menu')).toContainElement(location);
+			expect(input).toHaveValue('Field');
+			await userEvent.click(location);
+			expect(screen.getByRole('listbox')).toBeVisible();
+			expect(input).toHaveValue('Field');
+			fireEvent.touchEnd(location);
+			expect(input).toHaveValue('Field');
+			expect(input).toHaveFocus();
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+			expect(screen.getByRole('listbox')).toBeVisible();
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+			expect(mockOnChange).not.toHaveBeenCalled();
+		},
+	);
+
+	it.each([false, true])(
+		'preserves the active option when nested fields load (moved during request: %s)',
+		async (moveWhileLoading) => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			const columns: DatasourceResponseSchemaProperty[] = [
+				{ key: 'tag', title: 'Asset tag', type: 'string' },
+				{ key: 'os', title: 'OS', type: 'objectReference', nestedPropertiesAvailable: true },
+				{ key: 'serial', title: 'Serial', type: 'string' },
+				{ key: 'owner', title: 'Owner', type: 'string' },
+				{ key: 'model', title: 'Model', type: 'string' },
+				{ key: 'vendor', title: 'Vendor', type: 'string' },
+			];
+			const child: DatasourceResponseSchemaProperty = {
+				key: 'os::version',
+				title: 'Version',
+				parentKey: 'os',
+				type: 'string',
+			};
+			let finishRequest: () => void;
+			const request = new Promise<void>((resolve) => {
+				finishRequest = resolve;
+			});
+			const onExpandReference = () => request;
+			const selectedKeys = ['tag', 'os'];
+			const { openPopUpMenu, rerender } = renderColumnPicker(
+				columns,
+				selectedKeys,
+				undefined,
+				onExpandReference,
+			);
+			openPopUpMenu();
+			const input = await screen.findByRole('combobox');
+			const press = (key: string) => fireEvent.keyDown(input, { key });
+			const expectActive = (name: string) =>
+				expect(input).toHaveAttribute(
+					'aria-activedescendant',
+					screen.getByRole('option', { name }).id,
+				);
+
+			press('Home');
+			press('ArrowDown');
+			expectActive('OS');
+			press('ArrowRight');
+			expect(
+				screen.getByRole('status', { name: 'Loading linked object attributes' }),
+			).toBeVisible();
+			expectActive('OS');
+			if (moveWhileLoading) {
+				press('ArrowDown');
+				expectActive('Serial');
+			}
+			rerender(
+				<DatasourceExperienceIdProvider>
+					<IntlProvider locale="en">
+						<ColumnPicker
+							columns={[
+								...columns.map((column) => ({
+									...column,
+									title: column.key === 'os' ? 'Operating system' : column.title,
+								})),
+								child,
+							]}
+							selectedColumnKeys={selectedKeys}
+							onSelectedColumnKeysChange={mockOnChange}
+							onExpandReference={onExpandReference}
+						/>
+					</IntlProvider>
+				</DatasourceExperienceIdProvider>,
+			);
+			await act(async () => finishRequest());
+			expect(await screen.findByRole('option', { name: 'Version' })).toBeVisible();
+			expectActive(moveWhileLoading ? 'Serial' : 'Operating system');
+			if (!moveWhileLoading) {
+				press('ArrowLeft');
+				expect(screen.queryByRole('option', { name: 'Version' })).not.toBeInTheDocument();
+				expectActive('Operating system');
+				fireEvent.change(input, { target: { value: 'Operating system' } });
+				expect(screen.getAllByRole('option')).toHaveLength(1);
+				expect(screen.getByRole('option', { name: 'Operating system' })).toHaveAttribute(
+					'aria-selected',
+					'true',
+				);
+			}
+			expect(mockOnChange).not.toHaveBeenCalled();
+		},
+	);
+
 	it('keeps selected nested fields collapsed when the picker opens', async () => {
 		const referenceColumn = {
 			key: 'trainer:1',
@@ -275,7 +522,7 @@ describe('Column picker', () => {
 		expect(screen.queryByText('Name')).not.toBeInTheDocument();
 	});
 
-	it('lists a selected nested field in table order and keeps its grouped checkbox in sync', async () => {
+	it('moves an expanded reference and its siblings above the divider when a child is selected', async () => {
 		passGate('astral_assets_macro_table_ui_coloumn_reorder');
 		const referenceColumn = {
 			key: 'trainer:1',
@@ -292,9 +539,11 @@ describe('Column picker', () => {
 			type: 'string',
 		} as DatasourceResponseSchemaProperty;
 
-		const name = 'Trainer › Name';
+		const sibling = { ...nestedColumn, key: 'trainer:1::age', displayTitle: 'Age' };
 		const expandId = 'reference-expander-trainer:1';
 		const fields = [
+			sibling,
+			{ key: 'other', title: 'Other', type: 'string' } as const,
 			referenceColumn,
 			nestedColumn,
 			{ key: 'key', title: 'Key', type: 'string' } as const,
@@ -322,18 +571,71 @@ describe('Column picker', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
 		fireEvent.click(await screen.findByTestId(expandId));
 		fireEvent.click(await screen.findByRole('option', { name: 'Name' }));
-		const selectedRow = screen.getByRole('option', { name });
+		const parent = screen.getByText('Trainer').closest('[role="option"]');
+		expect(parent).toHaveAttribute('aria-selected', 'false');
 		const separator = screen.getByTestId('column-picker-selected-options-separator');
-		expect(selectedRow).toHaveAttribute('aria-selected', 'true');
-		expect(selectedRow.compareDocumentPosition(separator)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-		expect(screen.getByRole('option', { name: 'Name' })).toHaveAttribute('aria-selected', 'true');
+		for (const title of ['Age', 'Name']) {
+			const child = screen.getByRole('option', { name: title });
+			expect(child).toHaveAttribute('aria-selected', String(title === 'Name'));
+			expect(child.compareDocumentPosition(separator)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+		}
+		expect(screen.getAllByTestId('column-picker-drag-handle')).toHaveLength(2);
+		fireEvent.click(screen.getByRole('option', { name: 'Name' }));
+		expect(screen.getAllByTestId('column-picker-drag-handle')).toHaveLength(1);
+		expect(separator.compareDocumentPosition(screen.getByText('Age'))).toBe(
+			Node.DOCUMENT_POSITION_FOLLOWING,
+		);
+	});
 
-		fireEvent.click(screen.getByTestId(expandId));
-		expect(screen.queryByRole('option', { name: 'Name' })).not.toBeInTheDocument();
-		fireEvent.click(screen.getByRole('option', { name }));
-		expect(screen.queryByRole('option', { name })).not.toBeInTheDocument();
-		fireEvent.click(screen.getByTestId(expandId));
-		expect(screen.getByRole('option', { name: 'Name' })).toHaveAttribute('aria-selected', 'false');
+	it('distinguishes selected children of collapsed references to the same object type in search', async () => {
+		passGate('astral_assets_macro_table_ui_coloumn_reorder');
+		const parent = {
+			key: 'os',
+			title: 'Operating system',
+			type: 'objectReference' as const,
+			nestedPropertiesAvailable: true,
+			referencedObjectTypes: [{ id: '100', name: 'Operating system' }],
+		};
+		const alternateParent = { ...parent, key: 'alt-os', title: 'Alternate OS' };
+		const child = {
+			key: 'opaque-id',
+			title: 'Version',
+			parentKey: parent.key,
+			type: 'string',
+		} as const;
+		const alternateChild = { ...child, key: 'other-opaque-id', parentKey: alternateParent.key };
+		const directColumns = Array.from({ length: 3 }, (_, index) => ({
+			key: String(index),
+			title: `Column ${index}`,
+			type: 'string' as const,
+		}));
+		const loadChildren = jest.fn().mockResolvedValue(undefined);
+		const { openPopUpMenu } = renderColumnPicker(
+			[parent, child, alternateParent, alternateChild, ...directColumns],
+			[child.key, '0', alternateChild.key],
+			undefined,
+			loadChildren,
+			true,
+		);
+		openPopUpMenu();
+		const input = await screen.findByLabelText('Search for fields');
+		expect(input).toBeVisible();
+		expect(screen.getAllByRole('option')).toHaveLength(5);
+		expect(screen.queryByRole('option', { name: 'Version' })).not.toBeInTheDocument();
+		fireEvent.change(input, { target: { value: 'vErSiOn' } });
+		expect(screen.getByRole('option', { name: 'Operating system › Version' })).toHaveAttribute(
+			'aria-selected',
+			'true',
+		);
+		const alternateResult = screen.getByRole('option', { name: 'Alternate OS › Version' });
+		expect(alternateResult).toHaveAttribute('aria-selected', 'true');
+		expect(mockOnChange).not.toHaveBeenCalled();
+		fireEvent.click(alternateResult);
+		expect(mockOnChange).toHaveBeenCalledTimes(1);
+		expect(mockOnChange).toHaveBeenCalledWith([child.key, '0']);
+		fireEvent.change(input, { target: { value: '' } });
+		expect(screen.queryByRole('option', { name: /Version/ })).not.toBeInTheDocument();
+		expect(loadChildren).not.toHaveBeenCalled();
 	});
 
 	it('keeps matching nested fields in their respective reference groups when filtering', async () => {
@@ -416,6 +718,54 @@ describe('Column picker', () => {
 		).toBeInTheDocument();
 	});
 
+	it.each([true, false])(
+		'shows loading beside an existing child only in grouped mode (reordering: %s)',
+		async (reordering) => {
+			if (reordering) {
+				passGate('astral_assets_macro_table_ui_coloumn_reorder');
+			} else {
+				failGate('astral_assets_macro_table_ui_coloumn_reorder');
+			}
+			const reference = {
+				key: 'liason',
+				title: 'liason',
+				type: 'objectReference',
+				nestedPropertiesAvailable: true,
+			} as const;
+			const child = {
+				key: 'liason::membership',
+				title: 'Membership',
+				type: 'string',
+				parentKey: reference.key,
+			} as const;
+			let finishLoading!: () => void;
+			const pending = new Promise<void>((resolve) => {
+				finishLoading = resolve;
+			});
+			const { openPopUpMenu } = renderColumnPicker(
+				[reference, child],
+				[child.key],
+				undefined,
+				() => pending,
+				true,
+			);
+			openPopUpMenu();
+			fireEvent.click(await screen.findByTestId('reference-expander-liason'));
+			const row = screen.getByRole('option', { name: 'Membership' });
+			const loading = screen.queryByRole('status', { name: 'Loading linked object attributes' });
+			expect(row).toHaveAttribute('aria-selected', 'true');
+			if (reordering) {
+				expect(loading?.parentElement).toContainElement(row);
+			} else {
+				expect(loading).not.toBeInTheDocument();
+			}
+			expect(screen.getAllByText('Attributes from linked object type')).toHaveLength(1);
+			await act(async () => finishLoading());
+			expect(loading).not.toBeInTheDocument();
+			expect(row).toBeVisible();
+		},
+	);
+
 	it('shows the linked object type label above the skeleton while nested fields load', async () => {
 		const referenceColumn = {
 			key: 'liason:1',
@@ -442,14 +792,12 @@ describe('Column picker', () => {
 
 		fireEvent.click(screen.getByTestId('reference-expander-liason:1'));
 
-		const loadingGroup = await screen.findByRole('status', {
+		const skeletons = await screen.findByRole('status', {
 			name: 'Loading linked object attributes',
 		});
-		const label = within(loadingGroup).getByText('Attributes from linked object type', {
+		const label = screen.getByText('Attributes from linked object type', {
 			exact: false,
 		});
-		const skeletons = loadingGroup.lastElementChild;
-		invariant(skeletons);
 
 		expect(label.parentElement).toHaveTextContent(
 			'Attributes from linked object type ‘trainer, people’:',
@@ -578,6 +926,70 @@ describe('Column picker', () => {
 
 			expect(getByText('Loading...')).not.toBeNull();
 		});
+	});
+
+	it('preserves the default loading indicator when the Assets reference gate is off', async () => {
+		failGate('platform_lp_sllv_assets_reference_attribute_headers');
+		failGate('astral_assets_macro_table_ui_coloumn_reorder');
+		const { container, openPopUpMenu } = renderColumnPicker([], [], undefined, jest.fn(), true);
+		expect(within(container).queryByRole('status')).not.toBeInTheDocument();
+		openPopUpMenu();
+		expect(await screen.findByText('Loading...')).toBeVisible();
+		expect(screen.queryByRole('status', { name: 'Loading...' })).not.toBeInTheDocument();
+	});
+
+	it.each([false, true])('uses the expected loading announcement (cached: %s)', async (cached) => {
+		passGate('platform_lp_sllv_assets_reference_attribute_headers');
+		const columns: DatasourceResponseSchemaProperty[] = cached
+			? Array.from({ length: 6 }, (_, i) => ({
+					key: String(i),
+					title: `Column ${i}`,
+					type: 'string',
+				}))
+			: [];
+		const onExpandReference = jest.fn();
+		const picker = (isLoading: boolean) => (
+			<DatasourceExperienceIdProvider>
+				<IntlProvider locale="en">
+					<ColumnPicker
+						columns={columns}
+						selectedColumnKeys={[]}
+						onSelectedColumnKeysChange={mockOnChange}
+						onExpandReference={onExpandReference}
+						isLoadingColumns={isLoading}
+					/>
+				</IntlProvider>
+			</DatasourceExperienceIdProvider>
+		);
+		const { container, rerender } = render(picker(true));
+		const loadingStatus = within(container).queryByRole('status');
+		expect(loadingStatus).toBeEmptyDOMElement();
+		fireEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
+		const input = await screen.findByRole('combobox');
+		if (cached) {
+			await userEvent.type(input, 'missing');
+		}
+		const listbox = screen.getByRole('listbox');
+		const loading = within(listbox).getByRole('option', { name: 'Loading...' });
+		expect(loading).toBeVisible();
+		expect(within(listbox).queryByRole('status')).not.toBeInTheDocument();
+		const [selectStatus] = screen
+			.getAllByRole('status')
+			.filter((status) => status !== loadingStatus);
+		if (cached) {
+			expect(loadingStatus).toBeEmptyDOMElement();
+			expect(loading.querySelector('[aria-live="polite"]')).toBeNull();
+			expect(selectStatus).toHaveTextContent('Loading.');
+		} else {
+			expect(loadingStatus).toBeInTheDocument();
+			expect(loadingStatus).toHaveTextContent('Loading...');
+			expect(selectStatus).toHaveAttribute('aria-live', 'off');
+		}
+		await expect(listbox).toBeAccessible();
+		rerender(picker(false));
+		expect(selectStatus).not.toHaveAttribute('aria-live', 'off');
+		expect(within(listbox).queryByText('Loading...')).not.toBeInTheDocument();
+		expect(loadingStatus).toBeEmptyDOMElement();
 	});
 
 	it('should focus the search input when opened and options are passed in', async () => {
@@ -846,7 +1258,8 @@ describe('Column picker', () => {
 				document.elementsFromPoint = originalElementsFromPoint;
 			});
 
-			const dragAndDrop = (dragHandle: HTMLElement, destination: HTMLElement) => {
+			const dragAndDrop = (dragHandle: HTMLElement, destination: HTMLElement, clientY = 0) => {
+				const pointer = { bubbles: true, cancelable: true, clientY };
 				const draggableElement = dragHandle.parentElement;
 				invariant(draggableElement);
 				// The drag only starts when the pointer is over the drag handle
@@ -857,13 +1270,13 @@ describe('Column picker', () => {
 					// @ts-ignore
 					requestAnimationFrame.step();
 				});
-				fireEvent.dragEnter(destination);
-				fireEvent.dragOver(destination);
+				fireEvent(destination, new MouseEvent('dragenter', pointer));
+				fireEvent(destination, new MouseEvent('dragover', pointer));
 				act(() => {
 					// @ts-ignore
 					requestAnimationFrame.step();
 				});
-				fireEvent.drop(destination);
+				fireEvent(destination, new MouseEvent('drop', pointer));
 				fireEvent.dragEnd(destination);
 			};
 
@@ -901,7 +1314,38 @@ describe('Column picker', () => {
 				expect(mockOnChange).toHaveBeenCalledWith(['bob', 'matt', 'tom']);
 			});
 
-			it('drags a nested column into table order using its saved key while its reference is expanded', async () => {
+			it.each(['filtered', 'untitled'])(
+				'keeps a selected child draggable when its parent is %s',
+				async (parentState) => {
+					passGate('astral_assets_macro_table_ui_coloumn_reorder');
+					const parent = {
+						key: 'parent-id',
+						title: parentState === 'untitled' ? '' : 'Operating system',
+						type: 'objectReference',
+						nestedPropertiesAvailable: true,
+					} as const;
+					const child = {
+						key: 'field-id',
+						parentKey: parent.key,
+						title: 'Version',
+						type: 'string',
+					} as const;
+					const { openPopUpMenu } = renderColumnPicker(
+						[...columns, parent, child],
+						['bob', child.key],
+						(column) => parentState !== 'filtered' || column.key !== parent.key,
+						jest.fn().mockResolvedValue(undefined),
+						true,
+					);
+					openPopUpMenu();
+					await screen.findByRole('option', { name: 'Version' });
+					expect(screen.queryByTestId('reference-expander-parent-id')).not.toBeInTheDocument();
+					dragAndDrop(getDragHandleFor('Version'), getOptionContainerFor('Bob'));
+					expect(mockOnChange).toHaveBeenLastCalledWith([child.key, 'bob']);
+				},
+			);
+
+			it('keeps interleaved columns in their saved order until the user drags the reference group', async () => {
 				passGate('astral_assets_macro_table_ui_coloumn_reorder');
 				mockOnChange.mockClear();
 				const reference = {
@@ -911,31 +1355,159 @@ describe('Column picker', () => {
 					nestedPropertiesAvailable: true,
 				} as const;
 				const child = {
-					key: 'trainer.name',
+					key: 'trainer::name',
 					title: 'Name',
 					type: 'string',
 					parentKey: reference.key,
 				} as const;
 				const { openPopUpMenu } = renderColumnPicker(
-					[...columns, reference, child],
-					['trainer', child.key, 'tom'],
+					[...columns, reference, child, { ...child, key: 'trainer::age', title: 'Age' }],
+					['tom', child.key, 'bob', 'trainer::age'],
 					undefined,
 					jest.fn().mockResolvedValue(undefined),
 					true,
 				);
 				openPopUpMenu();
+				await screen.findByTestId('reference-expander-trainer');
+				await userEvent.keyboard('{Escape}');
+				await waitFor(() => {
+					expect(screen.queryByTestId('reference-expander-trainer')).not.toBeInTheDocument();
+				});
+				openPopUpMenu();
 				fireEvent.click(await screen.findByTestId('reference-expander-trainer'));
-				const childOption = await screen.findByRole('option', { name: 'Name' });
-				expect(childOption).toHaveAttribute('aria-selected', 'true');
+				expect(screen.getByText('Trainer').closest('[role="option"]')).toHaveAttribute(
+					'aria-selected',
+					'false',
+				);
 				expect(screen.getAllByTestId('column-picker-drag-handle')).toHaveLength(3);
 				const separator = screen.getByTestId('column-picker-selected-options-separator');
-				expect(childOption.compareDocumentPosition(separator)).toBe(
-					Node.DOCUMENT_POSITION_FOLLOWING,
-				);
+				for (const title of ['Name', 'Age']) {
+					const childOption = screen.getByRole('option', { name: title });
+					expect(childOption).toHaveAttribute('aria-selected', 'true');
+					expect(childOption.compareDocumentPosition(separator)).toBe(
+						Node.DOCUMENT_POSITION_FOLLOWING,
+					);
+				}
 				expect(screen.getByText('Attributes from linked object type')).toBeInTheDocument();
-				dragAndDrop(getDragHandleFor('Trainer › Name'), getOptionContainerFor('Trainer'));
-				expect(mockOnChange).toHaveBeenLastCalledWith([child.key, 'trainer', 'tom']);
+				expect(mockOnChange).not.toHaveBeenCalled();
+				dragAndDrop(getDragHandleFor('Trainer'), getOptionContainerFor('Tom'));
+				expect(mockOnChange).toHaveBeenLastCalledWith([child.key, 'trainer::age', 'tom', 'bob']);
+				dragAndDrop(getDragHandleFor('Trainer'), separator);
+				expect(mockOnChange).toHaveBeenLastCalledWith(['tom', 'bob']);
 			});
+
+			it('places a column dropped below a group before the next visible group', async () => {
+				passGate('astral_assets_macro_table_ui_coloumn_reorder');
+				const parent = {
+					key: 'os',
+					title: 'Operating system',
+					type: 'objectReference',
+					nestedPropertiesAvailable: true,
+				} as const;
+				const version = {
+					key: 'version',
+					parentKey: parent.key,
+					title: 'Version',
+					type: 'string',
+				} as const;
+				const manufacturer = { ...version, key: 'manufacturer', title: 'Manufacturer' };
+				const { openPopUpMenu } = renderColumnPicker(
+					[...columns, parent, version, manufacturer],
+					[version.key, 'tom', manufacturer.key, 'matt'],
+					undefined,
+					jest.fn().mockResolvedValue(undefined),
+					true,
+				);
+				openPopUpMenu();
+				await screen.findByTestId('reference-expander-os');
+				const destination = getDragHandleFor('Operating system').parentElement;
+				invariant(destination);
+				jest.spyOn(destination, 'getBoundingClientRect').mockReturnValue({
+					...destination.getBoundingClientRect(),
+					top: 0,
+					bottom: 20,
+				});
+				dragAndDrop(getDragHandleFor('Matt'), destination, 19);
+				expect(mockOnChange).toHaveBeenLastCalledWith([
+					version.key,
+					'matt',
+					'tom',
+					manufacturer.key,
+				]);
+			});
+
+			it.each(['unloaded', 'direct', 'nested'])(
+				'uses the API parent when dragging a group with a saved %s field',
+				async (state) => {
+					passGate('astral_assets_macro_table_ui_coloumn_reorder');
+					const parent = {
+						key: 'trainer',
+						title: 'Trainer',
+						type: 'objectReference',
+						nestedPropertiesAvailable: true,
+					} as const;
+					const knownChild = {
+						key: 'opaque-id',
+						parentKey: parent.key,
+						title: 'Age',
+						type: 'string',
+					} as const;
+					const saved = {
+						key: 'trainer::pending',
+						title: 'Saved field',
+						type: 'string',
+						parentKey: state === 'nested' ? parent.key : undefined,
+					} as const;
+					const savedSchema = state === 'unloaded' ? [] : [saved];
+					const { openPopUpMenu } = renderColumnPicker(
+						[...columns, parent, knownChild, ...savedSchema],
+						[parent.key, saved.key, 'bob', knownChild.key],
+						undefined,
+						jest.fn().mockResolvedValue(undefined),
+						true,
+					);
+					openPopUpMenu();
+					const separator = await screen.findByTestId('column-picker-selected-options-separator');
+					dragAndDrop(getDragHandleFor('Trainer'), separator);
+					expect(mockOnChange).toHaveBeenCalledWith(
+						state === 'nested' ? ['bob'] : [saved.key, 'bob'],
+					);
+				},
+			);
+
+			it.each([true, false])(
+				'inserts a reference before the first confirmed child (child schema loaded: %s)',
+				async (hasChildSchema) => {
+					passGate('astral_assets_macro_table_ui_coloumn_reorder');
+					const parent = {
+						key: 'trainer',
+						title: 'Trainer',
+						type: 'objectReference',
+						nestedPropertiesAvailable: true,
+					} as const;
+					const child = {
+						key: 'trainer::name',
+						title: 'Name',
+						parentKey: parent.key,
+						type: 'string',
+					} as const;
+					const selected = ['tom', child.key, 'bob', 'trainer::age'];
+					const { openPopUpMenu } = renderColumnPicker(
+						[...columns, parent, ...(hasChildSchema ? [child] : [])],
+						selected,
+						undefined,
+						jest.fn().mockResolvedValue(undefined),
+						true,
+					);
+					openPopUpMenu();
+					fireEvent.click(await screen.findByRole('option', { name: 'Trainer' }));
+					expect(mockOnChange).toHaveBeenLastCalledWith(
+						hasChildSchema
+							? ['tom', parent.key, child.key, 'bob', 'trainer::age']
+							: [...selected, parent.key],
+					);
+				},
+			);
 
 			it('preserves saved nested keys while checking a column before its reference details load', async () => {
 				passGate('astral_assets_macro_table_ui_coloumn_reorder');

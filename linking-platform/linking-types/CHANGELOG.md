@@ -1,5 +1,16 @@
 # @atlaskit/linking-types
 
+## 16.4.0
+
+### Minor Changes
+
+- [`15d498b25b8bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15d498b25b8bf) -
+  Show source locations and types for Assets attributes in the column picker when the
+  `astral_assets_macro_attribute_tooltips` feature gate is enabled.
+
+  Use the configured Assets attribute type and show details only for fields with source object
+  types.
+
 ## 16.3.0
 
 ### Minor Changes

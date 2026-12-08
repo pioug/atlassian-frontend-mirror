@@ -1,5 +1,44 @@
 # @atlaskit/link-datasource
 
+## 7.22.1
+
+### Patch Changes
+
+- [`b2963c5c70dd3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b2963c5c70dd3) -
+  Preserve saved Assets reference columns while
+  `platform_lp_sllv_assets_reference_attribute_headers` is disabled. Preserve the edited selection
+  when switching back to the original schema or toggling the gate in Configure.
+- [`b2963c5c70dd3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b2963c5c70dd3) -
+  Apply the nested attribute checkbox to the Assets macro preview and saved columns when
+  `platform_lp_sllv_assets_reference_attribute_headers` and `astral_assets_macro_table_ui_uplift`
+  are enabled.
+- Updated dependencies
+
+## 7.22.0
+
+### Minor Changes
+
+- [`15d498b25b8bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15d498b25b8bf) -
+  Show source locations and types for Assets attributes in the column picker when the
+  `astral_assets_macro_attribute_tooltips` feature gate is enabled.
+
+  Use the configured Assets attribute type and show details only for fields with source object
+  types.
+
+- [`64276ad5c1900`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/64276ad5c1900) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- [`15d498b25b8bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15d498b25b8bf) -
+  Group selected nested Assets attributes under their reference in the column picker when
+  `platform_lp_sllv_assets_reference_attribute_headers` and
+  `astral_assets_macro_table_ui_coloumn_reorder` are enabled. Dragging a reference moves its
+  selected columns together. Keep keyboard focus and scroll position while fetching attributes.
+- [`15d498b25b8bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15d498b25b8bf) -
+  Show nested attribute header tooltips above the Assets macro configuration dialog.
+- Updated dependencies
+
 ## 7.21.2
 
 ### Patch Changes

@@ -257,6 +257,35 @@ describe('<EmojiActions />', () => {
 		});
 
 		describe('productivity colour selection', () => {
+			it('uses the available preview when the selected colour has none', async () => {
+				const redPreview = {
+					...baseToneEmoji,
+					id: 'red-preview',
+					shortName: ':red-preview:',
+					name: 'Red preview',
+				};
+				const onProductivityColorSelected = jest.fn();
+				renderWithIntl(
+					<EmojiActions
+						{...props}
+						activeCategoryId="ATLASSIAN"
+						activeAtlassianSubcategory="Productivity"
+						selectedProductivityColor="blue"
+						productivityColorPreviewEmojis={{ red: redPreview }}
+						onProductivityColorSelected={onProductivityColorSelected}
+					/>,
+				);
+
+				const trigger = screen.getByRole('button', { name: 'Productivity emoji color selector' });
+				expect(within(trigger).getByTestId('image-emoji-:red-preview:')).toBeInTheDocument();
+
+				await userEvent.click(trigger);
+				const red = screen.getByRole('radio', { name: 'Red productivity emoji colour' });
+				expect(red).not.toBeChecked();
+				await userEvent.click(red);
+				expect(onProductivityColorSelected).toHaveBeenCalledWith('red');
+			});
+
 			it('should update productivity colour before closing the selector for Productivity subcategory', async () => {
 				const handleProductivityColorSelected = jest.fn();
 				const zeroSquareRed = {
@@ -848,6 +877,35 @@ describe('<EmojiActions />', () => {
 				await userEvent.keyboard('{Enter}');
 
 				expect(handleProductivityColorSelected).toHaveBeenCalledWith('red');
+			});
+
+			it('handles Escape on the colour trigger after the selector was opened with a pointer', async () => {
+				passGate('platform_ally_emoji_fixes_various');
+				const onParentKeyDown = jest.fn();
+				renderWithIntl(
+					<div onKeyDown={onParentKeyDown}>
+						<EmojiActions
+							{...props}
+							activeCategoryId="ATLASSIAN"
+							activeAtlassianSubcategory="Productivity"
+							selectedProductivityColor="blue"
+							productivityColorPreviewEmojis={{ blue: baseToneEmoji }}
+							onProductivityColorSelected={jest.fn()}
+						/>
+					</div>,
+				);
+				const trigger = screen.getByRole('button', { name: 'Productivity emoji color selector' });
+
+				await userEvent.click(trigger);
+				expect(trigger).toHaveAttribute('aria-expanded', 'true');
+				expect(trigger).toHaveFocus();
+
+				await userEvent.keyboard('{Escape}');
+
+				expect(trigger).toHaveAttribute('aria-expanded', 'false');
+				expect(screen.queryByTestId(productivityColorSelectorTestId)).not.toBeInTheDocument();
+				expect(trigger).toHaveFocus();
+				expect(onParentKeyDown).not.toHaveBeenCalled();
 			});
 
 			it('should close the productivity colour selector, stop propagation, and restore trigger focus on Escape', async () => {

@@ -574,7 +574,7 @@ function ModalWrapperTopLayer({
 					ref={contentRef}
 					css={[
 						surfaceStyles.root,
-						fg('dst_platform-global_ep_status_announcement') && formWithStatusAnnouncementStyles,
+						formWithStatusAnnouncementStyles,
 						!isFullScreen && surfaceStyles.borderRadius,
 						topLayerScrollModeStyles[scrollMode],
 						surfaceFocusRingStyles.root,

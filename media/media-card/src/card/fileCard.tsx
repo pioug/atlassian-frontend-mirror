@@ -47,7 +47,10 @@ import { AbuseModal } from '@atlaskit/media-ui/abuseModal';
 import MediaViewer from '@atlaskit/media-viewer/media-viewer-loader';
 import { preloadMediaViewer } from '@atlaskit/media-viewer/preload';
 import { shouldUseInsetViewer } from '@atlaskit/media-viewer/should-use-inset-viewer';
-import type { MediaViewerExtensions } from '@atlaskit/media-viewer/types';
+import type {
+	MediaViewerExtensions,
+	GetMediaViewerItemPosition,
+} from '@atlaskit/media-viewer/types';
 import type { ViewerOptionsProps } from '@atlaskit/media-viewer/viewer-options';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
@@ -182,6 +185,8 @@ export interface FileCardProps extends CardEventProps {
 	) => void;
 	/** Extensions for the media viewer (e.g. comment button in header, sidebar with comment indicator). */
 	readonly mediaViewerExtensions?: MediaViewerExtensions;
+	/** Function returning this card's node position. */
+	readonly getMediaViewerPosition?: GetMediaViewerItemPosition;
 	/**
 	 * Optional fallback fetcher to retrieve the media filename from another service.
 	 * Workaround for #hot-301450 where media service is missing filenames for DC -> Cloud migrated media.
@@ -246,6 +251,7 @@ export const FileCard = ({
 	ssrMediaItem,
 	onError,
 	mediaViewerExtensions,
+	getMediaViewerPosition,
 	fallbackMediaNameFetcher,
 	registerMediaViewerOpener,
 }: FileCardProps): React.JSX.Element => {
@@ -457,13 +463,15 @@ export const FileCard = ({
 		isExperimentEnabled('cc_comments_media_viewer_sidebar') ? (mediaViewerExtensions ?? {}) : {};
 
 	const [mediaViewerSelectedItem, setMediaViewerSelectedItem] = useState<Identifier | null>(() =>
-		skipRemoteFileState ? null : (getMediaViewerSelectedItem?.(identifier) ?? null),
+		skipRemoteFileState
+			? null
+			: (getMediaViewerSelectedItem?.(identifier, getMediaViewerPosition) ?? null),
 	);
 
 	const openMediaViewer = useCallback(() => {
 		setMediaViewerSelectedItem(identifier);
-		onSelectedItemChange?.(identifier);
-	}, [identifier, onSelectedItemChange]);
+		onSelectedItemChange?.(identifier, getMediaViewerPosition);
+	}, [identifier, getMediaViewerPosition, onSelectedItemChange]);
 
 	const closeMediaViewer = useCallback(() => {
 		setMediaViewerSelectedItem(null);
@@ -559,6 +567,7 @@ export const FileCard = ({
 			identifier: identifierRef.current,
 			mediaType: metadata.mediaType,
 			open: () => openMediaViewerRef.current(),
+			getPosition: getMediaViewerPosition,
 		});
 	}, [
 		registerMediaViewerOpener,
@@ -568,6 +577,7 @@ export const FileCard = ({
 		identifierRef,
 		metadata.mediaType,
 		openMediaViewerRef,
+		getMediaViewerPosition,
 	]);
 
 	const downloadFn = useCallback(async () => {

@@ -1,5 +1,40 @@
 # @atlaskit/editor-plugin-card
 
+## 45.0.1
+
+### Patch Changes
+
+- [`b2963c5c70dd3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b2963c5c70dd3) -
+  Preserve saved Assets reference columns while
+  `platform_lp_sllv_assets_reference_attribute_headers` is disabled. Preserve the edited selection
+  when switching back to the original schema or toggling the gate in Configure.
+- Updated dependencies
+
+## 45.0.0
+
+### Patch Changes
+
+- [`f58ce77d06d1d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f58ce77d06d1d) -
+  Remove the unlaunched `platform_editor_paste_actions_menu_v2` experiment and keep the existing
+  control behavior for paste menus and the Smart Link toolbar. Consumers of the legacy Editor
+  experiment registry should remove reads and test overrides for this key.
+- Updated dependencies
+
+## 44.2.0
+
+### Minor Changes
+
+- [`af1da11302b42`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/af1da11302b42) -
+  Add the `allowEmbedDisplayAsBlock` card plugin option and `smartLinks.allowEmbedDisplayAsBlock`
+  renderer option. When set, a Smart Link with embed appearance displays as a block card while the
+  editor or renderer is 600px wide or narrower. It replaces the embed card part of the
+  `platform_editor_preview_panel_responsiveness` experiment, so only products that set the option
+  get this behaviour.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 44.1.1
 
 ### Patch Changes

@@ -1,7 +1,6 @@
 import type { IntlShape } from 'react-intl';
 
 import type { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
-import type { PortalProviderAPI } from '@atlaskit/editor-common/common';
 import type { DIRECTION } from '@atlaskit/editor-common/types/block-controls';
 import type { EditorCommand } from '@atlaskit/editor-common/types/editor-command';
 import type {
@@ -27,9 +26,9 @@ import type { UiControlRegistryPlugin } from '@atlaskit/editor-plugin-ui-control
 import type { UserIntentPlugin } from '@atlaskit/editor-plugin-user-intent/user-intent-plugin-type';
 import type { WidthPlugin } from '@atlaskit/editor-plugin-width/width-plugin-type';
 import type { Node } from '@atlaskit/editor-prosemirror/model';
-import type { EditorState, Selection } from '@atlaskit/editor-prosemirror/state';
+import type { Selection } from '@atlaskit/editor-prosemirror/state';
 import type { Mapping } from '@atlaskit/editor-prosemirror/transform';
-import type { Decoration, DecorationSet, EditorView } from '@atlaskit/editor-prosemirror/view';
+import type { DecorationSet, EditorView } from '@atlaskit/editor-prosemirror/view';
 
 export type ActiveNode = {
 	anchorName: string;
@@ -96,13 +95,6 @@ export type ReleaseHiddenDecoration = () => boolean | undefined;
 export type BlockControlsPluginConfig = {
 	/** Called with the clicked block from either drag-handle implementation. */
 	onBlockHandleClick?: (context: { node: Node }) => void;
-	// eslint-disable-next-line @repo/internal/deprecations/deprecation-ticket-required -- EDITOR-8696 tracks migration to the Quick Insert plugin configuration.
-	/**
-	 * Enable the quick insert plus button icon on the left of the drag handle.
-	 *
-	 * @deprecated Use `QuickInsertPluginOptions.blockControlButtonEnabled` instead.
-	 */
-	quickInsertButtonEnabled?: boolean;
 	/** Enable left/right hover split: show left controls when hovering left, right controls when hovering right */
 	rightSideControlsEnabled?: boolean;
 	/** Enable native tabs capability for multiBodiedExtension nodes and related features */
@@ -150,32 +142,6 @@ export type RightEdgeButtonProps = {
 	getPos: () => number | undefined;
 };
 
-export type NodeDecorationFactoryParams = {
-	anchorName: string;
-	editorState: EditorState;
-	nodeType: string;
-	nodeViewPortalProviderAPI: PortalProviderAPI;
-	rootAnchorName?: string;
-	rootNodeType?: string;
-	rootPos: number;
-};
-
-/**
- * When true, this factory's decorations are shown in view mode on block hover
- * (without drag handle or quick insert). Used for right-edge controls.
- */
-export type NodeDecorationFactory = {
-	create: (params: NodeDecorationFactoryParams) => Decoration;
-	/**
-	 * Optional filter: when false, the decoration is not created.
-	 * Use for node-type-specific visibility (e.g. Remix button only on remixable blocks).
-	 */
-	shouldCreate?: (params: NodeDecorationFactoryParams) => boolean;
-	/** Show this decoration in view mode when hovering over a block */
-	showInViewMode?: boolean;
-	type: string;
-};
-
 export type MoveNode = (
 	start: number,
 	to: number,
@@ -220,10 +186,13 @@ export type BlockControlsPlugin = NextEditorPlugin<
 			 *          context cannot be determined.
 			 */
 			getTextInfo: (editorView: EditorView) => { textContent: string; textLength: number } | null;
+			/**
+			 * Returns the `rightSideControlsEnabled` config. Available when plugins are created, so
+			 * other plugins can skip registering right surface controls.
+			 */
+			isRightSideControlsEnabled: () => boolean;
 			/** Notifies the host about a drag-handle click. */
 			notifyBlockHandleClick: (context: { node: Node }) => void;
-			registerNodeDecoration: (factory: NodeDecorationFactory) => void;
-			unregisterNodeDecoration: (type: string) => void;
 		};
 		commands: {
 			/**

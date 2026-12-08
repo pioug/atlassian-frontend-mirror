@@ -12,10 +12,12 @@ import type { ZodTypeAny } from 'zod';
 
 import {
 	BarChartSchema,
+	ChoiceListSchema,
+	ConfirmationPanelSchema,
+	DonutChartSchema,
 	LineChartSchema,
-	MultipleChoiceSchema,
-	PieChartSchema,
-	ResultPanelSchema,
+	OutcomeCardSchema,
+	StackBarChartSchema,
 } from './schemas';
 import type { AgenticForgeV09ComponentName } from './types';
 
@@ -35,19 +37,32 @@ const apiOf = <S extends ZodTypeAny>(
 
 export const BarChartApi: ComponentApi<typeof BarChartSchema> = apiOf('BarChart', BarChartSchema);
 
+export const DonutChartApi: ComponentApi<typeof DonutChartSchema> = apiOf(
+	'DonutChart',
+	DonutChartSchema,
+);
+
 export const LineChartApi: ComponentApi<typeof LineChartSchema> = apiOf(
 	'LineChart',
 	LineChartSchema,
 );
 
-export const MultipleChoiceApi: ComponentApi<typeof MultipleChoiceSchema> = apiOf(
-	'MultipleChoice',
-	MultipleChoiceSchema,
+export const ChoiceListApi: ComponentApi<typeof ChoiceListSchema> = apiOf(
+	'ChoiceList',
+	ChoiceListSchema,
 );
 
-export const PieChartApi: ComponentApi<typeof PieChartSchema> = apiOf('PieChart', PieChartSchema);
+export const ConfirmationPanelApi: ComponentApi<typeof ConfirmationPanelSchema> = apiOf(
+	'ConfirmationPanel',
+	ConfirmationPanelSchema,
+);
 
-export const ResultPanelApi: ComponentApi<typeof ResultPanelSchema> = apiOf(
-	'ResultPanel',
-	ResultPanelSchema,
+export const StackBarChartApi: ComponentApi<typeof StackBarChartSchema> = apiOf(
+	'StackBarChart',
+	StackBarChartSchema,
+);
+
+export const OutcomeCardApi: ComponentApi<typeof OutcomeCardSchema> = apiOf(
+	'OutcomeCard',
+	OutcomeCardSchema,
 );

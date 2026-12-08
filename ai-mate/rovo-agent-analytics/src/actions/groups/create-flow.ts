@@ -46,7 +46,7 @@
  *    (see other files in this directory for the template)
  */
 
-import type { VersionedAgentAttributes } from '../../common/types';
+import type { MutationTraceAttributes, VersionedAgentAttributes } from '../../common/types';
 
 export type AgentPublishAnalyticsAttributes = {
 	agentId?: string;
@@ -134,7 +134,7 @@ export type CreateFlowEventPayload =
 			// https://data-portal.internal.atlassian.com/analytics/registry/97132
 			actionSubject: 'rovoAgent';
 			action: 'createFlowError';
-			attributes: {};
+			attributes: MutationTraceAttributes & Record<string, unknown>;
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/97136
@@ -188,7 +188,7 @@ export type CreateFlowEventPayload =
 			// Mutually exclusive with `createFlowActivate` per call.
 			actionSubject: 'rovoAgent';
 			action: 'createAgentRecord';
-			attributes: VersionedAgentAttributes & Record<string, unknown>;
+			attributes: VersionedAgentAttributes & MutationTraceAttributes & Record<string, unknown>;
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/101158
@@ -199,7 +199,9 @@ export type CreateFlowEventPayload =
 			// `agentVersionNumber` is the version that was just published.
 			actionSubject: 'rovoAgent';
 			action: 'published';
-			attributes: AgentPublishAnalyticsAttributes & Record<string, unknown>;
+			attributes: AgentPublishAnalyticsAttributes &
+				MutationTraceAttributes &
+				Record<string, unknown>;
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/102957
@@ -225,5 +227,5 @@ export type CreateFlowEventPayload =
 			// is now enabled by default on publish.
 			actionSubject: 'setIsAgentAssignable';
 			action: 'success';
-			attributes: Record<string, unknown>;
+			attributes: MutationTraceAttributes & Record<string, unknown>;
 	  };

@@ -1,25 +1,35 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { useIntl } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import IconButton from '@atlaskit/button/icon/button';
 import TableColumnsDistributeIcon from '@atlaskit/icon/core/table-columns-distribute';
 import type { DatasourceResponseSchemaProperty } from '@atlaskit/linking-types/datasource';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge';
-import { reorderWithEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/reorder-with-edge';
 import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Text } from '@atlaskit/primitives/compiled/text';
 import { createFilter } from '@atlaskit/react-select/filters';
 import { type ModifierList, PopupSelect } from '@atlaskit/select/popup-select';
 import type { ActionMeta, MenuListComponentProps } from '@atlaskit/select/types';
+import Spinner from '@atlaskit/spinner/spinner';
+import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
 import { succeedUfoExperience } from '../../../../analytics/ufoExperiences/succeedUfoExperience';
 import { useDatasourceExperienceId } from '../../../../contexts/datasource-experience-id/use-datasource-experience-id';
+import { getPickerDetails } from '../../../assets-modal/attribute-tooltip/get-picker-details';
+import { messages as attributeTooltipMessages } from '../../../assets-modal/attribute-tooltip/messages';
+import { PickerDetailsContext } from '../../../assets-modal/attribute-tooltip/picker-details-context';
+import { isAssetsAttributeTooltipEnabled } from '../../../assets-modal/is-assets-attribute-tooltip-enabled';
+import { isAssetsReferenceAttributeFeatureEnabled } from '../../../assets-modal/is-assets-reference-attribute-feature-enabled';
+import { asyncPopupSelectMessages } from '../../../common/modal/popup-select/menu-list/messages';
 import { ColumnPickerInstanceContext } from '../column-picker-instance';
 import { isColumnPickerDragDataFor } from '../drag-data';
 import { columnPickerMessages } from '../messages';
 import { type ColumnPickerOption, type ColumnPickerProps } from '../types';
-import { ConcatenatedMenuList } from './concatenated-menu-list';
+import { ColumnOptionsContext, ConcatenatedMenuList } from './concatenated-menu-list';
 import { MenuItem } from './menu-item';
 import { ReorderableMenuItem } from './reorderable-menu-item';
 
@@ -27,6 +37,14 @@ const ConcatenatedMenuListWithSelectedSeparator = (
 	props: MenuListComponentProps<ColumnPickerOption, true>,
 ): JSX.Element => <ConcatenatedMenuList {...props} showSelectedSeparator />;
 
+const renderLoadingMessage = () => (
+	<Inline alignBlock="center" alignInline="center" space="space.100">
+		<Spinner size="small" />
+		<FormattedMessage {...asyncPopupSelectMessages.loadingMessage} />
+	</Inline>
+);
+
+const matchesSearch = createFilter<ColumnPickerOption>({ ignoreAccents: false });
 const shouldIncludeAllColumns = (): boolean => true;
 const NESTED_ATTRIBUTES_MENU_WIDTH = 320;
 
@@ -57,9 +75,19 @@ export const NestedAttributesColumnPicker = ({
 	onOpen,
 	isColumnReorderEnabled = false,
 	onExpandReference,
+	isLoadingColumns = false,
 	shouldIncludeColumn = shouldIncludeAllColumns,
 }: ColumnPickerProps): React.JSX.Element => {
 	const intl = useIntl();
+	const [openId, setOpenId] = useState<string | null>(null);
+	const [panelContainer, setPanelContainer] = useState<HTMLDivElement | null>(null);
+	const detailsContext = useMemo(
+		() => ({ openId, panelContainer, setOpenId }),
+		[openId, panelContainer],
+	);
+	const [isPickerOpen, setIsPickerOpen] = useState(false);
+	const [isSearching, setIsSearching] = useState(false);
+	const nestedAttributesEnabled = isAssetsReferenceAttributeFeatureEnabled();
 	const shouldShowReorderUI =
 		isColumnReorderEnabled && fg('astral_assets_macro_table_ui_coloumn_reorder');
 	const experienceId = useDatasourceExperienceId();
@@ -110,11 +138,15 @@ export const NestedAttributesColumnPicker = ({
 
 	// Expansion and loading change frequently. Build schema labels and reference lookups only
 	// when the schema changes, including when a nested-schema response arrives.
+	const showAttributeTooltips = isAssetsAttributeTooltipEnabled();
 	const schemaOptions = useMemo(() => {
 		const byKey = new Map(columns.map((column) => [column.key, column]));
 		return columns.map((column): ColumnPickerOption => ({
 			column,
 			label: getColumnLabel(column),
+			attributeDetails: showAttributeTooltips
+				? getPickerDetails(column, intl, column.parentKey ? byKey.get(column.parentKey) : undefined)
+				: undefined,
 			value: column.key,
 			isNested: Boolean(column.parentKey),
 			nestedObjectTypeName:
@@ -122,22 +154,44 @@ export const NestedAttributesColumnPicker = ({
 					? getLinkedObjectTypeName(column, byKey)
 					: undefined,
 		}));
-	}, [columns]);
+	}, [columns, intl, showAttributeTooltips]);
 
 	const schemaOptionsByKey = useMemo(
 		() => new Map(schemaOptions.map((option) => [option.column.key, option])),
 		[schemaOptions],
 	);
 
+	const visibleSchemaOptions = useMemo(
+		() =>
+			new Map(
+				schemaOptions
+					.filter(({ column }) => column.title && shouldIncludeColumn(column))
+					.map((option) => [option.column.key, option]),
+			),
+		[schemaOptions, shouldIncludeColumn],
+	);
+
+	const selectedGroups = useMemo(() => {
+		const groups = new Map<string, string[]>();
+		for (const key of selectedColumnKeys) {
+			const parentKey = schemaOptionsByKey.get(key)?.column.parentKey;
+			const groupKey = parentKey && visibleSchemaOptions.has(parentKey) ? parentKey : key;
+			const members = groups.get(groupKey);
+			if (members) {
+				members.push(key);
+			} else {
+				groups.set(groupKey, [key]);
+			}
+		}
+		return groups;
+	}, [schemaOptionsByKey, selectedColumnKeys, visibleSchemaOptions]);
+
 	const allOptions = useMemo(() => {
 		const primaryOptions: ColumnPickerOption[] = [];
 		const childrenByParent = new Map<string, ColumnPickerOption[]>();
-		const selectedRank = new Map(selectedColumnKeys.map((key, index) => [key, index]));
-		for (const schemaOption of schemaOptions) {
+		const selectedRank = new Map(Array.from(selectedGroups.keys(), (key, index) => [key, index]));
+		for (const schemaOption of visibleSchemaOptions.values()) {
 			const { column } = schemaOption;
-			if (!column.title || !shouldIncludeColumn(column)) {
-				continue;
-			}
 			const option: ColumnPickerOption = column.nestedPropertiesAvailable
 				? {
 						...schemaOption,
@@ -146,29 +200,21 @@ export const NestedAttributesColumnPicker = ({
 						onExpansionToggle: (scrollTop) => handleReferenceExpansionToggle(column, scrollTop),
 					}
 				: schemaOption;
-			if (!option.isNested || !column.parentKey) {
-				primaryOptions.push(option);
+			if (
+				!column.parentKey ||
+				(shouldShowReorderUI && !visibleSchemaOptions.has(column.parentKey))
+			) {
+				primaryOptions.push({
+					...option,
+					isNested: false,
+					isSelectedGroup: selectedGroups.has(column.key),
+				});
 				continue;
 			}
 
 			const children = childrenByParent.get(column.parentKey) ?? [];
 			children.push(option);
 			childrenByParent.set(column.parentKey, children);
-			if (shouldShowReorderUI && selectedRank.has(column.key)) {
-				// Both rows share a column key. Only the row in table order is draggable.
-				const parent = schemaOptionsByKey.get(column.parentKey)?.column;
-				primaryOptions.push({
-					...option,
-					isNested: false,
-					label: parent?.title
-						? intl.formatMessage(columnPickerMessages.selectedNestedAttribute, {
-								reference: parent.title,
-								attribute: option.label,
-							})
-						: option.label,
-					onExpansionToggle: undefined,
-				});
-			}
 		}
 
 		if (shouldShowReorderUI) {
@@ -189,30 +235,75 @@ export const NestedAttributesColumnPicker = ({
 			);
 		}
 
+		const searchableKeys = shouldShowReorderUI ? new Set(selectedColumnKeys) : undefined;
 		const options = primaryOptions.flatMap((option) => {
 			const children = childrenByParent.get(option.column.key) ?? [];
 			childrenByParent.delete(option.column.key);
-			return option.isExpanded ? [option, ...children] : [option];
+			if (!searchableKeys) {
+				return option.isExpanded ? [option, ...children] : [option];
+			}
+			const searchableChildren = option.isExpanded
+				? children
+				: children.filter((child) => searchableKeys.has(child.column.key));
+			return [
+				option,
+				...(isSearching
+					? searchableChildren.map((child) => ({
+							...child,
+							label: intl.formatMessage(columnPickerMessages.selectedNestedAttribute, {
+								reference: option.label,
+								attribute: child.label,
+							}),
+						}))
+					: searchableChildren),
+			];
 		});
-		// Keep orphaned attributes visible once, including when a selected row is already present.
 		for (const children of childrenByParent.values()) {
-			options.push(
-				...children.filter((child) => !shouldShowReorderUI || !selectedRank.has(child.column.key)),
-			);
+			options.push(...children);
 		}
 		return options;
 	}, [
-		schemaOptions,
-		schemaOptionsByKey,
+		visibleSchemaOptions,
 		expandedReferenceKeys,
 		loadingRequests,
 		handleReferenceExpansionToggle,
-		intl,
-		selectedColumnKeys,
+		selectedGroups,
 		selectedKeysOnOpen,
-		shouldIncludeColumn,
+		selectedColumnKeys,
+		isSearching,
 		shouldShowReorderUI,
+		intl,
 	]);
+
+	// Select follows the active option by identity. Give it stable schema options while the
+	// menu renders the current loading, expansion, and selection state for each column.
+	const previousOptions = useRef(new Map<string, ColumnPickerOption>());
+	const pickerMenu = useMemo(() => {
+		if (!nestedAttributesEnabled && !shouldShowReorderUI) {
+			return undefined;
+		}
+		const optionsByKey = new Map<string, ColumnPickerOption>();
+		const rows = new Map<ColumnPickerOption, ColumnPickerOption>();
+		for (const row of allOptions) {
+			const key = row.column.key;
+			const previous = previousOptions.current.get(key);
+			const option =
+				previous && previous.column.parentKey === row.column.parentKey
+					? previous
+					: (schemaOptionsByKey.get(key) ?? row);
+			optionsByKey.set(key, option);
+			rows.set(option, row);
+		}
+		return {
+			options: [...rows.keys()],
+			optionsByKey,
+			rows,
+			getOptionLabel: (option: ColumnPickerOption) => rows.get(option)?.label ?? option.label,
+		};
+	}, [allOptions, schemaOptionsByKey, nestedAttributesEnabled, shouldShowReorderUI]);
+	useLayoutEffect(() => {
+		previousOptions.current = pickerMenu?.optionsByKey ?? new Map();
+	}, [pickerMenu]);
 
 	// With reordering, preserve the user's selected-column order rather than the schema order.
 	const selectedOptions = shouldShowReorderUI
@@ -252,7 +343,16 @@ export const NestedAttributesColumnPicker = ({
 			// Apply the change to the saved keys, including children whose schema has not loaded.
 			let selectedValues: string[];
 			if (action === 'select-option' && option) {
-				selectedValues = [...selectedColumnKeys, option.column.key];
+				const group =
+					shouldShowReorderUI && selectedGroups.get(option.column.parentKey ?? option.column.key);
+				selectedValues = [...selectedColumnKeys];
+				let insertAt = selectedValues.length;
+				if (group) {
+					insertAt = option.column.parentKey
+						? selectedColumnKeys.indexOf(group[group.length - 1]) + 1
+						: selectedColumnKeys.indexOf(group[0]);
+				}
+				selectedValues.splice(insertAt, 0, option.column.key);
 			} else if (action === 'deselect-option' && option) {
 				selectedValues = selectedColumnKeys.filter((key) => key !== option.column.key);
 			} else {
@@ -268,7 +368,7 @@ export const NestedAttributesColumnPicker = ({
 
 			onSelectedColumnKeysChange(selectedValues);
 		},
-		[columns, onSelectedColumnKeysChange, selectedColumnKeys, shouldShowReorderUI],
+		[columns, onSelectedColumnKeysChange, selectedColumnKeys, selectedGroups, shouldShowReorderUI],
 	);
 
 	useEffect(() => {
@@ -285,36 +385,47 @@ export const NestedAttributesColumnPicker = ({
 				}
 
 				const sourceKey = source.data.value as string;
-				if (!selectedColumnKeys.includes(sourceKey)) {
+				const members = selectedGroups.get(sourceKey);
+				if (!members) {
 					return;
 				}
 
+				const movingKeys = new Set(members);
+				const remaining = selectedColumnKeys.filter((key) => !movingKeys.has(key));
 				if (target.data.zone === 'unselected') {
-					if (selectedColumnKeys.length <= 1) {
-						return;
+					if (remaining.length) {
+						onSelectedColumnKeysChange(remaining);
 					}
-					const nextSelectedKeys = selectedColumnKeys.filter((key) => key !== sourceKey);
-					onSelectedColumnKeysChange(nextSelectedKeys);
 					return;
 				}
 
-				const startIndex = selectedColumnKeys.indexOf(sourceKey);
-				const indexOfTarget = selectedColumnKeys.indexOf(target.data.value as string);
-				if (startIndex === -1 || indexOfTarget === -1 || startIndex === indexOfTarget) {
+				const targetKey = target.data.value as string;
+				const targetMembers = selectedGroups.get(targetKey);
+				if (!targetMembers || sourceKey === targetKey) {
 					return;
 				}
-
-				const nextSelectedKeys = reorderWithEdge({
-					list: selectedColumnKeys,
-					startIndex,
-					indexOfTarget,
-					closestEdgeOfTarget: extractClosestEdge(target.data),
-					axis: 'vertical',
-				});
-				onSelectedColumnKeysChange(nextSelectedKeys);
+				const edge = extractClosestEdge(target.data);
+				const insertAfter =
+					edge === 'bottom' ||
+					(edge === null &&
+						selectedColumnKeys.indexOf(members[0]) < selectedColumnKeys.indexOf(targetMembers[0]));
+				const otherGroups = [...selectedGroups.values()].filter((group) => group !== members);
+				// Each group appears at its first saved column, even when its members are interleaved.
+				const followingGroup = insertAfter
+					? otherGroups[otherGroups.indexOf(targetMembers) + 1]
+					: targetMembers;
+				const insertAt = followingGroup ? remaining.indexOf(followingGroup[0]) : remaining.length;
+				remaining.splice(insertAt, 0, ...members);
+				onSelectedColumnKeysChange(remaining);
 			},
 		});
-	}, [onSelectedColumnKeysChange, pickerId, selectedColumnKeys, shouldShowReorderUI]);
+	}, [
+		onSelectedColumnKeysChange,
+		pickerId,
+		selectedColumnKeys,
+		selectedGroups,
+		shouldShowReorderUI,
+	]);
 
 	const stopEscapePropagationWhenOpen = (e: React.KeyboardEvent<HTMLDivElement>) => {
 		if (e.key === 'Escape') {
@@ -322,10 +433,36 @@ export const NestedAttributesColumnPicker = ({
 		}
 	};
 
+	const dismissLegacyPickerDetails = useCallback((event: KeyboardEvent) => {
+		if (event.key !== 'Escape' && event.key !== 'Esc') {
+			return;
+		}
+		const menu = pickerRef.current?.menuRef;
+		if (
+			event.target instanceof Node &&
+			menu?.contains(event.target) &&
+			menu.querySelector('[data-attribute-details-container] [role="tooltip"]')
+		) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			setOpenId(null);
+		}
+	}, []);
+
 	const handleOpen = useCallback(() => {
-		onOpen && onOpen();
+		if (showAttributeTooltips && !fg('platform-dst-top-layer')) {
+			// The legacy PopupSelect installs its window capture listener immediately after onOpen.
+			window.addEventListener('keydown', dismissLegacyPickerDetails, true);
+		}
+		setIsPickerOpen(true);
+		onOpen?.();
 		setSelectedKeysOnOpen(selectedColumnKeys);
-	}, [onOpen, selectedColumnKeys]);
+	}, [dismissLegacyPickerDetails, onOpen, selectedColumnKeys, showAttributeTooltips]);
+
+	const removeDetailsListener = useCallback(() => {
+		window.removeEventListener('keydown', dismissLegacyPickerDetails, true);
+	}, [dismissLegacyPickerDetails]);
+	useEffect(() => removeDetailsListener, [removeDetailsListener]);
 
 	// If only 1 option is selected, disable it since we don't want user to uncheck everything
 	const handleIsOptionDisabled = (option: ColumnPickerOption): boolean => {
@@ -333,6 +470,9 @@ export const NestedAttributesColumnPicker = ({
 	};
 
 	const hasOptions = allOptions.length > 0;
+
+	// Select announces “No options” for an empty schema even while it is loading.
+	const announceInitialLoading = nestedAttributesEnabled && isLoadingColumns && !hasOptions;
 	useEffect(() => {
 		if (hasOptions) {
 			pickerRef.current?.selectRef?.select?.inputRef?.focus({ preventScroll: true });
@@ -349,49 +489,99 @@ export const NestedAttributesColumnPicker = ({
 
 	return (
 		<ColumnPickerInstanceContext.Provider value={pickerId}>
-			<PopupSelect
-				classNamePrefix={'column-picker-popup'}
-				testId={'column-picker-popup'}
-				components={
-					shouldShowReorderUI
-						? { Option: ReorderableMenuItem, MenuList: ConcatenatedMenuListWithSelectedSeparator }
-						: { Option: MenuItem, MenuList: ConcatenatedMenuList }
-				}
-				filterOption={createFilter({ ignoreAccents: false })}
-				options={allOptions}
-				value={selectedOptions}
-				onOpen={handleOpen}
-				onClose={() => {
-					nestedMenuScrollTopRef.current = null;
-				}}
-				closeMenuOnSelect={false}
-				hideSelectedOptions={false}
-				id={'column-picker-popup'}
-				isMulti
-				ref={pickerRef}
-				isOptionDisabled={handleIsOptionDisabled}
-				placeholder={intl.formatMessage(columnPickerMessages.search)}
-				onKeyDown={fg('platform-dst-top-layer') ? undefined : stopEscapePropagationWhenOpen}
-				label="Search for fields"
-				onChange={handleChange}
-				isLoading={allOptions.length === 0}
-				maxMenuWidth={onExpandReference ? NESTED_ATTRIBUTES_MENU_WIDTH : undefined}
-				minMenuWidth={onExpandReference ? NESTED_ATTRIBUTES_MENU_WIDTH : undefined}
-				target={({ isOpen, ...triggerProps }) => {
-					return (
-						<IconButton
-							{...triggerProps}
-							appearance="default"
-							icon={TableColumnsDistributeIcon}
-							isSelected={isOpen}
-							isTooltipDisabled={false}
-							label={intl.formatMessage(columnPickerMessages.tooltip)}
-							spacing="default"
-							testId="column-picker-trigger-button"
-						/>
-					);
-				}}
-			/>
+			<PickerDetailsContext.Provider value={detailsContext}>
+				<ColumnOptionsContext.Provider value={pickerMenu?.rows}>
+					{nestedAttributesEnabled && (
+						<VisuallyHidden role="status">
+							{isPickerOpen && announceInitialLoading ? (
+								<FormattedMessage {...asyncPopupSelectMessages.loadingMessage} />
+							) : null}
+						</VisuallyHidden>
+					)}
+					<PopupSelect
+						classNamePrefix={'column-picker-popup'}
+						testId={'column-picker-popup'}
+						footer={
+							showAttributeTooltips ? (
+								<>
+									{allOptions.some((option) => option.attributeDetails) && (
+										<Box paddingBlock="space.075" paddingInline="space.150">
+											<Text size="small" color="color.text.subtle">
+												{intl.formatMessage(attributeTooltipMessages.pickerDetailsShortcut)}
+											</Text>
+										</Box>
+									)}
+									<div ref={setPanelContainer} data-attribute-details-container />
+								</>
+							) : undefined
+						}
+						components={
+							shouldShowReorderUI
+								? {
+										Option: ReorderableMenuItem,
+										MenuList: ConcatenatedMenuListWithSelectedSeparator,
+									}
+								: { Option: MenuItem, MenuList: ConcatenatedMenuList }
+						}
+						filterOption={(option, input) => {
+							const parentKey = option.data.column.parentKey;
+							if (
+								shouldShowReorderUI &&
+								!input.trim() &&
+								parentKey &&
+								visibleSchemaOptions.has(parentKey) &&
+								!expandedReferenceKeys.has(parentKey)
+							) {
+								return false;
+							}
+							return matchesSearch(option, input);
+						}}
+						onInputChange={
+							shouldShowReorderUI ? (value) => setIsSearching(Boolean(value.trim())) : undefined
+						}
+						options={pickerMenu?.options ?? allOptions}
+						{...(pickerMenu && { getOptionLabel: pickerMenu.getOptionLabel })}
+						value={selectedOptions}
+						onOpen={handleOpen}
+						onClose={() => {
+							removeDetailsListener();
+							setOpenId(null);
+							setIsPickerOpen(false);
+							setIsSearching(false);
+							nestedMenuScrollTopRef.current = null;
+						}}
+						closeMenuOnSelect={false}
+						hideSelectedOptions={false}
+						id={'column-picker-popup'}
+						isMulti
+						ref={pickerRef}
+						isOptionDisabled={handleIsOptionDisabled}
+						placeholder={intl.formatMessage(columnPickerMessages.search)}
+						onKeyDown={fg('platform-dst-top-layer') ? undefined : stopEscapePropagationWhenOpen}
+						label="Search for fields"
+						onChange={handleChange}
+						isLoading={nestedAttributesEnabled ? isLoadingColumns : !hasOptions}
+						aria-live={announceInitialLoading ? 'off' : undefined}
+						{...(nestedAttributesEnabled && { loadingMessage: renderLoadingMessage })}
+						maxMenuWidth={onExpandReference ? NESTED_ATTRIBUTES_MENU_WIDTH : undefined}
+						minMenuWidth={onExpandReference ? NESTED_ATTRIBUTES_MENU_WIDTH : undefined}
+						target={({ isOpen, ...triggerProps }) => {
+							return (
+								<IconButton
+									{...triggerProps}
+									appearance="default"
+									icon={TableColumnsDistributeIcon}
+									isSelected={isOpen}
+									isTooltipDisabled={false}
+									label={intl.formatMessage(columnPickerMessages.tooltip)}
+									spacing="default"
+									testId="column-picker-trigger-button"
+								/>
+							);
+						}}
+					/>
+				</ColumnOptionsContext.Provider>
+			</PickerDetailsContext.Provider>
 		</ColumnPickerInstanceContext.Provider>
 	);
 };

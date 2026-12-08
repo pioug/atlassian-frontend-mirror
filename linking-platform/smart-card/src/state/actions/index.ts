@@ -31,6 +31,12 @@ import { getServices } from '../getServices';
 import useActionFlags from '../hooks/use-action-flags';
 import useInvokeClientAction from '../hooks/use-invoke-client-action';
 import useResolve, { type ResolveUrlParams } from '../hooks/use-resolve';
+import {
+	type AuthJourneyAttempt,
+	type AuthStartTracking,
+	createAuthAttempt,
+	fireAuthStarted,
+} from './auth-journey';
 
 const POST_AUTH_CHAT_EXTENSION_KEY = 'google-object-provider';
 // Smart Card resolver key differs from the consumer-facing Rovo payload key.
@@ -109,7 +115,7 @@ export const useSmartCardActions = (
 	id: string,
 	url: string,
 ): {
-	authorize: (appearance: CardInnerAppearance, onConnectAuthEnrolled?: () => void) => void;
+	authorize: (appearance: CardInnerAppearance, startTracking?: AuthStartTracking) => void;
 	invoke: (
 		opts: InvokeClientOpts | InvokeServerOpts,
 		appearance: CardInnerAppearance,
@@ -218,7 +224,7 @@ export const useSmartCardActions = (
 	}, [getSmartLinkState, resolveNew, setMetadataStatus, url]);
 
 	const authorize = useCallback(
-		(appearance: CardInnerAppearance, onConnectAuthEnrolled?: () => void) => {
+		(appearance: CardInnerAppearance, startTracking?: AuthStartTracking) => {
 			const { details, status } = getSmartLinkState();
 			const definitionId = getDefinitionId(details);
 			const extensionKey = getExtensionKey(details);
@@ -238,12 +244,19 @@ export const useSmartCardActions = (
 				});
 			}
 			if (!service) {
+				if (startTracking && !startTracking.onlyWhenEnrolled) {
+					fireAuthStarted(startTracking.fireEvent);
+				}
 				return;
 			}
 
+			let lastTrackedAttempt: AuthJourneyAttempt | undefined;
 			// A pending retry can reuse the provider window, so its message can settle both launches.
 			let currentAttempt: ConnectAuthPromptAttempt | undefined;
-			const launchProviderAuth = (promptAttempt?: ConnectAuthPromptAttempt) => {
+			const launchProviderAuth = (
+				promptAttempt?: ConnectAuthPromptAttempt,
+				attempt?: AuthJourneyAttempt,
+			) => {
 				currentAttempt = promptAttempt;
 				fireEvent('screen.consentModal.viewed', {
 					definitionId: definitionId ?? null,
@@ -283,6 +296,7 @@ export const useSmartCardActions = (
 						});
 						fireEvent('operational.smartLink.connectSucceeded', {
 							definitionId: definitionId ?? null,
+							...attempt,
 						});
 
 						// Post-auth Chat onboarding: auto-open Rovo Chat mini-modal with the
@@ -326,6 +340,7 @@ export const useSmartCardActions = (
 						fireEvent('operational.smartLink.connectFailed', {
 							definitionId: definitionId ?? null,
 							reason: err.type ?? null,
+							...attempt,
 						});
 						reportAuthFailure(err);
 						if (err.type === 'auth_window_closed') {
@@ -339,19 +354,28 @@ export const useSmartCardActions = (
 				);
 			};
 
+			let enrolled = false;
 			const promptAttempt =
 				status === 'unauthorized' && isFlagHost
 					? beginConnectAuthPrompt?.({
 							getProvider: () => getProviderIfAvailable(details),
-							onEnrolled: onConnectAuthEnrolled,
-							retry: (attempt) => {
-								fireEvent('track.applicationAccount.authStarted', {});
-								launchProviderAuth(attempt);
+							onEnrolled: () => {
+								enrolled = true;
+							},
+							retry: (promptAttempt, fromStage) => {
+								lastTrackedAttempt =
+									lastTrackedAttempt && createAuthAttempt(fromStage, lastTrackedAttempt);
+								fireAuthStarted(fireEvent, lastTrackedAttempt);
+								launchProviderAuth(promptAttempt, lastTrackedAttempt);
 							},
 						})
 					: undefined;
 
-			launchProviderAuth(promptAttempt);
+			if (startTracking && (enrolled || !startTracking.onlyWhenEnrolled)) {
+				lastTrackedAttempt = enrolled ? createAuthAttempt('connect_offer') : undefined;
+				fireAuthStarted(startTracking.fireEvent, lastTrackedAttempt);
+			}
+			launchProviderAuth(promptAttempt, lastTrackedAttempt);
 		},
 		[
 			getSmartLinkState,

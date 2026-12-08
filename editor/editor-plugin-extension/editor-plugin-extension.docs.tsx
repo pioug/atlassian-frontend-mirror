@@ -22,7 +22,10 @@ const documentation: StructuredContentSource = {
 				packagePath,
 				packageJson,
 			},
-			usageGuidelines: [],
+			usageGuidelines: [
+				'When using the universal Editor preset, enable allowExtension and pass the host extensionHandlers.',
+				'When building a custom preset, add extensionPlugin with the host extensionHandlers and its required dependencies.',
+			],
 			contentGuidelines: [],
 			accessibilityGuidelines: [],
 			keywords: ['editor', 'editor-plugin-extension', 'atlaskit'],

@@ -36,6 +36,7 @@ export const EmbedCard: React.ForwardRefExoticComponent<
 			id,
 			cardState,
 			handleAuthorize,
+			launchConnectAuth,
 			handleErrorRetry,
 			handleFrameClick,
 			handleFrameAuxClick,
@@ -106,6 +107,7 @@ export const EmbedCard: React.ForwardRefExoticComponent<
 							inheritDimensions={inheritDimensions}
 							isSelected={isSelected}
 							onAuthorize={handleAuthorize}
+							launchConnectAuth={launchConnectAuth}
 							onClick={handleFrameClick}
 							testId={testId}
 							url={unauthViewProps.link}
@@ -184,6 +186,7 @@ export const EmbedCard: React.ForwardRefExoticComponent<
 						inheritDimensions={inheritDimensions}
 						isSelected={isSelected}
 						onAuthorize={handleAuthorize}
+						launchConnectAuth={launchConnectAuth}
 						onClick={handleFrameClick}
 						testId={testId}
 						url={unauthorisedViewProps.link}

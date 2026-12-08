@@ -21,41 +21,35 @@ asset as content.
 
 ## Size
 
-Tiles can be set to six different sizes using the <inlineCode>size</inlineCode> prop, from
-
-<inlineCode>xxsmall</inlineCode> (16px) to <inlineCode>xlarge</inlineCode> (48px). This defaults to
-<inlineCode>medium</inlineCode> (32px).
+Tiles can be set to six different sizes using the `size` prop, from `xxsmall` (16px) to `xlarge`
+(48px). This defaults to `medium` (32px).
 
 <Example Component={TileSizes} packageName="@atlaskit/tile" />
 
 ## Background color
 
-Tiles support a variety of background colors using the <inlineCode>backgroundColor</inlineCode>
-prop, which can be set to <a href="/components/tokens/all-tokens">design tokens</a>. This defaults
-to <inlineCode>color.background.neutral</inlineCode>.
+Tiles support a variety of background colors using the `backgroundColor` prop, which can be set to
+[design tokens](/components/tokens/all-tokens). This defaults to `color.background.neutral`.
 
 <Example Component={TileBackgroundColor} packageName="@atlaskit/tile" />
 
 ### Static colors
 
-Alternatively, static <inlineCode>white</inlineCode> or <inlineCode>black</inlineCode> background
-colors are supported. These will not change with the color mode, unlike design tokens.
+Alternatively, static `white` or `black` background colors are supported. These will not change with
+the color mode, unlike design tokens.
 
 <Example Component={TileBackgroundColorStatic} packageName="@atlaskit/tile" />
 
 ## Border
 
-Tiles can display a border around the tile with the <inlineCode>hasBorder</inlineCode> prop. This is
-disabled by default.
+Tiles can display a border around the tile with the `hasBorder` prop. This is disabled by default.
 
 <Example Component={TileBorder} packageName="@atlaskit/tile" />
 
 ## Inset
 
-Tiles can be configured with or without internal inset (padding) using
-
-<inlineCode>isInset</inlineCode>. Disabling inset can be used for supplying assets with backgrounds,
-such as third-party logos.
+Tiles can be configured with or without internal inset (padding) using `isInset`. Disabling inset
+can be used for supplying assets with backgrounds, such as third-party logos.
 
 Inset is enabled by default to provide appropriate spacing for assets.
 
@@ -63,8 +57,8 @@ Inset is enabled by default to provide appropriate spacing for assets.
 
 ## Labelling
 
-Use the <inlineCode>label</inlineCode> prop to provide accessible labelling for tiles. Use
-descriptive labels for meaningful tiles, or empty strings for decorative tiles.
+Use the `label` prop to provide accessible labelling for tiles. Use descriptive labels for
+meaningful tiles, or empty strings for decorative tiles.
 
 <Example Component={TileLabelling} packageName="@atlaskit/tile" />
 
@@ -75,20 +69,16 @@ design system.
 
 This may be useful if assets need more contrast in either light or dark mode.
 
-Alternatively, suitable SVG assets that use <inlineCode>currentColor</inlineCode> will inherit
-tile's <inlineCode>color</inlineCode>, which is already themed using the design token
-
-<inlineCode>color.text</inlineCode>.
+Alternatively, suitable SVG assets that use `currentColor` will inherit tile's `color`, which is
+already themed using the design token `color.text`.
 
 <Example Component={TileThemed} packageName="@atlaskit/tile" appearance="source-only" />
 
 ## Loading skeleton
 
-A loading skeleton is provided called <inlineCode>TileSkeleton</inlineCode>. This can be used in
-conjunction with the [Skeleton component](/components/skeleton), which
-
-<inlineCode>TileSkeleton</inlineCode> utilizes internally – with added consistent sizing for tiles
-to prevent layout shift.
+A loading skeleton is provided called `TileSkeleton`. This can be used in conjunction with the
+[Skeleton component](/components/skeleton), which `TileSkeleton` utilizes internally – with added
+consistent sizing for tiles to prevent layout shift.
 
 This is useful for when you need to display a loading state for a tile, such as when fetching data
 or waiting for an API response.

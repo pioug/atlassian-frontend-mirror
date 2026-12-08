@@ -27,7 +27,7 @@ import { WrapperTypeAhead } from '../ui/WrapperTypeAhead';
 import { closeTypeAhead } from './commands/close-type-ahead';
 import { TYPE_AHEAD_DECORATION_DATA_ATTRIBUTE, TYPE_AHEAD_DECORATION_KEY } from './constants';
 import { StatsModifier } from './stats-modifier';
-import { getTypeAheadQuery } from './utils';
+import { getTypeAheadPopupId, getTypeAheadQuery } from './utils';
 
 type FactoryProps = {
 	api: ExtractInjectionAPI<TypeAheadPlugin> | undefined;
@@ -203,6 +203,12 @@ export const factoryDecorations = ({
 
 			if (!decoElement) {
 				return;
+			}
+			if (fg('platform-dst-top-layer')) {
+				// React can leave the ordinary menu mounted after ProseMirror removes its anchor.
+				// This will likely move to a shared solution as we verify more Editor layers.
+				const popup = decoElement.ownerDocument.getElementById(getTypeAheadPopupId(decoElement));
+				popup?.hidePopover?.();
 			}
 			nodeViewPortalProviderAPI.remove(spec.key);
 		});

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/emoji",
-	"version": "73.12.1",
+	"version": "73.12.4",
 	"description": "Fabric emoji React components",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -161,13 +161,13 @@
 			"type": "boolean",
 			"referenceOnly": true
 		},
-		"nike_r19_render_unmount": {
-			"type": "boolean"
-		},
 		"migrate-remaining-emoji-provider-integrations": {
 			"type": "boolean"
 		},
 		"migrate-remaining-emoji-provider-integrations-pt-2": {
+			"type": "boolean"
+		},
+		"use-elements-emoji-path-rewrite-for-ascii": {
 			"type": "boolean"
 		}
 	},

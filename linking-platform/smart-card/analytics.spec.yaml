@@ -138,6 +138,24 @@ attributes:
       required: false
       type: string
       description: The definitionId of the Smart Link resolver invoked.
+  AuthJourneyAttributes: &AuthJourneyAttributes
+    journeyId:
+      required: false
+      type: string
+      description: Opaque UUID shared by all attempts in the authentication journey.
+    attemptId:
+      required: false
+      type: string
+      description: Opaque UUID for this authentication attempt.
+    retryOfAttemptId:
+      required: false
+      type: string
+      description:
+        The direct parent attempt UUID for a retry, or null for an instrumented first attempt.
+    fromStage:
+      required: false
+      type: string
+      description: The authentication journey stage when the user requested this attempt.
   smartLinkActionTypeAttribute: &smartLinkActionTypeAttribute
     smartLinkActionType:
       required: true
@@ -429,24 +447,7 @@ events:
       type: track
       description: user starting the Smart Link connect account process.
       attributes:
-        <<: [*PackageMetaDataContext, *CommonContext]
-        journeyId:
-          required: false
-          type: string
-          description: Opaque UUID shared by all attempts in the authentication journey.
-        attemptId:
-          required: false
-          type: string
-          description: Opaque UUID for this authentication attempt.
-        retryOfAttemptId:
-          required: false
-          type: string
-          description:
-            The direct parent attempt UUID for a retry, or null for an instrumented first attempt.
-        fromStage:
-          required: false
-          type: string
-          description: The authentication journey stage when the user requested this attempt.
+        <<: [*PackageMetaDataContext, *CommonContext, *AuthJourneyAttributes]
   - smartLinkQuickAction started:
       type: track
       description: fires event before an action invoke api call is made
@@ -493,7 +494,7 @@ events:
       description:
         fires an event that represents an account successfully being connected via a Smart Link.
       attributes:
-        <<: [*PackageMetaDataContext, *CommonContext]
+        <<: [*PackageMetaDataContext, *CommonContext, *AuthJourneyAttributes]
         definitionId:
           required: false
           type: string
@@ -502,7 +503,7 @@ events:
       type: operational
       description: fires an event that represents an account unsuccessfully being connected.
       attributes:
-        <<: [*PackageMetaDataContext, *CommonContext]
+        <<: [*PackageMetaDataContext, *CommonContext, *AuthJourneyAttributes]
         reason:
           required: false
           description: The reason why the Smart Link connect account failed.

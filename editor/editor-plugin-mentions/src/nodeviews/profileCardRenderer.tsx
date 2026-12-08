@@ -13,7 +13,6 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { findChildrenByAttr } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { navigateToTeamsApp } from '@atlaskit/teams-app-config/utils/teams-app-navigation/navigate-to-teams-app';
 import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
@@ -106,11 +105,7 @@ export const profileCardRenderer = ({
 		// Build agent mention context at click time by finding the parent block of this mention
 		// in the live document.
 		let agentMentionContext: DocNode | undefined;
-		if (
-			options?.onAgentMentionChatClick &&
-			editorView &&
-			fg('platform_editor_agent_mentions_drop_one_fixes')
-		) {
+		if (options?.onAgentMentionChatClick && editorView) {
 			const localId = clickedNode.attrs?.localId as string | undefined;
 			if (localId) {
 				const found = findChildrenByAttr(
@@ -130,7 +125,7 @@ export const profileCardRenderer = ({
 				profilecardProvider={options?.profilecardProvider}
 				dispatchAnalyticsEvent={api?.analytics?.actions.fireAnalyticsEvent}
 				onAgentMentionChatClick={
-					options?.onAgentMentionChatClick && fg('platform_editor_agent_mentions_drop_one_fixes')
+					options?.onAgentMentionChatClick
 						? (agentId: string) => {
 								options.onAgentMentionChatClick?.(agentId, agentMentionContext);
 								// The mention stays node-selected after the chat opens; collapse the

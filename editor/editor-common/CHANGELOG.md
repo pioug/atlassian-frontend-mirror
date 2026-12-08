@@ -1,5 +1,70 @@
 # @atlaskit/editor-common
 
+## 142.0.0
+
+### Major Changes
+
+- [`6fefa294340aa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6fefa294340aa) -
+  Remove the disabled Markdown source toolbar actions and their inline, block, and list format state
+  from the plugin and its editor-common type. Consumers should remove calls and subscriptions for
+  the retired toolbar. Source-editor keyboard shortcuts and view controls remain available.
+
+### Minor Changes
+
+- [`99ff49a08ce13`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/99ff49a08ce13) -
+  Add an opt-in Popup entrypoint and use it for Editor typeahead behind `platform-dst-top-layer` so
+  suggestions remain interactive inside dialogs.
+
+### Patch Changes
+
+- [`02dd0df86b715`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/02dd0df86b715) -
+  Clean up experiment `platform_editor_block_control_migration` (shipped). Block controls now always
+  render through the UI control registry surfaces; the legacy decoration-based widgets are removed.
+
+  `InitialPluginConfiguration.blockControlsPlugin.quickInsertButtonEnabled` in
+  `@atlaskit/editor-core` is deprecated; use `quickInsertPlugin.blockControlButtonEnabled` instead.
+  Behind `platform_editor_block_controls_registry_fixes`, `quickInsertButtonEnabled: false` maps to
+  `blockControlButtonEnabled: false`. The registry fixes also correct the anchor positions used by
+  the layout and remaining-height drop targets, and drop hover selectors for legacy controls that
+  are no longer rendered.
+
+  The Remix right-surface button is no longer registered in editors that turn off right-side
+  controls (for example Jira), matching the removed legacy decoration path. Malleable UI reads this
+  through the new `blockControls.actions.isRightSideControlsEnabled`.
+
+- Updated dependencies
+
+## 141.4.0
+
+### Minor Changes
+
+- [`af1da11302b42`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/af1da11302b42) -
+  Add the `allowEmbedDisplayAsBlock` card plugin option and `smartLinks.allowEmbedDisplayAsBlock`
+  renderer option. When set, a Smart Link with embed appearance displays as a block card while the
+  editor or renderer is 600px wide or narrower. It replaces the embed card part of the
+  `platform_editor_preview_panel_responsiveness` experiment, so only products that set the option
+  get this behaviour.
+
+### Patch Changes
+
+- [`0c90ff3398b3a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0c90ff3398b3a) -
+  Switch editor accessibility remediation from the a11y_remediation_pipeline_2 experiment to the
+  ai_a11y_remediation_pipeline_2 feature gate.
+- Updated dependencies
+
+## 141.3.0
+
+### Minor Changes
+
+- [`d88697a21921b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d88697a21921b) -
+  Add `sendEditorCelebration` to the native collaboration provider and expose
+  `supportsEditorCelebrations` for editors to detect support for the shared `holiday-car`
+  celebration.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 141.2.1
 
 ### Patch Changes

@@ -15,7 +15,6 @@ import { useCloseOnEscapePress } from '@atlaskit/layering/use-close-on-escape-pr
 import { useLayering } from '@atlaskit/layering/use-layering';
 import Motion from '@atlaskit/motion/entering/motion';
 import FadeIn from '@atlaskit/motion/fade-in';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import type { CURRENT_SURFACE_CSS_VAR } from '@atlaskit/tokens/constants';
 import { useDisableDraggingToCrossOriginIFrames } from '@atlaskit/top-layer/use-disable-dragging-to-cross-origin-iframes';
@@ -260,8 +259,7 @@ const ModalDialog: React.ForwardRefExoticComponent<
 								}
 								css={[
 									dialogStyles.root,
-									fg('dst_platform-global_ep_status_announcement') &&
-										formWithStatusAnnouncementStyles,
+									formWithStatusAnnouncementStyles,
 									dialogStyles.rootMotion,
 									!isFullScreen && dialogStyles.borderRadius,
 									shouldScrollInViewport ? viewportScrollStyles : bodyScrollStyles,
@@ -301,8 +299,7 @@ const ModalDialog: React.ForwardRefExoticComponent<
 									}
 									css={[
 										dialogStyles.root,
-										fg('dst_platform-global_ep_status_announcement') &&
-											formWithStatusAnnouncementStyles,
+										formWithStatusAnnouncementStyles,
 										!isFullScreen && dialogStyles.borderRadius,
 										shouldScrollInViewport ? viewportScrollStyles : bodyScrollStyles,
 									]}

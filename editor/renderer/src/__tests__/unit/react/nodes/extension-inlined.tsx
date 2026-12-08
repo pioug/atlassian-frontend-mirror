@@ -249,7 +249,7 @@ describe('Renderer - React/Nodes/Extension Inlined', () => {
 
 			const wrapper = getByTestId('extension--wrapper') as HTMLElement;
 			expect(wrapper).not.toHaveClass(RendererCssClassName.EXTENSION_AS_INLINE);
-			expect(wrapper.style.width).toBe('');
+			expect(wrapper.style.width).toBe('100%');
 			expect(wrapper.style.minHeight).toBe('200px');
 		});
 	});
@@ -281,13 +281,20 @@ describe('Renderer - React/Nodes/Extension Inlined', () => {
 
 		it('with callback returning true - applies inline class and clears styles', () => {
 			const { getByTestId } = render(
-				<BodiedExtension {...baseProps} shouldDisplayExtensionAsInline={() => true}>
+				<BodiedExtension
+					{...baseProps}
+					layout="wide"
+					rendererAppearance="full-width"
+					shouldDisplayExtensionAsInline={() => true}
+				>
 					<p>Inline extension content</p>
 				</BodiedExtension>,
 			);
 
 			const wrapper = getByTestId('extension--wrapper');
 			expect(wrapper).toHaveClass(RendererCssClassName.EXTENSION_AS_INLINE);
+			expect(wrapper).not.toHaveClass(RendererCssClassName.EXTENSION_CENTER_ALIGN);
+			expect(wrapper.parentElement).not.toHaveClass(RendererCssClassName.FLEX_CENTER_WRAPPER);
 			expect(wrapper.style.width).toBe('');
 			expect(wrapper.style.minHeight).toBe('');
 		});
@@ -301,7 +308,7 @@ describe('Renderer - React/Nodes/Extension Inlined', () => {
 
 			const wrapper = getByTestId('extension--wrapper') as HTMLElement;
 			expect(wrapper).not.toHaveClass(RendererCssClassName.EXTENSION_AS_INLINE);
-			expect(wrapper.style.width).toBe('');
+			expect(wrapper.style.width).toBe('100%');
 			expect(wrapper.style.minHeight).toBe('112px');
 		});
 	});

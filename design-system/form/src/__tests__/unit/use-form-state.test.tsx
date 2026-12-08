@@ -11,11 +11,14 @@ import { useFormState } from '../../use-form-state';
 
 const getCurrentValue = jest.fn(() => undefined);
 const registerField = jest.fn(() => __noop);
+const registerFieldValidator = jest.fn(() => __noop);
 const unsubscribe = jest.fn(__noop);
 const subscribe = jest.fn(() => unsubscribe);
 
 const ContextWrapper = ({ children }: { children: ReactNode } & any) => (
-	<FormContext.Provider value={{ registerField, getCurrentValue, subscribe }}>
+	<FormContext.Provider
+		value={{ registerField, registerFieldValidator, getCurrentValue, subscribe }}
+	>
 		{children}
 	</FormContext.Provider>
 );

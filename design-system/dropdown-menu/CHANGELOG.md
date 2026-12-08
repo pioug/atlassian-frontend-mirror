@@ -1,5 +1,13 @@
 # @atlaskit/dropdown-menu
 
+## 22.2.12
+
+### Patch Changes
+
+- [`78e1818ddf985`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/78e1818ddf985) -
+  Prevent global style overrides interfering with new dropdown item color and text decoration. These
+  changes only take effect when `platform-dst-new-menu` is enabled.
+
 ## 22.2.11
 
 ### Patch Changes

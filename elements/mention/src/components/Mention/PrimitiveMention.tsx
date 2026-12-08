@@ -20,6 +20,8 @@ import { MentionType } from '../../types';
 import { mentionStyle } from './mention-style';
 export interface PrimitiveMentionProps extends HTMLAttributes<HTMLSpanElement> {
 	isAvatarVisible?: boolean;
+	/** Whether the pill uses pointer, hover and pressed feedback. Defaults to true. */
+	isInteractive?: boolean;
 	isRovoChat?: boolean;
 	mentionType: MentionType;
 }
@@ -54,7 +56,10 @@ const getStyle = (
 const PrimitiveMention: ForwardRefExoticComponent<
 	PrimitiveMentionProps & RefAttributes<HTMLSpanElement>
 > = forwardRef<HTMLSpanElement, PrimitiveMentionProps>(
-	({ isAvatarVisible = false, isRovoChat = false, mentionType, ...other }, ref) => {
+	(
+		{ isAvatarVisible = false, isInteractive = true, isRovoChat = false, mentionType, ...other },
+		ref,
+	) => {
 		return (
 			<span
 				ref={ref}
@@ -66,7 +71,7 @@ const PrimitiveMention: ForwardRefExoticComponent<
 					background: ${getStyle({ mentionType, isRovoChat }, 'background')};
 					color: ${getStyle({ mentionType, isRovoChat }, 'text')};
 					border-radius: 20px;
-					cursor: pointer;
+					cursor: ${isInteractive ? 'pointer' : 'text'};
 					padding: 0 0.3em 2px 0.23em;
 					line-height: 1.714;
 					font-size: 1em;
@@ -76,11 +81,17 @@ const PrimitiveMention: ForwardRefExoticComponent<
 						padding: 1px 0.3em 1px 0.23em;
 					}
 					&:hover {
-						background: ${getStyle({ mentionType, isRovoChat }, 'hoveredBackground')};
+						background: ${getStyle(
+							{ mentionType, isRovoChat },
+							isInteractive ? 'hoveredBackground' : 'background',
+						)};
 						color: ${getStyle({ mentionType, isRovoChat }, 'text')};
 					}
 					&:active {
-						background: ${getStyle({ mentionType, isRovoChat }, 'pressedBackground')};
+						background: ${getStyle(
+							{ mentionType, isRovoChat },
+							isInteractive ? 'pressedBackground' : 'background',
+						)};
 						color: ${getStyle({ mentionType, isRovoChat }, 'text')};
 					}
 				`}

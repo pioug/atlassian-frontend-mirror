@@ -9,17 +9,21 @@ import type { z } from 'zod';
 
 import type {
 	BarChartSchema,
+	ChoiceListSchema,
+	ConfirmationPanelSchema,
+	DonutChartSchema,
 	LineChartSchema,
-	MultipleChoiceSchema,
-	PieChartSchema,
-	ResultPanelSchema,
+	OutcomeCardSchema,
+	StackBarChartSchema,
 } from './schemas';
 
 export type AgenticForgeV09BarChartProps = z.infer<typeof BarChartSchema>;
+export type AgenticForgeV09ChoiceListProps = z.infer<typeof ChoiceListSchema>;
+export type AgenticForgeV09ConfirmationPanelProps = z.infer<typeof ConfirmationPanelSchema>;
+export type AgenticForgeV09DonutChartProps = z.infer<typeof DonutChartSchema>;
 export type AgenticForgeV09LineChartProps = z.infer<typeof LineChartSchema>;
-export type AgenticForgeV09MultipleChoiceProps = z.infer<typeof MultipleChoiceSchema>;
-export type AgenticForgeV09PieChartProps = z.infer<typeof PieChartSchema>;
-export type AgenticForgeV09ResultPanelProps = z.infer<typeof ResultPanelSchema>;
+export type AgenticForgeV09OutcomeCardProps = z.infer<typeof OutcomeCardSchema>;
+export type AgenticForgeV09StackBarChartProps = z.infer<typeof StackBarChartSchema>;
 
 /**
  * One flat `updateComponents` entry for this catalog, the shape
@@ -32,31 +36,38 @@ export type AgenticForgeV09ComponentInstance =
 			id: string;
 	  } & AgenticForgeV09BarChartProps)
 	| ({
+			component: 'DonutChart';
+			id: string;
+	  } & AgenticForgeV09DonutChartProps)
+	| ({
 			component: 'LineChart';
 			id: string;
 	  } & AgenticForgeV09LineChartProps)
 	| ({
-			component: 'MultipleChoice';
+			component: 'ChoiceList';
 			id: string;
-	  } & AgenticForgeV09MultipleChoiceProps)
+	  } & AgenticForgeV09ChoiceListProps)
 	| ({
-			component: 'PieChart';
+			component: 'ConfirmationPanel';
 			id: string;
-	  } & AgenticForgeV09PieChartProps)
-	| {
-			component: 'ResultPanel';
+	  } & AgenticForgeV09ConfirmationPanelProps)
+	| ({
+			component: 'OutcomeCard';
 			id: string;
-			accessibility?: AgenticForgeV09ResultPanelProps['accessibility'];
-			summary: AgenticForgeV09ResultPanelProps['summary'];
-			title: AgenticForgeV09ResultPanelProps['title'];
-	  };
+	  } & AgenticForgeV09OutcomeCardProps)
+	| ({
+			component: 'StackBarChart';
+			id: string;
+	  } & AgenticForgeV09StackBarChartProps);
 
 /**
  * Component names registered by this catalog.
  */
 export type AgenticForgeV09ComponentName =
 	| 'BarChart'
+	| 'DonutChart'
 	| 'LineChart'
-	| 'MultipleChoice'
-	| 'PieChart'
-	| 'ResultPanel';
+	| 'ChoiceList'
+	| 'ConfirmationPanel'
+	| 'OutcomeCard'
+	| 'StackBarChart';

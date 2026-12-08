@@ -107,13 +107,51 @@ const MultiBodiedExtensionWrapperNext = ({
 	rendererAppearance?: RendererAppearance;
 }>) => {
 	const isTopLevel = path.length < 1;
-	// we should only use custom layout for full-page appearance
-	const canUseCustomLayout = isExperimentEnabled('platform_editor_remove_important_in_render_ext')
-		? rendererAppearance === 'full-page'
-		: true;
-	const isCustomLayout =
-		!isBreakoutWidth && isTopLevel && ['wide', 'full-width'].includes(layout) && canUseCustomLayout;
-	const centerAlignClass = isCustomLayout ? RendererCssClassName.EXTENSION_CENTER_ALIGN : '';
+	let shouldCenter: boolean;
+	let width: string | undefined;
+	if (fg('platform_editor_extension_container_width_fix')) {
+		const isCustomLayout =
+			!isBreakoutWidth && isTopLevel && ['wide', 'full-width'].includes(layout);
+		// Center custom layouts in every appearance.
+		shouldCenter = isCustomLayout;
+
+		// Full-page needs calculated widths to escape its narrow document column.
+		// Full-width/max already have wide containers; breakout calculations could shrink extensions.
+		const shouldCalculateBreakoutWidth = isExperimentEnabled(
+			'platform_editor_remove_important_in_render_ext',
+		)
+			? isCustomLayout && rendererAppearance === 'full-page'
+			: isTopLevel;
+
+		width = isBreakoutWidth
+			? '100%'
+			: shouldCalculateBreakoutWidth
+				? calcBreakoutWidthCss(layout)
+				: // Explicitly fill the container when host centering styles prevent automatic sizing.
+					'100%';
+	} else {
+		const canUseCustomLayout = isExperimentEnabled('platform_editor_remove_important_in_render_ext')
+			? rendererAppearance === 'full-page'
+			: true;
+		const isCustomLayout =
+			!isBreakoutWidth &&
+			isTopLevel &&
+			['wide', 'full-width'].includes(layout) &&
+			canUseCustomLayout;
+		shouldCenter = isCustomLayout;
+		width = isBreakoutWidth
+			? '100%'
+			: (
+						isExperimentEnabled('platform_editor_remove_important_in_render_ext')
+							? isCustomLayout
+							: isTopLevel
+				  )
+				? calcBreakoutWidthCss(layout)
+				: isExperimentEnabled('platform_editor_remove_important_in_render_ext')
+					? undefined
+					: '100%';
+	}
+	const centerAlignClass = shouldCenter ? RendererCssClassName.EXTENSION_CENTER_ALIGN : '';
 
 	// This hierarchy is copied from regular extension (see extension.tsx)
 	return (
@@ -121,18 +159,7 @@ const MultiBodiedExtensionWrapperNext = ({
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 			className={`${RendererCssClassName.EXTENSION} ${centerAlignClass}`}
 			style={{
-				width: isBreakoutWidth
-					? '100%'
-					: (
-								isExperimentEnabled('platform_editor_remove_important_in_render_ext')
-									? isCustomLayout
-									: isTopLevel
-						  )
-						? // eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
-							calcBreakoutWidthCss(layout)
-						: isExperimentEnabled('platform_editor_remove_important_in_render_ext')
-							? undefined
-							: '100%',
+				width,
 			}}
 			data-layout={layout}
 			data-testid="multiBodiedExtension--wrapper-renderer"

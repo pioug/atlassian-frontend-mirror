@@ -45,6 +45,26 @@ const documentation: StructuredContentSource = {
 			],
 		},
 		{
+			name: 'PrimitiveMention',
+			description:
+				'An inline mention pill for custom content whose data and interaction are managed by the host.',
+			status: 'general-availability',
+			import: {
+				name: 'PrimitiveMention',
+				package: '@atlaskit/mention/primitive-mention',
+				type: 'default',
+				packagePath,
+				packageJson,
+			},
+			usageGuidelines: [
+				'Prefer `Mention` for resolved user or team references. Use `PrimitiveMention` when composing custom inline content, such as an editor mention query, whose behavior belongs to the host.',
+			],
+			keywords: ['mention', 'pill', 'typeahead'],
+			categories: ['elements'],
+			// TODO(Search Platform): Provide a standalone example of custom editor mention content.
+			examples: [],
+		},
+		{
 			name: 'MentionPicker',
 			description: 'A component that provides a searchable picker for mentions.',
 			status: 'general-availability',

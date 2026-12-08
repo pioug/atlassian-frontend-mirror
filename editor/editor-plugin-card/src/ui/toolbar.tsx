@@ -57,7 +57,6 @@ import LinkExternalIcon from '@atlaskit/icon/core/link-external';
 import CogIcon from '@atlaskit/icon/core/settings';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import type { CardAppearance } from '@atlaskit/smart-card/card/types';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { cardPlugin } from '../index';
 import { changeSelectedCardToText } from '../pm-plugins/doc';
@@ -277,14 +276,8 @@ export const floatingToolbar = (
 					// Ignored via go/ees005
 					// eslint-disable-next-line @atlaskit/editor/no-as-casting
 					const richMediaElement = element.querySelector(`.${richMediaClassName}`) as HTMLElement;
-					if (
-						!editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-							exposure: true,
-						})
-					) {
-						return richMediaElement;
-					}
-					if (richMediaElement) {
+					// An embed displayed as a block card has no rich media element.
+					if (!cardOptions.allowEmbedDisplayAsBlock || richMediaElement) {
 						return richMediaElement;
 					}
 				}
@@ -677,6 +670,7 @@ const generateToolbarItems =
 						editorState: state,
 						allowEmbeds,
 						allowBlockCards: allowBlockCards,
+						allowEmbedDisplayAsBlock: cardOptions.allowEmbedDisplayAsBlock,
 						editorAnalyticsApi,
 						allowDatasource: cardOptions.allowDatasource,
 						showUpgradeDiscoverability: showUpgradeDiscoverability,
@@ -812,6 +806,7 @@ const getDatasourceButtonGroup = (
 				editorState: state,
 				allowEmbeds,
 				allowBlockCards: allowBlockCards,
+				allowEmbedDisplayAsBlock: cardOptions.allowEmbedDisplayAsBlock,
 				editorAnalyticsApi,
 				allowDatasource: cardOptions.allowDatasource,
 				showUpgradeDiscoverability: showUpgradeDiscoverability,

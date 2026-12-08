@@ -11,7 +11,7 @@
  * 2. If this action doesn't fit user interactions, create a new group file instead
  *    (see other files in this directory for the template)
  */
-import type { BaseAgentAnalyticsAttributes } from '../../common/types';
+import type { BaseAgentAnalyticsAttributes, MutationTraceAttributes } from '../../common/types';
 
 /**
  * Discriminated union payload type for agent interaction events.
@@ -26,5 +26,5 @@ export type SubagentInteractionsEventPayload =
 	| {
 			actionSubject: 'rovoAgent';
 			action: 'subagentDelete';
-			attributes: BaseAgentAnalyticsAttributes;
+			attributes: BaseAgentAnalyticsAttributes & MutationTraceAttributes;
 	  };

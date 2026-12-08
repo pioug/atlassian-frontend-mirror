@@ -19,6 +19,8 @@ import {
 	TYPE_AHEAD_POPUP_CONTENT_CLASS,
 } from '../pm-plugins/constants';
 import { getPluginState } from '../pm-plugins/utils';
+import { MentionQuery } from './MentionQuery';
+import type { MentionQueryOptions } from './MentionQuery';
 import { QuerySpanWrapper } from './styled/QuerySpanWrapper';
 
 const isNavigationKey = (event: KeyboardEvent): boolean => {
@@ -108,6 +110,7 @@ type InputQueryProps = {
 	 */
 	items?: TypeAheadItem[];
 	listId?: string;
+	mentionQuery?: MentionQueryOptions;
 	menuInteraction?: RegisteredMenuInteraction;
 	onItemSelect: (mode: SelectItemMode) => void;
 	onQueryChange: (query: string) => void;
@@ -138,6 +141,7 @@ export const InputQuery: React.MemoExoticComponent<
 		items,
 		inputLabel,
 		menuInteraction,
+		mentionQuery,
 		listId,
 		optionCount,
 		shouldKeepOpenOnRegisteredMenu,
@@ -159,6 +163,7 @@ export const InputQuery: React.MemoExoticComponent<
 		items,
 		inputLabel,
 		menuInteraction,
+		mentionQuery,
 		listId,
 		optionCount,
 		shouldKeepOpenOnRegisteredMenu,
@@ -171,18 +176,27 @@ export const InputQuery: React.MemoExoticComponent<
 		const ref = useRef<HTMLSpanElement>(document.createElement('span'));
 		const inputRef = useRef<HTMLInputElement | null>(null);
 		const [query, setQuery] = useState<string | null>(null);
+		const [hasQuery, setHasQuery] = useState(false);
+		const isComposingRef = useRef(false);
 		const cleanedInputContent = useCallback(() => {
 			const raw = ref.current?.textContent || '';
 			return raw;
 		}, []);
+
+		const updateQueryPresence = useCallback(() => {
+			setHasQuery(isComposingRef.current || cleanedInputContent().length > 0);
+		}, [cleanedInputContent]);
 
 		const onKeyUp = useCallback(
 			(_event: React.KeyboardEvent<HTMLSpanElement>) => {
 				const text = cleanedInputContent();
 
 				onQueryChange(text);
+				if (mentionQuery) {
+					updateQueryPresence();
+				}
 			},
-			[onQueryChange, cleanedInputContent],
+			[onQueryChange, cleanedInputContent, mentionQuery, updateQueryPresence],
 		);
 
 		const [isInFocus, setInFocus] = useState(false);
@@ -547,6 +561,7 @@ export const InputQuery: React.MemoExoticComponent<
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				setQuery(hasReopenQuery ? reopenQuery! : null);
+				setHasQuery(hasReopenQuery);
 
 				const focusQuery = () => {
 					if (!ref?.current) {
@@ -574,41 +589,86 @@ export const InputQuery: React.MemoExoticComponent<
 		const assistiveHintID = TYPE_AHEAD_DECORATION_ELEMENT_ID + '__assistiveHint';
 		const intl = useIntl();
 
+		const queryElement = (
+			<QuerySpanWrapper
+				contentEditable={true}
+				ref={ref}
+				onKeyUp={onKeyUp}
+				onInput={
+					mentionQuery
+						? () => {
+								updateQueryPresence();
+								onQueryChange(cleanedInputContent());
+							}
+						: undefined
+				}
+				onPaste={
+					mentionQuery
+						? () =>
+								queueMicrotask(() => {
+									updateQueryPresence();
+									onQueryChange(cleanedInputContent());
+								})
+						: undefined
+				}
+				onCompositionStart={
+					mentionQuery
+						? () => {
+								isComposingRef.current = true;
+								setHasQuery(true);
+							}
+						: undefined
+				}
+				onCompositionEnd={
+					mentionQuery
+						? () => {
+								isComposingRef.current = false;
+								updateQueryPresence();
+							}
+						: undefined
+				}
+				role="combobox"
+				aria-activedescendant={resolvedActiveDescendantId}
+				aria-controls={resolvedListId}
+				aria-autocomplete="list"
+				aria-expanded={menuInteraction?.expanded ?? resolvedOptionCount !== 0}
+				aria-haspopup={menuInteraction ? 'listbox' : undefined}
+				aria-label={menuInteraction?.label}
+				aria-labelledby={menuInteraction ? undefined : assistiveHintID}
+				suppressContentEditableWarning
+				data-query-prefix={triggerQueryPrefix}
+				data-place-holder={intl.formatMessage(
+					typeAheadListMessages.quickInsertInputPlaceholderLabel,
+				)}
+			>
+				{query === null ? (
+					<input
+						ref={inputRef}
+						type="text"
+						aria-label={
+							menuInteraction?.label ??
+							inputLabel ??
+							intl.formatMessage(getAriaLabel(triggerQueryPrefix, intl))
+						}
+					/>
+				) : (
+					query
+				)}
+			</QuerySpanWrapper>
+		);
+
 		return (
 			<Fragment>
-				{triggerQueryPrefix}
-				<QuerySpanWrapper
-					contentEditable={true}
-					ref={ref}
-					onKeyUp={onKeyUp}
-					role="combobox"
-					aria-activedescendant={resolvedActiveDescendantId}
-					aria-controls={resolvedListId}
-					aria-autocomplete="list"
-					aria-expanded={menuInteraction?.expanded ?? resolvedOptionCount !== 0}
-					aria-haspopup={menuInteraction ? 'listbox' : undefined}
-					aria-label={menuInteraction?.label}
-					aria-labelledby={menuInteraction ? undefined : assistiveHintID}
-					suppressContentEditableWarning
-					data-query-prefix={triggerQueryPrefix}
-					data-place-holder={intl.formatMessage(
-						typeAheadListMessages.quickInsertInputPlaceholderLabel,
-					)}
-				>
-					{query === null ? (
-						<input
-							ref={inputRef}
-							type="text"
-							aria-label={
-								menuInteraction?.label ??
-								inputLabel ??
-								intl.formatMessage(getAriaLabel(triggerQueryPrefix, intl))
-							}
-						/>
-					) : (
-						query
-					)}
-				</QuerySpanWrapper>
+				{mentionQuery ? (
+					<MentionQuery api={mentionQuery.api} isEmpty={!hasQuery} prefix={triggerQueryPrefix}>
+						{queryElement}
+					</MentionQuery>
+				) : (
+					<Fragment>
+						{triggerQueryPrefix}
+						{queryElement}
+					</Fragment>
+				)}
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
 				<span id={assistiveHintID} style={{ display: 'none' }}>
 					{intl.formatMessage(typeAheadListMessages.inputQueryAssistiveLabel)}

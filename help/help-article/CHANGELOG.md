@@ -1,5 +1,21 @@
 # @atlaskit/help-article
 
+## 7.3.9
+
+### Patch Changes
+
+- Updated dependencies
+
+## 7.3.8
+
+### Patch Changes
+
+- [`604b08a1469f6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/604b08a1469f6) -
+  Cleanup `feature_gate` `nike_r19_render_unmount_help_article`. Help article iframe content is now
+  always mounted with the React 18/19 `createRoot` API; the legacy `ReactDOM.render` fallback is
+  removed.
+- Updated dependencies
+
 ## 7.3.7
 
 ### Patch Changes

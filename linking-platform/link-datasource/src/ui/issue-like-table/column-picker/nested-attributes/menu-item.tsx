@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { type MouseEvent, useEffect, useRef } from 'react';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
 
 import { css, cssMap as compiledCssMap, jsx } from '@compiled/react';
 import { useIntl } from 'react-intl';
@@ -15,6 +15,9 @@ import { CheckboxOption } from '@atlaskit/select/checkbox-option';
 import type { OptionProps } from '@atlaskit/select/types';
 import { token } from '@atlaskit/tokens';
 
+import { AttributeTooltip } from '../../../assets-modal/attribute-tooltip';
+import { messages } from '../../../assets-modal/attribute-tooltip/messages';
+import { PickerDetails } from '../../../assets-modal/attribute-tooltip/picker-details';
 import { columnPickerMessages } from '../messages';
 import type { ColumnPickerOption } from '../types';
 
@@ -34,9 +37,14 @@ const optionContentStyles = css({
 });
 
 const optionWrapperPositionStyles = css({ position: 'relative' });
+const infoStyles = css({ opacity: 0, '@media (hover: none)': { opacity: 1 } });
+const infoVisibleStyles = css({ opacity: 1 });
+const optionPaddingStyles = css({ paddingInlineEnd: token('space.400') });
+const expandablePaddingStyles = css({ paddingInlineEnd: token('space.800') });
 
 const optionLabelStyles = css({ flex: '1 1 auto', minWidth: 0 });
 
+const tooltipActionsStyles = css({ display: 'flex', alignItems: 'center' });
 const referenceExpanderStyles = css({
 	insetInlineEnd: token('space.050'),
 	position: 'absolute',
@@ -51,8 +59,10 @@ export const MenuItem = ({
 	withDragHandle = false,
 	...props
 }: OptionProps<ColumnPickerOption, true> & { withDragHandle?: boolean }): JSX.Element => {
-	const { formatMessage } = useIntl();
-	const { column, isExpanded, isNested, onExpansionToggle } = props.data;
+	const intl = useIntl();
+	const { formatMessage } = intl;
+	const [hovered, setHovered] = useState(false);
+	const { attributeDetails: details, column, isExpanded, isNested, onExpansionToggle } = props.data;
 	const isExpandable = Boolean(column.nestedPropertiesAvailable && onExpansionToggle);
 	const isReferenceAttributePickerOption = Boolean(isNested || onExpansionToggle);
 
@@ -62,6 +72,7 @@ export const MenuItem = ({
 				{ field: column.title },
 			)
 		: undefined;
+	const detailsDescription = details && formatMessage(messages.pickerDescription, details);
 	const wrapperRef = useRef<HTMLDivElement>(null);
 	const { isFocused } = props;
 
@@ -110,24 +121,41 @@ export const MenuItem = ({
 	return (
 		<div
 			ref={wrapperRef}
+			onMouseEnter={details ? () => setHovered(true) : undefined}
+			onMouseLeave={details ? () => setHovered(false) : undefined}
+			onFocus={details ? () => setHovered(true) : undefined}
+			onBlur={details ? () => setHovered(false) : undefined}
 			css={[
 				optionWrapperPositionStyles,
-				props.isSelected && optionVisualStyles.selected,
+				(props.isSelected || withDragHandle) && optionVisualStyles.selected,
 				isNested && optionVisualStyles.nested,
 			]}
 		>
 			<CheckboxOption
-				css={[withDragHandle && props.isSelected && listItemWithDragHandleStyles]}
+				css={[
+					Boolean(details) && isExpandable && expandablePaddingStyles,
+					Boolean(details) && !isExpandable && optionPaddingStyles,
+					withDragHandle && listItemWithDragHandleStyles,
+				]}
 				{...props}
-				innerProps={
-					isExpandable
-						? {
-								...props.innerProps,
-								'aria-keyshortcuts': isExpanded ? 'ArrowLeft' : 'ArrowRight',
-								'aria-description': expansionLabel,
-							}
-						: props.innerProps
-				}
+				innerProps={{
+					...props.innerProps,
+					...(isExpandable && {
+						'aria-description': expansionLabel,
+						'aria-keyshortcuts': isExpanded ? 'ArrowLeft' : 'ArrowRight',
+					}),
+					...(details && {
+						'aria-keyshortcuts': isExpandable
+							? `F2 ${isExpanded ? 'ArrowLeft' : 'ArrowRight'}`
+							: 'F2',
+						'aria-description': expansionLabel
+							? formatMessage(messages.expandablePickerDescription, {
+									expansion: expansionLabel,
+									details: detailsDescription,
+								})
+							: detailsDescription,
+					}),
+				}}
 			>
 				{isReferenceAttributePickerOption ? (
 					<div css={optionContentStyles}>
@@ -137,19 +165,30 @@ export const MenuItem = ({
 					children
 				)}
 			</CheckboxOption>
-			{isExpandable ? (
-				<span aria-hidden="true" css={referenceExpanderStyles}>
-					<IconButton
-						appearance="subtle"
-						icon={isExpanded ? ChevronDownIcon : ChevronRightIcon}
-						label={expansionLabel ?? ''}
-						onClick={handleExpansionToggle}
-						spacing="compact"
-						tabIndex={-1}
-						testId={`reference-expander-${column.key}`}
-					/>
+			{(details || isExpandable) && (
+				<span css={[referenceExpanderStyles, Boolean(details) && tooltipActionsStyles]}>
+					{details && (
+						<span css={[infoStyles, (isFocused || hovered) && infoVisibleStyles]}>
+							<AttributeTooltip attribute={details.attribute} inPicker isOptionFocused={isFocused}>
+								<PickerDetails details={details} intl={intl} />
+							</AttributeTooltip>
+						</span>
+					)}
+					{isExpandable ? (
+						<span aria-hidden="true">
+							<IconButton
+								appearance="subtle"
+								icon={isExpanded ? ChevronDownIcon : ChevronRightIcon}
+								label={expansionLabel ?? ''}
+								onClick={handleExpansionToggle}
+								spacing="compact"
+								tabIndex={-1}
+								testId={`reference-expander-${column.key}`}
+							/>
+						</span>
+					) : null}
 				</span>
-			) : null}
+			)}
 		</div>
 	);
 };

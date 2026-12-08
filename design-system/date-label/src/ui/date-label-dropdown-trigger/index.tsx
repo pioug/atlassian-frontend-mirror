@@ -101,33 +101,6 @@ const textStyles = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors */
-const iconStyles = cssMapUnbound({
-	base: {
-		display: 'flex',
-		flexShrink: 0,
-		'[data-appearance="neutral"] &': { color: token('color.icon.subtlest') },
-		'[data-appearance="neutral"]:hover &': { color: token('color.text.subtle') },
-		'[data-appearance="neutral"]:active &, [data-appearance="neutral"][data-selected] &': {
-			color: token('color.text.subtle'),
-		},
-		'[data-appearance="warning"] &': { color: token('color.icon.warning') },
-		'[data-appearance="warning"]:hover &': { color: token('color.text.warning') },
-		'[data-appearance="warning"]:active &, [data-appearance="warning"][data-selected] &': {
-			color: token('color.text.warning'),
-		},
-		'[data-appearance="danger"] &': { color: token('color.icon.danger') },
-		'[data-appearance="danger"]:hover &': { color: token('color.text.danger') },
-		'[data-appearance="danger"]:active &, [data-appearance="danger"][data-selected] &': {
-			color: token('color.text.danger'),
-		},
-	},
-	isNeutralSpacious: {
-		'[data-appearance="neutral"] &': { color: token('color.text.subtle') },
-	},
-});
-/* eslint-enable @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors */
-
 // The icon and label have different colors, including warning's pressed state.
 // A parent-owned custom property carries hover/pressed color to the icon only.
 const atomicIconColors = cssMapUnbound({
@@ -269,9 +242,8 @@ export default function DateLabelDropdownTrigger({
 				isSelected ? containerStyles.selected : containerStyles.hoveredAndPressed,
 				isSelected && appearance === 'warning' && containerStyles.selectedWarning,
 				isMotionEnabled && containerStyles.motion,
-				fg('platform-date-label-atomic-styles') && atomicIconColors[appearance],
-				fg('platform-date-label-atomic-styles') &&
-					(isSelected || (isSpacious && appearance === 'neutral')) &&
+				atomicIconColors[appearance],
+				(isSelected || (isSpacious && appearance === 'neutral')) &&
 					atomicIconColorOverrides[appearance],
 			]}
 			type="button"
@@ -282,8 +254,6 @@ export default function DateLabelDropdownTrigger({
 			aria-haspopup={ariaHaspopup}
 			aria-label={ariaLabel}
 			data-testid={testId}
-			data-appearance={fg('platform-date-label-atomic-styles') ? undefined : appearance}
-			data-selected={fg('platform-date-label-atomic-styles') ? undefined : isSelected || undefined}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			style={{ maxWidth: maxWidthValue, cursor: isLoading ? 'progress' : undefined }}
 		>
@@ -297,14 +267,7 @@ export default function DateLabelDropdownTrigger({
 				]}
 			>
 				{hasIconBefore && (
-					<span
-						css={[
-							fg('platform-date-label-atomic-styles') ? atomicIconStyles.base : iconStyles.base,
-							!fg('platform-date-label-atomic-styles') &&
-								isSpacious &&
-								iconStyles.isNeutralSpacious,
-						]}
-					>
+					<span css={atomicIconStyles.base}>
 						{appearance === 'neutral' && (
 							<CalendarIcon label={resolvedIconLabel} size={iconSize} color="currentColor" />
 						)}

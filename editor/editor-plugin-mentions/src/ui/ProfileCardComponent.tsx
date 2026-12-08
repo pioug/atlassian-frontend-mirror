@@ -15,7 +15,6 @@ import { ACTION_SUBJECT } from '@atlaskit/editor-common/analytics/types/enums';
 import { ErrorBoundary } from '@atlaskit/editor-common/error-boundary';
 import type { ProfilecardProvider } from '@atlaskit/editor-common/provider-factory/profile-card-provider';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import type { Placement } from '@atlaskit/popper/main';
 import type { AgentProfileCardResourcedProps } from '@atlaskit/profilecard/agent-profile-card-resourced';
 import { ProfileCardLazy } from '@atlaskit/profilecard/lazy-profile-card';
@@ -212,7 +211,7 @@ export function ProfileCardComponent({
 					hideActions={hideActions}
 					text={text}
 					onChatClick={
-						onAgentMentionChatClick && fg('platform_editor_agent_mentions_drop_one_fixes')
+						onAgentMentionChatClick
 							? (event: React.MouseEvent, agentStudioId?: string) => {
 									// agentMentionContext is already captured in the onAgentMentionChatClick
 									// closure built by profileCardRenderer at chip-click time via doc.descendants()

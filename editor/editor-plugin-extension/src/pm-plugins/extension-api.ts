@@ -29,7 +29,6 @@ import { NodeSelection, Selection, TextSelection } from '@atlaskit/editor-prosem
 import type { NodeWithPos } from '@atlaskit/editor-prosemirror/utils';
 import { setTextSelection } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { setEditingContextToContextPanel } from '../editor-commands/commands';
 import type { CreateExtensionAPI } from '../extensionPluginType';
@@ -261,10 +260,7 @@ export const createExtensionAPI: CreateExtensionAPI = (options: CreateExtensionA
 			tr = setTextSelection(nodePos.pos)(tr);
 			let useScrollIntoView = true;
 
-			if (
-				nodePos.node.type.name === 'table' &&
-				isExperimentEnabled('platform_editor_block_control_migration')
-			) {
+			if (nodePos.node.type.name === 'table') {
 				const tableDOM = options.editorView.nodeDOM(nodePos.pos);
 				if (tableDOM instanceof HTMLElement) {
 					tableDOM.scrollIntoView({ block: 'start', behavior: 'smooth' });

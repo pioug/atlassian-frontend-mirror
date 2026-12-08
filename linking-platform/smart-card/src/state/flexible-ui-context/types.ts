@@ -281,6 +281,7 @@ export type FlexibleUiDataContext = {
 };
 
 export type LinkTitle = {
+	assetsName?: string;
 	/** Optional middle-click handler. */
 	onAuxClick?: React.EventHandler<React.MouseEvent>;
 	onClick?: React.EventHandler<React.MouseEvent | React.KeyboardEvent>;

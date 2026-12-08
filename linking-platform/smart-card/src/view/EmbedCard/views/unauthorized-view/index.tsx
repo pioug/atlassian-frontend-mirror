@@ -1,11 +1,11 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
 import Button from '@atlaskit/button/default/button';
 
-import { useAnalyticsEvents } from '../../../../common/analytics/generated/use-analytics-events';
 import { messages } from '../../../../messages';
+import { useConnectHandler } from '../../../../state/actions/use-connect-handler';
 import UnauthorisedViewContent from '../../../common/UnauthorisedViewContent';
 import UnresolvedView from '../unresolved-view';
 import { type UnauthorizedViewProps } from './types';
@@ -16,17 +16,11 @@ const UnauthorizedView = ({
 	extensionKey,
 	isProductIntegrationSupported,
 	onAuthorize,
+	launchConnectAuth,
 	testId = 'embed-card-unauthorized-view',
 	...unresolvedViewProps
 }: UnauthorizedViewProps): React.JSX.Element => {
-	const { fireEvent } = useAnalyticsEvents();
-
-	const handleOnAuthorizeClick = useCallback(() => {
-		if (onAuthorize) {
-			fireEvent('track.applicationAccount.authStarted', {});
-			onAuthorize();
-		}
-	}, [onAuthorize, fireEvent]);
+	const handleOnAuthorizeClick = useConnectHandler(onAuthorize, launchConnectAuth);
 
 	const content = useMemo(() => {
 		if (onAuthorize) {

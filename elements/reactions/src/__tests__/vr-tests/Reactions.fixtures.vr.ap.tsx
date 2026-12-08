@@ -314,3 +314,25 @@ export const QuickReactions = (): React.JSX.Element => {
 		</IntlProvider>
 	);
 };
+
+export const ReactionsWithExistingAndQuickEmojis = (): React.JSX.Element => {
+	const emojiProvider = useEmojiProvider();
+
+	return (
+		<IntlProvider locale="en">
+			<Reactions
+				emojiProvider={emojiProvider}
+				reactions={loadedReactions.slice(0, 1)}
+				status={ReactionStatus.ready}
+				loadReaction={loadReaction}
+				onSelection={onSelection}
+				onReactionClick={onReactionClick}
+				quickReactionEmojis={{
+					ari,
+					containerAri,
+					emojiIds: ['1f600', 'atlassian-blue_star'],
+				}}
+			/>
+		</IntlProvider>
+	);
+};

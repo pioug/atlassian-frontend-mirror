@@ -24,6 +24,10 @@ const insetViewerCurrentTimeStyles = css({
 	color: token('color.text'),
 });
 
+const insetLayoutCurrentTimeStyles = css({
+	font: token('font.body'),
+});
+
 export const CurrentTime = ({
 	children,
 	...props
@@ -33,7 +37,14 @@ export const CurrentTime = ({
 	// The inset fullscreen footer is always dark, so only the viewer's own footer follows the theme.
 	const followsTheme = isInsetViewer && !isInsetFullscreen;
 	return (
-		<div css={[currentTimeStyles, followsTheme && insetViewerCurrentTimeStyles]} {...props}>
+		<div
+			css={[
+				currentTimeStyles,
+				(isInsetViewer || isInsetFullscreen) && insetLayoutCurrentTimeStyles,
+				followsTheme && insetViewerCurrentTimeStyles,
+			]}
+			{...props}
+		>
 			{children}
 		</div>
 	);

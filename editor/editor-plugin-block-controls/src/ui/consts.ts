@@ -1,14 +1,8 @@
 import { DRAG_HANDLE_WIDTH } from '@atlaskit/editor-common/styles/drag-handle';
 import { breakoutResizableNodes, getBreakoutResizableNodes } from '@atlaskit/editor-common/utils';
-import {
-	akEditorUnitZIndex,
-	akRichMediaResizeZIndex,
-} from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
-export const ACTIVE_DRAG_HANDLE_ATTR = 'data-active-drag-handle';
-export const ACTIVE_QUICK_INSERT_ATTR = 'data-active-quick-insert';
 export const BLOCK_CONTROLS_SURFACE_SELECTOR = '[data-editor-block-controls-surface]';
 export const ACTIVE_DRAG_HANDLE_FALLBACK_ANCHOR_NAME =
 	'--editor-block-controls-active-drag-handle-anchor';
@@ -17,20 +11,17 @@ export const ACTIVE_QUICK_INSERT_FALLBACK_ANCHOR_NAME =
 
 export const DRAG_HANDLE_HEIGHT = 24;
 
-export const DRAG_HANDLE_BORDER_RADIUS = 4;
-export const DRAG_HANDLE_ZINDEX: number = akRichMediaResizeZIndex + akEditorUnitZIndex; //place above legacy resizer
+const DRAG_HANDLE_DEFAULT_GAP = 12;
 const LEGACY_DRAG_HANDLE_DEFAULT_GAP = 8;
-const MIGRATED_DRAG_HANDLE_DEFAULT_GAP = 12;
 export const DRAG_HANDLE_NARROW_GAP = 4;
 export const DRAG_HANDLE_MAX_GAP = 12;
 export const DRAG_HANDLE_SYNCED_BLOCK_GAP = 2.5;
 export const DRAG_HANDLE_MAX_WIDTH_PLUS_GAP: number = DRAG_HANDLE_WIDTH + DRAG_HANDLE_MAX_GAP;
 
 const getDragHandleDefaultGap = (): number =>
-	isExperimentEnabled('platform_editor_block_control_migration') &&
-	!isExperimentEnabled('platform_editor_block_controls_registry_fixes')
-		? MIGRATED_DRAG_HANDLE_DEFAULT_GAP
-		: LEGACY_DRAG_HANDLE_DEFAULT_GAP;
+	isExperimentEnabled('platform_editor_block_controls_registry_fixes')
+		? LEGACY_DRAG_HANDLE_DEFAULT_GAP
+		: DRAG_HANDLE_DEFAULT_GAP;
 
 export const DRAG_HANDLE_DIVIDER_TOP_ADJUSTMENT: number = 4 + 2; // 4px for the divider vertical padding and 2px for the divider height
 export const DRAG_HANDLE_H1_TOP_ADJUSTMENT = 5;
@@ -46,14 +37,6 @@ export const DRAG_HANDLE_WRAPPED_MEDIA_EMBED_TOP_ADJUSTMENT = 8;
 
 export const STICKY_CONTROLS_TOP_MARGIN = 8;
 export const STICKY_CONTROLS_TOP_MARGIN_FOR_STICKY_HEADER = 24;
-
-export const QUICK_INSERT_HEIGHT = 24;
-export const QUICK_INSERT_WIDTH = 24;
-export const QUICK_INSERT_DIMENSIONS: {
-	height: number;
-	width: number;
-} = { width: QUICK_INSERT_WIDTH, height: QUICK_INSERT_HEIGHT };
-export const QUICK_INSERT_LEFT_OFFSET = 16;
 
 const nodeTypeExcludeList = ['embedCard', 'mediaSingle', 'table'];
 

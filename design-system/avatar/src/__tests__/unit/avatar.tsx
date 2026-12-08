@@ -621,8 +621,7 @@ describe('Avatar', () => {
 			supportedSizes,
 		);
 
-		it('should leave border and focus-ring correction behind its existing feature gate', () => {
-			failGate('platform_editor_agent_mentions_drop_one_fixes');
+		it('should keep the updated geometry border and focus-ring correction separate from legacy geometry', () => {
 			render(<Avatar appearance="hexagon" testId={testId} UNSAFE_isUpdatedGeometry />);
 
 			const focusContainer = screen.getByTestId(`${testId}--inner-hexagon-focus-container`);

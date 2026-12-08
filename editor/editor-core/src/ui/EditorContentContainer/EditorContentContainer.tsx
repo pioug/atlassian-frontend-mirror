@@ -51,7 +51,6 @@ import { overflowShadowForCompiled as overflowShadow } from '@atlaskit/editor-sh
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 import { token } from '@atlaskit/tokens';
@@ -6408,23 +6407,28 @@ const editorContentStyles = cssMapScoped({
 				borderRadius: token('radius.xsmall'),
 			},
 	},
-	smartCardStylesWithSearchMatchAndPreviewPanelResponsiveness: {
+	embedCardDisplayAsBlockStyles: {
 		// Shared class names are inlined here because CSS selectors must be static.
 		// SmartCardSharedCssClassName.EMBED_CARD_CONTAINER = 'embedCardView-content-wrap'
 		// SmartCardSharedCssClassName.LOADER_WRAPPER = 'loader-wrapper'
 		// Uses editorAreaNarrowPageContainerQuery = `@container editor-area (max-width: ${akEditorFullPageNarrowBreakout}px)`
+		// The card plugin sets `data-embed-display-as-block` on the editor when its
+		// `allowEmbedDisplayAsBlock` option is on, and then displays narrow embeds as block cards.
 		[editorAreaNarrowPageContainerQuery]: {
-			'.embedCardView-content-wrap': {
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'.ProseMirror[data-embed-display-as-block] .embedCardView-content-wrap': {
 				marginTop: token('space.150'),
 			},
 
-			'.embedCardView-content-wrap.ak-editor-selected-node .loader-wrapper > div': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
-				...boxShadowSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
-				...hideNativeBrowserTextSelectionStyles,
-				borderRadius: token('radius.large', '8px'),
-			},
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'.ProseMirror[data-embed-display-as-block] .embedCardView-content-wrap.ak-editor-selected-node .loader-wrapper > div':
+				{
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
+					...boxShadowSelectionStyles,
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
+					...hideNativeBrowserTextSelectionStyles,
+					borderRadius: token('radius.large', '8px'),
+				},
 		},
 	},
 	smartLinksInLivePagesStyles: {
@@ -8814,8 +8818,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 					editorContentStyles.dateInlineNodeSelectionStyles,
 				isExperimentEnabled('platform_editor_inline_node_selection_style') &&
 					editorContentStyles.emojiInlineNodeSelectionStyles,
-				editorExperiment('platform_editor_preview_panel_responsiveness', true) &&
-					editorContentStyles.smartCardStylesWithSearchMatchAndPreviewPanelResponsiveness,
+				editorContentStyles.embedCardDisplayAsBlockStyles,
 				editorContentStyles.editorControlsSmartCardStyles,
 				editorContentStyles.embedCardStyles,
 				editorContentStyles.unsupportedStyles,

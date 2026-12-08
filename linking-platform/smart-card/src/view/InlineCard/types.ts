@@ -3,6 +3,7 @@ import { type EventHandler, type KeyboardEvent, type MouseEvent } from 'react';
 import type { CardProviderRenderers } from '@atlaskit/link-provider/types';
 import type { CardState } from '@atlaskit/linking-common/store';
 
+import type { LaunchConnectAuth } from '../../state/actions/use-connect-handler';
 import type {
 	InternalCardActionOptions as CardActionOptions,
 	OnResolveCallback,
@@ -25,6 +26,7 @@ export type InlineCardProps = {
 	inlinePreloaderStyle?: InlinePreloaderStyle;
 	isHovered?: boolean;
 	isSelected?: boolean;
+	launchConnectAuth?: LaunchConnectAuth;
 	onError?: OnErrorCallback;
 	onResolve?: OnResolveCallback;
 	removeTextHighlightingFromTitle?: boolean;

@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-undo-redo
 
+## 38.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.0
 
 ### Patch Changes

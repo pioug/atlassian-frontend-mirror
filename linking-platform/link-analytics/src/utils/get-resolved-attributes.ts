@@ -21,18 +21,15 @@ export const getResolvedAttributes = (
 	error?: CardState['error'],
 ): Required<Omit<ResolvedAttributesType, 'destinationObjectSubtype'>> &
 	Pick<ResolvedAttributesType, 'destinationObjectSubtype'> => {
-	const subtypeAnalyticsEnabled = fg('platform_smartlinks_subtype_analytics');
 	const status =
 		linkStatus ??
-		(subtypeAnalyticsEnabled
-			? details?.meta && typeof details.meta === 'object' && !Array.isArray(details.meta)
-				? getStatus(details)
-				: undefined
-			: details && getStatus(details));
+		(details?.meta && typeof details.meta === 'object' && !Array.isArray(details.meta)
+			? getStatus(details)
+			: undefined);
 	const displayCategory =
 		linkDetails.displayCategory === 'link' ? 'link' : getDisplayCategory(status);
 
-	const subtype = subtypeAnalyticsEnabled ? getResourceSubtype(details?.data) : undefined;
+	const subtype = getResourceSubtype(details?.data);
 
 	return {
 		status: status ?? null,

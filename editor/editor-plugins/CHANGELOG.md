@@ -1,5 +1,41 @@
 # @atlaskit/editor-plugins
 
+## 18.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.0.0
+
+### Major Changes
+
+- [`02dd0df86b715`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/02dd0df86b715) -
+  Clean up experiment `platform_editor_block_control_migration` (shipped). Block controls now always
+  render through the UI control registry surfaces, so the legacy decoration APIs are removed.
+
+  Breaking changes in `@atlaskit/editor-plugin-block-controls` (and its re-exports in
+  `@atlaskit/editor-plugins/block-controls`):
+
+  - Removed `BlockControlsPluginConfig.quickInsertButtonEnabled`. It had no effect. Use
+    `QuickInsertPluginOptions.blockControlButtonEnabled` on the quick insert plugin instead.
+  - Removed the `registerNodeDecoration` and `unregisterNodeDecoration` actions and the
+    `NodeDecorationFactory` and `NodeDecorationFactoryParams` types. Registered decorations were no
+    longer rendered. Register a component on the block controls right surface through the UI control
+    registry (`BLOCK_CONTROLS_RIGHT_GROUP`) instead.
+  - Removed `refreshAnchorName` and the `block-decoration-utils/anchor-name` entry point. Use the
+    anchor name directly (`anchorName || ''`).
+
+### Patch Changes
+
+- Updated dependencies
+
+## 17.0.146
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 17.0.145
 
 ### Patch Changes

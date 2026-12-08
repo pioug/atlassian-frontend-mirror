@@ -3,9 +3,14 @@ import { act } from 'react';
 
 import { type OptionType } from '@atlaskit/select/types';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { screen } from '@atlassian/testing-library/screen';
+import { userEvent } from '@atlassian/testing-library/user-event';
 
+import { InsetFullscreenContext } from '../../customMediaPlayer/insetViewerContext/insetFullscreenContext';
+import { InsetViewerProvider } from '../../customMediaPlayer/insetViewerContext/insetViewerProvider';
 import PlaybackSpeedControls from '../../customMediaPlayer/playbackSpeedControls';
 import type { PlaybackSpeedControlsProps } from '../../customMediaPlayer/PlaybackSpeedControls-2';
+import MediaButton from '../../MediaButton';
 import { renderWithIntl } from '../../test-helpers/renderWithIntl';
 
 // Capture PopupSelect props for assertions
@@ -19,6 +24,22 @@ jest.mock('@atlaskit/select/popup-select', () => ({
 	},
 }));
 
+// Capture InsetPlaybackSpeedMenu props for assertions
+let lastInsetMenuProps: Record<string, any> = {};
+
+jest.mock('../../customMediaPlayer/InsetPlaybackSpeedMenu', () => ({
+	...jest.requireActual('../../customMediaPlayer/InsetPlaybackSpeedMenu'),
+	InsetPlaybackSpeedMenu: (props: any) => {
+		lastInsetMenuProps = props;
+		return React.createElement('div', { 'data-testid': 'inset-menu-mock' });
+	},
+}));
+
+jest.mock('../../MediaButton', () => {
+	const original = jest.requireActual('../../MediaButton');
+	return { __esModule: true, ...original, default: jest.fn(original.default) };
+});
+
 // Capture WidthObserver setWidth for the resize test
 let setWidthCallback: ((width: number) => void) | null = null;
 jest.mock('@atlaskit/width-detector/width-observer', () => ({
@@ -30,25 +51,35 @@ jest.mock('@atlaskit/width-detector/width-observer', () => ({
 }));
 
 describe('<PlaybackSpeedControls />', () => {
-	const renderSetup = (props: Partial<PlaybackSpeedControlsProps> = {}) => {
+	const renderSetup = (
+		props: Partial<PlaybackSpeedControlsProps> = {},
+		{ isInsetViewer = false, isInsetFullscreen = false } = {},
+	) => {
 		const onPlaybackSpeedChange = jest.fn();
 		renderWithIntl(
-			<PlaybackSpeedControls
-				{...props}
-				onPlaybackSpeedChange={onPlaybackSpeedChange}
-				playbackSpeed={1.5}
-			/>,
+			<InsetViewerProvider isInsetViewer={isInsetViewer}>
+				<InsetFullscreenContext.Provider value={isInsetFullscreen}>
+					<PlaybackSpeedControls
+						{...props}
+						onPlaybackSpeedChange={onPlaybackSpeedChange}
+						playbackSpeed={1.5}
+					/>
+				</InsetFullscreenContext.Provider>
+			</InsetViewerProvider>,
 		);
 
 		return {
 			onPlaybackSpeedChange,
 			popupSelectProps: lastPopupSelectProps,
+			insetMenuProps: lastInsetMenuProps,
 		};
 	};
 
 	beforeEach(() => {
 		lastPopupSelectProps = {};
+		lastInsetMenuProps = {};
 		setWidthCallback = null;
+		jest.mocked(MediaButton).mockClear();
 	});
 
 	it('should render current playback speed as selected', () => {
@@ -123,6 +154,16 @@ describe('<PlaybackSpeedControls />', () => {
 			const button = container.querySelector('button');
 			expect(button).toBeInTheDocument();
 			expect(myRef.current).toBe(button);
+		});
+
+		it('should keep the default button padding', () => {
+			const { element } = getTargetElement();
+			renderWithIntl(<>{element}</>);
+
+			expect(MediaButton).toHaveBeenLastCalledWith(
+				expect.not.objectContaining({ isInsetTextButton: true }),
+				expect.anything(),
+			);
 		});
 
 		it('should have proper testId', () => {
@@ -223,5 +264,65 @@ describe('<PlaybackSpeedControls />', () => {
 		expect(options[0].options).toContainEqual(
 			expect.objectContaining<Partial<OptionType>>({ value: 2 }),
 		);
+	});
+
+	describe('in the inset layout', () => {
+		it.each([
+			{ layout: 'inset viewer', isInsetViewer: true, isInsetFullscreen: false },
+			{ layout: 'inset fullscreen footer', isInsetViewer: false, isInsetFullscreen: true },
+		])(
+			'should render the inset menu instead of the PopupSelect in the $layout',
+			({ isInsetViewer, isInsetFullscreen }) => {
+				const { insetMenuProps, onPlaybackSpeedChange } = renderSetup(
+					{},
+					{ isInsetViewer, isInsetFullscreen },
+				);
+
+				expect(lastPopupSelectProps).toEqual({});
+				expect(insetMenuProps).toEqual(
+					expect.objectContaining({
+						label: 'Playback speed',
+						value: 1.5,
+						onChange: onPlaybackSpeedChange,
+						options: [
+							{ label: '0.75x', value: 0.75 },
+							{ label: '1x', value: 1 },
+							{ label: '1.25x', value: 1.25 },
+							{ label: '1.5x', value: 1.5 },
+							{ label: '2x', value: 2 },
+						],
+					}),
+				);
+			},
+		);
+
+		it('should give the inset menu a narrow toggle button that reports the click and toggles the menu', async () => {
+			const user = userEvent.setup();
+			const onClick = jest.fn();
+			const toggleMenu = jest.fn();
+			const { insetMenuProps } = renderSetup({ onClick }, { isInsetViewer: true });
+			const triggerRef = React.createRef<HTMLButtonElement>();
+
+			renderWithIntl(
+				insetMenuProps.trigger({
+					triggerRef,
+					onClick: toggleMenu,
+					isSelected: true,
+					'aria-expanded': true,
+					'aria-haspopup': true,
+				}),
+			);
+			const button = screen.getByTestId('custom-media-player-playback-speed-toggle-button');
+			await user.click(button);
+
+			expect(button).toHaveAttribute('aria-expanded', 'true');
+			expect(triggerRef.current).toBe(button);
+			expect(MediaButton).toHaveBeenLastCalledWith(
+				expect.objectContaining({ isInsetTextButton: true }),
+				expect.anything(),
+			);
+			expect(onClick).toHaveBeenCalledTimes(1);
+			expect(toggleMenu).toHaveBeenCalledTimes(1);
+		});
 	});
 });

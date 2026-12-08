@@ -1,24 +1,8 @@
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-
 export const NODE_ANCHOR_ATTR_NAME = 'data-node-anchor';
 export const NODE_NODE_TYPE_ATTR_NAME = 'data-prosemirror-node-name';
 
-export const getAnchorAttrName = (): 'data-drag-handler-anchor-name' | 'data-node-anchor' => {
-	if (isExperimentEnabled('platform_editor_block_control_migration')) {
-		return NODE_ANCHOR_ATTR_NAME;
-	}
-
-	return 'data-drag-handler-anchor-name';
-};
-
-export const getTypeNameAttrName = ():
-	| 'data-drag-handler-node-type'
-	| 'data-prosemirror-node-name' => {
-	if (isExperimentEnabled('platform_editor_block_control_migration')) {
-		return NODE_NODE_TYPE_ATTR_NAME;
-	}
-
-	return 'data-drag-handler-node-type';
+export const getAnchorAttrName = (): typeof NODE_ANCHOR_ATTR_NAME => {
+	return NODE_ANCHOR_ATTR_NAME;
 };
 
 const isHeadingElement = (element: Element) => {

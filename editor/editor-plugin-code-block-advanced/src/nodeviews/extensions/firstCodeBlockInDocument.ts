@@ -2,8 +2,7 @@ import type { Extension } from '@codemirror/state';
 import { EditorView as CodeMirror } from '@codemirror/view';
 
 /**
- * Keeps 'first-node-in-document' class if it was added to a codeBlock by
- * platform/packages/editor/editor-plugin-block-controls/src/pm-plugins/first-node-dec-plugin.ts
+ * Adds the 'first-node-in-document' class to a codeBlock that starts the document.
  *
  * @param getPos
  * @returns CodeMirror Extension

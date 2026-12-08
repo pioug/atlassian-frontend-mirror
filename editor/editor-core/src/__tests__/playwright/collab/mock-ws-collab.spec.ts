@@ -99,6 +99,10 @@ test.describe('collab', () => {
 	});
 
 	test.describe('telepointer', () => {
+		test.use({
+			platformFeatureFlags: { platform_editor_block_controls_registry_fixes: true },
+		});
+
 		test('Should backspace when telepointers are in the same position', async ({
 			firstEditor,
 			secondEditor,

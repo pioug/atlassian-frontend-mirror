@@ -146,12 +146,12 @@ const App = () => {
 #### Example usage with custom theme options
 
 <SectionMessage title="Custom theming is in alpha." appearance="warning">
-	<p>
-		Custom theming is in alpha, the UNSAFE_themeOptions API is subject to change or removal in minor
-		or patch releases. For Atlassians, please reach out to{' '}
-		<Link href="https://atlassian.slack.com/archives/CFJ9DU39U">Design System Team</Link> to learn
-		more.
-	</p>
+
+Custom theming is in alpha, the UNSAFE_themeOptions API is subject to change or removal in minor or
+patch releases. For Atlassians, please reach out to
+{<Link href="https://atlassian.slack.com/archives/CFJ9DU39U">Design System Team</Link>} to learn
+more.
+
 </SectionMessage>
 
 When `UNSAFE_themeOptions` is set in ThemeState, custom themes will be generated at runtime based on
@@ -655,12 +655,12 @@ UNSAFE_loadCustomThemeStyles(themePreferences);
 	title="Client-side configuration of themes can cause a flash of unthemed content"
 	appearance="warning"
 >
-	<p>
-		Styles and data-attributes added to the document via client-side Javascript will{' '}
-		<strong>not</strong> block first paint; depending on how your app renders, your users may see a
-		flash of unthemed content.
-	</p>
-	<p>Where possible, we recommend configuring themes on the server instead.</p>
+
+Styles and data-attributes added to the document via client-side Javascript will **not** block first
+paint; depending on how your app renders, your users may see a flash of unthemed content.
+
+Where possible, we recommend configuring themes on the server instead.
+
 </SectionMessage>
 
 More details on these two utilities are included below:

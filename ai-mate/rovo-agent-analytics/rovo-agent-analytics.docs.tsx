@@ -131,6 +131,97 @@ const documentation: StructuredContentSource = {
 			keywords: ['rovo', 'agents', 'analytics', 'create flow'],
 			categories: ['rovo', 'agents', 'analytics', 'types'],
 		},
+		{
+			kind: 'type',
+			name: 'MutationTraceAttributes',
+			description:
+				'Attributes for Rovo Agent events fired after a mutation settles, carrying the gateway trace ID of the mutation request.',
+			status: 'general-availability',
+			import: {
+				name: 'MutationTraceAttributes',
+				package: `${packageName}/types`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			definition: '{ traceId?: string | null }',
+			usageGuidelines: [
+				'Pass the trace ID from the mutation helper callback through getMutationTraceId, or null when the mutation did not go through a traced request.',
+			],
+			examples: [
+				// TODO: Add AI-first example(s); see `afm-platform-documentation` skill
+			],
+			keywords: ['rovo', 'agents', 'analytics', 'mutation', 'trace id'],
+			categories: ['rovo', 'agents', 'analytics', 'types'],
+		},
+		{
+			kind: 'type',
+			name: 'MutationErrorEventPayload',
+			description:
+				'rovoAgentError payload for errors raised by a mutation, requiring the mutation trace attributes.',
+			status: 'general-availability',
+			import: {
+				name: 'MutationErrorEventPayload',
+				package: `${packageName}/types`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			definition: 'ErrorEventPayload & { attributes: MutationTraceAttributes }',
+			usageGuidelines: [
+				'Annotate post-mutation error payloads with `satisfies MutationErrorEventPayload`.',
+			],
+			examples: [
+				// TODO: Add AI-first example(s); see `afm-platform-documentation` skill
+			],
+			keywords: ['rovo', 'agents', 'analytics', 'mutation', 'error'],
+			categories: ['rovo', 'agents', 'analytics', 'types'],
+		},
+		{
+			kind: 'function',
+			name: 'getMutationTraceId',
+			description:
+				'Returns the traceId attribute for a Rovo Agent event fired after a mutation, or null while agent-create-anywhere-instrumentation or rovo_agent_analytics_trace_id is off.',
+			status: 'general-availability',
+			import: {
+				name: 'getMutationTraceId',
+				package: `${packageName}/get-mutation-trace-id`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			usageGuidelines: [
+				'Wrap the mutation trace ID with this helper wherever a post-mutation event sets traceId.',
+			],
+			examples: [
+				// TODO: Add AI-first example(s); see `afm-platform-documentation` skill
+			],
+			keywords: ['rovo', 'agents', 'analytics', 'mutation', 'trace id'],
+			categories: ['rovo', 'agents', 'analytics', 'functions'],
+		},
+		{
+			kind: 'constant',
+			name: 'LIBRARY_ATTRIBUTE',
+			description: 'Library attribute value injected into every Rovo Agent analytics event.',
+			status: 'general-availability',
+			import: {
+				name: 'LIBRARY_ATTRIBUTE',
+				package: `${packageName}/types`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			type: "'agents-analytics'",
+			value: "'agents-analytics'",
+			usageGuidelines: [
+				'Use to identify events emitted through this library when filtering analytics.',
+			],
+			examples: [
+				// TODO: Add AI-first example(s); see `afm-platform-documentation` skill
+			],
+			keywords: ['rovo', 'agents', 'analytics', 'library'],
+			categories: ['rovo', 'agents', 'analytics'],
+		},
 	],
 };
 

@@ -18,6 +18,9 @@ export interface MediaViewerExtensionsActions {
 
 export type MediaViewerNavigationDirection = 'next' | 'prev';
 
+/** Function returning the media node's document position. */
+export type GetMediaViewerItemPosition = () => number | undefined;
+
 export interface MediaViewerExtensions {
 	/**
 	 * Renders the viewer as an inset card on the blanket, with the sidebar as a column, instead
@@ -73,13 +76,20 @@ export interface MediaViewerExtensions {
 	 * an identifier to make this card render MediaViewer, or null to keep it
 	 * closed. This lets consumers own remount-restore policy outside media-card.
 	 */
-	getMediaViewerSelectedItem?: (identifier: Identifier) => Identifier | null;
+	getMediaViewerSelectedItem?: (
+		identifier: Identifier,
+		getPosition?: GetMediaViewerItemPosition,
+	) => Identifier | null;
 	/**
 	 * Called whenever the selected preview item changes, including open, close,
 	 * and prev/next navigation. Consumers can persist this value somewhere stable
 	 * so a remounted owner card can restore the viewer to the same selected item.
+	 * `getPosition` returns the selected item's node position, when known.
 	 */
-	onSelectedItemChange?: (selectedIdentifier: Identifier | null) => void;
+	onSelectedItemChange?: (
+		selectedIdentifier: Identifier | null,
+		getPosition?: GetMediaViewerItemPosition,
+	) => void;
 	/**
 	 * Optional initial value for the sidebar's open/closed state. Used to persist
 	 * the sidebar visibility across MediaViewer remounts (e.g. when the

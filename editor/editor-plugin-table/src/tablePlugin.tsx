@@ -65,7 +65,6 @@ import { createPlugin as createStickyHeadersPlugin } from './pm-plugins/sticky-h
 import { pluginKey as stickyHeadersPluginKey } from './pm-plugins/sticky-headers/plugin-key';
 import { findStickyHeaderForTable } from './pm-plugins/sticky-headers/util';
 import { createPlugin as createTableOverflowAnalyticsPlugin } from './pm-plugins/table-analytics';
-import { createPlugin as createTableAnchorNamesPlugin } from './pm-plugins/table-anchor-names/plugin';
 import { createPlugin as createTableLocalIdPlugin } from './pm-plugins/table-local-id';
 import { createPlugin as createFlexiResizingPlugin } from './pm-plugins/table-resizing/plugin';
 import { getPluginState as getFlexiResizingPlugin } from './pm-plugins/table-resizing/plugin-factory';
@@ -667,13 +666,6 @@ const tablePlugin: TablePlugin = ({ config, api }) => {
 					plugin: () => createContentAreaHeightPlugin(),
 				},
 			];
-
-			if (!isExperimentEnabled('platform_editor_block_control_migration')) {
-				plugins.push({
-					name: 'tableAnchorNames',
-					plugin: () => createTableAnchorNamesPlugin(),
-				});
-			}
 
 			if (expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true)) {
 				plugins.push({

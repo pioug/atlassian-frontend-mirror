@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-paste-options-toolbar
 
+## 39.0.0
+
+### Patch Changes
+
+- [`f58ce77d06d1d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f58ce77d06d1d) -
+  Remove the unlaunched `platform_editor_paste_actions_menu_v2` experiment and keep the existing
+  control behavior for paste menus and the Smart Link toolbar. Consumers of the legacy Editor
+  experiment registry should remove reads and test overrides for this key.
+- Updated dependencies
+
 ## 38.0.3
 
 ### Patch Changes

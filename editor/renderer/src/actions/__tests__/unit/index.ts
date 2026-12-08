@@ -763,25 +763,6 @@ describe.skip('RendererActions', () => {
 			});
 		});
 
-		// Deliberate behaviour: failing here would hide comments on the only copy of the
-		// file on the page, so the single candidate wins over the occurrence key mismatch.
-		it('resolves the only candidate even when its occurrence key differs from the requested one', () => {
-			const actions = initActions(
-				docWith([
-					mediaSingle({ id: fileId, alt: 'a-cat.png', occurrenceKey: 'occurrence-on-node' }, [
-						inlineCommentMark('annotation-1'),
-					]),
-				]),
-			);
-
-			expect(actions.getMediaNodeContext({ id: fileId, occurrenceKey: 'a-different-key' })).toEqual(
-				{
-					status: 'resolved',
-					context: expect.objectContaining({ occurrenceKey: 'occurrence-on-node' }),
-				},
-			);
-		});
-
 		it('returns ambiguous when the same file appears twice and no occurrence key is supplied', () => {
 			const actions = initActions(
 				docWith([
@@ -791,19 +772,6 @@ describe.skip('RendererActions', () => {
 			);
 
 			expect(actions.getMediaNodeContext({ id: fileId })).toEqual({ status: 'ambiguous' });
-		});
-
-		it('returns ambiguous when the supplied occurrence key matches none of several placements', () => {
-			const actions = initActions(
-				docWith([
-					mediaSingle({ id: fileId, alt: 'first.png', occurrenceKey: 'occurrence-1' }),
-					mediaSingle({ id: fileId, alt: 'second.png', occurrenceKey: 'occurrence-2' }),
-				]),
-			);
-
-			expect(actions.getMediaNodeContext({ id: fileId, occurrenceKey: 'occurrence-3' })).toEqual({
-				status: 'ambiguous',
-			});
 		});
 	});
 });
@@ -850,6 +818,53 @@ describe('RendererActions.getMediaNodeContext for external media', () => {
 		const actions = initActions(docWith(content));
 
 		expect(actions.getMediaNodeContext(identifier)).toEqual({ status });
+	});
+});
+
+describe('RendererActions.getMediaNodeContext identifier matching', () => {
+	const fileCopies = [
+		mediaSingle({ id: fileId, occurrenceKey: 'occurrence-1' }),
+		mediaSingle({ id: fileId, occurrenceKey: 'occurrence-2' }),
+	];
+	// Position of the media node in the second copy: the first copy's size plus the
+	// mediaSingle's opening token.
+	const secondCopyPosition = defaultSchema.nodeFromJSON(fileCopies[0]).nodeSize + 1;
+
+	it('returns missing when no copy has the occurrence key', () => {
+		const actions = initActions(docWith(fileCopies));
+
+		expect(actions.getMediaNodeContext({ id: fileId, occurrenceKey: 'occurrence-3' })).toEqual({
+			status: 'missing',
+		});
+	});
+
+	it('resolves the copy at the position', () => {
+		const actions = initActions(docWith(fileCopies));
+
+		expect(actions.getMediaNodeContext({ id: fileId, position: secondCopyPosition })).toEqual({
+			status: 'resolved',
+			context: expect.objectContaining({ position: secondCopyPosition }),
+		});
+	});
+
+	it('returns missing when no media node is at the position', () => {
+		const actions = initActions(docWith(fileCopies));
+
+		expect(actions.getMediaNodeContext({ id: fileId, position: 0 })).toEqual({
+			status: 'missing',
+		});
+	});
+
+	it('returns missing when the copy at the position has another occurrence key', () => {
+		const actions = initActions(docWith(fileCopies));
+
+		expect(
+			actions.getMediaNodeContext({
+				id: fileId,
+				occurrenceKey: 'occurrence-1',
+				position: secondCopyPosition,
+			}),
+		).toEqual({ status: 'missing' });
 	});
 });
 

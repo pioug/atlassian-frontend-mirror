@@ -12,6 +12,7 @@ export default (): React.JSX.Element => {
 			{(store: StorePropInput) => (
 				<>
 					<Example
+						testId="reaction-summary-populated-example"
 						title={'Summary mode - lots of reactions'}
 						body={
 							<ConnectedReactionsView
@@ -59,6 +60,7 @@ export default (): React.JSX.Element => {
 					<hr role="presentation" />
 
 					<Example
+						testId="reaction-summary-read-only-example"
 						title={'Summary mode with subtle styling in view only mode, disabling the picker'}
 						body={
 							<ConnectedReactionsView
@@ -76,6 +78,7 @@ export default (): React.JSX.Element => {
 					<hr role="presentation" />
 
 					<Example
+						testId="reaction-summary-editable-example"
 						title={'Summary mode allowing selection from emoji picker'}
 						body={
 							<ConnectedReactionsView

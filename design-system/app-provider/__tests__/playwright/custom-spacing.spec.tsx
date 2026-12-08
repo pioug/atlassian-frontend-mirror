@@ -3,7 +3,7 @@ import { expect, test } from '@af/integration-testing';
 test('updates typed spacing inputs from controls and keeps controls outside the theme', async ({
 	page,
 }) => {
-	await page.visitExample<typeof import('../../examples/custom-theme-spacing.wb.ap')>(
+	await page.visitExample<typeof import('../../examples/custom-theme-spacing')>(
 		'design-system',
 		'app-provider',
 		'custom-theme-spacing',
@@ -53,7 +53,7 @@ test('updates typed spacing inputs from controls and keeps controls outside the 
 });
 
 test('calculates independent curved gap and inset ramps in CSS', async ({ page }) => {
-	await page.visitExample<typeof import('../../examples/custom-theme-spacing.wb.ap')>(
+	await page.visitExample<typeof import('../../examples/custom-theme-spacing')>(
 		'design-system',
 		'app-provider',
 		'custom-theme-spacing',
@@ -101,7 +101,7 @@ test('calculates independent curved gap and inset ramps in CSS', async ({ page }
 test('uses CSS defaults and inherits omitted inputs while respecting subtree overrides', async ({
 	page,
 }) => {
-	await page.visitExample<typeof import('../../examples/custom-theme-spacing.wb.ap')>(
+	await page.visitExample<typeof import('../../examples/custom-theme-spacing')>(
 		'design-system',
 		'app-provider',
 		'custom-theme-spacing',
@@ -161,7 +161,7 @@ test('uses CSS defaults and inherits omitted inputs while respecting subtree ove
 });
 
 test('shows calculated spacing on graph hover and keyboard focus', async ({ page }) => {
-	await page.visitExample<typeof import('../../examples/custom-theme-spacing.wb.ap')>(
+	await page.visitExample<typeof import('../../examples/custom-theme-spacing')>(
 		'design-system',
 		'app-provider',
 		'custom-theme-spacing',

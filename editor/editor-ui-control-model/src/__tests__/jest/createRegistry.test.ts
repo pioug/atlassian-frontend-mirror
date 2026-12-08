@@ -13,7 +13,6 @@ describe('createRegistry', () => {
 	describe('when the slash command experiment is disabled', () => {
 		beforeEach(() => {
 			mockExpDisabled('platform_editor_slash_command');
-			mockExpDisabled('platform_editor_block_control_migration');
 			mockExpDisabled('platform_editor_table_element_toolbar');
 		});
 
@@ -35,34 +34,11 @@ describe('createRegistry', () => {
 
 			expect(registry.components).toEqual([]);
 		});
-
-		it('retains the existing uncached string lookup order', () => {
-			const registry = createRegistry();
-			const surface = { key: 'surface', type: 'toolbar' as const };
-			const lowerPrioritySection = {
-				key: 'lower-priority',
-				type: 'section' as const,
-				parents: [{ ...surface, rank: 200 }],
-			};
-			const higherPrioritySection = {
-				key: 'higher-priority',
-				type: 'section' as const,
-				parents: [{ ...surface, rank: 100 }],
-			};
-			registry.register([surface, lowerPrioritySection, higherPrioritySection]);
-
-			const firstLookup = registry.getComponents(surface.key);
-			const secondLookup = registry.getComponents(surface.key);
-
-			expect(firstLookup).toEqual([surface, lowerPrioritySection, higherPrioritySection]);
-			expect(secondLookup).not.toBe(firstLookup);
-		});
 	});
 
 	describe('when the slash command experiment is enabled', () => {
 		beforeEach(() => {
 			mockExpEnabled('platform_editor_slash_command');
-			mockExpDisabled('platform_editor_block_control_migration');
 		});
 
 		it('deduplicates components', () => {
@@ -112,7 +88,6 @@ describe('createRegistry', () => {
 	describe('when the table element toolbar experiment is enabled', () => {
 		beforeEach(() => {
 			mockExpDisabled('platform_editor_slash_command');
-			mockExpDisabled('platform_editor_block_control_migration');
 			mockExpEnabled('platform_editor_table_element_toolbar');
 		});
 
@@ -133,7 +108,6 @@ describe('createRegistry', () => {
 	describe('when the block control migration experiment is enabled', () => {
 		beforeEach(() => {
 			mockExpDisabled('platform_editor_slash_command');
-			mockExpEnabled('platform_editor_block_control_migration');
 			mockExpDisabled('platform_editor_table_element_toolbar');
 		});
 
@@ -220,7 +194,6 @@ describe('createRegistry', () => {
 	describe('subscriptions', () => {
 		beforeEach(() => {
 			mockExpEnabled('platform_editor_slash_command');
-			mockExpDisabled('platform_editor_block_control_migration');
 		});
 
 		it('notifies subscribers after registration and unregistration', () => {

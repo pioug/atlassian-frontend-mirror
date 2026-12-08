@@ -45,6 +45,8 @@ export type RovoChatActionMessageKey =
 	| 'rovo_prompt_message_salesforce_prep'
 	| 'rovo_prompt_button_remix';
 export type MessageKey =
+	| 'assets_display_name'
+	| 'assets_name'
 	| 'assigned_to'
 	| 'ai_summarize'
 	| 'change_status'
@@ -235,6 +237,18 @@ export const messages: Messages = defineMessages({
 		id: 'fabric.linking.actions',
 		defaultMessage: 'Actions',
 		description: 'Title for a section or menu containing available actions for a resource.',
+	},
+	assets_display_name: {
+		id: 'smart-card.assets_display_name',
+		defaultMessage: 'Display name: {displayName}',
+		description:
+			'Shown in the title tooltip of an Assets Smart Link (for example an object type or schema). {displayName} is the display name shown as the link title.',
+	},
+	assets_name: {
+		id: 'smart-card.assets_name',
+		defaultMessage: 'Name: {name}',
+		description:
+			'Shown in the title tooltip of an Assets Smart Link (for example an object type or schema) whose title is a display name. {name} is the original name the display name replaces.',
 	},
 	add_account: {
 		id: 'fabric.linking.add_account',

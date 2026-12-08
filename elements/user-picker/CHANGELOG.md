@@ -1,5 +1,18 @@
 # @atlaskit/user-picker
 
+## 14.13.3
+
+### Patch Changes
+
+- [`92664dbf6ee88`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92664dbf6ee88) -
+  [ux] Behind `platform-user-picker-a11y-55798-single-tab-stop`, the selected values of a
+  multi-select User Picker are no longer separate Tab stops when
+  `platform-dst-lozenge-tag-badge-visual-uplifts` is enabled. Tab moves to the input and then past
+  the picker. Every remove button stays clickable. While a value is focused with the Left and Right
+  arrow keys, its remove button carries the id that the input's `aria-activedescendant` points at.
+  Backspace, Delete and Enter still remove the focused value.
+- Updated dependencies
+
 ## 14.13.2
 
 ### Patch Changes

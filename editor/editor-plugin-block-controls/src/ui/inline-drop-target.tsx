@@ -21,7 +21,6 @@ import { DropIndicator } from '@atlaskit/pragmatic-drag-and-drop-react-drop-indi
 import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
 import { token } from '@atlaskit/tokens';
 
-import { getNodeAnchor } from '../pm-plugins/decorations-common';
 import { useActiveAnchorTracker } from '../pm-plugins/utils/active-anchor-tracker';
 import { isAnchorSupported } from '../pm-plugins/utils/anchor-utils';
 import type { AnchorRectCache } from '../pm-plugins/utils/anchor-utils';
@@ -144,11 +143,7 @@ export const InlineDropTarget = ({
 	}));
 
 	const anchorName = useMemo(() => {
-		if (isExperimentEnabled('platform_editor_block_control_migration')) {
-			return nextNode ? api?.core.actions.getAnchorIdForNode(nextNode, getPos() ?? -1) || '' : '';
-		}
-
-		return nextNode ? getNodeAnchor(nextNode) : '';
+		return nextNode ? api?.core.actions.getAnchorIdForNode(nextNode, getPos() ?? -1) || '' : '';
 	}, [api, getPos, nextNode]);
 
 	const [isActiveAnchor] = useActiveAnchorTracker(anchorName);
@@ -188,11 +183,10 @@ export const InlineDropTarget = ({
 				innerContainerWidth = `calc(var(--ak-editor--line-length) * ${percentageWidth})`;
 			}
 		} else if (nextNode.type.name === 'table' && nextNode.firstChild) {
-			const tableWidthAnchor = isExperimentEnabled('platform_editor_block_control_migration')
-				? typeof nextNodePos === 'number'
+			const tableWidthAnchor =
+				typeof nextNodePos === 'number'
 					? api?.core.actions.getAnchorIdForNode(nextNode.firstChild, nextNodePos + 1) || ''
-					: ''
-				: getNodeAnchor(nextNode.firstChild);
+					: '';
 
 			const isNumberColumnEnabled = Boolean(nextNode.attrs.isNumberColumnEnabled);
 			if (isAnchorSupported()) {
@@ -200,7 +194,9 @@ export const InlineDropTarget = ({
 					? `calc(anchor-size(${tableWidthAnchor} width) + ${TABLE_NUMBERED_COLUMN_WIDTH}px)`
 					: `anchor-size(${tableWidthAnchor} width)`;
 			} else {
-				innerContainerWidth = `${(anchorRectCache?.getRect(tableWidthAnchor)?.width || 0) + TABLE_NUMBERED_COLUMN_WIDTH}px`;
+				innerContainerWidth = `${
+					(anchorRectCache?.getRect(tableWidthAnchor)?.width || 0) + TABLE_NUMBERED_COLUMN_WIDTH
+				}px`;
 			}
 
 			if (nextNode.attrs.width) {
@@ -208,14 +204,10 @@ export const InlineDropTarget = ({
 				innerContainerWidth = `min(${nextNode.attrs.width}px, ${innerContainerWidth})`;
 			}
 		} else if (nextNode.type.name === 'mediaSingle' && nextNode.firstChild) {
-			if (isExperimentEnabled('platform_editor_block_control_migration')) {
-				// check pos is a number
-				if (typeof nextNodePos === 'number' && nextNode.firstChild?.type.name === 'media') {
-					targetAnchorName =
-						api?.core.actions.getAnchorIdForNode(nextNode.firstChild, nextNodePos + 1) || '';
-				}
-			} else {
-				targetAnchorName = getNodeAnchor(nextNode.firstChild);
+			// check pos is a number
+			if (typeof nextNodePos === 'number' && nextNode.firstChild?.type.name === 'media') {
+				targetAnchorName =
+					api?.core.actions.getAnchorIdForNode(nextNode.firstChild, nextNodePos + 1) || '';
 			}
 		}
 
@@ -223,27 +215,23 @@ export const InlineDropTarget = ({
 		let heightTargetAnchorName = targetAnchorName;
 		if (nextNode.type.name === 'layoutSection' && nextNode.firstChild && nextNode.lastChild) {
 			if (isLeftPosition) {
-				if (isExperimentEnabled('platform_editor_block_control_migration')) {
-					if (typeof nextNodePos === 'number') {
-						heightTargetAnchorName =
-							api?.core.actions.getAnchorIdForNode(nextNode.firstChild, nextNodePos + 1) || '';
-					} else {
-						heightTargetAnchorName = '';
-					}
+				if (typeof nextNodePos === 'number') {
+					heightTargetAnchorName =
+						api?.core.actions.getAnchorIdForNode(nextNode.firstChild, nextNodePos + 1) || '';
 				} else {
-					heightTargetAnchorName = getNodeAnchor(nextNode.firstChild);
+					heightTargetAnchorName = '';
 				}
 			} else {
-				if (isExperimentEnabled('platform_editor_block_control_migration')) {
-					if (typeof nextNodePos === 'number') {
-						const lastNodeStartPos = nextNode.content.size - nextNode.lastChild.nodeSize;
-						heightTargetAnchorName =
-							api?.core.actions.getAnchorIdForNode(nextNode.lastChild, lastNodeStartPos + 1) || '';
-					} else {
-						heightTargetAnchorName = '';
-					}
+				if (typeof nextNodePos === 'number') {
+					const lastNodeStartPos = nextNode.content.size - nextNode.lastChild.nodeSize;
+					// lastNodeStartPos is relative to the layout section, so offset it by the section's pos.
+					const lastNodePos = isExperimentEnabled('platform_editor_block_controls_registry_fixes')
+						? nextNodePos + 1 + lastNodeStartPos
+						: lastNodeStartPos + 1;
+					heightTargetAnchorName =
+						api?.core.actions.getAnchorIdForNode(nextNode.lastChild, lastNodePos) || '';
 				} else {
-					heightTargetAnchorName = getNodeAnchor(nextNode.lastChild);
+					heightTargetAnchorName = '';
 				}
 			}
 		}
@@ -321,7 +309,9 @@ export const InlineDropTarget = ({
 
 		return {
 			[HOVER_ZONE_WIDTH]: nodeDimension.widthOffset
-				? `calc((100% - ${nodeDimension.width})/2 - ${GAP}px + ${nodeDimension.widthOffset} - ${layoutAdjustment?.width || 0}px)`
+				? `calc((100% - ${nodeDimension.width})/2 - ${GAP}px + ${nodeDimension.widthOffset} - ${
+						layoutAdjustment?.width || 0
+					}px)`
 				: `calc((100% - ${nodeDimension.width})/2 - ${GAP}px - ${layoutAdjustment?.width || 0}px)`,
 			[HOVER_ZONE_HEIGHT]: `calc(${nodeDimension.height} + ${layoutAdjustment?.height || 0}px)`,
 			[HOVER_ZONE_TOP]: `calc(${nodeDimension.top} + ${layoutAdjustment?.top || 0}px)`,

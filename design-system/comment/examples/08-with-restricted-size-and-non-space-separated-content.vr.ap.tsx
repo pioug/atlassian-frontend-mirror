@@ -1,16 +1,27 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag jsx
+ */
 import React from 'react';
 
 import { CommentAuthor } from '@atlaskit/comment/author';
 import Comment from '@atlaskit/comment/comment';
+import { cssMap, jsx } from '@atlaskit/css';
 
 import avatarImg from './images/avatar_400x400.jpg';
+
+const styles = cssMap({
+	root: {
+		width: '500px',
+	},
+});
 
 const getNonSpacedSampleText = () =>
 	'Cookiemacaroonliquorice.Marshmallowdonutlemondropscandycanesmarshmallowtoppingchocolatecake.Croissantpastrysouffléwafflecakefruitcake.Brownieoatcakesugarplum.';
 
 export default (): React.JSX.Element => (
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-	<div style={{ width: 500 }}>
+	<div css={styles.root}>
 		<Comment
 			author={<CommentAuthor>John Smith</CommentAuthor>}
 			avatar={<img src={avatarImg} alt="" height="40" width="40" />}

@@ -55,6 +55,7 @@ import { textColorPlugin } from '@atlaskit/editor-plugins/text-color';
 import { toolbarListsIndentationPlugin } from '@atlaskit/editor-plugins/toolbar-lists-indentation';
 import { ufoPlugin } from '@atlaskit/editor-plugins/ufo';
 import type { BreakpointPreset } from '@atlaskit/editor-toolbar/responsive-container';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type {
 	BeforeAndAfterToolbarComponents,
@@ -221,6 +222,11 @@ export default function createUniversalPresetInternal({
 		__livePage: props.__livePage,
 		quickInsert: {
 			...props.quickInsert,
+			// Keep the deprecated option working until consumers move to `blockControlButtonEnabled`.
+			...(isExperimentEnabled('platform_editor_block_controls_registry_fixes') &&
+				initialPluginConfiguration?.blockControlsPlugin?.quickInsertButtonEnabled === false && {
+					blockControlButtonEnabled: false,
+				}),
 			...initialPluginConfiguration?.quickInsertPlugin,
 		},
 		toolbar: initialPluginConfiguration?.toolbarPlugin,
@@ -251,13 +257,6 @@ export default function createUniversalPresetInternal({
 			[
 				blockControlsPlugin,
 				{
-					...(initialPluginConfiguration?.blockControlsPlugin?.quickInsertButtonEnabled !==
-					undefined
-						? {
-								quickInsertButtonEnabled:
-									initialPluginConfiguration.blockControlsPlugin.quickInsertButtonEnabled,
-							}
-						: {}),
 					rightSideControlsEnabled:
 						initialPluginConfiguration?.blockControlsPlugin?.rightSideControlsEnabled ?? false,
 					nativeTabs,

@@ -1,5 +1,14 @@
 # @atlaskit/form
 
+## 18.3.6
+
+### Patch Changes
+
+- [`c7b6babdf5416`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c7b6babdf5416) -
+  Behind `platform_dst_form_field_layout_registration`, fields register in a layout effect, so input
+  entered straight after mount is no longer lost. Validators still first run after the field's
+  children have run their effects, as before.
+
 ## 18.3.5
 
 ### Patch Changes

@@ -1,9 +1,11 @@
-import { act, fireEvent, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 
+import { asMock } from '@atlaskit/link-test-helpers/jest/as-mock';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { EVENT_CHANNEL } from '../../../../analytics/constants';
+import { useAssetsClient } from '../../../../hooks/useAssetsClient';
 import type { DatasourceTableState } from '../../../../hooks/useDatasourceTableState';
 import { FetchError } from '../../../../services/FetchError';
 import { PermissionError } from '../../../../services/PermissionError';
@@ -20,6 +22,8 @@ import {
 	setup,
 } from './_utils';
 
+jest.mock('../../../../hooks/useAssetsClient');
+
 // This file exposes one or more accessibility violations. Testing is currently skipped but violations need to
 // be fixed in a timely manner or result in escalation. Once all violations have been fixed, you can remove
 // the next line and associated import. For more information, see go/afm-a11y-tooling:jest
@@ -32,6 +36,55 @@ describe('AssetsConfigModal', () => {
 
 	afterEach(() => {
 		jest.clearAllTimers();
+	});
+
+	it('shows the existing unavailable-columns state when rollback leaves no direct defaults', async () => {
+		failGate('platform_lp_sllv_assets_reference_attribute_headers');
+		const { getByText, onInsert } = await setup({
+			parameters: { ...getDefaultParameters(), version: '2' },
+			visibleColumnKeys: ['trainer::name'],
+			datasourceTableHookState: {
+				...getDefaultDataSourceTableHookState(),
+				defaultVisibleColumnKeys: ['trainer::name'],
+			},
+		});
+		expect(getByText("We can't display these columns")).toBeVisible();
+		expect(onInsert).not.toHaveBeenCalled();
+	});
+
+	it('protects hidden children when switching to another object schema during a rollback', async () => {
+		failGate('platform_lp_sllv_assets_reference_attribute_headers');
+		passGate('platform_lp_sllv_assets_default_schema_aql');
+		const { selectNewSchema, getByRole, onInsert } = await setup({
+			parameters: { ...getDefaultParameters(), version: '2' },
+			visibleColumnKeys: ['myColumn', 'trainer::name'],
+		});
+		const status = getByRole('status');
+		expect(status).toBeEmptyDOMElement();
+		await selectNewSchema('schemaTwo');
+		expect(status).toHaveTextContent('Select the original object schema');
+		expect(getByRole('button', { name: 'Update table' })).toBeDisabled();
+		expect(onInsert).not.toHaveBeenCalled();
+	});
+
+	it('waits for the workspace to resolve before explaining a workspace mismatch', async () => {
+		failGate('platform_lp_sllv_assets_reference_attribute_headers');
+		const { getByRole, onInsert, rerenderModal } = await setup({
+			parameters: { ...getDefaultParameters(), version: '2' },
+			visibleColumnKeys: ['myColumn', 'trainer::name'],
+			assetsClientHookState: getAssetsClientLoadingHookState(),
+		});
+		expect(screen.queryByText(/Select the original object schema/)).not.toBeInTheDocument();
+		asMock(useAssetsClient).mockReturnValue({
+			...getAssetsClientDefaultHookState(),
+			workspaceId: 'another-workspace',
+		});
+		rerenderModal();
+		expect(getByRole('status')).toHaveTextContent(
+			'This table belongs to a different Assets workspace',
+		);
+		expect(getByRole('button', { name: 'Update table' })).toBeDisabled();
+		expect(onInsert).not.toHaveBeenCalled();
 	});
 
 	it('should call onCancel when cancel button is clicked', async () => {

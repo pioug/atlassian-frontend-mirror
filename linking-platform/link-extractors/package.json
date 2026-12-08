@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/link-extractors",
-	"version": "5.0.3",
+	"version": "5.1.0",
 	"description": "Functions for extracting props from JSON-LD",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -55,6 +55,7 @@
 		"./extract-provider": "./src/extract-provider.tsx",
 		"./extract-provider-icon": "./src/extract-provider-icon.tsx",
 		"./extract-smart-link-ari": "./src/extract-smart-link-ari.tsx",
+		"./extract-smart-link-assets-display-name": "./src/extract-smart-link-assets-display-name.tsx",
 		"./extract-smart-link-author-group": "./src/extract-smart-link-author-group.tsx",
 		"./extract-smart-link-created-by": "./src/extract-smart-link-created-by.tsx",
 		"./extract-smart-link-created-on": "./src/extract-smart-link-created-on.tsx",

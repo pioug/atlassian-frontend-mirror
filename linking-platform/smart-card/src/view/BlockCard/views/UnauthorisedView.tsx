@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { type ReactNode, useCallback, useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 
 import { css, cssMap, jsx } from '@compiled/react';
 import { FormattedMessage } from 'react-intl';
@@ -15,9 +15,9 @@ import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-cont
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
-import { useAnalyticsEvents } from '../../../common/analytics/generated/use-analytics-events';
 import { ElementName, SmartLinkDirection, SmartLinkSize, SmartLinkWidth } from '../../../constants';
 import { messages } from '../../../messages';
+import { useConnectHandler } from '../../../state/actions/use-connect-handler';
 import { useFlexibleCardContext } from '../../../state/flexible-ui-context/useFlexibleCardContext';
 import { hasAuthScopeOverrides } from '../../../state/hasAuthScopeOverrides';
 import { getSocialProofExperimentMeta } from '../../../state/hooks/use-social-proof-experiment/getSocialProofExperimentMeta';
@@ -270,17 +270,11 @@ const UnauthorisedViewFrame = ({
 	content,
 	providerName,
 	testId,
+	launchConnectAuth,
 	...props
 }: UnauthorisedViewFrameProps) => {
 	const { onAuthorize } = props;
-	const { fireEvent } = useAnalyticsEvents();
-
-	const handleAuthorize = useCallback(() => {
-		if (onAuthorize) {
-			fireEvent('track.applicationAccount.authStarted', {});
-			onAuthorize();
-		}
-	}, [onAuthorize, fireEvent]);
+	const handleAuthorize = useConnectHandler(onAuthorize, launchConnectAuth);
 
 	const actions = useMemo<ActionItem[]>(
 		() => (onAuthorize ? [AuthorizeAction(handleAuthorize, providerName)] : []),

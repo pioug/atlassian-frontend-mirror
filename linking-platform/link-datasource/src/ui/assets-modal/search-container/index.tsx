@@ -38,6 +38,7 @@ export interface SearchContainerProps {
 	isSearching: boolean;
 	// This is due to ModalTitle needing a ModalDialog so should be passed down
 	modalTitle?: JSX.Element;
+	nestedSelection?: { enabled: boolean; onChange: (enabled: boolean) => void };
 	onCancel: () => void;
 	onSearch: (aql: string, schemaId: string) => void;
 	workspaceId: string;
@@ -108,8 +109,14 @@ export const AssetsSearchContainer = (props: SearchContainerProps): JSX.Element 
 												onSchemaChange={onSchemaChange}
 											/>
 										</Flex>
-										{/* TODO: wire config changes through to the modal */}
-										<AssetsModalConfigPopup onChange={() => {}} />
+										<AssetsModalConfigPopup
+											nestedSelectionEnabled={props.nestedSelection?.enabled}
+											onChange={(config) =>
+												props.nestedSelection?.onChange(
+													config.isNestedReferenceAttributeSelectionEnabled,
+												)
+											}
+										/>
 										<CloseButton onClick={onCancel} />
 									</Flex>
 								</Flex>

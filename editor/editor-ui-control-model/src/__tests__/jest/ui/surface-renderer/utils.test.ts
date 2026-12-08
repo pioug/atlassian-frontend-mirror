@@ -13,7 +13,6 @@ import {
 
 beforeEach(() => {
 	mockExpDisabled('platform_editor_slash_command');
-	mockExpEnabled('platform_editor_block_control_migration');
 });
 
 afterEach(() => {
@@ -66,28 +65,9 @@ describe('findSurface', () => {
 });
 
 describe('buildChildrenMap', () => {
-	it('should preserve key-only identity when both experiments are disabled', () => {
-		resetAllExperiments();
-		mockExpDisabled('platform_editor_slash_command');
-		mockExpDisabled('platform_editor_block_control_migration');
-		const components: RegisterComponent[] = [
-			{
-				key: 'section',
-				type: 'section',
-				parents: [{ key: 'root', type: 'toolbar', rank: 1 }],
-			},
-		];
-
-		const map = buildChildrenMap(components);
-
-		expect(map.get('root')).toEqual(components);
-		expect(map.has('toolbar:root')).toBe(false);
-	});
-
 	it('should use full parent identity when the slash command experiment is enabled', () => {
 		resetAllExperiments();
 		mockExpEnabled('platform_editor_slash_command');
-		mockExpDisabled('platform_editor_block_control_migration');
 		const components: RegisterComponent[] = [
 			{
 				key: 'section',

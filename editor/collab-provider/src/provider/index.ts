@@ -15,6 +15,10 @@ import type {
 	PresenceActivity,
 	ProviderParticipant,
 } from '@atlaskit/editor-common/collab';
+import type {
+	EditorCelebration,
+	EditorCelebrationProvider,
+} from '@atlaskit/editor-common/collab-editor-celebrations';
 import type { GetResolvedEditorStateReason } from '@atlaskit/editor-common/types/editor-actions';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { Step as ProseMirrorStep } from '@atlaskit/editor-prosemirror/transform-override';
@@ -63,7 +67,10 @@ const OUT_OF_SYNC_PERIOD = 3 * 1000; // 3 seconds
 export const MAX_STEP_REJECTED_ERROR = 15;
 export const MAX_STEP_REJECTED_ERROR_AGGRESSIVE = 2;
 
-export class Provider extends Emitter<CollabEvents> implements CollabEditProvider<CollabEvents> {
+export class Provider
+	extends Emitter<CollabEvents & { 'editor:celebration': EditorCelebration }>
+	implements CollabEditProvider<CollabEvents>, EditorCelebrationProvider
+{
 	api: Api | NullApi;
 	private channel: Channel;
 	private config: Config;
@@ -303,6 +310,11 @@ export class Provider extends Emitter<CollabEvents> implements CollabEditProvide
 				this.emit('permission', permit);
 			})
 			.on('steps:added', this.documentService.onStepsAdded)
+			.on('editor:celebration', (payload) => {
+				if (!this.config.isPresenceOnly && !this.isViewOnly()) {
+					this.emit('editor:celebration', payload);
+				}
+			})
 			.on('recovery:required', (payload) => {
 				if (typeof payload?.reason === 'string') {
 					this.emit('recovery:required', payload);
@@ -548,6 +560,12 @@ export class Provider extends Emitter<CollabEvents> implements CollabEditProvide
 			this.permit.isPermittedToEdit === false &&
 			this.permit.isPermittedToView === true
 		);
+	}
+
+	sendEditorCelebration(effect: EditorCelebration['effect']): void {
+		if (!this.config.isPresenceOnly && !this.isViewOnly()) {
+			this.channel.sendEditorCelebration(effect);
+		}
 	}
 
 	/**

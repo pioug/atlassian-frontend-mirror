@@ -15,7 +15,7 @@ import type {
 } from '@atlaskit/linking-types/datasource';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ConcurrentExperience } from '@atlaskit/ufo/concurrent-experience';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { EVENT_CHANNEL } from '../../analytics/constants';
 import { type DatasourceRenderSuccessAttributesType } from '../../analytics/generated/analytics.types';
@@ -1464,6 +1464,73 @@ describe('UFO metrics: DatasourceTableView', () => {
 			expect(mockColumnPickerRenderUfoFailure).toHaveBeenCalledTimes(1);
 		});
 	});
+	it.each([
+		{
+			saved: ['myColumn', 'trainer::name', 'id'],
+			requested: ['myColumn', 'id'],
+			shown: ['myColumn', 'id'],
+			edited: ['trainer::name', 'id', 'newColumn'],
+		},
+		{
+			saved: ['123::456'],
+			requested: [],
+			shown: ['myColumn'],
+			edited: ['123::456', 'id', 'newColumn'],
+		},
+	])(
+		'suppresses hidden Assets columns without overwriting $saved',
+		({ saved, requested, shown, edited }) => {
+			failGate('platform_lp_sllv_assets_reference_attribute_headers');
+			const onChange = jest.fn();
+			const table = jest.spyOn(issueLikeModule, 'IssueLikeDataTableView');
+			setupAssetsTable({
+				visibleColumnKeys: saved,
+				onVisibleColumnKeysChange: onChange,
+				defaultVisibleColumnKeys: ['myColumn', 'unexpected::default'],
+				columns: [
+					{ key: 'myColumn', title: 'My Column', type: 'string' },
+					{ key: 'trainer::name', title: 'Nested name', type: 'string' },
+					{ key: 'id', title: 'ID', type: 'string' },
+				],
+			});
+			expect(useDatasourceTableState).toHaveBeenCalledWith(
+				expect.objectContaining({ fieldKeys: requested }),
+			);
+			const props = table.mock.calls[0][0];
+			expect(props.visibleColumnKeys).toEqual(shown);
+			expect(props.columns.map(({ key }) => key)).toEqual(['myColumn', 'id']);
+			expect(props.onLoadNestedDatasourceDetails).toBeUndefined();
+			expect(onChange).not.toHaveBeenCalled();
+
+			props.onVisibleColumnKeysChange?.(['id', 'newColumn']);
+			expect(onChange).toHaveBeenCalledWith(edited);
+		},
+	);
+
+	it.each([
+		{ gate: false, keys: ['myColumn'] },
+		{ gate: true, keys: ['myColumn', 'trainer::name'] },
+	])(
+		'forwards formatting callbacks unchanged for explicit columns $keys with gate $gate',
+		({ gate, keys }) => {
+			const referenceGate = jest
+				.spyOn(assetsReferenceGate, 'isAssetsReferenceAttributeFeatureEnabled')
+				.mockReturnValue(gate);
+			const table = jest.spyOn(issueLikeModule, 'IssueLikeDataTableView');
+			const callbacks = {
+				onColumnResize: jest.fn(),
+				onWrappedColumnChange: jest.fn(),
+				onWrappedColumnsChange: jest.fn(),
+			};
+			setupAssetsTable({ visibleColumnKeys: keys }, callbacks);
+			const props = table.mock.calls[0][0];
+			expect(props.onColumnResize).toBe(callbacks.onColumnResize);
+			expect(props.onWrappedColumnChange).toBe(callbacks.onWrappedColumnChange);
+			expect(props.onWrappedColumnsChange).toBe(callbacks.onWrappedColumnsChange);
+			referenceGate.mockRestore();
+		},
+	);
+
 	it('keeps Jira on the flat picker when both Assets gates are enabled', () => {
 		const referenceGate = jest
 			.spyOn(assetsReferenceGate, 'isAssetsReferenceAttributeFeatureEnabled')

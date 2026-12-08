@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import isEqual from 'lodash/isEqual';
 
@@ -24,8 +24,11 @@ import { useDiscoverActions } from '../state/actions/useDiscoverActions';
 import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '../ui/assets-modal';
 import { isAssetsAttributeTooltipEnabled } from '../ui/assets-modal/is-assets-attribute-tooltip-enabled';
 import { isAssetsReferenceAttributeFeatureEnabled } from '../ui/assets-modal/is-assets-reference-attribute-feature-enabled';
+import { mergeAssetsPickerDetails } from '../ui/assets-modal/merge-assets-picker-details';
 import useErrorLogger from './useErrorLogger';
 import { useIsInPDFRender } from './useIsInPDFRender';
+
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export const INCREASED_DATASOURCE_DATA_PAGE_SIZE = 100;
 
@@ -80,6 +83,8 @@ export interface DatasourceTableStateProps {
 	datasourceId: string;
 	/** Keys for each of the columns to be shown in the table */
 	fieldKeys?: string[];
+	/** Whether an Assets rollback is hiding saved columns from the current schema. */
+	hasHiddenColumns?: boolean;
 	/** Parameters for making the data requests necessary to render data within the table */
 	parameters?: DatasourceParameters;
 }
@@ -88,6 +93,7 @@ export const useDatasourceTableState = ({
 	datasourceId,
 	parameters,
 	fieldKeys = [],
+	hasHiddenColumns = false,
 }: DatasourceTableStateProps): DatasourceTableState => {
 	const { fireEvent } = useDatasourceAnalyticsEvents();
 	const { captureError } = useErrorLogger({ datasourceId });
@@ -95,10 +101,13 @@ export const useDatasourceTableState = ({
 	const { discoverActions } = useDiscoverActions({ captureError, fireEvent });
 
 	const isInPDFRender = useIsInPDFRender();
-	const includeAssetsPaths =
+	const assetsReferencesEnabled =
 		datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID &&
-		isAssetsReferenceAttributeFeatureEnabled() &&
-		isAssetsAttributeTooltipEnabled();
+		isAssetsReferenceAttributeFeatureEnabled();
+	const includeAssetsPaths = assetsReferencesEnabled && isAssetsAttributeTooltipEnabled();
+	const groupAssetsReferences =
+		assetsReferencesEnabled && fg('astral_assets_macro_table_ui_coloumn_reorder');
+	const tracksAssetsDetails = includeAssetsPaths || groupAssetsReferences;
 	const idFieldCount = 1;
 	const keyFieldCount = 1;
 
@@ -138,11 +147,43 @@ export const useDatasourceTableState = ({
 
 	const { getDatasourceData, getDatasourceDetails } = useDatasourceClientExtension();
 
+	const latestDetailsRequest = useRef<{
+		datasourceId: string;
+		parameters: DatasourceParameters;
+		includeAssetsPaths: boolean;
+		groupAssetsReferences: boolean;
+		properties?: DatasourceResponseSchemaProperty[];
+	}>();
+	const getActiveDetailsRequest = useCallback(() => {
+		const request = latestDetailsRequest.current;
+		return tracksAssetsDetails &&
+			request?.datasourceId === datasourceId &&
+			request.includeAssetsPaths === includeAssetsPaths &&
+			request.groupAssetsReferences === groupAssetsReferences &&
+			isEqual(request.parameters, parameters)
+			? request
+			: undefined;
+	}, [datasourceId, groupAssetsReferences, includeAssetsPaths, parameters, tracksAssetsDetails]);
+
+	useIsomorphicLayoutEffect(() => {
+		latestDetailsRequest.current = getActiveDetailsRequest();
+	}, [getActiveDetailsRequest]);
+
 	const loadDatasourceDetails = useCallback(async () => {
 		if (!parameters) {
 			return;
 		}
 
+		const request = {
+			datasourceId,
+			parameters,
+			includeAssetsPaths,
+			groupAssetsReferences,
+			properties: getActiveDetailsRequest()?.properties,
+		};
+		if (tracksAssetsDetails) {
+			latestDetailsRequest.current = request;
+		}
 		try {
 			const {
 				meta: { access, auth },
@@ -151,13 +192,17 @@ export const useDatasourceTableState = ({
 				parameters,
 			});
 
+			if (tracksAssetsDetails && request !== latestDetailsRequest.current) {
+				return;
+			}
+
 			if (access === 'unauthorized' || access === 'forbidden') {
 				setStatus(access);
 				setAuthDetails(auth || initialEmptyArray);
 				return;
 			}
 
-			if (!includeAssetsPaths) {
+			if (!tracksAssetsDetails) {
 				const additions = schema.properties.filter(
 					({ key }) => !columns.some((column) => column.key === key),
 				);
@@ -166,13 +211,18 @@ export const useDatasourceTableState = ({
 				}
 				return;
 			}
+			request.properties = schema.properties;
 			// A concurrent /data response can supply selected paths while /details is in flight.
-			setColumns((current) => {
-				const keys = new Set(current.map(({ key }) => key));
-				const additions = schema.properties.filter(({ key }) => !keys.has(key));
-				return additions.length ? [...current, ...additions] : current;
-			});
+			setColumns((current) =>
+				mergeAssetsPickerDetails(current, schema.properties, {
+					includeAssetsPaths,
+					groupAssetsReferences,
+				}),
+			);
 		} catch (e) {
+			if (tracksAssetsDetails && request !== latestDetailsRequest.current) {
+				return;
+			}
 			captureError('loadDatasourceDetails', e);
 
 			if (e instanceof Response && e.status === 401) {
@@ -191,10 +241,13 @@ export const useDatasourceTableState = ({
 		captureError,
 		columns,
 		datasourceId,
+		getActiveDetailsRequest,
 		getDatasourceDetails,
+		groupAssetsReferences,
 		includeAssetsPaths,
 		parameters,
 		initialEmptyArray,
+		tracksAssetsDetails,
 	]);
 
 	const applySchemaProperties = useCallback(
@@ -219,8 +272,15 @@ export const useDatasourceTableState = ({
 			) {
 				setFullSchema(schema);
 			}
-			if (!isEqual(columns, propertiesToBeUsed)) {
-				setColumns(propertiesToBeUsed);
+			const details = getActiveDetailsRequest()?.properties;
+			const pickerColumns = details
+				? mergeAssetsPickerDetails(propertiesToBeUsed, details, {
+						includeAssetsPaths,
+						groupAssetsReferences,
+					})
+				: propertiesToBeUsed;
+			if (!isEqual(columns, pickerColumns)) {
+				setColumns(pickerColumns);
 			}
 
 			const newProperties = propertiesToBeUsed.map((prop) => prop.key);
@@ -235,7 +295,14 @@ export const useDatasourceTableState = ({
 				setLastRequestedFieldKeys(newProperties);
 			}
 		},
-		[columns, defaultVisibleColumnKeys, lastRequestedFieldKeys],
+		[
+			columns,
+			defaultVisibleColumnKeys,
+			getActiveDetailsRequest,
+			groupAssetsReferences,
+			includeAssetsPaths,
+			lastRequestedFieldKeys,
+		],
 	);
 
 	const onNextPage = useCallback(
@@ -402,8 +469,14 @@ export const useDatasourceTableState = ({
 						setColumns((current) => {
 							const updated = new Map(current.map((property) => [property.key, property]));
 							for (const property of selected) {
-								if (property.parentKey || !updated.has(property.key)) {
-									updated.set(property.key, property);
+								const previous = updated.get(property.key);
+								if (property.parentKey || !previous) {
+									const pickerField = previous ?? property;
+									updated.set(property.key, {
+										...property,
+										sourceObjectTypes: pickerField.sourceObjectTypes,
+										assetsAttributeType: pickerField.assetsAttributeType,
+									});
 								}
 							}
 							return Array.from(updated.values());
@@ -488,6 +561,7 @@ export const useDatasourceTableState = ({
 			setFullSchema({ properties: initialEmptyArray });
 			setShouldForceRequest(options?.shouldForceRequest || false);
 			if (options?.shouldResetColumns) {
+				latestDetailsRequest.current = undefined;
 				setColumns(initialEmptyArray);
 				setDefaultVisibleColumnKeys(initialEmptyArray);
 			}
@@ -498,6 +572,16 @@ export const useDatasourceTableState = ({
 		[initialEmptyArray],
 	);
 
+	const [previousHasHiddenColumns, setPreviousHasHiddenColumns] = useState(hasHiddenColumns);
+	const hiddenColumnsChanged = hasHiddenColumns !== previousHasHiddenColumns;
+
+	useEffect(() => {
+		if (hiddenColumnsChanged) {
+			setPreviousHasHiddenColumns(hasHiddenColumns);
+			reset({ shouldResetColumns: true });
+		}
+	}, [hasHiddenColumns, hiddenColumnsChanged, reset]);
+
 	// this takes care of requesting /data initially
 	useEffect(() => {
 		const isEmptyState =
@@ -505,19 +589,26 @@ export const useDatasourceTableState = ({
 			lastRequestedFieldKeys.length === 0 &&
 			status === 'empty';
 
-		if (isEmptyState) {
+		if (isEmptyState && !hiddenColumnsChanged) {
 			void onNextPage({
 				shouldForceRequest,
 			});
 			setShouldForceRequest(false);
 		}
-	}, [lastRequestedFieldKeys, onNextPage, parameters, shouldForceRequest, status]);
+	}, [
+		hiddenColumnsChanged,
+		lastRequestedFieldKeys,
+		onNextPage,
+		parameters,
+		shouldForceRequest,
+		status,
+	]);
 
 	// this takes care of requesting /data when user selects/unselects a column
 	useEffect(() => {
 		const canHaveNewColumns = fieldKeys.length > 0 && lastRequestedFieldKeys.length > 0;
 
-		if (canHaveNewColumns) {
+		if (canHaveNewColumns && !hiddenColumnsChanged) {
 			const hasNewColumns = fieldKeys.some((key) => !lastRequestedFieldKeys.includes(key));
 
 			if (!hasNewColumns) {
@@ -538,7 +629,15 @@ export const useDatasourceTableState = ({
 				});
 			}
 		}
-	}, [fieldKeys, lastRequestedFieldKeys, responseItems, reset, onNextPage, needsSelectedSchema]);
+	}, [
+		fieldKeys,
+		hiddenColumnsChanged,
+		lastRequestedFieldKeys,
+		needsSelectedSchema,
+		onNextPage,
+		reset,
+		responseItems,
+	]);
 
 	useEffect(() => {
 		return () => abortController.current.abort();

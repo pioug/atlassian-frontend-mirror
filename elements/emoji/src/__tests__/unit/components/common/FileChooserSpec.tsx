@@ -286,4 +286,22 @@ describe('File Chooser', () => {
 		expect(fireEvent(window, drop())).toBe(true);
 		expect(onChange).toHaveBeenCalledTimes(1);
 	});
+
+	it('clears the drag highlight when the drop adapter returns no files', () => {
+		jest.mocked(getFiles).mockReturnValueOnce([]);
+		const onChange = jest.fn();
+		render(<FileChooser label="drop a file" onChange={onChange} />);
+		const dropzone = screen.getByRole('region', { name: 'drop a file' });
+		const [target] = jest.mocked(dropTargetForExternal).mock.calls[0];
+		type DropPayload = Parameters<NonNullable<typeof target.onDrop>>[0];
+		const drop = { source: {} } as DropPayload;
+
+		act(() => target.onDragEnter?.(drop));
+		expect(dropzone).toHaveAttribute('data-dragging', 'true');
+
+		act(() => target.onDrop?.(drop));
+
+		expect(dropzone).not.toHaveAttribute('data-dragging');
+		expect(onChange).not.toHaveBeenCalled();
+	});
 });

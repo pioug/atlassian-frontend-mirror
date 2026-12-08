@@ -1,5 +1,17 @@
 # @atlaskit/rovo-agent-analytics
 
+## 6.9.0
+
+### Minor Changes
+
+- [`7ad428b70c4d1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7ad428b70c4d1) -
+  Add `MutationTraceAttributes` and `MutationErrorEventPayload` (exported from
+  `@atlaskit/rovo-agent-analytics/types`) and an optional `traceId` attribute on `rovoAgent` events
+  fired after a mutation. Add `getMutationTraceId` (exported from
+  `@atlaskit/rovo-agent-analytics/get-mutation-trace-id`), which returns the mutation's `traceId`
+  only while both `agent-create-anywhere-instrumentation` and `rovo_agent_analytics_trace_id` are
+  on.
+
 ## 6.8.2
 
 ### Patch Changes

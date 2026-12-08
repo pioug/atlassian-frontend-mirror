@@ -95,6 +95,46 @@ describe('ResolvedView', () => {
 		await expect(container).toBeAccessible();
 	});
 
+	describe('Assets title tooltip', () => {
+		const assetsResponse = {
+			...mockConfluenceResponse,
+			meta: { ...mockConfluenceResponse.meta, resourceType: 'objectType' },
+			data: {
+				...mockConfluenceResponse.data,
+				'atlassian:displayName': 'Hardware',
+				name: 'a_hardware',
+			},
+		} as typeof mockConfluenceResponse;
+
+		const hoverTitle = async () => {
+			renderComponent({
+				cardState: { status: 'resolved', details: assetsResponse } as CardState,
+			});
+			const titleBlock = await screen.findByTestId('smart-block-title-resolved-view');
+			const title = titleBlock.querySelector('[data-smart-element="Title"]') as HTMLElement;
+			await userEvent.setup().hover(title);
+			return { title, tooltip: await screen.findByRole('tooltip') };
+		};
+
+		it('shows the display name and original name in the title tooltip when the gate is on', async () => {
+			passGate('assets_smart_link_fe_display_name');
+			const { title, tooltip } = await hoverTitle();
+
+			expect(title).toHaveTextContent('Hardware');
+			expect(tooltip).toHaveTextContent('Display name: Hardware');
+			expect(tooltip).toHaveTextContent('Name: a_hardware');
+		});
+
+		it('shows the original name as the title tooltip when the gate is off', async () => {
+			failGate('assets_smart_link_fe_display_name');
+			const { title, tooltip } = await hoverTitle();
+
+			expect(title).toHaveTextContent('a_hardware');
+			expect(tooltip).toHaveTextContent('a_hardware');
+			expect(tooltip).not.toHaveTextContent('Display name');
+		});
+	});
+
 	describe('Rovo chat action prompts', () => {
 		const googleSheetsResponse = {
 			...mockConfluenceResponse,

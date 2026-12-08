@@ -1,6 +1,8 @@
 import React from 'react';
 
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+
+import { failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { ImageEmoji } from '../../../../components/common/ImageEmoji';
 import { renderWithIntl } from '../../_testing-library';
@@ -24,5 +26,30 @@ describe('ImageEmoji', () => {
 			teamWaveEmoji,
 			expect.objectContaining({ type: 'error' }),
 		);
+	});
+
+	it('allows tooltip hover events when focus moves from another control to a deletable emoji', () => {
+		failGate('platform_ally_emoji_fixes_various');
+		const onMouseOver = jest.fn();
+		renderWithIntl(
+			<div onMouseOver={onMouseOver}>
+				<button type="button">Other control</button>
+				<ImageEmoji emoji={teamWaveEmoji} showDelete shouldBeInteractive />
+			</div>,
+		);
+		const emoji = screen.getByTestId('image-emoji-:team-wave:');
+		const image = within(emoji).getByAltText('Team wave');
+		const otherControl = screen.getByRole('button', { name: 'Other control' });
+		act(() => otherControl.focus());
+		expect(otherControl).toHaveFocus();
+
+		fireEvent.mouseOver(image);
+		expect(onMouseOver).not.toHaveBeenCalled();
+
+		act(() => emoji.focus());
+		expect(emoji).toHaveFocus();
+		fireEvent.mouseOver(image);
+
+		expect(onMouseOver).toHaveBeenCalledTimes(1);
 	});
 });

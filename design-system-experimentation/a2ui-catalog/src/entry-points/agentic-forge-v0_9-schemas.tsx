@@ -2,8 +2,10 @@
 
 export {
 	BarChartSchema,
+	DonutChartSchema,
 	LineChartSchema,
-	MultipleChoiceSchema,
-	PieChartSchema,
-	ResultPanelSchema,
+	ChoiceListSchema,
+	ConfirmationPanelSchema,
+	OutcomeCardSchema,
+	StackBarChartSchema,
 } from '../agentic-forge-v0_9/schemas';

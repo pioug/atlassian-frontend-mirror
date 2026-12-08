@@ -172,6 +172,9 @@
 			"path": "../../platform/feature-flags/tsconfig.app.json"
 		},
 		{
+			"path": "../../platform/feature-flags-react/tsconfig.app.json"
+		},
+		{
 			"path": "../../design-system/popper/tsconfig.app.json"
 		},
 		{
@@ -221,6 +224,9 @@
 		},
 		{
 			"path": "../../design-system/tooltip/tsconfig.app.json"
+		},
+		{
+			"path": "../../design-system/top-layer/tsconfig.app.json"
 		},
 		{
 			"path": "../../design-system/width-detector/tsconfig.app.json"

@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect } from 'react';
-import ReactDOM from 'react-dom';
 
 import { captureMessage } from '@sentry/browser';
 import debounce from 'lodash/debounce';
@@ -7,7 +6,6 @@ import { createRoot, type Root } from 'react-dom/client';
 
 // eslint-disable-next-line import/no-extraneous-dependencies
 import type { DocNode } from '@atlaskit/adf-schema/doc';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import ReactRenderer from '@atlaskit/renderer/renderer';
 
 import { BODY_FORMAT_TYPES } from '../../model/HelpArticle';
@@ -44,9 +42,7 @@ const RenderCallback = ({
 
 /**
  * Mounts `element` into `mountPoint` using the React 18/19 `createRoot` API, reusing the root for a
- * given mount point across renders, and calls `onRendered` after the commit. Only invoked on the
- * `nike_r19_render_unmount_help_article` gate-on path; the gate-off path keeps calling the legacy render API
- * directly.
+ * given mount point across renders, and calls `onRendered` after the commit.
  */
 const renderToMountPoint = (
 	element: React.ReactElement,
@@ -260,20 +256,12 @@ export const ArticleBody = (props: Props): React.JSX.Element | null => {
 				if (!iframeContainer) {
 					return;
 				}
-				if (fg('nike_r19_render_unmount_help_article')) {
-					renderToMountPoint(articleFrame, iframeContainer, onArticleFrameRendered);
-				} else {
-					ReactDOM.render(articleFrame, iframeContainer, onArticleFrameRendered);
-				}
+				renderToMountPoint(articleFrame, iframeContainer, onArticleFrameRendered);
 			};
 
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 			const placeholder = <div style={divSyle} />;
-			if (fg('nike_r19_render_unmount_help_article')) {
-				renderToMountPoint(placeholder, iframeContainer, renderArticleFrame);
-			} else {
-				ReactDOM.render(placeholder, iframeContainer, renderArticleFrame);
-			}
+			renderToMountPoint(placeholder, iframeContainer, renderArticleFrame);
 		};
 
 		if (props.bodyFormat === BODY_FORMAT_TYPES.html && typeof props.body === 'string') {

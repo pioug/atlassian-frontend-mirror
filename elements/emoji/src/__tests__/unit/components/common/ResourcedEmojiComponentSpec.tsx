@@ -65,4 +65,21 @@ describe('ResourcedEmojiComponent', () => {
 		expect(onEmojiLoadFail).toHaveBeenCalledWith('team-wave', reason);
 		expect(screen.queryByRole('status')).toBeNull();
 	});
+
+	it('uses the specified provider lookup order for a synchronous emoji result', async () => {
+		const lookupOrder = ['site', 'standard'];
+		const fetchByEmojiId = jest.fn().mockReturnValue(teamWaveEmoji);
+		const provider = { fetchByEmojiId } as unknown as EmojiProvider;
+		renderWithIntl(
+			<ResourcedEmojiComponent
+				emojiId={emojiId}
+				emojiProvider={Promise.resolve(provider)}
+				emojiProviderLookupOrder={lookupOrder}
+			/>,
+		);
+
+		expect(await screen.findByAltText('Team wave')).toHaveAttribute('src', '/wave.png');
+		expect(fetchByEmojiId).toHaveBeenCalledWith(emojiId, false, lookupOrder);
+		expect(screen.queryByRole('status')).not.toBeInTheDocument();
+	});
 });

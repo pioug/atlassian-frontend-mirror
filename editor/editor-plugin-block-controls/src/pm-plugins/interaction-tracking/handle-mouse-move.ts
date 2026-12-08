@@ -33,19 +33,22 @@ export const clearPendingHoverSide = (view: EditorView): void => {
 
 const BLOCK_SELECTORS = '[data-node-anchor], [data-drag-handler-anchor-name]';
 
+const RIGHT_CONTROL_SELECTOR = '[data-editor-block-controls-side="right"]';
 const LEGACY_RIGHT_EDGE_SELECTOR = '[data-blocks-right-edge-button-container]';
+// The registry fixes drop selectors for legacy controls that are no longer rendered.
 const getRightControlSelector = (): string =>
-	isExperimentEnabled('platform_editor_block_control_migration')
-		? `[data-editor-block-controls-side="right"], ${LEGACY_RIGHT_EDGE_SELECTOR}`
-		: LEGACY_RIGHT_EDGE_SELECTOR;
+	isExperimentEnabled('platform_editor_block_controls_registry_fixes')
+		? RIGHT_CONTROL_SELECTOR
+		: `${RIGHT_CONTROL_SELECTOR}, ${LEGACY_RIGHT_EDGE_SELECTOR}`;
 
+const LEFT_CONTROL_SELECTOR = '[data-editor-block-ctrl-drag-handle]';
 const LEGACY_LEFT_CONTROL_SELECTOR =
-	'[data-blocks-drag-handle-container], [data-testid="block-ctrl-drag-handle"], [data-testid="block-ctrl-drag-handle-container"], [data-testid="block-ctrl-decorator-widget"], [data-testid="block-ctrl-quick-insert-button"]';
+	'[data-blocks-drag-handle-container], [data-testid="block-ctrl-drag-handle"], [data-testid="block-ctrl-drag-handle-container"], [data-testid="block-ctrl-decorator-widget"]';
 
 const getLeftControlSelector = (): string =>
-	isExperimentEnabled('platform_editor_block_control_migration')
-		? `[data-editor-block-ctrl-drag-handle], ${LEGACY_LEFT_CONTROL_SELECTOR}`
-		: LEGACY_LEFT_CONTROL_SELECTOR;
+	isExperimentEnabled('platform_editor_block_controls_registry_fixes')
+		? LEFT_CONTROL_SELECTOR
+		: `${LEFT_CONTROL_SELECTOR}, ${LEGACY_LEFT_CONTROL_SELECTOR}`;
 
 // Top-level blocks (no block ancestor), matched by anchor attribute so it works under both the
 // legacy and native-anchor schemes.
@@ -73,9 +76,7 @@ const getRightMarginBoundary = (view: EditorView): number =>
 	(view.dom.ownerDocument.defaultView?.innerWidth ?? Number.POSITIVE_INFINITY) -
 	RIGHT_MARGIN_ROVO_GAP_PX;
 
-type RightMarginZone =
-	| { block: HTMLElement; type: 'active' } // beside a block in the hoverable right margin
-	| null; // not in the right margin
+type RightMarginZone = { block: HTMLElement; type: 'active' } | null; // beside a block in the hoverable right margin // not in the right margin
 
 // Classify where the cursor sits in the right margin beside the block at its height, running the
 // block lookup once so the caller doesn't traverse the DOM twice per mousemove.

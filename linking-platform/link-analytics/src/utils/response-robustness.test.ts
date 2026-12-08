@@ -1,5 +1,4 @@
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { fakeFactory, mocks } from '../__fixtures__/mocks';
 import { getResolvedAttributes } from './get-resolved-attributes';
@@ -28,15 +27,13 @@ const values: unknown[] = [
 const asResponse = (value: unknown): JsonLd.Response => value as JsonLd.Response;
 
 describe('response robustness', () => {
-	it('preserves gate-off omission for absent data', () => {
-		failGate('platform_smartlinks_subtype_analytics');
+	it('omits the subtype for absent data', () => {
 		expect(getResolvedAttributes({ url: 'some-url' }, undefined)).not.toHaveProperty(
 			'destinationObjectSubtype',
 		);
 	});
 
 	it('omits the subtype with absent data regardless of malformed metadata', () => {
-		passGate('platform_smartlinks_subtype_analytics');
 		for (const meta of values) {
 			expect(
 				getResolvedAttributes({ url: 'some-url' }, asResponse({ meta, data: null })),
@@ -56,7 +53,6 @@ describe('response robustness', () => {
 	});
 
 	it('keeps a usable subtype even when meta is unavailable', () => {
-		passGate('platform_smartlinks_subtype_analytics');
 		const response = asResponse({ data: { 'schema:fileFormat': 'application/pdf' } });
 		expect(getResolvedAttributes({ url: 'some-url' }, response)).toMatchObject({
 			status: null,
@@ -83,7 +79,6 @@ describe('response robustness', () => {
 	it.each(values.map((value, index) => [index, value] as const))(
 		'omits unusable data shape %s through attributes and lifecycle',
 		async (_index, data) => {
-			passGate('platform_smartlinks_subtype_analytics');
 			const response = asResponse({ meta: mocks.success.meta, data });
 			expect(getResolvedAttributes({ url: 'some-url' }, response)).not.toHaveProperty(
 				'destinationObjectSubtype',
@@ -107,7 +102,6 @@ describe('response robustness', () => {
 		['false response', false],
 		['number response', 42],
 	])('does not throw for %s', async (_name, value) => {
-		passGate('platform_smartlinks_subtype_analytics');
 		const response = asResponse(value);
 		expect(() => getResolvedAttributes({ url: 'some-url' }, response)).not.toThrow();
 		const client = new (fakeFactory(async () => response))();
@@ -124,7 +118,6 @@ describe('response robustness', () => {
 	it.each(values.map((value, index) => [index, value] as const))(
 		'handles nested meta and datasource shape %s',
 		(_index, value) => {
-			passGate('platform_smartlinks_subtype_analytics');
 			const response = asResponse({
 				meta: { ...mocks.success.meta, requestAccess: value },
 				datasources: value,

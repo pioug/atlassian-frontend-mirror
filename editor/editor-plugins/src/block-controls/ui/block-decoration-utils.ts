@@ -3,7 +3,6 @@
 /* eslint-disable @atlaskit/editor/no-re-export */
 export {
 	VisibilityContainer,
-	refreshAnchorName,
 	getAnchorAttrName,
 	rootElementGap,
 	STICKY_CONTROLS_TOP_MARGIN_FOR_STICKY_HEADER,

@@ -1,5 +1,25 @@
 # @atlaskit/rovo-agent-components
 
+## 10.20.1
+
+### Patch Changes
+
+- [`933c72feac456`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/933c72feac456) -
+  Remove the shipped platform_editor_agent_mentions_drop_one_fixes feature gate and retain the
+  enabled behavior.
+- Updated dependencies
+
+## 10.20.0
+
+### Minor Changes
+
+- [`64901fc771006`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/64901fc771006) -
+  Update i18n NPM package versions for ai-mate,ai,ai-opt-in,insights-ai-platform (Group 2)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 10.19.10
 
 ### Patch Changes

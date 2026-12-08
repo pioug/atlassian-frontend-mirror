@@ -1,6 +1,7 @@
 import type { CardAuthFlowOpts, CardProviderRenderers } from '@atlaskit/link-provider/types';
 import type { CardState } from '@atlaskit/linking-common/store';
 
+import type { LaunchConnectAuth } from '../../state/actions/use-connect-handler';
 import {
 	type InternalCardActionOptions as CardActionOptions,
 	type OnResolveCallback,
@@ -21,6 +22,7 @@ export type BlockCardProps = {
 	hideIconLoadingSkeleton?: boolean;
 	id: string;
 	isSelected?: boolean;
+	launchConnectAuth?: LaunchConnectAuth;
 	onError?: OnErrorCallback;
 	onResolve?: OnResolveCallback;
 	renderers?: CardProviderRenderers;

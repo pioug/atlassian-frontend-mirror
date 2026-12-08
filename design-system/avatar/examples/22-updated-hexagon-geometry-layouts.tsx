@@ -32,9 +32,8 @@ const AgentAvatarSizes = (): React.JSX.Element => (
 			<Heading size="medium">Updated hexagon geometry</Heading>
 			<Text as="p" color="color.text.subtle">
 				The updated geometry applies only to 16px, 24px, 32px, 40px, 96px, and 128px hexagon
-				avatars. The 20px size intentionally retains the legacy geometry. Enable
-				platform_editor_agent_mentions_drop_one_fixes in the example toolbar to inspect the existing
-				corrected border and focus-ring widths; this POC only changes layout geometry.
+				avatars. The 20px size intentionally retains the legacy geometry. Border and focus-ring
+				widths are corrected by default; this POC only changes layout geometry.
 			</Text>
 		</Stack>
 		{sizes.map(({ label: sizeLabel, legacySize, size, v2Size }) => (

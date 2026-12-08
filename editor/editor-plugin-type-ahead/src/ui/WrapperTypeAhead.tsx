@@ -3,9 +3,10 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { useIntl } from 'react-intl';
 
 import { ACTION, INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
-import { SelectItemMode } from '@atlaskit/editor-common/type-ahead';
+import { SelectItemMode, TypeAheadAvailableNodes } from '@atlaskit/editor-common/type-ahead';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
@@ -76,6 +77,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		const [query, setQuery] = useState<string>(reopenQuery || '');
 		const queryRef = useRef(query);
 		const editorViewRef = useRef(editorView);
+		const mentionQueryOptions = useMemo(() => ({ api }), [api]);
 		const registeredMenuKey = triggerHandler.registeredMenuKey;
 		const items = useLoadItems(
 			triggerHandler,
@@ -257,6 +259,12 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 				reopenQuery={reopenQuery}
 				editorView={editorView}
 				items={items}
+				mentionQuery={
+					triggerHandler.id === TypeAheadAvailableNodes.MENTION &&
+					isExperimentEnabled('platform_editor_mention_typeahead_placeholder')
+						? mentionQueryOptions
+						: undefined
+				}
 			/>
 		);
 	},

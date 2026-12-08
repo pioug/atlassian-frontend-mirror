@@ -33,9 +33,6 @@ export type QuickInsertSharedState = CommonQuickInsertSharedState & {
 export type QuickInsertPluginOptions = CommonQuickInsertPluginOptions & {
 	/**
 	 * Enables the floating quick insert button, which appears inline alongside content in the editor.
-	 *
-	 * Warning: This option replaces the current block control plugin config `blockControls.quickInsertButtonEnabled`
-	 * and is only available when `platform_editor_block_control_migration` experiment is enabled.
 	 */
 	blockControlButtonEnabled?: boolean;
 	/** Resolves per-editor category and item ranks for registered Quick Insert menus. */

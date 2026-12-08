@@ -11,9 +11,15 @@
  * 2. If this action doesn't fit user interactions, create a new group file instead
  *    (see other files in this directory for the template)
  */
-import type { BaseAgentAnalyticsAttributes, BrowseCardAnalyticsContext } from '../../common/types';
+import type {
+	BaseAgentAnalyticsAttributes,
+	BrowseCardAnalyticsContext,
+	MutationTraceAttributes,
+} from '../../common/types';
 
 type BrowseAgentInteractionAttributes = BaseAgentAnalyticsAttributes & BrowseCardAnalyticsContext;
+
+type BrowseAgentMutationAttributes = BrowseAgentInteractionAttributes & MutationTraceAttributes;
 
 /**
  * Discriminated union payload type for agent interaction events.
@@ -42,23 +48,25 @@ export type AgentInteractionsEventPayload =
 			// https://data-portal.internal.atlassian.com/analytics/registry/97129
 			actionSubject: 'rovoAgent';
 			action: 'delete';
-			attributes: BrowseAgentInteractionAttributes;
+			attributes: BrowseAgentMutationAttributes;
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/108162
 			actionSubject: 'rovoAgent';
 			action: 'bulkTransferOwnership';
-			attributes: BaseAgentAnalyticsAttributes & {
-				agentIds: ReadonlyArray<string>;
-			};
+			attributes: BaseAgentAnalyticsAttributes &
+				MutationTraceAttributes & {
+					agentIds: ReadonlyArray<string>;
+				};
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/108161
 			actionSubject: 'rovoAgent';
 			action: 'bulkDelete';
-			attributes: BaseAgentAnalyticsAttributes & {
-				agentIds: ReadonlyArray<string>;
-			};
+			attributes: BaseAgentAnalyticsAttributes &
+				MutationTraceAttributes & {
+					agentIds: ReadonlyArray<string>;
+				};
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/97130
@@ -70,7 +78,7 @@ export type AgentInteractionsEventPayload =
 			// https://data-portal.internal.atlassian.com/analytics/registry/97133
 			actionSubject: 'rovoAgent';
 			action: 'star';
-			attributes: BrowseAgentInteractionAttributes;
+			attributes: BrowseAgentMutationAttributes;
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/97095
@@ -82,13 +90,13 @@ export type AgentInteractionsEventPayload =
 			// https://data-portal.internal.atlassian.com/analytics/registry/97134
 			actionSubject: 'rovoAgent';
 			action: 'verify';
-			attributes: BrowseAgentInteractionAttributes;
+			attributes: BrowseAgentMutationAttributes;
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/97135
 			actionSubject: 'rovoAgent';
 			action: 'unverify';
-			attributes: BrowseAgentInteractionAttributes;
+			attributes: BrowseAgentMutationAttributes;
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/109597
@@ -100,20 +108,22 @@ export type AgentInteractionsEventPayload =
 			// https://data-portal.internal.atlassian.com/analytics/registry/109598
 			actionSubject: 'rovoAgent';
 			action: 'import';
-			attributes: BaseAgentAnalyticsAttributes & {
-				exportVersion: string;
-				warningCount: number;
-				warningCodes: ReadonlyArray<string>;
-				importedAgentId: string;
-			};
+			attributes: BaseAgentAnalyticsAttributes &
+				MutationTraceAttributes & {
+					exportVersion: string;
+					warningCount: number;
+					warningCodes: ReadonlyArray<string>;
+					importedAgentId: string;
+				};
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/109599
 			actionSubject: 'rovoAgent';
 			action: 'importConfiguration';
-			attributes: BaseAgentAnalyticsAttributes & {
-				exportVersion: string;
-				warningCount: number;
-				warningCodes: ReadonlyArray<string>;
-			};
+			attributes: BaseAgentAnalyticsAttributes &
+				MutationTraceAttributes & {
+					exportVersion: string;
+					warningCount: number;
+					warningCodes: ReadonlyArray<string>;
+				};
 	  };

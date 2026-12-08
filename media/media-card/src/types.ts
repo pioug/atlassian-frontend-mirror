@@ -15,7 +15,10 @@ import type { MediaType, NumericalCardDimensions, SSR } from '@atlaskit/media-co
 import type { MediaFeatureFlags } from '@atlaskit/media-common/types';
 import type { MediaFilePreviewErrorPrimaryReason } from '@atlaskit/media-file-preview/media-file-preview-error';
 import type { FileState } from '@atlaskit/media-state/file-state';
-import type { MediaViewerExtensions } from '@atlaskit/media-viewer/types';
+import type {
+	MediaViewerExtensions,
+	GetMediaViewerItemPosition,
+} from '@atlaskit/media-viewer/types';
 import type { ViewerOptionsProps } from '@atlaskit/media-viewer/viewer-options';
 
 import { type CardAction } from './card/actions';
@@ -176,6 +179,8 @@ export interface MediaViewerOpener {
 	mediaType: MediaType | undefined;
 	/** Function to open the media viewer. */
 	open: () => void;
+	/** Function returning the card's node position. */
+	getPosition?: GetMediaViewerItemPosition;
 }
 
 export type RegisterMediaViewerOpener = (opener: MediaViewerOpener) => () => void;
@@ -229,6 +234,8 @@ export interface CardProps extends SharedCardProps, CardEventProps {
 	) => void;
 	/** Extensions for the media viewer (e.g. comment button in header, sidebar with comment indicator). */
 	readonly mediaViewerExtensions?: MediaViewerExtensions;
+	/** Function returning this card's node position. */
+	readonly getMediaViewerPosition?: GetMediaViewerItemPosition;
 	/**
 	 * Optional fallback fetcher to retrieve the media filename from another service.
 	 * Workaround for #hot-301450 where media service is missing filenames for DC -> Cloud migrated media.

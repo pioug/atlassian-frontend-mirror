@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/help-article",
-	"version": "7.3.7",
+	"version": "7.3.9",
 	"description": "A cross-product help-article component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -65,10 +65,5 @@
 		"react",
 		"ui",
 		"help"
-	],
-	"platform-feature-flags": {
-		"nike_r19_render_unmount_help_article": {
-			"type": "boolean"
-		}
-	}
+	]
 }

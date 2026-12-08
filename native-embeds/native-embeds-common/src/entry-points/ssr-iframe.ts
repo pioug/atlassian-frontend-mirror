@@ -7,7 +7,8 @@
  * - the SSR placeholder (renders the iframe with these attributes and deterministic bridge IDs),
  * - the placeholder's client-side hydration render (parks the iframe before React removes it when
  *   the renderer swaps SSR handlers for manifest handlers), and
- * - the native-embed client component (adopts the parked iframe instead of creating a new one).
+ * - the native-embed client component (adopts the parked iframe instead of creating a new one,
+ *   and parks it again when it unmounts, so a remount can adopt it again).
  *
  * Moving an iframe normally reloads it. `Element.prototype.moveBefore` (Chromium 133+) moves it
  * while keeping its browsing context, so parking/adoption only happens where it is supported;
@@ -90,9 +91,25 @@ const escapeAttr = (value: string): string =>
 		? CSS.escape(value)
 		: value.replace(/["\\]/g, '\\$&');
 
-/** Iframes parked by `parkSsrIframe`, by SSR iframe key. */
+/**
+ * How long an iframe parked by `reparkSsrIframe` waits for its embed to mount again. If nothing
+ * adopts it by then, the embed was removed rather than remounted, and the iframe is removed.
+ */
+export const SSR_IFRAME_REPARK_TIMEOUT_MS = 30_000;
+
+/** Iframes parked by `parkSsrIframe` or `reparkSsrIframe`, by SSR iframe key. */
 const parked = new Map<string, HTMLIFrameElement>();
+/** Removal timers of iframes parked by `reparkSsrIframe`, by SSR iframe key. */
+const reparkTimers = new Map<string, ReturnType<typeof setTimeout>>();
 let parkingLot: HTMLDivElement | null = null;
+
+const clearReparkTimer = (ssrIframeKey: string): void => {
+	const timer = reparkTimers.get(ssrIframeKey);
+	if (timer !== undefined) {
+		clearTimeout(timer);
+		reparkTimers.delete(ssrIframeKey);
+	}
+};
 
 const getParkingLot = (doc: Document): HTMLDivElement => {
 	if (!parkingLot || !parkingLot.isConnected) {
@@ -157,6 +174,87 @@ export function parkSsrIframe(ssrIframeKey: string, iframe: HTMLIFrameElement): 
 }
 
 /**
+ * Fallback slot size, matching the native-embed placeholder's default layout
+ * (`NATIVE_EMBED_INITIAL_LAYOUT_FALLBACK_ASPECT_RATIO`) and the editor's parking slot.
+ */
+const REPARK_FALLBACK_WIDTH_PX = 760;
+const REPARK_FALLBACK_ASPECT_RATIO = 760 / 600;
+
+const readSizeAttr = (iframe: HTMLIFrameElement, attr: string): number | undefined => {
+	const value = Number(iframe.getAttribute(attr));
+	return Number.isFinite(value) && value > 0 ? value : undefined;
+};
+
+const toPositiveSize = (value: number | undefined): number | undefined =>
+	value !== undefined && Number.isFinite(value) && value > 0 ? value : undefined;
+
+/**
+ * Parks an iframe that an embed adopted, when that embed unmounts, so the embed can adopt it again
+ * if it remounts. On live docs the editor can remount every extension shortly after load (when its
+ * extension provider changes), which would otherwise destroy the server-started iframe and make the
+ * remounted embed load a new one. Call from the adopting component's `useLayoutEffect` cleanup,
+ * while the iframe is still in the document.
+ *
+ * The slot is hidden, so an embed that was really removed doesn't leave its iframe on screen, and
+ * has the embed's size, so the board doesn't lay out at zero size while it waits. The size comes
+ * from `size` (the embed's own width and height), else from the size the server wrote on the
+ * iframe, else the placeholder's default, so parking forces no layout. If nothing adopts the iframe
+ * within `SSR_IFRAME_REPARK_TIMEOUT_MS`, it is removed. Returns false when the iframe could not be
+ * parked.
+ */
+export function reparkSsrIframe(
+	ssrIframeKey: string,
+	iframe: HTMLIFrameElement,
+	size?: { height?: number; width?: number },
+): boolean {
+	const doc = getDocument();
+	if (
+		!doc ||
+		!isMoveBeforeSupported() ||
+		!iframe.isConnected ||
+		parked.get(ssrIframeKey) === iframe
+	) {
+		return false;
+	}
+	const width =
+		toPositiveSize(size?.width) ??
+		readSizeAttr(iframe, SSR_IFRAME_WIDTH_ATTR) ??
+		REPARK_FALLBACK_WIDTH_PX;
+	const height =
+		toPositiveSize(size?.height) ??
+		readSizeAttr(iframe, SSR_IFRAME_HEIGHT_ATTR) ??
+		Math.round(width / REPARK_FALLBACK_ASPECT_RATIO);
+	const slot = doc.createElement('div');
+	// Fixed at the viewport origin: only the size matters while hidden, and a fixed box can't extend
+	// the page's scroll area.
+	slot.style.cssText = `position:fixed;top:0;left:0;width:${width}px;height:${height}px;overflow:hidden;pointer-events:none;visibility:hidden;`;
+	getParkingLot(doc).appendChild(slot);
+	try {
+		moveInto(slot, iframe);
+	} catch {
+		slot.remove();
+		return false;
+	}
+	clearReparkTimer(ssrIframeKey);
+	parked.set(ssrIframeKey, iframe);
+	reparkTimers.set(
+		ssrIframeKey,
+		setTimeout(() => {
+			reparkTimers.delete(ssrIframeKey);
+			// Adoption moves the iframe out and removes the slot, so this only removes an unadopted one.
+			if (parked.get(ssrIframeKey) === iframe) {
+				parked.delete(ssrIframeKey);
+			}
+			if (iframe.parentElement === slot) {
+				iframe.remove();
+			}
+			slot.remove();
+		}, SSR_IFRAME_REPARK_TIMEOUT_MS),
+	);
+	return true;
+}
+
+/**
  * Moves the SSR iframe for `ssrIframeKey` into `container` without reloading it. Returns the iframe,
  * or undefined when there is none or it cannot be moved without a reload.
  */
@@ -179,12 +277,19 @@ export function adoptSsrIframe(
 		return undefined;
 	}
 	parked.delete(ssrIframeKey);
+	clearReparkTimer(ssrIframeKey);
 	slot?.remove();
 	return iframe;
 }
 
-/** Removes a parked iframe nobody adopted (e.g. the embed fell back to another UI). */
+/**
+ * Removes a parked iframe nobody adopted (e.g. the embed fell back to another UI). Leaves an iframe
+ * parked by `reparkSsrIframe` alone: it waits for its embed to remount, and its timer removes it.
+ */
 export function releaseSsrIframe(ssrIframeKey: string): void {
+	if (reparkTimers.has(ssrIframeKey)) {
+		return;
+	}
 	const registered = parked.get(ssrIframeKey);
 	parked.delete(ssrIframeKey);
 	const iframe = registered ?? findSsrIframe(ssrIframeKey);
@@ -219,6 +324,8 @@ export function findSsrHostClientId(): string | undefined {
 
 /** Test-only: forget parked iframes. */
 export function resetSsrIframeRegistryForTests(): void {
+	reparkTimers.forEach((timer) => clearTimeout(timer));
+	reparkTimers.clear();
 	parked.clear();
 	parkingLot?.remove();
 	parkingLot = null;

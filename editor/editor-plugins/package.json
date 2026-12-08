@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugins",
-	"version": "17.0.145",
+	"version": "18.0.1",
 	"description": "A convenience facade package that exposes all @atlaskit/editor-plugin-* plugins so that users can add this package without having to manually add all their plugins",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -56,7 +56,6 @@
 		"./better-type-history": "./src/better-type-history/index.ts",
 		"./block-collapse/blockCollapsePlugin": "./src/block-collapse/entry-points/blockCollapsePlugin.tsx",
 		"./block-collapse/blockCollapsePluginType": "./src/block-collapse/entry-points/blockCollapsePluginType.ts",
-		"./block-controls/block-decoration-utils/anchor-name": "./src/block-controls/entry-points/block-decoration-utils-anchor-name.ts",
 		"./block-controls/block-decoration-utils/consts": "./src/block-controls/entry-points/block-decoration-utils-consts.ts",
 		"./block-controls/block-decoration-utils/dom-attr-name": "./src/block-controls/entry-points/block-decoration-utils-dom-attr-name.ts",
 		"./block-controls/block-decoration-utils/drag-handle-positions": "./src/block-controls/entry-points/block-decoration-utils-drag-handle-positions.ts",

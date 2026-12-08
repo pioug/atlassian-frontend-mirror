@@ -4,7 +4,7 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorView, NodeView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFullPageNarrowBreakout } from '@atlaskit/editor-shared-styles/constants';
 
-import { embedCardNodeView, EmbedCard, isPreviewPanelResponsivenessEnabled } from './embedCard';
+import { embedCardNodeView, EmbedCard } from './embedCard';
 import type { EmbedCardNodeViewProperties, EmbedCardNodeViewProps } from './embedCard';
 
 export const embedCardNodeViewWithPreservation =
@@ -12,7 +12,7 @@ export const embedCardNodeViewWithPreservation =
 	(node: PMNode, view: EditorView, getPos: () => number | undefined): NodeView => {
 		const width = properties.pluginInjectionApi?.width?.sharedState.currentState()?.width;
 		const useResponsiveRenderer =
-			isPreviewPanelResponsivenessEnabled() && !!width && width <= akEditorFullPageNarrowBreakout;
+			!!properties.allowEmbedDisplayAsBlock && !!width && width <= akEditorFullPageNarrowBreakout;
 		if (useResponsiveRenderer) {
 			return embedCardNodeView(properties)(node, view, getPos);
 		}
@@ -21,6 +21,7 @@ export const embedCardNodeViewWithPreservation =
 			properties.pmPluginFactoryParams;
 		const renderProps: EmbedCardNodeViewProps = {
 			eventDispatcher,
+			allowEmbedDisplayAsBlock: properties.allowEmbedDisplayAsBlock,
 			allowResizing: properties.allowResizing,
 			fullWidthMode: properties.fullWidthMode,
 			dispatchAnalyticsEvent,

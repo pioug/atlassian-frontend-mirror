@@ -14,7 +14,7 @@ import {
 } from 'react';
 
 import { css, jsx } from '@compiled/react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, type MessageDescriptor } from 'react-intl';
 
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import withAnalyticsContext, {
@@ -61,6 +61,10 @@ import { AccessRequired } from '../../../ui/common/error-state/access-required';
 import { ModalLoadingError } from '../../common/error-state/modal-loading-error';
 import { CancelButton } from '../../common/modal/cancel-button';
 import { DatasourceModal } from '../../common/modal/datasource-modal';
+import { isAssetsAttributeTooltipEnabled } from '../is-assets-attribute-tooltip-enabled';
+import { isAssetsReferenceAttributeFeatureEnabled } from '../is-assets-reference-attribute-feature-enabled';
+import { restoreHiddenNestedColumns } from '../restore-hidden-nested-columns';
+import { isDirectColumnKey } from '../rollback-columns';
 import { AssetsSearchContainer } from '../search-container';
 import { AssetsSearchContainerLoading } from '../search-container/loading-state';
 import { type AssetsConfigModalProps, type AssetsDatasourceParameters } from '../types';
@@ -95,16 +99,43 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 		onCancel,
 		onInsert,
 		visibleColumnKeys: initialVisibleColumnKeys,
+		columnCustomSizes,
+		wrappedColumnKeys,
 	} = props;
 	const [aql, setAql] = useState(initialParameters?.aql);
 	const [schemaId, setSchemaId] = useState(initialParameters?.schemaId);
 	const apiVersion = initialParameters?.version;
-	const [visibleColumnKeys, setVisibleColumnKeys] = useState(
-		apiVersion !== VERSION_TWO ? [] : initialVisibleColumnKeys,
+	const hideNestedColumns = !isAssetsReferenceAttributeFeatureEnabled();
+	const [allowNestedSelection, setAllowNestedSelection] = useState(true);
+	const canConfigureNestedSelection =
+		!hideNestedColumns && fg('astral_assets_macro_table_ui_uplift');
+	const directSelectionOnly = canConfigureNestedSelection && !allowNestedSelection;
+	const showDirectColumns = hideNestedColumns || directSelectionOnly;
+	const hasSavedNestedColumns = !!initialVisibleColumnKeys?.some((key) => !isDirectColumnKey(key));
+	const [rollback, setRollback] = useState(() =>
+		hideNestedColumns && hasSavedNestedColumns && initialVisibleColumnKeys
+			? { schemaId, version: apiVersion, columns: initialVisibleColumnKeys }
+			: undefined,
 	);
+	const currentRollback = rollback?.schemaId === schemaId ? rollback : undefined;
+	const preserveHiddenColumns = hideNestedColumns && (hasSavedNestedColumns || !!currentRollback);
+	const useSavedColumns = !!currentRollback || apiVersion === VERSION_TWO;
+	// A V1 rollback draft uses numeric field keys until this Configure session ends.
+	const requestVersion = currentRollback ? currentRollback.version : VERSION_TWO;
+	const [selectionEdited, setSelectionEdited] = useState(false);
+	const nestedKeysToRefresh = useRef<string[]>([]);
+	const [visibleColumnKeys, setVisibleColumnKeys] = useState(() => {
+		if (!useSavedColumns) {
+			return [];
+		}
+		return hideNestedColumns
+			? initialVisibleColumnKeys?.filter(isDirectColumnKey)
+			: initialVisibleColumnKeys;
+	});
 	const [isNewSearch, setIsNewSearch] = useState<boolean>(false);
 	// State rather than a ref because the reconciliation below reads it during render
-	const [hasPreservedColumns, setHasPreservedColumns] = useState(false);
+	const [preservedSelection, setPreservedSelection] = useState<'pending' | 'confirmed'>();
+	const hasPreservedColumns = preservedSelection !== undefined;
 	const [errorState, setErrorState] = useState<ErrorState | undefined>();
 	const { fireEvent } = useDatasourceAnalyticsEvents();
 	const experienceId = useDatasourceExperienceId();
@@ -156,11 +187,15 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 			aql: aql || '',
 			schemaId: schemaId || '',
 			workspaceId: workspaceId || '',
-			version: VERSION_TWO,
+			...(requestVersion !== undefined && { version: requestVersion }),
 		}),
-		[aql, schemaId, workspaceId],
+		[aql, schemaId, workspaceId, requestVersion],
 	);
 
+	const effectiveColumnKeys = useMemo(
+		() => (showDirectColumns ? visibleColumnKeys?.filter(isDirectColumnKey) : visibleColumnKeys),
+		[showDirectColumns, visibleColumnKeys],
+	);
 	const isParametersSet = !!(aql && workspaceId && schemaId);
 	const {
 		status,
@@ -170,16 +205,127 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 		reset,
 		loadDatasourceDetails,
 		hasNextPage,
-		columns,
-		defaultVisibleColumnKeys,
+		columns: schemaColumns,
+		defaultVisibleColumnKeys: schemaDefaultKeys,
 		extensionKey = null,
 		destinationObjectTypes,
 		totalCount,
 	} = useDatasourceTableState({
 		datasourceId,
 		parameters: isParametersSet ? parameters : undefined,
-		fieldKeys: isNewSearch ? [] : visibleColumnKeys,
+		fieldKeys: isNewSearch ? [] : effectiveColumnKeys,
 	});
+
+	const rollbackColumns = currentRollback?.columns;
+	const restoredColumns = useMemo(() => {
+		if (!rollbackColumns) {
+			return visibleColumnKeys;
+		}
+		// Direct defaults shown for a nested-only table are temporary until the picker is edited.
+		return rollbackColumns.some(isDirectColumnKey) || selectionEdited
+			? restoreHiddenNestedColumns(
+					rollbackColumns,
+					(visibleColumnKeys ?? []).filter(isDirectColumnKey),
+				)
+			: rollbackColumns;
+	}, [rollbackColumns, visibleColumnKeys, selectionEdited]);
+
+	const columns = useMemo(
+		() =>
+			showDirectColumns ? schemaColumns.filter(({ key }) => isDirectColumnKey(key)) : schemaColumns,
+		[showDirectColumns, schemaColumns],
+	);
+	const defaultVisibleColumnKeys = useMemo(
+		() => (hideNestedColumns ? schemaDefaultKeys.filter(isDirectColumnKey) : schemaDefaultKeys),
+		[hideNestedColumns, schemaDefaultKeys],
+	);
+
+	const previewColumnKeys = useMemo(() => {
+		if (directSelectionOnly && !effectiveColumnKeys?.length) {
+			return defaultVisibleColumnKeys.filter(isDirectColumnKey);
+		}
+		return effectiveColumnKeys;
+	}, [directSelectionOnly, effectiveColumnKeys, defaultVisibleColumnKeys]);
+
+	const onNestedSelectionChange = useCallback(
+		(enabled: boolean) => {
+			if (enabled === allowNestedSelection) {
+				return;
+			}
+			setAllowNestedSelection(enabled);
+			const needsDirectDefaults =
+				!enabled &&
+				visibleColumnKeys?.length &&
+				!visibleColumnKeys.some(isDirectColumnKey) &&
+				!defaultVisibleColumnKeys.some(isDirectColumnKey);
+			if (needsDirectDefaults) {
+				nestedKeysToRefresh.current = visibleColumnKeys;
+			}
+			const shouldRefreshNested = enabled && nestedKeysToRefresh.current.length > 0;
+			if (shouldRefreshNested) {
+				nestedKeysToRefresh.current = [];
+				setIsNewSearch(false);
+				setPreservedSelection('pending');
+			}
+			if (shouldRefreshNested || needsDirectDefaults) {
+				reset({ shouldForceRequest: true, shouldResetColumns: true });
+			}
+		},
+		[allowNestedSelection, defaultVisibleColumnKeys, reset, visibleColumnKeys],
+	);
+
+	const useOriginalLegacyKeys =
+		!currentRollback &&
+		hasSavedNestedColumns &&
+		apiVersion !== VERSION_TWO &&
+		schemaId === initialParameters?.schemaId;
+	const rollbackSource = useOriginalLegacyKeys ? initialVisibleColumnKeys : visibleColumnKeys;
+	const previouslyHidden = useRef(hideNestedColumns);
+	const changingSelection =
+		previouslyHidden.current !== hideNestedColumns &&
+		(!!currentRollback ||
+			(hideNestedColumns &&
+				((hasSavedNestedColumns && schemaId === initialParameters?.schemaId) ||
+					!!rollbackSource?.some((key) => !isDirectColumnKey(key)))));
+	useEffect(() => {
+		previouslyHidden.current = hideNestedColumns;
+		if (!changingSelection) {
+			return;
+		}
+		if (hideNestedColumns && rollbackSource) {
+			setRollback({
+				schemaId,
+				version: useOriginalLegacyKeys ? apiVersion : requestVersion,
+				columns: rollbackSource,
+			});
+			setVisibleColumnKeys(rollbackSource.filter(isDirectColumnKey));
+			setSelectionEdited(false);
+		} else {
+			setVisibleColumnKeys(restoredColumns);
+		}
+		setIsNewSearch(false);
+		setPreservedSelection(undefined);
+		reset({ shouldResetColumns: true });
+	}, [
+		apiVersion,
+		changingSelection,
+		hideNestedColumns,
+		requestVersion,
+		reset,
+		restoredColumns,
+		rollbackSource,
+		schemaId,
+		useOriginalLegacyKeys,
+	]);
+
+	// /details also lists fields the picker can offer. Only /data confirms a saved column.
+	const confirmSelectionFromData =
+		preservedSelection === 'pending' &&
+		!hideNestedColumns &&
+		(isAssetsAttributeTooltipEnabled() || fg('astral_assets_macro_table_ui_coloumn_reorder'));
+	const hasReportedColumns = confirmSelectionFromData
+		? defaultVisibleColumnKeys.length > 0
+		: columns.length > 0;
 
 	// A preserved selection must drop whatever the edited query stopped reporting. This is adjusted
 	// during render, not in an effect: the table hook is called before this component's own effects
@@ -187,20 +333,27 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 	// newly selected ones - refetching for them, and throwing away the results just received. The
 	// re-render this schedules is discarded before commit, so the hook only ever sees the reconciled
 	// selection.
-	if (hasPreservedColumns && status === 'resolved' && columns.length > 0) {
-		const availableKeys = new Set(columns.map(({ key }) => key));
+	if (!changingSelection && hasPreservedColumns && status === 'resolved' && hasReportedColumns) {
+		const availableKeys = new Set(
+			confirmSelectionFromData ? defaultVisibleColumnKeys : columns.map(({ key }) => key),
+		);
 		const selectedKeys = visibleColumnKeys ?? [];
-		const retainedKeys = selectedKeys.filter((key) => availableKeys.has(key));
+		const retainedKeys = selectedKeys.filter(
+			(key) => availableKeys.has(key) || (directSelectionOnly && !isDirectColumnKey(key)),
+		);
 		if (retainedKeys.length !== selectedKeys.length) {
 			setVisibleColumnKeys(retainedKeys.length > 0 ? retainedKeys : defaultVisibleColumnKeys);
+		}
+		if (confirmSelectionFromData) {
+			setPreservedSelection('confirmed');
 		}
 	}
 
 	/* ------------------------------ OBSERVABILITY ------------------------------ */
 	const searchCount = useRef(0);
 	const userInteractions = useUserInteractions();
-	const visibleColumnCount = useRef(visibleColumnKeys?.length || 0);
-	const isDataReady = (visibleColumnKeys || []).length > 0;
+	const visibleColumnCount = useRef(previewColumnKeys?.length || 0);
+	const isDataReady = !!previewColumnKeys?.length;
 
 	const analyticsPayload = useMemo(() => {
 		return {
@@ -266,48 +419,95 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 	useColumnPickerRenderedFailedUfoExperience(status, experienceId);
 	/* ------------------------------ END OBSERVABILITY ------------------------------ */
 
-	const onVisibleColumnKeysChange = useCallback((visibleColumnKeys: string[]) => {
-		setVisibleColumnKeys(visibleColumnKeys);
-		setIsNewSearch(false);
-	}, []);
+	const onVisibleColumnKeysChange = useCallback(
+		(keys: string[]) => {
+			setSelectionEdited(true);
+			setVisibleColumnKeys((current) =>
+				directSelectionOnly && current ? restoreHiddenNestedColumns(current, keys) : keys,
+			);
+			setIsNewSearch(false);
+		},
+		[directSelectionOnly],
+	);
 
 	useEffect(() => {
 		// A preserved selection owns the columns, so restoring the saved or default ones would undo it
-		if (hasPreservedColumns) {
+		if (
+			changingSelection ||
+			hasPreservedColumns ||
+			(rollback && isNewSearch) ||
+			(currentRollback && !hideNestedColumns) ||
+			selectionEdited
+		) {
 			return;
 		}
+		const savedSelection = rollbackColumns ?? initialVisibleColumnKeys;
 		const newVisibleColumnKeys =
-			initialVisibleColumnKeys && initialVisibleColumnKeys.length > 0 && apiVersion === VERSION_TWO
-				? initialVisibleColumnKeys
+			savedSelection && savedSelection.length > 0 && useSavedColumns
+				? savedSelection
 				: defaultVisibleColumnKeys;
-		setVisibleColumnKeys(newVisibleColumnKeys);
-	}, [initialVisibleColumnKeys, defaultVisibleColumnKeys, apiVersion, hasPreservedColumns]);
+		const allowed = hideNestedColumns
+			? newVisibleColumnKeys.filter(isDirectColumnKey)
+			: newVisibleColumnKeys;
+		setVisibleColumnKeys(allowed.length ? allowed : defaultVisibleColumnKeys);
+	}, [
+		initialVisibleColumnKeys,
+		defaultVisibleColumnKeys,
+		useSavedColumns,
+		hideNestedColumns,
+		rollbackColumns,
+		rollback,
+		currentRollback,
+		selectionEdited,
+		changingSelection,
+		isNewSearch,
+		hasPreservedColumns,
+	]);
 
 	useEffect(() => {
 		// The response described none of the requested fields, so there is nothing valid to keep and
 		// no reported defaults to fall back to. Give up preserving and re-request the schema's own
 		// defaults. This one has to stay an effect because it issues a request.
-		if (!hasPreservedColumns || status !== 'resolved' || columns.length > 0) {
+		if (changingSelection || !hasPreservedColumns || status !== 'resolved' || hasReportedColumns) {
 			return;
 		}
-		setHasPreservedColumns(false);
+		setPreservedSelection(undefined);
 		setVisibleColumnKeys([]);
 		setIsNewSearch(true);
-		reset({ shouldForceRequest: true, shouldResetColumns: true });
-	}, [columns, hasPreservedColumns, reset, status]);
+		reset({ shouldForceRequest: true, shouldResetColumns: columns.length === 0 });
+	}, [changingSelection, columns.length, hasPreservedColumns, hasReportedColumns, reset, status]);
 
 	useEffect(() => {
-		if (isNewSearch) {
-			setVisibleColumnKeys(defaultVisibleColumnKeys);
+		if (isNewSearch && !changingSelection) {
+			const hiddenKeys = nestedKeysToRefresh.current;
+			setVisibleColumnKeys(
+				directSelectionOnly && hiddenKeys.length > 0
+					? [...defaultVisibleColumnKeys.filter(isDirectColumnKey), ...hiddenKeys]
+					: defaultVisibleColumnKeys,
+			);
 		}
-	}, [defaultVisibleColumnKeys, isNewSearch]);
+	}, [changingSelection, defaultVisibleColumnKeys, directSelectionOnly, isNewSearch]);
 
 	useEffect(() => {
-		visibleColumnCount.current = (visibleColumnKeys ?? []).length;
-	}, [visibleColumnKeys]);
+		visibleColumnCount.current = previewColumnKeys?.length ?? 0;
+	}, [previewColumnKeys]);
 
+	let blockedUpdateMessage: MessageDescriptor | undefined;
+	if (hideNestedColumns && hasSavedNestedColumns && workspaceId && !assetsClientLoading) {
+		if (initialParameters?.workspaceId !== workspaceId) {
+			blockedUpdateMessage = modalMessages.differentWorkspace;
+		} else if (initialParameters?.schemaId !== schemaId) {
+			blockedUpdateMessage = modalMessages.restoreOriginalSchema;
+		}
+	}
 	const isDisabled =
-		!!errorState || status !== 'resolved' || assetsClientLoading || !aql || !schemaId;
+		(directSelectionOnly && !previewColumnKeys?.length) ||
+		!!blockedUpdateMessage ||
+		!!errorState ||
+		status !== 'resolved' ||
+		assetsClientLoading ||
+		!aql ||
+		!schemaId;
 
 	const isEditingExistingTable = !!(
 		initialParameters?.aql &&
@@ -323,7 +523,7 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 
 	const onInsertPressed = useCallback(
 		(_e: React.MouseEvent<HTMLElement>, analyticsEvent: UIAnalyticsEvent) => {
-			if (!aql || !schemaId || !workspaceId) {
+			if (blockedUpdateMessage || !aql || !schemaId || !workspaceId) {
 				return;
 			}
 
@@ -344,7 +544,12 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 			insertButtonClickedEvent.fire(EVENT_CHANNEL);
 
 			const firstAssetUrl = retrieveUrlForSmartCardRender();
-			if (responseItems.length === 1 && firstAssetUrl) {
+			const applyingDirectSelection = directSelectionOnly && hasSavedNestedColumns;
+			const keepTable =
+				preserveHiddenColumns ||
+				applyingDirectSelection ||
+				(!!currentRollback && !!visibleColumnKeys?.some((key) => !isDirectColumnKey(key)));
+			if (!keepTable && responseItems.length === 1 && firstAssetUrl) {
 				onInsert(
 					{
 						type: 'inlineCard',
@@ -355,20 +560,23 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 					consumerEvent,
 				);
 			} else {
+				const savedKeys = (preserveHiddenColumns ? restoredColumns : previewColumnKeys) ?? [];
+				const keepColumnFormatting = !!currentRollback || applyingDirectSelection;
 				onInsert(
 					buildDatasourceAdf({
 						id: datasourceId,
-						parameters: {
-							workspaceId,
-							aql,
-							schemaId,
-							version: VERSION_TWO,
-						},
+						parameters,
 						views: [
 							{
 								type: 'table',
 								properties: {
-									columns: (visibleColumnKeys ?? []).map((key) => ({ key })),
+									columns: savedKeys.map((key) => ({
+										key,
+										...(keepColumnFormatting &&
+											columnCustomSizes?.[key] !== undefined && { width: columnCustomSizes[key] }),
+										...(keepColumnFormatting &&
+											wrappedColumnKeys?.includes(key) && { isWrapped: true }),
+									})),
 								},
 							},
 						],
@@ -388,35 +596,73 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 			responseItems.length,
 			onInsert,
 			datasourceId,
+			previewColumnKeys,
+			directSelectionOnly,
+			hasSavedNestedColumns,
+			currentRollback,
+			preserveHiddenColumns,
+			restoredColumns,
 			visibleColumnKeys,
+			columnCustomSizes,
+			wrappedColumnKeys,
+			blockedUpdateMessage,
+			parameters,
 		],
 	);
 
 	const handleOnSearch = useCallback(
 		(searchAql: string, searchSchemaId: string) => {
-			if (schemaId !== searchSchemaId || aql !== searchAql || status === 'rejected') {
+			const schemaChanged = schemaId !== searchSchemaId;
+			if (schemaChanged || aql !== searchAql || status === 'rejected') {
 				searchCount.current++;
-				if (schemaId !== searchSchemaId) {
+				if (schemaChanged) {
+					const draft = hideNestedColumns ? restoredColumns : visibleColumnKeys;
+					if (currentRollback && draft) {
+						setRollback({ ...currentRollback, columns: draft });
+					}
+					setSelectionEdited(false);
 					userInteractions.add(DatasourceAction.SCHEMA_UPDATED);
 				}
 				if (aql !== searchAql) {
 					userInteractions.add(DatasourceAction.QUERY_UPDATED);
 				}
-				// An empty selection has nothing worth preserving, and keeping it would stop the
-				// response's defaults from being adopted
-				const shouldPreserveColumns =
-					schemaId === searchSchemaId && (visibleColumnKeys ?? []).length > 0;
-				setHasPreservedColumns(shouldPreserveColumns);
+				const returningColumns =
+					schemaChanged && rollback?.schemaId === searchSchemaId ? rollback.columns : undefined;
+				const returningKeys = hideNestedColumns
+					? returningColumns?.filter(isDirectColumnKey)
+					: returningColumns;
+				const selection = schemaChanged ? returningKeys : visibleColumnKeys;
+				const shouldPreserveColumns = !!selection?.length;
+				nestedKeysToRefresh.current =
+					shouldPreserveColumns && directSelectionOnly
+						? selection.filter((key) => !isDirectColumnKey(key))
+						: [];
+				setPreservedSelection(shouldPreserveColumns ? 'pending' : undefined);
 				setAql(searchAql);
 				setSchemaId(searchSchemaId);
-				if (!shouldPreserveColumns) {
-					setVisibleColumnKeys([]);
+				if (schemaChanged || !shouldPreserveColumns) {
+					setVisibleColumnKeys(returningKeys ?? []);
 				}
 				setIsNewSearch(!shouldPreserveColumns);
-				reset({ shouldForceRequest: true, shouldResetColumns: !shouldPreserveColumns });
+				reset({
+					shouldForceRequest: true,
+					shouldResetColumns: schemaChanged || !shouldPreserveColumns,
+				});
 			}
 		},
-		[aql, reset, schemaId, status, userInteractions, visibleColumnKeys],
+		[
+			aql,
+			currentRollback,
+			directSelectionOnly,
+			hideNestedColumns,
+			reset,
+			restoredColumns,
+			rollback,
+			schemaId,
+			status,
+			userInteractions,
+			visibleColumnKeys,
+		],
 	);
 
 	const renderErrorState = useCallback(() => {
@@ -448,6 +694,11 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 						objectSchemas,
 					}}
 					onSearch={handleOnSearch}
+					nestedSelection={
+						canConfigureNestedSelection
+							? { enabled: allowNestedSelection, onChange: onNestedSelectionChange }
+							: undefined
+					}
 					modalTitle={<AssetsModalTitle />}
 					isSearching={status === 'loading'}
 					onCancel={onCancel}
@@ -462,6 +713,9 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 		existingObjectSchema,
 		objectSchemas,
 		handleOnSearch,
+		allowNestedSelection,
+		canConfigureNestedSelection,
+		onNestedSelectionChange,
 		status,
 		onCancel,
 	]);
@@ -485,11 +739,17 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 							<div css={modalBodyErrorWrapperStyles}>{renderErrorState()}</div>
 						) : (
 							<RenderAssetsContent
+								hasUnavailableNestedColumns={
+									preserveHiddenColumns &&
+									!effectiveColumnKeys?.length &&
+									!defaultVisibleColumnKeys.length
+								}
 								isFetchingInitialData={assetsClientLoading}
 								status={status}
 								responseItems={responseItems}
 								responseItemIds={responseItemIds}
-								visibleColumnKeys={visibleColumnKeys}
+								visibleColumnKeys={previewColumnKeys}
+								nestedSelectionDisabled={directSelectionOnly}
 								onVisibleColumnKeysChange={onVisibleColumnKeysChange}
 								datasourceId={datasourceId}
 								parameters={isParametersSet ? parameters : undefined}
@@ -504,6 +764,11 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 						)}
 					</ModalBody>
 					<ModalFooter>
+						{preserveHiddenColumns && (
+							<span role="status">
+								{blockedUpdateMessage && <FormattedMessage {...blockedUpdateMessage} />}
+							</span>
+						)}
 						<CancelButton
 							onCancel={onCancel}
 							getAnalyticsPayload={getCancelButtonAnalyticsPayload}

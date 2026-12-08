@@ -10,14 +10,6 @@ describe('block-controls wrapper', () => {
 		expect(originalKeys).toEqual(wrapperKeys);
 	});
 
-	it('check ./block-controls/block-decoration-utils/anchor-name exports all the same variables as the original', () => {
-		const original = require('@atlaskit/editor-plugin-block-controls/block-decoration-utils/anchor-name');
-		const wrapper = require('../block-controls/entry-points/block-decoration-utils-anchor-name');
-		const originalKeys = Object.keys(original).sort();
-		const wrapperKeys = Object.keys(wrapper).sort();
-		expect(originalKeys).toEqual(wrapperKeys);
-	});
-
 	it('check ./block-controls/block-decoration-utils/consts exports all the same variables as the original', () => {
 		const original = require('@atlaskit/editor-plugin-block-controls/block-decoration-utils/consts');
 		const wrapper = require('../block-controls/entry-points/block-decoration-utils-consts');

@@ -3941,6 +3941,7 @@ describe('Card ', () => {
 			} as const;
 			const onSelectedItemChange = jest.fn();
 			const mediaViewerExtensions = { onSelectedItemChange };
+			const getMediaViewerPosition = jest.fn();
 
 			const openMediaViewer = async (user: ReturnType<typeof userEvent.setup>) => {
 				const { mediaApi } = createMockedMediaApi();
@@ -3952,6 +3953,7 @@ describe('Card ', () => {
 							isLazy={false}
 							shouldOpenMediaViewer
 							mediaViewerExtensions={mediaViewerExtensions}
+							getMediaViewerPosition={getMediaViewerPosition}
 						/>
 					</MockedMediaClientProvider>,
 				);
@@ -3971,18 +3973,21 @@ describe('Card ', () => {
 				expect(await screen.findByTestId(mediaViewerTestId)).toBeInTheDocument();
 			};
 
-			it('should pass its extensions to Media Viewer and report its item on open and null on close', async () => {
+			it('should pass its extensions to Media Viewer and report its item and position getter on open and null on close', async () => {
 				const user = userEvent.setup();
 				mockExpEnabled(experimentName);
 
 				// Opening the viewer hands it this card's extensions and reports this card's item.
 				await openMediaViewer(user);
 				expect(jest.mocked(MediaViewer).mock.lastCall?.[0].extensions).toBe(mediaViewerExtensions);
-				expect(onSelectedItemChange).toHaveBeenLastCalledWith(extIdentifier);
+				expect(onSelectedItemChange).toHaveBeenLastCalledWith(
+					extIdentifier,
+					getMediaViewerPosition,
+				);
 
 				// Closing it reports null.
 				await user.click(await screen.findByTestId('media-viewer-close-button'));
-				expect(onSelectedItemChange).toHaveBeenLastCalledWith(null);
+				expect(onSelectedItemChange).toHaveBeenLastCalledWith(null, undefined);
 			});
 
 			it('should pass no extensions to Media Viewer when the experiment is off', async () => {
@@ -4005,7 +4010,9 @@ describe('Card ', () => {
 				name: 'ext',
 			} as const;
 
-			it('should open Media Viewer on mount with the item returned by getMediaViewerSelectedItem', async () => {
+			const getMediaViewerPosition = jest.fn();
+
+			it('should open Media Viewer on mount with the item returned by getMediaViewerSelectedItem, passing the position getter', async () => {
 				mockExpEnabled(experimentName);
 				const getMediaViewerSelectedItem = jest.fn().mockReturnValue(extIdentifier);
 				const { mediaApi } = createMockedMediaApi();
@@ -4018,13 +4025,17 @@ describe('Card ', () => {
 							isLazy={false}
 							shouldOpenMediaViewer
 							mediaViewerExtensions={{ getMediaViewerSelectedItem }}
+							getMediaViewerPosition={getMediaViewerPosition}
 						/>
 					</MockedMediaClientProvider>,
 				);
 
 				const mediaViewer = await screen.findByTestId(mediaViewerTestId);
 				expect(await within(mediaViewer).findByText(extIdentifier.name)).toBeInTheDocument();
-				expect(getMediaViewerSelectedItem).toHaveBeenCalledWith(extIdentifier);
+				expect(getMediaViewerSelectedItem).toHaveBeenCalledWith(
+					extIdentifier,
+					getMediaViewerPosition,
+				);
 			});
 
 			it('should not open Media Viewer on mount when getMediaViewerSelectedItem returns null', async () => {
@@ -4040,13 +4051,17 @@ describe('Card ', () => {
 							isLazy={false}
 							shouldOpenMediaViewer
 							mediaViewerExtensions={{ getMediaViewerSelectedItem }}
+							getMediaViewerPosition={getMediaViewerPosition}
 						/>
 					</MockedMediaClientProvider>,
 				);
 
 				await screen.findByTestId(imgTestId);
 				await expect(screen.findByTestId(mediaViewerTestId)).rejects.toThrow();
-				expect(getMediaViewerSelectedItem).toHaveBeenCalledWith(extIdentifier);
+				expect(getMediaViewerSelectedItem).toHaveBeenCalledWith(
+					extIdentifier,
+					getMediaViewerPosition,
+				);
 			});
 
 			it('should not call getMediaViewerSelectedItem or open Media Viewer on mount when the experiment is off', async () => {

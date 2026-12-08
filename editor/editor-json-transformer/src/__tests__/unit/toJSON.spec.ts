@@ -1,3 +1,4 @@
+import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import schema from '@atlaskit/editor-test-helpers/schema';
 
 import { toJSON } from '../../toJSON';
@@ -69,4 +70,42 @@ describe('toJSON annotation marks', () => {
 			]);
 		}
 	});
+});
+
+describe('toJSON', () => {
+	it('retains both text and formatting on a leaf text node', () => {
+		const text = defaultSchema.text('text', [defaultSchema.mark('em')]);
+
+		expect(toJSON(text)).toStrictEqual({ type: 'text', text: 'text', marks: [{ type: 'em' }] });
+	});
+
+	it('emits content arrays for empty paragraph nodes', () => {
+		expect(toJSON(defaultSchema.node('paragraph'))).toStrictEqual({
+			type: 'paragraph',
+			content: [],
+		});
+	});
+});
+
+it('drops null object fields while preserving the contents of extension arrays', () => {
+	const parameters = {
+		options: { title: 'Report', display: null },
+		columns: [{ name: 'Owner', defaultValue: null }, null],
+	};
+	const extension = defaultSchema.nodes.extension.create({
+		extensionType: 'example',
+		extensionKey: 'report',
+		parameters,
+	});
+
+	const encoded = toJSON(extension);
+
+	expect(encoded.attrs).toMatchObject({
+		parameters: {
+			options: { title: 'Report' },
+			columns: [{ name: 'Owner', defaultValue: null }, null],
+		},
+	});
+	expect(encoded.attrs).not.toHaveProperty('parameters.options.display');
+	expect(parameters.options).toStrictEqual({ title: 'Report', display: null });
 });

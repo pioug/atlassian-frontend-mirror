@@ -7,7 +7,6 @@ import type { PortalProviderAPI } from '@atlaskit/editor-common/common';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { Decoration } from '@atlaskit/editor-prosemirror/view';
 import type { DecorationSet } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { nodeMargins } from '../ui/consts';
 import {
@@ -16,7 +15,7 @@ import {
 	EDITOR_BLOCK_CONTROLS_DROP_INDICATOR_OFFSET,
 } from '../ui/drop-target';
 import type { DropTargetProps } from '../ui/drop-target';
-import { DropTargetLayout, DropTargetLayoutNativeAnchorSupport } from '../ui/drop-target-layout';
+import { DropTargetLayoutNativeAnchorSupport } from '../ui/drop-target-layout';
 import type { DropTargetLayoutProps } from '../ui/drop-target-layout';
 import { TYPE_DROP_TARGET_DEC } from './decorations-common';
 import type { AnchorRectCache } from './utils/anchor-utils';
@@ -164,14 +163,9 @@ export const createLayoutDropTargetDecoration = (
 			element.setAttribute('data-blocks-drop-target-container', 'true');
 			element.setAttribute('data-blocks-drop-target-key', key);
 			element.style.clear = 'unset';
-			const DropTargetLayoutComponent = isExperimentEnabled(
-				'platform_editor_block_control_migration',
-			)
-				? DropTargetLayoutNativeAnchorSupport
-				: DropTargetLayout;
-
 			nodeViewPortalProviderAPI.render(
-				() => createElement(DropTargetLayoutComponent, { ...props, getPos, anchorRectCache }),
+				() =>
+					createElement(DropTargetLayoutNativeAnchorSupport, { ...props, getPos, anchorRectCache }),
 				element,
 				key,
 				undefined,

@@ -78,7 +78,7 @@ type Props = MultiValueProps<OptionType> & {
 	innerProps: any;
 	isFocused?: boolean;
 	ref?: React.RefObject<HTMLDivElement>;
-	removeProps: { onClick: (e?: React.MouseEvent<HTMLDivElement>) => void };
+	removeProps: { id?: string; onClick: (e?: React.MouseEvent<HTMLDivElement>) => void };
 	selectProps: UserPickerProps;
 };
 
@@ -234,6 +234,17 @@ export class MultiValue extends React.Component<Props> {
 				return false;
 			};
 
+			// A11Y-55798: Select moves between values with the arrow keys and points
+			// aria-activedescendant at the remove id, so the remove button is not a Tab stop of its
+			// own. Only the focused value takes the id: Select keeps the last id after a removal or
+			// a blur, and it must not resolve to another value.
+			const removeButtonProps = fg('platform-user-picker-a11y-55798-single-tab-stop')
+				? {
+						removeButtonId: this.props.isFocused ? removeProps.id : undefined,
+						isRemoveButtonTabbable: false,
+					}
+				: {};
+
 			if (isEmailOption) {
 				return (
 					<MultiValueTagWrapper {...tagWrapperProps}>
@@ -245,6 +256,7 @@ export class MultiValue extends React.Component<Props> {
 							isRemovable={!isDisabled}
 							onBeforeRemoveAction={onBeforeRemoveAction}
 							hasMargin={false}
+							{...removeButtonProps}
 						/>
 					</MultiValueTagWrapper>
 				);
@@ -267,6 +279,7 @@ export class MultiValue extends React.Component<Props> {
 							isRemovable={!isDisabled}
 							onBeforeRemoveAction={onBeforeRemoveAction}
 							hasMargin={false}
+							{...removeButtonProps}
 						/>
 					</MultiValueTagWrapper>
 				);
@@ -285,6 +298,7 @@ export class MultiValue extends React.Component<Props> {
 							isRemovable={!isDisabled}
 							hasMargin={false}
 							onBeforeRemoveAction={onBeforeRemoveAction}
+							{...removeButtonProps}
 						/>
 					</MultiValueTagWrapper>
 				);
@@ -305,6 +319,7 @@ export class MultiValue extends React.Component<Props> {
 									<TeamAvatar {...(props as TeamAvatarProps)} {...avatarProps} />
 								)}
 								hasMargin={false}
+								{...removeButtonProps}
 							/>
 							{canShowArchivedLozenge ? (
 								<Box xcss={archivedLozengeWrapper}>
@@ -328,6 +343,7 @@ export class MultiValue extends React.Component<Props> {
 								)
 							}
 							hasMargin={false}
+							{...removeButtonProps}
 						/>
 					)}
 				</MultiValueTagWrapper>

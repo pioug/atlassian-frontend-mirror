@@ -7,8 +7,6 @@ export type {
 	HandleOptions,
 	MoveNodeMethod,
 	BlockControlsPluginDependencies,
-	NodeDecorationFactory,
-	NodeDecorationFactoryParams,
 	PluginState,
 	RightEdgeButtonProps,
 	MoveNode,

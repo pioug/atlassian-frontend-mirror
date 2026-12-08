@@ -36,7 +36,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Registry surfaces',
 					description:
-						'Registers example contributors into the registry-backed left and right block-controls surfaces (behind platform_editor_block_control_migration).',
+						'Registers example contributors into the registry-backed left and right block-controls surfaces.',
 					source: `${packagePath}/examples/2-registry-surfaces.tsx`,
 				},
 			],

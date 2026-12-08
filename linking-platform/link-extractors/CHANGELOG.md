@@ -1,5 +1,13 @@
 # @atlaskit/link-extractors
 
+## 5.1.0
+
+### Minor Changes
+
+- [`d483aab352311`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d483aab352311) -
+  [ux] Show display names for Assets schema and object types in Smart Links behind
+  assets_smart_link_fe_display_name
+
 ## 5.0.3
 
 ### Patch Changes

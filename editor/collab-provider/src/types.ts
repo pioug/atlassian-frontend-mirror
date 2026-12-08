@@ -10,6 +10,7 @@ import type {
 	PresenceActivity,
 	CollabRecoveryRequiredPayload,
 } from '@atlaskit/editor-common/collab';
+import type { EditorCelebration } from '@atlaskit/editor-common/collab-editor-celebrations';
 import type { JSONDocNode } from '@atlaskit/editor-json-transformer/types';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 
@@ -304,6 +305,7 @@ export type ChannelEvent = {
 		sid: string;
 	};
 	disconnect: { reason: string };
+	'editor:celebration': EditorCelebration;
 	error: InternalError;
 	init: InitPayload;
 	'metadata:changed': Metadata;

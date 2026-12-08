@@ -9,7 +9,7 @@
  * 2. If this action doesn't fit editing/mutation events, create a new group file instead
  *    (see other files in this directory for the template)
  */
-import type { VersionedAgentAttributes } from '../../common/types';
+import type { MutationTraceAttributes, VersionedAgentAttributes } from '../../common/types';
 
 type FieldAttributes =
 	| {
@@ -85,5 +85,6 @@ export type EditingEventPayload = {
 		 * level (i.e. not scoped to any specific subagent).
 		 */
 		subagentId: string | null;
-	} & FieldAttributes;
+	} & MutationTraceAttributes &
+		FieldAttributes;
 };

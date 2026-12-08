@@ -20,6 +20,7 @@ import type { ValueType } from '@atlaskit/select/types';
 import { token } from '@atlaskit/tokens';
 
 import { aboveModal } from '../../../common/zindex';
+import { isAssetsReferenceAttributeFeatureEnabled } from '../is-assets-reference-attribute-feature-enabled';
 import { modalConfigPopupMessages } from './messages';
 
 /**
@@ -51,6 +52,8 @@ export type AssetsModalConfig = {
 export type AssetsModalConfigPopupProps = {
 	/** Initial values. Missing keys fall back to `DEFAULT_PAGE_SIZE` and `false` respectively. */
 	initialConfig?: Partial<AssetsModalConfig>;
+	/** The current checkbox value when the modal controls nested selection. */
+	nestedSelectionEnabled?: boolean;
 	/** Called with the full config every time either the select or the checkbox changes. */
 	onChange: (config: AssetsModalConfig) => void;
 	testId?: string;
@@ -77,16 +80,21 @@ const styles = cssMap({
 
 export const AssetsModalConfigPopup = ({
 	initialConfig,
+	nestedSelectionEnabled,
 	onChange,
 	testId = 'assets-datasource-modal--config-popup',
 }: AssetsModalConfigPopupProps): JSX.Element => {
 	const { formatMessage } = useIntl();
 	const [isOpen, setIsOpen] = useState(false);
-	const [config, setConfig] = useState<AssetsModalConfig>({
+	const [localConfig, setConfig] = useState<AssetsModalConfig>({
 		pageSize: initialConfig?.pageSize ?? DEFAULT_PAGE_SIZE,
 		isNestedReferenceAttributeSelectionEnabled:
 			initialConfig?.isNestedReferenceAttributeSelectionEnabled ?? false,
 	});
+	const config =
+		nestedSelectionEnabled === undefined
+			? localConfig
+			: { ...localConfig, isNestedReferenceAttributeSelectionEnabled: nestedSelectionEnabled };
 	const pageSizeSelectId = useId();
 
 	const pageSizeOptions: PageSizeOption[] = PAGE_SIZE_OPTIONS.map((count) => ({
@@ -162,12 +170,14 @@ export const AssetsModalConfigPopup = ({
 								testId={`${testId}--page-size-select`}
 							/>
 						</Stack>
-						<Checkbox
-							isChecked={config.isNestedReferenceAttributeSelectionEnabled}
-							onChange={handleNestedReferenceAttributeSelectionChange}
-							label={formatMessage(modalConfigPopupMessages.nestedReferenceAttributeSelection)}
-							testId={`${testId}--nested-reference-attribute-selection`}
-						/>
+						{isAssetsReferenceAttributeFeatureEnabled() && (
+							<Checkbox
+								isChecked={config.isNestedReferenceAttributeSelectionEnabled}
+								onChange={handleNestedReferenceAttributeSelectionChange}
+								label={formatMessage(modalConfigPopupMessages.nestedReferenceAttributeSelection)}
+								testId={`${testId}--nested-reference-attribute-selection`}
+							/>
+						)}
 					</Stack>
 				</Box>
 			)}

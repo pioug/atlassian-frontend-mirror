@@ -1,7 +1,5 @@
 import memoizeOne from 'memoize-one';
 
-import { DRAG_HANDLE_WIDTH } from '@atlaskit/editor-common/styles/drag-handle';
-
 import {
 	DRAG_HANDLE_DIVIDER_TOP_ADJUSTMENT,
 	DRAG_HANDLE_H1_TOP_ADJUSTMENT,
@@ -9,10 +7,8 @@ import {
 	DRAG_HANDLE_H4_TOP_ADJUSTMENT,
 	DRAG_HANDLE_H5_TOP_ADJUSTMENT,
 	DRAG_HANDLE_H6_TOP_ADJUSTMENT,
-	DRAG_HANDLE_HEIGHT,
 	DRAG_HANDLE_PARAGRAPH_SMALL_TOP_ADJUSTMENT,
 	DRAG_HANDLE_PARAGRAPH_TOP_ADJUSTMENT,
-	dragHandleGap,
 } from '../../ui/consts';
 import type { AnchorRectCache } from './anchor-utils';
 
@@ -53,34 +49,6 @@ export const getTopPosition = (dom: HTMLElement | null, type?: string): string =
 	}
 };
 
-export const getLeftPosition = (
-	dom: HTMLElement | null,
-	type: string,
-	innerContainer?: HTMLElement | null,
-	macroInteractionUpdates?: boolean,
-	parentType?: string,
-): string => {
-	if (!dom) {
-		return 'auto';
-	}
-	if (!innerContainer) {
-		return type === 'layoutColumn'
-			? `${dom.offsetLeft + dom.clientWidth / 2 - DRAG_HANDLE_HEIGHT / 2}px`
-			: `${dom.offsetLeft - dragHandleGap(type, parentType) - DRAG_HANDLE_WIDTH}px`;
-	}
-
-	// There is a showMacroInteractionDesignUpdates prop in extension node wrapper that can add a relative span under the top level div
-	// We need to adjust the left offset position of the drag handle to account for the relative span
-	const relativeSpan: HTMLElement | null = macroInteractionUpdates
-		? dom.querySelector('span.relative')
-		: null;
-	const leftAdjustment = relativeSpan ? relativeSpan.offsetLeft : 0;
-
-	return getComputedStyle(innerContainer).transform === 'none'
-		? `${innerContainer.offsetLeft + leftAdjustment - dragHandleGap(type, parentType) - DRAG_HANDLE_WIDTH}px`
-		: `${innerContainer.offsetLeft + leftAdjustment - innerContainer.offsetWidth / 2 - dragHandleGap(type, parentType) - DRAG_HANDLE_WIDTH}px`;
-};
-
 // anchorRectCache seems to have a 100% cache miss rate
 export const getNodeHeight = (
 	dom: HTMLElement | null,
@@ -119,8 +87,4 @@ export const getControlHeightCSSValue = (
 	return isLayoutColumn || !isSticky || !isTopLevelNode
 		? { height: 'unset' }
 		: { height: `${nodeHeight || fallbackPxHeight}px` };
-};
-
-export const shouldMaskNodeControls = (nodeType: string, isTopLevelNode: boolean): boolean => {
-	return isTopLevelNode && ['table'].includes(nodeType);
 };

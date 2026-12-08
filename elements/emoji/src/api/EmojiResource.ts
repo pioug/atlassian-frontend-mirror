@@ -205,6 +205,12 @@ export class EmojiResource
 							getUrl: (emojiId) => rewriteEmojiGatewayPath(optimisticImageApi.getUrl(emojiId)),
 						}
 					: optimisticImageApi,
+			asciiApi:
+				stargateEmojiPathEnabled &&
+				fg('use-elements-emoji-path-rewrite-for-ascii') &&
+				config.asciiApi
+					? rewriteEmojiGatewayPath(config.asciiApi)
+					: config.asciiApi,
 		};
 		this.recordConfig = config.recordConfig;
 		this.currentUser = config.currentUser;

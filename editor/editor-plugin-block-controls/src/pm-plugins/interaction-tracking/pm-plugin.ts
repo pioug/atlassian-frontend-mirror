@@ -21,12 +21,16 @@ import {
 
 /** Elements that extend the editor hover area (block controls, right-edge button, etc.) */
 const LEGACY_BLOCK_CONTROLS_HOVER_AREA_SELECTOR =
-	'[data-blocks-right-edge-button-container], [data-blocks-drag-handle-container], [data-testid="block-ctrl-drag-handle"], [data-testid="block-ctrl-drag-handle-container"], [data-testid="block-ctrl-decorator-widget"], [data-testid="block-ctrl-quick-insert-button"]';
+	'[data-blocks-right-edge-button-container], [data-blocks-drag-handle-container], [data-testid="block-ctrl-drag-handle"], [data-testid="block-ctrl-drag-handle-container"], [data-testid="block-ctrl-decorator-widget"]';
 
+const BLOCK_CONTROLS_HOVER_AREA_SELECTOR =
+	'[data-editor-block-controls-surface], [data-editor-block-ctrl-drag-handle]';
+
+// The registry fixes drop selectors for legacy controls that are no longer rendered.
 const getBlockControlsHoverAreaSelector = (): string =>
-	isExperimentEnabled('platform_editor_block_control_migration')
-		? `[data-editor-block-controls-surface], [data-editor-block-ctrl-drag-handle], ${LEGACY_BLOCK_CONTROLS_HOVER_AREA_SELECTOR}`
-		: LEGACY_BLOCK_CONTROLS_HOVER_AREA_SELECTOR;
+	isExperimentEnabled('platform_editor_block_controls_registry_fixes')
+		? BLOCK_CONTROLS_HOVER_AREA_SELECTOR
+		: `${BLOCK_CONTROLS_HOVER_AREA_SELECTOR}, ${LEGACY_BLOCK_CONTROLS_HOVER_AREA_SELECTOR}`;
 
 const MOUSE_LEAVE_DEBOUNCE_MS = 200;
 

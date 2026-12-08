@@ -30,6 +30,10 @@ export const isTypeAheadHandler = (
 	);
 };
 
+export function getTypeAheadPopupId(anchor: Element): string {
+	return `${anchor.id}-popup`;
+}
+
 /** Is a typeahead plugin open? */
 export const isTypeAheadOpen = (editorState: EditorState): boolean => {
 	return !!typeAheadPluginKey?.getState(editorState)?.decorationSet?.find().length;

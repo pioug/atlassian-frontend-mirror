@@ -10,7 +10,7 @@
  *    (see other files in this directory for the template)
  */
 
-import type { BaseAgentAnalyticsAttributes } from '../../common/types';
+import type { BaseAgentAnalyticsAttributes, MutationTraceAttributes } from '../../common/types';
 
 type ValueCalculatorMode = 'create' | 'update';
 type ValueCalculatorFlow = 'guided' | 'simplified';
@@ -45,15 +45,16 @@ export type ValueCalculatorEventPayload =
 	| {
 			actionSubject: 'rovoAgent';
 			action: 'valueCalculatorAddedToDashboard';
-			attributes: BaseAgentAnalyticsAttributes & {
-				mode: ValueCalculatorMode;
-				valueType: string | null;
-			};
+			attributes: BaseAgentAnalyticsAttributes &
+				MutationTraceAttributes & {
+					mode: ValueCalculatorMode;
+					valueType: string | null;
+				};
 	  }
 	| {
 			actionSubject: 'rovoAgent';
 			action: 'valueCalculatorRemoved';
-			attributes: BaseAgentAnalyticsAttributes;
+			attributes: BaseAgentAnalyticsAttributes & MutationTraceAttributes;
 	  }
 	| {
 			actionSubject: 'rovoAgent';

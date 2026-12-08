@@ -31,12 +31,36 @@ export const modalMessages: {
 		description: string;
 		id: string;
 	};
+	restoreOriginalSchema: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
+	differentWorkspace: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
 	updateObjectsButtonText: {
 		defaultMessage: string;
 		description: string;
 		id: string;
 	};
 } = defineMessages({
+	differentWorkspace: {
+		id: 'linkDataSource.assets.configmodal.differentWorkspace',
+		description:
+			'Explains why hidden nested attributes cannot move to a different Assets workspace',
+		defaultMessage:
+			'This table belongs to a different Assets workspace. Create a new table to use this workspace.',
+	},
+	restoreOriginalSchema: {
+		id: 'linkDataSource.assets.configmodal.restoreOriginalSchema',
+		description:
+			'Explains why a table with temporarily hidden nested attributes cannot switch schemas',
+		defaultMessage:
+			'Select the original object schema to keep this table’s nested attributes, or create a new table for this schema.',
+	},
 	updateObjectsButtonText: {
 		id: 'linkDataSource.assets.configmodal.updateObjectsButtonText',
 		description: 'Button text to update the displayed content',

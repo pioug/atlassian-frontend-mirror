@@ -10,6 +10,7 @@ import { asMock } from '@atlaskit/link-test-helpers/jest/as-mock';
 import type { DatasourceResponseSchemaProperty } from '@atlaskit/linking-types/datasource';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
+import { aboveModal } from '../../../../../common/zindex';
 import { DatasourceExperienceIdProvider } from '../../../../../contexts/datasource-experience-id/datasource-experience-id-provider';
 import { renderAssetsReferenceAttributeHeader } from '../../../reference-attribute-header';
 import { RenderAssetsContent, type RenderAssetsContentProps } from '../index';
@@ -152,6 +153,7 @@ describe('AssetsConfigModal', () => {
 		it('shows the child name and both returned reference paths when the gate is enabled', async () => {
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			passGate('astral_assets_macro_attribute_tooltips');
+			failGate('platform-dst-top-layer');
 			setup({ columns: referenceColumns, visibleColumnKeys: ['trainer.Name'] });
 
 			const header = screen.getByTestId('trainer.Name-column-heading');
@@ -159,7 +161,9 @@ describe('AssetsConfigModal', () => {
 			expect(header).not.toHaveTextContent('(Reference attribute)');
 			fireEvent.click(within(header).getByRole('button', { name: 'Details for Name' }));
 			expect(await screen.findByText('Multiple nested reference attributes:')).toBeVisible();
-			const [firstPath, secondPath] = within(screen.getByRole('tooltip')).getAllByRole('listitem');
+			const tooltip = screen.getByRole('tooltip');
+			expect(tooltip.closest('.atlaskit-portal')).toHaveStyle({ zIndex: aboveModal });
+			const [firstPath, secondPath] = within(tooltip).getAllByRole('listitem');
 			expect(firstPath).toHaveTextContent('Object type: Pokémon');
 			expect(firstPath).toHaveTextContent('Object type: Trainer');
 			expect(firstPath).not.toHaveTextContent('People');
@@ -188,7 +192,7 @@ describe('AssetsConfigModal', () => {
 		});
 
 		it.each([false, true])(
-			'keeps tooltip controls out of the column picker with the header gate set to %s',
+			'omits picker tooltips without source metadata with the gate set to %s',
 			async (enabled) => {
 				passGate('platform_lp_sllv_assets_reference_attribute_headers');
 				(enabled ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
@@ -215,7 +219,67 @@ describe('AssetsConfigModal', () => {
 				expect(await list.findByRole('option', { name: 'Name' })).not.toHaveAttribute(
 					'aria-keyshortcuts',
 				);
-				expect(list.queryByLabelText(/^Details for /)).not.toBeInTheDocument();
+				expect(list.queryByText(/^Details for /)).not.toBeInTheDocument();
+			},
+		);
+
+		it.each([false, true])(
+			'shows source details on hover only when the tooltip gate is %s',
+			async (enabled) => {
+				passGate('platform_lp_sllv_assets_reference_attribute_headers');
+				(enabled ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
+				const columns = [
+					{
+						...referenceColumns[0],
+						sourceObjectTypes: [
+							{ id: '1', name: 'Compute' },
+							{ id: '2', name: 'Storage' },
+						],
+					},
+					{
+						...referenceColumns[1],
+						sourceObjectTypes: [{ id: '1', name: 'Compute' }],
+						assetsAttributeType: 'text',
+					},
+					{
+						key: 'version',
+						title: 'Version',
+						type: 'string' as const,
+						sourceObjectTypes: [{ id: '10', name: 'Software Models' }],
+						assetsAttributeType: 'text',
+					},
+					{ key: 'icon', title: 'Icon', type: 'icon' as const, sourceObjectTypes: [] },
+				];
+				setup({
+					columns,
+					visibleColumnKeys: ['version'],
+					parameters: { aql: 'objectType = Pokemon' },
+				});
+				fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+				const list = within(await screen.findByRole('listbox'));
+				fireEvent.click(list.getByTestId('reference-expander-trainer'));
+				const nested = await list.findByRole('option', { name: 'Name' });
+				expect(list.queryByText('Details for Icon')).not.toBeInTheDocument();
+				if (!enabled) {
+					expect(list.queryByText(/^Details for /)).not.toBeInTheDocument();
+					return;
+				}
+				expect(list.getByRole('option', { name: 'Trainer' })).toHaveAccessibleDescription(
+					expect.stringContaining('Location: Multiple.'),
+				);
+				expect(list.getByRole('option', { name: 'Version' })).toHaveAccessibleDescription(
+					'Location: \u2068Software Models\u2069 / \u2068Version\u2069. Type: Text.',
+				);
+				expect(nested).toHaveAccessibleDescription(
+					'Location: \u2068Compute\u2069 / \u2068Trainer\u2069 / \u2068Name\u2069. Type: Text.',
+				);
+				fireEvent.mouseEnter(list.getByText('Details for Name'));
+				const tooltip = await screen.findByRole('tooltip');
+				expect(
+					within(tooltip).getByText('\u2068Compute\u2069 / \u2068Trainer\u2069 / \u2068Name\u2069'),
+				).toBeVisible();
+				expect(within(tooltip).getByText('Text')).toBeVisible();
+				expect(nested).toHaveAttribute('aria-selected', 'false');
 			},
 		);
 

@@ -1,5 +1,29 @@
 # @atlaskit/emoji
 
+## 73.12.4
+
+### Patch Changes
+
+- [`3c909c550e172`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3c909c550e172) -
+  Clean up the `nike_r19_render_unmount` feature gate. Detached trees now always mount with the
+  React 18/19 `createRoot` API and unmount with `root.unmount()`; the legacy `ReactDOM.render` path
+  is removed.
+- Updated dependencies
+
+## 73.12.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.12.2
+
+### Patch Changes
+
+- [`df10e67344d30`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/df10e67344d30) -
+  Route `asciiApi` through `/gateway/api/elements/emoji` when the emoji provider migration gates and
+  `use-elements-emoji-path-rewrite-for-ascii` are on.
+
 ## 73.12.1
 
 ### Patch Changes

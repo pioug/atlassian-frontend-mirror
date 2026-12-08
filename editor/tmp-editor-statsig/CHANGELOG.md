@@ -1,5 +1,14 @@
 # @atlaskit/editor-statsig-tmp
 
+## 298.0.0
+
+### Major Changes
+
+- [`f58ce77d06d1d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f58ce77d06d1d) -
+  Remove the unlaunched `platform_editor_paste_actions_menu_v2` experiment and keep the existing
+  control behavior for paste menus and the Smart Link toolbar. Consumers of the legacy Editor
+  experiment registry should remove reads and test overrides for this key.
+
 ## 297.0.0
 
 ### Major Changes

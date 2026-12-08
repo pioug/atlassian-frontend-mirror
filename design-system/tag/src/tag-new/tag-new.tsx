@@ -410,6 +410,8 @@ const TagNewComponent = forwardRef<HTMLSpanElement, TagNewProps>(function TagNew
 		href,
 		linkComponent,
 		isRemovable = true,
+		isRemoveButtonTabbable,
+		removeButtonId,
 		removeButtonLabel,
 		onBeforeRemoveAction,
 		onAfterRemoveAction,
@@ -446,7 +448,9 @@ const TagNewComponent = forwardRef<HTMLSpanElement, TagNewProps>(function TagNew
 
 	const removeButton = useRemoveButton({
 		isRemovable,
+		isRemoveButtonTabbable,
 		tagText: normalizedText,
+		removeButtonId,
 		removeButtonLabel,
 		testId,
 		handleRemoveRequest,

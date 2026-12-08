@@ -10,6 +10,5 @@ snapshot(AgentProfileExample, {
 	featureFlags: {
 		...snapshotOptions.featureFlags,
 		platform_editor_agent_mentions: true,
-		platform_editor_agent_mentions_drop_one_fixes: true,
 	},
 });

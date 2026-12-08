@@ -1,3 +1,4 @@
+import type { LaunchConnectAuth } from '../../../state/actions/use-connect-handler';
 import { type FlexibleCardProps } from '../../FlexibleCard/types';
 
 export type FlexibleBlockCardProps = Pick<
@@ -16,4 +17,4 @@ export type FlexibleBlockCardProps = Pick<
 	| 'url'
 	| 'CompetitorPrompt'
 	| 'hideIconLoadingSkeleton'
->;
+> & { launchConnectAuth?: LaunchConnectAuth };

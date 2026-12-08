@@ -15,6 +15,7 @@ import { useAnalyticsEvents } from '../../../../../common/analytics/generated/us
 import { ActionName, CardDisplay } from '../../../../../constants';
 import { messages } from '../../../../../messages';
 import { useSmartCardActions } from '../../../../../state/actions';
+import { authorizeFromConnect } from '../../../../../state/actions/use-connect-handler';
 import { hasAuthScopeOverrides } from '../../../../../state/hasAuthScopeOverrides';
 import UnauthorisedViewContent from '../../../../common/UnauthorisedViewContent';
 import FlexibleCard from '../../../../FlexibleCard';
@@ -59,8 +60,7 @@ const HoverCardUnauthorisedView = ({
 
 	const handleAuthorize = useCallback(() => {
 		if (authorize) {
-			fireEvent('track.applicationAccount.authStarted', {});
-			authorize(CardDisplay.HoverCardPreview);
+			authorizeFromConnect(authorize, CardDisplay.HoverCardPreview, fireEvent);
 		}
 	}, [authorize, fireEvent]);
 

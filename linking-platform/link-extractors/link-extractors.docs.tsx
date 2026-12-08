@@ -33,6 +33,42 @@ const documentation: StructuredContentSource = {
 			examples: [],
 		},
 	],
+	utilities: [
+		{
+			kind: 'function',
+			name: 'extractSmartLinkAssetsDisplayName',
+			import: {
+				name: 'extractSmartLinkAssetsDisplayName',
+				package: '@atlaskit/link-extractors/extract-smart-link-assets-display-name',
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			description:
+				'Reads the user-facing `atlassian:displayName` of an Assets Smart Link (object type or schema) together with its original `name`. Returns `undefined` when `meta.resourceType` is not `objectType` or `schema`, or the response has no non-empty display name.',
+			status: 'general-availability',
+			signature:
+				'(response?: SmartLinkResponse) => { displayName: string; name?: string } | undefined',
+			parameters: [
+				{
+					name: 'response',
+					type: 'SmartLinkResponse',
+					description: 'The Smart Link resolver response for the link.',
+					isOptional: true,
+				},
+			],
+			returns: {
+				type: '{ displayName: string; name?: string } | undefined',
+				description:
+					'The display name and original name, or `undefined` when the link is not an Assets link with a display name.',
+			},
+			usageGuidelines: [
+				'Use to show the Assets display name in place of the original name for read-only UI. Use extractSmartLinkTitle for the Smart Link title, which already prefers the display name when the `assets_smart_link_fe_display_name` gate is on.',
+			],
+			keywords: ['link-extractors', 'smart link', 'assets', 'display name', 'title'],
+			categories: ['linking'],
+		},
+	],
 };
 
 export default documentation;

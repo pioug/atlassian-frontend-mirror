@@ -17,7 +17,6 @@ snapshot(AgentProfileCardExample, {
 	description: 'Agent profile card with drop 1 fixes',
 	featureFlags: {
 		platform_editor_agent_mentions: true,
-		platform_editor_agent_mentions_drop_one_fixes: true,
 	},
 	ignoredErrors,
 });

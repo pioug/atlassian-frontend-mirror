@@ -35,8 +35,9 @@ type BlockControlsPlugin = NextEditorPlugin<
   'blockControls',
   {
     actions: {
-      registerNodeDecoration: (factory: NodeDecorationFactory) => void;
-      unregisterNodeDecoration: (type: string) => void;
+      getTextInfo: (editorView: EditorView) => { textContent: string; textLength: number } | null;
+      isRightSideControlsEnabled: () => boolean;
+      notifyBlockHandleClick: (context: { node: Node }) => void;
     };
     commands: {
       handleKeyDownWithPreservedSelection: (event: KeyboardEvent) => EditorCommand;
@@ -127,23 +128,6 @@ type BlockControlsPluginDependencies = [
   OptionalPlugin<ToolbarPlugin>,
 ];
 
-type NodeDecorationFactory = {
-  create: (params: NodeDecorationFactoryParams) => Decoration;
-  shouldCreate?: (params: NodeDecorationFactoryParams) => boolean;
-  showInViewMode?: boolean;
-  type: string;
-};
-
-type NodeDecorationFactoryParams = {
-  anchorName: string;
-  editorState: EditorState;
-  nodeType: string;
-  nodeViewPortalProviderAPI: PortalProviderAPI;
-  rootAnchorName?: string;
-  rootNodeType?: string;
-  rootPos: number;
-};
-
 type PluginState = {
   activeDropTargetNode?: ActiveDropTargetNode;
   activeNode?: ActiveNode;
@@ -208,8 +192,8 @@ function AlternativePackagesMessage({
 		<p>
 			Consider using one of these packages instead:
 			<ul>
-				{alternatePackages.map((p) => ( // oxlint-disable-line react/jsx-key
-					<li>
+				{alternatePackages.map((p) => (
+					<li key={p.link}>
 						<Link href={p.link}>{p.name}</Link>
 					</li>
 				))}

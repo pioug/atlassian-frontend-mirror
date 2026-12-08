@@ -6,11 +6,14 @@ import { type FocusEventHandler, type KeyboardEventHandler, type MouseEventHandl
 
 import { cssMap, cx, jsx } from '@atlaskit/css';
 import CloseIcon from '@atlaskit/icon/core/cross';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 
 export type RemoveButtonProps = {
 	'aria-label'?: string;
+	id?: string;
+	tabIndex?: number;
 	onClick?: MouseEventHandler<HTMLButtonElement>;
 	onFocus?: FocusEventHandler<HTMLButtonElement>;
 	onBlur?: FocusEventHandler<HTMLButtonElement>;
@@ -78,6 +81,8 @@ const removeButtonStyles = cssMap({
 
 const RemoveButton: (props: RemoveButtonProps) => JSX.Element = ({
 	'aria-label': ariaLabel,
+	id,
+	tabIndex,
 	onClick,
 	onFocus,
 	onBlur,
@@ -97,9 +102,13 @@ const RemoveButton: (props: RemoveButtonProps) => JSX.Element = ({
 				removeButtonStyles.root,
 				shape === 'circle' && removeButtonStyles.circle,
 				removeButtonStyles.newIcon,
-				removeButtonStyles.focusRing,
+				// An offset ring around the circular button is taller than the tag, so it covers the tag's text and border.
+				!(shape === 'circle' && fg('platform-tag-a11y-7019-remove-focus-ring')) &&
+					removeButtonStyles.focusRing,
 			)}
 			aria-label={ariaLabel}
+			id={id}
+			tabIndex={tabIndex}
 			onClick={onClick}
 			onFocus={onFocus}
 			onBlur={onBlur}

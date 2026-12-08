@@ -2,7 +2,6 @@
 /* eslint-disable @atlaskit/editor/no-re-export */
 
 export { VisibilityContainer } from './visibility-container';
-export { refreshAnchorName } from './utils/anchor-name';
 export { getAnchorAttrName } from './utils/dom-attr-name';
 export {
 	rootElementGap,

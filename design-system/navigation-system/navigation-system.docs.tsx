@@ -73,9 +73,10 @@ const documentation: StructuredContentSource = {
 			categories: ['navigation'],
 			examples: [
 				{
-					name: 'Top navigation',
-					description: 'Basic usage of the top navigation bar.',
-					source: `${packagePath}/examples/top-navigation.vr.ap.tsx`,
+					name: 'Compose top navigation inside Root',
+					description:
+						'Place host controls in the start, middle, and end slots. Wire the sidebar toggle in the start slot.',
+					source: `${packagePath}/examples/constellation/layout/layout-composition.tsx`,
 				},
 			],
 		},

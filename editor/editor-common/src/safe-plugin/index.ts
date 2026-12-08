@@ -9,7 +9,6 @@ import type {
 	DecorationSource,
 	NodeView,
 } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { isSSR } from '../core-utils/is-ssr';
 import type { NodeAnchorProvider } from '../node-anchor/node-anchor-provider';
@@ -56,10 +55,7 @@ export const attachGenericProseMirrorMetadata = ({
 	Object.entries(metadata).forEach(([name, value]) => {
 		dom.setAttribute(name, value);
 
-		if (
-			name === 'data-node-anchor' &&
-			isExperimentEnabled('platform_editor_block_control_migration')
-		) {
+		if (name === 'data-node-anchor') {
 			// if browser doesn't support CSS anchor, won't need the style
 			// Or if it supports CSS attr() function as the value of anchor-name,
 			// We won't need set the style
@@ -102,7 +98,7 @@ const wrapGetPosExceptions = <T extends SafePluginSpec>(spec: T): T => {
 				apply(target, thisArg, argumentsList) {
 					const [node, view, unsafeGetPos, ...more] = argumentsList;
 
-					if (!nodeIdProvider && isExperimentEnabled('platform_editor_block_control_migration')) {
+					if (!nodeIdProvider) {
 						nodeIdProvider = getNodeIdProvider(view);
 					}
 
@@ -126,7 +122,7 @@ const wrapGetPosExceptions = <T extends SafePluginSpec>(spec: T): T => {
 						// we only attach metadata to the dom if its position is known
 						const pos = safeGetPos();
 						const options =
-							pos !== undefined && isExperimentEnabled('platform_editor_block_control_migration')
+							pos !== undefined
 								? {
 										anchrorId: nodeIdProvider?.getOrGenerateId(node, pos) as string,
 									}

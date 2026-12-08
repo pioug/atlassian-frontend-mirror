@@ -22,7 +22,6 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import type { TypeAheadItem } from '@atlaskit/editor-common/types/type-ahead';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import MenuGroup from '@atlaskit/menu/menu-group';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -503,8 +502,7 @@ const TypeAheadListComponent = React.memo(
 							onMouseMove={(e) => onMouseMove(e, currentRow)}
 						>
 							{currentRow.type === 'section' ? (
-								expValEquals('platform_editor_agent_mentions', 'isEnabled', true) &&
-								fg('platform_editor_agent_mentions_drop_one_fixes') ? (
+								expValEquals('platform_editor_agent_mentions', 'isEnabled', true) ? (
 									sectionLozenge ? (
 										<Box
 											paddingInline="space.150"

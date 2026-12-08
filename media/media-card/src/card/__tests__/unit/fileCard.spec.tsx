@@ -138,11 +138,12 @@ describe('<FileCard />', () => {
 	describe('mediaViewerExtensions', () => {
 		const experimentName = 'cc_comments_media_viewer_sidebar';
 
-		it('should open Media Viewer on mount with the item returned by getMediaViewerSelectedItem', async () => {
+		it('should open Media Viewer on mount with the item returned by getMediaViewerSelectedItem, passing the position getter', async () => {
 			mockExpEnabled(experimentName);
 			const [fileItem, identifier] = generateSampleFileItem.workingImgWithRemotePreview();
 			const { mediaApi } = createMockedMediaApi(fileItem);
 			const getMediaViewerSelectedItem = jest.fn().mockReturnValue(identifier);
+			const getMediaViewerPosition = jest.fn();
 
 			renderFileCard(
 				identifier,
@@ -150,6 +151,7 @@ describe('<FileCard />', () => {
 					shouldOpenMediaViewer: true,
 					mediaViewerItems: [identifier],
 					mediaViewerExtensions: { getMediaViewerSelectedItem },
+					getMediaViewerPosition,
 				},
 				mediaApi,
 			);
@@ -157,7 +159,7 @@ describe('<FileCard />', () => {
 			await waitFor(() =>
 				expect(screen.getByTestId('mocked-media-viewer')).toHaveTextContent(identifier.id),
 			);
-			expect(getMediaViewerSelectedItem).toHaveBeenCalledWith(identifier);
+			expect(getMediaViewerSelectedItem).toHaveBeenCalledWith(identifier, getMediaViewerPosition);
 
 			await expect(document.body).toBeAccessible();
 		});
@@ -167,6 +169,7 @@ describe('<FileCard />', () => {
 			const [fileItem, identifier] = generateSampleFileItem.workingImgWithRemotePreview();
 			const { mediaApi } = createMockedMediaApi(fileItem);
 			const getMediaViewerSelectedItem = jest.fn().mockReturnValue(null);
+			const getMediaViewerPosition = jest.fn();
 
 			renderFileCard(
 				identifier,
@@ -174,11 +177,14 @@ describe('<FileCard />', () => {
 					shouldOpenMediaViewer: true,
 					mediaViewerItems: [identifier],
 					mediaViewerExtensions: { getMediaViewerSelectedItem },
+					getMediaViewerPosition,
 				},
 				mediaApi,
 			);
 
-			await waitFor(() => expect(getMediaViewerSelectedItem).toHaveBeenCalledWith(identifier));
+			await waitFor(() =>
+				expect(getMediaViewerSelectedItem).toHaveBeenCalledWith(identifier, getMediaViewerPosition),
+			);
 			expect(screen.queryByTestId('mocked-media-viewer')).not.toBeInTheDocument();
 		});
 
@@ -197,11 +203,12 @@ describe('<FileCard />', () => {
 			expect(screen.queryByTestId('mocked-media-viewer')).not.toBeInTheDocument();
 		});
 
-		it('should report the identifier through onSelectedItemChange on open and null on close', async () => {
+		it('should report the identifier and position getter through onSelectedItemChange on open and null on close', async () => {
 			mockExpEnabled(experimentName);
 			const [fileItem, identifier] = generateSampleFileItem.workingImgWithRemotePreview();
 			const { mediaApi } = createMockedMediaApi(fileItem);
 			const onSelectedItemChange = jest.fn();
+			const getMediaViewerPosition = jest.fn();
 
 			renderFileCard(
 				identifier,
@@ -209,6 +216,7 @@ describe('<FileCard />', () => {
 					shouldOpenMediaViewer: true,
 					mediaViewerItems: [identifier],
 					mediaViewerExtensions: { onSelectedItemChange },
+					getMediaViewerPosition,
 				},
 				mediaApi,
 			);
@@ -217,7 +225,7 @@ describe('<FileCard />', () => {
 			await userEvent.click(card);
 
 			expect(screen.getByTestId('mocked-media-viewer')).toHaveTextContent(identifier.id);
-			expect(onSelectedItemChange).toHaveBeenNthCalledWith(1, identifier);
+			expect(onSelectedItemChange).toHaveBeenNthCalledWith(1, identifier, getMediaViewerPosition);
 
 			await userEvent.click(screen.getByRole('button', { name: 'Close viewer' }));
 
@@ -313,7 +321,7 @@ describe('<FileCard />', () => {
 				unregisters.push(unregister);
 				return unregister;
 			});
-			const ui = (currentIdentifier: FileIdentifier) => (
+			const ui = (currentIdentifier: FileIdentifier, nextProps?: typeof props) => (
 				<IntlProvider locale="en">
 					<MockedMediaClientProvider mockedMediaApi={mediaApi}>
 						<FileCard
@@ -323,6 +331,7 @@ describe('<FileCard />', () => {
 							mediaViewerItems={[currentIdentifier]}
 							registerMediaViewerOpener={registerMediaViewerOpener}
 							{...props}
+							{...nextProps}
 						/>
 					</MockedMediaClientProvider>
 				</IntlProvider>
@@ -334,21 +343,27 @@ describe('<FileCard />', () => {
 				registerMediaViewerOpener,
 				unregisters,
 				unregisterCalls: () => unregisters.reduce((total, fn) => total + fn.mock.calls.length, 0),
-				rerenderWith: (nextIdentifier: FileIdentifier) => result.rerender(ui(nextIdentifier)),
+				rerenderWith: (nextIdentifier: FileIdentifier, nextProps?: typeof props) =>
+					result.rerender(ui(nextIdentifier, nextProps)),
 			};
 		};
 
-		it('should register the identifier and media type, and open the viewer through open', async () => {
+		it('should register the identifier, media type and position getter, and open the viewer through open', async () => {
 			const [fileItem, identifier] = generateSampleFileItem.workingVideo();
 			const { mediaApi } = createMockedMediaApi(fileItem);
 
-			const { registerMediaViewerOpener } = renderWithOpener(identifier, mediaApi);
+			const getMediaViewerPosition = jest.fn();
+
+			const { registerMediaViewerOpener } = renderWithOpener(identifier, mediaApi, {
+				getMediaViewerPosition,
+			});
 
 			await waitFor(() =>
 				expect(registerMediaViewerOpener).toHaveBeenLastCalledWith({
 					identifier,
 					mediaType: 'video',
 					open: expect.any(Function),
+					getPosition: getMediaViewerPosition,
 				}),
 			);
 			expect(screen.queryByTestId('mocked-media-viewer')).not.toBeInTheDocument();
@@ -396,12 +411,14 @@ describe('<FileCard />', () => {
 			expect(unregisterCalls()).toBe(registerMediaViewerOpener.mock.calls.length);
 		});
 
-		it('should re-register when the occurrence key changes but not when only the identifier object changes', async () => {
+		it('should re-register when the occurrence key or getMediaViewerPosition changes but not when only the identifier object changes', async () => {
 			const [fileItem, identifier] = generateSampleFileItem.workingImgWithRemotePreview();
 			const { mediaApi } = createMockedMediaApi(fileItem);
+			const nextPosition = jest.fn();
 			const { registerMediaViewerOpener, unregisterCalls, rerenderWith } = renderWithOpener(
 				{ ...identifier, occurrenceKey: 'occurrence-1' },
 				mediaApi,
+				{ getMediaViewerPosition: jest.fn() },
 			);
 			await waitFor(() =>
 				expect(registerMediaViewerOpener.mock.lastCall?.[0].mediaType).toBe('image'),
@@ -420,6 +437,15 @@ describe('<FileCard />', () => {
 				expect.objectContaining({ id: identifier.id, occurrenceKey: 'occurrence-2' }),
 			);
 			expect(unregisterCalls()).toBe(settledRegistrations);
+
+			rerenderWith(
+				{ ...identifier, occurrenceKey: 'occurrence-2' },
+				{ getMediaViewerPosition: nextPosition },
+			);
+
+			expect(registerMediaViewerOpener).toHaveBeenCalledTimes(settledRegistrations + 2);
+			expect(registerMediaViewerOpener.mock.lastCall?.[0].getPosition).toBe(nextPosition);
+			expect(unregisterCalls()).toBe(settledRegistrations + 1);
 		});
 	});
 

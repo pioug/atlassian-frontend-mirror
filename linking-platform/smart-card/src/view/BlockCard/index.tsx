@@ -26,6 +26,7 @@ export const BlockCard = ({
 	cardState,
 	authFlow,
 	handleAuthorize,
+	launchConnectAuth,
 	handleFrameClick,
 	handleFrameAuxClick,
 	handleFrameContextMenu,
@@ -68,12 +69,24 @@ export const BlockCard = ({
 			);
 		case 'resolved':
 			if (getIsDataExportEnabled(shouldControlDataExport, cardState.details)) {
-				return <UnauthorisedView {...blockCardProps} onAuthorize={handleAuthorize} />;
+				return (
+					<UnauthorisedView
+						{...blockCardProps}
+						onAuthorize={handleAuthorize}
+						launchConnectAuth={launchConnectAuth}
+					/>
+				);
 			}
 
 			return <ResolvedView {...blockCardProps} />;
 		case 'unauthorized':
-			return <UnauthorisedView {...blockCardProps} onAuthorize={handleAuthorize} />;
+			return (
+				<UnauthorisedView
+					{...blockCardProps}
+					onAuthorize={handleAuthorize}
+					launchConnectAuth={launchConnectAuth}
+				/>
+			);
 		case 'forbidden':
 			return <ForbiddenView {...blockCardProps} onAuthorize={handleAuthorize} />;
 		case 'not_found':

@@ -45,7 +45,8 @@ export const createConnectAuthPromptStore = (): ConnectAuthPromptStore => {
 			const createRetryAction = () => {
 				const onRetry = () => {
 					if (prompt?.onRetry === onRetry) {
-						retry(beginPromptAttempt(prompt));
+						const fromStage = prompt.status === 'pending' ? 'auth_pending' : 'auth_recovery';
+						retry(beginPromptAttempt(prompt), fromStage);
 					}
 				};
 				return onRetry;

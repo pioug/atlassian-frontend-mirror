@@ -118,6 +118,44 @@ describe('Popup Select', () => {
 		await waitFor(() => expect(selectTrigger2).toHaveFocus());
 	});
 
+	// autoFocus moves focus into the search input before the focus lock turns on, so the lock
+	// records that input. These cover the legacy path, where close() must focus the trigger
+	// only after that lock has unmounted.
+	it.each(['Escape', 'select'] as const)(
+		'returns focus to the trigger on %s when the search input is auto-focused',
+		async (closeVia) => {
+			failGate('platform-dst-top-layer');
+			passGate('platform_dst_select_popup_return_focus');
+
+			render(
+				<PopupSelect
+					options={OPTIONS}
+					value={OPTIONS[0]}
+					autoFocus
+					searchThreshold={0}
+					testId={testId}
+					target={({ ref }) => (
+						<button type="button" ref={ref}>
+							Target
+						</button>
+					)}
+					label="Options"
+				/>,
+			);
+
+			const selectTrigger = screen.getByText('Target');
+			await user.click(selectTrigger);
+
+			if (closeVia === 'Escape') {
+				await user.keyboard('{Escape}');
+			} else {
+				await user.click(screen.getByText('1'));
+			}
+
+			await waitFor(() => expect(selectTrigger).toHaveFocus());
+		},
+	);
+
 	it('should stop propagation of Escape key event when shouldPreventEscapePropagation is true', async () => {
 		failGate('platform-dst-top-layer');
 

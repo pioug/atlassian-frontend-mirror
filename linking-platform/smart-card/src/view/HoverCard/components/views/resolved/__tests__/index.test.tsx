@@ -10,7 +10,9 @@ import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { GoogleDoc } from '@atlaskit/link-test-helpers/smart-card/mocks/gdrive';
 import type { CardState } from '@atlaskit/linking-common/store';
 import type { ProductType } from '@atlaskit/linking-common/types';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { act, fireEvent, render } from '@atlassian/testing-library/testing-library/react';
+import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { getCardState } from '../../../../../../../examples/utils/flexible-ui';
 import MockAtlasProject from '../../../../../../__fixtures__/atlas-project';
@@ -378,6 +380,57 @@ describe('HoverCardResolvedView', () => {
 					queryByTestId('smart-hover-card-footer-block-resolved-view'),
 				).not.toBeInTheDocument();
 			});
+		});
+	});
+
+	describe('Assets display name', () => {
+		const assetsResponse = {
+			meta: {
+				access: 'granted',
+				key: 'assets-tempeh',
+				resourceType: 'objectType',
+				visibility: 'restricted',
+			},
+			data: {
+				'@context': {
+					'@vocab': 'https://www.w3.org/ns/activitystreams#',
+					atlassian: 'https://schema.atlassian.com/ns/vocabulary#',
+					schema: 'http://schema.org/',
+				},
+				'@type': ['Object', 'atlassian:Type'],
+				'atlassian:displayName': 'Hardware',
+				name: 'a_hardware',
+				url: 'https://example.atlassian.net/jira/assets/object-schema/1?typeId=9',
+			},
+		} as unknown as JsonLd.Response;
+
+		const hoverTitle = async () => {
+			const { findByRole, findByTestId } = setup({ mockResponse: assetsResponse });
+			const titleBlock = await findByTestId('smart-block-title-resolved-view');
+			const title = titleBlock.querySelector('[data-smart-element="Title"]') as HTMLElement;
+			await userEvent.setup({ advanceTimers: jest.advanceTimersByTime }).hover(title);
+			act(() => {
+				jest.runAllTimers();
+			});
+			return { title, tooltip: await findByRole('tooltip') };
+		};
+
+		it('should show the display name as the title and both names only in its tooltip when the gate is on', async () => {
+			passGate('assets_smart_link_fe_display_name');
+			const { title, tooltip } = await hoverTitle();
+
+			expect(title.textContent).toBe('Hardware');
+			expect(tooltip).toHaveTextContent('Display name: Hardware');
+			expect(tooltip).toHaveTextContent('Name: a_hardware');
+		});
+
+		it('should show the original name as the title and its tooltip when the gate is off', async () => {
+			failGate('assets_smart_link_fe_display_name');
+			const { title, tooltip } = await hoverTitle();
+
+			expect(title.textContent).toBe('a_hardware');
+			expect(tooltip).toHaveTextContent('a_hardware');
+			expect(tooltip).not.toHaveTextContent('Display name');
 		});
 	});
 

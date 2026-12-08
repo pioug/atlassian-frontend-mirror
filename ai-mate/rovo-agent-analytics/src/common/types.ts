@@ -65,6 +65,27 @@ export type VersionedAgentAttributes = BaseAgentAnalyticsAttributes & {
 	agentVersionNumber?: number | null;
 };
 
+/**
+ * Attributes for events fired after a mutation settles.
+ *
+ * - `traceId` — the gateway trace ID of the mutation request, or `null` when it
+ *   couldn't be captured (e.g. the operation was resolved through a chat action).
+ *
+ * Set with `getMutationTraceId`, which returns `null` until both
+ * `agent-create-anywhere-instrumentation` and `rovo_agent_analytics_trace_id` are on.
+ */
+export type MutationTraceAttributes = {
+	traceId?: string | null;
+};
+
+/**
+ * `rovoAgentError` payload for errors raised by a mutation. Annotate post-mutation
+ * error payloads with `satisfies MutationErrorEventPayload`.
+ */
+export type MutationErrorEventPayload = ErrorEventPayload & {
+	attributes: MutationTraceAttributes;
+};
+
 /** Common library attribute injected into all events */
 export const LIBRARY_ATTRIBUTE = 'agents-analytics' as const;
 

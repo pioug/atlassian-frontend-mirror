@@ -2,9 +2,9 @@
 	"$schema": "https://json-schema.org/draft/2019-09/schema",
 	"$comment": "Generated from @atlaskit/a2ui-catalog by `yarn workspace @atlaskit/a2ui-catalog codegen:catalog-json`. Do not edit by hand.",
 	"title": "Atlassian Agentic Forge A2UI catalog",
-	"description": "A dedicated Forge catalog. ResultPanel shows a completed result from a literal title and summary. MultipleChoice selects one or more options. BarChart, LineChart, and PieChart use the Forge UI Kit chart props inside a card. It is not a superset of the ADS catalog.",
+	"description": "A dedicated Forge catalog. OutcomeCard shows a completed outcome from a heading, status, and description. ChoiceList asks for one choice with numbered buttons. ConfirmationPanel asks for confirmation with a heading, description, and action buttons. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props inside a card. It is not a superset of the ADS catalog.",
 	"catalogId": "com.atlassian.agentic-forge/v0_9/v1",
-	"instructions": "Send A2UI v0.9 messages, each with \"version\": \"v0.9\". Start with createSurface using this catalogId, then send updateComponents. This catalog contains ResultPanel, MultipleChoice, BarChart, LineChart, and PieChart. It is not a superset of the ADS catalog. BarChart, LineChart, and PieChart use the Forge UI Kit chart props. data is an array of arrays or an array of objects, and accessors are a column index or a property name. title and subtitle are the card heading. caption and captionSubtitle are the lines under the plot. Those strings, colorPalette, showBorder, hideMenu, and plot margins are literal. The plot border is off unless showBorder is true, because the card is the frame. Do not send { path } bindings or actions on a chart. ResultPanel is a completed result: set component to \"ResultPanel\" and provide title and summary as literal strings. summary keeps authored line breaks. Do not add actions, data-binding path objects, or child component ids to ResultPanel. MultipleChoice chooses one or more options. Set options to an array of { label: string, value: string } with literal labels; label, placeholder and invalid are also literals. Set value to a string array or a { \"path\": \"/json/pointer\" } binding; the renderer writes the selected values back to that path. style is \"select\" (default) or \"action\". Use updateDataModel to seed a bound MultipleChoice value. Do not invent other component names.",
+	"instructions": "Send A2UI v0.9 messages, each with \"version\": \"v0.9\". Start with createSurface using this catalogId, then send updateComponents. This catalog contains OutcomeCard, ChoiceList, ConfirmationPanel, BarChart, LineChart, StackBarChart, and DonutChart. It is not a superset of the ADS catalog. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props. data is an array of arrays or an array of objects, and accessors are a column index or a property name. StackBarChart requires colorAccessor. DonutChart uses colorAccessor, valueAccessor, and labelAccessor, and may set innerRadius and outerRadius. title and subtitle are the card heading. caption and captionSubtitle are the lines under the plot. Those strings, colorPalette, showBorder, and hideMenu are literal. The plot border is off unless showBorder is true, because the card is the frame. Do not send { path } bindings or actions on a chart. OutcomeCard is a completed outcome in the same card. Set component to \"OutcomeCard\". title is the heading. subtitle is the line under it. status is { text, appearance } for the lozenge at the end of the header. appearance is default, inprogress, moved, new, removed, or success. description is the text under the header. Those strings are literal. Do not add actions, data-binding path objects, or child component ids to OutcomeCard. ChoiceList asks for one choice as numbered buttons in the same card. Set component to \"ChoiceList\". title is the heading. subtitle is the line under it. options is an array of { label, value, description }. description is optional. The number on each button is its position. value is the selected option value: a string or { \"path\": \"/json/pointer\" }. The renderer writes the picked value to that path and fires onSelect. onSelect is { \"event\": { \"name\", \"context\" } }. disabled is a boolean or { path }. Those strings are literal. ConfirmationPanel asks for confirmation in the same card. Set component to \"ConfirmationPanel\". title is the heading. subtitle is the line under it. heading is the bold line under the header. description is the paragraph under that. actions is an array of { label, appearance, action }. appearance is default, primary, or subtle. action is { \"event\": { \"name\", \"context\" } }. disabled is a boolean or { \"path\": \"/json/pointer\" }. Those strings are literal. Do not invent other component names.",
 	"components": {
 		"BarChart": {
 			"allOf": [
@@ -64,26 +64,6 @@
 							],
 							"description": "Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color."
 						},
-						"plotMargin": {
-							"type": "string",
-							"description": "Space token applied to every side of the plot, for example \"space.200\"."
-						},
-						"plotMarginTop": {
-							"type": "string",
-							"description": "Space token for the top plot margin."
-						},
-						"plotMarginRight": {
-							"type": "string",
-							"description": "Space token for the right plot margin."
-						},
-						"plotMarginBottom": {
-							"type": "string",
-							"description": "Space token for the bottom plot margin."
-						},
-						"plotMarginLeft": {
-							"type": "string",
-							"description": "Space token for the left plot margin."
-						},
 						"data": {
 							"type": "array",
 							"items": {},
@@ -107,7 +87,7 @@
 				}
 			]
 		},
-		"LineChart": {
+		"ChoiceList": {
 			"allOf": [
 				{
 					"type": "object",
@@ -117,103 +97,16 @@
 				},
 				{
 					"properties": {
-						"component": { "const": "LineChart" },
+						"component": { "const": "ChoiceList" },
 						"title": {
 							"type": "string",
-							"description": "Card heading. A literal string. This is not drawn inside the plot."
+							"minLength": 1,
+							"description": "Card heading. A literal string."
 						},
 						"subtitle": {
 							"type": "string",
-							"description": "Secondary line under the card heading. A literal string."
+							"description": "Secondary line under the heading. A literal string."
 						},
-						"caption": {
-							"type": "string",
-							"description": "Bold line under the plot, for example a team and date range. A literal string."
-						},
-						"captionSubtitle": {
-							"type": "string",
-							"description": "Secondary line under the caption. A literal string."
-						},
-						"width": {
-							"type": "number",
-							"description": "Plot width in pixels. Omit it for a responsive width."
-						},
-						"height": {
-							"type": "number",
-							"description": "Plot height in pixels. Defaults to 400 when omitted."
-						},
-						"showBorder": {
-							"type": "boolean",
-							"description": "Draw a border around the plot. Defaults to false because the card is the frame."
-						},
-						"hideMenu": {
-							"type": "boolean",
-							"description": "Hide the plot menu in the top right corner."
-						},
-						"colorPalette": {
-							"anyOf": [
-								{ "type": "array", "items": { "type": "string" } },
-								{
-									"type": "array",
-									"items": {
-										"type": "object",
-										"properties": { "key": { "type": "string" }, "value": { "type": "string" } },
-										"required": ["key", "value"],
-										"additionalProperties": false
-									}
-								}
-							],
-							"description": "Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color."
-						},
-						"plotMargin": {
-							"type": "string",
-							"description": "Space token applied to every side of the plot, for example \"space.200\"."
-						},
-						"plotMarginTop": {
-							"type": "string",
-							"description": "Space token for the top plot margin."
-						},
-						"plotMarginRight": {
-							"type": "string",
-							"description": "Space token for the right plot margin."
-						},
-						"plotMarginBottom": {
-							"type": "string",
-							"description": "Space token for the bottom plot margin."
-						},
-						"plotMarginLeft": {
-							"type": "string",
-							"description": "Space token for the left plot margin."
-						},
-						"data": {
-							"type": "array",
-							"items": {},
-							"minItems": 1,
-							"description": "Rows as an array of arrays or an array of objects. At least one row."
-						},
-						"xAccessor": {
-							"type": ["number", "string"],
-							"description": "Column or property for the x axis."
-						},
-						"yAccessor": {
-							"type": ["number", "string"],
-							"description": "Column or property for the y axis."
-						},
-						"colorAccessor": {
-							"type": ["number", "string"],
-							"description": "Column or property for the series color."
-						}
-					},
-					"required": ["component", "data", "xAccessor", "yAccessor"]
-				}
-			]
-		},
-		"MultipleChoice": {
-			"allOf": [
-				{ "$ref": "#/$defs/ComponentCommon" },
-				{
-					"properties": {
-						"component": { "const": "MultipleChoice" },
 						"options": {
 							"type": "array",
 							"items": {
@@ -221,21 +114,29 @@
 								"properties": {
 									"label": {
 										"type": "string",
-										"description": "Visible option label. A literal string."
+										"minLength": 1,
+										"description": "Bold label on the button. A literal string."
 									},
 									"value": {
 										"type": "string",
-										"description": "Stable identifier persisted to the data model."
+										"minLength": 1,
+										"description": "Stable identifier written to the card value when this button is pressed."
+									},
+									"description": {
+										"type": "string",
+										"minLength": 1,
+										"description": "Secondary line under the label. A literal string."
 									}
 								},
 								"required": ["label", "value"],
 								"additionalProperties": false
 							},
-							"description": "Available options."
+							"minItems": 1,
+							"description": "Buttons under the heading, in order. Each button shows its position as a number."
 						},
 						"value": {
 							"anyOf": [
-								{ "type": "array", "items": { "type": "string" } },
+								{ "type": "string" },
 								{
 									"type": "object",
 									"properties": { "path": { "type": "string" } },
@@ -243,36 +144,7 @@
 									"additionalProperties": false
 								}
 							],
-							"description": "Selected values. A string array, or { \"path\": \"/pointer\" } so the selection is written back. Read that path to see what was picked."
-						},
-						"accessibility": {
-							"type": "object",
-							"properties": {
-								"label": {
-									"type": "string",
-									"description": "A short string used by assistive technologies to convey the purpose of an element."
-								},
-								"description": {
-									"type": "string",
-									"description": "Additional information provided by assistive technologies about an element."
-								}
-							},
-							"additionalProperties": false,
-							"description": "Literal attributes to enhance accessibility."
-						},
-						"label": { "type": "string", "description": "Visible group label. A literal string." },
-						"multiple": {
-							"type": "boolean",
-							"description": "Allow more than one selection. Defaults to false. Ignored when style is \"action\"."
-						},
-						"style": {
-							"type": "string",
-							"enum": ["select", "action"],
-							"description": "\"select\" (default) is a dropdown. \"action\" is a menu. Picking an item writes value and fires onChange."
-						},
-						"placeholder": {
-							"type": "string",
-							"description": "Empty-state text. A literal string."
+							"description": "The selected option value. A literal string, or { \"path\": \"/pointer\" } so the pick is written back."
 						},
 						"disabled": {
 							"anyOf": [
@@ -284,17 +156,9 @@
 									"additionalProperties": false
 								}
 							],
-							"description": "A literal boolean OR a `{ path }` JSON-pointer binding into the surface data model."
+							"description": "When true, the buttons do not dispatch. A literal boolean or a { path } binding."
 						},
-						"invalid": {
-							"type": "boolean",
-							"description": "Show the invalid state. A literal boolean."
-						},
-						"filterable": {
-							"type": "boolean",
-							"description": "Show a search box in the dropdown. Defaults to true. Ignored when style is \"action\"."
-						},
-						"onChange": {
+						"onSelect": {
 							"anyOf": [
 								{
 									"type": "object",
@@ -330,14 +194,14 @@
 									"additionalProperties": false
 								}
 							],
-							"description": "Fired after the selection is written to value. It has no arguments. Read the value path to see the choice, or put context on the action, for example { \"event\": { \"name\": \"picked\", \"context\": { \"from\": \"fruit-menu\" } } }."
+							"description": "Fired after the picked value is written. It has no arguments. Read the value path to see the choice."
 						}
 					},
-					"required": ["component", "options", "value"]
+					"required": ["component", "title", "options", "value"]
 				}
 			]
 		},
-		"PieChart": {
+		"ConfirmationPanel": {
 			"allOf": [
 				{
 					"type": "object",
@@ -347,7 +211,110 @@
 				},
 				{
 					"properties": {
-						"component": { "const": "PieChart" },
+						"component": { "const": "ConfirmationPanel" },
+						"title": {
+							"type": "string",
+							"minLength": 1,
+							"description": "Card heading. A literal string."
+						},
+						"subtitle": {
+							"type": "string",
+							"description": "Secondary line under the heading. A literal string."
+						},
+						"heading": {
+							"type": "string",
+							"minLength": 1,
+							"description": "Bold line under the header. A literal string."
+						},
+						"description": {
+							"type": "string",
+							"minLength": 1,
+							"description": "Paragraph under the bold line. A literal string."
+						},
+						"actions": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"label": {
+										"type": "string",
+										"minLength": 1,
+										"description": "Button label. A literal string."
+									},
+									"appearance": {
+										"type": "string",
+										"enum": ["default", "primary", "subtle"],
+										"description": "Button color. Omit it for the default button. primary is the blue button."
+									},
+									"action": {
+										"anyOf": [
+											{
+												"type": "object",
+												"properties": {
+													"event": {
+														"type": "object",
+														"properties": {
+															"name": { "type": "string", "minLength": 1 },
+															"context": { "type": "object", "additionalProperties": {} }
+														},
+														"required": ["name"],
+														"additionalProperties": false
+													}
+												},
+												"required": ["event"],
+												"additionalProperties": false
+											},
+											{
+												"type": "object",
+												"properties": {
+													"event": {
+														"type": "object",
+														"properties": { "name": { "type": "string", "minLength": 1 } },
+														"required": ["name"],
+														"additionalProperties": false
+													}
+												},
+												"required": ["event"],
+												"additionalProperties": false
+											}
+										],
+										"description": "Dispatched when the button is pressed. { \"event\": { \"name\", \"context\" } }."
+									}
+								},
+								"required": ["label", "action"],
+								"additionalProperties": false
+							},
+							"minItems": 1,
+							"description": "Buttons at the end of the card, in order. The last primary button is the confirmation."
+						},
+						"disabled": {
+							"anyOf": [
+								{ "type": "boolean" },
+								{
+									"type": "object",
+									"properties": { "path": { "type": "string" } },
+									"required": ["path"],
+									"additionalProperties": false
+								}
+							],
+							"description": "When true, the buttons do not dispatch. A literal boolean or a { path } binding."
+						}
+					},
+					"required": ["component", "title", "actions"]
+				}
+			]
+		},
+		"DonutChart": {
+			"allOf": [
+				{
+					"type": "object",
+					"description": "Identifier for a component that does not take accessibility attributes.",
+					"properties": { "id": { "$ref": "#/$defs/ComponentId" } },
+					"required": ["id"]
+				},
+				{
+					"properties": {
+						"component": { "const": "DonutChart" },
 						"title": {
 							"type": "string",
 							"description": "Card heading. A literal string. This is not drawn inside the plot."
@@ -416,116 +383,232 @@
 						"showMarkLabels": {
 							"type": "boolean",
 							"description": "Show the value on each slice. Defaults to false."
+						},
+						"innerRadius": {
+							"type": "number",
+							"description": "Radius of the inner circle in pixels. Omit it for a responsive radius."
+						},
+						"outerRadius": {
+							"type": "number",
+							"description": "Radius of the outer circle in pixels. Omit it for a responsive radius."
 						}
 					},
 					"required": ["component", "data", "colorAccessor", "valueAccessor", "labelAccessor"]
 				}
 			]
 		},
-		"ResultPanel": {
+		"LineChart": {
 			"allOf": [
-				{ "$ref": "#/$defs/ComponentCommon" },
+				{
+					"type": "object",
+					"description": "Identifier for a component that does not take accessibility attributes.",
+					"properties": { "id": { "$ref": "#/$defs/ComponentId" } },
+					"required": ["id"]
+				},
 				{
 					"properties": {
-						"component": { "const": "ResultPanel" },
-						"accessibility": {
-							"type": "object",
-							"properties": {
-								"label": {
-									"type": "string",
-									"description": "A short string used by assistive technologies to convey the purpose of an element."
-								},
-								"description": {
-									"type": "string",
-									"description": "Additional information provided by assistive technologies about an element."
-								}
-							},
-							"additionalProperties": false,
-							"description": "Literal attributes to enhance accessibility."
-						},
-						"summary": {
+						"component": { "const": "LineChart" },
+						"title": {
 							"type": "string",
-							"minLength": 1,
-							"description": "Result body. Line breaks are shown as authored."
+							"description": "Card heading. A literal string. This is not drawn inside the plot."
 						},
+						"subtitle": {
+							"type": "string",
+							"description": "Secondary line under the card heading. A literal string."
+						},
+						"caption": {
+							"type": "string",
+							"description": "Bold line under the plot, for example a team and date range. A literal string."
+						},
+						"captionSubtitle": {
+							"type": "string",
+							"description": "Secondary line under the caption. A literal string."
+						},
+						"width": {
+							"type": "number",
+							"description": "Plot width in pixels. Omit it for a responsive width."
+						},
+						"height": {
+							"type": "number",
+							"description": "Plot height in pixels. Defaults to 400 when omitted."
+						},
+						"showBorder": {
+							"type": "boolean",
+							"description": "Draw a border around the plot. Defaults to false because the card is the frame."
+						},
+						"hideMenu": {
+							"type": "boolean",
+							"description": "Hide the plot menu in the top right corner."
+						},
+						"colorPalette": {
+							"anyOf": [
+								{ "type": "array", "items": { "type": "string" } },
+								{
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": { "key": { "type": "string" }, "value": { "type": "string" } },
+										"required": ["key", "value"],
+										"additionalProperties": false
+									}
+								}
+							],
+							"description": "Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color."
+						},
+						"data": {
+							"type": "array",
+							"items": {},
+							"minItems": 1,
+							"description": "Rows as an array of arrays or an array of objects. At least one row."
+						},
+						"xAccessor": {
+							"type": ["number", "string"],
+							"description": "Column or property for the x axis."
+						},
+						"yAccessor": {
+							"type": ["number", "string"],
+							"description": "Column or property for the y axis."
+						},
+						"colorAccessor": {
+							"type": ["number", "string"],
+							"description": "Column or property for the series color."
+						}
+					},
+					"required": ["component", "data", "xAccessor", "yAccessor"]
+				}
+			]
+		},
+		"OutcomeCard": {
+			"allOf": [
+				{
+					"type": "object",
+					"description": "Identifier for a component that does not take accessibility attributes.",
+					"properties": { "id": { "$ref": "#/$defs/ComponentId" } },
+					"required": ["id"]
+				},
+				{
+					"properties": {
+						"component": { "const": "OutcomeCard" },
 						"title": {
 							"type": "string",
 							"minLength": 1,
-							"description": "Heading for the completed result."
+							"description": "Card heading. A literal string."
+						},
+						"subtitle": {
+							"type": "string",
+							"description": "Secondary line under the heading. A literal string."
+						},
+						"status": {
+							"type": "object",
+							"properties": {
+								"text": {
+									"type": "string",
+									"minLength": 1,
+									"description": "Short status label, for example \"Published\"."
+								},
+								"appearance": {
+									"type": "string",
+									"enum": ["default", "inprogress", "moved", "new", "removed", "success"],
+									"description": "Lozenge color. Omit it for the default color. success is the green state."
+								}
+							},
+							"required": ["text"],
+							"additionalProperties": false,
+							"description": "Status lozenge at the end of the header. text and appearance are literals."
+						},
+						"description": {
+							"type": "string",
+							"minLength": 1,
+							"description": "Text under the header. A literal string."
 						}
 					},
-					"required": ["component", "summary", "title"]
+					"required": ["component", "title"]
+				}
+			]
+		},
+		"StackBarChart": {
+			"allOf": [
+				{
+					"type": "object",
+					"description": "Identifier for a component that does not take accessibility attributes.",
+					"properties": { "id": { "$ref": "#/$defs/ComponentId" } },
+					"required": ["id"]
+				},
+				{
+					"properties": {
+						"component": { "const": "StackBarChart" },
+						"title": {
+							"type": "string",
+							"description": "Card heading. A literal string. This is not drawn inside the plot."
+						},
+						"subtitle": {
+							"type": "string",
+							"description": "Secondary line under the card heading. A literal string."
+						},
+						"caption": {
+							"type": "string",
+							"description": "Bold line under the plot, for example a team and date range. A literal string."
+						},
+						"captionSubtitle": {
+							"type": "string",
+							"description": "Secondary line under the caption. A literal string."
+						},
+						"width": {
+							"type": "number",
+							"description": "Plot width in pixels. Omit it for a responsive width."
+						},
+						"height": {
+							"type": "number",
+							"description": "Plot height in pixels. Defaults to 400 when omitted."
+						},
+						"showBorder": {
+							"type": "boolean",
+							"description": "Draw a border around the plot. Defaults to false because the card is the frame."
+						},
+						"hideMenu": {
+							"type": "boolean",
+							"description": "Hide the plot menu in the top right corner."
+						},
+						"colorPalette": {
+							"anyOf": [
+								{ "type": "array", "items": { "type": "string" } },
+								{
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": { "key": { "type": "string" }, "value": { "type": "string" } },
+										"required": ["key", "value"],
+										"additionalProperties": false
+									}
+								}
+							],
+							"description": "Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color."
+						},
+						"data": {
+							"type": "array",
+							"items": {},
+							"minItems": 1,
+							"description": "Rows as an array of arrays or an array of objects. At least one row."
+						},
+						"xAccessor": {
+							"type": ["number", "string"],
+							"description": "Column or property for the x axis."
+						},
+						"yAccessor": {
+							"type": ["number", "string"],
+							"description": "Column or property for the y axis."
+						},
+						"colorAccessor": {
+							"type": ["number", "string"],
+							"description": "Column or property for the stack series. Each distinct value is one segment."
+						}
+					},
+					"required": ["component", "data", "xAccessor", "yAccessor", "colorAccessor"]
 				}
 			]
 		}
 	},
 	"$defs": {
-		"AccessibilityAttributes": {
-			"type": "object",
-			"properties": {
-				"label": {
-					"$ref": "#/$defs/DynamicString",
-					"description": "A short string used by assistive technologies to convey the purpose of an element."
-				},
-				"description": {
-					"$ref": "#/$defs/DynamicString",
-					"description": "Additional information provided by assistive technologies about an element."
-				}
-			},
-			"additionalProperties": false,
-			"description": "Attributes to enhance accessibility."
-		},
-		"ComponentCommon": {
-			"type": "object",
-			"description": "Properties shared by every A2UI component.",
-			"properties": {
-				"id": { "$ref": "#/$defs/ComponentId" },
-				"accessibility": { "$ref": "#/$defs/AccessibilityAttributes" }
-			},
-			"required": ["id"]
-		},
-		"ComponentId": { "type": "string", "description": "The unique identifier for a component." },
-		"DataBinding": {
-			"type": "object",
-			"properties": {
-				"path": {
-					"type": "string",
-					"description": "A JSON Pointer path to a value in the data model."
-				}
-			},
-			"required": ["path"],
-			"additionalProperties": false,
-			"description": "A JSON Pointer path to a value in the data model."
-		},
-		"DynamicString": {
-			"anyOf": [
-				{ "type": "string" },
-				{
-					"$ref": "#/$defs/DataBinding",
-					"description": "A JSON Pointer path to a value in the data model."
-				},
-				{ "$ref": "#/$defs/FunctionCall", "description": "Invokes a named function on the client." }
-			],
-			"description": "Represents a string"
-		},
-		"FunctionCall": {
-			"type": "object",
-			"properties": {
-				"call": { "type": "string", "description": "The name of the function to call." },
-				"args": {
-					"type": "object",
-					"additionalProperties": {},
-					"description": "Arguments passed to the function."
-				},
-				"returnType": {
-					"type": "string",
-					"enum": ["string", "number", "boolean", "array", "object", "any", "void"],
-					"default": "boolean"
-				}
-			},
-			"required": ["call", "args"],
-			"additionalProperties": false,
-			"description": "Invokes a named function on the client."
-		}
+		"ComponentId": { "type": "string", "description": "The unique identifier for a component." }
 	}
 }

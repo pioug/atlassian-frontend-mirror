@@ -328,56 +328,78 @@ const NewDropdownMenuItemExample = (): JSX.Element => (
 			</Fragment>
 		</DropdownItem>
 		<Heading size="medium">Link</Heading>
-		<DropdownItem href="#">No icon</DropdownItem>
-		<DropdownItem description="Description" href="#">
+		<DropdownItem href="https://google.com">No icon</DropdownItem>
+		<DropdownItem description="Description" href="https://google.com">
 			No icon
 		</DropdownItem>
-		<DropdownItem elemBefore={<EmojiIcon label="" />} href="#">
+		<DropdownItem elemBefore={<EmojiIcon label="" />} href="https://google.com">
 			With elemBefore
 		</DropdownItem>
-		<DropdownItem description="Description" elemBefore={<EmojiIcon label="" />} href="#">
+		<DropdownItem
+			description="Description"
+			elemBefore={<EmojiIcon label="" />}
+			href="https://google.com"
+		>
 			With elemBefore
 		</DropdownItem>
-		<DropdownItem elemAfter={<EmojiIcon label="" />} href="#">
+		<DropdownItem elemAfter={<EmojiIcon label="" />} href="https://google.com">
 			With elemAfter
 		</DropdownItem>
-		<DropdownItem description="Description" elemAfter={<EmojiIcon label="" />} href="#">
+		<DropdownItem
+			description="Description"
+			elemAfter={<EmojiIcon label="" />}
+			href="https://google.com"
+		>
 			With elemAfter
 		</DropdownItem>
-		<DropdownItem elemBefore={<EmojiIcon label="" />} elemAfter={<EmojiIcon label="" />} href="#">
+		<DropdownItem
+			elemBefore={<EmojiIcon label="" />}
+			elemAfter={<EmojiIcon label="" />}
+			href="https://google.com"
+		>
 			With elemBefore and elemAfter
 		</DropdownItem>
 		<DropdownItem
 			description="Description"
 			elemBefore={<EmojiIcon label="" />}
 			elemAfter={<EmojiIcon label="" />}
-			href="#"
+			href="https://google.com"
 		>
 			With elemBefore and elemAfter
 		</DropdownItem>
 		<Heading size="small">Selected</Heading>
-		<DropdownItem href="#" isSelected>
+		<DropdownItem href="https://google.com" isSelected>
 			No icon
 		</DropdownItem>
-		<DropdownItem description="Description" href="#" isSelected>
+		<DropdownItem description="Description" href="https://google.com" isSelected>
 			No icon
 		</DropdownItem>
-		<DropdownItem elemBefore={<EmojiIcon label="" />} href="#" isSelected>
+		<DropdownItem elemBefore={<EmojiIcon label="" />} href="https://google.com" isSelected>
 			With elemBefore
 		</DropdownItem>
-		<DropdownItem description="Description" elemBefore={<EmojiIcon label="" />} href="#" isSelected>
+		<DropdownItem
+			description="Description"
+			elemBefore={<EmojiIcon label="" />}
+			href="https://google.com"
+			isSelected
+		>
 			With elemBefore
 		</DropdownItem>
-		<DropdownItem elemAfter={<EmojiIcon label="" />} href="#" isSelected>
+		<DropdownItem elemAfter={<EmojiIcon label="" />} href="https://google.com" isSelected>
 			With elemAfter
 		</DropdownItem>
-		<DropdownItem description="Description" elemAfter={<EmojiIcon label="" />} href="#" isSelected>
+		<DropdownItem
+			description="Description"
+			elemAfter={<EmojiIcon label="" />}
+			href="https://google.com"
+			isSelected
+		>
 			With elemAfter
 		</DropdownItem>
 		<DropdownItem
 			elemBefore={<EmojiIcon label="" />}
 			elemAfter={<EmojiIcon label="" />}
-			href="#"
+			href="https://google.com"
 			isSelected
 		>
 			With elemBefore and elemAfter
@@ -386,7 +408,7 @@ const NewDropdownMenuItemExample = (): JSX.Element => (
 			description="Description"
 			elemBefore={<EmojiIcon label="" />}
 			elemAfter={<EmojiIcon label="" />}
-			href="#"
+			href="https://google.com"
 			isSelected
 		>
 			With elemBefore and elemAfter

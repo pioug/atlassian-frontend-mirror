@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/form",
-	"version": "18.3.5",
+	"version": "18.3.6",
 	"description": "A form allows people to input information.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -125,6 +125,9 @@
 		"./messages": "./src/entry-points/messages.tsx"
 	},
 	"platform-feature-flags": {
+		"platform_dst_form_field_layout_registration": {
+			"type": "boolean"
+		},
 		"platform-dst-motion-uplift-input": {
 			"type": "boolean",
 			"referenceOnly": true

@@ -1,5 +1,15 @@
 # @atlaskit/inline-edit
 
+## 16.7.1
+
+### Patch Changes
+
+- [`2ac137109d1f4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2ac137109d1f4) -
+  Behind the feature gate `platform-dst-inline-edit-empty-edit-label`, the edit button's accessible
+  name no longer ends with a dangling ", " separator when `editLabel` is an empty string. For
+  example, `editButtonLabel="Edit description"` with `editLabel=""` is now announced as "Edit
+  description" instead of "Edit description, ".
+
 ## 16.7.0
 
 ### Minor Changes

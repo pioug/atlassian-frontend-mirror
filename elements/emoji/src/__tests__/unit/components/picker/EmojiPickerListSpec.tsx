@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { matchers } from '@emotion/jest';
+import * as reactVirtual from '@tanstack/react-virtual';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
@@ -142,6 +143,41 @@ describe('<EmojiPickerList />', () => {
 			const upload = await screen.findByRole('button', { name: 'Add custom emoji' });
 			fireEvent.click(upload);
 			expect(onOpenUpload).toHaveBeenCalledTimes(1);
+		});
+
+		it('scrolls to the uploaded search result and moves focus only when requested', async () => {
+			const listRef = React.createRef<PickerListRef>();
+			const useVirtualizer = jest.spyOn(reactVirtual, 'useVirtualizer');
+			const first = createTestEmoji('First result', 'CUSTOM', 1);
+			const intermediate = Array.from({ length: EMOJI_LIST_COLUMNS - 1 }, (_, index) =>
+				createTestEmoji(`Intermediate result ${index}`, 'CUSTOM', index + 2),
+			);
+			const uploaded = createTestEmoji('Uploaded result', 'CUSTOM', EMOJI_LIST_COLUMNS + 1);
+			renderWithIntl(
+				<EmojiPickerList
+					{...defaultProps}
+					ref={listRef}
+					emojis={[first, ...intermediate, uploaded]}
+					query="result"
+				/>,
+			);
+			const firstResult = await screen.findByRole('button', {
+				name: 'Change emoji, currently First result',
+			});
+			const uploadedResult = await screen.findByRole('button', {
+				name: 'Change emoji, currently Uploaded result',
+			});
+			const scrollToIndex = jest.spyOn(useVirtualizer.mock.results[0].value, 'scrollToIndex');
+			act(() => firstResult.focus());
+			scrollToIndex.mockClear();
+
+			act(() => listRef.current!.scrollToRecentlyUploaded(uploaded, false));
+			const uploadedRow = Number(uploadedResult.dataset.focusIndex?.split('-')[0]);
+			expect(scrollToIndex).toHaveBeenCalledWith(uploadedRow, { align: 'start' });
+			expect(firstResult).toHaveFocus();
+
+			act(() => listRef.current!.scrollToRecentlyUploaded(uploaded));
+			await waitFor(() => expect(uploadedResult).toHaveFocus());
 		});
 
 		it('should contain search ', async () => {

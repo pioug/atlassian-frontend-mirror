@@ -141,10 +141,7 @@ export const quickInsertPlugin: QuickInsertPlugin = ({ config: options, api }) =
 		);
 	}
 
-	if (
-		isExperimentEnabled('platform_editor_block_control_migration') &&
-		options?.blockControlButtonEnabled !== false
-	) {
+	if (options?.blockControlButtonEnabled !== false) {
 		api?.uiControlRegistry?.actions.register(
 			getBlockControlQuickInsertComponents({
 				api,
@@ -221,9 +218,6 @@ export const quickInsertPlugin: QuickInsertPlugin = ({ config: options, api }) =
 		contentComponent({ editorView, popupsMountPoint, wrapperElement }) {
 			// using contentComponent to set editorView can cause it to become stale when editor is reconfigured
 			// (e.g. page appearance change)
-			if (!isExperimentEnabled('platform_editor_block_control_migration')) {
-				refs.editorView = editorView || undefined;
-			}
 			refs.popupsMountPoint = popupsMountPoint || undefined;
 			refs.wrapperElement = wrapperElement || undefined;
 
@@ -435,9 +429,7 @@ function quickInsertPluginFactory(
 		},
 
 		view(editorView) {
-			if (isExperimentEnabled('platform_editor_block_control_migration')) {
-				refs.editorView = editorView;
-			}
+			refs.editorView = editorView;
 			let quickInsertItemsAnalyticsScheduler:
 				| ReturnType<typeof createQuickInsertItemsAnalyticsScheduler>
 				| undefined;
@@ -480,10 +472,7 @@ function quickInsertPluginFactory(
 
 			return {
 				destroy() {
-					if (
-						isExperimentEnabled('platform_editor_block_control_migration') &&
-						refs.editorView === editorView
-					) {
+					if (refs.editorView === editorView) {
 						refs.editorView = undefined;
 					}
 					isDestroyed = true;

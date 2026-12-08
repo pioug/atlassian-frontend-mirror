@@ -1,5 +1,9 @@
+import React from 'react';
+
+import CardAsync from '@atlaskit/media-card/cardLoader';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { render } from '@atlassian/testing-library/render';
 
 import type { MediaCardProps } from '../../MediaCard';
 import { MediaCardView, mediaIdentifierMap } from '../../MediaCard';
@@ -236,4 +240,40 @@ describe('MediaCard mediaIdentifierMap document order', () => {
 		// Mount order, not document order: `file-b` mounted first and stays first.
 		expect(Array.from(mediaIdentifierMap.keys())).toEqual(['foreign-1', 'file-b', 'file-a']);
 	});
+});
+
+describe('MediaCard getMediaViewerPosition', () => {
+	const mediaClient = { mediaClientConfig: {} } as any;
+
+	const cardProps = (overrides: Partial<MediaCardProps>): MediaCardProps => ({
+		id: 'test-id',
+		type: 'file',
+		collection: 'test-collection',
+		...overrides,
+	});
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+	});
+
+	it.each([
+		['file media', { type: 'file' }],
+		['external images', { type: 'external', url: 'https://example.com/cat.png' }],
+	] as const)(
+		'gives the %s card the position one before startPos, or undefined without a startPos',
+		(_, overrides) => {
+			render(
+				<MediaCardView {...cardProps({ ...overrides, startPos: 5 })} mediaClient={mediaClient} />,
+			);
+			expect(jest.mocked(CardAsync).mock.lastCall?.[0].getMediaViewerPosition?.()).toBe(4);
+
+			render(
+				<MediaCardView
+					{...cardProps({ ...overrides, startPos: undefined })}
+					mediaClient={mediaClient}
+				/>,
+			);
+			expect(jest.mocked(CardAsync).mock.lastCall?.[0].getMediaViewerPosition?.()).toBeUndefined();
+		},
+	);
 });

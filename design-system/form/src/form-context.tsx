@@ -2,7 +2,7 @@ import { createContext } from 'react';
 
 import { type FormApi } from 'final-form';
 
-import type { GetCurrentValue, RegisterField } from './types';
+import type { GetCurrentValue, RegisterField, RegisterFieldValidator } from './types';
 
 /**
  * __Form context__
@@ -11,18 +11,23 @@ import type { GetCurrentValue, RegisterField } from './types';
  */
 export const FormContext: React.Context<{
 	registerField: RegisterField;
+	registerFieldValidator: RegisterFieldValidator;
 	getCurrentValue: GetCurrentValue;
 	subscribe: FormApi['subscribe'];
 	errorMessageLabel?: string;
 	validMessageLabel?: string;
 }> = createContext<{
 	registerField: RegisterField;
+	registerFieldValidator: RegisterFieldValidator;
 	getCurrentValue: GetCurrentValue;
 	subscribe: FormApi['subscribe'];
 	errorMessageLabel?: string;
 	validMessageLabel?: string;
 }>({
 	registerField: function () {
+		return () => {};
+	},
+	registerFieldValidator: function () {
 		return () => {};
 	},
 	getCurrentValue: () => undefined,

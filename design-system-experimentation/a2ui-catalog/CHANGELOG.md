@@ -1,5 +1,16 @@
 # @atlassian/a2ui-catalog
 
+## 2.5.0
+
+### Minor Changes
+
+- [`38c1c55c24f53`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/38c1c55c24f53) -
+  Replace PieChart with DonutChart, add StackBarChart, replace ResultPanel with OutcomeCard, and
+  replace MultipleChoice with ChoiceList in the Agentic Forge catalog. Charts use the Forge UI Kit
+  props. OutcomeCard shows a heading, status, and description. ChoiceList shows numbered option
+  buttons in the same card. ConfirmationPanel shows a heading, description, and action buttons in
+  the same card.
+
 ## 2.4.0
 
 ### Minor Changes

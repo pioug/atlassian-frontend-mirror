@@ -1,4 +1,4 @@
-import React, { type KeyboardEvent } from 'react';
+import React, { type ComponentProps, type KeyboardEvent } from 'react';
 import { Component } from 'react';
 
 import { FormattedMessage, type WrappedComponentProps } from 'react-intl';
@@ -19,9 +19,11 @@ import MediaButton from '../MediaButton';
 import { messages } from '../messages';
 import { popupCustomStyles, popupSelectComponents } from './dropdownControlCommon';
 import { getPopperPropsForFullscreen } from './getPopperPropsForFullscreen';
+import { InsetPlaybackSpeedMenu } from './InsetPlaybackSpeedMenu';
+import { type WithInsetViewerProps } from './insetViewerContext/withInsetViewer';
 
 export class PlaybackSpeedControls extends Component<
-	PlaybackSpeedControlsProps & WrappedComponentProps,
+	PlaybackSpeedControlsProps & WrappedComponentProps & WithInsetViewerProps,
 	PlaybackSpeedControlsState
 > {
 	state: PlaybackSpeedControlsState = {
@@ -71,9 +73,61 @@ export class PlaybackSpeedControls extends Component<
 		window.dispatchEvent(new CustomEvent('scroll'));
 	};
 
+	private renderToggleButton = (buttonProps: ComponentProps<typeof MediaButton>) => {
+		const { playbackSpeed, intl } = this.props;
+		return (
+			<Tooltip content={intl.formatMessage(messages.playbackSpeed)} position="top">
+				<MediaButton
+					{...buttonProps}
+					testId="custom-media-player-playback-speed-toggle-button"
+					{...(fg('platform_media_playback_speed_aria_label')
+						? {
+								'aria-label': intl.formatMessage(messages.playbackSpeedValue, {
+									speed: playbackSpeed,
+								}),
+							}
+						: {})}
+				>
+					{/* eslint-disable-next-line @atlassian/i18n/no-literal-string-in-jsx */}
+					{playbackSpeed}x
+				</MediaButton>
+			</Tooltip>
+		);
+	};
+
 	render(): React.JSX.Element {
-		const { playbackSpeed, intl, onClick, isFullScreen = false } = this.props;
+		const {
+			playbackSpeed,
+			intl,
+			onClick,
+			isFullScreen = false,
+			isInsetViewer,
+			isInsetFullscreen,
+		} = this.props;
 		const { popupHeight } = this.state;
+
+		if (isInsetViewer || isInsetFullscreen) {
+			return (
+				<InsetPlaybackSpeedMenu
+					label={intl.formatMessage(messages.playbackSpeed)}
+					options={this.speedOptions()[0].options}
+					value={playbackSpeed}
+					onChange={this.props.onPlaybackSpeedChange}
+					trigger={({ triggerRef, onClick: toggleMenu, ...triggerProps }) =>
+						this.renderToggleButton({
+							...triggerProps,
+							buttonRef: triggerRef,
+							isInsetTextButton: true,
+							onClick: (event) => {
+								onClick?.();
+								toggleMenu?.(event);
+							},
+						})
+					}
+				/>
+			);
+		}
+
 		const value = this.speedOptions()[0].options.find((option) => option.value === playbackSpeed);
 
 		return (
@@ -87,28 +141,15 @@ export class PlaybackSpeedControls extends Component<
 					value={value}
 					onChange={this.onPlaybackSpeedChange}
 					label={intl.formatMessage(messages.playbackSpeed)}
-					target={({ ref, isOpen, onKeyDown: popupKeydown }) => (
-						<Tooltip content={intl.formatMessage(messages.playbackSpeed)} position="top">
-							<MediaButton
-								testId="custom-media-player-playback-speed-toggle-button"
-								buttonRef={ref}
-								isSelected={isOpen}
-								onClick={onClick}
-								onKeyDown={popupKeydown}
-								aria-expanded={isOpen}
-								{...(fg('platform_media_playback_speed_aria_label')
-									? {
-											'aria-label': intl.formatMessage(messages.playbackSpeedValue, {
-												speed: playbackSpeed,
-											}),
-										}
-									: {})}
-							>
-								{/* eslint-disable-next-line @atlassian/i18n/no-literal-string-in-jsx */}
-								{playbackSpeed}x
-							</MediaButton>
-						</Tooltip>
-					)}
+					target={({ ref, isOpen, onKeyDown: popupKeydown }) =>
+						this.renderToggleButton({
+							buttonRef: ref,
+							isSelected: isOpen,
+							onClick,
+							onKeyDown: popupKeydown,
+							'aria-expanded': isOpen,
+						})
+					}
 					styles={popupCustomStyles}
 					popperProps={getPopperPropsForFullscreen(isFullScreen)}
 				/>

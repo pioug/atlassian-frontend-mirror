@@ -1,4 +1,5 @@
 import { markOverrideRuleFor } from '../../markOverrideRules';
+
 describe('UnsupportedMark Override Rule', () => {
 	describe('which allow override', () => {
 		const marksWhichAllowOverride = [
@@ -29,5 +30,16 @@ describe('UnsupportedMark Override Rule', () => {
 		const markType = 'some';
 		const overrideRule = markOverrideRuleFor(markType).canOverrideUnsupportedMark();
 		expect(overrideRule).toBe(false);
+	});
+});
+
+describe('markOverrideRuleFor', () => {
+	it('allows an ordinary formatting mark to replace unsupported formatting', () => {
+		expect(markOverrideRuleFor('strong').canOverrideUnsupportedMark()).toBe(true);
+	});
+
+	it('keeps unknown or empty mark names on the restrictive path', () => {
+		expect(markOverrideRuleFor('unknown-mark').canOverrideUnsupportedMark()).toBe(false);
+		expect(markOverrideRuleFor('').canOverrideUnsupportedMark()).toBe(false);
 	});
 });

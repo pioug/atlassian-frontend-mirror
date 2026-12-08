@@ -4,7 +4,6 @@ import { defineMessages, useIntl } from 'react-intl';
 
 import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { AgentDropdownMenu } from '@atlaskit/rovo-agent-components/ui/AgentDropdownMenu';
@@ -102,8 +101,7 @@ export const AgentActions = ({
 			<Inline
 				space="space.100"
 				xcss={
-					expValEquals('platform_editor_agent_mentions', 'isEnabled', true) &&
-					fg('platform_editor_agent_mentions_drop_one_fixes')
+					expValEquals('platform_editor_agent_mentions', 'isEnabled', true)
 						? styles.actionsWrapperStyles
 						: styles.actionsWrapperStylesLegacy
 				}

@@ -14,7 +14,9 @@ import RemoveButton from '../tag/internal/removable/remove-button';
 // Props for the remove button hook
 interface UseRemoveButtonProps {
 	isRemovable: boolean;
+	isRemoveButtonTabbable?: boolean;
 	tagText: string;
+	removeButtonId?: string;
 	removeButtonLabel?: string;
 	testId?: string;
 	handleRemoveRequest: () => void;
@@ -34,7 +36,9 @@ interface UseRemoveButtonProps {
 // Shared hook for remove button creation
 export function useRemoveButton({
 	isRemovable,
+	isRemoveButtonTabbable = true,
 	tagText,
+	removeButtonId,
 	removeButtonLabel,
 	testId,
 	handleRemoveRequest,
@@ -61,6 +65,8 @@ export function useRemoveButton({
 		return (
 			<RemoveButton
 				aria-label={`${removeButtonLabel || 'Remove'} ${tagText}`}
+				id={removeButtonId}
+				tabIndex={isRemoveButtonTabbable ? undefined : -1}
 				onClick={handleRemoveRequest}
 				onFocus={handleFocus}
 				onBlur={handleBlur}
@@ -74,6 +80,8 @@ export function useRemoveButton({
 		);
 	}, [
 		isRemovable,
+		isRemoveButtonTabbable,
+		removeButtonId,
 		removeButtonLabel,
 		tagText,
 		handleRemoveRequest,

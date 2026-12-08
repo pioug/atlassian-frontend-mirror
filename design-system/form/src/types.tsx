@@ -26,6 +26,14 @@ export type RegisterField = <FieldValue>(
 	config: FieldConfig<FieldValue>,
 ) => Unsubscribe;
 
+/**
+ * Adds a validator to an already registered field and validates it, without changing its value.
+ */
+export type RegisterFieldValidator = <FieldValue>(
+	name: string,
+	getValidator: NonNullable<FieldConfig<FieldValue>['getValidator']>,
+) => Unsubscribe;
+
 export type GetCurrentValue = <FormValues>(
 	name: string,
 ) => FormValues[keyof FormValues] | undefined;

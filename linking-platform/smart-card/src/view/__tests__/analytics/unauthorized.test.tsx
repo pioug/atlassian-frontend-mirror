@@ -23,15 +23,17 @@ import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enable
 import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
-import { fireEvent, render, waitFor } from '@atlassian/testing-library/testing-library/react';
+import { act, fireEvent, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 import { within } from '@atlassian/testing-library/within';
 
+import type { ApplicationAccountAuthStartedAttributesType } from '../../../common/analytics/generated/analytics.types';
 import * as startUfoExperienceModule from '../../../state/analytics/startUfoExperience';
 import * as succeedUfoExperienceModule from '../../../state/analytics/succeedUfoExperience';
 import { fakeFactory } from '../../../utils/fake-factory';
 import { mocks } from '../../../utils/mocks';
 import { Card, type CardAppearance } from '../../Card';
+import { _resetFlagsForTesting } from '../../Flag';
 import TitleBlock from '../../FlexibleCard/components/blocks/title-block';
 // ShouldSample needs to be loaded for beforeEach inside to be picked up before test runs
 import '../../../utils/shouldSample';
@@ -76,6 +78,20 @@ describe('smart-card: unauthorized analytics', () => {
 	describe('Connect prompt enrollment', () => {
 		const promptGate = 'platform_sl_connect_auth_winback_enabled_fg';
 		const promptExperiment = 'platform_sl_connect_auth_winback_exp';
+		const initialAttempt = {
+			journeyId: expect.stringMatching(/\S/),
+			attemptId: expect.stringMatching(/\S/),
+			retryOfAttemptId: null,
+			fromStage: 'connect_offer',
+		};
+
+		beforeEach(() => {
+			jest.mocked(auth).mockImplementation(() => new Promise(() => {}));
+		});
+
+		afterEach(() => {
+			act(() => _resetFlagsForTesting());
+		});
 
 		const renderConnectOffer = async (
 			host: Pick<React.ComponentProps<typeof Provider>, 'product' | 'renderers'> = {
@@ -84,7 +100,6 @@ describe('smart-card: unauthorized analytics', () => {
 			children?: React.ReactNode,
 		) => {
 			mockFetch.mockResolvedValue(mocks.unauthorized);
-			asMockFunction(auth).mockImplementationOnce(() => new Promise(() => {}));
 
 			const card = () => (
 				<FabricAnalyticsListeners client={mockAnalyticsClient}>
@@ -106,14 +121,44 @@ describe('smart-card: unauthorized analytics', () => {
 			return { connect, rerender: () => view.rerender(card()), unmount: view.unmount };
 		};
 
+		const accountEventAttributes = (action: 'authStarted' | 'connected') =>
+			mockAnalyticsClient.sendTrackEvent.mock.calls
+				.filter(
+					([event]) => event.actionSubject === 'applicationAccount' && event.action === action,
+				)
+				.map(([event]) => event.attributes);
+
+		const attemptFields = ({
+			journeyId,
+			attemptId,
+			retryOfAttemptId,
+			fromStage,
+		}: ApplicationAccountAuthStartedAttributesType) => ({
+			journeyId,
+			attemptId,
+			retryOfAttemptId,
+			fromStage,
+		});
+
+		const expectOutcome = (
+			action: 'connectSucceeded' | 'connectFailed',
+			attempt: ApplicationAccountAuthStartedAttributesType,
+		) => {
+			const outcomes = mockAnalyticsClient.sendOperationalEvent.mock.calls
+				.filter(([event]) => event.actionSubject === 'smartLink' && event.action === action)
+				.map(([event]) => event.attributes);
+			expect(outcomes).toEqual([expect.objectContaining(attempt)]);
+		};
+
+		const expectNoAttemptFields = (attributes: Record<string, unknown>) => {
+			for (const field of Object.keys(initialAttempt)) {
+				expect(attributes).not.toHaveProperty(field);
+			}
+		};
+
 		const expectAuthStarts = (oauthStarts: number, trackedStarts = oauthStarts) => {
 			expect(auth).toHaveBeenCalledTimes(oauthStarts);
-			expect(
-				mockAnalyticsClient.sendTrackEvent.mock.calls.filter(
-					([event]) =>
-						event.actionSubject === 'applicationAccount' && event.action === 'authStarted',
-				),
-			).toHaveLength(trackedStarts);
+			expect(accountEventAttributes('authStarted')).toHaveLength(trackedStarts);
 		};
 
 		const expectNoPrompt = () => {
@@ -128,12 +173,84 @@ describe('smart-card: unauthorized analytics', () => {
 			expectAuthStarts(0);
 			fireEvent.click(connect);
 			expectAuthStarts(1);
+			expectNoAttemptFields(accountEventAttributes('authStarted')[0]);
 			expectNoPrompt();
 
 			rerender();
 			expectAuthStarts(1);
 			expectNoPrompt();
 			expect(wasExperimentExposed(promptExperiment)).toBe(false);
+		});
+
+		const flagButton = (name: string) =>
+			waitFor(() => within(screen.getByTestId('connect-auth-flag')).getByRole('button', { name }));
+
+		it.each(['off', 'flag'])(
+			'links independent %s Connect clicks to their own outcomes when they finish out of order',
+			async (presentation) => {
+				passGate(promptGate);
+				mockExp(promptExperiment, { presentation });
+				const { connect } = await renderConnectOffer();
+				let finishFirst!: () => void;
+				jest
+					.mocked(auth)
+					.mockReturnValueOnce(
+						new Promise<void>((resolve) => {
+							finishFirst = resolve;
+						}),
+					)
+					.mockRejectedValueOnce(new AuthError('Window closed', 'auth_window_closed'));
+
+				await userEvent.click(connect);
+				expectAuthStarts(1);
+				if (presentation === 'flag') {
+					await userEvent.click(await flagButton('Dismiss'));
+				}
+				await userEvent.click(connect);
+				expectAuthStarts(2);
+				const [first, second] = accountEventAttributes('authStarted').map(attemptFields);
+				expect([first, second]).toEqual([initialAttempt, initialAttempt]);
+				expect(second.journeyId).not.toBe(first.journeyId);
+				expect(second.attemptId).not.toBe(first.attemptId);
+				expectOutcome('connectFailed', second);
+
+				await act(async () => finishFirst());
+				expectOutcome('connectSucceeded', first);
+				const [connected] = accountEventAttributes('connected');
+				expectNoAttemptFields(connected);
+			},
+		);
+
+		it('links Continue and recovery clicks to the preceding attempts in the same journey', async () => {
+			passGate(promptGate);
+			mockExp(promptExperiment, { presentation: 'flag' });
+			const { connect } = await renderConnectOffer();
+			await userEvent.click(connect);
+
+			jest.mocked(auth).mockRejectedValueOnce(new AuthError('Window closed', 'auth_window_closed'));
+			await userEvent.click(await flagButton('Continue connecting'));
+			const recovery = await flagButton('Connect your account');
+			jest.mocked(auth).mockResolvedValueOnce(undefined);
+			await userEvent.click(recovery);
+
+			expectAuthStarts(3);
+			const [offer, continued, retried] = accountEventAttributes('authStarted').map(attemptFields);
+			expect(offer).toEqual(initialAttempt);
+			expect(continued).toEqual({
+				...initialAttempt,
+				journeyId: offer.journeyId,
+				retryOfAttemptId: offer.attemptId,
+				fromStage: 'auth_pending',
+			});
+			expect(retried).toEqual({
+				...initialAttempt,
+				journeyId: offer.journeyId,
+				retryOfAttemptId: continued.attemptId,
+				fromStage: 'auth_recovery',
+			});
+			expect(new Set([offer.attemptId, continued.attemptId, retried.attemptId]).size).toBe(3);
+			expectOutcome('connectFailed', continued);
+			expectOutcome('connectSucceeded', retried);
 		});
 
 		it('reads the control assignment once on Connect and opens OAuth on that click', async () => {

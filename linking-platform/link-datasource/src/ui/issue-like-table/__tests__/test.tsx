@@ -36,11 +36,13 @@ import type { Input } from '@atlaskit/pragmatic-drag-and-drop/internal-types';
 import type { ConcurrentExperience } from '@atlaskit/ufo/concurrent-experience';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { userEvent } from '@atlassian/testing-library/user-event';
 
 import SmartLinkClient from '../../../../examples-helpers/smartLinkCustomClient';
 import { DatasourceExperienceIdProvider } from '../../../contexts/datasource-experience-id/datasource-experience-id-provider';
 import { Store } from '../../../state';
 import { ActionsStore } from '../../../state/actions';
+import * as assetsTooltipGate from '../../assets-modal/is-assets-attribute-tooltip-enabled';
 import { getColumnMinWidth } from '../get-column-min-width';
 import { getOrderedColumns } from '../get-ordered-columns';
 import { IssueLikeDataTableView } from '../issue-like-data-table-view';
@@ -277,6 +279,81 @@ describe('IssueLikeDataTableView', () => {
 			openInlineEdit,
 		};
 	};
+
+	describe('Assets picker column refresh', () => {
+		const column = { key: 'cpu', title: 'CPU', type: 'string' } as const;
+		const updated = [{ ...column, title: 'Processor' }];
+		let tooltipGate: jest.SpyInstance<boolean>;
+
+		beforeEach(() => {
+			tooltipGate = jest.spyOn(assetsTooltipGate, 'isAssetsAttributeTooltipEnabled');
+		});
+
+		afterEach(() => tooltipGate.mockRestore());
+
+		it('keeps the flat picker on its existing path when the Assets tooltip gate is on', async () => {
+			tooltipGate.mockReturnValue(true);
+			const { rerenderTable } = setup({ columns: [column], visibleColumnKeys: ['cpu'] });
+			await userEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
+			await screen.findByRole('option', { name: 'CPU' });
+
+			rerenderTable({ columns: updated });
+			expect(screen.getByRole('option', { name: 'CPU' })).toBeVisible();
+			expect(tooltipGate).not.toHaveBeenCalled();
+		});
+
+		it('uses the current gate value when the Assets picker schema stays the same', async () => {
+			tooltipGate.mockReturnValue(false);
+			const { rerenderTable } = setup({
+				columns: [column],
+				visibleColumnKeys: ['cpu'],
+				onLoadNestedDatasourceDetails: jest.fn(),
+			});
+			await userEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
+			await screen.findByRole('option', { name: 'CPU' });
+			rerenderTable({ columns: updated });
+			expect(screen.getByRole('option', { name: 'CPU' })).toBeVisible();
+
+			tooltipGate.mockReturnValue(true);
+			rerenderTable({ columns: updated });
+			expect(await screen.findByRole('option', { name: 'Processor' })).toBeVisible();
+
+			tooltipGate.mockReturnValue(false);
+			rerenderTable({ columns: updated });
+			expect(await screen.findByRole('option', { name: 'CPU' })).toBeVisible();
+		});
+	});
+
+	it('refreshes details for existing column keys without changing picker order', async () => {
+		passGate('astral_assets_macro_attribute_tooltips');
+		const columns: DatasourceResponseSchemaProperty[] = [
+			{ key: 'first', title: 'First', type: 'string' },
+			{ key: 'second', title: 'Second', type: 'string' },
+		];
+		const { rerenderTable } = setup({
+			columns,
+			visibleColumnKeys: ['second', 'first'],
+			onLoadNestedDatasourceDetails: jest.fn(),
+		});
+		fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+		await screen.findByRole('listbox');
+		rerenderTable({
+			columns: columns.map((column) => ({
+				...column,
+				sourceObjectTypes: [{ id: '1', name: 'Source' }],
+				assetsAttributeType: 'text',
+			})),
+		});
+		await waitFor(() =>
+			expect(screen.getByRole('option', { name: 'First' })).toHaveAccessibleDescription(
+				'Location: \u2068Source\u2069 / \u2068First\u2069. Type: Text.',
+			),
+		);
+		expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+			'Second',
+			'First',
+		]);
+	});
 
 	const mockCellBoundingRect = (args: { cellWidth?: number; tableWidth?: number }) => {
 		const { cellWidth = 200, tableWidth = 1000 } = args;

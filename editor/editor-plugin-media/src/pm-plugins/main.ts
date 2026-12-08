@@ -112,7 +112,11 @@ import type { PickerFacadeConfig } from './picker-facade';
 import PickerFacade from './picker-facade';
 import { stateKey } from './plugin-key';
 import type { MediaNodeWithPosHandler, MediaPluginState } from './types';
-import { reportMediaViewerItem } from './utils/report-media-viewer-item';
+import {
+	findMediaPosInSelection,
+	isMediaNodeFor,
+	reportMediaViewerItem,
+} from './utils/report-media-viewer-item';
 
 export const MEDIA_CONTENT_WRAP_CLASS_NAME = 'media-content-wrap';
 export const MEDIA_PLUGIN_IS_RESIZING_KEY = 'mediaSinglePlugin.isResizing';
@@ -1539,6 +1543,14 @@ export const createPlugin = (
 					const mappedSource = tr.mapping.mapResult(pluginState.internalDragSource, 1);
 					pluginState.internalDragSource = mappedSource.deleted ? undefined : mappedSource.pos;
 				}
+				if (pluginState.mediaViewerSelectedMediaPos !== undefined) {
+					// Check the node rather than `deleted`: changing a media node's attrs replaces it, which
+					// maps as deleted even though the media is still there.
+					const mappedPos = tr.mapping.map(pluginState.mediaViewerSelectedMediaPos, 1);
+					const media = pluginState.mediaViewerSelectedMedia;
+					pluginState.mediaViewerSelectedMediaPos =
+						media && isMediaNodeFor(tr.doc.nodeAt(mappedPos), media) ? mappedPos : undefined;
+				}
 				const isResizing = tr.getMeta(MEDIA_PLUGIN_IS_RESIZING_KEY);
 				const resizingWidth = tr.getMeta(MEDIA_PLUGIN_RESIZING_WIDTH_KEY);
 				const mediaProvider = tr.getMeta(stateKey)?.mediaProvider;
@@ -1587,11 +1599,19 @@ export const createPlugin = (
 				switch (meta?.type) {
 					case ACTIONS.SHOW_MEDIA_VIEWER:
 						pluginState.mediaViewerSelectedMedia = meta.mediaViewerSelectedMedia;
+						// Part of the comments in media project
+						// Checked without exposure because the experiment is exposed separately.
+						pluginState.mediaViewerSelectedMediaPos =
+							meta.mediaViewerSelectedMedia &&
+							UNSAFE_expValNoExposure('cc_comments_media_viewer_sidebar', 'isEnabled', false)
+								? findMediaPosInSelection(tr, meta.mediaViewerSelectedMedia)
+								: undefined;
 						pluginState.isMediaViewerVisible = meta.isMediaViewerVisible;
 						nextPluginState = nextPluginState.clone();
 						break;
 					case ACTIONS.HIDE_MEDIA_VIEWER:
 						pluginState.mediaViewerSelectedMedia = undefined;
+						pluginState.mediaViewerSelectedMediaPos = undefined;
 						pluginState.isMediaViewerVisible = meta.isMediaViewerVisible;
 						nextPluginState = nextPluginState.clone();
 						break;
@@ -1653,6 +1673,7 @@ export const createPlugin = (
 						reportMediaViewerItem(
 							pluginState.mediaOptions?.mediaViewerExtensions,
 							isMediaViewerVisible ? (pluginState.mediaViewerSelectedMedia ?? null) : null,
+							() => pluginState.mediaViewerSelectedMediaPos,
 						);
 					}
 				},

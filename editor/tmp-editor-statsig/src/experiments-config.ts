@@ -212,13 +212,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	platform_editor_paste_actions_menu_v2: {
-		defaultValue: 'control' | 'hasSpellingAndGrammar' | 'hasAltAiActions';
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: (value: unknown) => value is 'control' | 'hasSpellingAndGrammar' | 'hasAltAiActions';
-		values: ('control' | 'hasSpellingAndGrammar' | 'hasAltAiActions')[];
-	};
 	// Added 2026-06-10
 	confluence_editor_paste_3p_link_actions_menu: {
 		defaultValue: boolean;
@@ -476,15 +469,6 @@ export const editorExperimentsConfig: {
 		},
 		param: 'isEnabled',
 		defaultValue: false,
-	}),
-	platform_editor_paste_actions_menu_v2: createMultivariateExperiment({
-		productKeys: {
-			confluence: 'platform_editor_paste_actions_menu_v2',
-			jira: 'platform_editor_paste_actions_menu_v2',
-		},
-		param: 'variant',
-		values: ['control', 'hasSpellingAndGrammar', 'hasAltAiActions'],
-		defaultValue: 'control',
 	}),
 
 	// Added 2026-05-18

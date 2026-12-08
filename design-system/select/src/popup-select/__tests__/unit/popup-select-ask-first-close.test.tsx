@@ -1,13 +1,16 @@
+import { installPopoverClock, settlePopover } from './popup-select-clock.mock';
+
 import React, { useState } from 'react';
 
 import { skipA11yAudit } from '@af/accessibility-testing/skip-a11y-audit';
 import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
-import { act, render } from '@atlassian/testing-library/testing-library/react';
-import { userEvent } from '@atlassian/testing-library/user-event';
+import { render } from '@atlassian/testing-library/testing-library/react';
 
 import { type OptionsType } from '../../../types';
 import { PopupSelect } from '../../popup-select';
+
+const user = installPopoverClock();
 
 /**
  * On the top layer, a controlled `PopupSelect` asks `onClose` first, and closes only when `isOpen`
@@ -25,15 +28,6 @@ function isPopoverOpen(element: Element | null): boolean {
 
 function getButton(name: string): HTMLElement {
 	return screen.getByRole('button', { name });
-}
-
-/**
- * Lets queued `toggle` events and the polyfill focus fixup (one frame) run.
- */
-async function flushTasks() {
-	await act(async () => {
-		await new Promise((resolve) => setTimeout(resolve, 20));
-	});
 }
 
 function ControlledPopupSelect({
@@ -82,11 +76,11 @@ describe('PopupSelect top-layer: ask first on close', () => {
 	it('should stay open and visible when onClose refuses an outside press', async () => {
 		const onClose = jest.fn();
 		render(<ControlledPopupSelect shouldAccept={false} onClose={onClose} />);
-		await userEvent.click(getButton('Choose'));
+		await user.click(getButton('Choose'));
 		expect(screen.getByTestId('popup-select--content')).toBeVisible();
 
-		await userEvent.click(getButton('Outside'));
-		await flushTasks();
+		await user.click(getButton('Outside'));
+		await settlePopover();
 
 		expect(onClose).toHaveBeenCalledTimes(1);
 		expect(screen.getByTestId('popup-select--content')).toBeVisible();
@@ -95,10 +89,10 @@ describe('PopupSelect top-layer: ask first on close', () => {
 	it('should stay open when onClose refuses Escape', async () => {
 		const onClose = jest.fn();
 		render(<ControlledPopupSelect shouldAccept={false} onClose={onClose} />);
-		await userEvent.click(getButton('Choose'));
+		await user.click(getButton('Choose'));
 
-		await userEvent.keyboard('{Escape}');
-		await flushTasks();
+		await user.keyboard('{Escape}');
+		await settlePopover();
 
 		expect(onClose).toHaveBeenCalledTimes(1);
 		expect(screen.getByTestId('popup-select--content')).toBeVisible();
@@ -114,10 +108,10 @@ describe('PopupSelect top-layer: ask first on close', () => {
 				}
 			/>,
 		);
-		await userEvent.click(getButton('Choose'));
+		await user.click(getButton('Choose'));
 
-		await userEvent.click(getButton('Outside'));
-		await flushTasks();
+		await user.click(getButton('Outside'));
+		await settlePopover();
 
 		expect(isOpenWhenAsked).toHaveBeenCalledTimes(1);
 		expect(isOpenWhenAsked).toHaveBeenCalledWith(true);
@@ -128,11 +122,11 @@ describe('PopupSelect top-layer: ask first on close', () => {
 	it('should close on an accepted Escape, and return focus to the trigger', async () => {
 		render(<ControlledPopupSelect shouldAccept />);
 		getButton('Choose').focus();
-		await userEvent.keyboard('{Enter}');
+		await user.keyboard('{Enter}');
 		expect(screen.getByTestId('popup-select--content')).toBeVisible();
 
-		await userEvent.keyboard('{Escape}');
-		await flushTasks();
+		await user.keyboard('{Escape}');
+		await settlePopover();
 
 		expect(screen.queryByTestId('popup-select--content')).not.toBeInTheDocument();
 		expect(getButton('Choose')).toHaveFocus();
@@ -164,11 +158,11 @@ describe('PopupSelect top-layer: ask first on close', () => {
 		render(<OpenFromElsewhere />);
 		const opener = getButton('Open from elsewhere');
 		opener.focus();
-		await userEvent.keyboard('{Enter}');
+		await user.keyboard('{Enter}');
 		expect(screen.getByTestId('popup-select--content')).toBeVisible();
 
-		await userEvent.keyboard('{Escape}');
-		await flushTasks();
+		await user.keyboard('{Escape}');
+		await settlePopover();
 
 		expect(screen.queryByTestId('popup-select--content')).not.toBeInTheDocument();
 		expect(opener).toHaveFocus();
@@ -177,10 +171,10 @@ describe('PopupSelect top-layer: ask first on close', () => {
 	it('should ask once on a press on its trigger: the trigger click toggles it', async () => {
 		const onClose = jest.fn();
 		render(<ControlledPopupSelect shouldAccept onClose={onClose} />);
-		await userEvent.click(getButton('Choose'));
+		await user.click(getButton('Choose'));
 
-		await userEvent.click(getButton('Choose'));
-		await flushTasks();
+		await user.click(getButton('Choose'));
+		await settlePopover();
 
 		expect(onClose).toHaveBeenCalledTimes(1);
 		expect(screen.queryByTestId('popup-select--content')).not.toBeInTheDocument();

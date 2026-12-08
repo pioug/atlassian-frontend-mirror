@@ -163,6 +163,28 @@ describe('validateForgeCatalogAdmission', () => {
 			expect(rulesFor({ Choice: component('Choice', props, ['value']) })).toEqual([]);
 		});
 
+		it('treats nested button events as interactive so disabled can be a path binding', () => {
+			expect(
+				rulesFor({
+					Panel: component('Panel', {
+						actions: {
+							type: 'array',
+							items: {
+								type: 'object',
+								properties: {
+									label: { type: 'string' },
+									action: commitEvent,
+								},
+								required: ['label', 'action'],
+								additionalProperties: false,
+							},
+						},
+						disabled: dynamicBoolean,
+					}),
+				}),
+			).toEqual([]);
+		});
+
 		it('resolves $ref chains for disabled, the editable binding and the event', () => {
 			const doc = catalog({
 				Choice: component(

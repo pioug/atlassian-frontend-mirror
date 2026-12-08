@@ -220,6 +220,8 @@ export const geValidateAqlTextDefaultHookState: () => UseValidateAqlTextState = 
 
 export const setup = async (
 	args: {
+		columnCustomSizes?: Record<string, number>;
+		wrappedColumnKeys?: string[];
 		assetsClientHookState?: UseAssetsClientState;
 		datasourceTableHookState?: DatasourceTableState;
 		objectSchemasHookState?: UseObjectSchemasState;
@@ -275,6 +277,8 @@ export const setup = async (
 					}
 					onCancel={onCancel}
 					onInsert={onInsert}
+					columnCustomSizes={args.columnCustomSizes}
+					wrappedColumnKeys={args.wrappedColumnKeys}
 					visibleColumnKeys={
 						Object.keys(args).includes('visibleColumnKeys') ? args.visibleColumnKeys : ['myColumn']
 					}

@@ -4,7 +4,6 @@ import { screen, render } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
 import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
-import { passGate, failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import MentionItem from '../../../components/MentionItem';
 import { type Props } from '../../../components/MentionList';
@@ -73,7 +72,6 @@ describe('MentionItem', () => {
 	describe('agent marker', () => {
 		it('should mark agent mention items', async () => {
 			setupEditorExperiments('test', { platform_editor_agent_mentions: true });
-			passGate('platform_editor_agent_mentions_drop_one_fixes');
 			setupMentionItem({
 				id: 'agent-1',
 				name: 'Agent Smith',
@@ -89,7 +87,6 @@ describe('MentionItem', () => {
 
 		it('should mark APP mentions with an agent app type', async () => {
 			setupEditorExperiments('test', { platform_editor_agent_mentions: true });
-			passGate('platform_editor_agent_mentions_drop_one_fixes');
 			setupMentionItem({
 				id: 'agent-2',
 				name: 'Agent Smith',
@@ -106,7 +103,6 @@ describe('MentionItem', () => {
 
 		it('should not mark people mention items as agents', async () => {
 			setupEditorExperiments('test', { platform_editor_agent_mentions: true });
-			passGate('platform_editor_agent_mentions_drop_one_fixes');
 			setupMentionItem({
 				id: 'person-1',
 				name: 'Person Smith',
@@ -121,7 +117,6 @@ describe('MentionItem', () => {
 
 		it('should mark bare APP mention items as agents', async () => {
 			setupEditorExperiments('test', { platform_editor_agent_mentions: true });
-			passGate('platform_editor_agent_mentions_drop_one_fixes');
 			setupMentionItem({
 				id: 'app-1',
 				name: 'App Smith',
@@ -137,21 +132,6 @@ describe('MentionItem', () => {
 
 		it('should not mark agent mention items when the refreshed row is disabled', async () => {
 			setupEditorExperiments('test', { platform_editor_agent_mentions: false });
-			setupMentionItem({
-				id: 'agent-1',
-				name: 'Agent Smith',
-				mentionName: 'Agent Smith',
-				userType: 'AGENT',
-			});
-
-			expect(screen.getByTestId('mention-item-agent-1')).not.toHaveAttribute(
-				'data-mention-is-agent',
-			);
-		});
-
-		it('should not mark agent mention items when the refreshed row gate is disabled', async () => {
-			setupEditorExperiments('test', { platform_editor_agent_mentions: true });
-			failGate('platform_editor_agent_mentions_drop_one_fixes');
 			setupMentionItem({
 				id: 'agent-1',
 				name: 'Agent Smith',

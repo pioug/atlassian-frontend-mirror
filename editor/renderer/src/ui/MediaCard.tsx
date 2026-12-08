@@ -95,6 +95,7 @@ export interface MediaCardProps {
 	shouldEnableDownloadButton?: boolean;
 	shouldOpenMediaViewer?: boolean;
 	ssr?: MediaSSR;
+	startPos?: number;
 	type: MediaType;
 	url?: string;
 	useInlinePlayer?: boolean;
@@ -174,6 +175,10 @@ export class MediaCardView extends Component<
 	State
 > {
 	state: State = {};
+
+	// The renderer's start position is one past the node's document position.
+	private getPosition = (): number | undefined =>
+		this.props.startPos === undefined ? undefined : this.props.startPos - 1;
 
 	async componentDidMount(): Promise<void> {
 		const {
@@ -335,6 +340,7 @@ export class MediaCardView extends Component<
 					shouldOpenMediaViewer={shouldOpenMediaViewer}
 					mediaViewerItems={Array.from(mediaIdentifierMap.values())}
 					mediaViewerExtensions={mediaViewerExtensions}
+					getMediaViewerPosition={this.getPosition}
 					featureFlags={featureFlags}
 					ssr={ssr?.mode}
 					shouldHideTooltip={false}
@@ -481,6 +487,7 @@ export class MediaCardView extends Component<
 					ssrMediaItem={ssrMediaItem}
 					shouldHideTooltip={isMobile}
 					mediaViewerExtensions={mediaViewerExtensions}
+					getMediaViewerPosition={this.getPosition}
 					fallbackMediaNameFetcher={fallbackMediaNameFetcher}
 					registerMediaViewerOpener={registerMediaViewerOpener}
 					onError={this.onError}

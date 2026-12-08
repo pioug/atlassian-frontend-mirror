@@ -70,6 +70,8 @@ export interface MediaPluginState {
 	mediaOptions?: MediaOptions;
 	mediaProvider?: MediaProvider;
 	mediaViewerSelectedMedia?: MediaADFAttrs;
+	// The document position of the media node the viewer opened on.
+	mediaViewerSelectedMediaPos?: number;
 	onPopupPickerClose: () => void;
 	onPopupToggle: (onPopupToogleCallback: (isOpen: boolean) => void) => void;
 	options: MediaPluginOptions;

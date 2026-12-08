@@ -5,6 +5,7 @@ import type { KeyboardOrMouseEvent } from '@atlaskit/modal-dialog/types';
 import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 
 import { useAnalyticsEvents } from '../../common/analytics/generated/use-analytics-events';
+import { authorizeFromConnect } from '../../state/actions/use-connect-handler';
 import { getExtensionKey, getServices } from '../../state/helpers';
 import useSocialProof from '../../state/hooks/use-social-proof';
 import { useSmartLink } from '../../state/hooks/useSmartLink';
@@ -199,9 +200,14 @@ export function usePreAuthValuePropositionModal({
 			return;
 		}
 		recordShowOnce();
-		fireEvent('track.applicationAccount.authStarted', {});
-		finishCoordinatedAttempt();
-		actions.authorize('inline');
+		authorizeFromConnect(
+			(...args) => {
+				finishCoordinatedAttempt();
+				actions.authorize(...args);
+			},
+			'inline',
+			fireEvent,
+		);
 	}, [actions, fireEvent, finishCoordinatedAttempt, recordShowOnce]);
 
 	return {

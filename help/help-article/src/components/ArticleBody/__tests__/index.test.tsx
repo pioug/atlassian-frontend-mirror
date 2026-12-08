@@ -5,7 +5,6 @@ import React from 'react';
 
 import { captureMessage } from '@sentry/browser';
 
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { cleanup, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 
 import { BODY_FORMAT_TYPES } from '../../../model/HelpArticle';
@@ -28,15 +27,10 @@ afterEach(() => {
 	jest.clearAllMocks();
 });
 
-// The `nike_r19_render_unmount_help_article` gate switches the iframe rendering from the legacy
-// `ReactDOM.render` API to `createRoot`. Only the gate-on path is exercised here because
-// `ReactDOM.render` no longer exists in React 19, which is the React version this package is
-// tested against.
-describe('ArticleBody with nike_r19_render_unmount_help_article enabled', () => {
+describe('ArticleBody', () => {
 	beforeEach(() => {
 		cleanup();
 		document.body.replaceChildren();
-		passGate('nike_r19_render_unmount_help_article');
 	});
 
 	it('renders the html article inside the iframe', async () => {

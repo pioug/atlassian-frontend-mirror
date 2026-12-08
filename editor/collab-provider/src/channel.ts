@@ -183,6 +183,21 @@ export class Channel extends Emitter<ChannelEvent> {
 		this.socket.on('steps:added', (data: StepsPayload) => {
 			this.emit('steps:added', data);
 		});
+		this.socket.on(
+			'editor:celebration',
+			(packet?: { data?: { effect?: unknown; sessionId?: string }; sessionId?: string }) => {
+				// NCS stamps the envelope with the socket that delivered the packet. A packet
+				// buffered across a reconnect belongs to the old sender session.
+				const effect = packet?.data?.effect;
+				if (
+					packet?.sessionId &&
+					packet.data?.sessionId === packet.sessionId &&
+					effect === 'holiday-car'
+				) {
+					this.emit('editor:celebration', { effect });
+				}
+			},
+		);
 		this.socket.on('recovery:required', (data: ChannelEvent['recovery:required']) => {
 			this.emit('recovery:required', data);
 		});
@@ -609,6 +624,20 @@ export class Channel extends Emitter<ChannelEvent> {
 			throw error;
 		}
 	};
+
+	sendEditorCelebration(effect: ChannelEvent['editor:celebration']['effect']): void {
+		if (!this.socket?.connected) {
+			return;
+		}
+		// NCS broadcasts to peers only when an acknowledgement is requested.
+		this.socket
+			.timeout(2500)
+			.emit(
+				'broadcast',
+				{ type: 'editor:celebration', effect, sessionId: this.socket.id },
+				() => undefined,
+			);
+	}
 
 	/**
 	 * Send message to the back-end service over the channel. Timestamp will be added server side.

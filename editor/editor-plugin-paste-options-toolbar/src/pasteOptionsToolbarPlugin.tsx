@@ -3,7 +3,6 @@ import React, { useEffect } from 'react';
 import type { FloatingToolbarConfig } from '@atlaskit/editor-common/types/floating-toolbar';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { hideToolbar, showToolbar } from './editor-commands/commands';
 import type {
@@ -15,7 +14,6 @@ import { createPlugin } from './pm-plugins/main';
 import type { PasteOptionsPluginState } from './types/types';
 import { pasteOptionsPluginKey, ToolbarDropdownOption } from './types/types';
 import { firePaste3pLinkActionsMenuExperimentExposure } from './ui/on-paste-actions-menu/exposure-3p-link';
-import { firePasteActionsMenuV2ExperimentExposure } from './ui/on-paste-actions-menu/exposure-v2';
 import { PasteActionsMenu } from './ui/on-paste-actions-menu/PasteActionsMenu';
 import { getPasteMenuComponents } from './ui/on-paste-actions-menu/PasteMenuComponents';
 import { buildToolbar, isToolbarVisible } from './ui/toolbar';
@@ -168,20 +166,6 @@ export const pasteOptionsToolbarPlugin: PasteOptionsToolbarPlugin = ({ config, a
 			}));
 
 			useEffect(() => {
-				if (
-					config?.usePopupBasedPasteActionsMenu &&
-					fg('platform_editor_paste_actions_menu_v2_exposure')
-				) {
-					firePasteActionsMenuV2ExperimentExposure(
-						lastContentPasted?.text?.length ?? 0,
-						editorView.state,
-						lastContentPasted?.pasteStartPos,
-						lastContentPasted?.pasteEndPos,
-						lastContentPasted?.text,
-						lastContentPasted?.pastedSlice,
-					);
-				}
-
 				// Fires only for single-link pastes, matching when the 3p link menu shows.
 				if (config?.usePopupBasedPasteActionsMenu) {
 					firePaste3pLinkActionsMenuExperimentExposure(lastContentPasted?.pastedSlice);

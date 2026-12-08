@@ -78,7 +78,17 @@ describe('AssetsModalConfigPopup', () => {
 		expect(popup.matches(':popover-open')).toBe(true);
 	});
 
+	it('keeps pagination available without the nesting setting when references are disabled', async () => {
+		failGate('platform_lp_sllv_assets_reference_attribute_headers');
+		const user = userEvent.setup();
+		renderPopup();
+		await openPopup(user);
+		expect(screen.getByText('20 objects per page')).toBeVisible();
+		expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+	});
+
 	it('renders the pagination select with default values and the checkbox', async () => {
+		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const user = userEvent.setup();
 		renderPopup();
 
@@ -92,6 +102,7 @@ describe('AssetsModalConfigPopup', () => {
 	});
 
 	it('renders the provided initial config', async () => {
+		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const user = userEvent.setup();
 		renderPopup({
 			initialConfig: { pageSize: 50, isNestedReferenceAttributeSelectionEnabled: true },
@@ -135,6 +146,7 @@ describe('AssetsModalConfigPopup', () => {
 	});
 
 	it('calls onChange with a boolean when the checkbox is toggled', async () => {
+		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const user = userEvent.setup();
 		renderPopup({ initialConfig: { pageSize: 10 } });
 

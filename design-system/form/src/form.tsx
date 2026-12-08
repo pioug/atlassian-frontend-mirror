@@ -7,6 +7,7 @@ import set from 'lodash/set';
 import type { StrictXCSSProp, XCSSAllProperties, XCSSAllPseudos } from '@atlaskit/css';
 import forwardRefWithGeneric from '@atlaskit/ds-lib/forward-ref-with-generic';
 import mergeRefs from '@atlaskit/ds-lib/merge-refs';
+import noop from '@atlaskit/ds-lib/noop';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { FormContext } from './form-context';
@@ -17,6 +18,7 @@ import {
 	type GetCurrentValue,
 	type OnSubmitHandler,
 	type RegisterField,
+	type RegisterFieldValidator,
 } from './types';
 import { getFirstErrorField } from './utils';
 
@@ -208,6 +210,11 @@ const FormBase = <FormValues extends Record<string, any>>(
 		[form],
 	);
 
+	const registerFieldValidator = useCallback<RegisterFieldValidator>(
+		(name, getValidator) => form.registerField(name, noop, {}, { getValidator }),
+		[form],
+	);
+
 	const handleSubmit = (
 		e?: React.FormEvent<HTMLFormElement> | React.SyntheticEvent<HTMLElement>,
 	) => {
@@ -254,12 +261,20 @@ const FormBase = <FormValues extends Record<string, any>>(
 	const FormContextValue = useMemo(() => {
 		return {
 			registerField,
+			registerFieldValidator,
 			getCurrentValue,
 			subscribe: form.subscribe,
 			errorMessageLabel,
 			validMessageLabel,
 		};
-	}, [registerField, getCurrentValue, form.subscribe, errorMessageLabel, validMessageLabel]);
+	}, [
+		registerField,
+		registerFieldValidator,
+		getCurrentValue,
+		form.subscribe,
+		errorMessageLabel,
+		validMessageLabel,
+	]);
 
 	const conditionalFormProps: Record<string, any> = {
 		autocomplete,

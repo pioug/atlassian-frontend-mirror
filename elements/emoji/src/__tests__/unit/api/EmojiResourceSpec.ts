@@ -10,12 +10,16 @@ import type {
 } from '@atlaskit/util-service-support/types';
 
 import type EmojiRepository from '../../../api/EmojiRepository';
-import EmojiResource, { type EmojiResourceConfig } from '../../../api/EmojiResource';
+import EmojiResource, {
+	type EmojiResourceConfig,
+	supportsUploadFeature,
+} from '../../../api/EmojiResource';
 import type { SingleEmojiApiLoaderConfig } from '../../../api/EmojiUtils';
 import SiteEmojiResource from '../../../api/media/SiteEmojiResource';
 import {
 	type EmojiDescription,
 	type EmojiId,
+	type EmojiProvider,
 	type EmojiSearchResult,
 	type EmojiServiceResponse,
 	type MediaApiRepresentation,
@@ -293,6 +297,29 @@ describe('EmojiResource', () => {
 				`${path}/image/abc`,
 			);
 		});
+
+		it.each([
+			{ migrate: true, ascii: true, expected: '/gateway/api/elements/emoji/ascii' },
+			{ migrate: true, ascii: false, expected: '/gateway/api/emoji/ascii' },
+			{ migrate: false, ascii: true, expected: '/gateway/api/emoji/ascii' },
+		])(
+			'routes asciiApi to $expected when the migration gate is $migrate and the ascii gate is $ascii',
+			({ migrate, ascii, expected }) => {
+				jest
+					.mocked(fg)
+					.mockImplementation(
+						(flag) =>
+							(flag === 'migrate-remaining-emoji-provider-integrations' && migrate) ||
+							(flag === 'use-elements-emoji-path-rewrite-for-ascii' && ascii),
+					);
+				const resource = new EmojiResource({
+					...defaultApiConfig,
+					asciiApi: '/gateway/api/emoji/ascii',
+				});
+
+				expect(resource.emojiProviderConfig.asciiApi).toEqual(expected);
+			},
+		);
 
 		it('adds teamoji 26 query parameter to atlassian provider urls', () => {
 			const config: EmojiResourceConfig = {
@@ -2806,4 +2833,66 @@ describe('EmojiResource', () => {
 		});
 	});
 	/* eslint-enable testing-library/await-async-queries */
+});
+
+const uploadMethods = () => ({
+	isUploadSupported: jest.fn(() => Promise.resolve(true)),
+	uploadCustomEmoji: jest.fn(),
+	prepareForUpload: jest.fn(() => Promise.resolve()),
+});
+
+const asProvider = (provider: object): EmojiProvider => provider as EmojiProvider;
+
+describe('supportsUploadFeature', () => {
+	it('is true when the provider implements every upload method', () => {
+		expect(supportsUploadFeature(asProvider(uploadMethods()))).toBe(true);
+	});
+
+	it('is false for a provider with no upload methods', () => {
+		expect(supportsUploadFeature(asProvider({ findByShortName: jest.fn() }))).toBe(false);
+	});
+
+	it.each(['isUploadSupported', 'uploadCustomEmoji', 'prepareForUpload'] as const)(
+		'is false when %s is missing',
+		(missingMethod) => {
+			const { [missingMethod]: _omitted, ...provider } = uploadMethods();
+
+			expect(supportsUploadFeature(asProvider(provider))).toBe(false);
+		},
+	);
+
+	it.each(['isUploadSupported', 'uploadCustomEmoji', 'prepareForUpload'] as const)(
+		'is false when %s is explicitly undefined',
+		(missingMethod) => {
+			const provider = { ...uploadMethods(), [missingMethod]: undefined };
+
+			expect(supportsUploadFeature(asProvider(provider))).toBe(false);
+		},
+	);
+
+	it('does not call any of the upload methods while checking', () => {
+		const provider = uploadMethods();
+
+		supportsUploadFeature(asProvider(provider));
+
+		expect(provider.isUploadSupported).not.toHaveBeenCalled();
+		expect(provider.uploadCustomEmoji).not.toHaveBeenCalled();
+		expect(provider.prepareForUpload).not.toHaveBeenCalled();
+	});
+
+	it('is true for methods inherited from a class prototype', () => {
+		class UploadingProvider {
+			isUploadSupported() {
+				return Promise.resolve(false);
+			}
+			uploadCustomEmoji() {
+				return Promise.resolve(undefined);
+			}
+			prepareForUpload() {
+				return Promise.resolve();
+			}
+		}
+
+		expect(supportsUploadFeature(asProvider(new UploadingProvider()))).toBe(true);
+	});
 });

@@ -1,5 +1,24 @@
 # @atlaskit/collab-provider
 
+## 47.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.1.0
+
+### Minor Changes
+
+- [`d88697a21921b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d88697a21921b) -
+  Add `sendEditorCelebration` to the native collaboration provider and expose
+  `supportsEditorCelebrations` for editors to detect support for the shared `holiday-car`
+  celebration.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 46.0.1
 
 ### Patch Changes

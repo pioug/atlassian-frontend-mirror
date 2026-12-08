@@ -1,4 +1,4 @@
-import { parseContentLink } from '../../../parser/tokenize/links/link-parser';
+import { parseContentLink, parseLink } from '../../../parser/tokenize/links/link-parser';
 
 describe('link-parser', () => {
 	it('simple content link', () => {
@@ -163,3 +163,56 @@ describe('link-parser', () => {
 		expect(link.spaceKey).toBeNull();
 	});
 });
+
+describe('wiki bracket links', () => {
+	it('keeps a pipe within an image label out of the link delimiter', () => {
+		expect(parseLink('!cover.png|thumbnail!|https://example.com/docs')).toMatchObject({
+			linkBody: '!cover.png|thumbnail!',
+			notLinkBody: 'https://example.com/docs',
+		});
+	});
+
+	it('decodes the label while keeping the original markup available', () => {
+		const input = 'Author&#039;s guide|https://example.com/docs|Read';
+
+		expect(parseLink(input)).toStrictEqual({
+			linkBody: "Author's guide",
+			notLinkBody: 'https://example.com/docs',
+			linkTitle: 'Read',
+			originalLinkText: input,
+		});
+	});
+
+	it('detects attachment names in content links', () => {
+		expect(parseContentLink('^report.pdf').attachmentName).toBe('report.pdf');
+	});
+});
+
+it('keeps the space key and anchor around a numeric page ID', () => {
+	expect(parseContentLink('ENG:$421#details')).toMatchObject({
+		spaceKey: 'ENG',
+		contentId: 421,
+		anchor: 'details',
+		destinationTitle: '',
+	});
+});
+
+it('keeps the shortcut value together when it contains a colon', () => {
+	expect(parseContentLink('release:stable@lookup')).toMatchObject({
+		shortcutName: 'lookup',
+		shortcutValue: 'release:stable',
+		spaceKey: null,
+		destinationTitle: 'release:stable@lookup',
+	});
+});
+
+it.each(['|https://example.com/docs|', '|https://example.com/docs'])(
+	'retains the destination in %s',
+	(wiki) => {
+		expect(parseLink(wiki)).toMatchObject({
+			linkBody: null,
+			notLinkBody: 'https://example.com/docs',
+			linkTitle: null,
+		});
+	},
+);

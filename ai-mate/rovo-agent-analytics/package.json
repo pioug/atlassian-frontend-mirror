@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/rovo-agent-analytics",
-	"version": "6.8.2",
+	"version": "6.9.0",
 	"description": "Rovo Agents analytics",
 	"repository": "https://bitbucket.org/atlassian/atlassian-frontend-monorepo",
 	"atlassian": {
@@ -34,11 +34,14 @@
 		"./actions/groups/create-flow": "./src/actions/groups/create-flow.ts",
 		"./actions": "./src/actions/index.tsx",
 		"./create": "./src/create/index.tsx",
+		"./get-mutation-trace-id": "./src/common/utils/getMutationTraceId.ts",
+		"./types": "./src/common/types.ts",
 		".": "./src/index.ts"
 	},
 	"dependencies": {
 		"@atlaskit/analytics-listeners": "workspace:^",
 		"@atlaskit/analytics-next": "workspace:^",
+		"@atlaskit/platform-feature-flags": "workspace:^",
 		"@atlaskit/react-compiler-gating": "workspace:^",
 		"@babel/runtime": "root:*",
 		"@compiled/react": "root:*"
@@ -47,6 +50,7 @@
 		"@af/integration-testing": "workspace:^",
 		"@af/visual-regression": "workspace:^",
 		"@atlaskit/ssr": "workspace:^",
+		"@atlassian/feature-flags-test-utils": "workspace:^",
 		"@testing-library/react": "root:*",
 		"react": "root:*",
 		"react-dom": "root:*"

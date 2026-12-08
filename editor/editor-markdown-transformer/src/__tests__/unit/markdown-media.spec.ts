@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it';
 
+import { MarkdownTransformer } from '../../index';
 import { markdownItMedia } from '../../media';
 
 describe('markdownItMedia', () => {
@@ -37,4 +38,73 @@ describe('markdownItMedia', () => {
 		expect(tokens.find((token) => token.type === 'inline')?.content).toBe('Text ![unfinished');
 		expect(tokens.some((token) => token.type === 'media')).toBe(false);
 	});
+});
+
+it('keeps the image and styled text within the same blockquote', () => {
+	const quote = new MarkdownTransformer().parse(
+		'> *Before* ![Diagram](diagram.png) **After**',
+	).firstChild;
+
+	expect(quote?.toJSON()).toMatchObject({
+		type: 'blockquote',
+		content: [
+			{ type: 'paragraph', content: [{ text: 'Before', marks: [{ type: 'em' }] }, { text: ' ' }] },
+			{
+				type: 'mediaSingle',
+				content: [{ type: 'media', attrs: { url: 'diagram.png', alt: 'Diagram' } }],
+			},
+			{
+				type: 'paragraph',
+				content: [{ text: ' ' }, { text: 'After', marks: [{ type: 'strong' }] }],
+			},
+		],
+	});
+});
+
+it('keeps an image in the first item and preserves the following item', () => {
+	const list = new MarkdownTransformer().parse(
+		'- Before ![Diagram](diagram.png) after\n- Next item',
+	).firstChild;
+
+	expect(list?.toJSON()).toMatchObject({
+		type: 'bulletList',
+		content: [
+			{
+				type: 'listItem',
+				content: [
+					{ type: 'paragraph', content: [{ type: 'text', text: 'Before ' }] },
+					{ type: 'mediaSingle', content: [{ type: 'media', attrs: { alt: 'Diagram' } }] },
+					{ type: 'paragraph', content: [{ type: 'text', text: ' after' }] },
+				],
+			},
+			{ type: 'listItem', content: [{ type: 'paragraph', content: [{ text: 'Next item' }] }] },
+		],
+	});
+});
+
+it('does not include the destination when the tokenizer rejects an image URL', () => {
+	const tokenizer = MarkdownIt('zero').use(markdownItMedia);
+	tokenizer.validateLink = (url) => url.endsWith('.png');
+
+	const allowed = tokenizer
+		.parse('![diagram](diagram.png)', {})
+		.find(({ type }) => type === 'media');
+	const rejected = tokenizer.parse('![draft](draft.txt)', {}).find(({ type }) => type === 'media');
+
+	expect(allowed?.attrGet('url')).toBe('diagram.png');
+	expect(rejected?.attrGet('url')).toBe('');
+	expect(rejected?.attrGet('alt')).toBe('draft');
+});
+
+it('keeps an image in its own cell and preserves the adjacent cell', () => {
+	const table = new MarkdownTransformer().parse(
+		'| Diagram | Notes |\n| --- | --- |\n| ![Preview](preview.png) | Draft |',
+	).firstChild;
+
+	expect(table?.type.name).toBe('table');
+	expect(table?.lastChild?.firstChild?.firstChild?.toJSON()).toMatchObject({
+		type: 'mediaSingle',
+		content: [{ type: 'media', attrs: { alt: 'Preview', url: 'preview.png' } }],
+	});
+	expect(table?.lastChild?.lastChild?.textContent).toBe('Draft');
 });

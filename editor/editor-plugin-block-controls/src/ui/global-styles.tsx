@@ -30,12 +30,6 @@ import { DRAG_HANDLE_MAX_WIDTH_PLUS_GAP } from './consts';
 import { NODE_ANCHOR_ATTR_NAME } from './utils/dom-attr-name';
 
 /**
- * This anchor element selector disregards anchors that are solely utilized for size measurements,
- * including those within table rows and media.
- */
-const dragHandlerAnchorSelector =
-	'[data-drag-handler-anchor-name]:not([data-drag-handler-node-type="tableRow"], [data-drag-handler-node-type="media"])';
-/**
  * Disregards anchors that can not have handles next to them, and so shouldn't have an extended hover zone
  */
 const dragHandlerAnchorSelectorNext = `[${NODE_ANCHOR_ATTR_NAME}]:not([data-prosemirror-node-name="tableRow"], [data-prosemirror-node-name="tableCell"],  [data-prosemirror-node-name="tableHeader"], [data-prosemirror-node-name="media"], [data-prosemirror-node-inline="true"])`;
@@ -49,86 +43,6 @@ const dragHandlerAnchorSelectorWithTaskExclusion = `[${NODE_ANCHOR_ATTR_NAME}]:n
 const gutterPaddingWidth = () => `${akEditorGutterPaddingDynamic()}px`;
 
 const gutterPaddingLeft = () => `-${akEditorGutterPaddingDynamic()}px`;
-
-const extendedHoverZone = () =>
-	css({
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
-		[`.block-ctrl-drag-preview ${dragHandlerAnchorSelector}::after`]: {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
-			display: 'none !important',
-		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
-			[`&& ${dragHandlerAnchorSelector}::after`]: {
-				content: '""',
-				position: 'absolute',
-				top: 0,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-				left: `-${DRAG_HANDLE_MAX_WIDTH_PLUS_GAP}px`,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-				width: `${DRAG_HANDLE_MAX_WIDTH_PLUS_GAP}px`,
-				height: '100%',
-				cursor: 'default',
-				zIndex: 1,
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
-			[`&& [data-drag-handler-anchor-depth="0"]${dragHandlerAnchorSelector}::after`]: {
-				content: '""',
-				position: 'absolute',
-				top: 0,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
-				left: gutterPaddingLeft(),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
-				width: gutterPaddingWidth(),
-				height: '100%',
-				cursor: 'default',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
-				zIndex: -1,
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
-			[`&& :is(.pm-table-cell-content-wrap, .pm-table-header-content-wrap) > ${dragHandlerAnchorSelector}::after`]:
-				{
-					content: '""',
-					position: 'absolute',
-					top: 0,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-					left: 0,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-					width: 0,
-					height: '100%',
-					cursor: 'default',
-					zIndex: 1,
-				},
-
-			// hover zone for layout column should be placed near the top of the column (where drag handle is)
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'&& [data-drag-handler-anchor-name][data-layout-column]::after': {
-				content: '""',
-				position: 'absolute',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-				top: `${-DRAG_HANDLE_WIDTH / 2}px`,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-				left: 0,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-				width: '100%',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
-				height: `${DRAG_HANDLE_WIDTH}px`,
-				cursor: 'default',
-				zIndex: 1,
-			},
-		},
-		// TODO: ED-23995 - this style override needs to be moved to the Rule styles after FF cleanup packages/editor/editor-common/src/styles/shared/rule.ts
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'hr[data-drag-handler-anchor-name]': {
-			overflow: 'visible',
-		},
-		//Hide pseudo element at top depth level. Leave for nested depths to prevent mouseover loop.
-		//eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'[data-blocks-drag-handle-container="true"] + [data-drag-handler-anchor-depth="0"]::after': {
-			display: 'none',
-		},
-	});
 
 const extendedHoverZoneNext = () =>
 	css({
@@ -216,33 +130,6 @@ const layoutColumnExtendedHoverZone = css({
 	},
 });
 
-const layoutColumnWithoutHoverZone = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-	'.ProseMirror': {
-		// hide layout column hover zones when native anchor is not enabled
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-		[`&&& ${dragHandlerAnchorSelectorWithTaskExclusion}[data-layout-column]::after`]: {
-			display: 'none',
-		},
-	},
-});
-
-const extendHoverZoneReduced = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-	'.ProseMirror': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
-		[`&& [data-drag-handler-anchor-depth="0"]${dragHandlerAnchorSelector}::after`]: {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
-			[`@container editor-area (max-width: ${akEditorFullPageNarrowBreakout}px)`]: {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
-				left: `-${akEditorGutterPaddingReduced}px`,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
-				width: `${akEditorGutterPaddingReduced}px`,
-			},
-		},
-	},
-});
-
 const extendHoverZoneReducedNext = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'.ProseMirror': {
@@ -255,17 +142,6 @@ const extendHoverZoneReducedNext = css({
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 				width: `${akEditorGutterPaddingReduced}px`,
 			},
-		},
-	},
-});
-
-const extendedDragZone = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-	'.ProseMirror': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
-		[`&& [data-drag-handler-anchor-depth="0"]${dragHandlerAnchorSelector}::after`]: {
-			width: 'var(--ak-editor-max-container-width)',
-			left: `calc((100% - var(--ak-editor-max-container-width))/2)`,
 		},
 	},
 });
@@ -391,23 +267,6 @@ const headingWithIndentationInLayoutStyleFix = css({
 		},
 });
 
-const withRelativePosStyle = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-	'.ProseMirror': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
-		[`&& ${dragHandlerAnchorSelector}`]: {
-			position: 'relative',
-		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
-		[`&& ${dragHandlerAnchorSelector}:has(> .ProseMirror-trailingBreak:only-child)::before`]: {
-			// Workaround to force safari to show the cursor on blank lines even when there is no content
-			// See: CONFCLOUD-80210
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
-			content: `"${ZERO_WIDTH_SPACE}"`,
-		},
-	},
-});
-
 const withRelativePosStyleNext = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'.ProseMirror': {
@@ -421,16 +280,6 @@ const withRelativePosStyleNext = css({
 			// See: CONFCLOUD-80210
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 			content: `"${ZERO_WIDTH_SPACE}"`,
-		},
-	},
-});
-
-const withAnchorNameZindexStyle = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-	'.ProseMirror': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'&& [data-drag-handler-anchor-depth="0"][data-drag-handler-anchor-name]': {
-			zIndex: 1,
 		},
 	},
 });
@@ -462,36 +311,6 @@ const blockCardWithoutLayout = css({
 			'--ak-editor-block-card-width':
 				'max(var(--ak-editor--legacy-breakout-wide-layout-width), var(--ak-editor--line-length))',
 		},
-});
-
-const nextAnchorSelector = [
-	'&[data-node-anchor]', // adjacent sibling with anchor
-	'&:not([data-node-anchor]) [data-node-anchor]:first-of-type', // first nested anchor inside adjacent sibling
-	'&.ProseMirror-widget + [data-node-anchor]', // adjacent sibling with anchor (when next to a widget like gap cursor)
-	'&.ProseMirror-widget + :not([data-node-anchor]) [data-node-anchor]:first-of-type', // first nested anchor inside adjacent sibling (when next to a widget like gap cursor)
-].join(', ');
-
-const dragHandlerAnchorStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-	'.ProseMirror': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'[data-testid="block-ctrl-decorator-widget"] + *': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-			[`${nextAnchorSelector}`]: {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-				anchorName: `var(${ANCHOR_VARIABLE_NAME}, attr(data-node-anchor type(<custom-ident>)))`,
-			},
-		},
-
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'[data-testid="block-ctrl-quick-insert-button"] + *': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-			[`${nextAnchorSelector}`]: {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
-				anchorName: `var(${ANCHOR_VARIABLE_NAME}, attr(data-node-anchor type(<custom-ident>)))`,
-			},
-		},
-	},
 });
 
 const sparseSurfaceAnchorName = 'var(--block-controls-surface-anchor-name)';
@@ -632,13 +451,9 @@ export const GlobalStylesWrapper = ({
 			isDragging: states.blockControlsState?.isDragging,
 		}),
 	);
-	const sparseSurfacesEnabled = isExperimentEnabled('platform_editor_block_control_migration');
 	const isDragging = isDraggingFromState;
 
-	const shouldRenderAnchors =
-		isCSSAnchorSupported() && isExperimentEnabled('platform_editor_block_control_migration');
-
-	const sparseSurfaceAnchorsEnabled = Boolean(isCSSAnchorSupported()) && sparseSurfacesEnabled;
+	const sparseSurfaceAnchorsEnabled = Boolean(isCSSAnchorSupported());
 
 	return (
 		<Global
@@ -646,19 +461,9 @@ export const GlobalStylesWrapper = ({
 			styles={[
 				globalStyles(),
 				globalDnDStyle,
-				(!sparseSurfacesEnabled || isDragging) &&
-					(isExperimentEnabled('platform_editor_block_control_migration')
-						? extendedHoverZoneNext()
-						: extendedHoverZone()),
-				isDragging &&
-					(isExperimentEnabled('platform_editor_block_control_migration')
-						? extendedDragZoneNext
-						: extendedDragZone),
-				!sparseSurfacesEnabled || isDragging
-					? isExperimentEnabled('platform_editor_block_control_migration')
-						? extendHoverZoneReducedNext
-						: extendHoverZoneReduced
-					: undefined,
+				isDragging && extendedHoverZoneNext(),
+				isDragging && extendedDragZoneNext,
+				isDragging && extendHoverZoneReducedNext,
 				withDeleteLinesStyleFix,
 				withMediaSingleStyleFix,
 				legacyBreakoutWideLayoutStyle,
@@ -667,23 +472,10 @@ export const GlobalStylesWrapper = ({
 				withDividerInPanelStyleFix,
 				isExperimentEnabled('platform_editor_lovability_dividers') && withRuleOverflowStyleFix,
 				withFormatInLayoutStyleFix,
-				(!sparseSurfacesEnabled || isDragging) &&
-					(isExperimentEnabled('platform_editor_block_control_migration')
-						? withRelativePosStyleNext
-						: withRelativePosStyle),
-				(!sparseSurfacesEnabled || isDragging) &&
-					(isExperimentEnabled('platform_editor_block_control_migration')
-						? withAnchorNameZindexStyleNext
-						: withAnchorNameZindexStyle),
-				(!sparseSurfacesEnabled || isDragging) &&
-					(isExperimentEnabled('platform_editor_block_control_migration')
-						? layoutColumnExtendedHoverZone
-						: layoutColumnWithoutHoverZone),
-				sparseSurfaceAnchorsEnabled
-					? isDragging
-						? dragAnchorStyles
-						: false
-					: shouldRenderAnchors && (isDragging ? dragAnchorStyles : dragHandlerAnchorStyles),
+				isDragging && withRelativePosStyleNext,
+				isDragging && withAnchorNameZindexStyleNext,
+				isDragging && layoutColumnExtendedHoverZone,
+				sparseSurfaceAnchorsEnabled && isDragging && dragAnchorStyles,
 				sparseSurfaceAnchorsEnabled && sparseSurfaceAnchorStyles,
 				sparseSurfaceAnchorsEnabled &&
 					(fg('platform_editor_native_tabs_block_controls')

@@ -30,7 +30,6 @@ import LinkItem from '@atlaskit/menu/link-item';
 import MenuGroup from '@atlaskit/menu/menu-group';
 import Section from '@atlaskit/menu/section';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 import { changeSelectedCardToLink, setSelectedCardAppearance } from '../pm-plugins/doc';
@@ -40,6 +39,7 @@ import { DatasourceDropdownOption, datasourceDisplayInformation } from './Dataso
 
 export interface LinkToolbarAppearanceProps {
 	allowBlockCards?: boolean;
+	allowEmbedDisplayAsBlock?: boolean;
 	allowEmbeds?: boolean;
 	currentAppearance?: CardAppearance;
 	editorAnalyticsApi: EditorAnalyticsAPI | undefined;
@@ -99,6 +99,7 @@ export const LinkAppearanceMenu = ({
 	editorState,
 	allowEmbeds,
 	allowBlockCards = true,
+	allowEmbedDisplayAsBlock,
 	allowDatasource,
 	editorAnalyticsApi,
 	isDatasourceView,
@@ -148,9 +149,7 @@ export const LinkAppearanceMenu = ({
 			tooltip: isEmbedCardLinkSupportedInParent
 				? undefined
 				: getUnavailableMessage(editorState, intl),
-			description: editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-				exposure: true,
-			})
+			description: allowEmbedDisplayAsBlock
 				? intl.formatMessage(messages.embedToBlockCardWarning)
 				: undefined,
 		};
@@ -302,6 +301,7 @@ export const getLinkAppearanceDropdown = ({
 	editorState,
 	allowEmbeds,
 	allowBlockCards = true,
+	allowEmbedDisplayAsBlock,
 	allowDatasource,
 	editorAnalyticsApi,
 	showUpgradeDiscoverability = true,
@@ -321,6 +321,7 @@ export const getLinkAppearanceDropdown = ({
 					editorState={editorState}
 					allowEmbeds={allowEmbeds}
 					allowBlockCards={allowBlockCards}
+					allowEmbedDisplayAsBlock={allowEmbedDisplayAsBlock}
 					editorAnalyticsApi={editorAnalyticsApi}
 					showUpgradeDiscoverability={showUpgradeDiscoverability}
 					isDatasourceView={isDatasourceView}

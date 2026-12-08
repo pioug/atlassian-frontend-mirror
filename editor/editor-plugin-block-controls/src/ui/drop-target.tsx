@@ -22,7 +22,6 @@ import { layers } from '@atlaskit/theme/constants';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
-import { getNodeAnchor } from '../pm-plugins/decorations-common';
 import { useActiveAnchorTracker } from '../pm-plugins/utils/active-anchor-tracker';
 import { isAnchorSupported } from '../pm-plugins/utils/anchor-utils';
 import type { AnchorRectCache } from '../pm-plugins/utils/anchor-utils';
@@ -143,16 +142,12 @@ const HoverZone = ({
 	const isRemainingheight = dropTargetStyle === 'remainingHeight';
 
 	const anchorName = useMemo(() => {
-		if (isExperimentEnabled('platform_editor_block_control_migration')) {
-			if (node && typeof pos === 'number') {
-				const posOffset = position === 'upper' ? -node.nodeSize : 0;
+		if (node && typeof pos === 'number') {
+			const posOffset = position === 'upper' ? -node.nodeSize : 0;
 
-				return api?.core.actions.getAnchorIdForNode(node, pos + posOffset) || '';
-			}
-			return '';
+			return api?.core.actions.getAnchorIdForNode(node, pos + posOffset) || '';
 		}
-
-		return node ? getNodeAnchor(node) : '';
+		return '';
 	}, [api, node, pos, position]);
 	const [_isActive, setActiveAnchor] = useActiveAnchorTracker(anchorName);
 	const isInsideBodiedSyncBlock = parent?.type.name === 'bodiedSyncBlock';
@@ -215,23 +210,25 @@ const HoverZone = ({
 	const heightStyle = useMemo(() => {
 		// only apply upper drop zone
 		if (isRemainingheight && position === 'upper') {
-			// previous node
-			const anchorName = node
-				? isExperimentEnabled('platform_editor_block_control_migration')
+			// previous node. The memoised hover zone anchor already offsets pos to the previous node.
+			const remainingHeightAnchorName = isExperimentEnabled(
+				'platform_editor_block_controls_registry_fixes',
+			)
+				? anchorName
+				: node
 					? api?.core.actions.getAnchorIdForNode(node, pos || -1) || ''
-					: getNodeAnchor(node)
-				: '';
+					: '';
 
 			let top = 'unset';
-			if (anchorName) {
+			if (remainingHeightAnchorName) {
 				const enabledDropZone = ENABLE_DROP_ZONE.includes(node?.type.name || '');
 				if (isAnchorSupported()) {
 					top = enabledDropZone
-						? `calc(anchor(${anchorName} 50%))`
-						: `calc(anchor(${anchorName} bottom) - 4px)`;
+						? `calc(anchor(${remainingHeightAnchorName} 50%))`
+						: `calc(anchor(${remainingHeightAnchorName} bottom) - 4px)`;
 				} else if (anchorRectCache) {
-					const preNodeTopPos = anchorRectCache.getTop(anchorName) || 0;
-					const prevNodeHeight = anchorRectCache.getHeight(anchorName) || 0;
+					const preNodeTopPos = anchorRectCache.getTop(remainingHeightAnchorName) || 0;
+					const prevNodeHeight = anchorRectCache.getHeight(remainingHeightAnchorName) || 0;
 
 					top = enabledDropZone
 						? `calc(${preNodeTopPos}px + ${prevNodeHeight / 2}px)`
@@ -255,7 +252,7 @@ const HoverZone = ({
 			});
 		}
 		return null;
-	}, [anchorRectCache, api, isRemainingheight, node, pos, position]);
+	}, [anchorName, anchorRectCache, api, isRemainingheight, node, pos, position]);
 
 	const isFullHeightInLayout = isRemainingheight && parent?.type.name === 'layoutColumn';
 

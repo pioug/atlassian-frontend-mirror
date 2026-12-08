@@ -1,4 +1,10 @@
-import type { KeyboardEventHandler, ReactNode } from 'react';
+import type {
+	ClipboardEventHandler,
+	CompositionEventHandler,
+	FormEventHandler,
+	KeyboardEventHandler,
+	ReactNode,
+} from 'react';
 
 export type QuerySpanWrapperProps = {
 	'aria-activedescendant'?: string;
@@ -13,7 +19,11 @@ export type QuerySpanWrapperProps = {
 	'data-place-holder'?: string;
 	'data-query-prefix'?: string;
 	'data-testid'?: string;
+	onCompositionEnd?: CompositionEventHandler<HTMLSpanElement>;
+	onCompositionStart?: CompositionEventHandler<HTMLSpanElement>;
+	onInput?: FormEventHandler<HTMLSpanElement>;
 	onKeyUp?: KeyboardEventHandler<HTMLSpanElement>;
+	onPaste?: ClipboardEventHandler<HTMLSpanElement>;
 	role?: string;
 	suppressContentEditableWarning?: boolean;
 };

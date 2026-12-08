@@ -35,6 +35,7 @@ import { useCloseManagerV2 } from '../hooks/useCloseManager';
 import { useDelayedState } from '../hooks/useDelayedState';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { messages } from '../shared/i18n';
+import { getReactionPickerPopperModifiers } from '../shared/reaction-picker-popper-modifiers';
 import { type ReactionSource } from '../types';
 import { PickerRender } from '../ufo';
 import { RepositionOnUpdate } from './RepositionOnUpdate';
@@ -250,33 +251,7 @@ export const ReactionPicker: React.MemoExoticComponent<
 
 	const popperPlacement = reactionPickerPlacement || 'bottom-start';
 
-	const popperModifiers: PopperProps<{}>['modifiers'] = [
-		/**
-	   Removing this applyStyle modifier as it throws client errors ref:
-	  https://popper.js.org/docs/v1/#modifiers
-	  https://popper.js.org/docs/v1/#modifiers..applyStyle
-	  { name: 'applyStyle', enabled: false },
-	   */
-		{
-			name: 'hide',
-			enabled: false,
-		},
-		{
-			name: 'offset',
-			enabled: true,
-			options: {
-				offset: [0, 4],
-			},
-		},
-		{
-			name: 'flip',
-			enabled: true,
-			options: {
-				flipVariations: true,
-				boundariesElement: 'scrollParent',
-			},
-		},
-	];
+	const popperModifiers = getReactionPickerPopperModifiers();
 
 	const [settings, setSettings] = useState({
 		/**

@@ -27,7 +27,6 @@ export type EditorExperimentOverridesBoolean = {
 export const testMultivariateOverrides: EditorExperimentOverridesMultivariate = {
 	'example-multivariate': 'one',
 	platform_hover_card_preview_panel: 'control',
-	platform_editor_paste_actions_menu_v2: 'control',
 	confluence_cwr_3p_connection_suggested_prompts: 'control',
 };
 

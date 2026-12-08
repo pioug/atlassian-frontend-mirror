@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-show-diff
 
+## 38.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.4
+
+### Patch Changes
+
+- [`0c90ff3398b3a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0c90ff3398b3a) -
+  Switch editor accessibility remediation from the a11y_remediation_pipeline_2 experiment to the
+  ai_a11y_remediation_pipeline_2 feature gate.
+- Updated dependencies
+
 ## 37.0.3
 
 ### Patch Changes

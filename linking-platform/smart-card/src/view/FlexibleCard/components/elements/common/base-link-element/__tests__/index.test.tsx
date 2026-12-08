@@ -168,6 +168,17 @@ describe('Element: Link', () => {
 			expect(tooltip).toHaveTextContent(text);
 		});
 
+		it('shows tooltipContent instead of the text on hover', async () => {
+			render(<BaseLinkElement text={text} tooltipContent="Custom tooltip" url={url} />);
+
+			const element = await screen.findByTestId(testId);
+			fireEvent.mouseOver(element);
+			jest.runAllTimers();
+			const tooltip = await screen.findByTestId(`${testId}-tooltip`);
+
+			expect(tooltip).toHaveTextContent('Custom tooltip');
+		});
+
 		it('does not show tooltip on hover when hideTooltip is true', async () => {
 			render(<BaseLinkElement hideTooltip={true} text={text} url={url} />);
 

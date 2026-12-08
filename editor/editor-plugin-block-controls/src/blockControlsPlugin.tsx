@@ -16,7 +16,6 @@ import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { Mapping } from '@atlaskit/editor-prosemirror/transform';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type {
@@ -25,7 +24,6 @@ import type {
 	ControlOptions,
 	HandleOptions,
 	MultiSelectDnD,
-	NodeDecorationFactory,
 	TriggerByNode,
 } from './blockControlsPluginType';
 import { handleKeyDownWithPreservedSelection } from './editor-commands/handle-key-down-with-preserved-selection';
@@ -35,7 +33,6 @@ import { moveNodeWithBlockMenu } from './editor-commands/move-node-with-block-me
 import { moveToLayout } from './editor-commands/move-to-layout';
 import { canMoveNodeUpOrDown } from './editor-commands/utils/move-node-utils';
 import { getNodeTypeWithLevel } from './pm-plugins/decorations-common';
-import { firstNodeDecPlugin } from './pm-plugins/first-node-dec-plugin';
 import {
 	createInteractionTrackingPlugin,
 	interactionTrackingPluginKey,
@@ -56,47 +53,41 @@ import { GlobalStylesWrapper } from './ui/global-styles';
 import { SurfaceEditorViewContext } from './ui/surface-editor-view-context';
 
 export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
-	const nodeDecorationRegistry: NodeDecorationFactory[] = [];
 	const rightSideControlsEnabled = config?.rightSideControlsEnabled ?? false;
-	const quickInsertButtonEnabled = config?.quickInsertButtonEnabled ?? true;
 	const nativeTabs = config?.nativeTabs ?? false;
-	const registryBlockControlsEnabled = isExperimentEnabled(
-		'platform_editor_block_control_migration',
-	);
-	if (registryBlockControlsEnabled) {
-		api?.uiControlRegistry?.actions.register([
-			BLOCK_CONTROLS_LEFT_SURFACE,
-			{
-				...BLOCK_CONTROLS_LEFT_SECTION,
-				parents: [{ ...BLOCK_CONTROLS_LEFT_SURFACE, rank: 100 }],
-			},
-			{
-				...BLOCK_CONTROLS_LEFT_GROUP,
-				parents: [{ ...BLOCK_CONTROLS_LEFT_SECTION, rank: 100 }],
-			},
-			...getBlockControlsSurfaceDragHandleComponents({ api }),
-		]);
+	api?.uiControlRegistry?.actions.register([
+		BLOCK_CONTROLS_LEFT_SURFACE,
+		{
+			...BLOCK_CONTROLS_LEFT_SECTION,
+			parents: [{ ...BLOCK_CONTROLS_LEFT_SURFACE, rank: 100 }],
+		},
+		{
+			...BLOCK_CONTROLS_LEFT_GROUP,
+			parents: [{ ...BLOCK_CONTROLS_LEFT_SECTION, rank: 100 }],
+		},
+		...getBlockControlsSurfaceDragHandleComponents({ api }),
+	]);
 
-		// The right surface host stays generic: it only registers the toolbar/section/group
-		// hierarchy. Individual features contribute their own buttons into
-		// BLOCK_CONTROLS_RIGHT_GROUP from their own plugins, same as the left surface.
-		api?.uiControlRegistry?.actions.register([
-			BLOCK_CONTROLS_RIGHT_SURFACE,
-			{
-				...BLOCK_CONTROLS_RIGHT_SECTION,
-				parents: [{ ...BLOCK_CONTROLS_RIGHT_SURFACE, rank: 100 }],
-			},
-			{
-				...BLOCK_CONTROLS_RIGHT_GROUP,
-				parents: [{ ...BLOCK_CONTROLS_RIGHT_SECTION, rank: 100 }],
-			},
-		]);
-	}
+	// The right surface host stays generic: it only registers the toolbar/section/group
+	// hierarchy. Individual features contribute their own buttons into
+	// BLOCK_CONTROLS_RIGHT_GROUP from their own plugins, same as the left surface.
+	api?.uiControlRegistry?.actions.register([
+		BLOCK_CONTROLS_RIGHT_SURFACE,
+		{
+			...BLOCK_CONTROLS_RIGHT_SECTION,
+			parents: [{ ...BLOCK_CONTROLS_RIGHT_SURFACE, rank: 100 }],
+		},
+		{
+			...BLOCK_CONTROLS_RIGHT_GROUP,
+			parents: [{ ...BLOCK_CONTROLS_RIGHT_SECTION, rank: 100 }],
+		},
+	]);
 
 	return {
 		name: 'blockControls',
 
 		actions: {
+			isRightSideControlsEnabled: () => rightSideControlsEnabled,
 			notifyBlockHandleClick: (context) => {
 				try {
 					config?.onBlockHandleClick?.(context);
@@ -144,15 +135,6 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 				}
 				return { textLength: node.textContent.length, textContent: node.textContent };
 			},
-			registerNodeDecoration: (factory: NodeDecorationFactory) => {
-				nodeDecorationRegistry.push(factory);
-			},
-			unregisterNodeDecoration: (type: string) => {
-				const idx = nodeDecorationRegistry.findIndex((f) => f.type === type);
-				if (idx !== -1) {
-					nodeDecorationRegistry.splice(idx, 1);
-				}
-			},
 		},
 
 		pmPlugins() {
@@ -164,19 +146,15 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 							api,
 							getIntl,
 							nodeViewPortalProviderAPI,
-							registryBlockControlsEnabled ? [] : nodeDecorationRegistry,
 							rightSideControlsEnabled,
-							quickInsertButtonEnabled && !registryBlockControlsEnabled,
 							nativeTabs,
 						),
 				},
-			];
-			if (registryBlockControlsEnabled) {
-				pmPlugins.push({
+				{
 					name: 'blockControlsSparseSurfaces',
 					plugin: () => createSparseSurfacesPlugin(api),
-				});
-			}
+				},
+			];
 
 			pmPlugins.push({
 				name: 'blockControlsInteractionTrackingPlugin',
@@ -187,18 +165,6 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 				name: 'blockControlsSelectionPreservationPlugin',
 				plugin: createSelectionPreservationPlugin(api),
 			});
-
-			// quick insert rendering fixes
-			//
-			// Not registered under the registry migration: the decoration puts an inline
-			// `margin-top: 0` on the first document node, which fights features that render their own
-			// content above it — a leading show-diff widget is left flush against the node below.
-			if (!registryBlockControlsEnabled) {
-				pmPlugins.push({
-					name: 'firstNodeDec',
-					plugin: firstNodeDecPlugin,
-				});
-			}
 
 			return pmPlugins;
 		},
@@ -491,12 +457,10 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 				nativeTabs,
 			};
 
-			if (registryBlockControlsEnabled) {
-				const surfaces = sparseSurfacesKey.getState(editorState);
-				sharedState.surfaceNodePositions = surfaces?.candidates.positions;
-				sharedState.surfaceAnchors = surfaces?.anchors;
-				sharedState.surfaceActiveNodes = surfaces?.activeNodesByPosition;
-			}
+			const surfaces = sparseSurfacesKey.getState(editorState);
+			sharedState.surfaceNodePositions = surfaces?.candidates.positions;
+			sharedState.surfaceAnchors = surfaces?.anchors;
+			sharedState.surfaceActiveNodes = surfaces?.activeNodesByPosition;
 
 			sharedState.isMouseOut =
 				interactionTrackingPluginKey.getState(editorState)?.isMouseOut ?? false;
@@ -515,7 +479,7 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 			return (
 				<>
 					<GlobalStylesWrapper api={api} />
-					{registryBlockControlsEnabled && editorView && api ? (
+					{editorView && api ? (
 						<SurfaceEditorViewContext.Provider value={editorView}>
 							<CommittedBlockControlsSurfaces api={api} editorView={editorView} />
 						</SurfaceEditorViewContext.Provider>

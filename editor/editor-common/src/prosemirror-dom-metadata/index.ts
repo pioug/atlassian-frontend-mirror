@@ -3,7 +3,6 @@
 
 import type { Mark as PMMark } from '@atlaskit/editor-prosemirror/model';
 import { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 const isPMNode = (nodeOrMark: PMNode | PMMark): nodeOrMark is PMNode => {
 	return nodeOrMark instanceof PMNode || Array.isArray((nodeOrMark as unknown as PMNode).marks);
@@ -53,10 +52,7 @@ export const createProseMirrorMetadata = (
 		commonAttributes['data-prosemirror-node-inline'] = 'true';
 	}
 
-	if (
-		options?.anchrorId !== undefined &&
-		isExperimentEnabled('platform_editor_block_control_migration')
-	) {
+	if (options?.anchrorId !== undefined) {
 		commonAttributes['data-node-anchor'] = options.anchrorId;
 	}
 

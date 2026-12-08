@@ -17,12 +17,14 @@ import UnsupportedInline from '@atlaskit/editor-common/UnsupportedInline';
 import { calcBreakoutWidth } from '@atlaskit/editor-common/utils/breakout';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { Decoration, DecorationSource, EditorView } from '@atlaskit/editor-prosemirror/view';
+import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/assets-modal';
 import { DatasourceTableViewWithWrappers as DatasourceTableView } from '@atlaskit/link-datasource/datasource-table-view-with-wrappers';
 import { EditorSmartCardProvider } from '@atlaskit/link-provider/editor-smart-card-provider';
 import { EditorSmartCardProviderValueGuard } from '@atlaskit/link-provider/editor-smart-card-provider-value-guard';
 import { DATASOURCE_DEFAULT_LAYOUT } from '@atlaskit/linking-common/constants';
 import type { DatasourceAdf, DatasourceAdfView } from '@atlaskit/linking-common/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { cardPlugin } from '../index';
 import { DatasourceErrorBoundary } from '../ui/datasourceErrorBoundary';
@@ -142,22 +144,22 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 		);
 	};
 
-	handleColumnResize = (key: string, width: number): void => {
+	handleColumnResize = (key: string, width: number, columnKeys?: string[]): void => {
 		const {
 			wrappedColumnKeys = [],
 			columnCustomSizes = {},
 			visibleColumnKeys = [],
-		} = this.getColumnsInfo();
+		} = this.getColumnsInfo(columnKeys);
 		const newColumnCustomSizes = { ...columnCustomSizes, [key]: width };
 		this.updateTableProperties(visibleColumnKeys, newColumnCustomSizes, wrappedColumnKeys);
 	};
 
-	handleWrappedColumnChange = (key: string, shouldWrap: boolean): void => {
+	handleWrappedColumnChange = (key: string, shouldWrap: boolean, columnKeys?: string[]): void => {
 		const {
 			wrappedColumnKeys = [],
 			columnCustomSizes = {},
 			visibleColumnKeys = [],
-		} = this.getColumnsInfo();
+		} = this.getColumnsInfo(columnKeys);
 
 		const wrappedColumnKeysSet = new Set(wrappedColumnKeys);
 		if (shouldWrap) {
@@ -173,8 +175,8 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 		);
 	};
 
-	handleWrappedColumnsChange = (wrappedColumnKeys: string[]): void => {
-		const { columnCustomSizes = {}, visibleColumnKeys = [] } = this.getColumnsInfo();
+	handleWrappedColumnsChange = (wrappedColumnKeys: string[], columnKeys?: string[]): void => {
+		const { columnCustomSizes = {}, visibleColumnKeys = [] } = this.getColumnsInfo(columnKeys);
 		this.updateTableProperties(visibleColumnKeys, columnCustomSizes, wrappedColumnKeys);
 	};
 
@@ -184,11 +186,16 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 		}
 	};
 
-	private getColumnsInfo() {
+	private getColumnsInfo(fallbackColumnKeys?: string[]) {
 		const tableView = this.getTableView();
 
 		const columnsProp = tableView?.properties?.columns;
-		const visibleColumnKeys = columnsProp?.map(({ key }) => key);
+		const visibleColumnKeys =
+			fallbackColumnKeys &&
+			this.getDatasource().id === ASSETS_LIST_OF_LINKS_DATASOURCE_ID &&
+			!fg('platform_lp_sllv_assets_reference_attribute_headers')
+				? fallbackColumnKeys
+				: columnsProp?.map(({ key }) => key);
 
 		let columnCustomSizes: { [key: string]: number } | undefined;
 		const columnsWithWidth = columnsProp?.filter(

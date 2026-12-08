@@ -1,5 +1,14 @@
 # @atlaskit/date-label
 
+## 1.3.1
+
+### Patch Changes
+
+- [`1a875e3aa80c9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1a875e3aa80c9) -
+  Remove the `platform-date-label-atomic-styles` feature gate. `DateLabelDropdownTrigger` now always
+  uses atomic icon color styles and no longer renders the `data-appearance` and `data-selected`
+  attributes.
+
 ## 1.3.0
 
 ### Minor Changes

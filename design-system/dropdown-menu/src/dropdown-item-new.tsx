@@ -16,7 +16,6 @@ import {
 import { cssMap, cx, jsx } from '@atlaskit/css';
 import CheckMarkIcon from '@atlaskit/icon/core/check-mark';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -29,9 +28,6 @@ import { getAriaKeyShortcuts } from './internal/utils/get-aria-keyshortcuts';
 import type { NewDropdownItemProps } from './types';
 
 const styles = cssMap({
-	focusedLink: {
-		'&:focus': { textDecoration: 'none' },
-	},
 	root: {
 		display: 'flex',
 		flexDirection: 'row',
@@ -52,13 +48,13 @@ const styles = cssMap({
 		color: token('color.text.subtle'),
 		width: '100%',
 		position: 'relative',
-
 		'&:focus': {
 			outlineColor: token('color.border.focused'),
 			outlineOffset: token('space.negative.025'),
 			outlineStyle: 'solid',
 			outlineWidth: token('border.width.focused'),
 			color: token('color.text.subtle'),
+			textDecoration: 'none',
 		},
 		'&:focus-visible': {
 			outlineColor: token('color.border.focused'),
@@ -73,6 +69,9 @@ const styles = cssMap({
 		},
 		'&:active': {
 			backgroundColor: token('color.background.neutral.subtle.pressed'),
+		},
+		'&:visited': {
+			color: token('color.text.subtle'),
 		},
 	},
 	beforeAfterElement: {
@@ -101,6 +100,9 @@ const styles = cssMap({
 		},
 		'&:active': {
 			backgroundColor: token('color.background.selected.pressed'),
+		},
+		'&:visited': {
+			color: token('color.text'),
 		},
 	},
 	disabled: {
@@ -309,12 +311,7 @@ const NewDropdownItem: MemoExoticComponent<
 						onFocus={onFocus}
 						onMouseEnter={onMouseEnter}
 						onMouseLeave={onMouseLeave}
-						xcss={cx(
-							styles.root,
-							fg('ads_prevent_underline_for_anchor') && styles.focusedLink,
-							isSelected && styles.selected,
-							isDanger && styles.danger,
-						)}
+						xcss={cx(styles.root, isSelected && styles.selected, isDanger && styles.danger)}
 						testId={testId}
 						role={role}
 						id={id}

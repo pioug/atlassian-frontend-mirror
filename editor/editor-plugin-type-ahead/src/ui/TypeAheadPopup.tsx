@@ -8,8 +8,8 @@ import {
 	EVENT_TYPE,
 	INPUT_METHOD,
 } from '@atlaskit/editor-common/analytics/types/enums';
-import Popup from '@atlaskit/editor-common/Popup';
 import { findOverflowScrollParent } from '@atlaskit/editor-common/Popup/utils';
+import Popup from '@atlaskit/editor-common/TopLayerPopup';
 import type { SelectItemMode } from '@atlaskit/editor-common/type-ahead';
 import { TypeAheadAvailableNodes } from '@atlaskit/editor-common/type-ahead';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
@@ -28,7 +28,7 @@ import {
 	TYPE_AHEAD_DECORATION_DATA_ATTRIBUTE,
 	TYPE_AHEAD_POPUP_CONTENT_CLASS,
 } from '../pm-plugins/constants';
-import { getPluginState } from '../pm-plugins/utils';
+import { getPluginState, getTypeAheadPopupId } from '../pm-plugins/utils';
 import type { TypeAheadPlugin } from '../typeAheadPluginType';
 import type {
 	OnSelectItem,
@@ -398,6 +398,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 
 	return (
 		<Popup
+			id={fg('platform-dst-top-layer') ? getTypeAheadPopupId(anchorElement) : undefined}
 			zIndex={akEditorFloatingDialogZIndex}
 			target={anchorElement}
 			mountTo={popupsMountPoint}

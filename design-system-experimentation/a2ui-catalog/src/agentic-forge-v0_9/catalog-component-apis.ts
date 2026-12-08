@@ -8,12 +8,22 @@
  */
 import type { ComponentApi } from '@a2ui/web_core/v0_9';
 
-import { BarChartApi, LineChartApi, MultipleChoiceApi, PieChartApi, ResultPanelApi } from './apis';
+import {
+	BarChartApi,
+	ChoiceListApi,
+	ConfirmationPanelApi,
+	DonutChartApi,
+	LineChartApi,
+	OutcomeCardApi,
+	StackBarChartApi,
+} from './apis';
 
 export const AGENTIC_FORGE_CATALOG_COMPONENT_APIS: ReadonlyArray<ComponentApi> = [
 	BarChartApi,
+	ChoiceListApi,
+	ConfirmationPanelApi,
+	DonutChartApi,
 	LineChartApi,
-	MultipleChoiceApi,
-	PieChartApi,
-	ResultPanelApi,
+	OutcomeCardApi,
+	StackBarChartApi,
 ];

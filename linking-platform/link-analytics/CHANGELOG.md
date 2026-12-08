@@ -1,5 +1,13 @@
 # @atlaskit/link-analytics
 
+## 13.0.3
+
+### Patch Changes
+
+- [`1fee58791b36c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1fee58791b36c) -
+  Remove the completed subtype analytics gate, retaining allowlisted resource classification and
+  metadata safeguards.
+
 ## 13.0.2
 
 ### Patch Changes

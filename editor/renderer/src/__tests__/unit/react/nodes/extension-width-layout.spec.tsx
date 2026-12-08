@@ -97,12 +97,11 @@ describe('Extension - canUseCustomLayout behavior with rendererAppearance', () =
 			mockExpEnabled('platform_editor_remove_important_in_render_ext');
 		});
 
-		it('should not set width when layout is default and rendererAppearance is full-page', () => {
+		it('should fill the container when layout is default and rendererAppearance is full-page', () => {
 			render(<Extension {...baseProps} layout="default" rendererAppearance="full-page" />);
 
 			const wrapper = screen.getByTestId('extension--wrapper') as HTMLElement;
-			// default layout is not custom, so width should be undefined
-			expect(wrapper.style.width).toBe('');
+			expect(wrapper.style.width).toBe('100%');
 		});
 
 		it('should set breakout width when layout is wide and rendererAppearance is full-page', () => {
@@ -123,22 +122,20 @@ describe('Extension - canUseCustomLayout behavior with rendererAppearance', () =
 			expect(wrapper.className).toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
 		});
 
-		it('should not set width when layout is wide but rendererAppearance is NOT full-page', () => {
+		it('should fill the container when layout is wide but rendererAppearance is NOT full-page', () => {
 			render(<Extension {...baseProps} layout="wide" rendererAppearance="full-width" />);
 
 			const wrapper = screen.getByTestId('extension--wrapper') as HTMLElement;
-			// wide layout but not full-page appearance = canUseCustomLayout is false, so width should be undefined
-			expect(wrapper.style.width).toBe('');
-			expect(wrapper.className).not.toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
+			expect(wrapper.style.width).toBe('100%');
+			expect(wrapper.className).toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
 		});
 
-		it('should not set width when layout is full-width but rendererAppearance is undefined', () => {
+		it('should fill the container when layout is full-width but rendererAppearance is undefined', () => {
 			render(<Extension {...baseProps} layout="full-width" rendererAppearance={undefined} />);
 
 			const wrapper = screen.getByTestId('extension--wrapper') as HTMLElement;
-			// full-width layout but undefined appearance = canUseCustomLayout is false, so width should be undefined
-			expect(wrapper.style.width).toBe('');
-			expect(wrapper.className).not.toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
+			expect(wrapper.style.width).toBe('100%');
+			expect(wrapper.className).toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
 		});
 	});
 
@@ -277,7 +274,7 @@ describe('BodiedExtension - passes rendererAppearance to renderExtension', () =>
 			mockExpEnabled('platform_editor_remove_important_in_render_ext');
 		});
 
-		it('should not set width when layout is default and rendererAppearance is full-page', () => {
+		it('should fill the container when layout is default and rendererAppearance is full-page', () => {
 			render(
 				<BodiedExtension {...baseProps} rendererAppearance="full-page">
 					<p>Extension content</p>
@@ -285,8 +282,7 @@ describe('BodiedExtension - passes rendererAppearance to renderExtension', () =>
 			);
 
 			const wrapper = screen.getByTestId('extension--wrapper') as HTMLElement;
-			// default layout is not custom, so width should be undefined
-			expect(wrapper.style.width).toBe('');
+			expect(wrapper.style.width).toBe('100%');
 		});
 
 		it('should set breakout width when layout is wide and rendererAppearance is full-page', () => {
@@ -315,7 +311,7 @@ describe('BodiedExtension - passes rendererAppearance to renderExtension', () =>
 			expect(wrapper.className).toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
 		});
 
-		it('should not set width when layout is wide but rendererAppearance is NOT full-page', () => {
+		it('should fill the container when layout is wide but rendererAppearance is NOT full-page', () => {
 			render(
 				<BodiedExtension {...baseProps} layout="wide" rendererAppearance="full-width">
 					<p>Extension content</p>
@@ -323,12 +319,11 @@ describe('BodiedExtension - passes rendererAppearance to renderExtension', () =>
 			);
 
 			const wrapper = screen.getByTestId('extension--wrapper') as HTMLElement;
-			// wide layout but not full-page appearance = canUseCustomLayout is false
-			expect(wrapper.style.width).toBe('');
-			expect(wrapper.className).not.toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
+			expect(wrapper.style.width).toBe('100%');
+			expect(wrapper.className).toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
 		});
 
-		it('should not set width when layout is full-width but rendererAppearance is undefined', () => {
+		it('should fill the container when layout is full-width but rendererAppearance is undefined', () => {
 			render(
 				<BodiedExtension {...baseProps} layout="full-width" rendererAppearance={undefined}>
 					<p>Extension content</p>
@@ -336,9 +331,8 @@ describe('BodiedExtension - passes rendererAppearance to renderExtension', () =>
 			);
 
 			const wrapper = screen.getByTestId('extension--wrapper') as HTMLElement;
-			// full-width layout but undefined appearance = canUseCustomLayout is false
-			expect(wrapper.style.width).toBe('');
-			expect(wrapper.className).not.toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
+			expect(wrapper.style.width).toBe('100%');
+			expect(wrapper.className).toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
 		});
 	});
 

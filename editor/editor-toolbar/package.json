@@ -3,7 +3,7 @@
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
 	},
-	"version": "2.13.5",
+	"version": "2.13.6",
 	"description": "Common UI for Toolbars across the platform",
 	"atlassian": {
 		"website": {

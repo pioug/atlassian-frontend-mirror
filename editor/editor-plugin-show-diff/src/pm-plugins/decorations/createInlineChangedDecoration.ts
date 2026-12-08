@@ -4,7 +4,7 @@ import type { PortalProviderAPI } from '@atlaskit/editor-common/common';
 import { convertToInlineCss } from '@atlaskit/editor-common/css-helper';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { Decoration } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { CONTRIBUTOR_TAG_Z_INDEX } from '../../ui/ContributorTag/buildContributorTagDom';
 import { createDiffBoundaryWidget } from '../../ui/DiffAccessibility/createDiffBoundaryWidget';
@@ -353,7 +353,7 @@ export const createInlineChangedDecoration = ({
 	}
 
 	if (
-		isExperimentEnabled('a11y_remediation_pipeline_2') &&
+		fg('ai_a11y_remediation_pipeline_2') &&
 		intl &&
 		portalProviderAPI &&
 		doc &&

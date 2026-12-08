@@ -53,6 +53,19 @@ describe('Tag component accessibility', () => {
 			await axe(container);
 		});
 
+		it('should not fail an aXe audit when the remove button is out of the tab order', async () => {
+			const { container } = render(
+				<RemovableTag
+					text="Testing"
+					removeButtonLabel="Remove"
+					removeButtonId="remove-testing"
+					isRemoveButtonTabbable={false}
+				/>,
+			);
+
+			await axe(container);
+		});
+
 		it('should not fail an aXe audit when containing removal event handlers', async () => {
 			const { container } = render(
 				<RemovableTag

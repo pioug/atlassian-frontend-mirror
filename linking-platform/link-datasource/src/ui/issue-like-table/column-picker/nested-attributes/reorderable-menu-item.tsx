@@ -101,7 +101,7 @@ export const ReorderableMenuItem = ({
 	if (props.data.isNested) {
 		return <MenuItem {...props}>{children}</MenuItem>;
 	}
-	if (!props.isSelected) {
+	if (!props.data.isSelectedGroup) {
 		return <UnselectedMenuItem {...props}>{children}</UnselectedMenuItem>;
 	}
 

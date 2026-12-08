@@ -10,38 +10,6 @@ export type RegisterOptions = {
 
 const getComponentKey = ({ type, key }: ComponentIdentifier): string => `${type}:${key}`;
 
-/** Preserves the existing string lookup while the indexed hierarchy rolls out behind experiments. */
-const getComponentsForSurface = (
-	allComponents: RegisterComponent[],
-	surfaceKey: string,
-): RegisterComponent[] => {
-	const root = allComponents.find(
-		(component) =>
-			component.key === surfaceKey && (!component.parents || component.parents.length === 0),
-	);
-	if (!root) {
-		return [];
-	}
-
-	const includedKeys = new Set<string>([surfaceKey]);
-	let changed = true;
-
-	while (changed) {
-		changed = false;
-		for (const component of allComponents) {
-			if (includedKeys.has(component.key)) {
-				continue;
-			}
-			if (component.parents?.some((parent) => includedKeys.has(parent.key))) {
-				includedKeys.add(component.key);
-				changed = true;
-			}
-		}
-	}
-
-	return allComponents.filter((component) => includedKeys.has(component.key));
-};
-
 /**
  * Create a registry for UI control components (toolbar buttons, menu items, etc.).
  *
@@ -89,10 +57,6 @@ export const createRegistry = (): {
 	// The element toolbar host looks up toolbar roots by identity with getComponent.
 	const supportsComponentIndex =
 		supportsMutableRegistration || isExperimentEnabled('platform_editor_table_element_toolbar');
-	// Either registry-backed experience can opt the shared model into indexed, cached surface lookup.
-	const supportsOptimizedSurfaceLookup =
-		isExperimentEnabled('platform_editor_slash_command') ||
-		isExperimentEnabled('platform_editor_block_control_migration');
 
 	const updateIndexes = (): void => {
 		registeredComponents.clear();
@@ -171,10 +135,6 @@ export const createRegistry = (): {
 	};
 
 	const getComponents = (surface: string | SurfaceIdentifier): RegisterComponent[] => {
-		if (typeof surface === 'string' && !supportsOptimizedSurfaceLookup) {
-			return getComponentsForSurface(components, surface);
-		}
-
 		const identifier = resolveSurfaceIdentifier(surface);
 		if (!identifier) {
 			return [];

@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-better-type-history
 
+## 38.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.0
 
 ### Patch Changes

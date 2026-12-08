@@ -822,6 +822,38 @@ describe('<UploadingEmojiPicker />', () => {
 			spy.mockReset();
 		});
 
+		it('rejects a duplicate short name before calling the upload provider', async () => {
+			const duplicateProvider = getEmojiResourcePromiseFromRepository(
+				new EmojiRepository([siteEmojiFoo]),
+				{ uploadSupported: true },
+			);
+			const provider = await duplicateProvider;
+			const findByShortName = jest.spyOn(provider, 'findByShortName');
+			const uploadCustomEmoji = jest
+				.spyOn(provider, 'uploadCustomEmoji')
+				.mockResolvedValueOnce(siteEmojiFoo);
+
+			await helper.setupPicker(
+				{ emojiProvider: duplicateProvider, hideToneSelector: true },
+				undefined,
+				onEvent,
+			);
+			await userEvent.click(await helperTestingLibrary.getAddCustomEmojiButton());
+			helperTestingLibrary.typeEmojiName(siteEmojiFoo.shortName.toUpperCase());
+			await helperTestingLibrary.chooseFile(createPngFile());
+			await waitFor(() => expect(helperTestingLibrary.getUploadPreview()).toBeInTheDocument());
+
+			helperTestingLibrary.uploadNewEmoji();
+
+			expect(
+				await screen.findByText(messages.emojiDuplicateName.defaultMessage),
+			).toBeInTheDocument();
+			expect(findByShortName).toHaveBeenCalledWith(siteEmojiFoo.shortName);
+			expect(uploadCustomEmoji).not.toHaveBeenCalled();
+			findByShortName.mockRestore();
+			uploadCustomEmoji.mockRestore();
+		});
+
 		it('Retry on upload error', async () => {
 			const spy = jest
 				.spyOn(MockEmojiResource.prototype, 'uploadCustomEmoji')
@@ -1069,6 +1101,24 @@ describe('<UploadingEmojiPicker />', () => {
 			await waitFor(() => {
 				expect(getDeletableEmoji()).toHaveFocus();
 			});
+		});
+
+		it('restores focus when a failed deletion is cancelled', async () => {
+			passGate('platform_ally_emoji_fixes_various');
+			const provider = await emojiProvider;
+			const deleteSiteEmoji = jest.spyOn(provider, 'deleteSiteEmoji').mockResolvedValueOnce(false);
+
+			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
+			await openDeletePrompt();
+			await clickRemove();
+			expect(await within(getEmojiDeletePreview()).findByText('Retry')).toBeInTheDocument();
+			expect(deleteSiteEmoji).toHaveBeenCalledWith(siteEmojiFoo);
+
+			await clickCancelDelete();
+
+			await waitFor(() => expect(queryEmojiDeletePreview()).not.toBeInTheDocument());
+			await waitFor(() => expect(getDeletableEmoji()).toHaveFocus());
+			deleteSiteEmoji.mockRestore();
 		});
 
 		it('does not restore focus to the emoji after cancel when the gate is disabled', async () => {

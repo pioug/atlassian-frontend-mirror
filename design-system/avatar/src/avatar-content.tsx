@@ -433,9 +433,7 @@ export const AvatarContent: React.ForwardRefExoticComponent<
 					fg('platform-dst-motion-uplift') &&
 					unboundStyles.interactiveMotion,
 				UNSAFE_isUpdatedGeometry && updatedHexagonBorderFixStyles.hexagonFocusContainer,
-				fg('platform_editor_agent_mentions_drop_one_fixes') &&
-					!UNSAFE_isUpdatedGeometry &&
-					hexagonBorderFixStyles.hexagonFocusContainer,
+				!UNSAFE_isUpdatedGeometry && hexagonBorderFixStyles.hexagonFocusContainer,
 			]}
 			style={
 				{
@@ -449,9 +447,7 @@ export const AvatarContent: React.ForwardRefExoticComponent<
 				css={[
 					unboundStyles.hexagonBorderContainer,
 					UNSAFE_isUpdatedGeometry && updatedHexagonBorderFixStyles.hexagonBorderContainer,
-					fg('platform_editor_agent_mentions_drop_one_fixes') &&
-						!UNSAFE_isUpdatedGeometry &&
-						hexagonBorderFixStyles.hexagonBorderContainer,
+					!UNSAFE_isUpdatedGeometry && hexagonBorderFixStyles.hexagonBorderContainer,
 				]}
 				data-testid={testId ? `${testId}-hexagon-border-container` : 'hexagon-border-container'}
 			>

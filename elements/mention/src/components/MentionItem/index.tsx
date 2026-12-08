@@ -150,10 +150,7 @@ export default class MentionItem extends React.PureComponent<Props, {}> {
 
 		let RowStyle = RowStyleLegacy;
 		let isAgent = false;
-		if (
-			expValEquals('platform_editor_agent_mentions', 'isEnabled', true) &&
-			fg('platform_editor_agent_mentions_drop_one_fixes')
-		) {
+		if (expValEquals('platform_editor_agent_mentions', 'isEnabled', true)) {
 			RowStyle = RowStyleNext;
 			isAgent = isAgentMention(mention);
 		}

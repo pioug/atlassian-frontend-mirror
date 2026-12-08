@@ -431,16 +431,20 @@ export default class RendererActions
 	}
 
 	/**
-	 * Finds the media node for an identifier: file media by id, or external media by `url`.
+	 * Finds the media node for an identifier: file media by id, or external media by `url`. When given,
+	 * `occurrenceKey` and `position` must match too.
 	 */
 	getMediaNodeContext(
-		identifier: { id: string; occurrenceKey?: string } | { url: string },
+		identifier: ({ id: string; occurrenceKey?: string } | { url: string }) & { position?: number },
 	): MediaNodeContextResult {
 		if (!this.doc) {
 			return { status: 'missing' };
 		}
 
-		const isMatchingNode = (node: Node): boolean => {
+		const isMatchingNode = (node: Node, position: number): boolean => {
+			if (identifier.position !== undefined && position !== identifier.position) {
+				return false;
+			}
 			if ('url' in identifier) {
 				return (
 					node.type.name === 'media' &&
@@ -449,17 +453,21 @@ export default class RendererActions
 				);
 			}
 			return (
-				node.type.name === 'media' && node.attrs.type === 'file' && node.attrs.id === identifier.id
+				node.type.name === 'media' &&
+				node.attrs.type === 'file' &&
+				node.attrs.id === identifier.id &&
+				(identifier.occurrenceKey === undefined ||
+					node.attrs.occurrenceKey === identifier.occurrenceKey)
 			);
 		};
 
-		const candidates: MediaNodeContext[] = [];
+		const matches: MediaNodeContext[] = [];
 		this.doc.descendants((node, position) => {
-			if (!isMatchingNode(node)) {
+			if (!isMatchingNode(node, position)) {
 				return true;
 			}
 
-			candidates.push({
+			matches.push({
 				...('url' in identifier ? { url: identifier.url } : { fileId: identifier.id }),
 				annotationIds: node.marks
 					.filter(
@@ -478,12 +486,6 @@ export default class RendererActions
 
 			return false;
 		});
-
-		const occurrenceKey = 'occurrenceKey' in identifier ? identifier.occurrenceKey : undefined;
-		const exactMatches = occurrenceKey
-			? candidates.filter((candidate) => candidate.occurrenceKey === occurrenceKey)
-			: [];
-		const matches = exactMatches.length > 0 ? exactMatches : candidates;
 
 		if (matches.length === 0) {
 			return { status: 'missing' };

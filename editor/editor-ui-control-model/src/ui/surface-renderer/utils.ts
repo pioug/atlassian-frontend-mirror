@@ -1,7 +1,5 @@
 import type React from 'react';
 
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-
 import type {
 	ComponentIdentifier,
 	CommonComponentProps,
@@ -14,10 +12,7 @@ import type { ChildrenMap, ResolvedSurface, SurfaceIdentifier } from './types';
 export const PassThrough = (props: CommonComponentProps): React.ReactNode => props.children ?? null;
 
 export const getComponentIdentity = ({ type, key }: ComponentIdentifier): string =>
-	isExperimentEnabled('platform_editor_slash_command') ||
-	isExperimentEnabled('platform_editor_block_control_migration')
-		? `${type}:${key}`
-		: key;
+	`${type}:${key}`;
 
 /**
  * Locate the root surface component — one whose key and type match the

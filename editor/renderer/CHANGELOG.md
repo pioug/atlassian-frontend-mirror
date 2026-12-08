@@ -1,5 +1,57 @@
 # @atlaskit/renderer
 
+## 162.1.0
+
+### Minor Changes
+
+- [`3fa53ca09171a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3fa53ca09171a) -
+  Tell copies of the same media apart by their document position. `@atlaskit/media-viewer` adds the
+  `GetMediaViewerItemPosition` type, and `getMediaViewerSelectedItem` and `onSelectedItemChange`
+  receive an optional function returning the item's node position. `@atlaskit/media-card` adds the
+  `getMediaViewerPosition` prop, passes it to those extensions, and includes it in
+  `MediaViewerOpener` as `getPosition`. In `@atlaskit/renderer`, media cards pass their position and
+  `RendererActions.getMediaNodeContext` accepts `position` to pick one copy; a given `occurrenceKey`
+  or `position` must now match, so an `occurrenceKey` that no copy has returns `missing` instead of
+  falling back to every copy. In `@atlaskit/editor-plugin-media`, `MediaPluginState` gains
+  `mediaViewerSelectedMediaPos`, the opened media's position mapped through edits, and the editor
+  reports it to `onSelectedItemChange`. Card and editor extension callbacks only receive positions
+  behind the `cc_comments_media_viewer_sidebar` experiment.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 162.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 161.1.0
+
+### Minor Changes
+
+- [`af1da11302b42`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/af1da11302b42) -
+  Add the `allowEmbedDisplayAsBlock` card plugin option and `smartLinks.allowEmbedDisplayAsBlock`
+  renderer option. When set, a Smart Link with embed appearance displays as a block card while the
+  editor or renderer is 600px wide or narrower. It replaces the embed card part of the
+  `platform_editor_preview_panel_responsiveness` experiment, so only products that set the option
+  get this behaviour.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 161.0.5
+
+### Patch Changes
+
+- [`1eb952b55a6bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1eb952b55a6bf) -
+  Restore an explicit 100% width fallback for block extensions behind
+  platform_editor_extension_container_width_fix, and retain the centering wrapper for top-level wide
+  and full-width extensions. Preserve existing breakout width calculations and inline sizing.
+- Updated dependencies
+
 ## 161.0.4
 
 ### Patch Changes

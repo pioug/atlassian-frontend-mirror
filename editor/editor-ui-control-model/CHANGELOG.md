@@ -1,5 +1,24 @@
 # @atlaskit/editor-ui-control-model
 
+## 3.1.1
+
+### Patch Changes
+
+- [`02dd0df86b715`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/02dd0df86b715) -
+  Clean up experiment `platform_editor_block_control_migration` (shipped). Block controls now always
+  render through the UI control registry surfaces; the legacy decoration-based widgets are removed.
+
+  `InitialPluginConfiguration.blockControlsPlugin.quickInsertButtonEnabled` in
+  `@atlaskit/editor-core` is deprecated; use `quickInsertPlugin.blockControlButtonEnabled` instead.
+  Behind `platform_editor_block_controls_registry_fixes`, `quickInsertButtonEnabled: false` maps to
+  `blockControlButtonEnabled: false`. The registry fixes also correct the anchor positions used by
+  the layout and remaining-height drop targets, and drop hover selectors for legacy controls that
+  are no longer rendered.
+
+  The Remix right-surface button is no longer registered in editors that turn off right-side
+  controls (for example Jira), matching the removed legacy decoration path. Malleable UI reads this
+  through the new `blockControls.actions.isRightSideControlsEnabled`.
+
 ## 3.1.0
 
 ### Minor Changes

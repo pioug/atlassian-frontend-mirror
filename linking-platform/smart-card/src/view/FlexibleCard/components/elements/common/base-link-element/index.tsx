@@ -44,7 +44,7 @@ const getMaxLines = (maxLines: number): 1 | 2 => {
 	return maxLines as 1 | 2;
 };
 
-const withTooltip = (trigger: React.ReactNode, content: string, testId: string) => (
+const withTooltip = (trigger: React.ReactNode, content: React.ReactNode, testId: string) => (
 	<Tooltip content={content} testId={`${testId}-tooltip`} tag="span">
 		{trigger}
 	</Tooltip>
@@ -218,6 +218,10 @@ export type BaseLinkElementProps = ElementProps & {
 	 */
 	theme?: SmartLinkTheme | SmartLinkInternalTheme;
 	/**
+	 * Overrides the default tooltip content, which is the link text or url.
+	 */
+	tooltipContent?: React.ReactNode;
+	/**
 	 * The url that the Smart Link should be based upon.
 	 */
 	url?: string;
@@ -238,6 +242,7 @@ const BaseLinkElement = ({
 	testId = 'smart-element-link',
 	text,
 	theme = SmartLinkTheme.Link,
+	tooltipContent,
 	url,
 	onClick,
 	onAuxClick,
@@ -285,7 +290,7 @@ const BaseLinkElement = ({
 		<span css={containerStyles}>
 			{hideTooltip || text === undefined
 				? anchor
-				: withTooltip(anchor, url?.includes(text) ? url : text, testId)}
+				: withTooltip(anchor, tooltipContent ?? (url?.includes(text) ? url : text), testId)}
 		</span>
 	);
 };

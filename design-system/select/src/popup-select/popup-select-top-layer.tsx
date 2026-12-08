@@ -303,7 +303,10 @@ function PopupSelectTopLayerInner<
 		selectRef.current?.select?.focus();
 	}, [isOpen, doesTabClose]);
 
-	// Open the react-select menu when isOpen becomes true.
+	// When the popup is open, the select highlights one option: the selected option if there is one,
+	// otherwise the first option (`openMenu('first')` picks the selected option over the first).
+	// This is the same for a popup that is open on its first render (`defaultIsOpen` or `isOpen`).
+	// `shouldFocusOptionOnOpen={false}` turns the highlight off.
 	useEffect(() => {
 		if (isOpen && selectRef.current) {
 			selectRef.current.select?.openMenu('first');

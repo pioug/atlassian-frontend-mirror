@@ -1,5 +1,47 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 39.0.0
+
+### Patch Changes
+
+- [`99ff49a08ce13`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/99ff49a08ce13) -
+  Add an opt-in Popup entrypoint and use it for Editor typeahead behind `platform-dst-top-layer` so
+  suggestions remain interactive inside dialogs.
+- [`933c72feac456`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/933c72feac456) -
+  Remove the shipped platform_editor_agent_mentions_drop_one_fixes feature gate and retain the
+  enabled behavior.
+- Updated dependencies
+
+## 38.0.6
+
+### Patch Changes
+
+- [`61386c1ced9e3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/61386c1ced9e3) -
+  Adds a mention-shaped inline query with a Search placeholder and active mention preview behind the
+  platform_editor_mention_typeahead_placeholder experiment's isEnabled parameter. Keeps the
+  placeholder aligned when undo reopens a mention query and its text is cleared. Uses consistent
+  spacing after @ for Search, name previews, and typed queries. Keeps mention search suggestions in
+  sync after both rich and plain text pastes without keyboard input. Keeps Search visibility in sync
+  when queries are restored, and limits experiment exposure to mention menus.
+
+  Exposes the existing primitive mention pill through `@atlaskit/mention/primitive-mention`, with an
+  `isInteractive` prop that defaults to `true`. Set it to `false` for a passive presentation without
+  hover or pressed styles, such as editable mention queries:
+
+  ```tsx
+  import PrimitiveMention from '@atlaskit/mention/primitive-mention';
+  import { MentionType } from '@atlaskit/mention/types';
+
+  <PrimitiveMention mentionType={MentionType.DEFAULT} isInteractive={false}>
+  	@query
+  </PrimitiveMention>;
+  ```
+
+  Memoizes mention query options and shares disabled-item checks between mention previews and
+  insertion.
+
+- Updated dependencies
+
 ## 38.0.5
 
 ### Patch Changes

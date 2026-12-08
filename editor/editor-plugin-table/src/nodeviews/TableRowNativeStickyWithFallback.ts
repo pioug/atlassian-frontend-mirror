@@ -611,9 +611,7 @@ export default class TableRowNativeStickyWithFallback
 		}
 
 		if (this.isHeaderRow && !this.isInNestedTable) {
-			if (isExperimentEnabled('platform_editor_block_control_migration')) {
-				this.dom.style.setProperty('anchor-name', this.dom.getAttribute('data-node-anchor') ?? '');
-			}
+			this.dom.style.setProperty('anchor-name', this.dom.getAttribute('data-node-anchor') ?? '');
 			this.initOverflowObserver();
 			this.initNodeVisibilityObserver();
 			const closestTable = this.dom.closest('table');

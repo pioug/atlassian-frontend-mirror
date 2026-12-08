@@ -791,6 +791,74 @@ describe('InlineEdit component', () => {
 
 			expect(screen.getByRole('button', { name: 'Edit, Team name, edit' })).toBeInTheDocument();
 		});
+
+		it('should keep the trailing separator for an empty edit label when the gate is off', () => {
+			failGate('platform_inline_edit_accessible_name');
+			failGate('platform-dst-inline-edit-empty-edit-label');
+			render(
+				<InlineEdit
+					defaultValue=""
+					editButtonLabel="Edit team name"
+					editLabel=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(screen.getByRole('button')).toHaveAttribute('aria-label', 'Edit team name, ');
+		});
+
+		it('should omit the trailing separator for an empty edit label when the gate is on', () => {
+			failGate('platform_inline_edit_accessible_name');
+			passGate('platform-dst-inline-edit-empty-edit-label');
+			render(
+				<InlineEdit
+					defaultValue=""
+					editButtonLabel="Edit team name"
+					editLabel=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(screen.getByRole('button')).toHaveAttribute('aria-label', 'Edit team name');
+		});
+
+		it('should omit the trailing separator after the field label for an empty edit label when the gate is on', () => {
+			failGate('platform_inline_edit_accessible_name');
+			passGate('platform-dst-inline-edit-empty-edit-label');
+			render(
+				<InlineEdit
+					label="Team name"
+					defaultValue=""
+					editLabel=""
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(screen.getByRole('button')).toHaveAttribute('aria-label', 'Edit, Team name');
+		});
+
+		it('should keep a provided edit label when the gate is on', () => {
+			failGate('platform_inline_edit_accessible_name');
+			passGate('platform-dst-inline-edit-empty-edit-label');
+			render(
+				<InlineEdit
+					defaultValue=""
+					editButtonLabel="Team name"
+					editLabel="edit"
+					onConfirm={() => {}}
+					readView={() => <div>Read view</div>}
+					editView={() => <div>Edit view</div>}
+				/>,
+			);
+
+			expect(screen.getByRole('button')).toHaveAttribute('aria-label', 'Team name, edit');
+		});
 	});
 
 	describe('generic types', () => {

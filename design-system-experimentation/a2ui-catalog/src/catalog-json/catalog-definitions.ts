@@ -42,7 +42,7 @@ const COMMON_INSTRUCTIONS =
 	'Send A2UI v0.9 messages, each with "version": "v0.9". Start with createSurface using this catalogId, then send updateComponents with a flat list of components. Each component needs a unique id and a component name from this catalog; reference children by id. Exactly one component must have the id "root". Use data bindings ({ "path": "/json/pointer" }) for values the user can change, and send updateDataModel to set initial values.';
 
 const FORGE_INSTRUCTIONS =
-	'Send A2UI v0.9 messages, each with "version": "v0.9". Start with createSurface using this catalogId, then send updateComponents. This catalog contains ResultPanel, MultipleChoice, BarChart, LineChart, and PieChart. It is not a superset of the ADS catalog. BarChart, LineChart, and PieChart use the Forge UI Kit chart props. data is an array of arrays or an array of objects, and accessors are a column index or a property name. title and subtitle are the card heading. caption and captionSubtitle are the lines under the plot. Those strings, colorPalette, showBorder, hideMenu, and plot margins are literal. The plot border is off unless showBorder is true, because the card is the frame. Do not send { path } bindings or actions on a chart. ResultPanel is a completed result: set component to "ResultPanel" and provide title and summary as literal strings. summary keeps authored line breaks. Do not add actions, data-binding path objects, or child component ids to ResultPanel. MultipleChoice chooses one or more options. Set options to an array of { label: string, value: string } with literal labels; label, placeholder and invalid are also literals. Set value to a string array or a { "path": "/json/pointer" } binding; the renderer writes the selected values back to that path. style is "select" (default) or "action". Use updateDataModel to seed a bound MultipleChoice value. Do not invent other component names.';
+	'Send A2UI v0.9 messages, each with "version": "v0.9". Start with createSurface using this catalogId, then send updateComponents. This catalog contains OutcomeCard, ChoiceList, ConfirmationPanel, BarChart, LineChart, StackBarChart, and DonutChart. It is not a superset of the ADS catalog. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props. data is an array of arrays or an array of objects, and accessors are a column index or a property name. StackBarChart requires colorAccessor. DonutChart uses colorAccessor, valueAccessor, and labelAccessor, and may set innerRadius and outerRadius. title and subtitle are the card heading. caption and captionSubtitle are the lines under the plot. Those strings, colorPalette, showBorder, and hideMenu are literal. The plot border is off unless showBorder is true, because the card is the frame. Do not send { path } bindings or actions on a chart. OutcomeCard is a completed outcome in the same card. Set component to "OutcomeCard". title is the heading. subtitle is the line under it. status is { text, appearance } for the lozenge at the end of the header. appearance is default, inprogress, moved, new, removed, or success. description is the text under the header. Those strings are literal. Do not add actions, data-binding path objects, or child component ids to OutcomeCard. ChoiceList asks for one choice as numbered buttons in the same card. Set component to "ChoiceList". title is the heading. subtitle is the line under it. options is an array of { label, value, description }. description is optional. The number on each button is its position. value is the selected option value: a string or { "path": "/json/pointer" }. The renderer writes the picked value to that path and fires onSelect. onSelect is { "event": { "name", "context" } }. disabled is a boolean or { path }. Those strings are literal. ConfirmationPanel asks for confirmation in the same card. Set component to "ConfirmationPanel". title is the heading. subtitle is the line under it. heading is the bold line under the header. description is the paragraph under that. actions is an array of { label, appearance, action }. appearance is default, primary, or subtle. action is { "event": { "name", "context" } }. disabled is a boolean or { "path": "/json/pointer" }. Those strings are literal. Do not invent other component names.';
 
 export const CATALOG_DEFINITIONS: ReadonlyArray<CatalogDefinition> = [
 	{
@@ -69,9 +69,17 @@ export const CATALOG_DEFINITIONS: ReadonlyArray<CatalogDefinition> = [
 		title: 'Atlassian Agentic Forge A2UI catalog',
 		isPrivate: true,
 		description:
-			'A dedicated Forge catalog. ResultPanel shows a completed result from a literal title and summary. MultipleChoice selects one or more options. BarChart, LineChart, and PieChart use the Forge UI Kit chart props inside a card. It is not a superset of the ADS catalog.',
+			'A dedicated Forge catalog. OutcomeCard shows a completed outcome from a heading, status, and description. ChoiceList asks for one choice with numbered buttons. ConfirmationPanel asks for confirmation with a heading, description, and action buttons. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props inside a card. It is not a superset of the ADS catalog.',
 		instructions: FORGE_INSTRUCTIONS,
 		components: AGENTIC_FORGE_CATALOG_COMPONENT_APIS,
-		componentsWithoutAccessibility: ['BarChart', 'LineChart', 'PieChart'],
+		componentsWithoutAccessibility: [
+			'BarChart',
+			'ChoiceList',
+			'ConfirmationPanel',
+			'DonutChart',
+			'LineChart',
+			'OutcomeCard',
+			'StackBarChart',
+		],
 	},
 ];

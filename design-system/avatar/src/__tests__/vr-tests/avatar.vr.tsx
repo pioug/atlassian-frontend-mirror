@@ -19,9 +19,6 @@ snapshot(BasicAvatar, {
 			},
 		},
 	],
-	featureFlags: {
-		platform_editor_agent_mentions_drop_one_fixes: [false, true],
-	},
 });
 
 snapshot(BasicAvatar, {
@@ -54,7 +51,4 @@ snapshot(InteractiveAvatar, {
 snapshot(InteractiveAvatar, {
 	description: 'interactive hexagon avatar with focus-ring',
 	states: [{ state: 'focused', selector: { byTestId: 'avatar-hexagon--inner' } }],
-	featureFlags: {
-		platform_editor_agent_mentions_drop_one_fixes: [false, true],
-	},
 });

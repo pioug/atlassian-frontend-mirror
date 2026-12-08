@@ -14,7 +14,6 @@ import type { ResolvingMentionProvider } from '@atlaskit/mention/mention-resourc
 import type { MentionProvider } from '@atlaskit/mention/types';
 import { MentionNameStatus } from '@atlaskit/mention/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { MentionPluginOptions, MentionPluginState } from '../types';
@@ -314,8 +313,7 @@ const commitPendingTypedAgentMention = (
 
 const hasTrackedAgentMentionState = (pluginState: MentionPluginState) =>
 	Boolean(pluginState.pendingTypedAgentMention) ||
-	(Boolean(pluginState.pendingPastedAgentMention) &&
-		fg('platform_editor_agent_mentions_drop_one_fixes')) ||
+	Boolean(pluginState.pendingPastedAgentMention) ||
 	pluginState.lastInsertedAgentMentionId != null ||
 	pluginState.lastInsertedAgentMentionLocalId != null ||
 	pluginState.lastInsertedAgentMentionContext != null ||
@@ -332,9 +330,7 @@ const clearTrackedAgentMentionState = (pluginState: MentionPluginState): Mention
 	return {
 		...pluginState,
 		pendingTypedAgentMention: null,
-		...(fg('platform_editor_agent_mentions_drop_one_fixes')
-			? { pendingPastedAgentMention: null }
-			: {}),
+		pendingPastedAgentMention: null,
 		lastInsertedAgentMentionId: null,
 		lastInsertedAgentMentionLocalId: null,
 		lastInsertedAgentMentionContext: null,
@@ -506,8 +502,7 @@ export const applyAgentMentionState = ({
 				!isAgentMentionsExperimentEnabled ||
 				!params?.id ||
 				!params?.name ||
-				newPluginState.pendingPastedAgentMention?.id !== params.id ||
-				!fg('platform_editor_agent_mentions_drop_one_fixes')
+				newPluginState.pendingPastedAgentMention?.id !== params.id
 			) {
 				break;
 			}
@@ -529,8 +524,7 @@ export const applyAgentMentionState = ({
 			if (
 				!isAgentMentionsExperimentEnabled ||
 				!params?.id ||
-				newPluginState.pendingPastedAgentMention?.id !== params.id ||
-				!fg('platform_editor_agent_mentions_drop_one_fixes')
+				newPluginState.pendingPastedAgentMention?.id !== params.id
 			) {
 				break;
 			}
@@ -623,13 +617,11 @@ export const applyAgentMentionState = ({
 							);
 						}
 						if (agentMentionLocalId === null && node.attrs.localId) {
-							const cachedName = fg('platform_editor_agent_mentions_drop_one_fixes')
-								? resolveCachedAgentMentionName(
-										newPluginState.mentionProvider as MentionProvider,
-										params,
-										node.attrs.id as string,
-									)
-								: params?.name;
+							const cachedName = resolveCachedAgentMentionName(
+								newPluginState.mentionProvider as MentionProvider,
+								params,
+								node.attrs.id as string,
+							);
 							const agentMentionDetails = getAgentMentionDetailsAtPos(
 								newState,
 								pos,
@@ -776,8 +768,7 @@ export const applyAgentMentionState = ({
 				} else if (
 					agentMentionName === null &&
 					agentMentionId !== null &&
-					isResolvingMentionProvider(newPluginState.mentionProvider) &&
-					fg('platform_editor_agent_mentions_drop_one_fixes')
+					isResolvingMentionProvider(newPluginState.mentionProvider)
 				) {
 					newPluginState = {
 						...newPluginState,
@@ -1018,8 +1009,7 @@ export const createAgentMentionPluginView = ({
 				editorExperiment('platform_editor_agent_mentions', true) &&
 				mentionPluginState?.pendingPastedAgentMention?.id != null &&
 				mentionPluginState?.mentionProvider &&
-				isResolvingMentionProvider(mentionPluginState.mentionProvider) &&
-				fg('platform_editor_agent_mentions_drop_one_fixes')
+				isResolvingMentionProvider(mentionPluginState.mentionProvider)
 			) {
 				resolveAndDispatchPastedAgentMentionName(
 					mentionPluginState.pendingPastedAgentMention.id,

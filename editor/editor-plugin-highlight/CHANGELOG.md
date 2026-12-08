@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-highlight
 
+## 38.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.3
 
 ### Patch Changes

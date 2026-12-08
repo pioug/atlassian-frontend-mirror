@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React from 'react';
 
 import {
 	IconDatasourceAssetsObjects,
@@ -14,14 +14,10 @@ import {
 	JIRA_WORK_ITEMS_MENU_ITEM,
 } from '@atlaskit/editor-common/quick-insert/keys';
 import { canRenderDatasource } from '@atlaskit/editor-common/utils/datasource';
-import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/assets-modal';
 import { CONFLUENCE_SEARCH_DATASOURCE_ID } from '@atlaskit/link-datasource/confluence-search-modal';
-import { SmartCardContext } from '@atlaskit/link-provider/context';
-import type { CardContext } from '@atlaskit/link-provider/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expValNoExposure } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import { createCardRegistry } from './actions/cardRegistry';
 import type { CardPlugin } from './cardPluginType';
@@ -49,22 +45,9 @@ import { EditorSmartCardEvents } from './ui/EditorSmartCardEvents';
 // Ignored via go/ees005
 // eslint-disable-next-line import/no-named-as-default
 import LayoutButton from './ui/LayoutButton';
-import { getPasteDisplayAsMenuComponents } from './ui/PasteDisplayAsMenu';
 import { PreAuthValuePropositionModalListener } from './ui/PreAuthValuePropositionModal';
 import { getCardQuickInsertComponents } from './ui/quick-insert/getCardQuickInsertComponents';
 import { floatingToolbar, getEndingToolbarItems, getStartingToolbarItems } from './ui/toolbar';
-
-type SmartCardClientRef = {
-	current: CardContext['connections']['client'] | undefined;
-};
-
-const PasteMenuSmartCardClientSync = ({ clientRef }: { clientRef: SmartCardClientRef }) => {
-	const smartCardContext = useContext(SmartCardContext);
-	useEffect(() => {
-		clientRef.current = smartCardContext?.connections?.client;
-	}, [clientRef, smartCardContext?.connections?.client]);
-	return null;
-};
 
 export const cardPlugin: CardPlugin = ({ config: options = {} as CardPluginOptions, api }) => {
 	const cardRegistry = createCardRegistry();
@@ -72,29 +55,6 @@ export const cardPlugin: CardPlugin = ({ config: options = {} as CardPluginOptio
 	const cardPluginEvents = createEventsQueue<CardPluginEvent>();
 	const isRegisteredSlashCommandEnabled = isExperimentEnabled('platform_editor_slash_command');
 	let instanceEmbedCardTransformers = options.embedCardTransformers;
-	let editorViewForPasteMenu: EditorView | undefined;
-	const pasteMenuSmartCardClientRef: SmartCardClientRef = { current: undefined };
-
-	const pasteMenuVariant = expValNoExposure(
-		'platform_editor_paste_actions_menu_v2',
-		'variant',
-		'control',
-	);
-	const shouldRegisterPasteDisplayAsMenu =
-		options.enablePasteDisplayAsMenu &&
-		['hasSpellingAndGrammar', 'hasAltAiActions'].includes(pasteMenuVariant);
-	if (shouldRegisterPasteDisplayAsMenu) {
-		api?.uiControlRegistry?.actions.register(
-			getPasteDisplayAsMenuComponents({
-				api,
-				allowBlockCards: options.onlyInlineCards ? false : (options.allowBlockCards ?? true),
-				allowEmbeds: options.onlyInlineCards ? false : options.allowEmbeds,
-				getEditorView: () => editorViewForPasteMenu,
-				smartCardClientRef: pasteMenuSmartCardClientRef,
-			}),
-		);
-	}
-
 	if (isRegisteredSlashCommandEnabled) {
 		api?.uiControlRegistry?.actions.register(getCardQuickInsertComponents({ api, options }));
 	}
@@ -195,7 +155,6 @@ export const cardPlugin: CardPlugin = ({ config: options = {} as CardPluginOptio
 			if (!editorView) {
 				return null;
 			}
-			editorViewForPasteMenu = editorView;
 
 			const breakoutEnabled = options.editorAppearance === 'full-page';
 			const isPreAuthModalOptedOut =
@@ -209,9 +168,6 @@ export const cardPlugin: CardPlugin = ({ config: options = {} as CardPluginOptio
 					{shouldRenderPreAuthValuePropositionModal ? (
 						<PreAuthValuePropositionModalListener api={api} cardPluginEvents={cardPluginEvents} />
 					) : null}
-					{shouldRegisterPasteDisplayAsMenu && (
-						<PasteMenuSmartCardClientSync clientRef={pasteMenuSmartCardClientRef} />
-					)}
 					<EditorSmartCardEvents editorView={editorView} />
 					<EditorLinkingPlatformAnalytics
 						cardPluginEvents={cardPluginEvents}

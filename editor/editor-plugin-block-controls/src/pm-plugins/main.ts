@@ -10,12 +10,10 @@ import {
 } from '@atlaskit/editor-common/analytics/types/enums';
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
 import type { PortalProviderAPI } from '@atlaskit/editor-common/common';
-import { getNodeIdProvider } from '@atlaskit/editor-common/node-anchor-provider';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import { DRAG_HANDLE_SELECTOR } from '@atlaskit/editor-common/styles/drag-handle';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { EDIT_AREA_ID } from '@atlaskit/editor-common/ui-toolbar';
-import { isEmptyDocument } from '@atlaskit/editor-common/utils';
 import type {
 	EditorState,
 	ReadonlyTransaction,
@@ -23,7 +21,7 @@ import type {
 } from '@atlaskit/editor-prosemirror/state';
 import { PluginKey, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { DecorationSet } from '@atlaskit/editor-prosemirror/view';
-import type { Decoration, EditorView } from '@atlaskit/editor-prosemirror/view';
+import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element';
@@ -35,26 +33,15 @@ import type {
 	ActiveDropTargetNode,
 	BlockControlsMeta,
 	BlockControlsPlugin,
-	NodeDecorationFactory,
 	PluginState,
 } from '../blockControlsPluginType';
 import { BLOCK_CONTROLS_SURFACE_SELECTOR } from '../ui/consts';
 import { getAnchorAttrName } from '../ui/utils/dom-attr-name';
-import { findNodeDecs, nodeDecorations } from './decorations-anchor';
+import { findNodeDecs } from './decorations-anchor';
 import { getNodeTypeWithLevel } from './decorations-common';
-import {
-	dragHandleDecoration,
-	emptyParagraphNodeDecorations,
-	findHandleDec,
-} from './decorations-drag-handle';
 import { findDropTargetDecs } from './decorations-drop-target';
 import { getActiveDropTargetDecorations } from './decorations-drop-target-active';
-import {
-	findQuickInsertInsertButtonDecoration,
-	quickInsertButtonDecoration,
-} from './decorations-quick-insert-button';
 import { handleMouseDown } from './handle-mouse-down';
-import { handleMouseOver } from './handle-mouse-over';
 import { boundKeydownHandler } from './keymap';
 import { defaultActiveAnchorTracker } from './utils/active-anchor-tracker';
 import { getMultiSelectAnalyticsAttributes } from './utils/analytics';
@@ -190,27 +177,6 @@ const initialState: PluginState = {
 	isSelectedViaDragHandle: false,
 };
 
-export const getDecorations = (state: EditorState): DecorationSet | undefined =>
-	key.getState(state)?.decorations;
-
-const getDecorationAtPos = (
-	state: EditorState,
-	decorations: DecorationSet,
-	pos: number,
-	to: number,
-) => {
-	// Find the newly minted node decs that touch the active node
-	const findNewNodeDecs = findNodeDecs(state, decorations, pos - 1, to);
-
-	// Find the specific dec that the active node corresponds to
-	const nodeDecsAtActivePos = findNewNodeDecs.filter((dec: Decoration) => dec?.from === pos);
-
-	// If multiple decorations at the active node pos, we want the last one
-	const nodeDecAtActivePos = nodeDecsAtActivePos.pop();
-
-	return nodeDecAtActivePos;
-};
-
 export const apply = (
 	api: ExtractInjectionAPI<BlockControlsPlugin> | undefined,
 	formatMessage: IntlShape['formatMessage'],
@@ -218,9 +184,6 @@ export const apply = (
 	currentState: PluginState,
 	newState: EditorState,
 	nodeViewPortalProviderAPI: PortalProviderAPI,
-	nodeDecorationRegistry: NodeDecorationFactory[],
-	rightSideControlsEnabled = false,
-	quickInsertButtonEnabled = true,
 	nativeTabs = false,
 	anchorRectCache?: AnchorRectCache,
 	resizeObserverWidth?: ResizeObserver,
@@ -248,7 +211,7 @@ export const apply = (
 		lastDragCancelled,
 	} = currentState;
 	let isActiveNodeDeleted = false;
-	const { from, to, numReplaceSteps, isAllText, isReplacedWithSameSize } = getTrMetadata(tr);
+	const { numReplaceSteps, isAllText, isReplacedWithSameSize } = getTrMetadata(tr);
 	const meta = tr.getMeta(key);
 
 	if (isExperimentEnabled('platform_editor_dynamic_limited_mode')) {
@@ -357,19 +320,17 @@ export const apply = (
 			// Sparse mode does not redraw the old decorations. A block-type transaction may report
 			// a text range that excludes the active block position, so always refresh the already
 			// active node and root from the new document (for example, paragraph → heading-1).
-			if (isExperimentEnabled('platform_editor_block_control_migration')) {
-				const mappedNode = newState.doc.nodeAt(mappedPos.pos);
-				if (mappedNode?.isBlock) {
-					mappedNodeType = getNodeTypeWithLevel(mappedNode);
-				}
-				const mappedRootNode = mappedRootPos
-					? mappedRootPos.pos === mappedPos.pos && mappedNode
-						? mappedNode
-						: newState.doc.nodeAt(mappedRootPos.pos)
-					: undefined;
-				if (mappedRootNode?.isBlock) {
-					mappedRootNodeType = getNodeTypeWithLevel(mappedRootNode);
-				}
+			const mappedNode = newState.doc.nodeAt(mappedPos.pos);
+			if (mappedNode?.isBlock) {
+				mappedNodeType = getNodeTypeWithLevel(mappedNode);
+			}
+			const mappedRootNode = mappedRootPos
+				? mappedRootPos.pos === mappedPos.pos && mappedNode
+					? mappedNode
+					: newState.doc.nodeAt(mappedRootPos.pos)
+				: undefined;
+			if (mappedRootNode?.isBlock) {
+				mappedRootNodeType = getNodeTypeWithLevel(mappedRootNode);
 			}
 
 			activeNode = {
@@ -390,7 +351,6 @@ export const apply = (
 
 	const resizerMeta = tr.getMeta('is-resizer-resizing');
 	isResizerResizing = resizerMeta ?? isResizerResizing;
-	const hasJustFinishedResizing = resizerMeta === false;
 
 	multiSelectDnD = meta?.multiSelectDnD ?? multiSelectDnD;
 
@@ -408,303 +368,9 @@ export const apply = (
 
 	const maybeNodeCountChanged = !isAllText && numReplaceSteps > 0;
 	let latestActiveNode = meta?.activeNode;
-	const isViewMode = api?.editorViewMode?.sharedState.currentState()?.mode === 'view';
 
 	if (!latestActiveNode && (!isActiveNodeDeleted || isReplacedWithSameSize)) {
 		latestActiveNode = activeNode;
-	}
-
-	// Re-create node decorations
-	const isDecSetEmpty = decorations === DecorationSet.empty;
-	const isNodeDecsMissing = isDecSetEmpty || maybeNodeCountChanged || hasJustFinishedResizing;
-	const shouldRedrawNodeDecs =
-		!isResizerResizing &&
-		(isNodeDecsMissing || meta?.isDragging) &&
-		// Skip expensive anchor node decoration recalculations when native anchor support is enabled
-		!isExperimentEnabled('platform_editor_block_control_migration');
-
-	let isActiveNodeModified = false;
-
-	if (api && shouldRedrawNodeDecs) {
-		const oldNodeDecs = findNodeDecs(newState, decorations, from, to);
-		decorations = decorations.remove(oldNodeDecs);
-		const newNodeDecs = nodeDecorations(
-			newState,
-			isDecSetEmpty ? undefined : from,
-			isDecSetEmpty ? undefined : to,
-		);
-		decorations = decorations.add(newState.doc, newNodeDecs);
-
-		// enables quick insert
-		if (latestActiveNode && (!isActiveNodeDeleted || isReplacedWithSameSize)) {
-			const nodeDecAtActivePos = getDecorationAtPos(
-				newState,
-				decorations,
-				latestActiveNode.pos,
-				to,
-			);
-			const rootNodeDecAtActivePos =
-				latestActiveNode.rootPos !== undefined
-					? getDecorationAtPos(newState, decorations, latestActiveNode.rootPos, to)
-					: undefined;
-
-			if (nodeDecAtActivePos || rootNodeDecAtActivePos) {
-				isActiveNodeModified = true;
-			}
-
-			// Update the active node anchor-name and type for accurate positioning
-			if (nodeDecAtActivePos) {
-				latestActiveNode.anchorName = nodeDecAtActivePos.spec.anchorName;
-				latestActiveNode.nodeType = nodeDecAtActivePos.spec.nodeType;
-			}
-
-			if (rootNodeDecAtActivePos) {
-				latestActiveNode.rootAnchorName = rootNodeDecAtActivePos.spec.anchorName;
-				latestActiveNode.rootNodeType = rootNodeDecAtActivePos.spec.nodeType;
-			}
-		}
-	}
-
-	// Check if editor dimensions have changed
-	const editorSizeChanged =
-		(meta?.editorHeight !== undefined && meta?.editorHeight !== editorHeight) ||
-		(meta?.editorWidthLeft !== undefined && meta?.editorWidthLeft !== editorWidthLeft) ||
-		(meta?.editorWidthRight !== undefined && meta?.editorWidthRight !== editorWidthRight);
-
-	// Check if there's a new active node, and it differs from the last
-	const activeNodeChanged =
-		meta?.activeNode &&
-		((meta?.activeNode.pos !== activeNode?.pos &&
-			meta?.activeNode.anchorName !== activeNode?.anchorName) ||
-			meta?.activeNode.handleOptions?.isFocused);
-
-	const rootActiveNodeChanged =
-		meta?.activeNode &&
-		meta?.activeNode.rootPos !== activeNode?.rootPos &&
-		meta?.activeNode.rootAnchorName !== activeNode?.rootAnchorName;
-
-	// Some browsers don't support anchor positioning, meaning we need to replace the handle when nodes change
-	const handleNeedsRedraw = shouldRedrawNodeDecs && !isAnchorSupported();
-
-	// Create/recreate handle dec when the active node is missing/changes, or the editor viewport has changed (non-anchor pos workaround)
-	const shouldRecreateHandle =
-		latestActiveNode &&
-		(activeNodeChanged || isActiveNodeModified || editorSizeChanged || handleNeedsRedraw);
-
-	const shouldRecreateQuickInsertButton =
-		latestActiveNode &&
-		(rootActiveNodeChanged || isActiveNodeModified || editorSizeChanged || handleNeedsRedraw);
-
-	// If the active node is missing, we need to remove the handle
-	let shouldRemoveHandle = latestActiveNode
-		? isResizerResizing || (isActiveNodeDeleted && !isReplacedWithSameSize) || meta?.nodeMoved
-		: true;
-
-	// enables quick insert
-	// Remove handle dec when editor is blurred
-	shouldRemoveHandle = shouldRemoveHandle || meta?.editorBlurred;
-
-	// In view mode with right-side controls, remove any lingering drag handle decorations
-	// (they may carry over from edit mode). Only remove drag handles specifically, not
-	// the remix button decorations (those are managed separately via showInViewMode).
-	if (
-		!isExperimentEnabled('platform_editor_block_control_migration') &&
-		isViewMode &&
-		rightSideControlsEnabled
-	) {
-		const allHandleDecs = findHandleDec(decorations, 0, newState.doc.content.size);
-		if (allHandleDecs.length > 0) {
-			decorations = decorations.remove(allHandleDecs);
-		}
-	}
-
-	if (shouldRemoveHandle) {
-		if (!isExperimentEnabled('platform_editor_block_control_migration')) {
-			const oldHandle = findHandleDec(decorations, activeNode?.pos, activeNode?.pos);
-			decorations = decorations.remove(oldHandle);
-		}
-		// nodeDecorationRegistry cleanup (e.g. the legacy Remix button) is independent of the legacy
-		// quick-insert button, so this must not be gated by quickInsertButtonEnabled — otherwise a
-		// stale decoration is left behind whenever platform_editor_block_control_migration is on.
-		// enables quick insert
-		if (quickInsertButtonEnabled) {
-			const oldQuickInsertButton = findQuickInsertInsertButtonDecoration(
-				decorations,
-				activeNode?.rootPos,
-				activeNode?.rootPos,
-			);
-			decorations = decorations.remove(oldQuickInsertButton);
-		}
-		for (const factory of nodeDecorationRegistry) {
-			const old = decorations.find(
-				activeNode?.rootPos,
-				activeNode?.rootPos,
-				(spec) => spec.type === factory.type,
-			);
-			decorations = decorations.remove(old);
-		}
-		if (rightSideControlsEnabled && isViewMode) {
-			for (const factory of nodeDecorationRegistry) {
-				if (factory.showInViewMode) {
-					const old = decorations.find(
-						activeNode?.rootPos,
-						activeNode?.rootPos,
-						(spec) => spec.type === factory.type,
-					);
-					decorations = decorations.remove(old);
-				}
-			}
-		}
-	} else if (api) {
-		// The registry surface replaces the legacy drag-handle decorations during migration.
-		if (
-			!isExperimentEnabled('platform_editor_block_control_migration') &&
-			shouldRecreateHandle &&
-			(!rightSideControlsEnabled || !isViewMode)
-		) {
-			const oldHandle = findHandleDec(decorations, activeNode?.pos, activeNode?.pos);
-			decorations = decorations.remove(oldHandle);
-
-			const handleDec = dragHandleDecoration({
-				api,
-				formatMessage,
-				pos: latestActiveNode?.pos,
-				anchorName: latestActiveNode?.anchorName,
-				nodeType: latestActiveNode?.nodeType,
-				handleOptions: latestActiveNode?.handleOptions,
-				nodeViewPortalProviderAPI,
-				anchorRectCache,
-				editorState: newState,
-			});
-
-			decorations = decorations.add(newState.doc, [handleDec]);
-		}
-
-		if (
-			shouldRecreateQuickInsertButton &&
-			latestActiveNode?.rootPos !== undefined &&
-			(quickInsertButtonEnabled || nodeDecorationRegistry.length > 0) &&
-			(!rightSideControlsEnabled || !isViewMode)
-		) {
-			if (quickInsertButtonEnabled) {
-				const oldQuickInsertButton = findQuickInsertInsertButtonDecoration(
-					decorations,
-					activeNode?.rootPos,
-					activeNode?.rootPos,
-				);
-				decorations = decorations.remove(oldQuickInsertButton);
-
-				const quickInsertButton = quickInsertButtonDecoration({
-					api,
-					formatMessage,
-					anchorName: latestActiveNode?.anchorName,
-					nodeType: latestActiveNode?.nodeType,
-					nodeViewPortalProviderAPI,
-					rootPos: latestActiveNode?.rootPos,
-					rootAnchorName: latestActiveNode?.rootAnchorName,
-					rootNodeType: latestActiveNode?.rootNodeType,
-					anchorRectCache,
-					editorState: newState,
-				});
-				decorations = decorations.add(newState.doc, [quickInsertButton]);
-			}
-
-			if (rightSideControlsEnabled) {
-				for (const factory of nodeDecorationRegistry) {
-					if (!latestActiveNode || latestActiveNode.rootPos === undefined) {
-						continue;
-					}
-					const params = {
-						editorState: newState,
-						nodeViewPortalProviderAPI,
-						anchorName: latestActiveNode.anchorName,
-						nodeType: latestActiveNode.nodeType,
-						rootPos: latestActiveNode.rootPos,
-						rootAnchorName: latestActiveNode.rootAnchorName,
-						rootNodeType: latestActiveNode.rootNodeType,
-					};
-					const old = decorations.find(
-						activeNode?.rootPos,
-						activeNode?.rootPos,
-						(spec) => spec.type === factory.type,
-					);
-					decorations = decorations.remove(old);
-
-					// determines whether to show the decorations, see malleableUiPlugin.tsx
-					if (factory.shouldCreate && !factory.shouldCreate(params)) {
-						continue;
-					}
-					const dec = factory.create(params);
-					decorations = decorations.add(newState.doc, [dec]);
-				}
-			} else {
-				for (const factory of nodeDecorationRegistry) {
-					const old = decorations.find(
-						0,
-						newState.doc.nodeSize,
-						(spec) => spec.type === factory.type,
-					);
-					decorations = decorations.remove(old);
-				}
-			}
-		}
-
-		// In view mode (edit/live pages), show right-side controls on block hover (without drag handle or quick insert)
-		const rootPos = latestActiveNode?.rootPos;
-		// rootPos is computed using the same logic as the floating insert menu, so it always points to a top-level (doc child) block when defined.
-		const isDocLevel = rootPos !== undefined && !isNaN(rootPos);
-		if (isViewMode && isDocLevel && rightSideControlsEnabled) {
-			for (const factory of nodeDecorationRegistry) {
-				if (factory.showInViewMode) {
-					if (!latestActiveNode || latestActiveNode.rootPos === undefined) {
-						continue;
-					}
-					const params = {
-						editorState: newState,
-						nodeViewPortalProviderAPI,
-						anchorName: latestActiveNode.anchorName,
-						nodeType: latestActiveNode.nodeType,
-						rootPos: latestActiveNode.rootPos,
-						rootAnchorName: latestActiveNode.rootAnchorName,
-						rootNodeType: latestActiveNode.rootNodeType,
-					};
-					if (factory.shouldCreate && !factory.shouldCreate(params)) {
-						continue;
-					}
-					const existingAtPos = decorations.find(
-						rootPos,
-						rootPos,
-						(spec) => spec.type === factory.type,
-					);
-					// Skip remove/re-add when decoration already exists at correct position - avoids
-					// flickering from widget destroy/recreate on every transaction (e.g. on hover).
-					if (existingAtPos.length > 0) {
-						continue;
-					}
-					// Remove any stale decoration at a different position (e.g. after moving to another block)
-					const stale = decorations.find(
-						0,
-						newState.doc.nodeSize,
-						(spec) => spec.type === factory.type,
-					);
-					decorations = decorations.remove(stale);
-					const dec = factory.create(params);
-					decorations = decorations.add(newState.doc, [dec]);
-				}
-			}
-		} else if (isViewMode && rightSideControlsEnabled) {
-			// Remove view-mode right-side decorations when no active node
-			for (const factory of nodeDecorationRegistry) {
-				if (factory.showInViewMode) {
-					const old = decorations.find(
-						0,
-						newState.doc.nodeSize,
-						(spec) => spec.type === factory.type,
-					);
-					decorations = decorations.remove(old);
-				}
-			}
-		}
 	}
 
 	// Drop targets may be missing when the node count is being changed during a drag
@@ -753,44 +419,14 @@ export const apply = (
 		}
 	}
 
-	const isEmptyDoc = isEmptyDocument(newState.doc);
-	if (
-		isExperimentEnabled('platform_editor_block_control_migration') &&
-		meta?.isDragging === false
-	) {
+	if (meta?.isDragging === false) {
 		decorations = decorations.remove(findNodeDecs(newState, decorations));
 	}
-	if (isEmptyDoc && !isExperimentEnabled('platform_editor_block_control_migration')) {
-		const hasNodeDecoration = !!findNodeDecs(newState, decorations).length;
-		if (!hasNodeDecoration) {
-			decorations = decorations.add(newState.doc, [emptyParagraphNodeDecorations()]);
-		}
-	}
-
-	// enables quick insert
-	// remove isEmptyDoc check and let decorations render and determine their own visibility
-	// In view mode with right-side controls we render node decorations (right-edge button), not the
-	// handle - so findHandleDec is always empty. Don't clear activeNode in that case.
-	const hasHandleOrViewModeControls =
-		isExperimentEnabled('platform_editor_block_control_migration') ||
-		(isViewMode && rightSideControlsEnabled) ||
-		findHandleDec(decorations, latestActiveNode?.pos, latestActiveNode?.pos).length > 0;
 	// Keep the registry surface mounted while its Block Menu owns focus.
-	const keepActiveNodeForOpenBlockMenu =
-		isExperimentEnabled('platform_editor_block_control_migration') && isMenuOpen;
-	const newActiveNode =
-		(meta?.editorBlurred && !keepActiveNodeForOpenBlockMenu) ||
-		(!meta?.activeNode && !hasHandleOrViewModeControls)
-			? null
-			: latestActiveNode;
+	const newActiveNode = meta?.editorBlurred && !isMenuOpen ? null : latestActiveNode;
 
 	let nextMenuTriggerByNode = meta?.toggleMenu?.triggerByNode || menuTriggerByNode;
-	if (
-		isExperimentEnabled('platform_editor_block_control_migration') &&
-		tr.docChanged &&
-		menuTriggerByNode &&
-		!meta?.toggleMenu
-	) {
+	if (tr.docChanged && menuTriggerByNode && !meta?.toggleMenu) {
 		const mapped = tr.mapping.mapResult(menuTriggerByNode.pos, 1);
 		const mappedRoot = tr.mapping.mapResult(menuTriggerByNode.rootPos ?? menuTriggerByNode.pos, 1);
 		if (mapped.deleted || mappedRoot.deleted || !newState.doc.nodeAt(mapped.pos)?.isBlock) {
@@ -854,9 +490,7 @@ export const createPlugin = (
 	api: ExtractInjectionAPI<BlockControlsPlugin> | undefined,
 	getIntl: () => IntlShape,
 	nodeViewPortalProviderAPI: PortalProviderAPI,
-	nodeDecorationRegistry: NodeDecorationFactory[],
 	rightSideControlsEnabled = false,
-	quickInsertButtonEnabled = true,
 	nativeTabs = false,
 ): SafePlugin<PluginState> => {
 	const { formatMessage } = getIntl();
@@ -871,32 +505,6 @@ export const createPlugin = (
 	let pragmaticCleanup: (() => void) | null = null;
 	// Limited mode is a one-way latch, so its teardown must only run on the transition.
 	const limitedModeTeardown = { done: false };
-
-	const onMouseOver = (view: EditorView, event: Event): boolean | void => {
-		// Sparse surfaces handle all hover in bindSparseGutterHover, which also covers the gutters
-		// outside view.dom.
-		if (isExperimentEnabled('platform_editor_block_control_migration')) {
-			return false;
-		}
-
-		if (api?.limitedMode?.sharedState.currentState()?.enabled) {
-			return;
-		}
-
-		// another layer of protection to prevent handling mouseover
-		// when native anchor with dnd is enabled in limited mode
-		// in case there are descripancies between getNodeIdProvider limited mode state
-		if (
-			getNodeIdProvider(view)?.isLimitedMode() &&
-			isExperimentEnabled('platform_editor_block_control_migration')
-		) {
-			return;
-		}
-
-		handleMouseOver(view, event, api);
-
-		return false;
-	};
 
 	return new SafePlugin({
 		key,
@@ -915,9 +523,6 @@ export const createPlugin = (
 					currentState,
 					newState,
 					nodeViewPortalProviderAPI,
-					nodeDecorationRegistry,
-					rightSideControlsEnabled,
-					quickInsertButtonEnabled,
 					nativeTabs,
 					anchorRectCache,
 					resizeObserverWidth,
@@ -942,21 +547,7 @@ export const createPlugin = (
 						return;
 					}
 				}
-				let decorationSet = key.getState(state)?.decorations;
-				// In view mode with right-side controls, remove any lingering drag-handle decorations
-				// (created in edit mode) that may not have been cleaned up on mode switch.
-				if (
-					decorationSet &&
-					!isExperimentEnabled('platform_editor_block_control_migration') &&
-					rightSideControlsEnabled &&
-					api?.editorViewMode?.sharedState.currentState()?.mode === 'view'
-				) {
-					const handleDecs = findHandleDec(decorationSet, 0, state.doc.content.size);
-					if (handleDecs.length > 0) {
-						decorationSet = decorationSet.remove(handleDecs);
-					}
-				}
-				return decorationSet;
+				return key.getState(state)?.decorations;
 			},
 			handleDOMEvents: {
 				drop(view: EditorView, event: DragEvent) {
@@ -1082,7 +673,6 @@ export const createPlugin = (
 						dispatch(tr);
 					}
 				},
-				mouseover: onMouseOver,
 				mousedown: (view: EditorView, event: MouseEvent) => {
 					if (api?.limitedMode?.sharedState.currentState()?.enabled) {
 						return;
@@ -1137,7 +727,6 @@ export const createPlugin = (
 					}
 					// Focus moving into the registry surface remains inside the editor experience.
 					const isChildOfSurface =
-						isExperimentEnabled('platform_editor_block_control_migration') &&
 						event.relatedTarget instanceof HTMLElement &&
 						event.relatedTarget.closest(BLOCK_CONTROLS_SURFACE_SELECTOR) !== null;
 					const shouldPreserveRemixInlineDropdownFocus =
@@ -1192,26 +781,6 @@ export const createPlugin = (
 							shouldDispatch = true;
 						}
 
-						// Registry surfaces have their own ResizeObservers and absolute placement.
-						// Width metadata only drives legacy widget recreation.
-						if (
-							!isExperimentEnabled('platform_editor_block_control_migration') &&
-							!isResizerResizing
-						) {
-							const editorContentArea = entries[0].target;
-							// Ignored via go/ees005
-							// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-							const editorWidthRight = editorContentArea!.getBoundingClientRect().right;
-							// Ignored via go/ees005
-							// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-							const editorWidthLeft = editorContentArea!.getBoundingClientRect().left;
-							transaction.setMeta(key, {
-								...transaction.getMeta(key),
-								editorWidthLeft,
-								editorWidthRight,
-							});
-							shouldDispatch = true;
-						}
 						if (shouldDispatch) {
 							editorView.dispatch(transaction);
 						}
@@ -1219,8 +788,7 @@ export const createPlugin = (
 				}),
 			);
 
-			const shouldObserve =
-				!isExperimentEnabled('platform_editor_block_control_migration') || !isAnchorSupported();
+			const shouldObserve = !isAnchorSupported();
 
 			if (editorContentArea && shouldObserve) {
 				resizeObserverWidth.observe(editorContentArea);

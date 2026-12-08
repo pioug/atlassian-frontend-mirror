@@ -4,23 +4,6 @@ export type _MarkdownModePluginStateStub = {
 	isLivePage?: boolean;
 	isMarkdownMode: boolean;
 	showSourceLineNumbers: boolean;
-	sourceBlockFormatState: {
-		headingLevel: number | null;
-		inBlockquote: boolean;
-		inCodeBlock: boolean;
-	} | null;
-	sourceInlineFormatState: {
-		boldActive: boolean;
-		codeActive: boolean;
-		inlineFormattingAvailable: boolean;
-		italicActive: boolean;
-		strikeActive: boolean;
-	} | null;
-	sourceListFormatState: {
-		inBulletList: boolean;
-		inOrderedList: boolean;
-		inTaskList: boolean;
-	} | null;
 	sourcePositionState: {
 		columnNumber: number;
 		lineCount: number;
@@ -54,14 +37,7 @@ export type _MarkdownModePluginStub = NextEditorPlugin<
 	'markdownMode',
 	{
 		actions: {
-			dispatchSourceCommand: (cmd: unknown) => boolean;
-			insertSourceTable: (rowsCount?: number, colsCount?: number) => void;
-			registerSourceCommandDispatch: (dispatcher: ((cmd: unknown) => boolean) | null) => void;
 			setShowSourceLineNumbers: (showSourceLineNumbers: boolean) => void;
-			setSourceBlockFormatState: (state: unknown) => void;
-			setSourceFormatState: (state: unknown) => void;
-			setSourceInlineFormatState: (state: unknown) => void;
-			setSourceListFormatState: (state: unknown) => void;
 			setSourcePositionState: (
 				state: {
 					columnNumber: number;
@@ -72,15 +48,6 @@ export type _MarkdownModePluginStub = NextEditorPlugin<
 			) => void;
 			setView: (view: 'syntax' | 'split-view' | 'preview') => void;
 			setWrapSourceCode: (wrapSourceCode: boolean) => void;
-			toggleSourceBlockquote: () => boolean;
-			toggleSourceBold: () => boolean;
-			toggleSourceBulletList: () => boolean;
-			toggleSourceHeading: (level: 1 | 2 | 3 | 4 | 5 | 6) => boolean;
-			toggleSourceInlineCode: () => boolean;
-			toggleSourceItalic: () => boolean;
-			toggleSourceOrderedList: () => boolean;
-			toggleSourceStrike: () => boolean;
-			toggleSourceTaskList: () => boolean;
 		};
 		sharedState: _MarkdownModePluginStateStub | undefined;
 	}

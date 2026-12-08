@@ -81,6 +81,7 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 
 	afterEach(() => {
 		provider.destroy();
+		presenceOnlyProvider.destroy();
 		jest.clearAllMocks();
 	});
 
@@ -465,6 +466,64 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			provider.sendMessage(telepointerData);
 			expect(broadcastSpy).toHaveBeenCalledTimes(1);
 		});
+
+		it('broadcasts a celebration only from a connected editor and requests a peer-only delivery', () => {
+			provider.initialize(getStateMock);
+			const socket = mockIo.io.mock.results[0].value;
+			socket.timeout = jest.fn().mockReturnThis();
+			provider.sendEditorCelebration('holiday-car');
+			expect(socket.timeout).not.toHaveBeenCalled();
+
+			socket.connected = true;
+			provider.sendEditorCelebration('holiday-car');
+			expect(socket.emit).toHaveBeenCalledWith(
+				'broadcast',
+				{ type: 'editor:celebration', effect: 'holiday-car', sessionId: socket.id },
+				expect.any(Function),
+			);
+		});
+
+		it('forwards celebrations from the sending socket session and ignores stale or unknown effects', () => {
+			provider.initialize(getStateMock);
+			const socket = mockIo.io.mock.results[0].value;
+			const onCelebration = jest.fn();
+			provider.on('editor:celebration', onCelebration);
+			for (const [sender, effect] of [
+				['previous-socket', 'holiday-car'],
+				['current-socket', 'unknown-effect'],
+				['current-socket', 'holiday-car'],
+			]) {
+				socket.emit('editor:celebration', {
+					sessionId: 'current-socket',
+					data: { sessionId: sender, effect },
+				});
+			}
+			expect(onCelebration).toHaveBeenCalledTimes(1);
+			expect(onCelebration).toHaveBeenCalledWith({ effect: 'holiday-car' });
+		});
+
+		it.each(['view-only', 'presence-only'] as const)(
+			'keeps %s participants out of celebrations',
+			(mode) => {
+				const observer = mode === 'presence-only' ? presenceOnlyProvider : provider;
+				observer.initialize(getStateMock);
+				const socket = mockIo.io.mock.results[0].value;
+				socket.connected = true;
+				socket.timeout = jest.fn().mockReturnThis();
+				if (mode === 'view-only') {
+					socket.emit('permission', { isPermittedToEdit: false, isPermittedToView: true });
+				}
+				const onCelebration = jest.fn();
+				observer.on('editor:celebration', onCelebration);
+				observer.sendEditorCelebration('holiday-car');
+				socket.emit('editor:celebration', {
+					sessionId: 'sender',
+					data: { sessionId: 'sender', effect: 'holiday-car' },
+				});
+				expect(socket.timeout).not.toHaveBeenCalled();
+				expect(onCelebration).not.toHaveBeenCalled();
+			},
+		);
 
 		it('should not throw an error when sendMessage fails to broadcast', () => {
 			const telepointerData: CollabTelepointerPayload = {

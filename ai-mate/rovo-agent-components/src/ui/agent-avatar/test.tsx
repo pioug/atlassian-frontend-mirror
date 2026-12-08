@@ -47,10 +47,6 @@ const legacyCases: Array<{
 	{ label: 'false prop', props: { size: 'small', UNSAFE_useAdsAvatar: false } },
 ];
 
-const setAdsAvatarGates = () => {
-	failGate('platform_editor_agent_mentions_drop_one_fixes');
-};
-
 describe('AgentAvatar ADS Avatar opt-in', () => {
 	it.each(legacyCases)(
 		'preserves the legacy renderer, clip path, border treatment, and size with the $label',
@@ -83,7 +79,6 @@ describe('AgentAvatar ADS Avatar opt-in', () => {
 	});
 
 	it('uses ADS Avatar with a hexagon appearance for image URLs when opted in', () => {
-		setAdsAvatarGates();
 		const { container } = renderAgentAvatar({ size: 'small', UNSAFE_useAdsAvatar: true });
 
 		const avatar = screen.getByRole('img', { name: 'Agent' });
@@ -98,7 +93,6 @@ describe('AgentAvatar ADS Avatar opt-in', () => {
 	});
 
 	it('composes generated artwork inside ADS AvatarContent when opted in', () => {
-		setAdsAvatarGates();
 		renderAgentAvatar({ imageUrl: undefined, size: 'large', UNSAFE_useAdsAvatar: true });
 
 		const avatar = screen.getByRole('img', { name: 'Agent' });
@@ -110,7 +104,6 @@ describe('AgentAvatar ADS Avatar opt-in', () => {
 	});
 
 	it('preserves Forge image precedence in the ADS renderer', () => {
-		setAdsAvatarGates();
 		renderAgentAvatar({
 			forgeAgentIconUrl: FORGE_IMAGE_URL,
 			isForgeAgent: true,
@@ -127,9 +120,7 @@ describe('AgentAvatar ADS Avatar opt-in', () => {
 		{ label: 'legacy', props: {} },
 		{ label: 'ADS', props: { UNSAFE_useAdsAvatar: true } },
 	])('preserves an accessible image name in the $label renderer', async ({ props }) => {
-		if (props.UNSAFE_useAdsAvatar) {
-			setAdsAvatarGates();
-		} else {
+		if (!props.UNSAFE_useAdsAvatar) {
 			failGate('rovo_chat_bugfix_agent_avatar_squish');
 		}
 		const { container } = renderAgentAvatar(props);

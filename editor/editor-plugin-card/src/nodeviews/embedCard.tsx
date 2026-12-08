@@ -41,12 +41,10 @@ import {
 } from '@atlaskit/editor-smart-link-draggable';
 import type { CardContext } from '@atlaskit/link-provider/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { componentWithCondition } from '@atlaskit/platform-feature-flags-react/component-with-condition';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Card as SmartCard } from '@atlaskit/smart-card/card/lazy';
 import { EmbedResizeMessageListener } from '@atlaskit/smart-card/embed-resize-message-listener';
 import { CardSSR } from '@atlaskit/smart-card/ssr';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { cardPlugin } from '../index';
 import ResizableEmbedCard from '../ui/ResizableEmbedCard';
@@ -624,25 +622,21 @@ export const EmbedOrBlockCardComponent = (
 	);
 };
 
-export const isPreviewPanelResponsivenessEnabled = (): boolean =>
-	editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-		exposure: true,
-	});
+// Only editors that allow it subscribe to the editor width to switch to a block card.
+const EmbedCardWithOptionalBlockDisplay = (
+	props: ComponentProps<typeof EmbedCardComponent>,
+): React.JSX.Element =>
+	React.createElement(
+		props.allowEmbedDisplayAsBlock ? EmbedOrBlockCardComponent : EmbedCardComponent,
+		props,
+	);
 
-const WrappedEmbedCardWithCondition = componentWithCondition(
-	() =>
-		editorExperiment('platform_editor_preview_panel_responsiveness', true, {
-			exposure: true,
-		}),
-	EmbedOrBlockCardComponent,
-	EmbedCardComponent,
-);
-
-const WrappedEmbedCard = Card(WrappedEmbedCardWithCondition, UnsupportedBlock);
+const WrappedEmbedCard = Card(EmbedCardWithOptionalBlockDisplay, UnsupportedBlock);
 
 export type EmbedCardNodeViewProps = Pick<
 	SmartCardProps,
 	| 'eventDispatcher'
+	| 'allowEmbedDisplayAsBlock'
 	| 'allowResizing'
 	| 'fullWidthMode'
 	| 'dispatchAnalyticsEvent'
@@ -738,6 +732,7 @@ export class EmbedCard extends ReactNodeView<EmbedCardNodeViewProps> {
 	render(): React.JSX.Element {
 		const {
 			eventDispatcher,
+			allowEmbedDisplayAsBlock,
 			allowResizing,
 			fullWidthMode,
 			dispatchAnalyticsEvent,
@@ -757,6 +752,7 @@ export class EmbedCard extends ReactNodeView<EmbedCardNodeViewProps> {
 					view={this.view}
 					eventDispatcher={eventDispatcher}
 					getPos={this.getPos}
+					allowEmbedDisplayAsBlock={allowEmbedDisplayAsBlock}
 					allowResizing={allowResizing}
 					fullWidthMode={fullWidthMode}
 					dispatchAnalyticsEvent={dispatchAnalyticsEvent}
@@ -797,6 +793,7 @@ export class EmbedCard extends ReactNodeView<EmbedCardNodeViewProps> {
 
 export interface EmbedCardNodeViewProperties {
 	actionOptions: EmbedCardNodeViewProps['actionOptions'];
+	allowEmbedDisplayAsBlock?: EmbedCardNodeViewProps['allowEmbedDisplayAsBlock'];
 	allowResizing: EmbedCardNodeViewProps['allowResizing'];
 	CompetitorPrompt?: EmbedCardNodeViewProps['CompetitorPrompt'];
 	fullWidthMode: EmbedCardNodeViewProps['fullWidthMode'];
@@ -811,6 +808,7 @@ export interface EmbedCardNodeViewProperties {
 
 export const embedCardNodeView =
 	({
+		allowEmbedDisplayAsBlock,
 		allowResizing,
 		fullWidthMode,
 		pmPluginFactoryParams,
@@ -827,6 +825,7 @@ export const embedCardNodeView =
 		const { portalProviderAPI, eventDispatcher, dispatchAnalyticsEvent } = pmPluginFactoryParams;
 		const reactComponentProps: EmbedCardNodeViewProps = {
 			eventDispatcher,
+			allowEmbedDisplayAsBlock,
 			allowResizing,
 			fullWidthMode,
 			dispatchAnalyticsEvent,

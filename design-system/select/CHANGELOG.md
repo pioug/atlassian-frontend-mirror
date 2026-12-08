@@ -1,5 +1,13 @@
 # @atlaskit/select
 
+## 23.3.6
+
+### Patch Changes
+
+- [`1792581e0d21d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1792581e0d21d) -
+  [ux] PopupSelect returns focus to its trigger after the menu closes, including when the search
+  field was auto-focused. Behind the `platform_dst_select_popup_return_focus` gate.
+
 ## 23.3.5
 
 ### Patch Changes

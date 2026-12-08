@@ -6,6 +6,7 @@
 import {
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 	type ForwardRefExoticComponent,
@@ -39,6 +40,8 @@ import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '../assets-modal';
 import { AssetsNestedDatasourceDetailsProvider } from '../assets-modal/assets-nested-datasource-details-provider';
 import { isAssetsReferenceAttributeFeatureEnabled } from '../assets-modal/is-assets-reference-attribute-feature-enabled';
 import { renderAssetsReferenceAttributeHeader } from '../assets-modal/reference-attribute-header';
+import { restoreHiddenNestedColumns } from '../assets-modal/restore-hidden-nested-columns';
+import { isDirectColumnKey } from '../assets-modal/rollback-columns';
 import { AccessRequired } from '../common/error-state/access-required';
 import { LoadingError } from '../common/error-state/loading-error';
 import { NoResults } from '../common/error-state/no-results';
@@ -60,7 +63,7 @@ const DefaultScrollableContainerHeight = 590;
 const DatasourceTableViewWithoutAnalytics = ({
 	datasourceId,
 	parameters,
-	visibleColumnKeys,
+	visibleColumnKeys: savedColumnKeys,
 	onVisibleColumnKeysChange,
 	url,
 	columnCustomSizes,
@@ -98,6 +101,19 @@ const DatasourceTableViewWithoutAnalytics = ({
 	// This avoids a one-render stale read during the deep-effect update cycle above.
 	const activeParameters = isSessionBasedOnCurrentParameters ? sessionParameters : parameters;
 
+	const supportsNestedSelection = isAssetsDatasource && isAssetsReferenceAttributeFeatureEnabled();
+	const hideNestedColumns = isAssetsDatasource && !supportsNestedSelection;
+	const requestedKeys = useMemo(
+		() =>
+			hideNestedColumns && savedColumnKeys
+				? savedColumnKeys.filter(isDirectColumnKey)
+				: savedColumnKeys,
+		[hideNestedColumns, savedColumnKeys],
+	);
+
+	const hasHiddenColumns =
+		hideNestedColumns && !!savedColumnKeys?.some((key) => !isDirectColumnKey(key));
+
 	const {
 		reset,
 		status,
@@ -105,8 +121,8 @@ const DatasourceTableViewWithoutAnalytics = ({
 		responseItems,
 		responseItemIds,
 		hasNextPage,
-		columns,
-		defaultVisibleColumnKeys,
+		columns: schemaColumns,
+		defaultVisibleColumnKeys: schemaDefaultKeys,
 		totalCount,
 		loadDatasourceDetails,
 		extensionKey = null,
@@ -116,8 +132,34 @@ const DatasourceTableViewWithoutAnalytics = ({
 	} = useDatasourceTableState({
 		datasourceId,
 		parameters: activeParameters,
-		fieldKeys: visibleColumnKeys,
+		fieldKeys: requestedKeys,
+		...(hasHiddenColumns && { hasHiddenColumns }),
 	});
+
+	const columns = useMemo(
+		() =>
+			hideNestedColumns ? schemaColumns.filter(({ key }) => isDirectColumnKey(key)) : schemaColumns,
+		[hideNestedColumns, schemaColumns],
+	);
+	const defaultVisibleColumnKeys = useMemo(
+		() => (hideNestedColumns ? schemaDefaultKeys.filter(isDirectColumnKey) : schemaDefaultKeys),
+		[hideNestedColumns, schemaDefaultKeys],
+	);
+	const showingFallbackColumns = hasHiddenColumns && !requestedKeys?.length;
+	const visibleColumnKeys = showingFallbackColumns ? defaultVisibleColumnKeys : requestedKeys;
+	// The first formatting edit must retain the entire displayed fallback view and its hidden columns.
+	const formattingColumnKeys =
+		showingFallbackColumns && savedColumnKeys
+			? [...savedColumnKeys, ...defaultVisibleColumnKeys]
+			: undefined;
+	const changeDirectColumns = useCallback(
+		(keys: string[]) => {
+			if (savedColumnKeys) {
+				onVisibleColumnKeysChange?.(restoreHiddenNestedColumns(savedColumnKeys, keys));
+			}
+		},
+		[onVisibleColumnKeysChange, savedColumnKeys],
+	);
 
 	const isInPDFRender = useIsInPDFRender();
 	const { fireEvent } = useDatasourceAnalyticsEvents();
@@ -130,7 +172,7 @@ const DatasourceTableViewWithoutAnalytics = ({
 			mechanism of initial loading. Use of ref here makes it basically work as a `componentDidUpdate` but not `componentDidMount`
 	 */
 	const isInitialRender = useRef(true);
-	const hasColumns = !!columns.length;
+	const hasColumns = !!columns.length && (!hasHiddenColumns || !!visibleColumnKeys?.length);
 	const isDataReady = hasColumns && responseItems.length > 0 && totalCount && totalCount > 0;
 
 	visibleColumnCount.current = visibleColumnKeys?.length || 0;
@@ -142,7 +184,7 @@ const DatasourceTableViewWithoutAnalytics = ({
 	// eslint-disable-next-line react-hooks/rules-of-hooks
 	useDeepEffect(() => {
 		if (!isInitialRender.current) {
-			reset();
+			reset(hasHiddenColumns ? { shouldResetColumns: true } : undefined);
 		}
 		isInitialRender.current = false;
 	}, [reset, activeParameters]);
@@ -150,12 +192,12 @@ const DatasourceTableViewWithoutAnalytics = ({
 	useEffect(() => {
 		if (
 			onVisibleColumnKeysChange &&
-			(visibleColumnKeys || []).length === 0 &&
+			(savedColumnKeys || []).length === 0 &&
 			defaultVisibleColumnKeys.length > 0
 		) {
 			onVisibleColumnKeysChange(defaultVisibleColumnKeys);
 		}
-	}, [visibleColumnKeys, defaultVisibleColumnKeys, onVisibleColumnKeysChange]);
+	}, [savedColumnKeys, defaultVisibleColumnKeys, onVisibleColumnKeysChange]);
 
 	useEffect(() => {
 		const isTableViewRenderedWithData = status === 'resolved' && isDataReady;
@@ -317,20 +359,33 @@ const DatasourceTableViewWithoutAnalytics = ({
 			onLoadDatasourceDetails: loadDatasourceDetails,
 			status,
 			visibleColumnKeys: visibleColumnKeys || defaultVisibleColumnKeys,
-			onVisibleColumnKeysChange,
+			onVisibleColumnKeysChange:
+				hasHiddenColumns && onVisibleColumnKeysChange
+					? changeDirectColumns
+					: onVisibleColumnKeysChange,
 			columnCustomSizes,
-			onColumnResize,
+			onColumnResize:
+				formattingColumnKeys && onColumnResize
+					? (key: string, width: number) => onColumnResize(key, width, formattingColumnKeys)
+					: onColumnResize,
 			...(shouldEnableColumnSort ? { onColumnSort, sortState } : {}),
 			wrappedColumnKeys,
-			onWrappedColumnChange,
-			...(onWrappedColumnsChange ? { onWrappedColumnsChange } : {}),
+			onWrappedColumnChange:
+				formattingColumnKeys && onWrappedColumnChange
+					? (key: string, shouldWrap: boolean) =>
+							onWrappedColumnChange(key, shouldWrap, formattingColumnKeys)
+					: onWrappedColumnChange,
+			onWrappedColumnsChange:
+				formattingColumnKeys && onWrappedColumnsChange
+					? (wrappedKeys: string[]) => onWrappedColumnsChange(wrappedKeys, formattingColumnKeys)
+					: onWrappedColumnsChange,
 			isColumnReorderEnabled:
 				fg('astral_assets_macro_table_ui_coloumn_reorder') && isAssetsDatasource,
 			scrollableContainerHeight: isInPDFRender ? undefined : scrollableContainerHeight,
 			extensionKey,
 		};
 
-		return isAssetsDatasource && isAssetsReferenceAttributeFeatureEnabled() ? (
+		return supportsNestedSelection ? (
 			<AssetsNestedDatasourceDetailsProvider
 				columns={columns}
 				datasourceId={datasourceId}

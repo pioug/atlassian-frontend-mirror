@@ -331,10 +331,7 @@ const AgentProfileCard = ({
 						onChatClick={
 							onChatClick
 								? (event: React.MouseEvent) => {
-										onChatClick(
-											event,
-											fg('platform_editor_agent_mentions_drop_one_fixes') ? agent.id : undefined,
-										);
+										onChatClick(event, agent.id);
 									}
 								: () => onOpenChatFullScreen(agent.id, agent.name)
 						}

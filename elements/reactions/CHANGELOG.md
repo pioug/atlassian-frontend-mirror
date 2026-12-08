@@ -1,5 +1,13 @@
 # @atlaskit/reactions
 
+## 37.10.15
+
+### Patch Changes
+
+- [`5659722af61a5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5659722af61a5) -
+  Reuse the reaction picker’s Popper configuration in its repositioning visual test.
+- Updated dependencies
+
 ## 37.10.14
 
 ### Patch Changes

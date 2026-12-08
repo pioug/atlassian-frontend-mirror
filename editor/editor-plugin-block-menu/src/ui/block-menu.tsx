@@ -242,10 +242,6 @@ const BlockMenu = ({
 	isMenuOpenRef.current = isMenuOpen;
 	const [surfaceDragHandle, setSurfaceDragHandle] = React.useState<HTMLElement | null>(null);
 	React.useLayoutEffect(() => {
-		if (!isExperimentEnabled('platform_editor_block_control_migration')) {
-			return;
-		}
-
 		const readElement = () => setSurfaceDragHandle(surfaceDragHandleElementStore.get(editorView));
 		readElement();
 		return surfaceDragHandleElementStore.subscribe(editorView, () => {
@@ -268,9 +264,7 @@ const BlockMenu = ({
 		anchoredToRef.current = menuTriggerBy;
 	}
 
-	const targetHandleRef = isExperimentEnabled('platform_editor_block_control_migration')
-		? (openMenuHandleRef.current ?? surfaceDragHandle)
-		: editorView?.dom?.querySelector<HTMLElement>(DRAG_HANDLE_SELECTOR);
+	const targetHandleRef = openMenuHandleRef.current ?? surfaceDragHandle;
 	const menuTargetNode = menuTriggerByNode && editorView?.nodeDOM(menuTriggerByNode.pos);
 	const visibilityTarget = menuTargetNode instanceof HTMLElement ? menuTargetNode : undefined;
 	const closeMenu = React.useCallback(() => {
@@ -365,9 +359,8 @@ const BlockMenu = ({
 				(popupRef.current.contains(document.activeElement) ||
 					// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage
 					popupRef.current === document.activeElement)) ||
-			(isExperimentEnabled('platform_editor_block_control_migration') &&
-				// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage
-				document.activeElement instanceof HTMLElement &&
+			// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage
+			(document.activeElement instanceof HTMLElement &&
 				// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage
 				toolbarMenuElements.contains(document.activeElement, 'submenu'))) ??
 		false;

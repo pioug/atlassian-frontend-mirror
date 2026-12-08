@@ -4,6 +4,7 @@ import type { CardProviderRenderers } from '@atlaskit/link-provider/types';
 import type { CardState } from '@atlaskit/linking-common/store';
 
 import { type InvokeHandler } from '../../model/invoke-handler';
+import type { LaunchConnectAuth } from '../../state/actions/use-connect-handler';
 import type {
 	InternalCardActionOptions as CardActionOptions,
 	CardPlatform,
@@ -30,6 +31,7 @@ export type EmbedCardProps = {
 	iframeUrlType?: EmbedIframeUrlType;
 	inheritDimensions?: boolean;
 	isSelected?: boolean;
+	launchConnectAuth?: LaunchConnectAuth;
 	onError?: OnErrorCallback;
 	onIframeDwell?: (dwellTime: number, dwellPercentVisible: number) => void;
 	onIframeFocus?: () => void;

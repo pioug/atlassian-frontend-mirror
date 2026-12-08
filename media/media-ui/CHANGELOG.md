@@ -1,5 +1,17 @@
 # @atlaskit/media-ui
 
+## 31.17.0
+
+### Minor Changes
+
+- [`373571ed877cd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/373571ed877cd) -
+  In the inset Media Viewer, the playback speed menu is the ADS dropdown, following the theme in the
+  viewer's footer and dark in the fullscreen footer. The menu is labelled "Playback speed", its
+  speeds are radio items, so assistive technology announces the selected one, and picking one closes
+  the menu and returns focus to the button. The playback speed button and the current time use the
+  body font there, and `MediaButton` gains `isInsetTextButton` for the footer's text buttons. Only
+  the inset viewer changes, which is behind the `cc_comments_inset_media_viewer` gate.
+
 ## 31.16.0
 
 ### Minor Changes

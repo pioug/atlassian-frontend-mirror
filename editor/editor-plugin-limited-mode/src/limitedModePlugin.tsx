@@ -1,7 +1,6 @@
 import { getNodeIdProvider } from '@atlaskit/editor-common/node-anchor-provider';
 import { usePluginStateEffect } from '@atlaskit/editor-common/use-plugin-state-effect';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { LimitedModePlugin } from './limitedModePluginType';
 import { createPlugin } from './pm-plugins/main';
@@ -31,17 +30,15 @@ export const limitedModePlugin: LimitedModePlugin = ({ api }) => {
 		},
 		usePluginHook: ({ editorView }) => {
 			usePluginStateEffect(api, ['limitedMode'], ({ limitedModeState }) => {
-				if (isExperimentEnabled('platform_editor_block_control_migration')) {
-					const isEnabled = limitedModeState?.enabled ?? false;
+				const isEnabled = limitedModeState?.enabled ?? false;
 
-					const nodeIdProvider = getNodeIdProvider(editorView);
-					// When limited mode is enabled first time,
-					// We need to remove all existing data-node-anchor attributes
-					// And nodeIdProvider to limited mode to prevent adding data-node-anchor on new nodes
+				const nodeIdProvider = getNodeIdProvider(editorView);
+				// When limited mode is enabled first time,
+				// We need to remove all existing data-node-anchor attributes
+				// And nodeIdProvider to limited mode to prevent adding data-node-anchor on new nodes
 
-					if (isEnabled && nodeIdProvider && !nodeIdProvider.isLimitedMode()) {
-						nodeIdProvider.setLimitedMode();
-					}
+				if (isEnabled && nodeIdProvider && !nodeIdProvider.isLimitedMode()) {
+					nodeIdProvider.setLimitedMode();
 				}
 			});
 		},

@@ -1,5 +1,11 @@
 # @atlaskit/editor-cq-transformer
 
+## 45.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 44.0.0
 
 ### Patch Changes

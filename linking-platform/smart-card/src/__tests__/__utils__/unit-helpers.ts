@@ -49,7 +49,14 @@ export const closeOpenEmbedModal = async (): Promise<void> => {
 export const closeEmbedModal = async (
 	event: Awaited<ReturnType<typeof userEvent.setup>>,
 ): Promise<void> => {
-	const closeButton = screen.queryByTestId('smart-embed-preview-modal--close-button');
+	let closeButton = screen.queryByTestId('smart-embed-preview-modal--close-button');
+	if (!closeButton && document.getElementById('twp-editor-preview-iframe')) {
+		// The modal mounts through its own `createRoot`, which renders outside the test's `act`
+		// scope, so wait for it to appear before closing it.
+		closeButton = await screen
+			.findByTestId('smart-embed-preview-modal--close-button', undefined, { timeout: 1000 })
+			.catch(() => null);
+	}
 	if (closeButton) {
 		await event.click(closeButton);
 		act(() => jest.runAllTimers());

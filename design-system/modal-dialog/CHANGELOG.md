@@ -1,5 +1,14 @@
 # @atlaskit/modal-dialog
 
+## 17.4.3
+
+### Patch Changes
+
+- [`f5ada3105b7b3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5ada3105b7b3) -
+  Clean up the `dst_platform-global_ep_status_announcement` feature gate. Entry-point triggers
+  always use the shared page-level status announcement, and form-wrapped modal content always
+  receives the status announcement styles.
+
 ## 17.4.2
 
 ### Patch Changes

@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react';
+import React, { type ReactNode, useLayoutEffect } from 'react';
 
 import { skipA11yAudit } from '@af/accessibility-testing/skip-a11y-audit';
 import Button from '@atlaskit/button/default/button';
@@ -6,6 +6,7 @@ import __noop from '@atlaskit/ds-lib/noop';
 import Select from '@atlaskit/select/default';
 import type { ValueType } from '@atlaskit/select/types';
 import TextField from '@atlaskit/textfield/text-field';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { fireEvent, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -70,6 +71,280 @@ describe('Field', () => {
 				</Form>,
 			);
 
+			await user.click(screen.getByRole('button'));
+
+			expect(spy).toHaveBeenCalledWith(
+				expect.objectContaining({ username: 'Joe Bloggs' }),
+				expect.any(Object),
+				expect.any(Function),
+			);
+		});
+
+		it('should register with the form before the browser paints', () => {
+			passGate('platform_dst_form_field_layout_registration');
+			let valuesBeforePaint: Record<string, unknown> | undefined;
+
+			const ReadValuesBeforePaint = ({
+				getValues,
+			}: {
+				getValues: () => Record<string, unknown>;
+			}) => {
+				useLayoutEffect(() => {
+					valuesBeforePaint ??= { ...getValues() };
+				}, [getValues]);
+				return null;
+			};
+
+			render(
+				<Form onSubmit={__noop}>
+					{({ formProps, getValues }) => (
+						<form {...formProps}>
+							<Field name="username" defaultValue="" label="Username">
+								{({ fieldProps }) => <TextField {...fieldProps} />}
+							</Field>
+							<ReadValuesBeforePaint getValues={getValues} />
+						</form>
+					)}
+				</Form>,
+			);
+
+			expect(valuesBeforePaint).toEqual({ username: '' });
+		});
+
+		it.each([
+			['on', passGate],
+			['off', failGate],
+		])(
+			'should first validate after its children have run their effects (gate %s)',
+			async (_state, setGate) => {
+				setGate('platform_dst_form_field_layout_registration');
+				const spy = jest.fn();
+				const lengthRef = { current: 0 };
+				const ReportLength = () => {
+					React.useEffect(() => {
+						lengthRef.current = 10;
+					}, []);
+					return null;
+				};
+
+				render(
+					<Form onSubmit={spy}>
+						{({ formProps }) => (
+							<form {...formProps}>
+								<Field
+									name="description"
+									defaultValue="loaded"
+									label="Description"
+									validate={() => (lengthRef.current > 5 ? 'TOO_LONG' : undefined)}
+								>
+									{({ fieldProps, meta }) => (
+										<>
+											<TextField {...fieldProps} />
+											<ReportLength />
+											{meta.error && <ErrorMessage>{meta.error}</ErrorMessage>}
+										</>
+									)}
+								</Field>
+								<Button type="submit">Submit</Button>
+							</form>
+						)}
+					</Form>,
+				);
+
+				expect(await screen.findByText('TOO_LONG')).toBeInTheDocument();
+				await user.click(screen.getByRole('button'));
+				expect(spy).not.toHaveBeenCalled();
+			},
+		);
+
+		it.each([
+			['on', passGate],
+			['off', failGate],
+		])(
+			'should validate a renamed field after its children have run their effects (gate %s)',
+			async (_state, setGate) => {
+				setGate('platform_dst_form_field_layout_registration');
+				const spy = jest.fn();
+				const nameRef = { current: '' };
+				const ReportName = ({ name }: { name: string }) => {
+					React.useEffect(() => {
+						nameRef.current = name;
+					}, [name]);
+					return null;
+				};
+
+				render(
+					<Form onSubmit={spy}>
+						{({ formProps }) => (
+							<form {...formProps}>
+								<WithState defaultState="first">
+									{(fieldName, setFieldName) => (
+										<>
+											<Field
+												name={fieldName}
+												defaultValue="value"
+												label="Name"
+												validate={() => (nameRef.current === fieldName ? undefined : 'STALE')}
+											>
+												{({ fieldProps, meta }) => (
+													<>
+														<TextField {...fieldProps} />
+														<ReportName name={fieldName} />
+														{meta.error && <ErrorMessage>{meta.error}</ErrorMessage>}
+													</>
+												)}
+											</Field>
+											<Button onClick={() => setFieldName('second')}>Rename</Button>
+										</>
+									)}
+								</WithState>
+								<Button type="submit">Submit</Button>
+							</form>
+						)}
+					</Form>,
+				);
+
+				await user.click(screen.getByRole('button', { name: 'Rename' }));
+				expect(screen.queryByText('STALE')).not.toBeInTheDocument();
+
+				await user.click(screen.getByRole('button', { name: 'Submit' }));
+				expect(spy).toHaveBeenCalledWith(
+					expect.objectContaining({ second: 'value' }),
+					expect.any(Object),
+					expect.any(Function),
+				);
+			},
+		);
+
+		it.each([
+			['on', passGate],
+			['off', failGate],
+		])(
+			'should keep validating after a Suspense boundary hides and reveals it (gate %s)',
+			async (_state, setGate) => {
+				setGate('platform_dst_form_field_layout_registration');
+				const spy = jest.fn();
+				let resolve = __noop;
+				const pending = new Promise<void>((r) => {
+					resolve = r;
+				});
+				let isPending = true;
+				const MaybeSuspend = ({ suspend }: { suspend: boolean }) => {
+					if (suspend && isPending) {
+						throw pending;
+					}
+					return null;
+				};
+
+				render(
+					<Form onSubmit={spy}>
+						{({ formProps }) => (
+							<form {...formProps}>
+								<WithState defaultState={false}>
+									{(suspend, setSuspend) => (
+										<>
+											<React.Suspense fallback={<HelperMessage>Loading</HelperMessage>}>
+												<Field
+													name="username"
+													defaultValue="Joe Bloggs"
+													label="Username"
+													validate={(value?: string) => (value ? undefined : 'REQUIRED')}
+												>
+													{({ fieldProps, error }) => (
+														<>
+															<TextField {...fieldProps} />
+															{error && <ErrorMessage>{error}</ErrorMessage>}
+														</>
+													)}
+												</Field>
+												<MaybeSuspend suspend={suspend} />
+											</React.Suspense>
+											<Button onClick={() => setSuspend(true)}>Suspend</Button>
+										</>
+									)}
+								</WithState>
+								<Button type="submit">Submit</Button>
+							</form>
+						)}
+					</Form>,
+				);
+
+				await user.click(screen.getByRole('button', { name: 'Suspend' }));
+				expect(await screen.findByText('Loading')).toBeInTheDocument();
+				isPending = false;
+				resolve();
+				await waitFor(() => expect(screen.queryByText('Loading')).not.toBeInTheDocument());
+
+				// Starts valid, so only a validator registered after the reveal can block the submit.
+				await user.clear(screen.getByRole('textbox'));
+				await user.click(screen.getByRole('button', { name: 'Submit' }));
+				expect(screen.getByText('REQUIRED')).toBeInTheDocument();
+				expect(spy).not.toHaveBeenCalled();
+			},
+		);
+
+		it.each([
+			['on', passGate],
+			['off', failGate],
+		])(
+			'should start from fresh field state when it remounts (gate %s)',
+			async (_state, setGate) => {
+				setGate('platform_dst_form_field_layout_registration');
+				render(
+					<Form onSubmit={__noop}>
+						{({ formProps }) => (
+							<form {...formProps}>
+								<WithState defaultState={0}>
+									{(fieldKey, setFieldKey) => (
+										<>
+											<Field
+												key={fieldKey}
+												name="username"
+												label="Username"
+												validate={(value?: string) => (value ? undefined : 'REQUIRED')}
+											>
+												{({ fieldProps, error }) => (
+													<>
+														<TextField {...fieldProps} />
+														{error && <ErrorMessage>{error}</ErrorMessage>}
+													</>
+												)}
+											</Field>
+											<Button onClick={() => setFieldKey(fieldKey + 1)}>Remount</Button>
+										</>
+									)}
+								</WithState>
+								<Button type="submit">Submit</Button>
+							</form>
+						)}
+					</Form>,
+				);
+
+				await user.click(screen.getByRole('button', { name: 'Submit' }));
+				expect(screen.getByText('REQUIRED')).toBeInTheDocument();
+
+				await user.click(screen.getByRole('button', { name: 'Remount' }));
+				expect(screen.queryByText('REQUIRED')).not.toBeInTheDocument();
+			},
+		);
+
+		it('should keep typed input when registering in the passive effect', async () => {
+			failGate('platform_dst_form_field_layout_registration');
+			const spy = jest.fn();
+			render(
+				<Form onSubmit={spy}>
+					{({ formProps }) => (
+						<form {...formProps}>
+							<Field name="username" defaultValue="" label="Username">
+								{({ fieldProps }) => <TextField {...fieldProps} />}
+							</Field>
+							<Button type="submit">Submit</Button>
+						</form>
+					)}
+				</Form>,
+			);
+
+			await user.type(screen.getByRole('textbox'), 'Joe Bloggs');
 			await user.click(screen.getByRole('button'));
 
 			expect(spy).toHaveBeenCalledWith(

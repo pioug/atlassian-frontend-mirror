@@ -144,6 +144,8 @@ export type CardPluginOptions = CardOptions & {
 	disableFloatingToolbar?: boolean;
 	editorAppearance?: EditorAppearance;
 	embedCardTransformers?: EmbedCardTransformers;
+	// eslint-disable-next-line @repo/internal/deprecations/deprecation-ticket-required -- Retained for compatibility with no scheduled removal.
+	/** @deprecated The paste actions menu v2 experiment was removed. This option has no effect. */
 	enablePasteDisplayAsMenu?: boolean;
 	fullWidthMode?: boolean;
 	isPageSSRed?: boolean;

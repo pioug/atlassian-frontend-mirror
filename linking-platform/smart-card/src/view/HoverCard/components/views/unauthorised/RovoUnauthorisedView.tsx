@@ -24,6 +24,7 @@ import { useAnalyticsEvents } from '../../../../../common/analytics/generated/us
 import { CardDisplay, SmartLinkSize } from '../../../../../constants';
 import { messages } from '../../../../../messages';
 import { useSmartCardActions } from '../../../../../state/actions';
+import { authorizeFromConnect } from '../../../../../state/actions/use-connect-handler';
 import FlexibleCard from '../../../../FlexibleCard';
 import { default as LinkIcon } from '../../../../FlexibleCard/components/elements/link-icon-element';
 import { DenseSparkle } from './DenseSparkle';
@@ -147,8 +148,7 @@ const RovoUnauthorisedView = ({
 
 	const handleAuthorize = useCallback(() => {
 		if (authorize) {
-			fireEvent('track.applicationAccount.authStarted', {});
-			authorize(CardDisplay.HoverCardPreview);
+			authorizeFromConnect(authorize, CardDisplay.HoverCardPreview, fireEvent);
 		}
 	}, [authorize, fireEvent]);
 

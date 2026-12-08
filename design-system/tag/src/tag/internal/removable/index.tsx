@@ -22,6 +22,11 @@ export interface RemovableTagProps extends SimpleTagProps, WithAnalyticsEventsPr
 	 */
 	hasMargin?: boolean;
 	/**
+	 * `id` for the remove button, so a parent can reference it, for example from
+	 * `aria-activedescendant`.
+	 */
+	removeButtonId?: string;
+	/**
 	 * Text rendered as the aria-label for remove button.
 	 */
 	removeButtonLabel?: string;
@@ -29,6 +34,13 @@ export interface RemovableTagProps extends SimpleTagProps, WithAnalyticsEventsPr
 	 * Flag to indicate if a tag is removable.
 	 */
 	isRemovable?: boolean;
+	/**
+	 * When false, takes the remove button out of the tab order (`tabindex="-1"`). The button stays
+	 * clickable and available to assistive technology. Only use inside a composite widget that
+	 * gives keyboard users another way to remove the tag, such as a multi-select where arrow keys
+	 * move between the selected values and Backspace removes one. Defaults to `true`.
+	 */
+	isRemoveButtonTabbable?: boolean;
 	/**
 	 * Handler to be called before the tag is removed. If it does not return a
 	 * truthy value, the tag will not be removed.
@@ -53,10 +65,12 @@ const RemovableTagComponent: React.ForwardRefExoticComponent<
 		{
 			elemBefore = null,
 			isRemovable = true,
+			isRemoveButtonTabbable,
 			text = '',
 			color = 'standard',
 			href,
 			linkComponent,
+			removeButtonId,
 			removeButtonLabel,
 			testId,
 			onBeforeRemoveAction = defaultBeforeRemoveAction,
@@ -114,6 +128,8 @@ const RemovableTagComponent: React.ForwardRefExoticComponent<
 				linkComponent={linkComponent}
 				testId={testId}
 				isRemovable={isRemovable}
+				isRemoveButtonTabbable={isRemoveButtonTabbable}
+				removeButtonId={removeButtonId}
 				removeButtonLabel={removeButtonLabel}
 				onBeforeRemoveAction={onBeforeRemoveActionWithAnalytics}
 				maxWidth={maxWidth}

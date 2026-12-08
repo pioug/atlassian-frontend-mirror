@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { act, renderHook, type RenderHookOptions, waitFor } from '@testing-library/react';
+import { act, render, renderHook, type RenderHookOptions, waitFor } from '@testing-library/react';
 import { defaultRegistry } from 'react-sweet-state';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
@@ -18,6 +18,7 @@ import { useSmartCardContext } from '@atlaskit/link-provider/use-smart-card-cont
 import { asMock } from '@atlaskit/link-test-helpers/jest/as-mock';
 import '@atlaskit/link-test-helpers/jest/to-be-fired-with-analytic-event-once';
 import { flushPromises } from '@atlaskit/link-test-helpers/promise/flush-promises';
+import { ManualPromise } from '@atlaskit/link-test-helpers/promise/manual-promise';
 import { captureException } from '@atlaskit/linking-common/sentry';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
@@ -65,7 +66,7 @@ describe('useDatasourceTableState', () => {
 	let getDatasourceActionsAndPermissions: jest.Mock = jest.fn();
 	const store = defaultRegistry.getStore(Store);
 
-	const setup = (fields?: string[]) => {
+	const setup = (fields?: string[], initialProps?: Partial<DatasourceTableStateProps>) => {
 		asMock(useDatasourceClientExtension).mockReturnValue({
 			getDatasourceDetails,
 			getDatasourceData,
@@ -82,7 +83,7 @@ describe('useDatasourceTableState', () => {
 					},
 					fieldKeys: fieldKeys || fields,
 				}),
-			{ wrapper },
+			{ wrapper, initialProps },
 		);
 
 		return {
@@ -732,17 +733,24 @@ describe('useDatasourceTableState', () => {
 						},
 					],
 				};
-				const flat = { key: 'newField', title: 'New field', type: 'string' };
+				const flat = {
+					key: 'newField',
+					title: 'New field',
+					type: 'string',
+					sourceObjectTypes: [{ id: '3', name: 'Servers' }],
+				};
 				const fields = ['type', 'nested', 'newField', 'missing'];
 				const availableKey = existing.find(({ key }) => key !== 'type')!.key;
+				const item: Record<string, { data: string }> = {};
+				for (const key of [...fields, availableKey]) {
+					item[key] = { data: 'value' };
+				}
 				getDatasourceData.mockResolvedValue({
 					...mockDatasourceDataResponse,
 					data: {
 						...mockDatasourceDataResponse.data,
 						nextPageCursor: 'second-page',
-						items: [
-							Object.fromEntries([...fields, availableKey].map((key) => [key, { data: 'value' }])),
-						],
+						items: [item],
 						schema: {
 							properties: [child, flat, { key: 'type', title: 'Type from data', type: 'string' }],
 						},
@@ -771,6 +779,56 @@ describe('useDatasourceTableState', () => {
 					fieldKeys: [...fields, availableKey],
 				});
 				expect(getDatasourceData).not.toHaveBeenCalled();
+				const pickerMetadata = {
+					sourceObjectTypes: [{ id: '1', name: 'Laptops' }],
+					assetsAttributeType: 'boolean',
+				};
+				getDatasourceDetails.mockResolvedValueOnce({
+					meta: { access: 'granted' },
+					data: {
+						schema: {
+							properties: [{ ...child, ...pickerMetadata }],
+						},
+					},
+				});
+				await act(async () => result.current.loadDatasourceDetails());
+				getDatasourceData.mockResolvedValueOnce({
+					...mockDatasourceDataResponse,
+					data: {
+						...mockDatasourceDataResponse.data,
+						schema: { properties: [{ ...child, displayTitle: 'Old name' }] },
+					},
+				});
+				rerender({
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					fieldKeys: [...fields, 'another'],
+				});
+				await waitFor(() =>
+					expect(result.current.columns.find(({ key }) => key === child.key)).toEqual({
+						...child,
+						...pickerMetadata,
+						displayTitle: 'Old name',
+					}),
+				);
+				getDatasourceDetails.mockResolvedValueOnce({
+					meta: { access: 'granted' },
+					data: { schema: { properties: [child] } },
+				});
+				await act(async () => result.current.loadDatasourceDetails());
+				getDatasourceData.mockResolvedValueOnce({
+					...mockDatasourceDataResponse,
+					data: {
+						...mockDatasourceDataResponse.data,
+						schema: { properties: [{ ...child, ...pickerMetadata }] },
+					},
+				});
+				rerender({
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					fieldKeys: [...fields, 'another', 'final'],
+				});
+				await waitFor(() =>
+					expect(result.current.columns.find(({ key }) => key === child.key)).toEqual(child),
+				);
 			});
 
 			it('uses the existing Assets data request when the tooltip gate is off', async () => {
@@ -1043,6 +1101,291 @@ describe('useDatasourceTableState', () => {
 	});
 
 	describe('#loadDatasourceDetails', () => {
+		it.each([
+			[false, false],
+			[false, true],
+			[true, false],
+			[true, true],
+		])(
+			'updates only enabled Assets metadata (tooltips: %s, grouping: %s)',
+			async (tooltip, grouping) => {
+				passGate('platform_lp_sllv_assets_reference_attribute_headers');
+				(tooltip ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
+				(grouping ? passGate : failGate)('astral_assets_macro_table_ui_coloumn_reorder');
+				const reference = { key: 'os', title: 'OS', type: 'objectReference' };
+				const tooltipFields = {
+					sourceObjectTypes: [{ id: '1', name: 'Laptop' }],
+					assetsAttributeType: 'Object',
+				};
+				const groupFields = {
+					nestedPropertiesAvailable: true,
+					referencedObjectTypes: [{ id: '2', name: 'Operating system' }],
+				};
+				getDatasourceData.mockResolvedValueOnce({
+					...mockDatasourceDataResponse,
+					data: { ...mockDatasourceDataResponse.data, schema: { properties: [reference] } },
+				});
+				const { result } = setup(['os'], {
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					parameters: { schemaId: '1', aql: 'objectType = Laptop' },
+				});
+				await waitFor(() => expect(result.current.status).toBe('resolved'));
+				getDatasourceDetails.mockResolvedValueOnce({
+					meta: { access: 'granted' },
+					data: { schema: { properties: [{ ...reference, ...tooltipFields, ...groupFields }] } },
+				});
+				await act(async () => result.current.loadDatasourceDetails());
+				expect(result.current.columns).toEqual([
+					{ ...reference, ...(tooltip && tooltipFields), ...(grouping && groupFields) },
+				]);
+			},
+		);
+
+		it.each(['cached', 'pending'])(
+			'clears %s details when refreshing all columns for the same query',
+			async (state) => {
+				passGate('platform_lp_sllv_assets_reference_attribute_headers');
+				passGate('astral_assets_macro_attribute_tooltips');
+				const serial = { key: 'serial', title: 'Serial', type: 'string' };
+				getDatasourceData.mockResolvedValueOnce({
+					...mockDatasourceDataResponse,
+					data: { ...mockDatasourceDataResponse.data, schema: { properties: [serial] } },
+				});
+				const { result } = setup(['serial'], {
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					parameters: { schemaId: '1', aql: 'objectType = Laptop' },
+				});
+				await waitFor(() => expect(result.current.status).toBe('resolved'));
+
+				const details = new ManualPromise({
+					meta: { access: 'granted' },
+					data: { schema: { properties: [serial] } },
+				});
+				getDatasourceDetails.mockReturnValueOnce(details);
+				const pending = result.current.loadDatasourceDetails();
+				const finishDetails = () =>
+					act(async () => {
+						await details.resolve();
+						await pending;
+					});
+				if (state === 'cached') {
+					await finishDetails();
+				}
+
+				getDatasourceData.mockResolvedValueOnce({
+					...mockDatasourceDataResponse,
+					data: { ...mockDatasourceDataResponse.data, schema: { properties: [] } },
+				});
+				act(() => result.current.reset({ shouldResetColumns: true, shouldForceRequest: true }));
+				await waitFor(() => expect(result.current.status).toBe('resolved'));
+				if (state === 'pending') {
+					await finishDetails();
+				}
+				expect(result.current.columns).toEqual([]);
+			},
+		);
+
+		it.each(['details', 'data'])(
+			'retains only the active query picker fields when %s arrives first',
+			async (first) => {
+				passGate('platform_lp_sllv_assets_reference_attribute_headers');
+				passGate('astral_assets_macro_attribute_tooltips');
+				const datasourceId = ASSETS_LIST_OF_LINKS_DATASOURCE_ID;
+				const parameters = { schemaId: '1', aql: 'objectType = Desktop' };
+				const label = { key: 'label', title: 'Label', type: 'string' };
+				const serial = { key: 'serial', title: 'Serial', type: 'string' };
+				const retired = { key: 'retired', title: 'Retired', type: 'boolean' };
+				const labelDetails = { ...label, sourceObjectTypes: [{ id: '5', name: 'Server' }] };
+				const data = {
+					...mockDatasourceDataResponse,
+					data: { ...mockDatasourceDataResponse.data, schema: { properties: [label] } },
+				};
+				getDatasourceData.mockResolvedValueOnce(data);
+				const { result, rerender } = setup(['label'], { datasourceId, parameters });
+				await waitFor(() => expect(result.current.status).toBe('resolved'));
+				getDatasourceDetails.mockResolvedValueOnce({
+					meta: { access: 'granted' },
+					data: { schema: { properties: [retired] } },
+				});
+				await act(async () => result.current.loadDatasourceDetails());
+
+				const nextData = new ManualPromise(data);
+				const nextDetails = new ManualPromise({
+					meta: { access: 'granted' },
+					data: { schema: { properties: [labelDetails, serial] } },
+				});
+				getDatasourceData.mockReturnValueOnce(nextData);
+				getDatasourceDetails.mockReturnValueOnce(nextDetails);
+				rerender({ datasourceId, parameters: { ...parameters, aql: 'objectType = Server' } });
+				act(() => result.current.reset({ shouldResetColumns: false }));
+				void result.current.loadDatasourceDetails();
+				const responses = first === 'details' ? [nextDetails, nextData] : [nextData, nextDetails];
+				for (const response of responses) {
+					await act(async () => {
+						await response.resolve();
+					});
+					if (first === 'data' && response === nextData) {
+						expect(result.current.columns).toEqual([label]);
+					}
+				}
+
+				expect(result.current.columns).toEqual([labelDetails, serial]);
+				expect(result.current.defaultVisibleColumnKeys).toEqual(['label']);
+			},
+		);
+
+		it('accepts details requested by a child effect when the query changes', async () => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			passGate('astral_assets_macro_attribute_tooltips');
+			asMock(useDatasourceClientExtension).mockReturnValue({
+				getDatasourceDetails,
+				getDatasourceData,
+			});
+			getDatasourceDetails.mockResolvedValue({
+				meta: { access: 'granted' },
+				data: {
+					schema: { properties: [{ key: 'server', title: 'Server field', type: 'string' }] },
+				},
+			});
+
+			function Picker({ load }: { load: () => Promise<void> }) {
+				const initialLoad = React.useRef(load);
+				React.useEffect(() => {
+					void initialLoad.current();
+				}, []);
+				return null;
+			}
+
+			function Table({ aql }: { aql: string }) {
+				const { columns, loadDatasourceDetails } = useDatasourceTableState({
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					parameters: { aql },
+				});
+				return (
+					<>
+						{aql === 'Server' && <Picker load={loadDatasourceDetails} />}
+						{columns.map(({ title }) => title).join(', ')}
+					</>
+				);
+			}
+
+			const view = render(<Table aql="Desktop" />, { wrapper });
+			view.rerender(<Table aql="Server" />);
+			expect(await view.findByText(/Server field/)).toBeInTheDocument();
+			await expect(view.container).toBeAccessible();
+		});
+
+		it.each([
+			['success', 'same query'],
+			['failure', 'same query'],
+			['success', 'new query'],
+			['failure', 'new query'],
+			['success', 'new query without a request'],
+			['failure', 'new query without a request'],
+		])('ignores stale details %s after %s', async (outcome, nextQuery) => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			passGate('astral_assets_macro_attribute_tooltips');
+			const { result, rerender } = setup();
+			rerender({
+				datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+				parameters: { aql: 'Desktop' },
+			});
+			await waitFor(() => expect(result.current.status).toBe('resolved'));
+			let resolveOld!: (response: unknown) => void;
+			let rejectOld!: (error: Error) => void;
+			getDatasourceDetails.mockImplementationOnce(
+				() =>
+					new Promise((resolve, reject) => {
+						resolveOld = resolve;
+						rejectOld = reject;
+					}),
+			);
+			const pending = result.current.loadDatasourceDetails();
+			if (nextQuery !== 'same query') {
+				rerender({
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					parameters: { aql: 'Server' },
+				});
+			}
+			if (nextQuery !== 'new query without a request') {
+				await act(async () => result.current.loadDatasourceDetails());
+			}
+			const currentColumns = result.current.columns;
+			const currentStatus = result.current.status;
+			await act(async () => {
+				if (outcome === 'success') {
+					resolveOld({
+						meta: { access: 'granted' },
+						data: { schema: { properties: [{ key: 'old', title: 'Old', type: 'string' }] } },
+					});
+				} else {
+					rejectOld(new Error('Old query failed'));
+				}
+				await pending;
+			});
+			expect(result.current.columns).toBe(currentColumns);
+			expect(result.current.status).toBe(currentStatus);
+		});
+
+		it.each(['success', 'error'] as const)(
+			'ignores a late %s from the previous Assets query when grouping is enabled',
+			async (outcome) => {
+				passGate('platform_lp_sllv_assets_reference_attribute_headers');
+				passGate('astral_assets_macro_table_ui_coloumn_reorder');
+				const fieldKey = 'liaison';
+				const query = (aql: string) => ({
+					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+					fieldKeys: [fieldKey],
+					parameters: { workspaceId: '1', schemaId: '41', version: '2', aql },
+				});
+				const details = (name: string) => ({
+					...mockDatasourceDetailsResponse,
+					data: {
+						schema: {
+							properties: [
+								{
+									key: fieldKey,
+									title: 'Liaison',
+									type: 'objectReference',
+									nestedPropertiesAvailable: true,
+									referencedObjectTypes: [{ id: name, name }],
+								},
+							],
+						},
+					},
+				});
+				let finishPrevious!: () => void;
+				const previous = new Promise<void>((resolve) => {
+					finishPrevious = resolve;
+				});
+				getDatasourceDetails
+					.mockImplementationOnce(async () => {
+						await previous;
+						if (outcome === 'error') {
+							throw new Error('The previous query failed');
+						}
+						return details('People');
+					})
+					.mockResolvedValueOnce(details('Trainer'));
+				const { result, rerender } = setup();
+				rerender(query('objectType = A'));
+				await waitFor(() => expect(result.current.status).toBe('resolved'));
+				const pending = result.current.loadDatasourceDetails();
+				rerender(query('objectType = B'));
+				act(() => result.current.reset({ shouldForceRequest: true, shouldResetColumns: false }));
+				await waitFor(() => expect(result.current.status).toBe('resolved'));
+				await act(async () => result.current.loadDatasourceDetails());
+				await act(async () => {
+					finishPrevious();
+					await pending;
+				});
+				expect(
+					result.current.columns.find(({ key }) => key === fieldKey)?.referencedObjectTypes,
+				).toEqual([{ id: 'Trainer', name: 'Trainer' }]);
+				expect(result.current.status).toBe('resolved');
+			},
+		);
+
 		it('should update only if new columns are available', async () => {
 			asMock(getDatasourceDetails).mockResolvedValue({
 				...mockDatasourceDetailsResponse,

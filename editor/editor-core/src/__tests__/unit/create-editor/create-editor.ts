@@ -60,7 +60,7 @@ describe(name, () => {
 				// plugin), so check the configured ones, not the total.
 				const plugins = createPMPlugins({
 					editorConfig: editorConfig as EditorConfig,
-					schema: {} as any,
+					schema: defaultSchema,
 					dispatch: () => {},
 					eventDispatcher: {} as any,
 					providerFactory: {} as any,
@@ -189,7 +189,7 @@ describe(name, () => {
 			const onEditorStateUpdated = jest.fn();
 			const plugins = createPMPlugins({
 				editorConfig: editorConfig as EditorConfig,
-				schema: {} as any,
+				schema: defaultSchema,
 				dispatch: () => {},
 				eventDispatcher: {} as any,
 				providerFactory: {} as any,

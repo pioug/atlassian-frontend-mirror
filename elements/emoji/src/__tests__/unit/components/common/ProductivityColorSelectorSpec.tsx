@@ -71,4 +71,45 @@ describe('ProductivityColorSelector', () => {
 		expect(onColorSelected).toHaveBeenCalledWith('red');
 		expect(onPointerDown).not.toHaveBeenCalled();
 	});
+
+	it.each([
+		{ pointerEvents: false, expectedSelections: 1 },
+		{ pointerEvents: true, expectedSelections: 0 },
+	])(
+		'handles mouse down with pointer events available: $pointerEvents',
+		({ pointerEvents, expectedSelections }) => {
+			const originalPointerEvent = Object.getOwnPropertyDescriptor(window, 'PointerEvent');
+			if (pointerEvents) {
+				Object.defineProperty(window, 'PointerEvent', { configurable: true, value: MouseEvent });
+			} else {
+				Reflect.deleteProperty(window, 'PointerEvent');
+			}
+
+			try {
+				const onColorSelected = jest.fn();
+				const onMouseDown = jest.fn();
+				render(
+					<div onMouseDown={onMouseDown}>
+						<ProductivityColorSelector
+							colorPreviewEmojis={colorPreviewEmojis}
+							selectedColor="blue"
+							onColorSelected={onColorSelected}
+						/>
+					</div>,
+				);
+
+				expect(fireEvent.mouseDown(screen.getByRole('radio', { name: /red/i }))).toBe(
+					pointerEvents,
+				);
+				expect(onColorSelected.mock.calls).toEqual(expectedSelections ? [['red']] : []);
+				expect(onMouseDown).not.toHaveBeenCalled();
+			} finally {
+				if (originalPointerEvent) {
+					Object.defineProperty(window, 'PointerEvent', originalPointerEvent);
+				} else {
+					Reflect.deleteProperty(window, 'PointerEvent');
+				}
+			}
+		},
+	);
 });

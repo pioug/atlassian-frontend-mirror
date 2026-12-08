@@ -4,6 +4,7 @@ import { quickInsertPlugin } from '@atlaskit/editor-plugins/quick-insert';
 import * as quickInsert from '@atlaskit/editor-plugins/quick-insert';
 import { tablesPlugin } from '@atlaskit/editor-plugins/table';
 import * as table from '@atlaskit/editor-plugins/table';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import createUniversalPreset from '../../universal';
 
@@ -115,6 +116,45 @@ describe('createUniversalPreset', () => {
 					blockControlButtonEnabled: false,
 					disableDefaultItems: true,
 				}),
+			});
+		});
+
+		it('maps the deprecated quickInsertButtonEnabled: false with registry fixes', () => {
+			mockExpEnabled('platform_editor_block_controls_registry_fixes');
+			jest.spyOn(quickInsert, 'quickInsertPlugin');
+			const preset = createUniversalPreset({
+				appearance: 'full-page',
+				props: { paste: {} },
+				featureFlags: {},
+				initialPluginConfiguration: {
+					blockControlsPlugin: { quickInsertButtonEnabled: false },
+				},
+			});
+
+			preset.build();
+
+			expect(quickInsertPlugin).toHaveBeenCalledWith({
+				config: expect.objectContaining({ blockControlButtonEnabled: false }),
+			});
+		});
+
+		it('lets the Quick Insert plugin configuration override the deprecated option', () => {
+			mockExpEnabled('platform_editor_block_controls_registry_fixes');
+			jest.spyOn(quickInsert, 'quickInsertPlugin');
+			const preset = createUniversalPreset({
+				appearance: 'full-page',
+				props: { paste: {} },
+				featureFlags: {},
+				initialPluginConfiguration: {
+					blockControlsPlugin: { quickInsertButtonEnabled: false },
+					quickInsertPlugin: { blockControlButtonEnabled: true },
+				},
+			});
+
+			preset.build();
+
+			expect(quickInsertPlugin).toHaveBeenCalledWith({
+				config: expect.objectContaining({ blockControlButtonEnabled: true }),
 			});
 		});
 	});

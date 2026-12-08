@@ -11,7 +11,6 @@ import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { findChildrenByType } from '@atlaskit/editor-prosemirror/utils';
 import type { NodeWithPos } from '@atlaskit/editor-prosemirror/utils';
 import type { Decoration } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type {
@@ -19,7 +18,6 @@ import type {
 	ActiveNode,
 	BlockControlsPlugin,
 } from '../blockControlsPluginType';
-import { getNodeAnchor } from './decorations-common';
 import {
 	createDropTargetDecoration,
 	createLayoutDropTargetDecoration,
@@ -402,12 +400,8 @@ export const getActiveDropTargetDecorations = (
 	}
 
 	defaultActiveAnchorTracker.emit(
-		isExperimentEnabled('platform_editor_block_control_migration')
-			? api.core.actions.getAnchorIdForNode(
-					anchorEmitNodeWithPos.node,
-					anchorEmitNodeWithPos.pos,
-				) || ''
-			: getNodeAnchor(anchorEmitNodeWithPos.node),
+		api.core.actions.getAnchorIdForNode(anchorEmitNodeWithPos.node, anchorEmitNodeWithPos.pos) ||
+			'',
 	);
 
 	return { decsToAdd, decsToRemove };

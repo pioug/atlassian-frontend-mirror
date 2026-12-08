@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-ui-control-registry
 
+## 32.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 31.0.0
 
 ### Patch Changes

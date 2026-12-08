@@ -12,7 +12,6 @@ import {
 	INPUT_METHOD,
 } from '@atlaskit/editor-common/analytics/types/enums';
 import { isOfflineMode } from '@atlaskit/editor-common/connectivity/isOfflineMode';
-import Popup from '@atlaskit/editor-common/Popup';
 import type {
 	RegisteredMenuActiveItemChangeHandler,
 	RegisteredMenuInteraction,
@@ -24,6 +23,7 @@ import type {
 import { RegisteredMenuContext } from '@atlaskit/editor-common/registered-menu/context';
 import { useMenuPopupSizing } from '@atlaskit/editor-common/registered-menu/popup-sizing';
 import { createRegisteredMenuSurfaceContext } from '@atlaskit/editor-common/registered-menu/surface-context';
+import Popup from '@atlaskit/editor-common/TopLayerPopup';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { TypeAheadHandler } from '@atlaskit/editor-common/types/type-ahead';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';

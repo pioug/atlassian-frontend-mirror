@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import fetchMock from 'fetch-mock/cjs/client';
 import { IntlProvider } from 'react-intl';
 import { defaultRegistry } from 'react-sweet-state';
@@ -14,10 +14,14 @@ import type {
 	DatasourceDataSchema,
 } from '@atlaskit/linking-types/datasource';
 import type { AtomicActionInterface } from '@atlaskit/linking-types/datasource-actions';
+import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import * as localeMessages from '../../common/utils/locale/fetch-messages-for-locale';
 import { DatasourceExperienceIdProvider } from '../../contexts/datasource-experience-id/datasource-experience-id-provider';
 import { ActionsStore } from '../../state/actions';
+import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '../assets-modal';
+import * as tooltipGate from '../assets-modal/is-assets-attribute-tooltip-enabled';
+import * as referenceGate from '../assets-modal/is-assets-reference-attribute-feature-enabled';
 import { loadingErrorMessages, missingColumnsMessages } from '../common/error-state/messages';
 import {
 	mockActionKey,
@@ -152,12 +156,146 @@ describe('2-way sync', () => {
 		);
 	};
 
+	it.each([false, true])(
+		'reopens a saved nested Asset field using its root schema (parent selected: %s)',
+		async (parentSelected) => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			passGate('astral_assets_macro_table_ui_coloumn_reorder');
+			const reference = {
+				key: 'operating system:1',
+				title: 'Operating system',
+				type: 'objectReference',
+			} as const;
+			const child = {
+				key: 'operating system:1::version:0:0',
+				title: 'Operating system.Version',
+				childTitle: 'Version',
+				parentKey: reference.key,
+				type: 'string',
+			} as const;
+			const serial = { key: 'serial:0:0', title: 'Serial', type: 'string' } as const;
+			const properties = parentSelected ? [reference, child, serial] : [child, serial];
+			const fields = properties.map(({ key }) => key);
+			mockFetchDatasourceDataEndpoint({
+				meta: {
+					access: 'granted',
+					product: 'assets',
+					extensionKey: 'assets-object-provider',
+					destinationObjectTypes: ['assets'],
+					auth: [],
+				},
+				data: {
+					schema: { properties, defaultProperties: [serial.key] },
+					items: [{ [child.key]: { data: '14.2' }, [serial.key]: { data: 'LT-001' } }],
+					totalCount: 1,
+				},
+			});
+			const details = /\/gateway\/api\/object-resolver\/datasource\/[^/]+\/fetch\/details/;
+			fetchMock.post(details, (_url: string, options: Request | RequestInit) => {
+				const request = JSON.parse(String(options.body));
+				return {
+					meta: { access: 'granted', auth: [] },
+					data: {
+						schema: {
+							properties: request.parameters.parentFieldKey
+								? [child]
+								: [{ ...reference, nestedPropertiesAvailable: true }, serial],
+							defaultProperties: [serial.key],
+						},
+					},
+				};
+			});
+			const onChange = jest.fn();
+			renderTable({
+				datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+				visibleColumnKeys: fields,
+				parameters: {
+					aql: 'objectType = Laptop',
+					schemaId: '41',
+					workspaceId: String(parentSelected),
+					version: '2',
+				},
+				onVisibleColumnKeysChange: onChange,
+			});
+			await screen.findByText('14.2');
+			expect(fetchMock.called(details)).toBe(false);
+			fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+			const group = await screen.findByRole('option', { name: 'Operating system' });
+			expect(group).toHaveAttribute('aria-selected', String(parentSelected));
+			expect(
+				screen
+					.getAllByTestId('column-picker-drag-handle')
+					.some((handle) => handle.parentElement?.contains(group)),
+			).toBe(true);
+			fireEvent.click(await screen.findByTestId('reference-expander-' + reference.key));
+			expect(await screen.findByRole('option', { name: 'Version' })).toHaveAttribute(
+				'aria-selected',
+				'true',
+			);
+			expect(screen.getAllByRole('option', { name: 'Operating system' })).toHaveLength(1);
+			expect(onChange).not.toHaveBeenCalled();
+		},
+	);
+
 	const ari = 'ari:cloud:platform::site/123';
 	const alternateAri = 'ari:cloud:platform::site/456';
 
 	beforeEach(() => {
 		actionsStore.storeState.resetState();
 		fetchMock.reset();
+	});
+
+	it('requests restored Assets columns and their schema together when attribute tooltips are off', async () => {
+		const parentGate = jest
+			.spyOn(referenceGate, 'isAssetsReferenceAttributeFeatureEnabled')
+			.mockReturnValue(false);
+		const attributeTooltip = jest
+			.spyOn(tooltipGate, 'isAssetsAttributeTooltipEnabled')
+			.mockReturnValue(false);
+		const endpoint = `/gateway/api/object-resolver/datasource/${ASSETS_LIST_OF_LINKS_DATASOURCE_ID}/fetch/data`;
+		const requests: { fields: string[]; includeSchema: boolean }[] = [];
+		fetchMock.post(endpoint, (_url: string, { body }: RequestInit) => {
+			const request = JSON.parse(String(body));
+			requests.push(request);
+			const fields: string[] = request.fields;
+			const item: DatasourceDataResponseItem = {};
+			for (const key of fields) {
+				item[key] = { data: `value ${key}` };
+			}
+			return {
+				meta: { access: 'granted', visibility: 'restricted' },
+				data: {
+					totalCount: 1,
+					items: [item],
+					schema: request.includeSchema
+						? { properties: fields.map((key) => ({ key, title: key, type: 'string' })) }
+						: undefined,
+				},
+			};
+		});
+		const props = {
+			datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+			parameters: { aql: 'objectType = Laptop' },
+			visibleColumnKeys: ['Label', 'OS::Version'],
+		};
+		const { rerender } = renderTable(props);
+		await screen.findByRole('cell', { name: 'value Label' });
+		expect(requests).toHaveLength(1);
+		parentGate.mockReturnValue(true);
+		rerender(<DatasourceTableView {...props} />);
+		await screen.findByRole('cell', { name: 'value OS::Version' });
+		expect(requests.slice(1)).toEqual([
+			expect.objectContaining({ fields: props.visibleColumnKeys, includeSchema: true }),
+		]);
+		parentGate.mockReturnValue(false);
+		rerender(<DatasourceTableView {...props} />);
+		await screen.findByRole('cell', { name: 'value Label' });
+		expect(screen.queryByRole('cell', { name: 'value OS::Version' })).not.toBeInTheDocument();
+		expect(requests.slice(2)).toEqual([
+			expect.objectContaining({ fields: ['Label'], includeSchema: true }),
+		]);
+		parentGate.mockRestore();
+		attributeTooltip.mockRestore();
 	});
 
 	it('replaces a successful response with no columns with recovery instructions and no refresh action', async () => {

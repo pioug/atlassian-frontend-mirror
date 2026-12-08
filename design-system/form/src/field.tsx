@@ -13,10 +13,11 @@ import React, {
 	useState,
 } from 'react';
 
-import { type FieldState } from 'final-form';
+import { type FieldConfig, type FieldState } from 'final-form';
 
 import { css, jsx } from '@atlaskit/css';
 import { useId } from '@atlaskit/ds-lib/use-id';
+import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
@@ -28,6 +29,7 @@ import { IsDisabledContext } from './is-disabled-context';
 import { Label } from './label';
 import { MessageWrapper } from './message-wrapper';
 import { RequiredAsterisk } from './required-asterisk';
+import type { RegisterField } from './types';
 import { ValidMessage } from './valid-message';
 
 const fieldWrapperStyles = css({
@@ -176,14 +178,181 @@ interface State<FieldValue, Element extends SupportedElements> {
 
 function usePreviousRef<T>(current: T): MutableRefObject<T> {
 	const ref = useRef(current);
+	const isLayoutRegistration = fg('platform_dst_form_field_layout_registration');
+
+	useLayoutEffect(() => {
+		if (isLayoutRegistration) {
+			ref.current = current;
+		}
+	});
 
 	// will be updated on the next render
 	useEffect(() => {
+		if (isLayoutRegistration) {
+			return;
+		}
 		ref.current = current;
 	});
 
 	// return the existing current (pre render)
 	return ref;
+}
+
+function fieldStateToMeta<FieldValue>(value: Partial<FieldState<FieldValue>> = {}): Meta {
+	return {
+		dirty: value.dirty || false,
+		dirtySinceLastSubmit: value.dirtySinceLastSubmit || false,
+		touched: value.touched || false,
+		valid: value.valid || false,
+		submitting: value.submitting || false,
+		submitFailed: value.submitFailed || false,
+		error: value.error,
+		submitError: value.submitError,
+		validating: !!value.validating,
+	};
+}
+
+function createGetValidator<FieldValue, Element extends SupportedElements>(
+	latestPropsRef: MutableRefObject<FieldComponentProps<FieldValue, Element>>,
+) {
+	return () =>
+		function validate(value: FieldValue, formState: object, fieldState?: FieldState<FieldValue>) {
+			const supplied = latestPropsRef.current.validate;
+			if (supplied && fieldState) {
+				return supplied(value, formState, fieldStateToMeta(fieldState));
+			}
+		};
+}
+
+/**
+ * Registers a field with the form: its subscriber, which copies final-form's field state into
+ * `setState`, and its subscription. Shared by the passive and layout registration effects
+ * while `platform_dst_form_field_layout_registration` rolls out.
+ */
+function registerFieldWithForm<FieldValue, Element extends SupportedElements>(
+	registerField: RegisterField,
+	latestPropsRef: MutableRefObject<FieldComponentProps<FieldValue, Element>>,
+	latestStateRef: MutableRefObject<State<FieldValue, Element>>,
+	setState: (state: State<FieldValue, Element>) => void,
+	isDefaultValueChanged: boolean,
+	config: FieldConfig<FieldValue>,
+): () => void {
+	return registerField<FieldValue>(
+		latestPropsRef.current.name,
+		/**
+		 * Similar as for setting initial state value.
+		 * Additionally we are checking if the default value is a function,
+		 * it is used in checkbox fields, where fields with same name and
+		 * defaultIsChecked should create array of values. In this situation we can't
+		 * override the default value on re-registering, but also we don't need to change
+		 * the key prop to re-run validation.
+		 */
+		// @ts-expect-error -- An optional defaultValue can be undefined, but registerField requires a value or initializer.
+		isDefaultValueChanged || isFunction<FieldValue | undefined>(latestPropsRef.current.defaultValue)
+			? latestPropsRef.current.defaultValue
+			: latestStateRef.current.fieldProps.value,
+		(fieldState) => {
+			/**
+			 * Do not update dirtySinceLastSubmit until submission has finished.
+			 */
+			const modifiedDirtySinceLastSubmit = fieldState.submitting
+				? latestStateRef.current.meta.dirtySinceLastSubmit
+				: fieldState.dirtySinceLastSubmit;
+
+			/**
+			 * Do not update submitFailed until submission has finished.
+			 */
+			const modifiedSubmitFailed = fieldState.submitting
+				? latestStateRef.current.meta.submitFailed
+				: fieldState.submitFailed;
+
+			/**
+			 * Do not use submitError if the value has changed.
+			 */
+			const modifiedSubmitError =
+				modifiedDirtySinceLastSubmit && latestPropsRef.current.validate
+					? undefined
+					: fieldState.submitError;
+			const modifiedError =
+				modifiedSubmitError || ((fieldState.touched || fieldState.dirty) && fieldState.error);
+
+			/**
+			 * If there has been a submit error, then use logic in modifiedError to determine validity,
+			 * so we can determine when there is a submit error which we do not want to display
+			 * because the value has been changed.
+			 */
+			const modifiedValid = modifiedSubmitFailed ? modifiedError === undefined : fieldState.valid;
+
+			function getTransform(
+				eventOrValue: FormEvent<Element> | FieldValue,
+				currentValue: FieldValue,
+			): FieldValue | boolean | string | undefined {
+				if (latestPropsRef.current.transform) {
+					return latestPropsRef.current.transform(eventOrValue, currentValue);
+				}
+
+				if (isEvent(eventOrValue)) {
+					const { currentTarget } = eventOrValue;
+
+					if (currentTarget.type === 'checkbox') {
+						if ((currentTarget as HTMLInputElement).checked) {
+							return currentTarget.value || true;
+						}
+
+						return currentTarget.value ? undefined : false;
+					} else if (currentTarget) {
+						return currentTarget.value;
+					}
+
+					return;
+				} else {
+					return eventOrValue;
+				}
+			}
+
+			setState({
+				fieldProps: {
+					onChange: (e) => {
+						fieldState.change(
+							getTransform(e as FormEvent<Element>, fieldState.value! as FieldValue) as FieldValue,
+						);
+					},
+					onBlur: fieldState.blur,
+					onFocus: fieldState.focus,
+					value: fieldState.value!,
+				},
+				error: modifiedError || undefined,
+				/**
+				 * The following parameters are optionally typed in final-form to indicate that not all parameters need
+				 * to be subscribed to. We cast them as booleans (using || false), since this is what they are semantically.
+				 */
+				valid: modifiedValid || false,
+				meta: fieldStateToMeta(fieldState),
+			});
+		},
+		{
+			dirty: true,
+			dirtySinceLastSubmit: true,
+			touched: true,
+			valid: true,
+			submitting: true,
+			submitFailed: true,
+			value: true,
+			error: true,
+			submitError: true,
+			validating: true,
+		},
+		config,
+	);
+}
+
+/**
+ * What a field registers with: the registration effects' dependencies, less the stable refs.
+ */
+type Registration = readonly [RegisterField, string, boolean | undefined, boolean];
+
+function isSameRegistration(previous: Registration | undefined, current: Registration): boolean {
+	return !!previous && previous.every((value, index) => Object.is(value, current[index]));
 }
 
 function isShallowEqual<FieldValue>(previousValue: FieldValue, currentValue: FieldValue) {
@@ -212,12 +381,13 @@ export default function Field<
 	Element extends SupportedElements = HTMLInputElement,
 >(props: FieldComponentProps<FieldValue, Element>): JSX.Element {
 	const { children = () => null, component } = props;
-	const { registerField, getCurrentValue } = useContext(FormContext);
+	const { registerField, registerFieldValidator, getCurrentValue } = useContext(FormContext);
 	const isDisabled = useContext(IsDisabledContext) || props.isDisabled || false;
 	const defaultValue = isFunction<FieldValue | undefined>(props.defaultValue)
 		? props.defaultValue()
 		: props.defaultValue;
 
+	const isLayoutRegistration = fg('platform_dst_form_field_layout_registration');
 	const latestPropsRef = usePreviousRef(props);
 
 	/**
@@ -266,142 +436,16 @@ export default function Field<
 	const latestStateRef = usePreviousRef(state);
 
 	useEffect(() => {
-		function fieldStateToMeta(value: Partial<FieldState<FieldValue>> = {}): Meta {
-			return {
-				dirty: value.dirty || false,
-				dirtySinceLastSubmit: value.dirtySinceLastSubmit || false,
-				touched: value.touched || false,
-				valid: value.valid || false,
-				submitting: value.submitting || false,
-				submitFailed: value.submitFailed || false,
-				error: value.error,
-				submitError: value.submitError,
-				validating: !!value.validating,
-			};
+		if (isLayoutRegistration) {
+			return undefined;
 		}
-
-		const unregister = registerField<FieldValue>(
-			latestPropsRef.current.name,
-			/**
-			 * Similar as for setting initial state value.
-			 * Additionally we are checking if the default value is a function,
-			 * it is used in checkbox fields, where fields with same name and
-			 * defaultIsChecked should create array of values. In this situation we can't
-			 * override the default value on re-registering, but also we don't need to change
-			 * the key prop to re-run validation.
-			 */
-			// @ts-expect-error -- An optional defaultValue can be undefined, but registerField requires a value or initializer.
-			isDefaultValueChanged ||
-				isFunction<FieldValue | undefined>(latestPropsRef.current.defaultValue)
-				? latestPropsRef.current.defaultValue
-				: latestStateRef.current.fieldProps.value,
-			(fieldState) => {
-				/**
-				 * Do not update dirtySinceLastSubmit until submission has finished.
-				 */
-				const modifiedDirtySinceLastSubmit = fieldState.submitting
-					? latestStateRef.current.meta.dirtySinceLastSubmit
-					: fieldState.dirtySinceLastSubmit;
-
-				/**
-				 * Do not update submitFailed until submission has finished.
-				 */
-				const modifiedSubmitFailed = fieldState.submitting
-					? latestStateRef.current.meta.submitFailed
-					: fieldState.submitFailed;
-
-				/**
-				 * Do not use submitError if the value has changed.
-				 */
-				const modifiedSubmitError =
-					modifiedDirtySinceLastSubmit && latestPropsRef.current.validate
-						? undefined
-						: fieldState.submitError;
-				const modifiedError =
-					modifiedSubmitError || ((fieldState.touched || fieldState.dirty) && fieldState.error);
-
-				/**
-				 * If there has been a submit error, then use logic in modifiedError to determine validity,
-				 * so we can determine when there is a submit error which we do not want to display
-				 * because the value has been changed.
-				 */
-				const modifiedValid = modifiedSubmitFailed ? modifiedError === undefined : fieldState.valid;
-
-				function getTransform(
-					eventOrValue: FormEvent<Element> | FieldValue,
-					currentValue: FieldValue,
-				): FieldValue | boolean | string | undefined {
-					if (latestPropsRef.current.transform) {
-						return latestPropsRef.current.transform(eventOrValue, currentValue);
-					}
-
-					if (isEvent(eventOrValue)) {
-						const { currentTarget } = eventOrValue;
-
-						if (currentTarget.type === 'checkbox') {
-							if ((currentTarget as HTMLInputElement).checked) {
-								return currentTarget.value || true;
-							}
-
-							return currentTarget.value ? undefined : false;
-						} else if (currentTarget) {
-							return currentTarget.value;
-						}
-
-						return;
-					} else {
-						return eventOrValue;
-					}
-				}
-
-				setState({
-					fieldProps: {
-						onChange: (e) => {
-							fieldState.change(
-								getTransform(
-									e as FormEvent<Element>,
-									fieldState.value! as FieldValue,
-								) as FieldValue,
-							);
-						},
-						onBlur: fieldState.blur,
-						onFocus: fieldState.focus,
-						value: fieldState.value!,
-					},
-					error: modifiedError || undefined,
-					/**
-					 * The following parameters are optionally typed in final-form to indicate that not all parameters need
-					 * to be subscribed to. We cast them as booleans (using || false), since this is what they are semantically.
-					 */
-					valid: modifiedValid || false,
-					meta: fieldStateToMeta(fieldState),
-				});
-			},
-			{
-				dirty: true,
-				dirtySinceLastSubmit: true,
-				touched: true,
-				valid: true,
-				submitting: true,
-				submitFailed: true,
-				value: true,
-				error: true,
-				submitError: true,
-				validating: true,
-			},
-			{
-				getValidator: () =>
-					function validate(
-						value: FieldValue,
-						formState: object,
-						fieldState?: FieldState<FieldValue>,
-					) {
-						const supplied = latestPropsRef.current.validate;
-						if (supplied && fieldState) {
-							return supplied(value, formState, fieldStateToMeta(fieldState));
-						}
-					},
-			},
+		const unregister = registerFieldWithForm(
+			registerField,
+			latestPropsRef,
+			latestStateRef,
+			setState,
+			isDefaultValueChanged,
+			{ getValidator: createGetValidator(latestPropsRef) },
 		);
 		return unregister;
 	}, [
@@ -411,6 +455,80 @@ export default function Field<
 		props.name,
 		props.isRequired,
 		isDefaultValueChanged,
+		isLayoutRegistration,
+	]);
+
+	const passiveRegistrationRef = useRef<Registration | undefined>(undefined);
+	const needsValidatorRef = useRef(false);
+	const unregisterValidatorRef = useRef<(() => void) | undefined>(undefined);
+	useLayoutEffect(() => {
+		if (!isLayoutRegistration) {
+			return undefined;
+		}
+		/**
+		 * Validators may read state that children set in their passive effects, so on every
+		 * (re-)registration the validator is added by the passive effect below, after them.
+		 * The one exception is a layout re-run for a registration the passive effect has already
+		 * seen (a Suspense boundary revealing the field again): the passive effect won't re-run,
+		 * so the validator is added here.
+		 */
+		const withValidator = isSameRegistration(passiveRegistrationRef.current, [
+			registerField,
+			props.name,
+			props.isRequired,
+			isDefaultValueChanged,
+		]);
+		needsValidatorRef.current = !withValidator;
+		const unregister = registerFieldWithForm(
+			registerField,
+			latestPropsRef,
+			latestStateRef,
+			setState,
+			isDefaultValueChanged,
+			withValidator ? { getValidator: createGetValidator(latestPropsRef) } : {},
+		);
+		return () => {
+			needsValidatorRef.current = false;
+			unregisterValidatorRef.current?.();
+			unregisterValidatorRef.current = undefined;
+			unregister();
+		};
+	}, [
+		latestPropsRef,
+		latestStateRef,
+		registerField,
+		props.name,
+		props.isRequired,
+		isDefaultValueChanged,
+		isLayoutRegistration,
+	]);
+
+	useEffect(() => {
+		if (!isLayoutRegistration) {
+			return;
+		}
+		passiveRegistrationRef.current = [
+			registerField,
+			props.name,
+			props.isRequired,
+			isDefaultValueChanged,
+		];
+		if (needsValidatorRef.current) {
+			needsValidatorRef.current = false;
+			unregisterValidatorRef.current = registerFieldValidator(
+				props.name,
+				createGetValidator(latestPropsRef),
+			);
+		}
+	}, [
+		latestPropsRef,
+		latestStateRef,
+		registerField,
+		registerFieldValidator,
+		props.name,
+		props.isRequired,
+		isDefaultValueChanged,
+		isLayoutRegistration,
 	]);
 
 	const uid = useId();

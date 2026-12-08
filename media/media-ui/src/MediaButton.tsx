@@ -1,7 +1,7 @@
 /* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 // Keep Media buttons to use static colors from the new color palette to support the hybrid
 // theming in media viewer https://product-fabric.atlassian.net/browse/DSP-6067
-import React, { type RefObject } from 'react';
+import React, { type Ref, type RefObject } from 'react';
 
 import type { ButtonProps } from '@atlaskit/button/button';
 import type {
@@ -10,6 +10,7 @@ import type {
 } from '@atlaskit/button/custom-theme-button-types';
 import Button from '@atlaskit/button/custom-theme-button/custom-theme-button';
 import type { Appearance } from '@atlaskit/button/old-button/types';
+import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 
 import { useIsInsetFullscreen } from './customMediaPlayer/insetViewerContext/useIsInsetFullscreen';
@@ -92,12 +93,16 @@ export interface MediaButtonProps extends ButtonProps {
 }
 
 type Props = WithMediaButtonAppearance<CustomThemeButtonProps> & {
-	buttonRef?: RefObject<HTMLButtonElement>;
+	buttonRef?: Ref<HTMLButtonElement>;
+	// Text-only buttons in the inset footer are styled differently from icon buttons.
+	isInsetTextButton?: boolean;
 };
 
 export default function MediaButton({
 	appearance = 'default',
 	buttonRef,
+	isInsetTextButton = false,
+	children,
 	...rest
 }: Props): React.JSX.Element {
 	const isInsetViewer = useIsInsetViewer();
@@ -118,10 +123,13 @@ export default function MediaButton({
 						// giving our extract function the real appearance value
 						...extract(buttonTheme, { ...themeProps, appearance }),
 						...(followsTheme ? { color: token('color.text') } : {}),
+						...(isInsetTextButton ? { padding: `0 ${token('space.075')}` } : {}),
 					},
 					...rest,
 				};
 			}}
-		/>
+		>
+			{isInsetTextButton ? <Text color="inherit">{children}</Text> : children}
+		</Button>
 	);
 }

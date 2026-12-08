@@ -1,5 +1,32 @@
 # @atlaskit/media-card
 
+## 82.5.0
+
+### Minor Changes
+
+- [`3fa53ca09171a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3fa53ca09171a) -
+  Tell copies of the same media apart by their document position. `@atlaskit/media-viewer` adds the
+  `GetMediaViewerItemPosition` type, and `getMediaViewerSelectedItem` and `onSelectedItemChange`
+  receive an optional function returning the item's node position. `@atlaskit/media-card` adds the
+  `getMediaViewerPosition` prop, passes it to those extensions, and includes it in
+  `MediaViewerOpener` as `getPosition`. In `@atlaskit/renderer`, media cards pass their position and
+  `RendererActions.getMediaNodeContext` accepts `position` to pick one copy; a given `occurrenceKey`
+  or `position` must now match, so an `occurrenceKey` that no copy has returns `missing` instead of
+  falling back to every copy. In `@atlaskit/editor-plugin-media`, `MediaPluginState` gains
+  `mediaViewerSelectedMediaPos`, the opened media's position mapped through edits, and the editor
+  reports it to `onSelectedItemChange`. Card and editor extension callbacks only receive positions
+  behind the `cc_comments_media_viewer_sidebar` experiment.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 82.4.33
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 82.4.32
 
 ### Patch Changes

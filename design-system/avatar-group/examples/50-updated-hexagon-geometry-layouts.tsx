@@ -73,9 +73,8 @@ const AgentAvatarV2GroupSizes = (): React.JSX.Element => (
 			<Text as="p" color="color.text.subtle">
 				AvatarGroup supports this POC at 24px, 32px, 40px, 96px, and 128px. It does not support 16px
 				or 20px avatars. Each avatar is interactive; enable platform-dst-motion-uplift in the
-				example toolbar to inspect its hover motion. Enable
-				platform_editor_agent_mentions_drop_one_fixes to inspect the existing corrected border and
-				focus-ring widths; this POC only changes layout geometry.
+				example toolbar to inspect its hover motion. Border and focus-ring widths are corrected by
+				default; this POC only changes layout geometry.
 			</Text>
 		</Stack>
 		{sizes.map(({ label: sizeLabel, legacySize, size, v2Size }) => (

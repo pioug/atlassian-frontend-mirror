@@ -168,6 +168,8 @@ interface DatasourceObjectType {
 }
 
 export interface DatasourceResponseSchemaProperty {
+	/** Assets `/fetch/details` configured attribute type, e.g. `boolean` for a field rendered as `string`. */
+	assetsAttributeType?: string;
 	childTitle?: string;
 	displayTitle?: string;
 	isList?: boolean;
@@ -175,6 +177,8 @@ export interface DatasourceResponseSchemaProperty {
 	nestedPropertiesAvailable?: boolean;
 	parentKey?: string;
 	referencedObjectTypes?: DatasourceObjectType[];
+	/** Visible queried object types that expose this attribute in Assets `/fetch/details`. */
+	sourceObjectTypes?: DatasourceObjectType[];
 	referencePaths?: Array<{
 		objectType: DatasourceObjectType;
 		linkedObjectType: DatasourceObjectType;

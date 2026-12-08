@@ -1,7 +1,6 @@
 import React, { useRef, useLayoutEffect, useEffect, Suspense } from 'react';
 import type { PropsWithChildren } from 'react';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Popper as ReactPopper } from '@atlaskit/popper/main';
 import type { PopperChildrenProps, Placement } from '@atlaskit/popper/main';
 import Portal from '@atlaskit/portal/portal';
@@ -74,12 +73,9 @@ function useResizeAwarePopper({
 	}, [forceUpdate]);
 
 	useEffect(() => {
-		// No-op when forceUpdate is not provided (e.g. when the gate is off).
+		// No-op when forceUpdate is not provided.
 		// This ensures the ResizeObserver is not created unnecessarily.
-		if (
-			typeof forceUpdateRef.current !== 'function' &&
-			fg('platform_editor_agent_mentions_drop_one_fixes')
-		) {
+		if (typeof forceUpdateRef.current !== 'function') {
 			return;
 		}
 		if (!popupRef || typeof ResizeObserver === 'undefined') {

@@ -16,8 +16,11 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 
-import { useAnalyticsEvents } from '../../../common/analytics/generated/use-analytics-events';
 import { messages } from '../../../messages';
+import {
+	type LaunchConnectAuth,
+	useConnectHandler,
+} from '../../../state/actions/use-connect-handler';
 import { getCachedProviderPctMapAndRefresh } from '../../../state/services/personalization/getCachedProviderPctMapAndRefresh';
 import { HoverCard } from '../../HoverCard';
 import { ActionButton } from '../common/action-button';
@@ -35,7 +38,8 @@ export interface InlineCardUnauthorizedViewProps {
 	id?: string;
 	/** A flag that determines whether the card is selected in edit mode. */
 	isSelected?: boolean;
-	/** What to do when a user hit "Try another account" button */
+	launchConnectAuth?: LaunchConnectAuth;
+	/** Called when the user chooses Connect. */
 	onAuthorise?: () => void;
 	/** The optional click handler */
 	onClick?: React.EventHandler<React.MouseEvent | React.KeyboardEvent>;
@@ -265,6 +269,7 @@ export const InlineCardUnauthorizedView = ({
 	id,
 	icon,
 	onAuthorise,
+	launchConnectAuth,
 	onClick,
 	isSelected,
 	testId = 'inline-card-unauthorized-view',
@@ -274,7 +279,7 @@ export const InlineCardUnauthorizedView = ({
 	extensionKey,
 }: InlineCardUnauthorizedViewProps): JSX.Element => {
 	const frameRef = React.useRef<HTMLSpanElement & null>(null);
-	const { fireEvent } = useAnalyticsEvents();
+	const connect = useConnectHandler(onAuthorise, launchConnectAuth);
 	const isUpdateCtaEnabled =
 		Boolean(onAuthorise) &&
 		fg('platform_sl_3p_preauth_update_cta_fg') &&
@@ -284,12 +289,9 @@ export const InlineCardUnauthorizedView = ({
 		(event: React.MouseEvent<HTMLElement>) => {
 			event.preventDefault();
 			event.stopPropagation();
-			if (onAuthorise) {
-				fireEvent('track.applicationAccount.authStarted', {});
-				onAuthorise();
-			}
+			connect();
 		},
-		[fireEvent, onAuthorise],
+		[connect],
 	);
 
 	const inlineCardUnauthenticatedView = (

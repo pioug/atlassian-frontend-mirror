@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { skipA11yAudit } from '@af/accessibility-testing/skip-a11y-audit';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 
@@ -24,6 +25,16 @@ describe('<RemoveButton />', () => {
 	it('should apply the given aria-label', () => {
 		render(<RemoveButton aria-label="remove tag" />);
 		expect(screen.getByLabelText('remove tag')).toBeInTheDocument();
+	});
+
+	it('should apply the given id', () => {
+		render(<RemoveButton id="remove-tag" testId="remove-button" />);
+		expect(screen.getByTestId('remove-button')).toHaveAttribute('id', 'remove-tag');
+	});
+
+	it('should apply the given tabIndex', () => {
+		render(<RemoveButton tabIndex={-1} testId="remove-button" />);
+		expect(screen.getByTestId('remove-button')).toHaveAttribute('tabindex', '-1');
 	});
 
 	it('should apply the given onClick', () => {
@@ -84,5 +95,33 @@ describe('<RemoveButton />', () => {
 		fireEvent.mouseOut(removeButton);
 
 		expect(onMouseOut).toHaveBeenCalledTimes(1);
+	});
+
+	describe('focus ring of the circular button', () => {
+		const offsetFocusRing = [
+			'outline-offset',
+			'var(--ds-space-025,2px)',
+			{ target: ':focus-visible' },
+		] as const;
+
+		it('should sit against the button when the focus ring gate is on', () => {
+			passGate('platform-tag-a11y-7019-remove-focus-ring');
+			render(<RemoveButton shape="circle" testId="remove-button" />);
+
+			expect(screen.getByTestId('remove-button')).not.toHaveCompiledCss(...offsetFocusRing);
+		});
+
+		it('should be offset from the button when the focus ring gate is off', () => {
+			failGate('platform-tag-a11y-7019-remove-focus-ring');
+			render(<RemoveButton shape="circle" testId="remove-button" />);
+
+			expect(screen.getByTestId('remove-button')).toHaveCompiledCss(...offsetFocusRing);
+		});
+
+		it('should stay offset from the default button', () => {
+			render(<RemoveButton testId="remove-button" />);
+
+			expect(screen.getByTestId('remove-button')).toHaveCompiledCss(...offsetFocusRing);
+		});
 	});
 });

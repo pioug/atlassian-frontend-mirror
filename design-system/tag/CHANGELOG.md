@@ -1,5 +1,25 @@
 # @atlaskit/tag
 
+## 17.2.0
+
+### Minor Changes
+
+- [`92664dbf6ee88`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92664dbf6ee88) -
+  Add the opt-in props `isRemoveButtonTabbable` and `removeButtonId` to Tag and AvatarTag. Set
+  `isRemoveButtonTabbable={false}` to take the remove button out of the tab order when the tag sits
+  inside a composite widget that has its own keyboard support for removing it, such as a
+  multi-select. Use `removeButtonId` to give the button an `id` the widget can reference, for
+  example from `aria-activedescendant`. Without these props the rendered markup is unchanged. First
+  used by `@atlaskit/user-picker` behind `platform-user-picker-a11y-55798-single-tab-stop`.
+
+## 17.1.6
+
+### Patch Changes
+
+- [`f024b01fb4d46`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f024b01fb4d46) -
+  Behind platform-tag-a11y-7019-remove-focus-ring, the focus ring of the circular remove button sits
+  against the button so it stays inside the tag instead of covering the tag's text and border.
+
 ## 17.1.5
 
 ### Patch Changes

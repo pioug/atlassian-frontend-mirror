@@ -84,6 +84,18 @@ interface CommonAvatarTagProps {
 	 */
 	isRemovable?: boolean;
 	/**
+	 * When false, takes the remove button out of the tab order (`tabindex="-1"`). The button stays
+	 * clickable and available to assistive technology. Only use inside a composite widget that
+	 * gives keyboard users another way to remove the tag, such as a multi-select where arrow keys
+	 * move between the selected values and Backspace removes one. Defaults to `true`.
+	 */
+	isRemoveButtonTabbable?: boolean;
+	/**
+	 * `id` for the remove button, so a parent can reference it, for example from
+	 * `aria-activedescendant`.
+	 */
+	removeButtonId?: string;
+	/**
 	 * Text rendered as the aria-label for remove button.
 	 */
 	removeButtonLabel?: string;
@@ -382,6 +394,8 @@ const AvatarTagComponent = forwardRef<HTMLSpanElement, AvatarTagProps>(function 
 		href,
 		linkComponent,
 		isRemovable = true,
+		isRemoveButtonTabbable,
+		removeButtonId,
 		removeButtonLabel,
 		onBeforeRemoveAction,
 		onAfterRemoveAction,
@@ -428,7 +442,9 @@ const AvatarTagComponent = forwardRef<HTMLSpanElement, AvatarTagProps>(function 
 
 	const removeButton = useRemoveButton({
 		isRemovable,
+		isRemoveButtonTabbable,
 		tagText: text,
+		removeButtonId,
 		removeButtonLabel,
 		testId,
 		handleRemoveRequest,

@@ -1,6 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { getAgentCreator } from '@atlaskit/rovo-agent-components/ui/AgentProfileInfo';
 import { navigateToTeamsApp } from '@atlaskit/teams-app-config/utils/teams-app-navigation/navigate-to-teams-app';
 import { useAnalyticsEvents as useAnalyticsEventsNext } from '@atlaskit/teams-app-internal-analytics/use-analytics-events';
@@ -173,22 +172,20 @@ export const AgentProfileCardResourced = (
 
 	const forbiddenAgent = useMemo(
 		() =>
-			fg('platform_editor_agent_mentions_drop_one_fixes')
-				? ({
-						id: '',
-						named_id: '',
-						name: props.agentName ?? '',
-						description: '\u00A0',
-						creator_type: 'CUSTOMER',
-						is_default: false,
-						actor_type: 'AGENT',
-						user_defined_conversation_starters: null,
-						favourite: false,
-						favourite_count: 0,
-						identity_account_id: props.accountId,
-						creatorInfo: undefined,
-					} satisfies RovoAgentProfileCardInfo)
-				: undefined,
+			({
+				id: '',
+				named_id: '',
+				name: props.agentName ?? '',
+				description: '\u00A0',
+				creator_type: 'CUSTOMER',
+				is_default: false,
+				actor_type: 'AGENT',
+				user_defined_conversation_starters: null,
+				favourite: false,
+				favourite_count: 0,
+				identity_account_id: props.accountId,
+				creatorInfo: undefined,
+			}) satisfies RovoAgentProfileCardInfo,
 		[props.agentName, props.accountId],
 	);
 
@@ -197,24 +194,7 @@ export const AgentProfileCardResourced = (
 			<AgentProfileCardWrapper>
 				<Suspense fallback={null}>
 					<AgentProfileCardLazy
-						agent={
-							fg('platform_editor_agent_mentions_drop_one_fixes')
-								? forbiddenAgent
-								: {
-										id: '',
-										named_id: '',
-										name: props.agentName ?? '',
-										description: '\u00A0',
-										creator_type: 'CUSTOMER',
-										is_default: false,
-										actor_type: 'AGENT',
-										user_defined_conversation_starters: null,
-										favourite: false,
-										favourite_count: 0,
-										identity_account_id: props.accountId,
-										creatorInfo: undefined,
-									}
-						}
+						agent={forbiddenAgent}
 						isLoading={false}
 						resourceClient={props.resourceClient}
 						cloudId={props.cloudId}

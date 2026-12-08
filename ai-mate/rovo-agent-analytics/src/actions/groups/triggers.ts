@@ -8,11 +8,13 @@
  * 2. If this action doesn't fit this group, consider creating a new group file instead
  *    (see other files in this directory for the template)
  */
-import type { BaseAgentAnalyticsAttributes } from '../../common/types';
+import type { BaseAgentAnalyticsAttributes, MutationTraceAttributes } from '../../common/types';
 
 type ExistingTriggerAttributes = {
 	automationRuleId: string;
 };
+
+type TriggerMutationAttributes = ExistingTriggerAttributes & MutationTraceAttributes;
 
 type TriggerFormViewAttributes =
 	| { flow: 'create' }
@@ -39,7 +41,7 @@ export type TriggerEventPayload = {
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/113351
 			action: 'triggerCreated';
-			attributes: ExistingTriggerAttributes & {
+			attributes: TriggerMutationAttributes & {
 				triggerType: string | null;
 				enabled: boolean | null;
 			};
@@ -47,16 +49,16 @@ export type TriggerEventPayload = {
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/113352
 			action: 'triggerUpdated';
-			attributes: ExistingTriggerAttributes;
+			attributes: TriggerMutationAttributes;
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/113353
 			action: 'triggerEnabledChange';
-			attributes: ExistingTriggerAttributes & { enabled: boolean };
+			attributes: TriggerMutationAttributes & { enabled: boolean };
 	  }
 	| {
 			// https://data-portal.internal.atlassian.com/analytics/registry/113354
 			action: 'triggerDeleted';
-			attributes: ExistingTriggerAttributes;
+			attributes: TriggerMutationAttributes;
 	  }
 );

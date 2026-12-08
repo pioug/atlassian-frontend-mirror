@@ -8,6 +8,8 @@ import type {
 
 import { useDeepEffect } from '../../hooks/useDeepEffect';
 import useErrorLogger from '../../hooks/useErrorLogger';
+import { isAssetsAttributeTooltipEnabled } from './is-assets-attribute-tooltip-enabled';
+import { mergeAssetsPickerDetails } from './merge-assets-picker-details';
 
 export type UseAssetsNestedDatasourceDetailsProps = {
 	columns: DatasourceResponseSchemaProperty[];
@@ -87,14 +89,19 @@ export const useAssetsNestedDatasourceDetails = ({
 		[captureError, datasourceId, enabled, getDatasourceDetails, parameters],
 	);
 
+	const showPickerDetails = enabled && isAssetsAttributeTooltipEnabled();
 	const columnsWithNestedDetails = useMemo(() => {
 		if (!enabled) {
 			return columns;
 		}
 
+		if (showPickerDetails) {
+			return mergeAssetsPickerDetails(columns, nestedColumns);
+		}
+
 		const columnKeys = new Set(columns.map(({ key }) => key));
 		return [...columns, ...nestedColumns.filter(({ key }) => !columnKeys.has(key))];
-	}, [columns, enabled, nestedColumns]);
+	}, [columns, enabled, nestedColumns, showPickerDetails]);
 
 	return {
 		columns: columnsWithNestedDetails,

@@ -20,7 +20,6 @@ import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import { DOMSerializer } from '@atlaskit/editor-prosemirror/model';
 import { NodeSelection, Selection } from '@atlaskit/editor-prosemirror/state';
 import type { Decoration, EditorView, NodeView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { redo } from '@atlaskit/prosemirror-history/redo';
 import { undo } from '@atlaskit/prosemirror-history/undo';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
@@ -272,37 +271,15 @@ export class ExpandNodeView implements NodeView {
 					this.view.focus();
 					this.api?.core.actions.execute(({ tr }) => {
 						tr.setSelection(NodeSelection.create(state.doc, pos));
-						if (isExperimentEnabled('platform_editor_block_control_migration')) {
-							const command = this.api?.blockControls?.commands.showControlAtPosition(
-								pos,
-								BLOCK_CONTROLS_DRAG_HANDLE,
-								{
-									isFocused: true,
-								},
-							);
-							if (command) {
-								return command({ tr });
-							}
-							return null;
-						}
-
-						const node = state.doc.nodeAt(pos);
-						if (node) {
-							const dom = this.view.nodeDOM(pos);
-							if (dom instanceof HTMLElement) {
-								const anchorName = dom.getAttribute('data-drag-handler-anchor-name');
-								if (anchorName) {
-									const command = this.api?.blockControls?.commands.showDragHandleAt(
-										pos,
-										anchorName,
-										node.type.name,
-										{ isFocused: true },
-									);
-									if (command) {
-										return command({ tr });
-									}
-								}
-							}
+						const command = this.api?.blockControls?.commands.showControlAtPosition(
+							pos,
+							BLOCK_CONTROLS_DRAG_HANDLE,
+							{
+								isFocused: true,
+							},
+						);
+						if (command) {
+							return command({ tr });
 						}
 						return null;
 					});

@@ -8,6 +8,7 @@ import type { AddToolsPromptEventPayload } from '../actions/groups/add-tools-pro
 import type { CreateFlowEventPayload } from '../actions/groups/create-flow';
 import { ANALYTICS_CHANNEL } from '../common/ANALYTICS_CHANNEL';
 import { useRovoAgentCSID } from '../common/csid';
+import type { MutationTraceAttributes } from '../common/types';
 import { getAttributesFromContexts } from '../common/utils/getAttributesFromContexts';
 import { getDefaultTrackEventConfig } from '../common/utils/getDefaultTrackEventConfig';
 
@@ -20,9 +21,16 @@ const DefaultActionSubject = 'rovoAgent';
  */
 type AgentCreateAction = CreateFlowEventPayload['action'] | AddToolsPromptEventPayload['action'];
 
+/** Create flow actions that only fire after a mutation settles. */
+type PostMutationCreateAction = 'createAgentRecord' | 'published';
+
 type CommonAnalyticsAttributes = {
 	touchPoint?: string;
 } & Record<string, unknown>;
+
+type TrackCreateSessionArgs<A extends AgentCreateAction> = A extends PostMutationCreateAction
+	? [attributes?: CommonAnalyticsAttributes & MutationTraceAttributes]
+	: [attributes?: CommonAnalyticsAttributes];
 
 const globalEventConfig = getDefaultTrackEventConfig();
 
@@ -31,9 +39,9 @@ export const useRovoAgentCreateAnalytics = (
 ): readonly [
 	string | null,
 	{
-		readonly trackCreateSession: (
-			action: AgentCreateAction,
-			attributes?: CommonAnalyticsAttributes,
+		readonly trackCreateSession: <A extends AgentCreateAction>(
+			action: A,
+			...args: TrackCreateSessionArgs<A>
 		) => void;
 		readonly trackCreateSessionStart: (attributes?: CommonAnalyticsAttributes) => void;
 		readonly trackCreateSessionError: (
@@ -73,7 +81,7 @@ export const useRovoAgentCreateAnalytics = (
 	 * Uses the CSID from the URL query parameter.
 	 */
 	const trackCreateSession = useCallback(
-		(action: AgentCreateAction, attributes?: CommonAnalyticsAttributes) => {
+		<A extends AgentCreateAction>(action: A, ...[attributes]: TrackCreateSessionArgs<A>) => {
 			fireAnalyticsEvent({
 				actionSubject: DefaultActionSubject,
 				action,

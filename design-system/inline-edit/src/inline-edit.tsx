@@ -175,13 +175,18 @@ const InnerInlineEdit = <FieldValue extends unknown>(props: InlineEditProps<Fiel
 			const legacyValue = editButtonLabel ?? valueLabel ?? 'Edit';
 			const legacyInput = label ?? inputLabel;
 			const legacyInstruction = editLabel ?? editInstructionLabel ?? 'edit';
+			// An empty `editLabel` opts out of the suffix, so it must not leave a dangling separator.
+			const legacyInstructionSuffix =
+				fg('platform-dst-inline-edit-empty-edit-label') && !legacyInstruction
+					? ''
+					: `, ${legacyInstruction}`;
 
 			if (legacyInput) {
 				const labelText =
 					typeof legacyInput === 'string' ? legacyInput : getTextFromReactNode(legacyInput);
-				return `${legacyValue}, ${labelText}, ${legacyInstruction}`;
+				return `${legacyValue}, ${labelText}${legacyInstructionSuffix}`;
 			}
-			return `${legacyValue}, ${legacyInstruction}`;
+			return `${legacyValue}${legacyInstructionSuffix}`;
 		}
 
 		const value = valueLabel !== undefined ? valueLabel : editButtonLabel;

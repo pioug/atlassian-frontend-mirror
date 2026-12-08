@@ -13,6 +13,14 @@ export interface SmartLinksOptions {
 	 */
 	actionOptions?: CardProps['actionOptions'];
 	/**
+	 * A flag to display a Smart Link with embed appearance as a block (Card) while the renderer is
+	 * 600px wide or narrower.
+	 * Default is false.
+	 *
+	 * Component: embed
+	 */
+	allowEmbedDisplayAsBlock?: boolean;
+	/**
 	 * Competitor Prompt Component for Competitor link
 	 */
 	CompetitorPrompt?: React.ComponentType<{ linkType?: string; sourceUrl: string }>;

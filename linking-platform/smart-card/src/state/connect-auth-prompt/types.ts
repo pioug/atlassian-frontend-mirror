@@ -14,7 +14,7 @@ export type ConnectAuthPromptAttempt = {
 export type ConnectAuthPromptOptions = {
 	getProvider: () => LinkProvider | undefined;
 	onEnrolled?: () => void;
-	retry: (attempt: ConnectAuthPromptAttempt) => void;
+	retry: (attempt: ConnectAuthPromptAttempt, fromStage: string) => void;
 };
 
 export type ConnectAuthPrompt = Readonly<{

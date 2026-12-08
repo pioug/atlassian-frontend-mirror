@@ -111,4 +111,43 @@ describe('Popup', () => {
 		expect(popup?.style.top).toBe('');
 		expect(popup?.style.bottom).toBe('');
 	});
+
+	it('unmounts the popup content and runs its effect cleanup', async () => {
+		const anchor = document.createElement('button');
+		const onUnmount = jest.fn();
+		const Content = () => {
+			React.useEffect(() => onUnmount, []);
+			return <div>Modern popup content</div>;
+		};
+
+		const { unmount } = render(
+			<Popup target={anchor}>
+				<Content />
+			</Popup>,
+		);
+		expect(await screen.findByText('Modern popup content')).toBeInTheDocument();
+
+		unmount();
+
+		expect(screen.queryByText('Modern popup content')).not.toBeInTheDocument();
+		expect(onUnmount).toHaveBeenCalledTimes(1);
+	});
+
+	it('honours explicit above placement for an anchor in the upper half of the viewport', () => {
+		const anchor = document.createElement('button');
+		jest.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(rect(100, 40, 60, 20));
+
+		render(
+			<Popup target={anchor} relativePosition="above" offsetX={4} offsetY={6}>
+				<div>Popup content</div>
+			</Popup>,
+		);
+
+		const popup = screen.getByText('Popup content').parentElement;
+		expect(popup).toHaveStyle({
+			bottom: `${window.innerHeight - 40 + 6}px`,
+			left: '104px',
+		});
+		expect(popup?.style.top).toBe('');
+	});
 });

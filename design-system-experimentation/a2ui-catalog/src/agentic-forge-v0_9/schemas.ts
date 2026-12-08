@@ -4,25 +4,33 @@
  * Zod schemas for the Agentic Forge v0.9 catalog
  * (`com.atlassian.agentic-forge/v0_9/v1`).
  *
- * `ResultPanel` is a completed result: a heading and a summary. Both values
- * are literals. There is no action prop. The host's tool-result envelope
- * (`text`, `ui`, `completed`) stays outside this schema.
+ * `OutcomeCard` is a completed outcome: a heading, an optional subtitle,
+ * status, and description. Every value is a literal. There is no action prop.
+ * The host's tool-result envelope (`text`, `ui`, `completed`) stays outside
+ * this schema.
  *
- * `MultipleChoice` is a copy of the ADS v0.9 `MultipleChoice` contract so a
- * Forge surface can ask for a selection without loading the ADS catalog. Unlike
- * the ADS copy, its presentation (`label`, `placeholder`, `invalid`, option
- * labels) and `accessibility` are literal JSON: only `value` (writable) and
- * `disabled` accept a `{ path }` binding.
+ * `ChoiceList` asks for one choice. `title` and `subtitle` are the card
+ * heading. Each option is a numbered button. `value` (the picked option) and
+ * `disabled` accept a `{ path }` binding. `onSelect` fires after the pick is
+ * written. Labels and descriptions are literal.
  *
- * `BarChart`, `LineChart`, and `PieChart` match the Forge UI Kit chart props.
+ * `ConfirmationPanel` asks for confirmation in the same card. `heading` is the
+ * bold line under the header and `description` is the paragraph under that.
+ * Each action is a button. Button text is literal. `disabled` is a boolean or
+ * a `{ path }` binding.
+ *
+ * `BarChart`, `LineChart`, `StackBarChart`, and `DonutChart` match the Forge UI Kit
+ * chart props.
  * `data` is an array of arrays or an array of objects, and accessors are a
- * column index or a property name. Titles, captions, colors, borders, menus,
- * and plot margins are literals. The title and subtitle are the card heading,
- * not the plot's own title.
+ * column index or a property name. Titles, captions, colors, borders, and menus
+ * are literals. The title and subtitle are the card heading,
+ * not the plot's own title. There are no actions, `{ path }` bindings, or
+ * accessibility props.
  *
- * `ResultPanel` and `MultipleChoice` redeclare `accessibility` as literal-only.
- * The shared `ComponentCommon` envelope and `DynamicString` are unchanged; the
- * component's own `accessibility` property narrows them for this catalog only.
+ * `OutcomeCard`, `ChoiceList`, `ConfirmationPanel`, and the charts do not take
+ * `accessibility`.
+ * The shared `ComponentCommon` envelope still carries a dynamic accessibility
+ * field; catalog JSON generation drops it for these components.
  */
 
 import { z } from 'zod';
@@ -49,124 +57,202 @@ const ActionSchema: z.ZodType = z
 	])
 	.describe('Action payload dispatched when the component is interacted with.');
 
-/** Forge-only: accessibility text is literal. Narrows the shared dynamic envelope. */
-const LiteralAccessibilitySchema: z.ZodObject<
-	{
-		description: z.ZodOptional<z.ZodString>;
-		label: z.ZodOptional<z.ZodString>;
-	},
-	'strict'
-> = z
-	.object({
-		label: z
-			.string()
-			.optional()
-			.describe(
-				'A short string used by assistive technologies to convey the purpose of an element.',
-			),
-		description: z
-			.string()
-			.optional()
-			.describe('Additional information provided by assistive technologies about an element.'),
-	})
-	.strict()
-	.describe('Literal attributes to enhance accessibility.');
-
-const BooleanDynamicValueSchema: z.ZodType = z
+const BooleanDynamicValueSchema: z.ZodUnion<[z.ZodBoolean, z.ZodObject<{ path: z.ZodString }>]> = z
 	.union([z.boolean(), z.object({ path: z.string() })])
 	.describe('A literal boolean OR a `{ path }` JSON-pointer binding into the surface data model.');
 
-/**
- * Wire-level shape for a value that resolves to `string[]`.
- * Pass `{ path }` for two-way state.
- */
-const StringListDataBindingSchema: z.ZodType = z
-	.union([z.array(z.string()), z.object({ path: z.string() })])
+/** A selected option id. Pass `{ path }` so the adapter can write the pick back. */
+const StringDataBindingSchema: z.ZodType = z
+	.union([z.string(), z.object({ path: z.string() })])
 	.describe(
-		'JSON-pointer binding to a string array, or a literal `string[]`. Two-way bound for multi-select; the adapter writes the selected values back.',
+		'The selected option value. A literal string, or { "path": "/pointer" } so the pick is written back.',
 	);
 
-/**
- * Agentic Forge v0.9 `ResultPanel` schema.
- *
- * `title` is the heading. `summary` is the body and keeps authored line
- * breaks. Unknown keys, including actions, are rejected.
- */
-export const ResultPanelSchema: z.ZodObject<
+const OutcomeStatusSchema: z.ZodObject<
 	{
-		accessibility: z.ZodOptional<typeof LiteralAccessibilitySchema>;
-		summary: z.ZodString;
-		title: z.ZodString;
+		appearance: z.ZodOptional<
+			z.ZodEnum<['default', 'inprogress', 'moved', 'new', 'removed', 'success']>
+		>;
+		text: z.ZodString;
 	},
 	'strict'
 > = z
 	.object({
-		accessibility: LiteralAccessibilitySchema.optional(),
-		summary: z.string().min(1).describe('Result body. Line breaks are shown as authored.'),
-		title: z.string().min(1).describe('Heading for the completed result.'),
+		text: z
+			.string()
+			.min(1)
+			.describe(
+				'Short status label, for example "Published".',
+			) satisfies z.ZodString as z.ZodString,
+		appearance: z
+			.enum(['default', 'inprogress', 'moved', 'new', 'removed', 'success'])
+			.optional()
+			.describe('Lozenge color. Omit it for the default color. success is the green state.'),
+	})
+	.strict();
+
+type OutcomeCardFields = {
+	description: z.ZodOptional<z.ZodString>;
+	status: z.ZodOptional<typeof OutcomeStatusSchema>;
+	subtitle: z.ZodOptional<z.ZodString>;
+	title: z.ZodString;
+};
+
+/**
+ * Agentic Forge v0.9 `OutcomeCard` schema.
+ *
+ * `title` is the heading. `subtitle` is the line under it. `status` is the
+ * lozenge at the end of the header. `description` is the text under the
+ * header. Unknown keys, including actions, are rejected.
+ */
+export const OutcomeCardSchema: z.ZodObject<OutcomeCardFields, 'strict'> = z
+	.object({
+		title: z.string().min(1).describe('Card heading. A literal string.'),
+		subtitle: z.string().optional().describe('Secondary line under the heading. A literal string.'),
+		status: OutcomeStatusSchema.optional().describe(
+			'Status lozenge at the end of the header. text and appearance are literals.',
+		),
+		description: z.string().min(1).optional().describe('Text under the header. A literal string.'),
+	})
+	.strict();
+
+type ChoiceOptionFields = {
+	description: z.ZodOptional<z.ZodString>;
+	label: z.ZodString;
+	value: z.ZodString;
+};
+
+const ChoiceOptionSchema: z.ZodObject<ChoiceOptionFields, 'strict'> = z
+	.object({
+		label: z.string().min(1).describe('Bold label on the button. A literal string.'),
+		value: z
+			.string()
+			.min(1)
+			.describe('Stable identifier written to the card value when this button is pressed.'),
+		description: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('Secondary line under the label. A literal string.'),
+	})
+	.strict();
+
+type ChoiceListFields = {
+	disabled: z.ZodOptional<typeof BooleanDynamicValueSchema>;
+	onSelect: z.ZodOptional<z.ZodType>;
+	options: z.ZodArray<typeof ChoiceOptionSchema>;
+	subtitle: z.ZodOptional<z.ZodString>;
+	title: z.ZodString;
+	value: z.ZodType;
+};
+
+/**
+ * Agentic Forge v0.9 `ChoiceList` schema.
+ *
+ * A card of numbered option buttons. `title` is the heading. `subtitle` is
+ * the line under it. Pressing a button writes that option's `value` and fires
+ * `onSelect`. The number is the option's position. Unknown keys are rejected.
+ */
+export const ChoiceListSchema: z.ZodObject<ChoiceListFields, 'strict'> = z
+	.object({
+		title: z.string().min(1).describe('Card heading. A literal string.'),
+		subtitle: z.string().optional().describe('Secondary line under the heading. A literal string.'),
+		options: z
+			.array(ChoiceOptionSchema)
+			.min(1)
+			.describe('Buttons under the heading, in order. Each button shows its position as a number.'),
+		value: StringDataBindingSchema,
+		disabled: BooleanDynamicValueSchema.optional().describe(
+			'When true, the buttons do not dispatch. A literal boolean or a { path } binding.',
+		),
+		onSelect: ActionSchema.optional().describe(
+			'Fired after the picked value is written. It has no arguments. Read the value path to see the choice.',
+		),
 	})
 	.strict();
 
 /**
- * Agentic Forge v0.9 `MultipleChoice` schema.
- *
- * Copied from the ADS v0.9 `MultipleChoice` contract (DSP-25085):
- *  - `style` omitted / `'select'`, `multiple: false` → single select
- *  - `style` omitted / `'select'`, `multiple: true`  → multi select
- *  - `style: 'action'`                               → menu of actions
- *
- * `value` is always a string array, either as a literal or a `{ path }`
- * binding. The adapter writes the selection back when `value` is bound.
+ * A button action. A union so the binder turns it into a function. Both
+ * branches are `{ event }` so Forge admission does not see a functionCall.
  */
-export const MultipleChoiceSchema: z.ZodObject<{
-	accessibility: z.ZodOptional<typeof LiteralAccessibilitySchema>;
-	disabled: z.ZodOptional<z.ZodType>;
-	filterable: z.ZodOptional<z.ZodBoolean>;
-	invalid: z.ZodOptional<z.ZodBoolean>;
-	label: z.ZodOptional<z.ZodString>;
-	multiple: z.ZodOptional<z.ZodBoolean>;
-	onChange: z.ZodOptional<z.ZodType>;
-	options: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodString }>>;
-	placeholder: z.ZodOptional<z.ZodString>;
-	style: z.ZodOptional<z.ZodEnum<['select', 'action']>>;
-	value: z.ZodType;
-}> = z.object({
-	options: z
-		.array(
-			z.object({
-				label: z.string().describe('Visible option label. A literal string.'),
-				value: z.string().describe('Stable identifier persisted to the data model.'),
-			}),
-		)
-		.describe('Available options.'),
-	value: StringListDataBindingSchema.describe(
-		'Selected values. A string array, or { "path": "/pointer" } so the selection is written back. Read that path to see what was picked.',
-	),
-	accessibility: LiteralAccessibilitySchema.optional(),
-	label: z.string().optional().describe('Visible group label. A literal string.'),
-	multiple: z
-		.boolean()
-		.optional()
-		.describe('Allow more than one selection. Defaults to false. Ignored when style is "action".'),
-	style: z
-		.enum(['select', 'action'])
-		.optional()
-		.describe(
-			'"select" (default) is a dropdown. "action" is a menu. Picking an item writes value and fires onChange.',
+const ConfirmationActionSchema: z.ZodType = z.union([
+	z
+		.object({
+			event: z
+				.object({
+					name: z.string().min(1),
+					context: z.record(z.string(), z.unknown()).optional(),
+				})
+				.strict(),
+		})
+		.strict(),
+	z
+		.object({
+			event: z
+				.object({
+					name: z.string().min(1),
+				})
+				.strict(),
+		})
+		.strict(),
+]);
+
+type ConfirmationButtonFields = {
+	action: z.ZodType;
+	appearance: z.ZodOptional<z.ZodEnum<['default', 'primary', 'subtle']>>;
+	label: z.ZodString;
+};
+
+const ConfirmationButtonSchema: z.ZodObject<ConfirmationButtonFields, 'strict'> = z
+	.object({
+		label: z.string().min(1).describe('Button label. A literal string.'),
+		appearance: z
+			.enum(['default', 'primary', 'subtle'])
+			.optional()
+			.describe('Button color. Omit it for the default button. primary is the blue button.'),
+		action: ConfirmationActionSchema.describe(
+			'Dispatched when the button is pressed. { "event": { "name", "context" } }.',
 		),
-	placeholder: z.string().optional().describe('Empty-state text. A literal string.'),
-	disabled: BooleanDynamicValueSchema.optional(),
-	invalid: z.boolean().optional().describe('Show the invalid state. A literal boolean.'),
-	filterable: z
-		.boolean()
-		.optional()
-		.describe(
-			'Show a search box in the dropdown. Defaults to true. Ignored when style is "action".',
+	})
+	.strict();
+
+type ConfirmationPanelFields = {
+	actions: z.ZodArray<typeof ConfirmationButtonSchema>;
+	description: z.ZodOptional<z.ZodString>;
+	disabled: z.ZodOptional<typeof BooleanDynamicValueSchema>;
+	heading: z.ZodOptional<z.ZodString>;
+	subtitle: z.ZodOptional<z.ZodString>;
+	title: z.ZodString;
+};
+
+/**
+ * Agentic Forge v0.9 `ConfirmationPanel` schema.
+ *
+ * `title` is the card heading. `subtitle` is the line under it. `heading` is
+ * the bold line in the body. `description` is the paragraph under that.
+ * `actions` are the buttons at the end of the card. Unknown keys are rejected.
+ */
+export const ConfirmationPanelSchema: z.ZodObject<ConfirmationPanelFields, 'strict'> = z
+	.object({
+		title: z.string().min(1).describe('Card heading. A literal string.'),
+		subtitle: z.string().optional().describe('Secondary line under the heading. A literal string.'),
+		heading: z.string().min(1).optional().describe('Bold line under the header. A literal string.'),
+		description: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('Paragraph under the bold line. A literal string.'),
+		actions: z
+			.array(ConfirmationButtonSchema)
+			.min(1)
+			.describe(
+				'Buttons at the end of the card, in order. The last primary button is the confirmation.',
+			),
+		disabled: BooleanDynamicValueSchema.optional().describe(
+			'When true, the buttons do not dispatch. A literal boolean or a { path } binding.',
 		),
-	onChange: ActionSchema.optional().describe(
-		'Fired after the selection is written to value. It has no arguments. Read the value path to see the choice, or put context on the action, for example { "event": { "name": "picked", "context": { "from": "fruit-menu" } } }.',
-	),
-});
+	})
+	.strict();
 
 /** A column index or an object property name. Functions are not accepted. */
 const ChartAccessorSchema: z.ZodUnion<[z.ZodNumber, z.ZodString]> = z
@@ -200,26 +286,26 @@ type ChartCardFields = {
 	width: z.ZodOptional<z.ZodNumber>;
 };
 
-type PlotMarginFields = {
-	plotMargin: z.ZodOptional<z.ZodString>;
-	plotMarginBottom: z.ZodOptional<z.ZodString>;
-	plotMarginLeft: z.ZodOptional<z.ZodString>;
-	plotMarginRight: z.ZodOptional<z.ZodString>;
-	plotMarginTop: z.ZodOptional<z.ZodString>;
+type CartesianChartFields = ChartCardFields & {
+	colorAccessor: z.ZodOptional<typeof ChartAccessorSchema>;
+	data: z.ZodArray<z.ZodUnknown>;
+	xAccessor: typeof ChartAccessorSchema;
+	yAccessor: typeof ChartAccessorSchema;
 };
 
-type CartesianChartFields = ChartCardFields &
-	PlotMarginFields & {
-		colorAccessor: z.ZodOptional<typeof ChartAccessorSchema>;
-		data: z.ZodArray<z.ZodUnknown>;
-		xAccessor: typeof ChartAccessorSchema;
-		yAccessor: typeof ChartAccessorSchema;
-	};
-
-type PieChartFields = ChartCardFields & {
+type StackBarChartFields = ChartCardFields & {
 	colorAccessor: typeof ChartAccessorSchema;
 	data: z.ZodArray<z.ZodUnknown>;
+	xAccessor: typeof ChartAccessorSchema;
+	yAccessor: typeof ChartAccessorSchema;
+};
+
+type DonutChartFields = ChartCardFields & {
+	colorAccessor: typeof ChartAccessorSchema;
+	data: z.ZodArray<z.ZodUnknown>;
+	innerRadius: z.ZodOptional<z.ZodNumber>;
 	labelAccessor: typeof ChartAccessorSchema;
+	outerRadius: z.ZodOptional<z.ZodNumber>;
 	showMarkLabels: z.ZodOptional<z.ZodBoolean>;
 	valueAccessor: typeof ChartAccessorSchema;
 };
@@ -251,17 +337,6 @@ const chartCardShape = {
 	colorPalette: ChartColorPaletteSchema.optional(),
 };
 
-const plotMarginShape = {
-	plotMargin: z
-		.string()
-		.optional()
-		.describe('Space token applied to every side of the plot, for example "space.200".'),
-	plotMarginTop: z.string().optional().describe('Space token for the top plot margin.'),
-	plotMarginRight: z.string().optional().describe('Space token for the right plot margin.'),
-	plotMarginBottom: z.string().optional().describe('Space token for the bottom plot margin.'),
-	plotMarginLeft: z.string().optional().describe('Space token for the left plot margin.'),
-};
-
 /**
  * Agentic Forge v0.9 `BarChart` schema. Data and accessors match Forge UI Kit.
  * The surrounding title, subtitle, and caption are card text, not plot chrome.
@@ -269,7 +344,6 @@ const plotMarginShape = {
 export const BarChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
 	.object({
 		...chartCardShape,
-		...plotMarginShape,
 		data: z
 			.array(z.unknown())
 			.min(1)
@@ -288,7 +362,6 @@ export const BarChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
 export const LineChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
 	.object({
 		...chartCardShape,
-		...plotMarginShape,
 		data: z
 			.array(z.unknown())
 			.min(1)
@@ -302,9 +375,28 @@ export const LineChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
 	.strict();
 
 /**
- * Agentic Forge v0.9 `PieChart` schema. Slice accessors match Forge UI Kit.
+ * Agentic Forge v0.9 `StackBarChart` schema. Same card props as `BarChart`.
+ * `colorAccessor` is required because each stack segment is a series.
  */
-export const PieChartSchema: z.ZodObject<PieChartFields, 'strict'> = z
+export const StackBarChartSchema: z.ZodObject<StackBarChartFields, 'strict'> = z
+	.object({
+		...chartCardShape,
+		data: z
+			.array(z.unknown())
+			.min(1)
+			.describe('Rows as an array of arrays or an array of objects. At least one row.'),
+		xAccessor: ChartAccessorSchema.describe('Column or property for the x axis.'),
+		yAccessor: ChartAccessorSchema.describe('Column or property for the y axis.'),
+		colorAccessor: ChartAccessorSchema.describe(
+			'Column or property for the stack series. Each distinct value is one segment.',
+		),
+	})
+	.strict();
+
+/**
+ * Agentic Forge v0.9 `DonutChart` schema. Slice accessors match Forge UI Kit.
+ */
+export const DonutChartSchema: z.ZodObject<DonutChartFields, 'strict'> = z
 	.object({
 		...chartCardShape,
 		data: z
@@ -318,5 +410,13 @@ export const PieChartSchema: z.ZodObject<PieChartFields, 'strict'> = z
 			.boolean()
 			.optional()
 			.describe('Show the value on each slice. Defaults to false.'),
+		innerRadius: z
+			.number()
+			.optional()
+			.describe('Radius of the inner circle in pixels. Omit it for a responsive radius.'),
+		outerRadius: z
+			.number()
+			.optional()
+			.describe('Radius of the outer circle in pixels. Omit it for a responsive radius.'),
 	})
 	.strict();

@@ -13,6 +13,7 @@ import {
 	StaticReactionsSingleReaction,
 	LoadedReactionSingleReaction,
 	LoadedReactionSingleReactionReacted,
+	ReactionsWithExistingAndQuickEmojis,
 	ReactionsWithShowAddReactionText,
 	LoadedReactionsWithOnlyRenderPicker,
 } from './Reactions.fixtures.vr.ap';
@@ -80,5 +81,9 @@ snapshot(QuickReactions, {
 });
 
 snapshot(LoadedReactionsWithOpaqueBackground, {
+	featureFlags,
+});
+
+snapshot(ReactionsWithExistingAndQuickEmojis, {
 	featureFlags,
 });

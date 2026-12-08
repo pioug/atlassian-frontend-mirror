@@ -19,7 +19,9 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { token } from '@atlaskit/tokens';
 
+import { aboveModal } from '../../../../common/zindex';
 import { AccessRequired } from '../../../common/error-state/access-required';
+import { LoadingError } from '../../../common/error-state/loading-error';
 import { ModalLoadingError } from '../../../common/error-state/modal-loading-error';
 import { NoResults } from '../../../common/error-state/no-results';
 import EmptyState from '../../../issue-like-table/empty-state';
@@ -31,6 +33,7 @@ import { modalMessages } from '../messages';
 import { InitialStateView } from './initial-state-view';
 
 export interface RenderAssetsContentProps {
+	hasUnavailableNestedColumns?: boolean;
 	aql?: string;
 	columns: DatasourceResponseSchemaProperty[];
 	datasourceId: string;
@@ -38,6 +41,7 @@ export interface RenderAssetsContentProps {
 	hasNextPage: boolean;
 	isFetchingInitialData: boolean;
 	loadDatasourceDetails: () => Promise<void>;
+	nestedSelectionDisabled?: boolean;
 	onNextPage: () => void;
 	onVisibleColumnKeysChange: (visibleColumnKeys: string[]) => void;
 	parameters?: DatasourceParameters;
@@ -134,13 +138,14 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 		defaultVisibleColumnKeys,
 		onVisibleColumnKeysChange,
 		isFetchingInitialData,
+		hasUnavailableNestedColumns,
 		datasourceId,
 		parameters,
 	} = props;
 
 	const resolvedWithNoResults = status === 'resolved' && !responseItems.length;
 	const isAssetsReferenceAttributeFeatureEnabledForCurrentUser =
-		isAssetsReferenceAttributeFeatureEnabled();
+		isAssetsReferenceAttributeFeatureEnabled() && !props.nestedSelectionDisabled;
 	// With columns available the table can keep its headers and show the empty state in place of
 	// the rows, instead of replacing the whole table with it.
 	const shouldRenderTableWithNoResults = resolvedWithNoResults && !!columns.length;
@@ -164,7 +169,9 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 								itemIds={responseItemIds}
 								hasNextPage={hasNextPage}
 								visibleColumnKeys={visibleColumnKeys || defaultVisibleColumnKeys}
-								renderColumnHeader={renderAssetsReferenceAttributeHeader}
+								renderColumnHeader={(header) =>
+									renderAssetsReferenceAttributeHeader(header, aboveModal)
+								}
 								isColumnReorderEnabled={fg('astral_assets_macro_table_ui_coloumn_reorder')}
 								onNextPage={onNextPage}
 								onLoadDatasourceDetails={loadDatasourceDetails}
@@ -217,6 +224,8 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 			return <UnauthorizedView />;
 		} else if (status === 'empty') {
 			return <EmptyView />;
+		} else if (status === 'resolved' && hasUnavailableNestedColumns) {
+			return <LoadingError errorType="missing-columns" />;
 		} else if (resolvedWithNoResults && !shouldRenderTableWithNoResults) {
 			return <NoResultsView />;
 		} else if (status === 'loading' && !columns.length) {
@@ -226,6 +235,7 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 		return issueLikeDataTableView;
 	}, [
 		columns.length,
+		hasUnavailableNestedColumns,
 		isFetchingInitialData,
 		issueLikeDataTableView,
 		resolvedWithNoResults,

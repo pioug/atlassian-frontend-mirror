@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 
 import { bind } from 'bind-event-listener';
 
@@ -11,13 +11,11 @@ import { ArrowKeyNavigationType } from '@atlaskit/editor-common/ui-menu/ArrowKey
 import withReactEditorViewOuterListeners from '@atlaskit/editor-common/ui-react/with-react-editor-view-outer-listeners';
 import { UserIntentPopupWrapper } from '@atlaskit/editor-common/UserIntentPopupWrapper';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
-import type { Selection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingOverlapPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { ToolbarDropdownMenuProvider } from '@atlaskit/editor-toolbar/toolbar-dropdown-menu-context';
 import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
 import { SurfaceRenderer } from '@atlaskit/editor-ui-control-model/surface-renderer';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { LayoutPlugin } from '../../layoutPluginType';
 import { getLayoutColumnMenuAnchorPos } from '../../pm-plugins/utils/layout-column-selection';
@@ -27,28 +25,6 @@ import { LAYOUT_COLUMN_MENU } from './keys';
 const PopupWithListeners = withReactEditorViewOuterListeners(Popup);
 
 const LAYOUT_COLUMN_MENU_POPUP_OFFSET_BELOW: [number, number] = [0, 2];
-
-/**
- * Returns the drag handle button for the selected layout column.
- */
-const getLayoutColumnMenuTarget = (
-	editorView: EditorView,
-	selection: Selection | undefined,
-	anchorPosFromHandle?: number,
-): HTMLElement | null | undefined => {
-	const anchorPos = selection && getLayoutColumnMenuAnchorPos(selection, anchorPosFromHandle);
-	if (anchorPos === undefined) {
-		return null;
-	}
-	const columnDomRef = editorView.nodeDOM(anchorPos);
-	if (!(columnDomRef instanceof HTMLElement)) {
-		return null;
-	}
-	const dragHandleContainer = columnDomRef.parentElement?.querySelector<HTMLElement>(
-		':scope > [data-blocks-drag-handle-container]',
-	);
-	return dragHandleContainer?.querySelector<HTMLElement>(DRAG_HANDLE_SELECTOR);
-};
 
 const focusTrap = { initialFocus: undefined };
 
@@ -151,23 +127,12 @@ export const LayoutColumnMenu: React.NamedExoticComponent<LayoutColumnMenuProps>
 
 		const components = api?.uiControlRegistry?.actions.getComponents(LAYOUT_COLUMN_MENU.key) ?? [];
 		const hasValidMenuSelection =
-			!isExperimentEnabled('platform_editor_block_control_migration') ||
-			(selection !== undefined &&
-				getLayoutColumnMenuAnchorPos(selection, layoutColumnMenuAnchorPos) !== undefined);
+			selection !== undefined &&
+			getLayoutColumnMenuAnchorPos(selection, layoutColumnMenuAnchorPos) !== undefined;
 
-		const legacyTarget = useMemo(
-			() =>
-				isLayoutColumnMenuOpen && !isExperimentEnabled('platform_editor_block_control_migration')
-					? getLayoutColumnMenuTarget(editorView, selection, layoutColumnMenuAnchorPos)
-					: null,
-			[editorView, isLayoutColumnMenuOpen, layoutColumnMenuAnchorPos, selection],
-		);
 		const surfaceTargetRef = useRef<HTMLElement | null>(null);
 		const surfaceAnchorPosRef = useRef<number | undefined>(undefined);
-		if (
-			!isExperimentEnabled('platform_editor_block_control_migration') ||
-			!isLayoutColumnMenuOpen
-		) {
+		if (!isLayoutColumnMenuOpen) {
 			surfaceTargetRef.current = null;
 			surfaceAnchorPosRef.current = undefined;
 		} else if (
@@ -178,9 +143,7 @@ export const LayoutColumnMenu: React.NamedExoticComponent<LayoutColumnMenuProps>
 				surfaceDragHandleElementStore.get(editorView) ?? surfaceTargetRef.current;
 			surfaceAnchorPosRef.current = layoutColumnMenuAnchorPos;
 		}
-		const target = isExperimentEnabled('platform_editor_block_control_migration')
-			? surfaceTargetRef.current
-			: legacyTarget;
+		const target = surfaceTargetRef.current;
 
 		const hasValidTarget = target instanceof HTMLElement;
 

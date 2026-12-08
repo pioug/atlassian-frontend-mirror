@@ -152,4 +152,33 @@ describe('VirtualList', () => {
 			expect(onRowsRendered).toHaveBeenCalledWith({ startIndex: 22 });
 		});
 	});
+
+	it('scrolls to an unmounted emoji row before focusing its emoji', () => {
+		jest.useFakeTimers();
+		const useVirtualizer = jest.spyOn(reactVirtual, 'useVirtualizer');
+		const ref = React.createRef<ListRef>();
+		renderList(ref, ({ index }) => (
+			<button type="button" data-focus-index={`${index}-0`}>
+				Emoji {index}
+			</button>
+		));
+		const scrollToIndex = jest.spyOn(useVirtualizer.mock.results[0].value, 'scrollToIndex');
+		const start = screen.getByRole('button', { name: 'Emoji 0' });
+		start.focus();
+		expect(screen.queryByRole('button', { name: 'Emoji 25' })).not.toBeInTheDocument();
+
+		ref.current!.focusEmojiPreservingScroll(25, 0);
+		expect(scrollToIndex).toHaveBeenCalledWith(25);
+		expect(start).toHaveFocus();
+
+		fireEvent.scroll(screen.getByTestId(virtualListScrollContainerTestId), {
+			target: { scrollTop: 1000 },
+		});
+		const target = screen.getByRole('button', { name: 'Emoji 25' });
+		const focus = jest.spyOn(target, 'focus');
+		act(() => jest.advanceTimersByTime(100));
+
+		expect(target).toHaveFocus();
+		expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+	});
 });

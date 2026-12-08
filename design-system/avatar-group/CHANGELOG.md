@@ -1,5 +1,14 @@
 # @atlaskit/avatar-group
 
+## 14.4.17
+
+### Patch Changes
+
+- [`933c72feac456`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/933c72feac456) -
+  Remove the shipped platform_editor_agent_mentions_drop_one_fixes feature gate and retain the
+  enabled behavior.
+- Updated dependencies
+
 ## 14.4.16
 
 ### Patch Changes

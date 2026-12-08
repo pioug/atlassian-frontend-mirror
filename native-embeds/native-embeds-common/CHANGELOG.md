@@ -1,5 +1,20 @@
 # @atlaskit/native-embeds-common
 
+## 2.17.0
+
+### Minor Changes
+
+- [`1f43f55c456b2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1f43f55c456b2) -
+  Keep a server-started native-embed iframe when its embed remounts. When the embed that adopted the
+  iframe unmounts, the iframe is parked in a hidden slot, and the remounted embed adopts it again
+  instead of loading a new one. A parked iframe that no embed adopts within 30 seconds is removed.
+  Behind `native_embeds_ssr_iframe_repark`, which only matters while
+  `native_embeds_ssr_whiteboard_iframe` is on.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.16.0
 
 ### Minor Changes

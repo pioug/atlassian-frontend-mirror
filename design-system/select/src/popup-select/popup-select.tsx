@@ -462,11 +462,22 @@ class PopupSelectLegacy<
 			onMenuClose();
 		}
 
-		this.setState({ isOpen: false });
-		this.setState({ focusLockEnabled: false });
+		if (fg('platform_dst_select_popup_return_focus')) {
+			// Focus the trigger after the popup and its focus lock have unmounted.
+			// Focusing while the lock is still mounted lets it pull focus back into
+			// the menu, and the lock's deferred return then lands on document.body.
+			this.setState({ isOpen: false, focusLockEnabled: false }, () => {
+				if (this.targetRef != null) {
+					this.targetRef.focus();
+				}
+			});
+		} else {
+			this.setState({ isOpen: false });
+			this.setState({ focusLockEnabled: false });
 
-		if (this.targetRef != null) {
-			this.targetRef.focus();
+			if (this.targetRef != null) {
+				this.targetRef.focus();
+			}
 		}
 
 		if (typeof window === 'undefined') {

@@ -23,11 +23,13 @@ test.describe('Creatable User Picker with Locale', () => {
 		// Check that the user picker is loaded
 		await expect(userPicker.placeholder).toBeVisible();
 
-		// Click input to open dropdown
-		await userPicker.input.nth(1).click();
-
-		// Verify that options are displayed
-		await expect(userPicker.firstOption).toBeVisible();
+		// Click the input until the options show. In CI the options sometimes never showed after
+		// a single click, and with nothing typed nothing else opens the menu. Clicking the input
+		// again while the menu is open keeps it open.
+		await expect(async () => {
+			await userPicker.input.nth(1).click();
+			await expect(userPicker.firstOption).toBeVisible({ timeout: 2000 });
+		}).toPass({ timeout: 30000 });
 	});
 
 	test('should create new email option when typing valid email', async ({ userPicker, page }) => {

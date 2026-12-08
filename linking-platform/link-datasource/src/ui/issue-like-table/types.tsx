@@ -86,7 +86,7 @@ export interface IssueLikeDataTableViewProps {
 	isColumnReorderEnabled?: boolean;
 	itemIds: string[];
 	items: DatasourceDataResponseItem[];
-	onColumnResize?: (key: string, width: number) => void;
+	onColumnResize?: (key: string, width: number, columnKeys?: string[]) => void;
 	/**
 	 * Callback to be invoked whenever a user sorts a datasource table by a column.
 	 */
@@ -111,13 +111,13 @@ export interface IssueLikeDataTableViewProps {
 	 * @param key Column key
 	 * @param shouldWrap  Whenever column should wrap
 	 */
-	onWrappedColumnChange?: (key: string, shouldWrap: boolean) => void;
+	onWrappedColumnChange?: (key: string, shouldWrap: boolean, columnKeys?: string[]) => void;
 	/**
 	 * Callback to be invoked whenever wrap is toggled for all currently visible columns.
 	 *
 	 * @param wrappedColumnKeys the full list of column keys that should wrap after the change
 	 */
-	onWrappedColumnsChange?: (wrappedColumnKeys: string[]) => void;
+	onWrappedColumnsChange?: (wrappedColumnKeys: string[], columnKeys?: string[]) => void;
 	/**
 	 * A function to define new or override existing render components.
 	 * eg:

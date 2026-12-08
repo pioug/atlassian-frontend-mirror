@@ -1,10 +1,11 @@
+import { installPopoverClock, settlePopover } from './popup-select-clock.mock';
+
 import React from 'react';
 
 import { skipA11yAudit } from '@af/accessibility-testing/skip-a11y-audit';
 import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
-import { act, render } from '@atlassian/testing-library/testing-library/react';
-import { userEvent } from '@atlassian/testing-library/user-event';
+import { render } from '@atlassian/testing-library/testing-library/react';
 
 import { type OptionsType } from '../../../types';
 import { PopupSelect } from '../../popup-select';
@@ -24,16 +25,7 @@ const OPTIONS: OptionsType = [
 	{ label: 'Brisbane', value: 'brisbane' },
 ];
 
-const user = userEvent.setup();
-
-/**
- * Lets the queued `toggle` events and focus returns run.
- */
-async function flushTasks() {
-	await act(async () => {
-		await new Promise((resolve) => setTimeout(resolve, 20));
-	});
-}
+const user = installPopoverClock();
 
 function TabOutPopupSelect({ shouldCloseMenuOnTab }: { shouldCloseMenuOnTab?: boolean }) {
 	return (
@@ -58,7 +50,7 @@ function TabOutPopupSelect({ shouldCloseMenuOnTab }: { shouldCloseMenuOnTab?: bo
 async function open() {
 	await user.click(screen.getByRole('button', { name: 'Choose' }));
 	expect(await screen.findByText('Brisbane')).toBeInTheDocument();
-	await flushTasks();
+	await settlePopover();
 }
 
 describe('PopupSelect top-layer: Tab out', () => {
@@ -72,7 +64,7 @@ describe('PopupSelect top-layer: Tab out', () => {
 		await open();
 
 		await user.keyboard('{Tab}');
-		await flushTasks();
+		await settlePopover();
 
 		expect(screen.queryByText('Brisbane')).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
@@ -132,7 +124,7 @@ describe('PopupSelect top-layer: Tab out', () => {
 			/>,
 		);
 		expect(await screen.findByText('Brisbane')).toBeInTheDocument();
-		await flushTasks();
+		await settlePopover();
 
 		expect(screen.getByTestId('popup--content')).toHaveAttribute('role', 'dialog');
 		expect(screen.getByTestId('popup--content')).toHaveAttribute('aria-label', 'Cities');

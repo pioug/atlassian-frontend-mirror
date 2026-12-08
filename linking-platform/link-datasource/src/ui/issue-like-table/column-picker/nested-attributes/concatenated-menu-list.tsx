@@ -3,7 +3,16 @@
  * @jsx jsx
  */
 
-import { Children, isValidElement, type ReactNode, useRef } from 'react';
+import {
+	Children,
+	cloneElement,
+	type Context,
+	createContext,
+	isValidElement,
+	type ReactNode,
+	useContext,
+	useRef,
+} from 'react';
 
 import { css, cssMap, jsx } from '@compiled/react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -11,7 +20,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { components } from '@atlaskit/react-select/components';
-import type { MenuListComponentProps, OptionProps } from '@atlaskit/select/types';
+import type { MenuListComponentProps } from '@atlaskit/select/types';
 import Skeleton from '@atlaskit/skeleton';
 import { token } from '@atlaskit/tokens';
 
@@ -19,6 +28,10 @@ import { SELECT_ITEMS_MAXIMUM_THRESHOLD } from '../concatenated-menu-list';
 import { columnPickerMessages } from '../messages';
 import type { ColumnPickerOption } from '../types';
 import { useUnselectedDropTarget } from '../use-unselected-drop-target';
+
+type ColumnOptions = ReadonlyMap<ColumnPickerOption, ColumnPickerOption> | undefined;
+
+export const ColumnOptionsContext: Context<ColumnOptions> = createContext<ColumnOptions>(undefined);
 
 const messageStyles = css({
 	color: token('color.text.subtle'),
@@ -95,7 +108,7 @@ const getOptionData = (child: ReactNode): ColumnPickerOption | undefined =>
 	isValidElement<{ data?: ColumnPickerOption }>(child) ? child.props.data : undefined;
 
 const isSelectedOption = (child: ReactNode): boolean =>
-	isValidElement<OptionProps<ColumnPickerOption, true>>(child) && !!child.props.isSelected;
+	Boolean(getOptionData(child)?.isSelectedGroup);
 
 const isNestedOption = (child: ReactNode): boolean => Boolean(getOptionData(child)?.isNested);
 
@@ -165,13 +178,23 @@ export const ConcatenatedMenuList = ({
 	showSelectedSeparator?: boolean;
 }): JSX.Element => {
 	const intl = useIntl();
+	const currentOptions = useContext(ColumnOptionsContext);
 
 	if (!children || !Array.isArray(children)) {
 		return <components.MenuList {...props}>{children}</components.MenuList>;
 	}
 
 	const hasExceededMaximumItems = children.length > SELECT_ITEMS_MAXIMUM_THRESHOLD;
-	const visibleChildren = Children.toArray(children.slice(0, SELECT_ITEMS_MAXIMUM_THRESHOLD));
+	const childrenInRange = Children.toArray(children.slice(0, SELECT_ITEMS_MAXIMUM_THRESHOLD));
+	const visibleChildren = currentOptions
+		? childrenInRange.map((child) => {
+				if (!isValidElement<{ data?: ColumnPickerOption }>(child) || !child.props.data) {
+					return child;
+				}
+				const row = currentOptions.get(child.props.data);
+				return row && row !== child.props.data ? cloneElement(child, { data: row }) : child;
+			})
+		: childrenInRange;
 	const childArray = showSelectedSeparator
 		? withSelectedOptionsSeparator(visibleChildren)
 		: visibleChildren;
@@ -179,38 +202,13 @@ export const ConcatenatedMenuList = ({
 	const groupedChildren: ReactNode[] = [];
 	for (let index = 0; index < childArray.length; index++) {
 		const child = childArray[index];
-		if (!isNestedOption(child)) {
+		const isNested = isNestedOption(child);
+		if (!isNested) {
 			groupedChildren.push(child);
-			// Attributes that are already listed under the reference render in their own group below,
-			// so only show the loading placeholder while there is nothing to show yet.
-			if (
-				isLoadingExpandedReference(child) &&
-				!(
-					isNestedOption(childArray[index + 1]) &&
-					getNestedParentKey(childArray[index + 1]) === getOptionData(child)?.column.key
-				)
-			) {
-				groupedChildren.push(
-					<div
-						aria-label={intl.formatMessage(columnPickerMessages.loadingNestedAttributes)}
-						css={nestedAttributesGroupStyles}
-						key={`nested-loading-${index}`}
-						role="status"
-					>
-						<NestedAttributesGroupLabel objectType={getNestedObjectTypeName(child)} />
-						<div css={nestedAttributesLoadingStyles}>
-							<Skeleton height="16px" isShimmering width="72%" />
-							<Skeleton height="16px" isShimmering width="60%" />
-							<Skeleton height="16px" isShimmering width="68%" />
-						</div>
-					</div>,
-				);
-			}
-			continue;
 		}
 
-		const nestedChildren = [child];
-		const parentKey = getNestedParentKey(child);
+		const parentKey = isNested ? getNestedParentKey(child) : getOptionData(child)?.column.key;
+		const nestedChildren = isNested ? [child] : [];
 		while (
 			isNestedOption(childArray[index + 1]) &&
 			getNestedParentKey(childArray[index + 1]) === parentKey
@@ -219,12 +217,27 @@ export const ConcatenatedMenuList = ({
 			nestedChildren.push(childArray[index]);
 		}
 
-		groupedChildren.push(
-			<div css={nestedAttributesGroupStyles} key={`nested-group-${parentKey}`}>
-				<NestedAttributesGroupLabel objectType={getNestedObjectTypeName(child)} />
-				{nestedChildren}
-			</div>,
-		);
+		const isLoading =
+			isLoadingExpandedReference(child) && (showSelectedSeparator || !nestedChildren.length);
+		if (nestedChildren.length || isLoading) {
+			groupedChildren.push(
+				<div css={nestedAttributesGroupStyles} key={`nested-group-${parentKey}`}>
+					<NestedAttributesGroupLabel objectType={getNestedObjectTypeName(child)} />
+					{nestedChildren}
+					{isLoading && (
+						<div
+							aria-label={intl.formatMessage(columnPickerMessages.loadingNestedAttributes)}
+							css={nestedAttributesLoadingStyles}
+							role="status"
+						>
+							<Skeleton height="16px" isShimmering width="72%" />
+							<Skeleton height="16px" isShimmering width="60%" />
+							<Skeleton height="16px" isShimmering width="68%" />
+						</div>
+					)}
+				</div>,
+			);
+		}
 	}
 
 	return (

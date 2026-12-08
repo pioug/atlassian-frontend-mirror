@@ -154,9 +154,10 @@ const join = (path: string, key: string): string => (path ? `${path}.${key}` : k
  * 2. A field that is allowed to point at data (for example `value`) must also accept
  *    exactly one ordinary type, and it must have a starting value: either it is
  *    required, or it has a `default` of that type.
- * 3. A component is "interactive" if it has such a field or any event. An interactive
- *    component needs a `disabled` prop (true/false or `{ "path": ... }`) and at least
- *    one event. A component with neither is read-only and needs no `disabled` or event.
+ * 3. A component is "interactive" if it has such a field or any event, including an
+ *    event nested on a button in a list. An interactive component needs a `disabled`
+ *    prop (true/false or `{ "path": ... }`) and at least one event. A component with
+ *    neither is read-only and needs no `disabled` or event.
  * 4. Every event prop looks like `{ event: { name, context? } }`. It may sit next to a
  *    `functionCall` option in the same union, but nothing else. A prop that only
  *    offers `functionCall` is rejected. A component may have several event props; each
@@ -170,6 +171,24 @@ export const validateForgeCatalogAdmission = (
 	assertCatalogJsonRefsResolve(catalogJson);
 	const root = catalogJson as unknown as JsonValue;
 	const findings: ForgeAdmissionFinding[] = [];
+
+	/** True when an `{ event }` action is this node or nested under it. */
+	const schemaContainsEvent = (node: unknown, depth = 0): boolean => {
+		if (depth > MAX_DEPTH) {
+			return false;
+		}
+		return alternativesOf(root, node).some((alternative) => {
+			if (isEventAction(alternative)) {
+				return true;
+			}
+			const nested = [
+				...Object.values(propertiesOf(alternative)),
+				...(alternative.items !== undefined ? [alternative.items] : []),
+				...(Array.isArray(alternative.allOf) ? alternative.allOf : []),
+			];
+			return nested.some((child) => schemaContainsEvent(child, depth + 1));
+		});
+	};
 
 	Object.entries(catalogJson.components).forEach(([component, schema]) => {
 		const report = (property: string, rule: ForgeAdmissionRule, message: string): void => {
@@ -197,7 +216,9 @@ export const validateForgeCatalogAdmission = (
 				report(
 					path,
 					'presentation-binding',
-					`Accepts a { path } binding${hasFunctionCall ? ' and a functionCall' : ''}. Presentation and initial values must be literal JSON.`,
+					`Accepts a { path } binding${
+						hasFunctionCall ? ' and a functionCall' : ''
+					}. Presentation and initial values must be literal JSON.`,
 				);
 			} else if (hasFunctionCall && !options.eventOwned) {
 				report(
@@ -246,8 +267,13 @@ export const validateForgeCatalogAdmission = (
 			'default' in properties[name]! || 'default' in resolveNode(root, properties[name]);
 
 		// Rules 2 and 3: fields that can point at data make the component interactive.
+		// An event nested on a button counts too, so that button's panel can bind `disabled`.
 		const bindingFields = names.filter((name) => name !== 'disabled' && isBindingCapable(name));
-		const interactive = bindingFields.length > 0 || eventProps.length > 0;
+		const nestedEventProps = names.filter(
+			(name) => !eventProps.includes(name) && schemaContainsEvent(properties[name]!),
+		);
+		const interactive =
+			bindingFields.length > 0 || eventProps.length > 0 || nestedEventProps.length > 0;
 
 		bindingFields.forEach((name) => {
 			const literalTypes = [
@@ -261,7 +287,9 @@ export const validateForgeCatalogAdmission = (
 				report(
 					name,
 					'editable-literal-type',
-					`Binding-capable field must accept exactly one literal type next to its { path } binding; found ${literalTypes.length === 0 ? 'none' : literalTypes.join(', ')}.`,
+					`Binding-capable field must accept exactly one literal type next to its { path } binding; found ${
+						literalTypes.length === 0 ? 'none' : literalTypes.join(', ')
+					}.`,
 				);
 			} else if (hasDefault(name) && !matchesLiteralType(defaultOf(name), literalTypes[0]!)) {
 				report(
@@ -314,7 +342,7 @@ export const validateForgeCatalogAdmission = (
 
 		// Rules 3 and 4: at least one event, and each event prop is checked on its own.
 		// The number of event props is not limited.
-		if (eventProps.length === 0) {
+		if (eventProps.length === 0 && nestedEventProps.length === 0) {
 			report(
 				'(event)',
 				'interactive-event',

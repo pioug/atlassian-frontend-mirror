@@ -8,7 +8,6 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import {
 	getAnchorAttrName,
-	getTypeNameAttrName,
 	getTypeNameFromDom,
 	NODE_ANCHOR_ATTR_NAME,
 } from '../ui/utils/dom-attr-name';
@@ -81,13 +80,8 @@ const getBlockMarkPanelIndexAdjustment = (parentRootElement: HTMLElement, index:
  * If the hovered element is a paragraph adjacent to a wrapped mediaSingle/embedCard,
  * redirect to the media node so only one drag handle shows (ED-26959).
  */
-const redirectParagraphToWrappedMedia = (
-	rootElement: Element,
-	isNativeAnchorSupported: boolean,
-): Element => {
-	const hoveredNodeType = isNativeAnchorSupported
-		? getTypeNameFromDom(rootElement)
-		: rootElement.getAttribute('data-drag-handler-node-type');
+const redirectParagraphToWrappedMedia = (rootElement: Element): Element => {
+	const hoveredNodeType = getTypeNameFromDom(rootElement);
 
 	if (hoveredNodeType !== 'paragraph') {
 		return rootElement;
@@ -97,9 +91,7 @@ const redirectParagraphToWrappedMedia = (
 		if (!sibling || !sibling.getAttribute(getAnchorAttrName())) {
 			return false;
 		}
-		const siblingType = isNativeAnchorSupported
-			? getTypeNameFromDom(sibling)
-			: sibling.getAttribute('data-drag-handler-node-type');
+		const siblingType = getTypeNameFromDom(sibling);
 		const siblingLayout = sibling.getAttribute('layout') || '';
 		return (
 			(siblingType === 'mediaSingle' || siblingType === 'embedCard') &&
@@ -166,24 +158,19 @@ export const handleMouseOver = (
 	// Ignored via go/ees005
 	// eslint-disable-next-line @atlaskit/editor/no-as-casting
 	const target = event.target as HTMLElement;
-	const isNativeAnchorSupported = isExperimentEnabled('platform_editor_block_control_migration');
 
 	if (target?.classList?.contains('ProseMirror')) {
 		return false;
 	}
 
-	let rootElement = target?.closest(
-		isNativeAnchorSupported ? getDefaultNodeSelector() : `[data-drag-handler-anchor-name]`,
-	);
+	let rootElement = target?.closest(getDefaultNodeSelector());
 
-	// Fallback for table nodes in view mode: the table-anchor-names plugin sets data-node-anchor on
+	// Fallback for table nodes in view mode: data-node-anchor is set on
 	// the first <tr> element.
-	// - When native anchors are not active, the primary closest() uses
-	//   [data-drag-handler-anchor-name] and misses table rows. Try data-node-anchor via closest().
 	// - For wide/max breakout tables, hovering in the left/right margin area of the full-viewport-
 	//   width breakout wrapper (ak-editor-breakout-mark) sets event.target to the wrapper div, which
 	//   has no anchor attribute. Use querySelector to find the [data-node-anchor] descendant inside.
-	// Both cases apply only in view mode with right-side remix controls.
+	// This applies only in view mode with right-side remix controls.
 	if (!rootElement && isViewMode && rightSideControlsEnabled) {
 		rootElement =
 			target?.closest(`[${NODE_ANCHOR_ATTR_NAME}]`) ??
@@ -195,7 +182,12 @@ export const handleMouseOver = (
 
 	// When hovering over the right-edge button (rendered in a portal outside the block), resolve the
 	// block from the container's anchor so activeNode stays set and the button remains visible.
-	if (!rootElement && rightSideControlsEnabled) {
+	// The registry fixes skip this lookup: nothing renders the legacy right-edge container any more.
+	if (
+		!rootElement &&
+		rightSideControlsEnabled &&
+		!isExperimentEnabled('platform_editor_block_controls_registry_fixes')
+	) {
 		const rightEdgeContainer = target?.closest('[data-blocks-right-edge-button-container]');
 		if (rightEdgeContainer) {
 			const anchor = rightEdgeContainer.getAttribute('data-blocks-right-edge-button-anchor');
@@ -213,29 +205,15 @@ export const handleMouseOver = (
 			return false;
 		}
 
-		if (rootElement.getAttribute(getTypeNameAttrName()) === 'media' && !isNativeAnchorSupported) {
-			rootElement = rootElement.closest(
-				`[${getAnchorAttrName()}][${getTypeNameAttrName()}="mediaSingle"]`,
-			);
-
-			if (!rootElement) {
-				return false;
-			}
-		}
-
 		const parentElement = rootElement.parentElement?.closest(`[${getAnchorAttrName()}]`);
-		const parentElementType = isNativeAnchorSupported
-			? getTypeNameFromDom(parentElement)
-			: parentElement?.getAttribute('data-drag-handler-node-type');
+		const parentElementType = getTypeNameFromDom(parentElement);
 
 		// We want to exclude handles from showing for direct descendant of table nodes (i.e. nodes in cells)
 		if (parentElement && parentElementType === 'table') {
 			rootElement = parentElement;
 		} else if (parentElement && parentElementType === 'tableRow') {
 			const grandparentElement = parentElement?.parentElement?.closest(`[${getAnchorAttrName()}]`);
-			const grandparentElementType = isNativeAnchorSupported
-				? getTypeNameFromDom(grandparentElement)
-				: grandparentElement?.getAttribute('data-drag-handler-node-type');
+			const grandparentElementType = getTypeNameFromDom(grandparentElement);
 
 			if (grandparentElement && grandparentElementType === 'table') {
 				rootElement = grandparentElement;
@@ -249,24 +227,13 @@ export const handleMouseOver = (
 		// We check previousElementSibling (wrap-left: media precedes text in DOM) and
 		// nextElementSibling (wrap-right: media follows text in DOM).
 		// This must happen before anchorName is read so the correct node's handle is shown.
-		rootElement = redirectParagraphToWrappedMedia(rootElement, isNativeAnchorSupported);
+		rootElement = redirectParagraphToWrappedMedia(rootElement);
 
-		let anchorName;
-		if (isExperimentEnabled('platform_editor_block_control_migration')) {
-			anchorName = rootElement.getAttribute(getAnchorAttrName());
+		const anchorName = rootElement.getAttribute(getAnchorAttrName());
 
-			// don't show handles if we can't find an anchor
-			if (!anchorName) {
-				return false;
-			}
-		} else {
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-			anchorName = rootElement.getAttribute(getAnchorAttrName())!;
-			// Fallback for table nodes that only have data-node-anchor (not data-drag-handler-anchor-name).
-			if (!anchorName) {
-				anchorName = rootElement.getAttribute(NODE_ANCHOR_ATTR_NAME) ?? anchorName;
-			}
+		// don't show handles if we can't find an anchor
+		if (!anchorName) {
+			return false;
 		}
 
 		// No need to update handle position if its already there
@@ -311,19 +278,11 @@ export const handleMouseOver = (
 					rootDOM.getAttribute(getAnchorAttrName()) ??
 					rootDOM.getAttribute(NODE_ANCHOR_ATTR_NAME) ??
 					undefined;
-				rootNodeType = isNativeAnchorSupported
-					? getTypeNameFromDom(rootDOM)
-					: // Fallback: breakout mark wrappers have no data-drag-handler-node-type;
-						// use data-prosemirror-node-name instead.
-						(rootDOM.getAttribute('data-drag-handler-node-type') ?? getTypeNameFromDom(rootDOM));
+				rootNodeType = getTypeNameFromDom(rootDOM);
 			}
 		}
 
-		const nodeType = isNativeAnchorSupported
-			? getTypeNameFromDom(rootElement)
-			: // Fallback for table nodes: tr has data-prosemirror-node-name but not data-drag-handler-node-type.
-				(rootElement.getAttribute('data-drag-handler-node-type') ??
-				getTypeNameFromDom(rootElement));
+		const nodeType = getTypeNameFromDom(rootElement);
 
 		if (nodeType) {
 			// enables quick insert

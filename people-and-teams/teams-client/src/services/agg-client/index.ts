@@ -1,3 +1,5 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import { toTeamARI } from '../../common/utils/to-team-ari';
 import { toUserId } from '../../common/utils/to-user-id';
 import { type TeamAgentAssociation } from '../../types/association';
@@ -160,7 +162,10 @@ export class AGGClient extends BaseGraphQlClient {
 
 	async getTeamContainers(teamId: string): Promise<TeamContainers> {
 		const teamAri = toTeamARI(teamId);
-		const cypherQuery = `MATCH (team:IdentityTeam {ari: '${teamAri}'})-[:team_connected_to_container]->(container) RETURN container`;
+		// Pass the team ARI as a Cypher parameter so every team produces the same query text
+		const cypherQuery = fg('ptc-parameterize-cypher-queries')
+			? `MATCH (team:IdentityTeam {ari: $id})-[:team_connected_to_container]->(container) RETURN container`
+			: `MATCH (team:IdentityTeam {ari: '${teamAri}'})-[:team_connected_to_container]->(container) RETURN container`;
 
 		const response = await this.makeGraphQLRequest<
 			'graphStore',

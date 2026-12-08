@@ -1,6 +1,7 @@
 import type { SmartLinkResponse } from '@atlaskit/linking-types/smart-link';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { JIRA_GENERATOR_ID } from '../constants';
 import { extractInlineProps } from './index';
@@ -168,5 +169,31 @@ describe('extractInlineProps', () => {
 		} as SmartLinkResponse);
 
 		expect(result.icon).toEqual(['https://entity-icon.com/icon.png', 'document']);
+	});
+
+	describe('Assets display name', () => {
+		const assetsResponse = {
+			meta: { access: 'granted', resourceType: 'objectType', visibility: 'restricted' },
+			data: {
+				...response.data,
+				'@type': ['Object', 'atlassian:Type'],
+				name: 'a_hardware',
+				'atlassian:displayName': 'Hardware',
+			},
+		} as unknown as SmartLinkResponse;
+
+		it('should use the display name as the title when the gate is on', () => {
+			mockExpDisabled('confluence_1p_and_3p_connection_byline_experiment');
+			passGate('assets_smart_link_fe_display_name');
+
+			expect(extractInlineProps(assetsResponse).title).toBe('Hardware');
+		});
+
+		it('should use the name as the title when the gate is off', () => {
+			mockExpDisabled('confluence_1p_and_3p_connection_byline_experiment');
+			failGate('assets_smart_link_fe_display_name');
+
+			expect(extractInlineProps(assetsResponse).title).toBe('a_hardware');
+		});
 	});
 });

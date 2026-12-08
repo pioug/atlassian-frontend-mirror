@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-loom
 
+## 40.0.0
+
+### Patch Changes
+
+- [`bc34a9782878a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bc34a9782878a) -
+  Upgrade the Loom recorder SDK dependency to ^4.15.0. Workspace membership retry after a
+  first-party join remains opt-in.
+- Updated dependencies
+
 ## 39.0.0
 
 ### Patch Changes

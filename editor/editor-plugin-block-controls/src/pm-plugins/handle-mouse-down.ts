@@ -1,7 +1,6 @@
 import { DRAG_HANDLE_SELECTOR } from '@atlaskit/editor-common/styles/drag-handle';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 
@@ -22,38 +21,24 @@ export const handleMouseDown =
 				return false;
 			}
 
-			if (isExperimentEnabled('platform_editor_block_control_migration')) {
-				const anchorName = api?.core.actions.getAnchorIdForNode(rootNode, rootPos);
+			const anchorName = api?.core.actions.getAnchorIdForNode(rootNode, rootPos);
 
-				// don't show the handles if we can't find an anchor
-				if (!anchorName) {
-					return false;
-				}
-
-				api?.core.actions.execute(
-					api?.blockControls.commands.showDragHandleAt(
-						rootPos,
-						anchorName,
-						rootNode.type.name ?? '',
-						undefined,
-						rootPos,
-						anchorName,
-						rootNode.type.name ?? '',
-					),
-				);
-			} else {
-				api?.core.actions.execute(
-					api?.blockControls.commands.showDragHandleAt(
-						rootPos,
-						'',
-						rootNode.type.name ?? '',
-						undefined,
-						rootPos,
-						'',
-						rootNode.type.name ?? '',
-					),
-				);
+			// don't show the handles if we can't find an anchor
+			if (!anchorName) {
+				return false;
 			}
+
+			api?.core.actions.execute(
+				api?.blockControls.commands.showDragHandleAt(
+					rootPos,
+					anchorName,
+					rootNode.type.name ?? '',
+					undefined,
+					rootPos,
+					anchorName,
+					rootNode.type.name ?? '',
+				),
+			);
 		} else {
 			const isDragHandle = event.target.closest(DRAG_HANDLE_SELECTOR) !== null;
 

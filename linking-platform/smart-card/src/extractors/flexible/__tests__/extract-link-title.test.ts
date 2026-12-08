@@ -1,4 +1,5 @@
 import type { SmartLinkResponse } from '@atlaskit/linking-types/smart-link';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { SmartLinkStatus } from '../../../constants';
 import { mocks } from '../../../utils/mocks';
@@ -149,6 +150,72 @@ describe('extractLinkTitle', () => {
 		])('should return prop url if status is not resolved', (status) => {
 			const data = extractLinkTitle(status, propUrl, mocks.entityDataSuccess, onClick);
 			expect(data?.url).toEqual(propUrl);
+		});
+	});
+
+	describe('Assets name', () => {
+		const assetsUrl = 'https://example.atlassian.net/jira/assets/object-schema/1?typeId=9';
+		const createAssetsResponse = ({
+			displayName = 'Hardware',
+			resourceType = 'objectType',
+		}: { displayName?: string; resourceType?: string } = {}) =>
+			({
+				meta: { access: 'granted', resourceType, visibility: 'restricted' },
+				data: {
+					'@context': {
+						'@vocab': 'https://www.w3.org/ns/activitystreams#',
+						atlassian: 'https://schema.atlassian.com/ns/vocabulary#',
+						schema: 'http://schema.org/',
+					},
+					'@type': ['Object', 'atlassian:Type'],
+					'atlassian:displayName': displayName,
+					name: 'a_hardware',
+					url: assetsUrl,
+				},
+			}) as unknown as SmartLinkResponse;
+
+		it('should return the original name with the display name as text when the gate is on', () => {
+			passGate('assets_smart_link_fe_display_name');
+			const data = extractLinkTitle(
+				SmartLinkStatus.Resolved,
+				propUrl,
+				createAssetsResponse(),
+				onClick,
+			);
+			expect(data).toEqual({ assetsName: 'a_hardware', onClick, text: 'Hardware', url: assetsUrl });
+		});
+
+		it('should not return the original name when the gate is off', () => {
+			failGate('assets_smart_link_fe_display_name');
+			const data = extractLinkTitle(
+				SmartLinkStatus.Resolved,
+				propUrl,
+				createAssetsResponse(),
+				onClick,
+			);
+			expect(data).toEqual({ onClick, text: 'a_hardware', url: assetsUrl });
+		});
+
+		it('should not return the original name for links with other resource types', () => {
+			passGate('assets_smart_link_fe_display_name');
+			const data = extractLinkTitle(
+				SmartLinkStatus.Resolved,
+				propUrl,
+				createAssetsResponse({ resourceType: 'issue' }),
+				onClick,
+			);
+			expect(data).not.toHaveProperty('assetsName');
+		});
+
+		it('should not return the original name when it matches the display name', () => {
+			passGate('assets_smart_link_fe_display_name');
+			const data = extractLinkTitle(
+				SmartLinkStatus.Resolved,
+				propUrl,
+				createAssetsResponse({ displayName: 'a_hardware' }),
+				onClick,
+			);
+			expect(data).not.toHaveProperty('assetsName');
 		});
 	});
 });

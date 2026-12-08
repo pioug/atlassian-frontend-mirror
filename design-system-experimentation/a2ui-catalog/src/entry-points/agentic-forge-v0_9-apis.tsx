@@ -2,8 +2,10 @@
 
 export {
 	BarChartApi,
+	DonutChartApi,
 	LineChartApi,
-	MultipleChoiceApi,
-	PieChartApi,
-	ResultPanelApi,
+	ChoiceListApi,
+	ConfirmationPanelApi,
+	OutcomeCardApi,
+	StackBarChartApi,
 } from '../agentic-forge-v0_9/apis';

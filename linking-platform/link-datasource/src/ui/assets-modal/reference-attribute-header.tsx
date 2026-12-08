@@ -60,9 +60,11 @@ const ReferenceEndpoint = ({
 const ReferenceTooltip = ({
 	column,
 	parent,
+	zIndex,
 }: {
 	column: DatasourceResponseSchemaProperty;
 	parent?: DatasourceResponseSchemaProperty;
+	zIndex?: number;
 }): JSX.Element => {
 	const { formatMessage } = useIntl();
 	const child = column.displayTitle || column.childTitle || column.title;
@@ -81,7 +83,7 @@ const ReferenceTooltip = ({
 		]),
 	);
 	return (
-		<AttributeTooltip attribute={child}>
+		<AttributeTooltip attribute={child} zIndex={zIndex}>
 			{paths.size ? (
 				<Stack space="space.100">
 					<Text size="small">{formatMessage(messages.nested, { count: paths.size })}</Text>
@@ -102,11 +104,10 @@ const ReferenceTooltip = ({
 	);
 };
 
-export const renderAssetsReferenceAttributeHeader: ColumnHeaderRenderer = ({
-	column,
-	columns,
-	content,
-}) => {
+export const renderAssetsReferenceAttributeHeader = (
+	{ column, columns, content }: Parameters<ColumnHeaderRenderer>[0],
+	zIndex?: number,
+): ReturnType<ColumnHeaderRenderer> => {
 	if (!isAssetsReferenceAttributeFeatureEnabled() || !column.parentKey) {
 		return undefined;
 	}
@@ -127,6 +128,7 @@ export const renderAssetsReferenceAttributeHeader: ColumnHeaderRenderer = ({
 			<ReferenceTooltip
 				column={column}
 				parent={columns.find(({ key }) => key === column.parentKey)}
+				zIndex={zIndex}
 			/>
 		),
 		suppressDefaultTooltip: true,

@@ -49,7 +49,11 @@ export const QuerySpanWrapperEmotion: ForwardRefExoticComponent<
 			'data-place-holder': dataPlaceHolder,
 			'data-query-prefix': dataQueryPrefix,
 			'data-testid': dataTestId,
+			onCompositionEnd,
+			onCompositionStart,
+			onInput,
 			onKeyUp,
+			onPaste,
 			role,
 			suppressContentEditableWarning,
 		},
@@ -69,7 +73,11 @@ export const QuerySpanWrapperEmotion: ForwardRefExoticComponent<
 			data-place-holder={dataPlaceHolder}
 			data-query-prefix={dataQueryPrefix}
 			data-testid={dataTestId}
+			onCompositionEnd={onCompositionEnd}
+			onCompositionStart={onCompositionStart}
+			onInput={onInput}
 			onKeyUp={onKeyUp}
+			onPaste={onPaste}
 			role={role}
 			suppressContentEditableWarning={suppressContentEditableWarning}
 			tabIndex={-1}

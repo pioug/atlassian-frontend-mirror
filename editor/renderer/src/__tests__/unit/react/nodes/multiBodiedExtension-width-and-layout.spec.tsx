@@ -109,7 +109,7 @@ describe('remove important experiment enabled', () => {
 		mockExpEnabled('platform_editor_remove_important_in_render_ext');
 	});
 
-	it('should not set width when layout is default and rendererAppearance is full-page', async () => {
+	it('should fill the container when layout is default and rendererAppearance is full-page', async () => {
 		const { container } = render(
 			<MultiBodiedExtension
 				{...defaultProps}
@@ -123,7 +123,7 @@ describe('remove important experiment enabled', () => {
 
 		const wrapper = screen.getByTestId('multiBodiedExtension--wrapper-renderer') as HTMLElement;
 		// default layout is not 'wide' or 'full-width', so isCustomLayout is false
-		expect(wrapper.style.width).toBe('');
+		expect(wrapper.style.width).toBe('100%');
 		await expect(container).toBeAccessible();
 	});
 
@@ -163,7 +163,7 @@ describe('remove important experiment enabled', () => {
 		expect(wrapper.className).toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
 	});
 
-	it('should not set width when layout is wide but rendererAppearance is NOT full-page', () => {
+	it('should fill the container when layout is wide but rendererAppearance is NOT full-page', () => {
 		render(
 			<MultiBodiedExtension
 				{...defaultProps}
@@ -176,12 +176,11 @@ describe('remove important experiment enabled', () => {
 		);
 
 		const wrapper = screen.getByTestId('multiBodiedExtension--wrapper-renderer') as HTMLElement;
-		// canUseCustomLayout is false (not full-page), so width should be undefined
-		expect(wrapper.style.width).toBe('');
-		expect(wrapper.className).not.toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
+		expect(wrapper.style.width).toBe('100%');
+		expect(wrapper.className).toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
 	});
 
-	it('should not set width when layout is full-width but rendererAppearance is undefined', () => {
+	it('should fill the container when layout is full-width but rendererAppearance is undefined', () => {
 		render(
 			<MultiBodiedExtension
 				{...defaultProps}
@@ -194,8 +193,8 @@ describe('remove important experiment enabled', () => {
 		);
 
 		const wrapper = screen.getByTestId('multiBodiedExtension--wrapper-renderer') as HTMLElement;
-		expect(wrapper.style.width).toBe('');
-		expect(wrapper.className).not.toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
+		expect(wrapper.style.width).toBe('100%');
+		expect(wrapper.className).toContain(RendererCssClassName.EXTENSION_CENTER_ALIGN);
 	});
 });
 

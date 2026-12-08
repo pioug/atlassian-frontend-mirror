@@ -1,5 +1,13 @@
 # @atlaskit/teams-client
 
+## 6.4.0
+
+### Minor Changes
+
+- [`b293d763efc8f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b293d763efc8f) -
+  Remove an unused internal response mapper that nothing imported, and the date-fns-tz dependency
+  that only it used. No entry point changes.
+
 ## 6.3.0
 
 ### Minor Changes

@@ -1,4 +1,4 @@
-import type { BaseAgentAnalyticsAttributes } from '../../common/types';
+import type { BaseAgentAnalyticsAttributes, MutationTraceAttributes } from '../../common/types';
 
 type FilterAttributes = {
 	id: string;
@@ -23,12 +23,13 @@ export type KnowledgeFiltersEventPayload =
 	| {
 			actionSubject: 'rovoAgent';
 			action: 'knowledgeFiltersSaved';
-			attributes: KnowledgeSourceAttributes & {
-				filterCount: number;
-				filters: {
-					[key: string]: Omit<FilterAttributes, 'id'>;
+			attributes: KnowledgeSourceAttributes &
+				MutationTraceAttributes & {
+					filterCount: number;
+					filters: {
+						[key: string]: Omit<FilterAttributes, 'id'>;
+					};
 				};
-			};
 	  }
 	| {
 			actionSubject: 'rovoAgent';

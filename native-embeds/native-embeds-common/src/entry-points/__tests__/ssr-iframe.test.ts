@@ -7,11 +7,15 @@ import {
 	getSsrIframeBridgeIds,
 	parkSsrIframe,
 	releaseSsrIframe,
+	reparkSsrIframe,
 	resetSsrIframeRegistryForTests,
 	SSR_IFRAME_ATTR,
 	SSR_IFRAME_CHILD_ID_ATTR,
+	SSR_IFRAME_HEIGHT_ATTR,
 	SSR_IFRAME_HOST_ID_ATTR,
 	SSR_IFRAME_PARKING_SLOT_ATTR,
+	SSR_IFRAME_REPARK_TIMEOUT_MS,
+	SSR_IFRAME_WIDTH_ATTR,
 } from '../ssr-iframe';
 
 type WithMoveBefore = { moveBefore?: (node: Node, child: Node | null) => void };
@@ -96,6 +100,126 @@ describe('ssr-iframe', () => {
 		releaseSsrIframe('m1');
 		expect(iframe.isConnected).toBe(false);
 		expect(findSsrIframe('m1')).toBeUndefined();
+	});
+
+	describe('re-parking an adopted iframe when its embed unmounts', () => {
+		const adoptInto = (macroId: string) => {
+			const { placeholder, iframe } = renderSsrIframe(macroId);
+			parkSsrIframe(macroId, iframe);
+			placeholder.remove();
+			const container = document.createElement('div');
+			document.body.appendChild(container);
+			adoptSsrIframe(macroId, container);
+			return { container, iframe };
+		};
+
+		afterEach(() => {
+			jest.useRealTimers();
+		});
+
+		it('keeps the iframe in a hidden slot when its container is removed', () => {
+			const { container, iframe } = adoptInto('m-repark');
+
+			expect(reparkSsrIframe('m-repark', iframe)).toBe(true);
+			container.remove();
+
+			expect(iframe.isConnected).toBe(true);
+			expect(iframe.parentElement?.style.visibility).toBe('hidden');
+			expect(findSsrIframe('m-repark')).toBe(iframe);
+		});
+
+		it('sizes the slot like the embed, so the board does not lay out at zero size', () => {
+			const { iframe } = adoptInto('m-size');
+			const measure = jest.spyOn(iframe, 'getBoundingClientRect');
+
+			reparkSsrIframe('m-size', iframe, { width: 640, height: 480 });
+
+			expect(iframe.parentElement?.style.width).toBe('640px');
+			expect(iframe.parentElement?.style.height).toBe('480px');
+			// Sized from the embed's own size, not by measuring layout.
+			expect(measure).not.toHaveBeenCalled();
+		});
+
+		it('falls back to the size the server wrote on the iframe', () => {
+			const { iframe } = adoptInto('m-size-attrs');
+			iframe.setAttribute(SSR_IFRAME_WIDTH_ATTR, '500');
+			iframe.setAttribute(SSR_IFRAME_HEIGHT_ATTR, '300');
+
+			reparkSsrIframe('m-size-attrs', iframe, { width: undefined, height: undefined });
+
+			expect(iframe.parentElement?.style.width).toBe('500px');
+			expect(iframe.parentElement?.style.height).toBe('300px');
+		});
+
+		it('falls back to the placeholder default size when nothing else is known', () => {
+			const { iframe } = adoptInto('m-size-default');
+
+			reparkSsrIframe('m-size-default', iframe);
+
+			expect(iframe.parentElement?.style.width).toBe('760px');
+			expect(iframe.parentElement?.style.height).toBe('600px');
+		});
+
+		it('lets a remounted embed adopt the same iframe', () => {
+			const { container, iframe } = adoptInto('m-remount');
+			reparkSsrIframe('m-remount', iframe);
+			const slot = iframe.parentElement;
+			container.remove();
+
+			const next = document.createElement('div');
+			document.body.appendChild(next);
+
+			expect(adoptSsrIframe('m-remount', next)).toBe(iframe);
+			expect(iframe.parentElement).toBe(next);
+			expect(slot?.isConnected).toBe(false);
+		});
+
+		it('is not removed by the unmounting embed releasing it', () => {
+			const { iframe } = adoptInto('m-release');
+			reparkSsrIframe('m-release', iframe);
+
+			releaseSsrIframe('m-release');
+
+			expect(iframe.isConnected).toBe(true);
+			expect(findSsrIframe('m-release')).toBe(iframe);
+		});
+
+		it('removes the iframe when no embed adopts it in time', () => {
+			jest.useFakeTimers();
+			const { container, iframe } = adoptInto('m-timeout');
+			reparkSsrIframe('m-timeout', iframe);
+			const slot = iframe.parentElement;
+			container.remove();
+
+			jest.advanceTimersByTime(SSR_IFRAME_REPARK_TIMEOUT_MS);
+
+			expect(iframe.isConnected).toBe(false);
+			expect(slot?.isConnected).toBe(false);
+			expect(findSsrIframe('m-timeout')).toBeUndefined();
+		});
+
+		it('keeps an iframe that was adopted again before the timeout', () => {
+			jest.useFakeTimers();
+			const { iframe } = adoptInto('m-adopted');
+			reparkSsrIframe('m-adopted', iframe);
+			const next = document.createElement('div');
+			document.body.appendChild(next);
+			adoptSsrIframe('m-adopted', next);
+
+			jest.advanceTimersByTime(SSR_IFRAME_REPARK_TIMEOUT_MS);
+
+			expect(iframe.parentElement).toBe(next);
+			// Released normally again once adopted.
+			releaseSsrIframe('m-adopted');
+			expect(iframe.isConnected).toBe(true);
+		});
+
+		it('does nothing without moveBefore support (iframe would reload)', () => {
+			const { iframe } = adoptInto('m-no-move');
+			delete proto.moveBefore;
+
+			expect(reparkSsrIframe('m-no-move', iframe)).toBe(false);
+		});
 	});
 
 	describe('iframes parked by the editor (live docs)', () => {

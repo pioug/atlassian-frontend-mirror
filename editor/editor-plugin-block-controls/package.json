@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-block-controls",
-	"version": "38.0.4",
+	"version": "39.0.0",
 	"description": "Block controls plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -25,7 +25,6 @@
 	],
 	"exports": {
 		".": "./src/index.ts",
-		"./block-decoration-utils/anchor-name": "./src/entry-points/block-decoration-utils-anchor-name.ts",
 		"./block-decoration-utils/consts": "./src/entry-points/block-decoration-utils-consts.ts",
 		"./block-decoration-utils/dom-attr-name": "./src/entry-points/block-decoration-utils-dom-attr-name.ts",
 		"./block-decoration-utils/drag-handle-positions": "./src/entry-points/block-decoration-utils-drag-handle-positions.ts",

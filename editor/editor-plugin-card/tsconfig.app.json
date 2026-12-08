@@ -47,9 +47,6 @@
 			"path": "../../analytics/analytics-next/tsconfig.app.json"
 		},
 		{
-			"path": "../../design-system/css/tsconfig.app.json"
-		},
-		{
 			"path": "../custom-steps/tsconfig.app.json"
 		},
 		{
@@ -119,9 +116,6 @@
 			"path": "../editor-smart-link-draggable/tsconfig.app.json"
 		},
 		{
-			"path": "../editor-toolbar/tsconfig.app.json"
-		},
-		{
 			"path": "../editor-ui-control-model/tsconfig.app.json"
 		},
 		{
@@ -129,9 +123,6 @@
 		},
 		{
 			"path": "../../design-system/icon/tsconfig.app.json"
-		},
-		{
-			"path": "../../linking-platform/json-ld-types/tsconfig.app.json"
 		},
 		{
 			"path": "../../design-system/link/tsconfig.app.json"
@@ -165,9 +156,6 @@
 		},
 		{
 			"path": "../../platform/feature-flags/tsconfig.app.json"
-		},
-		{
-			"path": "../../platform/feature-flags-react/tsconfig.app.json"
 		},
 		{
 			"path": "../../design-system/primitives/tsconfig.app.json"

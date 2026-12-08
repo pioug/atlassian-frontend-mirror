@@ -1,5 +1,55 @@
 # @atlaskit/smart-card
 
+## 46.27.2
+
+### Patch Changes
+
+- [`3c909c550e172`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3c909c550e172) -
+  Clean up the `nike_r19_render_unmount` feature gate. Detached trees now always mount with the
+  React 18/19 `createRoot` API and unmount with `root.unmount()`; the legacy `ReactDOM.render` path
+  is removed.
+- Updated dependencies
+
+## 46.27.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.27.0
+
+### Minor Changes
+
+- [`64276ad5c1900`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/64276ad5c1900) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.26.1
+
+### Patch Changes
+
+- [`3143d7fee72f2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3143d7fee72f2) -
+  Remove unused per-provider unauthorised block card images.
+- Updated dependencies
+
+## 46.26.0
+
+### Minor Changes
+
+- [`d483aab352311`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d483aab352311) -
+  [ux] Show display names for Assets schema and object types in Smart Links behind
+  assets_smart_link_fe_display_name
+
+### Patch Changes
+
+- [`77b86be6975ae`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/77b86be6975ae) -
+  Add journey and attempt IDs to Smart Card authentication analytics behind
+  platform_sl_connect_auth_winback_enabled_fg.
+- Updated dependencies
+
 ## 46.25.12
 
 ### Patch Changes

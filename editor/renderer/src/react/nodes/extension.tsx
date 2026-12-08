@@ -247,13 +247,6 @@ export const renderExtension = (
 
 	const isBreakoutWidth = isBreakoutResizingEnabled && hasBreakoutWidth(options.marks);
 
-	// we should only use custom layout for full-page appearance
-	const canUseCustomLayout = isExperimentEnabled('platform_editor_remove_important_in_render_ext')
-		? rendererAppearance === 'full-page'
-		: true;
-	const isCustomLayout =
-		!isBreakoutWidth && isTopLevel && ['wide', 'full-width'].includes(layout) && canUseCustomLayout;
-	const centerAlignClass = isCustomLayout ? RendererCssClassName.EXTENSION_CENTER_ALIGN : '';
 	/**
 	 * To reduce cumulative layout shift, we check installed manifest values (viewportSize) for Forge and extension node parameters
 	 * for Connect (legacy). As Connect is being phased out, we want Forge to also start to store its expected height
@@ -296,6 +289,56 @@ export const renderExtension = (
 		!isTopLevel && (hasForgeInlineBodiedMarker || isInlineBodiedLayoutEnabled);
 	const isInline = shouldDisplayExtensionAsInline?.(node) && !isNestedForgeInlineBodied;
 	const inlineClassName = isInline ? RendererCssClassName.EXTENSION_AS_INLINE : '';
+	let shouldCenter: boolean;
+	let width: string | undefined;
+	if (fg('platform_editor_extension_container_width_fix')) {
+		const isCustomLayout =
+			!isBreakoutWidth && isTopLevel && ['wide', 'full-width'].includes(layout);
+		// Center custom layouts in every appearance; inline extensions stay in text flow.
+		shouldCenter = isCustomLayout && !isInline;
+
+		// Full-page needs calculated widths to escape its narrow document column.
+		// Full-width/max already have wide containers; breakout calculations could shrink extensions.
+		const shouldCalculateBreakoutWidth = isExperimentEnabled(
+			'platform_editor_remove_important_in_render_ext',
+		)
+			? isCustomLayout && rendererAppearance === 'full-page'
+			: isTopLevel;
+
+		width = isInline
+			? undefined
+			: isBreakoutWidth
+				? '100%'
+				: shouldCalculateBreakoutWidth
+					? calcBreakoutWidthCss(layout as ExtensionLayout)
+					: // Explicitly fill the container when host centering styles prevent automatic sizing.
+						'100%';
+	} else {
+		const canUseCustomLayout = isExperimentEnabled('platform_editor_remove_important_in_render_ext')
+			? rendererAppearance === 'full-page'
+			: true;
+		const isCustomLayout =
+			!isBreakoutWidth &&
+			isTopLevel &&
+			['wide', 'full-width'].includes(layout) &&
+			canUseCustomLayout;
+		shouldCenter = isCustomLayout;
+		width = isInline
+			? undefined
+			: isBreakoutWidth
+				? '100%'
+				: (
+							isExperimentEnabled('platform_editor_remove_important_in_render_ext')
+								? isCustomLayout
+								: isTopLevel
+					  )
+					? calcBreakoutWidthCss(layout as ExtensionLayout)
+					: isExperimentEnabled('platform_editor_remove_important_in_render_ext')
+						? undefined
+						: '100%';
+	}
+	const centerAlignClass = shouldCenter ? RendererCssClassName.EXTENSION_CENTER_ALIGN : '';
+
 	/**
 	 * A native Forge macro does not have its body rendered by the product — the body ADF is
 	 * sent to the app over the bridge and the app renders it with its own nested renderer.
@@ -324,20 +367,7 @@ export const renderExtension = (
 			style={{
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Runtime preset height is omitted from the legacy style object.
 				...(!isInline && options.height !== undefined ? { height: options.height } : {}),
-				width: isInline
-					? undefined
-					: isBreakoutWidth
-						? '100%'
-						: (
-									isExperimentEnabled('platform_editor_remove_important_in_render_ext')
-										? isCustomLayout
-										: isTopLevel
-							  )
-							? // eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
-								calcBreakoutWidthCss(layout as ExtensionLayout)
-							: isExperimentEnabled('platform_editor_remove_important_in_render_ext')
-								? undefined
-								: '100%',
+				width,
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 				minHeight: isInline ? undefined : extensionMinHeight,
 			}}

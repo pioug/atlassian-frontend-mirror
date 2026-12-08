@@ -1,4 +1,5 @@
 import type { SmartLinkResponse } from '@atlaskit/linking-types/smart-link';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { TEST_INTERACTIVE_HREF_LINK } from '../__mocks__/linkingPlatformJsonldMocks';
 import { extractEntityIcon } from '../extract-entity-icon';
@@ -177,6 +178,48 @@ describe('entity data', () => {
 			} as unknown as SmartLinkResponse;
 
 			expect(extractSmartLinkTitle(response)).toEqual('Non-Entity Title');
+		});
+
+		describe('Assets display name', () => {
+			const createAssetsResponse = (resourceType: string, displayName?: string) =>
+				({
+					meta: { visibility: 'restricted', access: 'granted', resourceType },
+					data: {
+						'@type': ['Object', 'atlassian:Type'],
+						name: 'a_hardware',
+						'atlassian:displayName': displayName,
+					},
+				}) as unknown as SmartLinkResponse;
+
+			it('should return the display name of an Assets link when the gate is on', () => {
+				passGate('assets_smart_link_fe_display_name');
+
+				expect(extractSmartLinkTitle(createAssetsResponse('objectType', 'Hardware'))).toEqual(
+					'Hardware',
+				);
+			});
+
+			it('should return the name of an Assets link when the gate is off', () => {
+				failGate('assets_smart_link_fe_display_name');
+
+				expect(extractSmartLinkTitle(createAssetsResponse('objectType', 'Hardware'))).toEqual(
+					'a_hardware',
+				);
+			});
+
+			it('should return the name when an Assets link has no display name', () => {
+				passGate('assets_smart_link_fe_display_name');
+
+				expect(extractSmartLinkTitle(createAssetsResponse('objectType'))).toEqual('a_hardware');
+			});
+
+			it('should ignore the display name of links with other resource types', () => {
+				passGate('assets_smart_link_fe_display_name');
+
+				expect(extractSmartLinkTitle(createAssetsResponse('issue', 'Hardware'))).toEqual(
+					'a_hardware',
+				);
+			});
 		});
 	});
 

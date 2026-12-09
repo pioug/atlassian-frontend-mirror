@@ -1238,13 +1238,13 @@ useManualLightDismiss({
 
 - `mode: 'popover'` (default) for a `[popover]` element; the hook throws for any other element.
   `mode: 'page-surface'` for an element that is not in the top layer (a drawer or a side panel): its
-  Escape follows `useCloseOnUnclaimedEscape`, and it is not marked as a layer.
+  Escape follows `useUnclaimedEscape`, and it is not marked as a layer.
 - Binds `pointerdown`, `pointerup` and `pointercancel` (capture) on `document` for an outside press.
   As native light dismiss, a press that starts and ends outside `popoverRef` and
   `additionalInsideElementRefs` (for example the trigger) dismisses at `pointerup`. A drag across
   the boundary, a touch scroll, and a keyboard or programmatic `click()` do not dismiss.
 - With `mode: 'popover'`, binds `keydown` on `document` for Escape. It uses the shared Escape rules
-  in `src/internal/escape-ownership/`, as `Dialog` and `useCloseOnUnclaimedEscape` do:
+  in `src/internal/escape-ownership/`, as `Dialog` and `useUnclaimedEscape` do:
   - It ignores an Escape that is `defaultPrevented` or that comes during IME composition.
   - It ignores an Escape while an open layer that takes Escape is inside the popover (a dialog, an
     `auto` or `hint` popover, or a manual popover with this hook).

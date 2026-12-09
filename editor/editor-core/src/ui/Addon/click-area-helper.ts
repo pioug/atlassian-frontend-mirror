@@ -1,6 +1,5 @@
 import { closestElement } from '@atlaskit/editor-common/utils/dom';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { checkForModal } from './checkForModal';
 import { ignoreAttribute } from './ClickAreaBlock/contentComponentWrapper';
@@ -137,11 +136,9 @@ const clickAreaClickHandler = (
 	const isScrollGutterClickedWhileFocused = isEditorFocused && isScrollGutter(target);
 	const isContentComponentWrapperClicked = isContentComponentWrapper(target);
 
-	// The gate is read before isBelowDocument so gate OFF adds no layout read.
 	const isBlankSpaceBelowDocumentClicked =
 		(isScrollGutterClickedWhileFocused || isContentComponentWrapperClicked) &&
 		isPlainPrimaryPress(event) &&
-		fg('platform_editor_scroll_gutter_click_add_line') &&
 		(isScrollGutterClickedWhileFocused || isBelowDocument(view, event));
 
 	const edgeCases =

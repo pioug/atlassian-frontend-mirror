@@ -15,7 +15,6 @@ import { token } from '@atlaskit/tokens';
 
 import { type Option, type User } from '../types';
 import { messages } from './i18n';
-import { isChildInput } from './isChildInput';
 import { SelectedValueList } from './SelectedValueList';
 import { VALUE_CONTAINER_ATTRIBUTE } from './valueContainerAttribute';
 import ValueContainerWrapper from './ValueContainerWrapper';
@@ -100,9 +99,7 @@ export class MultiValueContainer extends React.PureComponent<Props, State> {
 		};
 		this.valueContainerInnerProps = {
 			ref: React.createRef(),
-			...(fg('platform-user-picker-a11y-30826-value-list')
-				? { [VALUE_CONTAINER_ATTRIBUTE]: true }
-				: {}),
+			[VALUE_CONTAINER_ATTRIBUTE]: true,
 		};
 	}
 
@@ -144,18 +141,6 @@ export class MultiValueContainer extends React.PureComponent<Props, State> {
 		return value && value.length > 0;
 	};
 
-	private addPlaceholder = (placeholder: string): React.ReactElement => {
-		if (fg('platform-user-picker-a11y-30826-value-list')) {
-			return this.renderChildrenWithList(placeholder);
-		}
-		const children = React.Children.map(this.props.children, (child) =>
-			isChildInput(child as React.ReactChild) && this.showPlaceholder()
-				? React.cloneElement(child as React.ReactElement, { placeholder })
-				: child,
-		);
-		return <Fragment>{children}</Fragment>;
-	};
-
 	private renderChildrenWithList = (placeholder?: string): React.ReactElement => {
 		// Select supplies the values/placeholder and input as separate child slots.
 		// Keep the input in a stable keyed slot when values are added or removed.
@@ -188,10 +173,7 @@ export class MultiValueContainer extends React.PureComponent<Props, State> {
 		} = this.props;
 		// Do not render "Add more..." message if picker is disabled
 		if (isDisabled) {
-			if (fg('platform-user-picker-a11y-30826-value-list')) {
-				return this.renderChildrenWithList();
-			}
-			return this.props.children;
+			return this.renderChildrenWithList();
 		}
 		if (addMoreMessage === undefined) {
 			return (
@@ -203,12 +185,12 @@ export class MultiValueContainer extends React.PureComponent<Props, State> {
 						}
 						const placeholder = (addMoreMessages as string[])?.join('') ?? '';
 
-						return this.addPlaceholder(placeholder);
+						return this.renderChildrenWithList(placeholder);
 					}}
 				</FormattedMessage>
 			);
 		}
-		return this.addPlaceholder(addMoreMessage);
+		return this.renderChildrenWithList(addMoreMessage);
 	};
 
 	onValueContainerClick: any = this.props.selectProps.onValueContainerClick;

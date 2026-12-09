@@ -28,7 +28,7 @@ describe('LoadingBar', () => {
 				</InteractionContext.Provider>,
 			);
 
-			expect(hold).toHaveBeenCalledWith('media-card-loading');
+			expect(hold).toHaveBeenCalledWith('media-card-loading', { isVisualHold: true });
 			expect(release).not.toHaveBeenCalled();
 
 			unmount();

@@ -118,7 +118,7 @@ const Spinner: React.MemoExoticComponent<
 		const context = useContext(InteractionContext);
 		useLayoutEffect(() => {
 			if (context != null) {
-				return context.hold(interactionName);
+				return context.hold(interactionName, { isVisualHold: true });
 			}
 		}, [context, interactionName]);
 

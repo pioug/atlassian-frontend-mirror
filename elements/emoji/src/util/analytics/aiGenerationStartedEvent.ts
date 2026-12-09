@@ -5,7 +5,7 @@ import { createEvent } from './createEvent';
 const aiEmojiGenerationEvent = (
 	action: string,
 	actionSubjectId?: string,
-	attributes?: any,
+	attributes?: Record<string, unknown>,
 ): AnalyticsEventPayload =>
 	createEvent('ui', action, 'emojiPickerAiGeneration', actionSubjectId, attributes);
 

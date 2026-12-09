@@ -96,7 +96,7 @@ const documentation: StructuredContentSource = {
 			],
 			returns: { type: 'void' },
 			usageGuidelines: [
-				"Deprecated. Do not add new usages. Top-layer surfaces close on Escape natively. To close a page surface (for example a side panel) on Escape, use `useCloseOnUnclaimedEscape` from `@atlaskit/top-layer/page-surface/use-close-on-unclaimed-escape`. During the rollout, pass `isEnabled: !fg('platform-dst-top-layer')`.",
+				"Deprecated. Do not add new usages. Top-layer surfaces close on Escape natively. To close a page surface (for example a side panel) on Escape, use `useUnclaimedEscape` from `@atlaskit/top-layer/page-surface/use-unclaimed-escape`. During the rollout, pass `isEnabled: !fg('platform-dst-top-layer')`.",
 				'Mount inside the component that owns the surface (modal body, popup body, drawer body). Wrap that component in `<Layering>` or it will not receive layer information.',
 				'Do not pair with a second top-level Escape listener — the hook already coordinates dismissal across stacked layers.',
 			],

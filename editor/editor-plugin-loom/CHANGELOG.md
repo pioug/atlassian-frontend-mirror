@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-loom
 
+## 40.0.1
+
+### Patch Changes
+
+- [`44f33b3bbd30e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/44f33b3bbd30e) -
+  [ux] Update the pinned editor toolbar Loom button tooltip to "Record a Loom video" behind
+  `twc_growth_loom_conf_pinned_toolbar`.
+- Updated dependencies
+
 ## 40.0.0
 
 ### Patch Changes

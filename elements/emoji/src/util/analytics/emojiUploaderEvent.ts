@@ -1,7 +1,10 @@
+import type { AnalyticsEventPayload } from '@atlaskit/analytics-next/AnalyticsEvent';
+
 import { createEvent } from './createEvent';
 
-export const emojiUploaderEvent: any = (
+export const emojiUploaderEvent = (
 	action: string,
 	actionSubjectId?: string,
-	attributes?: any,
-) => createEvent('ui', action, 'emojiUploader', actionSubjectId, attributes);
+	attributes?: {} | null,
+): AnalyticsEventPayload =>
+	createEvent('ui', action, 'emojiUploader', actionSubjectId, attributes ?? undefined);

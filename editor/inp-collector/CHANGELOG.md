@@ -1,5 +1,12 @@
 # @atlaskit/inp-collector
 
+## 0.1.2
+
+### Patch Changes
+
+- [`b76528a82f6b8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b76528a82f6b8) -
+  Let `setSessionKeys` mark session keys as unknown again when it ends the session.
+
 ## 0.1.1
 
 ### Patch Changes

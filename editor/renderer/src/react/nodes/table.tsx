@@ -27,7 +27,6 @@ import {
 	akEditorFullWidthLayoutWidth,
 	akEditorMaxWidthLayoutWidth,
 } from '@atlaskit/editor-shared-styles/constants';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
@@ -993,7 +992,6 @@ const getCellEdgePropsByCellOffset = (
 	// The serializer uses the node attribute. Other callers can supply a different render prop.
 	const useCachedEdges =
 		expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
-		isExperimentEnabled('platform_editor_table_q4_perf_patch') &&
 		Boolean(isNumberColumnEnabled) === Boolean(tableNode.attrs.isNumberColumnEnabled);
 	const cached = useCachedEdges ? getCachedTableEdges(tableNode) : undefined;
 	if (cached) {
@@ -1081,9 +1079,7 @@ const addTableCellEdgePropsThroughWrappers = (
 	tableNode?: PMNode,
 	isNumberColumnEnabled?: boolean,
 ): React.ReactElement[] => {
-	const useCachedEdges =
-		expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
-		isExperimentEnabled('platform_editor_table_q4_perf_patch');
+	const useCachedEdges = expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true);
 	try {
 		if (!tableNode) {
 			return rows;

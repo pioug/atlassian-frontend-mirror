@@ -220,7 +220,6 @@ export interface ProfileCardTriggerProps {
 	 */
 	isRenderedInPortal?: boolean;
 	offset?: [number, number];
-	product?: string;
 	viewingUserId?: string;
 	agentActions?: AgentActionsType;
 	ariaHideProfileTrigger?: boolean;

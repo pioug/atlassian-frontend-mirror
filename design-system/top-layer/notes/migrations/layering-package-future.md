@@ -9,8 +9,8 @@ and the cleanup order.
 - `@atlaskit/top-layer` does not depend on `@atlaskit/layering`. `Popover` and `Dialog` do not
   register with the open layer observer.
 - The observer is replaced by the `@atlaskit/top-layer/page-surface` entry points:
-  `hasOpenDialogOrPopover`, `requestClosePopovers` and `useCloseOnUnclaimedEscape`. They read the
-  DOM, so they need no provider and no registration.
+  `hasOpenDialogOrPopover`, `requestClosePopovers` and `useUnclaimedEscape`. They read the DOM, so
+  they need no provider and no registration.
 - With the gate on, every DS overlay renders an inline `popover` or `<dialog>` and does not render
   `<Layering>`. The level tree (`useLayering`, `useCloseOnEscapePress`) does not see DS overlays any
   more, so every remaining layering call is disabled on that path.
@@ -27,17 +27,17 @@ Surfaces render inline, so a surface opened from inside an element is a DOM desc
 
 ## Old API to new primitive
 
-| Old call (gate off)                                                     | Gate-on replacement                                                                                                                                        |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useCloseOnEscapePress({ onClose })` on a base-layer surface            | `useCloseOnUnclaimedEscape({ isEnabled, onClose, shouldClose, targetRef })`. It skips a prevented or repeated Escape, and an Escape while a layer is open. |
-| `useLayering().isLayerDisabled()` in a grid or panel `onKeyDown`        | `hasOpenDialogOrPopover({ within: event.currentTarget })` at event time.                                                                                   |
-| `<Layering isDisabled={false}>`, `currentLevel` as `data-ds--level`     | Nothing. Do not render on the gate-on path.                                                                                                                |
-| `currentLevel > 0` as "render inline"                                   | Nothing. Top-layer overlays are inline. Keep the value that matches today's UX.                                                                            |
-| `useOpenLayerObserver().getCount(...)`                                  | `hasOpenDialogOrPopover(...) \|\| Boolean(observer?.getCount(...))`. The observer is `null` on the gate-on path.                                           |
-| `observer.onChange(...)`                                                | Listen for `toggle` and `close` in the capture phase, then re-read with `hasOpenDialogOrPopover`.                                                          |
-| `observer.closeLayers()`                                                | `requestClosePopovers({ within })` plus `observer?.closeLayers()`.                                                                                         |
-| `useNotifyOpenLayerObserver(...)` in an overlay                         | Pass `onClose` to the top-layer `Popover`. `Dialog` counts automatically.                                                                                  |
-| `<OpenLayerObserver>`, `<OpenLayerObserverNamespaceProvider>` providers | Render only on the gate-off path.                                                                                                                          |
+| Old call (gate off)                                                     | Gate-on replacement                                                                                                                                   |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useCloseOnEscapePress({ onClose })` on a base-layer surface            | `useUnclaimedEscape({ isEnabled, onEscape, shouldHandle, targetRef })`. It skips a prevented or repeated Escape, and an Escape while a layer is open. |
+| `useLayering().isLayerDisabled()` in a grid or panel `onKeyDown`        | `hasOpenDialogOrPopover({ within: event.currentTarget })` at event time.                                                                              |
+| `<Layering isDisabled={false}>`, `currentLevel` as `data-ds--level`     | Nothing. Do not render on the gate-on path.                                                                                                           |
+| `currentLevel > 0` as "render inline"                                   | Nothing. Top-layer overlays are inline. Keep the value that matches today's UX.                                                                       |
+| `useOpenLayerObserver().getCount(...)`                                  | `hasOpenDialogOrPopover(...) \|\| Boolean(observer?.getCount(...))`. The observer is `null` on the gate-on path.                                      |
+| `observer.onChange(...)`                                                | Listen for `toggle` and `close` in the capture phase, then re-read with `hasOpenDialogOrPopover`.                                                     |
+| `observer.closeLayers()`                                                | `requestClosePopovers({ within })` plus `observer?.closeLayers()`.                                                                                    |
+| `useNotifyOpenLayerObserver(...)` in an overlay                         | Pass `onClose` to the top-layer `Popover`. `Dialog` counts automatically.                                                                             |
+| `<OpenLayerObserver>`, `<OpenLayerObserverNamespaceProvider>` providers | Render only on the gate-off path.                                                                                                                     |
 
 ## Rollout shape: `isEnabled`
 

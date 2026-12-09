@@ -52,8 +52,6 @@ export interface MentionsPluginOptions extends MentionPluginConfig {
 	 * Takes priority over `MentionProvider.shouldHighlightMention()` if both are present.
 	 */
 	currentUserId?: string;
-	/** Opt this editor surface out of the optimistic SSR toolbar experiment. */
-	disableOptimisticToolbar?: boolean;
 	/**
 	 * Enables People / Agents sectioning in the mentions typeahead.
 	 *
@@ -155,8 +153,6 @@ export type MentionPluginState = {
 	 */
 	lastInsertedAgentMentionPrompt?: string | null;
 	mentionProvider?: MentionProvider;
-	/** Initial provider resolution, separate from whether the selection allows mentions. */
-	mentionProviderStatus?: 'pending' | 'available' | 'unavailable';
 	mentions?: Array<MentionDescription>;
 	/**
 	 * @internal Tracks a pasted agent mention pending name resolution (cache miss).

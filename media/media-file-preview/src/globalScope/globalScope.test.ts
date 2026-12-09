@@ -1,6 +1,5 @@
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { type MediaFilePreviewErrorInfo } from '../analytics';
 import { generateScriptProps } from './generateScriptProps';
@@ -81,7 +80,6 @@ describe('Media Global Scope', () => {
 		};
 
 		it('keeps preview data inside the SSR script and restores the original key', () => {
-			passGate('platform_media_escape_ssr_preview_data');
 			const file = { ...identifier, id: '</ScRiPt><span></span>$&' };
 			const props = generateScriptProps(file, 'preview');
 			const markup = new DOMParser().parseFromString(

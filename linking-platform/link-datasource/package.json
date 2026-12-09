@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/link-datasource",
-	"version": "7.22.1",
+	"version": "8.0.1",
 	"description": "UI Components to support linking platform dataset feature",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -169,7 +169,6 @@
 		"./ui/issue-like-table/render-type/render-type": "./src/ui/issue-like-table/render-type/renderType.tsx",
 		"./ui/issue-like-table/render-type/stringify-type": "./src/ui/issue-like-table/render-type/stringifyType.tsx",
 		"./utils/schema": "./src/common/utils/schema-utils.ts",
-		"./jira-search-container": "./src/ui/jira-issues-modal/jira-search-container/JiraSearchContainerWithWrappers.tsx",
 		"./jira-search-state": "./src/ui/jira-search-state/index.tsx"
 	},
 	"platform-feature-flags": {

@@ -1,10 +1,21 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import DynamicTable from '@atlaskit/dynamic-table/stateful';
 
 import { lorem } from './content/lorem';
 import { caption, head, rows } from './content/sample-data';
+
+const styles = cssMap({
+	root: {
+		display: 'block',
+	},
+});
 
 export default function NoPaginationIfOnlyOnePageExample(): React.JSX.Element {
 	const [showMoreData, setShowMoreData] = useState(true);
@@ -21,8 +32,7 @@ export default function NoPaginationIfOnlyOnePageExample(): React.JSX.Element {
 	return (
 		<div>
 			<Button onClick={toggleData}>Toggle 5 or 15 rows</Button>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<label htmlFor="rows" style={{ display: 'block' }}>
+			<label htmlFor="rows" css={styles.root}>
 				Number of rows per page
 			</label>
 			{/* eslint-disable-next-line @atlaskit/design-system/no-html-text-input */}

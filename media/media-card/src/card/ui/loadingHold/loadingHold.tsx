@@ -27,7 +27,7 @@ export const LoadingHold = ({ interactionName }: LoadingHoldProps): null => {
 
 	useLayoutEffect(() => {
 		if (interactionContext != null) {
-			return interactionContext.hold(interactionName);
+			return interactionContext.hold(interactionName, { isVisualHold: true });
 		}
 	}, [interactionContext, interactionName]);
 

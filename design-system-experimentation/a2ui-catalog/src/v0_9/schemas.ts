@@ -354,6 +354,7 @@ export const CardSchema: z.ZodObject<{
 	headerIcon: z.ZodOptional<z.ZodEnum<['code', 'none']>>;
 	isDisabled: z.ZodOptional<z.ZodType>;
 	isSelected: z.ZodOptional<z.ZodType>;
+	keepEnabledInHistory: z.ZodOptional<z.ZodBoolean>;
 	onClick: z.ZodOptional<z.ZodType>;
 	spacing: z.ZodOptional<z.ZodEnum<['comfy', 'compact']>>;
 }> = z.object({
@@ -370,6 +371,10 @@ export const CardSchema: z.ZodObject<{
 		.enum(['comfy', 'compact'])
 		.optional()
 		.describe('ADS Card density. Defaults to the comfy Card variant.'),
+	keepEnabledInHistory: z
+		.boolean()
+		.optional()
+		.describe('Keeps a Card readable in chat history. Explicitly disabled Cards stay disabled.'),
 	isSelected: BooleanDynamicValueSchema.optional().describe(
 		'If true, renders the Card selected state. For clickable Cards this maps to `aria-pressed`; for static Cards it maps to ADS selected styling.',
 	),

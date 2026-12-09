@@ -86,7 +86,7 @@ type Props = {
 	name: string;
 	hold?: boolean;
 	type?: HoldOptions['type'];
-	/** Whether this hold is associated with a loading cue. Set before the hold starts. */
+	/** Set to true when this hold renders a loading cue; defaults to false. Set before the hold starts. */
 	isVisualHold?: boolean;
 	children?: ReactNode;
 	experimental?: boolean;

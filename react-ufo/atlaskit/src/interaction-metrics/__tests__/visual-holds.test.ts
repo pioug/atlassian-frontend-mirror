@@ -2,8 +2,9 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 
 import { setUFOConfig } from '../../config';
 import { getTotalSpinnerTimePayload } from '../../create-payload/getTotalSpinnerTimePayload';
+import DefaultInteractionID from '../../interaction-id-context/defaultInteractionId';
 import { interactions } from '../common/constants';
-import { addHold, addNewInteraction, registerPreloadInfo } from '../index';
+import { addHold, addNewInteraction, ModuleLoadingProfiler, registerPreloadInfo } from '../index';
 
 const gate = 'platform_ufo_loading_state_tst';
 
@@ -60,7 +61,9 @@ describe('visual UFO holds', () => {
 				adoptedAt: 0,
 			});
 			jest.advanceTimersByTime(400);
-			const releaseSpinner = showSpinner ? addHold('first', [], 'spinner', false) : undefined;
+			const releaseSpinner = showSpinner
+				? addHold('first', [], 'spinner', false, undefined, { isVisualHold: true })
+				: undefined;
 			jest.advanceTimersByTime(200);
 			releaseSpinner?.();
 			releasePreload();
@@ -84,18 +87,19 @@ describe('visual UFO holds', () => {
 		expect(interactions.get('next')!.holdInfo).toEqual([]);
 	});
 
-	it('defaults a hold with no options to visual when the gate is on', () => {
+	it('defaults a hold with no options to non-visual when the gate is on', () => {
 		passGate(gate);
 		addNewInteraction('first', 'another-experience', 'press', 0, 1, null);
 		addHold('first', [], 'loading', false);
 		expect([...interactions.get('first')!.holdActive.values()][0]?.loadingState).toEqual({
 			type: 'other',
-			isVisualHold: true,
+			isVisualHold: false,
 		});
 	});
 
 	it.each([
-		[undefined, 100],
+		[undefined, 0],
+		[true, 100],
 		[false, 0],
 	] as const)('measures a network hold with isVisualHold=%s as %s ms', (isVisualHold, expected) => {
 		passGate(gate);
@@ -113,6 +117,35 @@ describe('visual UFO holds', () => {
 			'metric:tst': expected,
 		});
 	});
+
+	it.each([
+		[undefined, true],
+		[true, true],
+		[false, false],
+	] as const)(
+		'classifies a loosely-lazy fallback with hasFallbackContent=%s as visual=%s',
+		(hasFallbackContent, expected) => {
+			passGate(gate);
+			addNewInteraction('first', 'picker', 'press', 0, 1, null);
+			DefaultInteractionID.current = 'first';
+			if (hasFallbackContent === undefined) {
+				ModuleLoadingProfiler.placeholderFallBackMounted('placeholder', 'module');
+			} else {
+				ModuleLoadingProfiler.placeholderFallBackMounted(
+					'placeholder',
+					'module',
+					false,
+					hasFallbackContent,
+				);
+			}
+
+			expect(interactions.get('first')!.holdActive.get('placeholder')?.loadingState).toEqual({
+				type: 'bundle',
+				isVisualHold: expected,
+			});
+			DefaultInteractionID.current = null;
+		},
+	);
 
 	it('keeps legacy hold storage when the gate is off', () => {
 		failGate(gate);

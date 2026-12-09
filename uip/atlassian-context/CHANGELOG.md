@@ -1,5 +1,14 @@
 # @atlaskit/atlassian-context
 
+## 2.1.0
+
+### Minor Changes
+
+- [`2b9ae2a029542`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2b9ae2a029542) -
+  Add `isAtlassianOrigin` (`./is-atlassian-origin`) and `isAtlassianHostname`
+  (`./is-atlassian-hostname`) to check whether Atlassian serves its own products from an HTTPS
+  origin or hostname.
+
 ## 2.0.0
 
 ### Major Changes

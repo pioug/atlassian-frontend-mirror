@@ -1,0 +1,33 @@
+import { defaultSchema as schema } from '@atlaskit/adf-schema/schema-default';
+
+import { media } from '../../../../encoder/nodes/media';
+
+describe('wiki attachment encoding', () => {
+	it('gives the parent media width priority over the file dimensions', () => {
+		const image = schema.node('media', {
+			type: 'file',
+			id: 'image',
+			width: 450,
+			height: 300,
+			alt: 'Diagram',
+		});
+		const parent = schema.node('mediaSingle', { width: 60 }, [image]);
+
+		expect(media(image, { parent })).toBe('!image|width=60%,alt="Diagram"!');
+	});
+
+	it('writes external media URLs as thumbnails without explicit dimensions', () => {
+		const image = schema.node('media', { type: 'external', url: 'https://example.com/a.png' });
+
+		expect(media(image)).toBe('!https://example.com/a.png|thumbnail!');
+	});
+
+	it('emits a file reference when the attachment is configured as non-embedded', () => {
+		const node = schema.node('media', { type: 'file', id: 'doc-id' });
+		const context = {
+			conversion: { mediaConversion: { 'doc-id': { transform: 'notes.txt', embed: false } } },
+		};
+
+		expect(media(node, { context })).toBe('[^notes.txt]');
+	});
+});

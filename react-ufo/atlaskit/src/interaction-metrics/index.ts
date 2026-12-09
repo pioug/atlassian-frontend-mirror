@@ -537,10 +537,11 @@ function removeHoldCriterion(id: string) {
 
 function classifyHold(options?: HoldOptions) {
 	// Use 'other' when the registration source cannot identify the loading cause.
+	// Holds are readiness-only unless their owner renders a loading cue and says so.
 	return {
 		loadingState: {
 			type: options?.type ?? 'other',
-			isVisualHold: options?.isVisualHold ?? true,
+			isVisualHold: options?.isVisualHold ?? false,
 		},
 	};
 }
@@ -825,7 +826,8 @@ export const ModuleLoadingProfiler = {
 			if (fg('platform_ufo_loading_state_tst')) {
 				addHoldByID(currentInteractionId, [], moduleId, id, undefined, {
 					type: 'bundle',
-					isVisualHold: hasFallbackContent,
+					// Older loosely-lazy versions omit the argument; keep counting their fallbacks as visual.
+					isVisualHold: hasFallbackContent ?? true,
 				});
 			} else {
 				addHoldByID(currentInteractionId, [], moduleId, id);

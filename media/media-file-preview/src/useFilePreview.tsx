@@ -140,7 +140,7 @@ export const useFilePreview = ({
 
 	useLayoutEffect(() => {
 		if (isLoading) {
-			return ufoContext?.hold('img-loading');
+			return ufoContext?.hold('img-loading', { isVisualHold: true, type: 'network' });
 		}
 	}, [ufoContext, isLoading]);
 

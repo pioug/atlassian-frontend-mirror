@@ -20,6 +20,10 @@ const truncateCommonStyles = css({
 	overflow: 'hidden',
 });
 
+const preserveWhiteSpaceStyles = css({
+	whiteSpace: 'pre',
+});
+
 const truncateLeftStyles = css({
 	textOverflow: 'ellipsis',
 });
@@ -28,12 +32,21 @@ export const TruncateLeft = ({
 	fontSizePX,
 	startFixedChars,
 	endFixedChars,
+	preserveWhiteSpace,
 	children,
 	...props
-}: TruncateStyledProps &
-	React.DetailedHTMLProps<React.HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>): JSX.Element => (
+}: TruncateStyledProps & {
+	/**
+	 * Show white space as written (`white-space: pre`) instead of collapsing it. `Truncate` sets
+	 * it on both parts of a split name so that a space at the split is not dropped.
+	 */
+	preserveWhiteSpace?: boolean;
+} & React.DetailedHTMLProps<
+		React.HTMLAttributes<HTMLSpanElement>,
+		HTMLSpanElement
+	>): JSX.Element => (
 	<span
-		css={[truncateCommonStyles, truncateLeftStyles]}
+		css={[truncateCommonStyles, truncateLeftStyles, preserveWhiteSpace && preserveWhiteSpaceStyles]}
 		style={{
 			maxWidth: `calc(
 		100% -

@@ -197,7 +197,7 @@ function PopperWrapper({
 	// We have cases where we need to close the Popup on Tab press, e.g. DropdownMenu
 	const shouldCloseOnTab = shouldRenderToParent && shouldDisableFocusLock;
 
-	useFocusManager({
+	const deactivateFocusTrap = useFocusManager({
 		initialFocusRef,
 		popupRef,
 		shouldCloseOnTab,
@@ -206,6 +206,7 @@ function PopperWrapper({
 	});
 
 	useCloseManager({
+		deactivateFocusTrap,
 		isOpen,
 		onClose,
 		popupRef,

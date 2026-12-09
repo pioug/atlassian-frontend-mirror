@@ -56,14 +56,11 @@ import type { Plugin, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { EditorState, Selection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { DirectEditorProps } from '@atlaskit/editor-prosemirror/view';
 import { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { createSSREditorState } from '@atlaskit/editor-ssr-renderer/create-ssr-editor-state';
-import { createSSRPMPlugins } from '@atlaskit/editor-ssr-renderer/create-ssr-pm-plugins';
 import { EditorSSRRenderer } from '@atlaskit/editor-ssr-renderer/editor-ssr-renderer';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { addUFOCustomData } from '@atlaskit/react-ufo/add-ufo-custom-data';
 import { getInteractionId } from '@atlaskit/react-ufo/get-interaction-id';
 import { abortAll, getActiveInteraction } from '@atlaskit/react-ufo/interaction-metrics';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { useProviders } from '../composable-editor/hooks/useProviders';
 import type { EditorConfig, EditorViewStateUpdatedCallbackProps } from '../types/editor-config';
@@ -180,14 +177,8 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 		onEditorDestroyed,
 	} = props;
 
-	// Holds the best available EditorState before the ProseMirror EditorView has mounted.
-	// On SSR: set to the SSR-rendered state so toolbar plugins can read it via getEditorState().
-	// On client first render: set to initialEditorState for the same reason.
-	// Cleared to undefined once createEditorView runs and viewRef.current becomes available.
+	// On SSR: holds the SSR-rendered state so plugins can read it via getEditorState().
 	const preMountEditorStateRef = useRef<EditorState | undefined>(undefined);
-	const isOptimisticToolbar =
-		!props.editorProps.__livePage &&
-		expValEquals('platform_editor_ssr_toolbar_optimistic', 'isEnabled', true);
 	const editorRef = useRef<HTMLDivElement | null>(null);
 	const viewRef = useRef<EditorView | undefined>();
 	const focusTimeoutId = useRef<number | undefined | void>();
@@ -399,21 +390,12 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 				return undefined;
 			}
 
-			const state = createEditorState({
+			return createEditorState({
 				props,
 				doc: defaultValue,
 				// ED-4759: Don't set selection at end for full-page editor - should be at start.
-				// Match SSR's start selection so the optimistic toolbar hydrates with the same block type.
-				selectionAtStart:
-					isFullPage(nextAppearance) || (nextAppearance === 'max' && isOptimisticToolbar),
+				selectionAtStart: isFullPage(nextAppearance),
 			});
-
-			if (isOptimisticToolbar) {
-				// CSR only, synchronously set preMountEditorStateRef so it's ready to be consumed by children including toolbar
-				preMountEditorStateRef.current = state;
-			}
-
-			return state;
 		},
 		// This is only used for the initial state - afterwards we will have `viewRef` available for use
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -739,10 +721,6 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 			// previously, this will contain the previous state of the editor.
 			const view = new EditorView({ mount: node }, getDirectEditorProps());
 			viewRef.current = view;
-			if (isOptimisticToolbar) {
-				// clears pre-mount state as soon as the final view is mounted
-				preMountEditorStateRef.current = undefined;
-			}
 
 			measureRender(
 				measurements.PROSEMIRROR_RENDERED,
@@ -849,7 +827,7 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 			});
 			return view;
 		},
-		[getDirectEditorProps, dispatchAnalyticsEvent, isOptimisticToolbar],
+		[getDirectEditorProps, dispatchAnalyticsEvent],
 	);
 
 	const [editorView, setEditorView] = useState<EditorView | undefined>(undefined);
@@ -1160,58 +1138,13 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 			pluginInjectionAPI.current.api()?.editorViewMode?.sharedState.currentState()?.mode === 'view';
 		const ariaReadonly = isViewMode ? ('true' as const) : undefined;
 
-		// When the platform_editor_ssr_toolbar_optimistic is on, we create SSR-safe PM plugins and EditorState
-		// HERE in ssrDeps — before any children render — so that FullPageToolbarNext can read correct
-		// plugin state via useSharedPluginStateWithSelector → currentState() → getEditorState().
-		//
-		// We also pass these pre-built pmPlugins and editorState to EditorSSRRenderer so it can
-		// skip redundant creation (avoids double createPluginsList + EditorState.create).
-		if (isOptimisticToolbar) {
-			const ssrPMPlugins = profileSSROperation(
-				`${SSR_TRACE_SEGMENT_NAME}/createSSRPMPlugins`,
-				() =>
-					createSSRPMPlugins({
-						plugins,
-						schema,
-						portalProviderAPI: props.portalProviderAPI,
-						getIntl: () => props.intl,
-					}),
-				onSSRMeasure,
-			);
-			const ssrState = profileSSROperation(
-				`${SSR_TRACE_SEGMENT_NAME}/createSSREditorState`,
-				() =>
-					createSSREditorState({
-						doc,
-						schema,
-						pmPlugins: ssrPMPlugins,
-					}),
-				onSSRMeasure,
-			);
-			return { plugins, schema, doc, ariaReadonly, ssrPMPlugins, ssrEditorState: ssrState };
-		}
-
 		return {
 			plugins,
 			schema,
 			doc,
 			ariaReadonly,
-			ssrPMPlugins: undefined,
-			ssrEditorState: undefined,
 		};
-	}, [
-		allowBlockType,
-		buildDoc,
-		props.preset,
-		onSSRMeasure,
-		props.portalProviderAPI,
-		props.intl,
-		isOptimisticToolbar,
-	]);
-	// SSR only, synchronously set preMountEditorStateRef so it's ready to be consumed by children including toolbar
-	if (ssrDeps?.ssrEditorState) {
-		preMountEditorStateRef.current = ssrDeps.ssrEditorState;
-	}
+	}, [allowBlockType, buildDoc, props.preset, onSSRMeasure]);
 
 	const { assistiveLabel, assistiveDescribedBy, assistiveLabelledBy } = props.editorProps;
 	const handleSsrEditorStateChanged = useCallback(
@@ -1273,8 +1206,6 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 				{...(ssrDeps.ariaReadonly === 'true' ? { 'aria-readonly': 'true' as const } : {})}
 				data-editor-id={editorId.current}
 				onSSRMeasure={onSSRMeasure}
-				prebuiltPMPlugins={ssrDeps.ssrPMPlugins}
-				prebuiltEditorState={ssrDeps.ssrEditorState}
 				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 				onEditorStateChanged={
 					isExperimentEnabled('platform_editor_perf_lint_cleanup')

@@ -61,7 +61,7 @@ describe('ImageRendererV2', () => {
 		it('should create img-loading hold when cardPreview is provided', () => {
 			render(<ImageRenderer {...defaultProps} cardPreview={cardPreview} />);
 
-			expect(mockHold).toHaveBeenCalledWith('img-loading');
+			expect(mockHold).toHaveBeenCalledWith('img-loading', { isVisualHold: true, type: 'network' });
 		});
 
 		it('should NOT create img-loading hold when cardPreview is undefined', () => {
@@ -73,7 +73,7 @@ describe('ImageRendererV2', () => {
 		it('should release hold when image loads successfully', () => {
 			render(<ImageRenderer {...defaultProps} cardPreview={cardPreview} />);
 
-			expect(mockHold).toHaveBeenCalledWith('img-loading');
+			expect(mockHold).toHaveBeenCalledWith('img-loading', { isVisualHold: true, type: 'network' });
 
 			const img = screen.getByTestId(testId);
 			fireEvent.load(img);
@@ -85,7 +85,7 @@ describe('ImageRendererV2', () => {
 		it('should release hold when image fails to load', () => {
 			render(<ImageRenderer {...defaultProps} cardPreview={cardPreview} />);
 
-			expect(mockHold).toHaveBeenCalledWith('img-loading');
+			expect(mockHold).toHaveBeenCalledWith('img-loading', { isVisualHold: true, type: 'network' });
 
 			const img = screen.getByTestId(testId);
 			fireEvent.error(img);
@@ -98,7 +98,7 @@ describe('ImageRendererV2', () => {
 		it('should release hold on unmount when cardPreview is provided', () => {
 			const { unmount } = render(<ImageRenderer {...defaultProps} cardPreview={cardPreview} />);
 
-			expect(mockHold).toHaveBeenCalledWith('img-loading');
+			expect(mockHold).toHaveBeenCalledWith('img-loading', { isVisualHold: true, type: 'network' });
 
 			unmount();
 
@@ -127,7 +127,7 @@ describe('ImageRendererV2', () => {
 			rerender(<ImageRenderer {...defaultProps} cardPreview={cardPreview} />);
 
 			// Hold should now be created
-			expect(mockHold).toHaveBeenCalledWith('img-loading');
+			expect(mockHold).toHaveBeenCalledWith('img-loading', { isVisualHold: true, type: 'network' });
 		});
 	});
 

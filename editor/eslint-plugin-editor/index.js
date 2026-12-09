@@ -31,5 +31,7 @@ module.exports = {
 		'enforce-compiled-migration-gate': require('./rules/enforce-compiled-migration-gate'),
 		// eslint-disable-next-line import/no-commonjs
 		'apply-engine-vocabulary-conflicts': require('./rules/apply-engine-vocabulary-conflicts').rule,
+		// eslint-disable-next-line import/no-commonjs
+		'no-prosemirror-decorations': require('./rules/no-prosemirror-decorations'),
 	},
 };

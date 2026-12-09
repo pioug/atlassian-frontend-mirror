@@ -42,7 +42,7 @@ describe('LoadingHold', () => {
 
 		renderHold(context, 'some-interaction');
 
-		expect(hold).toHaveBeenCalledWith('some-interaction');
+		expect(hold).toHaveBeenCalledWith('some-interaction', { isVisualHold: true });
 		expect(release).not.toHaveBeenCalled();
 	});
 
@@ -67,7 +67,7 @@ describe('LoadingHold', () => {
 		);
 
 		expect(release).toHaveBeenCalled();
-		expect(hold).toHaveBeenCalledWith('second-name');
+		expect(hold).toHaveBeenCalledWith('second-name', { isVisualHold: true });
 	});
 
 	it('renders without an interaction context', () => {

@@ -1,5 +1,30 @@
 # @atlaskit/link-datasource
 
+## 8.0.1
+
+### Patch Changes
+
+- [`c9c35e7b57859`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c9c35e7b57859) -
+  Keep matching nested Assets attributes grouped under their reference when searching the column
+  picker. Keep the query when toggling a result, focus the matching child for keyboard selection,
+  and restore the previous expansion state when the query is cleared. These fixes apply when
+  `platform_lp_sllv_assets_reference_attribute_headers` is enabled.
+
+  Keep the nested column header’s info icon in place on hover when
+  `astral_assets_macro_attribute_tooltips` is also enabled.
+
+## 8.0.0
+
+### Major Changes
+
+- [`5534a626b2e1b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5534a626b2e1b) -
+  Remove the inline Jira search entry point and the `enableRequestSettled` prop. Use
+  `jira-issues-config-modal-with-wrappers` for Jira Basic and JQL search. Pass `onRequestSettled`
+  directly to receive completion callbacks.
+
+  `JiraSearchState` now renders the loading skeleton without props. Update loading calls to
+  `<JiraSearchState />` and use your own empty state for resolved searches.
+
 ## 7.22.1
 
 ### Patch Changes

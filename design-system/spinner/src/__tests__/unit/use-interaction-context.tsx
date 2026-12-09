@@ -26,7 +26,7 @@ describe('spinner', () => {
 		);
 
 		expect(mockHold).toHaveBeenCalledTimes(1);
-		expect(mockHold).toHaveBeenCalledWith(interactionName);
+		expect(mockHold).toHaveBeenCalledWith(interactionName, { isVisualHold: true });
 		expect(release).not.toHaveBeenCalled();
 		unmount();
 		expect(release).toHaveBeenCalledTimes(1);

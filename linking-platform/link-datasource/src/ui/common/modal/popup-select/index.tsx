@@ -17,7 +17,6 @@ import CustomMenuList, { type CustomMenuListProps } from './menu-list';
 import { asyncPopupSelectMessages } from './messages';
 import PopupTrigger from './trigger';
 import { type SelectOption } from './types';
-import { useInlinePopupLayout } from './useInlinePopupLayout';
 
 // Needed to disable filtering from react-select
 const noFilterOptions = () => true;
@@ -26,7 +25,6 @@ export interface FilterPopupSelectProps {
 	buttonLabel: string;
 	filterName: string;
 	isDisabled: boolean;
-	isInline?: boolean;
 	menuListProps: CustomMenuListProps;
 	onInputChange: (newValue: string, actionMeta: InputActionMeta) => void;
 	onMenuClose?: () => void;
@@ -42,44 +40,7 @@ export interface FilterPopupSelectProps {
 	totalCount?: number;
 }
 
-type InlinePopupProps = {
-	maxMenuHeight?: number;
-	minMenuHeight: number;
-	popperProps?: PopupSelect<SelectOption, true>['props']['popperProps'];
-	ref: React.RefObject<PopupSelect<SelectOption, true>>;
-};
-
-export const FilterPopupSelect = (props: FilterPopupSelectProps): React.JSX.Element =>
-	props.isInline ? <InlineFilterPopupSelect {...props} /> : <FilterPopupSelectBase {...props} />;
-
-const InlineFilterPopupSelect = (props: FilterPopupSelectProps): React.JSX.Element => {
-	const popupRef = useRef<PopupSelect<SelectOption, true>>(null);
-	const layout = useInlinePopupLayout(true, popupRef);
-	const { onMenuOpen, onMenuClose } = props;
-	const handleOpen = useCallback(() => {
-		layout.onOpen();
-		onMenuOpen?.();
-	}, [layout.onOpen, onMenuOpen]);
-	const handleClose = useCallback(() => {
-		layout.onClose();
-		onMenuClose?.();
-	}, [layout.onClose, onMenuClose]);
-	return (
-		<FilterPopupSelectBase
-			{...props}
-			onMenuOpen={handleOpen}
-			onMenuClose={handleClose}
-			inlinePopupProps={{
-				ref: popupRef,
-				maxMenuHeight: layout.maxMenuHeight,
-				minMenuHeight: 0,
-				popperProps: layout.popperProps,
-			}}
-		/>
-	);
-};
-
-const FilterPopupSelectBase = ({
+export const FilterPopupSelect = ({
 	filterName,
 	totalCount = 0,
 	status,
@@ -96,8 +57,7 @@ const FilterPopupSelectBase = ({
 	onInputChange,
 	onMenuClose,
 	onMenuOpen,
-	inlinePopupProps,
-}: FilterPopupSelectProps & { inlinePopupProps?: InlinePopupProps }): React.JSX.Element => {
+}: FilterPopupSelectProps): React.JSX.Element => {
 	const { formatMessage } = useIntl();
 	const { fireEvent } = useDatasourceAnalyticsEvents();
 	const [searchTerm, setSearchTerm] = useState('');
@@ -208,7 +168,6 @@ const FilterPopupSelectBase = ({
 
 	return (
 		<PopupSelect<SelectOption, true>
-			{...inlinePopupProps}
 			isMulti
 			maxMenuWidth={300}
 			minMenuWidth={300}

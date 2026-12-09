@@ -1,5 +1,16 @@
 # @atlaskit/interaction-context
 
+## 4.3.1
+
+### Patch Changes
+
+- [`1212fb1e2347d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1212fb1e2347d) -
+  Under platform_ufo_loading_state_tst, UFO holds now default to non-visual, so only holds whose
+  owner renders a loading cue count towards Total Spinner Time. Spinner, Skeleton, the media card
+  loading bar and loading hold, and media image loading (`img-loading`) mark their holds visual.
+  Loosely-lazy placeholder fallbacks reported without `hasFallbackContent` stay visual. metric:tst
+  is rounded up to whole milliseconds.
+
 ## 4.3.0
 
 ### Minor Changes

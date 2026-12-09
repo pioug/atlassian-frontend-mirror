@@ -560,7 +560,7 @@ export class EmojiResource
 			// Wait for all emoji to load before looking by shortName (to ensure correct priority)
 			return this.emojiRepository.findByShortName(shortName, emojiProviderLookupOrder);
 		}
-		return this.retryIfLoading<any>(
+		return this.retryIfLoading<OptionalEmojiDescription>(
 			() => this.findByShortName(shortName, emojiProviderLookupOrder),
 			undefined,
 		);

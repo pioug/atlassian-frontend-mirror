@@ -1,5 +1,15 @@
 # @atlaskit/rovo-triggers
 
+## 13.3.1
+
+### Patch Changes
+
+- [`85274f25cb414`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/85274f25cb414) -
+  Add the adf_edit creation context experience. Rovo Chat treats adf_edit as an editor Ask Rovo
+  inline edit (isInlineEdit, the remix_edit upgrade and the AI inbox acknowledgement), and the
+  Confluence page comment AI options forward creationContextParams. Products send adf_edit behind
+  the editor_ai_rcs_page_editor_alta_agent experiment.
+
 ## 13.3.0
 
 ### Minor Changes

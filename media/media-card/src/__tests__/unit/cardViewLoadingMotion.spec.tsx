@@ -125,11 +125,11 @@ describe('CardView loading motion', () => {
 		expect(screen.queryByTestId('media-card-file-type-icon')).not.toBeInTheDocument();
 	});
 
-	it('holds the interaction while loading even though nothing is drawn', () => {
+	it('holds the interaction as visual while loading even though nothing is drawn', () => {
 		const { context, hold, release } = createInteractionContext();
 		renderWithMotion({}, context);
 
-		expect(hold).toHaveBeenCalledWith('media-card-loading');
+		expect(hold).toHaveBeenCalledWith('media-card-loading', { isVisualHold: true });
 		expect(release).not.toHaveBeenCalled();
 
 		fireEvent.load(screen.getByTestId(imgTestId));
@@ -138,11 +138,11 @@ describe('CardView loading motion', () => {
 		expect(release).toHaveBeenCalled();
 	});
 
-	it('holds the interaction under the same name without the motion', () => {
+	it('holds the interaction as visual under the same name without the motion', () => {
 		const { context, hold } = createInteractionContext();
 		renderCardView({}, context);
 
-		expect(hold).toHaveBeenCalledWith('media-card-loading');
+		expect(hold).toHaveBeenCalledWith('media-card-loading', { isVisualHold: true });
 	});
 
 	it('paints no placeholder of its own', () => {

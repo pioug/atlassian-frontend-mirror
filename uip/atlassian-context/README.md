@@ -163,6 +163,42 @@ if (isFedRamp()) {
 ```
 
 
+### isAtlassianOrigin(origin) and isAtlassianHostname(hostname)
+
+`isAtlassianOrigin()` returns true when an origin, such as `MessageEvent.origin` or an entry of
+`location.ancestorOrigins`, is an HTTPS origin on a host Atlassian serves its own products from, in
+any perimeter. `isAtlassianHostname()` is the same check for a bare hostname, without the scheme.
+Both compare whole host labels, so `atlassian.com.evil.example` does not match. `isAtlassianOrigin()`
+takes an origin only, exactly as the browser serialises it: a URL with a path, query, fragment,
+credentials or trailing slash returns false. `localhost` and
+sites on a customer's own domain return false. Staging and development hosts count in every
+environment. Pass `isAtlassianHostname()` a bare hostname such as `URL.hostname`: a value with a
+port, path or query returns false.
+
+Use these instead of keeping a local list of Atlassian domains.
+
+**What they are for.** Telling whether a host is one Atlassian serves its own products from. The
+first use is the Rovo content bridge, which checks the origin of a page that embeds it before
+exchanging messages with that page.
+
+**What they are not.** They are not an authorisation check. A true result says only that the host
+is on the list in `atlassianHosts.tsx`, or is a subdomain of an entry. It says nothing about the
+user, the tenant, or the page's content, and it is true for staging and development hosts and for
+every subdomain of a listed host. Before using them for a security decision, check that a match
+this broad is acceptable for that decision, and add your own checks where it is not.
+
+The list is maintained by hand. To add or remove a host, change `atlassianHosts.tsx`.
+
+```js
+import { isAtlassianOrigin } from '@atlaskit/atlassian-context/is-atlassian-origin';
+import { isAtlassianHostname } from '@atlaskit/atlassian-context/is-atlassian-hostname';
+
+isAtlassianOrigin('https://home.atlassian.com'); // true
+isAtlassianOrigin('https://home.atlassian.com.evil.example'); // false
+isAtlassianOrigin('https://home.atlassian.com/docs'); // false: a URL, not an origin
+isAtlassianHostname('tenant.atlassian-us-gov-mod.net'); // true
+```
+
 ### isFedrampModerate()
 Returns true if the current perimeter is in FedRAMP-Moderate. 
 

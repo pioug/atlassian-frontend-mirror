@@ -1,5 +1,17 @@
 # @atlaskit/top-layer
 
+## 8.4.0
+
+### Minor Changes
+
+- [`00a9cf66f019a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/00a9cf66f019a) -
+  Renames `useCloseOnUnclaimedEscape` to `useUnclaimedEscape` (`onClose` is now `onEscape`, and
+  `shouldClose` is now `shouldHandle`). The old name is deprecated.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 8.3.3
 
 ### Patch Changes

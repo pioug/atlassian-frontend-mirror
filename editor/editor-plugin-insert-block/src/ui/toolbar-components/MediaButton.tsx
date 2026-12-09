@@ -18,29 +18,26 @@ import { ImageIcon } from '@atlaskit/editor-toolbar/image-icon';
 import { ToolbarButton } from '@atlaskit/editor-toolbar/toolbar-button';
 import { ToolbarTooltip } from '@atlaskit/editor-toolbar/toolbar-tooltip';
 import { useToolbarUI } from '@atlaskit/editor-toolbar/ui-context';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { InsertBlockPlugin } from '../../insertBlockPluginType';
 
 type MediaButtonProps = {
 	api?: ExtractInjectionAPI<InsertBlockPlugin>;
-	disableOptimisticToolbar?: boolean;
 };
 
-export const MediaButton = ({
-	api,
-	disableOptimisticToolbar,
-}: MediaButtonProps): React.JSX.Element | null => {
+export const MediaButton = ({ api }: MediaButtonProps): React.JSX.Element | null => {
 	const { formatMessage } = useIntl();
 	const { popupsMountPoint } = useToolbarUI();
 
-	const { showMediaPicker, connectivityMode, allowsUploads, isUploadPending } =
-		useSharedPluginStateWithSelector(api, ['media', 'connectivity'], (states) => ({
+	const { showMediaPicker, connectivityMode, allowsUploads } = useSharedPluginStateWithSelector(
+		api,
+		['media', 'connectivity'],
+		(states) => ({
 			showMediaPicker: states.mediaState?.showMediaPicker,
 			allowsUploads: states.mediaState?.allowsUploads,
-			isUploadPending: !states.mediaState || states.mediaState.uploadStatus === 'pending',
 			connectivityMode: states.connectivityState?.mode,
-		}));
+		}),
+	);
 
 	const mediaButtonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -79,14 +76,7 @@ export const MediaButton = ({
 	};
 
 	const isOffline = isOfflineMode(connectivityMode);
-	const isDisabled =
-		isOffline ||
-		!(
-			allowsUploads ||
-			(!disableOptimisticToolbar &&
-				isExperimentEnabled('platform_editor_ssr_toolbar_optimistic') &&
-				isUploadPending)
-		);
+	const isDisabled = isOffline || !allowsUploads;
 
 	return (
 		<ToolbarTooltip content={formatMessage(messages.addMediaFiles)}>

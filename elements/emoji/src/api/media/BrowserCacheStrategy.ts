@@ -6,8 +6,9 @@ import type { EmojiCacheStrategy } from './MediaEmojiCache';
 import type MediaImageLoader from './MediaImageLoader';
 
 const isUnsupportedBrowser = () => {
-	const isIE = /*@cc_on!@*/ false || !!(document as any).documentMode; // Internet Explorer 6-11
-	const isEdge = !isIE && !!(window as any).StyleMedia; // Edge 20+
+	const isIE =
+		/*@cc_on!@*/ false || !!(document as Document & { documentMode?: number }).documentMode; // Internet Explorer 6-11
+	const isEdge = !isIE && !!(window as Window & { StyleMedia?: unknown }).StyleMedia; // Edge 20+
 
 	return isIE || isEdge;
 };

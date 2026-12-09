@@ -427,6 +427,10 @@
 							"enum": ["comfy", "compact"],
 							"description": "ADS Card density. Defaults to the comfy Card variant."
 						},
+						"keepEnabledInHistory": {
+							"type": "boolean",
+							"description": "Keeps a Card readable in chat history. Explicitly disabled Cards stay disabled."
+						},
 						"isSelected": {
 							"anyOf": [
 								{ "type": "boolean" },

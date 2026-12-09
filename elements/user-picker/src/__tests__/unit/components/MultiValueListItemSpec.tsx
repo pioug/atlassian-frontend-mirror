@@ -86,31 +86,8 @@ describe('MultiValue scrolling with list semantics (A11Y-30826)', () => {
 			}
 		};
 
-		const withListGate = () => {
-			mockUpliftGate();
-			passGate('platform-user-picker-a11y-30826-value-list');
-		};
-
-		it('uses the original scroll container when the gate is off', () => {
-			mockUpliftGate();
-			failGate('platform-user-picker-a11y-30826-value-list');
-			const legacyContainer = (isFocused: boolean) => (
-				<div data-testid="legacy-container">
-					<div>
-						<MultiValue {...valueProps} isFocused={isFocused} />
-					</div>
-				</div>
-			);
-			const { rerender } = render(legacyContainer(false));
-
-			rerender(legacyContainer(true));
-
-			expect(mockScrollToValue).toHaveBeenCalledTimes(1);
-			expect(mockScrollToValue.mock.calls[0][1]).toBe(screen.getByTestId('legacy-container'));
-		});
-
 		it('resolves the scroll container through the ul and li wrappers', () => {
-			withListGate();
+			mockUpliftGate();
 			const { rerender } = render(valueContainer(false));
 
 			rerender(valueContainer(true));
@@ -122,7 +99,7 @@ describe('MultiValue scrolling with list semantics (A11Y-30826)', () => {
 		});
 
 		it('does not scroll when there is no value container ancestor', () => {
-			withListGate();
+			mockUpliftGate();
 			const untaggedList = (isFocused: boolean) => (
 				<ul>
 					<li>

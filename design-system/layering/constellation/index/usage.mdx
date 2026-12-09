@@ -12,18 +12,18 @@ During the rollout, keep each existing call and turn it off on the top layer pat
 `isEnabled: !fg('platform-dst-top-layer')`. For `Layering` and the observer providers, render them
 only when the gate is off.
 
-| Layering API                           | Replacement                                                                                                                                                                                        |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Layering`                             | Not needed. Do not render it when the gate is on.                                                                                                                                                  |
-| `useLayering().isLayerDisabled()`      | `hasOpenDialogOrPopover({ within })` from `@atlaskit/top-layer/page-surface/has-open-dialog-or-popover`, called at event time.                                                                     |
-| `useLayering().currentLevel`           | Not needed. Top layer surfaces render inline.                                                                                                                                                      |
-| `useCloseOnEscapePress`                | Top layer surfaces close on Escape natively. For a page surface (for example a side panel), use `useCloseOnUnclaimedEscape` from `@atlaskit/top-layer/page-surface/use-close-on-unclaimed-escape`. |
-| `useOpenLayerObserver().getCount()`    | `hasOpenDialogOrPopover` from `@atlaskit/top-layer/page-surface/has-open-dialog-or-popover`. Use `type: 'modal'` to only count modal dialogs.                                                      |
-| `useOpenLayerObserver().onChange()`    | Listen for `toggle` and `close` in the capture phase, then call `hasOpenDialogOrPopover`.                                                                                                          |
-| `useOpenLayerObserver().closeLayers()` | `requestClosePopovers` from `@atlaskit/top-layer/page-surface/request-close-popovers`.                                                                                                             |
-| `useNotifyOpenLayerObserver`           | Render the surface with `@atlaskit/top-layer` (`Popover` with `onClose`, or `Dialog`). It is then an open layer.                                                                                   |
-| `OpenLayerObserver`                    | Not needed.                                                                                                                                                                                        |
-| `OpenLayerObserverNamespaceProvider`   | Not needed. Pass the element as `within` instead of a namespace.                                                                                                                                   |
+| Layering API                           | Replacement                                                                                                                                                                        |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Layering`                             | Not needed. Do not render it when the gate is on.                                                                                                                                  |
+| `useLayering().isLayerDisabled()`      | `hasOpenDialogOrPopover({ within })` from `@atlaskit/top-layer/page-surface/has-open-dialog-or-popover`, called at event time.                                                     |
+| `useLayering().currentLevel`           | Not needed. Top layer surfaces render inline.                                                                                                                                      |
+| `useCloseOnEscapePress`                | Top layer surfaces close on Escape natively. For a page surface (for example a side panel), use `useUnclaimedEscape` from `@atlaskit/top-layer/page-surface/use-unclaimed-escape`. |
+| `useOpenLayerObserver().getCount()`    | `hasOpenDialogOrPopover` from `@atlaskit/top-layer/page-surface/has-open-dialog-or-popover`. Use `type: 'modal'` to only count modal dialogs.                                      |
+| `useOpenLayerObserver().onChange()`    | Listen for `toggle` and `close` in the capture phase, then call `hasOpenDialogOrPopover`.                                                                                          |
+| `useOpenLayerObserver().closeLayers()` | `requestClosePopovers` from `@atlaskit/top-layer/page-surface/request-close-popovers`.                                                                                             |
+| `useNotifyOpenLayerObserver`           | Render the surface with `@atlaskit/top-layer` (`Popover` with `onClose`, or `Dialog`). It is then an open layer.                                                                   |
+| `OpenLayerObserver`                    | Not needed.                                                                                                                                                                        |
+| `OpenLayerObserverNamespaceProvider`   | Not needed. Pass the element as `within` instead of a namespace.                                                                                                                   |
 
 ## About layering
 

@@ -10,7 +10,6 @@ import type { PublicPluginAPI } from '@atlaskit/editor-common/types/next-editor-
 import type { ToolbarPlugin } from '@atlaskit/editor-plugins/toolbar';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';
-import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
 
 import type { MarkdownModePlugin, MarkdownModeView } from '../../../../src/types/markdown-mode';
 import { FullPageToolbarNext } from '../../../../src/ui/Appearance/FullPage/FullPageToolbarNext';
@@ -448,27 +447,21 @@ describe('FullPageToolbarNext', () => {
 	});
 });
 
-describe('optimistic toolbar page scope', () => {
-	beforeEach(() =>
-		setupEditorExperiments('test', { platform_editor_ssr_toolbar_optimistic: true }),
-	);
-	afterEach(() => setupEditorExperiments('test', {}));
-
-	it.each([false, true])('uses the same SSR and pre-mount path for livePage=%s', (livePage) => {
+describe('toolbar before the editor view mounts', () => {
+	it('does not render primary toolbar items on SSR or before the editor view exists', () => {
 		const toolbar = (
 			<IntlProvider locale="en">
 				<div id="ak-editor-textarea" />
 				<FullPageToolbarNext
 					editorAPI={getMockEditorAPIWithToolbar()}
-					disableOptimisticToolbar={livePage}
 					toolbarDockingPosition="top"
 					showKeyline={false}
 					disabled={false}
 				/>
 			</IntlProvider>
 		);
-		expect(renderToString(toolbar).includes('data-testid="primary-toolbar"')).toBe(!livePage);
+		expect(renderToString(toolbar).includes('data-testid="primary-toolbar"')).toBe(false);
 		const screen = render(toolbar);
-		expect(Boolean(screen.queryByTestId('primary-toolbar'))).toBe(!livePage);
+		expect(screen.queryByTestId('primary-toolbar')).not.toBeInTheDocument();
 	});
 });

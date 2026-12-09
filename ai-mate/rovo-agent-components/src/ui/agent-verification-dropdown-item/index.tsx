@@ -7,12 +7,19 @@ import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
 import { useFlags } from '@atlaskit/flag/use-flags';
 import ErrorIcon from '@atlaskit/icon/core/status-error';
 import SuccessIcon from '@atlaskit/icon/core/status-success';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { useRovoAgentActionAnalytics } from '@atlaskit/rovo-agent-analytics/actions';
+import { getMutationTraceId } from '@atlaskit/rovo-agent-analytics/get-mutation-trace-id';
+import type { MutationErrorEventPayload } from '@atlaskit/rovo-agent-analytics/types';
+import { startCapturingTraceIdsByPredicate } from '@atlassian/relay-traceid/start-capturing-trace-ids-by-predicate';
 
 import type { agentVerificationDropdownItem_AtlaskitRovoAgentComponents_agentRef$key } from './__generated__/agentVerificationDropdownItem_AtlaskitRovoAgentComponents_agentRef.graphql';
 import type { agentVerificationDropdownItem_AtlaskitRovoAgentComponents_updateAgentVerificationMutation } from './__generated__/agentVerificationDropdownItem_AtlaskitRovoAgentComponents_updateAgentVerificationMutation.graphql';
 import type { agentVerificationDropdownItem_AtlaskitRovoAgentComponents_userPermissionsRef$key } from './__generated__/agentVerificationDropdownItem_AtlaskitRovoAgentComponents_userPermissionsRef.graphql';
 import messages from './messages';
+
+const UPDATE_AGENT_VERIFICATION_OPERATION_NAME =
+	'agentVerificationDropdownItem_AtlaskitRovoAgentComponents_updateAgentVerificationMutation';
 
 export type AgentVerificationDropdownItemProps = {
 	agentRef: agentVerificationDropdownItem_AtlaskitRovoAgentComponents_agentRef$key | null;
@@ -129,19 +136,33 @@ export const AgentVerificationDropdownItem = ({
 				return;
 			}
 			onClick?.();
+			const traceCapture = fg('agent-create-anywhere-instrumentation')
+				? startCapturingTraceIdsByPredicate(
+						(context) =>
+							context.operationName === UPDATE_AGENT_VERIFICATION_OPERATION_NAME &&
+							context.variables.id === agentId &&
+							context.variables.verified === verified,
+					)
+				: undefined;
+			const settleTraceId = (): string | null => {
+				const traceId = traceCapture?.getTraces()[0] ?? null;
+				traceCapture?.dispose();
+				return traceId;
+			};
 			commitUpdateVerification({
 				variables: {
 					id: agentId,
 					verified,
 				},
 				onCompleted: (response) => {
+					const traceId = settleTraceId();
 					const payload = response?.agentStudio_updateAgentVerification;
 					if (payload?.success) {
 						onVerificationSuccess?.(verified);
 						trackAgentEvent({
 							action: verified ? 'verify' : 'unverify',
 							actionSubject: 'rovoAgent',
-							attributes: {},
+							attributes: { traceId: getMutationTraceId(traceId) },
 						});
 						showFlag({
 							title: formatMessage(
@@ -160,21 +181,24 @@ export const AgentVerificationDropdownItem = ({
 								attributes: {
 									agentId,
 									error: { message: errorMessage },
+									traceId: getMutationTraceId(traceId),
 								},
-							});
+							} satisfies MutationErrorEventPayload);
 							handleError(verified, errorMessage);
 						}
 					}
 				},
 				onError: (error) => {
+					const traceId = settleTraceId();
 					trackAgentEvent({
 						action: verified ? 'verify' : 'unverify',
 						actionSubject: 'rovoAgentError',
 						attributes: {
 							agentId,
 							error: { message: error.message },
+							traceId: getMutationTraceId(traceId),
 						},
-					});
+					} satisfies MutationErrorEventPayload);
 					handleError(verified, error.message);
 				},
 			});

@@ -1,6 +1,8 @@
 import { skinTones } from './skinTones';
 
-export const getSkinTone: any = (emojiId?: string) => {
+export const getSkinTone = (
+	emojiId?: string,
+): { baseEmojiId?: string; skinToneModifier?: string } => {
 	if (!emojiId) {
 		return {};
 	}

@@ -1,5 +1,56 @@
 # @atlaskit/editor-plugin-mentions
 
+## 42.0.0
+
+### Major Changes
+
+- [`9f297aae3fb26`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9f297aae3fb26) -
+  Remove the abandoned `platform_editor_ssr_toolbar_optimistic` experiment and keep the control
+  behaviour.
+
+  Breaking: the experiment-only `disableOptimisticToolbar` option is removed from
+  `InsertBlockPluginOptions`, `MediaPluginOptions` and `MentionsPluginOptions`, and the
+  `uploadStatus` (media) and `mentionProviderStatus` (mentions) plugin state fields are removed.
+  They only affected the removed experiment. To migrate, stop passing `disableOptimisticToolbar` and
+  read `allowsUploads` or `mentionProvider` instead of the status fields.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.3
+
+### Patch Changes
+
+- [`fe5e1c442b505`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fe5e1c442b505) -
+  Let typeahead handlers opt into progressive updates per query. In the
+  inline_invite_from_mentions_v2 variation, render mention suggestions before adding the resolved
+  invite option and open the revamped popup when that option is selected. Omit the invite option
+  when a mentionable person has the same resolved email address. Use a fixed 320 px invite popup to
+  match the mention picker. Mount the popup when the provider supplies both the popup and
+  invite-option resolver. Record the selected invite destination in the existing typeahead event.
+  Let the provider choose the conventional row at the first eligible invite opportunity, without
+  waiting for an inline lookup. Remove temporary mention chips when the invite popup is dismissed.
+  Reuse the conventional invite decision for streamed results and preserve Space dismissal on stale
+  invite rows. Fall back to the conventional invite row when the provider lookup fails. Keep the
+  invite confirmation attached to the resolved mention and remove pending chips during popup
+  teardown.
+- Updated dependencies
+
+## 41.0.2
+
+### Patch Changes
+
+- [`a16b332db1395`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a16b332db1395) -
+  Clean up experiment `platform_editor_agent_mention_state_anim`, retaining the enabled behaviour:
+  agent mention run-state animations are always applied when agent mentions are enabled.
+
+## 41.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.0
 
 ### Patch Changes

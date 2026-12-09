@@ -1,28 +1,6 @@
-import { expect, test, type Locator, type Page } from '@af/integration-testing';
+import { expect, test, type Page } from '@af/integration-testing';
 
 const featureFlag = 'platform-dst-top-layer';
-
-// Helper: presses Tab up to `maxTabs` times until `target` is the active element.
-// Extracted so the conditional lives outside the test body (playwright lint rule).
-// The follow-up `expect(target).toBeFocused()` assertion is what guarantees
-// correctness; this helper just shortens the path to focus.
-async function tabUntilFocused({
-	page,
-	target,
-	maxTabs,
-}: {
-	page: Page;
-	target: Locator;
-	maxTabs: number;
-}): Promise<void> {
-	for (let i = 0; i < maxTabs; i++) {
-		const isFocused = await target.evaluate((node) => node === document.activeElement);
-		if (isFocused) {
-			return;
-		}
-		await page.keyboard.press('Tab');
-	}
-}
 
 // Waits for the finite animations on the page to end, so the accessibility audit after the test
 // reads the final colours of a flag that is still animating in.
@@ -115,12 +93,11 @@ test.describe('Flag top-layer — WCAG 2.4.7 Focus Visible', () => {
 		const actionBtn = page.getByTestId('MyFlagAction').first();
 		await expect(actionBtn).not.toBeFocused();
 
-		// Tab forward until the action button receives focus. The dismiss button on
-		// the topmost flag precedes actions in DOM order, so we may need more than
-		// one Tab depending on whether dismiss is rendered. The helper keeps the
-		// conditional outside the test body (lint rule), and Playwright's auto-
-		// retrying `toBeFocused` assertion below catches any divergence reliably.
-		await tabUntilFocused({ page, target: actionBtn, maxTabs: 5 });
+		// Start from the dismiss button, the control before the action in the flag. The flag
+		// renders in place, before the Add Flag button, so a Tab from that button must go past
+		// the end of the page. Not every browser wraps from there to the top of the page.
+		await page.getByTestId('MyFlagTestId--1-dismiss').focus();
+		await page.keyboard.press('Tab');
 
 		await expect(actionBtn).toBeFocused();
 		await expect(actionBtn).toHaveCSS('outline-style', /(solid|auto)/);

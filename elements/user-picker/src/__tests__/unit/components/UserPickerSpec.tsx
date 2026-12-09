@@ -54,25 +54,9 @@ describe('UserPicker', () => {
 	});
 
 	describe.each([
-		{
-			scenario: 'legacy tags',
-			upliftEnabled: false,
-			fixEnabled: null,
-			hasNamedImage: false,
-		},
-		{
-			scenario: 'uplifted tags with the fix off',
-			upliftEnabled: true,
-			fixEnabled: false,
-			hasNamedImage: true,
-		},
-		{
-			scenario: 'uplifted tags with the fix on',
-			upliftEnabled: true,
-			fixEnabled: true,
-			hasNamedImage: false,
-		},
-	])('selected avatars in $scenario', ({ upliftEnabled, fixEnabled, hasNamedImage }) => {
+		{ scenario: 'legacy tags', upliftEnabled: false },
+		{ scenario: 'uplifted tags', upliftEnabled: true },
+	])('selected avatars in $scenario', ({ upliftEnabled }) => {
 		it.each([
 			{
 				variant: 'user photo',
@@ -85,11 +69,8 @@ describe('UserPicker', () => {
 			},
 			{ variant: 'team fallback', avatar: { type: 'team' } },
 			{ variant: 'agent fallback', avatar: { type: 'user', appType: 'agent' } },
-		] as const)('renders the expected image role for $variant', async ({ avatar }) => {
+		] as const)('renders $variant as decorative', async ({ avatar }) => {
 			(upliftEnabled ? passGate : failGate)('platform-dst-lozenge-tag-badge-visual-uplifts');
-			if (fixEnabled !== null) {
-				(fixEnabled ? passGate : failGate)('platform-user-picker-a11y-51062-decorative-avatars');
-			}
 			failGate('platform-dst-motion-uplift-labels');
 			mockExpEnabled('platform_user_picker_agent_avatar_hexagon');
 
@@ -102,11 +83,7 @@ describe('UserPicker', () => {
 			});
 
 			expect(await screen.findByText(value.name, { ignore: '[hidden]' })).toBeVisible();
-			if (hasNamedImage) {
-				expect(screen.getByRole('img', { name: value.name })).toBeInTheDocument();
-			} else {
-				expect(screen.queryByRole('img')).not.toBeInTheDocument();
-			}
+			expect(screen.queryByRole('img')).not.toBeInTheDocument();
 		});
 	});
 

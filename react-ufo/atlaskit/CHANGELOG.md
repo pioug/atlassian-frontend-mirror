@@ -1,5 +1,29 @@
 # @atlaskit/ufo-interaction-ignore
 
+## 8.10.1
+
+### Patch Changes
+
+- [`2257bbe6f5e7e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2257bbe6f5e7e) -
+  Under platform_ufo_loading_state_tst, `spinnerInfo` moves from the top level of
+  `interactionMetrics` into the interaction's custom data, so it reaches the processed experience
+  event as `custom:spinnerInfo`. `metric:tst` is unchanged.
+
+## 8.10.0
+
+### Minor Changes
+
+- [`1212fb1e2347d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1212fb1e2347d) -
+  Under platform_ufo_loading_state_tst, UFO holds now default to non-visual, so only holds whose
+  owner renders a loading cue count towards Total Spinner Time. Spinner, Skeleton, the media card
+  loading bar and loading hold, and media image loading (`img-loading`) mark their holds visual.
+  Loosely-lazy placeholder fallbacks reported without `hasFallbackContent` stay visual. metric:tst
+  is rounded up to whole milliseconds.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 8.9.3
 
 ### Patch Changes

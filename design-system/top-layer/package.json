@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/top-layer",
-	"version": "8.3.3",
+	"version": "8.4.0",
 	"description": "Low-level layering primitives based on popover and dialog",
 	"homepage": "https://atlassian.design/components/top-layer",
 	"repository": "https://bitbucket.org/atlassian/atlassian-frontend-mirror",
@@ -53,6 +53,7 @@
 		"./page-surface/has-open-dialog-or-popover": "./src/page-surface/has-open-dialog-or-popover.tsx",
 		"./page-surface/request-close-popovers": "./src/page-surface/request-close-popovers.tsx",
 		"./page-surface/use-close-on-unclaimed-escape": "./src/page-surface/use-close-on-unclaimed-escape.tsx",
+		"./page-surface/use-unclaimed-escape": "./src/page-surface/use-unclaimed-escape.tsx",
 		"./popover/popover": "./src/popover/popover.tsx",
 		"./resolve-placement": "./src/internal/resolve-placement.tsx",
 		"./testing/flush-popover-exit": "./src/testing/flush-popover-exit.tsx",

@@ -302,6 +302,87 @@ describe('InteractivityCollector', () => {
 			expect(emit.mock.calls[1][0].sessionKeys).toEqual({ objectId: 'page-2', mode: 'reading' });
 		});
 
+		it('starts the next session without the keys marked as unknown', async () => {
+			start();
+			await deliver([entry(1, 24)]);
+
+			collector.setSessionKeys({
+				values: { objectId: 'page-2' },
+				unknownKeys: ['mode'],
+				endReason: 'navigation',
+			});
+			await deliver([entry(2, 24)]);
+			jest.advanceTimersByTime(10_000);
+
+			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-1', mode: 'editing' });
+			expect(emit.mock.calls[1][0].sessionKeys).toEqual({ objectId: 'page-2', mode: undefined });
+		});
+
+		it('fills in a key marked as unknown without ending the session', async () => {
+			start();
+			collector.setSessionKeys({
+				values: { objectId: 'page-2' },
+				unknownKeys: ['mode'],
+				endReason: 'navigation',
+			});
+			await deliver([entry(1, 24)]);
+
+			collector.setSessionKeys({ values: { mode: 'reading' }, endReason: 'modeChange' });
+			jest.advanceTimersByTime(10_000);
+
+			expect(emit.mock.calls.map(([snapshot]) => snapshot.reason)).toEqual(['timer']);
+			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-2', mode: 'reading' });
+		});
+
+		it('keeps the keys marked as unknown when the change does not end the session', async () => {
+			start();
+			await deliver([entry(1, 24)]);
+
+			collector.setSessionKeys({
+				values: { objectId: 'page-1' },
+				unknownKeys: ['mode'],
+				endReason: 'navigation',
+			});
+			jest.advanceTimersByTime(10_000);
+
+			expect(emit.mock.calls.map(([snapshot]) => snapshot.reason)).toEqual(['timer']);
+			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-1', mode: 'editing' });
+		});
+
+		it('keeps the value given for a key that is also marked as unknown', async () => {
+			start();
+
+			collector.setSessionKeys({
+				values: { objectId: 'page-2', mode: 'reading' },
+				unknownKeys: ['mode'],
+				endReason: 'navigation',
+			});
+			await deliver([entry(1, 24)]);
+			jest.advanceTimersByTime(10_000);
+
+			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-2', mode: 'reading' });
+		});
+
+		it('reports a key marked as unknown that it was not given once', async () => {
+			start();
+
+			for (const objectId of ['page-2', 'page-3']) {
+				collector.setSessionKeys({
+					values: { objectId },
+					// @ts-expect-error what an untyped owner could pass
+					unknownKeys: ['other'],
+					endReason: 'navigation',
+				});
+			}
+			await deliver([entry(1, 24)]);
+			jest.advanceTimersByTime(10_000);
+
+			expect(onError.mock.calls).toEqual([
+				[new Error('Undeclared interactivity session key: other')],
+			]);
+			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-3', mode: 'editing' });
+		});
+
 		it('ends the session with the reason the caller gave', async () => {
 			start();
 			await deliver([entry(1, 24)]);

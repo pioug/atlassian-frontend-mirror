@@ -5,12 +5,13 @@ import { useEffect, useRef } from 'react';
 import { bind, bindAll } from 'bind-event-listener';
 
 import noop from '@atlaskit/ds-lib/noop';
+import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import { useLayering } from '@atlaskit/layering/use-layering';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { type CloseManagerHook } from './types';
 
 export const useCloseManager = ({
+	deactivateFocusTrap,
 	isOpen,
 	onClose,
 	popupRef,
@@ -22,9 +23,16 @@ export const useCloseManager = ({
 	const { isLayerDisabled, currentLevel } = useLayering();
 	const mouseDownTarget = useRef<EventTarget | null>(null);
 
-	useEffect(() => {
+	const handlers = useRef<{
+		onClick: (event: MouseEvent) => void;
+		onKeyDown: (event: KeyboardEvent) => void;
+		onBlur: (event: FocusEvent) => void;
+	} | null>(null);
+
+	useLayoutEffect(() => {
 		if (!isOpen || !popupRef) {
-			return noop;
+			handlers.current = null;
+			return;
 		}
 
 		const closePopup = (event: Event | React.MouseEvent | React.KeyboardEvent) => {
@@ -33,12 +41,23 @@ export const useCloseManager = ({
 			}
 
 			if (onClose) {
+				const isEscape = 'key' in event && (event.key === 'Escape' || event.key === 'Esc');
+				if (isEscape) {
+					// Let onClose restore focus outside the popup.
+					deactivateFocusTrap();
+				}
 				let currentLevel: string | null = null;
 				if (event.target instanceof HTMLElement) {
 					currentLevel =
 						event.target.closest(`[data-ds--level]`)?.getAttribute('data-ds--level') ?? null;
 				}
 				currentLevel ? onClose(event, Number(currentLevel)) : onClose(event);
+				if (isEscape) {
+					// Claim the Escape this popup handled, even when a controlled popup declines to
+					// close, before deferred global shortcuts run. Claim after onClose so consumers can
+					// still tell a nested component consumed the event.
+					event.preventDefault();
+				}
 			}
 		};
 
@@ -88,24 +107,10 @@ export const useCloseManager = ({
 			}
 		};
 
-		const onMouseDown = (event: MouseEvent) => {
-			/**
-			 * Tracking the target of the mouse down event.
-			 * This is used to prevent the popup from closing when the user mouses down inside the popup, but then
-			 * moves the mouse outside the popup before releasing the mouse button.
-			 *
-			 * This is a common user interaction - users may have mistakenly clicked on something, or changed their mind,
-			 * so they try to cancel their click by moving their mouse away from what they had moused down on.
-			 *
-			 * Blanket uses the same technique.
-			 */
-			mouseDownTarget.current = event.target;
-		};
-
 		const onKeyDown = (event: KeyboardEvent | React.KeyboardEvent) => {
 			const key = event.key;
 
-			if ((key === 'Escape' || key === 'Esc') && fg('platform_dst_nested_escape')) {
+			if (key === 'Escape' || key === 'Esc') {
 				const eventTarget = event.target instanceof HTMLElement ? event.target : null;
 				const layeredAncestor = eventTarget?.closest?.('[data-ds--level]');
 				const levelStr = layeredAncestor?.getAttribute('data-ds--level');
@@ -122,17 +127,57 @@ export const useCloseManager = ({
 			}
 		};
 
+		const onBlur = (event: FocusEvent) => {
+			if (!isLayerDisabled() && document.activeElement instanceof HTMLIFrameElement) {
+				closePopup(event);
+			}
+		};
+
+		handlers.current = { onClick, onKeyDown, onBlur };
+	}, [
+		deactivateFocusTrap,
+		isOpen,
+		onClose,
+		popupRef,
+		triggerRef,
+		shouldIgnoreCloseEvent,
+		isLayerDisabled,
+		shouldCloseOnTab,
+		currentLevel,
+	]);
+
+	useEffect(() => {
+		if (!isOpen || !popupRef) {
+			return noop;
+		}
+
+		const onMouseDown = (event: MouseEvent) => {
+			/**
+			 * Tracking the target of the mouse down event.
+			 * This is used to prevent the popup from closing when the user mouses down inside the popup, but then
+			 * moves the mouse outside the popup before releasing the mouse button.
+			 *
+			 * This is a common user interaction - users may have mistakenly clicked on something, or changed their mind,
+			 * so they try to cancel their click by moving their mouse away from what they had moused down on.
+			 *
+			 * Blanket uses the same technique.
+			 */
+			mouseDownTarget.current = event.target;
+		};
+
+		// Defer the initial registration past the event that opened the popup.
+		// Keep the listeners attached when a render only changes their handlers.
 		let unbind = noop;
-		setTimeout(() => {
+		const pendingBind = setTimeout(() => {
 			unbind = bindAll(window, [
 				{
 					type: 'click',
-					listener: onClick,
+					listener: (event) => handlers.current?.onClick(event),
 					options: { capture },
 				},
 				{
 					type: 'keydown',
-					listener: onKeyDown,
+					listener: (event) => handlers.current?.onKeyDown(event),
 				},
 				{
 					type: 'mousedown',
@@ -141,33 +186,16 @@ export const useCloseManager = ({
 			]);
 		}, 0);
 
-		// bind onBlur event listener to fix popup not close when clicking on iframe outside
-		let unbindBlur = noop;
-		unbindBlur = bind(window, {
+		// Bind blur to dismiss the popup when focus moves to an outside iframe.
+		const unbindBlur = bind(window, {
 			type: 'blur',
-			listener: function onBlur(e: FocusEvent) {
-				if (isLayerDisabled() || !(document.activeElement instanceof HTMLIFrameElement)) {
-					return;
-				}
-				closePopup(e);
-			},
+			listener: (event) => handlers.current?.onBlur(event),
 		});
 
 		return () => {
-			setTimeout(() => {
-				unbind();
-			}, 0);
+			clearTimeout(pendingBind);
+			unbind();
 			unbindBlur();
 		};
-	}, [
-		isOpen,
-		onClose,
-		popupRef,
-		triggerRef,
-		capture,
-		shouldIgnoreCloseEvent,
-		isLayerDisabled,
-		shouldCloseOnTab,
-		currentLevel,
-	]);
+	}, [isOpen, popupRef, capture]);
 };

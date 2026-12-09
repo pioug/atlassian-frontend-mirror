@@ -1,6 +1,5 @@
 import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 export function handleEditorFocus(
 	view: EditorView | undefined,
@@ -37,28 +36,9 @@ export function handleEditorFocus(
 	}
 
 	// if selection is outside editor focus and exit
-	try {
-		if (view && range?.startContainer.contains(view.dom)) {
-			view.focus();
-			return;
-		}
-	} catch (error) {
-		// If we get a SecurityError-type DOMException here, then we probably just tried to
-		// access a cross-origin iframe's contents. In that case, we can ignore the error and
-		// just reasonably assume the selection is outside the editor, since we can't access it.
-		if (
-			error instanceof DOMException &&
-			error.name === 'SecurityError' &&
-			expValEquals('platform_editor_fix_cross_origin_editor_focus', 'isEnabled', true)
-		) {
-			if (view) {
-				view.focus();
-				return;
-			}
-		} else {
-			// re-throw other unexpected errors
-			throw error;
-		}
+	if (view && range.startContainer.contains(view.dom)) {
+		view.focus();
+		return;
 	}
 
 	// set cursor/selection and focus

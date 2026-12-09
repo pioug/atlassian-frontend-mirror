@@ -536,6 +536,7 @@ export interface PopperWrapperProps extends BaseProps {
 }
 
 export type CloseManagerHook = Pick<PopupProps, 'isOpen' | 'onClose' | 'shouldIgnoreCloseEvent'> & {
+	deactivateFocusTrap: () => void;
 	popupRef: PopupRef;
 	triggerRef: TriggerRef;
 	shouldUseCaptureOnOutsideClick?: boolean;

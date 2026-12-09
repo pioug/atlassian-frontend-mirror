@@ -35,7 +35,7 @@ type Scenario = {
 
 type Measurement = {
 	'metric:tst'?: number;
-	spinnerInfo?: SpinnerInterval[];
+	customData?: Array<{ data: { spinnerInfo?: SpinnerInterval[] } }>;
 	abortReason?: string;
 };
 
@@ -193,7 +193,8 @@ export default function Example(): React.JSX.Element {
 						{JSON.stringify(
 							{
 								'metric:tst': measurement['metric:tst'] ?? 'Not reported',
-								spinnerInfo: measurement.spinnerInfo,
+								spinnerInfo: measurement.customData?.find((entry) => entry.data.spinnerInfo)?.data
+									.spinnerInfo,
 								abortReason: measurement.abortReason,
 							},
 							null,

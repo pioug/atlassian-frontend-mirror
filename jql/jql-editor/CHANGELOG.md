@@ -1,5 +1,12 @@
 # @atlaskit/jql-editor
 
+## 8.14.5
+
+### Patch Changes
+
+- [`93fd4ae362218`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/93fd4ae362218) -
+  Cleanup of agent_sessions_in_nin_team_eu experiment
+
 ## 8.14.4
 
 ### Patch Changes

@@ -20,6 +20,7 @@ import type { OptimizedLabelStack } from './common/types';
 import { buildSegmentTree } from './common/utils/build-segment-tree';
 import { getOldSegmentsLabelStack } from './common/utils/get-old-segments-label-stack';
 import { LabelStackRegistry } from './common/utils/label-stack-registry';
+import { optimizeLabelStack } from './common/utils/optimize-label-stack';
 import { optimizeLabelStackWithRegistry } from './common/utils/optimize-label-stack-with-registry';
 import { sanitizeUfoName } from './common/utils/sanitize-ufo-name';
 import { getAssetsMetrics } from './getAssetsMetrics';
@@ -124,6 +125,14 @@ export async function createInteractionMetricsPayload(
 			? buildSegmentTree(segments.map((segment) => segment.labelStack))
 			: {};
 	const isDetailedPayload = pageVisibilityAtTTAI === 'visible';
+	const { spinnerInfo, ...totalSpinnerTime } =
+		fg('platform_ufo_loading_state_tst') && !options?.omitTotalSpinnerTime
+			? getTotalSpinnerTimePayload(
+					interaction,
+					pageVisibilityAtTTAI,
+					!window.__UFO_COMPACT_PAYLOAD__ && isDetailedPayload,
+				)
+			: {};
 	const isPageLoadEvent = type === 'page_load' || type === 'transition';
 	const isPageLoad = type === 'page_load';
 
@@ -411,7 +420,19 @@ export async function createInteractionMetricsPayload(
 							? segmentTree
 							: getOldSegmentsLabelStack(segments, interaction.type),
 					marks: optimizeMarks(interaction.marks, reactUFOVersion, registry),
-					customData: optimizeCustomData(interaction, registry),
+					customData: [
+						...optimizeCustomData(interaction, registry),
+						// Matches the root label stack, so it reaches the processed experience event as
+						// `custom:spinnerInfo`. Without one, an unregistered empty stack keeps `_ls` unchanged.
+						...(spinnerInfo
+							? [
+									{
+										labelStack: labelStack.labelStack ?? optimizeLabelStack([], reactUFOVersion),
+										data: { spinnerInfo },
+									},
+								]
+							: []),
+					],
 					reactProfilerTimings: optimizeReactProfilerTimings(
 						standardReactProfilerTimings,
 						start,
@@ -420,13 +441,7 @@ export async function createInteractionMetricsPayload(
 					),
 					minorInteractions: interaction.minorInteractions,
 					...getPreloadInfoPayload(interaction, start),
-					...(fg('platform_ufo_loading_state_tst') &&
-						!options?.omitTotalSpinnerTime &&
-						getTotalSpinnerTimePayload(
-							interaction,
-							pageVisibilityAtTTAI,
-							!window.__UFO_COMPACT_PAYLOAD__ && isDetailedPayload,
-						)),
+					...totalSpinnerTime,
 					...(responsiveness ? { responsiveness } : {}),
 					...labelStack,
 					...pageLoadInteractionMetrics,

@@ -1,5 +1,14 @@
 # @atlassian/a2ui-catalog
 
+## 2.6.0
+
+### Minor Changes
+
+- [`79306ac19a2c3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/79306ac19a2c3) -
+  [ux] Add the optional `keepEnabledInHistory` setting so A2UI cards can stay readable in chat
+  history. Explicitly disabled cards stay disabled, and card actions remain blocked in history. This
+  setting is available behind `jira_ai_repo_selection_save_defaults`.
+
 ## 2.5.0
 
 ### Minor Changes

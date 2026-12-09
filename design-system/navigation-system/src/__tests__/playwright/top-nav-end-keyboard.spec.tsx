@@ -15,8 +15,6 @@ test('mobile overflow keyboard navigation', async ({ page }) => {
 		{
 			featureFlag: [
 				'platform-dst-chat-panel-layout',
-				// Matches Popup's own nested Escape tests for the legacy focus trap.
-				'platform_dst_nested_escape',
 				// Legacy focus trap; the top-layer version is below.
 				'platform-dst-top-layer=false',
 			].join(','),

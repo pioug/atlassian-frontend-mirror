@@ -11,10 +11,10 @@ import { getOpenClosablePopovers } from '../internal/get-open-closable-popovers'
  *
  * It answers "is a closable layer open?" (for example to hold a flyout open, pause grid keyboard
  * navigation, or call `requestClosePopovers()`), not "which layer takes this Escape?". That rule
- * (in `Dialog`, `useManualLightDismiss` and `useCloseOnUnclaimedEscape`) also counts tooltips, auto
+ * (in `Dialog`, `useManualLightDismiss` and `useUnclaimedEscape`) also counts tooltips, auto
  * popovers without `onClose` and manual popovers with `useManualLightDismiss` (for example
  * Spotlight), and skips a non-modal `<dialog>` without `closedby`. For a page surface that closes
- * on Escape, use `useCloseOnUnclaimedEscape`.
+ * on Escape, use `useUnclaimedEscape`.
  *
  * Call it at event time. A `keydown` listener still sees a popover that the same Escape press is
  * about to close. A `Dialog` can close during the Escape keydown, before a later `window` listener

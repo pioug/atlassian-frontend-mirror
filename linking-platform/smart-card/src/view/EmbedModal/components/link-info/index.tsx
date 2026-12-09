@@ -15,7 +15,6 @@ import ShortcutIcon from '@atlaskit/icon/core/link-external';
 import { CloseButton } from '@atlaskit/modal-dialog/close-button';
 import { useModal } from '@atlaskit/modal-dialog/hooks';
 import ModalTitle from '@atlaskit/modal-dialog/modal-title';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -175,17 +174,11 @@ const LinkInfo = ({
 				</div>
 			)}
 			<div css={[titleCss]}>
-				{fg('platform_dst-modal_title') ? (
-					<ModalTitle>
-						<Heading as="span" size="small" color="color.text" testId={`${testId}-title`}>
-							{title}
-						</Heading>
-					</ModalTitle>
-				) : (
-					<Heading as="h2" size="small" color="color.text" testId={`${testId}-title`}>
+				<ModalTitle>
+					<Heading as="span" size="small" color="color.text" testId={`${testId}-title`}>
 						{title}
 					</Heading>
-				)}
+				</ModalTitle>
 			</div>
 			<ul role="list" css={buttonGroupCss}>
 				{onDownloadButtonClick && <li css={listItemCSS}>{downloadButton}</li>}

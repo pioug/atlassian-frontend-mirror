@@ -587,7 +587,74 @@ describe('Column picker', () => {
 		);
 	});
 
+	it.each([true, false])(
+		'preserves the search while toggling a nested result with reordering set to %s',
+		async (reorderEnabled) => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			(reorderEnabled ? passGate : failGate)('astral_assets_macro_table_ui_coloumn_reorder');
+			const parent = {
+				key: 'ref',
+				title: 'REF',
+				type: 'objectReference',
+				nestedPropertiesAvailable: true,
+			} as const;
+			const child = {
+				key: 'ref::danceability',
+				parentKey: parent.key,
+				title: 'Danceability',
+				type: 'number',
+			} as const;
+			const columns = [
+				parent,
+				child,
+				...['Key', 'Label', 'Created', 'Updated'].map((title) => ({
+					key: title,
+					title,
+					type: 'string' as const,
+				})),
+			];
+			const loadChildren = jest.fn().mockResolvedValue(undefined);
+			function Picker() {
+				const [keys, setKeys] = useState(['Key']);
+				return (
+					<ColumnPicker
+						columns={columns}
+						selectedColumnKeys={keys}
+						onSelectedColumnKeysChange={setKeys}
+						onExpandReference={loadChildren}
+						isColumnReorderEnabled
+					/>
+				);
+			}
+			render(
+				<DatasourceExperienceIdProvider>
+					<IntlProvider locale="en">
+						<Picker />
+					</IntlProvider>
+				</DatasourceExperienceIdProvider>,
+			);
+			const trigger = screen.getByRole('button', { name: 'Configure columns' });
+			fireEvent.click(trigger);
+			fireEvent.click(await screen.findByTestId('reference-expander-ref'));
+			fireEvent.click(await screen.findByRole('option', { name: 'Danceability' }));
+			const input = screen.getByRole('combobox');
+			fireEvent.change(input, { target: { value: 'dance' } });
+			const result = () => screen.getByRole('option', { name: 'REF › Danceability' });
+			expect(result()).toHaveAttribute('aria-selected', 'true');
+			fireEvent.click(result());
+			expect(input).toHaveValue('dance');
+			expect(result()).toHaveAttribute('aria-selected', 'false');
+			expect(screen.queryByRole('option', { name: 'Label' })).not.toBeInTheDocument();
+			fireEvent.click(result());
+			expect(input).toHaveValue('dance');
+			expect(result()).toHaveAttribute('aria-selected', 'true');
+			fireEvent.change(input, { target: { value: '' } });
+			expect(screen.getByRole('option', { name: 'Label' })).toBeVisible();
+		},
+	);
+
 	it('distinguishes selected children of collapsed references to the same object type in search', async () => {
+		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		passGate('astral_assets_macro_table_ui_coloumn_reorder');
 		const parent = {
 			key: 'os',
@@ -628,9 +695,21 @@ describe('Column picker', () => {
 			'true',
 		);
 		const alternateResult = screen.getByRole('option', { name: 'Alternate OS › Version' });
+		expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual([
+			'Operating system',
+			'Version',
+			'Alternate OS',
+			'Version',
+		]);
 		expect(alternateResult).toHaveAttribute('aria-selected', 'true');
 		expect(mockOnChange).not.toHaveBeenCalled();
-		fireEvent.click(alternateResult);
+		fireEvent.change(input, { target: { value: 'Alternate OS › Version' } });
+		expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual([
+			'Alternate OS',
+			'Version',
+		]);
+		expect(input).toHaveAttribute('aria-activedescendant', alternateResult.id);
+		fireEvent.keyDown(input, { key: 'Enter' });
 		expect(mockOnChange).toHaveBeenCalledTimes(1);
 		expect(mockOnChange).toHaveBeenCalledWith([child.key, '0']);
 		fireEvent.change(input, { target: { value: '' } });
@@ -638,7 +717,92 @@ describe('Column picker', () => {
 		expect(loadChildren).not.toHaveBeenCalled();
 	});
 
+	describe('search with a collapsed reference', () => {
+		const reference = {
+			key: 'trainer:1',
+			title: 'Trainer',
+			type: 'objectReference' as const,
+			nestedPropertiesAvailable: true,
+		};
+		const fields = ['Weight', 'Height', 'Country', 'Name', 'Role'].map((title) => ({
+			key: `trainer:1::${title.toLowerCase()}`,
+			parentKey: reference.key,
+			title,
+			type: 'string' as const,
+		}));
+
+		beforeEach(() => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+		});
+
+		it.each([
+			[false, false],
+			[false, true],
+			[true, false],
+			[true, true],
+		])(
+			'preserves the previous expansion when only the parent matches (reordering: %s, expanded: %s)',
+			async (reordering, initiallyExpanded) => {
+				(reordering ? passGate : failGate)('astral_assets_macro_table_ui_coloumn_reorder');
+				const loadChildren = jest.fn().mockResolvedValue(undefined);
+				const { openPopUpMenu } = renderColumnPicker(
+					[reference, ...fields],
+					[],
+					undefined,
+					loadChildren,
+					true,
+				);
+				openPopUpMenu();
+				const input = await screen.findByLabelText('Search for fields');
+				if (initiallyExpanded) {
+					await userEvent.click(screen.getByTestId('reference-expander-trainer:1'));
+				}
+				await userEvent.type(input, 'Trainer');
+				expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual(['Trainer']);
+				expect(screen.queryByTestId('reference-expander-trainer:1')).not.toBeInTheDocument();
+				await userEvent.clear(input);
+				expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual(
+					initiallyExpanded ? ['Trainer', ...fields.map((field) => field.title)] : ['Trainer'],
+				);
+				expect(screen.getByTestId('reference-expander-trainer:1')).toBeInTheDocument();
+				expect(loadChildren).toHaveBeenCalledTimes(initiallyExpanded ? 1 : 0);
+			},
+		);
+
+		it('can search five loaded children without expanding the only reference', async () => {
+			failGate('astral_assets_macro_table_ui_coloumn_reorder');
+			const loadChildren = jest.fn().mockResolvedValue(undefined);
+			const { openPopUpMenu } = renderColumnPicker(
+				[reference, ...fields],
+				[],
+				undefined,
+				loadChildren,
+				true,
+			);
+			openPopUpMenu();
+			const input = await screen.findByRole('combobox');
+			expect(screen.getAllByRole('option')).toHaveLength(1);
+			await userEvent.type(input, 'Weight');
+			expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual([
+				'Trainer',
+				'Weight',
+			]);
+			fireEvent.change(input, { target: { value: 'Trainer › Weight' } });
+			const weight = screen.getByRole('option', { name: 'Trainer › Weight' });
+			expect(input).toHaveAttribute('aria-activedescendant', weight.id);
+			fireEvent.keyDown(input, { key: 'ArrowUp' });
+			expect(input).toHaveAttribute(
+				'aria-activedescendant',
+				screen.getByRole('option', { name: 'Trainer' }).id,
+			);
+			await userEvent.clear(input);
+			expect(screen.getAllByRole('option')).toHaveLength(1);
+			expect(loadChildren).not.toHaveBeenCalled();
+		});
+	});
+
 	it('keeps matching nested fields in their respective reference groups when filtering', async () => {
+		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const trainerReferenceColumn = {
 			key: 'trainer:1',
 			title: 'Trainer',
@@ -670,7 +834,18 @@ describe('Column picker', () => {
 		const onExpandReference = jest.fn().mockResolvedValue(undefined);
 
 		const { openPopUpMenu } = renderColumnPicker(
-			[trainerReferenceColumn, trainerWeightColumn, peopleReferenceColumn, peopleWeightColumn],
+			[
+				trainerReferenceColumn,
+				trainerWeightColumn,
+				{ ...trainerWeightColumn, key: 'trainer:1::height', displayTitle: 'Height' },
+				peopleReferenceColumn,
+				peopleWeightColumn,
+				...['Key', 'Label', 'Created', 'Updated'].map((title) => ({
+					key: title,
+					title,
+					type: 'string' as const,
+				})),
+			],
 			[],
 			undefined,
 			onExpandReference,
@@ -682,13 +857,31 @@ describe('Column picker', () => {
 
 		fireEvent.click(screen.getByTestId('reference-expander-trainer:1'));
 		fireEvent.click(await screen.findByTestId('reference-expander-people:1'));
+		fireEvent.click(screen.getByTestId('reference-expander-trainer:1'));
+		fireEvent.click(screen.getByTestId('reference-expander-people:1'));
 		fireEvent.change(screen.getByLabelText('Search for fields'), { target: { value: 'Weight' } });
 
 		await waitFor(() => {
 			expect(screen.getAllByText('Attributes from linked object type')).toHaveLength(2);
+			expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual([
+				'Trainer',
+				'Weight',
+				'People',
+				'Weight',
+			]);
+			expect(screen.queryByText('Height')).not.toBeInTheDocument();
+			expect(onExpandReference).toHaveBeenCalledTimes(2);
 			expect(screen.getByText('‘Trainer’:')).toBeInTheDocument();
 			expect(screen.getByText('‘People’:')).toBeInTheDocument();
 		});
+
+		fireEvent.change(screen.getByLabelText('Search for fields'), {
+			target: { value: 'People › Weight' },
+		});
+		expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual([
+			'People',
+			'Weight',
+		]);
 	});
 
 	it('shows a skeleton while nested fields load', async () => {

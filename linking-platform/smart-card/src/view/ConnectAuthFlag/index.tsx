@@ -16,7 +16,7 @@ import type {
 	ConnectAuthFlagRegistrationProps,
 } from '@atlaskit/link-provider/types';
 import { useExitingPersistence } from '@atlaskit/motion/exiting-persistence/use-exiting-persistence';
-import { useCloseOnUnclaimedEscape } from '@atlaskit/top-layer/page-surface/use-close-on-unclaimed-escape';
+import { useUnclaimedEscape } from '@atlaskit/top-layer/page-surface/use-unclaimed-escape';
 
 import type { ConnectAuthPromptStore } from '../../state/connect-auth-prompt/store';
 import { showFlagContent } from '../Flag';
@@ -67,9 +67,9 @@ const StandaloneFlagEscapeHandler = ({
 	const isEnabled = isDismissAllowed && !isExiting;
 	const pendingDismiss = useRef<number>();
 	useEffect(() => () => window.clearTimeout(pendingDismiss.current), [isEnabled]);
-	useCloseOnUnclaimedEscape({
+	useUnclaimedEscape({
 		isEnabled,
-		onClose: ({ event }) => {
+		onEscape: ({ event }) => {
 			window.clearTimeout(pendingDismiss.current);
 			// A window listener can still claim the key after it bubbles through document.
 			pendingDismiss.current = window.setTimeout(() => {

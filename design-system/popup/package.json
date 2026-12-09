@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/popup",
-	"version": "11.1.1",
+	"version": "11.1.2",
 	"description": "A popup displays brief content in an overlay.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -74,6 +74,7 @@
 		"@atlaskit/datetime-picker": "workspace:^",
 		"@atlaskit/docs": "workspace:^",
 		"@atlaskit/dropdown-menu": "workspace:^",
+		"@atlaskit/flag": "workspace:^",
 		"@atlaskit/form": "workspace:^",
 		"@atlaskit/heading": "workspace:^",
 		"@atlaskit/icon": "workspace:^",
@@ -107,9 +108,6 @@
 			"type": "boolean"
 		},
 		"platform-design-system-popup-ref": {
-			"type": "boolean"
-		},
-		"platform_dst_nested_escape": {
 			"type": "boolean"
 		},
 		"platform-dst-new-menu": {

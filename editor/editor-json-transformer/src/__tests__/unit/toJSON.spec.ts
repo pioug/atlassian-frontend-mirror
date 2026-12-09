@@ -109,3 +109,17 @@ it('drops null object fields while preserving the contents of extension arrays',
 	expect(encoded.attrs).not.toHaveProperty('parameters.options.display');
 	expect(parameters.options).toStrictEqual({ title: 'Report', display: null });
 });
+
+it('restores the original payload when serializing an unsupported node', () => {
+	const originalValue = { type: 'legacyBlock', attrs: { data: 'Draft' } };
+	const unsupported = defaultSchema.node('unsupportedBlock', { originalValue });
+
+	expect(toJSON(unsupported)).toEqual(originalValue);
+});
+
+it('omits a fragment mark without a local ID', () => {
+	const fragment = defaultSchema.mark('fragment', { localId: '' });
+	const text = defaultSchema.text('Text', [fragment]);
+
+	expect(toJSON(text).marks).toBeUndefined();
+});

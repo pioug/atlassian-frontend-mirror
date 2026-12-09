@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 
-export function leftClick(reactEvent: MouseEvent<any>): boolean {
+export function leftClick(reactEvent: MouseEvent<unknown>): boolean {
 	return (
 		reactEvent.button === 0 &&
 		!reactEvent.altKey &&

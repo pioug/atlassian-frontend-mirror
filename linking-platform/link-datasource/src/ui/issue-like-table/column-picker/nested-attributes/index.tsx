@@ -44,7 +44,10 @@ const renderLoadingMessage = () => (
 	</Inline>
 );
 
-const matchesSearch = createFilter<ColumnPickerOption>({ ignoreAccents: false });
+const matchesSearch = createFilter<ColumnPickerOption>({
+	ignoreAccents: false,
+	stringify: ({ label, value, data }) => (data.column.parentKey ? label : `${label} ${value}`),
+});
 const shouldIncludeAllColumns = (): boolean => true;
 const NESTED_ATTRIBUTES_MENU_WIDTH = 320;
 
@@ -86,7 +89,9 @@ export const NestedAttributesColumnPicker = ({
 		[openId, panelContainer],
 	);
 	const [isPickerOpen, setIsPickerOpen] = useState(false);
-	const [isSearching, setIsSearching] = useState(false);
+	const [inputValue, setInputValue] = useState('');
+	const searchText = inputValue.trim();
+	const isSearching = Boolean(searchText);
 	const nestedAttributesEnabled = isAssetsReferenceAttributeFeatureEnabled();
 	const shouldShowReorderUI =
 		isColumnReorderEnabled && fg('astral_assets_macro_table_ui_coloumn_reorder');
@@ -195,9 +200,11 @@ export const NestedAttributesColumnPicker = ({
 			const option: ColumnPickerOption = column.nestedPropertiesAvailable
 				? {
 						...schemaOption,
-						isExpanded: expandedReferenceKeys.has(column.key),
+						isExpanded: !isSearching && expandedReferenceKeys.has(column.key),
 						isLoading: loadingRequests.has(column.key),
-						onExpansionToggle: (scrollTop) => handleReferenceExpansionToggle(column, scrollTop),
+						onExpansionToggle: isSearching
+							? undefined
+							: (scrollTop) => handleReferenceExpansionToggle(column, scrollTop),
 					}
 				: schemaOption;
 			if (
@@ -235,28 +242,23 @@ export const NestedAttributesColumnPicker = ({
 			);
 		}
 
-		const searchableKeys = shouldShowReorderUI ? new Set(selectedColumnKeys) : undefined;
 		const options = primaryOptions.flatMap((option) => {
 			const children = childrenByParent.get(option.column.key) ?? [];
 			childrenByParent.delete(option.column.key);
-			if (!searchableKeys) {
-				return option.isExpanded ? [option, ...children] : [option];
+			if (isSearching) {
+				return [
+					option,
+					...children.map((child) => ({
+						...child,
+						searchLabel: intl.formatMessage(columnPickerMessages.selectedNestedAttribute, {
+							reference: option.label,
+							attribute: child.label,
+						}),
+					})),
+				];
 			}
-			const searchableChildren = option.isExpanded
-				? children
-				: children.filter((child) => searchableKeys.has(child.column.key));
-			return [
-				option,
-				...(isSearching
-					? searchableChildren.map((child) => ({
-							...child,
-							label: intl.formatMessage(columnPickerMessages.selectedNestedAttribute, {
-								reference: option.label,
-								attribute: child.label,
-							}),
-						}))
-					: searchableChildren),
-			];
+			// PopupSelect counts all options for its search threshold. filterOption hides collapsed rows.
+			return [option, ...children];
 		});
 		for (const children of childrenByParent.values()) {
 			options.push(...children);
@@ -269,11 +271,50 @@ export const NestedAttributesColumnPicker = ({
 		handleReferenceExpansionToggle,
 		selectedGroups,
 		selectedKeysOnOpen,
-		selectedColumnKeys,
 		isSearching,
 		shouldShowReorderUI,
 		intl,
 	]);
+
+	const searchResults = useMemo(() => {
+		const matchingKeys = new Set<string>();
+		const expandedParents = new Set<string>();
+		if (searchText) {
+			for (const option of allOptions) {
+				const { key, parentKey } = option.column;
+				// A matching reference name alone should not match every child in that group.
+				const matchesParent = parentKey && matchingKeys.has(parentKey);
+				const label = matchesParent ? option.label : (option.searchLabel ?? option.label);
+				if (matchesSearch({ label, value: key, data: option }, searchText)) {
+					matchingKeys.add(key);
+					if (parentKey) {
+						expandedParents.add(parentKey);
+					}
+				}
+			}
+		}
+		return { matchingKeys, expandedParents };
+	}, [allOptions, searchText]);
+
+	const previousSearchText = useRef(searchText);
+	useLayoutEffect(() => {
+		const queryChanged = previousSearchText.current !== searchText;
+		previousSearchText.current = searchText;
+		if (!nestedAttributesEnabled || !searchText || !queryChanged) {
+			return;
+		}
+
+		const select = pickerRef.current?.selectRef?.select;
+		const focusedOption = select?.state.focusedOption;
+		if (
+			select &&
+			focusedOption &&
+			!searchResults.matchingKeys.has(select.getOptionValue(focusedOption))
+		) {
+			// A parent shown only for context is immediately followed by its first matching child.
+			select.focusOption('down');
+		}
+	}, [nestedAttributesEnabled, searchText, searchResults]);
 
 	// Select follows the active option by identity. Give it stable schema options while the
 	// menu renders the current loading, expansion, and selection state for each column.
@@ -292,7 +333,7 @@ export const NestedAttributesColumnPicker = ({
 					? previous
 					: (schemaOptionsByKey.get(key) ?? row);
 			optionsByKey.set(key, option);
-			rows.set(option, row);
+			rows.set(option, searchResults.expandedParents.has(key) ? { ...row, isExpanded: true } : row);
 		}
 		return {
 			options: [...rows.keys()],
@@ -300,7 +341,7 @@ export const NestedAttributesColumnPicker = ({
 			rows,
 			getOptionLabel: (option: ColumnPickerOption) => rows.get(option)?.label ?? option.label,
 		};
-	}, [allOptions, schemaOptionsByKey, nestedAttributesEnabled, shouldShowReorderUI]);
+	}, [allOptions, schemaOptionsByKey, nestedAttributesEnabled, shouldShowReorderUI, searchResults]);
 	useLayoutEffect(() => {
 		previousOptions.current = pickerMenu?.optionsByKey ?? new Map();
 	}, [pickerMenu]);
@@ -524,21 +565,24 @@ export const NestedAttributesColumnPicker = ({
 								: { Option: MenuItem, MenuList: ConcatenatedMenuList }
 						}
 						filterOption={(option, input) => {
-							const parentKey = option.data.column.parentKey;
-							if (
-								shouldShowReorderUI &&
-								!input.trim() &&
-								parentKey &&
-								visibleSchemaOptions.has(parentKey) &&
-								!expandedReferenceKeys.has(parentKey)
-							) {
-								return false;
+							const { key, parentKey } = option.data.column;
+							if (input.trim()) {
+								return (
+									searchResults.expandedParents.has(key) || searchResults.matchingKeys.has(key)
+								);
 							}
-							return matchesSearch(option, input);
+							return (
+								!parentKey ||
+								!visibleSchemaOptions.has(parentKey) ||
+								expandedReferenceKeys.has(parentKey)
+							);
 						}}
-						onInputChange={
-							shouldShowReorderUI ? (value) => setIsSearching(Boolean(value.trim())) : undefined
-						}
+						inputValue={nestedAttributesEnabled ? inputValue : undefined}
+						onInputChange={(value, { action }) => {
+							if (action === 'input-change' || !nestedAttributesEnabled) {
+								setInputValue(value);
+							}
+						}}
 						options={pickerMenu?.options ?? allOptions}
 						{...(pickerMenu && { getOptionLabel: pickerMenu.getOptionLabel })}
 						value={selectedOptions}
@@ -547,7 +591,7 @@ export const NestedAttributesColumnPicker = ({
 							removeDetailsListener();
 							setOpenId(null);
 							setIsPickerOpen(false);
-							setIsSearching(false);
+							setInputValue('');
 							nestedMenuScrollTopRef.current = null;
 						}}
 						closeMenuOnSelect={false}

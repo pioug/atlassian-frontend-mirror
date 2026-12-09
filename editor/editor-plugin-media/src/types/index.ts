@@ -111,8 +111,6 @@ export interface MediaPluginOptions {
 	};
 	customDropzoneContainer?: HTMLElement;
 	customMediaPicker?: CustomMediaPicker;
-	/** Opt this editor surface out of the optimistic SSR toolbar experiment. */
-	disableOptimisticToolbar?: boolean;
 	disableQuickInsert?: boolean;
 	editorAppearance?: EditorAppearance;
 	editorSelectionAPI?: EditorSelectionAPI;

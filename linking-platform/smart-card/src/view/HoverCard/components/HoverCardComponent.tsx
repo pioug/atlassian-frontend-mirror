@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Popup } from '@atlaskit/popup/popup';
+import type { TAnchorPoint } from '@atlaskit/top-layer/use-anchored-popover-at-point';
 
 import { ActionName, CardDisplay } from '../../../constants';
 import { useSmartCardActions } from '../../../state/actions';
@@ -16,6 +17,7 @@ import HoverCardContent from '../components/HoverCardContent';
 import { CARD_GAP_PX, HOVER_CARD_Z_INDEX } from '../styled';
 import { type HoverCardProps } from '../types';
 import { createCustomPopupContainer } from './createCustomPopupContainer';
+import { HoverCardPointPopover } from './HoverCardPointPopover';
 
 export const HOVER_CARD_SOURCE = 'smartLinkPreviewHoverCard';
 const HOVER_CARD_TRIGGER_WRAPPER = 'hover-card-trigger-wrapper';
@@ -131,6 +133,14 @@ export const HoverCardComponent = ({
 			fadeOutTimeoutId.current = setTimeout(() => hideCard(), FADE_OUT_DELAY);
 		}
 	}, [hideCard, noFadeDelay]);
+
+	// Closes at once, and drops a pending show, so only the trigger can open the card again.
+	const hideCardNow = useCallback(() => {
+		clearTimeout(fadeInTimeoutId.current);
+		fadeInTimeoutId.current = undefined;
+		clearTimeout(fadeOutTimeoutId.current);
+		hideCard();
+	}, [hideCard]);
 
 	// clearing out the timeouts in order to avoid memory leaks
 	// in case the component unmounts before they execute
@@ -366,10 +376,46 @@ export const HoverCardComponent = ({
 		[zIndex, shouldRenderToParent],
 	);
 
+	const isCardOpen = isOpen && canOpen;
+
+	const getCardPoint = useCallback((): TAnchorPoint | null => {
+		const cursor = mousePos.current;
+		if (cursor && Number.isFinite(cursor.x) && Number.isFinite(cursor.y)) {
+			// The card opens `CARD_GAP_PX` below this point: where the legacy cursor offset put it.
+			return { x: cursor.x + CARD_GAP_PX, y: cursor.y };
+		}
+		// A Space key open has no cursor point: open below the start of the trigger.
+		const trigger = parentSpan.current?.getBoundingClientRect();
+		return trigger ? { x: trigger.left, y: trigger.bottom } : null;
+	}, []);
+
+	// On the top layer the card is anchored at the cursor point. `Popup` anchors to its trigger,
+	// and its cursor offset can push the card past the viewport edge.
+	if (fg('platform-dst-top-layer') && !gatedPlacement) {
+		return (
+			<>
+				{trigger({})}
+				<HoverCardPointPopover
+					testId="hover-card"
+					isOpen={isCardOpen}
+					onClose={initHideCard}
+					onOutsideScroll={hideCardNow}
+					getPoint={getCardPoint}
+					triggerRef={parentSpan}
+					role={role}
+					titleId={titleId}
+					label={label}
+				>
+					{content({ update: noop })}
+				</HoverCardPointPopover>
+			</>
+		);
+	}
+
 	return (
 		<Popup
 			testId="hover-card"
-			isOpen={isOpen && canOpen}
+			isOpen={isCardOpen}
 			onClose={initHideCard}
 			placement={gatedPlacement ?? 'bottom-start'}
 			// A trigger-anchored card keeps the same gap the cursor-anchored one leaves.

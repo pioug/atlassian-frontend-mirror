@@ -1,5 +1,52 @@
 # @atlaskit/renderer
 
+## 162.2.2
+
+### Patch Changes
+
+- [`439ced87d02e2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/439ced87d02e2) -
+  Remove the fully rolled out table performance patch experiment, retaining the enabled behaviour.
+- Updated dependencies
+
+## 162.2.1
+
+### Patch Changes
+
+- [`31b45f918a74c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/31b45f918a74c) -
+  Clean up feature gate `platform_editor_queryselector_fix_table_renderer`, retaining the enabled
+  sticky scrollbar behaviour for tables with nested tables.
+- Updated dependencies
+
+## 162.2.0
+
+### Minor Changes
+
+- [`56ada983101a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56ada983101a3) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 162.1.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 162.1.1
+
+### Patch Changes
+
+- [`ba63f6cef8405`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ba63f6cef8405) -
+  Migrate `confluence_ttvc_inline_extensions` to
+  `@atlaskit/platform-feature-experiments/is-experiment-enabled`. The renderer still uses the same
+  Statsig experiment and treats an unset `isEnabled` parameter as off. Consumers of this key through
+  `@atlaskit/tmp-editor-statsig` should use
+  `isExperimentEnabled('confluence_ttvc_inline_extensions')`.
+- Updated dependencies
+
 ## 162.1.0
 
 ### Minor Changes

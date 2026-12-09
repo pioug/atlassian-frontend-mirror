@@ -51,11 +51,10 @@ const renderPicker = async (props: Partial<UserPickerProps> = {}) => {
 	return view;
 };
 
-describe.each([false, true])('selected value list gate=%s', (listEnabled) => {
+describe('selected value list', () => {
 	describe.each([false, true])('tag motion=%s', (motionEnabled) => {
 		beforeEach(() => {
 			jest.useFakeTimers();
-			(listEnabled ? passGate : failGate)('platform-user-picker-a11y-30826-value-list');
 			(motionEnabled ? passGate : failGate)('platform-dst-motion-uplift-labels');
 		});
 
@@ -96,23 +95,17 @@ describe.each([false, true])('selected value list gate=%s', (listEnabled) => {
 				});
 				const input = screen.getByRole('combobox', { name: 'Invitees' });
 
-				if (listEnabled) {
-					const list = screen.getByRole('list');
-					expect(list.tagName).toBe('UL');
-					const items = within(list).getAllByRole('listitem');
-					expect(items).toHaveLength(2);
-					items.forEach((item, index) => {
-						expect(item.tagName).toBe('LI');
-						expect(item.parentElement).toBe(list);
-						expect(item).toHaveTextContent(values[index].name);
-					});
-					expect(list).not.toContainElement(input);
-					expect(input.closest('[data-user-picker-value-container]')).not.toBeNull();
-				} else {
-					expect(screen.queryByRole('list')).not.toBeInTheDocument();
-					expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
-					expect(input.closest('[data-user-picker-value-container]')).toBeNull();
-				}
+				const list = screen.getByRole('list');
+				expect(list.tagName).toBe('UL');
+				const items = within(list).getAllByRole('listitem');
+				expect(items).toHaveLength(2);
+				items.forEach((item, index) => {
+					expect(item.tagName).toBe('LI');
+					expect(item.parentElement).toBe(list);
+					expect(item).toHaveTextContent(values[index].name);
+				});
+				expect(list).not.toContainElement(input);
+				expect(input.closest('[data-user-picker-value-container]')).not.toBeNull();
 			},
 		);
 
@@ -143,11 +136,9 @@ describe.each([false, true])('selected value list gate=%s', (listEnabled) => {
 			act(() => jest.advanceTimersByTime(150));
 			const customValue = screen.getByTestId('custom-value');
 			const enteringClassName = customValue.parentElement?.className;
-			if (listEnabled) {
-				const item = screen.getByRole('listitem');
-				expect(item).toContainElement(customValue);
-				expect(item.parentElement).toBe(screen.getByRole('list'));
-			}
+			const item = screen.getByRole('listitem');
+			expect(item).toContainElement(customValue);
+			expect(item.parentElement).toBe(screen.getByRole('list'));
 
 			await user.click(screen.getByRole('button', { name: 'Remove custom value' }));
 			if (motionEnabled) {
@@ -164,11 +155,9 @@ describe.each([false, true])('selected value list gate=%s', (listEnabled) => {
 			const { container, rerender } = await renderPicker({ value: values });
 			rerender(picker({ value: values.slice(1) }));
 			act(() => jest.advanceTimersByTime(100));
-			if (listEnabled) {
-				const items = within(screen.getByRole('list')).getAllByRole('listitem');
-				expect(items).toHaveLength(1);
-				expect(items[0]).toHaveTextContent(values[1].name);
-			}
+			const items = within(screen.getByRole('list')).getAllByRole('listitem');
+			expect(items).toHaveLength(1);
+			expect(items[0]).toHaveTextContent(values[1].name);
 
 			rerender(picker({ value: [] }));
 			act(() => jest.advanceTimersByTime(100));
@@ -178,7 +167,6 @@ describe.each([false, true])('selected value list gate=%s', (listEnabled) => {
 });
 
 it('exposes disabled selected invitees as an accessible list', async () => {
-	passGate('platform-user-picker-a11y-30826-value-list');
 	passGate('platform-dst-lozenge-tag-badge-visual-uplifts');
 	const { container } = await renderPicker({ defaultValue: values, isDisabled: true });
 

@@ -27,8 +27,9 @@ const documentation: StructuredContentSource = {
 			],
 			examples: [
 				{
-					name: 'Basic',
-					description: 'Basic example',
+					name: 'Apply design tokens in Compiled styles',
+					description:
+						'Apply surface, border, text, typography, and spacing tokens together in one style definition.',
 					source: `${__dirname}/examples/ai/basic.tsx`,
 				},
 			],

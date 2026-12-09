@@ -46,14 +46,11 @@ export const mediaProportionOfProgress: number = 95 / 100;
 
 export default class SiteEmojiResource {
 	private siteServiceConfig: ServiceConfig;
-	// @ts-ignore: I am not being read from, should I be deleted???
-	private mediaApiToken: MediaApiToken;
 	private mediaEmojiCache: MediaEmojiCache;
 	protected tokenManager: TokenManager;
 
 	constructor(siteServiceConfig: ServiceConfig, mediaApiToken: MediaApiToken) {
 		this.siteServiceConfig = siteServiceConfig;
-		this.mediaApiToken = mediaApiToken;
 		this.tokenManager = new TokenManager(siteServiceConfig);
 		this.tokenManager.addToken('read', mediaApiToken);
 		this.mediaEmojiCache = new MediaEmojiCache(this.tokenManager);

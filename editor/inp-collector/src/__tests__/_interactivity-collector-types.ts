@@ -42,11 +42,38 @@ export function typesOfACollector(): void {
 	// @ts-expect-error an end reason the collector was not created with
 	collector.setSessionKeys({ values: { mode: 'reading' }, endReason: 'redirect' });
 
+	collector.setSessionKeys({
+		values: { objectId: 'page-2' },
+		unknownKeys: ['mode'],
+		endReason: 'navigation',
+	});
+	collector.setSessionKeys({
+		values: {},
+		// @ts-expect-error a session key the collector was not created with
+		unknownKeys: ['spaceId'],
+		endReason: 'navigation',
+	});
+
 	collector.stop({ endReason: 'unmount' });
 	// @ts-expect-error an end reason the collector was not created with
 	collector.stop({ endReason: 'redirect' });
 	// @ts-expect-error a reason the collector takes interim snapshots with
 	collector.stop({ endReason: 'timer' });
+}
+
+/** A session key that is always known. */
+export function typesOfASessionKeyAlwaysKnown(): void {
+	const collector = new InteractivityCollector({
+		regions: [],
+		endReasons: ['navigation'],
+		sessionKeys: { objectId: 'page-1', mode: readSessionMode() },
+		onError: () => {},
+		emit: () => {},
+	});
+
+	collector.setSessionKeys({ values: {}, unknownKeys: ['mode'], endReason: 'navigation' });
+	// @ts-expect-error a snapshot would report a key typed as always known as unknown
+	collector.setSessionKeys({ values: {}, unknownKeys: ['objectId'], endReason: 'navigation' });
 }
 
 /** Reserved end reasons. */

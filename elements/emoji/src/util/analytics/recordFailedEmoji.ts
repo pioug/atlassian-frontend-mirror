@@ -3,7 +3,9 @@ import type { AnalyticsEventPayload } from '@atlaskit/analytics-next/AnalyticsEv
 import { type OptionalEmojiDescription, type SearchSourceTypes } from '../../types';
 import { createEvent } from './createEvent';
 
-export const recordFailedEmoji: any =
+export const recordFailedEmoji: (
+	emoji: OptionalEmojiDescription,
+) => (source: SearchSourceTypes) => AnalyticsEventPayload =
 	(emoji: OptionalEmojiDescription) =>
 	(source: SearchSourceTypes): AnalyticsEventPayload => {
 		return createEvent('operational', 'failed', 'recordEmojiSelection', undefined, {

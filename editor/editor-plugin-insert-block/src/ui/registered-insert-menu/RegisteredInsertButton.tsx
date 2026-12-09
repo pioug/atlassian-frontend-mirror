@@ -20,7 +20,6 @@ import { AddIcon } from '@atlaskit/editor-toolbar/add-icon';
 import { ToolbarButton } from '@atlaskit/editor-toolbar/toolbar-button';
 import { ToolbarTooltip } from '@atlaskit/editor-toolbar/toolbar-tooltip';
 import { useToolbarUI } from '@atlaskit/editor-toolbar/ui-context';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { InsertBlockPlugin } from '../../insertBlockPluginType';
 import { RegisteredInsertMenuContent } from './RegisteredInsertMenuContent';
@@ -30,20 +29,14 @@ const POPUP_OFFSET: [number, number] = [0, 3];
 
 type Props = {
 	api?: ExtractInjectionAPI<InsertBlockPlugin>;
-	disableOptimisticToolbar?: boolean;
 };
 
 /**
  * The toolbar owns its popup lifecycle, but renders the same registered items
  * and menu model as slash command.
  */
-export const RegisteredInsertButton = ({
-	api,
-	disableOptimisticToolbar,
-}: Props): React.JSX.Element | null => {
+export const RegisteredInsertButton = ({ api }: Props): React.JSX.Element | null => {
 	const { editorView } = useEditorToolbar();
-	const isOptimistic =
-		!disableOptimisticToolbar && isExperimentEnabled('platform_editor_ssr_toolbar_optimistic');
 	const { formatMessage } = useIntl();
 	const { isDisabled, popupsBoundariesElement, popupsMountPoint, popupsScrollableElement } =
 		useToolbarUI();
@@ -86,7 +79,7 @@ export const RegisteredInsertButton = ({
 	const closeAndRestoreFocus = useCallback(() => close(true), [close]);
 	const closeForSelection = useCallback(() => close(false), [close]);
 
-	if (!api?.insertBlock || (!editorView && !isOptimistic)) {
+	if (!api?.insertBlock || !editorView) {
 		return null;
 	}
 
@@ -103,8 +96,7 @@ export const RegisteredInsertButton = ({
 				<ToolbarButton
 					ariaKeyshortcuts={getAriaKeyshortcuts(insertElements)}
 					iconBefore={<AddIcon size="small" label={formatMessage(messages.insertMenu)} />}
-					// Keep the optimistic SSR button visible before the live view is attached.
-					isDisabled={isDisabled || ((!isOptimistic || !!editorView) && !isAllowed)}
+					isDisabled={isDisabled || !isAllowed}
 					isSelected={isOpen}
 					onClick={isOpen ? () => close(true) : open}
 					ref={buttonRef}

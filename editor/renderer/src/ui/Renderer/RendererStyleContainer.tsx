@@ -3049,7 +3049,7 @@ export const RendererStyleContainer = (props: RendererStyleContainerProps): jsx.
 				} as React.CSSProperties
 			}
 			css={[
-				expValEquals('confluence_ttvc_inline_extensions', 'isEnabled', true)
+				isExperimentEnabled('confluence_ttvc_inline_extensions')
 					? baseFontStyle
 					: originalBaseFontLineHeight,
 				baseStyles,

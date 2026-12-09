@@ -1,5 +1,35 @@
 # @atlaskit/editor-plugin-media
 
+## 41.0.0
+
+### Major Changes
+
+- [`9f297aae3fb26`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9f297aae3fb26) -
+  Remove the abandoned `platform_editor_ssr_toolbar_optimistic` experiment and keep the control
+  behaviour.
+
+  Breaking: the experiment-only `disableOptimisticToolbar` option is removed from
+  `InsertBlockPluginOptions`, `MediaPluginOptions` and `MentionsPluginOptions`, and the
+  `uploadStatus` (media) and `mentionProviderStatus` (mentions) plugin state fields are removed.
+  They only affected the removed experiment. To migrate, stop passing `disableOptimisticToolbar` and
+  read `allowsUploads` or `mentionProvider` instead of the status fields.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 40.1.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 40.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 40.1.0
 
 ### Minor Changes

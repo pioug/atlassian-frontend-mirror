@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/atlassian-context",
-	"version": "2.0.0",
+	"version": "2.1.0",
 	"description": "Provides perimeter-specific URL resolution and helps identify which environment a product is running in.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -29,6 +29,8 @@
 		"./get-atl-context-url": "./src/services/host-based-lookup/domain-lookup/getATLContextUrl.tsx",
 		"./get-domain-in-context": "./src/services/generalized-domain-lookup/getDomainInContext.tsx",
 		"./get-url-for-domain-in-context": "./src/services/generalized-domain-lookup/getUrlForDomainInContext.tsx",
+		"./is-atlassian-hostname": "./src/services/atlassian-origin/isAtlassianHostname.tsx",
+		"./is-atlassian-origin": "./src/services/atlassian-origin/isAtlassianOrigin.tsx",
 		"./is-fedramp": "./src/services/host-based-lookup/is-fedramp/index.tsx",
 		"./is-fedramp-moderate": "./src/services/perimeter/isFedrampModerate.tsx",
 		"./is-isolated-cloud": "./src/services/perimeter/isIsolatedCloud.tsx",

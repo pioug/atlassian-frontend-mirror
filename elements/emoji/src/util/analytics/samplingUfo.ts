@@ -15,7 +15,15 @@ interface UFOExperienceSampledRecord {
 	sampledInstance: SamplingInstancesRecord;
 }
 
-export interface WithSamplingUFOExperience extends Omit<UFOExperience, 'start'> {
+/**
+ * The object returned by `withSampling`. It is an object spread of the experience plus the
+ * sampled methods, so `UFOExperience` prototype methods that the wrapper does not re-expose
+ * (`transition`, `getId` and `exportData`) are not present at runtime and are omitted here.
+ */
+export interface WithSamplingUFOExperience extends Omit<
+	UFOExperience,
+	'start' | 'transition' | 'getId' | 'exportData'
+> {
 	start: (options: {
 		samplingFunc?: SamplingFunc;
 		samplingRate: number;

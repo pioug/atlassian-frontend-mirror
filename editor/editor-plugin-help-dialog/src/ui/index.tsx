@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, type ComponentType, type FC } from 'reac
 import type { WithIntlProps, WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 
-import { helpDialogMessages as messages } from '@atlaskit/editor-common/messages/help-dialog';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import {
 	type NamedPluginStatesFromInjectionAPI,
@@ -90,18 +89,11 @@ const HelpDialog = ({
 		aiEnabled,
 	);
 
-	const label = intl.formatMessage(messages.editorHelp);
-
 	return (
 		<ModalTransition>
 			{isVisible ? (
 				// eslint-disable-next-line @atlaskit/design-system/no-modal-label
-				<AkModalDialog
-					label={fg('platform_dst-modal_title') ? undefined : label}
-					width="large"
-					onClose={closeDialog}
-					testId="help-modal-dialog"
-				>
+				<AkModalDialog width="large" onClose={closeDialog} testId="help-modal-dialog">
 					<Modal formatting={formatting} />
 				</AkModalDialog>
 			) : null}

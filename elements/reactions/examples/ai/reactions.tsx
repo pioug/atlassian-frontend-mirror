@@ -12,7 +12,7 @@ export default function ReactionsExample({
 	emojiProvider: Promise<EmojiProvider>;
 }): React.JSX.Element {
 	const [reactions, setReactions] = useState<ReactionSummary[]>([]);
-	const toggle = (emojiId: string) =>
+	const updateReaction = (emojiId: string, action: 'add' | 'toggle') =>
 		setReactions((current) => {
 			const existing = current.find((reaction) => reaction.emojiId === emojiId);
 			if (!existing)
@@ -26,6 +26,9 @@ export default function ReactionsExample({
 						reacted: true,
 					},
 				];
+			if (action === 'add' && existing.reacted) {
+				return current;
+			}
 			return current.map((reaction) =>
 				reaction.emojiId === emojiId
 					? {
@@ -44,8 +47,8 @@ export default function ReactionsExample({
 				status={ReactionStatus.ready}
 				reactions={reactions}
 				loadReaction={() => {}}
-				onReactionClick={toggle}
-				onSelection={toggle}
+				onReactionClick={(emojiId) => updateReaction(emojiId, 'toggle')}
+				onSelection={(emojiId) => updateReaction(emojiId, 'add')}
 			/>
 		</IntlProvider>
 	);

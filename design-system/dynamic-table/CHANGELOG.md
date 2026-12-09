@@ -1,5 +1,12 @@
 # @atlaskit/dynamic-table
 
+## 19.3.11
+
+### Patch Changes
+
+- [`0a780daa27476`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0a780daa27476) -
+  List each rankable row drag style property so enforce-style-prop can see the runtime values
+
 ## 19.3.10
 
 ### Patch Changes

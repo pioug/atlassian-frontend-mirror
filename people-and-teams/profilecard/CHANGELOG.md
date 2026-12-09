@@ -1,5 +1,31 @@
 # @atlaskit/profilecard
 
+## 27.21.0
+
+### Minor Changes
+
+- [`22fc50defffdf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/22fc50defffdf) -
+  Remove the `product` prop from `ProfileCardTrigger`. It had no effect, because the trigger never
+  read it. No caller in AFM or in another repo in the Atlassian Bitbucket workspace passes it.
+
+## 27.20.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.20.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.20.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 27.20.1
 
 ### Patch Changes

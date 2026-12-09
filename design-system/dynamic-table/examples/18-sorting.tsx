@@ -1,6 +1,17 @@
-import React, { type FC } from 'react';
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
+import type { FC } from 'react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import DynamicTable from '@atlaskit/dynamic-table/stateful';
+
+const styles = cssMap({
+	root: {
+		maxWidth: '800px',
+	},
+});
 
 const caption = 'Example sorting with DynamicTable';
 
@@ -39,8 +50,7 @@ const rows = [
 }));
 
 const SortingExample: FC = () => (
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-	<div style={{ maxWidth: 800 }}>
+	<div css={styles.root}>
 		<DynamicTable
 			caption={caption}
 			head={head}

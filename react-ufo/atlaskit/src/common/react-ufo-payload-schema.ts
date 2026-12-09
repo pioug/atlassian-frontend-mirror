@@ -255,7 +255,6 @@ export type ReactUFOPayload = {
 				segments: SegmentInfo[] | RootSegment;
 				reactProfilerTimings: ReactProfilerTiming[];
 				'metric:tst'?: number;
-				spinnerInfo?: SpinnerInterval[];
 				holdInfo: OptimizedHoldInfo[];
 				/** Holds that are excluded from root standard metrics but retained for metric-variant segment attribution. */
 				metricVariantHoldInfo?: MetricVariantHoldInfo;

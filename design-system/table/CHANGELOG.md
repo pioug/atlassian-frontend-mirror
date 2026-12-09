@@ -1,5 +1,14 @@
 # @atlaskit/table
 
+## 1.3.7
+
+### Patch Changes
+
+- [`8fa0a7ce9a5de`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8fa0a7ce9a5de) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+- Updated dependencies
+
 ## 1.3.6
 
 ### Patch Changes

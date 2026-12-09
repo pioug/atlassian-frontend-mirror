@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/navigation-system",
-	"version": "12.2.3",
+	"version": "12.2.4",
 	"description": "Page layout and navigation components for Atlassian apps.",
 	"repository": "https://bitbucket.org/atlassian/atlassian-frontend-mirror",
 	"license": "Apache-2.0",
@@ -200,9 +200,6 @@
 		"platform_dst_ads_appswitcher_improvements": {
 			"type": "boolean",
 			"referenceOnly": true
-		},
-		"navx-topnav-height-change": {
-			"type": "boolean"
 		}
 	},
 	"homepage": "https://atlassian.design/components/navigation-system"

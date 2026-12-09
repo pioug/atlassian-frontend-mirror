@@ -77,6 +77,20 @@ The first known value fills the session in; a different one ends it with `endRea
 next. A key's type is that of its initial value, so a key not known yet needs a type that also
 allows the known ones, such as a function returning `string | undefined`.
 
+A value of the session that ended is not true of the next one until the owner knows it again.
+`unknownKeys` lists such keys, so the next session starts without them and the first known value
+fills it in:
+
+```ts
+collector.setSessionKeys({
+	values: { pageId: nextPageId },
+	unknownKeys: ['mode'],
+	endReason: 'navigation',
+});
+```
+
+The list is used only by a change that ends the session, and a value given for the same key wins.
+
 An interaction belongs to the session its press started in, so the press that changed a session key
 is not counted in the session it opened.
 

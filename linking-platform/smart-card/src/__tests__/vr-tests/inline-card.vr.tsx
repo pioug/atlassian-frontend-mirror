@@ -359,10 +359,7 @@ snapshot(InlineCardWithStatus, {
 	},
 });
 
-// TODO(top-layer): this quarantined test fails with the gate on and passes with it off
-// (A/B of 7 Dec). Needs a look.
 snapshot(VRInlineProfileCard, {
-	featureFlags: { 'platform-dst-top-layer': false },
 	drawsOutsideBounds: true,
 	states: [
 		{

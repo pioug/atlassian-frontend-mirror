@@ -107,7 +107,7 @@ const Skeleton = ({
 	const context = useContext(InteractionContext);
 	useLayoutEffect(() => {
 		if (context != null && fg('platform-dst-skeleton-ufo-hold')) {
-			return context.hold(interactionName);
+			return context.hold(interactionName, { isVisualHold: true });
 		}
 	}, [context, interactionName]);
 

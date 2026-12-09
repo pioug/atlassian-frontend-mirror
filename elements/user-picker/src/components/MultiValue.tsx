@@ -97,18 +97,11 @@ export class MultiValue extends React.Component<Props> {
 			this.containerRef.current.parentElement &&
 			this.containerRef.current.parentElement.parentElement
 		) {
-			if (fg('platform-user-picker-a11y-30826-value-list')) {
-				const scrollContainer = this.containerRef.current.closest<HTMLElement>(
-					`[${VALUE_CONTAINER_ATTRIBUTE}]`,
-				);
-				if (scrollContainer) {
-					scrollToValue(this.containerRef.current, scrollContainer);
-				}
-			} else {
-				scrollToValue(
-					this.containerRef.current,
-					this.containerRef.current.parentElement.parentElement,
-				);
+			const scrollContainer = this.containerRef.current.closest<HTMLElement>(
+				`[${VALUE_CONTAINER_ATTRIBUTE}]`,
+			);
+			if (scrollContainer) {
+				scrollToValue(this.containerRef.current, scrollContainer);
 			}
 		}
 	}
@@ -216,7 +209,7 @@ export class MultiValue extends React.Component<Props> {
 			const canShowArchivedLozenge = isTeam(data) && data?.state === 'DISBANDED';
 			const avatarProps = {
 				src: avatarUrl,
-				name: fg('platform-user-picker-a11y-51062-decorative-avatars') ? undefined : data.name,
+				name: undefined,
 			};
 			const showAgentAvatar =
 				data.appType === 'agent' &&

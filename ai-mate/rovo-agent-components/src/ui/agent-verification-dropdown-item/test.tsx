@@ -5,13 +5,24 @@ import { graphql, RelayEnvironmentProvider, useLazyLoadQuery } from 'react-relay
 import { MockPayloadGenerator } from 'relay-test-utils';
 
 import { FlagsProvider } from '@atlaskit/flag/flags-provider';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { createAtlassianMockRelayEnvironment } from '@atlassian/relay-test-utils/mock-environment';
+import { addTraceId } from '@atlassian/relay-traceid';
 import { screen } from '@atlassian/testing-library/screen';
 import { act, render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
 import type { testAgentVerificationDropdownItemQuery } from './__generated__/testAgentVerificationDropdownItemQuery.graphql';
 import { AgentVerificationDropdownItem } from './index';
+
+const mockTrackAgentEvent = jest.fn();
+
+jest.mock('@atlaskit/rovo-agent-analytics/actions', () => ({
+	useRovoAgentActionAnalytics: () => ({ trackAgentEvent: mockTrackAgentEvent }),
+}));
+
+const OPERATION_NAME =
+	'agentVerificationDropdownItem_AtlaskitRovoAgentComponents_updateAgentVerificationMutation';
 
 type RenderProps = {
 	isAbleToGovernAgents?: boolean;
@@ -189,6 +200,115 @@ describe('AgentVerificationDropdownItem', () => {
 		});
 
 		expect(await screen.findByRole('alert')).toHaveTextContent(/Failed to verify agent/);
+	});
+
+	describe('mutation trace ID analytics', () => {
+		const clickAndRecordTraces = async (label: string, verified: boolean) => {
+			const user = userEvent.setup();
+			const rendered = renderComponent({ isAbleToGovernAgents: true, isVerified: !verified });
+			await user.click(screen.getByRole('menuitem', { name: label }));
+			addTraceId(OPERATION_NAME, 'other-request-trace', { id: 'other-agent-id', verified });
+			addTraceId(OPERATION_NAME, 'verification-trace', { id: 'test-agent-id', verified });
+			return rendered;
+		};
+
+		const resolveVerification = (
+			environment: ReturnType<typeof renderComponent>['environment'],
+			payload: { success: boolean; errors: Array<{ message: string }> | null },
+		) => {
+			act(() => {
+				environment.mock.resolveMostRecentOperation((operation) =>
+					MockPayloadGenerator.generate(operation, {
+						AgentStudioUpdateAgentVerificationPayload: () => ({
+							...payload,
+							agent: { id: 'test-agent-id', isVerified: payload.success },
+						}),
+					}),
+				);
+			});
+		};
+
+		it.each([
+			{ label: 'Verify agent', verified: true, action: 'verify' },
+			{ label: 'Remove verification', verified: false, action: 'unverify' },
+		])('tracks $action with the trace of its own request', async ({ label, verified, action }) => {
+			passGate('agent-create-anywhere-instrumentation');
+			passGate('rovo_agent_analytics_trace_id');
+			const { environment } = await clickAndRecordTraces(label, verified);
+
+			resolveVerification(environment, { success: true, errors: null });
+
+			expect(mockTrackAgentEvent).toHaveBeenCalledWith({
+				action,
+				actionSubject: 'rovoAgent',
+				attributes: { traceId: 'verification-trace' },
+			});
+		});
+
+		it('tracks a payload error with the trace', async () => {
+			passGate('agent-create-anywhere-instrumentation');
+			passGate('rovo_agent_analytics_trace_id');
+			const { environment } = await clickAndRecordTraces('Verify agent', true);
+
+			resolveVerification(environment, { success: false, errors: [{ message: 'Not allowed' }] });
+
+			expect(mockTrackAgentEvent).toHaveBeenCalledWith({
+				action: 'verify',
+				actionSubject: 'rovoAgentError',
+				attributes: {
+					agentId: 'test-agent-id',
+					error: { message: 'Not allowed' },
+					traceId: 'verification-trace',
+				},
+			});
+		});
+
+		it('tracks a request error with the trace', async () => {
+			passGate('agent-create-anywhere-instrumentation');
+			passGate('rovo_agent_analytics_trace_id');
+			const { environment } = await clickAndRecordTraces('Verify agent', true);
+
+			act(() => {
+				environment.mock.rejectMostRecentOperation(new Error('Network down'));
+			});
+
+			expect(mockTrackAgentEvent).toHaveBeenCalledWith({
+				action: 'verify',
+				actionSubject: 'rovoAgentError',
+				attributes: {
+					agentId: 'test-agent-id',
+					error: { message: 'Network down' },
+					traceId: 'verification-trace',
+				},
+			});
+		});
+
+		it('tracks a null trace with rovo_agent_analytics_trace_id off', async () => {
+			passGate('agent-create-anywhere-instrumentation');
+			failGate('rovo_agent_analytics_trace_id');
+			const { environment } = await clickAndRecordTraces('Verify agent', true);
+
+			resolveVerification(environment, { success: true, errors: null });
+
+			expect(mockTrackAgentEvent).toHaveBeenCalledWith({
+				action: 'verify',
+				actionSubject: 'rovoAgent',
+				attributes: { traceId: null },
+			});
+		});
+
+		it('tracks a null trace with agent-create-anywhere-instrumentation off', async () => {
+			failGate('agent-create-anywhere-instrumentation');
+			const { environment } = await clickAndRecordTraces('Verify agent', true);
+
+			resolveVerification(environment, { success: true, errors: null });
+
+			expect(mockTrackAgentEvent).toHaveBeenCalledWith({
+				action: 'verify',
+				actionSubject: 'rovoAgent',
+				attributes: { traceId: null },
+			});
+		});
 	});
 
 	it('should be accessible', async () => {

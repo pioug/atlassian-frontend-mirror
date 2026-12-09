@@ -45,7 +45,7 @@ describe('Skeleton', () => {
 			</InteractionContext.Provider>,
 		);
 
-		expect(mockHold).toHaveBeenCalledWith(interactionName);
+		expect(mockHold).toHaveBeenCalledWith(interactionName, { isVisualHold: true });
 	});
 
 	it('should not call hold from context', () => {

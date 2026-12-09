@@ -1,5 +1,48 @@
 # @atlaskit/editor-statsig-tmp
 
+## 301.0.0
+
+### Major Changes
+
+- [`7407a1e4303e3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7407a1e4303e3) -
+  Read the Confluence editor AI XState experiment through `@atlaskit/platform-feature-experiments`
+  and remove its registration from `@atlaskit/tmp-editor-statsig`.
+
+### Patch Changes
+
+- [`9f297aae3fb26`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9f297aae3fb26) -
+  Remove the abandoned `platform_editor_ssr_toolbar_optimistic` experiment and keep the control
+  behaviour.
+
+  Breaking: the experiment-only `disableOptimisticToolbar` option is removed from
+  `InsertBlockPluginOptions`, `MediaPluginOptions` and `MentionsPluginOptions`, and the
+  `uploadStatus` (media) and `mentionProviderStatus` (mentions) plugin state fields are removed.
+  They only affected the removed experiment. To migrate, stop passing `disableOptimisticToolbar` and
+  read `allowsUploads` or `mentionProvider` instead of the status fields.
+
+## 300.0.0
+
+### Major Changes
+
+- [`98954ebcb784b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/98954ebcb784b) -
+  Remove the cancelled `platform_editor_fix_cross_origin_editor_focus` experiment. Editor focus uses
+  the existing control behavior. Consumers can remove lookups for this experiment.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 299.0.0
+
+### Major Changes
+
+- [`ba63f6cef8405`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ba63f6cef8405) -
+  Migrate `confluence_ttvc_inline_extensions` to
+  `@atlaskit/platform-feature-experiments/is-experiment-enabled`. The renderer still uses the same
+  Statsig experiment and treats an unset `isEnabled` parameter as off. Consumers of this key through
+  `@atlaskit/tmp-editor-statsig` should use
+  `isExperimentEnabled('confluence_ttvc_inline_extensions')`.
+
 ## 298.0.0
 
 ### Major Changes

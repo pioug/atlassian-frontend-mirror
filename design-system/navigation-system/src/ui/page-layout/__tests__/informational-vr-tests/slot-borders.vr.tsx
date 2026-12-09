@@ -26,6 +26,7 @@ snapshotInformational(CompositionVR, {
 		await page.getByRole('search').hover();
 		await page.getByRole('button', { name: 'Expand sidebar' }).hover();
 		await page.getByLabel('Sidebar').waitFor({ state: 'visible' });
+		await page.getByRole('tooltip').waitFor({ state: 'visible' });
 	},
 });
 
@@ -38,5 +39,7 @@ snapshotInformational(CompositionVR, {
 		});
 
 		await page.getByRole('button', { name: 'Expand sidebar' }).click();
+		// The click leaves the pointer over the toggle button, so wait for its tooltip before capture.
+		await page.getByRole('tooltip').waitFor({ state: 'visible' });
 	},
 });

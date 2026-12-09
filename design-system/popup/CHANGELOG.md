@@ -1,5 +1,20 @@
 # @atlaskit/popup
 
+## 11.1.2
+
+### Patch Changes
+
+- [`26d6657e4f70e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/26d6657e4f70e) -
+  Remove the `platform_dst_nested_escape` feature gate and keep nested Escape handling enabled for
+  the legacy Popup:
+
+  - Escape inside a nested layer closes only that layer, and the focus trap stays active instead of
+    being released by Escape.
+  - Popup claims an Escape it handles with `preventDefault()`, after calling `onClose`, so deferred
+    global shortcuts such as a Flag dismissal don't also act on it.
+  - While `onClose` runs, the focus trap is paused. If a controlled Popup stays open, the trap
+    resumes and focus stays where it was.
+
 ## 11.1.1
 
 ### Patch Changes

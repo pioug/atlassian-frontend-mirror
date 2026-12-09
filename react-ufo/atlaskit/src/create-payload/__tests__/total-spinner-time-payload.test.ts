@@ -73,6 +73,11 @@ async function getInteractionMetricsPayload(interaction: InteractionMetrics, gat
 	return (mainPayload?.attributes?.properties as any)?.interactionMetrics;
 }
 
+function getSpinnerInfo(interactionMetrics: any) {
+	return interactionMetrics?.customData?.find((entry: any) => 'spinnerInfo' in entry.data)?.data
+		.spinnerInfo;
+}
+
 describe('Total Spinner Time payload', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
@@ -126,7 +131,7 @@ describe('Total Spinner Time payload', () => {
 			];
 			const payload = await getInteractionMetricsPayload(interaction);
 			expect(payload['metric:tst']).toBe(1100);
-			expect(payload.spinnerInfo).toEqual(
+			expect(getSpinnerInfo(payload)).toEqual(
 				compact
 					? undefined
 					: [
@@ -153,7 +158,72 @@ describe('Total Spinner Time payload', () => {
 
 		const payload = await getInteractionMetricsPayload(interaction);
 		expect(payload['metric:tst']).toBe(1035);
-		expect(payload.spinnerInfo).toEqual([[45, 1080, 'network', 'legacy-spinner']]);
+		expect(getSpinnerInfo(payload)).toEqual([[45, 1080, 'network', 'legacy-spinner']]);
+	});
+
+	describe('spinnerInfo custom data placement', () => {
+		const rootLabelStack = [{ name: 'issue-view' }, { name: 'comment' }];
+		const spinnerInfo = [[0, 100, 'network', 'results']];
+		const spinnerEntry = (payload: any) =>
+			payload.customData.find((entry: any) => 'spinnerInfo' in entry.data);
+		const resolveLabelStack = (lookup: { n: { l: string; p: number }[] }, ref: number) => {
+			const labels: string[] = [];
+			for (let node = ref; node !== -1; node = lookup.n[node].p) {
+				labels.unshift(lookup.n[node].l);
+			}
+			return labels.join('/');
+		};
+
+		beforeEach(() => {
+			window.__UFO_COMPACT_PAYLOAD__ = false;
+		});
+
+		it('uses the root label stack and leaves metric:tst at the top level', async () => {
+			failGate('platform_ufo_labelstack_dedup');
+			const interaction = buildInteraction();
+			interaction.labelStack = rootLabelStack;
+			interaction.customData = [{ labelStack: [], data: { existing: 'value' } }];
+			interaction.holdInfo = [hold(1000, 1100)];
+			const payload = await getInteractionMetricsPayload(interaction);
+
+			expect(payload['metric:tst']).toBe(100);
+			expect(payload).not.toHaveProperty('spinnerInfo');
+			expect(payload.labelStack).toBe('issue-view/comment');
+			expect(payload.customData).toEqual([
+				{ labelStack: '', data: { existing: 'value' } },
+				{ labelStack: payload.labelStack, data: { spinnerInfo } },
+			]);
+		});
+
+		it('resolves through _ls to the root label stack when label stack dedup is on', async () => {
+			passGate('platform_ufo_labelstack_dedup');
+			const interaction = buildInteraction();
+			interaction.labelStack = rootLabelStack;
+			interaction.holdInfo = [hold(1000, 1100)];
+			const payload = await getInteractionMetricsPayload(interaction);
+
+			expect(typeof payload.labelStack).toBe('number');
+			expect(spinnerEntry(payload)).toEqual({
+				labelStack: payload.labelStack,
+				data: { spinnerInfo },
+			});
+			expect(resolveLabelStack(payload._ls, spinnerEntry(payload).labelStack)).toBe(
+				'issue-view/comment',
+			);
+		});
+
+		it('adds no _ls node and no root label stack when the interaction has none', async () => {
+			passGate('platform_ufo_labelstack_dedup');
+			const interaction = buildInteraction();
+			interaction.holdInfo = [{ ...hold(1000, 1100), labelStack: [{ name: 'results' }] }];
+			const payload = await getInteractionMetricsPayload(interaction);
+
+			expect(payload).not.toHaveProperty('labelStack');
+			expect(spinnerEntry(payload)).toEqual({ labelStack: '', data: { spinnerInfo } });
+			// Registering the empty stack would add this root node.
+			expect(payload._ls.n).toContainEqual({ l: 'results', p: -1 });
+			expect(payload._ls.n).not.toContainEqual({ l: '', p: -1 });
+		});
 	});
 
 	it('rounds diagnostic offsets after measuring the full-precision intervals', async () => {
@@ -161,8 +231,8 @@ describe('Total Spinner Time payload', () => {
 		const interaction = buildInteraction();
 		interaction.holdInfo = [hold(1005.1996, 1622.0004)];
 		const payload = await getInteractionMetricsPayload(interaction);
-		expect(payload.spinnerInfo).toEqual([[5.2, 622, 'network', 'results']]);
-		expect(payload['metric:tst']).toBe(616.801);
+		expect(getSpinnerInfo(payload)).toEqual([[5.2, 622, 'network', 'results']]);
+		expect(payload['metric:tst']).toBe(617);
 	});
 
 	it('reports zero when capture is enabled and there is no visual cue', async () => {
@@ -170,7 +240,7 @@ describe('Total Spinner Time payload', () => {
 		interaction.holdInfo = [{ ...hold(1000, 1100), loadingState: { isVisualHold: false } }];
 		const payload = await getInteractionMetricsPayload(interaction);
 		expect(payload['metric:tst']).toBe(0);
-		expect(payload).not.toHaveProperty('spinnerInfo');
+		expect(getSpinnerInfo(payload)).toBeUndefined();
 	});
 
 	it('omits TST from the synthetic search payload even when the gate is on', async () => {
@@ -181,7 +251,7 @@ describe('Total Spinner Time payload', () => {
 		const metrics = payload.attributes.properties.interactionMetrics;
 		expect(metrics).toBeDefined();
 		expect(metrics).not.toHaveProperty('metric:tst');
-		expect(metrics).not.toHaveProperty('spinnerInfo');
+		expect(getSpinnerInfo(metrics)).toBeUndefined();
 	});
 
 	it('omits TST when the gate is off', async () => {
@@ -189,7 +259,7 @@ describe('Total Spinner Time payload', () => {
 		interaction.holdInfo = [hold(1000, 1100)];
 		const payload = await getInteractionMetricsPayload(interaction, false);
 		expect(payload).not.toHaveProperty('metric:tst');
-		expect(payload).not.toHaveProperty('spinnerInfo');
+		expect(getSpinnerInfo(payload)).toBeUndefined();
 	});
 
 	it('omits TST when an interaction is interrupted', async () => {
@@ -240,7 +310,7 @@ describe('Total Spinner Time payload', () => {
 		interaction.holdInfo = Array.from({ length: 100 }, (_, i) => hold(1000 + i, 1001 + i));
 		const payload = await getInteractionMetricsPayload(interaction);
 		expect(payload['metric:tst']).toBe(100);
-		expect(payload).not.toHaveProperty('spinnerInfo');
+		expect(getSpinnerInfo(payload)).toBeUndefined();
 	});
 
 	it.each([
@@ -256,6 +326,6 @@ describe('Total Spinner Time payload', () => {
 		}));
 		const payload = await getInteractionMetricsPayload(interaction);
 		expect(payload['metric:tst']).toBe(20);
-		expect(payload.spinnerInfo?.length).toBe(includesDiagnostics ? 20 : undefined);
+		expect(getSpinnerInfo(payload)?.length).toBe(includesDiagnostics ? 20 : undefined);
 	});
 });

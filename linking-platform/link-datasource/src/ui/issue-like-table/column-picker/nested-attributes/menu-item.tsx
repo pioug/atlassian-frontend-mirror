@@ -140,6 +140,7 @@ export const MenuItem = ({
 				{...props}
 				innerProps={{
 					...props.innerProps,
+					...(props.data.searchLabel && { 'aria-label': props.data.searchLabel }),
 					...(isExpandable && {
 						'aria-description': expansionLabel,
 						'aria-keyshortcuts': isExpanded ? 'ArrowLeft' : 'ArrowRight',

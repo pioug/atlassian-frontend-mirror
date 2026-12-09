@@ -227,7 +227,7 @@ export function TopNav({
 		label: skipLinkLabel,
 	});
 
-	const height = heightProp ?? (fg('navx-topnav-height-change') ? 56 : 48);
+	const height = heightProp ?? 56;
 
 	const customTheme = useCustomTheme(customThemeConfig);
 

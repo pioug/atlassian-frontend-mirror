@@ -18,7 +18,7 @@ import { useLoomToolbarButtonState } from './LoomToolbarButtonGroup';
 const messages = defineMessages({
 	recordLoom: {
 		id: 'editor-plugin-loom.LoomToolbarButtonWrapper.recordLoom',
-		defaultMessage: 'Record a Loom',
+		defaultMessage: 'Record a Loom video',
 		description:
 			'Tooltip and accessible label for the Loom recording button in the pinned editor toolbar. Clicking opens the recorder or the flow to get access to Loom.',
 	},

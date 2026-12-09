@@ -17,24 +17,29 @@ const context: InteractionContextType = {
 	tracePress: mockTraceInteraction,
 };
 
-it.each([false, true])('uses the loading hold name only when TST is enabled (%s)', (enabled) => {
-	if (enabled) {
-		passGate('platform_ufo_loading_state_tst');
-	} else {
-		failGate('platform_ufo_loading_state_tst');
-	}
-	const hold = jest.fn();
+it.each([false, true])(
+	'uses the loading hold name only when TST is enabled, always as a visual hold (%s)',
+	(enabled) => {
+		if (enabled) {
+			passGate('platform_ufo_loading_state_tst');
+		} else {
+			failGate('platform_ufo_loading_state_tst');
+		}
+		const hold = jest.fn();
 
-	render(
-		<InteractionContext.Provider value={{ ...context, hold }}>
-			<Button isLoading interactionName="test-button">
-				Button
-			</Button>
-		</InteractionContext.Provider>,
-	);
+		render(
+			<InteractionContext.Provider value={{ ...context, hold }}>
+				<Button isLoading interactionName="test-button">
+					Button
+				</Button>
+			</InteractionContext.Provider>,
+		);
 
-	expect(hold).toHaveBeenCalledWith(enabled ? 'test-button_spinner' : undefined);
-});
+		expect(hold).toHaveBeenCalledWith(enabled ? 'test-button_spinner' : undefined, {
+			isVisualHold: true,
+		});
+	},
+);
 
 Object.values(variants).forEach(({ name, Component }) => {
 	// eslint-disable-next-line @atlassian/a11y/require-jest-coverage

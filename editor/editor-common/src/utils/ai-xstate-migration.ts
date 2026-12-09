@@ -1,12 +1,12 @@
+import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 /**
  * Whether the editor AI xstate migration is enabled for the current product.
  *
  * The migration is rolled out via three audience-specific experiments:
- * - `platform_editor_ai_xstate_migration` (Confluence), a legacy editor experiment
- *   read via `@atlaskit/tmp-editor-statsig`
+ * - `platform_editor_ai_xstate_migration` (Confluence), a platform feature experiment
+ *   read via `@atlaskit/platform-feature-experiments`
  * - `platform_editor_ai_xstate_migration_jira` (Jira), a platform feature experiment
  *   read via `@atlaskit/platform-feature-experiments`
  * - `platform_editor_ai_xstate_migration_other` (remaining products), a platform
@@ -24,6 +24,6 @@ import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
  * Note: This method fires exposure for the evaluated experiment(s).
  */
 export const isAiXstateMigrationEnabled = (): boolean =>
-	expValEquals('platform_editor_ai_xstate_migration', 'isEnabled', true) ||
+	expVal('platform_editor_ai_xstate_migration', 'isEnabled', false) === true ||
 	isExperimentEnabled('platform_editor_ai_xstate_migration_jira') ||
 	isExperimentEnabled('platform_editor_ai_xstate_migration_other');

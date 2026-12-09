@@ -1,5 +1,30 @@
 # @atlaskit/rovo-agent-components
 
+## 10.21.0
+
+### Minor Changes
+
+- [`6b8327d65bfc5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6b8327d65bfc5) -
+  Behind the `rovo_agent_analytics_trace_id` gate (only while
+  `agent-create-anywhere-instrumentation` is also on), pass the mutation's `traceId` to `rovoAgent`
+  analytics events fired after trigger, verify, star and delete mutations.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 10.20.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 10.20.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 10.20.1
 
 ### Patch Changes

@@ -103,7 +103,6 @@ import type { AnalyticsPlugin } from '@atlaskit/editor-plugins/analytics';
 import { editorViewModePlugin } from '@atlaskit/editor-plugins/editor-viewmode';
 import { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { createSSREditorState } from '@atlaskit/editor-ssr-renderer/create-ssr-editor-state';
 import { EditorSSRRenderer } from '@atlaskit/editor-ssr-renderer/editor-ssr-renderer';
 import * as editorSSRRendererModule from '@atlaskit/editor-ssr-renderer/editor-ssr-renderer';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
@@ -121,7 +120,6 @@ import defaultSchema from '@atlaskit/editor-test-helpers/schema';
 import type { MentionProvider } from '@atlaskit/mention/types';
 import { addUFOCustomData } from '@atlaskit/react-ufo/add-ufo-custom-data';
 import { abortAll, getActiveInteraction } from '@atlaskit/react-ufo/interaction-metrics';
-import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
 
@@ -485,7 +483,7 @@ describe('@atlaskit/editor-core', () => {
 		});
 	});
 
-	describe('optimistic toolbar initial selection', () => {
+	describe('initial selection', () => {
 		const defaultValue = {
 			type: 'doc',
 			version: 1,
@@ -495,57 +493,18 @@ describe('@atlaskit/editor-core', () => {
 			],
 		};
 
-		afterEach(() => {
-			setupEditorExperiments('test', {});
-		});
-
-		describe('when platform_editor_ssr_toolbar_optimistic is enabled', () => {
-			beforeEach(() => {
-				setupEditorExperiments('test', { platform_editor_ssr_toolbar_optimistic: true });
-			});
-
-			it.each(['full-page', 'full-width', 'max'] as const)(
-				'matches the SSR selection for %s when the experiment is enabled',
-				(appearance) => {
-					const onEditorCreated = jest.fn(({ view }: { view: EditorView }) => view.state);
-					renderWithIntl(
-						<ReactEditorView
-							{...requiredProps({ appearance, defaultValue })}
-							onEditorCreated={onEditorCreated}
-						/>,
-					);
-
-					const state = onEditorCreated.mock.results[0].value as EditorState;
-					const ssrState = createSSREditorState({
-						doc: state.doc,
-						schema: state.schema,
-						pmPlugins: [],
-					});
-					expect(ssrState.selection.$from.parent.type.name).toBe('heading');
-					expect(state.selection.toJSON()).toEqual(ssrState.selection.toJSON());
-					expect(state.selection.$from.parent.attrs.level).toBe(2);
-				},
+		it('preserves the Max width end selection', () => {
+			const onEditorCreated = jest.fn(({ view }: { view: EditorView }) => view.state);
+			renderWithIntl(
+				<ReactEditorView
+					{...requiredProps({ appearance: 'max', defaultValue })}
+					onEditorCreated={onEditorCreated}
+				/>,
 			);
-		});
 
-		describe('when platform_editor_ssr_toolbar_optimistic is disabled', () => {
-			beforeEach(() => {
-				setupEditorExperiments('test', { platform_editor_ssr_toolbar_optimistic: false });
-			});
-
-			it('preserves the Max width end selection when the experiment is disabled', () => {
-				const onEditorCreated = jest.fn(({ view }: { view: EditorView }) => view.state);
-				renderWithIntl(
-					<ReactEditorView
-						{...requiredProps({ appearance: 'max', defaultValue })}
-						onEditorCreated={onEditorCreated}
-					/>,
-				);
-
-				const state = onEditorCreated.mock.results[0].value as EditorState;
-				expect(state.selection.$from.parent.type.name).toBe('paragraph');
-				expect(state.selection.from).toBe(state.doc.content.size - 1);
-			});
+			const state = onEditorCreated.mock.results[0].value as EditorState;
+			expect(state.selection.$from.parent.type.name).toBe('paragraph');
+			expect(state.selection.from).toBe(state.doc.content.size - 1);
 		});
 	});
 

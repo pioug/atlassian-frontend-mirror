@@ -22,6 +22,7 @@ import {
 	MENTION_ITEM_HEIGHT_REFRESHED,
 } from '@atlaskit/mention/mention-item/styles';
 import type {
+	InlineInviteOption,
 	MentionStats,
 	MentionDescription,
 	MentionProvider,
@@ -49,6 +50,7 @@ import {
 } from './analytics';
 import { MentionItemWithProfileCard } from './MentionItemWithProfileCard';
 import {
+	getMentionDisplayGroup,
 	isAgentMention,
 	isAgentMentionLoadError,
 	isBotOrTeamMention,
@@ -59,6 +61,24 @@ import {
 	orderMentionsForDisplay,
 	shouldKeepInviteItem,
 } from './utils';
+
+type InviteOptionLookup = { option?: InlineInviteOption };
+type MentionItems = ReturnType<ReturnType<typeof makeTransformMentionsToTypeAheadItems>>;
+
+const resolveInlineInviteOption = (
+	mentionProvider: MentionProvider,
+	query: string,
+): Promise<InviteOptionLookup> | undefined => {
+	try {
+		const lookup = mentionProvider.getInlineInviteOption?.(query);
+		return lookup?.then(
+			(option) => ({ option }),
+			() => ({}),
+		);
+	} catch {
+		return undefined;
+	}
+};
 
 const isAgentTypeAheadItem = (item: TypeAheadItem): boolean =>
 	item.mention ? isAgentMention(item.mention) : false;
@@ -101,54 +121,41 @@ const isLoadingPlaceholder = (
 ): boolean => isMentionPlaceholder(mention) && !isAgentMentionLoadErrorEnabled(mention);
 
 const createInviteItem = ({
+	currentQuery,
 	mentionProvider,
 	onInviteItemMount,
+	inlineInviteOption,
 }: {
+	currentQuery?: string;
+	inlineInviteOption?: InlineInviteOption;
 	mentionProvider: MentionProvider;
 	onInviteItemMount: () => void;
 }): TypeAheadItem => ({
 	title: INVITE_ITEM_DESCRIPTION.id,
-	render: ({ isSelected, onClick, onHover }) => (
-		<InviteItem
-			productName={mentionProvider ? mentionProvider.productName : undefined}
-			selected={isSelected}
-			onMount={onInviteItemMount}
-			onMouseEnter={onHover}
-			onSelection={onClick}
-			userRole={mentionProvider.userRole}
-		/>
-	),
-	mention: INVITE_ITEM_DESCRIPTION,
+	inviteQuery: currentQuery,
+	isNonInteractive: inlineInviteOption?.isDisabled,
+	render: ({ isSelected, onClick, onHover }) =>
+		inlineInviteOption ? (
+			inlineInviteOption.render({
+				selected: isSelected,
+				onMount: onInviteItemMount,
+				onMouseEnter: onHover,
+				onSelection: onClick,
+			})
+		) : (
+			<InviteItem
+				productName={mentionProvider ? mentionProvider.productName : undefined}
+				selected={isSelected}
+				onMount={onInviteItemMount}
+				onMouseEnter={onHover}
+				onSelection={onClick}
+				userRole={mentionProvider.userRole}
+			/>
+		),
+	mention: inlineInviteOption
+		? { ...INVITE_ITEM_DESCRIPTION, email: inlineInviteOption.email }
+		: INVITE_ITEM_DESCRIPTION,
 });
-
-const withInviteItem =
-	({
-		mentionProvider,
-		firstQueryWithoutResults,
-		currentQuery,
-		onInviteItemMount,
-	}: {
-		currentQuery: string;
-		firstQueryWithoutResults: string;
-		mentionProvider: MentionProvider;
-		onInviteItemMount: () => void;
-	}) =>
-	(mentionItems: Array<TypeAheadItem>) => {
-		const inviteItem = createInviteItem({
-			mentionProvider,
-			onInviteItemMount,
-		});
-		const keepInviteItem = shouldKeepInviteItem(currentQuery, firstQueryWithoutResults);
-		if (mentionItems.length === 0) {
-			return keepInviteItem ? [inviteItem] : [];
-		}
-
-		return [
-			...mentionItems,
-			// invite item should be shown at the bottom
-			inviteItem,
-		];
-	};
 
 const makeMentionToTypeaheadItem =
 	({
@@ -426,7 +433,7 @@ const makeTransformMentionsToTypeAheadItems = ({
 		query: string;
 		sessionId: string;
 		stats?: MentionStats;
-	}): Array<TypeAheadItem> => {
+	}) => {
 		const displayMentions = shouldApplyMentionSearchOrder(query)
 			? orderMentionsForDisplay(mentions)
 			: mentions;
@@ -459,24 +466,46 @@ const makeTransformMentionsToTypeAheadItems = ({
 			setFirstQueryWithoutResults(query);
 		}
 
-		if (!mentionProvider.shouldEnableInvite || mentionItems.length > 2) {
-			return mentionItems;
-		}
+		const shouldOfferInvite =
+			mentionProvider.shouldEnableInvite === true &&
+			mentionItems.length <= 2 &&
+			(mentionItems.length > 0 || shouldKeepInviteItem(query, getFirstQueryWithoutResults() || ''));
+		const getItemsWithOptionalInvite = (inlineLookup?: InviteOptionLookup) => {
+			if (!shouldOfferInvite) {
+				return mentionItems;
+			}
 
-		return withInviteItem({
-			mentionProvider,
-			firstQueryWithoutResults: getFirstQueryWithoutResults() || '',
-			currentQuery: query,
-			onInviteItemMount: () => {
-				fireEvent(
-					buildTypeAheadInviteItemViewedPayload(
-						sessionId,
-						contextIdentifierProvider,
-						mentionProvider.userRole,
-					),
-				);
-			},
-		})(mentionItems);
+			const inlineInviteOption = inlineLookup?.option;
+			const inviteEmail = inlineInviteOption?.email?.trim().toLowerCase();
+			if (
+				inviteEmail &&
+				realMentions.some(
+					(mention) =>
+						mention.email?.trim().toLowerCase() === inviteEmail &&
+						getMentionDisplayGroup(mention) === 'people',
+				)
+			) {
+				return mentionItems;
+			}
+
+			const inviteItem = createInviteItem({
+				inlineInviteOption,
+				mentionProvider,
+				currentQuery: inlineLookup ? query : undefined,
+				onInviteItemMount: () => {
+					fireEvent(
+						buildTypeAheadInviteItemViewedPayload(
+							sessionId,
+							contextIdentifierProvider,
+							mentionProvider.userRole,
+						),
+					);
+				},
+			});
+			return [...mentionItems, inviteItem];
+		};
+
+		return { mentionItems, getItemsWithOptionalInvite, shouldOfferInvite };
 	};
 };
 
@@ -498,6 +527,8 @@ export const createTypeAheadConfig = ({
 	let firstQueryWithoutResults: string | null = null;
 	let lastTypeAheadQuery = '';
 	const subscriptionKeys = new Set<string>();
+	const streamRovoMentions = isExperimentEnabled('rovo_chat_mention_agents');
+	const streamMentionResults = enableAgentSectioning || streamRovoMentions;
 
 	const transformMentionsToTypeAheadItems = makeTransformMentionsToTypeAheadItems({
 		enableAgentSectioning,
@@ -568,7 +599,7 @@ export const createTypeAheadConfig = ({
 
 					mentionProvider.unsubscribe(key);
 					subscriptionKeys.delete(key);
-					const items = transformMentionsToTypeAheadItems({
+					const { getItemsWithOptionalInvite } = transformMentionsToTypeAheadItems({
 						mentions,
 						query,
 						stats,
@@ -576,7 +607,7 @@ export const createTypeAheadConfig = ({
 						contextIdentifierProvider,
 						sessionId,
 					});
-					resolve(items);
+					resolve(getItemsWithOptionalInvite());
 				};
 
 				subscriptionKeys.add(key);
@@ -643,7 +674,7 @@ export const createTypeAheadConfig = ({
 
 			// Placeholder isn't selectable. Return `false` (not a transaction) so
 			// the runtime keeps the dropdown open; a transaction would close it.
-			if (isLoadingPlaceholder(item.mention)) {
+			if (item.isNonInteractive || isLoadingPlaceholder(item.mention)) {
 				return false;
 			}
 
@@ -680,6 +711,22 @@ export const createTypeAheadConfig = ({
 			if (mentionProvider && mentionProvider.shouldEnableInvite && isInviteItem(item.mention)) {
 				// Don't fire event and the callback with selection by space press
 				if (mode !== 'space') {
+					// The previous row can still be visible while the current query resolves.
+					if (item.inviteQuery !== undefined && item.inviteQuery !== query) {
+						return false;
+					}
+					const inlineInviteEnabled =
+						mentionProvider.getInlineInviteOption !== undefined &&
+						fg('inline_invite_from_mentions_v2_kill_switch');
+					const inlineInviteEmail =
+						inlineInviteEnabled && mentionProvider.showInlineInvitePopup
+							? item.mention.email
+							: undefined;
+					const inviteDestination = inlineInviteEmail
+						? 'inlineInvitePopup'
+						: inlineInviteEnabled && mentionProvider.onInviteItemClick
+							? 'coreInvitesModal'
+							: undefined;
 					fireEvent(
 						buildTypeAheadInviteItemClickedPayload(
 							pickerElapsedTime,
@@ -690,8 +737,28 @@ export const createTypeAheadConfig = ({
 							query,
 							contextIdentifierProvider,
 							mentionProvider.userRole,
+							inviteDestination ? { inviteDestination } : undefined,
 						),
 					);
+					if (inlineInviteEmail) {
+						const localId = crypto.randomUUID();
+						const pendingMention = createSingleMentionFragment({
+							mentionProvider,
+							mentionInsertDisplayName,
+							tr: state.tr,
+							sanitizePrivateContent,
+						})({
+							id: localId,
+							name: inlineInviteEmail,
+							nickname: inlineInviteEmail,
+							localId,
+							userType: 'DEFAULT',
+							accessLevel: 'CONTAINER',
+						});
+						const tr = insert(pendingMention);
+						mentionProvider.showInlineInvitePopup?.(inlineInviteEmail, localId);
+						return tr;
+					}
 					mentionProvider.onInviteItemClick?.('mention');
 				}
 				return state.tr;
@@ -832,21 +899,7 @@ export const createTypeAheadConfig = ({
 		},
 	};
 
-	/**
-	 * Opt-in multi-emit path. Subscribes to the provider's stream of
-	 * results for the lifetime of the type-ahead session — does NOT
-	 * unsubscribe after the first emission. Lets providers like
-	 * `RovoChatMentionResource` deliver people-first then merged
-	 * people + agents to the dropdown without the typeahead dropping
-	 * the second emission on the floor.
-	 *
-	 * Gated behind the `rovo_chat_mention_agents` experiment (the same control
-	 * that drives
-	 * agent mentions in the Rovo chat input). The generic type-ahead hook
-	 * opts a handler into streaming purely by the presence of this method,
-	 * so we only attach it when the gate is on — otherwise the proven
-	 * single-shot `getItems` path continues to drive every consumer.
-	 */
+	// The invite option can update a completed result even for providers that only emit once.
 	const subscribeToItemsUpdates: NonNullable<TypeAheadHandler['subscribeToItemsUpdates']> = ({
 		query,
 		editorState,
@@ -857,6 +910,9 @@ export const createTypeAheadConfig = ({
 			return { initial: Promise.resolve([]), subscribe: () => () => {} };
 		}
 		const { mentionProvider } = pluginState;
+		const canResolveInlineInvite =
+			mentionProvider.getInlineInviteOption !== undefined &&
+			fg('inline_invite_from_mentions_v2_kill_switch');
 		const { contextIdentifierProvider } = api?.contextIdentifier?.sharedState.currentState() ?? {};
 
 		// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
@@ -868,23 +924,85 @@ export const createTypeAheadConfig = ({
 		let pendingUpdate: Array<TypeAheadItem> | null = null;
 		let unsubscribed = false;
 
+		let pendingOption: Promise<InviteOptionLookup> | undefined;
+		let resolvedOption: InviteOptionLookup | null | undefined;
+		let latestInviteItems: MentionItems | undefined;
+		const inviteSessionId = sessionId;
+		const unsubscribeFromProvider = () => {
+			if (subscriptionKeys.delete(key)) {
+				mentionProvider.unsubscribe(key);
+			}
+		};
+
 		const initial = new Promise<Array<TypeAheadItem>>((resolve, reject) => {
 			initialResolve = resolve;
 			initialReject = reject;
 		});
+
+		const isCurrent = () =>
+			!unsubscribed &&
+			(!canResolveInlineInvite || (inviteSessionId === sessionId && query === lastTypeAheadQuery));
+
+		const publishItems = (items: Array<TypeAheadItem>) => {
+			if (!isCurrent()) {
+				return;
+			}
+			if (!initialResolved) {
+				initialResolved = true;
+				initialResolve?.(items);
+			} else if (!updateCallback && (enableAgentSectioning || canResolveInlineInvite)) {
+				// An update can arrive before the typeahead installs its subscriber.
+				pendingUpdate = items;
+			} else {
+				updateCallback?.(items);
+			}
+		};
+
+		const publishWithInlineInvite = (items: MentionItems) => {
+			const { mentionItems, getItemsWithOptionalInvite } = items;
+			if (resolvedOption !== undefined) {
+				publishItems(getItemsWithOptionalInvite(resolvedOption ?? undefined));
+				return;
+			}
+
+			if (!pendingOption) {
+				pendingOption = resolveInlineInviteOption(mentionProvider, query);
+				if (!pendingOption) {
+					// Cache a synchronous decline so streamed results keep the conventional row.
+					resolvedOption = null;
+					publishItems(getItemsWithOptionalInvite());
+					return;
+				}
+
+				void pendingOption.then((result) => {
+					resolvedOption = result;
+
+					const latest = latestInviteItems;
+					latestInviteItems = undefined;
+					if (!latest || !isCurrent()) {
+						return;
+					}
+					const resolvedItems = latest.getItemsWithOptionalInvite(result);
+					if (resolvedItems !== latest.mentionItems) {
+						publishItems(resolvedItems);
+					}
+				});
+			}
+
+			latestInviteItems = items;
+			publishItems(mentionItems);
+		};
 
 		const mentionsSubscribeCallback = (
 			mentions: MentionDescription[],
 			resultQuery: string = '',
 			stats?: MentionStats,
 		) => {
-			// Drop emissions tagged with a query that has moved on.
-			// Mirrors the same guard in the single-shot `getItems`.
-			if (query !== resultQuery) {
+			if (query !== resultQuery || !isCurrent()) {
 				return;
 			}
-			if (unsubscribed) {
-				return;
+			if (!streamMentionResults) {
+				unsubscribeFromProvider();
 			}
 			const items = transformMentionsToTypeAheadItems({
 				mentions,
@@ -894,21 +1012,18 @@ export const createTypeAheadConfig = ({
 				contextIdentifierProvider,
 				sessionId,
 			});
-			if (!initialResolved) {
-				initialResolved = true;
-				initialResolve?.(items);
-			} else if (enableAgentSectioning && !updateCallback) {
-				// Agent Studio can resolve before the typeahead installs its update subscriber.
-				pendingUpdate = items;
-			} else {
-				updateCallback?.(items);
+			if (canResolveInlineInvite && items.shouldOfferInvite) {
+				publishWithInlineInvite(items);
+				return;
 			}
+			latestInviteItems = undefined;
+			publishItems(items.getItemsWithOptionalInvite());
 		};
 
 		subscriptionKeys.add(key);
 		mentionProvider.subscribe(key, mentionsSubscribeCallback, () => {
-			mentionProvider.unsubscribe(key);
-			subscriptionKeys.delete(key);
+			latestInviteItems = undefined;
+			unsubscribeFromProvider();
 			if (!initialResolved) {
 				initialResolved = true;
 				initialReject?.('FETCH_ERROR');
@@ -927,16 +1042,16 @@ export const createTypeAheadConfig = ({
 					throw new Error('TypeAhead mention updates support only one subscriber');
 				}
 				updateCallback = update;
-				if (enableAgentSectioning && pendingUpdate) {
+				if (pendingUpdate) {
 					updateCallback(pendingUpdate);
 					pendingUpdate = null;
 				}
 				return () => {
 					unsubscribed = true;
+					latestInviteItems = undefined;
 					updateCallback = null;
 					pendingUpdate = null;
-					mentionProvider.unsubscribe(key);
-					subscriptionKeys.delete(key);
+					unsubscribeFromProvider();
 					// If cleanup runs before the first emission, settle the initial
 					// promise so its `.then` chain (and the closures it holds) is
 					// released instead of pending forever.
@@ -949,16 +1064,11 @@ export const createTypeAheadConfig = ({
 		};
 	};
 
-	if (enableAgentSectioning) {
-		typeAhead.subscribeToItemsUpdates = subscribeToItemsUpdates;
-	}
-
-	// Presence of `subscribeToItemsUpdates` is how the type-ahead hook
-	// opts a handler into the multi-emit path, so only expose it when the
-	// agent-mentions experiment is enabled.
-	if (isExperimentEnabled('rovo_chat_mention_agents')) {
-		typeAhead.subscribeToItemsUpdates = subscribeToItemsUpdates;
-	}
+	typeAhead.subscribeToItemsUpdates = subscribeToItemsUpdates;
+	typeAhead.shouldSubscribeToItemsUpdates = ({ editorState }) =>
+		streamMentionResults ||
+		(getMentionPluginState(editorState)?.mentionProvider?.getInlineInviteOption !== undefined &&
+			fg('inline_invite_from_mentions_v2_kill_switch'));
 
 	return typeAhead;
 };

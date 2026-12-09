@@ -13,7 +13,6 @@ import { isResolvingMentionProvider } from '@atlaskit/mention/is-resolving-menti
 import type { ResolvingMentionProvider } from '@atlaskit/mention/mention-resource';
 import type { MentionProvider } from '@atlaskit/mention/types';
 import { MentionNameStatus } from '@atlaskit/mention/types';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { MentionPluginOptions, MentionPluginState } from '../types';
@@ -1082,9 +1081,6 @@ export const createAgentMentionPlugin = ({
 			decorations(state) {
 				const runStateDecorations = agentMentionPluginKey.getState(state)?.runStateDecorations;
 				if (!runStateDecorations || runStateDecorations === DecorationSet.empty) {
-					return undefined;
-				}
-				if (!isExperimentEnabled('platform_editor_agent_mention_state_anim')) {
 					return undefined;
 				}
 				return runStateDecorations;

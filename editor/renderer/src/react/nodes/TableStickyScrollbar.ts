@@ -1,5 +1,4 @@
 import { TableSharedCssClassName } from '@atlaskit/editor-common/styles';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 type SentinelState = 'above' | 'visible' | 'below';
 
@@ -47,12 +46,10 @@ export class TableStickyScrollbar {
 			`.${TableSharedCssClassName.TABLE_STICKY_SCROLLBAR_CONTAINER}`,
 		);
 
-		// eslint-disable-next-line @atlaskit/editor/no-as-casting, @atlaskit/platform/valid-gate-name
-		this.stickyScrollbarContainerElement = fg('platform_editor_querySelector_fix_table_renderer')
-			? (scrollbarContainers?.item(scrollbarContainers.length - 1) as HTMLDivElement)
-			: this.wrapper.parentElement?.querySelector(
-					`.${TableSharedCssClassName.TABLE_STICKY_SCROLLBAR_CONTAINER}`,
-				);
+		// eslint-disable-next-line @atlaskit/editor/no-as-casting
+		this.stickyScrollbarContainerElement = scrollbarContainers?.item(
+			scrollbarContainers.length - 1,
+		) as HTMLDivElement;
 
 		if (this.stickyScrollbarContainerElement) {
 			// Ignored via go/ees005
@@ -104,14 +101,8 @@ export class TableStickyScrollbar {
 			TableSharedCssClassName.TABLE_STICKY_SCROLLBAR_SENTINEL_BOTTOM,
 		);
 
-		// eslint-disable-next-line @atlaskit/platform/valid-gate-name
-		this.sentinels.bottom = fg('platform_editor_querySelector_fix_table_renderer')
-			? // eslint-disable-next-line @atlaskit/editor/no-as-casting
-				(bottomSentinels?.item(bottomSentinels.length - 1) as HTMLElement)
-			: // eslint-disable-next-line @atlaskit/editor/no-as-casting
-				(this.wrapper?.parentElement
-					?.getElementsByClassName(TableSharedCssClassName.TABLE_STICKY_SCROLLBAR_SENTINEL_BOTTOM)
-					?.item(0) as HTMLElement);
+		// eslint-disable-next-line @atlaskit/editor/no-as-casting
+		this.sentinels.bottom = bottomSentinels?.item(bottomSentinels.length - 1) as HTMLElement;
 
 		// Ignored via go/ees005
 		// eslint-disable-next-line @atlaskit/editor/no-as-casting

@@ -1,9 +1,21 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React, { forwardRef, type Ref } from 'react';
 
 import { AppProvider } from '@atlaskit/app-provider/app-provider';
 import type { RouterLinkComponentProps } from '@atlaskit/app-provider/router-link-provider';
+import { cssMap, jsx } from '@atlaskit/css';
 import Link from '@atlaskit/link/link';
 import { Box } from '@atlaskit/primitives/compiled/box';
+
+const styles = cssMap({
+	root: {
+		width: '25%',
+	},
+});
 
 type MyRouterLinkConfig = {
 	to: string;
@@ -60,38 +72,10 @@ const Table = ({
 			<caption>{title}</caption>
 			<thead>
 				<tr>
-					<th
-						style={{
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							width: '25%',
-						}}
-					>
-						Link value
-					</th>
-					<th
-						style={{
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							width: '25%',
-						}}
-					>
-						Link type
-					</th>
-					<th
-						style={{
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							width: '25%',
-						}}
-					>
-						Should this use a router link?
-					</th>
-					<th
-						style={{
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							width: '25%',
-						}}
-					>
-						Result
-					</th>
+					<th css={styles.root}>Link value</th>
+					<th css={styles.root}>Link type</th>
+					<th css={styles.root}>Should this use a router link?</th>
+					<th css={styles.root}>Result</th>
 				</tr>
 			</thead>
 			<tbody>

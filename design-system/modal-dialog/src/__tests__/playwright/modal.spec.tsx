@@ -150,8 +150,9 @@ test.describe('Modal Dialog Scroll', () => {
 		await open.click();
 		await expect(modal).toBeVisible();
 
-		// Click the blanket itself rather than relying on a viewport coordinate outside the modal.
-		await page.getByTestId(`${modalDialog}--blanket`).click({ position: { x: 1, y: 1 } });
+		// Click outside the modal, at the top-left corner of the viewport. Not the `--blanket` test id:
+		// only the legacy path renders it.
+		await page.mouse.click(1, 1);
 
 		// Ensure it's been closed.
 		await expect(modal).toBeHidden();

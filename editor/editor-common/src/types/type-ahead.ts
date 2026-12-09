@@ -184,9 +184,12 @@ export type TypeAheadHandler = {
 	/** Handler returns a transaction which inserts the TypeAheadItem into the doc */
 	selectItem: TypeAheadSelectItem;
 
+	/** Lets a handler with a subscription use getItems for queries that do not need updates. */
+	shouldSubscribeToItemsUpdates?: (props: { editorState: EditorState; query: string }) => boolean;
+
 	/**
-	 * Optional opt-in to multi-emit. When implemented, the type-ahead
-	 * runtime calls this INSTEAD of `getItems` and renders the dropdown
+	 * Optional opt-in to multi-emit. When enabled for a query, the type-ahead
+	 * runtime calls this instead of `getItems` and renders the dropdown
 	 * progressively as updates arrive.
 	 *
 	 * Returns:

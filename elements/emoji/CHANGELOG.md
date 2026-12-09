@@ -1,5 +1,70 @@
 # @atlaskit/emoji
 
+## 73.13.0
+
+### Minor Changes
+
+- [`56ada983101a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56ada983101a3) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- [`f907b0c8739f4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f907b0c8739f4) -
+  Replace the `as any` casts in emoji browser feature detection with narrow typed casts. No public
+  API or runtime change.
+- [`4f7caba1e37ae`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f7caba1e37ae) -
+  Type the exported `maxImageCached` and `maxImageSize` constants as `number` and
+  `toneEmojiShortName` as `string` instead of `any`. No runtime change.
+- [`e2e61660ab977`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e2e61660ab977) -
+  Type the internal `findByShortName` retry in `EmojiResource` with `OptionalEmojiDescription`
+  instead of `any`. No public API or runtime change.
+- [`563dbc877982d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/563dbc877982d) -
+  Widen the parameters of `isPromise`, `isEmojiVariationDescription` and `extractErrorInfo` from
+  `any` to `unknown`. Every value accepted before is still accepted. No runtime change.
+- [`7a1aee63128b2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7a1aee63128b2) -
+  Widen the parameters of the emoji `debug` logger, `leftClick` and `mouseLocation` from `any` to
+  `unknown`. Every value accepted before is still accepted. No runtime change.
+- [`a1e8cc85a4d9f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a1e8cc85a4d9f) -
+  Type the internal `MediaImageLoader` queue resolver as returning `void` instead of `any`. No
+  public API or runtime change.
+- [`e2a3b4ebaa384`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e2a3b4ebaa384) -
+  Replace explicit `any` on the `recordSucceededEmoji` and `recordFailedEmoji` analytics helpers
+  with the curried signature they already implement. No runtime change.
+- [`7636768214995`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7636768214995) -
+  Type the internal `EmojiRepository` lookup maps with `string | undefined` keys instead of `any`.
+  No public API or runtime change.
+- [`a2287a28563ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a2287a28563ba) -
+  Replace explicit `any` on the `recordSelectionSucceededSli` and `recordSelectionFailedSli`
+  analytics helpers with the signatures they already implement. No runtime change.
+- [`bc2aacc4f4f67`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bc2aacc4f4f67) -
+  Remove the never-read private `mediaApiToken` field from `SiteEmojiResource`, along with the
+  `@ts-ignore` that hid it. The token is still registered with the `TokenManager` as before.
+- [`80d61560d60a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/80d61560d60a3) -
+  Replace explicit `any` on the `skinTones` and `getSkinTone` analytics helpers with the types they
+  already return. No runtime change.
+- [`cc8d109ee088e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cc8d109ee088e) -
+  Replace explicit `any` on the `emojiPickerEvent`, `skintoneSelectorEvent` and `emojiUploaderEvent`
+  analytics builders with their real signatures. `attributes` accepts the same values `createEvent`
+  does. No runtime change.
+- [`335cea658c299`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/335cea658c299) -
+  Replace explicit `any` on `withSampling` with `WithSamplingUFOExperience`, and remove
+  `transition`, `getId` and `exportData` from `WithSamplingUFOExperience`. The sampled wrapper never
+  exposed those methods at runtime, so calling them already threw. No runtime change.
+- Updated dependencies
+
+## 73.12.6
+
+### Patch Changes
+
+- Updated dependencies
+
+## 73.12.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 73.12.4
 
 ### Patch Changes

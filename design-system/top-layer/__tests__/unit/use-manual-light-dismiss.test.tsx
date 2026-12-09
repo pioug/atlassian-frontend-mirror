@@ -6,7 +6,7 @@ import { screen } from '@atlassian/testing-library/screen';
 import { act, render } from '@atlassian/testing-library/testing-library/react';
 
 import { Dialog } from '../../src/dialog/dialog-content';
-import { useCloseOnUnclaimedEscape } from '../../src/page-surface/use-close-on-unclaimed-escape';
+import { useUnclaimedEscape } from '../../src/page-surface/use-unclaimed-escape';
 import { Popover } from '../../src/popover/popover';
 import { useManualLightDismiss } from '../../src/use-manual-light-dismiss';
 
@@ -1837,11 +1837,11 @@ describe("useManualLightDismiss() with mode: 'page-surface' inside a manual popo
 			const surfaceRef = useRef<HTMLDivElement>(null);
 			// The popover hook binds first, so its listener runs before the surface listener.
 			useManualLightDismiss({ popoverRef, isOpen: true, onClose: onPopoverClose });
-			useCloseOnUnclaimedEscape({
+			useUnclaimedEscape({
 				isEnabled: true,
-				onClose: onSurfaceClose,
+				onEscape: onSurfaceClose,
 				// For example, a text field in the surface has focus.
-				shouldClose: () => false,
+				shouldHandle: () => false,
 				surfaceRef,
 			});
 			return (

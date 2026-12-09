@@ -205,7 +205,6 @@ const MEDIA_RESOLVED_STATES = ['ready', 'error', 'cancelled'];
 export class MediaPluginStateImplementation implements MediaPluginState {
 	shouldAnimateInsertedContent?: boolean;
 	allowsUploads: boolean = false;
-	uploadStatus: 'pending' | 'available' | 'unavailable' = 'pending';
 	mediaClientConfig?: MediaClientConfig;
 	uploadMediaClientConfig?: MediaClientConfig;
 	ignoreLinks: boolean = false;
@@ -284,13 +283,6 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 		return this.mediaDropTargets;
 	}
 
-	private get isOptimisticToolbarEnabled(): boolean {
-		return (
-			!this.mediaOptions?.disableOptimisticToolbar &&
-			isExperimentEnabled('platform_editor_ssr_toolbar_optimistic')
-		);
-	}
-
 	constructor(
 		state: EditorState,
 		options: MediaPluginOptions,
@@ -317,14 +309,6 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 
 		if (mediaOptions?.syncProvider) {
 			this.setMediaProvider(mediaOptions.syncProvider);
-			if (mediaOptions.provider && this.isOptimisticToolbarEnabled) {
-				// The synchronous SSR provider may only support viewing. Keep its view
-				// config, but wait for the full provider before deciding upload availability.
-				if (!this.allowsUploads) {
-					this.uploadStatus = 'pending';
-				}
-				this.setMediaProvider(mediaOptions.provider);
-			}
 		} else if (mediaOptions?.provider) {
 			this.setMediaProvider(mediaOptions?.provider);
 		}
@@ -382,10 +366,7 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 
 	async setMediaProvider(mediaProvider?: Promise<MediaProvider> | MediaProvider): Promise<void> {
 		// Prevent someone trying to set the exact same provider twice for performance reasons
-		if (
-			this.previousMediaProvider === mediaProvider &&
-			!(this.isOptimisticToolbarEnabled && this.uploadStatus === 'pending' && !mediaProvider)
-		) {
+		if (this.previousMediaProvider === mediaProvider) {
 			return;
 		}
 		this.previousMediaProvider = mediaProvider;
@@ -393,8 +374,7 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 			this.destroyPickers();
 
 			this.allowsUploads = false;
-			this.uploadStatus = 'unavailable';
-			if (!this.destroyed && (this.view || !this.isOptimisticToolbarEnabled)) {
+			if (!this.destroyed) {
 				this.view.dispatch(
 					this.view.state.tr.setMeta(stateKey, {
 						allowsUploads: this.allowsUploads,
@@ -411,12 +391,6 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 		try {
 			const resolvedProvider =
 				mediaProvider instanceof Promise ? await mediaProvider : mediaProvider;
-			if (
-				this.isOptimisticToolbarEnabled &&
-				(this.destroyed || this.previousMediaProvider !== mediaProvider)
-			) {
-				return;
-			}
 			this.mediaProvider = resolvedProvider;
 
 			// Ignored via go/ees007
@@ -437,12 +411,6 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 				`MediaProvider promise did not resolve to a valid instance of MediaProvider - ${this.mediaProvider}`,
 			);
 		} catch (err) {
-			if (
-				this.isOptimisticToolbarEnabled &&
-				(this.destroyed || this.previousMediaProvider !== mediaProvider)
-			) {
-				return;
-			}
 			const wrappedError = new Error(
 				`Media functionality disabled due to rejected provider: ${
 					err instanceof Error ? err.message : String(err)
@@ -453,8 +421,7 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 			this.destroyPickers();
 
 			this.allowsUploads = false;
-			this.uploadStatus = 'unavailable';
-			if (!this.destroyed && (this.view || !this.isOptimisticToolbarEnabled)) {
+			if (!this.destroyed) {
 				this.view.dispatch(
 					this.view.state.tr.setMeta(stateKey, {
 						allowsUploads: this.allowsUploads,
@@ -468,7 +435,6 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 		this.mediaClientConfig = this.mediaProvider.viewMediaClientConfig;
 
 		this.allowsUploads = !!this.mediaProvider.uploadMediaClientConfig;
-		this.uploadStatus = this.allowsUploads ? 'available' : 'unavailable';
 		const { view, allowsUploads } = this;
 		// make sure editable DOM node is mounted
 		if (!this.destroyed && view && view.dom.parentNode) {
@@ -1017,14 +983,6 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 
 	setView(view: EditorView): void {
 		this.view = view;
-		if (
-			this.isOptimisticToolbarEnabled &&
-			this.uploadStatus === 'pending' &&
-			!this.previousMediaProvider
-		) {
-			// No provider was configured for this client editor. SSR has no view and stays pending.
-			this.uploadStatus = 'unavailable';
-		}
 	}
 
 	/**

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
+import { Block } from '@atlaskit/smart-card/block';
 import { Card } from '@atlaskit/smart-card/card/lazy';
 import { AttachmentCountElement } from '@atlaskit/smart-card/flexible/attachment-count-element';
 import { ChecklistProgressElement } from '@atlaskit/smart-card/flexible/checklist-progress-element';
@@ -15,6 +16,7 @@ import { SubTasksProgressElement } from '@atlaskit/smart-card/flexible/sub-tasks
 import { SubscriberCountElement } from '@atlaskit/smart-card/flexible/subscriber-count-element';
 import { ViewCountElement } from '@atlaskit/smart-card/flexible/view-count-element';
 import { VoteCountElement } from '@atlaskit/smart-card/flexible/vote-count-element';
+import { TitleBlock } from '@atlaskit/smart-card/title-block';
 
 type ExampleProps = {
 	/** The host supplies the Smart Link client and its permission-aware resolution behavior. */
@@ -25,7 +27,8 @@ export default function FlexibleElementsExample({ client }: ExampleProps): React
 	return (
 		<SmartCardProvider client={client}>
 			<Card appearance="block" url="https://example.atlassian.net/browse/ENG-1">
-				<div>
+				<TitleBlock />
+				<Block>
 					<AttachmentCountElement />
 					<ChecklistProgressElement />
 					<CommentCountElement />
@@ -39,7 +42,7 @@ export default function FlexibleElementsExample({ client }: ExampleProps): React
 					<SubscriberCountElement />
 					<ViewCountElement />
 					<VoteCountElement />
-				</div>
+				</Block>
 			</Card>
 		</SmartCardProvider>
 	);

@@ -1,5 +1,13 @@
 # @atlaskit/eslint-plugin-editor
 
+## 2.2.0
+
+### Minor Changes
+
+- [`e47f5bd82f4ef`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e47f5bd82f4ef) -
+  Add the `no-prosemirror-decorations` rule, which reports code that creates a ProseMirror
+  decoration with `Decoration.widget`, `Decoration.inline` or `Decoration.node`.
+
 ## 2.1.0
 
 ### Minor Changes

@@ -97,7 +97,10 @@ export const useLoadItems = (
 		// updates; we re-render on every push for the lifetime of this
 		// effect.
 		const subscribeToItemsUpdates = triggerHandler?.subscribeToItemsUpdates;
-		if (subscribeToItemsUpdates) {
+		if (
+			subscribeToItemsUpdates &&
+			(triggerHandler.shouldSubscribeToItemsUpdates?.(options) ?? true)
+		) {
 			let stale = false;
 			const { initial, subscribe } = subscribeToItemsUpdates(options);
 			initial

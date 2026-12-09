@@ -1,5 +1,25 @@
 # @atlaskit/user-picker
 
+## 14.14.0
+
+### Minor Changes
+
+- [`56ada983101a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56ada983101a3) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+## 14.13.4
+
+### Patch Changes
+
+- [`15c77028b9753`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15c77028b9753) -
+  Remove the `platform-user-picker-a11y-30826-value-list` gate. Selected users in a multi-user
+  picker always render as an accessible list, and focused values scroll into view within the picker.
+- [`4d9db1effabec`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4d9db1effabec) -
+  Remove the decorative avatars feature gate. Selected user, team, and agent avatars in multi-select
+  user pickers are always decorative.
+- Updated dependencies
+
 ## 14.13.3
 
 ### Patch Changes

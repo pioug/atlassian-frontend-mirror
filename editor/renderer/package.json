@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/renderer",
-	"version": "162.1.0",
+	"version": "162.2.2",
 	"description": "Renderer component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -159,9 +159,6 @@
 			"type": "boolean",
 			"referenceOnly": true
 		},
-		"platform_editor_querySelector_fix_table_renderer": {
-			"type": "boolean"
-		},
 		"platform_editor_comments_api_manager": {
 			"type": "boolean"
 		},
@@ -175,9 +172,6 @@
 			"type": "boolean"
 		},
 		"media-perf-uplift-mutation-fix": {
-			"type": "boolean"
-		},
-		"confluence_ttvc_inline_extensions": {
 			"type": "boolean"
 		},
 		"platform_editor_native_embeds_fallback_transform": {

@@ -1,9 +1,8 @@
 /**
  * @jsxRuntime classic
  * @jsx jsx
- * @jsxFrag React.Fragment
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { jsx } from '@compiled/react';
 
@@ -25,17 +24,10 @@ interface Props {
 	mentionProvider: Promise<MentionProvider> | undefined;
 }
 
-type ProviderWithPopup = MentionProvider & {
-	InlineInvitePopup?: React.ComponentType<{
-		anchorElement: HTMLElement | null;
-		onDismiss: () => void;
-		onInviteComplete: (result: InlineInvitePopupResult) => void;
-		onReady: (show: ((email: string) => void) | null) => void;
-	}>;
-	showInlineInvitePopup?: (email: string, localId: string) => void;
-};
-
 type PendingMention = { email: string; localId: string };
+
+// Match the fixed width of the Editor typeahead picker.
+const INLINE_INVITE_POPUP_WIDTH = 320;
 
 const findMentionRange = (doc: PMNode, localId: string): { from: number; to: number } | null => {
 	let range: { from: number; to: number } | null = null;
@@ -52,14 +44,38 @@ const findMentionRange = (doc: PMNode, localId: string): { from: number; to: num
 	return range;
 };
 
+const findMentionAnchor = (editorView: EditorView, localId: string): HTMLElement | null => {
+	const range = findMentionRange(editorView.state.doc, localId);
+	const dom = range ? editorView.nodeDOM(range.from) : null;
+	return dom instanceof HTMLElement ? dom : null;
+};
+
 export const InlineInvitePopupContainer = ({
 	mentionProvider,
 	api,
 	editorView,
 }: Props): JSX.Element | null => {
-	const [provider, setProvider] = useState<ProviderWithPopup | null>(null);
+	const [provider, setProvider] = useState<MentionProvider | null>(null);
 	const [anchorElement, setAnchorElement] = useState<HTMLElement | null>(null);
 	const pendingMentionRef = useRef<PendingMention | null>(null);
+
+	const removePendingMention = useCallback(() => {
+		const pending = pendingMentionRef.current;
+		pendingMentionRef.current = null;
+		if (pending && api?.core?.actions?.execute) {
+			api.core.actions.execute(({ tr }) => {
+				const range = findMentionRange(tr.doc, pending.localId);
+				return range && tr.doc.nodeAt(range.from)?.attrs.id === pending.localId
+					? tr.delete(range.from, range.to)
+					: null;
+			});
+		}
+	}, [api]);
+	const removePendingMentionRef = useRef(removePendingMention);
+	// Sync before provider cleanup when the API and provider change together.
+	useLayoutEffect(() => {
+		removePendingMentionRef.current = removePendingMention;
+	}, [removePendingMention]);
 
 	useEffect(() => {
 		if (!mentionProvider) {
@@ -71,15 +87,19 @@ export const InlineInvitePopupContainer = ({
 
 		mentionProvider
 			.then((resolvedProvider) => {
-				if (!isMounted) {
+				// A legacy provider can supply a popup before it supplies the new invite row.
+				if (
+					!isMounted ||
+					!resolvedProvider.InlineInvitePopup ||
+					!resolvedProvider.getInlineInviteOption
+				) {
 					return;
 				}
 
-				const providerWithPopup = resolvedProvider as ProviderWithPopup;
 				const originalGetMentionDisabledState =
-					providerWithPopup.getMentionDisabledState?.bind(providerWithPopup);
+					resolvedProvider.getMentionDisabledState?.bind(resolvedProvider);
 
-				providerWithPopup.getMentionDisabledState = (
+				resolvedProvider.getMentionDisabledState = (
 					mention: MentionDisabledStateInput,
 				): MentionDisabledState | undefined => {
 					if (pendingMentionRef.current?.localId === mention.id) {
@@ -90,37 +110,27 @@ export const InlineInvitePopupContainer = ({
 
 				cleanupProvider = () => {
 					if (originalGetMentionDisabledState) {
-						providerWithPopup.getMentionDisabledState = originalGetMentionDisabledState;
+						resolvedProvider.getMentionDisabledState = originalGetMentionDisabledState;
 					} else {
-						delete providerWithPopup.getMentionDisabledState;
+						delete resolvedProvider.getMentionDisabledState;
 					}
 				};
 
-				setProvider(providerWithPopup);
+				setProvider(resolvedProvider);
 			})
 			.catch(() => {});
 
 		return () => {
 			isMounted = false;
+			removePendingMentionRef.current();
 			cleanupProvider?.();
 			setProvider(null);
 		};
 	}, [mentionProvider]);
 
-	const removePendingMention = useCallback(() => {
-		const pending = pendingMentionRef.current;
-		if (pending && api?.core?.actions?.execute) {
-			api.core.actions.execute(({ tr }) => {
-				const range = findMentionRange(tr.doc, pending.localId);
-				return range ? tr.delete(range.from, range.to) : null;
-			});
-		}
-		pendingMentionRef.current = null;
-		setAnchorElement(null);
-	}, [api]);
-
 	const handleDismiss = useCallback(() => {
 		removePendingMention();
+		setAnchorElement(null);
 	}, [removePendingMention]);
 
 	const handleInviteComplete = useCallback(
@@ -131,29 +141,28 @@ export const InlineInvitePopupContainer = ({
 			}
 
 			const invitedUser = result.invited[0] ?? result.requested[0];
-			if (!invitedUser || !api?.core?.actions?.execute || !api?.mention?.commands?.insertMention) {
+			if (result.failure || !invitedUser?.id) {
+				// Keep the pending chip as the anchor until the feedback is dismissed.
+				return;
+			}
+			if (invitedUser.email !== pending.email || !api?.core?.actions?.execute) {
 				return;
 			}
 
-			const { id: userId, email } = invitedUser;
-
+			// Jira resolves mentions from the ADF when the comment or description is saved.
+			const { id: userId } = invitedUser;
 			api.core.actions.execute(({ tr }) => {
 				const range = findMentionRange(tr.doc, pending.localId);
-				return range ? tr.delete(range.from, range.to) : null;
+				const mention = range ? tr.doc.nodeAt(range.from) : null;
+				return range && mention
+					? tr.setNodeMarkup(range.from, undefined, { ...mention.attrs, id: userId })
+					: null;
 			});
-			api.core.actions.execute(
-				api.mention.commands.insertMention({
-					id: userId,
-					name: email,
-					userType: 'DEFAULT',
-					accessLevel: 'CONTAINER',
-				}),
-			);
-
 			pendingMentionRef.current = null;
-			setAnchorElement(null);
+			// The account ID change replaces the mention's DOM node.
+			setAnchorElement(findMentionAnchor(editorView, pending.localId));
 		},
-		[api],
+		[api, editorView],
 	);
 
 	const handleReady = useCallback(
@@ -162,12 +171,13 @@ export const InlineInvitePopupContainer = ({
 				return;
 			}
 			if (show) {
-				provider.showInlineInvitePopup = (email: string, localId: string) => {
+				provider.showInlineInvitePopup = (email, localId) => {
 					pendingMentionRef.current = { email, localId };
 					setTimeout(() => {
-						const range = findMentionRange(editorView.state.doc, localId);
-						const dom = range ? editorView.nodeDOM(range.from) : null;
-						setAnchorElement(dom instanceof HTMLElement ? dom : null);
+						if (pendingMentionRef.current?.localId !== localId) {
+							return;
+						}
+						setAnchorElement(findMentionAnchor(editorView, localId));
 						show(email);
 					}, 0);
 				};
@@ -178,11 +188,7 @@ export const InlineInvitePopupContainer = ({
 		[provider, editorView],
 	);
 
-	if (
-		!provider?.InlineInvitePopup ||
-		!api?.mention?.commands?.insertMention ||
-		!api?.core?.actions?.execute
-	) {
+	if (!provider?.InlineInvitePopup || !api?.core?.actions?.execute) {
 		return null;
 	}
 
@@ -190,6 +196,7 @@ export const InlineInvitePopupContainer = ({
 	return (
 		<PopupComponent
 			anchorElement={anchorElement}
+			width={INLINE_INVITE_POPUP_WIDTH}
 			onInviteComplete={handleInviteComplete}
 			onDismiss={handleDismiss}
 			onReady={handleReady}

@@ -30,9 +30,41 @@ snapshot(CollapsedVR, {
 	description: 'Side nav default collapsed',
 });
 
+// Separate desktop and mobile configs: only the desktop snapshot shows the toggle button tooltip, so only it waits for it
 snapshot(CollapsedVR, {
 	...defaultOptions,
 	description: 'Side nav default collapsed, toggle button hovered',
+	variants: [
+		{
+			device: Device.DESKTOP_CHROME,
+			environment: { colorScheme: 'light' },
+			name: 'desktop',
+		},
+	],
+	states: [
+		{
+			state: 'hovered',
+			selector: {
+				byRole: 'button',
+				options: {
+					name: 'Expand sidebar',
+				},
+			},
+		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
+	],
+});
+
+snapshot(CollapsedVR, {
+	...defaultOptions,
+	description: 'Side nav default collapsed, toggle button hovered',
+	variants: [
+		{
+			device: Device.MOBILE_CHROME,
+			environment: { colorScheme: 'light' },
+			name: 'mobile',
+		},
+	],
 	states: [
 		{
 			state: 'hovered',
@@ -51,9 +83,41 @@ snapshot(CollapsedWithOpenLayerVR, {
 	description: 'Side nav default collapsed, with open child layer',
 });
 
+// Separate desktop and mobile configs: only the desktop snapshot shows the toggle button tooltip, so only it waits for it
 snapshot(CollapsedWithOpenLayerVR, {
 	...defaultOptions,
 	description: 'Side nav default collapsed, with open child layer, toggle button hovered',
+	variants: [
+		{
+			device: Device.DESKTOP_CHROME,
+			environment: { colorScheme: 'light' },
+			name: 'desktop',
+		},
+	],
+	states: [
+		{
+			state: 'hovered',
+			selector: {
+				byRole: 'button',
+				options: {
+					name: 'Expand sidebar',
+				},
+			},
+		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
+	],
+});
+
+snapshot(CollapsedWithOpenLayerVR, {
+	...defaultOptions,
+	description: 'Side nav default collapsed, with open child layer, toggle button hovered',
+	variants: [
+		{
+			device: Device.MOBILE_CHROME,
+			environment: { colorScheme: 'light' },
+			name: 'mobile',
+		},
+	],
 	states: [
 		{
 			state: 'hovered',
@@ -93,6 +157,7 @@ snapshot(ExpandedVR, {
 				},
 			},
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 });
 
@@ -145,6 +210,7 @@ snapshot(ExpandedWithOpenLayerVR, {
 				},
 			},
 		},
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
 	],
 });
 snapshot(ExpandedWithOpenLayerVR, {

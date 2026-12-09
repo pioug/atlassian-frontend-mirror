@@ -11,33 +11,21 @@ import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSha
 import { MentionIcon } from '@atlaskit/editor-toolbar/mention-icon';
 import { ToolbarButton } from '@atlaskit/editor-toolbar/toolbar-button';
 import { ToolbarTooltip } from '@atlaskit/editor-toolbar/toolbar-tooltip';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { InsertBlockPlugin } from '../../insertBlockPluginType';
 
 type MentionButtonProps = {
 	api?: ExtractInjectionAPI<InsertBlockPlugin>;
-	disableOptimisticToolbar?: boolean;
 };
 
-export const MentionButton = ({
-	api,
-	disableOptimisticToolbar,
-}: MentionButtonProps): React.JSX.Element | null => {
+export const MentionButton = ({ api }: MentionButtonProps): React.JSX.Element | null => {
 	const { formatMessage } = useIntl();
-	const {
-		canInsertMention,
-		mentionProvider,
-		mentionProviderStatus,
-		hasMentionState,
-		isTypeAheadAllowed,
-	} = useSharedPluginStateWithSelector(api, ['mention', 'typeAhead'], (states) => ({
-		canInsertMention: states.mentionState?.canInsertMention,
-		mentionProvider: states.mentionState?.mentionProvider,
-		mentionProviderStatus: states.mentionState?.mentionProviderStatus,
-		hasMentionState: states.mentionState !== undefined,
-		isTypeAheadAllowed: states.typeAheadState?.isAllowed,
-	}));
+	const { canInsertMention, mentionProvider, isTypeAheadAllowed } =
+		useSharedPluginStateWithSelector(api, ['mention', 'typeAhead'], (states) => ({
+			canInsertMention: states.mentionState?.canInsertMention,
+			mentionProvider: states.mentionState?.mentionProvider,
+			isTypeAheadAllowed: states.typeAheadState?.isAllowed,
+		}));
 
 	if (!api?.mention) {
 		return null;
@@ -47,14 +35,7 @@ export const MentionButton = ({
 		api?.mention?.actions?.openTypeAhead(INPUT_METHOD.TOOLBAR);
 	};
 
-	// The SSR state cannot resolve providers. Keep pending and available visually identical,
-	// while preserving known selection restrictions and settled provider failures.
-	const isDisabled =
-		!disableOptimisticToolbar && isExperimentEnabled('platform_editor_ssr_toolbar_optimistic')
-			? canInsertMention === false ||
-				(hasMentionState && isTypeAheadAllowed === false) ||
-				(mentionProviderStatus !== 'pending' && hasMentionState && !mentionProvider)
-			: !canInsertMention || !mentionProvider || !isTypeAheadAllowed;
+	const isDisabled = !canInsertMention || !mentionProvider || !isTypeAheadAllowed;
 
 	return (
 		<ToolbarTooltip

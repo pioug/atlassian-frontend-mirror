@@ -1,5 +1,13 @@
 # @atlassian/navigation-system
 
+## 12.2.4
+
+### Patch Changes
+
+- [`0ed40680fdbe0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0ed40680fdbe0) -
+  Cleanup feature gate `navx-topnav-height-change`. `TopNav` now defaults to a 56px height when no
+  `height` prop is provided.
+
 ## 12.2.3
 
 ### Patch Changes

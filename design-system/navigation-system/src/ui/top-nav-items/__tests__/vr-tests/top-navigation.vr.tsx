@@ -151,7 +151,10 @@ snapshot(TopNavigationCustomAppSwitcherExample, {
 	featureFlags: {
 		platform_dst_ads_appswitcher_improvements: true,
 	},
-	states: [{ selector: { byRole: 'button', options: { name: 'App switcher' } }, state: 'hovered' }],
+	states: [
+		{ selector: { byRole: 'button', options: { name: 'App switcher' } }, state: 'hovered' },
+		{ state: 'visible', selector: { byRole: 'tooltip' } },
+	],
 });
 
 snapshot(TopNavigationThemingLoggedOutExample, {

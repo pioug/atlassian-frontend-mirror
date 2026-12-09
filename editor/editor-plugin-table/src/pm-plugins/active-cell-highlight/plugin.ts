@@ -158,11 +158,7 @@ const createStateField = (api: PluginInjectionAPI | undefined): ActiveCellHighli
 			return { cellPos: nextCellPos, decorationSet: DecorationSet.empty, hasHadInteraction: true };
 		}
 
-		if (
-			tr.docChanged &&
-			expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
-			isExperimentEnabled('platform_editor_table_q4_perf_patch')
-		) {
+		if (tr.docChanged && expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true)) {
 			return mapOrRebuildActiveCellHighlight(tr, prev, newState, nextCellPos);
 		}
 		if (nextCellPos === prev.cellPos && !isFirstInteraction) {

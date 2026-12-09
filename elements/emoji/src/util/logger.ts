@@ -16,7 +16,7 @@ export function logStacktrace(): void {
 	}
 }
 
-export default function debug(msg: any, ...args: any[]): void {
+export default function debug(msg: unknown, ...args: unknown[]): void {
 	if (debugEnabled) {
 		// eslint-disable-next-line no-console
 		console.log(msg, ...args);

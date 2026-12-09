@@ -49,7 +49,7 @@ class Tokenizer implements ITokenizer {
 }
 
 interface EmojiToKey {
-	(emoji: EmojiDescription): any;
+	(emoji: EmojiDescription): string | undefined;
 }
 
 const addAllVariants = (emoji: EmojiDescription, fnKey: EmojiToKey, map: EmojiByKey): void => {
@@ -74,7 +74,7 @@ const addAllVariants = (emoji: EmojiDescription, fnKey: EmojiToKey, map: EmojiBy
 
 const findByKey = (
 	map: EmojiByKey,
-	key: any,
+	key: string,
 	emojiProviderLookupOrder?: EmojiProviderLookupOrder,
 ): OptionalEmojiDescription => {
 	const emojis = map.get(key);
@@ -439,7 +439,7 @@ export default class EmojiRepository {
 	}
 }
 
-declare type EmojiByKey = Map<any, EmojiDescription[]>;
+declare type EmojiByKey = Map<string | undefined, EmojiDescription[]>;
 /**
  * @deprecated Use `import { getEmojiVariation } from '@atlaskit/emoji/emoji-repository'` instead.
  */

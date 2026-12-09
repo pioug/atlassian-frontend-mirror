@@ -284,8 +284,8 @@ close order, or an Escape that closes the wrong layer.
 **notification/coordination** API, **not** a stacking mechanism, so it is not an interlacing risk.
 It only runs on the legacy path: with `platform-dst-top-layer` on, the observer is `null` and
 top-layer surfaces do not register. Use `hasOpenDialogOrPopover`, `requestClosePopovers` and
-`useCloseOnUnclaimedEscape` from `@atlaskit/top-layer` there, with `within` in place of a namespace
-(see [`layering-package-future.md`](./layering-package-future.md)).
+`useUnclaimedEscape` from `@atlaskit/top-layer` there, with `within` in place of a namespace (see
+[`layering-package-future.md`](./layering-package-future.md)).
 
 **Fix** Let the browser own dismissal for migrated surfaces; keep the `@atlaskit/layering` level
 tree only for surfaces still in the base layer, and don't mix a single logical stack across both

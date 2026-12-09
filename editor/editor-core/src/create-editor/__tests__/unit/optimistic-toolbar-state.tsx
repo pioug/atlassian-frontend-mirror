@@ -17,10 +17,6 @@ import { userPreferencesPlugin } from '@atlaskit/editor-plugin-user-preferences/
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import * as editorSSRRendererModule from '@atlaskit/editor-ssr-renderer/editor-ssr-renderer';
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
-import * as experiment from '@atlaskit/tmp-editor-statsig/exp-val-equals';
-import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { act } from '@atlassian/testing-library/act';
 import { screen } from '@atlassian/testing-library/screen';
 
@@ -105,32 +101,18 @@ const createProps = ({
 	return { props, observations, currentState: () => readState?.() };
 };
 
-describe('optimistic toolbar state before EditorView mounts', () => {
-	beforeEach(() => {
-		setupEditorExperiments('test', {});
-	});
-
+describe('editor state before EditorView mounts', () => {
 	afterEach(() => {
 		jest.restoreAllMocks();
-		setupEditorExperiments('test', {});
 	});
 
 	describe.each([false, true])('SSR = %s', (ssr) => {
 		beforeEach(() => {
 			jest.spyOn(isSSRModule, 'isSSR').mockReturnValue(ssr);
 			jest.spyOn(editorSSRRendererModule, 'EditorSSRRenderer');
-			jest.spyOn(experiment, 'expValEquals');
 		});
 
-		const renderEditor = (options: Options, enabled = true, platformEnabled = enabled) => {
-			setupEditorExperiments('test', {
-				platform_editor_ssr_toolbar_optimistic: enabled,
-			});
-			if (platformEnabled) {
-				mockExpEnabled('platform_editor_ssr_toolbar_optimistic');
-			} else {
-				mockExpDisabled('platform_editor_ssr_toolbar_optimistic');
-			}
+		const renderEditor = (options: Options) => {
 			const result = createProps(options);
 			const editor = <ReactEditorView {...result.props} />;
 			if (ssr) {
@@ -139,7 +121,6 @@ describe('optimistic toolbar state before EditorView mounts', () => {
 			} else {
 				renderWithIntl(editor);
 				expect(screen.getByRole('textbox')).toHaveTextContent('Document content');
-				// Deferring shared state must not prevent the real view from publishing it.
 				expect(result.currentState()?.doc.textContent).toBe('Document content');
 				const { view } = jest.mocked(result.props.onEditorCreated).mock.calls[0][0];
 				act(() => view.dispatch(view.state.tr.insertText('Updated ', 1)));
@@ -150,51 +131,27 @@ describe('optimistic toolbar state before EditorView mounts', () => {
 		};
 
 		it.each([
-			['docked toolbar', { docking: 'top' }, true],
-			['undocked toolbar', { docking: 'none' }, true],
-			['docked max-width toolbar', { appearance: 'max', docking: 'top' }, true],
-			['undocked max-width toolbar', { appearance: 'max', docking: 'none' }, true],
-			['Live page in view mode', { livePage: true, docking: 'top', viewMode: 'view' }, false],
-			['Live page in edit mode', { livePage: true, docking: 'top' }, false],
-			['Live page undocked', { livePage: true, docking: 'none' }, false],
-			['Live page max width', { livePage: true, appearance: 'max' }, false],
-			['forced-pinned toolbar', { docking: 'none', mode: 'always-pinned' }, true],
-			['config override forcing pinning', { docking: 'none', modeOverride: 'always-pinned' }, true],
-			['custom controls', { docking: 'none', customControls: <span>Custom control</span> }, true],
-		] as Array<[string, Options, boolean]>)(
-			'exposes early state only for Edit pages: %s',
-			(_name, options, expected) => {
+			['docked toolbar', { docking: 'top' }],
+			['undocked toolbar', { docking: 'none' }],
+			['docked max-width toolbar', { appearance: 'max', docking: 'top' }],
+			['undocked max-width toolbar', { appearance: 'max', docking: 'none' }],
+			['Live page in view mode', { livePage: true, docking: 'top', viewMode: 'view' }],
+			['Live page in edit mode', { livePage: true, docking: 'top' }],
+			['Live page undocked', { livePage: true, docking: 'none' }],
+			['Live page max width', { livePage: true, appearance: 'max' }],
+			['forced-pinned toolbar', { docking: 'none', mode: 'always-pinned' }],
+			['config override forcing pinning', { docking: 'none', modeOverride: 'always-pinned' }],
+			['custom controls', { docking: 'none', customControls: <span>Custom control</span> }],
+		] as Array<[string, Options]>)(
+			'does not expose editor state before mount: %s',
+			(_name, options) => {
 				const { observations } = renderEditor(options);
-				if (options.livePage) {
-					expect(experiment.expValEquals).not.toHaveBeenCalledWith(
-						'platform_editor_ssr_toolbar_optimistic',
-						'isEnabled',
-						true,
-					);
-				}
-				expect(observations[0]).toEqual({ hasState: expected, hasView: false });
+				expect(observations[0]).toEqual({ hasState: false, hasView: false });
 				if (ssr) {
 					const renderer = jest.mocked(editorSSRRendererModule.EditorSSRRenderer);
-					expect(Boolean(renderer.mock.calls[0][0].prebuiltEditorState)).toBe(expected);
-					expect(Boolean(renderer.mock.calls[0][0].prebuiltPMPlugins)).toBe(expected);
+					expect(renderer.mock.calls[0][0].prebuiltEditorState).toBeUndefined();
+					expect(renderer.mock.calls[0][0].prebuiltPMPlugins).toBeUndefined();
 				}
-			},
-		);
-
-		it.each(['top', 'none'] as const)(
-			'preserves control initialization for %s when disabled',
-			(docking) => {
-				const { observations } = renderEditor({ docking }, false);
-				expect(observations[0]).toEqual({ hasState: false, hasView: false });
-			},
-		);
-
-		it.each([false, true])(
-			'uses the editor experiment value %s when platform overrides disagree',
-			(enabled) => {
-				// The production smoke harness configures these two override stores separately.
-				const { observations } = renderEditor({ docking: 'top' }, enabled, !enabled);
-				expect(observations[0]).toEqual({ hasState: enabled, hasView: false });
 			},
 		);
 	});

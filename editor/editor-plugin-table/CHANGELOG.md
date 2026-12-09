@@ -1,5 +1,33 @@
 # @atlaskit/editor-plugin-table
 
+## 50.0.4
+
+### Patch Changes
+
+- [`439ced87d02e2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/439ced87d02e2) -
+  Remove the fully rolled out table performance patch experiment, retaining the enabled behaviour.
+- Updated dependencies
+
+## 50.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 50.0.2
+
+### Patch Changes
+
+- [`e5391bd14bd72`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e5391bd14bd72) -
+  Remove platform_editor_table_scale_on_container_resize feature gate
+- Updated dependencies
+
+## 50.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 50.0.0
 
 ### Patch Changes

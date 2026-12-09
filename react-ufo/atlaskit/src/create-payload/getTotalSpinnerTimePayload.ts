@@ -81,7 +81,8 @@ export function getTotalSpinnerTimePayload(
 		includeDiagnostics && intervals.length > 0 && fitsDiagnosticBudget(intervals);
 
 	return {
-		'metric:tst': Math.round(total * 1000) / 1000,
+		// Whole milliseconds, rounded up; sub-microsecond float noise does not add one.
+		'metric:tst': Math.ceil(Math.round(total * 1000) / 1000),
 		...(includeSpinnerInfo ? { spinnerInfo: intervals } : {}),
 	};
 }

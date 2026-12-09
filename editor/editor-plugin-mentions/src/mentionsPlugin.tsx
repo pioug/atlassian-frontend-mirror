@@ -40,6 +40,7 @@ import type {
 	MentionChange,
 	MentionSharedState,
 } from './types';
+import { InlineInvitePopupContainer } from './ui/InlineInvitePopupContainer';
 import { getMentionQuickInsertComponents } from './ui/quick-insert/getMentionQuickInsertComponents';
 import { SecondaryToolbarComponent } from './ui/SecondaryToolbarComponent';
 import { createTypeAheadConfig } from './ui/type-ahead';
@@ -182,7 +183,22 @@ const mentionsPlugin: MentionsPlugin = ({ config: options, api }) => {
 					providerFactory={providerFactory}
 					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 					renderNode={({ mentionProvider }) => {
-						return <Component mentionProvider={mentionProvider} api={api} />;
+						const toolbar = <Component mentionProvider={mentionProvider} api={api} />;
+						// This rollout is Jira-only. Other hosts need provider wiring and validation before enabling it.
+						if (!mentionProvider || !fg('inline_invite_from_mentions_v2_kill_switch')) {
+							return toolbar;
+						}
+
+						return (
+							<>
+								{toolbar}
+								<InlineInvitePopupContainer
+									mentionProvider={mentionProvider}
+									editorView={editorView}
+									api={api}
+								/>
+							</>
+						);
 					}}
 				/>
 			);
@@ -226,12 +242,7 @@ const mentionsPlugin: MentionsPlugin = ({ config: options, api }) => {
 				}
 			},
 			setAgentMentionRunStates: (runStateByLocalId: AgentRunStateByLocalId) => {
-				if (
-					!(
-						editorExperiment('platform_editor_agent_mentions', true) &&
-						isExperimentEnabled('platform_editor_agent_mention_state_anim')
-					)
-				) {
+				if (!editorExperiment('platform_editor_agent_mentions', true)) {
 					return false;
 				}
 				return (

@@ -1,9 +1,20 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import DynamicTable from '@atlaskit/dynamic-table/stateful'; // defaults to using the STATEFUL component
 
 import { caption, head, rows } from './content/sample-data';
+
+const styles = cssMap({
+	root: {
+		display: 'block',
+	},
+});
 
 export default function ReduceRowsPaginationGoesToLastPageExample(): React.JSX.Element {
 	const [showMoreData, setShowMoreData] = useState(true);
@@ -20,8 +31,7 @@ export default function ReduceRowsPaginationGoesToLastPageExample(): React.JSX.E
 	return (
 		<div>
 			<Button onClick={toggleData}>Toggle 5 or 15 rows</Button>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<label htmlFor="rows" style={{ display: 'block' }}>
+			<label htmlFor="rows" css={styles.root}>
 				Number of rows per page
 			</label>
 			{/* eslint-disable-next-line @atlaskit/design-system/no-html-text-input */}

@@ -28,7 +28,7 @@ const hasSampledFromStart = (experience: UFOExperience) => {
  * @param ufoExperience
  * @returns
  */
-export const withSampling: any = (ufoExperience: UFOExperience) => {
+export const withSampling = (ufoExperience: UFOExperience): WithSamplingUFOExperience => {
 	const init = () => {
 		if (!ufoExperiencesSampled[ufoExperience.id]) {
 			ufoExperiencesSampled[ufoExperience.id] = {
@@ -124,5 +124,5 @@ export const withSampling: any = (ufoExperience: UFOExperience) => {
 		mark,
 		markFMP,
 		markInlineResponse,
-	} as WithSamplingUFOExperience;
+	};
 };

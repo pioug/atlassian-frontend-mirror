@@ -62,9 +62,16 @@ export type InteractivityCollectorOptions<
 	sessionKeys: string extends keyof Keys ? never : Keys;
 };
 
+/** The session keys whose type allows not knowing the value. */
+type UnknowableKey<Keys extends SessionKeys> = {
+	[Key in keyof Keys]: undefined extends Keys[Key] ? Key : never;
+}[keyof Keys];
+
 export type SessionKeysChange<Keys extends SessionKeys, EndReason extends string> = {
 	/** What the session ends with if any of the values is a different known one. */
 	endReason: EndReason;
+	/** The keys the next session does not know yet. Only a change that ends the session uses them. */
+	unknownKeys?: readonly UnknowableKey<Keys>[];
 	/** The keys that may have changed. `undefined` is no information, never a change. */
 	values: Partial<Keys>;
 };
@@ -204,15 +211,25 @@ export class InteractivityCollector<
 
 	/**
 	 * The first known value of a key fills the session in. A different known one ends it with
-	 * `endReason`, once, however many keys changed.
+	 * `endReason`, once, however many keys changed, and the next one starts without `unknownKeys`.
 	 */
-	setSessionKeys({ values, endReason }: SessionKeysChange<Keys, EndReason>): void {
+	setSessionKeys({
+		values,
+		unknownKeys = [],
+		endReason,
+	}: SessionKeysChange<Keys, EndReason>): void {
 		this.checkEndReason(endReason);
 
 		let rotates = false;
 		for (const key in values) {
 			if (this.updateSessionKey(key, values[key])) {
 				rotates = true;
+			}
+		}
+		for (const key of unknownKeys) {
+			// A value given in the same change wins.
+			if (this.isSessionKey(key) && rotates && values[key] === undefined) {
+				Object.assign(this.sessionKeys, { [key]: undefined });
 			}
 		}
 
@@ -236,18 +253,21 @@ export class InteractivityCollector<
 	 * @returns whether the session has to end, because the key had a different known value.
 	 */
 	private updateSessionKey<Key extends keyof Keys>(key: Key, value: Partial<Keys>[Key]): boolean {
-		if (!Object.prototype.hasOwnProperty.call(this.sessionKeys, key)) {
-			this.reportOnce(new Error(`Undeclared interactivity session key: ${String(key)}`));
-			return false;
-		}
-
-		if (value === undefined || value === this.sessionKeys[key]) {
+		if (!this.isSessionKey(key) || value === undefined || value === this.sessionKeys[key]) {
 			return false;
 		}
 
 		const hadValue = this.sessionKeys[key] !== undefined;
 		this.sessionKeys[key] = value;
 		return hadValue;
+	}
+
+	private isSessionKey(key: keyof Keys): boolean {
+		if (Object.prototype.hasOwnProperty.call(this.sessionKeys, key)) {
+			return true;
+		}
+		this.reportOnce(new Error(`Undeclared interactivity session key: ${String(key)}`));
+		return false;
 	}
 
 	private checkEndReason(endReason: EndReason): void {

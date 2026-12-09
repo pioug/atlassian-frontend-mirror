@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/teams-client",
-	"version": "6.4.0",
+	"version": "6.4.1",
 	"description": "A client to retrieve team related data",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -149,6 +149,9 @@
 			"type": "boolean"
 		},
 		"ptc-parameterize-cypher-queries": {
+			"type": "boolean"
+		},
+		"ptc_team_memberships_no_site_context": {
 			"type": "boolean"
 		}
 	}

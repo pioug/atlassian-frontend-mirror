@@ -402,7 +402,9 @@ describe('FlyoutMenuItem', () => {
 			await userEvent.click(screen.getByTestId('my-button'));
 
 			expect(onClick).toHaveBeenCalled();
-			expect(screen.queryByText('Item 1')).not.toBeInTheDocument();
+			// The handler stops the `click` before it reaches the window. The top layer then closes in a
+			// task after the press, not in the `click` (`useManualLightDismiss`).
+			await waitFor(() => expect(screen.queryByText('Item 1')).not.toBeInTheDocument());
 		});
 	});
 

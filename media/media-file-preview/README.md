@@ -3,6 +3,7 @@
 A React Hook to fetch and render file previews. It's overloaded with fancy features like SSR, lazy loading, memory cache and local preview.
 
 During server rendering, preview data is embedded in the HTML for use during hydration.
+The embedded data is escaped to keep it inside the script element.
 
 ## Usage
 

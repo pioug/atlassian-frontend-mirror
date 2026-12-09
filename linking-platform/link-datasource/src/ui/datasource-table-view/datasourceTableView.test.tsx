@@ -853,16 +853,6 @@ describe('DatasourceTableView', () => {
 			expect(getByText('No matching items')).toBeInTheDocument();
 		});
 
-		it('reports completion when the legacy override is false', () => {
-			const onRequestSettled = jest.fn();
-			const { getByTestId } = setup(
-				{ responseItems: [], totalCount: 0 },
-				{ onRequestSettled, enableRequestSettled: false },
-			);
-			expect(getByTestId('datasource-table-view--no-results-row')).toBeInTheDocument();
-			expect(onRequestSettled).toHaveBeenCalledTimes(1);
-		});
-
 		it('keeps access failures distinct from an empty result', () => {
 			const renderEmptyState = jest.fn();
 			setup({ status: 'unauthorized', responseItems: [] }, { renderEmptyState });

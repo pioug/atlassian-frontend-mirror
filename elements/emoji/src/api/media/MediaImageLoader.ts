@@ -13,7 +13,7 @@ export interface MediaImageLoaderOptions {
 }
 
 interface LoadResolver {
-	(dataURL: DataURL): any;
+	(dataURL: DataURL): void;
 }
 
 interface MediaQueueItem {

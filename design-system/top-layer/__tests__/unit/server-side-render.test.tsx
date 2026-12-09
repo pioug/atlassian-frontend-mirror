@@ -7,7 +7,7 @@ import { renderToString } from 'react-dom/server';
 
 import { Dialog } from '../../src/dialog';
 import { DialogAwarePortal } from '../../src/dialog/dialog-aware-portal';
-import { useCloseOnUnclaimedEscape } from '../../src/page-surface/use-close-on-unclaimed-escape';
+import { useUnclaimedEscape } from '../../src/page-surface/use-unclaimed-escape';
 import { Popover } from '../../src/popover';
 import { useManualLightDismiss } from '../../src/use-manual-light-dismiss';
 
@@ -78,7 +78,7 @@ describe('top-layer on the server', () => {
 				isOpen: true,
 				onClose: () => {},
 			});
-			useCloseOnUnclaimedEscape({ isEnabled: true, onClose: () => {}, surfaceRef });
+			useUnclaimedEscape({ isEnabled: true, onEscape: () => {}, surfaceRef });
 			return (
 				<>
 					<Popover ref={popoverRef} isOpen mode="manual" role="dialog" label="Popover">

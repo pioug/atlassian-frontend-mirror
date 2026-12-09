@@ -1,5 +1,7 @@
 import type { EmojiVariationDescription } from '../types';
 
-export const isEmojiVariationDescription = (object: any): object is EmojiVariationDescription => {
-	return 'baseId' in object;
+export const isEmojiVariationDescription = (
+	object: unknown,
+): object is EmojiVariationDescription => {
+	return 'baseId' in (object as object);
 };

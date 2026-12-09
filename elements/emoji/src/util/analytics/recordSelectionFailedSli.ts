@@ -5,9 +5,12 @@ import { type OptionalEmojiDescription, SearchSourceTypes } from '../../types';
 import { recordFailedEmoji } from './recordFailedEmoji';
 
 // it's used in editor typeahead to fire failure record analytics
-export const recordSelectionFailedSli: any =
+export const recordSelectionFailedSli: (
+	emoji: OptionalEmojiDescription,
+	options?: { createAnalyticsEvent?: CreateUIAnalyticsEvent },
+) => (err: unknown) => Promise<never> =
 	(emoji: OptionalEmojiDescription, options?: { createAnalyticsEvent?: CreateUIAnalyticsEvent }) =>
-	(err: Error): Promise<never> => {
+	(err: unknown): Promise<never> => {
 		if (options && options.createAnalyticsEvent) {
 			createAndFireEvent('editor')(recordFailedEmoji(emoji)(SearchSourceTypes.TYPEAHEAD))(
 				options.createAnalyticsEvent,

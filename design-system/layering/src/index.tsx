@@ -8,7 +8,7 @@ export { Layering } from './components/layering';
 /**
  * @deprecated The browser top layer handles stacking and Escape natively. Use `@atlaskit/top-layer`
  * (DS components use it on their `platform-dst-top-layer` path). To close a page surface (for
- * example a side panel) on Escape, use `useCloseOnUnclaimedEscape` from `@atlaskit/top-layer/page-surface/use-close-on-unclaimed-escape`.
+ * example a side panel) on Escape, use `useUnclaimedEscape` from `@atlaskit/top-layer/page-surface/use-unclaimed-escape`.
  * During the rollout, pass `isEnabled: !fg('platform-dst-top-layer')`.
  */
 export { useCloseOnEscapePress } from './hooks/use-close-on-escape-press';

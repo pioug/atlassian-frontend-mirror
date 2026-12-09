@@ -135,12 +135,7 @@ export const getToolbarComponents = ({
 					rank: MEDIA_GROUP_RANK[MEDIA_BUTTON.key],
 				},
 			],
-			component: () =>
-				!!api?.imageUpload ? (
-					<ImageButton api={api} />
-				) : (
-					<MediaButton api={api} disableOptimisticToolbar={options.disableOptimisticToolbar} />
-				),
+			component: () => (!!api?.imageUpload ? <ImageButton api={api} /> : <MediaButton api={api} />),
 		});
 	}
 
@@ -198,9 +193,7 @@ export const getToolbarComponents = ({
 					rank: MENTION_GROUP_RANK[MENTION_BUTTON.key],
 				},
 			],
-			component: () => (
-				<MentionButton api={api} disableOptimisticToolbar={options.disableOptimisticToolbar} />
-			),
+			component: () => <MentionButton api={api} />,
 		});
 	}
 
@@ -313,10 +306,7 @@ export const getToolbarComponents = ({
 		const createInsertButtonComponent = (breakpoint: Breakpoint | null) => {
 			return () =>
 				isExperimentEnabled('platform_editor_slash_command') ? (
-					<RegisteredInsertButton
-						api={api}
-						disableOptimisticToolbar={options.disableOptimisticToolbar}
-					/>
+					<RegisteredInsertButton api={api} />
 				) : (
 					<InsertButton
 						api={api}

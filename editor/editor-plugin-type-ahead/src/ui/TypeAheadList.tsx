@@ -1,17 +1,9 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
-import { css, jsx } from '@emotion/react';
 import type { WithIntlProps, WrappedComponentProps } from 'react-intl';
 import { injectIntl, useIntl } from 'react-intl';
 import { CellMeasurer, CellMeasurerCache } from 'react-virtualized/dist/commonjs/CellMeasurer';
-import type { ListRowRenderer } from 'react-virtualized/dist/commonjs/List';
-import { List } from 'react-virtualized/dist/commonjs/List';
+import type { List, ListRowRenderer } from 'react-virtualized/dist/commonjs/List';
 
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { AssistiveText } from '@atlaskit/editor-common/AssistiveText';
@@ -26,7 +18,6 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
-import { token } from '@atlaskit/tokens';
 
 import type { InputMethodType } from '../pm-plugins/analytics';
 import { closeTypeAhead } from '../pm-plugins/commands/close-type-ahead';
@@ -37,15 +28,11 @@ import type { TypeAheadPlugin } from '../typeAheadPluginType';
 import type { TypeAheadHandler, TypeAheadResolvedSection } from '../types';
 import { ListRow } from './ListRow';
 import { MoreOptions } from './MoreOptions';
+import { VirtualizedListWrapper } from './styled/VirtualizedListWrapper';
 import { TypeAheadListItem } from './TypeAheadListItem';
 
 const LIST_ITEM_ESTIMATED_HEIGHT = 64;
 const LIST_WIDTH = 320;
-
-const list = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-	button: { padding: `${token('space.100')} ${token('space.150')}` },
-});
 
 type TypeAheadListProps = {
 	api: ExtractInjectionAPI<TypeAheadPlugin> | undefined;
@@ -598,7 +585,7 @@ const TypeAheadListComponent = React.memo(
 		);
 
 		const ListContent = (
-			<List
+			<VirtualizedListWrapper
 				rowRenderer={renderRow}
 				ref={listRef}
 				// Skip rendering the view more button in the list
@@ -612,21 +599,7 @@ const TypeAheadListComponent = React.memo(
 				aria-label={getTypeAheadListAriaLabels(undefined, intl).popupAriaLabel}
 				containerRole="presentation"
 				role="listbox"
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-				css={[
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
-					css({
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
-						button: {
-							padding: `${token('space.150')} ${token('space.150')} 11px`,
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-							'span:last-child span:last-child': {
-								whiteSpace: 'normal',
-							},
-						},
-					}),
-					moreElementsInQuickInsertViewEnabled && list,
-				]}
+				moreElementsInQuickInsertViewEnabled={moreElementsInQuickInsertViewEnabled}
 			/>
 		);
 

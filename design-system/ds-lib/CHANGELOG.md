@@ -1,5 +1,12 @@
 # @atlaskit/ds-lib
 
+## 9.0.1
+
+### Patch Changes
+
+- [`00a9cf66f019a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/00a9cf66f019a) -
+  Updates to the new `useUnclaimedEscape` name from `@atlaskit/top-layer`.
+
 ## 9.0.0
 
 ### Major Changes

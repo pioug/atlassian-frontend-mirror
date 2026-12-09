@@ -1,5 +1,28 @@
 # @atlaskit/media-ui
 
+## 31.19.0
+
+### Minor Changes
+
+- [`690def717d9bb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/690def717d9bb) -
+  `Truncate` keeps a space that falls where it splits a file name, so "Jira product page" no longer
+  shows as "Jira productpage". It shows the name's white space the way CSS collapsed it before (runs
+  as one space, none at either end) and sets `white-space: pre` on both parts of a split name. The
+  compiled `TruncateLeft` and `TruncateRight` gain an optional `preserveWhiteSpace` prop for this.
+  Behind the `wiv_attachments_names_keep_spaces` gate; with it off, rendering is unchanged.
+
+## 31.18.0
+
+### Minor Changes
+
+- [`56ada983101a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56ada983101a3) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 31.17.0
 
 ### Minor Changes

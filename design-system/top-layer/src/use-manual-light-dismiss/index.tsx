@@ -13,7 +13,7 @@ import { openOrderTracker } from '../internal/escape-ownership/open-order-tracke
 import { useStartOpenOrderTracking } from '../internal/escape-ownership/use-start-open-order-tracking';
 import { lightDismissRequests } from '../internal/manual-hide/light-dismiss-requests';
 import { setAttribute } from '../internal/set-attribute';
-import { useCloseOnUnclaimedEscape } from '../page-surface/use-close-on-unclaimed-escape';
+import { useUnclaimedEscape } from '../page-surface/use-unclaimed-escape';
 import { type TPopoverCloseReason } from '../popover/types';
 
 /**
@@ -55,7 +55,7 @@ export type TUseManualLightDismissOptions = {
 	 *   layers below it (with `preventDefault()`).
 	 * - `'page-surface'`: an element outside the top layer (for example a side panel or a drawer).
 	 *   Outside every layer it is below every layer. Inside a layer it takes that layer's position,
-	 *   and takes Escape before its ancestors, as `useCloseOnUnclaimedEscape` does.
+	 *   and takes Escape before its ancestors, as `useUnclaimedEscape` does.
 	 */
 	mode?: 'popover' | 'page-surface';
 
@@ -159,7 +159,7 @@ function scheduleAsk({ ask }: { ask: () => void }): TPendingAsk {
  *   A layer above that stays open still takes the press, so this popover stays open too. See
  *   `internal/escape-ownership`. Otherwise the hook calls `preventDefault()`, so one press closes
  *   one layer: no ancestor `Dialog` or auto popover also closes. A held key asks once.
- * - **Escape, `mode: 'page-surface'`:** as `useCloseOnUnclaimedEscape`. The surface closes only
+ * - **Escape, `mode: 'page-surface'`:** as `useUnclaimedEscape`. The surface closes only
  *   while no owner is above it. Inside a layer it takes that layer's position.
  *
  * **Outside presses are not stacked:** one press dismisses every element with this hook that it is
@@ -309,9 +309,9 @@ export function useManualLightDismiss({
 	}, [isOpen, popoverRef]);
 
 	// Page surface: Escape closes it only while no owner is above it.
-	useCloseOnUnclaimedEscape({
+	useUnclaimedEscape({
 		isEnabled: isOpen && !isPopover,
-		onClose: () => onCloseRef.current({ reason: 'escape' }),
+		onEscape: () => onCloseRef.current({ reason: 'escape' }),
 		surfaceRef: popoverRef,
 	});
 

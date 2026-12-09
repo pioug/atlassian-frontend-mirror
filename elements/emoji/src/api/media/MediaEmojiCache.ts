@@ -16,10 +16,10 @@ export interface EmojiCacheStrategy {
 	optimisticRendering(): boolean;
 }
 
-export const maxImageCached: any = 1000;
+export const maxImageCached: number = 1000;
 
 // Don't cache images large than this - dataUrl size in characters
-export const maxImageSize: any = 10000;
+export const maxImageSize: number = 10000;
 
 /**
  * Provides a cache for Media Emoji.

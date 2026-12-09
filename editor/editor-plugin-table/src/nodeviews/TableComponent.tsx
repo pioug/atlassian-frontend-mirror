@@ -24,7 +24,6 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorTableNumberColumnWidth } from '@atlaskit/editor-shared-styles/constants';
 import { isTableSelected } from '@atlaskit/editor-tables/utils';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import type { CleanupFn } from '@atlaskit/pragmatic-drag-and-drop/internal-types';
 import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
@@ -480,7 +479,6 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 		const previousContainerWidth = this.containerWidth?.width;
 		const isFullPageEditor = !options?.isCommentEditor && !options?.isChromelessEditor;
 		const isContainerResized =
-			fg('platform_editor_table_scale_on_container_resize') &&
 			isFullPageEditor &&
 			!!previousContainerWidth &&
 			previousContainerWidth !== containerWidthValue &&

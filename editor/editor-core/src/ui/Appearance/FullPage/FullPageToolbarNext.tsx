@@ -20,7 +20,6 @@ import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSha
 import type { ToolbarPlugin } from '@atlaskit/editor-plugins/toolbar';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import type { RegisterComponent } from '@atlaskit/editor-toolbar-model/types';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 import type { PrimaryToolbarComponents } from '../../../types/editor-props';
@@ -35,7 +34,6 @@ type FullPageToolbarNextProps = {
 	customPrimaryToolbarComponents?: PrimaryToolbarComponents;
 	disabled: boolean;
 	disabledWithoutInteractionLogic?: boolean;
-	disableOptimisticToolbar?: boolean;
 	editorAPI?: FullPageToolbarPluginAPI;
 	editorView?: EditorView;
 	popupsBoundariesElement?: HTMLElement;
@@ -189,11 +187,7 @@ export const FullPageToolbarNext = ({
 	customPrimaryToolbarComponents,
 	disabled,
 	disabledWithoutInteractionLogic,
-	disableOptimisticToolbar,
 }: FullPageToolbarNextProps): JSX.Element => {
-	const isOptimisticToolbar =
-		!disableOptimisticToolbar &&
-		expValEquals('platform_editor_ssr_toolbar_optimistic', 'isEnabled', true);
 	const components = editorAPI?.toolbar?.actions.getComponents();
 	const runtimeOverride = useSharedPluginStateWithSelector(
 		editorAPI,
@@ -260,16 +254,7 @@ export const FullPageToolbarNext = ({
 	// - primary toolbar isn't registered
 	// - no custom primary toolbar components to render
 	// note: primary toolbar must render if toolbar docking preference is set to "controlled" to avoid SSR conflicts
-	// note(platform_editor_ssr_toolbar_optimistic): On the SSR and CSR, the toolbar plugin may be registered in the
-	// injection API but its components not yet populated. Bypass the early-return
-	// so the toolbar chrome stays mounted for layout stability; ToolbarNext renders
-	// null inside it until components arrive.
-	const isAwaitingToolbarComponents = isOptimisticToolbar && !Boolean(editorAPI?.toolbar);
-
-	if (
-		!isAwaitingToolbarComponents &&
-		!shouldShowToolbarContainer(toolbar, customPrimaryToolbarComponents)
-	) {
+	if (!shouldShowToolbarContainer(toolbar, customPrimaryToolbarComponents)) {
 		return <ToolbarPortal>{null}</ToolbarPortal>;
 	}
 	if (
@@ -302,44 +287,25 @@ export const FullPageToolbarNext = ({
 							)}
 							<React.Fragment>
 								<FirstChildWrapper>
-									{isOptimisticToolbar ? (
-										// optimistic toolbar — render immediately on both SSR and CSR with items enabled.
-										// Clicks are noops until editorView mounts.
-										primaryToolbarDockingConfigEnabled &&
-										(components && visibleToolbarComponents && isToolbar(toolbar) ? (
-											<ToolbarNext
-												toolbar={toolbar}
-												components={visibleToolbarComponents}
-												editorView={editorView}
-												editorAPI={editorAPI}
-												popupsMountPoint={mountPoint}
-												editorAppearance="full-page"
-												isDisabled={disabled}
-												disabledWithoutInteractionLogic={false}
-											/>
-										) : // toolbar plugin not yet registered — render nothing inside the chrome for layout stability
-										null)
-									) : (
-										<ExcludeFromHydration>
-											{primaryToolbarDockingConfigEnabled &&
-												components &&
-												visibleToolbarComponents &&
-												isToolbar(toolbar) &&
-												editorView &&
-												!isSSR() && (
-													<ToolbarNext
-														toolbar={toolbar}
-														components={visibleToolbarComponents}
-														editorView={editorView}
-														editorAPI={editorAPI}
-														popupsMountPoint={mountPoint}
-														editorAppearance="full-page"
-														isDisabled={disabled}
-														disabledWithoutInteractionLogic={disabledWithoutInteractionLogic}
-													/>
-												)}
-										</ExcludeFromHydration>
-									)}
+									<ExcludeFromHydration>
+										{primaryToolbarDockingConfigEnabled &&
+											components &&
+											visibleToolbarComponents &&
+											isToolbar(toolbar) &&
+											editorView &&
+											!isSSR() && (
+												<ToolbarNext
+													toolbar={toolbar}
+													components={visibleToolbarComponents}
+													editorView={editorView}
+													editorAPI={editorAPI}
+													popupsMountPoint={mountPoint}
+													editorAppearance="full-page"
+													isDisabled={disabled}
+													disabledWithoutInteractionLogic={disabledWithoutInteractionLogic}
+												/>
+											)}
+									</ExcludeFromHydration>
 								</FirstChildWrapper>
 								<SecondChildWrapper>
 									<div css={styles.customToolbarWrapperStyle}>

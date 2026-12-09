@@ -145,7 +145,7 @@ components — top-layer does not bake in menu keyboard behavior (see
 
 Light dismiss handler for manual popovers that need click-outside and Escape key behavior. It
 replaces `useSimpleLightDismiss`, which was removed. Its Escape rules are shared with `Dialog` and
-`useCloseOnUnclaimedEscape` (`src/internal/escape-ownership/`).
+`useUnclaimedEscape` (`src/internal/escape-ownership/`).
 
 ---
 
@@ -241,7 +241,7 @@ re-export shims. Use the per-export subpaths below.
 | `@atlaskit/top-layer/use-disable-dragging-to-cross-origin-iframes` | Optional drag and drop fix for cross-origin iframes |
 | `@atlaskit/top-layer/dialog-aware-portal`                          | Render a layer inside the topmost open `Dialog`     |
 | `@atlaskit/top-layer/page-surface/has-open-dialog-or-popover`      | Whether an open layer exists                        |
-| `@atlaskit/top-layer/page-surface/use-close-on-unclaimed-escape`   | Close a page surface on Escape                      |
+| `@atlaskit/top-layer/page-surface/use-unclaimed-escape`            | Close a page surface on Escape                      |
 | `@atlaskit/top-layer/page-surface/request-close-popovers`          | Ask open layers to close                            |
 | `@atlaskit/top-layer/get-first-focusable` (and `-last-`, `-next-`) | Focusable element queries                           |
 

@@ -1,9 +1,23 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React, { useState } from 'react';
 
 import CodeBlock from '@atlaskit/code/code-block';
+import { cssMap, jsx } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import Toggle from '@atlaskit/toggle/toggle';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		paddingBottom: token('space.300'),
+		display: 'flex',
+		flexDirection: 'column',
+	},
+});
 
 const exampleCodeBlock = `import Message from '../../../src/packages/components/example-of-a-really-long-import-path/message'
 
@@ -26,16 +40,7 @@ const CodeBlockShouldWrapLongLinesExample = (): React.JSX.Element => {
 	const [lineWrapState, setLineWrapState] = useState(true);
 	return (
 		<>
-			<div
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					paddingBottom: token('space.300'),
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					display: 'flex',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					flexDirection: 'column',
-				}}
-			>
+			<div css={styles.root}>
 				<Label htmlFor="toggle">Wrap long lines</Label>
 				<Toggle
 					isChecked={lineWrapState}

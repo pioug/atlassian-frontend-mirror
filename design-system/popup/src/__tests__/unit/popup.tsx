@@ -12,6 +12,8 @@ import React, {
 import { replaceRaf } from 'raf-stub';
 
 import Button from '@atlaskit/button/default/button';
+import Flag from '@atlaskit/flag/flag';
+import { FlagGroup } from '@atlaskit/flag/flag-group';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
@@ -488,8 +490,148 @@ describe('Popup', () => {
 			failGate('platform-dst-top-layer');
 		});
 
-		it('does not call onClose on Escape inside a nested layer when platform_dst_nested_escape is on', async () => {
-			passGate('platform_dst_nested_escape');
+		it('keeps focus trapped when the controlled popup stays open after Escape', async () => {
+			const onClose = jest.fn();
+			render(
+				<Popup
+					{...defaultProps}
+					isOpen
+					role="dialog"
+					label="Dialog"
+					shouldReturnFocus={false}
+					content={({ setInitialFocusRef }) => (
+						<button type="button" ref={setInitialFocusRef}>
+							Popup action
+						</button>
+					)}
+					onClose={onClose}
+				/>,
+			);
+
+			const action = screen.getByRole('button', { name: 'Popup action' });
+			//@ts-ignore
+			requestAnimationFrame.step();
+			//@ts-ignore
+			requestAnimationFrame.step();
+			await waitFor(() => expect(action).toHaveFocus());
+
+			await userEvent.keyboard('{Escape}');
+			expect(onClose).toHaveBeenCalledTimes(1);
+
+			//@ts-ignore
+			requestAnimationFrame.step();
+			await userEvent.tab();
+			const dialog = screen.getByRole('dialog', { name: 'Dialog' });
+			expect(dialog.contains(document.activeElement)).toBe(true);
+		});
+
+		it('keeps focus where it was when the controlled popup stays open after Escape', async () => {
+			const onClose = jest.fn();
+			const onSecondBlur = jest.fn();
+			render(
+				<Popup
+					{...defaultProps}
+					isOpen
+					role="dialog"
+					label="Dialog"
+					content={({ setInitialFocusRef }) => (
+						<>
+							<button type="button" ref={setInitialFocusRef}>
+								First action
+							</button>
+							<button type="button" onBlur={onSecondBlur}>
+								Second action
+							</button>
+						</>
+					)}
+					onClose={onClose}
+				/>,
+			);
+
+			const first = screen.getByRole('button', { name: 'First action' });
+			const second = screen.getByRole('button', { name: 'Second action' });
+			//@ts-ignore
+			requestAnimationFrame.step();
+			//@ts-ignore
+			requestAnimationFrame.step();
+			await waitFor(() => expect(first).toHaveFocus());
+			await userEvent.tab();
+			expect(second).toHaveFocus();
+
+			await userEvent.keyboard('{Escape}');
+			expect(onClose).toHaveBeenCalledTimes(1);
+
+			//@ts-ignore
+			requestAnimationFrame.step();
+			await waitFor(() => expect(second).toHaveFocus());
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			expect(second).toHaveFocus();
+			expect(onSecondBlur).not.toHaveBeenCalled();
+		});
+
+		it('claims Escape when closing a popup', async () => {
+			const onDismissed = jest.fn();
+			function Example() {
+				const [isOpen, setIsOpen] = useState(true);
+				const [hasFlag, setHasFlag] = useState(true);
+				return (
+					<>
+						<Popup
+							{...defaultProps}
+							isOpen={isOpen}
+							onClose={() => setIsOpen(false)}
+							content={() => <button type="button">Popup action</button>}
+						/>
+						<FlagGroup
+							onDismissed={() => {
+								onDismissed();
+								setHasFlag(false);
+							}}
+						>
+							{hasFlag && <Flag id="notice" title="Saved notice" icon={<span />} />}
+						</FlagGroup>
+					</>
+				);
+			}
+			render(<Example />);
+			await userEvent.keyboard('{Escape}');
+			expect(screen.queryByRole('button', { name: 'Popup action' })).not.toBeInTheDocument();
+			expect(screen.getByText('Saved notice')).toBeInTheDocument();
+			expect(onDismissed).not.toHaveBeenCalled();
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(onDismissed).toHaveBeenCalledTimes(1));
+		});
+		it.each(['ignored', 'nested', 'no callback'])(
+			'leaves Escape available when the popup close is %s',
+			async (reason) => {
+				const onClose = jest.fn();
+				const onDismissed = jest.fn();
+				render(
+					<>
+						<Popup
+							{...defaultProps}
+							isOpen
+							onClose={reason === 'no callback' ? undefined : onClose}
+							shouldIgnoreCloseEvent={() => reason === 'ignored'}
+							content={() => (
+								<div data-ds--level={reason === 'nested' ? '2' : undefined}>
+									<button type="button">Unclaimed action</button>
+								</div>
+							)}
+						/>
+						<FlagGroup onDismissed={onDismissed}>
+							<Flag id="notice" title="Saved notice" icon={<span />} />
+						</FlagGroup>
+					</>,
+				);
+				screen.getByRole('button', { name: 'Unclaimed action' }).focus();
+				await userEvent.keyboard('{Escape}');
+				await waitFor(() => expect(onDismissed).toHaveBeenCalledTimes(1));
+				expect(onClose).not.toHaveBeenCalled();
+			},
+		);
+
+		it('does not call onClose on Escape inside a nested layer', async () => {
 			const onClose = jest.fn();
 			render(
 				<Popup
@@ -519,39 +661,6 @@ describe('Popup', () => {
 			await userEvent.keyboard('{Escape}');
 
 			expect(onClose).not.toHaveBeenCalled();
-		});
-
-		it('calls onClose on Escape inside a nested layer when platform_dst_nested_escape is off', async () => {
-			failGate('platform_dst_nested_escape');
-			const onClose = jest.fn();
-			render(
-				<Popup
-					{...defaultProps}
-					isOpen
-					onClose={onClose}
-					shouldRenderToParent
-					role="dialog"
-					label="Popup with nested overlay"
-					content={() => (
-						<div data-ds--level="2">
-							<button type="button" data-testid="nested-overlay-trigger">
-								nested overlay
-							</button>
-						</div>
-					)}
-					trigger={(props: TriggerProps) => (
-						<button {...props} type="button" data-testid="popup-trigger-escape-test">
-							Open popup
-						</button>
-					)}
-				/>,
-			);
-
-			const nestedTrigger = screen.getByTestId('nested-overlay-trigger');
-			nestedTrigger.focus();
-			await userEvent.keyboard('{Escape}');
-
-			expect(onClose).toHaveBeenCalledTimes(1);
 		});
 	});
 

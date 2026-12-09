@@ -51,7 +51,6 @@ function ProfileCardContent({
 	userId: string;
 	cloudId: string;
 	resourceClient: ProfileClient;
-	product?: string;
 	isAgent: boolean;
 	/**
 	 * Indicates whether the profile card is rendered in a portal.
@@ -117,7 +116,6 @@ export default function ProfilecardTriggerNext({
 	onVisibilityChange,
 	offset,
 	viewingUserId,
-	product,
 	agentActions,
 	hideAgentMoreActions,
 	hideAiDisclaimer,
@@ -460,7 +458,6 @@ export default function ProfilecardTriggerNext({
 									userId={userId}
 									cloudId={cloudId!}
 									resourceClient={resourceClient}
-									product={product}
 									profileCardAction={filterActions()}
 									errorType={error}
 									hasError={hasError}

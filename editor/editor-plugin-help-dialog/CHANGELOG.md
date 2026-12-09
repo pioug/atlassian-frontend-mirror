@@ -1,5 +1,31 @@
 # @atlaskit/editor-plugin-help-dialog
 
+## 38.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.1
+
+### Patch Changes
+
+- [`5eda9fb3fa92b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5eda9fb3fa92b) -
+  Clean up the `platform_dst-modal_title` feature gate: modals are now always named by their visible
+  `ModalTitle` instead of an `aria-label`.
+
 ## 38.0.0
 
 ### Patch Changes

@@ -1,5 +1,37 @@
 # @atlaskit/smart-card
 
+## 46.27.6
+
+### Patch Changes
+
+- [`694506707df7c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/694506707df7c) -
+  With the top-layer gate on, the hover card opens at the cursor, stays inside the window and closes
+  when the page scrolls.
+- Updated dependencies
+
+## 46.27.5
+
+### Patch Changes
+
+- [`00a9cf66f019a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/00a9cf66f019a) -
+  Updates to the new `useUnclaimedEscape` name from `@atlaskit/top-layer`.
+- Updated dependencies
+
+## 46.27.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.27.3
+
+### Patch Changes
+
+- [`5eda9fb3fa92b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5eda9fb3fa92b) -
+  Clean up the `platform_dst-modal_title` feature gate: modals are now always named by their visible
+  `ModalTitle` instead of an `aria-label`.
+- Updated dependencies
+
 ## 46.27.2
 
 ### Patch Changes

@@ -3,7 +3,7 @@ import React, { type ReactNode, useRef, useState } from 'react';
 import { screen } from '@atlassian/testing-library/screen';
 import { act, render } from '@atlassian/testing-library/testing-library/react';
 
-import { useCloseOnUnclaimedEscape } from '../../src/page-surface/use-close-on-unclaimed-escape';
+import { useUnclaimedEscape } from '../../src/page-surface/use-unclaimed-escape';
 import { Popover } from '../../src/popover/popover';
 import { flushPopoverExit } from '../../src/testing/flush-popover-exit';
 import { useManualLightDismiss } from '../../src/use-manual-light-dismiss';
@@ -35,12 +35,12 @@ function Surface({
 	shouldClose?: boolean;
 }) {
 	const surfaceRef = useRef<HTMLDivElement>(null);
-	useCloseOnUnclaimedEscape({
+	useUnclaimedEscape({
 		isEnabled: true,
 		surfaceRef,
 		targetRef: isTargeted ? surfaceRef : undefined,
-		onClose,
-		shouldClose: () => shouldClose,
+		onEscape: onClose,
+		shouldHandle: () => shouldClose,
 	});
 	return (
 		<div ref={surfaceRef} data-testid={name}>

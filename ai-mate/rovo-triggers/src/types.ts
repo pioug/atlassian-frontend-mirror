@@ -154,6 +154,7 @@ export type ChatCreationContextParams = {
 		| 'cwr_loom'
 		| 'cwr-dev-docs'
 		| 'inline_edit'
+		| 'adf_edit'
 		| 'remix'
 		| 'remix_edit'
 		| 'remix_object'

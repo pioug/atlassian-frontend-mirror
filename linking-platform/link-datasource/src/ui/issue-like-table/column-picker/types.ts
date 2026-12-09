@@ -10,6 +10,7 @@ export type ColumnPickerOption = OptionType & {
 	isLoading?: boolean;
 	isNested?: boolean;
 	isSelectedGroup?: boolean;
+	searchLabel?: string;
 	nestedObjectTypeName?: string;
 	onExpansionToggle?: (scrollTop: number) => void;
 };

@@ -1,5 +1,14 @@
 # @atlaskit/teams-client
 
+## 6.4.1
+
+### Patch Changes
+
+- [`ecd1d8da0bb13`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ecd1d8da0bb13) -
+  Fix membership queries without site context by sending the None sentinel behind
+  ptc_team_memberships_no_site_context.
+- Updated dependencies
+
 ## 6.4.0
 
 ### Minor Changes

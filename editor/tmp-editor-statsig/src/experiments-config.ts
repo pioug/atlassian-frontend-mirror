@@ -130,18 +130,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	platform_editor_fix_cross_origin_editor_focus: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	confluence_ttvc_inline_extensions: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-02-23
 	'cc-maui-experiment': {
 		defaultValue: boolean;
@@ -184,13 +172,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-03-30
-	platform_editor_ai_xstate_migration: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-03-31
 	platform_editor_dnd_accessibility_fixes_expand: {
 		defaultValue: boolean;
@@ -228,13 +209,6 @@ export const editorExperimentsConfig: {
 	};
 	// Added 2026-06-01
 	platform_editor_lovability_text_bg_color: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2026-06-20
-	platform_editor_ssr_toolbar_optimistic: {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -371,21 +345,6 @@ export const editorExperimentsConfig: {
 		param: 'isEnabled',
 		defaultValue: false,
 	}),
-	// Added 2026-01-30
-	platform_editor_fix_cross_origin_editor_focus: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_fix_cross_origin_editor_focus',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	confluence_ttvc_inline_extensions: createBooleanExperiment({
-		productKeys: {
-			confluence: 'confluence_ttvc_inline_extensions',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-02-23
 	'cc-maui-experiment': createBooleanExperiment({
 		productKeys: {
@@ -437,14 +396,6 @@ export const editorExperimentsConfig: {
 		param: 'isEnabled',
 		defaultValue: false,
 	}),
-	// Added 2026-03-30
-	platform_editor_ai_xstate_migration: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_ai_xstate_migration',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-03-31
 	platform_editor_dnd_accessibility_fixes_expand: createBooleanExperiment({
 		productKeys: {
@@ -492,14 +443,6 @@ export const editorExperimentsConfig: {
 		productKeys: {
 			confluence: 'platform_editor_lovability_text_bg_color',
 			jira: 'platform_editor_lovability_text_bg_color',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-06-20
-	platform_editor_ssr_toolbar_optimistic: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_ssr_toolbar_optimistic',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

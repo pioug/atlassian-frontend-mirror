@@ -4,7 +4,15 @@
  * @jsx jsx
  */
 
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+	type ComponentProps,
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 import ReactDOM from 'react-dom';
 
 import { css, jsx, styled } from '@compiled/react';
@@ -136,6 +144,17 @@ const dropTargetStyles = css({
 	left: 0,
 	width: '100%',
 });
+
+const hiddenChevronStyles = css({
+	display: 'inline-flex',
+	visibility: 'hidden',
+});
+
+const HiddenChevronDown = (props: ComponentProps<typeof ChevronDown>) => (
+	<span css={hiddenChevronStyles}>
+		<ChevronDown {...props} />
+	</span>
+);
 
 const noPointerEventsStyles = css({
 	pointerEvents: 'none',
@@ -383,6 +402,7 @@ export const DraggableTableHeading = ({
 	const isWideEnoughToHaveChevron = !width || width > 76;
 
 	const shouldShowTriggerIcon = (buttonHovered || isDropdownOpen) && isWideEnoughToHaveChevron;
+	const PlaceholderIcon = accessory ? HiddenChevronDown : GlyphPlaceholder;
 	const TriggerIcon = useMemo(
 		() =>
 			shouldShowTriggerIcon
@@ -390,9 +410,9 @@ export const DraggableTableHeading = ({
 					? ChevronUp
 					: ChevronDown
 				: isWideEnoughToHaveChevron
-					? GlyphPlaceholder
+					? PlaceholderIcon
 					: undefined,
-		[shouldShowTriggerIcon, isDropdownOpen, isWideEnoughToHaveChevron],
+		[shouldShowTriggerIcon, isDropdownOpen, isWideEnoughToHaveChevron, PlaceholderIcon],
 	);
 
 	const getTriggerButton = useCallback(

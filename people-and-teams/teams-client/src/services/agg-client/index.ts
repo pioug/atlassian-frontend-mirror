@@ -63,6 +63,11 @@ export class AGGClient extends BaseGraphQlClient {
 		membershipState: MembershipState[] = ['FULL_MEMBER'],
 		pageInfo: AGGPageInfoVariables = { first: 100 },
 	): Promise<ResultWithPageInfo<TeamMembership>> {
+		// teamV2 requires a non-null site ID; Legion uses "None" for org-scoped access.
+		const siteId = fg('ptc_team_memberships_no_site_context')
+			? this.getCloudId() || 'None'
+			: this.getCloudId();
+
 		const response = await this.makeGraphQLRequest<
 			'team',
 			TeamMembershipQueryResponse,
@@ -73,7 +78,7 @@ export class AGGClient extends BaseGraphQlClient {
 				variables: {
 					teamId,
 					membershipState,
-					siteId: this.getCloudId(),
+					siteId,
 					...pageInfo,
 				},
 			},

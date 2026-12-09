@@ -1,6 +1,6 @@
 import type { EmojiDescription } from '../types';
 
-export const toneEmojiShortName: any = ':raised_hand:';
+export const toneEmojiShortName: string = ':raised_hand:';
 
 const byShortName = (emojis: EmojiDescription[], shortName: string): EmojiDescription =>
 	emojis.filter((emoji) => emoji.shortName === shortName)[0];

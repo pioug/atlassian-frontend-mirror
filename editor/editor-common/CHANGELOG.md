@@ -1,5 +1,69 @@
 # @atlaskit/editor-common
 
+## 142.3.0
+
+### Minor Changes
+
+- [`2b1554deadd15`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2b1554deadd15) -
+  Add a TopLayerDropdown entrypoint for dropdowns with their own keyboard navigation. Find/replace
+  uses it to anchor an interactive form inside editor dialogs when `platform-dst-top-layer` is
+  enabled.
+
+  Add a TopLayerToolbarButton entrypoint for icon-only editor toolbar buttons.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.2.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.2.0
+
+### Minor Changes
+
+- [`56ada983101a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56ada983101a3) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- [`7407a1e4303e3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7407a1e4303e3) -
+  Read the Confluence editor AI XState experiment through `@atlaskit/platform-feature-experiments`
+  and remove its registration from `@atlaskit/tmp-editor-statsig`.
+- Updated dependencies
+
+## 142.1.0
+
+### Minor Changes
+
+- [`fe5e1c442b505`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fe5e1c442b505) -
+  Let typeahead handlers opt into progressive updates per query. In the
+  inline_invite_from_mentions_v2 variation, render mention suggestions before adding the resolved
+  invite option and open the revamped popup when that option is selected. Omit the invite option
+  when a mentionable person has the same resolved email address. Use a fixed 320 px invite popup to
+  match the mention picker. Mount the popup when the provider supplies both the popup and
+  invite-option resolver. Record the selected invite destination in the existing typeahead event.
+  Let the provider choose the conventional row at the first eligible invite opportunity, without
+  waiting for an inline lookup. Remove temporary mention chips when the invite popup is dismissed.
+  Reuse the conventional invite decision for streamed results and preserve Space dismissal on stale
+  invite rows. Fall back to the conventional invite row when the provider lookup fails. Keep the
+  invite confirmation attached to the resolved mention and remove pending chips during popup
+  teardown.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 142.0.0
 
 ### Major Changes

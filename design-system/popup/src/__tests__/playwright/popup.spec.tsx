@@ -153,8 +153,7 @@ test.describe('Popup top-layer — WCAG 2.4.3 Focus Order', () => {
 		await expect(trigger).toBeFocused();
 	});
 
-	// Legacy initial focus: see the TODO(top-layer) at the top of this file.
-	test.fixme('Focus traps in dialog popup (shifts + tab/tab wrap)', async ({ page }) => {
+	test('Focus traps in dialog popup (shifts + tab/tab wrap)', async ({ page }) => {
 		await page.visitExample<typeof import('../../../examples/19-popup-role-dialog.vr.ap.tsx')>(
 			'design-system',
 			'popup',
@@ -184,8 +183,7 @@ test.describe('Popup top-layer — WCAG 2.4.3 Focus Order', () => {
 });
 
 test.describe('Popup top-layer — WCAG 2.4.7 Focus Visible', () => {
-	// Legacy initial focus: see the TODO(top-layer) at the top of this file.
-	test.fixme('Focus-visible visible on keyboard navigation', async ({ page }) => {
+	test('Focus-visible visible on keyboard navigation', async ({ page }) => {
 		await page.visitExample<
 			typeof import('../../../examples/21-popup-should-render-to-parent.tsx')
 		>('design-system', 'popup', 'popup-should-render-to-parent', { 'react-18-mode': 'modern' });
@@ -520,8 +518,7 @@ test.describe('Popup top-layer — Complex interactions', () => {
 		await expect(modalContent).toBeHidden();
 	});
 
-	// Legacy initial focus: see the TODO(top-layer) at the top of this file.
-	test.fixme('Dropdown inside popup can open and close independently', async ({ page }) => {
+	test('Dropdown inside popup can open and close independently', async ({ page }) => {
 		await page.visitExample<typeof import('../../../examples/testing-dropdown-inside-popup.tsx')>(
 			'design-system',
 			'popup',
@@ -555,9 +552,7 @@ test.describe('Popup top-layer — Complex interactions', () => {
 	test('Escape at each nested level closes only that level', async ({ page }) => {
 		await page.visitExample<
 			typeof import('../../../examples/testing-popup-with-dropdown-escape.tsx')
-		>('design-system', 'popup', 'testing-popup-with-dropdown-escape', {
-			featureFlag: 'platform_dst_nested_escape',
-		});
+		>('design-system', 'popup', 'testing-popup-with-dropdown-escape');
 
 		const popupTrigger = page.getByRole('button', { name: 'Open popup' });
 		const dropdownTrigger = page.getByTestId('dropdown-inside-popup--trigger');
@@ -583,9 +578,7 @@ test.describe('Popup top-layer — Complex interactions', () => {
 	test('Nested dropdown in popup closes at each level with Escape', async ({ page }) => {
 		await page.visitExample<
 			typeof import('../../../examples/testing-popup-with-dropdown-escape.tsx')
-		>('design-system', 'popup', 'testing-popup-with-dropdown-escape', {
-			featureFlag: 'platform_dst_nested_escape',
-		});
+		>('design-system', 'popup', 'testing-popup-with-dropdown-escape');
 
 		const popupTrigger = page.getByRole('button', { name: 'Open popup' });
 		const nestedDropdownTrigger = page.getByTestId('nested-dropdown-inside-popup--trigger');
@@ -616,8 +609,7 @@ test.describe('Popup top-layer — Complex interactions', () => {
 		await expect(popupTrigger).toBeFocused();
 	});
 
-	// Legacy initial focus: see the TODO(top-layer) at the top of this file.
-	test.fixme('Focus properly managed when opening dropdown inside popup', async ({ page }) => {
+	test('Focus properly managed when opening dropdown inside popup', async ({ page }) => {
 		await page.visitExample<typeof import('../../../examples/testing-dropdown-inside-popup.tsx')>(
 			'design-system',
 			'popup',

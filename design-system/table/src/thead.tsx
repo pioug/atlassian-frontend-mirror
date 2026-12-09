@@ -1,6 +1,11 @@
-import React, { type FC, type ReactNode } from 'react';
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
+import type { FC, ReactNode } from 'react';
 
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
+import { cssMap, jsx } from '@atlaskit/css';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
 import Inline from '@atlaskit/primitives/inline';
 import { token } from '@atlaskit/tokens';
@@ -12,6 +17,13 @@ import { BulkActionOverlay as BulkActionOverlayPrimitive } from './ui/bulk-actio
 import { SelectableCell as SelectableCellPrimitive } from './ui/selectable-cell';
 import { THead as THeadPrimitive } from './ui/thead';
 import { TR as TRPrimitive } from './ui/tr';
+
+const styles = cssMap({
+	root: {
+		color: token('color.text'),
+		fontWeight: token('font.weight.medium'),
+	},
+});
 
 type THeadProps = {
 	actions?: (selected: number[]) => ReactNode;
@@ -40,16 +52,7 @@ const THead: FC<THeadProps> = ({ actions, children }) => {
 				{children}
 				{isSelectable && isChecked && (
 					<BulkActionOverlayPrimitive>
-						<span
-							style={{
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								color: token('color.text'),
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								fontWeight: token('font.weight.medium'),
-							}}
-						>
-							{state.checked.length} selected
-						</span>
+						<span css={styles.root}>{state.checked.length} selected</span>
 						{actions && (
 							<Inline alignBlock="stretch" space="space.100">
 								{actions(state.checked)}

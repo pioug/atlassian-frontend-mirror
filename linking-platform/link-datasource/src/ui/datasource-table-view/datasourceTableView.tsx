@@ -435,7 +435,6 @@ const DatasourceTableViewWithoutAnalytics = ({
 export const DatasourceTableView: ForwardRefExoticComponent<
 	{
 		datasourceId: string;
-		enableRequestSettled?: boolean;
 		onRequestSettled?: (result: DatasourceTableRequestSettledResult) => void;
 		parameters: DatasourceParameters;
 		renderEmptyState?: DatasourceTableViewProps['renderEmptyState'];
@@ -468,7 +467,6 @@ export const DatasourceTableView: ForwardRefExoticComponent<
 export const DataSourceTableViewNoSuspense: ForwardRefExoticComponent<
 	{
 		datasourceId: string;
-		enableRequestSettled?: boolean;
 		onRequestSettled?: (result: DatasourceTableRequestSettledResult) => void;
 		parameters: DatasourceParameters;
 		renderEmptyState?: DatasourceTableViewProps['renderEmptyState'];

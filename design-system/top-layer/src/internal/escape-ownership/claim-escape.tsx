@@ -4,9 +4,9 @@
  * One Escape `keydown` reaches the listeners in this order:
  *
  * 1. `Dialog`, `window` capture: decides if the Escape is its own while every layer is still open.
- * 2. `useCloseOnUnclaimedEscape` with a `targetRef`: on that element, so only while focus is in it.
+ * 2. `useUnclaimedEscape` with a `targetRef`: on that element, so only while focus is in it.
  * 3. React handlers, on the React root (bubble).
- * 4. `useManualLightDismiss` and `useCloseOnUnclaimedEscape` without a `targetRef`: on `document`
+ * 4. `useManualLightDismiss` and `useUnclaimedEscape` without a `targetRef`: on `document`
  *    (bubble), in bind order. React binds child effects first.
  * 5. `Dialog`, `window` bubble: closes the dialog.
  * 6. The browser, unless a listener called `preventDefault()`: closes the topmost close watcher (an

@@ -60,7 +60,7 @@ Escape closed only the open tooltip. The auto popover and the manual popover sta
   listener. It also gives a later layer outside it (for example an `auto` popover opened by code)
   the Escape first, as the native order does.
 - **Ownership precedes the decision to close.** A surface inside a layer claims Escape even when
-  `shouldClose` returns false or the key repeats. Otherwise the native close request can dismiss an
+  `shouldHandle` returns false or the key repeats. Otherwise the native close request can dismiss an
   auto popover around the surface and its manual popover.
 
 - **Order, not a document-wide check.** "Any open layer anywhere" is simpler, but it sends Escape to
@@ -102,15 +102,15 @@ Escape closed only the open tooltip. The auto popover and the manual popover sta
   document and asks the map about each one, so it never keeps a removed element alive. `Popover`
   mounts a new element on each open, so a long-lived page sees many tooltip elements.
 - **A page surface inside the popover takes Escape first.** A `mode: 'page-surface'` surface (or
-  `useCloseOnUnclaimedEscape` without `targetRef`) also listens on `document`, so the listener that
-  bound first ran first, and either layer could close. A surface that listens on `document` now sets
+  `useUnclaimedEscape` without `targetRef`) also listens on `document`, so the listener that bound
+  first ran first, and either layer could close. A surface that listens on `document` now sets
   `data-top-layer-surface-takes-escape`, and a popover around it leaves the Escape to it. As with
   any layer above, the popover stays open if the surface decides to stay open.
 - **Outside presses are not stacked.** One press outside dismisses every open manual popover with
   the hook, as native light dismiss does. See
   [outside-press-closes-every-layer.md](./outside-press-closes-every-layer.md).
-- **The listener order is a contract.** `Dialog`, `useCloseOnUnclaimedEscape` and the hook rely on
-  the target and phase of each Escape listener: an element, then `document`, then `window`, then the
+- **The listener order is a contract.** `Dialog`, `useUnclaimedEscape` and the hook rely on the
+  target and phase of each Escape listener: an element, then `document`, then `window`, then the
   browser close request. A listener sees only the `defaultPrevented` of earlier listeners, so it
   must find a layer above it that listens later. See the listener order in
   [`claim-escape.tsx`](../../src/internal/escape-ownership/claim-escape.tsx).
@@ -136,8 +136,8 @@ But focus can stop a layer from getting the Escape:
   it, and so does the browser. A handler that calls `stopPropagation()` before `document` hides it
   from our `document` and `window` listeners, but the browser still closes the topmost `auto` or
   `hint` popover.
-- **`useCloseOnUnclaimedEscape` with `targetRef`** listens on that element, so it hears Escape only
-  while focus is inside it. It still waits for every owner above it on the page.
+- **`useUnclaimedEscape` with `targetRef`** listens on that element, so it hears Escape only while
+  focus is inside it. It still waits for every owner above it on the page.
 - **IME composition** belongs to the focused field. Escape during composition is ignored.
 
 ## Not covered
@@ -150,10 +150,10 @@ But focus can stop a layer from getting the Escape:
 - A `<dialog>` opened by setting its `open` attribute, not with `show()` or `showModal()`. The
   browser gives it no close watcher, so Escape does not close it, but the checks count it as a layer
   that takes Escape (its `closedBy` is not `"none"`). Open dialogs with `show()` or `showModal()`.
-- `useManualLightDismiss` and `useCloseOnUnclaimedEscape` mark and listen in a passive effect (a
-  layout effect would warn when server rendering in a DOM test environment). For a popover that
-  opens outside a React event, a keydown before passive effects flush does not see it. `Dialog`
-  marks and listens in a layout effect.
+- `useManualLightDismiss` and `useUnclaimedEscape` mark and listen in a passive effect (a layout
+  effect would warn when server rendering in a DOM test environment). For a popover that opens
+  outside a React event, a keydown before passive effects flush does not see it. `Dialog` marks and
+  listens in a layout effect.
 - A hook keeps its mark on the old element when the element mounts again (a new `key`) and the hook
   does not render again. A `Dialog` around it still stays open: the hook's `document` listener takes
   the Escape before the `Dialog`'s `window` listener. Only an owner that listens earlier and must
@@ -166,6 +166,6 @@ But focus can stop a layer from getting the Escape:
   `dialog, [popover]`, and a plain element fires no `beforetoggle`. So the hook throws for one in
   the default `mode: 'popover'`. A page surface (for example a drawer) uses `mode: 'page-surface'`
   instead: outside a layer it is below every layer. Inside a layer it inherits that layer's position
-  and takes Escape before its ancestors, as `useCloseOnUnclaimedEscape` does. It adds the outside
-  press to that hook. The Jira inline invite assignee field and the Studio chat drawer use it. Page
-  surfaces that close on Escape only use `useCloseOnUnclaimedEscape` directly.
+  and takes Escape before its ancestors, as `useUnclaimedEscape` does. It adds the outside press to
+  that hook. The Jira inline invite assignee field and the Studio chat drawer use it. Page surfaces
+  that close on Escape only use `useUnclaimedEscape` directly.

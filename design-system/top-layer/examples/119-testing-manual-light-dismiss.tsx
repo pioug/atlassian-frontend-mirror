@@ -8,7 +8,7 @@ import { jsx } from '@compiled/react';
 
 import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
-import { useCloseOnUnclaimedEscape } from '@atlaskit/top-layer/page-surface/use-close-on-unclaimed-escape';
+import { useUnclaimedEscape } from '@atlaskit/top-layer/page-surface/use-unclaimed-escape';
 import { Popover } from '@atlaskit/top-layer/popover/popover';
 import { useManualLightDismiss } from '@atlaskit/top-layer/use-manual-light-dismiss';
 
@@ -38,11 +38,11 @@ function ManualSurfaceExample({
 	const popoverRef = useRef<HTMLDivElement>(null);
 	const surfaceRef = useRef<HTMLDivElement>(null);
 	useManualLightDismiss({ popoverRef, isOpen, onClose: () => setIsOpen(false) });
-	useCloseOnUnclaimedEscape({
+	useUnclaimedEscape({
 		isEnabled: isOpen && isSurfaceOpen,
 		surfaceRef,
-		shouldClose: () => shouldClose,
-		onClose: () => setIsSurfaceOpen(false),
+		shouldHandle: () => shouldClose,
+		onEscape: () => setIsSurfaceOpen(false),
 	});
 	return (
 		<Popover

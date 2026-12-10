@@ -21,14 +21,15 @@ import {
 	ToolTipContent,
 } from '@atlaskit/editor-common/keymaps';
 import { findReplaceMessages as messages } from '@atlaskit/editor-common/messages/find-replace';
+import DropdownWithOuterListeners from '@atlaskit/editor-common/TopLayerDropdown';
+import ToolbarButton from '@atlaskit/editor-common/TopLayerToolbarButton';
 import { ArrowKeyNavigationType } from '@atlaskit/editor-common/ui-menu/ArrowKeyNavigationProvider/types';
-import DropdownWithOuterListeners from '@atlaskit/editor-common/ui-menu/Dropdown';
-import ToolbarButton from '@atlaskit/editor-common/ui-menu/ToolbarButton';
 import {
 	akEditorFloatingPanelZIndex,
 	akEditorMobileMaxWidth,
 } from '@atlaskit/editor-shared-styles/constants';
 import SearchIcon from '@atlaskit/icon/core/search';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import type { FindReplaceProps } from './FindReplace';
@@ -101,12 +102,18 @@ class FindReplaceToolbarButton extends React.PureComponent<
 		if (this.props.isActive) {
 			this.props.onCancel({ triggerMethod: TRIGGER_METHOD.TOOLBAR });
 		} else {
-			this.setState({ openedByClick: true });
+			if (!fg('platform-dst-top-layer')) {
+				this.setState({ openedByClick: true });
+			}
 			this.props.onActivate();
 		}
 	};
 
 	focusToolbarButton = () => {
+		if (fg('platform-dst-top-layer')) {
+			return;
+		}
+
 		if (this.state.openedByClick && this.toolbarButtonRef.current) {
 			this.toolbarButtonRef.current.focus();
 		}
@@ -153,10 +160,7 @@ class FindReplaceToolbarButton extends React.PureComponent<
 					handleEscapeKeydown={() => {
 						if (isActive) {
 							this.props.onCancel({ triggerMethod: TRIGGER_METHOD.KEYBOARD });
-							if (this.state.openedByClick && this.toolbarButtonRef.current) {
-								this.toolbarButtonRef.current.focus();
-							}
-							this.setState({ openedByClick: false });
+							this.focusToolbarButton();
 						}
 					}}
 					fitWidth={dropdownWidthNewDesign}

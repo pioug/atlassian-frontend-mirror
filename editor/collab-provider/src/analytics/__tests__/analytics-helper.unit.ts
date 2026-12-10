@@ -37,6 +37,137 @@ describe('Analytics helper function', () => {
 
 	afterEach(jest.clearAllMocks);
 
+	describe('channel admission analytics', () => {
+		function sendAdmission(documentAri: string, client?: { product: string; host: string }) {
+			const helper = new AnalyticsHelper(
+				documentAri,
+				client?.host,
+				fakeAnalyticsWebClient,
+				undefined,
+				client?.product,
+			);
+			helper.sendActionEvent(EVENT_ACTION.CHANNEL_ADMISSION, EVENT_STATUS.SUCCESS, {
+				milestone: 'admitted',
+				mode: 'presence',
+			});
+
+			const sendEvent = jest.mocked(fakeAnalyticsWebClient.sendOperationalEvent);
+			expect(sendEvent).toHaveBeenCalledTimes(1);
+			const { attributes } = sendEvent.mock.calls[0][0];
+			expect(attributes).toMatchObject({ milestone: 'admitted', mode: 'presence' });
+			expect(attributes).not.toHaveProperty('documentAri');
+			return attributes;
+		}
+
+		it('uses derived attribution and omits a caller-supplied document ARI', () => {
+			const helper = new AnalyticsHelper(
+				fakeDocumentAri,
+				'JSW',
+				fakeAnalyticsWebClient,
+				undefined,
+				'embeddedConfluence',
+			);
+			const callerAttributes = {
+				milestone: 'admitted',
+				mode: 'presence',
+				product: 'caller product',
+				subProduct: 'caller host',
+				resourceOwner: 'caller owner',
+				resourceType: 'caller type',
+				documentAri: 'ari:cloud:jira:site:issue/456',
+			} as const;
+
+			helper.sendActionEvent(
+				EVENT_ACTION.CHANNEL_ADMISSION,
+				EVENT_STATUS.SUCCESS,
+				callerAttributes,
+			);
+
+			const [event] = jest.mocked(fakeAnalyticsWebClient.sendOperationalEvent).mock.calls[0];
+			expect(event.attributes).toMatchObject({
+				milestone: 'admitted',
+				mode: 'presence',
+				product: 'embeddedConfluence',
+				subProduct: 'JSW',
+				resourceOwner: 'confluence',
+				resourceType: 'page',
+			});
+			expect(event.attributes).not.toHaveProperty('documentAri');
+		});
+
+		it('reports an embedded Confluence page and its Jira host', () => {
+			const attributes = sendAdmission('ari:cloud:confluence:site:page/123', {
+				product: 'embeddedConfluence',
+				host: 'JSW',
+			});
+			expect(attributes).toMatchObject({
+				product: 'embeddedConfluence',
+				subProduct: 'JSW',
+				resourceOwner: 'confluence',
+				resourceType: 'page',
+			});
+		});
+
+		it('reports a native Jira issue', () => {
+			const attributes = sendAdmission('ari:cloud:jira:site:issue/123', {
+				product: 'jira',
+				host: 'JSM',
+			});
+			expect(attributes).toMatchObject({
+				product: 'jira',
+				subProduct: 'JSM',
+				resourceOwner: 'jira',
+				resourceType: 'issue',
+			});
+		});
+
+		it('identifies a canvas board even when client metadata is missing', () => {
+			const attributes = sendAdmission('ari:cloud:canvas:site:board/123');
+			expect(attributes).toMatchObject({
+				product: 'unknown',
+				subProduct: 'unknown',
+				resourceOwner: 'canvas',
+				resourceType: 'board',
+			});
+		});
+
+		it('identifies a Confluence blog post even when the site ID is empty', () => {
+			const attributes = sendAdmission('ari:cloud:confluence::blogpost/123', {
+				product: 'confluence',
+				host: 'live',
+			});
+			expect(attributes).toMatchObject({
+				product: 'confluence',
+				subProduct: 'live',
+				resourceOwner: 'confluence',
+				resourceType: 'blogpost',
+			});
+		});
+
+		it('reports unknown for unrecognized client and resource values', () => {
+			const attributes = sendAdmission('ari:cloud:private:site:custom/123', {
+				product: 'custom product',
+				host: 'custom host',
+			});
+			expect(attributes).toMatchObject({
+				product: 'unknown',
+				subProduct: 'unknown',
+				resourceOwner: 'unknown',
+				resourceType: 'unknown',
+			});
+		});
+
+		it('reports unknown for a malformed document ARI without client metadata', () => {
+			const attributes = sendAdmission('invalid document');
+			expect(attributes).toMatchObject({
+				product: 'unknown',
+				subProduct: 'unknown',
+				resourceOwner: 'unknown',
+				resourceType: 'unknown',
+			});
+		});
+	});
+
 	it('should send an analytics event without attributes', () => {
 		analyticsHelper.sendActionEvent(EVENT_ACTION.UPDATE_PARTICIPANTS, EVENT_STATUS.SUCCESS);
 

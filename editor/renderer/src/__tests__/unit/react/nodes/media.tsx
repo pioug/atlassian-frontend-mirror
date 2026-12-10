@@ -38,7 +38,7 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import Loadable from 'react-loadable';
 
-import { AnnotationTypes } from '@atlaskit/adf-schema/annotation';
+import { AnnotationMarkStates, AnnotationTypes } from '@atlaskit/adf-schema/annotation';
 import type { MediaType } from '@atlaskit/adf-schema/media';
 import type { MediaProvider } from '@atlaskit/editor-common/provider-factory/media-provider';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
@@ -52,6 +52,7 @@ import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorat
 
 import Media from '../../../../react/nodes/media';
 import type { MediaSSR } from '../../../../types/mediaOptions';
+import { InlineCommentsStateContext } from '../../../../ui/annotations/context';
 import type { MediaCardProps } from '../../../../ui/MediaCard';
 import {
 	MediaCard,
@@ -1534,6 +1535,93 @@ describe('Media', () => {
 				);
 				expect(result.container.querySelector('#foo')).not.toBeInTheDocument();
 				expect(screen.queryByLabelText('View comments')).toBeInTheDocument();
+			});
+		});
+
+		describe('around the media card', () => {
+			const annotatedMedia = ({
+				annotationIds = ['foo'],
+				isChildOfMediaSingle,
+			}: {
+				annotationIds?: string[];
+				isChildOfMediaSingle: boolean;
+			}) => (
+				<IntlProvider locale="en">
+					<InlineCommentsStateContext.Provider
+						value={Object.fromEntries(annotationIds.map((id) => [id, AnnotationMarkStates.ACTIVE]))}
+					>
+						<MediaClientProvider clientConfig={mediaClientConfig}>
+							<Media
+								type={mediaNode.attrs.type as MediaType}
+								id={mediaNode.attrs.id}
+								collection={mediaNode.attrs.collection}
+								marks={annotationIds.map((id) => ({
+									type: 'annotation',
+									attrs: { id, annotationType: AnnotationTypes.INLINE_COMMENT },
+								}))}
+								isLinkMark={() => false}
+								isBorderMark={() => false}
+								isAnnotationMark={() => true}
+								isChildOfMediaSingle={isChildOfMediaSingle}
+								isDrafting={false}
+								providers={providerFactory}
+							/>
+						</MediaClientProvider>
+					</InlineCommentsStateContext.Provider>
+				</IntlProvider>
+			);
+
+			it('keeps the media card mounted and renders an anchor beside it for each annotation mark', async () => {
+				mockExpEnabled('cc_comments_media_viewer_sidebar');
+				const { container, rerender } = render(
+					annotatedMedia({ annotationIds: [], isChildOfMediaSingle: true }),
+				);
+				await waitFor(() =>
+					expect(container.querySelector('[data-node-type="media"]')).toBeInTheDocument(),
+				);
+				const card = container.querySelector<HTMLElement>('[data-node-type="media"]');
+
+				rerender(
+					annotatedMedia({ annotationIds: ['first', 'second'], isChildOfMediaSingle: true }),
+				);
+				expect(container.querySelector('[data-node-type="media"]')).toBe(card);
+				['first', 'second'].forEach((id) => {
+					const anchor = container.querySelector(`#${id}`);
+					expect(anchor?.tagName).toBe('DIV');
+					expect(anchor).toHaveAttribute('data-block-mark', 'true');
+					expect(anchor).not.toHaveAttribute('role', 'button');
+					expect(anchor).not.toHaveAttribute('tabindex');
+					expect(anchor).not.toContainElement(card);
+				});
+
+				rerender(annotatedMedia({ annotationIds: [], isChildOfMediaSingle: true }));
+				expect(container.querySelector('[data-node-type="media"]')).toBe(card);
+				expect(container.querySelector('#first')).not.toBeInTheDocument();
+				expect(container.querySelector('#second')).not.toBeInTheDocument();
+			});
+
+			it('wraps the card in the annotation mark when the experiment is off', async () => {
+				mockExpDisabled('cc_comments_media_viewer_sidebar');
+				const { container } = render(annotatedMedia({ isChildOfMediaSingle: true }));
+
+				await waitFor(() =>
+					expect(container.querySelector('[data-node-type="media"]')).toBeInTheDocument(),
+				);
+				expect(container.querySelector('#foo')).toContainElement(
+					container.querySelector('[data-node-type="media"]'),
+				);
+			});
+
+			it('wraps the card in the annotation mark when the media is not in a media single', async () => {
+				mockExpEnabled('cc_comments_media_viewer_sidebar');
+				const { container } = render(annotatedMedia({ isChildOfMediaSingle: false }));
+
+				await waitFor(() =>
+					expect(container.querySelector('[data-node-type="media"]')).toBeInTheDocument(),
+				);
+				expect(container.querySelector('#foo')).toContainElement(
+					container.querySelector('[data-node-type="media"]'),
+				);
 			});
 		});
 	});

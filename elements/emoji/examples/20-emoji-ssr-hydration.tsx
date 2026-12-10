@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 
 import { hydrateRoot } from 'react-dom/client';
 import ReactDOMServer from 'react-dom/server';
-import Loadable from 'react-loadable';
 
 import { getRealEmojiProvider } from '../example-helpers/get-real-emoji-provider';
 import { ResourcedEmoji } from '../src';
@@ -34,13 +33,14 @@ export default (): React.JSX.Element => {
 
 	const runSSR = async (containerId: string, node: React.ReactNode, hydrate?: boolean) => {
 		try {
-			const txt = ReactDOMServer.renderToString(<Page title={'SSR Only'}>{node}</Page>);
+			const page = <Page title={hydrate ? 'SSR + Hydration' : 'SSR Only'}>{node}</Page>;
+			const txt = ReactDOMServer.renderToString(page);
 
 			const elem = document.querySelector(`#${containerId}`);
 
 			if (elem) {
 				elem.innerHTML = txt;
-				hydrate && hydrateRoot(elem, <Page title={'SSR + Hydration'}>{node}</Page>);
+				hydrate && hydrateRoot(elem, page);
 			}
 		} catch (e) {
 			console.error(containerId, e);
@@ -48,24 +48,22 @@ export default (): React.JSX.Element => {
 	};
 
 	useEffect(() => {
-		Loadable.preloadAll().then(() => {
-			runSSR(
-				serverOnlyResourceId,
-				<ResourcedEmoji
-					emojiId={{ shortName: ':grimacing:', id: '1f603' }}
-					emojiProvider={getRealEmojiProvider()}
-					optimisticImageURL="https://pf-emoji-service--cdn.us-east-1.staging.public.atl-paas.net/standard/a51a7674-8d5d-4495-a2d2-a67c090f5c3b/64x64/1f603.png"
-				/>,
-			);
-			runSSR(
-				hydrationResourceId,
-				<ResourcedEmoji
-					emojiId={{ shortName: ':grimacing:', id: '1f603' }}
-					emojiProvider={getRealEmojiProvider()}
-				/>,
-				true,
-			);
-		});
+		runSSR(
+			serverOnlyResourceId,
+			<ResourcedEmoji
+				emojiId={{ shortName: ':grimacing:', id: '1f603' }}
+				emojiProvider={getRealEmojiProvider()}
+				optimisticImageURL="https://pf-emoji-service--cdn.us-east-1.staging.public.atl-paas.net/standard/a51a7674-8d5d-4495-a2d2-a67c090f5c3b/64x64/1f603.png"
+			/>,
+		);
+		runSSR(
+			hydrationResourceId,
+			<ResourcedEmoji
+				emojiId={{ shortName: ':grimacing:', id: '1f603' }}
+				emojiProvider={getRealEmojiProvider()}
+			/>,
+			true,
+		);
 		runSSR(serverOnlySingleId, renderEmoji(40));
 		runSSR(hydrationSingleId, renderEmoji(40), true);
 		runSSR(serverOnlyPickerId, <EmojiPickerWithUpload />);

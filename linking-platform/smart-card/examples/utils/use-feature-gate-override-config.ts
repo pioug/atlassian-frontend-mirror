@@ -7,21 +7,18 @@ import { setBooleanFeatureFlagResolver } from '@atlaskit/platform-feature-flags/
 type FeatureGateConfig = Parameters<(typeof FeatureGates)['overrideConfig']>[1];
 
 const experimentConfig: Record<string, FeatureGateConfig> = {
+	platform_sl_3p_unauth_block_v2_exp: {
+		isEnabled: true,
+	},
 	platform_sl_3p_preauth_value_modal: {
 		variant: 'modal_text_only',
-	},
-	platform_sl_3p_preauth_better_hovercard: {
-		isEnabled: true,
 	},
 	platform_sl_3p_auth_visualize_exp: {
 		isEnabled: true,
 	},
 };
 
-const enabledGates = [
-	'platform_sl_3p_preauth_better_hovercard_killswitch',
-	'platform_sl_3p_auth_visualize_killswitch',
-];
+const enabledGates = ['platform_sl_3p_auth_visualize_killswitch'];
 
 const emptyConfig = {};
 const emptyGates: string[] = [];

@@ -59,6 +59,11 @@ export type TypeAheadPluginState = {
 	decorationSet: DecorationSet;
 	errorInfo: TypeAheadErrorInfo;
 	inputMethod: TypeAheadInputMethod | null;
+	/**
+	 * True while results for the current query are pending. Only set when the
+	 * `platform_editor_mention_picker_responsiveness` experiment is on.
+	 */
+	isLoading?: boolean;
 	items: Array<TypeAheadItem>;
 	query: string;
 	/**
@@ -149,6 +154,7 @@ export interface TypeAheadPluginSharedState {
 	decorationSet: DecorationSet;
 	errorInfo: TypeAheadErrorInfo;
 	isAllowed: boolean;
+	isLoading?: boolean;
 	isOpen: boolean;
 	items: Array<TypeAheadItem>;
 	query: string;

@@ -19,6 +19,7 @@ const defaultProps: PageProps = {
 
 const editPageUrl = `https://laika.jira-dev.com/wiki/spaces/HOM/pages/edit-embed/245465589?parentProduct=Test&locale=${defaultProps.locale}`;
 const viewPageUrl = `https://laika.jira-dev.com/wiki/spaces/HOM/pages/245465589?parentProduct=Test&locale=${defaultProps.locale}`;
+const viewBlogUrl = `https://laika.jira-dev.com/wiki/spaces/HOM/blog/2023/10/01/245465589/an-embedded-blog?parentProduct=Test&locale=${defaultProps.locale}`;
 
 const MockViewPage = (props: any) => {
 	function handleOnEdit() {
@@ -127,7 +128,7 @@ test('should render view page correctly', async () => {
 });
 
 test('should render view blog correctly', async () => {
-	render(<Page {...defaultProps} url={viewPageUrl} />);
+	render(<Page {...defaultProps} url={viewBlogUrl} />);
 
 	await shouldRenderViewPage();
 });

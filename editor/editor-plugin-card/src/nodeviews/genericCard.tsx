@@ -6,7 +6,7 @@ import type { IntlShape } from 'react-intl';
 import { isSafeUrl } from '@atlaskit/adf-schema/is-safe-url';
 import AnalyticsContext from '@atlaskit/analytics-next/AnalyticsContext';
 import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
-import type { CardOptions, OnClickCallback } from '@atlaskit/editor-common/card/cardOptions';
+import type { OnClickCallback } from '@atlaskit/editor-common/card/cardOptions';
 import type { EventDispatcher } from '@atlaskit/editor-common/event-dispatcher';
 import type ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import type { Providers } from '@atlaskit/editor-common/provider-factory/types';
@@ -61,7 +61,6 @@ export interface CardProps extends CardNodeViewProps {
 
 export interface SmartCardProps extends CardProps {
 	allowBlockCards?: boolean;
-	allowEmbedDisplayAsBlock?: CardOptions['allowEmbedDisplayAsBlock'];
 	allowEmbeds?: boolean;
 	cardContext?: EditorContext<CardContext | undefined>;
 	CompetitorPrompt?: React.ComponentType<{ linkType?: string; sourceUrl: string }>;

@@ -9,6 +9,35 @@ import { EVENT_ACTION } from '../helpers/const';
 import { name as packageName, version as packageVersion } from '../version-wrapper';
 
 const EVENT_SUBJECT = 'collab';
+const admissionResourcePattern = /^ari:cloud:([^:/]+):[^:/]*:([^:/]+)\/.+/u;
+
+const admissionProducts = new Set([
+	'confluence',
+	'embeddedConfluence',
+	'jira',
+	'canvas',
+	'whiteboards',
+]);
+const admissionSubProducts = new Set(['jira', 'JSW', 'JSM', 'JWM', 'JPD', 'live']);
+const admissionResourceOwners = new Set(['confluence', 'jira', 'canvas']);
+const admissionResourceTypes = new Set([
+	'page',
+	'blogpost',
+	'issue',
+	'board',
+	'whiteboard',
+	'project',
+]);
+
+function admissionAttributes(documentAri: string, product?: string, subProduct?: string) {
+	const [, owner, resource] = admissionResourcePattern.exec(documentAri) ?? [];
+	return {
+		product: product && admissionProducts.has(product) ? product : 'unknown',
+		subProduct: subProduct && admissionSubProducts.has(subProduct) ? subProduct : 'unknown',
+		resourceOwner: admissionResourceOwners.has(owner) ? owner : 'unknown',
+		resourceType: admissionResourceTypes.has(resource) ? resource : 'unknown',
+	};
+}
 
 const loggableErrorName = [
 	'RangeError',
@@ -93,6 +122,7 @@ export default class AnalyticsHelper {
 		subProduct?: string,
 		analyticsClient?: AnalyticsWebClient,
 		getAnalyticsClient?: Promise<AnalyticsWebClient>,
+		private readonly product?: string,
 	) {
 		this.documentAri = documentAri;
 		this.subProduct = subProduct;
@@ -160,10 +190,19 @@ export default class AnalyticsHelper {
 			attributes: {
 				documentAri: this.documentAri,
 				subProduct: this.subProduct,
-				eventStatus: status,
 				...attributes,
+				eventStatus: status,
 			},
 		} as ActionAnalyticsEvent;
+		if (analyticsEvent.eventAction === EVENT_ACTION.CHANNEL_ADMISSION) {
+			const { milestone, mode, eventStatus } = analyticsEvent.attributes;
+			analyticsEvent.attributes = {
+				milestone,
+				mode,
+				eventStatus,
+				...admissionAttributes(this.documentAri, this.product, this.subProduct),
+			};
+		}
 		this.sendEvent(analyticsEvent);
 	}
 

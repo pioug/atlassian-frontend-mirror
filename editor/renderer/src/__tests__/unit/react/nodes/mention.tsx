@@ -18,7 +18,6 @@ import ProfileCardClient from '@atlaskit/profilecard/profile-card-client';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { resetAllExperiments } from '@atlassian/experiment-test-utils/reset-all-experiments';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import MentionNode from '../../../../react/nodes/mention';
 
@@ -50,7 +49,6 @@ describe('Renderer - React/Nodes/Mention', () => {
 			it.each(['APP', 'DEFAULT', 'SPECIAL', undefined] as const)(
 				'preserves userType %s when parsed by the editor',
 				async (userType) => {
-					passGate('platform_mention_preserve_user_type');
 					const providers = new ProviderFactory();
 					if (withProfileCard) {
 						mockExpDisabled('rovo_chat_mention_agents');
@@ -85,15 +83,6 @@ describe('Renderer - React/Nodes/Mention', () => {
 			);
 		},
 	);
-
-	it('omits userType from rendered HTML when the rollout gate is off', () => {
-		failGate('platform_mention_preserve_user_type');
-		renderWithIntl(<MentionNode id={mentionId} text="@Agent" userType="APP" />);
-
-		expect(
-			screen.getByTestId(`mention-${mentionId}`).closest('[data-mention-id]'),
-		).not.toHaveAttribute('data-user-type');
-	});
 
 	it('should pass event handlers into resourced mention', async () => {
 		const onClick: MentionEventHandler = jest.fn();
@@ -168,7 +157,6 @@ describe('Renderer - React/Nodes/Mention', () => {
 	);
 
 	it('should synchronously render deterministic avatar data on the server', () => {
-		passGate('platform_mention_preserve_user_type');
 		const mentionNodeDataProvider: MentionNodeDataProvider = {
 			getMentionData: jest.fn(),
 			getMentionDataFromCache: jest.fn(() => ({

@@ -147,6 +147,31 @@ const documentation: StructuredContentSource = {
 			],
 		},
 	],
+	utilities: [
+		{
+			kind: 'function',
+			name: 'isDirectColumnKey',
+			import: {
+				name: 'isDirectColumnKey',
+				package: '@atlaskit/link-datasource/assets-modal/is-direct-column-key',
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			description: 'Identifies a direct Assets attribute from its datasource column key.',
+			status: 'general-availability',
+			signature: '(key: string) => boolean',
+			parameters: [
+				{ name: 'key', type: 'string', description: 'An Assets datasource column key.' },
+			],
+			returns: {
+				type: 'boolean',
+				description: 'Returns true for a direct key and false for a nested key containing `::`.',
+			},
+			keywords: ['assets', 'datasource', 'nested attributes', 'column key'],
+			categories: ['linking'],
+		},
+	],
 };
 
 export default documentation;

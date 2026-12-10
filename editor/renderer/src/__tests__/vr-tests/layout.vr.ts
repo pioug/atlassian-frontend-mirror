@@ -1,8 +1,5 @@
 import { Device, snapshot } from '@af/visual-regression';
-import {
-	flagsForVrTests,
-	flagsForVrTestsWithReducedPadding,
-} from '@atlaskit/editor-test-helpers/advanced-layouts-flags';
+import { flagsForVrTests } from '@atlaskit/editor-test-helpers/advanced-layouts-flags';
 
 import {
 	OverflowLayoutRenderer,
@@ -50,7 +47,6 @@ snapshot.skip(Layout3ColWithWidthRenderer, {
 });
 
 snapshot(Layout3ColWithWidthRenderer, {
-	...flagsForVrTestsWithReducedPadding,
 	description: 'full-page renderer should have 24px side padding on narrow screen',
 	variants: [
 		{
@@ -61,7 +57,6 @@ snapshot(Layout3ColWithWidthRenderer, {
 });
 
 snapshot(Layout3ColRenderer, {
-	...flagsForVrTestsWithReducedPadding,
 	description: 'full-width renderer should have no side padding on narrow screen',
 	variants: [
 		{

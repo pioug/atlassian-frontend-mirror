@@ -1,5 +1,27 @@
 # @atlaskit/emoji
 
+## 73.14.1
+
+### Patch Changes
+
+- [`b9ed3695cbd10`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b9ed3695cbd10) -
+  Use localized "Emoji {name}" accessible names for non-interactive emoji and preserve resolved
+  names during optimistic rendering behind platform_emoji_descriptive_image_labels.
+
+## 73.14.0
+
+### Minor Changes
+
+- [`f7c2d3b5c98fb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f7c2d3b5c98fb) -
+  Remove unused legacy React dependencies from Emoji and keep the server and client markup identical
+  in its SSR example.
+
+## 73.13.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 73.13.0
 
 ### Minor Changes

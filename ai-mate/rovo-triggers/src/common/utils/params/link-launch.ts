@@ -1,8 +1,18 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
+import {
+	buildLinkLaunchFields,
+	type HelperCarriedLinkLaunchField,
+	type LinkLaunchFields,
+} from './buildLinkLaunchFields';
 import { ROVO_PARAM_PREFIX } from './constants';
 import { getRovoParams, updatePageRovoParams } from './index';
 import type { RovoChatParams } from './types';
+
+/** What `beginLinkLaunchFromPrompt` takes in place of a bare prompt. */
+export type HelperLinkLaunchInput = Partial<
+	Pick<LinkLaunchFields, HelperCarriedLinkLaunchField>
+> & { prompt: string };
 
 const WAIT_FOR_COMPOSER_MS = 30_000;
 
@@ -113,17 +123,7 @@ export function releaseLinkInputAfterCleanup(params?: RovoChatParams): void {
 }
 
 function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
-	const {
-		pathway,
-		prompt,
-		insertPrompt,
-		triggerOpen,
-		initiator,
-		conversationId,
-		agentId,
-		rovoJourneyId,
-		cloudId,
-	} = params;
+	const { triggerOpen, conversationId, cloudId } = params;
 	cancelIfHostRouteChanged();
 	if (
 		landing &&
@@ -137,16 +137,7 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 		return;
 	}
 
-	const hydration = {
-		pathway,
-		prompt,
-		insertPrompt,
-		triggerOpen,
-		initiator,
-		conversationId,
-		agentId,
-		rovoJourneyId,
-	};
+	const hydration = buildLinkLaunchFields(params, 'url');
 	// A host query change can carry the same unconsumed URL fields to the next issue.
 	const inputKey = JSON.stringify([window.location.pathname, cloudId, hydration]);
 	if (consumedInputKey === inputKey) {
@@ -181,7 +172,12 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
  * in-product message helper. Nothing is written to the address, and hydration takes the draft
  * once, as it does for a link. Chat is opened by whoever accepted the launch, not from here.
  */
-export function beginLinkLaunchFromPrompt(prompt: string): void {
+export function beginLinkLaunchFromPrompt(launch: string | HelperLinkLaunchInput): void {
+	// Rebuilt here, so a caller cannot bypass the helper's rules.
+	const fields = buildLinkLaunchFields(
+		typeof launch === 'string' ? { prompt: launch } : launch,
+		'helper',
+	);
 	cancelLinkLaunch();
 	// capture() drops a launch whose site or conversation differs from the page's.
 	const { cloudId, conversationId } = getRovoParams();
@@ -190,17 +186,8 @@ export function beginLinkLaunchFromPrompt(prompt: string): void {
 		conversationId,
 		open: false,
 		fromHelper: true,
-		hydrate: {
-			pathway: 'chat',
-			prompt,
-			// The draft goes to a new conversation, whatever the page's address names.
-			conversationId: undefined,
-			agentId: undefined,
-			rovoJourneyId: undefined,
-			insertPrompt: undefined,
-			triggerOpen: undefined,
-			initiator: undefined,
-		},
+		// The draft goes to a new conversation, whatever the page's address names.
+		hydrate: fields,
 	};
 	waitForConsumer();
 }

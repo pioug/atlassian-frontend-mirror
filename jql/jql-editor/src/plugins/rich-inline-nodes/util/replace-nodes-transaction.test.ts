@@ -16,6 +16,8 @@ import { replaceRichInlineNodes } from './replace-nodes-transaction';
 const TEAM_ID = 'id:5653b0ca-138f-454a-9884-eabe847f18df';
 const TEAM_NAME = 'Archiveable team 59';
 const TEAM_FIELD = 'Team[Team]';
+const UNIT_ID = '4ec31574-b6c1-42cb-b6ff-f110a95e8e77';
+const SITE_ID = 'site-1';
 
 const intlRef = {
 	current: {
@@ -203,5 +205,103 @@ describe('replaceRichInlineNodes - team function arguments', () => {
 			expect(teamNodes).toHaveLength(1);
 			expect(teamNodes[0].attrs).toMatchObject({ id: TEAM_ID, name: TEAM_NAME });
 		});
+	});
+});
+
+describe('replaceRichInlineNodes - unit and site values', () => {
+	it.each([
+		{
+			fieldName: 'unit',
+			id: UNIT_ID,
+			name: 'Engineering',
+			nodeType: JQLEditorSchema.nodes.unit,
+			type: 'unit' as const,
+		},
+		{
+			fieldName: 'site',
+			id: SITE_ID,
+			name: 'FrontEnd Test',
+			nodeType: JQLEditorSchema.nodes.site,
+			type: 'site' as const,
+		},
+	])('replaces hydrated $type values on the legacy direct-value path', (fixture) => {
+		failGate('jql-function-arg-hydration');
+		const state = createEditorState(`${fixture.fieldName} = "${fixture.id}"`);
+		const transaction = replaceRichInlineNodes(state, {
+			[fixture.fieldName]: new Map([
+				[
+					fixture.id,
+					{
+						id: fixture.id,
+						name: fixture.name,
+						type: fixture.type,
+					},
+				],
+			]),
+		});
+		const doc = state.apply(transaction).doc;
+		const node = doc.firstChild?.lastChild;
+
+		expect(node?.type).toBe(fixture.nodeType);
+		expect(node?.attrs).toMatchObject({
+			id: fixture.id,
+			name: fixture.name,
+			fieldName: fixture.fieldName,
+		});
+		expect(doc.textContent).toBe(`${fixture.fieldName} = "${fixture.id}"`);
+	});
+
+	it.each([
+		{
+			fieldName: 'unit',
+			id: UNIT_ID,
+			name: 'Engineering',
+			nodeType: JQLEditorSchema.nodes.unit,
+			type: 'unit' as const,
+		},
+		{
+			fieldName: 'site',
+			id: SITE_ID,
+			name: 'FrontEnd Test',
+			nodeType: JQLEditorSchema.nodes.site,
+			type: 'site' as const,
+		},
+	])('replaces hydrated $type values with generic function hydration enabled', (fixture) => {
+		passGate('jql-function-arg-hydration');
+		const state = createEditorState(`${fixture.fieldName} = "${fixture.id}"`);
+		const transaction = replaceRichInlineNodes(state, {
+			[fixture.fieldName]: new Map([
+				[
+					fixture.id,
+					{
+						id: fixture.id,
+						name: fixture.name,
+						type: fixture.type,
+					},
+				],
+			]),
+		});
+		const doc = state.apply(transaction).doc;
+		const node = doc.firstChild?.lastChild;
+
+		expect(node?.type).toBe(fixture.nodeType);
+		expect(node?.attrs).toMatchObject({
+			id: fixture.id,
+			name: fixture.name,
+			fieldName: fixture.fieldName,
+		});
+		expect(doc.textContent).toBe(`${fixture.fieldName} = "${fixture.id}"`);
+	});
+
+	it('leaves unhydrated unit ids as plain text', () => {
+		failGate('jql-function-arg-hydration');
+		const state = createEditorState(`unit = "${UNIT_ID}"`);
+		const transaction = replaceRichInlineNodes(state, {
+			unit: new Map([['another-unit', { id: 'another-unit', name: 'Other', type: 'unit' }]]),
+		});
+		const doc = state.apply(transaction).doc;
+
+		expect(doc.eq(state.doc)).toBe(true);
+		expect(doc.firstChild?.lastChild?.isText).toBe(true);
 	});
 });

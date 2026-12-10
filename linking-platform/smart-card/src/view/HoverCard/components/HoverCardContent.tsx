@@ -6,10 +6,6 @@ import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import type { CardProviderRenderers } from '@atlaskit/link-provider/types';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
 import type { CardState } from '@atlaskit/linking-common/store';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { componentWithCondition } from '@atlaskit/platform-feature-flags-react/component-with-condition';
-import { functionUnionWithCondition } from '@atlaskit/platform-feature-flags-react/function-union-with-condition';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { useAnalyticsEvents } from '../../../common/analytics/generated/use-analytics-events';
 import { type ActionName, CardDisplay, SmartLinkPosition, SmartLinkSize } from '../../../constants';
@@ -40,43 +36,6 @@ import RovoUnauthorisedView from './views/unauthorised/RovoUnauthorisedView';
 
 export const hoverCardClassName = 'smart-links-hover-preview';
 
-const useIsResolvedView = ({
-	cardState,
-	hoverPreviewOptions,
-}: Pick<HoverCardContentProps, 'cardState' | 'hoverPreviewOptions'>): boolean => {
-	return !hoverPreviewOptions?.render?.() && cardState.status === 'resolved';
-};
-
-const useServices = ({ url }: Pick<HoverCardContentProps, 'url'>) => {
-	const linkState = useSmartCardState(url);
-	const services = getServices(linkState.details);
-	return services;
-};
-
-const useIsUnauthorisedView = ({
-	cardState,
-	url,
-	hoverPreviewOptions,
-}: Pick<HoverCardContentProps, 'cardState' | 'url' | 'hoverPreviewOptions'>): boolean => {
-	const services = useServices({ url });
-	return (
-		!hoverPreviewOptions?.render?.() &&
-		cardState.status === 'unauthorized' &&
-		Boolean(services?.length)
-	);
-};
-
-const useIsShowPreauthBetterHovercard = (
-	props: Parameters<typeof useIsUnauthorisedView>[0],
-): boolean => {
-	const { rovoOptions: rovoConfig } = useRovoConfig();
-	return Boolean(
-		useIsUnauthorisedView(props) &&
-		rovoConfig?.isRovoEnabled &&
-		isExperimentEnabled('platform_sl_3p_preauth_better_hovercard'),
-	);
-};
-
 type HoverCardContentProps = {
 	actionOptions?: InternalCardActionOptions;
 	cardState: CardState;
@@ -105,19 +64,24 @@ const HoverCardContent = ({
 	onMouseLeave,
 	onDismiss,
 	actionOptions,
-	hoverPreviewOptions,
-}: HoverCardContentProps): React.JSX.Element | null => {
+	linkState,
+	overrideView,
+	isUnauthorised,
+	showRovoUnauthorisedView,
+}: Omit<HoverCardContentProps, 'hoverPreviewOptions'> & {
+	isUnauthorised: boolean;
+	linkState: CardState;
+	overrideView: React.ReactNode;
+	showRovoUnauthorisedView: boolean;
+}): React.JSX.Element | null => {
 	const { createAnalyticsEvent } = useAnalyticsEventsNext();
 	const { fireEvent } = useAnalyticsEvents();
 	const extensionKey = useMemo(() => getExtensionKey(cardState.details), [cardState.details]);
-	const linkState = useSmartCardState(url);
 	const linkStatus = linkState.status ?? 'pending';
 	const definitionId = useMemo(() => getDefinitionId(cardState.details), [cardState.details]);
 
 	const { isAdminHubAIEnabled, product } = useSmartLinkContext();
 	const isAISummaryEnabled = getIsAISummaryEnabled(isAdminHubAIEnabled, cardState.details);
-
-	const services = getServices(linkState.details);
 
 	const appendCrossProductAnalyticsParams = useSmartLinkCrossProductUrlWrapper({
 		details: linkState.details,
@@ -252,194 +216,108 @@ const HoverCardContent = ({
 
 	const onClickStopPropagation = useCallback((e: any) => e.stopPropagation(), []);
 
-	const useIsResolvedViewGated = functionUnionWithCondition(
-		() => fg('platform_sl_3p_preauth_better_hovercard_killswitch'),
-		useIsResolvedView,
-		() => undefined,
-	);
+	const cardView = ((): React.ReactNode | null => {
+		if (overrideView) {
+			return overrideView;
+		}
 
-	const useIsUnauthorisedViewGated = functionUnionWithCondition(
-		() => fg('platform_sl_3p_preauth_better_hovercard_killswitch'),
-		useIsUnauthorisedView,
-		() => undefined,
-	);
+		if (cardState.status === 'errored') {
+			return null;
+		}
 
-	const useIsShowPreauthBetterHovercardGated = functionUnionWithCondition(
-		() => fg('platform_sl_3p_preauth_better_hovercard_killswitch'),
-		useIsShowPreauthBetterHovercard,
-		() => undefined,
-	);
+		if (cardState.status === 'resolving' || cardState.metadataStatus === 'pending') {
+			return (
+				<HoverCardLoadingView
+					flexibleCardProps={flexibleCardProps}
+					titleBlockProps={titleBlockProps}
+				/>
+			);
+		}
 
-	const isResolved = useIsResolvedViewGated({ cardState, hoverPreviewOptions });
-	const isUnauthorised = useIsUnauthorisedViewGated({ cardState, url, hoverPreviewOptions });
-	const showPreauthBetterHovercard = useIsShowPreauthBetterHovercardGated({
-		cardState,
-		url,
-		hoverPreviewOptions,
-	});
-
-	if (fg('platform_sl_3p_preauth_better_hovercard_killswitch')) {
-		const cardView = ((): React.ReactNode | null => {
-			const overrideView = hoverPreviewOptions?.render?.();
-			if (overrideView) {
-				return overrideView;
-			}
-
-			if (cardState.status === 'errored') {
-				return null;
-			}
-
-			if (cardState.status === 'resolving' || cardState.metadataStatus === 'pending') {
+		if (isUnauthorised) {
+			if (showRovoUnauthorisedView) {
 				return (
-					<HoverCardLoadingView
-						flexibleCardProps={flexibleCardProps}
-						titleBlockProps={titleBlockProps}
-					/>
-				);
-			}
-
-			if (isUnauthorised) {
-				if (showPreauthBetterHovercard) {
-					return (
-						<RovoUnauthorisedView
-							extensionKey={extensionKey}
-							id={id}
-							flexibleCardProps={flexibleCardProps}
-							onDismiss={onDismiss}
-							url={url}
-						/>
-					);
-				}
-				return (
-					<HoverCardUnauthorisedView
+					<RovoUnauthorisedView
 						extensionKey={extensionKey}
 						id={id}
 						flexibleCardProps={flexibleCardProps}
+						onDismiss={onDismiss}
 						url={url}
 					/>
 				);
 			}
+			return (
+				<HoverCardUnauthorisedView
+					extensionKey={extensionKey}
+					id={id}
+					flexibleCardProps={flexibleCardProps}
+					url={url}
+				/>
+			);
+		}
 
-			if (cardState.status === 'forbidden' || cardState.status === 'not_found') {
-				return <HoverCardForbiddenView flexibleCardProps={flexibleCardProps} />;
-			}
+		if (cardState.status === 'forbidden' || cardState.status === 'not_found') {
+			return <HoverCardForbiddenView flexibleCardProps={flexibleCardProps} />;
+		}
 
-			if (isResolved) {
-				return (
-					<HoverCardResolvedView
-						cardState={cardState}
-						extensionKey={extensionKey}
-						flexibleCardProps={flexibleCardProps}
-						isAISummaryEnabled={isAISummaryEnabled}
-						onActionClick={onActionClick}
-						titleBlockProps={titleBlockProps}
-					/>
-				);
-			}
-			return null;
-		})();
+		if (cardState.status === 'resolved') {
+			return (
+				<HoverCardResolvedView
+					cardState={cardState}
+					extensionKey={extensionKey}
+					flexibleCardProps={flexibleCardProps}
+					isAISummaryEnabled={isAISummaryEnabled}
+					onActionClick={onActionClick}
+					titleBlockProps={titleBlockProps}
+				/>
+			);
+		}
+		return null;
+	})();
 
-		return cardView ? (
-			<ContentContainer
-				onMouseEnter={onMouseEnter}
-				onMouseLeave={onMouseLeave}
-				onClick={onClickStopPropagation}
-				widthAppearance={showPreauthBetterHovercard ? 'slim' : undefined}
-				isAIEnabled={isAISummaryEnabled}
-				url={url}
-			>
-				{cardView}
-			</ContentContainer>
-		) : null;
-	} else {
-		const getCardView = (cardState: CardState) => {
-			const overrideView = hoverPreviewOptions?.render?.();
-			if (overrideView) {
-				return overrideView;
-			}
-
-			if (cardState.status === 'errored') {
-				return null;
-			}
-
-			if (cardState.status === 'resolving' || cardState.metadataStatus === 'pending') {
-				return (
-					<HoverCardLoadingView
-						flexibleCardProps={flexibleCardProps}
-						titleBlockProps={titleBlockProps}
-					/>
-				);
-			}
-
-			if (cardState.status === 'unauthorized' && services?.length) {
-				return (
-					<HoverCardUnauthorisedView
-						extensionKey={extensionKey}
-						id={id}
-						flexibleCardProps={flexibleCardProps}
-						url={url}
-					/>
-				);
-			}
-
-			if (cardState.status === 'forbidden' || cardState.status === 'not_found') {
-				return <HoverCardForbiddenView flexibleCardProps={flexibleCardProps} />;
-			}
-
-			if (cardState.status === 'resolved') {
-				return (
-					<HoverCardResolvedView
-						cardState={cardState}
-						extensionKey={extensionKey}
-						flexibleCardProps={flexibleCardProps}
-						isAISummaryEnabled={isAISummaryEnabled}
-						onActionClick={onActionClick}
-						titleBlockProps={titleBlockProps}
-					/>
-				);
-			}
-			return null;
-		};
-		const cardView = getCardView(cardState);
-		return cardView ? (
-			<ContentContainer
-				onMouseEnter={onMouseEnter}
-				onMouseLeave={onMouseLeave}
-				onClick={onClickStopPropagation}
-				isAIEnabled={isAISummaryEnabled}
-				url={url}
-			>
-				{cardView}
-			</ContentContainer>
-		) : null;
-	}
+	return cardView ? (
+		<ContentContainer
+			onMouseEnter={onMouseEnter}
+			onMouseLeave={onMouseLeave}
+			onClick={onClickStopPropagation}
+			widthAppearance={showRovoUnauthorisedView ? 'slim' : undefined}
+			isAIEnabled={isAISummaryEnabled}
+			url={url}
+		>
+			{cardView}
+		</ContentContainer>
+	) : null;
 };
 
-const HoverCardContentWithViewVariant = (props: HoverCardContentProps): React.JSX.Element => {
-	const showPreauthBetterHovercard = useIsShowPreauthBetterHovercard(props);
-
-	const data = useMemo(() => {
-		let viewVariant = 'default';
-		if (showPreauthBetterHovercard) {
-			viewVariant = 'rovo-unauthorised-view';
-		}
-		return {
-			attributes: { viewVariant },
-		};
-	}, [showPreauthBetterHovercard]);
+const HoverCardContentWithViewVariant = ({
+	hoverPreviewOptions,
+	...props
+}: HoverCardContentProps): React.JSX.Element => {
+	const linkState = useSmartCardState(props.url);
+	const { rovoOptions } = useRovoConfig();
+	const overrideView = hoverPreviewOptions?.render?.();
+	const isUnauthorised =
+		props.cardState.status === 'unauthorized' && Boolean(getServices(linkState.details)?.length);
+	const showRovoUnauthorisedView =
+		!overrideView && isUnauthorised && Boolean(rovoOptions?.isRovoEnabled);
+	const data = useMemo(
+		() => ({
+			attributes: { viewVariant: showRovoUnauthorisedView ? 'rovo-unauthorised-view' : 'default' },
+		}),
+		[showRovoUnauthorisedView],
+	);
 
 	return (
 		<AnalyticsContext data={data}>
-			<HoverCardContent {...props} />
+			<HoverCardContent
+				{...props}
+				linkState={linkState}
+				overrideView={overrideView}
+				isUnauthorised={isUnauthorised}
+				showRovoUnauthorisedView={showRovoUnauthorisedView}
+			/>
 		</AnalyticsContext>
 	);
 };
 
-const _default_1: React.FC<HoverCardContentProps> = componentWithCondition(
-	() => {
-		return fg('platform_sl_3p_preauth_better_hovercard_killswitch');
-	},
-	HoverCardContentWithViewVariant,
-	HoverCardContent,
-);
-export default _default_1;
+export default HoverCardContentWithViewVariant;

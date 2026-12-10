@@ -5,6 +5,7 @@ import { useIntl } from 'react-intl';
 import { ACTION, INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { SelectItemMode, TypeAheadAvailableNodes } from '@atlaskit/editor-common/type-ahead';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
+import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
@@ -12,6 +13,7 @@ import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import { fireTypeAheadClosedAnalyticsEvent } from '../pm-plugins/analytics';
 import { updateQuery } from '../pm-plugins/commands/update-query';
+import { updateSelectedIndex } from '../pm-plugins/commands/update-selected-index';
 import type { CloseSelectionOptions } from '../pm-plugins/constants';
 import { itemIsDisabled } from '../pm-plugins/item-is-disabled';
 import { getPluginState, moveSelectedIndex, skipForwardToSafeItem } from '../pm-plugins/utils';
@@ -21,7 +23,14 @@ import { useItemInsert } from './hooks/use-item-insert';
 import { useLoadItems } from './hooks/use-load-items';
 import { useOnForceSelect } from './hooks/use-on-force-select';
 import { InputQuery } from './InputQuery';
+import { isMentionPickerResponsivenessEnabled } from './mention-picker-experiment';
 import { RegisteredTypeAheadMenu } from './registered-menu/RegisteredTypeAheadMenu';
+
+// Covers the 300 ms typed-query debounce plus a typical search response. A later insert would
+// surprise someone who has moved on, so the deferred insert is cancelled instead.
+const DEFERRED_INSERT_TIMEOUT_MS = 2000;
+
+type DeferredInsert = { mode: SelectItemMode; timeoutId: ReturnType<typeof setTimeout> };
 
 type WrapperProps = {
 	anchorElement: HTMLElement;
@@ -79,6 +88,10 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		const editorViewRef = useRef(editorView);
 		const mentionQueryOptions = useMemo(() => ({ api }), [api]);
 		const registeredMenuKey = triggerHandler.registeredMenuKey;
+		const isMentionPickerExperimentEnabled = useMemo(
+			() => isMentionPickerResponsivenessEnabled(triggerHandler),
+			[triggerHandler],
+		);
 		const items = useLoadItems(
 			triggerHandler,
 			editorView,
@@ -87,7 +100,20 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 			api,
 			intl,
 			!registeredMenuKey,
+			isMentionPickerExperimentEnabled,
 		);
+		const { isLoading } = useSharedPluginStateWithSelector(
+			isMentionPickerExperimentEnabled ? api : undefined,
+			['typeAhead'],
+			(states) => ({ isLoading: states.typeAheadState?.isLoading }),
+		);
+		const deferredInsertRef = useRef<DeferredInsert | null>(null);
+		const cancelDeferredInsert = useCallback(() => {
+			if (deferredInsertRef.current) {
+				clearTimeout(deferredInsertRef.current.timeoutId);
+				deferredInsertRef.current = null;
+			}
+		}, []);
 
 		useEffect(() => {
 			if (!closed && fg('platform_editor_ease_of_use_metrics')) {
@@ -103,6 +129,13 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		useLayoutEffect(() => {
 			queryRef.current = query;
 		}, [query]);
+
+		// The query that `items` belong to. With the experiment on, `useLoadItems` drops responses
+		// for an older query, so a new list always belongs to the current query.
+		const itemsQueryRef = useRef(query);
+		useLayoutEffect(() => {
+			itemsQueryRef.current = queryRef.current;
+		}, [items]);
 
 		const [onItemInsert, onTextInsert] = useItemInsert(triggerHandler, editorView, items, api);
 
@@ -156,6 +189,20 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 			(mode: SelectItemMode = SelectItemMode.SELECTED) => {
 				const { current: view } = editorViewRef;
 
+				// The rows on screen belong to an older query. Defer Enter for a typed query and insert
+				// the top result once it arrives. With a blank query nobody has picked a name yet, so
+				// Enter does nothing.
+				if (isMentionPickerExperimentEnabled && getPluginState(view.state)?.isLoading) {
+					cancelDeferredInsert();
+					if (queryRef.current) {
+						deferredInsertRef.current = {
+							mode,
+							timeoutId: setTimeout(cancelDeferredInsert, DEFERRED_INSERT_TIMEOUT_MS),
+						};
+					}
+					return;
+				}
+
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				const { selectedIndex } = getPluginState(view.state)!;
@@ -186,8 +233,49 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 					});
 				});
 			},
-			[items, api, editorView.state, onItemInsert],
+			[
+				items,
+				api,
+				editorView.state,
+				onItemInsert,
+				isMentionPickerExperimentEnabled,
+				cancelDeferredInsert,
+			],
 		);
+
+		// Cancel a deferred insert when the query changes, the picker closes or it unmounts.
+		useEffect(() => cancelDeferredInsert, [query, closed, cancelDeferredInsert]);
+
+		useEffect(() => {
+			const deferredMode = deferredInsertRef.current?.mode;
+			const { current: view } = editorViewRef;
+			// The shared `isLoading` re-runs this effect, but it updates a tick after the plugin
+			// state, so also check the plugin state before acting on the deferred insert.
+			if (!deferredMode || closed || isLoading || getPluginState(view.state)?.isLoading) {
+				return;
+			}
+			cancelDeferredInsert();
+			// Loading ended without a new list, for example after a falsy rejection, so the rows on
+			// screen still belong to an older query.
+			if (itemsQueryRef.current !== queryRef.current) {
+				return;
+			}
+
+			const firstSelectableIndex = skipForwardToSafeItem({
+				currentIndex: -1,
+				nextIndex: 0,
+				listSize: items.length,
+				itemIsDisabled: (idx) => itemIsDisabled(items[idx], api),
+			});
+			// No results (or an error) for the typed query, so there is nothing to insert.
+			if (firstSelectableIndex === -1) {
+				return;
+			}
+
+			updateSelectedIndex(firstSelectableIndex, api)(view.state, view.dispatch);
+			// eslint-disable-next-line @atlassian/perf-linting/no-chain-state-updates -- runs the Enter press that was deferred until the editor plugin state reports results; not derived state
+			insertSelectedItem(deferredMode);
+		}, [isLoading, closed, items, api, insertSelectedItem, cancelDeferredInsert]);
 
 		const showTypeAheadPopupList = useCallback(() => {}, []);
 		const closePopup = useCallback(() => {
@@ -259,6 +347,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 				reopenQuery={reopenQuery}
 				editorView={editorView}
 				items={items}
+				isLoading={isMentionPickerExperimentEnabled && Boolean(isLoading)}
 				mentionQuery={
 					triggerHandler.id === TypeAheadAvailableNodes.MENTION &&
 					isExperimentEnabled('platform_editor_mention_typeahead_placeholder')

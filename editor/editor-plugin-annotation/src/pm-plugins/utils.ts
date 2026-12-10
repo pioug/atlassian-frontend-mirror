@@ -33,7 +33,6 @@ import {
 	TextSelection,
 } from '@atlaskit/editor-prosemirror/state';
 import { Decoration } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type {
@@ -233,22 +232,7 @@ export const getAnnotationDiscovery = (doc: Node): AnnotationDiscovery => {
 };
 
 export const getAllAnnotations = (doc: Node): string[] => {
-	if (isExperimentEnabled('platform_editor_fix_lcm_editor_annotations')) {
-		return [...getAnnotationDiscovery(doc).annotationIds];
-	}
-
-	const allAnnotationIds: Set<string> = new Set();
-
-	doc.descendants((node) => {
-		node.marks
-			.filter((mark) => mark.type.name === 'annotation')
-			// filter out annotations with invalid attributes as they cause errors when interacting with them
-			.filter(validateAnnotationMark)
-			.forEach((m) => allAnnotationIds.add(m.attrs.id));
-		return true;
-	});
-
-	return Array.from(allAnnotationIds);
+	return [...getAnnotationDiscovery(doc).annotationIds];
 };
 
 const validateAnnotationId = (id: unknown): id is string => {

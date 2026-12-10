@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-table
 
+## 50.0.6
+
+### Patch Changes
+
+- [`30cb7df4a8658`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/30cb7df4a8658) -
+  Clean up platform_editor_sticky_header_insert_column_exp experiment
+- [`3989b20b36ab4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3989b20b36ab4) -
+  Clean up platform_editor_table_content_mode_resize_start feature gate
+- [`7e7fd384644ce`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7e7fd384644ce) -
+  Clean up platform_editor_sticky_header_merged_row_width_exp experiment
+- Updated dependencies
+
+## 50.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 50.0.4
 
 ### Patch Changes

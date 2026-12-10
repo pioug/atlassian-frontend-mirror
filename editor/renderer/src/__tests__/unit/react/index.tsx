@@ -27,6 +27,7 @@ import {
 	ExpandBodyProvider,
 	ExpandBodyTable,
 } from '../../../ui/utils/expand-body';
+import * as mediaSingleFragment from '../../__fixtures__/1600px-media.adf.json';
 import * as dataConsumerDoc from '../../__fixtures__/data-consumer.adf.json';
 import * as expandWithMedia from '../../__fixtures__/expand-with-media.adf.json';
 import * as headingDoc from '../../__fixtures__/heading-doc.adf.json';
@@ -433,6 +434,28 @@ describe('Renderer - ReactSerializer', () => {
 
 					expect(propsOfNodeType(output, 'mediaSingle').isInsideOfBlockNode).toEqual(true);
 				});
+			});
+		});
+
+		describe('isChildOfMediaSingle', () => {
+			it('media node has isChildOfMediaSingle set to true when parent is mediaSingle', () => {
+				const reactSerializer = new ReactSerializer({});
+
+				const output = reactSerializer.serializeFragment(
+					schema.nodeFromJSON(mediaSingleFragment).content,
+				);
+
+				expect(propsOfNodeType(output, 'media').isChildOfMediaSingle).toEqual(true);
+			});
+
+			it('media node has isChildOfMediaSingle set to false when parent is mediaGroup', () => {
+				const reactSerializer = new ReactSerializer({});
+
+				const output = reactSerializer.serializeFragment(
+					schema.nodeFromJSON(mediaGroupFragment).content,
+				);
+
+				expect(propsOfNodeType(output, 'media').isChildOfMediaSingle).toEqual(false);
 			});
 		});
 

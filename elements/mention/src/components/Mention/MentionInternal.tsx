@@ -12,7 +12,6 @@ import { css } from '@compiled/react';
 import { jsx } from '@atlaskit/css';
 import FocusRing from '@atlaskit/focus-ring/focus-ring';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import { UFOExperienceState } from '@atlaskit/ufo/experience-state';
 
@@ -332,7 +331,7 @@ export class MentionInternal extends React.PureComponent<Props, State> {
 				<span
 					id={localId}
 					data-mention-id={id}
-					data-user-type={fg('platform_mention_preserve_user_type') ? userType : undefined}
+					data-user-type={userType}
 					data-local-id={localId}
 					data-access-level={accessLevel}
 					spellCheck={false}

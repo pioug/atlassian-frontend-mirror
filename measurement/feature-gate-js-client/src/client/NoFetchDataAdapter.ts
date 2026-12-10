@@ -19,6 +19,12 @@ import {
 export class NoFetchDataAdapter extends DataAdapterCore implements EvaluationsDataAdapter {
 	bootstrapResult: DataAdapterResult | null = null;
 
+	/**
+	 * The bootstrap values as given, before they are serialised for Statsig. Telemetry reads them
+	 * (see `Client.getFlagCohort`) instead of the Statsig client, whose reads count checks.
+	 */
+	bootstrapValues: Readonly<Record<string, unknown>> | null = null;
+
 	constructor() {
 		super('NoFetchDataAdapter', 'nofetch');
 	}
@@ -28,6 +34,7 @@ export class NoFetchDataAdapter extends DataAdapterCore implements EvaluationsDa
 	 * after the Statsig client has been created!
 	 */
 	setBootstrapData(data?: Record<string, unknown>): void {
+		this.bootstrapValues = data ?? null;
 		this.bootstrapResult = data
 			? {
 					source: 'Bootstrap',
@@ -100,6 +107,7 @@ export class NoFetchDataAdapter extends DataAdapterCore implements EvaluationsDa
 		delete result._options;
 		delete result._inMemoryCache;
 		delete result.bootstrapResult;
+		delete result.bootstrapValues;
 		return result;
 	}
 }

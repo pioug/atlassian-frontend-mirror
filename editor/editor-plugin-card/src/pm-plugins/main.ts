@@ -326,11 +326,6 @@ export const createPlugin =
 			},
 
 			props: {
-				// Scopes the narrow embed styles in editor-core's EditorContentContainer to editors that
-				// display embeds as block cards.
-				...(options.allowEmbedDisplayAsBlock && {
-					attributes: { 'data-embed-display-as-block': 'true' },
-				}),
 				nodeViews: {
 					inlineCard: lazyInlineCardView({
 						inlineCardViewProducer,
@@ -351,7 +346,6 @@ export const createPlugin =
 						smartCardContext,
 					}),
 					embedCard: createEmbedCardNodeView({
-						allowEmbedDisplayAsBlock: options.allowEmbedDisplayAsBlock,
 						allowResizing,
 						fullWidthMode,
 						pmPluginFactoryParams,

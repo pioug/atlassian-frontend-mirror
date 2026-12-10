@@ -1,5 +1,4 @@
 import { Device, snapshot } from '@af/visual-regression';
-import { flagsForVrTestsWithReducedPadding } from '@atlaskit/editor-test-helpers/advanced-layouts-flags';
 
 import {
 	PanelRenderer,
@@ -18,7 +17,6 @@ snapshot.skip(PanelRendererNestedInTable, {
 });
 
 snapshot(PanelFullPageRenderer, {
-	...flagsForVrTestsWithReducedPadding,
 	description: 'full-page renderer should have 24px padding on narrow screen',
 	variants: [
 		{
@@ -29,7 +27,6 @@ snapshot(PanelFullPageRenderer, {
 });
 
 snapshot(PanelRenderer, {
-	...flagsForVrTestsWithReducedPadding,
 	description: 'full-width renderer should have no padding on narrow screen',
 	variants: [
 		{

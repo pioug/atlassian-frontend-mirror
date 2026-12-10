@@ -14,6 +14,7 @@ import { useAnchoredPopover } from '@atlaskit/top-layer/use-anchored-popover';
 import { useManualLightDismiss } from '@atlaskit/top-layer/use-manual-light-dismiss';
 
 import { getStyleProps } from '../get-style-props';
+import { MenuInTopLayerPortalContext } from '../internal/menu-in-top-layer-portal-context';
 import { MenuPortalCloseContext } from '../internal/menu-portal-close-context';
 import type { GroupBase, MenuPlacement } from '../types';
 import type { MenuPortalProps } from './menu-portal';
@@ -88,6 +89,8 @@ export function MenuPortalTopLayer<
 		() => ({
 			axis: 'block' as const,
 			edge: reactSelectEdgeToTopLayerEdge(menuPlacement),
+			// A menu wider than the control starts at the control's start edge, as with the legacy menu.
+			align: 'start' as const,
 			// Keep the popover separated from the control, even when it flips to the opposite side.
 			offset: { gap: token('space.100') },
 		}),
@@ -99,7 +102,8 @@ export function MenuPortalTopLayer<
 		popoverRef,
 		placement,
 		isOpen,
-		inlineSize: 'match-anchor',
+		// At least the control's width, so a wider menu (the date picker calendar) is placed whole.
+		inlineSize: 'min-anchor',
 		// Fit long menus into available space, rather than only capping at the full viewport height.
 		blockSize: 'max-available',
 	});
@@ -179,7 +183,9 @@ export function MenuPortalTopLayer<
 				className={cx(className as any, xcss, '-MenuPortal')}
 				{...innerProps}
 			>
-				{children}
+				<MenuInTopLayerPortalContext.Provider value={true}>
+					{children}
+				</MenuInTopLayerPortalContext.Provider>
 			</div>
 		</Popover>
 	);

@@ -169,6 +169,7 @@ const convertComponents = (
 		JsonObject
 	>;
 	Object.entries(converted).forEach(([name, schema]) => {
+		applyMaxPropertiesTags(schema);
 		// web_core wraps each component as `allOf: [ComponentCommon, <component schema>]`,
 		// spreading the component's own properties into the second entry.
 		rewriteRefs(
@@ -178,6 +179,29 @@ const convertComponents = (
 		);
 	});
 	return converted;
+};
+
+const MAX_PROPERTIES_TAG = /^MAX_PROPERTIES:(\d+)\|/;
+
+/**
+ * Zod cannot express `maxProperties`. A schema whose description starts with
+ * `MAX_PROPERTIES:<n>|` gets the keyword, and the tag is stripped from the description.
+ */
+const applyMaxPropertiesTags = (root: JsonValue): void => {
+	walkJsonObjects(root, (object) => {
+		const match =
+			typeof object.description === 'string' ? MAX_PROPERTIES_TAG.exec(object.description) : null;
+		if (match === null || typeof object.description !== 'string') {
+			return;
+		}
+		object.maxProperties = Number(match[1]);
+		const text = object.description.slice(match[0].length);
+		if (text) {
+			object.description = text;
+		} else {
+			delete object.description;
+		}
+	});
 };
 
 const isJsonObject = (value: unknown): value is JsonObject =>

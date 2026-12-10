@@ -193,15 +193,12 @@ describe('Agentic Jira v0.9 catalog schemas', () => {
 		).toEqual(['source', 'repoUrls']);
 	});
 
-	it('itemsMatch args schema keeps value and field and coerces the pattern', () => {
+	it('itemsMatch args schema keeps value and field and requires a string pattern', () => {
 		const value = [{ url: 'https://github.com/acme/repo' }];
 		expect(
 			ItemsMatchFunctionArgsSchema.parse({ value, pattern: '^https://', field: 'url' }),
 		).toEqual({ value, pattern: '^https://', field: 'url' });
-		expect(ItemsMatchFunctionArgsSchema.parse({ value: 'main', pattern: 1 })).toEqual({
-			value: 'main',
-			pattern: '1',
-		});
+		expect(() => ItemsMatchFunctionArgsSchema.parse({ value: 'main', pattern: 1 })).toThrow();
 		expect(() => ItemsMatchFunctionArgsSchema.parse({ value })).toThrow();
 	});
 

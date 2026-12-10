@@ -16,6 +16,7 @@ import MenuNoPortalConfigVrExample from '../34-menu-no-portal-config.vr.ap';
 import TestingMenuPortalInModalExample from '../testing-menu-portal-in-modal';
 import TestingMenuPortalOverflowExample from '../testing-menu-portal-overflow';
 import TestingTopLayerFocusExample from '../testing-top-layer-focus';
+import TestingTopLayerMenuWidthExample from '../testing-top-layer-menu-width';
 import TestingTopLayerNestedPopoverExample from '../testing-top-layer-nested-popover';
 
 export const SingleSelect: WorkbenchExample = wb(SingleSelectExample);
@@ -35,6 +36,7 @@ export const MenuNoPortalConfigVr: WorkbenchExample = wb(MenuNoPortalConfigVrExa
 export const TestingMenuPortalInModal: WorkbenchExample = wb(TestingMenuPortalInModalExample);
 export const TestingMenuPortalOverflow: WorkbenchExample = wb(TestingMenuPortalOverflowExample);
 export const TestingTopLayerFocus: WorkbenchExample = wb(TestingTopLayerFocusExample);
+export const TestingTopLayerMenuWidth: WorkbenchExample = wb(TestingTopLayerMenuWidthExample);
 export const TestingTopLayerNestedPopover: WorkbenchExample = wb(
 	TestingTopLayerNestedPopoverExample,
 );

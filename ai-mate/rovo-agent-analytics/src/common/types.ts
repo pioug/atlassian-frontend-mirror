@@ -75,12 +75,12 @@ export type VersionedAgentAttributes = BaseAgentAnalyticsAttributes & {
  * `agent-create-anywhere-instrumentation` and `rovo_agent_analytics_trace_id` are on.
  */
 export type MutationTraceAttributes = {
-	traceId?: string | null;
+	traceId: string | null;
 };
 
 /**
  * `rovoAgentError` payload for errors raised by a mutation. Annotate post-mutation
- * error payloads with `satisfies MutationErrorEventPayload`.
+ * error payloads with `satisfies MutationErrorEventPayload` so `traceId` is required.
  */
 export type MutationErrorEventPayload = ErrorEventPayload & {
 	attributes: MutationTraceAttributes;

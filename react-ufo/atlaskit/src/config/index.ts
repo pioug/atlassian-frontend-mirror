@@ -4,6 +4,7 @@ import { isFedrampModerate } from '@atlaskit/atlassian-context/is-fedramp-modera
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { AssetsConfig, InteractionMetrics, InteractionType } from '../common';
+import type { FeatureFlagValue } from '../feature-flags-accessed';
 
 let config: Config | undefined;
 
@@ -282,6 +283,34 @@ export type Config = {
 		readonly rates?: Rates;
 		readonly kind?: Record<InteractionType, number>;
 	};
+	/**
+	 * Which flags the payload reports, as values (`featureFlags`), cohorts (`ufo:fgc`) or both, so
+	 * a product can move from values to cohorts. Only read with `platform_ufo_ff_cohorts_sidecar`
+	 * on; with it off, every value is reported and no cohort is. Cohorts are opt-in: a product
+	 * sends none until it sets `cohorts`.
+	 */
+	readonly featureFlagReporter?: FeatureFlagReporterConfig;
+};
+
+/**
+ * `true` reports every flag, `false` none, and a filter the flags it returns `true` for.
+ */
+export type FeatureFlagReportOption<Detail> =
+	| boolean
+	| ((flagName: string, detail: Detail) => boolean);
+
+export type FeatureFlagReporterConfig = {
+	/**
+	 * Values in `featureFlags`. A filter gets each `featureFlags` key (a gate name, or
+	 * `<experiment>:<parameter>`) and its value. Defaults to `true`.
+	 */
+	readonly values?: FeatureFlagReportOption<FeatureFlagValue>;
+	/**
+	 * Cohorts in `ufo:fgc`. A filter gets each flag name (a gate or experiment name) and its cohort
+	 * code, such as `t:07iQhwJ9:10`. Only a flag in a rollout or experiment has a cohort. Defaults
+	 * to `false`, so a product opts in with `true` or a filter.
+	 */
+	readonly cohorts?: FeatureFlagReportOption<string>;
 };
 
 export function setUFOConfig(newConfig: Config): void {

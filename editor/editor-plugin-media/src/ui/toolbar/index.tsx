@@ -764,10 +764,7 @@ export const floatingToolbar = (
 		}
 
 		const showReplaceOption =
-			!isViewOnly &&
-			mediaPluginState.allowsUploads &&
-			isExperimentEnabled('platform_editor_inline_media_replacement') &&
-			selectedNodeType === mediaSingle;
+			!isViewOnly && mediaPluginState.allowsUploads && selectedNodeType === mediaSingle;
 
 		const customOptions: FloatingToolbarOverflowDropdownOptions<Command> = [
 			...getLinkingDropdownOptions(

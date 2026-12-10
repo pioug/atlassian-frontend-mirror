@@ -1,7 +1,8 @@
 /* eslint-disable @atlaskit/platform/one-value-export-per-file -- command callers cannot use hooks */
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef } from 'react';
 
+import { LoomRecordingAllowedContext } from './LoomRecordingAllowedContext';
 import type { Callback, Payload, Topic } from './types';
 
 interface SubscribeOptions {
@@ -282,8 +283,18 @@ const useFlushOnUnmount = (active: boolean = false) => {
 
 export const usePublish = (topic: Topic): ((payload: Payload) => void) => {
 	const { publish } = usePubSub();
-	const publishFn = useCallback((payload: Payload) => publish(topic, payload), [publish, topic]);
-	return publishFn;
+	const loomRecordingAllowed = useContext(LoomRecordingAllowedContext);
+	return useCallback(
+		(payload: Payload) => {
+			// The receiving chat can be outside the originating surface, including after replay.
+			if (!loomRecordingAllowed && payload.type === 'chat-new' && payload.data.prompt) {
+				publish(topic, { ...payload, skipLoomRecordingAttribution: true });
+			} else {
+				publish(topic, payload);
+			}
+		},
+		[loomRecordingAllowed, publish, topic],
+	);
 };
 
 export const Subscriber = ({

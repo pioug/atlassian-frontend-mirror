@@ -3,25 +3,8 @@ import React from 'react';
 import { renderHook } from '@atlassian/testing-library/render-hook';
 
 import type { SocialProof } from '../../use-social-proof';
-import { getSocialProofExperimentMeta } from '../getSocialProofExperimentMeta';
 import { getSocialProofTier } from '../getSocialProofTier';
 import { default as useSocialProofExperiment } from '../index';
-
-const mockGetCurrentSiteCloudIdSync = jest.fn<string | undefined, [string | undefined]>();
-const mockGetProviderPctMapSync = jest.fn<
-	Record<string, number> | null,
-	[string | undefined, string]
->();
-
-jest.mock('../../../services/current-site-cloud-id/getCurrentSiteCloudIdSync', () => ({
-	getCurrentSiteCloudIdSync: (...args: [string | undefined]) =>
-		mockGetCurrentSiteCloudIdSync(...args),
-}));
-
-jest.mock('../../../services/personalization/getProviderPctMapSync', () => ({
-	getProviderPctMapSync: (...args: [string | undefined, string]) =>
-		mockGetProviderPctMapSync(...args),
-}));
 
 const mockUseSocialProof = jest.fn<
 	SocialProof,
@@ -50,8 +33,6 @@ describe('useSocialProofExperiment', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
 		mockUseSocialProof.mockReturnValue(socialProofResult());
-		mockGetCurrentSiteCloudIdSync.mockReturnValue('cloud-id');
-		mockGetProviderPctMapSync.mockReturnValue({ [MOCK_EXTENSION_KEY]: 45 });
 	});
 
 	it('delegates to useSocialProof with extensionKey, isKillswitchOn=true, and base URI', () => {
@@ -131,58 +112,6 @@ describe('useSocialProofExperiment', () => {
 
 		it('returns low tier when adoption < 30%', () => {
 			expect(getSocialProofTier(15)).toBe('low');
-		});
-	});
-
-	describe('experiment metadata helpers', () => {
-		it('returns ineligible meta when extension key is missing', () => {
-			expect(getSocialProofExperimentMeta({})).toEqual({
-				social_proof_3p_unauth_block_exp: { isEligible: false },
-			});
-			expect(mockGetCurrentSiteCloudIdSync).not.toHaveBeenCalled();
-			expect(mockGetProviderPctMapSync).not.toHaveBeenCalled();
-		});
-
-		it('returns eligible not-low tier meta from cached provider data', () => {
-			expect(
-				getSocialProofExperimentMeta({
-					extensionKey: MOCK_EXTENSION_KEY,
-					baseUriWithNoTrailingSlash: 'https://site.example',
-				}),
-			).toEqual({
-				social_proof_3p_unauth_block_exp: { isEligible: true, tier: 'not-low' },
-			});
-
-			expect(mockGetCurrentSiteCloudIdSync).toHaveBeenCalledWith('https://site.example');
-			expect(mockGetProviderPctMapSync).toHaveBeenCalledWith(
-				'cloud-id',
-				'sl_3p_connected_providers_site_pct',
-			);
-		});
-
-		it('returns eligible low tier meta from cached provider data', () => {
-			mockGetProviderPctMapSync.mockReturnValue({ [MOCK_EXTENSION_KEY]: 15 });
-
-			expect(getSocialProofExperimentMeta({ extensionKey: MOCK_EXTENSION_KEY })).toEqual({
-				social_proof_3p_unauth_block_exp: { isEligible: true, tier: 'low' },
-			});
-		});
-
-		it('returns ineligible meta when cached cloud id is missing', () => {
-			mockGetCurrentSiteCloudIdSync.mockReturnValue(undefined);
-			mockGetProviderPctMapSync.mockReturnValue(null);
-
-			expect(getSocialProofExperimentMeta({ extensionKey: MOCK_EXTENSION_KEY })).toEqual({
-				social_proof_3p_unauth_block_exp: { isEligible: false },
-			});
-		});
-
-		it('returns ineligible meta when provider is missing from cached trait data', () => {
-			mockGetProviderPctMapSync.mockReturnValue({ 'slack-object-provider': 40 });
-
-			expect(getSocialProofExperimentMeta({ extensionKey: MOCK_EXTENSION_KEY })).toEqual({
-				social_proof_3p_unauth_block_exp: { isEligible: false },
-			});
 		});
 	});
 });

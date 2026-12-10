@@ -5,6 +5,7 @@ import type { Command } from '@atlaskit/editor-common/types/command';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { conditionalHooksFactory } from '@atlaskit/platform-feature-flags-react/conditional-hooks-factory/conditional-hooks-factory';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { blur, toggleMatchCase } from '../pm-plugins/commands';
 import {
@@ -169,7 +170,9 @@ const FindReplaceToolbarButtonWithState = ({
 		triggerMethod: TRIGGER_METHOD.KEYBOARD | TRIGGER_METHOD.TOOLBAR | TRIGGER_METHOD.BUTTON;
 	}) => {
 		dispatchCommand(cancelSearchWithAnalytics(editorAnalyticsAPI)({ triggerMethod }));
-		editorView.focus();
+		if (!fg('platform-dst-top-layer')) {
+			editorView.focus();
+		}
 	};
 	const handleToggleMatchCase = () => {
 		dispatchCommand(toggleMatchCase());

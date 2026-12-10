@@ -46,6 +46,13 @@ const isQualifyingActivation = (event: MouseEvent, anchor: HTMLAnchorElement): b
 	Boolean(anchor.href) &&
 	!anchor.hasAttribute('download');
 
+const readProvenance = (
+	anchor: HTMLAnchorElement,
+): 'automaticXpis' | 'preservedXpis' | undefined => {
+	const value = anchor.dataset.xpcProvenance;
+	return value === 'automaticXpis' || value === 'preservedXpis' ? value : undefined;
+};
+
 export class XpcNativeDepartureCapture {
 	readonly coordinator: XpcActivationCoordinator;
 
@@ -157,6 +164,7 @@ export class XpcNativeDepartureCapture {
 				destination,
 				handoffOutcome: 'accepted',
 				navigationMechanism: 'nativeAnchor',
+				provenance: xpis.kind === 'compatible' ? readProvenance(activation.anchor) : undefined,
 				source: this.options.source,
 				surface: this.options.surface,
 				xpis,

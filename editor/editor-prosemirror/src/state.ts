@@ -13,6 +13,7 @@ export {
 	AllSelection,
 	EditorState,
 	NodeSelection,
+	// oxlint-disable-next-line no-restricted-imports -- This entry point re-exports the underlying ProseMirror API.
 	Plugin,
 	PluginKey,
 	Selection,

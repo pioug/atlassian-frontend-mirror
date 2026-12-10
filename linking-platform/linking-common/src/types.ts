@@ -92,6 +92,7 @@ export interface DatasourceAdfTableViewColumn {
 export interface DatasourceAdfTableView {
 	properties?: {
 		columns: DatasourceAdfTableViewColumn[];
+		nestedSelectionEnabled?: boolean;
 	};
 	type: 'table';
 }

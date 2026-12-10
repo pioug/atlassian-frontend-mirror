@@ -179,22 +179,6 @@ describe('Renderer - React/Nodes/EmbedCard', () => {
 		runScenarios(600, { 'full-width': '504px', wide: '600px' }, true);
 		runScenarios(200, { 'full-width': '104px', wide: '200px' }, true);
 
-		describe('allowEmbedDisplayAsBlock', () => {
-			it.each([
-				{ allowEmbedDisplayAsBlock: true, documentWidth: 400, expectedAppearance: 'block' },
-				{ allowEmbedDisplayAsBlock: false, documentWidth: 400, expectedAppearance: 'embed' },
-				{ allowEmbedDisplayAsBlock: true, documentWidth: 1000, expectedAppearance: 'embed' },
-			])(
-				'renders $expectedAppearance appearance at document width $documentWidth when allowEmbedDisplayAsBlock is $allowEmbedDisplayAsBlock',
-				({ allowEmbedDisplayAsBlock, documentWidth, expectedAppearance }) => {
-					jest.clearAllMocks();
-					mountEmbedCard(documentWidth, { smartLinks: { allowEmbedDisplayAsBlock } });
-
-					expect(jest.mocked(Card).mock.calls.at(-1)?.[0].appearance).toBe(expectedAppearance);
-				},
-			);
-		});
-
 		describe('height-only embed collapse repro (EDSD-2436)', () => {
 			const mediaWrapperSelector = '.mediaSingleView-content-wrap > div';
 			const originalHeight = 480;

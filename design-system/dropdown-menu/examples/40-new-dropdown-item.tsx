@@ -367,6 +367,15 @@ const NewDropdownMenuItemExample = (): JSX.Element => (
 		>
 			With elemBefore and elemAfter
 		</DropdownItem>
+		<DropdownItem
+			description="Description"
+			elemBefore={<EmojiIcon label="" />}
+			elemAfter={<EmojiIcon label="" />}
+			href="https://google.com"
+			appearance="danger"
+		>
+			With elemBefore and elemAfter
+		</DropdownItem>
 		<Heading size="small">Selected</Heading>
 		<DropdownItem href="https://google.com" isSelected>
 			No icon

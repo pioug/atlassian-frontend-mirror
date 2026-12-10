@@ -1,0 +1,55 @@
+import { HELPER_LINK_PATHWAY } from './helperLinkPathway';
+import type { RovoChatParams } from './types';
+
+export type LinkLaunchEntry = 'url' | 'helper';
+
+type LinkLaunchFieldKey =
+	| 'triggerOpen'
+	| 'pathway'
+	| 'prompt'
+	| 'insertPrompt'
+	| 'initiator'
+	| 'conversationId'
+	| 'agentId'
+	| 'rovoJourneyId';
+
+// Every key is required and may be undefined, so a key the builder leaves out does not compile.
+export type LinkLaunchFields = {
+	[K in LinkLaunchFieldKey]: RovoChatParams[K];
+};
+
+// The launch fields the helper carries. It clears the rest, which a direct link honors. To carry
+// another, add it here and have readChatLinkDraftInput keep it from the helper's input.
+const HELPER_CARRIED_FIELDS = ['prompt'] as const;
+
+export type HelperCarriedLinkLaunchField = (typeof HELPER_CARRIED_FIELDS)[number];
+
+/**
+ * The launch fields for a link in the address and for the helper. The fallback link writes the
+ * defined fields in this order. An undefined field hides the page address's own at hydration.
+ */
+export const buildLinkLaunchFields = (
+	params: RovoChatParams,
+	entry: LinkLaunchEntry,
+): LinkLaunchFields => {
+	const fields: LinkLaunchFields = {
+		triggerOpen: params.triggerOpen,
+		pathway: params.pathway,
+		prompt: params.prompt,
+		insertPrompt: params.insertPrompt,
+		initiator: params.initiator,
+		conversationId: params.conversationId,
+		agentId: params.agentId,
+		rovoJourneyId: params.rovoJourneyId,
+	};
+	if (entry === 'helper') {
+		const carried: readonly LinkLaunchFieldKey[] = HELPER_CARRIED_FIELDS;
+		(Object.keys(fields) as LinkLaunchFieldKey[])
+			.filter((name) => !carried.includes(name))
+			.forEach((name) => {
+				fields[name] = undefined;
+			});
+		fields.pathway = HELPER_LINK_PATHWAY;
+	}
+	return fields;
+};

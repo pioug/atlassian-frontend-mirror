@@ -1,5 +1,26 @@
 # @atlaskit/editor-plugin-find-replace
 
+## 38.2.0
+
+### Minor Changes
+
+- [`5f63069d72c67`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5f63069d72c67) -
+  Add a TopLayerDropdown entrypoint for dropdowns with their own keyboard navigation. Find/replace
+  uses it to anchor an interactive form inside editor dialogs when `platform-dst-top-layer` is
+  enabled.
+
+  Add a TopLayerToolbarButton entrypoint for icon-only editor toolbar buttons.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.1.0
 
 ### Minor Changes

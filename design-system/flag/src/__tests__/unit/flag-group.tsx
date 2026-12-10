@@ -312,12 +312,9 @@ describe('FlagGroup', () => {
 		expect(flagGroupContainer?.nodeName).toBe('DIV');
 	});
 
-	// cc_mohiti_flag_anchoring — symmetric 48px × 48px bottom-left anchoring.
-	// The legacy left inset was 80px (space.1000), a left-rail nav artefact.
-	describe('symmetric anchoring (cc_mohiti_flag_anchoring)', () => {
+	// Symmetric 48px × 48px bottom-left anchoring.
+	describe('symmetric anchoring', () => {
 		it('applies space.600 (48px) as the inline-start inset', () => {
-			passGate('cc_mohiti_flag_anchoring');
-
 			render(<FlagGroup id="fg-test">{generateFlag({ id: 'a' })}</FlagGroup>);
 			const container = document.getElementById('fg-test');
 			expect(container).not.toBeNull();
@@ -329,22 +326,6 @@ describe('FlagGroup', () => {
 					.getPropertyValue('inset-inline-start')
 					.replace(/\s/g, ''),
 			).toBe('var(--ds-space-600,3pc)');
-		});
-
-		it('keeps the legacy space.1000 (80px) inline-start inset', () => {
-			failGate('cc_mohiti_flag_anchoring');
-
-			render(<FlagGroup id="fg-test">{generateFlag({ id: 'a' })}</FlagGroup>);
-			const container = document.getElementById('fg-test');
-			expect(container).not.toBeNull();
-			// jsdom's getComputedStyle normalises `var(--x, y)` by stripping the
-			// space after the comma, so compare with whitespace removed.
-			expect(
-				window
-					.getComputedStyle(container!)
-					.getPropertyValue('inset-inline-start')
-					.replace(/\s/g, ''),
-			).toBe('var(--ds-space-1000,5pc)');
 		});
 	});
 
@@ -370,7 +351,8 @@ describe('FlagGroup', () => {
 				expect(onDismissed).toHaveBeenCalledWith('a', expect.anything());
 			});
 
-			it('dismisses the first flag when Escape is pressed from an input that stops propagation', () => {
+			it('dismisses the first flag when Escape is pressed from an input that stops propagation, off the top layer', () => {
+				failGate('platform-dst-top-layer');
 				const onDismissed = jest.fn();
 				render(
 					<>
@@ -395,6 +377,34 @@ describe('FlagGroup', () => {
 
 				expect(onDismissed).toHaveBeenCalledTimes(1);
 				expect(onDismissed).toHaveBeenCalledWith('a', expect.anything());
+			});
+
+			it('leaves the flag for an Escape that an input stops, on the top layer', () => {
+				// The top-layer path listens on `document` (bubble), so a stopped Escape does not reach it.
+				passGate('platform-dst-top-layer');
+				const onDismissed = jest.fn();
+				render(
+					<>
+						<input
+							aria-label="Summary"
+							onKeyDown={(event) => {
+								event.stopPropagation();
+							}}
+						/>
+						<FlagGroup onDismissed={onDismissed}>
+							{generateFlag({ id: 'a', testId: 'a' })}
+						</FlagGroup>
+					</>,
+				);
+
+				const input = screen.getByLabelText('Summary');
+				input.focus();
+				fireEvent.keyDown(input, { key: 'Escape' });
+				act(() => {
+					jest.runAllTimers();
+				});
+
+				expect(onDismissed).not.toHaveBeenCalled();
 			});
 
 			it('does not dismiss when there are no flags', () => {
@@ -466,7 +476,8 @@ describe('FlagGroup', () => {
 				expect(onDismissed).not.toHaveBeenCalled();
 			});
 
-			it('does not dismiss a pending Escape after the flag group unmounts', () => {
+			it('does not dismiss a pending Escape after the flag group unmounts, off the top layer', () => {
+				failGate('platform-dst-top-layer');
 				const onDismissed = jest.fn();
 				const { unmount } = render(
 					<FlagGroup onDismissed={onDismissed}>{generateFlag({ id: 'a', testId: 'a' })}</FlagGroup>,
@@ -479,6 +490,24 @@ describe('FlagGroup', () => {
 				});
 
 				expect(onDismissed).not.toHaveBeenCalled();
+			});
+
+			it('dismisses during the Escape, so nothing is pending at unmount, on the top layer', () => {
+				passGate('platform-dst-top-layer');
+				const onDismissed = jest.fn();
+				const { unmount } = render(
+					<FlagGroup onDismissed={onDismissed}>{generateFlag({ id: 'a', testId: 'a' })}</FlagGroup>,
+				);
+
+				fireEvent.keyDown(document, { key: 'Escape' });
+				expect(onDismissed).toHaveBeenCalledTimes(1);
+
+				unmount();
+				act(() => {
+					jest.runAllTimers();
+				});
+
+				expect(onDismissed).toHaveBeenCalledTimes(1);
 			});
 
 			it('ignores Escape when a capture-phase listener has called preventDefault (e.g. a modal)', () => {

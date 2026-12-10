@@ -151,6 +151,7 @@ type MarkComponentProps = {
 	id: AnnotationId;
 	isExtension?: boolean;
 	isHovered: boolean;
+	isMediaSingle?: boolean;
 	onClick: (props: OnAnnotationClickPayload) => void;
 	state: AnnotationMarkStates | null;
 	useBlockLevel?: boolean;
@@ -166,6 +167,7 @@ export const MarkComponent = ({
 	onClick,
 	useBlockLevel,
 	isExtension,
+	isMediaSingle,
 }: React.PropsWithChildren<MarkComponentProps>): React.JSX.Element => {
 	const intl = useIntl();
 	const annotationIds = useMemo(
@@ -272,8 +274,9 @@ export const MarkComponent = ({
 					...desktopAccessibilityAttributes,
 				};
 
-	if (isExtension && fg('cc_maui_annotations_on_extensions')) {
-		// The chart's badge owns interaction. Anchors only supply geometry and annotation state.
+	if ((isExtension && fg('cc_maui_annotations_on_extensions')) || isMediaSingle) {
+		// The chart's or media's badge owns interaction. Anchors only supply geometry and annotation
+		// state.
 		return (
 			<ExtensionAnnotation
 				id={id}

@@ -40,21 +40,13 @@ test.use({
 
 const experimentCohorts = [
 	{
-		name: 'fix enabled under Q4',
+		name: 'Q4 enabled',
 		q4Enabled: true,
-		fixEnabled: true,
 		expectPseudoTop: '0px',
 	},
 	{
-		name: 'fix disabled under Q4',
-		q4Enabled: true,
-		fixEnabled: false,
-		expectPseudoTop: '-0.5px',
-	},
-	{
-		name: 'Q4 disabled with fix enabled',
+		name: 'Q4 disabled',
 		q4Enabled: false,
-		fixEnabled: true,
 		expectPseudoTop: 'auto',
 	},
 ] as const;
@@ -65,19 +57,6 @@ for (const cohort of experimentCohorts) {
 			editorExperiments: {
 				platform_editor_table_q4_loveability: cohort.q4Enabled,
 			},
-		});
-
-		test.beforeEach(async ({ page }) => {
-			await page.addInitScript((fixEnabled) => {
-				const url = new URL(window.location.href);
-				url.searchParams.set(
-					'platformExperimentOverrides',
-					JSON.stringify({
-						platform_editor_table_border_overflow_fix: { isEnabled: fixEnabled },
-					}),
-				);
-				window.history.replaceState(null, '', url);
-			}, cohort.fixEnabled);
 		});
 
 		test('keeps border bounds gated and table scrolling usable', async ({ renderer }) => {

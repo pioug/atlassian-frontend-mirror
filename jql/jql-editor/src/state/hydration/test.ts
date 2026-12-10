@@ -48,6 +48,49 @@ describe('Focus Area hydration keys', () => {
 	);
 });
 
+describe('Unit and site hydration keys', () => {
+	it.each([
+		{
+			fieldName: 'Unit',
+			key: 'unit',
+			value: { type: 'unit' as const, id: 'unit-1', name: 'Engineering' },
+		},
+		{
+			fieldName: 'Site',
+			key: 'site',
+			value: { type: 'site' as const, id: 'site-1', name: 'FrontEnd Test' },
+		},
+	])(
+		'normalises $fieldName keys for rich inline node lookup',
+		async ({ fieldName, key, value }) => {
+			const state = {
+				...initialState,
+				query: `${fieldName} = "${value.id}"`,
+				enableRichInlineNodes: true,
+			};
+			const setState = jest.fn();
+			const props: Props = {
+				autocompleteProvider: state.autocompleteProvider,
+				createAndFireAnalyticsEvent: jest.fn(),
+				enableRichInlineNodes: true,
+				externalMessages: [],
+				intlRef: state.intlRef,
+				isSearching: state.isSearching,
+				query: state.query,
+				onHydrate: async () => ({ [fieldName]: [value] }),
+			};
+
+			await hydrateQuery()({ getState: () => state, setState, dispatch: jest.fn() }, props);
+
+			expect(setState).toHaveBeenCalledWith({
+				hydratedValues: {
+					[key]: new Map([[value.id, value]]),
+				},
+			});
+		},
+	);
+});
+
 describe('initial editor hydration', () => {
 	beforeEach(() => {
 		jest.spyOn(actions, 'getAutocompleteSuggestions').mockReturnValue(() => {});

@@ -17,8 +17,6 @@ import React from 'react';
 import type CardClient from '@atlaskit/link-provider/client';
 import { SmartCardProvider as Provider } from '@atlaskit/link-provider/smart-card-provider';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { act, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -265,56 +263,32 @@ describe('HoverCard', () => {
 			});
 		});
 
-		describe('platform_sl_3p_preauth_better_hovercard (unauthorised hover card)', () => {
-			const assertUnauthorisedHoverPreviewWhenPreauthExperimentOn = async (
-				rovoOptions: { isRovoEnabled: boolean; isRovoLLMEnabled: boolean },
-				expectRovo: boolean,
-			) => {
+		describe('unauthorised hover card', () => {
+			const openUnauthorisedHoverCard = async (isRovoEnabled: boolean) => {
 				await setup({
 					extraCardProps: { showHoverPreview: true },
 					mock: mockUnauthorisedResponse,
 					testId: 'inline-card-unauthorized-view',
-					rovoOptions,
+					rovoOptions: { isRovoEnabled, isRovoLLMEnabled: true },
 				});
-
 				act(() => jest.runAllTimers());
-
-				if (expectRovo) {
-					expect(
-						await screen.findByTestId('hover-card-rovo-unauthorised-view'),
-					).toBeInTheDocument();
-					expect(
-						screen.getByTestId('hover-card-rovo-unauthorised-view-connect-account'),
-					).toBeInTheDocument();
-					expect(screen.queryByTestId('hover-card-unauthorised-view')).not.toBeInTheDocument();
-				} else {
-					expect(await screen.findByTestId('hover-card-unauthorised-view')).toBeInTheDocument();
-					expect(screen.queryByTestId('hover-card-rovo-unauthorised-view')).not.toBeInTheDocument();
-				}
 			};
 
-			describe('platform_sl_3p_preauth_better_hovercard_killswitch is on', () => {
-				describe('unauthorised hover card [true]', () => {
-					it('renders Rovo unauthorised hover when killswitch and experiment are on and Rovo is enabled', async () => {
-						passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-						mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
+			it('renders the Rovo view and connect action when Rovo is enabled', async () => {
+				await openUnauthorisedHoverCard(true);
 
-						await assertUnauthorisedHoverPreviewWhenPreauthExperimentOn(
-							{ isRovoEnabled: true, isRovoLLMEnabled: true },
-							true,
-						);
-					});
+				expect(await screen.findByTestId('hover-card-rovo-unauthorised-view')).toBeInTheDocument();
+				expect(
+					screen.getByTestId('hover-card-rovo-unauthorised-view-connect-account'),
+				).toBeInTheDocument();
+				expect(screen.queryByTestId('hover-card-unauthorised-view')).not.toBeInTheDocument();
+			});
 
-					it('renders legacy unauthorised hover when killswitch and experiment are on but Rovo is disabled', async () => {
-						passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-						mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
+			it('renders the default view when Rovo is disabled', async () => {
+				await openUnauthorisedHoverCard(false);
 
-						await assertUnauthorisedHoverPreviewWhenPreauthExperimentOn(
-							{ isRovoEnabled: false, isRovoLLMEnabled: true },
-							false,
-						);
-					});
-				});
+				expect(await screen.findByTestId('hover-card-unauthorised-view')).toBeInTheDocument();
+				expect(screen.queryByTestId('hover-card-rovo-unauthorised-view')).not.toBeInTheDocument();
 			});
 		});
 	});

@@ -12,8 +12,7 @@ import {
 	type ReadonlyTransaction,
 } from '@atlaskit/editor-prosemirror/state';
 import { Step as ProseMirrorStep } from '@atlaskit/editor-prosemirror/transform-override';
-import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { DecorationSet } from '@atlaskit/editor-prosemirror/view';
+import { type Decoration, DecorationSet, type EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type {
@@ -24,6 +23,7 @@ import type {
 	DiffParams,
 	DiffStepAttribution,
 	DiffType,
+	DocumentChange,
 	InlineDeletedDiffPlacement,
 	ShowDiffPlugin,
 	SmartDiffThresholds,
@@ -31,7 +31,9 @@ import type {
 import { getActiveDiffAnnouncement } from '../ui/DiffNavigation/announceActiveDiff';
 import { calculateDiffDecorations } from './calculateDiff/calculateDiffDecorations';
 import type { ResolvedDiffContributors } from './decorations/colorSchemes/attributions';
+import { colorSchemeRegistry } from './decorations/colorSchemes/schemes';
 import type { ContributorTagMountContext } from './decorations/createContributorTagWidget';
+import { createNumberedHeadingsChangeDecorations } from './decorations/createNumberedHeadingsChangeDecorations';
 import { isDiffDecoration, isDiffDecorationSpec } from './decorations/decorationKeys';
 import { getWidgetElement } from './decorations/utils/getWidgetElement';
 import { enforceCustomStepRegisters } from './enforceCustomStepRegisters';
@@ -68,6 +70,8 @@ export type ShowDiffPluginState = {
 	 */
 	diffDescriptors?: DiffDescriptor[];
 	diffType?: DiffType;
+	/** Set via SHOW_DIFF meta, for that call only. Reset on HIDE_DIFF. */
+	documentChanges?: DocumentChange[];
 	hideAddedDiffsUnderline?: boolean;
 	hideDeletedDiffs?: boolean;
 	/**
@@ -120,6 +124,27 @@ const dropOrphanedContributorTags = (
 	const liveTags = contributorTags.filter(({ diffId }) => liveDiffIds.has(diffId));
 
 	return liveTags.length === contributorTags.length ? contributorTags : liveTags;
+};
+
+/** Adds the marks for document setting changes, after each recalculation. */
+const withDocumentChanges = (
+	decorations: DecorationSet,
+	doc: PMNode,
+	pluginState: ShowDiffPluginState,
+	colorScheme: ColorScheme | undefined,
+): DecorationSet => {
+	const numberedHeadingsChange = pluginState.documentChanges?.find(
+		(change) => change.type === 'numberedHeadings',
+	);
+	if (!numberedHeadingsChange) {
+		return decorations;
+	}
+	const headingDecorations: Decoration[] = createNumberedHeadingsChangeDecorations({
+		change: numberedHeadingsChange.action,
+		colors: colorSchemeRegistry[colorScheme ?? 'standard'],
+		doc,
+	});
+	return decorations.add(doc, headingDecorations);
 };
 
 export const createPlugin = (
@@ -186,6 +211,8 @@ export const createPlugin = (
 						newPluginState = {
 							...currentPluginState,
 							...meta,
+							// A call without them clears the previous call's changes.
+							documentChanges: meta.documentChanges,
 							isDisplayingChanges: true,
 							activeIndex: undefined,
 						};
@@ -210,7 +237,12 @@ export const createPlugin = (
 							inlineDeletedDiffPlacement: newPluginState?.inlineDeletedDiffPlacement,
 						});
 						// Update the decorations and their ids
-						newPluginState.decorations = decorations;
+						newPluginState.decorations = withDocumentChanges(
+							decorations,
+							newState.doc,
+							newPluginState,
+							newPluginState?.colorScheme ?? config?.colorScheme,
+						);
 						newPluginState.contributorTags = contributorTags;
 						newPluginState.diffDescriptors = diffDescriptors;
 					} else if (meta?.action === 'HIDE_DIFF') {
@@ -223,6 +255,7 @@ export const createPlugin = (
 							contributorTags: [],
 							// Per-call override — do not let it leak into the next, unrelated `showDiff` call.
 							colorScheme: undefined,
+							documentChanges: undefined,
 							/**
 							 * Reset isInverted & diffType state when hiding diffs
 							 * Otherwise this should persist for the diff-showing session
@@ -297,7 +330,12 @@ export const createPlugin = (
 								deletedDiffPlacement: newPluginState.deletedDiffPlacement,
 								inlineDeletedDiffPlacement: newPluginState.inlineDeletedDiffPlacement,
 							});
-							newPluginState.decorations = updatedDecorations;
+							newPluginState.decorations = withDocumentChanges(
+								updatedDecorations,
+								newState.doc,
+								newPluginState,
+								newPluginState?.colorScheme ?? config?.colorScheme,
+							);
 							newPluginState.contributorTags = updatedContributorTags;
 							newPluginState.diffDescriptors = updatedDiffDescriptors;
 						}

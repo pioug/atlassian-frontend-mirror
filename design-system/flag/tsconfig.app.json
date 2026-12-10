@@ -67,6 +67,9 @@
 			"path": "../drawer/tsconfig.app.json"
 		},
 		{
+			"path": "../dropdown-menu/tsconfig.app.json"
+		},
+		{
 			"path": "../ds-lib/tsconfig.app.json"
 		},
 		{
@@ -86,6 +89,9 @@
 		},
 		{
 			"path": "../../platform/feature-flags/tsconfig.app.json"
+		},
+		{
+			"path": "../popup/tsconfig.app.json"
 		},
 		{
 			"path": "../portal/tsconfig.app.json"
@@ -110,6 +116,9 @@
 		},
 		{
 			"path": "../tokens/tsconfig.app.json"
+		},
+		{
+			"path": "../tooltip/tsconfig.app.json"
 		},
 		{
 			"path": "../top-layer/tsconfig.app.json"

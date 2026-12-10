@@ -10,9 +10,13 @@ import {
 } from './lozenge-with-avatar';
 import { project } from './project';
 import type { Props as ProjectRichInlineProps } from './project/types';
+import { site } from './site';
+import type { Props as SiteRichInlineProps } from './site/types';
 import { team } from './team';
 import type { Props as TeamRichInlineProps } from './team/types';
 import type { JQLNodeSpec } from './types';
+import { unit } from './unit';
+import type { Props as UnitRichInlineProps } from './unit/types';
 import { user, type Props as UserRichInlineProps } from './user';
 
 export const richInlineNodes: {
@@ -21,14 +25,18 @@ export const richInlineNodes: {
 	goal: JQLNodeSpec<GoalRichInlineProps>;
 	lozengeWithAvatar: JQLNodeSpec<LozengeWithAvatarRichInlineProps>;
 	project: JQLNodeSpec<ProjectRichInlineProps>;
+	site: JQLNodeSpec<SiteRichInlineProps>;
 	team: JQLNodeSpec<TeamRichInlineProps>;
+	unit: JQLNodeSpec<UnitRichInlineProps>;
 	user: JQLNodeSpec<UserRichInlineProps>;
 } = {
 	assets,
 	focusArea,
 	lozengeWithAvatar,
-	user,
+	site,
 	team,
 	project,
 	goal,
+	unit,
+	user,
 };

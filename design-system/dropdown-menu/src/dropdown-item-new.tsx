@@ -140,6 +140,9 @@ const styles = cssMap({
 		'&:focus': {
 			color: token('color.text.danger'),
 		},
+		'&:visited': {
+			color: token('color.text.danger'),
+		},
 	},
 	motionUnselected: {
 		transition: token('motion.listitem.hovered'),
@@ -169,6 +172,9 @@ function getTitleColor({
 	isSelected?: boolean;
 	isDanger?: boolean;
 }) {
+	if (isDanger) {
+		return 'color.text.danger';
+	}
 	if (isLink) {
 		return isSelected ? 'color.text' : 'color.text.subtle';
 	}
@@ -177,9 +183,6 @@ function getTitleColor({
 	}
 	if (isSelected) {
 		return 'color.text';
-	}
-	if (isDanger) {
-		return 'color.text.danger';
 	}
 	return 'color.text.subtle';
 }

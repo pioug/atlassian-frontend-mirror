@@ -187,6 +187,12 @@ export type ReactUFOPayload = {
 			'ssr:success': boolean;
 			'ssr:success:breakdown'?: SsrSuccessBreakdown;
 			'ssr:featureFlags?': Record<string, boolean | string | number>;
+			/**
+			 * Behind `platform_ufo_ff_cohorts_sidecar` and the product's `featureFlagReporter.cohorts`
+			 * opt-in: the cohort of each flag in a rollout or experiment, by flag name, such as
+			 * `t:07iQhwJ9:10` or `x:4pH3Nd1j`. `{}` when none is.
+			 */
+			'ufo:fgc'?: Record<string, string>;
 			'metric:fp': number;
 			'metric:fcp': number;
 			'metric:lcp': number;

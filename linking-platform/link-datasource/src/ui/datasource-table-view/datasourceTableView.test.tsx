@@ -1521,19 +1521,48 @@ describe('UFO metrics: DatasourceTableView', () => {
 		},
 	);
 
-	it('keeps Jira on the flat picker when both Assets gates are enabled', () => {
+	it.each([
+		{ preference: undefined, keys: ['myColumn'], enabled: false },
+		{ preference: undefined, keys: ['myColumn', 'trainer::name'], enabled: true },
+		{ preference: true, keys: ['myColumn'], enabled: true },
+		{ preference: false, keys: ['myColumn', 'trainer::name'], enabled: false },
+	])(
+		'uses the per-macro nesting setting $preference with saved columns $keys',
+		({ preference, keys, enabled }) => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			passGate('astral_assets_macro_table_ui_uplift');
+			const table = jest.spyOn(issueLikeModule, 'IssueLikeDataTableView');
+			setupAssetsTable({ visibleColumnKeys: keys }, { nestedSelectionEnabled: preference });
+			const props = table.mock.calls[0][0];
+			expect(Boolean(props.onLoadNestedDatasourceDetails)).toBe(enabled);
+			expect(useDatasourceTableState).toHaveBeenCalledWith(
+				expect.objectContaining({ fieldKeys: enabled ? keys : ['myColumn'] }),
+			);
+		},
+	);
+
+	it('keeps Jira on the flat picker with the same nesting preference and gates as Assets', () => {
 		const referenceGate = jest
 			.spyOn(assetsReferenceGate, 'isAssetsReferenceAttributeFeatureEnabled')
 			.mockReturnValue(true);
+		passGate('astral_assets_macro_table_ui_uplift');
 		passGate('astral_assets_macro_table_ui_coloumn_reorder');
 		const table = jest.spyOn(issueLikeModule, 'IssueLikeDataTableView');
-		setup({ visibleColumnKeys: ['myColumn'] }, { datasourceId: JIRA_LIST_OF_LINKS_DATASOURCE_ID });
+		setup(
+			{ visibleColumnKeys: ['myColumn'] },
+			{ datasourceId: JIRA_LIST_OF_LINKS_DATASOURCE_ID, nestedSelectionEnabled: true },
+		);
 		const props = table.mock.calls[0][0];
 		expect(props.onLoadNestedDatasourceDetails).toBeUndefined();
 		expect(props.renderColumnHeader).toBeUndefined();
 		expect(props.shouldIncludeColumnInPicker).toBeUndefined();
+		expect(props.showDirectAttributeDetails).toBe(false);
 		expect(props.isColumnReorderEnabled).toBe(false);
 		expect(referenceGate).not.toHaveBeenCalled();
+
+		setupAssetsTable({}, { nestedSelectionEnabled: true });
+		expect(table.mock.lastCall?.[0].onLoadNestedDatasourceDetails).toEqual(expect.any(Function));
+
 		referenceGate.mockRestore();
 		table.mockRestore();
 	});

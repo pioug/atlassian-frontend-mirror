@@ -4,9 +4,7 @@ import sinon from 'sinon';
 
 import { defaultSchema as schema } from '@atlaskit/adf-schema/schema-default';
 import { NodeNestingTransformError } from '@atlaskit/adf-utils/errors';
-import { nativeEmbedsFallbackTransform } from '@atlaskit/adf-utils/native-embeds-fallback-transform';
 import { transformNestedTablesIncomingDocument } from '@atlaskit/adf-utils/transforms';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 /**
  * TS 3.9+ defines non-configurable property for exports, that's why it's not possible to mock them like this anymore:
  *
@@ -22,14 +20,6 @@ jest.mock('@atlaskit/editor-common/validate-using-spec', () => ({
 	...jest.requireActual<object>('@atlaskit/editor-common/validate-using-spec'),
 }));
 
-jest.mock('@atlaskit/adf-utils/native-embeds-fallback-transform', () => ({
-	...jest.requireActual('@atlaskit/adf-utils/native-embeds-fallback-transform'),
-	__esModule: true,
-	nativeEmbedsFallbackTransform: jest.fn((adf) => ({
-		transformedAdf: adf,
-		hasValidTransform: false,
-	})),
-}));
 jest.mock('@atlaskit/adf-utils/transforms', () => ({
 	...jest.requireActual('@atlaskit/adf-utils/transforms'),
 	__esModule: true,
@@ -45,7 +35,6 @@ jest.mock('@atlaskit/tmp-editor-statsig/exp-val-equals', () => ({
 
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/analytics/types/enums';
 import * as commonUtils from '@atlaskit/editor-common/validate-using-spec';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { PLATFORM } from '../../analytics/events';
 import { renderDocument } from '../../render-document';
@@ -430,147 +419,6 @@ describe('Renderer', () => {
 				);
 
 				expect(transformNestedTablesIncomingDocument).toHaveBeenCalledWith(document);
-			});
-		});
-
-		describe('native embeds fallback feature gate', () => {
-			const gateOffDocument = {
-				type: 'doc',
-				version: 1,
-				content: [
-					{
-						attrs: {
-							localId: null,
-						},
-						type: 'paragraph',
-						content: [{ type: 'text', text: 'native embeds gate test' }],
-					},
-				],
-			};
-
-			const nativeEmbedsEnabledDocument = {
-				type: 'doc',
-				version: 1,
-				content: [
-					{
-						attrs: {
-							localId: null,
-						},
-						type: 'paragraph',
-						content: [{ type: 'text', text: 'native embeds enabled test' }],
-					},
-				],
-			};
-
-			const gateOnDocument = {
-				type: 'doc',
-				version: 1,
-				content: [
-					{
-						attrs: {
-							localId: null,
-						},
-						type: 'paragraph',
-						content: [{ type: 'text', text: 'native embeds gate test on' }],
-					},
-				],
-			};
-
-			const mockDispatchAnalyticsEvent = jest.fn();
-
-			beforeEach(() => {
-				jest.clearAllMocks();
-				(expValEquals as jest.Mock).mockImplementation(() => false);
-				(
-					nativeEmbedsFallbackTransform as jest.MockedFunction<typeof nativeEmbedsFallbackTransform>
-				).mockImplementation((adf) => ({
-					transformedAdf: adf,
-					hasValidTransform: false,
-				}));
-			});
-
-			it('should not run nativeEmbedsFallbackTransform when gate is off', () => {
-				renderDocument(
-					gateOffDocument,
-					serializer,
-					schema,
-					undefined,
-					undefined,
-					mockDispatchAnalyticsEvent,
-				);
-
-				expect(nativeEmbedsFallbackTransform).not.toHaveBeenCalled();
-			});
-
-			it('should not run nativeEmbedsFallbackTransform when native embeds are enabled via cc-maui-experiment', () => {
-				(expValEquals as jest.Mock).mockImplementation(
-					(experimentName: string, param: string, expectedValue: boolean) =>
-						experimentName === 'cc-maui-experiment' &&
-						param === 'isEnabled' &&
-						expectedValue === true,
-				);
-
-				renderDocument(
-					nativeEmbedsEnabledDocument,
-					serializer,
-					schema,
-					undefined,
-					undefined,
-					mockDispatchAnalyticsEvent,
-				);
-
-				expect(nativeEmbedsFallbackTransform).not.toHaveBeenCalled();
-			});
-
-			it.each([
-				'platform_native_embeds_rollout_non_maui_experience',
-				'platform_native_embeds_rollout_all_products',
-			])('preserves native embeds when %s is enabled', (rolloutGate) => {
-				passGate(rolloutGate);
-				(expValEquals as jest.Mock).mockImplementation(() => false);
-				// Validation is memoized by document content; exercise each rollout independently.
-				const rolloutDocument = {
-					...nativeEmbedsEnabledDocument,
-					content: [{ type: 'paragraph', content: [{ type: 'text', text: rolloutGate }] }],
-				};
-
-				renderDocument(
-					rolloutDocument,
-					serializer,
-					schema,
-					undefined,
-					undefined,
-					mockDispatchAnalyticsEvent,
-				);
-
-				expect(nativeEmbedsFallbackTransform).not.toHaveBeenCalled();
-			});
-
-			it('should run nativeEmbedsFallbackTransform and fire analytics when gate is on and native embeds are not enabled', () => {
-				passGate('platform_editor_native_embeds_fallback_transform');
-				(expValEquals as jest.Mock).mockImplementation(() => false);
-				(
-					nativeEmbedsFallbackTransform as jest.MockedFunction<typeof nativeEmbedsFallbackTransform>
-				).mockImplementation((adf) => ({
-					transformedAdf: adf,
-					hasValidTransform: true,
-				}));
-
-				renderDocument(
-					gateOnDocument,
-					serializer,
-					schema,
-					undefined,
-					undefined,
-					mockDispatchAnalyticsEvent,
-				);
-
-				expect(nativeEmbedsFallbackTransform).toHaveBeenCalledWith(gateOnDocument, schema);
-				expect(mockDispatchAnalyticsEvent).toHaveBeenCalledWith({
-					action: ACTION.NATIVE_EMBEDS_TRANSFORMED,
-					actionSubject: ACTION_SUBJECT.RENDERER,
-					eventType: EVENT_TYPE.OPERATIONAL,
-				});
 			});
 		});
 	});

@@ -1,7 +1,15 @@
 import { type AttributeSpec } from '@atlaskit/editor-prosemirror/model';
 
 export type RichInlineNodeAttrs = Record<
-	'assets' | 'focusArea' | 'goal' | 'lozengeWithAvatar' | 'project' | 'team' | 'user',
+	| 'assets'
+	| 'focusArea'
+	| 'goal'
+	| 'lozengeWithAvatar'
+	| 'project'
+	| 'team'
+	| 'user'
+	| 'unit'
+	| 'site',
 	{ [name: string]: AttributeSpec }
 >;
 
@@ -19,4 +27,6 @@ export const richInlineNodeAttrs: RichInlineNodeAttrs = {
 	project: baseRichInlineNodeAttrs,
 	team: baseRichInlineNodeAttrs,
 	user: baseRichInlineNodeAttrs,
+	unit: baseRichInlineNodeAttrs,
+	site: baseRichInlineNodeAttrs,
 };

@@ -1,9 +1,5 @@
 import { expect, test } from '@af/integration-testing';
 
-const experimentOverride = JSON.stringify({
-	platform_editor_embed_open_in_new_tab: { isEnabled: true },
-});
-
 const frameHref = 'embed-frame-navigation-target';
 
 test.describe('Expanded embed frame navigation', () => {
@@ -12,7 +8,6 @@ test.describe('Expanded embed frame navigation', () => {
 			'linking-platform',
 			'smart-card',
 			'embed-frame-navigation',
-			{ platformExperimentOverrides: experimentOverride },
 		);
 		await expect(page.getByTestId('embed-frame')).toBeVisible();
 	});
@@ -102,26 +97,4 @@ test.describe('Expanded embed frame navigation', () => {
 
 		expect(page.context().pages()).toHaveLength(1);
 	});
-});
-
-test('the title does not stretch over the frame padding when the experiment is disabled', async ({
-	page,
-}) => {
-	await page.visitExample<typeof import('../../../examples/embed-frame-navigation.tsx')>(
-		'linking-platform',
-		'smart-card',
-		'embed-frame-navigation',
-		{
-			platformExperimentOverrides: JSON.stringify({
-				platform_editor_embed_open_in_new_tab: { isEnabled: false },
-			}),
-		},
-	);
-
-	const title = page.getByRole('link', { name: 'Project overview' });
-	await expect(title).toBeVisible();
-	const overlayPosition = await title.evaluate(
-		(element) => getComputedStyle(element, '::after').position,
-	);
-	expect(overlayPosition).toBe('static');
 });

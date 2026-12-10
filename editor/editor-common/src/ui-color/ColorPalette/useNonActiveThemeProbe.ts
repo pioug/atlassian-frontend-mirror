@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { ThemeMutationObserver } from '@atlaskit/tokens/theme-mutation-observer';
 
 import { getNonActiveThemeProbeKey, loadNonActiveThemeProbe } from './nonActiveThemeProbe';
@@ -19,27 +18,18 @@ type NonActiveThemeProbeState = {
 };
 
 const getInitialState = (): NonActiveThemeProbeState => {
-	if (!isExperimentEnabled('platform_editor_contrast_check_theme_probe')) {
-		return { isPending: false, probeKey: undefined };
-	}
-
 	const probeKey = getNonActiveThemeProbeKey();
 
 	return { isPending: probeKey === undefined, probeKey };
 };
 
 /**
- * Loads the non-active theme probe and keeps it in step with the page's theme. It does nothing
- * while the `platform_editor_contrast_check_theme_probe` experiment is off.
+ * Loads the non-active theme probe and keeps it in step with the page's theme.
  */
 export const useNonActiveThemeProbe = (): NonActiveThemeProbeState => {
 	const [state, setState] = useState(getInitialState);
 
 	useEffect(() => {
-		if (!isExperimentEnabled('platform_editor_contrast_check_theme_probe')) {
-			return;
-		}
-
 		let latestLoad = 0;
 		const loadProbe = () => {
 			const load = ++latestLoad;

@@ -36,9 +36,11 @@ import type {
 	TypeAheadInputMethod,
 	TypeAheadResolvedSection,
 } from '../types';
+import { isMentionPickerResponsivenessEnabled } from './mention-picker-experiment';
 import { PopupContentWrapper } from './styled/PopupContentWrapper';
 import { TypeAheadErrorFallback } from './TypeAheadErrorFallback';
 import { TypeAheadList } from './TypeAheadList';
+import { TypeAheadLoadingSkeleton } from './TypeAheadLoadingSkeleton';
 
 const DEFAULT_TYPEAHEAD_MENU_HEIGHT = 380;
 const VIEWMORE_BUTTON_HEIGHT = 53;
@@ -58,6 +60,7 @@ type TypeAheadPopupProps = {
 	editorView: EditorView;
 	errorInfo: TypeAheadErrorInfo;
 	isEmptyQuery: boolean;
+	isLoading?: boolean;
 	items: Array<TypeAheadItem>;
 	onItemInsert: (mode: SelectItemMode, index: number) => void;
 	popupsBoundariesElement?: HTMLElement;
@@ -97,6 +100,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		items,
 		sections = [],
 		errorInfo,
+		isLoading,
 		selectedIndex,
 		onItemInsert,
 		isEmptyQuery,
@@ -106,6 +110,14 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 	} = props;
 
 	const ref = useRef<HTMLDivElement>(null) as React.MutableRefObject<HTMLDivElement>;
+	const isMentionPickerExperimentEnabled = useMemo(
+		() => isMentionPickerResponsivenessEnabled(triggerHandler),
+		[triggerHandler],
+	);
+	const showsLoading = isMentionPickerExperimentEnabled && Boolean(isLoading);
+	// While the skeleton is the only content, skip the rendered and viewed events so they keep
+	// their meaning: results on screen.
+	const isShowingLoadingSkeleton = showsLoading && items.length === 0 && !errorInfo;
 	const { moreElementsInQuickInsertView } = useSharedPluginStateWithSelector(
 		api,
 		['featureFlags'],
@@ -142,7 +154,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		[items, isEmptyQuery, triggerHandler], // eslint-disable-line react-hooks/exhaustive-deps
 	);
 	useEffect(() => {
-		if (!api?.analytics?.actions?.fireAnalyticsEvent) {
+		if (isShowingLoadingSkeleton || !api?.analytics?.actions?.fireAnalyticsEvent) {
 			return;
 		}
 		const stopTime = performance.now();
@@ -163,6 +175,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		});
 	}, [
 		startTime,
+		isShowingLoadingSkeleton,
 		items,
 		isEmptyQuery,
 		// In case the current triggerHandler changes
@@ -174,7 +187,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 	]);
 
 	useEffect(() => {
-		if (!api?.analytics?.actions?.fireAnalyticsEvent) {
+		if (isShowingLoadingSkeleton || !api?.analytics?.actions?.fireAnalyticsEvent) {
 			return;
 		}
 
@@ -189,6 +202,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 			},
 		});
 	}, [
+		isShowingLoadingSkeleton,
 		items,
 		api,
 		selectedIndex,
@@ -438,12 +452,16 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 			>
 				{errorInfo ? (
 					<TypeAheadErrorFallback />
+				) : isShowingLoadingSkeleton ? (
+					<TypeAheadLoadingSkeleton />
 				) : (
 					<React.Fragment>
 						<Highlight state={editorView.state} triggerHandler={triggerHandler} />
 						<TypeAheadList
 							items={items}
 							isEmptyQuery={isEmptyQuery}
+							isLoading={showsLoading}
+							showLoadingFade={isMentionPickerExperimentEnabled}
 							sections={sections}
 							selectedIndex={selectedIndex}
 							// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)

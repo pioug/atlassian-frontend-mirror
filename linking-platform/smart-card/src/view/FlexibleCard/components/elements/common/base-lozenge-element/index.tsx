@@ -90,11 +90,7 @@ const BaseLozengeElement = ({
 			testId={testId}
 			text={text}
 			zIndex={ui?.zIndex}
-			shouldRenderToParent={
-				fg('billplat_jira_list_dropdown_top_layer') &&
-				name === ElementName.State &&
-				Boolean(ui?.shouldRenderStatusToParent)
-			}
+			shouldRenderToParent={name === ElementName.State && Boolean(ui?.shouldRenderStatusToParent)}
 			onAfterChanged={onAfterChanged}
 			{...(trailingMetric && fg('platform-dst-lozenge-tag-badge-visual-uplifts')
 				? { trailingMetric }

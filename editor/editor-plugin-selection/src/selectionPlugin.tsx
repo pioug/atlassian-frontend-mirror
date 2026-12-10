@@ -1,7 +1,6 @@
 import type { EditorCommand } from '@atlaskit/editor-common/types/editor-command';
 import type { PMPlugin } from '@atlaskit/editor-common/types/plugin-factory';
 import type { EditorState, Selection, Transaction } from '@atlaskit/editor-prosemirror/state';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { getSelectionFragment, getSelectionLocalIds } from './editor-actions';
 import { createAutoExpandSelectionRangeOnInlineNodePlugin } from './pm-plugins/auto-expand-selection-range-on-inline-node-main';
@@ -134,14 +133,11 @@ export const selectionPlugin: SelectionPlugin = ({ api, config: options }) => ({
 				name: 'autoExpandSelectionRangeOnInlineNode',
 				plugin: () => createAutoExpandSelectionRangeOnInlineNodePlugin(),
 			},
-		];
-
-		if (isExperimentEnabled('platform_editor_inline_node_selection_style')) {
-			plugins.push({
+			{
 				name: 'inlineNodeRangeSelection',
 				plugin: () => createInlineNodeRangeSelectionPlugin(),
-			});
-		}
+			},
+		];
 
 		return plugins;
 	},

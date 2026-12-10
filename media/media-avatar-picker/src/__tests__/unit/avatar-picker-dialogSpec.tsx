@@ -1031,3 +1031,90 @@ describe('Avatar Picker Dialog without default avatars', () => {
 		expect(alert.textContent).not.toContain('Upload a photo or select from some default options');
 	});
 });
+
+describe('Avatar Picker Dialog inside a host form', () => {
+	const renderPicker = ({
+		onAvatarPicked,
+		onHostSubmit,
+	}: {
+		onAvatarPicked: jest.Mock;
+		onHostSubmit?: jest.Mock;
+	}) => {
+		const picker = (
+			<AvatarPickerDialog
+				avatars={[someAvatar]}
+				onAvatarPicked={onAvatarPicked}
+				onImagePicked={jest.fn()}
+				onImagePickedDataURI={jest.fn()}
+				onCancel={jest.fn()}
+			/>
+		);
+		return render(
+			onHostSubmit ? (
+				<form
+					data-testid="host-form"
+					onSubmit={(event) => {
+						event.preventDefault();
+						onHostSubmit();
+					}}
+				>
+					{picker}
+				</form>
+			) : (
+				picker
+			),
+		);
+	};
+
+	const selectAvatarAndSave = async () => {
+		await userEvent.click(await screen.findByRole('radio', { name: /avatar/i, hidden: true }));
+		await userEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
+	};
+
+	it('saves through the capture phase when the browser stops the submit at the host form, on the top layer', async () => {
+		passGate('platform-dst-top-layer');
+		const onAvatarPicked = jest.fn();
+		const onHostSubmit = jest.fn();
+		renderPicker({ onAvatarPicked, onHostSubmit });
+
+		const hostForm = screen.getByTestId('host-form');
+		expect(hostForm.querySelector('form[aria-label="form"]')).not.toBeNull();
+		// Browsers stop a nested form's `submit` at the outer form. jsdom does not, so do it here.
+		hostForm.addEventListener('submit', (event) => {
+			if (event.target !== hostForm) {
+				event.stopPropagation();
+			}
+		});
+
+		await selectAvatarAndSave();
+
+		expect(onAvatarPicked).toHaveBeenCalledTimes(1);
+		expect(onAvatarPicked).toHaveBeenCalledWith(someAvatar);
+		expect(onHostSubmit).not.toHaveBeenCalled();
+	});
+
+	it('saves once with no host form, on the top layer', async () => {
+		passGate('platform-dst-top-layer');
+		const onAvatarPicked = jest.fn();
+		renderPicker({ onAvatarPicked });
+
+		await selectAvatarAndSave();
+
+		expect(onAvatarPicked).toHaveBeenCalledTimes(1);
+		expect(onAvatarPicked).toHaveBeenCalledWith(someAvatar);
+	});
+
+	it('saves through onSubmit and the host form still sees the submit, without the top layer', async () => {
+		failGate('platform-dst-top-layer');
+		const onAvatarPicked = jest.fn();
+		const onHostSubmit = jest.fn();
+		renderPicker({ onAvatarPicked, onHostSubmit });
+
+		expect(screen.getByTestId('host-form').querySelector('form[aria-label="form"]')).toBeNull();
+
+		await selectAvatarAndSave();
+
+		expect(onAvatarPicked).toHaveBeenCalledTimes(1);
+		expect(onHostSubmit).toHaveBeenCalledTimes(1);
+	});
+});

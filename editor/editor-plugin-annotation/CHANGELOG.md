@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-annotation
 
+## 38.0.1
+
+### Patch Changes
+
+- [`a235fe9f25d6e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a235fe9f25d6e) -
+  Remove the shipped `platform_editor_fix_lcm_editor_annotations` experiment and make the Test
+  treatment for annotations in migrated legacy content permanent.
+- Updated dependencies
+
 ## 38.0.0
 
 ### Patch Changes

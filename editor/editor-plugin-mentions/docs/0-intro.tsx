@@ -41,12 +41,9 @@ export type MentionActionAnnounceMentionsInsertion = (
   }[],
 ) => void;
 
-export type MentionActionSetProvider = (provider: Promise<MentionProvider>) => Promise<boolean>;
-
 export type MentionActions = {
   announceMentionsInsertion: MentionActionAnnounceMentionsInsertion;
   openTypeAhead: MentionActionOpenTypeAhead;
-  setProvider: MentionActionSetProvider;
 };
 
 export type MentionPluginDependencies = [

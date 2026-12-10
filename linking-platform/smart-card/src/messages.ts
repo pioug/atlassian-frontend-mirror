@@ -227,7 +227,13 @@ export type MessageKey =
 	| 'rovo_prompt_button_show_me_whats_relevant'
 	| RovoChatActionMessageKey
 	| 'pre_auth_block_social_proof_not_low'
-	| 'pre_auth_block_social_proof_low';
+	| 'pre_auth_block_social_proof_low'
+	| 'pre_auth_block_v2_heading'
+	| 'pre_auth_block_v2_connect_action'
+	| 'pre_auth_block_v2_social_proof_not_low'
+	| 'pre_auth_block_v2_benefit'
+	| 'pre_auth_block_v2_benefit_no_provider'
+	| 'pre_auth_block_v2_learn_more';
 
 type Messages = {
 	[K in MessageKey]: MessageDescriptor;
@@ -1479,6 +1485,43 @@ export const messages: Messages = defineMessages({
 		defaultMessage: 'Your team sees richer <b>{provider}</b> previews.',
 		description:
 			'Social proof message shown on unauthorized 3P block cards when less than 30% of the tenant has connected the provider. {provider} is the 3P app name (e.g. OneDrive).',
+	},
+	pre_auth_block_v2_heading: {
+		id: 'fabric.linking.pre_auth_block_v2_heading.non-final',
+		defaultMessage: "See what's inside at a glance",
+		description:
+			'Heading on the V2 unauthorized block card that introduces the benefit of connecting.',
+	},
+	pre_auth_block_v2_connect_action: {
+		id: 'fabric.linking.pre_auth_block_v2_connect_action.non-final',
+		defaultMessage: 'Connect {provider} to update',
+		description:
+			'Connect button on the V2 unauthorized 3P block card. {provider} is the 3P app name (e.g. OneDrive).',
+	},
+	pre_auth_block_v2_social_proof_not_low: {
+		id: 'fabric.linking.pre_auth_block_v2_social_proof_not_low.non-final',
+		defaultMessage: '{percentage}% of your team has connected {provider}.',
+		description:
+			'Social proof sentence on the V2 unauthorized 3P block card when 30% or more of the tenant has connected the provider. {percentage} is a number, {provider} is the 3P app name.',
+	},
+	pre_auth_block_v2_benefit: {
+		id: 'fabric.linking.pre_auth_block_v2_benefit.non-final',
+		defaultMessage: 'Connect {provider} to preview, search, and get answers about linked content.',
+		description:
+			'Benefit-led message on the V2 unauthorized 3P block card, explaining what connecting enables. {provider} is the 3P app name (e.g. OneDrive).',
+	},
+	pre_auth_block_v2_benefit_no_provider: {
+		id: 'fabric.linking.pre_auth_block_v2_benefit_no_provider.non-final',
+		defaultMessage:
+			'Connect your account to preview, search, and get answers about linked content.',
+		description:
+			'Benefit-led message on the V2 unauthorized block card when the 3P app name is unknown.',
+	},
+	pre_auth_block_v2_learn_more: {
+		id: 'fabric.linking.pre_auth_block_v2_learn_more.non-final',
+		defaultMessage: 'Learn more',
+		description:
+			'Link on the V2 unauthorized 3P block card (shown when there is no social proof) to a support article about what data is sent and received when pasting a Smart Link.',
 	},
 	rovo_prompt_button_remix: {
 		id: 'fabric.linking.rovo_prompt_button_remix.non-final',

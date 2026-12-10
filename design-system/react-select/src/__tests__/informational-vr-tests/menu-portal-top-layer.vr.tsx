@@ -6,6 +6,8 @@ import MenuPortalCustomTargetExample from '../../../examples/32-menu-portal-cust
 import MenuPositionFixedExample from '../../../examples/33-menu-position-fixed.vr.ap';
 import MenuNoPortalConfigExample from '../../../examples/34-menu-no-portal-config.vr.ap';
 import MenuPortalViewportEdgeExample from '../../../examples/35-menu-portal-viewport-edge.vr.ap';
+import MenuPortalNarrowLongOptionsExample from '../../../examples/36-menu-portal-narrow-long-options.vr.ap';
+import MenuPortalWideMenuAtViewportEdgeExample from '../../../examples/37-menu-portal-wide-menu-at-viewport-edge.vr.ap';
 
 /**
  * Informational VR matrix for the `platform-dst-top-layer` rollout in
@@ -118,4 +120,20 @@ snapshotInformational(MenuPortalViewportEdgeExample, {
 		await openMenu(page);
 		await page.getByRole('option', { name: 'City 20', exact: true }).scrollIntoViewIfNeeded();
 	},
+});
+
+snapshotInformational(MenuPortalNarrowLongOptionsExample, {
+	description: 'react-select menu keeps the width of a control narrower than its options',
+	variants: [desktop],
+	featureFlags: { 'platform-dst-top-layer': [true, false] },
+	drawsOutsideBounds: true,
+	prepare: openMenu,
+});
+
+snapshotInformational(MenuPortalWideMenuAtViewportEdgeExample, {
+	description: 'react-select menu wider than its control stays on screen at the viewport edge',
+	variants: [desktop],
+	featureFlags: { 'platform-dst-top-layer': [true, false] },
+	drawsOutsideBounds: true,
+	prepare: openMenu,
 });

@@ -104,6 +104,28 @@ export type AgentInteractionsEventPayload =
 
 That's it — TypeScript will enforce the correct shape when calling `trackAgentEvent()`.
 
+### Events fired after a mutation
+
+If the action fires after a mutation settles, intersect `MutationTraceAttributes` into its
+attributes so callers must pass the mutation's `traceId` (`null` when it couldn't be captured).
+Annotate post-mutation `rovoAgentError` payloads with `satisfies MutationErrorEventPayload`.
+Wrap the trace ID with `getMutationTraceId`, which returns `null` until both
+`agent-create-anywhere-instrumentation` and `rovo_agent_analytics_trace_id` are on.
+
+```typescript
+import { getMutationTraceId } from '@atlaskit/rovo-agent-analytics/get-mutation-trace-id';
+
+commitMutation({
+  onCompleted: (response, errors, trace) => {
+    trackAgentEvent({
+      actionSubject: 'rovoAgent',
+      action: 'myMutationAction',
+      attributes: { traceId: getMutationTraceId(trace.traceId) },
+    });
+  },
+});
+```
+
 ### To a new group
 
 If your action doesn't fit any existing group, create a new one:

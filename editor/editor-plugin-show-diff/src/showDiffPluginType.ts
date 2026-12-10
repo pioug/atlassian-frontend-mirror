@@ -207,6 +207,13 @@ export type DiffParams = {
 	steps: StepJson[];
 };
 
+/**
+ * A change to a document setting that's stored outside the document, so the steps can't show it.
+ * `numberedHeadings` is `'added'` when the shown document has it on, `'removed'` when only the
+ * original did.
+ */
+export type DocumentChange = { action: 'added' | 'removed'; type: 'numberedHeadings' };
+
 export type PMDiffParams = {
 	/**
 	 * Overrides the colour scheme for this repaint only. Unset falls back to the plugin's
@@ -221,6 +228,13 @@ export type PMDiffParams = {
 	 */
 	deletedDiffPlacement?: DeletedDiffPlacement;
 	diffType?: DiffType;
+	/**
+	 * Changes to document settings that aren't in the document. Not counted as changes for
+	 * navigation. For `numberedHeadings`, every heading number is marked in the scheme's insert or
+	 * delete colour; the caller must show heading numbers for both actions, so there are numbers to
+	 * mark.
+	 */
+	documentChanges?: DocumentChange[];
 	/**
 	 * When true, removes only the dark-purple underline (`border-bottom`) from added/updated
 	 * (inserted) diff content, keeping the purple background highlight and all other styling.

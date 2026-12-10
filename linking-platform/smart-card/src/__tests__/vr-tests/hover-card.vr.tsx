@@ -6,7 +6,9 @@ import HoverCardWithEntities from '../../../examples/vr-hover-card/vr-hover-card
 import HoverCardSSRError from '../../../examples/vr-hover-card/vr-hover-cards-ssr-error.vr.ap';
 import HoverCardSSRLoading from '../../../examples/vr-hover-card/vr-hover-cards-ssr-loading.vr.ap';
 import HoverCard from '../../../examples/vr-hover-card/vr-hover-cards.vr.ap';
-import HoverCardUnauthorised from '../../../examples/vr-hover-card/vr-unauthorised-hover-cards.vr.ap';
+import HoverCardUnauthorisedWithRovo, {
+	HoverCardUnauthorisedWithoutRovo,
+} from '../../../examples/vr-hover-card/vr-unauthorised-hover-cards.vr.ap';
 import { mockPersonalizationRequests } from './mock-personalization-requests';
 
 snapshot(HoverCard, {
@@ -72,19 +74,23 @@ snapshot(HoverCardActions, {
 	waitForReactLazy: true,
 });
 
-snapshot(HoverCardUnauthorised, {
+snapshot(HoverCardUnauthorisedWithRovo, {
 	mockRequests: mockPersonalizationRequests,
 	drawsOutsideBounds: true,
 	states: [
-		{
-			state: 'hovered',
-			selector: { byTestId: 'hover-card-trigger-wrapper' },
-		},
+		{ state: 'hovered', selector: { byTestId: 'hover-card-trigger-wrapper' } },
+		{ state: 'visible', selector: { byTestId: 'hover-card-rovo-unauthorised-view' } },
 	],
-	featureFlags: {
-		platform_sl_3p_preauth_better_hovercard_killswitch: true,
-		platform_sl_3p_preauth_better_hovercard: [true, false],
-	},
+	waitForReactLazy: true,
+});
+
+snapshot(HoverCardUnauthorisedWithoutRovo, {
+	mockRequests: mockPersonalizationRequests,
+	drawsOutsideBounds: true,
+	states: [
+		{ state: 'hovered', selector: { byTestId: 'hover-card-trigger-wrapper' } },
+		{ state: 'visible', selector: { byTestId: 'hover-card-unauthorised-view' } },
+	],
 	waitForReactLazy: true,
 });
 

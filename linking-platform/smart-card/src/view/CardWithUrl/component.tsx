@@ -3,7 +3,6 @@ import React, { type MouseEvent, useCallback, useEffect, useMemo, useRef } from 
 import { useAnalyticsEvents as useAnalyticsEventsNext } from '@atlaskit/analytics-next/useAnalyticsEvents';
 import { extractSmartLinkEmbed } from '@atlaskit/link-extractors/extract-smart-link-embed';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
@@ -48,7 +47,6 @@ import FlexibleCard from '../FlexibleCard';
 import { InlineCard } from '../InlineCard';
 import { useFire3PWorkflowsClickEvent } from '../SmartLinkEvents/useFire3PWorkflowsClickEvent';
 import withCardIntersectionObserver from './card-intersection-observer';
-import useExperimentMetaEventAttributes from './experiment-meta-event-attributes';
 import { type CardWithUrlContentProps } from './types';
 
 const thirdPartyARIPrefix = 'ari:third-party';
@@ -104,9 +102,7 @@ function Component({
 	const { fireEvent } = useAnalyticsEvents();
 
 	let isFlexibleUi = useMemo(() => isFlexibleUiCard(children, ui), [children, ui]);
-	const isEmbedOpenInNewTabEnabled =
-		appearance === CardDisplay.Embed &&
-		isExperimentEnabled('platform_editor_embed_open_in_new_tab');
+	const isEmbedOpenInNewTabEnabled = appearance === CardDisplay.Embed;
 
 	// Get state, actions for this card.
 	// appearance is pre-resolved by the caller (loader.tsx for Card, ssr.tsx for CardSSR):
@@ -385,10 +381,6 @@ function Component({
 		(opts: InvokeClientOpts | InvokeServerOpts) => actions.invoke(opts, appearance),
 		[actions, appearance],
 	);
-	const experimentMetaEventAttributes = useExperimentMetaEventAttributes({
-		appearance,
-		state,
-	});
 
 	// NB: for each status change in a Smart Link, a performance mark is created.
 	// Measures are sent relative to the first mark, matching what a user sees.
@@ -451,19 +443,9 @@ function Component({
 			fireEvent('ui.smartLink.renderSuccess', {
 				display: isFlexibleUi ? 'flexible' : appearance,
 				...(appearance === 'inline' && { rovoActionsCtaShown }),
-				...(experimentMetaEventAttributes && { experimentMeta: experimentMetaEventAttributes }),
 			});
 		}
-	}, [
-		appearance,
-		extensionKey,
-		fireEvent,
-		id,
-		isFlexibleUi,
-		rovoActionsCtaShown,
-		state.status,
-		experimentMetaEventAttributes,
-	]);
+	}, [appearance, extensionKey, fireEvent, id, isFlexibleUi, rovoActionsCtaShown, state.status]);
 
 	const onIframeDwell = useCallback(
 		(dwellTime: number, dwellPercentVisible: number) => {

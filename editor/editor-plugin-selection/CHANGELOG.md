@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-selection
 
+## 38.0.5
+
+### Patch Changes
+
+- [`bf0785f424098`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bf0785f424098) -
+  Clean up platform_editor_inline_node_selection_style experiment
+- Updated dependencies
+
+## 38.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.3
 
 ### Patch Changes

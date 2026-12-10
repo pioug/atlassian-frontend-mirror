@@ -120,6 +120,29 @@ const collapsibleHeadingButtonHiddenStyles = css({
 	},
 });
 
+// With platform_editor_collapsible_headings_css_hover, the wrapper reveals the toggle through CSS
+// custom properties on :hover. Hovering then changes no DOM attribute, so it gives TTVC nothing to
+// abort for.
+const collapsibleHeadingCssHoverWrapperStyles = css({
+	'&:hover': {
+		'--ak-renderer-collapsible-heading-toggle-opacity': '1',
+		'--ak-renderer-collapsible-heading-toggle-pointer-events': 'auto',
+	},
+});
+
+const collapsibleHeadingButtonCssHoverHiddenStyles = css({
+	opacity: 'var(--ak-renderer-collapsible-heading-toggle-opacity, 0)',
+	pointerEvents: 'var(--ak-renderer-collapsible-heading-toggle-pointer-events, none)',
+	'@media (hover: none)': {
+		opacity: 1,
+		pointerEvents: 'auto',
+	},
+	'@media (pointer: coarse)': {
+		opacity: 1,
+		pointerEvents: 'auto',
+	},
+});
+
 const ChevronRightSmallIcon = () => <ChevronRightIcon label="" size="small" />;
 
 const hasFocusVisible = (target: HTMLElement): boolean => {
@@ -230,7 +253,12 @@ function CollapsibleHeadingButton({
 			css={[
 				collapsibleHeadingButtonStyles,
 				!isCollapsed && collapsibleHeadingButtonExpandedStyles,
-				!isVisible && collapsibleHeadingButtonHiddenStyles,
+				!isVisible &&
+					!fg('platform_editor_collapsible_headings_css_hover') &&
+					collapsibleHeadingButtonHiddenStyles,
+				!isVisible &&
+					fg('platform_editor_collapsible_headings_css_hover') &&
+					collapsibleHeadingButtonCssHoverHiddenStyles,
 			]}
 		>
 			<IconButton
@@ -288,8 +316,14 @@ function HeadingWithWrapper(
 
 	const headingIdToUse = invisible ? undefined : headingId;
 
+	const hasCollapsibleWrapperStyles = fg('platform_editor_collapsible_headings_vc_fix')
+		? props.hasCollapsibleHeadingWrapper
+		: !!collapsibleHeading;
+	const isCssHover =
+		fg('platform_editor_collapsible_headings_css_hover') && hasCollapsibleWrapperStyles;
+
 	const mouseEnterHandler = () => {
-		if ((showAnchorLink || collapsibleHeading) && !mouseEntered.current) {
+		if ((showAnchorLink || (collapsibleHeading && !isCssHover)) && !mouseEntered.current) {
 			// Abort TTVC calculation when the mouse hovers over heading. Hovering over
 			// heading render heading anchor and inline comment buttons. These user-induced
 			// DOM changes are valid reasons to abort the TTVC calculation.
@@ -320,9 +354,10 @@ function HeadingWithWrapper(
 				!fg('platform_editor_collapsible_headings_vc_fix') &&
 					collapsibleHeading &&
 					collapsibleHeadingWrapperStyles,
+				isCssHover && collapsibleHeadingCssHoverWrapperStyles,
 			]}
-			onMouseEnter={collapsibleHeading ? handleWrapperMouseEnter : undefined}
-			onMouseLeave={collapsibleHeading ? handleWrapperMouseLeave : undefined}
+			onMouseEnter={collapsibleHeading && !isCssHover ? handleWrapperMouseEnter : undefined}
+			onMouseLeave={collapsibleHeading && !isCssHover ? handleWrapperMouseLeave : undefined}
 			onFocus={collapsibleHeading ? handleWrapperFocus : undefined}
 			onBlur={collapsibleHeading ? handleWrapperBlur : undefined}
 		>
@@ -349,7 +384,7 @@ function HeadingWithWrapper(
 				data-local-id={localId}
 				data-renderer-start-pos={dataAttributes['data-renderer-start-pos']}
 				data-as-inline={asInline}
-				onMouseEnter={collapsibleHeading ? undefined : mouseEnterHandler}
+				onMouseEnter={collapsibleHeading && !isCssHover ? undefined : mouseEnterHandler}
 				tabIndex={-1}
 			>
 				{props.children}

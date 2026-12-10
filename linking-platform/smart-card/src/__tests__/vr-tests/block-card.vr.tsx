@@ -32,10 +32,41 @@ import VRBlockCardResolvedRovoActions from '../../../examples/vr-block-card/vr-b
 import { BlockCardTrello } from '../../../examples/vr-block-card/vr-block-card-resolved-trello-image-preview.vr.ap';
 import { BlockCardUnauthorisedMultipleProviders } from '../../../examples/vr-block-card/vr-block-card-unauthorised-multiple-providers.vr.ap';
 import { BlockCardUnauthorisedViewWithNoAuth } from '../../../examples/vr-block-card/vr-block-card-unauthorised-no-auth.vr.ap';
+import {
+	BlockCardUnauthorisedV2NoAuthFlowExperimentOff,
+	BlockCardUnauthorisedV2NoAuthFlowExperimentOn,
+	BlockCardUnauthorisedV2GoogleDriveWithoutSocialProof,
+	BlockCardUnauthorisedV2GoogleDriveWithSocialProof,
+	BlockCardUnauthorisedV2OneDriveWithoutSocialProof,
+	BlockCardUnauthorisedV2OneDriveWithSocialProof,
+	BlockCardUnauthorisedV2FigmaWithoutSocialProof,
+	BlockCardUnauthorisedV2FigmaWithSocialProof,
+	BlockCardUnauthorisedV2SlackWithoutSocialProof,
+	BlockCardUnauthorisedV2SlackWithSocialProof,
+	BlockCardUnauthorisedV2GeneralWithoutSocialProof,
+	BlockCardUnauthorisedV2GeneralWithSocialProof,
+	BlockCardUnauthorisedV2LongNameWithoutSocialProof,
+	BlockCardUnauthorisedV2LongNameWithSocialProof,
+	BlockCardUnauthorisedV2NarrowWithoutSocialProof,
+	BlockCardUnauthorisedV2NarrowWithSocialProof,
+	BlockCardUnauthorisedV2Appify,
+	BlockCardUnauthorisedV2CompetitorPrompt,
+	BlockCardUnauthorisedV2NarrowCompetitorPrompt,
+} from '../../../examples/vr-block-card/vr-block-card-unauthorised-v2.vr.ap';
 import { BlockCardUnauthorisedView } from '../../../examples/vr-block-card/vr-block-card-unauthorised.vr.ap';
 import { VRBlockProfileCard } from '../../../examples/vr-block-card/vr-block-profile-card.vr.ap';
 import { BlockCardForbiddenViews } from '../../../examples/vr-block-card/vr-flexible-block-card-variants-of-forbidden-views.vr.ap';
 import FlexibleUiErroredTitleBlockCompetitorPrompt from '../../../examples/vr-flexible-card/vr-flexible-ui-errored-title-block-competitor-prompt.vr.ap';
+
+// Unauthorised cards request social proof (TAP personalization) on mount. Mock it so the
+// request doesn't hit the VR dummy gateway and fail the test on a 401 console error.
+const personalizationMockRequests = [
+	{
+		urlPattern: /\/gateway\/api\/tap-delivery\/api\/v3\/personalization\/site\//u,
+		body: JSON.stringify({ attributes: [] }),
+		contentType: 'application/json',
+	},
+];
 
 snapshot(BlockCardErrorView, {
 	description: 'block card error view',
@@ -53,30 +84,97 @@ snapshot(BlockCardNotFoundSiteAccessExists, {
 	waitForReactLazy: true,
 });
 snapshot(BlockCardUnauthorisedView, {
-	mockRequests: [
-		{
-			urlPattern: /\/gateway\/api\/tap-delivery\/api\/v3\/personalization\/site\//u,
-			body: JSON.stringify({ attributes: [] }),
-			contentType: 'application/json',
-		},
-	],
+	mockRequests: personalizationMockRequests,
 	featureFlags: {},
 	waitForReactLazy: true,
 });
 snapshot(BlockCardUnauthorisedMultipleProviders, {
 	description: 'block card unauthorised multiple providers',
+	mockRequests: personalizationMockRequests,
 	featureFlags: {},
 	waitForReactLazy: true,
 });
-snapshot(BlockCardUnauthorisedMultipleProviders, {
-	description: 'block card unauthorised view better hovercard killswitch enabled',
-	featureFlags: {
-		platform_sl_3p_preauth_better_hovercard_killswitch: true,
-		platform_sl_3p_preauth_better_hovercard: true,
-	},
-	waitForReactLazy: true,
+snapshot(BlockCardUnauthorisedV2GoogleDriveWithoutSocialProof, {
+	description: 'block card unauthorised V2 Google Drive without social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2GoogleDriveWithSocialProof, {
+	description: 'block card unauthorised V2 Google Drive with social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2OneDriveWithoutSocialProof, {
+	description: 'block card unauthorised V2 OneDrive without social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2OneDriveWithSocialProof, {
+	description: 'block card unauthorised V2 OneDrive with social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2FigmaWithoutSocialProof, {
+	description: 'block card unauthorised V2 Figma without social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2FigmaWithSocialProof, {
+	description: 'block card unauthorised V2 Figma with social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2SlackWithoutSocialProof, {
+	description: 'block card unauthorised V2 Slack without social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2SlackWithSocialProof, {
+	description: 'block card unauthorised V2 Slack with social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2GeneralWithoutSocialProof, {
+	description: 'block card unauthorised V2 general fallback (Dropbox) without social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2GeneralWithSocialProof, {
+	description: 'block card unauthorised V2 general fallback (Dropbox) with social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2LongNameWithoutSocialProof, {
+	description: 'block card unauthorised V2 long provider name without social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2LongNameWithSocialProof, {
+	description: 'block card unauthorised V2 long provider name with social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2NarrowWithoutSocialProof, {
+	description: 'block card unauthorised V2 narrow card (320px) without social proof',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2NarrowWithSocialProof, {
+	description: 'block card unauthorised V2 narrow card (320px) with social proof',
+	featureFlags: {},
+});
+// Appify providers keep the current explanation and link inside V2, even with social proof on.
+snapshot(BlockCardUnauthorisedV2Appify, {
+	description: 'block card unauthorised V2 appify provider',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2CompetitorPrompt, {
+	description: 'block card unauthorised V2 with competitor prompt',
+	featureFlags: {},
+});
+
+snapshot(BlockCardUnauthorisedV2NarrowCompetitorPrompt, {
+	description: 'block card unauthorised V2 narrow card (320px) with competitor prompt',
+	featureFlags: {},
+});
+
+snapshot(BlockCardUnauthorisedV2NoAuthFlowExperimentOn, {
+	description: 'block card unauthorised V2 no auth flow experiment on',
+	featureFlags: {},
+});
+snapshot(BlockCardUnauthorisedV2NoAuthFlowExperimentOff, {
+	description: 'block card unauthorised V2 no auth flow experiment off',
+	featureFlags: {},
 });
 snapshot(BlockCardUnauthorisedViewWithNoAuth, {
+	mockRequests: personalizationMockRequests,
 	featureFlags: {},
 	waitForReactLazy: true,
 });
@@ -100,10 +198,6 @@ snapshot(BlockCardAtlas, {
 snapshot(BlockCardResolvedIconVariations, {
 	description:
 		'block card resolved icon variations (ResolvedClient iconTestUrls - flexible extractSmartLinkIcon path)',
-	featureFlags: {
-		platform_sl_3p_preauth_better_hovercard_killswitch: true,
-		platform_sl_3p_preauth_better_hovercard: true,
-	},
 	waitForReactLazy: true,
 	ignoredErrors: [
 		{
@@ -142,6 +236,7 @@ snapshot(BlockCardLazyIcon5, {
 });
 snapshot(BlockCardLazyIcon6, {
 	description: `block card with lazy load icons, slice 6`,
+	mockRequests: personalizationMockRequests,
 	featureFlags: {},
 	waitForReactLazy: true,
 });

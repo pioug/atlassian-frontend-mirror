@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/logo",
-	"version": "23.3.3",
+	"version": "23.4.0",
 	"description": "A logo is a visual representation of a brand or app. It can be a word, an image, or a combination of both.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -88,6 +88,7 @@
 		"./atlassian-marketplace/icon": "./src/legacy-logos/atlassian-marketplace/icon.tsx",
 		"./atlassian-marketplace/logo": "./src/legacy-logos/atlassian-marketplace/logo.tsx",
 		"./atlassian/logo": "./src/legacy-logos/atlassian/logo.tsx",
+		"./app-icon-loaders": "./src/entry-points/app-icon-loaders.tsx",
 		"./bitbucket-icon": "./src/artifacts/logo-components/bitbucket/icon.tsx",
 		"./confluence-icon": "./src/artifacts/logo-components/confluence/icon.tsx",
 		"./constants": "./src/constants.tsx",

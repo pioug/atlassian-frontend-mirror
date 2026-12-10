@@ -1,5 +1,46 @@
 # @atlassian/a2ui-catalog
 
+## 2.7.1
+
+### Patch Changes
+
+- [`e4a8b75dfc06b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e4a8b75dfc06b) -
+  Bound the strings, arrays, numbers and open objects that the Agentic Forge catalog declares.
+  Untyped payloads (chart rows, event `context` values) stay open. Event names must be identifiers
+  (letters, digits and underscore, starting with a letter, up to 128 characters), and option values
+  cannot contain whitespace. Event `context` stays open but has a property cap. The Forge catalog
+  admission test now fails when a new or changed prop has no limit, an event name has no strict
+  pattern, or an event sits inside a list item or a map value. This changes the v1 Forge catalog in
+  place. `ConfirmationPanel` takes `confirmLabel` and `onConfirm` and an optional `cancelLabel` and
+  `onCancel` instead of an `actions` list. Its actions reuse the shared action schema, which accepts
+  an event or a function call.
+
+## 2.7.0
+
+### Minor Changes
+
+- [`ac055d28d08fd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ac055d28d08fd) -
+  A2UI v0.9 building blocks for a repository selection form, behind
+  `platform_labs_a2ui_form_validation`. With the gate off, `createADSCatalog` and
+  `createAgenticJiraCatalog` register the previous adapters and no new component, so existing
+  surfaces render as before. The existing adapter subpaths (e.g. `./v0_9/button-adapter`,
+  `./agentic-jira-v0_9/repository-picker-adapter`) keep exporting the previous adapters whatever the
+  gate; the new ones are reached through the catalogs with the gate on.
+
+  - Form checks: spec `checks` on TextField, CheckBox and Button, and a server-written
+    `errorMessage` that fails a field until its value changes. A `validate: "form"` Button reveals
+    and focuses the first failing field, waits for pending checks and dispatches once; other Buttons
+    are unchanged.
+  - `getData`: a catalog function the host resolves (Rovo Chat through convo-ai's
+    `POST /rovo/v1/chat/a2ui/data`), batched, deduped and cached; a fetch slower than 20 s resolves
+    to `TIMEOUT`. Without a fetcher it returns its `default` and makes no request.
+  - Layout: `Collapsible` (`section` / `tile`), collapsible `Card` with a header icon and footer,
+    Text `maxLines` / `expandable`, a trailing `spaceBetween` Row child, and `SystemMessage`.
+  - Agentic Jira: `ChoicePicker`, `RepositoryLabel` and the `itemsMatch` function. RepositoryPicker
+    gains `getData` search and access checks, Suggested / Recents / Space groups, typed and pasted
+    URLs, `multiple`, `customUrlCheck` and `supportedHosts`. `itemsMatch` no longer coerces a
+    non-string `pattern`.
+
 ## 2.6.0
 
 ### Minor Changes

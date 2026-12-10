@@ -242,6 +242,14 @@ const compiledStyles = cssMap({
 	contentAreaHeightNoToolbar: {
 		height: '100%',
 	},
+	// min-height/min-width auto make every layout recompute the content-based minimum size of the
+	// whole document, so no layout is cached and each keystroke lays out every node.
+	contentAreaNoMinHeight: {
+		minHeight: 0,
+	},
+	contentAreaWrapperNoMinWidth: {
+		minWidth: 0,
+	},
 });
 
 type EditorAPI = PublicPluginAPI<
@@ -299,6 +307,7 @@ const Content = React.forwardRef<
 	// Get useStandardNodeWidth from block menu plugin shared state
 	const useStandardNodeWidth =
 		props.editorAPI?.blockMenu?.sharedState?.currentState()?.useStandardNodeWidth ?? false;
+	const isNoMinSizeEnabled = isExperimentEnabled('platform_editor_fp_content_no_min_size');
 
 	useImperativeHandle(
 		ref,
@@ -413,12 +422,16 @@ const Content = React.forwardRef<
 			css={[
 				compiledStyles.contentAreaNew,
 				props.isEditorToolbarHidden && compiledStyles.contentAreaHeightNoToolbar,
+				isNoMinSizeEnabled && compiledStyles.contentAreaNoMinHeight,
 			]}
 			data-testid={CONTENT_AREA_TEST_ID}
 			ref={containerRef}
 		>
 			<div
-				css={compiledStyles.contentAreaWrapper}
+				css={[
+					compiledStyles.contentAreaWrapper,
+					isNoMinSizeEnabled && compiledStyles.contentAreaWrapperNoMinWidth,
+				]}
 				data-testid={EDITOR_CONTAINER}
 				data-editor-container={'true'}
 			>

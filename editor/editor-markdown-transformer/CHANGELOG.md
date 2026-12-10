@@ -1,5 +1,23 @@
 # @atlaskit/editor-markdown-transformer
 
+## 6.4.0
+
+### Minor Changes
+
+- [`e9acdceab568f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e9acdceab568f) -
+  Add the `enableHighlights` constructor option to parse `==text==` as yellow text highlights when
+  the schema supports the `backgroundColor` mark. Highlights are off by default.
+
+  This example uses the default schema and tokenizer.
+
+  ```ts
+  import { MarkdownTransformer } from '@atlaskit/editor-markdown-transformer';
+
+  const transformer = new MarkdownTransformer(undefined, undefined, {
+  	enableHighlights: true,
+  });
+  ```
+
 ## 6.3.2
 
 ### Patch Changes

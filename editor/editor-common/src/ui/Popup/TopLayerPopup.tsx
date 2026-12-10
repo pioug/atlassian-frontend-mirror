@@ -2,11 +2,45 @@ import React, { type FC, useEffect, useMemo, useRef } from 'react';
 
 import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import { Popover } from '@atlaskit/top-layer/popover/popover';
-import { useAnchoredPopover } from '@atlaskit/top-layer/use-anchored-popover';
+import {
+	type TAnchoredPopoverOptions,
+	useAnchoredPopover,
+} from '@atlaskit/top-layer/use-anchored-popover';
 
 import LegacyPopup, { type Props } from './index';
 
-type TopLayerPopupProps = Props & { id?: string };
+type TopLayerPopupProps = Omit<Props, 'alignX'> & {
+	alignX?: 'left' | 'center' | 'right';
+	id?: string;
+	isOpen?: boolean;
+	popoverRef?: React.RefObject<HTMLDivElement>;
+};
+
+const placementByX = {
+	left: { align: 'start', direction: 'forwards' },
+	center: { align: 'center', direction: 'forwards' },
+	right: { align: 'end', direction: 'backwards' },
+} as const;
+
+const edgeByY = { top: 'start', start: 'overlap-start', bottom: 'end' } as const;
+
+function getPlacement({
+	alignX = 'left',
+	alignY = 'bottom',
+	offset: [x = 0, y = 0] = [],
+}: Pick<TopLayerPopupProps, 'alignX' | 'alignY' | 'offset'>): TAnchoredPopoverOptions['placement'] {
+	const { align, direction } = placementByX[alignX];
+
+	return {
+		axis: 'block',
+		edge: edgeByY[alignY],
+		align,
+		offset: {
+			gap: alignY === 'start' ? -y : y,
+			crossAxisShift: { direction, value: x },
+		},
+	};
+}
 
 function useStableRef<T>(value: T) {
 	const ref = useRef(value);
@@ -18,9 +52,11 @@ function useStableRef<T>(value: T) {
 	return ref;
 }
 
-function TopLayerPopup({ id, target, children, offset, onUnmount }: TopLayerPopupProps) {
+function TopLayerPopup(props: TopLayerPopupProps) {
+	const { id, target, children, onUnmount, isOpen = true } = props;
 	const anchorRef = useMemo(() => ({ current: target ?? null }), [target]);
-	const popoverRef = useRef<HTMLDivElement>(null);
+	const internalPopoverRef = useRef<HTMLDivElement>(null);
+	const popoverRef = props.popoverRef ?? internalPopoverRef;
 	const onUnmountRef = useStableRef(onUnmount);
 
 	useEffect(() => {
@@ -32,14 +68,21 @@ function TopLayerPopup({ id, target, children, offset, onUnmount }: TopLayerPopu
 	useAnchoredPopover({
 		anchorRef,
 		popoverRef,
-		isOpen: true,
-		placement: { axis: 'block', edge: 'end', align: 'start', offset: { gap: offset?.[1] ?? 0 } },
+		isOpen,
+		placement: getPlacement(props),
 		inlineSize: 'max-available',
 		blockSize: 'max-available',
 	});
 
 	return (
-		<Popover id={id} mode="manual" ref={popoverRef} isOpen role={undefined} testId="popup-wrapper">
+		<Popover
+			id={id}
+			mode="manual"
+			ref={popoverRef}
+			isOpen={isOpen}
+			role={undefined}
+			testId="popup-wrapper"
+		>
 			<div data-editor-popup>{children}</div>
 		</Popover>
 	);

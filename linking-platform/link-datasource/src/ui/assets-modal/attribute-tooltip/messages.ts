@@ -44,7 +44,7 @@ export const messages: Record<MessageKey, TooltipMessage> = defineMessages({
 	type: {
 		id: 'linkDataSource.assets.attributeTooltip.type',
 		defaultMessage: 'Type',
-		description: 'Assets attribute type label',
+		description: 'Label for the type field in the Assets column picker.',
 	},
 	multiple: {
 		id: 'linkDataSource.assets.attributeTooltip.multiple',
@@ -118,12 +118,12 @@ export const configuredTypeMessages: Record<string, TooltipMessage> = defineMess
 	date: {
 		id: 'linkDataSource.assets.attributeTooltip.date',
 		defaultMessage: 'Date',
-		description: 'An Assets date attribute',
+		description: 'Type label shown when an Assets attribute stores a date.',
 	},
 	time: {
 		id: 'linkDataSource.assets.attributeTooltip.time',
 		defaultMessage: 'Time',
-		description: 'An Assets time attribute',
+		description: 'Type label shown when an Assets attribute stores a time.',
 	},
 	dateTime: {
 		id: 'linkDataSource.assets.attributeTooltip.datetime',
@@ -168,7 +168,7 @@ export const configuredTypeMessages: Record<string, TooltipMessage> = defineMess
 	user: {
 		id: 'linkDataSource.assets.attributeTooltip.user',
 		defaultMessage: 'User',
-		description: 'An Assets user attribute',
+		description: 'Type label shown when an Assets attribute references a user.',
 	},
 	confluence: {
 		id: 'linkDataSource.assets.attributeTooltip.confluence',
@@ -193,7 +193,7 @@ export const configuredTypeMessages: Record<string, TooltipMessage> = defineMess
 	status: {
 		id: 'linkDataSource.assets.attributeTooltip.status',
 		defaultMessage: 'Status',
-		description: 'An Assets status attribute',
+		description: 'Type label shown when an Assets attribute stores a status.',
 	},
 	bitbucketRepo: {
 		id: 'linkDataSource.assets.attributeTooltip.bitbucketRepo',

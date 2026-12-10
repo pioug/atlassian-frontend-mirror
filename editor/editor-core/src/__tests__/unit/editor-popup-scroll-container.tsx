@@ -8,10 +8,24 @@ import type { NextEditorPlugin } from '@atlaskit/editor-common/types/next-editor
 import type { UiComponentFactoryParams } from '@atlaskit/editor-common/types/ui-components';
 import { basePlugin } from '@atlaskit/editor-plugins/base';
 import { featureFlagsPlugin } from '@atlaskit/editor-plugins/feature-flags';
+import type { WidthObserver } from '@atlaskit/width-detector/width-observer';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import { ComposableEditor } from '../../composable-editor';
+
+jest.mock('@atlaskit/width-detector/width-observer', () => {
+	const React = jest.requireActual<typeof import('react')>('react');
+
+	return {
+		WidthObserver: ({ setWidth }: React.ComponentProps<typeof WidthObserver>) => {
+			React.useEffect(() => {
+				setWidth(1000);
+			}, [setWidth]);
+			return null;
+		},
+	};
+});
 
 const renderEditor = (appearance: EditorAppearance, popupsScrollableElement?: HTMLElement) => {
 	const contentComponent = jest.fn((_props: UiComponentFactoryParams) => null);

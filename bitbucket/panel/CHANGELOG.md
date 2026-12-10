@@ -1,5 +1,13 @@
 # @atlaskit/panel
 
+## 2.19.0
+
+### Minor Changes
+
+- [`a37bb2c588b08`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a37bb2c588b08) -
+  Update i18n NPM package versions for discovery,navigation,web-platform,bitbucket,policy-platform
+  (Group 14)
+
 ## 2.18.1
 
 ### Patch Changes

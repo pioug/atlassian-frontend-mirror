@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { act } from 'react-test-renderer';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 

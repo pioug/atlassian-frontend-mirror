@@ -108,6 +108,7 @@ export interface AnnotationMarkMeta extends MarkMeta {
 	id: AnnotationId;
 	isExtension?: boolean;
 	isMediaInline?: boolean;
+	isMediaSingle?: boolean;
 	useBlockLevel?: boolean;
 }
 

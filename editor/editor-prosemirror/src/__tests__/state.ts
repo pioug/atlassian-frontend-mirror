@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- Existing raw ProseMirror plugin.
 import * as original from 'prosemirror-state';
 
 import * as wrapper from '../state';

@@ -81,7 +81,7 @@ describe('Editor Content styles', () => {
 		);
 	});
 
-	describe('platform_editor_embed_open_in_new_tab', () => {
+	describe('embed link cursors', () => {
 		const renderEmbedAndBlockLinks = (
 			appearance: 'full-page' | 'comment' | 'chromeless',
 			viewMode: 'edit' | 'view',
@@ -125,33 +125,13 @@ describe('Editor Content styles', () => {
 			['chromeless', 'view'],
 		] as const;
 
-		it.each(editorModes)(
-			'does not reset embed cursors in %s %s mode when enabled',
-			(appearance, viewMode) => {
-				mockExpEnabled('platform_editor_embed_open_in_new_tab');
-				renderEmbedAndBlockLinks(appearance, viewMode);
+		it.each(editorModes)('does not reset embed cursors in %s %s mode', (appearance, viewMode) => {
+			renderEmbedAndBlockLinks(appearance, viewMode);
 
-				expect(window.getComputedStyle(screen.getByTestId('embed-header-link')).cursor).toBe('');
-				expect(window.getComputedStyle(screen.getByTestId('embed-content-link')).cursor).toBe('');
-				expect(window.getComputedStyle(screen.getByTestId('block-card-link')).cursor).toBe('auto');
-			},
-		);
-
-		it.each(editorModes)(
-			'resets card cursors in %s %s mode when disabled',
-			(appearance, viewMode) => {
-				mockExpDisabled('platform_editor_embed_open_in_new_tab');
-				renderEmbedAndBlockLinks(appearance, viewMode);
-
-				expect(window.getComputedStyle(screen.getByTestId('embed-header-link')).cursor).toBe(
-					'auto',
-				);
-				expect(window.getComputedStyle(screen.getByTestId('embed-content-link')).cursor).toBe(
-					'auto',
-				);
-				expect(window.getComputedStyle(screen.getByTestId('block-card-link')).cursor).toBe('auto');
-			},
-		);
+			expect(window.getComputedStyle(screen.getByTestId('embed-header-link')).cursor).toBe('');
+			expect(window.getComputedStyle(screen.getByTestId('embed-content-link')).cursor).toBe('');
+			expect(window.getComputedStyle(screen.getByTestId('block-card-link')).cursor).toBe('auto');
+		});
 	});
 
 	describe('platform_editor_table_css_overflow_shadow: enabled', () => {

@@ -9,7 +9,6 @@ import { type MouseEvent, useRef } from 'react';
 import { cssMap, jsx } from '@compiled/react';
 
 import { cssMap as cssMapFromADS } from '@atlaskit/css';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -219,15 +218,12 @@ export const ExpandedFrame = ({
 	const headerRef = useRef<HTMLDivElement>(null);
 	const headerAnchorRef = useRef<HTMLAnchorElement>(null);
 	const isInteractive = () => !isPlaceholder && (Boolean(href) || Boolean(onClick));
-	const isEmbedOpenInNewTabEnabled = isExperimentEnabled('platform_editor_embed_open_in_new_tab');
 	const isModifierNavigationClick = (event: MouseEvent) =>
-		isEmbedOpenInNewTabEnabled &&
 		frameStyle !== 'hide' &&
 		!isPlaceholder &&
 		Boolean(href) &&
 		((event.button === 0 && (event.metaKey || event.ctrlKey)) || event.button === 1);
 	const isUnmodifiedPrimaryDoubleClick = (event: MouseEvent) =>
-		isEmbedOpenInNewTabEnabled &&
 		frameStyle !== 'hide' &&
 		!isPlaceholder &&
 		Boolean(href) &&
@@ -310,10 +306,7 @@ export const ExpandedFrame = ({
 									{/* eslint-disable-next-line @atlaskit/design-system/no-html-anchor */}
 									<a
 										ref={headerAnchorRef}
-										css={[
-											styles.headerAnchor,
-											isEmbedOpenInNewTabEnabled && Boolean(href) && navigationStyles.headerAnchor,
-										]}
+										css={[styles.headerAnchor, Boolean(href) && navigationStyles.headerAnchor]}
 										href={href}
 										onClick={handleClick}
 										onAuxClick={onAuxClick}

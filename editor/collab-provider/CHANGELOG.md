@@ -1,5 +1,13 @@
 # @atlaskit/collab-provider
 
+## 47.0.1
+
+### Patch Changes
+
+- [`9843b2b294a51`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9843b2b294a51) -
+  Measure admitted collaboration channels and send optional socket metadata behind an experiment.
+- Updated dependencies
+
 ## 47.0.0
 
 ### Patch Changes

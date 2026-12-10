@@ -1,5 +1,66 @@
 # @atlaskit/smart-card
 
+## 46.30.1
+
+### Patch Changes
+
+- [`82f2c383a1a01`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/82f2c383a1a01) -
+  Remove the `platform_sl_3p_preauth_better_hovercard` experiment and its
+  `platform_sl_3p_preauth_better_hovercard_killswitch` gate. All Smart Card consumers now show the
+  Rovo hover card for third-party links that can be connected when Rovo is enabled. Consumers
+  without Rovo continue to show the standard connect prompt.
+- Updated dependencies
+
+## 46.30.0
+
+### Minor Changes
+
+- [`2e6f662ed3b72`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2e6f662ed3b72) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.29.1
+
+### Patch Changes
+
+- [`ea88ead8a5b8b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ea88ead8a5b8b) -
+  Make shipped embed frame navigation permanent, preserving consumer cancellation and embedded
+  content interactions.
+- Updated dependencies
+
+## 46.29.0
+
+### Minor Changes
+
+- [`0d5f172e94422`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0d5f172e94422) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- [`d24ddddca4563`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d24ddddca4563) -
+  Add a V2 unauthorized block card (with and without social proof) behind the experiment
+  `platform_sl_3p_unauth_block_v2_exp`. Without an auth flow, or for providers with auth scope
+  overrides (appify), V2 keeps the existing explanation text; without an auth flow it also shows no
+  Connect action. The current card is unchanged when the experiment is off.
+- Updated dependencies
+
+## 46.28.0
+
+### Minor Changes
+
+- [`27a302c244f09`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/27a302c244f09) -
+  Remove retired block-card social-proof experiment telemetry and metadata helpers while retaining
+  the shipped social-proof UI and normal Smart Link analytics events.
+
+### Patch Changes
+
+- [`a537fbacefc8d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a537fbacefc8d) -
+  Status menus now honor the existing `ui.shouldRenderStatusToParent` opt-in without a feature gate.
+- Updated dependencies
+
 ## 46.27.6
 
 ### Patch Changes

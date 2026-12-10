@@ -29,6 +29,7 @@ import type { TypeAheadHandler, TypeAheadResolvedSection } from '../types';
 import { ListRow } from './ListRow';
 import { MoreOptions } from './MoreOptions';
 import { VirtualizedListWrapper } from './styled/VirtualizedListWrapper';
+import { TypeAheadListContainer } from './TypeAheadListContainer';
 import { TypeAheadListItem } from './TypeAheadListItem';
 
 const LIST_ITEM_ESTIMATED_HEIGHT = 64;
@@ -40,12 +41,15 @@ type TypeAheadListProps = {
 	editorView: EditorView;
 	fitHeight: number;
 	isEmptyQuery?: boolean;
+	isLoading?: boolean;
 	items: Array<TypeAheadItem>;
 	moreElementsInQuickInsertViewEnabled?: boolean;
 	onItemClick: (mode: SelectItemMode, index: number, inputMethod?: InputMethodType) => void;
 	onMoreOptionsClicked?: () => void;
 	sections?: Array<TypeAheadResolvedSection>;
 	selectedIndex: number;
+	/** Only the mention picker experiment sets this. Without it, the list container is a plain div. */
+	showLoadingFade?: boolean;
 	showMoreOptionsButton?: boolean;
 	triggerHandler?: TypeAheadHandler;
 } & WrappedComponentProps;
@@ -141,6 +145,8 @@ const TypeAheadListComponent = React.memo(
 		sections,
 		selectedIndex,
 		isEmptyQuery = true,
+		isLoading,
+		showLoadingFade,
 		editorView,
 		onItemClick,
 		intl,
@@ -603,22 +609,34 @@ const TypeAheadListComponent = React.memo(
 			/>
 		);
 
+		const listChildren = (
+			<React.Fragment>
+				{!showMoreOptionsButton || itemsLength ? ListContent : EmptyResultView}
+				{showMoreOptionsButton && config && (
+					<MoreOptions
+						title={config.title}
+						ariaLabel={config.ariaLabel}
+						onClick={handleClick}
+						isFocused={selectedIndex === itemsLength}
+						iconBefore={config.iconBefore}
+						lastInputMethodRef={lastInputMethodRef}
+					/>
+				)}
+				<TypeaheadAssistiveTextPureComponent numberOfResults={itemsLength.toString()} />
+			</React.Fragment>
+		);
+
 		return (
 			<MenuGroup aria-label={popupAriaLabel} aria-relevant="additions removals">
-				<div id={menuGroupId} ref={listContainerRef}>
-					{!showMoreOptionsButton || itemsLength ? ListContent : EmptyResultView}
-					{showMoreOptionsButton && config && (
-						<MoreOptions
-							title={config.title}
-							ariaLabel={config.ariaLabel}
-							onClick={handleClick}
-							isFocused={selectedIndex === itemsLength}
-							iconBefore={config.iconBefore}
-							lastInputMethodRef={lastInputMethodRef}
-						/>
-					)}
-					<TypeaheadAssistiveTextPureComponent numberOfResults={itemsLength.toString()} />
-				</div>
+				{showLoadingFade ? (
+					<TypeAheadListContainer id={menuGroupId} ref={listContainerRef} isLoading={isLoading}>
+						{listChildren}
+					</TypeAheadListContainer>
+				) : (
+					<div id={menuGroupId} ref={listContainerRef}>
+						{listChildren}
+					</div>
+				)}
 			</MenuGroup>
 		);
 	},
@@ -633,12 +651,15 @@ export const TypeAheadList: React.FC<
 			editorView: EditorView;
 			fitHeight: number;
 			isEmptyQuery?: boolean;
+			isLoading?: boolean;
 			items: Array<TypeAheadItem>;
 			moreElementsInQuickInsertViewEnabled?: boolean;
 			onItemClick: (mode: SelectItemMode, index: number, inputMethod?: InputMethodType) => void;
 			onMoreOptionsClicked?: () => void;
 			sections?: Array<TypeAheadResolvedSection>;
 			selectedIndex: number;
+			/** Only the mention picker experiment sets this. Without it, the list container is a plain div. */
+			showLoadingFade?: boolean;
 			showMoreOptionsButton?: boolean;
 			triggerHandler?: TypeAheadHandler;
 		} & WrappedComponentProps
@@ -651,12 +672,15 @@ export const TypeAheadList: React.FC<
 			editorView: EditorView;
 			fitHeight: number;
 			isEmptyQuery?: boolean;
+			isLoading?: boolean;
 			items: Array<TypeAheadItem>;
 			moreElementsInQuickInsertViewEnabled?: boolean;
 			onItemClick: (mode: SelectItemMode, index: number, inputMethod?: InputMethodType) => void;
 			onMoreOptionsClicked?: () => void;
 			sections?: Array<TypeAheadResolvedSection>;
 			selectedIndex: number;
+			/** Only the mention picker experiment sets this. Without it, the list container is a plain div. */
+			showLoadingFade?: boolean;
 			showMoreOptionsButton?: boolean;
 			triggerHandler?: TypeAheadHandler;
 		} & WrappedComponentProps

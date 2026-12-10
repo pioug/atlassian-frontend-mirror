@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/emoji",
-	"version": "73.13.0",
+	"version": "73.14.1",
 	"description": "Fabric emoji React components",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -67,7 +67,6 @@
 		"lru_map": "root:*",
 		"react-focus-lock": "root:*",
 		"react-intersection-observer": "root:*",
-		"react-loadable": "root:*",
 		"use-debounce": "root:*",
 		"uuid": "root:*"
 	},
@@ -98,7 +97,6 @@
 		"@testing-library/react": "root:*",
 		"@testing-library/user-event": "root:*",
 		"@types/js-search": "root:*",
-		"@types/react-test-renderer": "root:*",
 		"dotenv": "root:*",
 		"es6-promise": "root:*",
 		"fetch-mock": "root:*",
@@ -108,7 +106,6 @@
 		"react-addons-perf": "root:*",
 		"react-dom": "root:*",
 		"react-intl": "root:*",
-		"react-test-renderer": "root:*",
 		"rxjs": "root:*",
 		"sinon": "root:*",
 		"webpack-dev-server": "root:*"

@@ -6,6 +6,7 @@ import type { Node } from '@atlaskit/editor-prosemirror/model';
 import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/assets-modal';
 import type { CardContext } from '@atlaskit/link-provider/types';
 import type {
 	DatasourceAdf,
@@ -71,6 +72,11 @@ export const DatasourceModal = ({
 			viewMode={isRegularCardNode ? 'inline' : 'table'} // Want non-datasource cards to open in inline view since they are in table view
 			parameters={parameters}
 			url={existingNode?.attrs.url}
+			nestedSelectionEnabled={
+				datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID
+					? views[0]?.properties?.nestedSelectionEnabled
+					: undefined
+			}
 			visibleColumnKeys={visibleColumnKeys}
 			columnCustomSizes={columnCustomSizes}
 			wrappedColumnKeys={wrappedColumnKeys}

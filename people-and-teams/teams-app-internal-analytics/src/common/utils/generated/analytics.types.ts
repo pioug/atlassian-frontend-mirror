@@ -3,7 +3,7 @@
  *
  * Generates Typescript types for analytics events from analytics.spec.yaml
  *
- * @codegen <<SignedSource::330780767c1649dec46de2c2e150e59c>>
+ * @codegen <<SignedSource::727b2342ceb4f0335b4bf47bc21081d9>>
  * @codegenCommand afm workspace @atlassian/analytics-tooling analytics:codegen teams-app-internal-analytics
  */
 export type PackageMetaDataType = {
@@ -1337,6 +1337,15 @@ export type UserProfileScreenViewedAttributesType = {
 	isNewUserProfile?: boolean | null;
 	tab?: string | null;
 };
+export type UserProfileTabClickedAttributesType = {
+	tab: 'overview' | 'goals' | 'projects' | 'kudos' | 'skills';
+	isNewUserProfile?: boolean | null;
+};
+export type UserProfileSkillsTabViewedAttributesType = {
+	isEmpty: boolean;
+	skillsCount: number;
+	isNewUserProfile?: boolean | null;
+};
 export type ViewAllWorkClickedAttributesType = {
 	location: string;
 	isNewUserProfile?: boolean | null;
@@ -2634,6 +2643,12 @@ export type AnalyticsEventAttributes = {
 	/**
 	 * fired when the user profile screen is viewed */
 	'screen.userProfileScreen.viewed': UserProfileScreenViewedAttributesType;
+	/**
+	 * fired when a top-level tab is clicked on the user profile page */
+	'ui.userProfileTab.clicked': UserProfileTabClickedAttributesType;
+	/**
+	 * fired when the Skills tab on the user profile is viewed and the person's Talent skills have loaded */
+	'screen.userProfileSkillsTab.viewed': UserProfileSkillsTabViewedAttributesType;
 	/**
 	 * fired when the view all work button is clicked */
 	'ui.viewAllWork.clicked': ViewAllWorkClickedAttributesType;

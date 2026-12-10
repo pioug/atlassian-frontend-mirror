@@ -44,14 +44,6 @@ export interface CardOptions {
 	 */
 	allowDatasource?: boolean;
 	/**
-	 * A flag to display a Smart Link with embed appearance as a block (Card) while the editor is
-	 * 600px wide or narrower. The link keeps its embed appearance in the document.
-	 * Default is false.
-	 *
-	 * Component: embed
-	 */
-	allowEmbedDisplayAsBlock?: boolean;
-	/**
 	 * A flag to determine whether editor can display Smart Link with embed appearance.
 	 * Default is false.
 	 *

@@ -1,15 +1,19 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { type ReactNode } from 'react';
 
-import { styled } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import Tag from '@atlaskit/tag/removable-tag';
 import { token } from '@atlaskit/tokens';
 
 const cupcakeipsum = 'Croissant topping tiramisu gummi bears. Bonbon chocolate bar danish soufflé';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- To migrate as part of go/ui-styling-standard
-const TableHeading = styled.th({
-	fontWeight: token('font.weight.bold'),
+const styles = cssMap({
+	tableHeading: {
+		fontWeight: token('font.weight.bold'),
+	},
 });
 
 interface RowProps {
@@ -20,7 +24,7 @@ interface RowProps {
 function Row(props: RowProps) {
 	return (
 		<tr>
-			<TableHeading>{props.name}</TableHeading>
+			<th css={styles.tableHeading}>{props.name}</th>
 			<td>{props.children}</td>
 		</tr>
 	);

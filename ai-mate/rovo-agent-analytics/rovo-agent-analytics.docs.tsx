@@ -144,7 +144,7 @@ const documentation: StructuredContentSource = {
 				packagePath,
 				packageJson,
 			},
-			definition: '{ traceId?: string | null }',
+			definition: '{ traceId: string | null }',
 			usageGuidelines: [
 				'Pass the trace ID from the mutation helper callback through getMutationTraceId, or null when the mutation did not go through a traced request.',
 			],

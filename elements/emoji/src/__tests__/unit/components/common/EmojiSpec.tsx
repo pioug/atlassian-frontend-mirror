@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { cleanup, createEvent, fireEvent, screen } from '@testing-library/react';
-import { axe, toHaveNoViolations } from 'jest-axe';
+import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils';
+import { IntlProvider } from 'react-intl';
 
 import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
@@ -17,9 +17,6 @@ import '@testing-library/jest-dom';
 
 import { spriteEmoji, imageEmoji } from '../../_test-data';
 import { renderWithIntl } from '../../_testing-library';
-
-// Add matcher provided by 'jest-axe'
-expect.extend(toHaveNoViolations);
 
 describe('<Emoji />', () => {
 	beforeAll(() => {
@@ -249,6 +246,91 @@ describe('<Emoji />', () => {
 	});
 
 	describe('accessibility', () => {
+		it.each([
+			{ type: 'image', emoji: imageEmoji },
+			{ type: 'sprite', emoji: spriteEmoji },
+		])('describes non-interactive $type emoji when the gate is enabled', ({ type, emoji }) => {
+			passGate('platform_emoji_descriptive_image_labels');
+			renderWithIntl(<Emoji emoji={emoji} />);
+
+			expect(screen.getByTestId(`${type}-emoji-${emoji.shortName}`)).toHaveAccessibleName(
+				`Emoji ${emoji.name}`,
+			);
+		});
+
+		it('uses the localized image label template to position the emoji name', () => {
+			passGate('platform_emoji_descriptive_image_labels');
+			render(
+				<IntlProvider locale="fr" messages={{ 'fabric.emoji.image.label': '{name} (émoji)' }}>
+					<Emoji emoji={spriteEmoji} />
+				</IntlProvider>,
+			);
+
+			expect(screen.getByRole('img')).toHaveAccessibleName(`${spriteEmoji.name} (émoji)`);
+		});
+
+		it.each([
+			{ type: 'image', emoji: imageEmoji },
+			{ type: 'sprite', emoji: spriteEmoji },
+		])('preserves the legacy $type emoji label when the gate is disabled', ({ type, emoji }) => {
+			failGate('platform_emoji_descriptive_image_labels');
+			renderWithIntl(<Emoji emoji={emoji} />);
+
+			expect(screen.getByTestId(`${type}-emoji-${emoji.shortName}`)).toHaveAccessibleName(
+				`Change emoji, currently ${emoji.name}`,
+			);
+		});
+
+		it.each([undefined, ''])(
+			'falls back to the short name when the descriptive name is %s',
+			(name) => {
+				passGate('platform_emoji_descriptive_image_labels');
+				renderWithIntl(<Emoji emoji={{ ...spriteEmoji, name }} />);
+
+				expect(screen.getByRole('img')).toHaveAccessibleName(`Emoji ${spriteEmoji.shortName}`);
+			},
+		);
+
+		it.each([true, false])(
+			'preserves interactive labels with the gate set to %s',
+			(gateEnabled) => {
+				if (gateEnabled) {
+					passGate('platform_emoji_descriptive_image_labels');
+				} else {
+					failGate('platform_emoji_descriptive_image_labels');
+				}
+				renderWithIntl(<Emoji emoji={imageEmoji} shouldBeInteractive />);
+
+				expect(screen.getByRole('button')).toHaveAccessibleName(
+					`Change emoji, currently ${imageEmoji.name}`,
+				);
+			},
+		);
+
+		it.each([true, false])(
+			'labels static emoji without Intl with the gate set to %s',
+			(gateEnabled) => {
+				if (gateEnabled) {
+					passGate('platform_emoji_descriptive_image_labels');
+				} else {
+					failGate('platform_emoji_descriptive_image_labels');
+				}
+				render(<Emoji emoji={spriteEmoji} />);
+
+				expect(screen.getByRole('img')).toHaveAccessibleName(
+					gateEnabled ? spriteEmoji.name : spriteEmoji.shortName,
+				);
+			},
+		);
+
+		it('keeps editor emoji unlabelled', () => {
+			renderWithIntl(<Emoji emoji={spriteEmoji} editorEmoji />);
+			const emoji = screen.getByTestId(`sprite-emoji-${spriteEmoji.shortName}`);
+
+			expect(emoji).not.toHaveAttribute('role');
+			expect(emoji).not.toHaveAttribute('aria-label');
+		});
+
 		it('should have img role if not interactive', async () => {
 			const result = await renderWithIntl(<Emoji emoji={imageEmoji} />);
 			mockAllIsIntersecting(true);
@@ -288,19 +370,19 @@ describe('<Emoji />', () => {
 		});
 
 		it('should not have any accessibility violations for sprite emoji', async () => {
-			const result = await renderWithIntl(<Emoji emoji={spriteEmoji} />);
-			const component = result.getByTestId(`sprite-emoji-${spriteEmoji.shortName}`);
-			const results = await axe(component);
+			passGate('platform_emoji_descriptive_image_labels');
+			renderWithIntl(<Emoji emoji={spriteEmoji} />);
+			const component = screen.getByTestId(`sprite-emoji-${spriteEmoji.shortName}`);
 
-			expect(results).toHaveNoViolations();
+			await expect(component).toBeAccessible();
 		});
 
 		it('should not have any accessibility violations for image emoji', async () => {
-			const result = await renderWithIntl(<Emoji emoji={imageEmoji} />);
-			const component = result.getByAltText(imageEmoji.name);
-			const results = await axe(component);
+			passGate('platform_emoji_descriptive_image_labels');
+			renderWithIntl(<Emoji emoji={imageEmoji} />);
+			const component = screen.getByTestId(`image-emoji-${imageEmoji.shortName}`);
 
-			expect(results).toHaveNoViolations();
+			await expect(component).toBeAccessible();
 		});
 
 		it('should render decorative image emoji without accessible labels', async () => {

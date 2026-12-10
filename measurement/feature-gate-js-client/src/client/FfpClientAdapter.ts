@@ -195,6 +195,22 @@ export class FfpClientAdapter {
 		return { value: isPlainObject(value) ? value : { value }, ruleId };
 	}
 
+	/**
+	 * The served result for a key, as it is in the latest payload. It does not evaluate the flag, so
+	 * it never logs an exposure.
+	 */
+	getResult(flagKey: string): FlagResult | undefined {
+		return this.getFlag(flagKey);
+	}
+
+	/**
+	 * The latest payload's results, or `undefined` while FFP serves nothing. Its identity changes
+	 * whenever values are applied, so callers can tell when results they derived are stale.
+	 */
+	getResults(): BulkEvaluationResult | undefined {
+		return this.flags;
+	}
+
 	/** Logs an exposure for a gate served by FFP. */
 	logGateExposure(gateName: string): void {
 		this.checkGate(gateName, true);

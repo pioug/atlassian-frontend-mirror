@@ -58,7 +58,19 @@ describe('inspectXpis', () => {
 		});
 	});
 
-	it('parses the existing version-one XPIS envelope without trusting bridge metadata', () => {
+	it('treats a throwing compatibility parser as opaque XPIS', () => {
+		expect(
+			XpcNavigationObservation.inspectXpis({
+				baseUrl: 'https://studio.atlassian.com',
+				url: 'https://acme.atlassian.net/wiki/example?xpis=custom',
+				parseCompatibleValue: () => {
+					throw new Error('parser unavailable');
+				},
+			}),
+		).toEqual({ kind: 'present', occurrenceCount: 1 });
+	});
+
+	it('parses version-one XPIS envelopes with owned or registered automatic bridges', () => {
 		const encodedValue = btoa(
 			JSON.stringify({
 				bridge: 'untrusted-bridge-value',
@@ -71,6 +83,31 @@ describe('inspectXpis', () => {
 			interactionSessionId: 'session-1',
 			version: 1,
 		});
+		expect(
+			XpcNavigationObservation.parseCompatibleXpis(
+				btoa(
+					JSON.stringify({
+						bridge: 'autoXpc:confluence:content-page',
+						id: 'session-2',
+						source: 'studio',
+					}),
+				),
+			),
+		).toEqual({
+			interactionSessionId: 'session-2',
+			version: 1,
+		});
+		expect(
+			XpcNavigationObservation.parseCompatibleXpis(
+				btoa(
+					JSON.stringify({
+						bridge: 'autoXpc:unknown:invented',
+						id: 'session-2',
+						source: 'studio',
+					}),
+				),
+			),
+		).toBeNull();
 		expect(
 			XpcNavigationObservation.parseCompatibleXpis(
 				btoa(JSON.stringify({ id: 'session-2', version: 2 })),

@@ -40,6 +40,7 @@ const renderColumnPicker = (
 	shouldIncludeColumn?: (column: DatasourceResponseSchemaProperty) => boolean,
 	onExpandReference?: (parentFieldKey: string) => Promise<void>,
 	isColumnReorderEnabled?: boolean,
+	showAttributeDetails?: boolean,
 ) => {
 	const columnPickerRender = render(
 		<DatasourceExperienceIdProvider>
@@ -51,6 +52,7 @@ const renderColumnPicker = (
 					shouldIncludeColumn={shouldIncludeColumn}
 					onExpandReference={onExpandReference}
 					isColumnReorderEnabled={isColumnReorderEnabled}
+					showAttributeDetails={showAttributeDetails}
 				/>
 			</IntlProvider>
 		</DatasourceExperienceIdProvider>,
@@ -243,6 +245,35 @@ describe('Column picker', () => {
 		expect(
 			await screen.findByRole('button', { name: 'Expand Trainer', hidden: true }),
 		).toBeInTheDocument();
+	});
+
+	it('shows direct attribute details without offering nested expansion when nesting is off', async () => {
+		passGate('astral_assets_macro_attribute_tooltips');
+		const { openPopUpMenu } = renderColumnPicker(
+			[
+				{
+					key: 'ref',
+					title: 'REF',
+					type: 'string',
+					nestedPropertiesAvailable: true,
+					sourceObjectTypes: [{ id: '1', name: 'Hardware' }],
+					assetsAttributeType: 'text',
+				},
+			],
+			[],
+			undefined,
+			undefined,
+			undefined,
+			true,
+		);
+		openPopUpMenu();
+		const input = await screen.findByRole('combobox');
+		fireEvent.keyDown(input, { key: 'ArrowDown' });
+		expect(
+			screen.queryByRole('button', { name: 'Expand REF', hidden: true }),
+		).not.toBeInTheDocument();
+		fireEvent.keyDown(input, { key: 'F2' });
+		expect(await screen.findByRole('tooltip')).toHaveTextContent('Hardware');
 	});
 
 	it('opens the focused attribute details without changing selection or expanding a reference', async () => {

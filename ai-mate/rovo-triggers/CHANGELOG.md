@@ -1,5 +1,23 @@
 # @atlaskit/rovo-triggers
 
+## 13.4.1
+
+### Patch Changes
+
+- [`4f3e1a5d32938`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f3e1a5d32938) -
+  Rovo Chat builds a link's launch fields in one place for a link in the address and for
+  `openChatLinkDraft`, and the helper's fallback link is written from the same fields. Behavior is
+  unchanged. `beginLinkLaunchFromPrompt` also accepts the fields Chat read from the helper's input
+  in place of a bare prompt.
+
+## 13.4.0
+
+### Minor Changes
+
+- [`8fdb8925d6c84`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8fdb8925d6c84) -
+  [ux] Allow Confluence Create with Rovo to opt out of `prompt_rovo_chat_with_loom` across the
+  prompt, follow-up chat, brief rendering, and recording attribution.
+
 ## 13.3.1
 
 ### Patch Changes

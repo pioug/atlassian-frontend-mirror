@@ -1,5 +1,19 @@
 # @atlassian/smart-user-picker
 
+## 12.23.0
+
+### Minor Changes
+
+- [`2e6f662ed3b72`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2e6f662ed3b72) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+## 12.22.0
+
+### Minor Changes
+
+- [`0d5f172e94422`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0d5f172e94422) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
 ## 12.21.0
 
 ### Minor Changes

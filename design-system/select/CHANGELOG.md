@@ -1,5 +1,23 @@
 # @atlaskit/select
 
+## 23.3.7
+
+### Patch Changes
+
+- [`e6080fccb6c05`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e6080fccb6c05) -
+  Fix the `18.3.0-select-props` codemod.
+
+  - It now also matches Select components imported from entry points such as
+    `@atlaskit/select/default`, and the `AsyncCreatableSelect` and `SelectWithoutAnalytics` named
+    exports.
+  - It only changes a Select element's own props. It no longer renames or removes attributes inside
+    JSX nested in prop values, such as `formatOptionLabel` or `components`.
+  - It converts `validationState={expression}` to `isInvalid` instead of crashing.
+  - It no longer creates duplicate props, including `isInvalid` when both `aria-invalid` and
+    `validationState` are set.
+  - It edits the source text in place, so lines it does not change keep their formatting.
+  - Add a `--safeOnly` option that only makes changes that keep runtime behaviour the same.
+
 ## 23.3.6
 
 ### Patch Changes

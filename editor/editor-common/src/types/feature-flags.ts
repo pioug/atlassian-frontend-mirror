@@ -84,6 +84,13 @@ export type FeatureFlags = {
 	commentsOnMediaAutoscrollInEditor?: boolean;
 
 	/**
+	 * Keep comment-appearance contentComponents.after inside the editor chrome but outside
+	 * the text content area. Editors with maxHeight retain their existing scrolling layout.
+	 * @default false
+	 */
+	contentComponentsAfterOutsideContentArea?: boolean;
+
+	/**
 	 * @description
 	 * Generic way of disabling spellcheck per browser by version range
 	 *

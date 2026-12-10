@@ -250,7 +250,7 @@ const FlatColumnPicker = ({
 };
 
 export const ColumnPicker = (props: ColumnPickerProps): React.JSX.Element =>
-	props.onExpandReference ? (
+	props.onExpandReference || props.showAttributeDetails ? (
 		<NestedAttributesColumnPicker {...props} />
 	) : (
 		<FlatColumnPicker {...props} />

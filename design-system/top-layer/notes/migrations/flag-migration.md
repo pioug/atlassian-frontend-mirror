@@ -55,6 +55,9 @@ Flags are persistent notifications, not interactive popovers. They should not ha
   their own close button or auto-dismiss timer.
 - **No click-outside close** -- clicking elsewhere on the page should not remove flag notifications.
 
+These are about light dismiss. Keyboard dismiss is separate: on the top layer, `FlagGroup` dismisses
+the first flag with `useUnclaimedEscape`, so an open layer takes the Escape first.
+
 `popover="manual"` gives top-layer rendering (flags appear above all other content) without any
 built-in dismiss behavior. The consumer (flag's own dismiss lifecycle) controls show/hide entirely.
 

@@ -1,5 +1,11 @@
 # @atlaskit/reactions
 
+## 37.11.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.11.0
 
 ### Minor Changes

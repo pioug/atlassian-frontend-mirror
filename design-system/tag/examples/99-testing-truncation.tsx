@@ -1,21 +1,22 @@
 import React from 'react';
 
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { cssMap } from '@atlaskit/css';
+import { Box } from '@atlaskit/primitives/compiled/box';
 import TagGroup from '@atlaskit/tag-group/tag-group';
 import Tag from '@atlaskit/tag/removable-tag';
+import { token } from '@atlaskit/tokens';
 
-const truncateStyles = xcss({
-	width: '80px',
-	borderWidth: 'border.width',
-	borderStyle: 'solid',
-	borderColor: 'color.border.accent.red',
+const styles = cssMap({
+	truncate: {
+		width: '80px',
+		borderWidth: token('border.width'),
+		borderStyle: 'solid',
+		borderColor: token('color.border.accent.red'),
+	},
 });
 
 export default (): React.JSX.Element => (
-	<Box xcss={truncateStyles} role="group" aria-label="Truncation examples">
+	<Box xcss={styles.truncate} role="group" aria-label="Truncation examples">
 		<TagGroup label="Tag types">
 			<Tag text="Base Tag" testId="standard" isRemovable={false} />
 			<Tag text="Linked Tag" href="/components/tag" isRemovable={false} />

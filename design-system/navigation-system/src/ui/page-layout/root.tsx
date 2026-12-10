@@ -90,8 +90,10 @@ const styles = cssMap({
 		'--n_fitNav': '0px',
 		containerType: 'inline-size',
 		containerName: 'navigation-chat-space',
+		// An overlay local panel reserves what its minimum needs beyond Main's. An inline side nav's
+		// reservation already includes that, so the larger of the two applies.
 		width:
-			'max(0px, calc(var(--n_layoutW) - var(--n_mainMinW) - var(--n_fitAside, 0px) - var(--n_fitRibbon, 0px) - var(--n_fitPanel, 0px) - var(--n_fitNav)))',
+			'max(0px, calc(var(--n_layoutW) - var(--n_mainMinW) - var(--n_fitAside, 0px) - var(--n_fitRibbon, 0px) - var(--n_fitPanel, 0px) - max(var(--n_fitNav), var(--n_fitOverlayPanel, 0px))))',
 	},
 	legacyRoot: {
 		display: 'grid',

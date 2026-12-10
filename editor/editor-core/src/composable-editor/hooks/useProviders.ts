@@ -13,10 +13,8 @@ import type { ContextIdentifierPlugin } from '@atlaskit/editor-plugins/context-i
 import type { CustomAutoformatPlugin } from '@atlaskit/editor-plugins/custom-autoformat';
 import type { EmojiPlugin } from '@atlaskit/editor-plugins/emoji';
 import type { MediaPlugin } from '@atlaskit/editor-plugins/media';
-import type { MentionsPlugin } from '@atlaskit/editor-plugins/mentions';
 import type { TasksAndDecisionsPlugin } from '@atlaskit/editor-plugins/tasks-and-decisions';
 import type { EmojiProvider } from '@atlaskit/emoji/types';
-import type { MentionProvider } from '@atlaskit/mention/types';
 import type { TaskDecisionProvider } from '@atlaskit/task-decision/types';
 
 interface UseProvidersProps {
@@ -28,7 +26,6 @@ interface UseProvidersProps {
 				[
 					OptionalPlugin<ContextIdentifierPlugin>,
 					OptionalPlugin<MediaPlugin>,
-					OptionalPlugin<MentionsPlugin>,
 					OptionalPlugin<CardPlugin>,
 					OptionalPlugin<EmojiPlugin>,
 					OptionalPlugin<CustomAutoformatPlugin>,
@@ -38,7 +35,6 @@ interface UseProvidersProps {
 		| undefined;
 	emojiProvider: Promise<EmojiProvider> | undefined;
 	mediaProvider: Promise<MediaProvider> | undefined;
-	mentionProvider: Promise<MentionProvider> | undefined;
 	taskDecisionProvider: Promise<TaskDecisionProvider> | undefined;
 }
 
@@ -54,7 +50,6 @@ export const useProviders = ({
 	editorApi,
 	contextIdentifierProvider,
 	mediaProvider,
-	mentionProvider,
 	cardProvider,
 	emojiProvider,
 	autoformattingProvider,
@@ -80,12 +75,6 @@ export const useProviders = ({
 			editorApi?.media?.actions.setProvider(mediaProvider);
 		}
 	}, [mediaProvider, editorApi]);
-
-	useEffect(() => {
-		if (mentionProvider) {
-			editorApi?.mention?.actions.setProvider(mentionProvider);
-		}
-	}, [mentionProvider, editorApi]);
 
 	useEffect(() => {
 		if (cardProvider) {

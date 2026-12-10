@@ -68,6 +68,12 @@ ${selector} > [data-layout-chat-panel] { width: var(--n_chatTrack); }`
 ${selector} { --n_chatTrack: min(${chatTarget}, calc(${available} - ${mainMinWidth + panelMinWidth}px)); }
 ${selector} > [data-layout-chat-panel] { width: var(--n_chatTrack); }
 }`;
+	// An overlay local panel covers Main, so Main must fit the panel's minimum. Root takes the
+	// difference out of Chat's capacity, so Chat narrows and then overlays first.
+	const overlayPanelFit =
+		panelMinWidth > mainMinWidth
+			? `@media (min-width: 40rem) { #${gridRootChatFitId} { --n_fitOverlayPanel: ${panelMinWidth - mainMinWidth}px; } }`
+			: '';
 	const withoutChat = `${root}:not(:has(> [data-layout-chat-panel]))`;
 	const withChat = `${root}:has(> [data-layout-chat-panel])`;
 	// React 18 escapes comparison operators in style children during SSR. The
@@ -93,7 +99,8 @@ ${inlineWithoutNav(`#${gridRootId}:not(:has(> nav[data-layout-side-nav-open]))`)
 }
 @media (min-width: 40rem) and (width < 64rem) {
 ${inlineWithoutNav(`#${gridRootId}:has(> [data-layout-chat-panel])`)}
-}`;
+}
+${overlayPanelFit}`;
 	return (
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles, react/no-danger -- Root-scoped, internally generated CSS must retain query operators during SSR.
 		<style dangerouslySetInnerHTML={{ __html: css }} />

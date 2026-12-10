@@ -2,53 +2,35 @@ import React, { useMemo } from 'react';
 
 import { isSSR } from '@atlaskit/editor-common/is-ssr';
 import { ToolbarSize } from '@atlaskit/editor-common/types';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { WidthObserver } from '@atlaskit/width-detector/width-observer';
 
 import { isFullPage } from '../../utils/is-full-page';
-import { useElementWidth } from './hooks';
 import { Toolbar } from './Toolbar';
 import { toolbarSizeToWidth, widthToToolbarSize } from './toolbar-size';
 import type { ToolbarWithSizeDetectorProps } from './toolbar-types';
 import { ToolbarSizeDetectorWrapper } from './ToolbarSizeDetectorWrapper';
 
 export const ToolbarWithSizeDetector = (props: ToolbarWithSizeDetectorProps): React.JSX.Element => {
-	const ref = React.useRef<HTMLDivElement>(null);
 	const [width, setWidth] = React.useState<number | undefined>(undefined);
-	const elementWidth = useElementWidth(ref, {
-		skip: typeof width !== 'undefined',
-	});
 
 	const defaultToolbarSize = isSSR() && isFullPage(props.appearance) ? ToolbarSize.XXL : undefined;
 	const toolbarSize =
-		typeof width === 'undefined' && typeof elementWidth === 'undefined'
-			? defaultToolbarSize
-			: // Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				widthToToolbarSize((width || elementWidth)!, props.appearance);
+		width === undefined ? defaultToolbarSize : widthToToolbarSize(width, props.appearance);
 
 	const minWidthValue = useMemo<string>((): string => {
 		if (props.hasMinWidth) {
 			const toolbarWidth =
 				isFullPage(props.appearance) && props.twoLineEditorToolbar ? ToolbarSize.S : ToolbarSize.M;
 			return `${toolbarSizeToWidth(toolbarWidth, props.appearance)}px`;
-		} else {
-			const isPreviewPanelResponsivenessEnabled = editorExperiment(
-				'platform_editor_preview_panel_responsiveness',
-				true,
-				{
-					exposure: true,
-				},
-			);
-			return isPreviewPanelResponsivenessEnabled ? 'fit-content' : '254px';
 		}
+		return '254px';
 	}, [props.appearance, props.hasMinWidth, props.twoLineEditorToolbar]);
 
 	const wrapperStyle = useMemo(() => ({ minWidth: minWidthValue }), [minWidthValue]);
 
 	return (
 		<ToolbarSizeDetectorWrapper
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- minWidth is computed dynamically from props.hasMinWidth, props.appearance, props.twoLineEditorToolbar, and the platform_editor_preview_panel_responsiveness experiment, so it cannot be expressed as a static css value.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- minWidth is computed dynamically from props.hasMinWidth, props.appearance and props.twoLineEditorToolbar, so it cannot be expressed as a static css value.
 			style={wrapperStyle}
 		>
 			<WidthObserver setWidth={setWidth} />
@@ -70,9 +52,7 @@ export const ToolbarWithSizeDetector = (props: ToolbarWithSizeDetectorProps): Re
 					hasMinWidth={props.hasMinWidth}
 					twoLineEditorToolbar={props.twoLineEditorToolbar}
 				/>
-			) : (
-				<div ref={ref} />
-			)}
+			) : null}
 		</ToolbarSizeDetectorWrapper>
 	);
 };

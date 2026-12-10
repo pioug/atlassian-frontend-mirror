@@ -778,6 +778,7 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 			isLinkMark,
 			isBorderMark,
 			isAnnotationMark,
+			isChildOfMediaSingle,
 			allowAltTextOnImages: this.allowAltTextOnImages,
 			featureFlags: this.media && this.media.featureFlags,
 			shouldOpenMediaViewer: this.shouldOpenMediaViewer,

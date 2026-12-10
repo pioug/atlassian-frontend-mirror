@@ -159,7 +159,6 @@ const CustomHyperlinkDropdown = (
 					editorState={editorView.state}
 					allowEmbeds={cardOptions?.allowEmbeds}
 					allowBlockCards={cardOptions?.allowBlockCards}
-					allowEmbedDisplayAsBlock={cardOptions?.allowEmbedDisplayAsBlock}
 					editorAnalyticsApi={editorAnalyticsApi}
 					isDatasourceView={isDatasourceView}
 					allowDatasource={allowDatasource}

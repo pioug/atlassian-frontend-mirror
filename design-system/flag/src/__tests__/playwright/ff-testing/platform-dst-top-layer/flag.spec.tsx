@@ -206,7 +206,7 @@ test.describe('Flag top-layer — popover="manual" (migrated from unit)', () => 
 		expect(popoverMode).toBe('manual');
 	});
 
-	test('Escape does not dismiss the flag; dismiss button still closes it', async ({ page }) => {
+	test('Escape dismisses the flag; dismiss button also closes it', async ({ page }) => {
 		await page.visitExample<typeof import('../../../../../examples/99-testing.tsx')>(
 			'design-system',
 			'flag',
@@ -216,12 +216,17 @@ test.describe('Flag top-layer — popover="manual" (migrated from unit)', () => 
 			},
 		);
 
-		await page.getByTestId('AddFlag').click();
-
+		const addFlagBtn = page.getByTestId('AddFlag');
 		const flag = page.getByTestId('MyFlagTestId--1');
+
+		await addFlagBtn.click();
 		await expect(flag).toBeVisible();
 
+		// The manual host has no light dismiss, but `FlagGroup` dismisses the first flag on Escape.
 		await page.keyboard.press('Escape');
+		await expect(flag).toBeHidden();
+
+		await addFlagBtn.click();
 		await expect(flag).toBeVisible();
 
 		await page.getByTestId('MyFlagTestId--1-dismiss').click();

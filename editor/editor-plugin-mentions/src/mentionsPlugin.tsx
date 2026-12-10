@@ -104,7 +104,6 @@ function Component({
 const mentionsPlugin: MentionsPlugin = ({ config: options, api }) => {
 	// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 	const sessionId = uuid();
-	let previousMediaProvider: MentionProvider;
 	const fireEvent: FireElementsChannelEvent = (
 		payload: AnalyticsEventPayload,
 		channel?: string,
@@ -260,26 +259,6 @@ const mentionsPlugin: MentionsPlugin = ({ config: options, api }) => {
 				}
 
 				return api?.typeAhead?.actions?.updateSectionTitle?.(props) ?? false;
-			},
-			setProvider: async (providerPromise) => {
-				if (!fg('platform_editor_mention_provider_via_plugin_config')) {
-					return false;
-				}
-
-				const provider = await providerPromise;
-				// Prevent someone trying to set the exact same provider twice for performance reasons
-				if (previousMediaProvider === provider) {
-					return false;
-				}
-				previousMediaProvider = provider;
-				return (
-					api?.core.actions.execute(({ tr }) =>
-						tr.setMeta(mentionPluginKey, {
-							action: ACTIONS.SET_PROVIDER,
-							params: { provider },
-						}),
-					) ?? false
-				);
 			},
 		},
 

@@ -4,8 +4,7 @@ import Button from '@atlaskit/button/default/button';
 import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
 import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
-import Inline from '@atlaskit/primitives/inline';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 
 export default (): React.JSX.Element => {
 	const [isLoading, setLoading] = useState(true);

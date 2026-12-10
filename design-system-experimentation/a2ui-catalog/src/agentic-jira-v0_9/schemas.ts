@@ -115,9 +115,7 @@ export const GetDataFunctionArgsSchema: z.ZodType = z
  */
 export const ItemsMatchFunctionArgsSchema: z.ZodType = z.object({
 	value: z.unknown().describe('A string, an object, or an array of them.'),
-	pattern: z
-		.preprocess((pattern) => (pattern === undefined ? undefined : String(pattern)), z.string())
-		.describe('ECMAScript regular expression each item must match (no flags).'),
+	pattern: z.string().describe('ECMAScript regular expression each item must match (no flags).'),
 	field: z.string().optional().describe('Property of an object item to match, e.g. `url`.'),
 });
 

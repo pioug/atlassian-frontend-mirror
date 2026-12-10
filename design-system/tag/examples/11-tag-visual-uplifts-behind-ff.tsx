@@ -20,8 +20,7 @@ const containerStyles = css({
 	display: 'flex',
 	padding: 'var(--ds-space-200, 16px)',
 	gap: 'var(--ds-space-200, 16px)',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
-	flexDirection: 'column' as const,
+	flexDirection: 'column',
 });
 
 const sectionStyles = css({

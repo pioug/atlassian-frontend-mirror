@@ -2,6 +2,7 @@ export {
 	FlyoutMenuItem,
 	type FlyoutMenuItemProps,
 } from '../ui/menu-item/flyout-menu-item/flyout-menu-item';
+export { useFlyoutMenuOpen } from '../ui/menu-item/flyout-menu-item/flyout-menu-item-context';
 export { FlyoutBody, type FlyoutBodyProps } from '../ui/menu-item/flyout-menu-item/flyout-body';
 export {
 	FlyoutMenuItemContent,

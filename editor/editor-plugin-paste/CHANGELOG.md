@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-paste
 
+## 39.0.4
+
+### Patch Changes
+
+- [`ea4dba1149f41`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ea4dba1149f41) -
+  Remove platform_editor_paste_panel_c1_into_container feature gate
+- Updated dependencies
+
 ## 39.0.3
 
 ### Patch Changes

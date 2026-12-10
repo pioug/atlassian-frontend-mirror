@@ -643,6 +643,52 @@
 				}
 			]
 		},
+		"Collapsible": {
+			"allOf": [
+				{ "$ref": "#/$defs/ComponentCommon" },
+				{
+					"properties": {
+						"component": { "const": "Collapsible" },
+						"title": {
+							"anyOf": [
+								{ "type": "string" },
+								{
+									"type": "object",
+									"properties": { "path": { "type": "string" } },
+									"required": ["path"],
+									"additionalProperties": false
+								}
+							],
+							"description": "Header text (`section`) or tile label (`tile`)."
+						},
+						"description": {
+							"anyOf": [
+								{ "$ref": "#/components/Collapsible/allOf/1/properties/title/anyOf/0" },
+								{ "$ref": "#/components/Collapsible/allOf/1/properties/title/anyOf/1" }
+							],
+							"description": "`section` only: supporting text under the title."
+						},
+						"child": {
+							"type": "string",
+							"description": "ID of the component shown when expanded."
+						},
+						"variant": {
+							"type": "string",
+							"enum": ["section", "tile"],
+							"description": "`section` (default): chevron header. `tile`: \"+\" tile that expands into the child."
+						},
+						"collapseWhenEmpty": {
+							"type": "object",
+							"properties": { "path": { "type": "string" } },
+							"required": ["path"],
+							"additionalProperties": false,
+							"description": "`tile` only: data-model path of the child's value; when focus leaves and the value is empty, the tile collapses again."
+						}
+					},
+					"required": ["component", "title", "child"]
+				}
+			]
+		},
 		"TextField": {
 			"allOf": [
 				{ "$ref": "#/$defs/ComponentCommon" },

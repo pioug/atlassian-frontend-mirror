@@ -71,6 +71,8 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 			isRichInlineOperandOption(option.type) &&
 			(option.valueType === 'team' ||
 				(option.valueType === 'focusArea' && isExperimentEnabled('focus_in_jira_m1')) ||
+				option.valueType === 'unit' ||
+				option.valueType === 'site' ||
 				(option.valueType === 'goal' &&
 					FeatureGates.getExperimentValue(
 						'anip-1095-goals-in-harmonised-filter',
@@ -198,6 +200,26 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 						fieldName: context?.field,
 					};
 					nodes.push(this.view.state.schema.nodes.assets.create(attributes, textContent));
+					break;
+				}
+				case 'unit': {
+					const attributes = {
+						type: 'unit',
+						id: value,
+						name: nameOnRichInlineNode ?? name,
+						fieldName: context?.field,
+					};
+					nodes.push(this.view.state.schema.nodes.unit.create(attributes, textContent));
+					break;
+				}
+				case 'site': {
+					const attributes = {
+						type: 'site',
+						id: value,
+						name: nameOnRichInlineNode ?? name,
+						fieldName: context?.field,
+					};
+					nodes.push(this.view.state.schema.nodes.site.create(attributes, textContent));
 					break;
 				}
 				default: {

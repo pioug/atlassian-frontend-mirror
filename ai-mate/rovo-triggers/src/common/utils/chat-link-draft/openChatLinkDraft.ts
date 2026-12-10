@@ -5,10 +5,12 @@ import { type ChatLinkDraftInput, Topics } from '../../../types';
 import { ROVO_VALID_PARAMS } from '../params/constants';
 import { getQueryPartName } from '../params/getQueryPartName';
 import { getRovoParamName } from '../params/getRovoParamName';
+import { HELPER_LINK_PATHWAY } from '../params/helperLinkPathway';
 import { addPrefix, getRovoParams } from '../params/index';
 import { hasPendingLinkHydration } from '../params/link-launch';
 import type { ValidParam } from '../params/types';
 import { ATL_ORIGIN_PARAM } from './atlOriginParam';
+import { getChatLinkDraftLaunchFields } from './getChatLinkDraftLaunchFields';
 import { navigateToUrl } from './navigateToUrl';
 import { type ChatLinkDraftFields, readChatLinkDraftInput } from './readChatLinkDraftInput';
 
@@ -32,7 +34,6 @@ const CHAT_LINK_DRAFT_SOURCE = 'chat-link-draft';
 const CLOUD_ID_NAME: ValidParam = 'cloudId';
 const CLOUD_ID_PARAM = addPrefix(CLOUD_ID_NAME);
 const PATHWAY_NAME: ValidParam = 'pathway';
-const CHAT_PATHWAY = 'chat';
 // Home keeps a chat it has not started yet under this key, beside the Chat params.
 const PENDING_CHAT_ID_PARAM = 'rovoPendingChatId';
 
@@ -57,14 +58,15 @@ const hasChatStateInAddress = (): boolean =>
 		if (name === undefined || !isChatParamName(name) || name === CLOUD_ID_NAME) {
 			return false;
 		}
-		return !(name === PATHWAY_NAME && value === CHAT_PATHWAY);
+		return !(name === PATHWAY_NAME && value === HELPER_LINK_PATHWAY);
 	});
 
 const toQueryPart = ([name, value]: [string, string]): string =>
 	`${name}=${encodeURIComponent(value)}`;
 
 // The same page with only this launch's Chat params. The URL the caller passed is never loaded.
-const getLinkUrl = ({ prompt, atlOrigin }: ChatLinkDraftFields): string => {
+const getLinkUrl = (fields: ChatLinkDraftFields): string => {
+	const { atlOrigin } = fields;
 	const { origin, pathname, search, hash } = window.location;
 	// The page's own query parts are copied as written, so its router reads the same values after
 	// the reload. Every `rovoChat` key is left out. The only one Chat reads that a page can have
@@ -75,12 +77,15 @@ const getLinkUrl = ({ prompt, atlOrigin }: ChatLinkDraftFields): string => {
 		const name = getQueryPartName(part);
 		return name !== ATL_ORIGIN_PARAM && getRovoParamName(name) === undefined;
 	});
-	const launchParts: [string, string][] = [
-		[addPrefix('triggerOpen'), 'true'],
-		[addPrefix(PATHWAY_NAME), CHAT_PATHWAY],
-		// Chat decodes a value twice. Encoding it twice keeps a prompt such as "50% off" intact.
-		[addPrefix('prompt'), encodeURIComponent(prompt)],
-	];
+	// The fields Chat stages in place, plus the open trigger.
+	const launchFields = { ...getChatLinkDraftLaunchFields(fields), triggerOpen: true };
+	const launchParts = Object.entries(launchFields)
+		.filter(([, value]) => value !== undefined)
+		.map(([name, value]): [string, string] => [
+			addPrefix(name as ValidParam),
+			// Chat decodes every value twice. Encoding each twice keeps one such as "50% off" intact.
+			encodeURIComponent(String(value)),
+		]);
 	// Home reads the site from the cloud ID, so the one in effect stays. It is read the way Home
 	// reads it, which accepts more than one spelling of the key and takes the last value, and is
 	// written back under the one key.

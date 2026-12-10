@@ -51,8 +51,10 @@ import { optimizeRedirects } from './optimizeRedirects';
 import { addPerformanceMeasures } from './utils/add-performance-measures';
 import { applySegment3pDataBudget } from './utils/apply-segment3p-data-budget';
 import { buildSegment3pData } from './utils/build-segment3p-data';
+import { getReportedFeatureFlags } from './utils/feature-flag-reporter/get-reported-feature-flags';
 import { getBatteryInfoToLegacyFormat } from './utils/get-battery-info-to-legacy-format';
 import { getBrowserMetadataToLegacyFormat } from './utils/get-browser-metadata-to-legacy-format';
+import { getFeatureFlagCohortsProperty } from './utils/get-feature-flag-cohorts-property';
 import { getMoreAccuratePageVisibilityUpToTTAI } from './utils/get-more-accurate-page-visibility-up-to-ttai';
 import { getNavigationMetricsToLegacyFormat } from './utils/get-navigation-metrics-to-legacy-format';
 import getPageVisibilityUpToTTAI from './utils/get-page-visibility-up-to-ttai';
@@ -389,6 +391,7 @@ export async function createInteractionMetricsPayload(
 				...getStylesheetMetrics(),
 				...getErrorCounts(interaction),
 				...getReactHydrationStats(),
+				...getFeatureFlagCohortsProperty(featureFlags),
 
 				interactionMetrics: {
 					namePrefix: config.namePrefix || '',
@@ -404,7 +407,7 @@ export async function createInteractionMetricsPayload(
 					routeName,
 					type,
 					abortReason,
-					featureFlags,
+					featureFlags: getReportedFeatureFlags(featureFlags),
 					previousInteractionName,
 					previousInteractionId,
 					isPreviousInteractionAborted,

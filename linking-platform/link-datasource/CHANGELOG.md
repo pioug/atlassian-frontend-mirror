@@ -1,5 +1,48 @@
 # @atlaskit/link-datasource
 
+## 8.3.0
+
+### Minor Changes
+
+- [`e5d12747964b6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e5d12747964b6) -
+  Remember nested attribute selection per Assets macro under
+  `platform_lp_sllv_assets_reference_attribute_headers` and `astral_assets_macro_table_ui_uplift`.
+  New tables start with nesting off. Existing tables with nested columns keep them enabled.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 8.2.0
+
+### Minor Changes
+
+- [`2e6f662ed3b72`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2e6f662ed3b72) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 8.1.0
+
+### Minor Changes
+
+- [`0d5f172e94422`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0d5f172e94422) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 8.0.2
+
+### Patch Changes
+
+- [`dea3e8f2f82f9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dea3e8f2f82f9) -
+  Improve translator guidance for Assets attribute labels.
+- Updated dependencies
+
 ## 8.0.1
 
 ### Patch Changes

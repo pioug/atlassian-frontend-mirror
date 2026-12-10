@@ -20,8 +20,7 @@ const styles = cssMap({
 	default: {
 		flex: 1,
 		overflow: 'auto',
-		// eslint-disable-next-line @atlaskit/design-system/no-physical-properties
-		marginTop: token('space.300'),
+		marginBlockStart: token('space.300'),
 	},
 });
 

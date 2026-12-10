@@ -23,7 +23,6 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { findTable } from '@atlaskit/editor-tables/utils';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import {
@@ -213,14 +212,7 @@ export class FloatingInsertButton extends React.Component<Props & WrappedCompone
 			type === 'column' &&
 			expValEquals('platform_editor_table_menu_updates', 'isEnabled', true)
 		) {
-			if (isExperimentEnabled('platform_editor_sticky_header_insert_column_exp')) {
-				verticalOffsetCorrection = getRowOffsetFromTableTop(targetCellRef, tableRef);
-			} else {
-				verticalOffsetCorrection = Math.max(
-					0,
-					targetCellRef.getBoundingClientRect().top - tableRef.getBoundingClientRect().top,
-				);
-			}
+			verticalOffsetCorrection = getRowOffsetFromTableTop(targetCellRef, tableRef);
 		}
 		// Insert buttons sit above the sticky header.
 		// Set the layer on the Popup because its children share its stacking context.

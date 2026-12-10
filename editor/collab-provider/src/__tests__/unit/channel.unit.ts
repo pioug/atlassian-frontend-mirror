@@ -21,6 +21,8 @@ import { io } from 'socket.io-client';
 import type { AnalyticsWebClient } from '@atlaskit/analytics-listeners/types';
 import type { Metadata, CollabSendableSelection, StepJson } from '@atlaskit/editor-common/collab';
 import { utils } from '@atlaskit/util-service-support/constants';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import AnalyticsHelper from '../../analytics/analytics-helper';
@@ -124,6 +126,64 @@ describe('Channel unit tests', () => {
 	});
 
 	afterEach(jest.clearAllMocks);
+
+	describe('socket admission metadata', () => {
+		const experiment = 'platform_editor_collab_socket_admission_metadata';
+
+		it.each([
+			[undefined, 'provider_missing'],
+			[jest.fn().mockResolvedValue(''), 'token_empty'],
+			[jest.fn().mockResolvedValue('token'), undefined],
+		] as const)(
+			'annotates each handshake with its current outcome',
+			async (permissionTokenRefresh, outcome) => {
+				mockExpEnabled(experiment);
+				const channel = getChannel({ ...testChannelConfig, permissionTokenRefresh });
+				const socket = channel.getSocket()!;
+				const callback = (socket as unknown as { _authCb: jest.Mock })._authCb;
+				await Promise.resolve();
+				expect(callback.mock.lastCall?.[0].connectionAttempt).toBe('first');
+				expect(callback.mock.lastCall?.[0].tokenOutcome).toBe(outcome);
+				socket.emit('connect');
+				socket.connect();
+				await Promise.resolve();
+				expect(callback.mock.lastCall?.[0].connectionAttempt).toBe('reconnect');
+			},
+		);
+
+		it('reports each channel milestone once across reconnects', () => {
+			mockExpEnabled(experiment);
+			const send = jest.spyOn(AnalyticsHelper.prototype, 'sendActionEvent');
+			const socket = getChannel().getSocket()!;
+			for (const token of ['present', 'missing', 'missing']) {
+				socket.emit('admission:token', { token, mode: 'presence' });
+			}
+			expect(send.mock.calls.filter(([action]) => String(action) === 'channelAdmission')).toEqual([
+				['channelAdmission', 'SUCCESS', { milestone: 'admitted', mode: 'presence' }],
+				['channelAdmission', 'SUCCESS', { milestone: 'first_tokenless', mode: 'presence' }],
+			]);
+		});
+
+		it('ignores unrecognized receipts without consuming a channel milestone', () => {
+			mockExpEnabled(experiment);
+			const send = jest.spyOn(AnalyticsHelper.prototype, 'sendActionEvent');
+			const socket = getChannel().getSocket()!;
+			socket.emit('admission:token', null);
+			socket.emit('admission:token', { token: 'missing', mode: 'unexpected' });
+			expect(send.mock.calls.filter(([action]) => String(action) === 'channelAdmission')).toEqual(
+				[],
+			);
+		});
+
+		it('omits telemetry for the control group', () => {
+			mockExpDisabled(experiment);
+			const socket = getChannel().getSocket()!;
+			expect((socket as unknown as { _authCb: jest.Mock })._authCb.mock.lastCall?.[0]).toEqual({
+				initialized: false,
+				need404: undefined,
+			});
+		});
+	});
 
 	it('headers helper function should return common headers', async () => {
 		const channel = getChannel({

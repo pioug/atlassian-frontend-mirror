@@ -83,7 +83,7 @@ shared:
       required: false
       description:
         the user profile tab where the viewed event was fired (overview, hierarchy, goals, projects,
-        kudos)
+        kudos, skills)
   AgentProfileCardActionsAttributes: &AgentProfileCardActionsAttributes
     agentId:
       type: string
@@ -2954,6 +2954,27 @@ events:
           type: boolean
           description: whether the user is the current user
         <<: [*NewUserProfileAttribute, *UserProfileViewedTabAttribute]
+  - userProfileTab clicked:
+      type: ui
+      description: fired when a top-level tab is clicked on the user profile page
+      attributes:
+        tab:
+          type: ['overview', 'goals', 'projects', 'kudos', 'skills']
+          description: the user profile tab that was clicked
+        <<: *NewUserProfileAttribute
+  - userProfileSkillsTab viewed:
+      type: screen
+      description:
+        fired when the Skills tab on the user profile is viewed and the person's Talent skills have
+        loaded
+      attributes:
+        isEmpty:
+          type: boolean
+          description: whether the person has no skills in Talent (the empty state is shown)
+        skillsCount:
+          type: number
+          description: number of skills shown in the skills table
+        <<: *NewUserProfileAttribute
   - viewAllWork clicked:
       type: ui
       description: fired when the view all work button is clicked

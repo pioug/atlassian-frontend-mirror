@@ -5,6 +5,7 @@ import { Client } from './Client';
 import type { DynamicConfig } from './compat/DynamicConfig';
 import type { Layer } from './compat/Layer';
 import type { FetcherOptions } from './fetcher/Fetcher';
+import { FLAG_COHORT_CODE, type FlagCohort, type FlagCohortReader } from './flagCohort';
 import type { LocalOverrides } from './PersistentOverrideAdapter';
 import {
 	type BaseClientOptions,
@@ -125,6 +126,62 @@ class FeatureGates {
 	 */
 	static isGateExists(gateName: string): boolean {
 		return this.client.isGateExist(gateName);
+	}
+	/**
+	 * Where the current user sits for a gate or experiment (test, control, FFP split, experiment
+	 * group or override), for performance telemetry such as React UFO. `undefined` means "other". It
+	 * never logs an exposure or counts a check. See {@link Client.getFlagCohort}.
+	 *
+	 * Pass `parameterName` for an experiment parameter: Criterion overrides experiments per
+	 * parameter, as experiment value reads apply them, and an overridden parameter
+	 * reports `o`. Each kind only reads its own override, as `checkGate` and experiment value reads
+	 * do, so a gate override never marks an experiment of the same name.
+	 */
+	static getFlagCohort(name: string, parameterName?: string): FlagCohort | undefined {
+		return this.createFlagCohortReader()(name, parameterName);
+	}
+	/**
+	 * A reader with the result of {@link FeatureGates.getFlagCohort} for the values and Criterion
+	 * overrides in place now. It looks up Criterion and the client's state once, so a caller reading
+	 * every flag of one event (React UFO) does that work once, not once per flag. Don't keep it: read
+	 * the flags you need, then drop it.
+	 */
+	static createFlagCohortReader(): FlagCohortReader {
+		const readClient = this.client.createFlagCohortReader();
+		let criterion: Window['__CRITERION__'];
+		try {
+			criterion = typeof window !== 'undefined' ? window.__CRITERION__ : undefined;
+		} catch {
+			criterion = undefined;
+		}
+		const getGateOverride = criterion?.getFeatureFlagOverride;
+		const getExperimentOverride = criterion?.getExperimentValueOverride;
+		if (typeof getGateOverride !== 'function' && typeof getExperimentOverride !== 'function') {
+			// No Criterion on the page, the usual case: nothing to check per flag.
+			return readClient;
+		}
+		return (name, parameterName) => {
+			try {
+				if (parameterName === undefined) {
+					// Same rule as checkGate: undefined means no override.
+					if (
+						typeof getGateOverride === 'function' &&
+						getGateOverride.call(criterion, name) !== undefined
+					) {
+						return { code: FLAG_COHORT_CODE.override };
+					}
+				} else if (typeof getExperimentOverride === 'function') {
+					// Same rule as experiment value reads: undefined and null both mean no override.
+					const experimentOverride = getExperimentOverride.call(criterion, name, parameterName);
+					if (experimentOverride !== undefined && experimentOverride !== null) {
+						return { code: FLAG_COHORT_CODE.override };
+					}
+				}
+			} catch {
+				// A broken Criterion override lookup must not break telemetry.
+			}
+			return readClient(name, parameterName);
+		};
 	}
 	/**
 	 * Returns whether the given experiment exists for the current user.

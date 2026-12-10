@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-insert-block
 
+## 40.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 40.0.0
 
 ### Major Changes

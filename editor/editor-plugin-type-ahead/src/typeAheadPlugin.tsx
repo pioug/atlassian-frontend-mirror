@@ -264,6 +264,8 @@ export const typeAheadPlugin: TypeAheadPlugin = ({ api }) => {
 				items: state?.items ?? [],
 				sections: state?.sections ?? [],
 				errorInfo: state?.errorInfo ?? null,
+				// Only the mention picker experiment sets `isLoading`; keep the shape unchanged otherwise.
+				...(state?.isLoading !== undefined && { isLoading: state.isLoading }),
 				selectedIndex: state?.selectedIndex ?? 0,
 			};
 		},

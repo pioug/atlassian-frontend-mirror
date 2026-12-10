@@ -1,6 +1,6 @@
 import { fireEvent } from '@testing-library/react';
 
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import * as referenceGate from '../../is-assets-reference-attribute-feature-enabled';
 import {
@@ -37,7 +37,7 @@ describe('nested attribute selection in Configure macro', () => {
 		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 	});
 
-	it('previews and applies direct columns in order, without saving a preference', async () => {
+	it('saves direct columns in order and reopens with nesting disabled', async () => {
 		const modal = await setup({
 			parameters,
 			visibleColumnKeys: ['otherColumn', child, 'myColumn'],
@@ -60,6 +60,39 @@ describe('nested attribute selection in Configure macro', () => {
 			{ key: 'otherColumn', width: 180 },
 			{ key: 'myColumn', isWrapped: true },
 		]);
+		expect(datasource.views[0].properties.nestedSelectionEnabled).toBe(false);
+		modal.component.unmount();
+		const reopened = await setup({
+			parameters: datasource.parameters,
+			visibleColumnKeys: datasource.views[0].properties.columns.map(
+				({ key }: { key: string }) => key,
+			),
+			nestedSelectionEnabled: datasource.views[0].properties.nestedSelectionEnabled,
+		});
+		expect(await openSettings(reopened)).not.toBeChecked();
+	});
+
+	it('defaults new tables to direct attributes and remembers enabling nesting without selecting a child', async () => {
+		const fresh = await setup({ parameters: undefined, visibleColumnKeys: undefined });
+		expect(await openSettings(fresh)).not.toBeChecked();
+		fresh.component.unmount();
+
+		const modal = await setup({ parameters, visibleColumnKeys: ['myColumn'] });
+		const checkbox = await openSettings(modal);
+		expect(checkbox).not.toBeChecked();
+		fireEvent.click(checkbox);
+		fireEvent.click(modal.getByRole('button', { name: 'Configure table' }));
+		fireEvent.click(modal.getByRole('button', { name: 'Update table' }));
+		const { properties } = modal.onInsert.mock.calls[0][0].attrs.datasource.views[0];
+		expect(properties).toEqual({ columns: [{ key: 'myColumn' }], nestedSelectionEnabled: true });
+		modal.component.unmount();
+
+		const reopened = await setup({
+			parameters,
+			visibleColumnKeys: ['myColumn'],
+			nestedSelectionEnabled: properties.nestedSelectionEnabled,
+		});
+		expect(await openSettings(reopened)).toBeChecked();
 	});
 
 	it('keeps the first picker edit after searching in a new macro', async () => {
@@ -156,7 +189,7 @@ describe('nested attribute selection in Configure macro', () => {
 		expect(modal.component.queryByRole('checkbox', { name: checkboxName })).toBeNull();
 		gate.mockRestore();
 		modal.rerenderModal();
-		expect(await modal.findByRole('checkbox', { name: checkboxName })).toBeChecked();
+		expect(await modal.findByRole('checkbox', { name: checkboxName })).not.toBeChecked();
 	});
 
 	it('keeps the direct selection after editing AQL within the same schema', async () => {
@@ -177,7 +210,27 @@ describe('nested attribute selection in Configure macro', () => {
 		]);
 	});
 
-	it('retains single-result inline cards after toggling a direct-only macro off and on', async () => {
+	it.each([false, true])(
+		'retains column widths and wrapping on a preference-only change from %s',
+		async (saved) => {
+			const modal = await setup({
+				parameters,
+				visibleColumnKeys: ['myColumn', 'otherColumn'],
+				columnCustomSizes: { myColumn: 244 },
+				wrappedColumnKeys: ['myColumn'],
+				nestedSelectionEnabled: saved,
+			});
+			fireEvent.click(await openSettings(modal));
+			fireEvent.click(modal.getByRole('button', { name: 'Configure table' }));
+			fireEvent.click(modal.getByRole('button', { name: 'Update table' }));
+			expect(modal.onInsert.mock.calls[0][0].attrs.datasource.views[0].properties).toEqual({
+				columns: [{ key: 'myColumn', width: 244, isWrapped: true }, { key: 'otherColumn' }],
+				nestedSelectionEnabled: !saved,
+			});
+		},
+	);
+
+	it('retains single-result inline cards when a legacy macro returns to its original setting', async () => {
 		const modal = await setup({
 			parameters,
 			visibleColumnKeys: ['myColumn'],
@@ -191,3 +244,43 @@ describe('nested attribute selection in Configure macro', () => {
 		expect(modal.onInsert.mock.calls[0][0]).toMatchObject({ type: 'inlineCard' });
 	});
 });
+
+it.each([true, false])(
+	'preserves the saved preference %s during a feature rollback',
+	async (nestedSelectionEnabled) => {
+		failGate('platform_lp_sllv_assets_reference_attribute_headers');
+		const modal = await setup({
+			parameters,
+			visibleColumnKeys: ['myColumn'],
+			nestedSelectionEnabled,
+		});
+		fireEvent.click(modal.getByRole('button', { name: 'Update table' }));
+		expect(
+			modal.onInsert.mock.calls[0][0].attrs.datasource.views[0].properties.nestedSelectionEnabled,
+		).toBe(nestedSelectionEnabled);
+	},
+);
+
+it.each([
+	{ references: true, uplift: true, saved: true },
+	{ references: true, uplift: true, saved: false },
+	{ references: false, uplift: true, saved: true },
+	{ references: true, uplift: false, saved: true },
+	{ references: false, uplift: false, saved: false },
+])(
+	'keeps the single-result inline link with an unchanged preference (references=$references, uplift=$uplift, saved=$saved)',
+	async ({ references, uplift, saved }) => {
+		(references ? passGate : failGate)('platform_lp_sllv_assets_reference_attribute_headers');
+		if (references) {
+			(uplift ? passGate : failGate)('astral_assets_macro_table_ui_uplift');
+		}
+		const modal = await setup({
+			parameters,
+			visibleColumnKeys: ['myColumn'],
+			nestedSelectionEnabled: saved,
+			datasourceTableHookState: getSingleAssetHookState(),
+		});
+		fireEvent.click(modal.getByRole('button', { name: 'Update table' }));
+		expect(modal.onInsert.mock.calls[0][0]).toMatchObject({ type: 'inlineCard' });
+	},
+);

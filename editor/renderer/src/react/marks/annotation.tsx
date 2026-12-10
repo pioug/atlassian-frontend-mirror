@@ -21,6 +21,7 @@ const AnnotationComponent = ({
 	useBlockLevel,
 	isExtension,
 	isMediaInline,
+	isMediaSingle,
 }: MarkProps<AnnotationMarkMeta>): React.JSX.Element => {
 	const data: AnnotationDataAttributes = {
 		...dataAttributes,
@@ -42,6 +43,7 @@ const AnnotationComponent = ({
 				annotationType={annotationType}
 				useBlockLevel={useBlockLevel}
 				isExtension={isExtension}
+				isMediaSingle={isMediaSingle}
 			>
 				{children}
 			</AnnotationMark>

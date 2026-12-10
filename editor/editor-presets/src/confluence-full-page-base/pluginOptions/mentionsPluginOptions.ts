@@ -3,7 +3,6 @@ import type {
 	MentionsChangedHandler,
 	MentionsPluginOptions,
 } from '@atlaskit/editor-plugin-mentions/types';
-import type { MentionProvider } from '@atlaskit/mention/types';
 
 interface Props {
 	options: {
@@ -16,7 +15,6 @@ interface Props {
 		showAgentMentionsLabsLozenge?: boolean;
 	};
 	providers: {
-		mentionProvider: Promise<MentionProvider> | undefined;
 		profilecardProvider: Promise<ProfilecardProvider> | undefined;
 	};
 }
@@ -29,7 +27,6 @@ export function mentionsPluginOptions({ options, providers }: Props): MentionsPl
 		allowZeroWidthSpaceAfter: true,
 		profilecardProvider: providers.profilecardProvider,
 		handleMentionsChanged: options.handleMentionsChanged,
-		mentionProvider: providers.mentionProvider,
 		currentUserId: options.currentUserId,
 		enableAgentSectioning: options.enableAgentSectioning,
 		showAgentMentionsLabsLozenge: options.showAgentMentionsLabsLozenge,

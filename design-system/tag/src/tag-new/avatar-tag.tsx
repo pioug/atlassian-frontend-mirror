@@ -210,11 +210,6 @@ const styles = cssMapUnbound({
 		paddingBlock: token('space.0'),
 		marginBlock: token('space.050'),
 		marginInline: token('space.050'),
-		// Keep tag text on one line even when surrounding styles set white-space.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'& [data-tag-text]': {
-			whiteSpace: 'nowrap',
-		},
 	},
 	noMarginStyles: {
 		marginBlock: token('space.0'),
@@ -361,7 +356,6 @@ const styles = cssMapUnbound({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-important-styles */
 // Border color style - gray only for AvatarTag.
 // Uses the new color.border.accent.gray.subtle token directly so no OKLCH/color-mix
 // runtime transforms are needed.
@@ -377,8 +371,6 @@ const borderFilterStyles = cssMapUnbound({
 		borderColor: 'var(--tag-border-token)',
 	},
 });
-
-/* eslint-enable @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-important-styles */
 
 /**
  * __AvatarTag__

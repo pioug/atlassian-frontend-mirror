@@ -191,6 +191,25 @@ const documentation: StructuredContentSource = {
 	],
 	utilities: [
 		{
+			name: 'LoomRecordingAllowedContext',
+			description: 'Controls whether a subtree participates in Rovo Chat Loom recording.',
+			status: 'general-availability',
+			import: {
+				name: 'LoomRecordingAllowedContext',
+				package: '@atlaskit/rovo-triggers/loom-recording-surface',
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'constant',
+			type: 'Context<boolean>',
+			usageGuidelines: [
+				'Provide false at the host boundary to opt its prompts, follow-up chat, and submissions out of recording. The default lets the rollout gate decide.',
+			],
+			keywords: ['rovo', 'loom', 'recording'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
 			name: 'takeLinkHydration',
 			description:
 				'Lets Chat hydration and the opener each consume their part of a URL launch once, in either mount order.',

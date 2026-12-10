@@ -17,7 +17,6 @@ import {
 	type Actions as MentionActions,
 	type SliNames,
 } from '@atlaskit/mention/types';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { isMentionTypeAheadEnabled } from '../isMentionTypeAheadEnabled';
 import type { MentionsPlugin } from '../mentionsPluginType';
@@ -290,12 +289,7 @@ export function createMentionPlugin({
 				return;
 			};
 
-			const providerViaConfig = fg('platform_editor_mention_provider_via_plugin_config');
-			if (providerViaConfig && options?.mentionProvider) {
-				providerHandler('mentionProvider', options?.mentionProvider);
-			} else {
-				pmPluginFactoryParams.providerFactory.subscribe('mentionProvider', providerHandler);
-			}
+			pmPluginFactoryParams.providerFactory.subscribe('mentionProvider', providerHandler);
 
 			return {
 				destroy() {

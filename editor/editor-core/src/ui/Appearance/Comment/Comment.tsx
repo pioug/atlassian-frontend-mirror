@@ -25,6 +25,7 @@ import type { ToolbarPlugin } from '@atlaskit/editor-plugins/toolbar';
 import { akEditorMobileBreakoutPoint } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
+import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
 import type { EditorAppearanceComponentProps } from '../../../types/editor-appearance-component';
@@ -41,6 +42,12 @@ import { CommentToolbar } from './CommentToolbar';
 import { MainToolbar } from './Toolbar';
 
 const commentEditorCompiledStyles = cssMap({
+	contentFooter: {
+		// Match EditorContentContainer's commentEditorStyles padding to preserve the relocated footer's inset.
+		paddingInlineStart: token('space.250'),
+		paddingInlineEnd: token('space.250'),
+		paddingBottom: token('space.250'),
+	},
 	commentEditor: {
 		display: 'flex',
 		flexDirection: 'column',
@@ -163,6 +170,12 @@ export const CommentEditorWithIntl: {
 		isEditorModernisationEnabled,
 	} = props;
 
+	const renderAfterOutsideContentArea = Boolean(
+		featureFlags?.contentComponentsAfterOutsideContentArea &&
+		!maxHeight &&
+		customContentComponents &&
+		'after' in customContentComponents,
+	);
 	const showSecondaryToolbar = !!onSave || !!onCancel || !!customSecondaryToolbarComponents;
 	const containerElement = React.useRef<HTMLDivElement>(null);
 
@@ -324,6 +337,7 @@ export const CommentEditorWithIntl: {
 									<EditorContentContainer
 										ref={containerElement}
 										css={maxHeight && commentEditorCompiledStyles.contentAreaMaxHeight}
+										hasSeparateContentFooter={renderAfterOutsideContentArea}
 										isScrollable={maxHeight ? true : undefined}
 										// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 										className={classnames('ak-editor-content-area', {
@@ -359,13 +373,22 @@ export const CommentEditorWithIntl: {
 											pluginHooks={pluginHooks}
 										/>
 										{editorDOMElement}
-										{customContentComponents && 'after' in customContentComponents
+										{!renderAfterOutsideContentArea &&
+										customContentComponents &&
+										'after' in customContentComponents
 											? contentComponentClickWrapper(customContentComponents.after)
 											: null}
 									</EditorContentContainer>
 								);
 							}}
 						</WidthConsumer>
+						{renderAfterOutsideContentArea &&
+							customContentComponents &&
+							'after' in customContentComponents && (
+								<Box xcss={commentEditorCompiledStyles.contentFooter}>
+									{contentComponentClickWrapper(customContentComponents.after)}
+								</Box>
+							)}
 					</ClickAreaBlock>
 				</div>
 

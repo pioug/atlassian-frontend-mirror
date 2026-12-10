@@ -6,13 +6,11 @@ import { renderWithIntl } from '@atlaskit/media-test-helpers/renderWithIntl';
 import { screen } from '@atlassian/testing-library/screen';
 import { waitFor } from '@atlassian/testing-library/testing-library/react';
 
-// Mock the hook — all experiment logic is tested in the hook's own test file.
+// Mock data eligibility; the hook has its own unit tests.
 const mockUseSocialProofExperiment = jest.fn();
-const mockGetSocialProofExperimentMeta = jest.fn();
 jest.mock('../../../../state/hooks/use-social-proof-experiment', () => ({
 	__esModule: true,
 	default: (...args: unknown[]) => mockUseSocialProofExperiment(...args),
-	getSocialProofExperimentMeta: (...args: unknown[]) => mockGetSocialProofExperimentMeta(...args),
 }));
 
 import type { SocialProofExperiment } from '../../../../state/hooks/use-social-proof-experiment';
@@ -65,9 +63,6 @@ describe('UnauthorisedView social proof experiment', () => {
 
 	beforeEach(() => {
 		mockUseSocialProofExperiment.mockReturnValue(defaultHookResult);
-		mockGetSocialProofExperimentMeta.mockReturnValue({
-			social_proof_3p_unauth_block_exp: { isEligible: false },
-		});
 	});
 
 	afterEach(() => {

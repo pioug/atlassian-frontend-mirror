@@ -45,13 +45,15 @@ export const hydrateQuery =
 			// IMPORTANT: Field name keys must be normalised (unquoted + lowercased) when storing hydrated values.
 			// The hydration API returns field names in a canonical format (e.g. 'Project[AtlassianProject]'),
 			// but lookup keys from ProseMirror node attributes may differ in quoting and casing
-			// (e.g. '"project[atlassianproject]"'). normaliseHydrationKey ensures both storage and lookup use
-			// the same key format. See normaliseHydrationKey in ./util.ts.
+			// (e.g. '"project[atlassianproject]"'). Unit/site ALQL keys are also normalized so deep-link
+			// hydration works for cased field names such as `Unit = "unit-1"`.
+			// normaliseHydrationKey ensures both storage and lookup use the same key format.
 			const hydratedValuesMap: HydratedValuesMap = Object.entries(newHydratedValues).reduce(
 				(map, [fieldName, values]) => {
 					const fieldNameToUse =
 						(values.some((value) => value.type === 'focusArea') &&
 							isExperimentEnabled('focus_in_jira_m1')) ||
+						values.some((value) => value.type === 'unit' || value.type === 'site') ||
 						FeatureGates.getExperimentValue(
 							'atlassian_projects_-_native_integration',
 							'releaseVersion',

@@ -67,6 +67,18 @@ export type HydratedAssets = {
 	type: 'assets';
 };
 
+export type HydratedUnit = {
+	id: string;
+	name: string;
+	type: 'unit';
+};
+
+export type HydratedSite = {
+	id: string;
+	name: string;
+	type: 'site';
+};
+
 export type HydratedValue =
 	| HydratedUser
 	| HydratedTeam
@@ -75,7 +87,9 @@ export type HydratedValue =
 	| HydratedFocusArea
 	| HydratedDeprecatedField
 	| HydratedLozengeWithAvatar
-	| HydratedAssets;
+	| HydratedAssets
+	| HydratedUnit
+	| HydratedSite;
 
 export type HydratedValues = {
 	[fieldName: string]: HydratedValue[];

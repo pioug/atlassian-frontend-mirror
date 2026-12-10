@@ -9,6 +9,10 @@ import { delay } from 'rxjs/operators/delay';
 import { filter } from 'rxjs/operators/filter';
 
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
+import {
+	UNIT_FIELD_TYPE,
+	SITE_FIELD_TYPE,
+} from '@atlaskit/jql-editor-common/autocomplete/constants';
 import type {
 	AutocompleteOption,
 	AutocompleteOptions,
@@ -64,6 +68,12 @@ const getValueType = (field: JQLFieldResponse): AutocompleteValueType | void => 
 	}
 	if (field.types.includes(ASSETS_FIELD_TYPE)) {
 		return 'assets';
+	}
+	if (field.types.includes(UNIT_FIELD_TYPE)) {
+		return 'unit';
+	}
+	if (field.types.includes(SITE_FIELD_TYPE)) {
+		return 'site';
 	}
 
 	return undefined;
@@ -149,6 +159,8 @@ const useOnValues = (
 										valueType === 'team' ||
 										(valueType === 'focusArea' && isExperimentEnabled('focus_in_jira_m1')) ||
 										valueType === 'assets' ||
+										valueType === 'unit' ||
+										valueType === 'site' ||
 										(valueType === 'goal' &&
 											// eslint-disable-next-line @atlaskit/platform/use-recommended-utils -- Statsig migration pending for this experiment gate
 											FeatureGates.getExperimentValue(

@@ -418,3 +418,36 @@ for (const viewportWidth of [1000, 1600]) {
 		await assertGeometry();
 	});
 }
+
+for (const { width, chatArea, chatOffset } of [
+	// Chat overlays Root from its inline-end edge once Main cannot fit the panel beside it.
+	{ width: 720, chatArea: '2 / 1 / -1 / -1', chatOffset: 720 - 400 },
+	{ width: 800, chatArea: 'chat-panel', chatOffset: 480 },
+	{ width: 860, chatArea: 'chat-panel', chatOffset: 480 },
+]) {
+	test(`keeps a custom local minimum visible beside Chat without inline SideNav at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1600, height: 900 });
+		await page.visitExample<typeof import('../../../examples/page-layout-caller-owned-panel')>(
+			'design-system',
+			'navigation-system',
+			'page-layout-caller-owned-panel',
+			{ featureFlag: 'platform-dst-chat-panel-layout' },
+		);
+		await page.getByRole('button', { name: 'Set panel minimum to 480', exact: true }).click();
+		await page.getByRole('button', { name: 'Open chat', exact: true }).click();
+		await page.setViewportSize({ width, height: 900 });
+		const panel = page.getByRole('region', { name: 'Preview', exact: true });
+		const chat = page.getByTestId('caller-chat');
+		const assertGeometry = async () => {
+			await expect(chat).toHaveCSS('grid-area', chatArea);
+			await expect.poll(async () => (await panel.boundingBox())?.width).toBe(480);
+			await expect.poll(async () => (await panel.boundingBox())?.x).toBeGreaterThanOrEqual(0);
+			await expect.poll(async () => (await chat.boundingBox())?.x).toBe(chatOffset);
+		};
+		await assertGeometry();
+		await page.getByRole('slider', { name: 'Resize preview', exact: true }).focus();
+		await assertGeometry();
+	});
+}

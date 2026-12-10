@@ -1,5 +1,16 @@
 # @atlaskit/jql-editor-autocomplete-rest
 
+## 4.8.0
+
+### Minor Changes
+
+- [`7b62264259f2f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7b62264259f2f) -
+  Add ALQL unit and site rich inline node support.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 4.7.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @atlaskit/editor-synced-block-provider
 
+## 34.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 34.0.3
 
 ### Patch Changes

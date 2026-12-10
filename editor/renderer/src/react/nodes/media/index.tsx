@@ -40,6 +40,7 @@ import type { RegisterMediaViewerOpener } from '@atlaskit/media-card/types';
 import type { MediaFeatureFlags } from '@atlaskit/media-common/types';
 import type { MediaViewerExtensions } from '@atlaskit/media-viewer/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { token } from '@atlaskit/tokens';
 
 import type { AnalyticsEventPayload } from '../../../analytics/events';
@@ -65,6 +66,7 @@ export type MediaProps = MediaCardProps & {
 	height?: number;
 	isAnnotationMark?: () => boolean;
 	isBorderMark: () => boolean;
+	isChildOfMediaSingle?: boolean;
 	isDrafting: boolean;
 	isInsideOfBlockNode?: boolean;
 	isLinkMark: () => boolean;
@@ -181,7 +183,9 @@ const MediaLink = ({
 const MediaAnnotation = ({
 	mark,
 	children,
+	isMediaSingle,
 }: React.PropsWithChildren<{
+	isMediaSingle?: boolean;
 	mark?: AnnotationMarkDefinition;
 }>): JSX.Element => {
 	if (!mark) {
@@ -202,6 +206,7 @@ const MediaAnnotation = ({
 			annotationParentIds={[]}
 			allowAnnotations
 			useBlockLevel
+			isMediaSingle={isMediaSingle}
 		>
 			{children}
 		</AnnotationComponent>
@@ -211,12 +216,32 @@ const MediaAnnotation = ({
 const MediaAnnotations = ({
 	marks = [],
 	children,
+	isChildOfMediaSingle,
 }: React.PropsWithChildren<{
+	isChildOfMediaSingle?: boolean;
 	marks?: AnnotationMarkDefinition[];
 }>): JSX.Element => {
 	// Early Exit
 	if (marks.length === 0) {
 		return <Fragment>{children}</Fragment>;
+	}
+
+	// Annotations are anchors next to the media rather than wrappers around it, so adding or
+	// removing one doesn't remount the media card, or a Media Viewer it has open. Only a media
+	// single positions its media, so the anchors cover it. Read without exposure: the experiment
+	// is exposed where media comments are turned on.
+	if (
+		isChildOfMediaSingle &&
+		UNSAFE_expValNoExposure('cc_comments_media_viewer_sidebar', 'isEnabled', false)
+	) {
+		return (
+			<Fragment>
+				{children}
+				{marks.map((mark) => (
+					<MediaAnnotation key={mark.attrs.id} mark={mark} isMediaSingle />
+				))}
+			</Fragment>
+		);
 	}
 
 	// Recursive marks
@@ -434,6 +459,7 @@ class Media extends PureComponent<MediaProps, object> {
 			mediaSingleElement,
 			isDrafting = false,
 			mediaViewerExtensions,
+			isChildOfMediaSingle,
 		} = this.props;
 
 		const annotationMarks = (
@@ -456,7 +482,7 @@ class Media extends PureComponent<MediaProps, object> {
 
 		return (
 			<MediaLink mark={linkMark} onClick={this.handleMediaLinkClickFn}>
-				<MediaAnnotations marks={annotationMarks}>
+				<MediaAnnotations marks={annotationMarks} isChildOfMediaSingle={isChildOfMediaSingle}>
 					<MediaBorder mark={borderMark}>
 						<AnalyticsContext
 							// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)

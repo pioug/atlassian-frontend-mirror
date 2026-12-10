@@ -18,8 +18,6 @@ import { auth } from '@atlaskit/outbound-auth-flow-client/auth';
 import { AuthError } from '@atlaskit/outbound-auth-flow-client/error';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 import { mockExp } from '@atlassian/experiment-test-utils/mock-exp';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
@@ -454,15 +452,13 @@ describe('smart-card: unauthorized analytics', () => {
 			},
 		);
 
-		async function expectUnauthorisedHoverLearnMoreClickFiresAnalytics(
-			rovoOptions?: React.ComponentProps<typeof Provider>['rovoOptions'],
-		) {
+		async function openUnauthorisedHoverCard(isRovoEnabled: boolean) {
 			const mockUrl = 'https://this.is.a.url';
 			mockFetch.mockImplementationOnce(async () => mocks.unauthorized);
 			render(
 				<FabricAnalyticsListeners client={mockAnalyticsClient}>
 					<IntlProvider locale="en">
-						<Provider client={mockClient} rovoOptions={rovoOptions}>
+						<Provider client={mockClient} rovoOptions={{ isRovoEnabled, isRovoLLMEnabled: true }}>
 							<Card
 								url={mockUrl}
 								appearance="inline"
@@ -481,16 +477,13 @@ describe('smart-card: unauthorized analytics', () => {
 			);
 
 			await userEvent.hover(unauthorizedLink);
-			const authTooltip = await screen.findByTestId('hover-card-unauthorised-view');
+		}
 
-			expect(authTooltip).toBeTruthy();
+		it('should fire learn more clicked on the unauthorised hover card when Rovo is disabled', async () => {
+			await openUnauthorisedHoverCard(false);
+			await screen.findByTestId('hover-card-unauthorised-view');
+			await userEvent.click(screen.getByTestId('unauthorised-view-content-learn-more'));
 
-			const learnMoreButton = screen.getByTestId('unauthorised-view-content-learn-more');
-			expect(learnMoreButton).toBeTruthy();
-
-			await userEvent.click(learnMoreButton!);
-
-			// verify ui button clicked event is fired
 			expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
 				expect.objectContaining({
 					actionSubject: 'button',
@@ -504,76 +497,13 @@ describe('smart-card: unauthorized analytics', () => {
 					}),
 				}),
 			);
-		}
-
-		describe('platform_sl_3p_preauth_better_hovercard_killswitch is off', () => {
-			it('should fire learn more clicked on unauthorised hover when preauth-better killswitch is off', async () => {
-				failGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-
-				await expectUnauthorisedHoverLearnMoreClickFiresAnalytics();
-			});
 		});
 
-		describe('platform_sl_3p_preauth_better_hovercard_killswitch is on', () => {
-			describe('unauthorised hover learn more [false]', () => {
-				it('should fire learn more clicked on unauthorised hover when killswitch is on and experiment is off', async () => {
-					passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-					mockExpDisabled('platform_sl_3p_preauth_better_hovercard');
+		it('should not show learn more on the Rovo unauthorised hover card', async () => {
+			await openUnauthorisedHoverCard(true);
 
-					await expectUnauthorisedHoverLearnMoreClickFiresAnalytics();
-				});
-			});
-
-			describe('unauthorised hover learn more [true]', () => {
-				it('should fire learn more clicked when experiment is on but Rovo is disabled', async () => {
-					passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-					mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
-
-					await expectUnauthorisedHoverLearnMoreClickFiresAnalytics({
-						isRovoEnabled: false,
-						isRovoLLMEnabled: true,
-					});
-				});
-
-				it('should not show learn more when Rovo unauthorised hover is shown', async () => {
-					passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-					mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
-
-					const mockUrl = 'https://this.is.a.url';
-					mockFetch.mockImplementationOnce(async () => mocks.unauthorized);
-					render(
-						<FabricAnalyticsListeners client={mockAnalyticsClient}>
-							<IntlProvider locale="en">
-								<Provider
-									client={mockClient}
-									rovoOptions={{ isRovoEnabled: true, isRovoLLMEnabled: true }}
-								>
-									<Card
-										url={mockUrl}
-										appearance="inline"
-										testId="unauthorized-inline-card"
-										showHoverPreview={true}
-									/>
-								</Provider>
-							</IntlProvider>
-						</FabricAnalyticsListeners>,
-					);
-
-					const unauthorizedLink = await screen.findByTestId(
-						'unauthorized-inline-card-unauthorized-view',
-						{},
-						{ timeout: 10000 },
-					);
-					await userEvent.hover(unauthorizedLink);
-
-					expect(
-						await screen.findByTestId('hover-card-rovo-unauthorised-view'),
-					).toBeInTheDocument();
-					expect(
-						screen.queryByTestId('unauthorised-view-content-learn-more'),
-					).not.toBeInTheDocument();
-				});
-			});
+			expect(await screen.findByTestId('hover-card-rovo-unauthorised-view')).toBeInTheDocument();
+			expect(screen.queryByTestId('unauthorised-view-content-learn-more')).not.toBeInTheDocument();
 		});
 
 		it.each<[CardAppearance, string]>([

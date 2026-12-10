@@ -6,14 +6,23 @@ import { flushPromises } from '@atlaskit/editor-test-helpers/e2e-helpers';
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
+import type { WidthObserver } from '@atlaskit/width-detector/width-observer';
 import { screen } from '@atlassian/testing-library/screen';
 
 import Editor from '../../editor';
 
-jest.mock('../../ui/Toolbar/hooks', () => ({
-	...jest.requireActual<object>('../../ui/Toolbar/hooks'),
-	useElementWidth: () => 1000,
-}));
+jest.mock('@atlaskit/width-detector/width-observer', () => {
+	const React = jest.requireActual<typeof import('react')>('react');
+
+	return {
+		WidthObserver: ({ setWidth }: React.ComponentProps<typeof WidthObserver>) => {
+			React.useEffect(() => {
+				setWidth(1000);
+			}, [setWidth]);
+			return null;
+		},
+	};
+});
 
 /**
  * Context:

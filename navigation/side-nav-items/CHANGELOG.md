@@ -1,5 +1,13 @@
 # @atlaskit/side-nav-items
 
+## 2.9.0
+
+### Minor Changes
+
+- [`f55eba1945397`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f55eba1945397) -
+  Export `useFlyoutMenuOpen` from `@atlaskit/side-nav-items/flyout-menu-item` so flyout contents can
+  read their enclosing menu's open state, including during an exit animation.
+
 ## 2.8.6
 
 ### Patch Changes

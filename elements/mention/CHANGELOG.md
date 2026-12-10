@@ -1,5 +1,18 @@
 # @atlaskit/mention
 
+## 30.18.2
+
+### Patch Changes
+
+- [`ebcb6eb68d36b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ebcb6eb68d36b) -
+  Preserve mention user types when copying from rendered content.
+
+## 30.18.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 30.18.0
 
 ### Minor Changes

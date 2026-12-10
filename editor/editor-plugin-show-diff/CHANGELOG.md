@@ -1,5 +1,24 @@
 # @atlaskit/editor-plugin-show-diff
 
+## 38.1.0
+
+### Minor Changes
+
+- [`35b3bb9319a49`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/35b3bb9319a49) -
+  Add the optional `documentChanges` diff parameter, for changes to document settings that aren't in
+  the document. A `{ type: 'numberedHeadings', action: 'added' | 'removed' }` change marks every
+  heading number in the colour scheme's insert colour (added) or delete strikethrough (removed). The
+  marks aren't counted as changes for navigation. Editor-core styles the marked numbers within the
+  `platform_editor_numbered_headings` experiment's numbered headings styles. Nothing changes unless
+  a caller passes the parameter; Confluence version history passes it behind the
+  `confluence_numbered_headings_version_history` gate.
+
+## 38.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.3
 
 ### Patch Changes

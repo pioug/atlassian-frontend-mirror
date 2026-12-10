@@ -18,6 +18,7 @@ import { calcBreakoutWidth } from '@atlaskit/editor-common/utils/breakout';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { Decoration, DecorationSource, EditorView } from '@atlaskit/editor-prosemirror/view';
 import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/assets-modal';
+import { isDirectColumnKey } from '@atlaskit/link-datasource/assets-modal/is-direct-column-key';
 import { DatasourceTableViewWithWrappers as DatasourceTableView } from '@atlaskit/link-datasource/datasource-table-view-with-wrappers';
 import { EditorSmartCardProvider } from '@atlaskit/link-provider/editor-smart-card-provider';
 import { EditorSmartCardProviderValueGuard } from '@atlaskit/link-provider/editor-smart-card-provider-value-guard';
@@ -67,6 +68,27 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 		return views.find((view) => view.type === 'table') || undefined;
 	};
 
+	private getNestedSelectionForSave(columnKeys: string[]): boolean | undefined {
+		if (this.getDatasource().id !== ASSETS_LIST_OF_LINKS_DATASOURCE_ID) {
+			return;
+		}
+		const properties = this.getTableView()?.properties;
+		if (
+			properties?.nestedSelectionEnabled !== undefined ||
+			!fg('platform_lp_sllv_assets_reference_attribute_headers') ||
+			!fg('astral_assets_macro_table_ui_uplift')
+		) {
+			return properties?.nestedSelectionEnabled;
+		}
+		if (
+			properties?.columns?.some(({ key }) => !isDirectColumnKey(key)) &&
+			columnKeys.every(isDirectColumnKey)
+		) {
+			// A legacy table infers the preference from its last nested column.
+			return true;
+		}
+	}
+
 	private updateTableProperties(
 		columnKeysArg: string[],
 		columnCustomSizes: { [key: string]: number },
@@ -89,10 +111,13 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 				? columnKeysArg
 				: Array.from(new Set([...Object.keys(columnCustomSizes), ...wrappedColumnKeys]));
 
+		const attrs = this.props.node.attrs as DatasourceAdf['attrs'];
+		const nestedSelectionEnabled = this.getNestedSelectionForSave(columnKeys);
 		const views = [
 			{
 				type: 'table',
 				properties: {
+					...(nestedSelectionEnabled !== undefined && { nestedSelectionEnabled }),
 					columns: columnKeys.map((key) => {
 						const width = columnCustomSizes[key];
 						const isWrapped = wrappedColumnKeys.includes(key);
@@ -105,7 +130,6 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 				},
 			} as DatasourceAdfView,
 		];
-		const attrs = this.props.node.attrs as DatasourceAdf['attrs'];
 
 		const tr = state.tr.setNodeMarkup(pos, undefined, {
 			...attrs,
@@ -193,7 +217,9 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 		const visibleColumnKeys =
 			fallbackColumnKeys &&
 			this.getDatasource().id === ASSETS_LIST_OF_LINKS_DATASOURCE_ID &&
-			!fg('platform_lp_sllv_assets_reference_attribute_headers')
+			(!fg('platform_lp_sllv_assets_reference_attribute_headers') ||
+				(tableView?.properties?.nestedSelectionEnabled === false &&
+					fg('astral_assets_macro_table_ui_uplift')))
 				? fallbackColumnKeys
 				: columnsProp?.map(({ key }) => key);
 
@@ -231,6 +257,11 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 							<DatasourceTableView
 								datasourceId={datasource.id}
 								parameters={datasource.parameters}
+								nestedSelectionEnabled={
+									datasource.id === ASSETS_LIST_OF_LINKS_DATASOURCE_ID
+										? tableView.properties?.nestedSelectionEnabled
+										: undefined
+								}
 								visibleColumnKeys={visibleColumnKeys}
 								onVisibleColumnKeysChange={this.handleColumnChange}
 								url={attrs?.url}

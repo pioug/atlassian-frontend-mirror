@@ -5,7 +5,6 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { findTable } from '@atlaskit/editor-tables/utils';
 import { getSelectionRect } from '@atlaskit/editor-tables/utils/get-selection-rect';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { tableDeleteButtonSize } from '../../ui/consts';
 
@@ -248,14 +247,12 @@ export const colWidthsForRow = (
 	const nextRow = tr.nextElementSibling as HTMLTableRowElement | null;
 	let copyTarget = nextRow || tr;
 	let splitCellWidth = useColwidthRatios ? getRelativeDomCellWidths : splitCellWidthEvenly;
-	if (isExperimentEnabled('platform_editor_sticky_header_merged_row_width_exp')) {
-		const columnCount = rowColSpans.reduce((acc, val) => acc + val, 0);
-		const rowWithOneCellPerColumn = findFirstRowWithOneCellPerColumn(nextRow, columnCount);
-		if (rowWithOneCellPerColumn) {
-			copyTarget = rowWithOneCellPerColumn;
-		} else {
-			splitCellWidth = splitCellWidthByValidColwidth;
-		}
+	const columnCount = rowColSpans.reduce((acc, val) => acc + val, 0);
+	const rowWithOneCellPerColumn = findFirstRowWithOneCellPerColumn(nextRow, columnCount);
+	if (rowWithOneCellPerColumn) {
+		copyTarget = rowWithOneCellPerColumn;
+	} else {
+		splitCellWidth = splitCellWidthByValidColwidth;
 	}
 
 	if (copyTarget) {

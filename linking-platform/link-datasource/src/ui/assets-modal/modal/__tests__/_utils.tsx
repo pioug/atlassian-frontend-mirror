@@ -228,6 +228,7 @@ export const setup = async (
 		parameters?: AssetsDatasourceParameters;
 		validateAqlTextHookState?: UseValidateAqlTextState;
 		visibleColumnKeys?: string[];
+		nestedSelectionEnabled?: boolean;
 	} = {},
 ): Promise<{
 	assertAnalyticsAfterButtonClick: (buttonName: string, payload: any) => Promise<void>;
@@ -279,6 +280,7 @@ export const setup = async (
 					onInsert={onInsert}
 					columnCustomSizes={args.columnCustomSizes}
 					wrappedColumnKeys={args.wrappedColumnKeys}
+					nestedSelectionEnabled={args.nestedSelectionEnabled}
 					visibleColumnKeys={
 						Object.keys(args).includes('visibleColumnKeys') ? args.visibleColumnKeys : ['myColumn']
 					}

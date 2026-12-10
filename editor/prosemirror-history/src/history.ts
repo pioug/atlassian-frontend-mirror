@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- Existing raw ProseMirror plugin.
 import { Plugin } from '@atlaskit/editor-prosemirror/state';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { Mapping, StepMap, Transform } from '@atlaskit/editor-prosemirror/transform';

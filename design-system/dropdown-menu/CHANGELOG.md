@@ -1,5 +1,13 @@
 # @atlaskit/dropdown-menu
 
+## 22.2.13
+
+### Patch Changes
+
+- [`c2f12e909d091`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c2f12e909d091) -
+  Added support for the danger appearance on `DropdownItem`s that render as a link. This only
+  affects the new dropdown item.
+
 ## 22.2.12
 
 ### Patch Changes

@@ -2,9 +2,9 @@
 	"$schema": "https://json-schema.org/draft/2019-09/schema",
 	"$comment": "Generated from @atlaskit/a2ui-catalog by `yarn workspace @atlaskit/a2ui-catalog codegen:catalog-json`. Do not edit by hand.",
 	"title": "Atlassian Agentic Forge A2UI catalog",
-	"description": "A dedicated Forge catalog. OutcomeCard shows a completed outcome from a heading, status, and description. ChoiceList asks for one choice with numbered buttons. ConfirmationPanel asks for confirmation with a heading, description, and action buttons. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props inside a card. It is not a superset of the ADS catalog.",
+	"description": "A dedicated Forge catalog. OutcomeCard shows a completed outcome from a heading, status, and description. ChoiceList asks for one choice with numbered buttons. ConfirmationPanel asks for confirmation with a heading, description, a confirm button, and an optional cancel button. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props inside a card. It is not a superset of the ADS catalog.",
 	"catalogId": "com.atlassian.agentic-forge/v0_9/v1",
-	"instructions": "Send A2UI v0.9 messages, each with \"version\": \"v0.9\". Start with createSurface using this catalogId, then send updateComponents. This catalog contains OutcomeCard, ChoiceList, ConfirmationPanel, BarChart, LineChart, StackBarChart, and DonutChart. It is not a superset of the ADS catalog. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props. data is an array of arrays or an array of objects, and accessors are a column index or a property name. StackBarChart requires colorAccessor. DonutChart uses colorAccessor, valueAccessor, and labelAccessor, and may set innerRadius and outerRadius. title and subtitle are the card heading. caption and captionSubtitle are the lines under the plot. Those strings, colorPalette, showBorder, and hideMenu are literal. The plot border is off unless showBorder is true, because the card is the frame. Do not send { path } bindings or actions on a chart. OutcomeCard is a completed outcome in the same card. Set component to \"OutcomeCard\". title is the heading. subtitle is the line under it. status is { text, appearance } for the lozenge at the end of the header. appearance is default, inprogress, moved, new, removed, or success. description is the text under the header. Those strings are literal. Do not add actions, data-binding path objects, or child component ids to OutcomeCard. ChoiceList asks for one choice as numbered buttons in the same card. Set component to \"ChoiceList\". title is the heading. subtitle is the line under it. options is an array of { label, value, description }. description is optional. The number on each button is its position. value is the selected option value: a string or { \"path\": \"/json/pointer\" }. The renderer writes the picked value to that path and fires onSelect. onSelect is { \"event\": { \"name\", \"context\" } }. disabled is a boolean or { path }. Those strings are literal. ConfirmationPanel asks for confirmation in the same card. Set component to \"ConfirmationPanel\". title is the heading. subtitle is the line under it. heading is the bold line under the header. description is the paragraph under that. actions is an array of { label, appearance, action }. appearance is default, primary, or subtle. action is { \"event\": { \"name\", \"context\" } }. disabled is a boolean or { \"path\": \"/json/pointer\" }. Those strings are literal. Do not invent other component names.",
+	"instructions": "Send A2UI v0.9 messages, each with \"version\": \"v0.9\". Start with createSurface using this catalogId, then send updateComponents. This catalog contains OutcomeCard, ChoiceList, ConfirmationPanel, BarChart, LineChart, StackBarChart, and DonutChart. It is not a superset of the ADS catalog. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props. data is an array of arrays or an array of objects, and accessors are a column index or a property name. StackBarChart requires colorAccessor. DonutChart uses colorAccessor, valueAccessor, and labelAccessor, and may set innerRadius and outerRadius. title and subtitle are the card heading. caption and captionSubtitle are the lines under the plot. Those strings, colorPalette, showBorder, and hideMenu are literal. The plot border is off unless showBorder is true, because the card is the frame. Do not send { path } bindings or actions on a chart. OutcomeCard is a completed outcome in the same card. Set component to \"OutcomeCard\". title is the heading. subtitle is the line under it. status is { text, appearance } for the lozenge at the end of the header. appearance is default, inprogress, moved, new, removed, or success. description is the text under the header. Those strings are literal. Do not add actions, data-binding path objects, or child component ids to OutcomeCard. ChoiceList asks for one choice as numbered buttons in the same card. Set component to \"ChoiceList\". title is the heading. subtitle is the line under it. options is an array of { label, value, description }. description is optional. The number on each button is its position. value is the selected option value: a string or { \"path\": \"/json/pointer\" }. The renderer writes the picked value to that path and fires onSelect. onSelect is { \"event\": { \"name\", \"context\" } }. disabled is a boolean or { path }. Option values are strings without whitespace, up to 100 characters, and a list has at most 10 options. Those strings are literal. ConfirmationPanel asks for confirmation in the same card. Set component to \"ConfirmationPanel\". title is the heading. subtitle is the line under it. heading is the bold line under the header. description is the paragraph under that. confirmLabel is the label of the primary button, and onConfirm is its action. cancelLabel is the optional cancel button label, and onCancel is its action. Each action is { \"event\": { \"name\", \"context\" } } or { \"functionCall\": { \"call\", \"args\" } }. Do not send a list of actions. disabled is a boolean or { \"path\": \"/json/pointer\" }. Those strings are literal. Every event name is an identifier: letters, digits and underscore, starting with a letter, up to 128 characters. Do not invent other component names.",
 	"components": {
 		"BarChart": {
 			"allOf": [
@@ -19,26 +19,34 @@
 						"component": { "const": "BarChart" },
 						"title": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Card heading. A literal string. This is not drawn inside the plot."
 						},
 						"subtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the card heading. A literal string."
 						},
 						"caption": {
 							"type": "string",
+							"maxLength": 2000,
 							"description": "Bold line under the plot, for example a team and date range. A literal string."
 						},
 						"captionSubtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the caption. A literal string."
 						},
 						"width": {
 							"type": "number",
+							"minimum": 1,
+							"maximum": 2000,
 							"description": "Plot width in pixels. Omit it for a responsive width."
 						},
 						"height": {
 							"type": "number",
+							"minimum": 1,
+							"maximum": 2000,
 							"description": "Plot height in pixels. Defaults to 400 when omitted."
 						},
 						"showBorder": {
@@ -51,15 +59,19 @@
 						},
 						"colorPalette": {
 							"anyOf": [
-								{ "type": "array", "items": { "type": "string" } },
+								{ "type": "array", "items": { "type": "string", "maxLength": 64 }, "maxItems": 20 },
 								{
 									"type": "array",
 									"items": {
 										"type": "object",
-										"properties": { "key": { "type": "string" }, "value": { "type": "string" } },
+										"properties": {
+											"key": { "type": "string", "maxLength": 64 },
+											"value": { "type": "string", "maxLength": 64 }
+										},
 										"required": ["key", "value"],
 										"additionalProperties": false
-									}
+									},
+									"maxItems": 20
 								}
 							],
 							"description": "Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color."
@@ -68,18 +80,28 @@
 							"type": "array",
 							"items": {},
 							"minItems": 1,
+							"maxItems": 1000,
 							"description": "Rows as an array of arrays or an array of objects. At least one row."
 						},
 						"xAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "type": "integer", "minimum": 0, "maximum": 100 },
+								{ "type": "string", "minLength": 1, "maxLength": 100 }
+							],
 							"description": "Column or property for the x axis."
 						},
 						"yAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "$ref": "#/components/BarChart/allOf/1/properties/xAccessor/anyOf/0" },
+								{ "$ref": "#/components/BarChart/allOf/1/properties/xAccessor/anyOf/1" }
+							],
 							"description": "Column or property for the y axis."
 						},
 						"colorAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "$ref": "#/components/BarChart/allOf/1/properties/xAccessor/anyOf/0" },
+								{ "$ref": "#/components/BarChart/allOf/1/properties/xAccessor/anyOf/1" }
+							],
 							"description": "Column or property for the series color."
 						}
 					},
@@ -101,10 +123,12 @@
 						"title": {
 							"type": "string",
 							"minLength": 1,
+							"maxLength": 200,
 							"description": "Card heading. A literal string."
 						},
 						"subtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the heading. A literal string."
 						},
 						"options": {
@@ -115,16 +139,20 @@
 									"label": {
 										"type": "string",
 										"minLength": 1,
+										"maxLength": 200,
 										"description": "Bold label on the button. A literal string."
 									},
 									"value": {
 										"type": "string",
 										"minLength": 1,
+										"maxLength": 100,
+										"pattern": "^\\S*$",
 										"description": "Stable identifier written to the card value when this button is pressed."
 									},
 									"description": {
 										"type": "string",
 										"minLength": 1,
+										"maxLength": 2000,
 										"description": "Secondary line under the label. A literal string."
 									}
 								},
@@ -132,14 +160,22 @@
 								"additionalProperties": false
 							},
 							"minItems": 1,
+							"maxItems": 10,
 							"description": "Buttons under the heading, in order. Each button shows its position as a number."
 						},
 						"value": {
 							"anyOf": [
-								{ "type": "string" },
+								{ "type": "string", "maxLength": 100, "pattern": "^\\S*$" },
 								{
 									"type": "object",
-									"properties": { "path": { "type": "string" } },
+									"properties": {
+										"path": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 200,
+											"pattern": "^\\/[^\\n\\r]*$"
+										}
+									},
 									"required": ["path"],
 									"additionalProperties": false
 								}
@@ -149,12 +185,7 @@
 						"disabled": {
 							"anyOf": [
 								{ "type": "boolean" },
-								{
-									"type": "object",
-									"properties": { "path": { "type": "string" } },
-									"required": ["path"],
-									"additionalProperties": false
-								}
+								{ "$ref": "#/components/ChoiceList/allOf/1/properties/value/anyOf/1" }
 							],
 							"description": "When true, the buttons do not dispatch. A literal boolean or a { path } binding."
 						},
@@ -166,8 +197,29 @@
 										"event": {
 											"type": "object",
 											"properties": {
-												"name": { "type": "string" },
-												"context": { "type": "object", "additionalProperties": {} }
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 128,
+													"pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+												},
+												"context": {
+													"type": "object",
+													"properties": {
+														"values": {
+															"type": "object",
+															"additionalProperties": {},
+															"propertyNames": { "maxLength": 64 },
+															"description": "Bindings written by the component.",
+															"maxProperties": 50
+														},
+														"__a2uiHandle": { "type": "string", "maxLength": 256 },
+														"__a2uiMessageId": { "type": "string", "maxLength": 256 }
+													},
+													"additionalProperties": {},
+													"description": "Host-owned event context.",
+													"maxProperties": 50
+												}
 											},
 											"required": ["name"],
 											"additionalProperties": false
@@ -182,9 +234,24 @@
 										"functionCall": {
 											"type": "object",
 											"properties": {
-												"call": { "type": "string" },
-												"args": { "type": "object", "additionalProperties": {} },
-												"returnType": { "type": "string" }
+												"call": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100,
+													"pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+												},
+												"args": {
+													"type": "object",
+													"additionalProperties": {},
+													"propertyNames": { "maxLength": 64 },
+													"description": "Arguments for the function.",
+													"maxProperties": 50
+												},
+												"returnType": {
+													"type": "string",
+													"maxLength": 100,
+													"pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+												}
 											},
 											"required": ["call", "args"],
 											"additionalProperties": false
@@ -215,84 +282,132 @@
 						"title": {
 							"type": "string",
 							"minLength": 1,
+							"maxLength": 200,
 							"description": "Card heading. A literal string."
 						},
 						"subtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the heading. A literal string."
 						},
 						"heading": {
 							"type": "string",
 							"minLength": 1,
+							"maxLength": 200,
 							"description": "Bold line under the header. A literal string."
 						},
 						"description": {
 							"type": "string",
 							"minLength": 1,
+							"maxLength": 2000,
 							"description": "Paragraph under the bold line. A literal string."
 						},
-						"actions": {
-							"type": "array",
-							"items": {
-								"type": "object",
-								"properties": {
-									"label": {
-										"type": "string",
-										"minLength": 1,
-										"description": "Button label. A literal string."
-									},
-									"appearance": {
-										"type": "string",
-										"enum": ["default", "primary", "subtle"],
-										"description": "Button color. Omit it for the default button. primary is the blue button."
-									},
-									"action": {
-										"anyOf": [
-											{
-												"type": "object",
-												"properties": {
-													"event": {
-														"type": "object",
-														"properties": {
-															"name": { "type": "string", "minLength": 1 },
-															"context": { "type": "object", "additionalProperties": {} }
+						"confirmLabel": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 200,
+							"description": "Label of the primary button that confirms. A literal string."
+						},
+						"onConfirm": {
+							"anyOf": [
+								{
+									"type": "object",
+									"properties": {
+										"event": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 128,
+													"pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+												},
+												"context": {
+													"type": "object",
+													"properties": {
+														"values": {
+															"type": "object",
+															"additionalProperties": {},
+															"propertyNames": { "maxLength": 64 },
+															"description": "Bindings written by the component.",
+															"maxProperties": 50
 														},
-														"required": ["name"],
-														"additionalProperties": false
-													}
-												},
-												"required": ["event"],
-												"additionalProperties": false
+														"__a2uiHandle": { "type": "string", "maxLength": 256 },
+														"__a2uiMessageId": { "type": "string", "maxLength": 256 }
+													},
+													"additionalProperties": {},
+													"description": "Host-owned event context.",
+													"maxProperties": 50
+												}
 											},
-											{
-												"type": "object",
-												"properties": {
-													"event": {
-														"type": "object",
-														"properties": { "name": { "type": "string", "minLength": 1 } },
-														"required": ["name"],
-														"additionalProperties": false
-													}
-												},
-												"required": ["event"],
-												"additionalProperties": false
-											}
-										],
-										"description": "Dispatched when the button is pressed. { \"event\": { \"name\", \"context\" } }."
-									}
+											"required": ["name"],
+											"additionalProperties": false
+										}
+									},
+									"required": ["event"],
+									"additionalProperties": false
 								},
-								"required": ["label", "action"],
-								"additionalProperties": false
-							},
-							"minItems": 1,
-							"description": "Buttons at the end of the card, in order. The last primary button is the confirmation."
+								{
+									"type": "object",
+									"properties": {
+										"functionCall": {
+											"type": "object",
+											"properties": {
+												"call": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100,
+													"pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+												},
+												"args": {
+													"type": "object",
+													"additionalProperties": {},
+													"propertyNames": { "maxLength": 64 },
+													"description": "Arguments for the function.",
+													"maxProperties": 50
+												},
+												"returnType": {
+													"type": "string",
+													"maxLength": 100,
+													"pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+												}
+											},
+											"required": ["call", "args"],
+											"additionalProperties": false
+										}
+									},
+									"required": ["functionCall"],
+									"additionalProperties": false
+								}
+							],
+							"description": "Fired when the confirm button is pressed. { \"event\": { \"name\", \"context\" } } or { \"functionCall\": { \"call\", \"args\" } }."
+						},
+						"cancelLabel": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 200,
+							"description": "Label of the optional cancel button. It needs onCancel: without it no cancel button renders."
+						},
+						"onCancel": {
+							"anyOf": [
+								{ "$ref": "#/components/ConfirmationPanel/allOf/1/properties/onConfirm/anyOf/0" },
+								{ "$ref": "#/components/ConfirmationPanel/allOf/1/properties/onConfirm/anyOf/1" }
+							],
+							"description": "Fired when the cancel button is pressed. Send it together with cancelLabel. { \"event\": { \"name\", \"context\" } } or { \"functionCall\": { \"call\", \"args\" } }."
 						},
 						"disabled": {
 							"anyOf": [
 								{ "type": "boolean" },
 								{
 									"type": "object",
-									"properties": { "path": { "type": "string" } },
+									"properties": {
+										"path": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 200,
+											"pattern": "^\\/[^\\n\\r]*$"
+										}
+									},
 									"required": ["path"],
 									"additionalProperties": false
 								}
@@ -300,7 +415,7 @@
 							"description": "When true, the buttons do not dispatch. A literal boolean or a { path } binding."
 						}
 					},
-					"required": ["component", "title", "actions"]
+					"required": ["component", "title", "confirmLabel", "onConfirm"]
 				}
 			]
 		},
@@ -317,26 +432,34 @@
 						"component": { "const": "DonutChart" },
 						"title": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Card heading. A literal string. This is not drawn inside the plot."
 						},
 						"subtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the card heading. A literal string."
 						},
 						"caption": {
 							"type": "string",
+							"maxLength": 2000,
 							"description": "Bold line under the plot, for example a team and date range. A literal string."
 						},
 						"captionSubtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the caption. A literal string."
 						},
 						"width": {
 							"type": "number",
+							"minimum": 1,
+							"maximum": 2000,
 							"description": "Plot width in pixels. Omit it for a responsive width."
 						},
 						"height": {
 							"type": "number",
+							"minimum": 1,
+							"maximum": 2000,
 							"description": "Plot height in pixels. Defaults to 400 when omitted."
 						},
 						"showBorder": {
@@ -349,15 +472,19 @@
 						},
 						"colorPalette": {
 							"anyOf": [
-								{ "type": "array", "items": { "type": "string" } },
+								{ "type": "array", "items": { "type": "string", "maxLength": 64 }, "maxItems": 20 },
 								{
 									"type": "array",
 									"items": {
 										"type": "object",
-										"properties": { "key": { "type": "string" }, "value": { "type": "string" } },
+										"properties": {
+											"key": { "type": "string", "maxLength": 64 },
+											"value": { "type": "string", "maxLength": 64 }
+										},
 										"required": ["key", "value"],
 										"additionalProperties": false
-									}
+									},
+									"maxItems": 20
 								}
 							],
 							"description": "Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color."
@@ -366,18 +493,28 @@
 							"type": "array",
 							"items": {},
 							"minItems": 1,
+							"maxItems": 1000,
 							"description": "Slices as an array of arrays or an array of objects. At least one slice."
 						},
 						"colorAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "type": "integer", "minimum": 0, "maximum": 100 },
+								{ "type": "string", "minLength": 1, "maxLength": 100 }
+							],
 							"description": "Column or property for the slice color."
 						},
 						"valueAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "$ref": "#/components/DonutChart/allOf/1/properties/colorAccessor/anyOf/0" },
+								{ "$ref": "#/components/DonutChart/allOf/1/properties/colorAccessor/anyOf/1" }
+							],
 							"description": "Column or property for the slice size."
 						},
 						"labelAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "$ref": "#/components/DonutChart/allOf/1/properties/colorAccessor/anyOf/0" },
+								{ "$ref": "#/components/DonutChart/allOf/1/properties/colorAccessor/anyOf/1" }
+							],
 							"description": "Column or property for the slice label."
 						},
 						"showMarkLabels": {
@@ -386,10 +523,14 @@
 						},
 						"innerRadius": {
 							"type": "number",
+							"minimum": 0,
+							"maximum": 1000,
 							"description": "Radius of the inner circle in pixels. Omit it for a responsive radius."
 						},
 						"outerRadius": {
 							"type": "number",
+							"minimum": 0,
+							"maximum": 1000,
 							"description": "Radius of the outer circle in pixels. Omit it for a responsive radius."
 						}
 					},
@@ -410,26 +551,34 @@
 						"component": { "const": "LineChart" },
 						"title": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Card heading. A literal string. This is not drawn inside the plot."
 						},
 						"subtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the card heading. A literal string."
 						},
 						"caption": {
 							"type": "string",
+							"maxLength": 2000,
 							"description": "Bold line under the plot, for example a team and date range. A literal string."
 						},
 						"captionSubtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the caption. A literal string."
 						},
 						"width": {
 							"type": "number",
+							"minimum": 1,
+							"maximum": 2000,
 							"description": "Plot width in pixels. Omit it for a responsive width."
 						},
 						"height": {
 							"type": "number",
+							"minimum": 1,
+							"maximum": 2000,
 							"description": "Plot height in pixels. Defaults to 400 when omitted."
 						},
 						"showBorder": {
@@ -442,15 +591,19 @@
 						},
 						"colorPalette": {
 							"anyOf": [
-								{ "type": "array", "items": { "type": "string" } },
+								{ "type": "array", "items": { "type": "string", "maxLength": 64 }, "maxItems": 20 },
 								{
 									"type": "array",
 									"items": {
 										"type": "object",
-										"properties": { "key": { "type": "string" }, "value": { "type": "string" } },
+										"properties": {
+											"key": { "type": "string", "maxLength": 64 },
+											"value": { "type": "string", "maxLength": 64 }
+										},
 										"required": ["key", "value"],
 										"additionalProperties": false
-									}
+									},
+									"maxItems": 20
 								}
 							],
 							"description": "Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color."
@@ -459,18 +612,28 @@
 							"type": "array",
 							"items": {},
 							"minItems": 1,
+							"maxItems": 1000,
 							"description": "Rows as an array of arrays or an array of objects. At least one row."
 						},
 						"xAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "type": "integer", "minimum": 0, "maximum": 100 },
+								{ "type": "string", "minLength": 1, "maxLength": 100 }
+							],
 							"description": "Column or property for the x axis."
 						},
 						"yAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "$ref": "#/components/LineChart/allOf/1/properties/xAccessor/anyOf/0" },
+								{ "$ref": "#/components/LineChart/allOf/1/properties/xAccessor/anyOf/1" }
+							],
 							"description": "Column or property for the y axis."
 						},
 						"colorAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "$ref": "#/components/LineChart/allOf/1/properties/xAccessor/anyOf/0" },
+								{ "$ref": "#/components/LineChart/allOf/1/properties/xAccessor/anyOf/1" }
+							],
 							"description": "Column or property for the series color."
 						}
 					},
@@ -492,10 +655,12 @@
 						"title": {
 							"type": "string",
 							"minLength": 1,
+							"maxLength": 200,
 							"description": "Card heading. A literal string."
 						},
 						"subtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the heading. A literal string."
 						},
 						"status": {
@@ -504,6 +669,7 @@
 								"text": {
 									"type": "string",
 									"minLength": 1,
+									"maxLength": 100,
 									"description": "Short status label, for example \"Published\"."
 								},
 								"appearance": {
@@ -519,6 +685,7 @@
 						"description": {
 							"type": "string",
 							"minLength": 1,
+							"maxLength": 2000,
 							"description": "Text under the header. A literal string."
 						}
 					},
@@ -539,26 +706,34 @@
 						"component": { "const": "StackBarChart" },
 						"title": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Card heading. A literal string. This is not drawn inside the plot."
 						},
 						"subtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the card heading. A literal string."
 						},
 						"caption": {
 							"type": "string",
+							"maxLength": 2000,
 							"description": "Bold line under the plot, for example a team and date range. A literal string."
 						},
 						"captionSubtitle": {
 							"type": "string",
+							"maxLength": 200,
 							"description": "Secondary line under the caption. A literal string."
 						},
 						"width": {
 							"type": "number",
+							"minimum": 1,
+							"maximum": 2000,
 							"description": "Plot width in pixels. Omit it for a responsive width."
 						},
 						"height": {
 							"type": "number",
+							"minimum": 1,
+							"maximum": 2000,
 							"description": "Plot height in pixels. Defaults to 400 when omitted."
 						},
 						"showBorder": {
@@ -571,15 +746,19 @@
 						},
 						"colorPalette": {
 							"anyOf": [
-								{ "type": "array", "items": { "type": "string" } },
+								{ "type": "array", "items": { "type": "string", "maxLength": 64 }, "maxItems": 20 },
 								{
 									"type": "array",
 									"items": {
 										"type": "object",
-										"properties": { "key": { "type": "string" }, "value": { "type": "string" } },
+										"properties": {
+											"key": { "type": "string", "maxLength": 64 },
+											"value": { "type": "string", "maxLength": 64 }
+										},
 										"required": ["key", "value"],
 										"additionalProperties": false
-									}
+									},
+									"maxItems": 20
 								}
 							],
 							"description": "Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color."
@@ -588,18 +767,28 @@
 							"type": "array",
 							"items": {},
 							"minItems": 1,
+							"maxItems": 1000,
 							"description": "Rows as an array of arrays or an array of objects. At least one row."
 						},
 						"xAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "type": "integer", "minimum": 0, "maximum": 100 },
+								{ "type": "string", "minLength": 1, "maxLength": 100 }
+							],
 							"description": "Column or property for the x axis."
 						},
 						"yAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "$ref": "#/components/StackBarChart/allOf/1/properties/xAccessor/anyOf/0" },
+								{ "$ref": "#/components/StackBarChart/allOf/1/properties/xAccessor/anyOf/1" }
+							],
 							"description": "Column or property for the y axis."
 						},
 						"colorAccessor": {
-							"type": ["number", "string"],
+							"anyOf": [
+								{ "$ref": "#/components/StackBarChart/allOf/1/properties/xAccessor/anyOf/0" },
+								{ "$ref": "#/components/StackBarChart/allOf/1/properties/xAccessor/anyOf/1" }
+							],
 							"description": "Column or property for the stack series. Each distinct value is one segment."
 						}
 					},

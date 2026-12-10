@@ -31,7 +31,6 @@ export const testMultivariateOverrides: EditorExperimentOverridesMultivariate = 
 };
 
 export const testBooleanOverrides: EditorExperimentOverridesBoolean = {
-	platform_editor_preview_panel_responsiveness: false,
 	advanced_layouts: false,
 	single_column_layouts: false,
 	platform_editor_table_q4_loveability: false,

@@ -3,6 +3,7 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 import { getRovoParams, updatePageRovoParams } from './index';
 import {
 	beginLinkDraft,
+	beginLinkLaunchFromPrompt,
 	cancelLinkLaunch,
 	cancelPendingLinkDraft,
 	claimLinkDraft,
@@ -288,5 +289,61 @@ describe('Chat link delivery', () => {
 		expect(signal.aborted).toBe(true);
 		expect(claimLinkDraft(signal, 'a')).toBe(false);
 		expect(window.location.pathname + window.location.search + window.location.hash).toBe(launch);
+	});
+});
+
+describe('Chat link launch from the helper', () => {
+	it('does not take fields without a prompt', () => {
+		// @ts-expect-error The helper's launch always carries a prompt.
+		const withoutPrompt: Parameters<typeof beginLinkLaunchFromPrompt>[0] = {};
+
+		expect(withoutPrompt).toEqual({});
+	});
+
+	const HELPER_FIELDS = {
+		triggerOpen: undefined,
+		pathway: 'chat',
+		prompt: 'hello',
+		insertPrompt: undefined,
+		initiator: undefined,
+		conversationId: undefined,
+		agentId: undefined,
+		rovoJourneyId: undefined,
+	};
+
+	beforeEach(() => {
+		window.history.replaceState(null, '', '/chat');
+	});
+	afterEach(() => {
+		cancelLinkLaunch();
+		releaseLinkInputAfterCleanup();
+	});
+
+	it.each([
+		['a bare prompt', 'hello'],
+		['fields with some left out', { prompt: 'hello' }],
+		['fields naming another pathway', { pathway: 'ai-inbox', prompt: 'hello' }],
+		['fields with the pathway undefined', { pathway: undefined, prompt: 'hello' }],
+		[
+			'fields the helper does not carry',
+			{
+				triggerOpen: true,
+				pathway: 'chat',
+				prompt: 'hello',
+				insertPrompt: 'highlight-action',
+				initiator: 'campaign-button',
+				conversationId: 'conversation-1',
+				agentId: 'agent-1',
+				rovoJourneyId: 'journey-1',
+			},
+		],
+	] as const)('stages the same fields, each one present, from %s', (_name, input) => {
+		enableLifecycle();
+		beginLinkLaunchFromPrompt(input);
+
+		const fields = takeLinkHydration(getRovoParams(), true);
+
+		expect(fields).toEqual(HELPER_FIELDS);
+		expect(Object.keys({ ...fields })).toEqual(Object.keys(HELPER_FIELDS));
 	});
 });

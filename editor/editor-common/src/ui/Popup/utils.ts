@@ -1,5 +1,3 @@
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-
 import { isBody } from './isBody';
 import { isTextNode } from './isTextNode';
 export interface Position {
@@ -278,9 +276,9 @@ const getPopupXInsideParent = (
 
 /**
  * Lifts a bottom-placed popup that would run past the visible bottom of its scroll parent so its
- * bottom sits `offset` above that edge. Under `platform_editor_popup_clamp_to_scroll_area`, a popup
- * taller than the visible area is instead pinned `offset` below the visible top, so its start (for
- * the link picker, the URL field) is never clipped; its bottom may extend past the visible area.
+ * bottom sits `offset` above that edge. A popup taller than the visible area is instead pinned
+ * `offset` below the visible top, so its start (for the link picker, the URL field) is never
+ * clipped; its bottom may extend past the visible area.
  */
 const calculateVerticalStickBottom = ({
 	target,
@@ -319,10 +317,7 @@ const calculateVerticalStickBottom = ({
 			// Lifting only clips the popup once its top would pass the visible top.
 			const liftsAboveVisibleTop = popupHeight > visibleHeight - margin;
 
-			if (
-				liftsAboveVisibleTop &&
-				isExperimentEnabled('platform_editor_popup_clamp_to_scroll_area')
-			) {
+			if (liftsAboveVisibleTop) {
 				const scrollAreaTop = liftedTop + popupHeight + margin - visibleHeight;
 				newPos.top = scrollAreaTop + margin;
 			} else {

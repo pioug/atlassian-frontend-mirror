@@ -8,6 +8,7 @@ import {
 } from '@statsig/js-client';
 
 import { isolationContextId } from '@atlaskit/atlassian-context/isolation-context-id';
+import type { BulkEvaluationResult } from '@atlaskit/flag-client/types';
 
 import type { FfpEvaluationClient } from '../ffp/types';
 import { default as Subscriptions } from '../subscriptions/Subscriptions';
@@ -19,7 +20,15 @@ import { isEvalFlagsDegraded } from './fetcher/evalFlags/isEvalFlagsDegraded';
 import { toInitializeValues } from './fetcher/evalFlags/toInitializeValues';
 import { type FetcherOptions, default as Fetcher } from './fetcher/Fetcher';
 import { FfpClientAdapter } from './FfpClientAdapter';
+import { ffpFlagCohort } from './ffpFlagCohort';
+import {
+	FLAG_COHORT_CODE,
+	type FlagCohort,
+	type FlagCohortReader,
+	type StatsigBootstrapValues,
+} from './flagCohort';
 import { getOptionsWithDefaults } from './getOptionsWithDefaults';
+import { hasStatsigGate } from './hasStatsigGate';
 import { migrateInitializationOptions } from './migrateInitializationOptions';
 import { NoFetchDataAdapter } from './NoFetchDataAdapter';
 import {
@@ -28,6 +37,7 @@ import {
 	PersistentOverrideAdapter,
 } from './PersistentOverrideAdapter';
 import { shallowEquals } from './shallowEquals';
+import { statsigFlagCohort } from './statsigFlagCohort';
 import { toStatsigUser } from './toStatsigUser';
 import {
 	type BaseClientOptions,
@@ -73,6 +83,8 @@ function logFetchError(error: unknown): void {
 	console.warn(`Initialising Statsig client without values`);
 }
 
+const noFlagCohort: FlagCohortReader = () => undefined;
+
 export class Client {
 	private statsigClient?: StatsigClient;
 	private statsigExposuresDisabled = false;
@@ -102,6 +114,20 @@ export class Client {
 	private dataAdapter = new NoFetchDataAdapter();
 	/** Serves the flags the Feature Flag Service assigns to FFP; all other keys use Statsig. */
 	private ffp = new FfpClientAdapter();
+	/** Cohorts derived from the current bootstrap values, see {@link Client.getFlagCohort}. */
+	private flagCohortCache: {
+		statsigValues: StatsigBootstrapValues | null;
+		ffpResults: BulkEvaluationResult | undefined;
+		/** By name, for a gate (or a name of unknown kind). */
+		cohorts: Map<string, FlagCohort | undefined>;
+		/** By name, for an experiment. */
+		experimentCohorts: Map<string, FlagCohort | undefined>;
+	} = {
+		statsigValues: null,
+		ffpResults: undefined,
+		cohorts: new Map(),
+		experimentCohorts: new Map(),
+	};
 	private overrideAdapter: PersistentOverrideAdapter;
 	/** True once an initialize method has applied values, even if Statsig is not running. */
 	private valuesApplied = false;
@@ -614,6 +640,89 @@ export class Client {
 			console.error(`Error occurred when trying to check Experiment: ${error}`);
 			// in case of error report true to avoid false positives.
 			return true;
+		}
+	}
+
+	/**
+	 * Where the current user sits for a gate or experiment (test, control, FFP split, experiment
+	 * group or override), for performance telemetry such as React UFO. Returns `undefined` for
+	 * "other": the flag is not in a live percentage rollout or experiment for this user, or the client
+	 * is not ready.
+	 *
+	 * It reads the bootstrap values only, so it never logs an exposure, never counts a check, and
+	 * never changes what {@link Client.checkGate} returns. It routes like `checkGate`, so a flag keeps
+	 * its cohort when it moves from Statsig to the Feature Flag Platform (FFP).
+	 *
+	 * Pass `parameterName` for an experiment parameter. The flag is then read as an experiment, the
+	 * way `getExperimentValue` reads it: only an experiment override counts, and only the experiment
+	 * is looked up. The client's own overrides are per experiment, so the parameter's value doesn't
+	 * matter here (`FeatureGates.getFlagCohort` also checks Criterion's per-parameter overrides).
+	 * Without it, the name is read as a gate first, then as an experiment.
+	 */
+	getFlagCohort(name: string, parameterName?: string): FlagCohort | undefined {
+		return this.createFlagCohortReader()(name, parameterName);
+	}
+
+	/**
+	 * A reader with the result of {@link Client.getFlagCohort} for the values applied now. It checks
+	 * once whether values are applied and whether the bootstrap or FFP payload has changed, so a caller
+	 * reading hundreds of flags for one event (React UFO) does that work once, not once per flag.
+	 * Don't keep it: read the flags you need, then drop it.
+	 */
+	createFlagCohortReader(): FlagCohortReader {
+		try {
+			if (!this.valuesApplied) {
+				return noFlagCohort;
+			}
+			const statsigValues = this.statsigClient ? this.dataAdapter.bootstrapValues : null;
+			const ffpResults = this.ffp.getResults();
+			if (
+				statsigValues !== this.flagCohortCache.statsigValues ||
+				ffpResults !== this.flagCohortCache.ffpResults
+			) {
+				this.flagCohortCache = {
+					statsigValues,
+					ffpResults,
+					cohorts: new Map(),
+					experimentCohorts: new Map(),
+				};
+			}
+			const { cohorts: gateCohorts, experimentCohorts } = this.flagCohortCache;
+			const { overrideAdapter, ffp } = this;
+
+			return (name, parameterName) => {
+				try {
+					const isExperiment = parameterName !== undefined;
+					// Each kind only counts its own override, as checkGate and getExperimentValue do. A
+					// name read without a parameter is a gate if the values have one, else an experiment.
+					if (
+						(!isExperiment && overrideAdapter.getOverride('gates', name) !== undefined) ||
+						(overrideAdapter.getOverride('configs', name) !== undefined &&
+							(isExperiment ||
+								(ffp.getResult(name) === undefined &&
+									!(statsigValues && hasStatsigGate(statsigValues, name)))))
+					) {
+						return { code: FLAG_COHORT_CODE.override };
+					}
+					const cohorts = isExperiment ? experimentCohorts : gateCohorts;
+					let cohort = cohorts.get(name);
+					if (cohort === undefined && !cohorts.has(name)) {
+						const ffpResult = ffp.getResult(name);
+						if (ffpResult) {
+							cohort = ffpFlagCohort(ffpResult);
+						} else if (statsigValues) {
+							cohort = statsigFlagCohort(statsigValues, name, isExperiment ? 'configs' : undefined);
+						}
+						cohorts.set(name, cohort);
+					}
+					return cohort;
+				} catch {
+					// Telemetry must never break the caller.
+					return undefined;
+				}
+			};
+		} catch {
+			return noFlagCohort;
 		}
 	}
 

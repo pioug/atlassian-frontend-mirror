@@ -179,6 +179,7 @@ export class Provider
 			this.config.productInfo?.subProduct,
 			this.config.analyticsClient,
 			this.config.getAnalyticsWebClient,
+			this.config.productInfo?.product,
 		);
 		this.channel = new Channel(config, this.analyticsHelper);
 		this.isChannelInitialized = false;

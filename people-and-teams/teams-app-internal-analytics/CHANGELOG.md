@@ -1,5 +1,14 @@
 # @atlaskit/teams-app-internal-analytics
 
+## 2.6.0
+
+### Minor Changes
+
+- [`b3ccca0ee98d2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b3ccca0ee98d2) -
+  Add GASv3 analytics for top-level Teams user profile tab selections and successful Skills tab
+  views. Skills views report the number of skills shown and whether the empty state is displayed.
+  The Skills tab remains gated by `talent-enable-skills-ga`.
+
 ## 2.5.0
 
 ### Minor Changes

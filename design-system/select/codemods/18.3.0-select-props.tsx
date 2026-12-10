@@ -2,158 +2,336 @@ import type {
 	API,
 	ASTPath,
 	FileInfo,
-	ImportDeclaration,
-	ImportSpecifier,
+	JSXAttribute,
+	JSXOpeningElement,
 	Options,
 	default as core,
 } from 'jscodeshift';
 
-function getSpecifier(
-	j: core.JSCodeshift,
-	source: ReturnType<typeof j>,
-	specifier: string,
-	imported?: string,
-) {
-	let specifiers;
-	if (imported) {
-		specifiers = source
-			.find(j.ImportDeclaration)
-			.filter((path: ASTPath<ImportDeclaration>) => path.node.source.value === specifier)
-			.find(j.ImportSpecifier)
-			.filter((path: ASTPath<ImportSpecifier>) => path.value.imported.name === imported);
-	} else {
-		specifiers = source
-			.find(j.ImportDeclaration)
-			.filter((path: ASTPath<ImportDeclaration>) => path.node.source.value === specifier)
-			.find(j.ImportDefaultSpecifier);
-	}
+// Named exports of `@atlaskit/select` and its entry points that are Select components.
+const SELECT_VARIANTS = [
+	'AsyncCreatableSelect',
+	'AsyncSelect',
+	'CheckboxSelect',
+	'CountrySelect',
+	'CreatableSelect',
+	'PopupSelect',
+	'RadioSelect',
+	'SelectWithoutAnalytics',
+] as const;
 
-	if (!specifiers.length) {
+// Entry points of `@atlaskit/select` that export Select components. Some have a default export
+// (`default`, `select`, `async-select`, ...); others, such as `checkbox-select`, `country-select`,
+// `popup-select`, `radio-select` and `select-without-analytics`, only have named exports.
+const SELECT_ENTRY_POINT =
+	/^@atlaskit\/select(\/(default|select|Select|async-select|AsyncSelect|creatable-select|CreatableSelect|async-creatable-select|AsyncCreatableSelect|checkbox-select|country-select|popup-select|radio-select|select-without-analytics))?$/;
+
+const PROPS_TO_REMOVE = [
+	'aria-errormessage',
+	'aria-live',
+	'ariaLiveMessages',
+	'captureMenuOnScroll',
+	'delimiter',
+	'isRTL',
+	'menuShouldBlockScroll',
+	'screenReaderStatus',
+];
+
+const PROPS_TO_REPLACE: Record<string, string> = {
+	'aria-invalid': 'isInvalid',
+	'aria-label': 'label',
+	'aria-labelledby': 'labelId',
+	disabled: 'isDisabled',
+};
+
+/**
+ * With `--safeOnly`, only changes that keep runtime behaviour identical:
+ * - `aria-label` / `aria-labelledby` and `label` / `labelId` set the same input attributes.
+ * - `captureMenuOnScroll` and `isRTL` are not Select props (the real ones are
+ *   `captureMenuScroll` and `isRtl`), so removing them is a no-op.
+ * - `validationState="error"` and `isInvalid` are equivalent (`isInvalid || validationState === 'error'`).
+ * The other props still do something today (`aria-live`, `aria-errormessage`, `ariaLiveMessages`,
+ * `screenReaderStatus`, `delimiter`, `menuShouldBlockScroll`), and `aria-invalid` / `disabled` do not
+ * match `isInvalid` / `isDisabled` (styling, or a prop Select ignores), so they need an owner decision.
+ */
+const SAFE_PROPS_TO_REMOVE = ['captureMenuOnScroll', 'isRTL'];
+const SAFE_PROPS_TO_REPLACE = ['aria-label', 'aria-labelledby'];
+
+/**
+ * Local names bound to Select components imported from `@atlaskit/select` or one of its
+ * component entry points (for example `@atlaskit/select/default`).
+ */
+function getSelectLocalNames(j: core.JSCodeshift, source: ReturnType<typeof j>): Set<string> {
+	const names = new Set<string>();
+	source
+		.find(j.ImportDeclaration)
+		.filter((path) => SELECT_ENTRY_POINT.test(String(path.node.source.value)))
+		.forEach((path) => {
+			if (path.node.importKind === 'type') {
+				return;
+			}
+			(path.node.specifiers || []).forEach((specifier) => {
+				if (specifier.type === 'ImportDefaultSpecifier' && specifier.local) {
+					names.add(specifier.local.name);
+				}
+				if (
+					specifier.type === 'ImportSpecifier' &&
+					specifier.local &&
+					(specifier as any).importKind !== 'type' &&
+					(SELECT_VARIANTS as readonly string[]).includes(String(specifier.imported.name))
+				) {
+					names.add(specifier.local.name);
+				}
+			});
+		});
+	return names;
+}
+
+function attributeName(attribute: JSXAttribute): string | null {
+	return attribute.name.type === 'JSXIdentifier' ? attribute.name.name : null;
+}
+
+const isStringValue = (attribute: JSXAttribute): string | null => {
+	const value = attribute.value;
+	if (!value) {
 		return null;
 	}
+	if (value.type === 'StringLiteral' || (value.type as string) === 'Literal') {
+		return String((value as any).value);
+	}
+	if (
+		value.type === 'JSXExpressionContainer' &&
+		(value.expression.type === 'StringLiteral' ||
+			(value.expression.type as string) === 'Literal') &&
+		typeof (value.expression as any).value === 'string'
+	) {
+		return (value.expression as any).value;
+	}
+	return null;
+};
 
-	return specifiers.nodes()[0]!.local!.name;
+type Edit = { start: number; end: number; text: string };
+
+/**
+ * Returns a node's raw `start`/`end` offsets in the source.
+ */
+type Range = (node: any) => { start: number; end: number };
+
+/**
+ * Recast parses a copy of the source with leading tabs expanded to `tabWidth` spaces and lines
+ * joined with `os.EOL`, so node `start`/`end` can drift from the real file (tabs, CRLF, Windows).
+ * Lines and, with a tab width of 1, columns match the real file, so offsets come from `loc`.
+ */
+function createRange(code: string): Range {
+	const lineStarts = [0];
+	const terminator = /\r\n|\r|\n|\u2028|\u2029/g;
+	let match: RegExpExecArray | null;
+	while ((match = terminator.exec(code))) {
+		lineStarts.push(match.index + match[0].length);
+	}
+	const offset = (position: { line: number; column: number }) =>
+		lineStarts[position.line - 1] + position.column;
+	return (node) => ({ start: offset(node.loc.start), end: offset(node.loc.end) });
 }
 
-function getJSXAttributesByName(j: core.JSCodeshift, element: ASTPath<any>, attributeName: string) {
-	return j(element)
-		.find(j.JSXOpeningElement)
-		.find(j.JSXAttribute)
-		.filter((attribute) => {
-			const matches = j(attribute)
-				.find(j.JSXIdentifier)
-				.filter((identifier) => identifier.value.name === attributeName);
-			return Boolean(matches.length);
-		});
+const isLiteral = (node: any, text: string) =>
+	(node.type === 'StringLiteral' || node.type === 'Literal') && node.value === text;
+
+const isNotErrorValue = (node: any) =>
+	isLiteral(node, 'default') ||
+	isLiteral(node, 'success') ||
+	node.type === 'NullLiteral' ||
+	(node.type === 'Literal' && node.value === null) ||
+	(node.type === 'Identifier' && node.name === 'undefined');
+
+const isSimpleExpression = (node: any) =>
+	['Identifier', 'MemberExpression', 'OptionalMemberExpression', 'CallExpression'].includes(
+		node.type,
+	);
+
+/**
+ * Returns the replacement text for a `validationState` attribute: `isInvalid`, `isInvalid={...}`,
+ * or `null` when the attribute should be removed.
+ */
+function toIsInvalidText(attribute: JSXAttribute, code: string, range: Range): string | null {
+	const literal = isStringValue(attribute);
+	if (literal !== null) {
+		return literal === 'error' ? 'isInvalid' : null;
+	}
+	const value = attribute.value;
+	if (
+		!value ||
+		value.type !== 'JSXExpressionContainer' ||
+		value.expression.type === 'JSXEmptyExpression'
+	) {
+		return null;
+	}
+	const expression = value.expression as any;
+	const text = (node: any) => {
+		const { start, end } = range(node);
+		return code.slice(start, end);
+	};
+	// `cond ? 'error' : 'default'` -> `isInvalid={cond}` when `cond` is already a boolean, else `!!cond`.
+	if (expression.type === 'ConditionalExpression') {
+		const test = expression.test;
+		const isNegation = test.type === 'UnaryExpression' && test.operator === '!';
+		const isComparison =
+			test.type === 'BinaryExpression' &&
+			['===', '!==', '==', '!=', '<', '>', '<=', '>=', 'in', 'instanceof'].includes(test.operator);
+		const wrapped = isSimpleExpression(test) || isNegation ? text(test) : `(${text(test)})`;
+		if (isLiteral(expression.consequent, 'error') && isNotErrorValue(expression.alternate)) {
+			return `isInvalid={${isNegation || isComparison ? text(test) : `!!${wrapped}`}}`;
+		}
+		if (isLiteral(expression.alternate, 'error') && isNotErrorValue(expression.consequent)) {
+			return `isInvalid={${isNegation ? `!${text(test)}` : `!${wrapped}`}}`;
+		}
+	}
+	// Anything else: keep the exact semantics.
+	const source = isSimpleExpression(expression) ? text(expression) : `(${text(expression)})`;
+	return `isInvalid={${source} === 'error'}`;
 }
 
-function updateSelectProps(j: core.JSCodeshift, source: ReturnType<typeof j>, variant?: string) {
-	const specifier = getSpecifier(j, source, '@atlaskit/select', variant);
+/**
+ * Removes an attribute, and its whole line when it is the only thing on that line.
+ */
+function removalEdit(code: string, start: number, end: number): Edit {
+	const lineStart = code.lastIndexOf('\n', start - 1) + 1;
+	const nextNewline = code.indexOf('\n', end);
+	const lineEnd = nextNewline === -1 ? code.length : nextNewline;
+	if (
+		/^[ \t]*$/.test(code.slice(lineStart, start)) &&
+		/^[ \t]*\r?$/.test(code.slice(end, lineEnd))
+	) {
+		return { start: lineStart, end: nextNewline === -1 ? lineEnd : lineEnd + 1, text: '' };
+	}
+	let from = start;
+	while (from > 0 && (code[from - 1] === ' ' || code[from - 1] === '\t')) {
+		from--;
+	}
+	return { start: from, end, text: '' };
+}
 
-	if (!specifier) {
-		return;
+/**
+ * Collects text edits for the element's own attributes. It never looks inside attribute values
+ * (render props, `components` overrides), which may contain unrelated JSX with the same names.
+ */
+function collectEdits(
+	element: JSXOpeningElement,
+	code: string,
+	range: Range,
+	safeOnly: boolean,
+): Edit[] {
+	const own = (element.attributes || []).filter(
+		(attribute): attribute is JSXAttribute => attribute.type === 'JSXAttribute',
+	);
+	const present = new Set(own.map(attributeName).filter(Boolean) as string[]);
+	// Prop names on the element once the edits apply, so no two attributes end up with one name.
+	const resulting = new Set(present);
+	const validationState = own.find((attribute) => attributeName(attribute) === 'validationState');
+	if (
+		validationState &&
+		!present.has('isInvalid') &&
+		toIsInvalidText(validationState, code, range) !== null
+	) {
+		resulting.add('isInvalid');
+	}
+	const edits: Edit[] = [];
+	const removed = new Set<JSXAttribute>();
+
+	for (const attribute of own) {
+		const name = attributeName(attribute);
+		if (!name || !(attribute as any).loc) {
+			continue;
+		}
+		const { start, end } = range(attribute);
+		if (!code.startsWith(name, start)) {
+			throw new Error(
+				`select-props codemod: node offsets do not match the source at "${name}"; no edits made`,
+			);
+		}
+		if (PROPS_TO_REMOVE.includes(name) && (!safeOnly || SAFE_PROPS_TO_REMOVE.includes(name))) {
+			edits.push(removalEdit(code, start, end));
+			removed.add(attribute);
+			continue;
+		}
+		if (name in PROPS_TO_REPLACE && (!safeOnly || SAFE_PROPS_TO_REPLACE.includes(name))) {
+			// Do not create a duplicate prop: leave it for a human when the target already exists.
+			if (!resulting.has(PROPS_TO_REPLACE[name])) {
+				edits.push({ ...range(attribute.name), text: PROPS_TO_REPLACE[name] });
+				resulting.add(PROPS_TO_REPLACE[name]);
+			}
+			continue;
+		}
+		if (name === 'validationState' && !present.has('isInvalid')) {
+			const replacement = toIsInvalidText(attribute, code, range);
+			if (replacement === null) {
+				edits.push(removalEdit(code, start, end));
+				removed.add(attribute);
+			} else {
+				edits.push({ start, end, text: replacement });
+			}
+		}
 	}
 
-	source.findJSXElements(specifier).forEach((element) => {
-		const propsToRemove = [
-			'aria-errormessage',
-			'aria-live',
-			'ariaLiveMessages',
-			'captureMenuOnScroll',
-			'delimiter',
-			'isRTL',
-			'menuShouldBlockScroll',
-			'screenReaderStatus',
-		];
-
-		const propsToReplace = {
-			'aria-invalid': 'isInvalid',
-			'aria-label': 'label',
-			'aria-labelledby': 'labelId',
-			disabled: 'isDisabled',
-		} as const;
-
-		propsToRemove.forEach((propName) => getJSXAttributesByName(j, element, propName).remove());
-
-		(Object.keys(propsToReplace) as Array<keyof typeof propsToReplace>).forEach((key) =>
-			getJSXAttributesByName(j, element, key).forEach((attribute) => {
-				j(attribute).find(j.JSXIdentifier).replaceWith(j.jsxIdentifier(propsToReplace[key]));
-			}),
-		);
-
-		// This needs to switch error to true and remove if default/success are used
-		getJSXAttributesByName(j, element, 'validationState').forEach((attribute) => {
-			// If validationState is 'default' or 'success' just remove
-			j(attribute)
-				.filter((attr) => attr.node.value.value.match(/default|success/))
-				.remove();
-
-			// If validationState is 'error' replace with isInvalid
-			j(attribute)
-				.filter((attr) => attr.node.value && attr.node.value.value === 'error')
-				.replaceWith(j.jsxAttribute(j.jsxIdentifier('isInvalid')));
-
-			// TODO: In order to complete the deprecation of validationState, we need to clean up custom props name isInvalid
-			// j(attribute)
-			// 	.find(j.JSXExpressionContainer)
-			// 	.filter((container) => {
-			// 		return j(container).find(j.BooleanLiteral).length === 0;
-			// 	})
-			// 	.forEach((container) => {
-			// 		j(container).replaceWith(
-			// 			j.jsxExpressionContainer(
-			// 				// Type 'JSXEmptyExpression' is not assignable to type 'ExpressionKind'.
-			// 				// @ts-ignore TS2345
-			// 				j.unaryExpression('!', container.node.expression),
-			// 			),
-			// 		);
-			// 	});
-		});
-
-		// TODO: Probably need to wait until Select a11y improvements have shipped
-		// getJSXAttributesByName(j, element, 'escapeClearsValue').remove();
-
-		// TODO: Need to work out how isRequired is spread from Field
-		// getJSXAttributesByName(j, element, 'aria-required').forEach((attribute) => {
-		// 	j(attribute).find(j.JSXIdentifier).replaceWith(j.jsxIdentifier('isRequired'));
-		// });
-
-		// TODO: Need to work out how isRequired is spread from Field
-		// getJSXAttributesByName(j, element, 'required').forEach((attribute) => {
-		// 	j(attribute).find(j.JSXIdentifier).replaceWith(j.jsxIdentifier('isRequired'));
-		// });
-	});
+	// Every attribute removed: collapse `<Select\n\t\t/>` to `<Select />` instead of leaving it split.
+	const all = element.attributes || [];
+	if (all.length > 0 && all.every((attribute) => removed.has(attribute as JSXAttribute))) {
+		const typeArguments = (element as any).typeParameters ?? (element as any).typeArguments;
+		const from = range(typeArguments ?? element.name).end;
+		const to = range(element).end;
+		const between = code.slice(from, to);
+		// Only when nothing but the attributes, whitespace and comments-free text sits in the range.
+		if (!/\/\/|\/\*/.test(between)) {
+			return [{ start: from, end: to, text: element.selfClosing ? ' />' : '>' }];
+		}
+	}
+	return edits;
 }
 
-function hasImportDeclaration(
-	j: core.JSCodeshift,
-	source: ReturnType<typeof j>,
-	importPath: string,
-) {
-	return !!source.find(j.ImportDeclaration).filter((path) => path.node.source.value === importPath)
-		.length;
-}
-
+/**
+ * Edits the original source text at exact node ranges instead of reprinting with recast, so lines
+ * the codemod does not touch stay byte-identical.
+ */
 export default function transformer(
 	fileInfo: FileInfo,
 	{ jscodeshift: j }: API,
 	options: Options,
 ): string {
-	const source = j(fileInfo.source);
+	const code = fileInfo.source;
+	const safeOnly = options.safeOnly === true || options.safeOnly === 'true';
+	const source = j(code, { tabWidth: 1 } as any);
+	const names = getSelectLocalNames(j, source);
 
-	if (hasImportDeclaration(j, source, '@atlaskit/select')) {
-		updateSelectProps(j, source);
-		[
-			'AsyncSelect',
-			'CheckboxSelect',
-			'CountrySelect',
-			'CreatableSelect',
-			'PopupSelect',
-			'RadioSelect',
-		].forEach((variant) => updateSelectProps(j, source, variant));
-
-		return source.toSource(options.printOptions || { quote: 'single' });
+	if (!names.size) {
+		return code;
 	}
 
-	return fileInfo.source;
+	const range = createRange(code);
+	const edits: Edit[] = [];
+	source.find(j.JSXOpeningElement).forEach((path: ASTPath<JSXOpeningElement>) => {
+		const name = path.node.name;
+		if (name.type === 'JSXIdentifier' && names.has(name.name)) {
+			edits.push(...collectEdits(path.node, code, range, safeOnly));
+		}
+	});
+
+	// A Select nested in a prop that is removed has edits inside the removed range; keep only the
+	// outer edit so no two edits overlap.
+	const ordered = edits.sort((a, b) => a.start - b.start || b.end - a.end);
+	const kept: Edit[] = [];
+	for (const edit of ordered) {
+		const previous = kept[kept.length - 1];
+		if (!previous || edit.start >= previous.end) {
+			kept.push(edit);
+		}
+	}
+
+	if (!kept.length) {
+		return code;
+	}
+	let result = code;
+	for (const edit of kept.reverse()) {
+		result = result.slice(0, edit.start) + edit.text + result.slice(edit.end);
+	}
+	return result;
 }

@@ -1,4 +1,4 @@
-import type { Schema } from '@atlaskit/editor-prosemirror/model';
+import { Fragment, type NodeType, type Schema } from '@atlaskit/editor-prosemirror/model';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { traverse } from '../traverse/traverse';
@@ -21,15 +21,9 @@ export type ContainerNodesTransformOptions = {
 
 /**
  * Returns the set of parent node names whose content expression in the
- * supplied schema allows a `panel_c1` child. Returns an empty set if the
- * schema does not declare a `panel_c1` node.
+ * supplied schema allows a `panel_c1` child.
  */
-const getPanelC1AllowedParentTypes = (schema: Schema): Set<string> => {
-	const panelC1Type = schema.nodes['panel_c1'];
-	if (!panelC1Type) {
-		return new Set();
-	}
-
+const getPanelC1AllowedParentTypes = (schema: Schema, panelC1Type: NodeType): Set<string> => {
 	const allowed = new Set<string>();
 	for (const nodeType of Object.values(schema.nodes)) {
 		if (nodeType.contentMatch?.matchType(panelC1Type)) {
@@ -68,11 +62,22 @@ const resolveEffectiveRootParentType = (
 	return undefined;
 };
 
+const canPromotePanelContent = (
+	schema: Schema,
+	panelC1Type: NodeType,
+	node: ADFEntity,
+): boolean => {
+	try {
+		return panelC1Type.validContent(Fragment.fromJSON(schema, node.content));
+	} catch {
+		// The caller may still need to convert unsupported ADF before it can be parsed.
+		return false;
+	}
+};
+
 /**
  * Upgrades container nodes to their table-allowing variant wherever the schema allows it,
- * regardless of the node's content. Currently: `panel` -> `panel_c1` (document root / layout
- * column / synced block). Schema-driven and flag-free — a no-op when the schema does not declare
- * the variant.
+ * such as `panel` -> `panel_c1` at the document root, in a layout column or in a synced block.
  *
  * When `options.parentNodes` is supplied, top-level nodes of `adf` are judged against their
  * destination parent rather than against the synthetic top node they are currently wrapped in.
@@ -87,7 +92,11 @@ export const upgradeContainerNodes = (
 	isTransformed: boolean;
 	transformedAdf: ADFEntity | false;
 } => {
-	const panelC1AllowedParents = getPanelC1AllowedParentTypes(schema);
+	const panelC1Type = schema.nodes['panel_c1'];
+	if (!panelC1Type) {
+		return { isTransformed: false, transformedAdf: adf };
+	}
+	const panelC1AllowedParents = getPanelC1AllowedParentTypes(schema, panelC1Type);
 	if (panelC1AllowedParents.size === 0) {
 		return { isTransformed: false, transformedAdf: adf };
 	}
@@ -96,6 +105,7 @@ export const upgradeContainerNodes = (
 	const effectiveRootParentType = resolveEffectiveRootParentType(schema, options?.parentNodes);
 
 	let isTransformed = false;
+	let validatePanelContent: boolean | undefined;
 	const transformedAdf = traverse(adf, {
 		panel: (node, parent, _index, depth) => {
 			// A panel sitting directly under the top node is destined for whatever the
@@ -105,6 +115,10 @@ export const upgradeContainerNodes = (
 				isTopLevelNode && effectiveRootParentType ? effectiveRootParentType : parent.node?.type;
 
 			if (parentType && panelC1AllowedParents.has(parentType)) {
+				validatePanelContent ??= isExperimentEnabled('platform_editor_invalid_content_recovery');
+				if (validatePanelContent && !canPromotePanelContent(schema, panelC1Type, node)) {
+					return;
+				}
 				isTransformed = true;
 				return { ...node, type: 'panel_c1' };
 			}

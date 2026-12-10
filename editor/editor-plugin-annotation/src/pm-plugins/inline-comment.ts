@@ -9,7 +9,6 @@ import { getAnnotationInlineNodeTypes } from '@atlaskit/editor-common/utils/anno
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { DecorationSet } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
@@ -178,7 +177,6 @@ export const inlineCommentPlugin = (
 				provider.disallowOnWhitespace,
 				featureFlagsPluginState,
 				!!annotationManager,
-				// Seeded counts are what switch the document-change handler onto the incremental path
 				createAnnotationIdCounts(state.doc),
 			),
 		),
@@ -484,11 +482,9 @@ export const inlineCommentPlugin = (
 					if (!(event.target instanceof HTMLElement)) {
 						return false;
 					}
-					if (isExperimentEnabled('platform_editor_fix_lcm_editor_annotations')) {
-						// The LCM renderer bridge owns selection so its draft-close guard runs first.
-						if (event.target.closest('[data-lcm-annotation-renderer]')) {
-							return false;
-						}
+					// The LCM renderer bridge owns selection so its draft-close guard runs first.
+					if (event.target.closest('[data-lcm-annotation-renderer]')) {
+						return false;
 					}
 
 					// Find the nearest ancestor (or self) with the data-id attribute

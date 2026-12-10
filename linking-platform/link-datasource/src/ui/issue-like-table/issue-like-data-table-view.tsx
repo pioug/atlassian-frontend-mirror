@@ -398,6 +398,7 @@ export const IssueLikeDataTableView = ({
 	itemIds,
 	columns,
 	shouldIncludeColumnInPicker,
+	showDirectAttributeDetails,
 	renderItem = renderType,
 	renderColumnHeader,
 	visibleColumnKeys,
@@ -436,7 +437,8 @@ export const IssueLikeDataTableView = ({
 	);
 
 	const showAssetsPickerDetails =
-		Boolean(onLoadNestedDatasourceDetails) && isAssetsAttributeTooltipEnabled();
+		(Boolean(onLoadNestedDatasourceDetails) || showDirectAttributeDetails === true) &&
+		isAssetsAttributeTooltipEnabled();
 	const orderedColumns = useMemo(() => {
 		if (showAssetsPickerDetails) {
 			return getOrderedColumns(
@@ -972,6 +974,7 @@ export const IssueLikeDataTableView = ({
 									<Inline alignBlock="center" alignInline="end" space="space.050">
 										<ColumnPicker
 											columns={shouldDisplayColumnsInPicker ? pickerColumns : []}
+											showAttributeDetails={showAssetsPickerDetails}
 											shouldIncludeColumn={shouldIncludeColumnInPicker}
 											selectedColumnKeys={shouldDisplayColumnsInPicker ? visibleColumnKeys : []}
 											onSelectedColumnKeysChange={onSelectedColumnKeysChange}
@@ -987,6 +990,7 @@ export const IssueLikeDataTableView = ({
 								<ColumnPickerHeader>
 									<ColumnPicker
 										columns={shouldDisplayColumnsInPicker ? pickerColumns : []}
+										showAttributeDetails={showAssetsPickerDetails}
 										shouldIncludeColumn={shouldIncludeColumnInPicker}
 										selectedColumnKeys={shouldDisplayColumnsInPicker ? visibleColumnKeys : []}
 										onSelectedColumnKeysChange={onSelectedColumnKeysChange}

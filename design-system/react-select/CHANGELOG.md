@@ -1,5 +1,21 @@
 # @atlaskit/react-select
 
+## 4.13.7
+
+### Patch Changes
+
+- [`22353d11e988e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/22353d11e988e) -
+  Make built-in dropdown chevrons decorative behind itsm_fy26_non_text_content_a11y_issues_fix.
+- Updated dependencies
+
+## 4.13.6
+
+### Patch Changes
+
+- [`8ad29dca32333`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8ad29dca32333) -
+  With `platform-dst-top-layer`, a menu wider than its control (such as the date picker calendar)
+  now stays on screen.
+
 ## 4.13.5
 
 ### Patch Changes

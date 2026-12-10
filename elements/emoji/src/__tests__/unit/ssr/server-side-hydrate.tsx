@@ -1,8 +1,4 @@
-import Loadable from 'react-loadable';
-
 import { ssr } from '@atlaskit/ssr';
-
-Loadable.preloadAll();
 
 import Example1 from '../../../../examples/00-simple-emoji';
 import Example2 from '../../../../examples/01-skin-tone-emoji-by-shortcut';

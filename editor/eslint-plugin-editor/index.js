@@ -33,5 +33,7 @@ module.exports = {
 		'apply-engine-vocabulary-conflicts': require('./rules/apply-engine-vocabulary-conflicts').rule,
 		// eslint-disable-next-line import/no-commonjs
 		'no-prosemirror-decorations': require('./rules/no-prosemirror-decorations'),
+		// eslint-disable-next-line import/no-commonjs
+		'tmp-editor-deprecated-standalone-copy-in-sync': require('./rules/tmp-editor-deprecated-standalone-copy-in-sync'),
 	},
 };

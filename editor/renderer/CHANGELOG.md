@@ -1,5 +1,63 @@
 # @atlaskit/renderer
 
+## 162.3.2
+
+### Patch Changes
+
+- [`e5d12747964b6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e5d12747964b6) -
+  Remember nested attribute selection per Assets macro under
+  `platform_lp_sllv_assets_reference_attribute_headers` and `astral_assets_macro_table_ui_uplift`.
+  New tables start with nesting off. Existing tables with nested columns keep them enabled.
+- Updated dependencies
+
+## 162.3.1
+
+### Patch Changes
+
+- [`a1ccff2abc6e6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a1ccff2abc6e6) -
+  Behind the `platform_editor_collapsible_headings_css_hover` feature gate, reveal the collapsible
+  heading toggle on hover with CSS only, so hovering a heading no longer changes the DOM or aborts
+  TTVC.
+- [`91dc11d3f6b8e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/91dc11d3f6b8e) -
+  Render annotations on a media single as anchors beside the media card instead of wrappers around
+  it, behind the `cc_comments_media_viewer_sidebar` experiment, so adding or removing an annotation
+  doesn't remount the card or a Media Viewer it has open.
+- Updated dependencies
+
+## 162.3.0
+
+### Minor Changes
+
+- [`c68b78ae29b9b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c68b78ae29b9b) -
+  Revert the `allowEmbedDisplayAsBlock` card plugin option and `smartLinks.allowEmbedDisplayAsBlock`
+  renderer option. Embed cards display as block cards in narrow editors and renderers behind the
+  `platform_editor_preview_panel_responsiveness` experiment again. The experiment is read with
+  `@atlaskit/platform-feature-experiments`, not `@atlaskit/tmp-editor-statsig`.
+
+### Patch Changes
+
+- [`7276d01ee6144`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7276d01ee6144) -
+  Remove the fully rolled-out `platform_native_embeds_rollout_non_maui_experience` and
+  `platform_native_embeds_rollout_all_products` feature gates. The renderer's native embeds fallback
+  transform, which could only run with both gates off, is removed along with its
+  `platform_editor_native_embeds_fallback_transform` gate read.
+- Updated dependencies
+
+## 162.2.4
+
+### Patch Changes
+
+- [`ae2c39db0bc6d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ae2c39db0bc6d) -
+  Clean up experiment platform_editor_table_border_overflow_fix, keeping the rounded table border
+  overflow fix permanently enabled.
+- Updated dependencies
+
+## 162.2.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 162.2.2
 
 ### Patch Changes

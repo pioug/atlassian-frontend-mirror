@@ -41,6 +41,7 @@ export const TypeAheadMenu: React.MemoExoticComponent<
 			items,
 			sections = [],
 			errorInfo,
+			isLoading,
 			decorationElement,
 			decorationSet,
 			query,
@@ -88,7 +89,9 @@ export const TypeAheadMenu: React.MemoExoticComponent<
 		);
 
 		React.useEffect(() => {
-			if (!isOpen || !query) {
+			// While results load (mention picker experiment only), the list on screen belongs to an
+			// older query, so wait for this query's results before a space inserts or dismisses.
+			if (!isOpen || !query || isLoading) {
 				return;
 			}
 
@@ -105,7 +108,7 @@ export const TypeAheadMenu: React.MemoExoticComponent<
 			if (!result) {
 				return;
 			}
-		}, [isOpen, query, onItemMatch]);
+		}, [isOpen, query, isLoading, onItemMatch]);
 
 		// @ts-ignore
 		const openElementBrowserModal = triggerHandler?.openElementBrowserModal;
@@ -115,7 +118,7 @@ export const TypeAheadMenu: React.MemoExoticComponent<
 			!isOpen ||
 			!triggerHandler ||
 			!(decorationElement instanceof HTMLElement) ||
-			(!openElementBrowserModal && items.length === 0 && !errorInfo)
+			(!openElementBrowserModal && items.length === 0 && !errorInfo && !isLoading)
 		) {
 			return null;
 		}
@@ -131,6 +134,7 @@ export const TypeAheadMenu: React.MemoExoticComponent<
 				items={items}
 				sections={sections}
 				errorInfo={errorInfo}
+				isLoading={isLoading}
 				selectedIndex={selectedIndex}
 				setSelectedItem={setSelectedItem}
 				onItemInsert={insertItem}

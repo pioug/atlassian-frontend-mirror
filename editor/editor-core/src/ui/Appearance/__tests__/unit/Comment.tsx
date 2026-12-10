@@ -8,7 +8,7 @@
 
 import React from 'react';
 
-import { act, fireEvent, type RenderResult } from '@testing-library/react';
+import { act, fireEvent, screen, type RenderResult } from '@testing-library/react';
 
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import type { DocBuilder } from '@atlaskit/editor-common/types/doc-builder';
@@ -25,6 +25,20 @@ import { getDefaultMediaClientConfig } from '@atlaskit/media-test-helpers/fakeMe
 import EditorActions from '../../../../actions';
 import EditorContext from '../../../EditorContext';
 import { CommentEditorWithIntl as Comment } from '../../Comment/Comment';
+
+jest.mock('@atlaskit/width-detector/width-observer', () => {
+	const React = jest.requireActual<typeof import('react')>('react');
+
+	return {
+		// jsdom has no layout, so report a wide container to render the full toolbar
+		WidthObserver: ({ setWidth }: { setWidth: (width: number) => void }) => {
+			React.useEffect(() => {
+				setWidth(1000);
+			}, [setWidth]);
+			return null;
+		},
+	};
+});
 
 describe('comment editor', () => {
 	afterEach(() => {
@@ -85,6 +99,46 @@ describe('comment editor', () => {
 		fireEvent.click(fullPage.container.querySelector('div.ak-editor-content-area')!);
 
 		expect(editorView.state.doc).toEqualDocument(doc(p('Hello world')));
+	});
+
+	it.each([false, true])(
+		'keeps the content footer inside the editor chrome (separate content area: %s)',
+		(separateContentArea) => {
+			renderWithIntl(
+				<Comment
+					editorAPI={undefined}
+					providerFactory={ProviderFactory.create({})}
+					editorDOMElement={<div id="ak-editor-textarea">Editable content</div>}
+					featureFlags={{ contentComponentsAfterOutsideContentArea: separateContentArea }}
+					customContentComponents={{
+						before: <span>Before content</span>,
+						after: <button>Send</button>,
+					}}
+				/>,
+			);
+			const send = screen.getByRole('button', { name: 'Send' });
+			expect(send).toBeInTheDocument();
+			expect(send.closest('.akEditor')).not.toBeNull();
+			expect(send.closest('[data-editor-content-component]')).not.toBeNull();
+			expect(send.closest('.ak-editor-content-area') !== null).toBe(!separateContentArea);
+			expect(screen.getByText('Before content').closest('.ak-editor-content-area')).not.toBeNull();
+		},
+	);
+
+	it('preserves the scrolling content footer when maxHeight is configured', () => {
+		renderWithIntl(
+			<Comment
+				editorAPI={undefined}
+				providerFactory={ProviderFactory.create({})}
+				editorDOMElement={<div id="ak-editor-textarea">Editable content</div>}
+				featureFlags={{ contentComponentsAfterOutsideContentArea: true }}
+				maxHeight={300}
+				customContentComponents={{ before: <></>, after: <button>Send</button> }}
+			/>,
+		);
+		const send = screen.getByRole('button', { name: 'Send' });
+		expect(send).toBeInTheDocument();
+		expect(send.closest('.ak-editor-content-area')).not.toBeNull();
 	});
 
 	describe('with media', () => {

@@ -49,11 +49,6 @@ const styles = cssMapUnbound({
 		backgroundColor: token('color.background.neutral.subtle'),
 		marginBlock: token('space.050'),
 		marginInline: token('space.050'),
-		// Keep tag text on one line even when surrounding styles set white-space.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'& [data-tag-text]': {
-			whiteSpace: 'nowrap',
-		},
 	},
 	noMarginStyles: {
 		marginBlock: token('space.0'),
@@ -67,8 +62,7 @@ const styles = cssMapUnbound({
 		alignItems: 'center',
 		flexShrink: 0,
 		// Prevent underline when tag is a link
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
-		textDecoration: 'none !important',
+		textDecoration: 'none',
 		color: `var(--ds-tag-icon)`,
 	},
 	beforeStylesSelected: {
@@ -114,7 +108,6 @@ const styles = cssMapUnbound({
 		paddingBlock: 0,
 		font: token('font.body.small'),
 		// Use the subtler background accent color (--tag-metric-bg-token is set per color)
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		backgroundColor: 'var(--tag-metric-bg-token)',
 		color: token('color.text'),
 	},

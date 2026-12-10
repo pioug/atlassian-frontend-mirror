@@ -873,6 +873,56 @@ describe('MenuPortalTopLayer - focus when the menu closes (flag ON)', () => {
  * `MenuPortalTopLayer` render outside the provider chain without crashing.
  * Pin the default here so a future change cannot silently break that guard.
  */
+describe('Menu - width inside the top-layer portal', () => {
+	function getMenu(): HTMLElement {
+		return getOnlyPopover().querySelector('.-menu') as HTMLElement;
+	}
+
+	it('flag ON: keeps its own content from widening the popover', () => {
+		passGate('platform-dst-top-layer');
+		renderSelect({ menuIsOpen: true });
+		expect(getMenu()).toHaveCompiledCss('contain', 'inline-size');
+	});
+
+	it('flag ON: a consumer intrinsic width sizes the menu to its content', () => {
+		passGate('platform-dst-top-layer');
+		renderSelect({
+			menuIsOpen: true,
+			styles: { menu: (base) => ({ ...base, width: 'max-content' }) },
+		});
+		expect(getMenu()).not.toHaveCompiledCss('contain', 'inline-size');
+	});
+
+	it.each(['minWidth', 'maxWidth'])(
+		'flag ON: a consumer intrinsic %s sizes the menu to its content',
+		(property) => {
+			passGate('platform-dst-top-layer');
+			renderSelect({
+				menuIsOpen: true,
+				styles: { menu: (base) => ({ ...base, [property]: 'max-content' }) },
+			});
+			expect(getMenu()).not.toHaveCompiledCss('contain', 'inline-size');
+		},
+	);
+
+	it('flag ON: a consumer percentage width still resolves against the control', () => {
+		passGate('platform-dst-top-layer');
+		renderSelect({
+			menuIsOpen: true,
+			styles: { menu: (base) => ({ ...base, width: '100%' }) },
+		});
+		expect(getMenu()).toHaveCompiledCss('contain', 'inline-size');
+	});
+
+	it('flag OFF: the inline menu has no containment', () => {
+		failGate('platform-dst-top-layer');
+		renderSelect({ menuIsOpen: true });
+		const menu = document.querySelector('.-menu') as HTMLElement;
+		expect(menu).not.toBeNull();
+		expect(menu).not.toHaveCompiledCss('contain', 'inline-size');
+	});
+});
+
 describe('MenuPortalCloseContext - default value', () => {
 	it('default value is `undefined` (consumer is responsible for guarding)', () => {
 		// Importing inline so the context module is only loaded for this test.

@@ -1,5 +1,6 @@
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/analytics/types/enums';
 import type { ReadonlyTransaction, Transaction } from '@atlaskit/editor-prosemirror/state';
+// oxlint-disable-next-line no-restricted-imports -- Existing raw ProseMirror plugin.
 import { NodeSelection, Plugin } from '@atlaskit/editor-prosemirror/state';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';

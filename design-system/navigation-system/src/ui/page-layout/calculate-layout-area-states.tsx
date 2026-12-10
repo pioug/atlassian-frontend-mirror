@@ -183,27 +183,33 @@ export function calculateLayoutAreaStates({
 		);
 
 	let isPanelInline = canInlinePanel();
-	const overlayMainMinWidth = Math.max(mainMinWidth, panelMinWidth + 32);
+	// An overlay local panel covers Main, so Main must fit the panel's minimum.
+	// Beside an inline SideNav it also keeps a 32px clearance.
+	const overlayMainMinWidth = Math.max(
+		mainMinWidth,
+		panelMinWidth + (isSideNavOpenInline ? 32 : 0),
+	);
 	if (
 		isRefinedLayout &&
 		panel?.isOpen &&
 		!isPanelInline &&
-		isSideNavOpenInline &&
 		availableWidth <
-			overlayMainMinWidth + sideNavMinWidth + (isChatPanelOpenInline ? chatPanelMinWidth : 0)
+			overlayMainMinWidth +
+				(isSideNavOpenInline ? sideNavMinWidth : 0) +
+				(isChatPanelOpenInline ? chatPanelMinWidth : 0)
 	) {
-		// Wider app minimums may leave no capacity for the clearance even after
+		// Wider app minimums may leave Main narrower than the panel even after
 		// both siblings reach minimum. Move Chat to overlay, then recheck local.
 		isChatPanelOpenInline = false;
 		isPanelInline = canInlinePanel();
 	}
 
+	const isPanelOverlay = isRefinedLayout && panel?.isOpen && !isPanelInline;
 	// The clearance belongs to Main only while local overlays an inline SideNav.
 	// Decide placement using the ordinary minimum first, so the gap does not
 	// unnecessarily promote an otherwise-fitting inline panel to overlay.
-	const hasPanelClearance =
-		isRefinedLayout && panel?.isOpen && !isPanelInline && isSideNavOpenInline;
-	const effectiveMainMinWidth = hasPanelClearance ? overlayMainMinWidth : mainMinWidth;
+	const hasPanelClearance = isPanelOverlay && isSideNavOpenInline;
+	const effectiveMainMinWidth = isPanelOverlay ? overlayMainMinWidth : mainMinWidth;
 
 	const inlineAreas = (
 		[
@@ -293,7 +299,7 @@ export function calculateLayoutAreaStates({
 		overflow -= reduction;
 	}
 
-	if (hasPanelClearance && panel) {
+	if (isPanelOverlay && panel) {
 		// Opening/viewport fitting gives up SideNav width before Chat. During a
 		// panel drag only SideNav yields; Chat retains its starting width.
 		const isPanelResize = resizeSession?.area === 'panel';
@@ -305,14 +311,15 @@ export function calculateLayoutAreaStates({
 			),
 		);
 		const overlayDefault = getDefaultWidth(panel, isSideNavOverlay, isXlViewport);
-		const reservedMainWidth = isPanelResize
-			? Math.max(
-					effectiveMainMinWidth,
-					desiredPanelWidth + 32,
-					// Above the default, Main must also fit the panel within its 90% cap.
-					desiredPanelWidth > overlayDefault ? desiredPanelWidth / 0.9 : 0,
-				)
-			: effectiveMainMinWidth;
+		const reservedMainWidth =
+			isPanelResize && hasPanelClearance
+				? Math.max(
+						effectiveMainMinWidth,
+						desiredPanelWidth + 32,
+						// Above the default, Main must also fit the panel within its 90% cap.
+						desiredPanelWidth > overlayDefault ? desiredPanelWidth / 0.9 : 0,
+					)
+				: effectiveMainMinWidth;
 		let deficit = Math.max(
 			0,
 			reservedMainWidth +

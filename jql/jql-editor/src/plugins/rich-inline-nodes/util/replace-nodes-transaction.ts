@@ -49,6 +49,8 @@ export const replaceRichInlineNodes = (
 				value.type === 'team' ||
 				(value.type === 'focusArea' && isExperimentEnabled('focus_in_jira_m1')) ||
 				value.type === 'assets' ||
+				value.type === 'unit' ||
+				value.type === 'site' ||
 				(value.type === 'goal' &&
 					FeatureGates.getExperimentValue(
 						'anip-1095-goals-in-harmonised-filter',
@@ -130,6 +132,14 @@ const getRichInlineNode = (fieldName: string, value: HydratedValue, text: string
 		case 'assets': {
 			const textContent = JQLEditorSchema.text(text);
 			return JQLEditorSchema.nodes.assets.create({ ...value, fieldName }, textContent);
+		}
+		case 'unit': {
+			const textContent = JQLEditorSchema.text(text);
+			return JQLEditorSchema.nodes.unit.create({ ...value, fieldName }, textContent);
+		}
+		case 'site': {
+			const textContent = JQLEditorSchema.text(text);
+			return JQLEditorSchema.nodes.site.create({ ...value, fieldName }, textContent);
 		}
 		default: {
 			throw new Error(`Unsupported hydrated value type ${value.type}`);

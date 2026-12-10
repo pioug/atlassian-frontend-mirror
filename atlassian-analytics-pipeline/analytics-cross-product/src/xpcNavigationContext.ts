@@ -6,8 +6,10 @@ import type { XpcNavigationReporter, XpcSurface } from './xpcNavigationObservati
 import type { CompatibleXpis } from './xpcNavigationObservation';
 
 export interface XpcNavigationSurfaces {
+	imperative?: XpcSurface;
 	native: XpcSurface;
 	renderer?: XpcSurface;
+	router?: XpcSurface;
 	smartLink?: XpcSurface;
 }
 

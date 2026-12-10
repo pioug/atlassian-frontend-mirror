@@ -77,7 +77,7 @@ export const acceptChatLinkDraft = (
 		return undefined;
 	}
 	if (!hasUnsentContent) {
-		beginLinkLaunchFromPrompt(fields.prompt);
+		beginLinkLaunchFromPrompt(fields);
 	}
 	return fields;
 };

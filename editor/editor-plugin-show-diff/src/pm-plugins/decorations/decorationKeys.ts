@@ -12,6 +12,7 @@ export const DecorationFamily = {
 	diff: 'diff',
 	anchor: 'anchor',
 	contributorTag: 'contributor-tag',
+	headingNumberChange: 'heading-number-change',
 } as const;
 
 /**
@@ -96,10 +97,19 @@ export type ContributorTagDecorationSpec = BaseDecorationSpec<
 	diffId: string;
 };
 
+/**
+ * Marks one heading's number as added or removed when the numbered headings setting changed. Its
+ * own family, so it isn't counted or navigated to as a change.
+ */
+export type HeadingNumberChangeDecorationSpec = BaseDecorationSpec<
+	typeof DecorationFamily.headingNumberChange
+>;
+
 export type ShowDiffDecorationSpec =
 	| DiffDecorationSpec
 	| AnchorDecorationSpec
-	| ContributorTagDecorationSpec;
+	| ContributorTagDecorationSpec
+	| HeadingNumberChangeDecorationSpec;
 
 /**
  * The diff-decoration kinds produced by the show-diff plugin. Each value is

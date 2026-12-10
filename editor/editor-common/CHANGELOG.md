@@ -1,5 +1,55 @@
 # @atlaskit/editor-common
 
+## 142.5.0
+
+### Minor Changes
+
+- [`32034c1818039`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/32034c1818039) -
+  Add an opt-in comment content footer placement inside the editor chrome and outside the content
+  area. Jira enables it behind wiv_grammarly_actions_outside_content to avoid Grammarly overlap
+  without separating the editor border and action row.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.4.0
+
+### Minor Changes
+
+- [`c68b78ae29b9b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c68b78ae29b9b) -
+  Revert the `allowEmbedDisplayAsBlock` card plugin option and `smartLinks.allowEmbedDisplayAsBlock`
+  renderer option. Embed cards display as block cards in narrow editors and renderers behind the
+  `platform_editor_preview_panel_responsiveness` experiment again. The experiment is read with
+  `@atlaskit/platform-feature-experiments`, not `@atlaskit/tmp-editor-statsig`.
+- [`5f63069d72c67`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5f63069d72c67) -
+  Add a TopLayerDropdown entrypoint for dropdowns with their own keyboard navigation. Find/replace
+  uses it to anchor an interactive form inside editor dialogs when `platform-dst-top-layer` is
+  enabled.
+
+  Add a TopLayerToolbarButton entrypoint for icon-only editor toolbar buttons.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.3.2
+
+### Patch Changes
+
+- [`d44c5b91df959`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d44c5b91df959) -
+  Clean up platform_editor_popup_clamp_to_scroll_area experiment
+- [`6b96580b2717f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6b96580b2717f) -
+  Clean up the platform_editor_contrast_check_theme_probe experiment. The editor color accessibility
+  check now always reads the non-active color mode's token values from the page's real theme.
+- Updated dependencies
+
+## 142.3.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 142.3.0
 
 ### Minor Changes

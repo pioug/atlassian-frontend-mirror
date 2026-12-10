@@ -1,5 +1,14 @@
 # @atlaskit/linking-common
 
+## 13.3.0
+
+### Minor Changes
+
+- [`e5d12747964b6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e5d12747964b6) -
+  Remember nested attribute selection per Assets macro under
+  `platform_lp_sllv_assets_reference_attribute_headers` and `astral_assets_macro_table_ui_uplift`.
+  New tables start with nesting off. Existing tables with nested columns keep them enabled.
+
 ## 13.2.0
 
 ### Minor Changes

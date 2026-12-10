@@ -1,5 +1,14 @@
 # @atlaskit/editor-statsig-tmp
 
+## 302.0.0
+
+### Major Changes
+
+- [`87f87d9edee74`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/87f87d9edee74) -
+  Clean up `platform_editor_preview_panel_responsiveness` and remove it from the editor experiments
+  config. The editor toolbar without a fixed minimum width keeps its 254px minimum width in all
+  products. Confluence no longer uses a `fit-content` minimum width for this toolbar.
+
 ## 301.0.0
 
 ### Major Changes

@@ -1,8 +1,6 @@
 import React from 'react';
 
 import { Box } from '@atlaskit/primitives/compiled/box';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { screen } from '@atlassian/testing-library/screen';
 import { fireEvent, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -11,8 +9,6 @@ import { expectElementWithText } from '../../../../../__tests__/__utils__/unit-h
 import { ExpandedFrame } from '../../../components/ExpandedFrame';
 
 describe('ExpandedFrame', () => {
-	const experiment = 'platform_editor_embed_open_in_new_tab';
-
 	it('should capture and report a11y violations', async () => {
 		const { container } = render(
 			<ExpandedFrame icon={<span data-testid="icon" />} isPlaceholder={true} />,
@@ -36,34 +32,21 @@ describe('ExpandedFrame', () => {
 		await expectElementWithText('expanded-frame', 'foobar');
 	});
 
-	it.each([true, false])(
-		'applies the header pointer cursor only when navigation is enabled: %s',
-		(enabled) => {
-			if (enabled) {
-				mockExpEnabled(experiment);
-			} else {
-				mockExpDisabled(experiment);
-			}
-			render(
-				<ExpandedFrame text="Link title" href="https://example.com">
-					<a href="https://example.com/content">Content link</a>
-				</ExpandedFrame>,
-			);
+	it('applies the header pointer cursor when navigation is enabled', () => {
+		render(
+			<ExpandedFrame text="Link title" href="https://example.com">
+				<a href="https://example.com/content">Content link</a>
+			</ExpandedFrame>,
+		);
 
-			const headerLink = screen.getByRole('link', { name: 'Link title' });
-			if (enabled) {
-				expect(headerLink).toHaveCompiledCss({ cursor: 'pointer' });
-			} else {
-				expect(headerLink).not.toHaveCompiledCss({ cursor: 'pointer' });
-			}
-			expect(screen.getByRole('link', { name: 'Content link' })).not.toHaveCompiledCss({
-				cursor: 'pointer',
-			});
-		},
-	);
+		const headerLink = screen.getByRole('link', { name: 'Link title' });
+		expect(headerLink).toHaveCompiledCss({ cursor: 'pointer' });
+		expect(screen.getByRole('link', { name: 'Content link' })).not.toHaveCompiledCss({
+			cursor: 'pointer',
+		});
+	});
 
 	it('does not apply navigation styles when the frame has no destination', () => {
-		mockExpEnabled(experiment);
 		render(<ExpandedFrame text="Link title" />);
 
 		const title = screen.getByText('Link title');
@@ -72,7 +55,6 @@ describe('ExpandedFrame', () => {
 	});
 
 	it('stretches the title anchor across the frame for native link actions', () => {
-		mockExpEnabled(experiment);
 		render(<ExpandedFrame text="Link title" href="https://example.com" />);
 
 		const titleLink = screen.getByRole('link', { name: 'Link title' });
@@ -185,7 +167,6 @@ describe('ExpandedFrame', () => {
 	});
 
 	it('routes modified clicks from the header and middle-clicks from frame chrome', () => {
-		mockExpEnabled(experiment);
 		const onClick = jest.fn();
 		render(
 			<ExpandedFrame
@@ -209,7 +190,6 @@ describe('ExpandedFrame', () => {
 	});
 
 	it('routes a modifier click on the title anchor exactly once', () => {
-		mockExpEnabled(experiment);
 		const onClick = jest.fn((event: React.MouseEvent) => event.preventDefault());
 		render(<ExpandedFrame text="Link title" href="https://example.com" onClick={onClick} />);
 
@@ -228,7 +208,6 @@ describe('ExpandedFrame', () => {
 			event: new MouseEvent('auxclick', { button: 1, bubbles: true, cancelable: true }),
 		},
 	])('routes a $gesture on the header background exactly once', ({ event }) => {
-		mockExpEnabled(experiment);
 		const onClick = jest.fn();
 		render(<ExpandedFrame text="Link title" href="https://example.com" onClick={onClick} />);
 
@@ -242,7 +221,6 @@ describe('ExpandedFrame', () => {
 	});
 
 	it('routes unmodified double-clicks from frame chrome and the title link', async () => {
-		mockExpEnabled(experiment);
 		const onClick = jest.fn();
 		render(
 			<ExpandedFrame
@@ -264,7 +242,6 @@ describe('ExpandedFrame', () => {
 	});
 
 	it('does not route double-clicks from header controls or embed content', async () => {
-		mockExpEnabled(experiment);
 		const onClick = jest.fn();
 		const CompetitorPrompt = () => <button data-testid="header-control">Open menu</button>;
 		const { getByTestId } = render(
@@ -291,7 +268,6 @@ describe('ExpandedFrame', () => {
 		{ modifier: 'Shift', eventOptions: { shiftKey: true } },
 		{ modifier: 'Alt', eventOptions: { altKey: true } },
 	])('does not route $modifier double-clicks', ({ eventOptions }) => {
-		mockExpEnabled(experiment);
 		const onClick = jest.fn();
 		render(
 			<ExpandedFrame
@@ -317,7 +293,6 @@ describe('ExpandedFrame', () => {
 	});
 
 	it('does not route double-click events whose detail is not two', () => {
-		mockExpEnabled(experiment);
 		const onClick = jest.fn();
 		render(
 			<ExpandedFrame
@@ -337,7 +312,6 @@ describe('ExpandedFrame', () => {
 	});
 
 	it('stops eligible mousedown before native editor listeners while leaving controls and embed content alone', () => {
-		mockExpEnabled(experiment);
 		const CompetitorPrompt = () => (
 			<>
 				<a href="#competitor" role="link" tabIndex={-1} data-testid="header-link">
@@ -378,7 +352,6 @@ describe('ExpandedFrame', () => {
 	});
 
 	it('preserves the title anchor native middle-click and nested control handlers', () => {
-		mockExpEnabled(experiment);
 		const onClick = jest.fn();
 		const onAuxClick = jest.fn();
 		const onHeaderLinkClick = jest.fn();
@@ -420,32 +393,7 @@ describe('ExpandedFrame', () => {
 		expect(auxClick.defaultPrevented).toBe(false);
 	});
 
-	it('leaves chrome clicks unchanged when the experiment is disabled', () => {
-		mockExpDisabled(experiment);
-		const onClick = jest.fn();
-		render(
-			<ExpandedFrame
-				icon={<span data-testid="frame-icon" />}
-				text="Link title"
-				href="https://example.com"
-				isPlaceholder={false}
-				onClick={onClick}
-			/>,
-		);
-
-		fireEvent.click(screen.getByTestId('frame-icon'), { metaKey: true });
-		const nativeParentMouseDown = jest.fn();
-		screen
-			.getByTestId('expanded-frame')
-			.parentElement?.addEventListener('mousedown', nativeParentMouseDown);
-		fireEvent.mouseDown(screen.getByTestId('frame-icon'), { metaKey: true });
-
-		expect(onClick).not.toHaveBeenCalled();
-		expect(nativeParentMouseDown).toHaveBeenCalledTimes(1);
-	});
-
 	it('prevents middle-button defaults only on frame chrome', () => {
-		mockExpEnabled(experiment);
 		render(
 			<ExpandedFrame href="https://example.com" text="Link title">
 				<span data-testid="embed-background">Embed background</span>
@@ -477,7 +425,6 @@ describe('ExpandedFrame', () => {
 	});
 
 	it('leaves a header control outside the tab order to its own handlers', () => {
-		mockExpEnabled(experiment);
 		const onClick = jest.fn();
 		const onControlClick = jest.fn();
 		const onControlMouseDown = jest.fn();
@@ -508,7 +455,6 @@ describe('ExpandedFrame', () => {
 	])(
 		'does not handle chrome gestures when the title link is hidden: $gesture',
 		({ button, metaKey }) => {
-			mockExpEnabled(experiment);
 			const onClick = jest.fn();
 			const { getByTestId } = render(
 				<div>
@@ -539,7 +485,6 @@ describe('ExpandedFrame', () => {
 	);
 
 	it('does not stop modified mousedown without a navigable frame', () => {
-		mockExpEnabled(experiment);
 		const { getByTestId } = render(
 			<div>
 				<ExpandedFrame

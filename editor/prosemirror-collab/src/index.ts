@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import type { Node } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
+// oxlint-disable-next-line no-restricted-imports -- Existing raw ProseMirror plugin.
 import { Plugin, PluginKey, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { Transform as ProseMirrorTransform } from '@atlaskit/editor-prosemirror/transform';
 import type { Step as ProseMirrorStep } from '@atlaskit/editor-prosemirror/transform-override';

@@ -1,5 +1,12 @@
 # @atlaskit/jql-editor-common
 
+## 4.6.0
+
+### Minor Changes
+
+- [`7b62264259f2f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7b62264259f2f) -
+  Add ALQL unit and site rich inline node support.
+
 ## 4.5.0
 
 ### Minor Changes

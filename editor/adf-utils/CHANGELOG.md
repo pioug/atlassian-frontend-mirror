@@ -1,5 +1,13 @@
 # @atlaskit/adf-utils
 
+## 20.9.86
+
+### Patch Changes
+
+- [`2e858888b799a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2e858888b799a) -
+  Preserve Legacy Content Macro panels whose children are incompatible with panel_c1 behind
+  platform_editor_invalid_content_recovery.
+
 ## 20.9.85
 
 ### Patch Changes

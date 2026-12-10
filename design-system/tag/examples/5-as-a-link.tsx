@@ -1,18 +1,28 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { Fragment, type HTMLAttributes } from 'react';
 
-import { styled } from '@compiled/react';
+import { cssMap, jsx } from '@compiled/react';
 
 import Link from '@atlaskit/link/link';
 import Tag from '@atlaskit/tag/removable-tag';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- To migrate as part of go/ui-styling-standard
-const A = styled.a({
-	color: 'red',
+// Use unbounded styles to preserve the custom link's example color unchanged.
+const styles = cssMap({
+	link: {
+		color: 'red',
+	},
 });
 
-const StyledExample = (props: HTMLAttributes<HTMLAnchorElement>) => {
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-	return <A {...props} target="_blank" />;
+const StyledExample = ({ children, ...props }: HTMLAttributes<HTMLAnchorElement>) => {
+	return (
+		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
+		<a {...props} css={styles.link} target="_blank">
+			{children}
+		</a>
+	);
 };
 
 interface SpreadExampleProps {

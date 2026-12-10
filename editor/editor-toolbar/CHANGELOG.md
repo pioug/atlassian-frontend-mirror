@@ -1,5 +1,11 @@
 # @atlaskit/editor-toolbar
 
+## 2.13.10
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.13.9
 
 ### Patch Changes

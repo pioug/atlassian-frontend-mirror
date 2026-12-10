@@ -152,6 +152,8 @@ export interface InitAndAuthData {
 	// ESS-1009 Allow to opt-in into 404 response
 	need404?: boolean;
 	token?: string;
+	connectionAttempt?: 'first' | 'reconnect';
+	tokenOutcome?: 'provider_missing' | 'token_empty';
 }
 
 export type AuthCallback = (cb: (data: InitAndAuthData) => void) => void;

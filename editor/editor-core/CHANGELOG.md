@@ -1,5 +1,85 @@
 # @atlaskit/editor-core
 
+## 250.2.1
+
+### Patch Changes
+
+- [`35b3bb9319a49`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/35b3bb9319a49) -
+  Add the optional `documentChanges` diff parameter, for changes to document settings that aren't in
+  the document. A `{ type: 'numberedHeadings', action: 'added' | 'removed' }` change marks every
+  heading number in the colour scheme's insert colour (added) or delete strikethrough (removed). The
+  marks aren't counted as changes for navigation. Editor-core styles the marked numbers within the
+  `platform_editor_numbered_headings` experiment's numbered headings styles. Nothing changes unless
+  a caller passes the parameter; Confluence version history passes it behind the
+  `confluence_numbered_headings_version_history` gate.
+- Updated dependencies
+
+## 250.2.0
+
+### Minor Changes
+
+- [`32034c1818039`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/32034c1818039) -
+  Add an opt-in comment content footer placement inside the editor chrome and outside the content
+  area. Jira enables it behind wiv_grammarly_actions_outside_content to avoid Grammarly overlap
+  without separating the editor border and action row.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 250.1.6
+
+### Patch Changes
+
+- [`add55ff2c9ee3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/add55ff2c9ee3) -
+  Drop the content-based minimum size of the full-page content area and its wrapper behind the
+  `platform_editor_fp_content_no_min_size` experiment.
+- Updated dependencies
+
+## 250.1.5
+
+### Patch Changes
+
+- [`c68b78ae29b9b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c68b78ae29b9b) -
+  Revert the `allowEmbedDisplayAsBlock` card plugin option and `smartLinks.allowEmbedDisplayAsBlock`
+  renderer option. Embed cards display as block cards in narrow editors and renderers behind the
+  `platform_editor_preview_panel_responsiveness` experiment again. The experiment is read with
+  `@atlaskit/platform-feature-experiments`, not `@atlaskit/tmp-editor-statsig`.
+- Updated dependencies
+
+## 250.1.4
+
+### Patch Changes
+
+- [`ea88ead8a5b8b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ea88ead8a5b8b) -
+  Make shipped embed frame navigation permanent, preserving consumer cancellation and embedded
+  content interactions.
+- [`bf0785f424098`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bf0785f424098) -
+  Clean up platform_editor_inline_node_selection_style experiment
+- Updated dependencies
+
+## 250.1.3
+
+### Patch Changes
+
+- [`87f87d9edee74`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/87f87d9edee74) -
+  Clean up `platform_editor_preview_panel_responsiveness` and remove it from the editor experiments
+  config. The editor toolbar without a fixed minimum width keeps its 254px minimum width in all
+  products. Confluence no longer uses a `fit-content` minimum width for this toolbar.
+- [`4f8b324dd078a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f8b324dd078a) -
+  Remove `platform_editor_mention_provider_via_plugin_config` and keep the CONTROL behavior. The
+  mentions plugin no longer accepts a `mentionProvider` configuration option or exposes
+  `actions.setProvider`. Supply mention providers through the editor's `mentionProvider` prop or
+  `ProviderFactory`.
+- Updated dependencies
+
+## 250.1.2
+
+### Patch Changes
+
+- [`e973217ae0e56`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e973217ae0e56) -
+  Use the width observer as the sole client-side source of editor toolbar width.
+
 ## 250.1.1
 
 ### Patch Changes

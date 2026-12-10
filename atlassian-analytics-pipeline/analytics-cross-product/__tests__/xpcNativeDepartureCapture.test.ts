@@ -27,6 +27,7 @@ const createCapture = ({ isEnabled }: { isEnabled?: () => boolean } = {}) => {
 	const capture = new XpcNativeDepartureCapture({
 		baseUrl: 'https://studio.atlassian.com',
 		isEnabled,
+		parseCompatibleXpis: XpcNavigationObservation.parseCompatibleXpis,
 		reporter: {
 			reportDeparture: (observation) => observations.push(observation),
 		},
@@ -66,6 +67,51 @@ describe('XpcNativeDepartureCapture', () => {
 			handoffOutcome: 'accepted',
 			instrumentationClass: 'observedOnly',
 			navigationMechanism: 'nativeAnchor',
+		});
+		capture.stop();
+	});
+
+	it('uses only controlled Anchor provenance to classify automatic XPIS', () => {
+		const { callbacks, capture, observations } = createCapture();
+		const anchor = document.createElement('a');
+		const xpis = btoa(
+			JSON.stringify({
+				bridge: 'studio',
+				id: 'interaction-session-id',
+				source: 'studio',
+			}),
+		);
+		anchor.href = `https://example.atlassian.net/wiki?xpis=${encodeURIComponent(xpis)}`;
+		anchor.dataset.xpcProvenance = 'automaticXpis';
+		anchor.target = '_blank';
+		anchor.textContent = 'Open Confluence';
+		document.body.append(anchor);
+		capture.start();
+
+		anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0, cancelable: true }));
+		callbacks.forEach((callback) => callback());
+
+		expect(observations[0]).toMatchObject({
+			instrumentationClass: 'automaticXpis',
+		});
+		capture.stop();
+	});
+
+	it('ignores Anchor provenance when its href has no compatible XPIS', () => {
+		const { callbacks, capture, observations } = createCapture();
+		const anchor = document.createElement('a');
+		anchor.href = 'https://example.atlassian.net/wiki';
+		anchor.dataset.xpcProvenance = 'automaticXpis';
+		anchor.target = '_blank';
+		anchor.textContent = 'Open Confluence';
+		document.body.append(anchor);
+		capture.start();
+
+		anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0, cancelable: true }));
+		callbacks.forEach((callback) => callback());
+
+		expect(observations[0]).toMatchObject({
+			instrumentationClass: 'observedOnly',
 		});
 		capture.stop();
 	});

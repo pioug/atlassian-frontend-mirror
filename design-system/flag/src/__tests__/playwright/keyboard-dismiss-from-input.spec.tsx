@@ -4,9 +4,13 @@ import { expect, test } from '@af/integration-testing';
 
 test.describe('Flag keyboard dismissal from an input', () => {
 	test('Escape dismisses the flag without changing the input value or focus', async ({ page }) => {
+		// Off the top layer: the input stops the Escape, and only the legacy capture listener still
+		// hears it. The top-layer twin is in `ff-testing/platform-dst-top-layer/`.
 		await page.visitExample<
 			typeof import('../../../examples/22-flag-keyboard-dismiss-from-input.tsx')
-		>('design-system', 'flag', 'flag-keyboard-dismiss-from-input');
+		>('design-system', 'flag', 'flag-keyboard-dismiss-from-input', {
+			featureFlag: 'platform-dst-top-layer=false',
+		});
 
 		const input = page.getByRole('textbox', { name: 'Summary' });
 		const flag = page.getByTestId('keyboard-dismiss-flag');

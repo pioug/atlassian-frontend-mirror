@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-core",
-	"version": "250.1.1",
+	"version": "250.2.1",
 	"description": "A package contains Atlassian editor core functionality",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -208,9 +208,6 @@
 			"type": "boolean",
 			"referenceOnly": "true"
 		},
-		"platform_editor_prevent_toolbar_width_reflow": {
-			"type": "boolean"
-		},
 		"platform_editor_table_initial_load_fix": {
 			"type": "boolean",
 			"referenceOnly": true
@@ -220,10 +217,6 @@
 			"referenceOnly": true
 		},
 		"platform_editor_media_block_default": {
-			"type": "boolean",
-			"referenceOnly": true
-		},
-		"platform_editor_mention_provider_via_plugin_config": {
 			"type": "boolean",
 			"referenceOnly": true
 		},

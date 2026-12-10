@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { bind } from 'bind-event-listener';
 
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
@@ -26,6 +27,12 @@ const Consumer = () => {
 		</button>
 	);
 };
+
+function preventEscape(event: KeyboardEvent): void {
+	if (event.key === 'Escape') {
+		event.preventDefault();
+	}
+}
 
 function getHost(): HTMLElement | null {
 	return document.querySelector<HTMLElement>('[popover]');
@@ -282,6 +289,76 @@ describe('FlagGroup host', () => {
 
 			expect(onDismissed).toHaveBeenCalledTimes(1);
 			expect(onDismissed).toHaveBeenCalledWith('b', expect.anything());
+		});
+
+		it('does not dismiss a flag for an Escape that an earlier listener prevented', () => {
+			passGate('platform-dst-top-layer');
+			const onDismissed = jest.fn();
+			const unbind = bind(document, { type: 'keydown', listener: preventEscape });
+
+			try {
+				render(
+					<FlagGroup onDismissed={onDismissed}>
+						<Flag id="a" icon={<Box />} title="Flag" testId="a" />
+					</FlagGroup>,
+				);
+				fireEvent.keyDown(document, { key: 'Escape' });
+				act(() => {
+					jest.runAllTimers();
+				});
+			} finally {
+				unbind();
+			}
+
+			expect(onDismissed).not.toHaveBeenCalled();
+		});
+
+		it('dismisses a flag before a document listener that binds after the flags show', () => {
+			// Top-layer listener order: `document` listeners run in bind order, so this later
+			// `preventDefault()` comes too late to keep the flag.
+			passGate('platform-dst-top-layer');
+			const onDismissed = jest.fn();
+			render(
+				<FlagGroup onDismissed={onDismissed}>
+					<Flag id="a" icon={<Box />} title="Flag" testId="a" />
+				</FlagGroup>,
+			);
+			const unbind = bind(document, { type: 'keydown', listener: preventEscape });
+
+			try {
+				fireEvent.keyDown(document, { key: 'Escape' });
+				act(() => {
+					jest.runAllTimers();
+				});
+			} finally {
+				unbind();
+			}
+
+			expect(onDismissed).toHaveBeenCalledTimes(1);
+		});
+
+		it('dismisses one flag for one Escape when two flag groups show flags', () => {
+			passGate('platform-dst-top-layer');
+			const onFirstDismissed = jest.fn();
+			const onSecondDismissed = jest.fn();
+			render(
+				<>
+					<FlagGroup onDismissed={onFirstDismissed}>
+						<Flag id="a" icon={<Box />} title="First" testId="a" />
+					</FlagGroup>
+					<FlagGroup onDismissed={onSecondDismissed}>
+						<Flag id="b" icon={<Box />} title="Second" testId="b" />
+					</FlagGroup>
+				</>,
+			);
+
+			fireEvent.keyDown(document, { key: 'Escape' });
+			act(() => {
+				jest.runAllTimers();
+			});
+
+			expect(onFirstDismissed).toHaveBeenCalledTimes(1);
+			expect(onSecondDismissed).not.toHaveBeenCalled();
 		});
 
 		it('opens the host for flags that are present when the group mounts', () => {

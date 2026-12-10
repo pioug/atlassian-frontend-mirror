@@ -259,10 +259,12 @@ function getDirectRendererChild(element: HTMLElement): HTMLElement | null {
 function renderRenderer({
 	appearance = 'full-page',
 	allowCollapsibleHeadings = true,
+	allowHeadingAnchorLinks,
 	createAnalyticsEvent,
 	document = documentWithHeadingSections,
 }: {
 	allowCollapsibleHeadings?: boolean;
+	allowHeadingAnchorLinks?: boolean;
 	appearance?: RendererAppearance;
 	createAnalyticsEvent?: CreateUIAnalyticsEvent;
 	document?: DocNode;
@@ -270,6 +272,7 @@ function renderRenderer({
 	return render(
 		<RendererWithIntl
 			allowCollapsibleHeadings={allowCollapsibleHeadings}
+			allowHeadingAnchorLinks={allowHeadingAnchorLinks}
 			appearance={appearance}
 			createAnalyticsEvent={createAnalyticsEvent}
 			document={document}
@@ -280,10 +283,12 @@ function renderRenderer({
 function RendererWithIntl({
 	appearance = 'full-page',
 	allowCollapsibleHeadings = true,
+	allowHeadingAnchorLinks,
 	createAnalyticsEvent,
 	document = documentWithHeadingSections,
 }: {
 	allowCollapsibleHeadings?: boolean;
+	allowHeadingAnchorLinks?: boolean;
 	appearance?: RendererAppearance;
 	createAnalyticsEvent?: CreateUIAnalyticsEvent;
 	document?: DocNode;
@@ -293,6 +298,7 @@ function RendererWithIntl({
 			<Renderer
 				nodeComponents={nodes}
 				allowCollapsibleHeadings={allowCollapsibleHeadings}
+				allowHeadingAnchorLinks={allowHeadingAnchorLinks}
 				appearance={appearance}
 				createAnalyticsEvent={createAnalyticsEvent}
 				document={document}
@@ -654,6 +660,7 @@ describe('collapsible headings', () => {
 	);
 
 	it('shows the toggle for keyboard focus', () => {
+		failGate('platform_editor_collapsible_headings_css_hover');
 		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
@@ -680,6 +687,7 @@ describe('collapsible headings', () => {
 	});
 
 	it('hides an expanded toggle after the pointer leaves the heading', async () => {
+		failGate('platform_editor_collapsible_headings_css_hover');
 		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
@@ -710,6 +718,78 @@ describe('collapsible headings', () => {
 
 		expect(buttonContainer).toHaveCompiledCss('opacity', '0');
 		matchesSpy.mockRestore();
+	});
+
+	describe('with the CSS hover gate on', () => {
+		const cssHoverHiddenOpacity = 'var(--ak-renderer-collapsible-heading-toggle-opacity,0)';
+
+		it('shows the toggle for keyboard focus', () => {
+			passGate('platform_editor_collapsible_headings_css_hover');
+			mockExpDisabled('platform_editor_empty_section_toggle');
+			mockExpEnabled('platform_editor_collapsible_headings');
+
+			renderRenderer();
+
+			const button = screen.getAllByRole('button', { name: 'Collapse section' })[1];
+			const buttonContainer = button.parentElement;
+			if (!buttonContainer) {
+				throw new Error('Expected the collapse button to have a container');
+			}
+			const matches = button.matches.bind(button);
+			const matchesSpy = jest
+				.spyOn(button, 'matches')
+				.mockImplementation((selector) =>
+					selector === ':focus-visible' ? true : matches(selector),
+				);
+
+			fireEvent.focus(button);
+
+			expect(buttonContainer).not.toHaveCompiledCss('opacity', cssHoverHiddenOpacity);
+
+			fireEvent.blur(button);
+
+			expect(buttonContainer).toHaveCompiledCss('opacity', cssHoverHiddenOpacity);
+			matchesSpy.mockRestore();
+		});
+
+		it('leaves an expanded toggle to CSS hover after a mouse click', async () => {
+			passGate('platform_editor_collapsible_headings_css_hover');
+			mockExpDisabled('platform_editor_empty_section_toggle');
+			mockExpEnabled('platform_editor_collapsible_headings');
+
+			renderRenderer();
+
+			const heading = screen.getByRole('heading', { name: 'Beta' });
+			const wrapper = heading.parentElement;
+			const button = screen.getAllByRole('button', { name: 'Collapse section' })[1];
+			const buttonContainer = button.parentElement;
+			if (!wrapper || !buttonContainer) {
+				throw new Error('Expected the heading wrapper and the collapse button container');
+			}
+			const matches = button.matches.bind(button);
+			const matchesSpy = jest
+				.spyOn(button, 'matches')
+				.mockImplementation((selector) =>
+					selector === ':focus-visible' ? false : matches(selector),
+				);
+
+			await userEvent.hover(heading);
+			await userEvent.click(button);
+			await userEvent.click(screen.getByRole('button', { name: 'Expand section' }));
+			await userEvent.unhover(heading);
+
+			// The clicked button keeps focus, but mouse focus must not keep the toggle visible.
+			expect(buttonContainer).toHaveCompiledCss('opacity', cssHoverHiddenOpacity);
+			expect(wrapper).toHaveCompiledCss('--ak-renderer-collapsible-heading-toggle-opacity', '1', {
+				target: ':hover',
+			});
+			expect(wrapper).not.toHaveCompiledCss(
+				'--ak-renderer-collapsible-heading-toggle-opacity',
+				'1',
+				{ target: ':focus-within' },
+			);
+			matchesSpy.mockRestore();
+		});
 	});
 
 	it('collapses until the next top-level heading of an equal or greater size', async () => {
@@ -1106,6 +1186,7 @@ describe('collapsible headings', () => {
 				} else {
 					failGate('platform_editor_collapsible_headings_vc_fix');
 				}
+				failGate('platform_editor_collapsible_headings_css_hover');
 				renderRenderer();
 
 				await userEvent.hover(screen.getByRole('heading', { name: 'Alpha' }));
@@ -1113,6 +1194,62 @@ describe('collapsible headings', () => {
 				expect(abortAll).toHaveBeenCalledWith('new_interaction');
 			},
 		);
+
+		it('reveals the toggle on hover without any DOM change when the CSS hover gate is on', async () => {
+			passGate('platform_editor_collapsible_headings_css_hover');
+			passGate('platform_editor_collapsible_headings_vc_fix');
+			const { container } = renderRenderer();
+			const toggle = screen.getAllByRole('button', { name: 'Collapse section' })[0];
+			const observer = new MutationObserver(() => {});
+			observer.observe(container, { attributes: true, childList: true, subtree: true });
+
+			await userEvent.hover(screen.getByRole('heading', { name: 'Alpha' }));
+			await userEvent.unhover(screen.getByRole('heading', { name: 'Alpha' }));
+
+			const records = observer.takeRecords();
+			observer.disconnect();
+			expect(records).toHaveLength(0);
+			expect(screen.getAllByRole('button', { name: 'Collapse section' })[0]).toBe(toggle);
+		});
+
+		it('does not abort TTVC on hover when the CSS hover gate is on', async () => {
+			passGate('platform_editor_collapsible_headings_css_hover');
+			renderRenderer();
+
+			await userEvent.hover(screen.getByRole('heading', { name: 'Alpha' }));
+
+			expect(abortAll).not.toHaveBeenCalled();
+		});
+
+		const getHeadingWrapper = (name: string) => {
+			const wrapper = screen.getByRole('heading', { name }).closest('.renderer-heading-wrapper');
+			if (!(wrapper instanceof HTMLElement)) {
+				throw new Error(`No heading wrapper for ${name}`);
+			}
+			return wrapper;
+		};
+
+		it('aborts TTVC only from the heading, not the toggle gutter, when anchor links are on and the CSS hover gate is on', async () => {
+			passGate('platform_editor_collapsible_headings_css_hover');
+			passGate('platform_editor_collapsible_headings_vc_fix');
+			renderRenderer({ allowHeadingAnchorLinks: true });
+
+			await userEvent.hover(getHeadingWrapper('Alpha'));
+			expect(abortAll).not.toHaveBeenCalled();
+
+			await userEvent.hover(screen.getByRole('heading', { name: 'Alpha' }));
+			expect(abortAll).toHaveBeenCalledWith('new_interaction');
+		});
+
+		it('aborts TTVC from the toggle gutter when anchor links are on and the CSS hover gate is off', async () => {
+			failGate('platform_editor_collapsible_headings_css_hover');
+			passGate('platform_editor_collapsible_headings_vc_fix');
+			renderRenderer({ allowHeadingAnchorLinks: true });
+
+			await userEvent.hover(getHeadingWrapper('Alpha'));
+
+			expect(abortAll).toHaveBeenCalledWith('new_interaction');
+		});
 
 		it('keeps heading wrapper classes stable after mount when the gate is on', () => {
 			passGate('platform_editor_collapsible_headings_vc_fix');

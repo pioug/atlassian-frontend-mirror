@@ -276,6 +276,7 @@ export const ResourcedEmojiComponent = ({
 				id,
 				shortName,
 				fallback,
+				...(fg('platform_emoji_descriptive_image_labels') ? { name: emoji?.name } : {}),
 				type: '',
 				category: '',
 				searchable: true,

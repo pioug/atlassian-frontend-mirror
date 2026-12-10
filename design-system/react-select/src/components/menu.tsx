@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { type CSSProperties, type JSX, type ReactNode, type Ref } from 'react';
+import { type CSSProperties, type JSX, type ReactNode, type Ref, useContext, useMemo } from 'react';
 
 import { cssMap, cx, jsx } from '@compiled/react';
 
@@ -10,6 +10,8 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { getStyleProps } from '../get-style-props';
+import { isContentSizedWidth } from '../internal/is-content-sized-width';
+import { MenuInTopLayerPortalContext } from '../internal/menu-in-top-layer-portal-context';
 import { type CoercedMenuPlacement, type CommonPropsAndClassName, type GroupBase } from '../types';
 import type { MenuPlacementProps } from './menu-placer';
 
@@ -61,6 +63,12 @@ const menuStyles = cssMap({
 		marginBlockEnd: 0,
 		marginBlockStart: 0,
 	},
+	inTopLayerPortal: {
+		// The popover is at least the control's width. Containment keeps the menu's own content from
+		// widening it, so a consumer `width`, `minWidth` or `maxWidth` (a percentage too) resolves
+		// against the control's width, as with the legacy menu.
+		contain: 'inline-size',
+	},
 });
 
 const semanticMenuStyles = cssMap({
@@ -81,6 +89,29 @@ const Menu: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 ) => {
 	const { children, innerRef, innerProps, placement = 'bottom', xcss } = props;
 	const { css, className } = getStyleProps(props, 'menu', { menu: true });
+	const isInTopLayerPortal = useContext(MenuInTopLayerPortalContext);
+	// A consumer intrinsic size (such as `width: 'max-content'`) sizes the menu, and the popover, to content.
+	const isSizedToControl = useMemo(
+		() =>
+			isInTopLayerPortal &&
+			![
+				css?.width,
+				css?.inlineSize,
+				css?.minWidth,
+				css?.minInlineSize,
+				css?.maxWidth,
+				css?.maxInlineSize,
+			].some(isContentSizedWidth),
+		[
+			isInTopLayerPortal,
+			css?.width,
+			css?.inlineSize,
+			css?.minWidth,
+			css?.minInlineSize,
+			css?.maxWidth,
+			css?.maxInlineSize,
+		],
+	);
 
 	return (
 		<div
@@ -88,6 +119,7 @@ const Menu: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 				menuStyles.root,
 				// Only the legacy path needs placement insets; the top-layer host is already anchored.
 				fg('platform-dst-top-layer') ? menuStyles.topLayer : menuStyles[placement],
+				fg('platform-dst-top-layer') && isSizedToControl && menuStyles.inTopLayerPortal,
 				fg('platform-semantic-spacing') && semanticMenuStyles.root,
 				fg('platform-semantic-spacing') &&
 					fg('platform-dst-top-layer') &&

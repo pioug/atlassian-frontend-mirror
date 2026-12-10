@@ -51,7 +51,6 @@ import type {
 	InlineCardAdf,
 } from '@atlaskit/linking-common/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { closeHistory } from '@atlaskit/prosemirror-history/closeHistory';
 
 import type { CardPluginState, Request } from '../types';
@@ -148,12 +147,7 @@ export const replaceQueuedUrlWithCard =
 
 		// If an embed card transformer is provided and the resolved card is an embedCard,
 		// attempt to transform it into an alternative node representation first.
-		if (
-			cardData.type === 'embedCard' &&
-			embedCardNodeTransformer &&
-			(fg('platform_native_embeds_rollout_non_maui_experience') ||
-				fg('platform_native_embeds_rollout_all_products'))
-		) {
+		if (cardData.type === 'embedCard' && embedCardNodeTransformer) {
 			const transformResult = embedCardNodeTransformer(
 				schema,
 				cardData.attrs as EmbedCardTransformAttrs,

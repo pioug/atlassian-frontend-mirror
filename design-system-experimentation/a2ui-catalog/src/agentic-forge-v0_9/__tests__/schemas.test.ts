@@ -2,7 +2,7 @@
  * Catalog-side guarantees for the Agentic Forge v0.9 schemas.
  * OutcomeCard props are a literal heading, status, and description, with no
  * action payload. ChoiceList accepts a bound or literal string value.
- * ConfirmationPanel takes a heading, description, and button actions.
+ * ConfirmationPanel takes a heading, description, a confirm action and an optional cancel action.
  */
 
 import {
@@ -135,21 +135,37 @@ const confirmationPanel = {
 	subtitle: 'Released',
 	heading: 'See your team’s weekly throughput',
 	description: 'Open any saved view to see how many items your team finished each week.',
-	actions: [
-		{ label: 'Shorten', action: { event: { name: 'shorten' } } },
-		{ label: 'Publish', appearance: 'primary' as const, action: { event: { name: 'publish' } } },
-	],
+	cancelLabel: 'Shorten',
+	onCancel: { event: { name: 'shorten' } },
+	confirmLabel: 'Publish',
+	onConfirm: { event: { name: 'publish' } },
 };
 
 describe('Agentic Forge v0.9 ConfirmationPanel schema', () => {
-	it('parses a heading, description, and button actions', () => {
+	it('parses a heading, description, a confirm action and a cancel action', () => {
 		const parsed = ConfirmationPanelSchema.parse(confirmationPanel);
 
 		expect(parsed.title).toBe('Publish release note');
 		expect(parsed.heading).toBe('See your team’s weekly throughput');
 		expect(parsed.description).toContain('saved view');
-		expect(parsed.actions).toHaveLength(2);
-		expect(parsed.actions[1]?.appearance).toBe('primary');
+		expect(parsed.confirmLabel).toBe('Publish');
+		expect(parsed.cancelLabel).toBe('Shorten');
+	});
+
+	it('does not need a cancel button', () => {
+		const { cancelLabel: _label, onCancel: _action, ...confirmOnly } = confirmationPanel;
+		expect(() => ConfirmationPanelSchema.parse(confirmOnly)).not.toThrow();
+	});
+
+	it('rejects a list of actions and a missing confirm action', () => {
+		expect(() =>
+			ConfirmationPanelSchema.parse({
+				...confirmationPanel,
+				actions: [{ label: 'Publish', action: { event: { name: 'publish' } } }],
+			}),
+		).toThrow();
+		const { onConfirm: _action, ...noConfirm } = confirmationPanel;
+		expect(() => ConfirmationPanelSchema.parse(noConfirm)).toThrow();
 	});
 
 	it('accepts a { path } binding for disabled', () => {
@@ -161,16 +177,68 @@ describe('Agentic Forge v0.9 ConfirmationPanel schema', () => {
 		expect(parsed.disabled).toEqual({ path: '/submitting' });
 	});
 
-	it('rejects an empty description, a missing action, and a functionCall', () => {
-		expect(() =>
-			ConfirmationPanelSchema.parse({ ...confirmationPanel, description: '' }),
-		).toThrow();
-		expect(() => ConfirmationPanelSchema.parse({ ...confirmationPanel, actions: [] })).toThrow();
+	it('accepts a compiled event context and a functionCall action', () => {
+		const context = {
+			values: { value: { path: '/values/value' } },
+			__a2uiHandle: 'a2uih_test',
+			__a2uiMessageId: 'message',
+		};
 		expect(() =>
 			ConfirmationPanelSchema.parse({
 				...confirmationPanel,
-				actions: [{ label: 'Publish', action: { functionCall: { call: 'publish', args: {} } } }],
+				onConfirm: { event: { name: 'onSubmit', context } },
+				onCancel: { functionCall: { call: 'publish', args: {} } },
 			}),
+		).not.toThrow();
+	});
+
+	it.each([
+		['a path', 'on/submit'],
+		['a dot', 'on.submit'],
+		['a hyphen', 'on-submit'],
+		['a space', 'on submit'],
+		['a leading digit', '1submit'],
+		['an empty name', ''],
+		['a name over 128 characters', `a${'b'.repeat(128)}`],
+	])('rejects an event name with %s', (_label, name) => {
+		expect(() =>
+			ConfirmationPanelSchema.parse({ ...confirmationPanel, onConfirm: { event: { name } } }),
+		).toThrow();
+	});
+
+	it('accepts a { path } with a space or a ~ escape', () => {
+		expect(() =>
+			ConfirmationPanelSchema.parse({
+				...confirmationPanel,
+				disabled: { path: '/submit state/a~1b' },
+			}),
+		).not.toThrow();
+		expect(() =>
+			ConfirmationPanelSchema.parse({ ...confirmationPanel, disabled: { path: 'no-slash' } }),
+		).toThrow();
+	});
+
+	it('rejects a context, values or args over the property cap, like the published schema', () => {
+		const keys = (count: number): Record<string, number> =>
+			Object.fromEntries(Array.from({ length: count }, (_, index) => [`k${index}`, index]));
+		const parse = (action: unknown): unknown =>
+			ConfirmationPanelSchema.safeParse({ ...confirmationPanel, onConfirm: action }).success;
+
+		expect(parse({ event: { name: 'go', context: keys(50) } })).toBe(true);
+		expect(parse({ event: { name: 'go', context: keys(51) } })).toBe(false);
+		expect(parse({ event: { name: 'go', context: { values: keys(51) } } })).toBe(false);
+		expect(parse({ functionCall: { call: 'go', args: keys(51) } })).toBe(false);
+	});
+
+	it('rejects an over-long label', () => {
+		expect(() =>
+			ConfirmationPanelSchema.parse({ ...confirmationPanel, confirmLabel: 'x'.repeat(201) }),
+		).toThrow();
+	});
+
+	it('rejects an empty description and a binding for description', () => {
+		expect(() =>
+			ConfirmationPanelSchema.parse({ ...confirmationPanel, description: '' }),
 		).toThrow();
 		expect(() =>
 			ConfirmationPanelSchema.parse({

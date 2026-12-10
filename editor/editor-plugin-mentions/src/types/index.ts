@@ -2,7 +2,6 @@ import type { DocNode } from '@atlaskit/adf-schema/doc';
 import type { AnalyticsEventPayload } from '@atlaskit/editor-common/analytics/types/events';
 import type { MentionNodeDataProvider } from '@atlaskit/editor-common/mention';
 import type { ProfilecardProvider } from '@atlaskit/editor-common/provider-factory/profile-card-provider';
-import type { Providers } from '@atlaskit/editor-common/provider-factory/types';
 import type { TypeAheadHandler } from '@atlaskit/editor-common/types/type-ahead';
 import type { DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import type { MentionDescription, MentionProvider } from '@atlaskit/mention/types';
@@ -72,7 +71,6 @@ export interface MentionsPluginOptions extends MentionPluginConfig {
 	 * and editable NodeView reserve the avatar slot before the provider resolves.
 	 */
 	mentionNodeDataProvider?: MentionNodeDataProvider;
-	mentionProvider?: Providers['mentionProvider'];
 	/**
 	 * Optional callback injected by Rovo-aware consumers (e.g. Confluence) to
 	 * handle the "Chat with Agent" action on the agent profile card. When provided,

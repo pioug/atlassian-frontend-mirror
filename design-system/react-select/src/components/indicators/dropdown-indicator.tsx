@@ -132,7 +132,11 @@ export const DropdownIndicator: <Option, IsMulti extends boolean, Group extends 
 						fg('platform-semantic-spacing') && semanticDropdownWrapperStyles.root,
 					)}
 				>
-					<DownIcon color="currentColor" label="open" size="small" />
+					<DownIcon
+						color="currentColor"
+						size="small"
+						label={fg('itsm_fy26_non_text_content_a11y_issues_fix') ? '' : 'open'}
+					/>
 				</Inline>
 			)}
 		</div>

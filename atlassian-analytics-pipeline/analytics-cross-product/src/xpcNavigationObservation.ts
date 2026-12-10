@@ -1,3 +1,4 @@
+import { XPC_COMPATIBLE_FIELD_PATTERN, XpcBridgeRegistry } from './xpcBridgeRegistry';
 import type {
 	XpcDestinationResolution,
 	XpcRouteFamily,
@@ -6,7 +7,6 @@ import type {
 } from './xpcDestinationResolver';
 
 const CONTROLLED_SURFACE_PATTERN = /^[a-z][a-z0-9-]*$/;
-const COMPATIBLE_XPIS_FIELD_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const INTERACTION_SESSION_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const MAX_CONTROLLED_SURFACE_LENGTH = 64;
 
@@ -134,7 +134,12 @@ const inspectXpis = ({
 		return { kind: 'present', occurrenceCount: values.length };
 	}
 
-	const compatibleValue = parseCompatibleValue(values[0]);
+	let compatibleValue: CompatibleXpis | null;
+	try {
+		compatibleValue = parseCompatibleValue(values[0]);
+	} catch {
+		return { kind: 'present', occurrenceCount: 1 };
+	}
 	if (
 		!compatibleValue ||
 		!INTERACTION_SESSION_ID_PATTERN.test(compatibleValue.interactionSessionId) ||
@@ -186,10 +191,10 @@ const parseCompatibleXpis = (encodedValue: string): CompatibleXpis | null => {
 		};
 		if (
 			typeof bridge !== 'string' ||
-			!COMPATIBLE_XPIS_FIELD_PATTERN.test(bridge) ||
+			!XpcBridgeRegistry.isCompatibleBridge(bridge) ||
 			typeof id !== 'string' ||
 			typeof source !== 'string' ||
-			!COMPATIBLE_XPIS_FIELD_PATTERN.test(source) ||
+			!XPC_COMPATIBLE_FIELD_PATTERN.test(source) ||
 			version !== 1
 		) {
 			return null;

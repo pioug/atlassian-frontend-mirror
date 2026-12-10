@@ -633,6 +633,33 @@ const documentation: StructuredContentSource = {
 			categories: ['navigation'],
 		},
 	],
+	hooks: [
+		{
+			name: 'useFlyoutMenuOpen',
+			description:
+				'Reads whether the enclosing FlyoutMenuItem is open. Use it inside flyout content to react to the open state, including while the flyout plays its exit animation.',
+			status: 'general-availability',
+			import: {
+				name: 'useFlyoutMenuOpen',
+				package: '@atlaskit/side-nav-items/flyout-menu-item',
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			returns: {
+				type: 'boolean',
+				description:
+					'`true` while the enclosing FlyoutMenuItem is open and `false` otherwise. Returns `false` when called outside a FlyoutMenuItem.',
+			},
+			usageGuidelines: [
+				'Call the hook from a component rendered inside FlyoutMenuItem, such as the content of FlyoutMenuItemContent, so it reads the open state of the nearest enclosing flyout.',
+				'Use it for behavior that depends on the flyout being open, such as deferring data fetching or recording an impression when the flyout opens.',
+			],
+			keywords: ['flyout', 'open', 'state', 'hook'],
+			categories: ['navigation', 'hooks'],
+			examples: [],
+		},
+	],
 };
 
 export default documentation;

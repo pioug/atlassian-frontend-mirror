@@ -2,6 +2,7 @@ import { bind } from 'bind-event-listener';
 import type { Socket } from 'socket.io-client';
 
 import type { Metadata, UserPermitType } from '@atlaskit/editor-common/collab';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import type { UFOExperience } from '@atlaskit/ufo/experience';
 import { utils } from '@atlaskit/util-service-support/constants';
 
@@ -51,6 +52,12 @@ export class Channel extends Emitter<ChannelEvent> {
 	private readonly RATE_LIMIT_TYPE_HARD = 2;
 
 	private connected: boolean = false;
+	private readonly measureAdmissions = isExperimentEnabled(
+		'platform_editor_collab_socket_admission_metadata',
+	);
+	private previouslyConnected = false;
+	private reportedChannelAdmission = false;
+	private reportedTokenlessAdmission = false;
 	private readonly config: Config;
 	private socket: Socket | null = null;
 	private reconnectHelper?: ReconnectHelper | null = null;
@@ -162,9 +169,20 @@ export class Channel extends Emitter<ChannelEvent> {
 			};
 		}
 
+		const socketAuth: AuthCallback = this.measureAdmissions
+			? (callback) =>
+					auth((data) => {
+						data.connectionAttempt = this.previouslyConnected ? 'reconnect' : 'first';
+						if (!data.token) {
+							data.tokenOutcome = permissionTokenRefresh ? 'token_empty' : 'provider_missing';
+						}
+						callback(data);
+					})
+			: auth;
+
 		this.socket = createSocket(
 			`${url}/session/${documentAri}`,
-			auth,
+			socketAuth,
 			this.config.productInfo,
 			this.config.isPresenceOnly,
 			this.analyticsHelper,
@@ -176,6 +194,9 @@ export class Channel extends Emitter<ChannelEvent> {
 		// reconnect no longer fired on the socket.
 		// We should use `connect` for better cross platform compatibility(Mobile/Web).
 		this.socket.on('connect', this.onConnect);
+		if (this.measureAdmissions) {
+			this.socket.on('admission:token', this.onMeasuredAdmission);
+		}
 		this.socket.on('data', this.onReceiveData);
 		this.socket.on('permission', (permit: UserPermitType) => {
 			this.emit('permission', permit);
@@ -424,7 +445,31 @@ export class Channel extends Emitter<ChannelEvent> {
 		}
 	};
 
+	private onMeasuredAdmission = (receipt?: { token?: unknown; mode?: unknown } | null) => {
+		const { token, mode } = receipt ?? {};
+		if ((token !== 'present' && token !== 'missing') || (mode !== 'edit' && mode !== 'presence')) {
+			return;
+		}
+		if (!this.reportedChannelAdmission) {
+			this.reportedChannelAdmission = true;
+			this.analyticsHelper?.sendActionEvent(EVENT_ACTION.CHANNEL_ADMISSION, EVENT_STATUS.SUCCESS, {
+				milestone: 'admitted',
+				mode,
+			});
+		}
+		if (token === 'missing' && !this.reportedTokenlessAdmission) {
+			this.reportedTokenlessAdmission = true;
+			this.analyticsHelper?.sendActionEvent(EVENT_ACTION.CHANNEL_ADMISSION, EVENT_STATUS.SUCCESS, {
+				milestone: 'first_tokenless',
+				mode,
+			});
+		}
+	};
+
 	private onConnect = () => {
+		if (this.measureAdmissions) {
+			this.previouslyConnected = true;
+		}
 		this.connected = true;
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion

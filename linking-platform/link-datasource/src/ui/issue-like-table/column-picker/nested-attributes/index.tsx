@@ -197,16 +197,17 @@ export const NestedAttributesColumnPicker = ({
 		const selectedRank = new Map(Array.from(selectedGroups.keys(), (key, index) => [key, index]));
 		for (const schemaOption of visibleSchemaOptions.values()) {
 			const { column } = schemaOption;
-			const option: ColumnPickerOption = column.nestedPropertiesAvailable
-				? {
-						...schemaOption,
-						isExpanded: !isSearching && expandedReferenceKeys.has(column.key),
-						isLoading: loadingRequests.has(column.key),
-						onExpansionToggle: isSearching
-							? undefined
-							: (scrollTop) => handleReferenceExpansionToggle(column, scrollTop),
-					}
-				: schemaOption;
+			const option: ColumnPickerOption =
+				onExpandReference && column.nestedPropertiesAvailable
+					? {
+							...schemaOption,
+							isExpanded: !isSearching && expandedReferenceKeys.has(column.key),
+							isLoading: loadingRequests.has(column.key),
+							onExpansionToggle: isSearching
+								? undefined
+								: (scrollTop) => handleReferenceExpansionToggle(column, scrollTop),
+						}
+					: schemaOption;
 			if (
 				!column.parentKey ||
 				(shouldShowReorderUI && !visibleSchemaOptions.has(column.parentKey))
@@ -269,6 +270,7 @@ export const NestedAttributesColumnPicker = ({
 		expandedReferenceKeys,
 		loadingRequests,
 		handleReferenceExpansionToggle,
+		onExpandReference,
 		selectedGroups,
 		selectedKeysOnOpen,
 		isSearching,

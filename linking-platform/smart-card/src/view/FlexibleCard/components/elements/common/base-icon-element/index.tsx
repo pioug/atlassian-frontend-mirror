@@ -11,7 +11,6 @@ import { useMemo } from 'react';
 import { cssMap, jsx } from '@compiled/react';
 
 import LinkIcon from '@atlaskit/icon/core/link';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import Tile from '@atlaskit/tile/tile';
 import { token } from '@atlaskit/tokens';
@@ -216,33 +215,6 @@ const renderImageIcon = (
 	appearance?: ImageIconProps['appearance'],
 	hideLoadingSkeleton?: boolean,
 	label?: string,
-): React.ReactNode | undefined => {
-	const width = size === SmartLinkSize.Large ? token('space.300') : token('space.200');
-
-	if (url) {
-		return (
-			<ImageIcon
-				label={label}
-				defaultIcon={defaultIcon}
-				testId={testId}
-				url={url}
-				width={width}
-				height={width}
-				appearance={appearance}
-				hideLoadingSkeleton={hideLoadingSkeleton}
-			/>
-		);
-	}
-};
-
-const renderImageIconNew = (
-	defaultIcon: React.ReactNode,
-	url?: string,
-	testId?: string,
-	size = SmartLinkSize.Medium,
-	appearance?: ImageIconProps['appearance'],
-	hideLoadingSkeleton?: boolean,
-	label?: string,
 	isTiledIcon: boolean = false,
 ): React.ReactNode | undefined => {
 	const width = widthFromSize(size, isTiledIcon);
@@ -289,26 +261,16 @@ const IconElement = ({
 		return (
 			overrideIcon ||
 			render?.() ||
-			(fg('platform_sl_3p_preauth_better_hovercard_killswitch')
-				? renderImageIconNew(
-						defaultIcon,
-						url,
-						testId,
-						size,
-						appearance,
-						hideLoadingSkeleton,
-						label,
-						isTiledIcon,
-					)
-				: renderImageIcon(
-						defaultIcon,
-						url,
-						testId,
-						size,
-						appearance,
-						hideLoadingSkeleton,
-						label,
-					)) ||
+			renderImageIcon(
+				defaultIcon,
+				url,
+				testId,
+				size,
+				appearance,
+				hideLoadingSkeleton,
+				label,
+				isTiledIcon,
+			) ||
 			renderAtlaskitIcon(icon, testId, size, label, isTiledIcon) ||
 			defaultIcon
 		);

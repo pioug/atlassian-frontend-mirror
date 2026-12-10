@@ -1,6 +1,7 @@
 import type { ProviderError } from '@atlaskit/editor-common/collab';
 
 export enum EVENT_ACTION {
+	CHANNEL_ADMISSION = 'channelAdmission',
 	CONNECTION = 'connection', // https://data-portal.internal.atlassian.com/analytics/registry/43970
 	CATCHUP = 'catchup', // https://data-portal.internal.atlassian.com/analytics/registry/44016
 	DOCUMENT_INIT = 'documentInit', // https://data-portal.internal.atlassian.com/analytics/registry/43971
@@ -370,7 +371,20 @@ type AgentEditReceivedAnalyticsEvent = {
 	eventAction: EVENT_ACTION.AGENT_EDIT_RECEIVED;
 };
 
+type ChannelAdmissionAnalyticsEvent = {
+	eventAction: EVENT_ACTION.CHANNEL_ADMISSION;
+	attributes: BaseActionAnalyticsEventAttributes & {
+		eventStatus: EVENT_STATUS.SUCCESS;
+		milestone: 'admitted' | 'first_tokenless';
+		product: string;
+		resourceOwner: string;
+		resourceType: string;
+		mode: 'edit' | 'presence';
+	};
+};
+
 export type ActionAnalyticsEvent =
+	| ChannelAdmissionAnalyticsEvent
 	| AddStepsSuccessAnalyticsEvent
 	| AddStepsFailureAnalyticsEvent
 	| ReInitDocFailAnalyticsEvent

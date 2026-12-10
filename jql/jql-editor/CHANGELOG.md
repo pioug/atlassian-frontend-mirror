@@ -1,5 +1,24 @@
 # @atlaskit/jql-editor
 
+## 8.16.0
+
+### Minor Changes
+
+- [`45063e59acd27`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/45063e59acd27) -
+  Update i18n NPM package versions for jira-ai,jira,jsm,proforma,chroma,capacity-planning,jql
+  (Group 4)
+
+## 8.15.0
+
+### Minor Changes
+
+- [`7b62264259f2f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7b62264259f2f) -
+  Add ALQL unit and site rich inline node support.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 8.14.5
 
 ### Patch Changes

@@ -14,11 +14,15 @@ class CustomClient extends Client {
 	}
 }
 
-export default (): React.JSX.Element => (
+const UnauthorisedHoverCard = ({
+	isRovoEnabled,
+}: {
+	isRovoEnabled: boolean;
+}): React.JSX.Element => (
 	<VRTestWrapper>
 		<Provider
 			client={new CustomClient('staging')}
-			rovoOptions={{ isRovoEnabled: true, isRovoLLMEnabled: false }}
+			rovoOptions={{ isRovoEnabled, isRovoLLMEnabled: false }}
 		>
 			<Card
 				url={'https://www.mockurl.com'}
@@ -29,3 +33,9 @@ export default (): React.JSX.Element => (
 		</Provider>
 	</VRTestWrapper>
 );
+
+export const HoverCardUnauthorisedWithoutRovo = (): React.JSX.Element => (
+	<UnauthorisedHoverCard isRovoEnabled={false} />
+);
+
+export default (): React.JSX.Element => <UnauthorisedHoverCard isRovoEnabled />;

@@ -32,6 +32,9 @@ Reassess these workarounds in `jira/src/packages/admin-pages/admin-agent-config-
 - `FieldInfoPopup.tsx`: its custom `onContentKeyDown` closes the popup and restores trigger focus
   before the legacy handler runs. The candidate for removal is this Escape workaround, not the popup
   component.
+- `jira/src/packages/platform/flag-app/src/FlagKeyboardDismissListener.tsx` is not rendered when
+  `platform-dst-top-layer` and `platform-dst-top-layer-legacy-interop-1` are both on: ADS
+  `FlagGroup` then dismisses flags on Escape. Remove it when both gates are cleaned up.
 
 Before removing either workaround, verify that Escape closes only the child menu or popup, restores
 focus correctly, and leaves the containing modal open. Check supported top-layer and interop gate

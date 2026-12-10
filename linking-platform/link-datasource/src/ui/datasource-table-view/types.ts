@@ -24,6 +24,8 @@ export type DatasourceTableViewProps = {
 	 */
 	onRequestSettled?: (result: DatasourceTableRequestSettledResult) => void;
 
+	/** Saved Assets table preference for selecting attributes of referenced objects. */
+	nestedSelectionEnabled?: boolean;
 	/** Parameters for making the data requests necessary to render data within the table */
 	parameters: DatasourceParameters;
 

@@ -1,18 +1,15 @@
 import React from 'react';
 
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
 import EditorContentContainer from '../../EditorContentContainer';
 
-const experimentName = 'platform_editor_inline_node_selection_style';
 const inRangeClassName = 'ak-editor-inline-node-in-range-selection';
 const selectedNodeClassName = 'ak-editor-selected-node';
 
 type InlineNodeFixture = {
-	/** Selection treatment the node already has when node-selected with the gate off. */
+	/** Selection treatment the node already has when node-selected. */
 	legacyNodeSelection: { blanket: boolean; twoPixelRing: boolean };
 	/** Node view markup; the element the selection styles target has data-testid="selection-target". */
 	markup: (wrapperClassName: string) => string;
@@ -201,79 +198,50 @@ const expectSelectionTint = (target: Element, fixture: InlineNodeFixture) => {
 };
 
 describe.each(inlineNodeFixtures)('$name selection styles', (fixture) => {
-	describe('when the experiment is enabled', () => {
-		beforeEach(() => {
-			mockExpEnabled(experimentName);
-		});
+	it('shows the selection tint inside a range selection', () => {
+		const target = renderSelectionTarget(fixture, inRangeClassName);
 
-		it('shows the selection tint inside a range selection', () => {
-			const target = renderSelectionTarget(fixture, inRangeClassName);
-
-			expectSelectionTint(target, fixture);
-			expect(hasTwoPixelRing(target)).toBe(false);
-		});
-
-		it('does not overlay a tint layer, which would misalign when the node wraps across lines', () => {
-			const target = renderSelectionTarget(fixture, inRangeClassName);
-
-			expect(hasBlanket(target)).toBe(false);
-		});
-
-		it('does not paint a highlight band behind the node, so the line height stays its own', () => {
-			renderSelectionTarget(fixture, inRangeClassName);
-			const wrapper = screen
-				.getByTestId('editor-content-container')
-				.querySelector(`.${inRangeClassName}`)!;
-
-			expect(hasHighlightBand(wrapper)).toBe(false);
-		});
-
-		it('keeps the existing node selection styling when node-selected', () => {
-			const target = renderSelectionTarget(fixture, selectedNodeClassName);
-
-			expect(hasBlanket(target)).toBe(fixture.legacyNodeSelection.blanket);
-			expect(hasSelectedBackground(target)).toBe(false);
-			expect(hasSelectedUnderlay(target)).toBe(false);
-			expect(hasTwoPixelRing(target)).toBe(fixture.legacyNodeSelection.twoPixelRing);
-		});
-
-		it('keeps the danger styling instead of the selection styling', () => {
-			const target = renderSelectionTarget(fixture, `${selectedNodeClassName} danger`);
-
-			expect(hasSelectedBackground(target)).toBe(false);
-			expect(hasSelectedUnderlay(target)).toBe(false);
-			expect(hasTwoPixelRing(target)).toBe(false);
-		});
-
-		it('does not show the selection tint inside a range selection when the editor is not focused', () => {
-			const target = renderSelectionTarget(fixture, inRangeClassName, { editorFocused: false });
-
-			expect(hasSelectedBackground(target)).toBe(false);
-			expect(hasSelectedUnderlay(target)).toBe(false);
-		});
+		expectSelectionTint(target, fixture);
+		expect(hasTwoPixelRing(target)).toBe(false);
 	});
 
-	describe('when the experiment is disabled', () => {
-		beforeEach(() => {
-			mockExpDisabled(experimentName);
-		});
+	it('does not overlay a tint layer, which would misalign when the node wraps across lines', () => {
+		const target = renderSelectionTarget(fixture, inRangeClassName);
 
-		it('does not show the selection tint inside a range selection', () => {
-			const target = renderSelectionTarget(fixture, inRangeClassName);
+		expect(hasBlanket(target)).toBe(false);
+	});
 
-			expect(hasBlanket(target)).toBe(false);
-			expect(hasSelectedBackground(target)).toBe(false);
-			expect(hasSelectedUnderlay(target)).toBe(false);
-		});
+	it('does not paint a highlight band behind the node, so the line height stays its own', () => {
+		renderSelectionTarget(fixture, inRangeClassName);
+		const wrapper = screen
+			.getByTestId('editor-content-container')
+			.querySelector(`.${inRangeClassName}`)!;
 
-		it('keeps the existing node selection styling', () => {
-			const target = renderSelectionTarget(fixture, selectedNodeClassName);
+		expect(hasHighlightBand(wrapper)).toBe(false);
+	});
 
-			expect(hasBlanket(target)).toBe(fixture.legacyNodeSelection.blanket);
-			expect(hasSelectedBackground(target)).toBe(false);
-			expect(hasSelectedUnderlay(target)).toBe(false);
-			expect(hasTwoPixelRing(target)).toBe(fixture.legacyNodeSelection.twoPixelRing);
-		});
+	it('keeps the existing node selection styling when node-selected', () => {
+		const target = renderSelectionTarget(fixture, selectedNodeClassName);
+
+		expect(hasBlanket(target)).toBe(fixture.legacyNodeSelection.blanket);
+		expect(hasSelectedBackground(target)).toBe(false);
+		expect(hasSelectedUnderlay(target)).toBe(false);
+		expect(hasTwoPixelRing(target)).toBe(fixture.legacyNodeSelection.twoPixelRing);
+	});
+
+	it('keeps the danger styling instead of the selection styling', () => {
+		const target = renderSelectionTarget(fixture, `${selectedNodeClassName} danger`);
+
+		expect(hasSelectedBackground(target)).toBe(false);
+		expect(hasSelectedUnderlay(target)).toBe(false);
+		expect(hasTwoPixelRing(target)).toBe(false);
+	});
+
+	it('does not show the selection tint inside a range selection when the editor is not focused', () => {
+		const target = renderSelectionTarget(fixture, inRangeClassName, { editorFocused: false });
+
+		expect(hasSelectedBackground(target)).toBe(false);
+		expect(hasSelectedUnderlay(target)).toBe(false);
 	});
 });
 
@@ -281,7 +249,6 @@ describe.each(inlineNodeFixtures.filter(({ name }) => name.includes('mention')))
 	'$name selections in live viewing mode',
 	(fixture) => {
 		it('shows the tint for an active native selection without editor focus', () => {
-			mockExpEnabled(experimentName);
 			const target = renderSelectionTarget(fixture, inRangeClassName, {
 				editorFocused: false,
 				readOnly: true,
@@ -292,21 +259,9 @@ describe.each(inlineNodeFixtures.filter(({ name }) => name.includes('mention')))
 		});
 
 		it('does not tint a retained editor selection after native selection moves outside', () => {
-			mockExpEnabled(experimentName);
 			const target = renderSelectionTarget(fixture, inRangeClassName, {
 				editorFocused: false,
 				readOnly: true,
-			});
-
-			expect(hasSelectedBackground(target)).toBe(false);
-		});
-
-		it('preserves the existing behavior when the experiment is disabled', () => {
-			mockExpDisabled(experimentName);
-			const target = renderSelectionTarget(fixture, inRangeClassName, {
-				editorFocused: false,
-				readOnly: true,
-				nativeSelectionActive: true,
 			});
 
 			expect(hasSelectedBackground(target)).toBe(false);
@@ -326,7 +281,6 @@ describe('inline node selection tint colour', () => {
 		])(
 			'does not use the system highlight colour, which is too dark to read text on in some browsers, %s',
 			(_, className) => {
-				mockExpEnabled(experimentName);
 				const backgrounds = matchingRules(renderSelectionTarget(fixture, className)).flatMap(
 					(rule) => [
 						rule.style.getPropertyValue('background-color'),
@@ -372,8 +326,6 @@ describe('inline node selection tint colour', () => {
 	};
 
 	it('keeps the native text selection colour in light and dark mode', () => {
-		mockExpEnabled(experimentName);
-
 		expect(setsTextSelectionColour()).toBe(false);
 		document.documentElement.setAttribute('data-color-mode', 'dark');
 		expect(setsTextSelectionColour()).toBe(false);
@@ -399,17 +351,9 @@ describe('inline card selection tint transition', () => {
 	const cardFixture = inlineNodeFixtures.find(({ name }) => name === 'inline card')!;
 
 	it('applies the tint without the card fading it in or out', () => {
-		mockExpEnabled(experimentName);
 		const target = renderSelectionTarget(cardFixture, '');
 
 		expect(backgroundColorTransitionDurations(target)).toEqual(['0s']);
-	});
-
-	it('keeps the card transitions when the experiment is disabled', () => {
-		mockExpDisabled(experimentName);
-		const target = renderSelectionTarget(cardFixture, '');
-
-		expect(backgroundColorTransitionDurations(target)).toEqual([]);
 	});
 });
 
@@ -422,16 +366,12 @@ describe('inline card text on the selection tint', () => {
 			.filter(Boolean);
 
 	it('uses the pressed link colour inside a range selection, which keeps 4.5:1 contrast on the tint', () => {
-		mockExpEnabled(experimentName);
-
 		expect(
 			textColours(inRangeClassName).some((colour) => colour.includes('--ds-link-pressed')),
 		).toBe(true);
 	});
 
 	it('keeps the link colour when node-selected', () => {
-		mockExpEnabled(experimentName);
-
 		expect(
 			textColours(selectedNodeClassName).some((colour) => colour.includes('--ds-link-pressed')),
 		).toBe(false);

@@ -1,5 +1,15 @@
 # @atlassian/navigation-system
 
+## 12.2.5
+
+### Patch Changes
+
+- [`3a3697029d754`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3a3697029d754) -
+  Behind `platform-dst-chat-panel-layout`, an overlay local panel with a minimum width wider than
+  Main's no longer gets clipped beside an inline chat panel when the side nav is not inline. Chat
+  narrows, then overlays.
+- Updated dependencies
+
 ## 12.2.4
 
 ### Patch Changes

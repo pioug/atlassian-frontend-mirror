@@ -2,6 +2,7 @@ import { defaultSchema as schema } from '@atlaskit/adf-schema/schema-default';
 import type { DocBuilder } from '@atlaskit/editor-common/types/doc-builder';
 import { Slice, Fragment } from '@atlaskit/editor-prosemirror/model';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
+// oxlint-disable-next-line no-restricted-imports -- Existing raw ProseMirror plugin.
 import { EditorState, Plugin, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { ReplaceStep } from '@atlaskit/editor-prosemirror/transform';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';

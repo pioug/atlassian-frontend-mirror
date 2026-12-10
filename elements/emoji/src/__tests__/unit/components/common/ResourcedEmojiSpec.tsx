@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { waitFor, cleanup, screen, fireEvent } from '@testing-library/react';
+import { act, waitFor, cleanup, screen, fireEvent } from '@testing-library/react';
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils';
-import Loadable from 'react-loadable';
 
 // These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
 import { MockEmojiResource } from '@atlaskit/util-data-test/mock-emoji-resource';
@@ -31,8 +30,6 @@ jest.mock('../../../../util/constants', () => {
 const mockConstants = constants as {
 	SAMPLING_RATE_EMOJI_RENDERED_EXP: number;
 };
-
-Loadable.preloadAll();
 
 describe('<ResourcedEmoji />', () => {
 	it('looks up the same emoji again when the resource provider is replaced', async () => {
@@ -184,6 +181,7 @@ describe('<ResourcedEmoji />', () => {
 
 		it('preserves an explicit optimistic image with the flag off', async () => {
 			failGate('platform_emoji_adaptive_image_size');
+			failGate('platform_emoji_descriptive_image_labels');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const provider = {
 				fetchByEmojiId: jest.fn().mockResolvedValue(metadata),
@@ -269,6 +267,67 @@ describe('<ResourcedEmoji />', () => {
 			);
 			expect(await screen.findByAltText(metadata.name!)).toHaveAttribute('src', catalogueURL);
 		});
+	});
+
+	describe('optimistic emoji accessible names', () => {
+		it.each([true, false])(
+			'preserves the image URL while metadata resolves with the descriptive-label gate set to %s',
+			async (gateEnabled) => {
+				if (gateEnabled) {
+					passGate('platform_emoji_descriptive_image_labels');
+				} else {
+					failGate('platform_emoji_descriptive_image_labels');
+				}
+				const imageURL = 'https://example.com/optimistic-calendar.png';
+				const emoji: EmojiDescription = {
+					id: 'calendar-spiral',
+					shortName: ':calendar_spiral:',
+					name: 'Calendar spiral',
+					type: 'STANDARD',
+					category: 'OBJECTS',
+					searchable: true,
+					representation: {
+						imagePath: 'https://example.com/catalogue-calendar.png',
+						width: 32,
+						height: 32,
+					},
+				};
+				let resolveEmoji!: (emoji: EmojiDescription) => void;
+				const metadata = new Promise<EmojiDescription>((resolve) => {
+					resolveEmoji = resolve;
+				});
+				const provider = {
+					fetchByEmojiId: jest.fn().mockReturnValue(metadata),
+				} as unknown as EmojiProvider;
+				renderWithIntl(
+					<ResourcedEmoji
+						emojiId={{ id: emoji.id, shortName: emoji.shortName }}
+						emojiProvider={Promise.resolve(provider)}
+						optimisticImageURL={imageURL}
+					/>,
+				);
+				const wrapper = await screen.findByTestId(`image-emoji-${emoji.shortName}`);
+				const image = screen.getByAltText(emoji.shortName);
+				expect(wrapper).toHaveAccessibleName(
+					gateEnabled ? `Emoji ${emoji.shortName}` : `Change emoji, currently ${emoji.shortName}`,
+				);
+				expect(image).toHaveAttribute('src', imageURL);
+				await waitFor(() => expect(provider.fetchByEmojiId).toHaveBeenCalled());
+
+				await act(async () => resolveEmoji(emoji));
+
+				await waitFor(() => {
+					const resolvedWrapper = screen.getByTestId(`image-emoji-${emoji.shortName}`);
+					expect(resolvedWrapper).toHaveAccessibleName(
+						gateEnabled ? `Emoji ${emoji.name}` : `Change emoji, currently ${emoji.shortName}`,
+					);
+					expect(screen.getByAltText(gateEnabled ? emoji.name! : emoji.shortName)).toHaveAttribute(
+						'src',
+						imageURL,
+					);
+				});
+			},
+		);
 	});
 
 	describe('preserves optimistic images for page-title emoji', () => {

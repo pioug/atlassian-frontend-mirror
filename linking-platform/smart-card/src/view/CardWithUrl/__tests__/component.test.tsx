@@ -11,8 +11,6 @@ import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { UnAuthClient } from '@atlaskit/link-test-helpers/smart-card/mocks/clients';
 import type { ProductType } from '@atlaskit/linking-common/types';
 import type { SmartLinkResponse } from '@atlaskit/linking-types/smart-link';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -222,7 +220,6 @@ describe('CardWithUrl', () => {
 	describe('link click behaviour', () => {
 		let openSpy: jest.SpyInstance;
 		let wrapUrl: jest.Mock;
-		const embedOpenInNewTabExperiment = 'platform_editor_embed_open_in_new_tab';
 
 		const renderInlineCard = ({
 			onClick,
@@ -269,11 +266,10 @@ describe('CardWithUrl', () => {
 			openSpy.mockRestore();
 		});
 
-		describe('when gate is on', () => {
+		describe('embed link cursors', () => {
 			it.each(['inline', 'block'] as const)(
 				'does not open %s cards in a new tab for consumer-handled modified clicks',
 				(appearance) => {
-					mockExpEnabled(embedOpenInNewTabExperiment);
 					const onClick = jest.fn();
 					const { container } = renderInlineCard({ appearance, onClick });
 
@@ -285,7 +281,6 @@ describe('CardWithUrl', () => {
 			);
 
 			it('opens a modified embed title click through the canonical navigation handler', () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const onClick = jest.fn();
 				const { container } = renderInlineCard({ appearance: 'embed', onClick });
 
@@ -297,7 +292,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('routes a middle-click on frame chrome through the canonical navigation handler', () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const onClick = jest.fn();
 				const { container } = renderInlineCard({ appearance: 'embed', onClick });
 
@@ -312,7 +306,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('opens an embed title double-click in one new tab through the canonical handler', async () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const onClick = jest.fn();
 				const { container } = renderInlineCard({ appearance: 'embed', onClick });
 
@@ -324,7 +317,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('respects consumer preventDefault for an embed title double-click', async () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const onClick = jest.fn((event: React.MouseEvent | React.KeyboardEvent) =>
 					event.preventDefault(),
 				);
@@ -337,7 +329,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('does not add a third new-tab opening for a modified double-click', () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const onClick = jest.fn();
 				const { container } = renderInlineCard({ appearance: 'embed', onClick });
 				const title = container.querySelector('a')!;
@@ -351,7 +342,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('does not add an extra navigation for a double-click without a consumer callback', async () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const { container } = renderInlineCard({ appearance: 'embed' });
 
 				await userEvent.dblClick(container.querySelector('a')!);
@@ -360,7 +350,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('opens an embed header icon double-click in one new tab without a consumer callback', async () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const { container } = renderInlineCard({ appearance: 'embed' });
 				const headerIcon = container.querySelector('.embed-header > div > div');
 
@@ -372,7 +361,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('does not add a new tab for nested title content without a consumer callback', async () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const { container } = renderInlineCard({ appearance: 'embed' });
 				const title = container.querySelector('a')!;
 				const titleChild = document.createElement('span');
@@ -385,7 +373,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('keeps modified clicks on preview-capable embeds on the new-tab path', () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const details = {
 					...createSmartLinkDetails(),
 					data: {
@@ -415,7 +402,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('gives the preview panel priority for an embed header icon double-click', () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const details = {
 					...createSmartLinkDetails(),
 					data: {
@@ -439,7 +425,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('keeps native context-menu behavior and updates the embed title to its resolved URL', () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const { container } = renderInlineCard({
 					appearance: 'embed',
 					isFirstParty: true,
@@ -459,7 +444,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('preserves keyboard navigation through the embed title link', async () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const { getByRole } = renderInlineCard({ appearance: 'embed' });
 				getByRole('link', { name: 'Link title' }).focus();
 
@@ -470,7 +454,6 @@ describe('CardWithUrl', () => {
 			});
 
 			it('respects consumer preventDefault for a modified embed title click', () => {
-				mockExpEnabled(embedOpenInNewTabExperiment);
 				const onClick = jest.fn((event: React.MouseEvent | React.KeyboardEvent) =>
 					event.preventDefault(),
 				);
@@ -481,40 +464,9 @@ describe('CardWithUrl', () => {
 				expect(onClick).toHaveBeenCalled();
 				expect(openSpy).not.toHaveBeenCalled();
 			});
+		});
 
-			it('keeps embed modifier navigation disabled outside the experiment', () => {
-				mockExpDisabled(embedOpenInNewTabExperiment);
-				const onClick = jest.fn();
-				const { container } = renderInlineCard({ appearance: 'embed', onClick });
-
-				fireEvent.click(container.querySelector('a')!, { metaKey: true });
-
-				expect(onClick).toHaveBeenCalled();
-				expect(openSpy).not.toHaveBeenCalled();
-			});
-
-			it('keeps embed double-click navigation disabled outside the experiment', async () => {
-				mockExpDisabled(embedOpenInNewTabExperiment);
-				const onClick = jest.fn();
-				const { container } = renderInlineCard({ appearance: 'embed', onClick });
-
-				await userEvent.dblClick(container.querySelector('a')!);
-
-				expect(onClick).toHaveBeenCalled();
-				expect(openSpy).not.toHaveBeenCalled();
-			});
-
-			it('does not open a header icon double-click when the experiment is disabled', async () => {
-				mockExpDisabled(embedOpenInNewTabExperiment);
-				const { container } = renderInlineCard({ appearance: 'embed' });
-				const headerIcon = container.querySelector('.embed-header > div > div');
-
-				expect(headerIcon).not.toBeNull();
-				await userEvent.dblClick(headerIcon!);
-
-				expect(openSpy).not.toHaveBeenCalled();
-			});
-
+		describe('ordinary link navigation', () => {
 			it('opens the link in the same tab on a regular left click', () => {
 				renderInlineCard();
 

@@ -23,6 +23,7 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { layers } from '@atlaskit/theme/constants';
 import { token } from '@atlaskit/tokens';
 import { DialogAwarePortal } from '@atlaskit/top-layer/dialog-aware-portal';
+import { useUnclaimedEscape } from '@atlaskit/top-layer/page-surface/use-unclaimed-escape';
 import { Popover } from '@atlaskit/top-layer/popover/popover';
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
@@ -139,7 +140,7 @@ const flagGroupContainerStyles = css({
 	position: 'fixed',
 	zIndex: 'flag',
 	insetBlockEnd: token('space.600'),
-	insetInlineStart: token('space.1000'),
+	insetInlineStart: token('space.600'),
 	// TODO: Use new breakpoints
 	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (max-width: 560px)': {
@@ -154,19 +155,25 @@ const flagGroupContainerStylesTopLayer = css({
 	zIndex: 'initial',
 });
 
-// cc_mohiti_flag_anchoring: update left inset from space.1000 (80px) to space.600 (48px)
-// to match the bottom inset and produce a symmetric 48px × 48px anchor.
-// The 80px left offset was a legacy artefact from the old left-rail nav sidebar.
-// The mobile reset is mirrored from the base style so the override is self-contained
-// and doesn't depend on @compiled's atomic CSS emit order at the ≤560px breakpoint.
-const flagGroupContainerStylesSymmetric = css({
-	insetInlineStart: token('space.600'),
-	// TODO: Use new breakpoints
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
-	'@media (max-width: 560px)': {
-		insetInlineStart: 0,
-	},
-});
+/**
+ * The id of the first flag, the one that Escape dismisses, or `null` when it has no id.
+ */
+function getFirstFlagId({
+	children,
+}: {
+	children: FlagGroupProps['children'];
+}): number | string | null {
+	const firstFlag = Array.isArray(children) ? children.find(Boolean) : children;
+	if (!firstFlag || typeof firstFlag !== 'object') {
+		return null;
+	}
+
+	const id = (firstFlag as ReactElement<{ id?: number | string | null }>).props?.id;
+	if (id === undefined || id === null || id === '') {
+		return null;
+	}
+	return id;
+}
 
 /**
  * Top layer only. Each flag gets its own host element, so that the portal location is decided for
@@ -188,15 +195,7 @@ function TopLayerFlagHost({
 	return (
 		<DialogAwarePortal>
 			<Popover mode="manual" isOpen={true}>
-				<div
-					id={id}
-					css={[
-						flagGroupContainerStyles,
-						flagGroupContainerStylesTopLayer,
-						fg('cc_mohiti_flag_anchoring') && flagGroupContainerStylesSymmetric,
-					]}
-					data-vc-oob
-				>
+				<div id={id} css={[flagGroupContainerStyles, flagGroupContainerStylesTopLayer]} data-vc-oob>
 					{label === undefined ? null : (
 						<VisuallyHidden>
 							<LabelTag>{label}</LabelTag>
@@ -255,7 +254,7 @@ export const FlagGroup = (props: FlagGroupProps): JSX.Element => {
 	// the dismiss button. Behaviour is gated behind a feature flag so it can
 	// be rolled out and validated incrementally.
 	useEffect(() => {
-		if (!hasFlags) {
+		if (!hasFlags || useTopLayer) {
 			return;
 		}
 
@@ -311,7 +310,32 @@ export const FlagGroup = (props: FlagGroupProps): JSX.Element => {
 			timeoutIds.forEach(clearTimeout);
 			timeoutIds.clear();
 		};
-	}, [hasFlags]);
+	}, [hasFlags, useTopLayer]);
+
+	// Top layer: a layer above the flags (a popup, tooltip or modal) takes the Escape first. No
+	// `surfaceRef`, so every open layer is above the flags. The flag hosts are `manual` popovers
+	// that do not take Escape, so they do not keep the flags open.
+	useUnclaimedEscape({
+		isEnabled: hasFlags && useTopLayer,
+		onEscape: ({ event }) => {
+			const id = getFirstFlagId({ children: latestRef.current.children });
+			if (id === null) {
+				return;
+			}
+
+			// Take the Escape, so a second flag group or a later listener leaves it: one press, one
+			// action. No deferral: the hook has already found no layer above the flags.
+			event.preventDefault();
+			latestRef.current.onDismissed?.(
+				id,
+				latestRef.current.createAnalyticsEvent({
+					action: 'dismissed',
+					actionSubject: 'flag',
+					attributes: { dismissedVia: 'keyboardShortcut', key: 'Escape' },
+				}),
+			);
+		},
+	});
 
 	const renderChildren = () => {
 		return children && typeof children === 'object'
@@ -397,8 +421,6 @@ export const FlagGroup = (props: FlagGroupProps): JSX.Element => {
 			: false;
 	};
 
-	const useSymmetricAnchor = fg('cc_mohiti_flag_anchoring');
-
 	// When the keyboard dismiss shortcut is available, surface it to assistive
 	// technology users via the existing visually-hidden landmark heading so they
 	// know they can press Escape to dismiss the topmost flag.
@@ -413,11 +435,7 @@ export const FlagGroup = (props: FlagGroupProps): JSX.Element => {
 	}
 
 	const flags = (
-		<div
-			id={id}
-			css={[flagGroupContainerStyles, useSymmetricAnchor && flagGroupContainerStylesSymmetric]}
-			data-vc-oob
-		>
+		<div id={id} css={flagGroupContainerStyles} data-vc-oob>
 			{hasFlags ? (
 				<VisuallyHidden>
 					<LabelTag>{screenReaderLabel}</LabelTag>

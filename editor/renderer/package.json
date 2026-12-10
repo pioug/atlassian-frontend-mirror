@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/renderer",
-	"version": "162.2.2",
+	"version": "162.3.2",
 	"description": "Renderer component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -146,12 +146,6 @@
 		"sinon": "root:*"
 	},
 	"platform-feature-flags": {
-		"platform_native_embeds_rollout_non_maui_experience": {
-			"type": "boolean"
-		},
-		"platform_native_embeds_rollout_all_products": {
-			"type": "boolean"
-		},
 		"editor_inline_comments_on_inline_nodes": {
 			"type": "boolean"
 		},
@@ -174,9 +168,6 @@
 		"media-perf-uplift-mutation-fix": {
 			"type": "boolean"
 		},
-		"platform_editor_native_embeds_fallback_transform": {
-			"type": "boolean"
-		},
 		"platform_media_video_captions": {
 			"type": "boolean",
 			"referenceOnly": true
@@ -185,6 +176,9 @@
 			"type": "boolean"
 		},
 		"platform_editor_collapsible_headings_vc_fix": {
+			"type": "boolean"
+		},
+		"platform_editor_collapsible_headings_css_hover": {
 			"type": "boolean"
 		}
 	},

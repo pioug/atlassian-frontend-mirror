@@ -1,5 +1,7 @@
-import { createSchema } from '@atlaskit/adf-schema/create-schema';
+import { createSchema, getNodesAndMarksMap } from '@atlaskit/adf-schema/create-schema';
 import { Node } from '@atlaskit/editor-prosemirror/model';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import { transformContainerNodes } from '../../../transforms/depth-limited-nesting-container-nodes-transform';
 import { panelC1FallbackTransformV2 } from '../../../transforms/panel-c1-fallback-transform-v2';
@@ -600,7 +602,87 @@ describe('panelC1FallbackTransformV2 - expand in panel', () => {
 });
 
 describe('transformContainerNodes', () => {
+	const recoveryExperiment = 'platform_editor_invalid_content_recovery';
+	const containerExperiment = 'platform_editor_nest_container_in_panel';
+	const legacyMacroSchema = createSchema({
+		nodes: [
+			'doc',
+			'paragraph',
+			'text',
+			'panel',
+			'panel_c1',
+			'expand',
+			'nestedExpand',
+			'blockquote',
+			'unsupportedBlock',
+		],
+		customNodeSpecs: {
+			panel: {
+				...getNodesAndMarksMap().nodes.panel,
+				content: '(block | unsupportedBlock | nestedExpand)+',
+			},
+		},
+	});
+	const legacyMacroDoc = (child: ADFEntity): ADFEntity => ({
+		type: 'doc',
+		content: [
+			{
+				type: 'panel',
+				attrs: { panelType: 'info' },
+				content: [
+					{ type: 'paragraph', content: [{ type: 'text', text: 'before' }] },
+					child,
+					{ type: 'paragraph', content: [{ type: 'text', text: 'after' }] },
+				],
+			},
+		],
+	});
+	const incompatibleChildren: ADFEntity[] = [
+		expandNode,
+		{ ...expandNode, type: 'nestedExpand' },
+		{ type: 'blockquote', content: [{ type: 'paragraph' }] },
+	];
+
+	describe.each([
+		{ fallback: 'table-only', mockContainerExperiment: mockExpDisabled },
+		{ fallback: 'extended', mockContainerExperiment: mockExpEnabled },
+	])('with the $fallback fallback transform', ({ mockContainerExperiment }) => {
+		it.each(incompatibleChildren)('preserves a Legacy Content Macro panel with $type', (child) => {
+			mockContainerExperiment(containerExperiment);
+			mockExpEnabled(recoveryExperiment);
+			const input = legacyMacroDoc(child);
+
+			const result = transformContainerNodes(input, legacyMacroSchema);
+
+			expect(result.isTransformed).toBe(false);
+			expect(result.transformedNodeTypes).toEqual([]);
+			expect(result.transformedAdf).toEqual(input);
+			Node.fromJSON(legacyMacroSchema, result.transformedAdf).check();
+		});
+	});
+
+	it('preserves a panel containing an unknown child for later ADF validation', () => {
+		mockExpEnabled(recoveryExperiment);
+		const input = legacyMacroDoc({ type: 'unknownLegacyBlock' });
+
+		const result = transformContainerNodes(input, legacyMacroSchema);
+
+		expect(result.isTransformed).toBe(false);
+		expect(result.transformedNodeTypes).toEqual([]);
+		expect(result.transformedAdf).toEqual(input);
+	});
+
+	it('keeps the existing promotion behavior in the recovery experiment control', () => {
+		mockExpDisabled(recoveryExperiment);
+
+		const result = transformContainerNodes(legacyMacroDoc(expandNode), legacyMacroSchema);
+
+		expect(result.isTransformed).toBe(true);
+		expect((result.transformedAdf as ADFEntity).content?.[0]?.type).toBe('panel_c1');
+	});
+
 	it('promotes panel nodes when the schema allows panel_c1', () => {
+		mockExpEnabled(recoveryExperiment);
 		const schema = createSchemaWithNodes({ includePanelC1: true, includeTable: true });
 
 		const result = transformContainerNodes(docWithPanelWithParagraph, schema);
@@ -611,6 +693,7 @@ describe('transformContainerNodes', () => {
 	});
 
 	it('restores wrapped table content and re-promotes it through the shared transform', () => {
+		mockExpEnabled(recoveryExperiment);
 		const schema = createSchemaWithNodes({
 			includeExtension: true,
 			includePanelC1: true,

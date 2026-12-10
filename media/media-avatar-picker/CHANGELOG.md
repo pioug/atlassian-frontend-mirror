@@ -1,5 +1,12 @@
 # @atlaskit/media-avatar-picker
 
+## 28.3.14
+
+### Patch Changes
+
+- [`9e60c43de0bd4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9e60c43de0bd4) -
+  Avatar picker dialog no longer reloads the page when it opens inside a form with the top layer on.
+
 ## 28.3.13
 
 ### Patch Changes

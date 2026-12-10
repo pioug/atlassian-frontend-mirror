@@ -9,6 +9,7 @@ export type {
 	DiffParams,
 	DiffStepAttribution,
 	DiffType,
+	DocumentChange,
 	PMDiffParams,
 	ShowDiffParams,
 	ShowDiffPlugin,

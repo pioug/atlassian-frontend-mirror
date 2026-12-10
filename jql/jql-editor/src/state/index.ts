@@ -63,6 +63,8 @@ import { configurePlugins } from '../schema/configurePlugins';
 import { type PortalActions } from '../ui/jql-editor-portal-provider/types';
 import {
 	type HydratedAssets,
+	type HydratedUnit,
+	type HydratedSite,
 	type HydratedDeprecatedField,
 	type HydratedProject,
 	type HydratedGoal,
@@ -1383,6 +1385,44 @@ export const useHydratedAssets: HookFunction<
 		},
 	},
 );
+
+const getHydratedUnitOrSite = (
+	state: State,
+	{ id, fieldName }: { fieldName: string; id: string },
+): HydratedUnit | HydratedSite | undefined => {
+	const valuesForField =
+		state.hydratedValues[normaliseHydrationKey(fieldName)] ?? state.hydratedValues[fieldName];
+	const value = valuesForField?.get(normaliseJqlString(id));
+	return value?.type === 'unit' || value?.type === 'site' ? value : undefined;
+};
+
+export const useHydratedUnit: HookFunction<
+	HydratedUnit | undefined,
+	BoundActions<State, Actions>,
+	{
+		fieldName: string;
+		id: string;
+	}
+> = createHook<State, Actions, HydratedUnit | undefined, { fieldName: string; id: string }>(Store, {
+	selector: (state, props) => {
+		const value = getHydratedUnitOrSite(state, props);
+		return value?.type === 'unit' ? value : undefined;
+	},
+});
+
+export const useHydratedSite: HookFunction<
+	HydratedSite | undefined,
+	BoundActions<State, Actions>,
+	{
+		fieldName: string;
+		id: string;
+	}
+> = createHook<State, Actions, HydratedSite | undefined, { fieldName: string; id: string }>(Store, {
+	selector: (state, props) => {
+		const value = getHydratedUnitOrSite(state, props);
+		return value?.type === 'site' ? value : undefined;
+	},
+});
 
 export const useHydratedDeprecations: HookFunction<
 	HydratedDeprecatedField[],

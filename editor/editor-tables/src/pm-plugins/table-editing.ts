@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- Existing raw ProseMirror plugin.
 import { Plugin } from '@atlaskit/editor-prosemirror/state';
 import type { ReadonlyTransaction, Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';

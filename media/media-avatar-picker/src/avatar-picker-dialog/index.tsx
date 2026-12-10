@@ -28,6 +28,7 @@ import ModalDialog from '@atlaskit/modal-dialog/modal-dialog';
 import ModalFooter from '@atlaskit/modal-dialog/modal-footer';
 import ModalHeader from '@atlaskit/modal-dialog/modal-header';
 import ModalTitle from '@atlaskit/modal-dialog/modal-title';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import Textfield from '@atlaskit/textfield/text-field';
@@ -287,8 +288,18 @@ export class AvatarPickerDialog extends PureComponent<
 						<SubmitErrorDialog hasDefaultAvatars={this.props.avatars.length > 0} />
 					)}
 
-					{/* eslint-disable-next-line @atlassian/i18n/no-literal-string-in-jsx */}
-					<form aria-label="form" onSubmit={this.onSave} css={formStyles}>
+					<form
+						// eslint-disable-next-line @atlassian/i18n/no-literal-string-in-jsx
+						aria-label="form"
+						// Top layer: this modal renders in place, so this form can be inside a host `<form>`.
+						// The browser stops a nested form's `submit` event at the outer form: it does not
+						// bubble further. React listens at the root, so `onSubmit` never runs, nothing
+						// cancels the submit, and the browser reloads the page.
+						// The capture phase runs from the root down, so `onSubmitCapture` still runs.
+						onSubmit={fg('platform-dst-top-layer') ? undefined : this.onSave}
+						onSubmitCapture={fg('platform-dst-top-layer') ? this.onSave : undefined}
+						css={formStyles}
+					>
 						<ModalBody>
 							<div css={avatarPickerViewWrapperStyles}>{this.renderBody()}</div>
 						</ModalBody>

@@ -1,5 +1,4 @@
 import { Device, snapshot } from '@af/visual-regression';
-import { flagsForVrTestsWithReducedPadding } from '@atlaskit/editor-test-helpers/advanced-layouts-flags';
 
 import {
 	TableRendererOverflow,
@@ -112,7 +111,6 @@ snapshot(TableRendererWithNumberedColumnWithoutAppearance, {
 });
 
 snapshot(TableRendererOverflow, {
-	...flagsForVrTestsWithReducedPadding,
 	description: 'full-page renderer should have 24px padding on narrow screen',
 	variants: [
 		{
@@ -123,7 +121,6 @@ snapshot(TableRendererOverflow, {
 });
 
 snapshot(FullWidthTableRendererFullWidth, {
-	...flagsForVrTestsWithReducedPadding,
 	description: 'full-width renderer should have no padding on narrow screen',
 	variants: [
 		{

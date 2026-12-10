@@ -1,5 +1,6 @@
 import { InsertTypeAheadStages, InsertTypeAheadStep } from '@atlaskit/adf-schema/steps/type-ahead';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
+import type { TypeAheadItem } from '@atlaskit/editor-common/types/type-ahead';
 import type { ReadonlyTransaction } from '@atlaskit/editor-prosemirror/state';
 import { DecorationSet } from '@atlaskit/editor-prosemirror/view';
 
@@ -13,6 +14,7 @@ import type {
 	TypeAheadPluginState,
 } from '../types';
 import { ACTIONS } from './actions';
+import type { ListSelectionUpdate } from './commands/update-list-items';
 import { pluginKey } from './key';
 import { isTypeAheadHandler } from './utils';
 
@@ -72,6 +74,38 @@ const applySectionTitleUpdates = ({
 	return updatedSections;
 };
 
+// `isLoading` is only ever set by the mention picker experiment. Clear it only when it is set,
+// so the plugin state shape stays the same when the experiment is off.
+const clearLoading = (pluginState: TypeAheadPluginState): Partial<TypeAheadPluginState> =>
+	pluginState.isLoading ? { isLoading: false } : {};
+
+const isSameItem = (left: TypeAheadItem, right: TypeAheadItem): boolean =>
+	left === right || (left.mention?.id !== undefined && left.mention.id === right.mention?.id);
+
+const getSelectedIndexAfterListUpdate = (
+	pluginState: TypeAheadPluginState,
+	items: Array<TypeAheadItem>,
+	// Only the mention picker experiment passes this. Without it, the index is clamped as before.
+	selectionUpdate?: ListSelectionUpdate,
+): number => {
+	const { selectedIndex } = pluginState;
+	if (selectionUpdate === 'reset') {
+		return -1;
+	}
+
+	if (selectionUpdate === 'keepItem') {
+		const selectedItem = pluginState.items[selectedIndex];
+		const sameItemIndex = selectedItem
+			? items.findIndex((item) => isSameItem(item, selectedItem))
+			: -1;
+		if (sameItemIndex !== -1) {
+			return sameItemIndex;
+		}
+	}
+
+	return Math.max(selectedIndex >= items.length ? items.length - 1 : selectedIndex, -1);
+};
+
 const createFindHandler =
 	(typeAheadHandlers: Array<TypeAheadHandler>) =>
 	(step: InsertTypeAheadStep | null): TypeAheadHandler | null => {
@@ -117,6 +151,7 @@ export const createReducer = ({
 		});
 		return {
 			...currentPluginState,
+			...clearLoading(currentPluginState),
 			stats,
 			decorationSet,
 			triggerHandler,
@@ -135,6 +170,7 @@ export const createReducer = ({
 		removeDecorations(currentPluginState.decorationSet);
 		return {
 			...currentPluginState,
+			...clearLoading(currentPluginState),
 			inputMethod: null,
 			query: '',
 			decorationElement: null,
@@ -184,6 +220,7 @@ export const createReducer = ({
 		const shouldUpdateSelectedIndex = action === ACTIONS.UPDATE_SELECTED_INDEX;
 		const shouldUpdateSectionTitleState = action === ACTIONS.UPDATE_SECTION_TITLE;
 		const shouldClearListError = action === ACTIONS.CLEAR_LIST_ERROR;
+		const shouldUpdateLoadingState = action === ACTIONS.UPDATE_LOADING_STATE;
 
 		if (shouldOpenMenu) {
 			return openMenu(currentPluginState, {
@@ -205,26 +242,24 @@ export const createReducer = ({
 
 			return {
 				...currentPluginState,
+				...clearLoading(currentPluginState),
 				errorInfo,
 				items: [],
 				sections: [],
 				selectedIndex: -1,
 			};
 		} else if (shouldUpdateListItems) {
-			const { items, sections = [] } = params;
-			const { selectedIndex } = currentPluginState;
+			const { items, sections = [], selectionUpdate } = params;
 
 			return {
 				...currentPluginState,
+				...clearLoading(currentPluginState),
 				items,
 				sections: applySectionTitleUpdates({
 					sections,
 					sectionTitleUpdates: currentPluginState.sectionTitleUpdates,
 				}),
-				selectedIndex: Math.max(
-					selectedIndex >= items.length ? items.length - 1 : selectedIndex,
-					-1,
-				),
+				selectedIndex: getSelectedIndexAfterListUpdate(currentPluginState, items, selectionUpdate),
 			};
 		} else if (shouldUpdateSectionTitleState) {
 			const { id, update } = params;
@@ -253,6 +288,11 @@ export const createReducer = ({
 			return {
 				...currentPluginState,
 				errorInfo: null,
+			};
+		} else if (shouldUpdateLoadingState) {
+			return {
+				...currentPluginState,
+				isLoading: params.isLoading,
 			};
 		}
 

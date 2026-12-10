@@ -3,6 +3,7 @@ import React from 'react';
 import { Label } from '@atlaskit/form/label/default';
 import Select from '@atlaskit/react-select/state-manager';
 
+// Toggle itsm_fy26_non_text_content_a11y_issues_fix to inspect the decorative dropdown chevron.
 const SingleExample = (): React.JSX.Element => (
 	<>
 		<Label htmlFor="single-select-example">What city do you live in?</Label>

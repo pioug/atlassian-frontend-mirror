@@ -8,6 +8,7 @@ import type {
 } from '@atlaskit/editor-prosemirror/state';
 import {
 	EditorState as PMEditorState,
+	// oxlint-disable-next-line no-restricted-imports -- Existing raw ProseMirror plugin.
 	Plugin,
 	TextSelection,
 } from '@atlaskit/editor-prosemirror/state';

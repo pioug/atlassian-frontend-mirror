@@ -18,7 +18,7 @@ const styles = cssMap({
 	},
 });
 
-/** Full-chart anchors for comment navigation, without wrapping or intercepting the iframe. */
+/** Comment navigation anchors over a whole chart or media, without wrapping or intercepting it. */
 export const ExtensionAnnotation = ({
 	id,
 	dataAttributes,

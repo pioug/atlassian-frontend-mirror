@@ -1,6 +1,4 @@
 import type { CardStore } from '@atlaskit/linking-common/store';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { act } from '@atlassian/testing-library/testing-library/react';
 import { within } from '@atlassian/testing-library/within';
@@ -29,10 +27,9 @@ import {
  */
 const storeOptionsWithUnauthorisedSeedForStandalone = (
 	isAnalyticsContextResolvedOnHover: boolean,
-	partialStoreOptions: SetUpParams['storeOptions'],
 ): SetUpParams['storeOptions'] => {
 	if (isAnalyticsContextResolvedOnHover) {
-		return partialStoreOptions;
+		return undefined;
 	}
 	const seed: CardStore = {
 		[mockUrl]: {
@@ -41,13 +38,7 @@ const storeOptionsWithUnauthorisedSeedForStandalone = (
 			metadataStatus: 'resolved',
 		},
 	};
-	return {
-		...partialStoreOptions,
-		initialState: {
-			...partialStoreOptions?.initialState,
-			...seed,
-		},
-	};
+	return { initialState: seed };
 };
 
 type AnalyticsTestConfig = {
@@ -384,67 +375,41 @@ export const analyticsTests = (
 			}
 		});
 
-		describe('platform_sl_3p_preauth_better_hovercard_killswitch is on unauthorised hover viewVariant (HoverCardContentWithViewVariant)', () => {
-			describe('with platform_sl_3p_preauth_better_hovercard enabled [true]', () => {
-				describe.each<[string, string, SetUpParams, string | undefined]>([
-					[
-						'when Rovo is disabled',
-						'default',
-						{
-							rovoOptions: { isRovoEnabled: false, isRovoLLMEnabled: true },
-						},
-						'unauthorized',
-					],
-					[
-						'when unauthorised with Rovo, services, and preauth experiment on',
-						'rovo-unauthorised-view',
-						{},
-						'unauthorized',
-					],
-				])('unauthorised hover viewVariant %s', (_label, viewVariant, partial, expectedStatus) => {
-					it('should fire hover card viewed with expected viewVariant', async () => {
-						passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-						mockExpEnabled('platform_sl_3p_preauth_better_hovercard');
-
-						const { mockAnalyticsClient } = await setup({
-							mock: partial.mock ?? mockUnauthorisedResponse,
-							testId:
-								/^smart-block-title-errored-view$|^inline-card-unauthorized-view$|^hover-test-div$/,
-							extraCardProps: {
-								showHoverPreview: true,
-								...partial.extraCardProps,
-							},
-							rovoOptions: partial.rovoOptions ?? {
-								isRovoEnabled: true,
-								isRovoLLMEnabled: true,
-							},
-							storeOptions: storeOptionsWithUnauthorisedSeedForStandalone(
-								_config.isAnalyticsContextResolvedOnHover,
-								partial.storeOptions,
-							),
-							mockFetch: partial.mockFetch,
-						});
-
-						act(() => {
-							jest.runAllTimers();
-						});
-
-						await screen.findByTestId('hover-card');
-						expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
-							expect.objectContaining({
-								action: 'viewed',
-								actionSubject: 'hoverCard',
-								attributes: expect.objectContaining({
-									previewDisplay: 'card',
-									previewInvokeMethod: 'mouse_hover',
-									...(expectedStatus !== undefined ? { status: expectedStatus } : {}),
-									viewVariant,
-								}),
-							}),
-						);
-					});
+		it.each([
+			{ isRovoEnabled: false, viewVariant: 'default' },
+			{ isRovoEnabled: true, viewVariant: 'rovo-unauthorised-view' },
+		])(
+			'should report $viewVariant when the unauthorised hover card is viewed',
+			async ({ isRovoEnabled, viewVariant }) => {
+				const { mockAnalyticsClient } = await setup({
+					mock: mockUnauthorisedResponse,
+					testId:
+						/^smart-block-title-errored-view$|^inline-card-unauthorized-view$|^hover-test-div$/,
+					extraCardProps: { showHoverPreview: true },
+					rovoOptions: { isRovoEnabled, isRovoLLMEnabled: true },
+					storeOptions: storeOptionsWithUnauthorisedSeedForStandalone(
+						_config.isAnalyticsContextResolvedOnHover,
+					),
 				});
-			});
-		});
+
+				act(() => {
+					jest.runAllTimers();
+				});
+
+				await screen.findByTestId('hover-card');
+				expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
+					expect.objectContaining({
+						action: 'viewed',
+						actionSubject: 'hoverCard',
+						attributes: expect.objectContaining({
+							previewDisplay: 'card',
+							previewInvokeMethod: 'mouse_hover',
+							status: 'unauthorized',
+							viewVariant,
+						}),
+					}),
+				);
+			},
+		);
 	});
 };

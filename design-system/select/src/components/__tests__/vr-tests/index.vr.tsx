@@ -13,6 +13,8 @@ import {
 	PopupSelectOpenAtMountWithoutOptionFocus,
 	PopupSelectOpenAtMountWithValue,
 } from '../../../../examples/38-popup-select-open-at-mount.vr.ap';
+import ConsumerMenuWidths from '../../../../examples/39-consumer-menu-widths.vr.ap';
+import MaxContentMenuAtViewportEdge from '../../../../examples/40-max-content-menu-at-viewport-edge.vr.ap';
 
 snapshot(Basic, {
 	variants: [
@@ -134,6 +136,34 @@ snapshot(PopupSelectOpenAtMountWithoutOptionFocus, {
 	description: 'popup-select-open-at-mount-without-option-focus',
 	drawsOutsideBounds: true,
 	featureFlags: popupSelectOpenAtMountFlags,
+	variants: [
+		{
+			name: 'desktop chrome',
+			device: Device.DESKTOP_CHROME,
+		},
+	],
+});
+
+snapshot(ConsumerMenuWidths, {
+	description: 'consumer menu widths resolve against the control',
+	drawsOutsideBounds: true,
+	featureFlags: {
+		'platform-dst-top-layer': [true, false],
+	},
+	variants: [
+		{
+			name: 'desktop chrome',
+			device: Device.DESKTOP_CHROME,
+		},
+	],
+});
+
+snapshot(MaxContentMenuAtViewportEdge, {
+	description: 'max-content menu at the viewport edge stays on screen',
+	drawsOutsideBounds: true,
+	featureFlags: {
+		'platform-dst-top-layer': [true, false],
+	},
 	variants: [
 		{
 			name: 'desktop chrome',

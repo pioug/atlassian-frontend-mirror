@@ -156,6 +156,11 @@ export const messages: {
 		description: string;
 		id: string;
 	};
+	emojiImageLabel: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
 	emojiImageRequirements: {
 		defaultMessage: string;
 		description: string;
@@ -714,6 +719,12 @@ export const messages: {
 		id: 'fabric.emoji.emojipicker.emoi.roledescription',
 		defaultMessage: 'emoji button',
 		description: `Aria roledescription for emoji button, used in emoji picker.`,
+	},
+	emojiImageLabel: {
+		id: 'fabric.emoji.image.label',
+		defaultMessage: 'Emoji {name}',
+		description:
+			'Accessible name for a non-interactive emoji image. {name} is its descriptive name or shortcode; identifies emoji content without suggesting an action.',
 	},
 	changeEmojiShortnameButtonLabel: {
 		id: 'fabric.emoji.change.shortname.button.label',

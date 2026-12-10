@@ -17,7 +17,6 @@ export type EditorExperimentsConfig = typeof editorExperimentsConfig;
 export const disallowsProductKeys: (keyof EditorExperimentsConfig)[] = [
 	'advanced_layouts',
 	'single_column_layouts',
-	'platform_editor_preview_panel_responsiveness',
 ];
 
 /**
@@ -95,13 +94,6 @@ export const editorExperimentsConfig: {
 	};
 	// Added 2026-05-26
 	platform_editor_agent_mentions: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
-	// Added 2025-07-15
-	platform_editor_preview_panel_responsiveness: {
 		defaultValue: boolean;
 		param: string;
 		productKeys?: ProductKeys;
@@ -307,14 +299,6 @@ export const editorExperimentsConfig: {
 	platform_editor_debounce_portal_provider: createBooleanExperiment({
 		productKeys: {
 			confluence: 'platform_editor_debounce_portal_provider',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2025-07-15
-	platform_editor_preview_panel_responsiveness: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_preview_panel_responsiveness',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

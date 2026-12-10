@@ -22,7 +22,6 @@ import * as addMetadataToExperienceModule from '../../../state/analytics/addMeta
 import * as failUfoExperienceModule from '../../../state/analytics/failUfoExperience';
 import * as startUfoExperienceModule from '../../../state/analytics/startUfoExperience';
 import * as succeedUfoExperienceModule from '../../../state/analytics/succeedUfoExperience';
-import * as socialProofExperimentModule from '../../../state/hooks/use-social-proof-experiment/getSocialProofExperimentMeta';
 import { fakeFactory } from '../../../utils/fake-factory';
 import { isSpecialClick } from '../../../utils/is-special-click';
 import { isSpecialKey } from '../../../utils/is-special-key';
@@ -261,49 +260,25 @@ describe('smart-card: success analytics', () => {
 				);
 			};
 
-			describe('with social proof renderSuccess metadata', () => {
-				it('adds nested experimentMeta for unauthorized block cards', async () => {
-					jest.spyOn(socialProofExperimentModule, 'getSocialProofExperimentMeta').mockReturnValue({
-						social_proof_3p_unauth_block_exp: { isEligible: true, tier: 'not-low' },
-					});
-
+			describe('unauthorized block card', () => {
+				it('emits renderSuccess without retired experiment metadata', async () => {
 					await renderCard('block');
 
 					expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
 						expect.objectContaining({
 							action: 'renderSuccess',
 							actionSubject: 'smartLink',
-							attributes: expect.objectContaining({
-								display: 'block',
-								status: 'unauthorized',
-								experimentMeta: {
-									social_proof_3p_unauth_block_exp: { isEligible: true, tier: 'not-low' },
-								},
-							}),
+							attributes: expect.objectContaining({ display: 'block', status: 'unauthorized' }),
 						}),
 					);
-				});
-
-				it('adds ineligible nested experimentMeta for unauthorized block cards without cached eligibility', async () => {
-					jest.spyOn(socialProofExperimentModule, 'getSocialProofExperimentMeta').mockReturnValue({
-						social_proof_3p_unauth_block_exp: { isEligible: false },
-					});
-
-					await renderCard('block');
-
-					expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
-						expect.objectContaining({
-							action: 'renderSuccess',
-							actionSubject: 'smartLink',
-							attributes: expect.objectContaining({
-								display: 'block',
-								status: 'unauthorized',
-								experimentMeta: {
-									social_proof_3p_unauth_block_exp: { isEligible: false },
-								},
-							}),
-						}),
-					);
+					const renderSuccessEvents = mockAnalyticsClient.sendUIEvent.mock.calls
+						.map(([event]) => event)
+						.filter((event) => event.action === 'renderSuccess');
+					for (const event of renderSuccessEvents) {
+						expect(event.attributes).not.toHaveProperty('experimentMeta');
+						expect(event.attributes).not.toHaveProperty('experiment');
+						expect(event.attributes).not.toHaveProperty('cohort');
+					}
 				});
 			});
 			describe('unauthorized inline card', () => {

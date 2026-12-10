@@ -67,6 +67,26 @@ const assetsFieldValuesMock: JQLFieldValueResponse[] = [
 	},
 ];
 
+const unitJqlField: JQLFieldResponse = {
+	value: 'unit',
+	displayName: 'unit',
+	operators: ['='],
+	types: ['com.atlassian.atlas.unit.Unit'],
+	searchable: 'true',
+	orderable: 'false',
+	auto: 'true',
+};
+
+const siteJqlField: JQLFieldResponse = {
+	value: 'site',
+	displayName: 'site',
+	operators: ['='],
+	types: ['com.atlassian.atlas.site.Site'],
+	searchable: 'true',
+	orderable: 'false',
+	auto: 'true',
+};
+
 const mockGetSuggestions = jest.fn<Promise<AutocompleteSuggestionsResponse>, [string]>();
 
 const mapToAutocompleteOptions = (data: JQLFieldValueResponse[]): AutocompleteOptions =>
@@ -449,6 +469,45 @@ describe('onValues', () => {
 						jqlFieldValues={assetsFieldValuesMock}
 						field="Assets"
 						onAssert={assertValues}
+						done={done}
+					/>,
+				);
+			});
+		});
+	});
+
+	describe('ALQL scope values', () => {
+		it.each([
+			{
+				field: unitJqlField,
+				fieldName: 'unit',
+				displayName: 'Engineering',
+				value: 'unit-1',
+				valueType: 'unit' as const,
+			},
+			{
+				field: siteJqlField,
+				fieldName: 'site',
+				displayName: 'FrontEnd Test',
+				value: 'site-1',
+				valueType: 'site' as const,
+			},
+		])('marks $fieldName suggestions as $valueType rich inline options', (fixture, done) => {
+			act(() => {
+				render(
+					<OnValuesConsumer
+						jqlSearchableFields={[fixture.field]}
+						jqlFieldValues={[{ value: fixture.value, displayName: fixture.displayName }]}
+						field={fixture.fieldName}
+						onAssert={(values) => {
+							expect(values).toEqual([
+								{
+									name: fixture.displayName,
+									value: fixture.value,
+									valueType: fixture.valueType,
+								},
+							]);
+						}}
 						done={done}
 					/>,
 				);

@@ -8,6 +8,7 @@ import type { DatasourceAttributeProperties } from '@atlaskit/adf-schema/block-c
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 import { WidthContext } from '@atlaskit/editor-common/WidthProvider';
 import { LazyLoadedDatasourceRenderFailedAnalyticsWrapper } from '@atlaskit/link-datasource/analytics/render-failed';
+import { ASSETS_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/assets-modal';
 import { DatasourceTableViewWithWrappers as DatasourceTableView } from '@atlaskit/link-datasource/datasource-table-view-with-wrappers';
 import { JIRA_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/jira-issues-modal';
 import Client from '@atlaskit/link-provider/client';
@@ -413,6 +414,28 @@ describe('Renderer - React/Nodes/BlockCard', () => {
 			expect((Card as unknown as jest.Mock).mock.lastCall?.[0]).toEqual(
 				expect.objectContaining({ url, appearance: 'inline' }),
 			);
+		});
+
+		it.each([
+			{ id: ASSETS_LIST_OF_LINKS_DATASOURCE_ID, expected: true },
+			{ id: JIRA_LIST_OF_LINKS_DATASOURCE_ID, expected: undefined },
+		])('forwards the saved nesting preference only for Assets ($id)', ({ id, expected }) => {
+			const datasource = {
+				...datasourceAttributeProperties,
+				id,
+				views: [
+					{
+						type: 'table',
+						properties: { columns: [{ key: 'Label' }], nestedSelectionEnabled: true },
+					},
+				],
+			};
+			render(
+				<Provider client={new Client('staging')}>
+					<BlockCard datasource={datasource} />
+				</Provider>,
+			);
+			expect(asMock(DatasourceTableView).mock.lastCall?.[0].nestedSelectionEnabled).toBe(expected);
 		});
 
 		it('should render a datasource when datasource ID is JLOL', () => {

@@ -71,6 +71,8 @@ export interface IssueLikeDataTableViewProps {
 	 * UI will display them according to `visibleColumnKeys`
 	 */
 	columns: DatasourceResponseSchemaProperty[];
+	/** Show Assets attribute tooltips when nested selection is disabled. */
+	showDirectAttributeDetails?: boolean;
 	/**
 	 * Optionally limits the columns exposed in the column picker. Omitted preserves the full schema.
 	 */

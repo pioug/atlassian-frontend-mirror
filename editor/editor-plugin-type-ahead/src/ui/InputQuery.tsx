@@ -19,6 +19,7 @@ import {
 	TYPE_AHEAD_POPUP_CONTENT_CLASS,
 } from '../pm-plugins/constants';
 import { getPluginState } from '../pm-plugins/utils';
+import { typeAheadLoadingMessages } from './loading-messages';
 import { MentionQuery } from './MentionQuery';
 import type { MentionQueryOptions } from './MentionQuery';
 import { QuerySpanWrapper } from './styled/QuerySpanWrapper';
@@ -104,6 +105,8 @@ type InputQueryProps = {
 	editorView: EditorView;
 	forceFocus: boolean;
 	inputLabel?: string;
+	/** Announce that suggestions are loading instead of "no results" while the list is empty. */
+	isLoading?: boolean;
 	/**
 	 * @private
 	 * @deprecated Pass `optionCount` instead.
@@ -140,6 +143,7 @@ export const InputQuery: React.MemoExoticComponent<
 		editorView,
 		items,
 		inputLabel,
+		isLoading,
 		menuInteraction,
 		mentionQuery,
 		listId,
@@ -162,6 +166,7 @@ export const InputQuery: React.MemoExoticComponent<
 		editorView,
 		items,
 		inputLabel,
+		isLoading,
 		menuInteraction,
 		mentionQuery,
 		listId,
@@ -657,6 +662,12 @@ export const InputQuery: React.MemoExoticComponent<
 			</QuerySpanWrapper>
 		);
 
+		const emptyListAssistiveText = isLoading
+			? intl.formatMessage(typeAheadLoadingMessages.loadingSuggestions)
+			: intl.formatMessage(typeAheadListMessages.noSearchResultsLabel, {
+					itemsLength: resolvedOptionCount,
+				});
+
 		return (
 			<Fragment>
 				{mentionQuery ? (
@@ -675,13 +686,7 @@ export const InputQuery: React.MemoExoticComponent<
 				</span>
 
 				<AssistiveText
-					assistiveText={
-						resolvedOptionCount === 0
-							? intl.formatMessage(typeAheadListMessages.noSearchResultsLabel, {
-									itemsLength: resolvedOptionCount,
-								})
-							: ''
-					}
+					assistiveText={resolvedOptionCount === 0 ? emptyListAssistiveText : ''}
 					isInFocus={resolvedOptionCount === 0 || isInFocus}
 					id={TYPE_AHEAD_DECORATION_ELEMENT_ID}
 				/>

@@ -1,5 +1,21 @@
 # @atlaskit/flag
 
+## 19.0.11
+
+### Patch Changes
+
+- [`494cdf3bfe573`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/494cdf3bfe573) -
+  On the top layer, Escape closes an open layer before it dismisses a flag.
+
+## 19.0.10
+
+### Patch Changes
+
+- [`9ea521595a259`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9ea521595a259) -
+  Cleanup `feature_gate` `cc_mohiti_flag_anchoring`. `FlagGroup` is now always anchored
+  symmetrically at 48px from the bottom-left of the viewport, and the invite success flag always
+  uses the pluralized title and preserves its semantic `type`.
+
 ## 19.0.9
 
 ### Patch Changes

@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { createElement, useContext, useState, useRef } from 'react';
+import { useContext, useState, useRef } from 'react';
 import type { ComponentProps, FC } from 'react';
 
 /* eslint-disable jsdoc/check-tag-names */
@@ -29,6 +29,8 @@ import {
 	SMART_LINK_APPEARANCE,
 } from '@atlaskit/editor-smart-link-draggable';
 import { SmartCardContext } from '@atlaskit/link-provider/context';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { componentWithCondition } from '@atlaskit/platform-feature-flags-react/component-with-condition';
 import { Card } from '@atlaskit/smart-card/card/lazy';
 import { EmbedResizeMessageListener } from '@atlaskit/smart-card/embed-resize-message-listener';
 import { CardSSR } from '@atlaskit/smart-card/ssr';
@@ -363,11 +365,10 @@ export const EmbedOrBlockCardInternal = ({
 	);
 };
 
-// Only renderers that allow it read the renderer width to switch to a block card.
-const EmbedCardWithOptionalBlockDisplay: FC<EmbedCardInternalProps> = (props) =>
-	createElement(
-		props.smartLinks?.allowEmbedDisplayAsBlock ? EmbedOrBlockCardInternal : EmbedCardInternal,
-		props,
-	);
+const EmbedCardWithCondition: FC<EmbedCardInternalProps> = componentWithCondition(
+	() => isExperimentEnabled('platform_editor_preview_panel_responsiveness'),
+	EmbedOrBlockCardInternal,
+	EmbedCardInternal,
+);
 
-export default EmbedCardWithOptionalBlockDisplay;
+export default EmbedCardWithCondition;

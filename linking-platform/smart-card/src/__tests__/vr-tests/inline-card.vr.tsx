@@ -331,10 +331,6 @@ snapshot.skip(InlineCardIcons, {
 snapshot(InlineCardResolvedIconVariations, {
 	description:
 		'inline card resolved icon variations (ResolvedClient iconTestUrls - extractIcon document / non-document paths)',
-	featureFlags: {
-		platform_sl_3p_preauth_better_hovercard_killswitch: true,
-		platform_sl_3p_preauth_better_hovercard: true,
-	},
 	ignoredErrors: [
 		{
 			pattern: /Failed to load resource/,

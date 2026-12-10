@@ -1369,6 +1369,10 @@ const editorContentStyles = cssMapScoped({
 		paddingBottom: token('space.250'),
 		paddingLeft: token('space.250'),
 	},
+	commentEditorWithSeparateFooterStyles: {
+		// Comment's contentFooter restores this bottom padding outside the content area to preserve editor height.
+		paddingBottom: token('space.0'),
+	},
 	// Replaces the JS-driven `less-margin` class so the margin is right on first paint.
 	commentLessMarginStyles: {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
@@ -1419,6 +1423,14 @@ const editorContentStyles = cssMapScoped({
 			content: 'attr(data-heading-number) "."',
 			marginInlineEnd: token('space.100'),
 			userSelect: 'none',
+		},
+		// A diff where the numbered headings setting changed: show-diff marks each heading and sets
+		// the colours inline, as custom properties, because `::before` can't take an inline style.
+		'.ProseMirror [data-heading-number][data-heading-number-change]::before': {
+			backgroundColor: 'var(--show-diff-heading-number-background)',
+			textDecorationLine: 'var(--show-diff-heading-number-decoration-line)',
+			textDecorationColor: 'var(--show-diff-heading-number-decoration-color)',
+			textDecorationThickness: token('space.025'),
 		},
 	},
 	selectedRuleStyles: {
@@ -6407,28 +6419,23 @@ const editorContentStyles = cssMapScoped({
 				borderRadius: token('radius.xsmall'),
 			},
 	},
-	embedCardDisplayAsBlockStyles: {
+	smartCardStylesWithSearchMatchAndPreviewPanelResponsiveness: {
 		// Shared class names are inlined here because CSS selectors must be static.
 		// SmartCardSharedCssClassName.EMBED_CARD_CONTAINER = 'embedCardView-content-wrap'
 		// SmartCardSharedCssClassName.LOADER_WRAPPER = 'loader-wrapper'
 		// Uses editorAreaNarrowPageContainerQuery = `@container editor-area (max-width: ${akEditorFullPageNarrowBreakout}px)`
-		// The card plugin sets `data-embed-display-as-block` on the editor when its
-		// `allowEmbedDisplayAsBlock` option is on, and then displays narrow embeds as block cards.
 		[editorAreaNarrowPageContainerQuery]: {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'.ProseMirror[data-embed-display-as-block] .embedCardView-content-wrap': {
+			'.embedCardView-content-wrap': {
 				marginTop: token('space.150'),
 			},
 
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'.ProseMirror[data-embed-display-as-block] .embedCardView-content-wrap.ak-editor-selected-node .loader-wrapper > div':
-				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
-					...boxShadowSelectionStyles,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
-					...hideNativeBrowserTextSelectionStyles,
-					borderRadius: token('radius.large', '8px'),
-				},
+			'.embedCardView-content-wrap.ak-editor-selected-node .loader-wrapper > div': {
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
+				...boxShadowSelectionStyles,
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
+				...hideNativeBrowserTextSelectionStyles,
+				borderRadius: token('radius.large', '8px'),
+			},
 		},
 	},
 	smartLinksInLivePagesStyles: {
@@ -6439,16 +6446,6 @@ const editorContentStyles = cssMapScoped({
 			'.loader-wrapper > div': {
 				cursor: 'pointer',
 
-				a: {
-					cursor: 'auto',
-				},
-			},
-		},
-	},
-	embedLinksInLivePagesCursorStyles: {
-		// SmartCardSharedCssClassName.EMBED_CARD_CONTAINER = 'embedCardView-content-wrap'
-		'.embedCardView-content-wrap': {
-			'.loader-wrapper > div': {
 				a: {
 					cursor: 'auto',
 				},
@@ -8603,6 +8600,7 @@ export type EditorContentContainerProps = {
 	className?: string;
 	contentMode?: EditorContentMode;
 	featureFlags?: FeatureFlags;
+	hasSeparateContentFooter?: boolean;
 	/**
 	 * When true, the container grows with its content instead of scrolling internally.
 	 */
@@ -8808,17 +8806,19 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.deletedStatusStrikeStyles,
 				editorContentStyles.annotationStyles,
 				editorContentStyles.smartCardStylesWithSearchMatchAndBlockMenuDangerStyles,
-				isExperimentEnabled('platform_editor_inline_node_selection_style') &&
-					editorContentStyles.inlineCardSelectionStyles,
-				isExperimentEnabled('platform_editor_inline_node_selection_style') &&
-					editorContentStyles.mentionInlineNodeSelectionStyles,
-				isExperimentEnabled('platform_editor_inline_node_selection_style') &&
-					editorContentStyles.statusInlineNodeSelectionStyles,
-				isExperimentEnabled('platform_editor_inline_node_selection_style') &&
-					editorContentStyles.dateInlineNodeSelectionStyles,
-				isExperimentEnabled('platform_editor_inline_node_selection_style') &&
-					editorContentStyles.emojiInlineNodeSelectionStyles,
-				editorContentStyles.embedCardDisplayAsBlockStyles,
+				editorContentStyles.inlineCardSelectionStyles,
+				editorContentStyles.mentionInlineNodeSelectionStyles,
+				editorContentStyles.statusInlineNodeSelectionStyles,
+				editorContentStyles.dateInlineNodeSelectionStyles,
+				editorContentStyles.emojiInlineNodeSelectionStyles,
+				// No exposure, to match the original `editorExperiment` check. The card plugin logs the
+				// exposure when it renders an embed card.
+				UNSAFE_expValNoExposure(
+					'platform_editor_preview_panel_responsiveness',
+					'isEnabled',
+					false,
+				) === true &&
+					editorContentStyles.smartCardStylesWithSearchMatchAndPreviewPanelResponsiveness,
 				editorContentStyles.editorControlsSmartCardStyles,
 				editorContentStyles.embedCardStyles,
 				editorContentStyles.unsupportedStyles,
@@ -8856,8 +8856,6 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.layoutBaseStylesNestedDndExcludingBodiedSync,
 				editorContentStyles.layoutColumnMartinTopFixes,
 				editorContentStyles.smartLinksInLivePagesStyles,
-				!isExperimentEnabled('platform_editor_embed_open_in_new_tab') &&
-					editorContentStyles.embedLinksInLivePagesCursorStyles,
 				editorContentStyles.linkingVisualRefreshV1Styles,
 				editorContentStyles.dateVanillaStyles,
 				contentMode === 'compact'
@@ -8897,6 +8895,9 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				viewMode === 'view' && editorContentStyles.layoutSelectedStylesForViewAdvanced,
 				viewMode === 'view' && editorContentStyles.layoutResponsiveStylesForView,
 				isComment && editorContentStyles.commentEditorStyles,
+				isComment &&
+					props.hasSeparateContentFooter &&
+					editorContentStyles.commentEditorWithSeparateFooterStyles,
 				isComment && editorContentStyles.tableCommentEditorStyles,
 				(isComment || isChromeless) && editorContentStyles.nonFullPageContainerTypeStyles,
 				isComment &&

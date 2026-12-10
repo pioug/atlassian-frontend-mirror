@@ -6,20 +6,12 @@ import { isSSR } from '@atlaskit/editor-common/is-ssr';
 import { ToolbarSize } from '@atlaskit/editor-common/types';
 import type { ToolbarUIComponentFactory } from '@atlaskit/editor-common/types/toolbar';
 import { asMockFunction } from '@atlaskit/media-test-helpers/jestHelpers';
-import { eeTest } from '@atlaskit/tmp-editor-statsig/editor-experiments-test-utils';
 import type { WidthObserver } from '@atlaskit/width-detector/width-observer';
 
 import { Toolbar } from '../../../ui/Toolbar/Toolbar';
 import { ToolbarWithSizeDetector } from '../../../ui/Toolbar/ToolbarWithSizeDetector';
 
-let mockInnerSetWidth: Function | undefined;
-
-let mockElementWidth: number | undefined;
-
-const setWidth = (width: number) =>
-	typeof mockInnerSetWidth === 'function' ? mockInnerSetWidth(width) : undefined;
-
-const setElementWidth = (width?: number) => (mockElementWidth = width);
+let mockSetWidth: (width: number) => void;
 
 const getMockedToolbarItem = () => asMockFunction<ToolbarUIComponentFactory>(jest.fn());
 
@@ -28,18 +20,10 @@ type mockWidthObserver = typeof WidthObserver;
 jest.mock('@atlaskit/width-detector/width-observer', () => ({
 	...jest.requireActual('@atlaskit/width-detector/width-observer'),
 	WidthObserver: ((props) => {
-		mockInnerSetWidth = props.setWidth;
+		mockSetWidth = props.setWidth;
 		return null;
 	}) as mockWidthObserver,
 }));
-
-jest.mock('../../../ui/Toolbar/hooks', () => {
-	return {
-		useElementWidth() {
-			return mockElementWidth;
-		},
-	};
-});
 
 jest.mock('@atlaskit/platform-feature-flags/fg');
 jest.mock('@atlaskit/editor-common/is-ssr', () => ({
@@ -49,9 +33,6 @@ jest.mock('@atlaskit/editor-common/is-ssr', () => ({
 
 // eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Toolbar', () => {
-	beforeEach(() => {
-		mockElementWidth = undefined;
-	});
 	afterEach(() => {
 		jest.resetAllMocks();
 	});
@@ -74,80 +55,90 @@ describe('Toolbar', () => {
 		expect(toolbarItem).toHaveBeenCalled();
 	});
 
-	eeTest
-		.describe('platform_editor_preview_panel_responsiveness', 'preview_panel_responsiveness')
-		.each(() => {
-			it('should re-render with different toolbar size when toolbar width changes', async () => {
-				// Widths are chosen against ToolbarWidthsFullPageNext, which is now the only
-				// full-page breakpoint scale: M > 576, XXL > 1200, XXXS <= 410.
-				setElementWidth(600);
+	it('should re-render with different toolbar size when toolbar width changes', async () => {
+		// Widths are chosen against ToolbarWidthsFullPageNext, which is now the only
+		// full-page breakpoint scale: M > 576, XXL > 1200, XXXS <= 410.
+		const toolbarItem = getMockedToolbarItem();
+		render(
+			<ToolbarWithSizeDetector
+				items={[toolbarItem]}
+				editorView={{} as any}
+				eventDispatcher={{} as any}
+				providerFactory={{} as any}
+				appearance="full-page"
+				disabled={false}
+				containerElement={null}
+			/>,
+		);
 
-				const toolbarItem = getMockedToolbarItem();
-				render(
-					<ToolbarWithSizeDetector
-						items={[toolbarItem]}
-						editorView={{} as any}
-						eventDispatcher={{} as any}
-						providerFactory={{} as any}
-						appearance="full-page"
-						disabled={false}
-						containerElement={null}
-					/>,
-				);
+		expect(toolbarItem).not.toHaveBeenCalled();
+		act(() => mockSetWidth(600));
 
-				expect(toolbarItem).toHaveBeenCalledWith(
-					expect.objectContaining({
-						toolbarSize: ToolbarSize.M,
-					}),
-				);
+		expect(toolbarItem).toHaveBeenCalledWith(
+			expect.objectContaining({
+				toolbarSize: ToolbarSize.M,
+			}),
+		);
 
-				act(() => setWidth(1300));
+		act(() => mockSetWidth(1300));
 
-				expect(toolbarItem).toHaveBeenCalledWith(
-					expect.objectContaining({
-						toolbarSize: ToolbarSize.XXL,
-					}),
-				);
+		expect(toolbarItem).toHaveBeenCalledWith(
+			expect.objectContaining({
+				toolbarSize: ToolbarSize.XXL,
+			}),
+		);
 
-				act(() => setWidth(100));
+		act(() => mockSetWidth(100));
 
-				expect(toolbarItem).toHaveBeenCalledWith(
-					expect.objectContaining({
-						toolbarSize: ToolbarSize.XXXS,
-					}),
-				);
+		expect(toolbarItem).toHaveBeenCalledWith(
+			expect.objectContaining({
+				toolbarSize: ToolbarSize.XXXS,
+			}),
+		);
 
-				expect(toolbarItem).toHaveBeenCalled();
-			});
-		});
+		expect(toolbarItem).toHaveBeenCalled();
+	});
 });
 
-eeTest
-	.describe('platform_editor_preview_panel_responsiveness', 'preview_panel_responsiveness')
-	.each(() => {
-		it('should apply correct min-width based on experiment flag', () => {
-			const toolbarItem = getMockedToolbarItem();
-			const { container } = render(
-				<ToolbarWithSizeDetector
-					items={[toolbarItem]}
-					editorView={{} as any}
-					eventDispatcher={{} as any}
-					providerFactory={{} as any}
-					appearance="full-page"
-					disabled={false}
-					containerElement={null}
-				/>,
-			);
+it('should render a full-width, relatively positioned wrapper', () => {
+	const toolbarItem = getMockedToolbarItem();
+	const { container } = render(
+		<ToolbarWithSizeDetector
+			items={[toolbarItem]}
+			editorView={{} as any}
+			eventDispatcher={{} as any}
+			providerFactory={{} as any}
+			appearance="full-page"
+			disabled={false}
+			containerElement={null}
+		/>,
+	);
 
-			// The first child with compiled CSS classes is the wrapper div (after any <style> elements)
-			// eslint-disable-next-line testing-library/no-container
-			const toolbarElement = container.querySelector('div');
-			expect(toolbarElement).toHaveCompiledCss({
-				width: '100%',
-				position: 'relative',
-			});
-		});
+	// The first child with compiled CSS classes is the wrapper div (after any <style> elements)
+	// eslint-disable-next-line testing-library/no-container
+	const toolbarElement = container.querySelector('div');
+	expect(toolbarElement).toHaveCompiledCss({
+		width: '100%',
+		position: 'relative',
 	});
+});
+
+it('should use a 254px min-width for the wrapper without hasMinWidth', () => {
+	const { container } = render(
+		<ToolbarWithSizeDetector
+			items={[getMockedToolbarItem()]}
+			editorView={{} as any}
+			eventDispatcher={{} as any}
+			providerFactory={{} as any}
+			appearance="comment"
+			disabled={false}
+			containerElement={null}
+		/>,
+	);
+
+	// eslint-disable-next-line testing-library/no-container
+	expect(container.querySelector('div')?.getAttribute('style')).toContain('min-width: 254px');
+});
 
 it('should set reduced spacing for toolbar buttons if size is < ToolbarSize.XXL', () => {
 	const toolbarItem = getMockedToolbarItem();

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/link-datasource",
-	"version": "8.0.1",
+	"version": "8.3.0",
 	"description": "UI Components to support linking platform dataset feature",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -151,6 +151,7 @@
 		".": "./src/index.ts",
 		"./analytics/render-failed": "./src/analytics/wrappers/render-failed/index.tsx",
 		"./assets-config-modal-with-wrappers": "./src/ui/assets-modal/AssetsConfigModalWithWrappers.tsx",
+		"./assets-modal/is-direct-column-key": "./src/ui/assets-modal/rollback-columns.ts",
 		"./assets-modal/types": "./src/ui/assets-modal/types.ts",
 		"./assets-modal": "./src/ui/assets-modal/index.tsx",
 		"./confluence-search-config-modal-with-wrappers": "./src/ui/confluence-search-modal/ConfluenceSearchConfigModalWithWrappers.tsx",

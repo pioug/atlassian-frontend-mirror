@@ -276,8 +276,10 @@ export const floatingToolbar = (
 					// Ignored via go/ees005
 					// eslint-disable-next-line @atlaskit/editor/no-as-casting
 					const richMediaElement = element.querySelector(`.${richMediaClassName}`) as HTMLElement;
-					// An embed displayed as a block card has no rich media element.
-					if (!cardOptions.allowEmbedDisplayAsBlock || richMediaElement) {
+					if (!isExperimentEnabled('platform_editor_preview_panel_responsiveness')) {
+						return richMediaElement;
+					}
+					if (richMediaElement) {
 						return richMediaElement;
 					}
 				}
@@ -670,7 +672,6 @@ const generateToolbarItems =
 						editorState: state,
 						allowEmbeds,
 						allowBlockCards: allowBlockCards,
-						allowEmbedDisplayAsBlock: cardOptions.allowEmbedDisplayAsBlock,
 						editorAnalyticsApi,
 						allowDatasource: cardOptions.allowDatasource,
 						showUpgradeDiscoverability: showUpgradeDiscoverability,
@@ -806,7 +807,6 @@ const getDatasourceButtonGroup = (
 				editorState: state,
 				allowEmbeds,
 				allowBlockCards: allowBlockCards,
-				allowEmbedDisplayAsBlock: cardOptions.allowEmbedDisplayAsBlock,
 				editorAnalyticsApi,
 				allowDatasource: cardOptions.allowDatasource,
 				showUpgradeDiscoverability: showUpgradeDiscoverability,

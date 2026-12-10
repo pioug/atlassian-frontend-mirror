@@ -101,17 +101,19 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 		visibleColumnKeys: initialVisibleColumnKeys,
 		columnCustomSizes,
 		wrappedColumnKeys,
+		nestedSelectionEnabled: savedNestedSelection,
 	} = props;
 	const [aql, setAql] = useState(initialParameters?.aql);
 	const [schemaId, setSchemaId] = useState(initialParameters?.schemaId);
 	const apiVersion = initialParameters?.version;
 	const hideNestedColumns = !isAssetsReferenceAttributeFeatureEnabled();
-	const [allowNestedSelection, setAllowNestedSelection] = useState(true);
+	const hasSavedNestedColumns = !!initialVisibleColumnKeys?.some((key) => !isDirectColumnKey(key));
+	const initialNestedSelection = savedNestedSelection ?? hasSavedNestedColumns;
+	const [allowNestedSelection, setAllowNestedSelection] = useState(initialNestedSelection);
 	const canConfigureNestedSelection =
 		!hideNestedColumns && fg('astral_assets_macro_table_ui_uplift');
 	const directSelectionOnly = canConfigureNestedSelection && !allowNestedSelection;
 	const showDirectColumns = hideNestedColumns || directSelectionOnly;
-	const hasSavedNestedColumns = !!initialVisibleColumnKeys?.some((key) => !isDirectColumnKey(key));
 	const [rollback, setRollback] = useState(() =>
 		hideNestedColumns && hasSavedNestedColumns && initialVisibleColumnKeys
 			? { schemaId, version: apiVersion, columns: initialVisibleColumnKeys }
@@ -545,7 +547,13 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 
 			const firstAssetUrl = retrieveUrlForSmartCardRender();
 			const applyingDirectSelection = directSelectionOnly && hasSavedNestedColumns;
+			const nestedSelectionEnabled = canConfigureNestedSelection
+				? allowNestedSelection
+				: savedNestedSelection;
+			const preferenceChanged =
+				canConfigureNestedSelection && allowNestedSelection !== initialNestedSelection;
 			const keepTable =
+				preferenceChanged ||
 				preserveHiddenColumns ||
 				applyingDirectSelection ||
 				(!!currentRollback && !!visibleColumnKeys?.some((key) => !isDirectColumnKey(key)));
@@ -561,7 +569,10 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 				);
 			} else {
 				const savedKeys = (preserveHiddenColumns ? restoredColumns : previewColumnKeys) ?? [];
-				const keepColumnFormatting = !!currentRollback || applyingDirectSelection;
+				const keepColumnFormatting =
+					!!currentRollback ||
+					applyingDirectSelection ||
+					(preferenceChanged && initialParameters?.schemaId === schemaId);
 				onInsert(
 					buildDatasourceAdf({
 						id: datasourceId,
@@ -570,6 +581,7 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 							{
 								type: 'table',
 								properties: {
+									...(nestedSelectionEnabled !== undefined && { nestedSelectionEnabled }),
 									columns: savedKeys.map((key) => ({
 										key,
 										...(keepColumnFormatting &&
@@ -597,6 +609,11 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 			onInsert,
 			datasourceId,
 			previewColumnKeys,
+			canConfigureNestedSelection,
+			allowNestedSelection,
+			initialNestedSelection,
+			initialParameters?.schemaId,
+			savedNestedSelection,
 			directSelectionOnly,
 			hasSavedNestedColumns,
 			currentRollback,

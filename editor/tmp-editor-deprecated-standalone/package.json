@@ -1,0 +1,56 @@
+{
+	"name": "@atlaskit/tmp-editor-deprecated-standalone",
+	"version": "0.1.0",
+	"license": "Apache-2.0",
+	"description": "Deprecated, temporary home of the legacy Editor component and the default and universal presets, moved out of @atlaskit/editor-core",
+	"publishConfig": {
+		"registry": "https://registry.npmjs.org/"
+	},
+	"author": "Atlassian Pty Ltd",
+	"atlassian": {
+		"team": "Editor: Lego",
+		"releaseModel": "continuous",
+		"singleton": true
+	},
+	"repository": "https://bitbucket.org/atlassian/atlassian-frontend-mirror",
+	"sideEffects": false,
+	"exports": {
+		"./editor": "./src/entry-points/editor.tsx",
+		"./preset-default": "./src/entry-points/preset-default.ts",
+		"./preset-universal": "./src/entry-points/preset-universal.ts",
+		"./preset-universal/universal": "./src/entry-points/preset-universal-universal.ts",
+		"./preset-universal/useUniversalPreset": "./src/entry-points/preset-universal-useUniversalPreset.ts"
+	},
+	"dependencies": {
+		"@atlaskit/activity-provider": "workspace:^",
+		"@atlaskit/analytics-next": "workspace:^",
+		"@atlaskit/editor-plugin-insert-block": "workspace:^",
+		"@atlaskit/editor-plugin-quick-insert": "workspace:^",
+		"@atlaskit/editor-plugin-user-preferences": "workspace:^",
+		"@atlaskit/editor-plugins": "workspace:^",
+		"@atlaskit/editor-prosemirror": "workspace:^",
+		"@atlaskit/editor-synced-block-provider": "workspace:^",
+		"@atlaskit/editor-toolbar": "workspace:^",
+		"@atlaskit/mention": "workspace:^",
+		"@atlaskit/platform-feature-experiments": "workspace:^",
+		"@atlaskit/platform-feature-flags": "workspace:^",
+		"@atlaskit/task-decision": "workspace:^",
+		"@babel/runtime": "root:*"
+	},
+	"peerDependencies": {
+		"@atlaskit/editor-common": "workspace:^",
+		"@atlaskit/editor-core": "workspace:^",
+		"react": "^18.2.0 || ^19.2.0"
+	},
+	"devDependencies": {
+		"@af/integration-testing": "workspace:^",
+		"@atlaskit/editor-common": "workspace:^",
+		"@atlaskit/editor-core": "workspace:^",
+		"@atlassian/feature-flags-test-utils": "workspace:^",
+		"@atlassian/workbench": "workspace:^",
+		"@testing-library/react": "root:*",
+		"react": "^19.2.0",
+		"react-dom": "^19.2.0",
+		"react-intl": "root:*"
+	}
+}

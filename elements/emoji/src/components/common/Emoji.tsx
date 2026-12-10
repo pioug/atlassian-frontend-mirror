@@ -15,6 +15,7 @@ import React, {
 import { css, jsx } from '@compiled/react';
 import { IntlContext } from 'react-intl';
 
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
@@ -305,6 +306,9 @@ export const EmojiNodeWrapper: React.ForwardRefExoticComponent<
 	let ariaLabel: string | undefined;
 	if (isAriaLabelEmpty) {
 		ariaLabel = undefined;
+	} else if (fg('platform_emoji_descriptive_image_labels') && !shouldBeInteractive) {
+		const name = emoji.name || emoji.shortName;
+		ariaLabel = intl ? intl.formatMessage(messages.emojiImageLabel, { name }) : name;
 	} else if (intl) {
 		ariaLabel = intl.formatMessage(messages.changeEmojiShortnameButtonLabel, {
 			shortName: emoji.name ?? emoji.shortName,

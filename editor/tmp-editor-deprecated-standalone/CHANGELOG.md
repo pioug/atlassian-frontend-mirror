@@ -1,0 +1,19 @@
+# @atlaskit/tmp-editor-deprecated-standalone
+
+## 0.1.0
+
+### Minor Changes
+
+- [`6c2bf8d54bfa0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6c2bf8d54bfa0) -
+  Add `@atlaskit/tmp-editor-deprecated-standalone`, the temporary home of the legacy `Editor`, the
+  default preset and the universal preset. Its entry points mirror the ones in
+  `@atlaskit/editor-core`. The `platform_editor_standalone_use_copy` gate chooses between a copy of
+  the legacy code and the originals in `@atlaskit/editor-core`.
+
+  Add the `@atlaskit/editor/tmp-editor-deprecated-standalone-copy-in-sync` lint rule, which fails
+  when a copy in `@atlaskit/tmp-editor-deprecated-standalone` and its `@atlaskit/editor-core`
+  original differ.
+
+### Patch Changes
+
+- Updated dependencies

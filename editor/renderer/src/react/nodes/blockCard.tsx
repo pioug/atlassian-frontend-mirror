@@ -11,7 +11,7 @@ import type { EventHandlers } from '@atlaskit/editor-common/EventHandlers';
 import UnsupportedBlock from '@atlaskit/editor-common/UnsupportedBlock';
 import UnsupportedInline from '@atlaskit/editor-common/UnsupportedInline';
 import { calcBreakoutWidth } from '@atlaskit/editor-common/utils/breakout';
-import { canRenderDatasource } from '@atlaskit/editor-common/utils/datasource';
+import { canRenderDatasource, getDatasourceType } from '@atlaskit/editor-common/utils/datasource';
 import { WidthConsumer } from '@atlaskit/editor-common/WidthProvider';
 import {
 	SmartLinkDraggable,
@@ -108,6 +108,10 @@ export default function BlockCard(props: {
 		const shouldRenderDatasource = tableView && canRenderDatasource(props.datasource.id);
 
 		if (shouldRenderDatasource) {
+			const nestedSelectionEnabled =
+				getDatasourceType(props.datasource.id) === 'assets'
+					? tableView.properties?.nestedSelectionEnabled
+					: undefined;
 			const columns = tableView.properties?.columns;
 			const visibleColumnKeys = columns?.map(({ key }) => key);
 
@@ -157,6 +161,7 @@ export default function BlockCard(props: {
 											datasourceId={datasource.id}
 											parameters={datasource.parameters}
 											visibleColumnKeys={visibleColumnKeys}
+											nestedSelectionEnabled={nestedSelectionEnabled}
 											columnCustomSizes={columnCustomSizes}
 											wrappedColumnKeys={
 												wrappedColumnKeys && wrappedColumnKeys.length > 0

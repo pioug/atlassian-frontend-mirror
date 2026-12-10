@@ -8,7 +8,9 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 
 import { clearListError } from '../../pm-plugins/commands/clear-list-error';
 import { updateListError } from '../../pm-plugins/commands/update-list-error';
+import type { ListSelectionUpdate } from '../../pm-plugins/commands/update-list-items';
 import { updateListItem } from '../../pm-plugins/commands/update-list-items';
+import { updateLoadingState } from '../../pm-plugins/commands/update-loading-state';
 import type { TypeAheadPlugin } from '../../typeAheadPluginType';
 import { buildSectionedResult } from './build-sectioned-result';
 
@@ -21,12 +23,20 @@ export const useLoadItems = (
 	api?: ExtractInjectionAPI<TypeAheadPlugin> | undefined,
 	intl?: IntlShape,
 	enabled: boolean = true,
+	/**
+	 * Mention picker experiment: track pending requests in plugin state, drop late responses, and
+	 * move the highlight to the top when results for a new query arrive.
+	 */
+	showLoadingState: boolean = false,
 ): Array<TypeAheadItem> => {
 	const [items, setItems] = useState<Array<TypeAheadItem>>(EMPTY_LIST_ITEM);
 	const componentIsMounted = useRef(true);
 	const editorViewRef = useRef(editorView);
 	const latestQueryRef = useRef(query);
 	latestQueryRef.current = query;
+	// The query of the last rendered result. It starts as the query the menu opened with, so results
+	// for that query keep the index that `openMenu` restores on undo or reopen.
+	const renderedQueryRef = useRef(query);
 
 	useEffect(() => {
 		if (!enabled) {
@@ -48,6 +58,14 @@ export const useLoadItems = (
 			api?.core.actions.execute(clearListError());
 		});
 
+		const setLoading = (isLoading: boolean) => {
+			queueMicrotask(() => {
+				if (componentIsMounted.current && !isStaleRequest()) {
+					updateLoadingState(isLoading)(view.state, view.dispatch);
+				}
+			});
+		};
+
 		/**
 		 * Shared render pipeline used by both the single-shot `getItems`
 		 * Promise path and the opt-in multi-emit `subscribeToItemsUpdates`
@@ -59,6 +77,10 @@ export const useLoadItems = (
 		 * behaviour.
 		 */
 		const renderResult = (result: Array<TypeAheadItem>) => {
+			if (showLoadingState && isStaleRequest()) {
+				return;
+			}
+
 			const { items: list, sections } = buildSectionedResult({
 				items: result.length > 0 ? result : EMPTY_LIST_ITEM,
 				triggerHandler,
@@ -69,12 +91,19 @@ export const useLoadItems = (
 				setItems(list);
 			}
 
+			let selectionUpdate: ListSelectionUpdate | undefined;
+			if (showLoadingState) {
+				selectionUpdate = renderedQueryRef.current === requestQuery ? 'keepItem' : 'reset';
+				renderedQueryRef.current = requestQuery;
+			}
+
 			const viewMoreItem: TypeAheadItem = { title: 'View more' };
 			queueMicrotask(() => {
-				updateListItem(showViewMore ? list.concat(viewMoreItem) : list, sections)(
-					view.state,
-					view.dispatch,
-				);
+				updateListItem(
+					showViewMore ? list.concat(viewMoreItem) : list,
+					sections,
+					selectionUpdate,
+				)(view.state, view.dispatch);
 			});
 		};
 
@@ -82,6 +111,16 @@ export const useLoadItems = (
 		// `.catch((e) => updateListError(e)(...))` path.
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const handleError = (e: any) => {
+			if (showLoadingState) {
+				if (isStaleRequest()) {
+					return;
+				}
+				// A falsy rejection leaves the list as it is today, so only end the loading state.
+				if (!e) {
+					setLoading(false);
+					return;
+				}
+			}
 			if (e) {
 				if (componentIsMounted.current) {
 					setItems(EMPTY_LIST_ITEM);
@@ -101,6 +140,9 @@ export const useLoadItems = (
 			subscribeToItemsUpdates &&
 			(triggerHandler.shouldSubscribeToItemsUpdates?.(options) ?? true)
 		) {
+			if (showLoadingState) {
+				setLoading(true);
+			}
 			let stale = false;
 			const { initial, subscribe } = subscribeToItemsUpdates(options);
 			initial
@@ -128,12 +170,15 @@ export const useLoadItems = (
 			setItems(EMPTY_LIST_ITEM);
 			return;
 		}
+		if (showLoadingState) {
+			setLoading(true);
+		}
 		getItems(options).then(renderResult).catch(handleError);
 
 		// ignore because EditorView is mutable but we don't want to
 		// call loadItems when it changes, only when the query changes
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [triggerHandler, query, intl, enabled]);
+	}, [triggerHandler, query, intl, enabled, showLoadingState]);
 
 	useEffect(() => {
 		return () => {

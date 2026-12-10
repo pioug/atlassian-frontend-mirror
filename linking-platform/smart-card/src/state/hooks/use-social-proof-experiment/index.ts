@@ -5,18 +5,6 @@ import { getSocialProofTier } from './getSocialProofTier';
 
 export type SocialProofTier = 'low' | 'not-low';
 
-// Stable key for existing smart link analytics.
-export const SOCIAL_PROOF_3P_UNAUTH_BLOCK_EXPERIMENT_KEY = 'social_proof_3p_unauth_block_exp';
-
-export type SocialProofExperimentMetadata = {
-	isEligible: boolean;
-	tier?: SocialProofTier;
-};
-
-export type BlockCardSocialProofExperimentMeta = {
-	[SOCIAL_PROOF_3P_UNAUTH_BLOCK_EXPERIMENT_KEY]: SocialProofExperimentMetadata;
-};
-
 export interface SocialProofExperiment {
 	/**
 	 * The raw connected users percentage for the current provider, or undefined if not loaded/available.

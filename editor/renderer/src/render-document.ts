@@ -6,7 +6,6 @@ import memoizeOne from 'memoize-one';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import { transformContainerNodes } from '@atlaskit/adf-utils/depth-limited-nesting-container-nodes-transform';
 import { transformMediaLinkMarks } from '@atlaskit/adf-utils/media-link-transform';
-import { nativeEmbedsFallbackTransform } from '@atlaskit/adf-utils/native-embeds-fallback-transform';
 import { transformNestedTablesIncomingDocument } from '@atlaskit/adf-utils/transforms';
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/analytics/types/enums';
 import type { UnsupportedContentLevelsTracking } from '@atlaskit/editor-common/utils/get-unsupported-content-level-data';
@@ -14,7 +13,6 @@ import { findAndTrackUnsupportedContentNodes } from '@atlaskit/editor-common/uti
 import type { ADFStage } from '@atlaskit/editor-common/utils/validator';
 import { validateADFEntity } from '@atlaskit/editor-common/validate-using-spec';
 import type { Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { PLATFORM } from './analytics/events';
@@ -172,28 +170,6 @@ const _validation = (
 					errorStack: `${e instanceof Error && e.name === 'NodeNestingTransformError' ? 'NodeNestingTransformError - Failed to transform panel to panel_c1' : undefined}`,
 				},
 			});
-		}
-	}
-
-	if (
-		result &&
-		!expValEquals('cc-maui-experiment', 'isEnabled', true) &&
-		!(
-			fg('platform_native_embeds_rollout_non_maui_experience') ||
-			fg('platform_native_embeds_rollout_all_products')
-		) &&
-		fg('platform_editor_native_embeds_fallback_transform')
-	) {
-		const { transformedAdf, hasValidTransform } = nativeEmbedsFallbackTransform(result, schema);
-
-		if (hasValidTransform && transformedAdf) {
-			dispatchAnalyticsEvent?.({
-				action: ACTION.NATIVE_EMBEDS_TRANSFORMED,
-				actionSubject: ACTION_SUBJECT.RENDERER,
-				eventType: EVENT_TYPE.OPERATIONAL,
-			});
-
-			result = transformedAdf;
 		}
 	}
 

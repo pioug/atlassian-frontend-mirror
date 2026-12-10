@@ -1994,7 +1994,7 @@ const roundedTableOuterBorderOverlayStyles = css({
 		'&::after': {
 			content: "''",
 			position: 'absolute',
-			inset: '-0.5px',
+			inset: 0,
 			border: `${tableCellBorderWidth}px solid ${token('color.background.accent.gray.subtler')}`,
 			borderRadius: token('radius.xlarge'),
 			pointerEvents: 'none',
@@ -2097,16 +2097,6 @@ const roundedTableOuterBorderOverlayStyles = css({
 					borderBottomRightRadius: 0,
 				},
 		},
-});
-
-const roundedTableOuterBorderOverlayOverflowFixStyles = css({
-	[`.${TableSharedCssClassName.TABLE_CONTAINER} > table,
-	.${TableSharedCssClassName.TABLE_NODE_WRAPPER} > table,
-	.${TableSharedCssClassName.TABLE_STICKY_WRAPPER} > table`]: {
-		'&::after': {
-			inset: 0,
-		},
-	},
 });
 
 const tableContentModeScopedStyles = css({
@@ -3122,9 +3112,6 @@ export const RendererStyleContainer = (props: RendererStyleContainerProps): jsx.
 				tableSharedStyle,
 				expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
 					roundedTableOuterBorderOverlayStyles,
-				expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
-					isExperimentEnabled('platform_editor_table_border_overflow_fix') &&
-					roundedTableOuterBorderOverlayOverflowFixStyles,
 				expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
 					roundedTableRemixBlockHighlightStyles,
 				tableContentModeScopedStyles,

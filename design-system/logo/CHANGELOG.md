@@ -1,5 +1,14 @@
 # @atlaskit/logo
 
+## 23.4.0
+
+### Minor Changes
+
+- [`22db38e591793`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/22db38e591793) -
+  Adds an `app-icon-loaders` entry point that maps each app icon name to a lazy loader. Use it to
+  optimise bundle size when the icon is unknown at build time, such as when its name comes from a
+  backend response. Use the static per-app entry points when the app is known at build time.
+
 ## 23.3.3
 
 ### Patch Changes

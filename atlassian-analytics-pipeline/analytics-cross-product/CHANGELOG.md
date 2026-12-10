@@ -1,5 +1,12 @@
 # @atlaskit/analytics-cross-product
 
+## 2.5.0
+
+### Minor Changes
+
+- [`bb1e7a9ad48ed`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bb1e7a9ad48ed) -
+  Add reusable cross-product navigation observation and automatic XPIS tagging primitives.
+
 ## 2.4.1
 
 ### Patch Changes

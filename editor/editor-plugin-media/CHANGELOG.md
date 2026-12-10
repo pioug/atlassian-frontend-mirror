@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-media
 
+## 41.0.2
+
+### Patch Changes
+
+- [`a3219a828da48`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a3219a828da48) -
+  Clean up experiment `platform_editor_inline_media_replacement`. The media replace option in the
+  floating toolbar is now always available for media single nodes when uploads are allowed.
+- Updated dependencies
+
+## 41.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.0
 
 ### Major Changes

@@ -22,6 +22,7 @@ type MarkElementProps = React.PropsWithChildren<{
 	dataAttributes: AnnotationDataAttributes;
 	id: AnnotationId;
 	isExtension?: boolean;
+	isMediaSingle?: boolean;
 	useBlockLevel?: boolean;
 }>;
 
@@ -32,6 +33,7 @@ const MarkElement = ({
 	id,
 	useBlockLevel,
 	isExtension,
+	isMediaSingle,
 }: MarkElementProps): React.JSX.Element => {
 	const updateSubscriber = useInlineCommentSubscriberContext();
 	const states = useContext(InlineCommentsStateContext);
@@ -117,6 +119,7 @@ const MarkElement = ({
 			state={states[id]}
 			useBlockLevel={useBlockLevel}
 			isExtension={isExtension}
+			isMediaSingle={isMediaSingle}
 		>
 			{children}
 		</MarkComponent>

@@ -4,6 +4,7 @@ import type {
 	AgentPresenceColor,
 } from '@atlaskit/agent-color/agent-presence-color-types';
 import { convertToInlineCss } from '@atlaskit/editor-common/css-helper';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
@@ -740,6 +741,13 @@ function deletedGlyphOpacity(colors: DiffColorScheme, state: 'default' | 'new' |
 		return 1;
 	}
 
+	// Dimming the glyph drops deleted text, and anything rendered inside deleted content (mentions,
+	// dates, lozenges, placeholders), below the WCAG AA 4.5:1 contrast ratio. The accent text token
+	// and strikethrough already distinguish deleted content, so keep it opaque.
+	if (isExperimentEnabled('a11y_remediation_pipeline_2')) {
+		return 1;
+	}
+
 	if (state === 'active') {
 		return colors.deleteTextColor ? 0.83 : 1;
 	}
@@ -1171,6 +1179,31 @@ export function buildAtomicInlineChangedCSSVariables(colors: DiffColorScheme): s
 		'--show-diff-atomic-inline-changed-border-color': borderAccent(colors.insertColor),
 		marginInline: token('space.025'),
 	});
+}
+
+/**
+ * Colours for a heading number whose numbered headings setting changed. A heading number is the
+ * heading's `::before` content, which an inline style can't reach, so these are custom properties
+ * read by the `[data-heading-number-change]` selector in EditorContentContainer. Added numbers get
+ * the insert highlight and underline, removed numbers the delete colour's strikethrough.
+ */
+export function buildHeadingNumberChangeCSSVariables(
+	colors: DiffColorScheme,
+	change: 'added' | 'removed',
+): string {
+	return convertToInlineCss(
+		change === 'added'
+			? {
+					'--show-diff-heading-number-background': bgSubtlest(colors.insertColor),
+					'--show-diff-heading-number-decoration-line': 'underline',
+					'--show-diff-heading-number-decoration-color': borderAccent(colors.insertColor),
+				}
+			: {
+					'--show-diff-heading-number-background': 'transparent',
+					'--show-diff-heading-number-decoration-line': 'line-through',
+					'--show-diff-heading-number-decoration-color': borderAccent(colors.deleteColor),
+				},
+	);
 }
 
 /** Hands editor-core the same strike line the widget path uses, via a custom property. */

@@ -9,9 +9,9 @@ import { css, cssMap, jsx } from '@compiled/react';
 import { FormattedMessage } from 'react-intl';
 import { di } from 'react-magnetic-di';
 
-import AnalyticsContext from '@atlaskit/analytics-next/AnalyticsContext';
 import { extractSmartLinkProvider } from '@atlaskit/link-extractors/extract-smart-link-provider';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
+import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
@@ -20,7 +20,6 @@ import { messages } from '../../../messages';
 import { useConnectHandler } from '../../../state/actions/use-connect-handler';
 import { useFlexibleCardContext } from '../../../state/flexible-ui-context/useFlexibleCardContext';
 import { hasAuthScopeOverrides } from '../../../state/hasAuthScopeOverrides';
-import { getSocialProofExperimentMeta } from '../../../state/hooks/use-social-proof-experiment/getSocialProofExperimentMeta';
 import { default as useSocialProofExperiment } from '../../../state/hooks/use-social-proof-experiment/index';
 import UnauthorisedViewContent from '../../common/UnauthorisedViewContent';
 import FlexibleCard from '../../FlexibleCard';
@@ -35,8 +34,10 @@ import { AuthorizeAction } from '../actions/AuthorizeAction';
 import unauthIllustrationGeneral from './assets/general@2x.png';
 import SocialProofMessage from './SocialProofMessage';
 import { type FlexibleBlockCardProps } from './types';
+import UnauthorisedViewV2, { rendersV2BenefitCopy } from './UnauthorisedViewV2';
 import { type UnresolvedViewProps } from './unresolved-view/types';
 import { FlexibleCardUiOptions, titleBlockOptions } from './utils';
+import { getBetterTitle } from './utils/getBetterTitle';
 import { withFlexibleUIBlockCardStyle } from './utils/withFlexibleUIBlockCardStyle';
 
 interface UnauthorisedViewFrameProps extends FlexibleBlockCardProps {
@@ -124,56 +125,6 @@ const styles = cssMap({
 		width: '100%',
 	},
 });
-
-const getBetterTitle = (url: string) => {
-	// List of regexps to extract human-readable titles from URLs
-	// Each regex should have a capture group for the title at index 1
-	const titleExtractors: RegExp[] = [
-		// Dropbox: https://www.dropbox.com/scl/fi/scebraopvx4bni0sechq9/Atlas23_D1_A_0014.jpg?rlkey=... -> Atlas23_D1_A_0014.jpg
-		/^https:\/\/www\.dropbox\.com\/scl\/fi\/[^\/]+\/([^\/\?]+)/,
-		// Dropbox: https://www.dropbox.com/home/Teamwork%20Ecosystem?preview=xsociety00.dat -> Teamwork Ecosystem
-		/^https:\/\/www\.dropbox\.com\/home\/([^\/\?]+)/,
-		// Dropbox: https://www.dropbox.com/home?preview=Insomnia-All_2019-03-14.json -> Insomnia-All_2019-03-14.json
-		/^https:\/\/www\.dropbox\.com\/home\?(?:.*?&)?preview=([^&#]+)/,
-		// Dropbox: https://www.dropbox.com/preview/AI%20Contest -> AI Contest
-		/^https:\/\/www\.dropbox\.com\/preview\/([^&?]+)/,
-		// Dropbox: https://www.dropbox.com/s/votiehk00g4opif/xsociety00.dat?dl=0 -> xsociety00.dat
-		/^https:\/\/www\.dropbox\.com\/(?:s|sh|sc|t)\/[^\/]+\/([^\/\?]+)/,
-		// Figma: https://www.figma.com/slides/vW47To0dYPnT7jlrJdUd7h/Universal-Create-in-TwC?node-id=... -> Universal-Create-in-TwC
-		// Also supports: /file/, /design/, /board/, /proto/
-		/^https:\/\/(?:[\w.-]+\.)?figma\.com\/(?:design|board|file|proto|slides)\/[0-9a-zA-Z]{22,128}\/([^\/\?]+)/,
-		// OneDrive: https://1drv.ms/w/s!ABC123DEF456/Project_Plan.docx?e=abcdEF -> Project_Plan.docx
-		/^https:\/\/1drv\.ms\/[a-z]+\/s![^\/]+\/([^\/\?]+)/,
-		// Miro: https://miro.com/app/board/uXjVOPnT123=/my-board-name/ -> my-board-name
-		/^https:\/\/miro\.com\/app\/board\/[^\/]+\/([^\/\?]+)\/?/,
-	];
-
-	// Try each extractor pattern
-	for (const pattern of titleExtractors) {
-		const match = url.match(pattern);
-		if (match) {
-			const extracted = decodeURIComponent(match[1]);
-			if (extracted) {
-				return extracted;
-			}
-		}
-	}
-
-	try {
-		const { pathname, search } = new URL(url);
-		if (pathname.length > 1) {
-			return pathname.substring(1);
-		}
-		if (search) {
-			return search;
-		}
-		// Fall back to the full URL when there is no useful path/search to display,
-		// so the title (and the underlying link) always has accessible text.
-		return url;
-	} catch {
-		return url;
-	}
-};
 
 const UnauthorisedBlock = ({
 	actions,
@@ -362,40 +313,39 @@ const UnauthorisedView = ({
 		providerName ? extensionKey : undefined,
 		connections.client.baseUrlOverride,
 	);
-	const socialProofExperimentMeta = getSocialProofExperimentMeta({
-		extensionKey,
-		baseUriWithNoTrailingSlash: connections.client.baseUrlOverride,
-	});
-	const analyticsContextData = {
-		attributes: {
-			experiment: 'social_proof_3p_unauth_block_exp',
-			cohort: isTreatment ? 'treatment' : 'control',
-			tier,
-			experimentMeta: socialProofExperimentMeta,
-		},
-	};
+	// Exposure is recorded here, before branching into control or V2, so neither the V2 view nor
+	// the Connect click records it. Every unauthorised block card is eligible: with an auth flow
+	// V2 shows the benefit copy and Connect, without one it keeps the current explanation.
+	if (expVal('platform_sl_3p_unauth_block_v2_exp', 'isEnabled', false)) {
+		// V2 only renders social proof with its benefit copy: an auth flow and no auth scope overrides
+		// (appify), so do not pass it for other cards.
+		const showSocialProof =
+			isTreatment &&
+			!!providerName &&
+			rendersV2BenefitCopy(props.cardState.details, props.onAuthorize);
 
-	if (!isTreatment || !providerName) {
-		const fallbackView = <UnauthorisedViewBase {...props} testId={testId} />;
-
-		return connectedPct !== undefined ? (
-			<AnalyticsContext data={analyticsContextData}>{fallbackView}</AnalyticsContext>
-		) : (
-			fallbackView
+		return (
+			<UnauthorisedViewV2
+				{...props}
+				testId={testId}
+				socialProof={showSocialProof ? { tier, connectedPct } : undefined}
+			/>
 		);
 	}
 
+	if (!isTreatment || !providerName) {
+		return <UnauthorisedViewBase {...props} testId={testId} />;
+	}
+
 	return (
-		<AnalyticsContext data={analyticsContextData}>
-			<UnauthorisedViewFrame
-				{...props}
-				content={
-					<SocialProofMessage tier={tier} connectedPct={connectedPct} providerName={providerName} />
-				}
-				providerName={providerName}
-				testId={testId}
-			/>
-		</AnalyticsContext>
+		<UnauthorisedViewFrame
+			{...props}
+			content={
+				<SocialProofMessage tier={tier} connectedPct={connectedPct} providerName={providerName} />
+			}
+			providerName={providerName}
+			testId={testId}
+		/>
 	);
 };
 

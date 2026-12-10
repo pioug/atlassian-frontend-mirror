@@ -4,8 +4,8 @@ import { injectIntl, type WithIntlProps, type WrappedComponentProps } from 'reac
 
 import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import { TRIGGER_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
+import DropdownWithOuterListeners from '@atlaskit/editor-common/TopLayerDropdown';
 import { ArrowKeyNavigationType } from '@atlaskit/editor-common/ui-menu/ArrowKeyNavigationProvider/types';
-import DropdownWithOuterListeners from '@atlaskit/editor-common/ui-menu/Dropdown';
 import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { Box } from '@atlaskit/primitives/box';

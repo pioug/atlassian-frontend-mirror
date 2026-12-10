@@ -1145,6 +1145,27 @@ describe('local overlay clearance', () => {
 		).toBeGreaterThanOrEqual(32);
 	});
 
+	it.each([
+		{ viewport: 800, chat: { mode: 'inline', width: 400 } },
+		{ viewport: 760, chat: { mode: 'inline', width: 360 } },
+		{ viewport: 720, chat: { mode: 'inline', width: 320 } },
+		{ viewport: 719, chat: { mode: 'overlay' } },
+	])(
+		'keeps Main as wide as a custom local minimum without inline SideNav at $viewport',
+		({ viewport, chat }) => {
+			const result = calculate(viewport, {
+				...openAreas,
+				panel: { ...openAreas.panel, minWidth: 400 },
+				'chat-panel': { ...openAreas['chat-panel'], compactDefaultWidth: 400 },
+			});
+			expect(result).toMatchObject({
+				'side-nav': { mode: 'overlay' },
+				'chat-panel': chat,
+				panel: { mode: 'overlay', width: 400 },
+			});
+		},
+	);
+
 	it('does not reserve clearance for inline local panels or overlay SideNav', () => {
 		expect(calculate(1200)).toMatchObject({
 			'side-nav': { width: 240 },

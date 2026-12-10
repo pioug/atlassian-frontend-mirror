@@ -302,7 +302,10 @@ export type ChatNewPayload = PayloadCore<
 		invokedByNodeLocalId?: string;
 	} & Partial<TargetAgentParam> &
 		PlaceholderParam
->;
+> & {
+	/** The originating composer opted out of Loom recording attribution for its automatic send. */
+	skipLoomRecordingAttribution?: boolean;
+};
 
 export type RovoSpaceEntryPoint =
 	| 'leftNav'

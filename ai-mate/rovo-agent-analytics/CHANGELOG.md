@@ -1,5 +1,12 @@
 # @atlaskit/rovo-agent-analytics
 
+## 6.10.0
+
+### Minor Changes
+
+- [`27062240f5586`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/27062240f5586) -
+  Make `traceId` required on `rovoAgent` analytics event types fired after a mutation.
+
 ## 6.9.0
 
 ### Minor Changes

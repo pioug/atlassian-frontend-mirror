@@ -26,5 +26,6 @@ export type ColumnPickerProps = {
 	onOpen?: () => void;
 	onSelectedColumnKeysChange: (selectedColumnKeys: string[]) => void;
 	selectedColumnKeys: string[];
+	showAttributeDetails?: boolean;
 	shouldIncludeColumn?: (column: DatasourceResponseSchemaProperty) => boolean;
 };

@@ -95,6 +95,9 @@
 			"path": "../../platform/feature-experiments/tsconfig.app.json"
 		},
 		{
+			"path": "../../platform/feature-flags/tsconfig.app.json"
+		},
+		{
 			"path": "../../platform/feature-flags-react/tsconfig.app.json"
 		},
 		{
@@ -108,6 +111,9 @@
 		},
 		{
 			"path": "../../design-system/tooltip/tsconfig.app.json"
+		},
+		{
+			"path": "../../ap/workbench/tsconfig.app.json"
 		}
 	]
 }

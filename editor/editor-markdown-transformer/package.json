@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-markdown-transformer",
-	"version": "6.3.2",
+	"version": "6.4.0",
 	"description": "Editor Markdown transformer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -15,7 +15,8 @@
 	"sideEffects": false,
 	"exports": {
 		".": "./src/index.ts",
-		"./media": "./src/media.ts"
+		"./media": "./src/media.ts",
+		"./types": "./src/types.ts"
 	},
 	"atlassian": {
 		"team": "Editor: Collaboration",
@@ -31,6 +32,7 @@
 		"@atlaskit/editor-prosemirror": "workspace:^",
 		"@babel/runtime": "root:*",
 		"markdown-it": "root:*",
+		"markdown-it-mark": "root:*",
 		"markdown-it-table": "root:*"
 	},
 	"devDependencies": {

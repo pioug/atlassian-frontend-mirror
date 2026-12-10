@@ -1,5 +1,29 @@
 # @atlaskit/feature-gate-js-client
 
+## 8.1.0
+
+### Minor Changes
+
+- [`4ad7314cfc07c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4ad7314cfc07c) -
+  `@atlaskit/feature-gate-js-client`: add `FeatureGates.getFlagCohort(name, parameterName?)` and
+  `FeatureGates.createFlagCohortReader()`. They return whether the current user is in the test or
+  control of a percentage rollout (with the rule's pass percentage and a short rule ID), an
+  experiment group (by a short group ID), a Feature Flag Platform stable split (by short rule and
+  variation IDs) or an override, read from the bootstrap values. Pass an experiment's
+  `parameterName` so a parameter overridden through Criterion reports the override. A reader checks
+  Criterion and the client's state once, for callers that read many flags at a time. Neither logs an
+  exposure or counts a check. The `FlagCohort` type and the `FLAG_COHORT_CODE` constant are exported
+  from `@atlaskit/feature-gate-js-client/flag-cohort`.
+
+  `@atlaskit/react-ufo`: add the cohort of each flag in a rollout or experiment as `ufo:fgc`, next
+  to `featureFlags`, for products that opt in. A new `featureFlagReporter: { values, cohorts }`
+  config option picks which flags are sent as values (`featureFlags`) and as cohorts (`ufo:fgc`), so
+  a product can move from values to cohorts. Each is `true`, `false`, or a filter
+  `(flagName, detail) => boolean`. `values` defaults to `true` and `cohorts` to `false`, so no
+  payload changes until a product sets `cohorts`. The option is only read with
+  `platform_ufo_ff_cohorts_sidecar` on (off by default), so cohorts need both the gate and the
+  product's opt-in.
+
 ## 8.0.2
 
 ### Patch Changes

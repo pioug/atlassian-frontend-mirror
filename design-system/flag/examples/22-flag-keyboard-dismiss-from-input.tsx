@@ -13,7 +13,7 @@ import SectionMessage from '@atlaskit/section-message/message';
 import Textfield from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
 
-type EscapeMode = 'stop-propagation' | 'prevent-default';
+type EscapeMode = 'stop-propagation' | 'prevent-default' | 'plain';
 
 const escapeModeOptions = [
 	{
@@ -25,6 +25,11 @@ const escapeModeOptions = [
 		label: 'Prevent default — the input keeps Escape ownership',
 		name: 'escape-mode',
 		value: 'prevent-default',
+	},
+	{
+		label: 'Plain — the input does not handle Escape',
+		name: 'escape-mode',
+		value: 'plain',
 	},
 ];
 
@@ -50,6 +55,9 @@ export default function FlagKeyboardDismissFromInputExample(): React.JSX.Element
 	};
 
 	const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+		if (mode === 'plain') {
+			return;
+		}
 		event.stopPropagation();
 		if (event.key === 'Escape' && mode === 'prevent-default') {
 			event.preventDefault();
@@ -57,9 +65,9 @@ export default function FlagKeyboardDismissFromInputExample(): React.JSX.Element
 	};
 
 	const expectedOutcome =
-		mode === 'stop-propagation'
-			? 'Escape should close the flag while this input keeps its value and focus.'
-			: 'Escape should leave the flag open because this input prevents the default action.';
+		mode === 'prevent-default'
+			? 'Escape should leave the flag open because this input prevents the default action.'
+			: 'Escape should close the flag while this input keeps its value and focus.';
 
 	return (
 		<Box padding="space.200">

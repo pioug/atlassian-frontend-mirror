@@ -25,6 +25,8 @@ export type ConfigModalProps<ADF, Parameters> = {
 	onCancel: () => void;
 	/** Callback function to be invoked when the insert issues button is clicked */
 	onInsert: OnInsertFunction<ADF>;
+	/** Saved Assets table preference for selecting attributes of referenced objects. */
+	nestedSelectionEnabled?: boolean;
 	/** Parameters for making the data requests necessary to render data within the table */
 	parameters?: Parameters;
 	/**

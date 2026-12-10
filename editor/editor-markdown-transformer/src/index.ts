@@ -1,11 +1,14 @@
 import MarkdownIt from 'markdown-it';
 import { markdownItTable } from 'markdown-it-table';
 
+import { Yellow200 } from '@atlaskit/adf-schema/colors';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import { MarkdownParser } from '@atlaskit/editor-prosemirror/markdown';
 import type { Schema, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 
+import { markdownItHighlights } from './highlights';
 import { markdownItMedia } from './media';
+import type { MarkdownTransformerOptions } from './types';
 
 // Ignored via go/ees005
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -121,6 +124,7 @@ const mdToPmMapping = {
 	th: { block: 'tableHeader' },
 	td: { block: 'tableCell' },
 	s: { mark: 'strike' },
+	mark: { mark: 'backgroundColor', attrs: { color: Yellow200.toLowerCase() } },
 	task_list: { block: 'taskList' },
 	task_item: {
 		block: 'taskItem',
@@ -147,7 +151,12 @@ export type Markdown = string;
 
 export class MarkdownTransformer {
 	private markdownParser: MarkdownParser;
-	constructor(schema: Schema = defaultSchema, tokenizer: MarkdownIt = md) {
+	private readonly highlightsEnabled: boolean;
+	constructor(
+		schema: Schema = defaultSchema,
+		tokenizer: MarkdownIt = md,
+		options: MarkdownTransformerOptions = {},
+	) {
 		// Enable markdown plugins based on schema
 		(['nodes', 'marks'] as (keyof SchemaMapping)[]).forEach((key) => {
 			for (const idx in pmSchemaToMdMapping[key]) {
@@ -165,6 +174,12 @@ export class MarkdownTransformer {
 			tokenizer.use(markdownItMedia);
 		}
 
+		this.highlightsEnabled =
+			options.enableHighlights === true && Boolean(schema.marks.backgroundColor);
+		if (this.highlightsEnabled) {
+			tokenizer.use(markdownItHighlights);
+		}
+
 		this.markdownParser = new MarkdownParser(
 			schema,
 			tokenizer,
@@ -176,6 +191,15 @@ export class MarkdownTransformer {
 	}
 
 	parse(content: Markdown): PMNode {
+		// Scope highlights to this transformer even when callers share a tokenizer.
+		if (this.highlightsEnabled) {
+			const { code, backgroundColor } = this.markdownParser.schema.marks;
+			return this.markdownParser.parse(content, {
+				enableMarkdownHighlight: true,
+				// Opening a code mark that excludes the highlight removes it from the parser's active marks.
+				splitHighlightsAroundCode: code?.excludes(backgroundColor),
+			});
+		}
 		return this.markdownParser.parse(content);
 	}
 }

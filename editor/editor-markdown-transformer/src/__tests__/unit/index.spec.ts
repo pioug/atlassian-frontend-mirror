@@ -7,6 +7,7 @@ import { Schema } from '@atlaskit/editor-prosemirror/model';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
+	backgroundColor,
 	code_block,
 	doc,
 	h2,
@@ -115,6 +116,113 @@ it('uses a reference definition for a link while keeping an unresolved reference
 		title: 'Help center',
 	});
 	expect(paragraph?.lastChild?.text).toBe(' and [missing][none]');
+});
+
+describe('MarkdownTransformer highlights', () => {
+	const transformer = new MarkdownTransformer();
+
+	const highlight = backgroundColor({ color: '#f8e6a0' });
+	const optedInTransformer = new MarkdownTransformer(undefined, undefined, {
+		enableHighlights: true,
+	});
+
+	it('keeps highlight syntax literal by default', () => {
+		const markdown = 'Before ==highlighted== after';
+		expect(transformer.parse(markdown)).toEqualDocument(doc(p(markdown)));
+	});
+
+	it('converts ==highlighted== to a yellow background mark when opted in', () => {
+		expect(optedInTransformer.parse('Before ==highlighted== after')).toEqualDocument(
+			doc(p('Before ', highlight('highlighted'), ' after')),
+		);
+	});
+
+	it('follows markdown-it-mark for triple equals delimiters', () => {
+		expect(optedInTransformer.parse('===long fence===')).toEqualDocument(
+			doc(p('=', highlight('long fence'), '=')),
+		);
+	});
+
+	it('preserves inline Markdown within a highlight', () => {
+		expect(optedInTransformer.parse('==**bold** and *italic*==')).toEqualDocument(
+			doc(p(highlight(strong('bold'), ' and ', em('italic')))),
+		);
+	});
+
+	it('keeps text highlighted on both sides of inline code', () => {
+		expect(optedInTransformer.parse('==before `code` after==')).toEqualDocument(
+			doc(p(highlight('before '), code('code'), highlight(' after'))),
+		);
+	});
+
+	it('keeps the outer highlight active after a nested highlight', () => {
+		expect(optedInTransformer.parse('==outer ==inner== tail==')).toEqualDocument(
+			doc(p(highlight('outer inner tail'))),
+		);
+	});
+
+	it.each([
+		['\\==escaped==', '==escaped=='],
+		['\\<mark>escaped</mark>', '<mark>escaped</mark>'],
+		['==unmatched', '==unmatched'],
+		['<mark>unmatched', '<mark>unmatched'],
+		['<mark>plain</mark>', '<mark>plain</mark>'],
+		['<mark class="note">plain</mark>', '<mark class="note">plain</mark>'],
+		['<span>plain</span>', '<span>plain</span>'],
+	])('keeps %s as literal text', (markdown, text) => {
+		expect(optedInTransformer.parse(markdown)).toEqualDocument(doc(p(text)));
+	});
+
+	it('preserves highlight syntax in inline and fenced code', () => {
+		const markdown = '`==inline== <mark>code</mark>`\n\n~~~\n==block== <mark>code</mark>\n~~~';
+		const parsed = optedInTransformer.parse(markdown);
+
+		expect(parsed.firstChild?.firstChild?.toJSON()).toMatchObject({
+			text: '==inline== <mark>code</mark>',
+			marks: [{ type: 'code' }],
+		});
+		expect(parsed.lastChild?.textContent).toBe('==block== <mark>code</mark>');
+	});
+
+	it('still supports equals-style headings', () => {
+		expect(optedInTransformer.parse('Heading\n=======').firstChild?.toJSON()).toMatchObject({
+			type: 'heading',
+			attrs: { level: 1 },
+		});
+	});
+
+	it('scopes the highlight option to each transformer sharing a tokenizer', () => {
+		const markdown = '==one== and <mark>two</mark>';
+		const tokenizer = MarkdownIt('zero');
+		const optedIn = new MarkdownTransformer(undefined, tokenizer, { enableHighlights: true });
+		const optedOut = new MarkdownTransformer(undefined, tokenizer, { enableHighlights: false });
+
+		expect(optedIn.parse(markdown)).toEqualDocument(
+			doc(p(highlight('one'), ' and <mark>two</mark>')),
+		);
+
+		expect(optedOut.parse(markdown)).toEqualDocument(doc(p(markdown)));
+		expect(tokenizer.render(markdown)).toBe('<p>==one== and &lt;mark&gt;two&lt;/mark&gt;</p>\n');
+	});
+
+	it('keeps syntax literal for schemas without a background color mark on a shared tokenizer', () => {
+		const schema = new Schema({
+			nodes: { doc: { content: 'paragraph+' }, paragraph: { content: 'text*' }, text: {} },
+		});
+		const markdown = '==one== and <mark>two</mark>';
+		const tokenizer = MarkdownIt('zero');
+		const supportedTransformer = new MarkdownTransformer(undefined, tokenizer, {
+			enableHighlights: true,
+		});
+		const unsupportedTransformer = new MarkdownTransformer(schema, tokenizer, {
+			enableHighlights: true,
+		});
+
+		expect(supportedTransformer.parse(markdown)).toEqualDocument(
+			doc(p(highlight('one'), ' and <mark>two</mark>')),
+		);
+		expect(unsupportedTransformer.parse(markdown).textContent).toBe(markdown);
+	});
 });
 
 describe('MarkdownTransformer', () => {

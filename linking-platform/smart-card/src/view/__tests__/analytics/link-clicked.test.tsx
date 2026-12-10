@@ -309,7 +309,7 @@ describe('`link clicked`', () => {
 				});
 			});
 
-			it('should fire with `clickOutcome` = `clickThrough` if the meta key is held (NOT macOS) and an `onClick` is supplied', async () => {
+			it('reports the click outcome for Meta on non-macOS with an onClick handler', async () => {
 				jest.spyOn(userAgent, 'browser').mockReturnValue({ mac: false } as any);
 				const { spy, user, link } = await setup({ onClick: jest.fn() });
 
@@ -324,7 +324,8 @@ describe('`link clicked`', () => {
 							eventType: 'ui',
 							attributes: {
 								clickType: 'left',
-								clickOutcome: 'clickThrough',
+								clickOutcome:
+									cardProps.appearance === 'embed' ? 'clickThroughNewTabOrWindow' : 'clickThrough',
 								defaultPrevented: true,
 								keysHeld: ['meta'],
 							},
@@ -441,10 +442,8 @@ describe('`link clicked`', () => {
 			 * This doesn't typically occur in practice, ctrl+left click on mac defaults to a right click outcome (context menu)
 			 * but it won't actually cause `onClick` to be triggered, `onMouseDown` will be triggered but the button will be 0 (left click)
 			 * and we are ignoring left clicks for `onMouseDown`
-			 *
-			 * Outcome here is prevented because of the hi-jack logic which prevents click through if there is an `onClick` provided
 			 */
-			it('should fire with `clickOutcome` = `clickThrough` if the ctrl key is held on macOS (if onClick is triggered and `onClick` is provided)', async () => {
+			it('reports the click outcome for Ctrl on macOS when an onClick handler is triggered', async () => {
 				jest.spyOn(userAgent, 'browser').mockReturnValue({ mac: true } as any);
 
 				const { spy, user, link } = await setup({ onClick: jest.fn() });
@@ -460,7 +459,8 @@ describe('`link clicked`', () => {
 							eventType: 'ui',
 							attributes: {
 								clickType: 'left',
-								clickOutcome: 'clickThrough',
+								clickOutcome:
+									cardProps.appearance === 'embed' ? 'clickThroughNewTabOrWindow' : 'clickThrough',
 								defaultPrevented: true,
 								keysHeld: ['ctrl'],
 							},
@@ -472,10 +472,20 @@ describe('`link clicked`', () => {
 		});
 
 		describe('middle click', () => {
-			it('should fire with `clickOutcome` = `clickThroughNewTabOrWindow` when middle clicking', async () => {
+			it('preserves the middle-click analytics for each card appearance', async () => {
 				const { spy, user, link } = await setup();
 
 				await user.pointer({ target: link, keys: '[MouseMiddle]' });
+
+				if (cardProps.appearance === 'embed') {
+					expect(spy).not.toHaveBeenCalledWith(
+						expect.objectContaining({
+							payload: expect.objectContaining({ action: 'clicked', actionSubject: 'link' }),
+						}),
+						ANALYTICS_CHANNEL,
+					);
+					return;
+				}
 
 				expect(spy).toBeFiredWithAnalyticEventOnce(
 					{

@@ -12,6 +12,7 @@ import {
 export type XpcFinalSinkHandoff = {
 	event?: Event;
 	handoffOutcome: 'accepted' | 'unknown';
+	provenance?: 'automaticXpis' | 'preservedXpis';
 	url: string;
 };
 
@@ -29,8 +30,8 @@ export type XpcFinalSinkDepartureCaptureOptions = {
 export class XpcFinalSinkDepartureCapture {
 	constructor(private readonly options: XpcFinalSinkDepartureCaptureOptions) {}
 
-	observeRendererHandoff({ event, handoffOutcome, url }: XpcFinalSinkHandoff): void {
-		this.observeHandoff({ event, handoffOutcome, url }, 'rendererFinalSink', 'rendererCallback');
+	observeRendererHandoff(handoff: XpcFinalSinkHandoff): void {
+		this.observeHandoff(handoff, 'rendererFinalSink', 'rendererCallback');
 	}
 
 	observeImperativeHandoff(handoff: XpcFinalSinkHandoff): void {
@@ -42,7 +43,7 @@ export class XpcFinalSinkDepartureCapture {
 	}
 
 	private observeHandoff(
-		{ event, handoffOutcome, url }: XpcFinalSinkHandoff,
+		{ event, handoffOutcome, provenance, url }: XpcFinalSinkHandoff,
 		captureMethod: XpcCaptureMethod,
 		navigationMechanism: XpcNavigationMechanism,
 	): void {
@@ -73,6 +74,7 @@ export class XpcFinalSinkDepartureCapture {
 				destination,
 				handoffOutcome,
 				navigationMechanism,
+				provenance: xpis.kind === 'compatible' ? provenance : undefined,
 				source: this.options.source,
 				surface: this.options.surface,
 				xpis,

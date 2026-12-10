@@ -185,6 +185,7 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 						testId="asset-datasource-table"
 						status={status}
 						columns={columns}
+						showDirectAttributeDetails={props.nestedSelectionDisabled}
 						items={responseItems}
 						itemIds={responseItemIds}
 						hasNextPage={hasNextPage}
@@ -206,6 +207,7 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 			onNextPage,
 			onVisibleColumnKeysChange,
 			isAssetsReferenceAttributeFeatureEnabledForCurrentUser,
+			props.nestedSelectionDisabled,
 			parameters,
 			responseItems,
 			responseItemIds,

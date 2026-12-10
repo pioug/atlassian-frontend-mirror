@@ -133,55 +133,50 @@ describe('Element: Lozenge', () => {
 
 		describe.each([false, true])('lozenge visual uplift: %s', (visualUplift) => {
 			it.each([
-				{ name: ElementName.State, billplatGate: true, optIn: true },
-				{ name: ElementName.State, billplatGate: false, optIn: true },
-				{ name: ElementName.State, billplatGate: true, optIn: false },
-				{ name: ElementName.State, billplatGate: true, optIn: undefined },
-				{ name: ElementName.Priority, billplatGate: true, optIn: true },
-			])(
-				'supports status selection: name=$name billplatGate=$billplatGate optIn=$optIn',
-				async ({ name, billplatGate, optIn }) => {
-					(billplatGate ? passGate : failGate)('billplat_jira_list_dropdown_top_layer');
-					(visualUplift ? passGate : failGate)('platform-dst-lozenge-tag-badge-visual-uplifts');
-					jest.spyOn(uiOptions, 'useFlexibleUiOptionContext').mockReturnValue({
-						shouldRenderStatusToParent: optIn,
-					});
-					const invoke = jest.fn().mockResolvedValue([{ id: 'done', text: 'Done' }]);
-					jest.spyOn(useInvoke, 'default').mockReturnValue(invoke);
-					jest.spyOn(useResolve, 'default').mockReturnValue(jest.fn());
-					renderComponent({ action, name });
-					const trigger = await screen.findByRole('button', {
-						name: `Change status: ${defaultText}`,
-					});
-					expect(trigger).not.toHaveAttribute('aria-owns');
-					await userEvent.click(trigger);
-					const menu = await screen.findByRole('menu');
-					const menuId = trigger.getAttribute('aria-controls');
-					expect(menuId).toBeTruthy();
-					const content = document.getElementById(menuId ?? '');
-					expect(content).toContainElement(menu);
+				{ name: ElementName.State, optIn: true },
+				{ name: ElementName.State, optIn: false },
+				{ name: ElementName.State, optIn: undefined },
+				{ name: ElementName.Priority, optIn: true },
+			])('supports status selection: name=$name optIn=$optIn', async ({ name, optIn }) => {
+				(visualUplift ? passGate : failGate)('platform-dst-lozenge-tag-badge-visual-uplifts');
+				jest.spyOn(uiOptions, 'useFlexibleUiOptionContext').mockReturnValue({
+					shouldRenderStatusToParent: optIn,
+				});
+				const invoke = jest.fn().mockResolvedValue([{ id: 'done', text: 'Done' }]);
+				jest.spyOn(useInvoke, 'default').mockReturnValue(invoke);
+				jest.spyOn(useResolve, 'default').mockReturnValue(jest.fn());
+				renderComponent({ action, name });
+				const trigger = await screen.findByRole('button', {
+					name: `Change status: ${defaultText}`,
+				});
+				expect(trigger).not.toHaveAttribute('aria-owns');
+				await userEvent.click(trigger);
+				const menu = await screen.findByRole('menu');
+				const menuId = trigger.getAttribute('aria-controls');
+				expect(menuId).toBeTruthy();
+				const content = document.getElementById(menuId ?? '');
+				expect(content).toContainElement(menu);
 
-					expect(trigger).not.toHaveAttribute('aria-owns');
-					await userEvent.click(within(menu).getByRole('menuitem', { name: 'Done' }));
-					await waitFor(() =>
-						expect(invoke).toHaveBeenCalledWith(
-							expect.objectContaining({
-								action: expect.objectContaining({
-									actionType: SmartLinkActionType.StatusUpdateAction,
-								}),
+				expect(trigger).not.toHaveAttribute('aria-owns');
+				await userEvent.click(within(menu).getByRole('menuitem', { name: 'Done' }));
+				await waitFor(() =>
+					expect(invoke).toHaveBeenCalledWith(
+						expect.objectContaining({
+							action: expect.objectContaining({
+								actionType: SmartLinkActionType.StatusUpdateAction,
 							}),
-						),
-					);
-					await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
-					expect(trigger).toHaveAccessibleName('Change status: Done');
+						}),
+					),
+				);
+				await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+				expect(trigger).toHaveAccessibleName('Change status: Done');
 
-					await userEvent.click(trigger);
-					await screen.findByRole('menu');
-					await userEvent.keyboard('{Escape}');
-					await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
-					expect(trigger).not.toHaveAttribute('aria-owns');
-				},
-			);
+				await userEvent.click(trigger);
+				await screen.findByRole('menu');
+				await userEvent.keyboard('{Escape}');
+				await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+				expect(trigger).not.toHaveAttribute('aria-owns');
+			});
 		});
 
 		it('renders with action', async () => {

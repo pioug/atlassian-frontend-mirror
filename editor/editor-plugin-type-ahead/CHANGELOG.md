@@ -1,5 +1,37 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 39.1.0
+
+### Minor Changes
+
+- [`3d33632215e7e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d33632215e7e) -
+  Behind the `platform_editor_mention_picker_responsiveness` experiment, the mention typeahead opens
+  with skeleton rows as soon as `@` is typed, announces "Loading suggestions" instead of "no
+  results" while it waits, and ignores late responses for an older query. When Enter is pressed on a
+  typed query before its results arrive, the typeahead now waits and inserts the top result for that
+  query instead of a row from the previous list. It cancels that deferred insert after 2 seconds, or
+  when the picker closes or the request ends without results. When results for a new query arrive,
+  the highlight clears, as when the picker opens, so Enter picks the top row; when the list for the
+  same query updates, the highlighted item stays highlighted. Rows for an older query fade after a
+  short delay while the new query loads. A space after the query waits for that query's results
+  before it inserts the only match or turns the query back into text. Adds an optional `isLoading`
+  field to the type-ahead shared state.
+
+## 39.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.4
+
+### Patch Changes
+
+- [`f0e2b2c2a118b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f0e2b2c2a118b) -
+  Add a Compiled (build-time styles) version of the type-ahead virtualized list styles behind the
+  `platform_editor_quick_insert_inp` experiment, so opening the `/` menu no longer inserts runtime
+  emotion style rules.
+
 ## 39.0.3
 
 ### Patch Changes

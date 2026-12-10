@@ -1,5 +1,8 @@
+import React from 'react';
+
 import { renderHook } from '@testing-library/react';
 
+import { LoomRecordingAllowedContext } from './LoomRecordingAllowedContext';
 import { publish, usePublish, useSubscribe, useSubscribeAll } from './main';
 import { Topics, type Payload, type RovoRemixConsumer, type Topic } from './types';
 
@@ -17,6 +20,35 @@ describe('PubSub', () => {
 	});
 
 	describe('useSubscribe and usePublish', () => {
+		it('carries the originating Loom opt-out across the bus only for the modal prompt', () => {
+			const event: Payload = {
+				type: 'chat-new',
+				source: 'test',
+				data: { dialogues: [], prompt: 'Create a page' },
+			};
+			const modal = renderHook(() => usePublish(topic), {
+				wrapper: ({ children }) => (
+					<LoomRecordingAllowedContext.Provider value={false}>
+						{children}
+					</LoomRecordingAllowedContext.Provider>
+				),
+			});
+			const chat = renderHook(() => usePublish(topic));
+			modal.result.current(event);
+			modal.unmount();
+
+			const receiver = renderHook(() => useSubscribe({ topic, triggerLatest: true }, callback));
+			expect(callback).toHaveBeenLastCalledWith({
+				...event,
+				skipLoomRecordingAttribution: true,
+			});
+			chat.result.current(event);
+			expect(callback).toHaveBeenLastCalledWith(event);
+			expect(event).not.toHaveProperty('skipLoomRecordingAttribution');
+			receiver.unmount();
+			chat.unmount();
+		});
+
 		it('delivers open-tools without replacing the queued action or replaying the command', () => {
 			const openTools: Payload = {
 				type: 'agent-editor-open-tools',

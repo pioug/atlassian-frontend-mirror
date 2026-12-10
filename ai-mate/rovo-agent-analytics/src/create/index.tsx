@@ -29,7 +29,7 @@ type CommonAnalyticsAttributes = {
 } & Record<string, unknown>;
 
 type TrackCreateSessionArgs<A extends AgentCreateAction> = A extends PostMutationCreateAction
-	? [attributes?: CommonAnalyticsAttributes & MutationTraceAttributes]
+	? [attributes: CommonAnalyticsAttributes & MutationTraceAttributes]
 	: [attributes?: CommonAnalyticsAttributes];
 
 const globalEventConfig = getDefaultTrackEventConfig();

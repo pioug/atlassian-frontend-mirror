@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-common",
-	"version": "142.3.0",
+	"version": "142.5.0",
 	"description": "A package that contains common classes and components for editor and renderer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -554,6 +554,8 @@
 		"./styles/plugins": "./src/styles/shared/plugins.ts",
 		"./Popup/utils": "./src/ui/Popup/utils.ts",
 		"./Popup": "./src/ui/Popup/index.tsx",
+		"./TopLayerToolbarButton": "./src/ui-menu/ToolbarButton/TopLayerToolbarButton.tsx",
+		"./TopLayerDropdown": "./src/ui-menu/Dropdown/TopLayerDropdown.tsx",
 		"./TopLayerPopup": "./src/ui/Popup/TopLayerPopup.tsx",
 		"./PortalBucket": "./src/portal/PortalBucket.tsx",
 		"./PortalManager": "./src/portal/PortalManager.ts",

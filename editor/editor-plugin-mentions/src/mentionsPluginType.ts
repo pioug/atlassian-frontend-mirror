@@ -11,7 +11,6 @@ import type { SelectionPlugin } from '@atlaskit/editor-plugin-selection/selectio
 import type { TypeAheadPlugin } from '@atlaskit/editor-plugin-type-ahead/type-ahead-plugin-type';
 import type { TypeAheadInputMethod } from '@atlaskit/editor-plugin-type-ahead/types';
 import type { UiControlRegistryPlugin } from '@atlaskit/editor-plugin-ui-control-registry/ui-control-registry-plugin-type';
-import type { MentionProvider } from '@atlaskit/mention/types';
 
 import type { InsertMentionParameters } from './editor-commands';
 import type {
@@ -25,8 +24,6 @@ export type MentionActionOpenTypeAhead = (inputMethod: TypeAheadInputMethod) => 
 
 export type MentionActionAnnounceMentionsInsertion = (mentionIds: MentionChange[]) => void;
 
-export type MentionActionSetProvider = (provider: Promise<MentionProvider>) => Promise<boolean>;
-
 export type MentionActionUpdateSectionTitle = (props: TypeAheadSectionTitleUpdate) => boolean;
 
 export type MentionActionSetAgentMentionRunStates = (
@@ -37,7 +34,6 @@ export type MentionActions = {
 	announceMentionsInsertion: MentionActionAnnounceMentionsInsertion;
 	openTypeAhead: MentionActionOpenTypeAhead;
 	setAgentMentionRunStates: MentionActionSetAgentMentionRunStates;
-	setProvider: MentionActionSetProvider;
 	updateSectionTitle: MentionActionUpdateSectionTitle;
 };
 

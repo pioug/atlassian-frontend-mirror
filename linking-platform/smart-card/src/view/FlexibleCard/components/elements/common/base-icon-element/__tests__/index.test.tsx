@@ -9,7 +9,6 @@ import { IntlProvider } from 'react-intl';
 
 import type { GlyphProps } from '@atlaskit/icon/types';
 import { token } from '@atlaskit/tokens';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -258,80 +257,43 @@ describe('Element: Icon', () => {
 		expect(element).toHaveCompiledCss('background-color', 'blue');
 	});
 
-	describe('isTiledIcon with platform_sl_3p_preauth_better_hovercard_killswitch', () => {
-		describe('platform_sl_3p_preauth_better_hovercard_killswitch is on', () => {
-			it('renders Tile wrapper when killswitch is enabled', () => {
-				passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+	it('renders a Tile wrapper instead of a Box for tiled icons', () => {
+		render(<IconElement isTiledIcon icon={IconType.Document} />);
 
-				render(<IconElement isTiledIcon icon={IconType.Document} />);
+		expect(screen.getByTestId('smart-element-icon-tile')).toBeInTheDocument();
+		expect(screen.queryByTestId('smart-element-icon-box')).not.toBeInTheDocument();
+	});
 
-				expect(screen.getByTestId('smart-element-icon-tile')).toBeInTheDocument();
-				expect(screen.queryByTestId('smart-element-icon-box')).not.toBeInTheDocument();
-			});
-		});
+	it('uses SmartLink medium size directly for tiled icons', () => {
+		render(<IconElement isTiledIcon icon={IconType.Document} size={SmartLinkSize.Medium} />);
 
-		describe('platform_sl_3p_preauth_better_hovercard_killswitch is off', () => {
-			it('renders Tile when killswitch is disabled', () => {
-				failGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+		expect(screen.getByTestId('smart-element-icon-tile')).toHaveCompiledCss('width', '2pc');
+		expect(screen.getByTestId('smart-element-icon-tile')).toHaveCompiledCss('height', '2pc');
+	});
 
-				render(<IconElement isTiledIcon icon={IconType.Document} />);
+	it('uses the small image size for non-tiled medium URL icons', async () => {
+		render(
+			<IntlProvider locale={'en'}>
+				<IconElement url="src-loaded" size={SmartLinkSize.Medium} />
+			</IntlProvider>,
+		);
 
-				expect(screen.getByTestId('smart-element-icon-tile')).toBeInTheDocument();
-				expect(screen.queryByTestId('smart-element-icon-box')).not.toBeInTheDocument();
-			});
+		expect(await screen.findByTestId('smart-element-icon-image')).toHaveStyle({
+			width: token('space.200'),
+			height: token('space.200'),
 		});
 	});
 
-	describe('tile size mapping with platform_sl_3p_preauth_better_hovercard_killswitch', () => {
-		describe('platform_sl_3p_preauth_better_hovercard_killswitch is on', () => {
-			it('uses SmartLink medium size directly for tiled icons when killswitch is enabled', () => {
-				passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
+	it('uses the medium image size for tiled medium URL icons', async () => {
+		render(
+			<IntlProvider locale={'en'}>
+				<IconElement url="src-loaded" size={SmartLinkSize.Medium} isTiledIcon />
+			</IntlProvider>,
+		);
 
-				render(<IconElement isTiledIcon icon={IconType.Document} size={SmartLinkSize.Medium} />);
-
-				expect(screen.getByTestId('smart-element-icon-tile')).toHaveCompiledCss('width', '2pc');
-				expect(screen.getByTestId('smart-element-icon-tile')).toHaveCompiledCss('height', '2pc');
-			});
-
-			it('uses the small image width token for non-tiled medium url icons when killswitch is enabled', async () => {
-				passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-
-				render(
-					<IntlProvider locale={'en'}>
-						<IconElement url="src-loaded" size={SmartLinkSize.Medium} />
-					</IntlProvider>,
-				);
-
-				expect(await screen.findByTestId('smart-element-icon-image')).toHaveStyle({
-					width: token('space.200'),
-					height: token('space.200'),
-				});
-			});
-
-			it('uses the medium image width token for tiled medium url icons when killswitch is enabled', async () => {
-				passGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-
-				render(
-					<IntlProvider locale={'en'}>
-						<IconElement url="src-loaded" size={SmartLinkSize.Medium} isTiledIcon />
-					</IntlProvider>,
-				);
-
-				expect(await screen.findByTestId('smart-element-icon-image')).toHaveStyle({
-					width: token('space.250'),
-					height: token('space.250'),
-				});
-			});
-		});
-
-		describe('platform_sl_3p_preauth_better_hovercard_killswitch is off', () => {
-			it('uses tile sizing when killswitch is disabled', () => {
-				failGate('platform_sl_3p_preauth_better_hovercard_killswitch');
-
-				render(<IconElement isTiledIcon icon={IconType.Document} size={SmartLinkSize.Large} />);
-
-				expect(screen.getByTestId('smart-element-icon-tile')).toBeInTheDocument();
-			});
+		expect(await screen.findByTestId('smart-element-icon-image')).toHaveStyle({
+			width: token('space.250'),
+			height: token('space.250'),
 		});
 	});
 });

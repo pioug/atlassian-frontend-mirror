@@ -14,7 +14,7 @@ import {
 	type FrontendExperimentsResult,
 } from '@atlaskit/feature-gate-js-client/types';
 
-import { type RulesetProfile } from '../database/types';
+import type { RulesetProfile } from '../database/types';
 
 /**
  * Prefix of the profile hash, which keys the cached values and names the broadcast channel, when

@@ -1,5 +1,6 @@
 import type { IntlShape } from 'react-intl';
 
+import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { expandedState } from '@atlaskit/editor-common/expand';
 import { messages as blockControlsMessages } from '@atlaskit/editor-common/messages/block-controls';
@@ -260,7 +261,7 @@ export const moveNodeViaShortcut = (
 				selection instanceof NodeSelection && selection.node.type.name === 'layoutColumn';
 
 			if (direction === DIRECTION.LEFT) {
-				if (isTopLevelNode) {
+				if (isTopLevelNode && isAdvancedLayoutsEnabled(state)) {
 					const nodeBefore = $currentNodePos.nodeBefore;
 
 					if (nodeBefore) {
@@ -306,7 +307,7 @@ export const moveNodeViaShortcut = (
 					moveToPos = $currentNodePos.start() - (previousNode?.nodeSize || 1);
 				}
 			} else if (direction === DIRECTION.RIGHT) {
-				if (isTopLevelNode) {
+				if (isTopLevelNode && isAdvancedLayoutsEnabled(state)) {
 					const endOfDoc = $currentNodePos.end();
 					moveToPos = $currentNodePos.posAtIndex($currentNodePos.index() + 1);
 					if (moveToPos >= endOfDoc) {

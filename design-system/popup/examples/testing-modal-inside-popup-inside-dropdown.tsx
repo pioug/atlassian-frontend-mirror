@@ -26,8 +26,7 @@ export default (): React.JSX.Element => {
 				opened a popup inside the menu, and the popup opened a modal. A menu cannot contain a popup,
 				so the menu item opens the modal directly.
 			</Heading>
-			{/* eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent */}
-			<DropdownMenu trigger="Page actions" testId="dropdown">
+			<DropdownMenu shouldRenderToParent trigger="Page actions" testId="dropdown">
 				<DropdownItemGroup>
 					<DropdownItem>Clone</DropdownItem>
 					<DropdownItem>Delete</DropdownItem>

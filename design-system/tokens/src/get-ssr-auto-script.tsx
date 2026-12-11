@@ -1,7 +1,7 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { COLOR_MODE_ATTRIBUTE, CONTRAST_MODE_ATTRIBUTE } from './constants';
-import { type ThemeState } from './theme-state';
+import type { ThemeState } from './theme-state';
 import { darkModeMediaQuery, moreContrastMediaQuery } from './utils/theme-loading';
 
 /**

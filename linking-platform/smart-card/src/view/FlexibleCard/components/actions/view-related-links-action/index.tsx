@@ -8,7 +8,7 @@ import { useFlexibleUiContext } from '../../../../../state/flexible-ui-context/u
 import { useSmartLinkModal } from '../../../../../state/modal/useSmartLinkModal';
 import Action from '../action';
 import RelatedLinksActionIcon from './related-links-action-icon';
-import { type ViewRelatedLinksActionProps } from './types';
+import type { ViewRelatedLinksActionProps } from './types';
 
 const RelatedLinksModal = lazy(
 	() =>

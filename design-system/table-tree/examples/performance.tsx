@@ -6,6 +6,7 @@ import { PureComponent } from 'react';
 
 import { css, jsx } from '@compiled/react';
 
+import { cssMap } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import Select from '@atlaskit/select/default';
 import { Cell } from '@atlaskit/table-tree/cell';
@@ -44,6 +45,16 @@ function generateChildItems(parent: Item, count: number) {
 	}
 	return items;
 }
+
+const styles = cssMap({
+	root: {
+		position: 'relative',
+	},
+	controls: {
+		display: 'flex',
+		alignItems: 'center',
+	},
+});
 
 const performanceTweakContainerStyles = css({
 	width: '450px',
@@ -133,8 +144,7 @@ export default class extends PureComponent {
 	render(): JSX.Element {
 		const { items } = this.state;
 		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={{ position: 'relative' }}>
+			<div css={styles.root}>
 				<TableTree>
 					<Headers>
 						<Header width={300}>Chapter title</Header>
@@ -156,8 +166,7 @@ export default class extends PureComponent {
 					/>
 				</TableTree>
 				<div css={performanceTweakContainerStyles}>
-					{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-					<div style={{ display: 'flex', alignItems: 'center' }}>
+					<div css={styles.controls}>
 						<Label htmlFor="select">Tree children per item</Label>
 						<div
 							style={{
@@ -166,15 +175,15 @@ export default class extends PureComponent {
 								margin: `0 ${token('space.250')} 0 10px`,
 							}}
 						>
-							{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
 							<Select
 								inputId="select"
+								aria-describedby="select-hint"
 								menuPosition="fixed"
 								options={childCountOptions}
 								onChange={this.handleItemsCountChange as any}
 								value={this.state.selectedChildCountOption}
-								placeholder="choose"
 							/>
+							<div id="select-hint">Choose the number of children per item.</div>
 						</div>
 						<div>
 							Items loaded total: <strong>{this.state.totalCount}</strong>

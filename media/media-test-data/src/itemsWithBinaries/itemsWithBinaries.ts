@@ -3,7 +3,7 @@ import { merge, type PartialResponseFileItem } from '@atlaskit/media-client/test
 import { type FileItemGenerator, generateSampleFileItem } from '../sampleFileItems';
 import { artifactSets } from './artifactSets';
 import { createItemWithBinaries } from './createItemWithBinaries';
-import { type ArtifactsSet, type ItemWithBinariesGenerator } from './types';
+import type { ArtifactsSet, ItemWithBinariesGenerator } from './types';
 
 const createItemWithBinariesGenerator =
 	(

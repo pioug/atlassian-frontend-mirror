@@ -11,12 +11,12 @@ import type {
 import { type MediaStore, mediaStore } from '@atlaskit/media-state/media-store';
 
 import { getFileStreamsCache } from '../file-streams-cache';
-import {
-	type MobileUpload,
-	type MobileUploadStartEvent,
-	type MobileUploadProgressEvent,
-	type MobileUploadEndEvent,
-	type MobileUploadErrorEvent,
+import type {
+	MobileUpload,
+	MobileUploadStartEvent,
+	MobileUploadProgressEvent,
+	MobileUploadEndEvent,
+	MobileUploadErrorEvent,
 } from '../models/mobile-upload';
 import type { DataloaderKey, DataloaderResult } from '../utils/createFileDataLoader';
 import { createFileDataloader } from '../utils/createFileDataloader-2';

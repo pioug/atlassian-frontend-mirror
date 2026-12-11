@@ -1,6 +1,6 @@
 import type { OptionsOrGroups } from '@atlaskit/react-select/types';
 
-import { type GroupType, type OptionType } from '../types';
+import type { GroupType, OptionType } from '../types';
 
 // Helper function which identifies if options are grouped.
 export const isOptionsGrouped: (

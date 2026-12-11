@@ -13,7 +13,6 @@ import type {
 import { createPlugin } from './pm-plugins/main';
 import type { PasteOptionsPluginState } from './types/types';
 import { pasteOptionsPluginKey, ToolbarDropdownOption } from './types/types';
-import { firePaste3pLinkActionsMenuExperimentExposure } from './ui/on-paste-actions-menu/exposure-3p-link';
 import { PasteActionsMenu } from './ui/on-paste-actions-menu/PasteActionsMenu';
 import { getPasteMenuComponents } from './ui/on-paste-actions-menu/PasteMenuComponents';
 import { buildToolbar, isToolbarVisible } from './ui/toolbar';
@@ -166,11 +165,6 @@ export const pasteOptionsToolbarPlugin: PasteOptionsToolbarPlugin = ({ config, a
 			}));
 
 			useEffect(() => {
-				// Fires only for single-link pastes, matching when the 3p link menu shows.
-				if (config?.usePopupBasedPasteActionsMenu) {
-					firePaste3pLinkActionsMenuExperimentExposure(lastContentPasted?.pastedSlice);
-				}
-
 				if (config?.usePopupBasedPasteActionsMenu) {
 					return;
 				}

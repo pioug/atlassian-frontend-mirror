@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/modal-dialog",
-	"version": "17.4.3",
+	"version": "17.5.0",
 	"description": "A modal dialog displays content that requires user interaction, in a layer above the page.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -56,7 +56,6 @@
 		"bind-event-listener": "root:*",
 		"raf-schd": "root:*",
 		"react-focus-lock": "root:*",
-		"react-intl": "root:*",
 		"react-scrolllock": "root:*"
 	},
 	"peerDependencies": {

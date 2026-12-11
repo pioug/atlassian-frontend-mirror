@@ -27,7 +27,7 @@ import {
 	remoteUploadProgressPayload,
 	remoteUploadEndPayload,
 } from './messages';
-import { type WebSocketServer } from './types';
+import type { WebSocketServer } from './types';
 
 const DELAY_MESSAGS_MS = 200;
 const DELAY_MESSAGES_SLOW_MS = 1000;

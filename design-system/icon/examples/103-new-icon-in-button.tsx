@@ -1,23 +1,33 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
 import OldButton from '@atlaskit/button/button';
 import Button from '@atlaskit/button/default/button';
 import IconButton from '@atlaskit/button/icon/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Inline } from '@atlaskit/primitives/inline';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Stack } from '@atlaskit/primitives/stack';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { token } from '@atlaskit/tokens';
 
 import AddIcon from '../core/add';
 import ChevronDownIcon from '../core/chevron-down';
 
-const styles = xcss({ padding: 'space.200' });
+const styles = cssMap({
+	wrapper: {
+		paddingBlockStart: token('space.200'),
+		paddingInlineEnd: token('space.200'),
+		paddingBlockEnd: token('space.200'),
+		paddingInlineStart: token('space.200'),
+	},
+});
+
 const IconSizeExample = (): React.JSX.Element => {
 	return (
-		<Stack space="space.200" alignInline="start" xcss={styles}>
+		<Stack space="space.200" alignInline="start" xcss={styles.wrapper}>
 			<Heading size="small">Icon button examples</Heading>
 			{[true, false].map((isSelected: boolean, i: number) => (
 				<React.Fragment key={i}>

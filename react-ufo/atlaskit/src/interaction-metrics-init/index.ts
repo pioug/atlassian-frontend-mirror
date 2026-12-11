@@ -3,7 +3,7 @@ import { context } from '@opentelemetry/api';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { startLighthouseObserver } from '../additional-payload/utils/lighthouse-metrics/startLighthouseObserver';
-import { type PostInteractionLogOutput } from '../common';
+import type { PostInteractionLogOutput } from '../common';
 import { type Config, getSelectorConfig, isUFOEnabled, setUFOConfig } from '../config';
 import { sinkExtraSearchPageInteractionHandler } from '../create-extra-search-page-interaction-payload/sink-extra-search-page-interaction-handler';
 import {

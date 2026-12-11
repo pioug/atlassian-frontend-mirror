@@ -1,3 +1,5 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import type { ADFEntity, VisitorCollection, EntityParent } from '../types';
 import { validateVisitors } from './validateVisitors';
 
@@ -15,7 +17,14 @@ export function traverse(adf: ADFEntity, visitors: VisitorCollection): false | A
 		throw new Error(`Visitors are not valid: "${Object.keys(visitors).join(', ')}"`);
 	}
 
-	return traverseNode(adf, { node: undefined }, visitors, 0, 0);
+	return traverseNode(
+		adf,
+		{ node: undefined },
+		visitors,
+		0,
+		0,
+		fg('platform_editor_adf_immutable_traversal'),
+	);
 }
 
 function traverseNode(
@@ -24,6 +33,7 @@ function traverseNode(
 	visitors: VisitorCollection,
 	index: number,
 	depth: number,
+	immutableTraversal: boolean,
 ): ADFEntity | false {
 	const visitor = visitors[adfNode.type] || visitors['any'];
 
@@ -35,7 +45,16 @@ function traverseNode(
 			return false;
 		}
 
-		newNode = processedNode || adfNode;
+		if (immutableTraversal) {
+			// Later visitors may update retained mutable results. Copy only frozen results
+			// and the original-node fallback used when a visitor returns no replacement.
+			newNode =
+				processedNode && !Object.isFrozen(processedNode)
+					? processedNode
+					: { ...(processedNode || adfNode) };
+		} else {
+			newNode = processedNode || adfNode;
+		}
 	}
 
 	if (newNode.content) {
@@ -43,7 +62,14 @@ function traverseNode(
 			if (!node) {
 				return acc;
 			}
-			const processedNode = traverseNode(node, { node: newNode, parent }, visitors, idx, depth + 1);
+			const processedNode = traverseNode(
+				node,
+				{ node: newNode, parent },
+				visitors,
+				idx,
+				depth + 1,
+				immutableTraversal,
+			);
 			if (processedNode !== false) {
 				acc.push(processedNode);
 			}

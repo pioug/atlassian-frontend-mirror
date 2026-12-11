@@ -4,7 +4,7 @@ import { denormaliseEmojiServiceResponse } from '@atlaskit/emoji/utils';
 
 import { loggedUser } from './logged-user';
 import { MockEmojiResource } from './mock-emoji-resource';
-import { type MockEmojiResourceConfig } from './types';
+import type { MockEmojiResourceConfig } from './types';
 
 type DataFetch = () => Promise<EmojiServiceResponse>;
 

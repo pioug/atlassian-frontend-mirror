@@ -7,7 +7,7 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
-import { type OptionsType } from '../../../types';
+import type { OptionsType } from '../../../types';
 import { PopupSelect } from '../../popup-select';
 
 /**

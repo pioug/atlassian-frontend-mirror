@@ -383,6 +383,7 @@ const makeItemCommand = ({
 			}
 			// A single candidate is unambiguous — show it.
 			if (candidates.length === 1) {
+				// @ts-expect-error - TS2345: Indexed access may return undefined.
 				return addActionableDetail(kind, candidates[0]);
 			}
 			// Otherwise do not guess: surface a disambiguation list.

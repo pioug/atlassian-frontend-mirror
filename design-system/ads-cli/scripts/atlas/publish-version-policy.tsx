@@ -47,6 +47,7 @@ const publish = () => {
 	// The seventh newest release is still supported: the next (7 behind) must upgrade.
 	// With fewer than eight stable releases, only publish a warning threshold.
 	const minimumVersion = versions.length >= 8 ? versions[6] : undefined;
+	// @ts-expect-error - TS2345: Indexed access may return undefined.
 	validateRelease(manifest, recommendedVersion, 'stable');
 	if (minimumVersion) {
 		validateRelease(manifest, minimumVersion, 'stable');

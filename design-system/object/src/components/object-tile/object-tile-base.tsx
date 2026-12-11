@@ -6,7 +6,7 @@ import type { NewIconProps } from '@atlaskit/icon/types';
 import Tile from '@atlaskit/tile/tile';
 import type { TileProps } from '@atlaskit/tile/types';
 
-import { type ObjectTileProps, type ObjectTileSize } from './types';
+import type { ObjectTileProps, ObjectTileSize } from './types';
 
 type ObjectTileBaseProps = ObjectTileProps & {
 	icon: React.ComponentType<NewIconProps>;

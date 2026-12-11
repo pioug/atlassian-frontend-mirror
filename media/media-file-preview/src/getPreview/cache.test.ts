@@ -1,6 +1,6 @@
 import type { ImageResizeMode } from '@atlaskit/media-client/image-resize-mode-to-file-image-mode';
 
-import { type MediaFilePreview } from '../types';
+import type { MediaFilePreview } from '../types';
 import { CardPreviewCacheImpl } from './CardPreviewCacheImpl';
 import { getCacheKey } from './getCacheKey';
 import type { ObjectURLCache } from './ObjectURLCache-2';

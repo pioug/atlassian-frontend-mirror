@@ -1,6 +1,7 @@
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, PluginKey } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { isEmptyDocument } from '../utils';
 import { DynamicBitArray } from './dynamic-bit-array';
@@ -112,9 +113,14 @@ const nodeIdProviderMap = new WeakMap<EditorView, NodeAnchorProvider>();
  * Read off the state rather than the plugin injection API because plugin `state.init` is the only
  * thing that has run by the time the `EditorView` constructor builds its first nodeview and calls
  * `getNodeIdProvider`. Plugin views and `usePluginHook` both run later.
+ *
+ * Block controls position themselves against these anchors, so the experiment that keeps block
+ * controls on in limited mode keeps the anchors too. It is evaluated only once the document is known
+ * to be in limited mode, so that only those sessions are exposed.
  */
 const isLimitedModeEnabled = (editorView: EditorView): boolean =>
-	limitedModePluginKey.getState(editorView.state)?.documentSizeBreachesThreshold ?? false;
+	Boolean(limitedModePluginKey.getState(editorView.state)?.documentSizeBreachesThreshold) &&
+	!isExperimentEnabled('platform_editor_block_controls_in_limited_mode');
 
 // Get the NodeIdProvider for a specific EditorView instance.
 // This allows access to the node ids anywhere.

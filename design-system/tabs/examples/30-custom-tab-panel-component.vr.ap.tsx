@@ -11,14 +11,11 @@ import useTabPanel from '@atlaskit/tabs/use-tab-panel';
 import { token } from '@atlaskit/tokens';
 
 const customPanelStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	'&&': {
-		flexDirection: 'column',
-		paddingBlockEnd: token('space.250'),
-		paddingBlockStart: token('space.250'),
-		paddingInlineEnd: token('space.250'),
-		paddingInlineStart: token('space.250'),
-	},
+	flexDirection: 'column',
+	paddingBlockEnd: token('space.250'),
+	paddingBlockStart: token('space.250'),
+	paddingInlineEnd: token('space.250'),
+	paddingInlineStart: token('space.250'),
 });
 
 const CustomTabPanel = ({ heading, body }: { heading: string; body: string }) => {

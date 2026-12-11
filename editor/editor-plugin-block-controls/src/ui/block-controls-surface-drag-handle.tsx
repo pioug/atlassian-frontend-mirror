@@ -37,6 +37,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import type { SurfaceContext } from '@atlaskit/editor-ui-control-model/types';
 import DragHandleVerticalIcon from '@atlaskit/icon/core/drag-handle-vertical';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -279,7 +280,15 @@ export const BlockControlsSurfaceDragHandle = ({
 	// the handle has focus. Run the block-controls shortcuts here instead.
 	const handleKeyDown = useCallback(
 		(event: KeyboardEvent<HTMLButtonElement>) => {
-			if (!view || api?.limitedMode?.sharedState.currentState()?.enabled) {
+			if (
+				!view ||
+				(api?.limitedMode?.sharedState.currentState()?.enabled &&
+					!UNSAFE_expValNoExposure(
+						'platform_editor_block_controls_in_limited_mode',
+						'isEnabled',
+						false,
+					))
+			) {
 				return;
 			}
 			if (event.ctrlKey && event.shiftKey) {

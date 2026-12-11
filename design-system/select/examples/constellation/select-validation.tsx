@@ -5,7 +5,6 @@ import Form from '@atlaskit/form/form';
 import Select from '@atlaskit/select/default';
 
 import { cities } from '../common/data';
-
 const validate = (value: any) => (!value ? 'This field is required.' : undefined);
 
 interface FormData {

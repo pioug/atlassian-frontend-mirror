@@ -1,7 +1,7 @@
 import { AST_NODE_TYPES, type TSESLint, type TSESTree } from '@typescript-eslint/utils';
 
 import { countExportedUnitsReferencing } from './utils/count-exported-units-referencing';
-import { type ExportedUnitRange } from './utils/exported-unit-range';
+import type { ExportedUnitRange } from './utils/exported-unit-range';
 
 /**
  * Compiled style factories. A module-level `const foo = css({...})` (or

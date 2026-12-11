@@ -394,6 +394,53 @@ describe('willComponentRender', () => {
 
 		expect(willComponentRender(section, childrenMap)).toBe(false);
 	});
+
+	describe('containers with no registered children', () => {
+		const emptyContainer = (type: 'group' | 'menu' | 'nested-menu' | 'menu-section') =>
+			({
+				key: 'empty',
+				type,
+				parents: [{ key: '_', type: 'section', rank: 0 }],
+			}) as RegisterComponent;
+
+		it.each(['group', 'menu', 'nested-menu', 'menu-section'] as const)(
+			'renders an empty %s when the registry migration experiment is disabled',
+			(type) => {
+				mockExpDisabled('platform_editor_ui_control_registry_migration');
+
+				expect(willComponentRender(emptyContainer(type), new Map())).toBe(true);
+			},
+		);
+
+		it.each(['group', 'menu', 'nested-menu', 'menu-section'] as const)(
+			'hides an empty %s when the registry migration experiment is enabled',
+			(type) => {
+				mockExpEnabled('platform_editor_ui_control_registry_migration');
+
+				expect(willComponentRender(emptyContainer(type), new Map())).toBe(false);
+			},
+		);
+
+		it('still renders an empty surface root, section and leaf when the experiment is enabled', () => {
+			mockExpEnabled('platform_editor_ui_control_registry_migration');
+			const parents = [{ key: '_', type: 'toolbar' as const, rank: 0 }];
+
+			expect(willComponentRender({ key: 'root', type: 'menu' }, new Map())).toBe(true);
+			expect(willComponentRender({ key: 'section', type: 'section', parents }, new Map())).toBe(
+				true,
+			);
+			expect(
+				willComponentRender(
+					{
+						key: 'item',
+						type: 'menu-item',
+						parents: [{ key: '_', type: 'menu-section', rank: 0 }],
+					},
+					new Map(),
+				),
+			).toBe(true);
+		});
+	});
 });
 
 describe('SurfaceContext', () => {

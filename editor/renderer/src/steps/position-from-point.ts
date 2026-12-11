@@ -1,10 +1,16 @@
 import { RendererCssClassName } from '../consts';
 import { CODE_BLOCK_START_POS_ATTRIBUTE } from '../react/nodes/codeBlock/components/codeBlockStartPos';
-import { getPosFromRange } from './index';
+import { getPosFromRange, resolvePos } from './index';
 
 export type PositionFromPoint = {
 	/** Document position of the character at the point. */
 	pos: number;
+	/**
+	 * Rendered text after the character, to the end of its text node: for example to check that an editor opened
+	 * on another version of the document has the same text at `pos`. Empty when the point is between elements or
+	 * in an inline node's text (a mention, status or date), which is not document text.
+	 */
+	textAfter: string;
 	/** Viewport top of the line at the point, in px. */
 	viewportTop: number;
 };
@@ -67,6 +73,21 @@ const redirectFromNumberColumn = (caretElement: Element, caret: CaretPoint): Car
 	return firstText ? { node: firstText, offset: 0 } : caret;
 };
 
+/**
+ * Whether the caret is in text the document has, character for character: true when stepping to the end of its
+ * text node moves the position by as many characters. Inline nodes (mentions, status, dates, inline cards) render
+ * text the document does not count, so positions there do not move (as `resolvePos` maps them).
+ */
+const isDocumentText = (caret: CaretPoint): boolean => {
+	if (caret.node.nodeType !== Node.TEXT_NODE) {
+		return false;
+	}
+	const textEnd = caret.node.textContent?.length ?? 0;
+	const from = resolvePos(caret.node, caret.offset);
+	const to = resolvePos(caret.node, textEnd);
+	return from !== false && to !== false && to - from === textEnd - caret.offset;
+};
+
 const getLineTop = (doc: Document, caret: CaretPoint, fallbackTop: number): number => {
 	const range = doc.createRange();
 	range.setStart(caret.node, caret.offset);
@@ -105,6 +126,8 @@ export const getPositionFromPoint = (
 		return null;
 	}
 	let pos = getCodeBlockPosition(caretElement, caret);
+	// A code block's text is its node's text, character for character.
+	const isInCodeBlock = pos !== null;
 	if (pos === null) {
 		const range = doc.createRange();
 		range.setStart(caret.node, caret.offset);
@@ -112,5 +135,11 @@ export const getPositionFromPoint = (
 		const position = getPosFromRange(range);
 		pos = position === false ? null : position.from;
 	}
-	return pos === null ? null : { pos, viewportTop: getLineTop(doc, caret, clientY) };
+	if (pos === null) {
+		return null;
+	}
+	const hasDocumentText =
+		caret.node.nodeType === Node.TEXT_NODE && (isInCodeBlock || isDocumentText(caret));
+	const textAfter = hasDocumentText ? (caret.node.textContent ?? '').slice(caret.offset) : '';
+	return { pos, viewportTop: getLineTop(doc, caret, clientY), textAfter };
 };

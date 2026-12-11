@@ -1,7 +1,7 @@
 {
 	"name": "@atlaskit/eslint-plugin-platform",
 	"description": "The essential plugin for use with Atlassian frontend platform tools",
-	"version": "6.0.0",
+	"version": "6.1.1",
 	"author": "Atlassian Pty Ltd",
 	"atlassian": {
 		"team": "Loop Experiences",
@@ -49,6 +49,7 @@
 		"@atlassian/eslint-utils": "workspace:^",
 		"@atlassian/ts-loader": "workspace:^",
 		"@types/eslint": "root:*",
+		"@types/estree-jsx": "root:*",
 		"eslint": "root:*",
 		"find-up": "root:*",
 		"outdent": "root:*",

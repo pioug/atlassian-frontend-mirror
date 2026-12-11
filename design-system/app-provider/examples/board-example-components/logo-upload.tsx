@@ -10,6 +10,7 @@ import { css, jsx } from '@compiled/react';
 import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
+import Image from '@atlaskit/image/image';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -19,6 +20,12 @@ import { token } from '@atlaskit/tokens';
 import { ToggleWithLabel } from './toggle-with-label';
 import type { NavThemingMode } from './types';
 import { calculateAccessibleForegroundColor } from './utils/color-utils';
+
+const styles = cssMap({
+	root: {
+		display: 'none',
+	},
+});
 
 const logoUploadStyles = cssMap({
 	container: {
@@ -211,8 +218,7 @@ export const LogoUpload = ({
 						<Fragment>
 							{/* Standard surface background */}
 							<Box xcss={logoUploadStyles.previewSection} style={{ backgroundColor: surfaceBg }}>
-								{/* eslint-disable-next-line @atlaskit/design-system/no-html-image */}
-								<img
+								<Image
 									src={logoUrl}
 									alt="Logo preview"
 									css={previewImageBaseStyles}
@@ -221,8 +227,7 @@ export const LogoUpload = ({
 							</Box>
 							{/* Subtle background */}
 							<Box xcss={logoUploadStyles.previewSection} style={{ backgroundColor: subtleBg }}>
-								{/* eslint-disable-next-line @atlaskit/design-system/no-html-image */}
-								<img
+								<Image
 									src={logoUrl}
 									alt="Logo preview"
 									css={previewImageBaseStyles}
@@ -237,8 +242,7 @@ export const LogoUpload = ({
 							>
 								{shouldShowMonochromeInBrandSection ? (
 									<span css={monochromeWrapperStyles} style={{ color: brandFg }}>
-										{/* eslint-disable-next-line @atlaskit/design-system/no-html-image */}
-										<img alt="" src={logoUrl} css={monochromeImageStyles} />
+										<Image alt="" src={logoUrl} css={monochromeImageStyles} />
 										<span
 											css={monochromeMaskStyles}
 											style={
@@ -250,8 +254,7 @@ export const LogoUpload = ({
 										/>
 									</span>
 								) : (
-									/* eslint-disable-next-line @atlaskit/design-system/no-html-image */
-									<img
+									<Image
 										src={logoUrl}
 										alt="Logo preview"
 										css={previewImageBaseStyles}
@@ -308,11 +311,11 @@ export const LogoUpload = ({
 			{/* eslint-disable-next-line @typescript-eslint/no-use-before-define */}
 			<input
 				ref={logoInputRef}
+				aria-label="Upload logo"
 				type="file"
 				accept="image/*"
 				onChange={handleLogoUpload}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-				style={{ display: 'none' }}
+				css={styles.root}
 			/>
 		</Stack>
 	);

@@ -1,7 +1,7 @@
 import { type AriaRole, type ComponentType, type ReactNode } from 'react';
 
 import { type TagSwatchBeforeTokenName } from '../../../tag-new/types';
-import { type AppearanceType, type MigrationFallback, type TagColor } from '../../../types';
+import type { AppearanceType, MigrationFallback, TagColor } from '../../../types';
 
 export interface SimpleTagProps {
 	/**

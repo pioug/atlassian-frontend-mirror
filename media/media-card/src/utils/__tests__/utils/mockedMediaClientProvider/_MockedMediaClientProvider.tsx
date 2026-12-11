@@ -63,6 +63,7 @@ interface CreateGetLocalPreviewHelper {
 
 const createGetLocalPreviewHelper: CreateGetLocalPreviewHelper = (mediaStore) => (fileId) => {
 	const fileState = mediaStore.getState().files[fileId];
+	// @ts-expect-error - TS2345 - Argument of type 'FileState | undefined' is not assignable to parameter of type 'FileState'.
 	return isUploadingFileState(fileState) ? fileState.preview : undefined;
 };
 

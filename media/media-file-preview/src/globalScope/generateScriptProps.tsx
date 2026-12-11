@@ -3,7 +3,7 @@ import type React from 'react';
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { NumericalCardDimensions } from '@atlaskit/media-common/main-types';
 
-import { type MediaFilePreviewErrorInfo } from '../analytics';
+import type { MediaFilePreviewErrorInfo } from '../analytics';
 import { getKey } from './getKey';
 import { MAX_EAGER_LOAD_COUNT } from './globalScope';
 

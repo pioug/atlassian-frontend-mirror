@@ -1,6 +1,6 @@
 import { extractMediaHeaders } from './extractMediaHeaders';
 import { RequestError } from './RequestError';
-import { type RequestMetadata } from './types';
+import type { RequestMetadata } from './types';
 
 export function createMapResponseToJson(
 	metadata: RequestMetadata,

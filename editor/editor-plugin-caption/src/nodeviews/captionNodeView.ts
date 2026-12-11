@@ -20,7 +20,7 @@ function toDOM(node: PMNode): DOMOutputSpec {
 
 function createCaptionDOM(node: PMNode): {
 	contentDOM?: HTMLElement;
-	dom: Node;
+	dom: HTMLElement;
 } {
 	return DOMSerializer.renderSpec(document, toDOM(node));
 }
@@ -33,7 +33,7 @@ function createCaptionDOM(node: PMNode): {
  * set here, so disabling the editor cannot be overridden by a stale nested `contenteditable`.
  */
 export class CaptionNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	contentDOM?: HTMLElement;
 
 	private node: PMNode;

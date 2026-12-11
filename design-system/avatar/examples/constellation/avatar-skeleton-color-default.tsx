@@ -1,12 +1,22 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
 import Skeleton from '@atlaskit/avatar/skeleton';
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		color: token('color.text.accent.purple'),
+	},
+});
 
 const AvatarSkeletonColorDefaultExample = (): React.JSX.Element => {
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		<div style={{ color: token('color.background.accent.purple.subtler') }}>
+		<div css={styles.root}>
 			<Skeleton />
 		</div>
 	);

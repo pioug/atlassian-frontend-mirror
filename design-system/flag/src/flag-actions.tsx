@@ -4,9 +4,10 @@
  * @jsx jsx
  */
 
-import { type CSSProperties, type ComponentType, type FC } from 'react';
+import { type ComponentType, type FC } from 'react';
 
-import { css, jsx } from '@compiled/react';
+// Compiled supports the custom property declarations used by the appearance variants.
+import { css, cssMap, jsx } from '@compiled/react';
 
 import type { CustomThemeButtonProps } from '@atlaskit/button/custom-theme-button-types';
 import Button from '@atlaskit/button/custom-theme-button/custom-theme-button';
@@ -14,9 +15,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { token } from '@atlaskit/tokens';
 
-import { actionTextColor } from './action-text-color';
 import { DEFAULT_APPEARANCE } from './constants';
-import { actionBackgroundColor } from './theme';
 import type { ActionsType, AppearanceTypes } from './types';
 
 type FlagActionsProps = {
@@ -25,6 +24,39 @@ type FlagActionsProps = {
 	linkComponent?: ComponentType<CustomThemeButtonProps>;
 	testId?: string;
 };
+
+const actionColorStyles = cssMap({
+	success: {
+		'--color': token('color.text.inverse'),
+		'--bg-color': token('color.background.inverse.subtle'),
+		'--bg-color-hover': token('color.background.inverse.subtle.hovered'),
+		'--bg-color-active': token('color.background.inverse.subtle.pressed'),
+	},
+	info: {
+		'--color': token('color.text.inverse'),
+		'--bg-color': token('color.background.inverse.subtle'),
+		'--bg-color-hover': token('color.background.inverse.subtle.hovered'),
+		'--bg-color-active': token('color.background.inverse.subtle.pressed'),
+	},
+	error: {
+		'--color': token('color.text.inverse'),
+		'--bg-color': token('color.background.inverse.subtle'),
+		'--bg-color-hover': token('color.background.inverse.subtle.hovered'),
+		'--bg-color-active': token('color.background.inverse.subtle.pressed'),
+	},
+	warning: {
+		'--color': token('color.text.warning.inverse'),
+		'--bg-color': token('color.background.inverse.subtle'),
+		'--bg-color-hover': token('color.background.inverse.subtle.hovered'),
+		'--bg-color-active': token('color.background.inverse.subtle.pressed'),
+	},
+	normal: {
+		'--color': token('color.link'),
+		'--bg-color': 'none',
+		'--bg-color-hover': 'none',
+		'--bg-color-active': 'none',
+	},
+});
 
 const buttonStylesOld = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
@@ -105,10 +137,7 @@ const appearanceBoldButtonStyles = css({
 });
 
 const appearanceNormalActionsContainerStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	'&&, a&&': {
-		transform: 'translateX(-2px)',
-	},
+	transform: 'translateX(-2px)',
 });
 
 const FlagActions: FC<FlagActionsProps> = (props) => {
@@ -156,19 +185,8 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 							spacing={isBold ? 'compact' : 'none'}
 							testId={action.testId}
 							key={index}
-							style={
-								{
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-									'--color': actionTextColor[appearance],
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-									'--bg-color': actionBackgroundColor[appearance].default,
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-									'--bg-color-hover': actionBackgroundColor[appearance].pressed,
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-									'--bg-color-active': actionBackgroundColor[appearance].active,
-								} as CSSProperties
-							}
 							css={[
+								actionColorStyles[appearance],
 								buttonStyles,
 								isBold ? appearanceBoldButtonStyles : appearanceNormalButtonStyles,
 							]}
@@ -185,19 +203,11 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 							spacing="compact"
 							testId={action.testId}
 							key={index}
-							style={
-								{
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-									'--color': actionTextColor[appearance],
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-									'--bg-color': actionBackgroundColor[appearance].default,
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-									'--bg-color-hover': actionBackgroundColor[appearance].pressed,
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-									'--bg-color-active': actionBackgroundColor[appearance].active,
-								} as CSSProperties
-							}
-							css={[buttonStylesOld, !isBold && appearanceNormalButtonStyles]}
+							css={[
+								actionColorStyles[appearance],
+								buttonStylesOld,
+								!isBold && appearanceNormalButtonStyles,
+							]}
 						>
 							{action.content}
 						</Button>

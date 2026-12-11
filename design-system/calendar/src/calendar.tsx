@@ -139,6 +139,7 @@ const InnerCalendar: React.ForwardRefExoticComponent<
 	});
 
 	const {
+		dateLanguage,
 		monthsLong,
 		daysShort,
 		daysLong,
@@ -235,8 +236,13 @@ const InnerCalendar: React.ForwardRefExoticComponent<
 						aria-labelledby={headerId}
 						testId={testId && `${testId}--calendar-dates`}
 					>
-						<WeekHeaderComponent daysShort={daysShort} testId={testId} />
+						<WeekHeaderComponent
+							daysShort={daysShort}
+							weekStartDay={resolvedWeekStartDay}
+							testId={testId}
+						/>
 						<WeekDaysComponent
+							dateLanguage={dateLanguage}
 							weeks={weeks}
 							handleClickDay={handleClickDay}
 							monthsLong={monthsLong}

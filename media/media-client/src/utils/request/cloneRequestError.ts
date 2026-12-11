@@ -1,5 +1,5 @@
 import { RequestError } from './RequestError';
-import { type RequestErrorMetadata } from './types';
+import type { RequestErrorMetadata } from './types';
 
 export function cloneRequestError(
 	error: RequestError,

@@ -9,7 +9,7 @@ import { type InvokeClientActionProps } from '../../state/hooks/use-invoke-clien
 import { canShowAction } from '../../utils/actions/can-show-action';
 import { openUrl } from '../../utils/open-url';
 import { getActionsFromJsonLd } from '../common/actions/extractActions';
-import { type ExtractClientActionsParam, type TransformUrlFn } from './types';
+import type { ExtractClientActionsParam, TransformUrlFn } from './types';
 
 export type ExtractInvokeViewActionParam = ExtractClientActionsParam & {
 	transformUrl?: TransformUrlFn;

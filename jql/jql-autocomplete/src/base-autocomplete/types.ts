@@ -1,6 +1,6 @@
 import { type RuleList } from 'antlr4-c3/lib/src/CodeCompletionCore';
 
-import { type Position } from '../common/types';
+import type { Position } from '../common/types';
 
 export type RuleSuggestion<RuleContext> = {
 	context: RuleContext | null;

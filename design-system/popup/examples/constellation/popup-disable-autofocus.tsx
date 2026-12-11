@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { jsx } from '@compiled/react';
 
@@ -34,11 +34,14 @@ const contentStyles = cssMap({
 
 const PopupDisableAutofocusExample = (): JSX.Element => {
 	const [isOpen, setIsOpen] = useState(false);
+	const hintId = useId();
 
 	return (
 		<Box xcss={wrapperStyles.root}>
-			{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-			<Textfield placeholder="This should stay focused when the popup opens" />
+			<div>
+				<Textfield aria-label="Focus example" aria-describedby={hintId} />
+				<p id={hintId}>This should stay focused when the popup opens</p>
+			</div>
 			<Popup
 				shouldRenderToParent
 				autoFocus={false}

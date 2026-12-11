@@ -18,6 +18,7 @@ import { useSharedPluginState } from '@atlaskit/editor-common/useSharedPluginSta
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { WidthConsumer, WidthProvider } from '@atlaskit/editor-common/WidthProvider';
 import type { BlockMenuPlugin } from '@atlaskit/editor-plugin-block-menu/blockMenuPluginType';
+import type { LayoutPlugin } from '@atlaskit/editor-plugins/layout';
 import type { MaxContentSizePlugin } from '@atlaskit/editor-plugins/max-content-size';
 import type { MediaPlugin } from '@atlaskit/editor-plugins/media';
 import type { PrimaryToolbarPlugin } from '@atlaskit/editor-plugins/primary-toolbar';
@@ -116,6 +117,7 @@ type ComponentProps = EditorAppearanceComponentProps<
 		OptionalPlugin<PrimaryToolbarPlugin>,
 		OptionalPlugin<ToolbarPlugin>,
 		OptionalPlugin<BlockMenuPlugin>,
+		OptionalPlugin<LayoutPlugin>,
 	]
 >;
 
@@ -352,6 +354,9 @@ export const CommentEditorWithIntl: {
 										viewMode={editorViewMode}
 										appearance={appearance}
 										useStandardNodeWidth={useStandardNodeWidth}
+										allowAdvancedLayouts={
+											editorAPI?.layout?.sharedState?.currentState()?.allowAdvancedLayouts
+										}
 									>
 										{customContentComponents && 'before' in customContentComponents
 											? contentComponentClickWrapper(customContentComponents.before)

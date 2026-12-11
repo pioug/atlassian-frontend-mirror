@@ -7,7 +7,7 @@ import { screen } from '@atlassian/testing-library/screen';
 
 import ExitingPersistence from '../../../entering/exiting-persistence';
 import StaggeredEntrance from '../../../entering/staggered-entrance';
-import { type Transition } from '../../../entering/types';
+import type { Transition } from '../../../entering/types';
 import { useMotion, type UseMotionProps } from '../../../entering/use-motion';
 import { isReducedMotion } from '../../../utils/is-reduced-motion';
 

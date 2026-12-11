@@ -1,5 +1,7 @@
 import type React from 'react';
 
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+
 import type {
 	ComponentIdentifier,
 	CommonComponentProps,
@@ -92,11 +94,14 @@ export const resolveSurface = (
 	};
 };
 
+const CONTAINER_TYPES = new Set<string>(['group', 'menu', 'nested-menu', 'menu-section']);
+
 /**
  * Determine whether a component will produce visible output.
  *
  * - A component with `isHidden` returning `true` will not render.
- * - A leaf component (no registered children) renders.
+ * - A leaf component (no registered children) renders, unless it is a non-root `group`, `menu`,
+ *   `nested-menu` or `menu-section` and `platform_editor_ui_control_registry_migration` is on.
  * - A container component renders only if at least one child will render.
  */
 export const willComponentRender = (
@@ -129,7 +134,13 @@ const willComponentRenderWithAncestors = (
 	const children = childrenMap.get(identity);
 
 	if (!children || children.length === 0) {
-		return true;
+		// The legacy toolbar and block menu renderers hide a container that has no registered children.
+		// A surface root has no parents and always renders.
+		return !(
+			component.parents?.length &&
+			CONTAINER_TYPES.has(component.type) &&
+			isExperimentEnabled('platform_editor_ui_control_registry_migration')
+		);
 	}
 	const nextAncestors = new Set(ancestors).add(identity);
 	return children.some((child) =>

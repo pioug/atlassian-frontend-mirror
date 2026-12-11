@@ -1,4 +1,4 @@
-import { type User } from './User';
+import type { User } from './User';
 
 /**
  * Collection of reactions as object (key is unique id from containerAri and ari combined)

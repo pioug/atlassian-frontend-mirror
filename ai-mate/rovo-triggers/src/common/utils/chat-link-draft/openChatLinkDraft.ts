@@ -8,6 +8,7 @@ import { getRovoParamName } from '../params/getRovoParamName';
 import { HELPER_LINK_PATHWAY } from '../params/helperLinkPathway';
 import { addPrefix, getRovoParams } from '../params/index';
 import { hasPendingLinkHydration } from '../params/link-launch';
+import { CAMPAIGN_PARAM } from '../params/link-launch-outcome';
 import type { ValidParam } from '../params/types';
 import { ATL_ORIGIN_PARAM } from './atlOriginParam';
 import { getChatLinkDraftLaunchFields } from './getChatLinkDraftLaunchFields';
@@ -66,7 +67,7 @@ const toQueryPart = ([name, value]: [string, string]): string =>
 
 // The same page with only this launch's Chat params. The URL the caller passed is never loaded.
 const getLinkUrl = (fields: ChatLinkDraftFields): string => {
-	const { atlOrigin } = fields;
+	const { atlOrigin, campaignId } = fields;
 	const { origin, pathname, search, hash } = window.location;
 	// The page's own query parts are copied as written, so its router reads the same values after
 	// the reload. Every `rovoChat` key is left out. The only one Chat reads that a page can have
@@ -97,6 +98,10 @@ const getLinkUrl = (fields: ChatLinkDraftFields): string => {
 	// The button URL's origin goes with the launch, so the landing is attributed to the click.
 	if (atlOrigin !== undefined) {
 		launchParts.push([ATL_ORIGIN_PARAM, atlOrigin]);
+	}
+	// The page that loads the link records the campaign ID.
+	if (campaignId !== undefined) {
+		launchParts.push([CAMPAIGN_PARAM, campaignId]);
 	}
 	// The requested surface is left out. Chat opened from a URL does not read it yet, so it would
 	// change nothing and stay behind in the address bar.

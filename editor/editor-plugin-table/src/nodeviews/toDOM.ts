@@ -80,7 +80,7 @@ export const tableNodeSpecWithFixedToDOM = (
 				? getTableResizerContainerForFullPageWidthInCSS(node, config.isTableScalingEnabled)
 				: `calc(100cqw - calc(var(--ak-editor--large-gutter-padding) * 2))`;
 
-			let colgroup: DOMOutputSpec = '';
+			let colgroup: DOMOutputSpec | string = '';
 
 			if (config.allowColumnResizing) {
 				colgroup = [

@@ -122,8 +122,6 @@ snapshot(HoverCardForbiddenJira, {
 	waitForReactLazy: true,
 });
 
-// TODO(top-layer): with the gate on, the card is centred on the cursor, 192 px left of legacy: it
-// does not fit beside the cursor, so the re-centred fallback wins. Needs a look.
 snapshot(HoverCardForbiddenJira, {
 	description:
 		'standalone hover card forbidden view with access_exists context and visibility restricted for Jira',
@@ -135,15 +133,12 @@ snapshot(HoverCardForbiddenJira, {
 	],
 	drawsOutsideBounds: true,
 	waitForReactLazy: true,
-	featureFlags: { 'platform-dst-top-layer': false },
 });
 
-// TODO(top-layer): with the gate on, the card is centred on the cursor, 60 px left of legacy: it
-// does not fit beside the cursor, so the re-centred fallback wins. Needs a look.
 snapshot(HoverCardForbiddenJira, {
 	description: 'standalone hover card forbidden view with forbidden context for Jira',
 	states: [{ state: 'hovered', selector: { byTestId: 'FORBIDDEN' } }],
 	drawsOutsideBounds: true,
-	featureFlags: { 'platform-dst-top-layer': false },
+	featureFlags: {},
 	waitForReactLazy: true,
 });

@@ -3,7 +3,8 @@
  * @jsx jsx
  */
 
-import { css, jsx, styled } from '@compiled/react';
+// Compiled preserves the fixture's raw colors, which @atlaskit/css does not accept.
+import { css, cssMap, jsx } from '@compiled/react';
 
 import Button from '@atlaskit/button/default/button';
 import { Popper } from '@atlaskit/popper/main';
@@ -22,21 +23,21 @@ const PlaceholderContent = ({ count }: { count: number }) => (
 	</div>
 );
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- To migrate as part of go/ui-styling-standard
-const Popup = styled.div({
-	background: 'white',
-	borderColor: 'red',
-	borderStyle: 'solid',
-	borderWidth: token('border.width.selected'),
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
-	borderRadius: token('radius.small', '3px'),
-	maxWidth: '160px',
-	paddingTop: token('space.100'),
-	paddingRight: token('space.100'),
-	paddingBottom: token('space.100'),
-	paddingLeft: token('space.100'),
-	transition: 'opacity 200ms ease-in-out',
-	boxShadow: token('elevation.shadow.overlay'),
+const styles = cssMap({
+	popup: {
+		background: 'white',
+		borderColor: 'red',
+		borderStyle: 'solid',
+		borderWidth: token('border.width.selected'),
+		borderRadius: token('radius.small'),
+		maxWidth: '160px',
+		paddingBlockStart: token('space.100'),
+		paddingInlineEnd: token('space.100'),
+		paddingBlockEnd: token('space.100'),
+		paddingInlineStart: token('space.100'),
+		transition: 'opacity 200ms ease-in-out',
+		boxShadow: token('elevation.shadow.overlay'),
+	},
 });
 
 const referenceShown = css({ opacity: 1 });
@@ -53,16 +54,16 @@ const BasicPopper = () => (
 		</Reference>
 		<Popper>
 			{({ ref, style, placement, isReferenceHidden }) => (
-				<Popup
+				<div
 					data-testid="expanded-popup"
 					ref={ref}
 					style={style}
-					css={[referenceShown, isReferenceHidden && referenceHidden]}
+					css={[styles.popup, referenceShown, isReferenceHidden && referenceHidden]}
 					data-placement={placement}
 				>
 					<h3>New Popper</h3>
 					<PlaceholderContent count={1} />
-				</Popup>
+				</div>
 			)}
 		</Popper>
 	</Manager>

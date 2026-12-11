@@ -1,5 +1,13 @@
 # @atlaskit/lozenge
 
+## 17.0.13
+
+### Patch Changes
+
+- [`b283514d80ee0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b283514d80ee0) -
+  Migrate lozenge's Pressable and visual regression examples to compiled primitives, preserving
+  their existing styles. Remove incidental custom styling from the test-ID example.
+
 ## 17.0.12
 
 ### Patch Changes

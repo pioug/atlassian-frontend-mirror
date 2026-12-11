@@ -1,5 +1,5 @@
 import { createRequestErrorFromResponse } from './createRequestErrorFromResponse';
-import { type RequestMetadata } from './types';
+import type { RequestMetadata } from './types';
 
 export function createProcessFetchResponse(
 	metadata: RequestMetadata,

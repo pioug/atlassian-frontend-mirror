@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { type AriaAttributes } from 'react';
+import type { AriaAttributes } from 'react';
 import React from 'react';
 
 import { cssMap, jsx, cx, css } from '@compiled/react';

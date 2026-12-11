@@ -5,7 +5,7 @@ import { injectIntl, type WithIntlProps, type WrappedComponentProps } from 'reac
 import { token } from '@atlaskit/tokens';
 
 import { messages } from '../messages';
-import { type HelpLayout } from '../model/HelpLayout';
+import type { HelpLayout } from '../model/HelpLayout';
 import Header from './Header';
 import { SideNav } from './SideNav';
 import { Container, Section, HelpFooter, LoadingContainer, LoadingRectangle } from './styled';

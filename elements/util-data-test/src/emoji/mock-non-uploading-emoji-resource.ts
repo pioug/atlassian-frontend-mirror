@@ -14,7 +14,7 @@ import type {
 import { AbstractResource } from '@atlaskit/util-service-support/serviceResources';
 
 import { selectedToneStorageKey } from '../emoji-constants';
-import { type MockEmojiResourceConfig, type PromiseBuilder } from './types';
+import type { MockEmojiResourceConfig, PromiseBuilder } from './types';
 
 export class MockNonUploadingEmojiResource
 	extends AbstractResource<string, EmojiSearchResult, any, undefined, SearchOptions>

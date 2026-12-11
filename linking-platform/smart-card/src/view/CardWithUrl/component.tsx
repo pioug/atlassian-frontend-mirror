@@ -110,7 +110,7 @@ function Component({
 	// simply consumes whatever appearance it receives.
 	const { state, actions, config, renderers, error, isPreviewPanelAvailable, openPreviewPanel } =
 		useSmartLink(id, url, appearance);
-	const { linkNavigation } = useSmartLinkContext();
+	const { linkNavigation, getNavigationIdParam } = useSmartLinkContext();
 	const resolveNavigation =
 		fg('confluence_ep_shim_macro_links_v2') && isFlexibleUi ? linkNavigation : undefined;
 	const ari = getObjectAri(state.details);
@@ -148,9 +148,42 @@ function Component({
 		return appendCrossProductAnalyticsParams(preferredUrl) ?? preferredUrl;
 	}, [appendCrossProductAnalyticsParams, state.details, url]);
 
+	const getAttributedDestination = useCallback(() => {
+		const param = getNavigationIdParam?.(resourceType);
+		if (!param) {
+			return;
+		}
+		const navigationId = crypto.randomUUID();
+		const destination = new URL(getDestinationUrl(), window.location.href);
+		destination.searchParams.set(param, navigationId);
+		return { navigationId, url: destination.href };
+	}, [getDestinationUrl, getNavigationIdParam, resourceType]);
+
+	const resolveLinkDestination = useCallback(
+		(event: MouseEvent, preferredUrl = getDestinationUrl()) => {
+			const destinationUrl = resolveNavigation?.(preferredUrl).url ?? preferredUrl;
+			updateAnchorHref(event, destinationUrl);
+			return destinationUrl;
+		},
+		[getDestinationUrl, resolveNavigation],
+	);
+
 	const navigation = useMemo(
 		() => resolveNavigation?.(getDestinationUrl()),
 		[getDestinationUrl, resolveNavigation],
+	);
+
+	const fireSmartLinkClicked = useCallback(
+		(isModifierKeyPressed: boolean, navigationId?: string) => {
+			fireEvent('ui.smartLink.clicked', {
+				...(navigationId && { navigationId }),
+				id,
+				display: isFlexibleUi ? CardDisplay.Flexible : appearance,
+				definitionId: definitionId ?? null,
+				isModifierKeyPressed,
+			});
+		},
+		[appearance, definitionId, fireEvent, id, isFlexibleUi],
 	);
 
 	// Setup UI handlers.
@@ -176,12 +209,16 @@ function Component({
 
 			const isModifierKeyPressed = isSpecialKey(event) || isSpecialClick(event);
 
-			fireEvent('ui.smartLink.clicked', {
-				id,
-				display: isFlexibleUi ? CardDisplay.Flexible : appearance,
-				definitionId: definitionId ?? null,
-				isModifierKeyPressed,
-			});
+			const canOpenPreviewPanel =
+				!isModifierKeyPressed &&
+				ari &&
+				name &&
+				openPreviewPanel &&
+				isPreviewPanelAvailable?.({ ari }) &&
+				!disablePreviewPanel;
+
+			const attribution = canOpenPreviewPanel ? undefined : getAttributedDestination();
+			fireSmartLinkClicked(isModifierKeyPressed, attribution?.navigationId);
 
 			if (shouldFire3PClickEvent) {
 				// For questions or concerns about this event,
@@ -195,14 +232,6 @@ function Component({
 			// specifically prevented navigation. Ideally those components should not call
 			// preventDefault so this workaround can be removed.
 			const isEventDefaultPrevented = event.defaultPrevented;
-
-			const canOpenPreviewPanel =
-				!isModifierKeyPressed &&
-				ari &&
-				name &&
-				openPreviewPanel &&
-				isPreviewPanelAvailable?.({ ari }) &&
-				!disablePreviewPanel;
 
 			// Preview panel takes priority over link navigation when available.
 			if (canOpenPreviewPanel) {
@@ -240,8 +269,7 @@ function Component({
 				return;
 			}
 
-			const destinationUrl = resolveNavigation?.(getDestinationUrl()).url ?? getDestinationUrl();
-			updateAnchorHref(event, destinationUrl);
+			const destinationUrl = resolveLinkDestination(event, attribution?.url);
 
 			// For FlexibleCard, read target from the clicked anchor element (e.g. _blank for links
 			// rendered with explicit target). For classic cards, default to _self
@@ -296,13 +324,11 @@ function Component({
 			);
 		},
 		[
-			fireEvent,
-			id,
+			fireSmartLinkClicked,
+			getAttributedDestination,
 			isFlexibleUi,
 			isEmbedOpenInNewTabEnabled,
-			appearance,
-			definitionId,
-			getDestinationUrl,
+			resolveLinkDestination,
 			resolveNavigation,
 			onClick,
 			url,
@@ -318,33 +344,48 @@ function Component({
 		],
 	);
 
-	// Middle-click handler to trigger fire3PClickEvent on middle-clicks.
-	// Scope is limited to 3P click analytics.
+	const attributedMenuAnchor = useRef<EventTarget | null>(null);
 	const handleFrameAuxClick = useCallback(
 		(event: MouseEvent) => {
-			const destinationUrl = resolveNavigation?.(getDestinationUrl()).url ?? getDestinationUrl();
-			updateAnchorHref(event, destinationUrl);
-
-			// isAuxClick filters Windows right-clicks (button === 2) that also fire onAuxClick.
-			if (isAuxClick(event) && shouldFire3PClickEvent) {
+			// Windows can send a right-button auxclick after the menu URL has been prepared.
+			if (event.button === 2 && event.currentTarget === attributedMenuAnchor.current) {
+				attributedMenuAnchor.current = null;
+				return;
+			}
+			const isMiddleClick = isAuxClick(event);
+			const attribution =
+				isMiddleClick && event.currentTarget instanceof HTMLAnchorElement
+					? getAttributedDestination()
+					: undefined;
+			resolveLinkDestination(event, attribution?.url);
+			if (attribution) {
+				fireSmartLinkClicked(true, attribution.navigationId);
+			}
+			if (isMiddleClick && shouldFire3PClickEvent) {
 				fire3PClickEvent?.({ isAuxClick: true });
 			}
 		},
-		[fire3PClickEvent, getDestinationUrl, shouldFire3PClickEvent, resolveNavigation],
+		[
+			fire3PClickEvent,
+			fireSmartLinkClicked,
+			getAttributedDestination,
+			resolveLinkDestination,
+			shouldFire3PClickEvent,
+		],
 	);
 
-	// Right-click handler to trigger fire3PClickEvent on right-clicks.
-	// Scope is limited to 3P click analytics.
 	const handleFrameContextMenu = useCallback(
 		(event: MouseEvent) => {
-			const destinationUrl = resolveNavigation?.(getDestinationUrl()).url ?? getDestinationUrl();
-			updateAnchorHref(event, destinationUrl);
+			const attribution =
+				event.currentTarget instanceof HTMLAnchorElement ? getAttributedDestination() : undefined;
+			resolveLinkDestination(event, attribution?.url);
+			attributedMenuAnchor.current = attribution ? event.currentTarget : null;
 
 			if (shouldFire3PClickEvent) {
 				fire3PClickEvent?.({ isContextMenu: true });
 			}
 		},
-		[fire3PClickEvent, getDestinationUrl, shouldFire3PClickEvent, resolveNavigation],
+		[fire3PClickEvent, getAttributedDestination, resolveLinkDestination, shouldFire3PClickEvent],
 	);
 
 	const { reload } = actions;

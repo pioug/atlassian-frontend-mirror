@@ -8,7 +8,7 @@ import { getRequestMetadata } from '../../../getRequestMetadata';
 import { getSecondaryErrorReason } from '../../../getSecondaryErrorReason';
 import type { MediaViewerError } from '../../../MediaViewerError';
 import { getFileAttributes } from '../../getFileAttributes';
-import { type MediaFileEventPayload } from './_mediaFile';
+import type { MediaFileEventPayload } from './_mediaFile';
 
 export type LoadFailedEventPayload = MediaFileEventPayload<
 	MediaViewerFailureAttributes,

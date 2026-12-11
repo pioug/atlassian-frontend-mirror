@@ -1,6 +1,7 @@
 import { defineMessages } from 'react-intl';
 
 export const columnPickerMessages: {
+	reorderAttribute: { defaultMessage: string; description: string; id: string };
 	selectedNestedAttribute: { id: string; description: string; defaultMessage: string };
 	maximumItemsShownLine1: {
 		defaultMessage: string;
@@ -53,6 +54,11 @@ export const columnPickerMessages: {
 		defaultMessage: string;
 	};
 } = defineMessages({
+	reorderAttribute: {
+		id: 'link-datasource.issue-like-table.column-picker.reorderAttribute',
+		defaultMessage: 'Reorder {attribute}',
+		description: 'Accessible name for the menu that moves a selected Assets attribute.',
+	},
 	selectedNestedAttribute: {
 		id: 'linkDataSource.column-picker.selectedNestedAttribute',
 		description: 'Label for a selected Assets attribute showing its parent reference and its name',

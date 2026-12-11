@@ -4,7 +4,7 @@ import { JQLSyntaxError } from '@atlaskit/jql-ast/jql-syntax-error';
 
 import getDocumentPosition from '../common/get-document-position';
 import { getJastFromState } from '../jql-ast/getJastFromState';
-import { type Highlight } from './types';
+import type { Highlight } from './types';
 import { SyntaxHighlightingVisitor } from './visitor';
 
 const getHighlights = (state: EditorState): Highlight[] => {

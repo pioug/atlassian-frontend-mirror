@@ -27,10 +27,8 @@ const options = [
 
 const PopupSelectExample = (): React.JSX.Element => {
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/no-placeholder
 		<PopupSelect
 			searchThreshold={10}
-			placeholder=""
 			options={options}
 			popperProps={{ placement: 'right-start' }}
 			target={({ isOpen, ...triggerProps }) => (

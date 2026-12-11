@@ -5,10 +5,10 @@ import noop from 'lodash/noop';
 import { createContainer } from 'react-sweet-state';
 
 import { jqlFieldsString, jqlFunctionsString } from '../common/mocks';
-import {
-	type AutocompleteInitialDataResponse,
-	type JQLFieldResponse,
-	type JQLFunctionResponse,
+import type {
+	AutocompleteInitialDataResponse,
+	JQLFieldResponse,
+	JQLFunctionResponse,
 } from '../common/types';
 import {
 	actions,

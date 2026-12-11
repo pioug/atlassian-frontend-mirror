@@ -12,7 +12,7 @@ import {
 import { useFileHashes } from '@atlaskit/media-client-react/use-file-hashes';
 
 import { FilmstripView, type SizeEvent, type ScrollEvent } from './filmstripView';
-import { type FilmstripProps } from './types';
+import type { FilmstripProps } from './types';
 import { generateIdentifierKey } from './utils/generateIdentifierKey';
 
 export function usePrevious<T>(value: T | undefined): T | undefined {

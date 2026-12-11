@@ -1,4 +1,4 @@
-import { type MediaFilePreviewDimensions } from './types';
+import type { MediaFilePreviewDimensions } from './types';
 
 /**
  * Checks if at least one of next dimensions is bigger than current

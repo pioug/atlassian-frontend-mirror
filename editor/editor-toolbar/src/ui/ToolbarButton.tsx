@@ -53,6 +53,7 @@ const styles = cssMap({
 });
 
 type ToolbarButtonProps = Partial<TriggerProps> & {
+	'aria-describedby'?: React.AriaAttributes['aria-describedby'];
 	ariaKeyshortcuts?: string;
 	children?: ReactNode;
 	iconBefore: React.ReactNode;
@@ -60,6 +61,8 @@ type ToolbarButtonProps = Partial<TriggerProps> & {
 	ignoreInteractionDisabled?: boolean;
 	interactionName?: string;
 	isDisabled?: boolean;
+	/** Applies selected styling without toggle-button semantics. */
+	isHighlighted?: boolean;
 	isSelected?: boolean;
 	label?: string;
 	onBlur?: (event: React.FocusEvent<HTMLButtonElement>) => void;
@@ -77,9 +80,11 @@ export const ToolbarButton: React.ForwardRefExoticComponent<
 			children,
 			onClick,
 			isSelected,
+			isHighlighted,
 			'aria-expanded': ariaExpanded,
 			'aria-haspopup': ariaHasPopup,
 			'aria-controls': ariaControls,
+			'aria-describedby': ariaDescribedBy,
 			'data-ds--level': dataDsLevel,
 			onBlur,
 			onFocus,
@@ -102,13 +107,15 @@ export const ToolbarButton: React.ForwardRefExoticComponent<
 		const disabled = Boolean(
 			(ignoreInteractionDisabled ? disabledWithoutInteractionLogic : ctxDisabled) || isDisabled,
 		);
+		const isVisuallySelected =
+			isHighlighted === undefined ? isSelected : isSelected || isHighlighted;
 
 		return (
 			<Pressable
 				ref={ref}
 				xcss={cx(
 					styles.button,
-					disabled ? styles.disabled : isSelected ? styles.selected : styles.enabled,
+					disabled ? styles.disabled : isVisuallySelected ? styles.selected : styles.enabled,
 				)}
 				aria-pressed={
 					Boolean(ariaHasPopup)
@@ -118,6 +125,7 @@ export const ToolbarButton: React.ForwardRefExoticComponent<
 				aria-expanded={ariaExpanded}
 				aria-haspopup={ariaHasPopup}
 				aria-controls={ariaControls}
+				aria-describedby={ariaDescribedBy}
 				aria-keyshortcuts={ariaKeyshortcuts}
 				aria-label={label}
 				data-ds--level={dataDsLevel}
@@ -134,7 +142,7 @@ export const ToolbarButton: React.ForwardRefExoticComponent<
 					}
 				}}
 				data-toolbar-component="button"
-				data-selected={isSelected}
+				data-selected={isVisuallySelected}
 				interactionName={interactionName}
 			>
 				{iconBefore}

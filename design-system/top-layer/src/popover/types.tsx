@@ -6,11 +6,11 @@ import {
 	type TAnchoredPlacementOptions,
 	type TPlacementOptions,
 } from '../internal/resolve-placement';
-import {
-	type TAriaRoleRequired,
-	type TRoleRequiringAccessibleName,
-	type TRoleWithImplicitName,
-	type TRoleWithInitialFocus,
+import type {
+	TAriaRoleRequired,
+	TRoleRequiringAccessibleName,
+	TRoleWithImplicitName,
+	TRoleWithInitialFocus,
 } from '../internal/role-types';
 
 /**

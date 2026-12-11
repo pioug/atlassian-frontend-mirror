@@ -8,7 +8,7 @@ import { getNextFocusable } from '../focus/get-next-focusable';
 import { isFocusOwningLayer } from '../focus/is-focus-owning-layer';
 import { isNestedLayerFocused } from '../focus/is-nested-layer-focused';
 import { roleRequiresFocusWrap } from '../focus/role-requires-focus-wrap';
-import { type TLayerRole } from './role-types';
+import type { TLayerRole } from './role-types';
 import { type TPhase } from './use-animated-visibility';
 
 /**

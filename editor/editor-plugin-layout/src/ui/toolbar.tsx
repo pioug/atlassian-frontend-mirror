@@ -2,6 +2,7 @@ import React from 'react';
 
 import type { IntlShape, MessageDescriptor } from 'react-intl';
 
+import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import commonMessages from '@atlaskit/editor-common/messages';
@@ -56,6 +57,52 @@ type PresetLayoutButtonItem = {
 	title: MessageDescriptor;
 	type: PresetLayout;
 };
+
+const LAYOUT_TYPES: PresetLayoutButtonItem[] = [
+	{
+		id: 'editor.layout.twoEquals',
+		type: 'two_equal',
+		title: toolbarMessages.twoColumns,
+		icon: LayoutTwoColumnsIcon,
+	},
+	{
+		id: 'editor.layout.threeEquals',
+		type: 'three_equal',
+		title: toolbarMessages.threeColumns,
+		icon: LayoutThreeColumnsIcon,
+	},
+];
+
+const LAYOUT_TYPES_WITH_SINGLE_COL: PresetLayoutButtonItem[] = [
+	{
+		id: 'editor.layout.singeLayout',
+		type: 'single',
+		title: toolbarMessages.singleColumn,
+		icon: LayoutOneColumnIcon,
+	},
+	...LAYOUT_TYPES,
+];
+
+const SIDEBAR_LAYOUT_TYPES: PresetLayoutButtonItem[] = [
+	{
+		id: 'editor.layout.twoRightSidebar',
+		type: 'two_right_sidebar',
+		title: toolbarMessages.rightSidebar,
+		icon: LayoutTwoColumnsSidebarRightIcon,
+	},
+	{
+		id: 'editor.layout.twoLeftSidebar',
+		type: 'two_left_sidebar',
+		title: toolbarMessages.leftSidebar,
+		icon: LayoutTwoColumnsSidebarLeftIcon,
+	},
+	{
+		id: 'editor.layout.threeWithSidebars',
+		type: 'three_with_sidebars',
+		title: toolbarMessages.threeColumnsWithSidebars,
+		icon: LayoutThreeColumnsSidebarsIcon,
+	},
+];
 
 const LAYOUT_WITH_TWO_COL_DISTRIBUTION = [
 	{
@@ -261,7 +308,7 @@ export const buildToolbar = (
 	pos: number,
 	_allowBreakout: boolean,
 	addSidebarLayouts: boolean,
-	_allowSingleColumnLayout: boolean,
+	allowSingleColumnLayout: boolean,
 	allowAdvancedSingleColumnLayout: boolean,
 	api: ExtractInjectionAPI<LayoutPlugin> | undefined,
 ): FloatingToolbarConfig | undefined => {
@@ -277,6 +324,7 @@ export const buildToolbar = (
 		};
 
 		const nodeType = state.schema.nodes.layoutSection;
+		const layoutTypes = allowSingleColumnLayout ? LAYOUT_TYPES_WITH_SINGLE_COL : LAYOUT_TYPES;
 
 		const deleteButton: FloatingToolbarButton<Command> = {
 			id: 'editor.layout.delete',
@@ -336,17 +384,28 @@ export const buildToolbar = (
 			nodeType,
 			groupLabel: intl.formatMessage(toolbarMessages.floatingToolbarRadioGroupAriaLabel),
 			items: [
-				...getAdvancedLayoutItems({
-					addSidebarLayouts,
-					intl,
-					editorAnalyticsAPI,
-					nodeType,
-					node,
-					separator,
-					deleteButton,
-					currentLayout,
-					allowAdvancedSingleColumnLayout,
-				}),
+				...(isAdvancedLayoutsEnabled(state)
+					? getAdvancedLayoutItems({
+							addSidebarLayouts,
+							intl,
+							editorAnalyticsAPI,
+							nodeType,
+							node,
+							separator,
+							deleteButton,
+							currentLayout,
+							allowAdvancedSingleColumnLayout,
+						})
+					: [
+							...layoutTypes.map((i) =>
+								buildLayoutButton(intl, i, currentLayout, editorAnalyticsAPI),
+							),
+							...(addSidebarLayouts
+								? SIDEBAR_LAYOUT_TYPES.map((i) =>
+										buildLayoutButton(intl, i, currentLayout, editorAnalyticsAPI),
+									)
+								: []),
+						]),
 
 				fullHeightSeparator,
 				overflowMenu,

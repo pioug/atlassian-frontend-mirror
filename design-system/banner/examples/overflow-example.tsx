@@ -10,6 +10,9 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 
 const iconSpacingStyles = cssMap({
+	container: {
+		width: '400px',
+	},
 	space050: {
 		paddingBlock: token('space.050'),
 		paddingInline: token('space.050'),
@@ -23,8 +26,7 @@ const Padded = ({ children }: { children: React.ReactNode }) => (
 );
 
 export default (): React.JSX.Element => (
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-	<Box as="span" style={{ width: 400 }}>
+	<Box as="span" xcss={iconSpacingStyles.container}>
 		<Stack space="space.200">
 			<Banner
 				icon={

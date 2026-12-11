@@ -105,15 +105,23 @@ describe('readChatLinkDraftInput', () => {
 		).toEqual({ prompt: 'Plan my week' });
 	});
 
-	it('does not take an origin from the current page or from a typed call', () => {
+	it('does not take an origin from the current page', () => {
 		window.history.replaceState(null, '', '/wiki/home?atlOrigin=page');
 
 		expect(
 			readChatLinkDraftInput({ url: '?rovoChatPathway=chat&rovoChatPrompt=Plan+my+week' }),
 		).toEqual({ prompt: 'Plan my week' });
+		expect(readChatLinkDraftInput({ prompt: 'Plan my week' })).toEqual({ prompt: 'Plan my week' });
+	});
+
+	it('takes the origin of a typed call from its input and drops an invalid one', () => {
 		expect(readChatLinkDraftInput({ prompt: 'Plan my week', atlOrigin: 'typed' })).toEqual({
 			prompt: 'Plan my week',
+			atlOrigin: 'typed',
 		});
+		expect(
+			readChatLinkDraftInput({ prompt: 'Plan my week', atlOrigin: 'https%3A%2F%2Fevil.example' }),
+		).toEqual({ prompt: 'Plan my week' });
 	});
 
 	it('reads a URL relative to the current page', () => {

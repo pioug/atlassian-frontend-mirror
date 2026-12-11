@@ -9,7 +9,7 @@ import type {
 
 import { emojiFromUpload } from './emoji-from-upload';
 import { MockNonUploadingEmojiResource } from './mock-non-uploading-emoji-resource';
-import { type MockEmojiResourceConfig, type UploadDetail } from './types';
+import type { MockEmojiResourceConfig, UploadDetail } from './types';
 
 export class MockEmojiResource
 	extends MockNonUploadingEmojiResource

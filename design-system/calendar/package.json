@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/calendar",
-	"version": "19.6.2",
+	"version": "19.6.4",
 	"description": "An interactive calendar for date selection experiences.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -76,6 +76,9 @@
 		"./types": "./src/types.tsx"
 	},
 	"platform-feature-flags": {
+		"platform_dst_locale_weekday_labels": {
+			"type": "boolean"
+		},
 		"platform-dst-tokens-finesse": {
 			"type": "boolean"
 		}

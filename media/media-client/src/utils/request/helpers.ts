@@ -1,6 +1,6 @@
 /* eslint-disable @repo/internal/deprecations/deprecation-ticket-required -- VOLTC-139 tracks removal of these deprecated re-export shims. */
 
-import { type RetryOptions } from './types';
+import type { RetryOptions } from './types';
 
 export const ZipkinHeaderKeys = {
 	traceId: 'x-b3-traceid',

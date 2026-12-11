@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
 import type { EnvironmentsKeys } from '@atlaskit/linking-common/types';
 
-import { type AISummaryConfig } from './types';
+import type { AISummaryConfig } from './types';
 
 export const useAISummaryConfig = (): AISummaryConfig => {
 	const { connections, product, isAdminHubAIEnabled } = useSmartLinkContext();

@@ -793,6 +793,126 @@ describe('Channel unit tests', () => {
 		});
 	});
 
+	describe('required socket permission tokens', () => {
+		it.each([false, true])(
+			'retries token acquisition on an open Socket.IO transport until success or teardown (teardown=%s)',
+			async (teardown) => {
+				jest.useFakeTimers();
+				const { Manager } =
+					jest.requireActual<typeof import('socket.io-client')>('socket.io-client');
+				const manager = new Manager({ autoConnect: false });
+				// Exercise the real namespace handshake, with only the underlying transport stubbed.
+				jest.spyOn(manager, 'open').mockReturnValue(manager);
+				manager._readyState = 'open';
+				const packet = jest.spyOn(manager, '_packet').mockImplementation(() => {});
+				const refresh = jest
+					.fn()
+					.mockResolvedValueOnce(null)
+					.mockRejectedValueOnce(new Error('unavailable'))
+					.mockResolvedValueOnce('valid-token');
+				const channel = new Channel(
+					{
+						...testChannelConfig,
+						requirePermissionToken: true,
+						permissionTokenRefresh: refresh,
+						createSocket: (_url, auth) => manager.socket('/session', { auth }).connect(),
+					},
+					new AnalyticsHelper(fakeDocumentAri),
+				);
+				const report = jest.fn();
+				channel.on('error', report);
+				try {
+					channel.connect();
+					await Promise.resolve();
+					expect(refresh).toHaveBeenCalledTimes(1);
+					expect(packet).not.toHaveBeenCalled();
+					jest.advanceTimersByTime(1000);
+					await Promise.resolve();
+					expect(refresh).toHaveBeenCalledTimes(2);
+					expect(report).toHaveBeenCalledTimes(2);
+					expect(packet).not.toHaveBeenCalled();
+					if (teardown) channel.disconnect();
+					jest.advanceTimersByTime(2000);
+					await Promise.resolve();
+					if (teardown) {
+						expect(refresh).toHaveBeenCalledTimes(2);
+						expect(packet).not.toHaveBeenCalled();
+					} else {
+						expect(packet).toHaveBeenCalledTimes(1);
+						expect(packet).toHaveBeenCalledWith(
+							expect.objectContaining({
+								nsp: '/session',
+								data: expect.objectContaining({ token: 'valid-token' }),
+							}),
+						);
+					}
+				} finally {
+					channel.disconnect();
+					jest.useRealTimers();
+				}
+			},
+		);
+
+		function connectWithRefresh(
+			permissionTokenRefresh: Config['permissionTokenRefresh'],
+			requirePermissionToken = true,
+		) {
+			let authenticate: AuthCallback;
+			const channel = getChannel({
+				...testChannelConfig,
+				permissionTokenRefresh,
+				requirePermissionToken,
+				createSocket: (url, auth) => {
+					if (typeof auth !== 'function') throw new Error('Expected socket auth callback');
+					authenticate = auth;
+					return createSocketIOSocket(url);
+				},
+			});
+			const submit = jest.fn();
+			const report = jest.fn();
+			channel.on('error', report);
+			return { authenticate: () => authenticate(submit), submit, report };
+		}
+
+		it.each([
+			['missing', undefined],
+			['null', jest.fn().mockResolvedValue(null)],
+			['undefined', jest.fn().mockResolvedValue(undefined)],
+			['empty', jest.fn().mockResolvedValue('')],
+			['blank', jest.fn().mockResolvedValue('  ')],
+			['rejected', jest.fn().mockRejectedValue(new Error('query failed'))],
+		] as const)(
+			'reports %s refresh on first connection and reconnect',
+			async (_reason, refresh) => {
+				const { authenticate, submit, report } = connectWithRefresh(refresh);
+				await authenticate();
+				await authenticate();
+				expect(report).toHaveBeenCalledTimes(2);
+				expect(report).toHaveBeenCalledWith(
+					expect.objectContaining({
+						data: expect.objectContaining({ code: 'TOKEN_ACQUISITION_ERROR' }),
+					}),
+				);
+				expect(submit).not.toHaveBeenCalled();
+			},
+		);
+
+		it('obtains a fresh token for each required handshake', async () => {
+			const refresh = jest.fn().mockResolvedValueOnce('first').mockResolvedValueOnce('second');
+			const { authenticate, submit } = connectWithRefresh(refresh);
+			await authenticate();
+			await authenticate();
+			expect(submit).toHaveBeenNthCalledWith(1, expect.objectContaining({ token: 'first' }));
+			expect(submit).toHaveBeenNthCalledWith(2, expect.objectContaining({ token: 'second' }));
+		});
+
+		it('keeps the optional callback behavior when enforcement is off', async () => {
+			const { authenticate, submit } = connectWithRefresh(undefined, false);
+			await authenticate();
+			expect(submit).toHaveBeenCalledWith({ initialized: false, need404: undefined });
+		});
+	});
+
 	describe('Token validity handling', () => {
 		let permissionTokenRefresh: jest.Mock;
 		let configuration: Config;

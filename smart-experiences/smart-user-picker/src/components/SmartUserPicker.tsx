@@ -29,7 +29,7 @@ import { preparedUsersLoadedEvent } from '../preparedUsersLoadedEvent';
 import { requestUsersEvent } from '../requestUsersEvent';
 import hydrateDefaultValues from '../service/default-value-hydration-client';
 import getUserRecommendations from '../service/recommendation-client';
-import { type SUPError } from '../service/recommendation-client';
+import type { SUPError } from '../service/recommendation-client';
 import { successfulRequestUsersEvent } from '../successfulRequestUsersEvent';
 import {
 	type SmartProps,

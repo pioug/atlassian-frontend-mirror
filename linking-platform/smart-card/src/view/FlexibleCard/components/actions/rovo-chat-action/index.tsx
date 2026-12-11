@@ -8,7 +8,7 @@ import useInvokeClientAction from '../../../../../state/hooks/use-invoke-client-
 import useRovoChat, { type SendPromptMessageData } from '../../../../../state/hooks/use-rovo-chat';
 import { getPromptAction, type RovoChatPromptKey } from '../../../../common/rovo-chat-utils';
 import Action from '../action';
-import { type LinkActionProps } from '../types';
+import type { LinkActionProps } from '../types';
 
 const DEFAULT_PROMPTS: RovoChatPromptKey[] = [];
 

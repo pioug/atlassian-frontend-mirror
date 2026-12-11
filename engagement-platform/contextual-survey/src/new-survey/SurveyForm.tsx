@@ -18,7 +18,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 
-import { type FormValues } from '../types';
+import type { FormValues } from '../types';
 import FeedbackScoreButtons from './FeedbackScoreButtons';
 import { SurveyFormExpandedFeedback } from './SurveyFormExpandedFeedback';
 

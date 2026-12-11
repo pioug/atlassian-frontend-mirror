@@ -1,6 +1,9 @@
-import { type BooleanValidParam, type ValidParam, type ValidPrefix } from './types';
+import type { BooleanValidParam, ValidParam, ValidPrefix } from './types';
 
 export const ROVO_PARAM_PREFIX: ValidPrefix = 'rovoChat';
+
+// Chat drops a link param whose value is this text, so a prompt with it is not a draft.
+export const DROPPED_PARAM_VALUE = 'undefined';
 
 // Only the original router parameters use the `!=false` predicate. Applying it to a new
 // parameter would reject URLs that previously matched.

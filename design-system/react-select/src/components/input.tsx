@@ -11,7 +11,7 @@ import { token } from '@atlaskit/tokens';
 
 import { getStyleProps } from '../get-style-props';
 import { cleanCommonProps } from '../internal/clean-common-props';
-import { type CommonPropsAndClassName, type GroupBase } from '../types';
+import type { CommonPropsAndClassName, GroupBase } from '../types';
 
 interface InputSpecificProps<
 	Option = unknown,

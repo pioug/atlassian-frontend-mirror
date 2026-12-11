@@ -140,6 +140,7 @@ Please verify the visual appearance matches your expectations.`,
 						);
 						// Update the value
 						if (attr.value?.type === 'StringLiteral') {
+							// @ts-expect-error - TS2322: Indexed access may return undefined.
 							attr.value.value = OLD_TO_NEW_APPEARANCE_MAP[appearanceValue];
 						}
 					} else if (appearanceValue && NEW_SEMANTIC_VALUES.has(appearanceValue)) {

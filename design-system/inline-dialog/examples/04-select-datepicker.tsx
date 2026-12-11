@@ -1,9 +1,27 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { Component } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import DatePicker from '@atlaskit/datetime-picker/date-picker';
 import InlineDialog from '@atlaskit/inline-dialog/inline-dialog';
 import Select from '@atlaskit/select/default';
+
+const styles = cssMap({
+	root: {
+		display: 'flex',
+		alignItems: 'center',
+		height: '100%',
+		justifyContent: 'center',
+		flexDirection: 'column',
+	},
+	content: {
+		width: '300px',
+	},
+});
 
 interface State {
 	isDialogOpen: boolean;
@@ -36,8 +54,7 @@ export default class InlineDialogDatepickerExample extends Component<{}, State> 
 		];
 
 		const content = (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={{ width: '300px' }}>
+			<div css={styles.content}>
 				<div>
 					<label htmlFor="select">Select</label>
 					<Select inputId="select" options={options} classNamePrefix="react-select" />
@@ -50,20 +67,7 @@ export default class InlineDialogDatepickerExample extends Component<{}, State> 
 		);
 
 		return (
-			<div
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					display: 'flex',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					alignItems: 'center',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					height: '100%',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					justifyContent: 'center',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					flexDirection: 'column',
-				}}
-			>
+			<div css={styles.root}>
 				<div>
 					<InlineDialog
 						content={content}

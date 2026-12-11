@@ -15,7 +15,7 @@ import { type MultiValueProps } from './components/multi-value';
 import { type OptionProps } from './components/option';
 import { type PlaceholderProps } from './components/placeholder';
 import { type SingleValueProps } from './components/single-value';
-import { type CSSObjectWithLabel, type GroupBase, type NoticeProps } from './types';
+import type { CSSObjectWithLabel, GroupBase, NoticeProps } from './types';
 
 export interface StylesProps<Option, IsMulti extends boolean, Group extends GroupBase<Option>> {
 	clearIndicator: ClearIndicatorProps<Option, IsMulti, Group>;

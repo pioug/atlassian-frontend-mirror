@@ -5,16 +5,18 @@
 import { type ChangeEvent, useState } from 'react';
 
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
-import { jsx } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { Fieldset } from '@atlaskit/form/fieldset';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { token } from '@atlaskit/tokens';
 
 type Checkboxes = Record<string, boolean>;
 
-const childCheckBoxesStyle = xcss({ paddingInlineStart: 'space.300' });
+const styles = cssMap({
+	childCheckboxes: {
+		paddingInlineStart: token('space.300'),
+	},
+});
 
 const parentCheckbox = { id: 'ALL_PROJECTS', label: 'All projects' };
 
@@ -79,7 +81,7 @@ const IndeterminateCheckbox = (): JSX.Element => {
 					value={parentCheckbox.id}
 					testId="parent"
 				/>
-				<Box xcss={childCheckBoxesStyle}>
+				<Box xcss={styles.childCheckboxes}>
 					{childrenCheckboxes.map((childCheckbox, i) => (
 						<Checkbox
 							isChecked={isChildChecked(childCheckbox.id)}

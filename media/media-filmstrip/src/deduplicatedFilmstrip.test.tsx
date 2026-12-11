@@ -178,6 +178,7 @@ describe('DeduplicatedFilmstrip', () => {
 
 		// simulate that the file has been fully loaded by the browser
 		const imgs = await screen.findAllByTestId(imgTestId, undefined);
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		await waitFor(() => expect(imgs[0].getAttribute('src')).toBeTruthy());
 		await simulateImageLoadDelay();
 

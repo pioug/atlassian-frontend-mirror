@@ -18,25 +18,26 @@ import type { AnimatedIconProps, AnimatedIconRef } from '../types';
 // before it stays applied.
 //
 // Parts that move alike share a track and are styled through one selector list: the shade and the leaf of a page.
-// A page's skew and flip drive the same elements, and only one `transition-property` declaration can win on an
-// element, so each page track carries both: its phases are the flip's (jump, first half, second half, snap) and the
-// skew's (start and end), and every entry says where both are. The leaf lines add their opacity, and are a track of
-// their own.
+// A page flips (`scale`) and skews (`transform`) on two different elements: the part itself flips, and an inner
+// `page-skew` element skews. Every `page-skew` skews exactly like the right half, so they share its track and its
+// selector. They cannot be one element: Chromium does not draw an SVG element whose `scale` changes while a
+// `transform` transition is running on it, so the first leaf, which starts to flip (284) before the skew has ended
+// (432), and any leaf flipping back after an interrupt while the skew returns, would be missing. The leaf lines add
+// their opacity, and are a track of their own.
 //
 //   book    '0' squash to (1.05, 0.92)  0-112    '112' up 1px, stretch to (0.97, 1.06)  112-432
 //           '432' settle to scale 1  432-1655    '1655' down 1px, squash to (1.05, 0.93)  1655-1911
 //           '1911' settle to scale 1  1911-2091
-//   halfLeft, halfRight
+//   halfLeft, halfRight (and every `page-skew`)
 //           '0' hold  0-112    '112' skew -8 / +8deg in 320ms  112-1655    '1655' back to 0 in 256ms  1655-2091
 //   page0..2, lines0..2
-//           skew 8deg in 320ms from 112 and back to 0 in 256ms from 1655, and the flip: scale (0, 1) at rest, a
-//           jump to (-1, 1) at 284 / 694 / 1103, a flip through (0, 1.14) to (1, 1) in two halves of 256ms
-//           (304-560, 714-970, 1123-1379 and then to 816, 1226, 1635), a snap back to (0, 1) at 2050. The jump
-//           comes 20ms before the flip, as the schema's leaves have it; the shades, which are mask shapes, jump at
-//           the flip's own start in the schema, which one transition cannot do, so they follow their leaf. The
-//           shades snap away at 2060 and the last page at 2085 in the schema; here all three pages snap at 2050,
-//           up to 35ms earlier, when the pages look like the halves. The leaf lines switch their opacity on as
-//           the flip reaches its middle and off at the snap.
+//           the flip: scale (0, 1) at rest, a jump to (-1, 1) at 284 / 694 / 1103, a flip through (0, 1.14) to
+//           (1, 1) in two halves of 256ms (304-560, 714-970, 1123-1379 and then to 816, 1226, 1635), a snap back
+//           to (0, 1) at 2050. The jump comes 20ms before the flip, as the schema's leaves have it; the shades,
+//           which are mask shapes, jump at the flip's own start in the schema, which one transition cannot do, so
+//           they follow their leaf. The shades snap away at 2060 and the last page at 2085 in the schema; here all
+//           three pages snap at 2050, up to 35ms earlier, when the pages look like the halves. The leaf lines
+//           switch their opacity on as the flip reaches its middle and off at the snap.
 //
 // Interruption: interruptible until 970ms (`interruptible: { untilMs: 970 }`). From 970ms, when the second page has
 // started to open, the rest of the motion plays out, even if the pointer leaves.
@@ -71,57 +72,45 @@ const MOTION = {
 		{ phase: '1655', durationMs: 436 },
 	],
 	page0: [
-		{ phase: '0', durationMs: 112 },
-		{ phase: '112', durationMs: 172 },
+		{ phase: '0', durationMs: 284 },
 		{ phase: '284', durationMs: 20 },
 		{ phase: '304', durationMs: 256 },
-		{ phase: '560', durationMs: 1095 },
-		{ phase: '1655', durationMs: 395 },
+		{ phase: '560', durationMs: 1490 },
 		{ phase: '2050', durationMs: 41 },
 	],
 	lines0: [
-		{ phase: '0', durationMs: 112 },
-		{ phase: '112', durationMs: 172 },
+		{ phase: '0', durationMs: 284 },
 		{ phase: '284', durationMs: 20 },
 		{ phase: '304', durationMs: 256 },
-		{ phase: '560', durationMs: 1095 },
-		{ phase: '1655', durationMs: 395 },
+		{ phase: '560', durationMs: 1490 },
 		{ phase: '2050', durationMs: 41 },
 	],
 	page1: [
-		{ phase: '0', durationMs: 112 },
-		{ phase: '112', durationMs: 582 },
+		{ phase: '0', durationMs: 694 },
 		{ phase: '694', durationMs: 20 },
 		{ phase: '714', durationMs: 256 },
-		{ phase: '970', durationMs: 685 },
-		{ phase: '1655', durationMs: 395 },
+		{ phase: '970', durationMs: 1080 },
 		{ phase: '2050', durationMs: 41 },
 	],
 	lines1: [
-		{ phase: '0', durationMs: 112 },
-		{ phase: '112', durationMs: 582 },
+		{ phase: '0', durationMs: 694 },
 		{ phase: '694', durationMs: 20 },
 		{ phase: '714', durationMs: 256 },
-		{ phase: '970', durationMs: 685 },
-		{ phase: '1655', durationMs: 395 },
+		{ phase: '970', durationMs: 1080 },
 		{ phase: '2050', durationMs: 41 },
 	],
 	page2: [
-		{ phase: '0', durationMs: 112 },
-		{ phase: '112', durationMs: 991 },
+		{ phase: '0', durationMs: 1103 },
 		{ phase: '1103', durationMs: 20 },
 		{ phase: '1123', durationMs: 256 },
-		{ phase: '1379', durationMs: 276 },
-		{ phase: '1655', durationMs: 395 },
+		{ phase: '1379', durationMs: 671 },
 		{ phase: '2050', durationMs: 41 },
 	],
 	lines2: [
-		{ phase: '0', durationMs: 112 },
-		{ phase: '112', durationMs: 991 },
+		{ phase: '0', durationMs: 1103 },
 		{ phase: '1103', durationMs: 20 },
 		{ phase: '1123', durationMs: 256 },
-		{ phase: '1379', durationMs: 276 },
-		{ phase: '1655', durationMs: 395 },
+		{ phase: '1379', durationMs: 671 },
 		{ phase: '2050', durationMs: 41 },
 	],
 } as const;
@@ -151,7 +140,7 @@ const baseStyles = cssMap({
 			transitionDuration: '250ms',
 			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)',
 		},
-		'& [data-anim="half-right"]': {
+		'& [data-anim="half-right"], & [data-anim="page-skew"]': {
 			transform: 'skewY(0deg)',
 			transitionProperty: 'transform',
 			transitionDuration: '250ms',
@@ -159,89 +148,67 @@ const baseStyles = cssMap({
 		},
 		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'transform',
-			transitionDuration: '250ms',
-			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'none',
 		},
 		'& [data-anim="leaf-lines-0"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
 			opacity: '0',
-			transitionProperty: 'transform',
-			transitionDuration: '250ms',
-			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'none',
 		},
 		'& [data-anim="shade-1"], & [data-anim="leaf-1"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'transform',
-			transitionDuration: '250ms',
-			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'none',
 		},
 		'& [data-anim="leaf-lines-1"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
 			opacity: '0',
-			transitionProperty: 'transform',
-			transitionDuration: '250ms',
-			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'none',
 		},
 		'& [data-anim="shade-2"], & [data-anim="leaf-2"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'transform',
-			transitionDuration: '250ms',
-			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'none',
 		},
 		'& [data-anim="leaf-lines-2"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
 			opacity: '0',
-			transitionProperty: 'transform',
-			transitionDuration: '250ms',
-			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'none',
 		},
 	},
 	page0Open: {
 		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
 			scale: '-1 1',
 			visibility: 'hidden',
-			transitionProperty: 'scale, visibility, transform',
-			transitionDuration: '200ms, 0ms, 250ms',
-			transitionDelay: '0ms, 200ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0.42, 0, 0.58, 1), linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale, visibility',
+			transitionDuration: '200ms, 0ms',
+			transitionDelay: '0ms, 200ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1), linear',
 		},
 		'& [data-anim="leaf-lines-0"]': {
 			scale: '0 1',
 			opacity: '1',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '100ms, 250ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0.42, 0, 0.58, 1), cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '100ms, 0ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1), linear',
 		},
 	},
 	page0First: {
 		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
 			scale: '-1 1',
 			visibility: 'hidden',
-			transitionProperty: 'scale, visibility, transform',
-			transitionDuration: '100ms, 0ms, 250ms',
-			transitionDelay: '0ms, 100ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0.42, 0, 0.58, 1), linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale, visibility',
+			transitionDuration: '100ms, 0ms',
+			transitionDelay: '0ms, 100ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1), linear',
 		},
 	},
 	page1First: {
 		'& [data-anim="shade-1"], & [data-anim="leaf-1"]': {
 			scale: '-1 1',
 			visibility: 'hidden',
-			transitionProperty: 'scale, visibility, transform',
-			transitionDuration: '100ms, 0ms, 250ms',
-			transitionDelay: '0ms, 100ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0.42, 0, 0.58, 1), linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale, visibility',
+			transitionDuration: '100ms, 0ms',
+			transitionDelay: '0ms, 100ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 0.58, 1), linear',
 		},
 	},
 });
@@ -341,7 +308,7 @@ const halfLeftStyles = cssMap({
 
 const halfRightStyles = cssMap({
 	'0': {
-		'& [data-anim="half-right"]': {
+		'& [data-anim="half-right"], & [data-anim="page-skew"]': {
 			transform: 'skewY(0deg)',
 			transitionProperty: 'transform',
 			transitionDuration: '0ms',
@@ -349,7 +316,7 @@ const halfRightStyles = cssMap({
 		},
 	},
 	'112': {
-		'& [data-anim="half-right"]': {
+		'& [data-anim="half-right"], & [data-anim="page-skew"]': {
 			transform: 'skewY(8deg)',
 			transitionProperty: 'transform',
 			transitionDuration: '320ms',
@@ -357,7 +324,7 @@ const halfRightStyles = cssMap({
 		},
 	},
 	'1655': {
-		'& [data-anim="half-right"]': {
+		'& [data-anim="half-right"], & [data-anim="page-skew"]': {
 			transform: 'skewY(0deg)',
 			transitionProperty: 'transform',
 			transitionDuration: '256ms',
@@ -370,64 +337,41 @@ const page0Styles = cssMap({
 	'0': {
 		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
-		},
-	},
-	'112': {
-		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
-			scale: '0 1',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 320ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '0ms',
+			transitionTimingFunction: 'linear',
 		},
 	},
 	'284': {
 		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
 			scale: '-1 1',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 320ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '0ms',
+			transitionTimingFunction: 'linear',
 		},
 	},
 	'304': {
 		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
 			scale: '0 1.14',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '256ms, 320ms',
-			transitionTimingFunction: 'cubic-bezier(0.42, 0, 1, 1), cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '256ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 1, 1)',
 		},
 	},
 	'560': {
 		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
 			scale: '1 1',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '256ms, 0ms',
-			transitionTimingFunction: 'cubic-bezier(0, 0, 0.58, 1), cubic-bezier(0.42, 0, 0.58, 1)',
-		},
-	},
-	'1655': {
-		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
-			scale: '1 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 256ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '256ms',
+			transitionTimingFunction: 'cubic-bezier(0, 0, 0.58, 1)',
 		},
 	},
 	'2050': {
 		'& [data-anim="shade-0"], & [data-anim="leaf-0"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '0ms',
+			transitionTimingFunction: 'linear',
 		},
 	},
 });
@@ -436,73 +380,46 @@ const lines0Styles = cssMap({
 	'0': {
 		'& [data-anim="leaf-lines-0"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
-		},
-	},
-	'112': {
-		'& [data-anim="leaf-lines-0"]': {
-			scale: '0 1',
-			transform: 'skewY(8deg)',
-			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 320ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '0ms, 0ms',
+			transitionTimingFunction: 'linear, linear',
 		},
 	},
 	'284': {
 		'& [data-anim="leaf-lines-0"]': {
 			scale: '-1 1',
-			transform: 'skewY(8deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 320ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '0ms, 0ms',
+			transitionTimingFunction: 'linear, linear',
 		},
 	},
 	'304': {
 		'& [data-anim="leaf-lines-0"]': {
 			scale: '0 1.14',
-			transform: 'skewY(8deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '256ms, 320ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0.42, 0, 1, 1), cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '256ms, 0ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 1, 1), linear',
 		},
 	},
 	'560': {
 		'& [data-anim="leaf-lines-0"]': {
 			scale: '1 1',
-			transform: 'skewY(8deg)',
 			opacity: '1',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '256ms, 0ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0, 0, 0.58, 1), cubic-bezier(0.42, 0, 0.58, 1), linear',
-		},
-	},
-	'1655': {
-		'& [data-anim="leaf-lines-0"]': {
-			scale: '1 1',
-			transform: 'skewY(0deg)',
-			opacity: '1',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 256ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '256ms, 0ms',
+			transitionTimingFunction: 'cubic-bezier(0, 0, 0.58, 1), linear',
 		},
 	},
 	'2050': {
 		'& [data-anim="leaf-lines-0"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '0ms, 0ms',
+			transitionTimingFunction: 'linear, linear',
 		},
 	},
 });
@@ -511,64 +428,41 @@ const page1Styles = cssMap({
 	'0': {
 		'& [data-anim="shade-1"], & [data-anim="leaf-1"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
-		},
-	},
-	'112': {
-		'& [data-anim="shade-1"], & [data-anim="leaf-1"]': {
-			scale: '0 1',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 320ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '0ms',
+			transitionTimingFunction: 'linear',
 		},
 	},
 	'694': {
 		'& [data-anim="shade-1"], & [data-anim="leaf-1"]': {
 			scale: '-1 1',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '0ms',
+			transitionTimingFunction: 'linear',
 		},
 	},
 	'714': {
 		'& [data-anim="shade-1"], & [data-anim="leaf-1"]': {
 			scale: '0 1.14',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '256ms, 0ms',
-			transitionTimingFunction: 'cubic-bezier(0.42, 0, 1, 1), cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '256ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 1, 1)',
 		},
 	},
 	'970': {
 		'& [data-anim="shade-1"], & [data-anim="leaf-1"]': {
 			scale: '1 1',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '256ms, 0ms',
-			transitionTimingFunction: 'cubic-bezier(0, 0, 0.58, 1), cubic-bezier(0.42, 0, 0.58, 1)',
-		},
-	},
-	'1655': {
-		'& [data-anim="shade-1"], & [data-anim="leaf-1"]': {
-			scale: '1 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 256ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '256ms',
+			transitionTimingFunction: 'cubic-bezier(0, 0, 0.58, 1)',
 		},
 	},
 	'2050': {
 		'& [data-anim="shade-1"], & [data-anim="leaf-1"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '0ms',
+			transitionTimingFunction: 'linear',
 		},
 	},
 });
@@ -577,73 +471,46 @@ const lines1Styles = cssMap({
 	'0': {
 		'& [data-anim="leaf-lines-1"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
-		},
-	},
-	'112': {
-		'& [data-anim="leaf-lines-1"]': {
-			scale: '0 1',
-			transform: 'skewY(8deg)',
-			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 320ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '0ms, 0ms',
+			transitionTimingFunction: 'linear, linear',
 		},
 	},
 	'694': {
 		'& [data-anim="leaf-lines-1"]': {
 			scale: '-1 1',
-			transform: 'skewY(8deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '0ms, 0ms',
+			transitionTimingFunction: 'linear, linear',
 		},
 	},
 	'714': {
 		'& [data-anim="leaf-lines-1"]': {
 			scale: '0 1.14',
-			transform: 'skewY(8deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '256ms, 0ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0.42, 0, 1, 1), cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '256ms, 0ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 1, 1), linear',
 		},
 	},
 	'970': {
 		'& [data-anim="leaf-lines-1"]': {
 			scale: '1 1',
-			transform: 'skewY(8deg)',
 			opacity: '1',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '256ms, 0ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0, 0, 0.58, 1), cubic-bezier(0.42, 0, 0.58, 1), linear',
-		},
-	},
-	'1655': {
-		'& [data-anim="leaf-lines-1"]': {
-			scale: '1 1',
-			transform: 'skewY(0deg)',
-			opacity: '1',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 256ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '256ms, 0ms',
+			transitionTimingFunction: 'cubic-bezier(0, 0, 0.58, 1), linear',
 		},
 	},
 	'2050': {
 		'& [data-anim="leaf-lines-1"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '0ms, 0ms',
+			transitionTimingFunction: 'linear, linear',
 		},
 	},
 });
@@ -652,64 +519,41 @@ const page2Styles = cssMap({
 	'0': {
 		'& [data-anim="shade-2"], & [data-anim="leaf-2"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
-		},
-	},
-	'112': {
-		'& [data-anim="shade-2"], & [data-anim="leaf-2"]': {
-			scale: '0 1',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 320ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '0ms',
+			transitionTimingFunction: 'linear',
 		},
 	},
 	'1103': {
 		'& [data-anim="shade-2"], & [data-anim="leaf-2"]': {
 			scale: '-1 1',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '0ms',
+			transitionTimingFunction: 'linear',
 		},
 	},
 	'1123': {
 		'& [data-anim="shade-2"], & [data-anim="leaf-2"]': {
 			scale: '0 1.14',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '256ms, 0ms',
-			transitionTimingFunction: 'cubic-bezier(0.42, 0, 1, 1), cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '256ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 1, 1)',
 		},
 	},
 	'1379': {
 		'& [data-anim="shade-2"], & [data-anim="leaf-2"]': {
 			scale: '1 1',
-			transform: 'skewY(8deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '256ms, 0ms',
-			transitionTimingFunction: 'cubic-bezier(0, 0, 0.58, 1), cubic-bezier(0.42, 0, 0.58, 1)',
-		},
-	},
-	'1655': {
-		'& [data-anim="shade-2"], & [data-anim="leaf-2"]': {
-			scale: '1 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 256ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '256ms',
+			transitionTimingFunction: 'cubic-bezier(0, 0, 0.58, 1)',
 		},
 	},
 	'2050': {
 		'& [data-anim="shade-2"], & [data-anim="leaf-2"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
-			transitionProperty: 'scale, transform',
-			transitionDuration: '0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1)',
+			transitionProperty: 'scale',
+			transitionDuration: '0ms',
+			transitionTimingFunction: 'linear',
 		},
 	},
 });
@@ -718,73 +562,46 @@ const lines2Styles = cssMap({
 	'0': {
 		'& [data-anim="leaf-lines-2"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
-		},
-	},
-	'112': {
-		'& [data-anim="leaf-lines-2"]': {
-			scale: '0 1',
-			transform: 'skewY(8deg)',
-			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 320ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '0ms, 0ms',
+			transitionTimingFunction: 'linear, linear',
 		},
 	},
 	'1103': {
 		'& [data-anim="leaf-lines-2"]': {
 			scale: '-1 1',
-			transform: 'skewY(8deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '0ms, 0ms',
+			transitionTimingFunction: 'linear, linear',
 		},
 	},
 	'1123': {
 		'& [data-anim="leaf-lines-2"]': {
 			scale: '0 1.14',
-			transform: 'skewY(8deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '256ms, 0ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0.42, 0, 1, 1), cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '256ms, 0ms',
+			transitionTimingFunction: 'cubic-bezier(0.42, 0, 1, 1), linear',
 		},
 	},
 	'1379': {
 		'& [data-anim="leaf-lines-2"]': {
 			scale: '1 1',
-			transform: 'skewY(8deg)',
 			opacity: '1',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '256ms, 0ms, 0ms',
-			transitionTimingFunction:
-				'cubic-bezier(0, 0, 0.58, 1), cubic-bezier(0.42, 0, 0.58, 1), linear',
-		},
-	},
-	'1655': {
-		'& [data-anim="leaf-lines-2"]': {
-			scale: '1 1',
-			transform: 'skewY(0deg)',
-			opacity: '1',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 256ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '256ms, 0ms',
+			transitionTimingFunction: 'cubic-bezier(0, 0, 0.58, 1), linear',
 		},
 	},
 	'2050': {
 		'& [data-anim="leaf-lines-2"]': {
 			scale: '0 1',
-			transform: 'skewY(0deg)',
 			opacity: '0',
-			transitionProperty: 'scale, transform, opacity',
-			transitionDuration: '0ms, 0ms, 0ms',
-			transitionTimingFunction: 'linear, cubic-bezier(0.42, 0, 0.58, 1), linear',
+			transitionProperty: 'scale, opacity',
+			transitionDuration: '0ms, 0ms',
+			transitionTimingFunction: 'linear, linear',
 		},
 	},
 });
@@ -793,18 +610,18 @@ const getGlyph = (maskId0: string, maskId1: string, maskId2: string) => `
 <defs>
 <mask id="${maskId0}" maskUnits="userSpaceOnUse" x="-4" y="-4" width="24" height="24">
 <rect x="-4" y="-4" width="24" height="24" fill="white"/>
-<path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="shade-0" style="transform-origin: 8px 13.75px;"/>
-<path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="shade-1" style="transform-origin: 8px 13.75px;"/>
-<path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="shade-2" style="transform-origin: 8px 13.75px;"/>
+<g data-anim="shade-0" style="transform-origin: 8px 13.75px;"><path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="page-skew" style="transform-origin: 8px 13.75px;"/></g>
+<g data-anim="shade-1" style="transform-origin: 8px 13.75px;"><path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="page-skew" style="transform-origin: 8px 13.75px;"/></g>
+<g data-anim="shade-2" style="transform-origin: 8px 13.75px;"><path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="page-skew" style="transform-origin: 8px 13.75px;"/></g>
 </mask>
 <mask id="${maskId1}" maskUnits="userSpaceOnUse" x="-4" y="-4" width="24" height="24">
 <rect x="-4" y="-4" width="24" height="24" fill="white"/>
-<path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="shade-1" style="transform-origin: 8px 13.75px;"/>
-<path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="shade-2" style="transform-origin: 8px 13.75px;"/>
+<g data-anim="shade-1" style="transform-origin: 8px 13.75px;"><path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="page-skew" style="transform-origin: 8px 13.75px;"/></g>
+<g data-anim="shade-2" style="transform-origin: 8px 13.75px;"><path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="page-skew" style="transform-origin: 8px 13.75px;"/></g>
 </mask>
 <mask id="${maskId2}" maskUnits="userSpaceOnUse" x="-4" y="-4" width="24" height="24">
 <rect x="-4" y="-4" width="24" height="24" fill="white"/>
-<path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="shade-2" style="transform-origin: 8px 13.75px;"/>
+<g data-anim="shade-2" style="transform-origin: 8px 13.75px;"><path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8z" fill="black" stroke-linecap="butt" stroke-linejoin="round" data-anim="page-skew" style="transform-origin: 8px 13.75px;"/></g>
 </mask>
 </defs>
 <g data-anim="book" style="transform-origin: 8px 15.25px;">
@@ -824,27 +641,33 @@ const getGlyph = (maskId0: string, maskId1: string, maskId2: string) => `
 </g>
 <g mask="url(#${maskId1})">
 <g data-anim="leaf-0" style="transform-origin: 8px 13.75px;">
+<g data-anim="page-skew" style="transform-origin: 8px 13.75px;">
 <path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8zM14.5 2.25v10H8.75V4.625a2.375 2.375 0 0 1 2.375-2.375z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/>
 <path d="M7.85 2.6h.3v11.15h-.3z" fill="currentColor"/>
+</g>
 </g>
 </g>
 <g mask="url(#${maskId1})">
-<path d="M13.25 4.25H10.5v1.5h2.75zM13.25 6.75H10.5v1.5h2.75z" fill="currentColor" data-anim="leaf-lines-0" style="transform-origin: 8px 13.75px;"/>
+<g data-anim="leaf-lines-0" style="transform-origin: 8px 13.75px;"><path d="M13.25 4.25H10.5v1.5h2.75zM13.25 6.75H10.5v1.5h2.75z" fill="currentColor" data-anim="page-skew" style="transform-origin: 8px 13.75px;"/></g>
 </g>
 <g mask="url(#${maskId2})">
 <g data-anim="leaf-1" style="transform-origin: 8px 13.75px;">
+<g data-anim="page-skew" style="transform-origin: 8px 13.75px;">
 <path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8zM14.5 2.25v10H8.75V4.625a2.375 2.375 0 0 1 2.375-2.375z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/>
 <path d="M7.85 2.6h.3v11.15h-.3z" fill="currentColor"/>
+</g>
 </g>
 </g>
 <g mask="url(#${maskId2})">
-<path d="M13.25 4.25H10.5v1.5h2.75zM13.25 6.75H10.5v1.5h2.75z" fill="currentColor" data-anim="leaf-lines-1" style="transform-origin: 8px 13.75px;"/>
+<g data-anim="leaf-lines-1" style="transform-origin: 8px 13.75px;"><path d="M13.25 4.25H10.5v1.5h2.75zM13.25 6.75H10.5v1.5h2.75z" fill="currentColor" data-anim="page-skew" style="transform-origin: 8px 13.75px;"/></g>
 </g>
 <g data-anim="leaf-2" style="transform-origin: 8px 13.75px;">
+<g data-anim="page-skew" style="transform-origin: 8px 13.75px;">
 <path d="M8 2.333A3.87 3.87 0 0 1 11.125.75h3.501C15.387.75 16 1.367 16 2.125v10.25c0 .76-.616 1.375-1.375 1.375H8zM14.5 2.25v10H8.75V4.625a2.375 2.375 0 0 1 2.375-2.375z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/>
 <path d="M7.85 2.6h.3v11.15h-.3z" fill="currentColor"/>
 </g>
-<path d="M13.25 4.25H10.5v1.5h2.75zM13.25 6.75H10.5v1.5h2.75z" fill="currentColor" data-anim="leaf-lines-2" style="transform-origin: 8px 13.75px;"/>
+</g>
+<g data-anim="leaf-lines-2" style="transform-origin: 8px 13.75px;"><path d="M13.25 4.25H10.5v1.5h2.75zM13.25 6.75H10.5v1.5h2.75z" fill="currentColor" data-anim="page-skew" style="transform-origin: 8px 13.75px;"/></g>
 </g>
 `;
 

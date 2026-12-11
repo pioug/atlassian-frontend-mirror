@@ -1,7 +1,7 @@
 import type CardClient from '@atlaskit/link-provider/client';
 import type { CardState } from '@atlaskit/linking-common/store';
 
-import { type LinkDetails, type CardStore } from '../types';
+import type { LinkDetails, CardStore } from '../types';
 import { getResolvedAttributes } from './get-resolved-attributes';
 
 const hasMessage = (err: unknown): err is { message: unknown } => {

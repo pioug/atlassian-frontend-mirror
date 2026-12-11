@@ -25,8 +25,7 @@ const editViewStyles = css({
 	boxSizing: 'border-box',
 	width: '100%',
 	border: `${token('border.width.selected')} solid ${token('color.border')}`,
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
-	borderRadius: token('radius.small', '3px'),
+	borderRadius: token('radius.small'),
 	cursor: 'inherit',
 	font: token('font.heading.large'),
 	outline: 'none',

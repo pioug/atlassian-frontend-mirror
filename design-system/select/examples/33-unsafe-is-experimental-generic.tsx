@@ -3,24 +3,20 @@ import React, { useState } from 'react';
 import Banner from '@atlaskit/banner/banner';
 import Button from '@atlaskit/button/default/button';
 import IconButton from '@atlaskit/button/icon/button';
+import { cssMap } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import EditIcon from '@atlaskit/icon/core/edit';
 import StatusWarningIcon from '@atlaskit/icon/core/status-warning';
 import type { LozengeProps } from '@atlaskit/lozenge/lozenge';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Inline } from '@atlaskit/primitives/inline';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
-import Pressable from '@atlaskit/primitives/pressable';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Stack } from '@atlaskit/primitives/stack';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Text } from '@atlaskit/primitives/text';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Pressable } from '@atlaskit/primitives/compiled/pressable';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Text } from '@atlaskit/primitives/compiled/text';
 import { components } from '@atlaskit/react-select/components';
 import Select from '@atlaskit/select/default';
 import type { MenuProps, OptionProps, ValueType } from '@atlaskit/select/types';
+import { token } from '@atlaskit/tokens';
 
 interface Option {
 	label: string;
@@ -37,14 +33,18 @@ const options: Option[] = [
 	{ label: 'Done', value: 'done', appearance: 'success' },
 ];
 
-const boxStyles = xcss({
-	width: '400px',
-});
-
-const footerStyles = xcss({
-	borderBlockStartWidth: 'border.width',
-	borderBlockStartColor: 'color.border',
-	borderBlockStartStyle: 'solid',
+const styles = cssMap({
+	pressable: {
+		backgroundColor: token('color.background.neutral.subtle'),
+	},
+	box: {
+		width: '400px',
+	},
+	footer: {
+		borderBlockStartWidth: token('border.width'),
+		borderBlockStartColor: token('color.border'),
+		borderBlockStartStyle: 'solid',
+	},
 });
 
 /**
@@ -57,7 +57,7 @@ const CustomOption = ({ children, ...props }: OptionProps<Option>) => {
 		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		<components.Option {...props}>
 			<Inline alignBlock="center" spread="space-between" role="group">
-				<Pressable backgroundColor="color.background.neutral.subtle">
+				<Pressable xcss={styles.pressable}>
 					<Lozenge appearance={appearance}>{children}</Lozenge>
 				</Pressable>
 				<IconButton
@@ -77,7 +77,7 @@ const CustomMenu = (props: MenuProps<Option>) => {
 		<components.Menu {...props}>
 			<Stack>
 				{props.children}
-				<Inline xcss={footerStyles}>
+				<Inline xcss={styles.footer}>
 					<Button appearance="subtle">Create status</Button>
 				</Inline>
 			</Stack>
@@ -97,7 +97,7 @@ export default (): React.JSX.Element => {
 				</Text>
 			</Banner>
 			<Inline alignInline="center">
-				<Stack xcss={boxStyles}>
+				<Stack xcss={styles.box}>
 					<Label htmlFor="status">Status</Label>
 					<Select<Option>
 						value={value}

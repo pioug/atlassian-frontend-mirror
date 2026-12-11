@@ -10,7 +10,7 @@ import InteractionContext from '@atlaskit/interaction-context';
 import { token } from '@atlaskit/tokens';
 
 import { presetSizes } from './constants';
-import { type Appearance, type SpinnerProps } from './types';
+import type { Appearance, SpinnerProps } from './types';
 
 /**
  * Returns the appropriate circle stroke color.

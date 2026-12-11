@@ -399,28 +399,14 @@ describe('hardcoded appearences', () => {
 		];
 
 		it.each<[string, string]>(artifactUrls)(
-			'returns embedCard when %s is inserted and platform_forge_ui_artifact_confluence_integration is enabled',
+			'returns embedCard when %s is inserted',
 			async (_, url) => {
-				setBooleanFeatureFlagResolver(
-					(flag) => flag === 'platform_forge_ui_artifact_confluence_integration',
-				);
 				mockGetExperimentValue.mockReturnValue(true);
 				const provider = new EditorCardProvider();
 				mockProvidersAndResolve();
 
 				const adf = await provider.resolve(url, 'inline', false);
 				expect(adf).toEqual(expectedEmbedAdf(url));
-			},
-		);
-
-		it.each<[string, string]>(artifactUrls)(
-			'returns inlineCard when %s is inserted and platform_forge_ui_artifact_confluence_integration is disabled',
-			async (_, url) => {
-				const provider = new EditorCardProvider();
-				mockProvidersAndResolve();
-
-				const adf = await provider.resolve(url, 'inline', false);
-				expect(adf).toEqual(expectedInlineAdf(url));
 			},
 		);
 
@@ -438,18 +424,12 @@ describe('hardcoded appearences', () => {
 				'https://hello.atlassian.net/apps/d3838adc-1d7d-4558-8b3c-ab4b51515d48/287d495a-a0e6-4165-8ebe-0f100069ab5d/#?smartlink=artifact',
 			],
 			['artifacts link with non-UUID id', 'https://hello.atlassian.net/artifacts/not-a-uuid'],
-		])(
-			'returns inlineCard when %s is inserted even if platform_forge_ui_artifact_confluence_integration is enabled',
-			async (_, url) => {
-				setBooleanFeatureFlagResolver(
-					(flag) => flag === 'platform_forge_ui_artifact_confluence_integration',
-				);
-				const provider = new EditorCardProvider();
-				mockProvidersAndResolve();
+		])('returns inlineCard when %s is inserted', async (_, url) => {
+			const provider = new EditorCardProvider();
+			mockProvidersAndResolve();
 
-				const adf = await provider.resolve(url, 'inline', false);
-				expect(adf).toEqual(expectedInlineAdf(url));
-			},
-		);
+			const adf = await provider.resolve(url, 'inline', false);
+			expect(adf).toEqual(expectedInlineAdf(url));
+		});
 	});
 });

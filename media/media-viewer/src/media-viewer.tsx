@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
-import { type SyntheticEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 
 import { start } from 'perf-marks';
 // eslint-disable-next-line @atlaskit/design-system/no-third-party-focus-traps -- existing usage from before this rule was added
@@ -41,7 +41,7 @@ import {
 	SidebarColumn,
 	SidebarWrapper,
 } from './styleWrappers';
-import { type ViewerOptionsProps } from './viewerOptions';
+import type { ViewerOptionsProps } from './viewerOptions';
 
 const getIdentifierId = (identifier: Identifier): string | undefined =>
 	isFileIdentifier(identifier) ? identifier.id : undefined;

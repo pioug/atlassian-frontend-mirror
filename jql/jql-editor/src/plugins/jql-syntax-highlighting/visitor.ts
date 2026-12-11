@@ -10,7 +10,7 @@ import type { CompoundOperator } from '@atlaskit/jql-ast/compound-operator';
 import type { Field } from '@atlaskit/jql-ast/field';
 
 import getDocumentPosition from '../common/get-document-position';
-import { type Highlight } from './types';
+import type { Highlight } from './types';
 
 export class SyntaxHighlightingVisitor extends AbstractJastVisitor<Highlight[]> {
 	state: EditorState;

@@ -6,6 +6,8 @@ export {
 	LineChartSchema,
 	ChoiceListSchema,
 	ConfirmationPanelSchema,
-	OutcomeCardSchema,
+	DataTableSchema,
+	StatusCardSchema,
 	StackBarChartSchema,
+	TaskTrackerSchema,
 } from '../agentic-forge-v0_9/schemas';

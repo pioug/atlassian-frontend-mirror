@@ -3,10 +3,7 @@ import { useEffect, useMemo } from 'react';
 import type { AutocompleteProvider } from '@atlaskit/jql-editor-common/autocomplete/types';
 
 import { useJqlEditorAutocompleteAnalytics } from '../../analytics';
-import {
-	type GetAutocompleteInitialData,
-	type GetAutocompleteSuggestions,
-} from '../../common/types';
+import type { GetAutocompleteInitialData, GetAutocompleteSuggestions } from '../../common/types';
 import {
 	useJqlAutocompleteActions,
 	useJqlFunctionsObservable,

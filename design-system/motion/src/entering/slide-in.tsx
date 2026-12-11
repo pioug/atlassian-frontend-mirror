@@ -1,7 +1,7 @@
 import React from 'react';
 
 import KeyframesMotion, { type KeyframesMotionProps } from './keyframes-motion';
-import { type AnimationCurve, type Direction, type Fade } from './types';
+import type { AnimationCurve, Direction, Fade } from './types';
 
 export interface SlideInProps extends KeyframesMotionProps {
 	/**

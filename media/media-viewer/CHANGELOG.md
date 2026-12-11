@@ -1,5 +1,11 @@
 # @atlaskit/media-viewer
 
+## 54.14.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 54.14.4
 
 ### Patch Changes

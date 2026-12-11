@@ -10,7 +10,7 @@ import { css, cssMap, jsx } from '@compiled/react';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
-import { type Appearance } from '../types';
+import type { Appearance } from '../types';
 
 const isInvalidBorderStyles = css({
 	borderColor: token('color.border.danger'),

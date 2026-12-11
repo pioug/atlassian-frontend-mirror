@@ -11,7 +11,7 @@ export { retryOnException } from './retry-on-exception';
 /**
  * @deprecated Use `import type { RetryConfig } from '@atlaskit/frontend-utilities/retry-operation/types'` instead.
  */
-export { type RetryConfig } from './types';
+export type { RetryConfig } from './types';
 /**
  * @deprecated Use `import { NO_RETRIES, UP_TO_TWO_INSTANT_RETRIES, DEFAULT_RETRIES, LAZY_LOAD_RETRIES } from '@atlaskit/frontend-utilities/retry-operation/constants'` instead.
  */

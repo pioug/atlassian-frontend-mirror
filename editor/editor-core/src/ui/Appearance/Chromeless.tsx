@@ -5,6 +5,7 @@ import type { OptionalPlugin } from '@atlaskit/editor-common/types/next-editor-p
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { BlockMenuPlugin } from '@atlaskit/editor-plugin-block-menu/blockMenuPluginType';
 import type { EditorViewModePlugin } from '@atlaskit/editor-plugins/editor-viewmode';
+import type { LayoutPlugin } from '@atlaskit/editor-plugins/layout';
 import type {
 	MaxContentSizePlugin,
 	MaxContentSizePluginState,
@@ -22,6 +23,7 @@ type AppearanceProps = EditorAppearanceComponentProps<
 		OptionalPlugin<MaxContentSizePlugin>,
 		OptionalPlugin<EditorViewModePlugin>,
 		OptionalPlugin<BlockMenuPlugin>,
+		OptionalPlugin<LayoutPlugin>,
 	]
 >;
 
@@ -92,6 +94,9 @@ export default class Editor extends React.Component<AppearanceProps> {
 						viewMode={editorViewMode}
 						appearance={this.appearance}
 						useStandardNodeWidth={useStandardNodeWidth}
+						allowAdvancedLayouts={
+							this.props.editorAPI?.layout?.sharedState?.currentState()?.allowAdvancedLayouts
+						}
 					>
 						{customContentComponents && 'before' in customContentComponents
 							? customContentComponents.before

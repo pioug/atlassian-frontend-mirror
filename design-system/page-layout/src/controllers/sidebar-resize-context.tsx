@@ -2,7 +2,7 @@ import { type Context, createContext, type KeyboardEvent, type MouseEvent } from
 
 import noop from '@atlaskit/ds-lib/noop';
 
-import { type LeftSidebarState } from './types';
+import type { LeftSidebarState } from './types';
 
 const leftSidebarState: LeftSidebarState = {
 	isFlyoutOpen: false,

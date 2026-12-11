@@ -10,6 +10,7 @@ interface Props {
 
 export function layoutPluginOptions({ options }: Props): LayoutPluginOptions {
 	return {
+		allowAdvancedLayouts: true,
 		allowBreakout: true,
 		UNSAFE_addSidebarLayouts: true,
 		useLongPressSelection: false,

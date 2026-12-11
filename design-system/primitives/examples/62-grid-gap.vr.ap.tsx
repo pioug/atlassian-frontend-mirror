@@ -1,21 +1,21 @@
 import React from 'react';
 
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Grid } from '@atlaskit/primitives/grid';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { cssMap } from '@atlaskit/css';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Grid } from '@atlaskit/primitives/compiled/grid';
+import { token } from '@atlaskit/tokens';
 
-const customBorderStyles = xcss({
-	borderColor: 'color.border',
-	borderStyle: 'dashed',
-	borderWidth: 'border.width.selected',
-	borderRadius: 'radius.small',
+const styles = cssMap({
+	border: {
+		borderColor: token('color.border'),
+		borderStyle: 'dashed',
+		borderWidth: token('border.width.selected'),
+		borderRadius: token('radius.small'),
+	},
 });
 
 const Block = () => (
-	<Box xcss={customBorderStyles} backgroundColor="color.background.neutral" padding="space.600" />
+	<Box xcss={styles.border} backgroundColor="color.background.neutral" padding="space.600" />
 );
 
 export default function Basic(): React.JSX.Element {

@@ -1,5 +1,61 @@
 # @atlaskit/editor-common
 
+## 142.7.2
+
+### Patch Changes
+
+- [`f563c34c542b8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f563c34c542b8) -
+  Scope the layout styles of editors without advanced layouts to those editors, and apply the
+  advanced layout selection fix only with advanced layouts
+- Updated dependencies
+
+## 142.7.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.7.0
+
+### Minor Changes
+
+- [`435f811e90dcb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/435f811e90dcb) -
+  Add the Content Reviewer toolbar introduction behind platform_editor_review_toolbar_popover with
+  the illustrated introduction with a Start Review action and selected toolbar trigger, per-user
+  completed-review count support, and start-event popover context correlated to lifecycle analytics
+  through the existing review session ID. Allow toolbar buttons to associate contextual help through
+  aria-describedby and use isHighlighted for visual-only selection. Notify the host of successful
+  reviews using the existing review session ID for browser-local introduction state. Use the boolean
+  isEnabled parameter for platform_editor_review_toolbar_popover, keeping the introduction off when
+  the parameter is false or unset and recording completed reviews while enabled. Render the
+  popover's agent, check, and sparkle illustration at its existing dimensions. Compose the
+  decorative Content Reviewer artwork with ADS Avatar and GeneratedAvatar instead of the deprecated
+  AgentAvatar API. Keep the highlighted Review disclosure free of toggle semantics, stabilize its
+  merged refs, and record popover views and dismissals as UI events separately from suggestion
+  lifecycle track events. Use inline no-exposure boolean reads with a false default, keeping
+  experiment exposure on the toolbar click. Keep chat cancellation analytics behind
+  platform_editor_rovo_chat_cancel_analytics independently of the toolbar introduction experiment.
+  Record a dismissal when Review becomes disabled while its toolbar introduction is open.
+
+### Patch Changes
+
+- [`d0e702e81288a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d0e702e81288a) -
+  [ux] Keep block controls (drag handles, drop targets and their node anchors) available while the
+  editor is in limited mode, behind the `platform_editor_block_controls_in_limited_mode` experiment.
+- [`a654e7fe22517`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a654e7fe22517) -
+  Type node view `dom` properties as `HTMLElement`, as prosemirror-view 1.41.8 and later require.
+  Types only, no runtime change.
+- Updated dependencies
+
+## 142.6.0
+
+### Minor Changes
+
+- [`a162035791a19`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a162035791a19) -
+  Add the `allowAdvancedLayouts` layout plugin option so products opt in to advanced layouts. When
+  unset, products get standard layouts. The Confluence and company hub presets opt in. Behind
+  `platform_editor_advanced_layouts_opt_in`.
+
 ## 142.5.0
 
 ### Minor Changes

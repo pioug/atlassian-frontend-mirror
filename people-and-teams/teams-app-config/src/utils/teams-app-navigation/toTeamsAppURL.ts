@@ -1,4 +1,4 @@
-import { type RequireOrgIdOrCloudId } from '../../common/types';
+import type { RequireOrgIdOrCloudId } from '../../common/types';
 import { generateTeamsAppPath } from './generateTeamsAppPath';
 
 /**

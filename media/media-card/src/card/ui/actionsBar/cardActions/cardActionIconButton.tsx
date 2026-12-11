@@ -1,5 +1,5 @@
 import React from 'react';
-import { type ReactNode, type MouseEvent } from 'react';
+import type { ReactNode, MouseEvent } from 'react';
 
 import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
 import Tooltip from '@atlaskit/tooltip/Tooltip';

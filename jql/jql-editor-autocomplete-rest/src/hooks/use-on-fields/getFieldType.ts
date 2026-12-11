@@ -1,4 +1,4 @@
-import { type JQLFieldResponse } from '../../common/types';
+import type { JQLFieldResponse } from '../../common/types';
 
 const CF_ID_PATTERN = /^"?cf\[\d+]"?$/;
 

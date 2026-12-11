@@ -1,13 +1,18 @@
 import React, { type ReactNode } from 'react';
 
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { cssMap } from '@atlaskit/css';
+import { token } from '@atlaskit/tokens';
 
 import { BaseCell } from './base-cell';
 
-const spacingStyles = xcss({
-	width: '2rem',
-	padding: 'space.0',
+const styles = cssMap({
+	spacing: {
+		width: '2rem',
+		paddingBlockStart: token('space.0'),
+		paddingBlockEnd: token('space.0'),
+		paddingInlineStart: token('space.0'),
+		paddingInlineEnd: token('space.0'),
+	},
 });
 
 type SelectableCellProps = {
@@ -22,7 +27,7 @@ type SelectableCellProps = {
  */
 export const SelectableCell = ({ children, as }: SelectableCellProps): React.JSX.Element => {
 	return (
-		<BaseCell as={as} xcss={spacingStyles}>
+		<BaseCell as={as} xcss={styles.spacing}>
 			{children}
 		</BaseCell>
 	);

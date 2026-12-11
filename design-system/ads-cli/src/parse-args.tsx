@@ -70,6 +70,7 @@ export const parseArgs = (argv: string[]): ParsedArgs => {
 
 	for (let index = 0; index < argv.length; index++) {
 		const token = argv[index];
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		const flagName = toFlagName(token);
 
 		if (flagName === null) {
@@ -77,6 +78,7 @@ export const parseArgs = (argv: string[]): ParsedArgs => {
 			if (command === undefined) {
 				command = token;
 			} else {
+				// @ts-expect-error - TS2345: Indexed access may return undefined.
 				positionals.push(token);
 			}
 			continue;

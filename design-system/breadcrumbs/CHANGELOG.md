@@ -1,5 +1,14 @@
 # @atlaskit/breadcrumbs
 
+## 17.8.10
+
+### Patch Changes
+
+- [`494fff565a477`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/494fff565a477) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+- Updated dependencies
+
 ## 17.8.9
 
 ### Patch Changes

@@ -35,6 +35,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__forge-react-types/app",
 		"isolatedDeclarations": false

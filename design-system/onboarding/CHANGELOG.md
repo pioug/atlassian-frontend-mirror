@@ -1,5 +1,13 @@
 # @atlaskit/onboarding
 
+## 15.4.13
+
+### Patch Changes
+
+- [`7d127001b5a14`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7d127001b5a14) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 15.4.12
 
 ### Patch Changes

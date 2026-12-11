@@ -1,5 +1,13 @@
 # @atlaskit/range
 
+## 12.2.8
+
+### Patch Changes
+
+- [`ab319e0f207f5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ab319e0f207f5) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 12.2.7
 
 ### Patch Changes

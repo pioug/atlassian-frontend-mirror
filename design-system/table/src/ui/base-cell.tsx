@@ -1,9 +1,10 @@
 import React, { forwardRef, type ReactNode } from 'react';
 
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box, type BoxProps } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { type XCSS, xcss } from '@atlaskit/primitives/xcss/xcss';
+import { cssMap as unboundedCssMap } from '@compiled/react';
+
+import { cssMap, cx } from '@atlaskit/css';
+import { Box, type BoxProps } from '@atlaskit/primitives/compiled/box';
+import { token } from '@atlaskit/tokens';
 
 export type BaseCellProps = {
 	/**
@@ -50,30 +51,33 @@ export type SortDirection = 'ascending' | 'descending' | 'none' | 'other';
 
 type InternalBaseCellProps = BaseCellProps & { sortDirection?: SortDirection };
 
-const baseResetStyles = xcss({
-	display: 'table-cell',
-	verticalAlign: 'middle',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	':first-of-type': {
-		paddingInlineStart: 'space.100',
-	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	':last-of-type': {
-		paddingInlineEnd: 'space.100',
+// These positional selectors are not supported by @atlaskit/css.
+const styles = unboundedCssMap({
+	base: {
+		display: 'table-cell',
+		verticalAlign: 'middle',
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+		'&:first-of-type': {
+			paddingInlineStart: token('space.100'),
+		},
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+		'&:last-of-type': {
+			paddingInlineEnd: token('space.100'),
+		},
 	},
 });
 
-const alignMapStyles = {
-	text: xcss({
+const alignMapStyles = cssMap({
+	text: {
 		textAlign: 'left',
-	}),
-	icon: xcss({
+	},
+	icon: {
 		textAlign: 'center',
-	}),
-	number: xcss({
+	},
+	number: {
 		textAlign: 'right',
-	}),
-} as const;
+	},
+});
 
 /**
  * __BaseCell__
@@ -103,14 +107,9 @@ export const BaseCell: React.ForwardRefExoticComponent<
 		},
 		ref,
 	) => {
-		// We're type coercing this as Compiled styles in an array isn't supported by the types
-		// But the runtime accepts it none-the-wiser. We can remove this entire block and replace
-		// it with cx(defaultStyles, focusRingStyles, xcssStyles) when we've moved away from Emotion.
-		const styles = (Array.isArray(xcss) ? xcss : [xcss]) as XCSS[];
-
 		return (
 			<Box
-				xcss={[baseResetStyles, alignMapStyles[align], ...styles]}
+				xcss={cx(styles.base, alignMapStyles[align], xcss)}
 				ref={ref}
 				scope={scope}
 				backgroundColor={backgroundColor}
@@ -118,8 +117,7 @@ export const BaseCell: React.ForwardRefExoticComponent<
 				paddingInline={paddingInline}
 				as={as}
 				testId={testId}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				style={width ? { width } : undefined}
+				style={{ width }}
 				aria-sort={sortDirection}
 				colSpan={colSpan}
 				rowSpan={rowSpan}

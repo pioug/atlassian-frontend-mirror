@@ -2,8 +2,9 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { cssMap, jsx } from '@compiled/react';
+import { cssMap as cssMapUnbounded, jsx } from '@compiled/react';
 
+import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -12,7 +13,14 @@ import { token } from '@atlaskit/tokens';
 import tickInlineSvg from '../examples-util/tick.svg';
 import WithAllAvatarSizes from '../examples-util/withAllAvatarSizes';
 
-const styles = cssMap({
+const staticStyles = cssMap({
+	root: {
+		height: '100%',
+		width: '100%',
+	},
+});
+
+const styles = cssMapUnbounded({
 	presence: {
 		alignItems: 'center',
 		backgroundColor: token('color.background.discovery.bold'),
@@ -30,14 +38,7 @@ const styles = cssMap({
 // the raw tick svg is wrapped in " quotation marks so we will clean it:
 const cleanTickInlineSvg: string = tickInlineSvg.replace(/"/g, '');
 
-const Tick = () => (
-	<img
-		alt=""
-		src={cleanTickInlineSvg}
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		style={{ height: '100%', width: '100%' }}
-	/>
-);
+const Tick = () => <img alt="" src={cleanTickInlineSvg} css={staticStyles.root} />;
 
 const _default: () => JSX.Element = () => (
 	<Stack space="space.200">

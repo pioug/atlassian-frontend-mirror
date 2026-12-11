@@ -7,7 +7,7 @@ import type { EditorView, NodeView } from '@atlaskit/editor-prosemirror/view';
 const ruleNodeViewAttribute = 'data-rule-node-view';
 
 export class RuleNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	private node: PMNode;
 	private readonly view: EditorView;
 	// when there is only 1 rule node on the page and it is not editable, clicking on it does not focus the editor and Cmd+C/ Ctrl+C shortcut will not work. this mouse down listener adds focus to the editor.

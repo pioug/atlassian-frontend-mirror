@@ -10,7 +10,7 @@ import { css } from '@compiled/react';
 
 import { jsx } from '@atlaskit/css';
 
-import { type ComboBoxField, type PageAnnotations, type TextField } from './types';
+import type { ComboBoxField, PageAnnotations, TextField } from './types';
 
 const formInputBaseStyles = css({
 	// eslint-disable-next-line  @atlaskit/design-system/use-tokens-typography

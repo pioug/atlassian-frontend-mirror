@@ -22,6 +22,7 @@ const namedColors: { [key: string]: string } = {
 export function colorToHex(color: string): string {
 	// Handle named colors
 	if (namedColors[color.toLowerCase()]) {
+		// @ts-expect-error - TS2532: Indexed access may return undefined.
 		return namedColors[color.toLowerCase()].toUpperCase() + 'FF'; // Add full opacity
 	}
 
@@ -52,8 +53,11 @@ export function colorToHex(color: string): string {
 		/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*(\d*\.?\d+)\s*)?\)$/i,
 	);
 	if (match) {
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		const r = parseInt(match[1], 10);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		const g = parseInt(match[2], 10);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		const b = parseInt(match[3], 10);
 		const a = match[4] !== undefined ? Math.round(parseFloat(match[4]) * 255) : 255;
 		return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).padStart(6, '0')}${a.toString(16).padStart(2, '0')}`.toUpperCase();

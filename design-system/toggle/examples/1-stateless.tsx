@@ -1,10 +1,21 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import Toggle from '@atlaskit/toggle/toggle';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		marginBottom: token('space.100'),
+	},
+});
 
 const StatelessExample = (): React.JSX.Element => {
 	const [isChecked, toggle] = useState(false);
@@ -17,11 +28,7 @@ const StatelessExample = (): React.JSX.Element => {
 				<Label htmlFor="toggle">Toggle</Label>
 				<Toggle id="toggle" isChecked={isChecked} descriptionId="toggle-description" />
 			</Stack>
-			<p
-				id="button-description"
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				style={{ marginBottom: token('space.100') }}
-			>
+			<p id="button-description" css={styles.root}>
 				Can use this button to trigger a toggle
 			</p>
 			<Button

@@ -11,7 +11,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { calculateTruncation } from './calculateTruncation';
 import { TruncateLeft } from './TruncateLeft-compiled';
 import { TruncateRight } from './TruncateRight-compiled';
-import { type TruncateProps } from './truncateTextTypes';
+import type { TruncateProps } from './truncateTextTypes';
 
 const placeholder = ' ';
 

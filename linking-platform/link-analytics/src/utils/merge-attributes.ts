@@ -1,11 +1,11 @@
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 
-import {
-	type LinkCreatedAttributesType,
-	type LinkUpdatedAttributesType,
-	type LinkDeletedAttributesType,
+import type {
+	LinkCreatedAttributesType,
+	LinkUpdatedAttributesType,
+	LinkDeletedAttributesType,
 } from '../common/utils/analytics/analytics.types';
-import { type LifecycleAction, type LinkDetails } from '../types';
+import type { LifecycleAction, LinkDetails } from '../types';
 import { processAttributesFromBaseEvent } from './process-attributes-from-base-event';
 
 const DEFAULT_ATTRIBUTES_MAP: {

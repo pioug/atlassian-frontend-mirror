@@ -5,14 +5,14 @@ import { getOptionValue as baseGetOptionValue } from './get-option-value';
 import { cleanValue } from './internal/clean-value';
 import { valueTernary } from './internal/value-ternary';
 import type { PublicBaseSelectProps } from './select';
-import {
-	type ActionMeta,
-	type GetOptionLabel,
-	type GetOptionValue,
-	type GroupBase,
-	type OnChangeValue,
-	type Options,
-	type OptionsOrGroups,
+import type {
+	ActionMeta,
+	GetOptionLabel,
+	GetOptionValue,
+	GroupBase,
+	OnChangeValue,
+	Options,
+	OptionsOrGroups,
 } from './types';
 
 interface Accessors<Option> {

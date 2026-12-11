@@ -5,7 +5,7 @@ import { getEvalFlagsStatus } from '@atlaskit/feature-gate-fetcher/Fetcher';
 import type { EvalFlagsResponse, FetcherOptions } from '@atlaskit/feature-gate-fetcher/types';
 import type { EvalFlagsStatus } from '@atlaskit/feature-gate-js-client/types';
 
-import { type ExperimentValuesEntry, type RulesetProfile } from '../database/types';
+import type { ExperimentValuesEntry, RulesetProfile } from '../database/types';
 import { type PollingConfig, type ProviderOptions } from './types';
 import { fetchFlagValues, getValidatedPollingInterval, isRetryableFetchError } from './utils';
 

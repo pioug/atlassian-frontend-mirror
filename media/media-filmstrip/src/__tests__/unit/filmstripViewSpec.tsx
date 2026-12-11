@@ -668,6 +668,7 @@ describe('FilmstripView', () => {
 			// Verify the last created MockMutationObserver had observe called
 			const observer = MockMutationObserver.instances[MockMutationObserver.instances.length - 1];
 			expect(observer).toBeInstanceOf(MockMutationObserver);
+			// @ts-expect-error - TS18048 - 'observer' is possibly 'undefined'.
 			expect(observer.observe).toHaveBeenCalled();
 		});
 
@@ -692,6 +693,7 @@ describe('FilmstripView', () => {
 
 			const observer = MockMutationObserver.instances[MockMutationObserver.instances.length - 1];
 			act(() => {
+				// @ts-expect-error - TS18048 - 'observer' is possibly 'undefined'.
 				observer.fakeTrigger(mutationList);
 			});
 
@@ -714,6 +716,7 @@ describe('FilmstripView', () => {
 			// Fire 10 rapid mutations within the debounce window
 			act(() => {
 				for (let i = 0; i < 10; i++) {
+					// @ts-expect-error - TS18048 - 'observer' is possibly 'undefined'.
 					observer.fakeTrigger(mutationList);
 				}
 			});
@@ -733,6 +736,7 @@ describe('FilmstripView', () => {
 			const observer = MockMutationObserver.instances[MockMutationObserver.instances.length - 1];
 			unmount();
 
+			// @ts-expect-error - TS18048 - 'observer' is possibly 'undefined'.
 			expect(observer.disconnect).toHaveBeenCalled();
 		});
 	});

@@ -13,7 +13,7 @@ import { token } from '@atlaskit/tokens';
 import { getStyleProps } from '../get-style-props';
 import { cleanCommonProps } from '../internal/clean-common-props';
 import { type SelectProps } from '../select';
-import { type CommonProps, type CX, type GetStyles, type GroupBase } from '../types';
+import type { CommonProps, CX, GetStyles, GroupBase } from '../types';
 
 export interface ForwardedHeadingProps<Option, Group extends GroupBase<Option>> {
 	id: string;

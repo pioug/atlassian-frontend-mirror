@@ -1,6 +1,6 @@
 import { type UFOGlobalEventStreamEvent } from '../types';
 import { MAX_EARLY_QUEUE_LENGTH } from './index';
-import { type GlobalEventStream } from './index';
+import type { GlobalEventStream } from './index';
 
 export const getGlobalEventStream = (): GlobalEventStream => {
 	if (!globalThis.__UFO_GLOBAL_EVENT_STREAM__) {

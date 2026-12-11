@@ -1,9 +1,5 @@
 import { BaseMediaClientError } from '../../models/errors/BaseMediaClientError';
-import {
-	type PollingErrorReason,
-	type PollingErrorAttributes,
-	type PollingErrorMetadata,
-} from './types';
+import type { PollingErrorReason, PollingErrorAttributes, PollingErrorMetadata } from './types';
 
 export class PollingError extends BaseMediaClientError<
 	PollingErrorReason,

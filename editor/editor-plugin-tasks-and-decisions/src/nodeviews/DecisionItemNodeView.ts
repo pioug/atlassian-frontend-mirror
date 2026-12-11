@@ -13,7 +13,7 @@ import { decisionItemToDOM } from './decisionItemNodeSpec';
  * It renders the decision item with its content and exposes the contentDOM to prosemirror.
  */
 export class DecisionItemNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	public contentDOM?: HTMLElement;
 	private icon: HTMLElement | null = null;
 	private intl: IntlShape | undefined;

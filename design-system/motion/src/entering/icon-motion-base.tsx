@@ -19,7 +19,7 @@ import { type MotionIconography } from '@atlaskit/tokens/css-type-schema';
 
 import { isReducedMotion } from '../utils/is-reduced-motion';
 import ExitingPersistence from './exiting-persistence';
-import { type Transition } from './types';
+import type { Transition } from './types';
 import { useMotion } from './use-motion';
 
 const styles = cssMap({

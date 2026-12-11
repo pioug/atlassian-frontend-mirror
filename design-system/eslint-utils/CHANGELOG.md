@@ -1,5 +1,14 @@
 # @atlaskit/eslint-utils
 
+## 3.2.0
+
+### Minor Changes
+
+- [`cb575e60bb1d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cb575e60bb1d6) -
+  Add createFastRule, which builds a rule that oxlint creates once per run instead of once per file
+  and that ESLint still runs as before, and helpers that let rules skip files and callees without a
+  matching CSS-in-JS import before running scope analysis.
+
 ## 3.1.1
 
 ### Patch Changes

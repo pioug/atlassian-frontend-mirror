@@ -6,6 +6,7 @@ import { type Props as ObjectResultProps } from '../../src/components/Results/Ob
 import { type Props as PersonResultProps } from '../../src/components/Results/PersonResult';
 
 function pickRandom<T>(array: Array<T>): T {
+	// @ts-expect-error - TS2322: Indexed access may return undefined.
 	return array[Math.floor(Math.random() * array.length)];
 }
 

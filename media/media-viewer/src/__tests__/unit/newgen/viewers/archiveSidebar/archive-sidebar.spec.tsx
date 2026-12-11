@@ -166,9 +166,8 @@ describe('ArchiveSidebar', () => {
 		expect(HeaderModule.ArchiveSidebarHeader).toHaveBeenCalled();
 		expect(SeparatorModule.Separator).toHaveBeenCalled();
 		expect(screen.queryByText('Attachments in this zip file')).not.toBeInTheDocument();
-		expect(FolderEntryModule.ArchiveSidebarFolderEntry).toHaveBeenLastCalledWith(
+		expect(jest.mocked(FolderEntryModule.ArchiveSidebarFolderEntry).mock.lastCall?.[0]).toEqual(
 			expect.objectContaining({ selectedEntryName: undefined }),
-			expect.anything(),
 		);
 	});
 
@@ -185,10 +184,9 @@ describe('ArchiveSidebar', () => {
 
 			fireEvent.click(screen.getByText('folder1'));
 			await waitFor(() => {
-				expect(HeaderModule.ArchiveSidebarHeader).toHaveBeenCalledWith(
-					expect.objectContaining({ folderName: 'folder1' }),
-					expect.anything(),
-				);
+				expect(
+					jest.mocked(HeaderModule.ArchiveSidebarHeader).mock.calls.map(([props]) => props),
+				).toContainEqual(expect.objectContaining({ folderName: 'folder1' }));
 			});
 			expect(screen.getByRole('heading', { name: 'Attachments in this zip file' })).toBeVisible();
 
@@ -204,18 +202,16 @@ describe('ArchiveSidebar', () => {
 		it('should pass the picked file as selectedEntryName straight away', async () => {
 			const onEntrySelected = jest.fn();
 			mountBaseComponent({ entries: { folder, file }, onEntrySelected }, true);
-			expect(FolderEntryModule.ArchiveSidebarFolderEntry).toHaveBeenLastCalledWith(
+			expect(jest.mocked(FolderEntryModule.ArchiveSidebarFolderEntry).mock.lastCall?.[0]).toEqual(
 				expect.objectContaining({ selectedEntryName: undefined }),
-				expect.anything(),
 			);
 
 			fireEvent.click(screen.getByText('file.txt'));
 
 			expect(onEntrySelected).toHaveBeenCalledWith(file);
 			await waitFor(() => {
-				expect(FolderEntryModule.ArchiveSidebarFolderEntry).toHaveBeenLastCalledWith(
+				expect(jest.mocked(FolderEntryModule.ArchiveSidebarFolderEntry).mock.lastCall?.[0]).toEqual(
 					expect.objectContaining({ selectedEntryName: 'file.txt' }),
-					expect.anything(),
 				);
 			});
 		});

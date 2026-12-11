@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react';
 
 import { type SmartLinkSize } from '../../../../../../constants';
-import { type ActionProps } from '../types';
+import type { ActionProps } from '../types';
 
 export type ActionButtonProps = ActionProps & {
 	ariaLabel?: string;

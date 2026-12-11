@@ -56,6 +56,14 @@ tester.run('no-styled', rule, {
 		},
 		{
 			code: `
+      import { st\\u0079led } from '@compiled/react';
+
+      export const ComponentThree = st\\u0079led.div({ color: 'blue' });
+      `,
+			errors: [{ messageId: 'no-styled' }],
+		},
+		{
+			code: `
       import styled from 'styled-components';
 
       export default styled.div.attrs(props => ({ 'data-testid': props.testId }))({ color: 'red' });

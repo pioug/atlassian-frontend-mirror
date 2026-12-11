@@ -4,7 +4,7 @@ import { type CSSObject } from '@emotion/react';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
-import { type Appearance, type Spacing } from '../types';
+import type { Appearance, Spacing } from '../types';
 
 const gridSize: number = 8;
 const HAS_DISABLED_BACKGROUND = ['default', 'primary', 'danger', 'warning'];

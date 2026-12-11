@@ -1,5 +1,13 @@
 # @atlaskit/logo
 
+## 23.4.1
+
+### Patch Changes
+
+- [`e3b8a8bc7e7fb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e3b8a8bc7e7fb) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 23.4.0
 
 ### Minor Changes

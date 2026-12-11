@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { FormApi, OnSubmitHandler } from '@atlaskit/form/types';
 
-import { type FormValues } from '../types';
+import type { FormValues } from '../types';
 import FeedbackAcknowledgement from './FeedbackAcknowledgement';
 import SignUpPrompt from './SignUpPrompt';
 import SignUpSuccess from './SignUpSuccess';

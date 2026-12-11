@@ -1,4 +1,4 @@
-import { type PieChartProps } from './PieChartProps';
+import type { PieChartProps } from './PieChartProps';
 
 export type DonutChartProps = PieChartProps & {
 	/**

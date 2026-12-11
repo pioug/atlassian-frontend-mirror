@@ -1,5 +1,12 @@
 # @atlaskit/top-layer
 
+## 8.4.1
+
+### Patch Changes
+
+- [`e9d62b99e736e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e9d62b99e736e) -
+  Keep shifted anchored popovers inside the viewport when using native CSS anchor positioning.
+
 ## 8.4.0
 
 ### Minor Changes

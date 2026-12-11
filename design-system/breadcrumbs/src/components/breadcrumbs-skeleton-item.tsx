@@ -10,7 +10,7 @@ import { cssMap, jsx } from '@atlaskit/css';
 import Skeleton from '@atlaskit/skeleton';
 import { token } from '@atlaskit/tokens';
 
-import { type BreadcrumbsSkeletonItemProps } from '../types';
+import type { BreadcrumbsSkeletonItemProps } from '../types';
 import { useBreadcrumbsSkeleton } from './internal/use-breadcrumbs-skeleton';
 
 const styles = cssMap({

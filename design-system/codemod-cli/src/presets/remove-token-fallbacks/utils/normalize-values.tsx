@@ -132,6 +132,7 @@ function convertToPx(value: string | number): number | undefined {
 		return undefined;
 	}
 	const [, num, , unit] = match;
+	// @ts-expect-error - TS2345: Indexed access may return undefined.
 	const numericValue = parseFloat(num);
 	switch (unit) {
 		case 'px':

@@ -1,5 +1,33 @@
 # @atlaskit/renderer
 
+## 162.4.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 162.4.0
+
+### Minor Changes
+
+- [`f1f9771abffc9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f1f9771abffc9) -
+  getPositionFromPoint also returns textAfter, the document text after the character at the point
+  (empty in an inline node's rendered text)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 162.3.3
+
+### Patch Changes
+
+- [`278a94e38445e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/278a94e38445e) -
+  Allow extension frames marked hidden="until-found" to participate in native browser Find without
+  taking up vertical space. Mark the renderer's frame container consistently with the editor so
+  Native Tabs can locate it under the confluence_native_tabs_browser_find experiment.
+- Updated dependencies
+
 ## 162.3.2
 
 ### Patch Changes

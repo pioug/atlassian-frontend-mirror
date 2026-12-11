@@ -1,2 +1,2 @@
-export { type ChromelessEditorProps, type TChromelessEditor } from './ChromelessEditorProps';
-export { type CommentEditorProps, type TCommentEditor } from './CommentEditorProps';
+export type { ChromelessEditorProps, TChromelessEditor } from './ChromelessEditorProps';
+export type { CommentEditorProps, TCommentEditor } from './CommentEditorProps';

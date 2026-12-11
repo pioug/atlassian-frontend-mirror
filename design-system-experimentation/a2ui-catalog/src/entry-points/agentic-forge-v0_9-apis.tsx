@@ -6,6 +6,8 @@ export {
 	LineChartApi,
 	ChoiceListApi,
 	ConfirmationPanelApi,
-	OutcomeCardApi,
+	DataTableApi,
+	StatusCardApi,
 	StackBarChartApi,
+	TaskTrackerApi,
 } from '../agentic-forge-v0_9/apis';

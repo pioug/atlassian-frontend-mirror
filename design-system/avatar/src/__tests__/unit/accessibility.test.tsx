@@ -1,12 +1,21 @@
-import React from 'react';
-
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import { axe } from '@af/accessibility-testing/jest-axe';
+import { cssMap, jsx } from '@atlaskit/css';
 import __noop from '@atlaskit/ds-lib/noop';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
 import { Block } from '../../../examples-util/block';
 import Avatar from '../../avatar';
 import AvatarItem from '../../avatar-item';
+
+const styles = cssMap({
+	root: {
+		display: 'flex',
+	},
+});
 
 describe('Avatar accessibility', () => {
 	it('Basic Avatar examples (circle, square, disabled, with presence, with status) should not fail aXe audit', async () => {
@@ -45,8 +54,7 @@ describe('Avatar accessibility', () => {
 
 	it('Avatar Item examples should not fail aXe audit', async () => {
 		const { container } = render(
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div id="avatar-item-examples" style={{ display: 'flex' }}>
+			<div id="avatar-item-examples" css={styles.root}>
 				<div>
 					<h2>onClick</h2>
 					<AvatarItem

@@ -65,7 +65,6 @@ const containerStyles = cssMap({
 		borderColor: token('color.border.warning.subtle'),
 		color: token('color.text.warning'),
 		'&:active': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			// @ts-expect-error - color.text.warning.bolder is not valid in cssMap pseudo-selector types
 			color: token('color.text.warning.bolder'),
 		},
@@ -79,6 +78,9 @@ const containerStyles = cssMap({
 	},
 	selectedWarning: {
 		color: token('color.text.warning.bolder'),
+	},
+	loading: {
+		cursor: 'progress',
 	},
 	motion: {
 		transition: token('motion.button.hovered'),
@@ -241,6 +243,7 @@ export default function DateLabelDropdownTrigger({
 				containerStyles[isSpacious && appearance === 'neutral' ? 'neutralSpacious' : appearance],
 				isSelected ? containerStyles.selected : containerStyles.hoveredAndPressed,
 				isSelected && appearance === 'warning' && containerStyles.selectedWarning,
+				isLoading && containerStyles.loading,
 				isMotionEnabled && containerStyles.motion,
 				atomicIconColors[appearance],
 				(isSelected || (isSpacious && appearance === 'neutral')) &&
@@ -255,7 +258,7 @@ export default function DateLabelDropdownTrigger({
 			aria-label={ariaLabel}
 			data-testid={testId}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-			style={{ maxWidth: maxWidthValue, cursor: isLoading ? 'progress' : undefined }}
+			style={{ maxWidth: maxWidthValue }}
 		>
 			<span
 				data-testid={testId ? `${testId}--content` : undefined}

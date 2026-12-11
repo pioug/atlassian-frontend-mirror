@@ -66,7 +66,7 @@ export default function SelectField({
 						isMulti={(field.isMultiple || false) as false}
 						options={field.items || []}
 						isClearable={isClearable}
-						validationState={error ? 'error' : 'default'}
+						isInvalid={!!error}
 						formatOptionLabel={formatOptionLabel}
 						autoFocus={autoFocus}
 						menuPlacement="auto"

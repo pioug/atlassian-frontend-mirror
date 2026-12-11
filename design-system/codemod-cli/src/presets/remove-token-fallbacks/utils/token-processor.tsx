@@ -155,6 +155,7 @@ export class TokenProcessor {
 			fallbackValue,
 			resolvedImportDeclaration,
 			resolvedLocalVarDeclaration,
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 		} = await this.getFallbackValue(args[1]);
 		const {
 			difference,
@@ -200,6 +201,7 @@ export class TokenProcessor {
 				),
 			);
 			args.pop();
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			this.details.replaced.push(logData);
 			fallbackRemoved = true;
 			importDeclaration = resolvedImportDeclaration;
@@ -214,8 +216,10 @@ export class TokenProcessor {
 					: `Values mismatched significantly`;
 			this.logError(message);
 			if (this.options.addEslintComments) {
+				// @ts-expect-error - TS2345: Indexed access may return undefined.
 				addOrUpdateEslintIgnoreComment(this.j, tokenValue, fallbackValue, callPath);
 			}
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			this.details.notReplaced.push(logData);
 		}
 		this.log(
@@ -382,6 +386,7 @@ export class TokenProcessor {
 				// Search for import declaration
 				const importDeclaration = this.source
 					.find(this.j.ImportDeclaration)
+					// @ts-expect-error - TS2345: Indexed access may return undefined.
 					.filter(this.createImportFilter(objectName))
 					.at(0);
 
@@ -510,11 +515,13 @@ export class TokenProcessor {
 		let exprValue: string | undefined;
 		const expression = expressions[0];
 
+		// @ts-expect-error - TS18048: Indexed access may return undefined.
 		if (expression.type === 'Identifier') {
 			const result = await this.processFallbackAsIdentifier(expression);
 			exprValue = result.fallbackValue;
 			resolvedImportDeclaration = result.resolvedImportDeclaration;
 			resolvedLocalVarDeclaration = result.resolvedLocalVarDeclaration;
+			// @ts-expect-error - TS18048: Indexed access may return undefined.
 		} else if (expression.type === 'MemberExpression') {
 			const result = await this.processFallbackAsMemberExpression(expression);
 			exprValue = result.fallbackValue;
@@ -522,7 +529,9 @@ export class TokenProcessor {
 		}
 
 		if (exprValue !== undefined) {
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			rawFallbackValue = `${quasis[0].value.raw}\${${exprValue}}${quasis[1].value.raw}`;
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			fallbackValue = `${quasis[0].value.cooked}${exprValue}${quasis[1].value.cooked}`;
 
 			this.logVerbose(

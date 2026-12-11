@@ -5,7 +5,7 @@ import invariant from 'tiny-invariant';
 
 import { DragDropContext, Draggable, Droppable } from '../src';
 import Board from './pieces/board';
-import { type RbdApi } from './pieces/types';
+import type { RbdApi } from './pieces/types';
 import { getColumn, getColumnItems, getColumnOrder, getItem } from './utils/board-utils';
 import { userEvent, waitForAnimationFrame } from './utils/user-event';
 

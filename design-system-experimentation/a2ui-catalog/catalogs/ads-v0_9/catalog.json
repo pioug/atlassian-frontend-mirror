@@ -1133,6 +1133,39 @@
 					"required": ["component", "text"]
 				}
 			]
+		},
+		"Modal": {
+			"allOf": [
+				{ "$ref": "#/$defs/ComponentCommon" },
+				{
+					"properties": {
+						"component": { "const": "Modal" },
+						"content": {
+							"type": "string",
+							"minLength": 1,
+							"description": "ID of the component rendered inside the modal. Open the modal from a component action using `functionCall` with `call: \"openModal\"` and `args: { modalId: \"<modal ID>\" }`."
+						},
+						"footer": {
+							"type": "string",
+							"minLength": 1,
+							"description": "ID of the component rendered in the modal footer, such as a Button or Row of actions."
+						},
+						"title": {
+							"anyOf": [
+								{ "type": "string" },
+								{
+									"type": "object",
+									"properties": { "path": { "type": "string" } },
+									"required": ["path"],
+									"additionalProperties": false
+								}
+							],
+							"description": "Visible and accessible title of the modal."
+						}
+					},
+					"required": ["component", "content"]
+				}
+			]
 		}
 	},
 	"$defs": {

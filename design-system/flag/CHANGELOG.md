@@ -1,5 +1,22 @@
 # @atlaskit/flag
 
+## 19.0.13
+
+### Patch Changes
+
+- [`56bc2046f7fea`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56bc2046f7fea) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+- Updated dependencies
+
+## 19.0.12
+
+### Patch Changes
+
+- [`94e94955f6a37`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/94e94955f6a37) -
+  With top layer on, a flag dismissed over a modal no longer shows again when the modal closes.
+- Updated dependencies
+
 ## 19.0.11
 
 ### Patch Changes

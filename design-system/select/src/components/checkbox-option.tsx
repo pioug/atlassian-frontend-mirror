@@ -10,7 +10,7 @@ import { css, jsx } from '@compiled/react';
 import type { IconProps } from '@atlaskit/icon/types';
 import { token } from '@atlaskit/tokens';
 
-import { type OptionProps, type OptionType } from '../types';
+import type { OptionProps, OptionType } from '../types';
 import { ControlOption } from './control-option';
 
 const svgStyles = css({

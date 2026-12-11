@@ -1,4 +1,4 @@
-import { type SentryClient } from '../types';
+import type { SentryClient } from '../types';
 
 /**
  * Holds the process-wide Sentry client.

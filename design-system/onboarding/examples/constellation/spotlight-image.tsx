@@ -1,6 +1,11 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import Spotlight from '@atlaskit/onboarding/spotlight';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
@@ -13,6 +18,12 @@ import { token } from '@atlaskit/tokens';
 
 import spotlightImage from '../assets/this-is-new-jira.png';
 
+const styles = cssMap({
+	root: {
+		marginBlockStart: token('space.200'),
+	},
+});
+
 const SpotlightImageExample = (): React.JSX.Element => {
 	const [isSpotlightActive, setIsSpotlightActive] = useState(false);
 	const start = () => setIsSpotlightActive(true);
@@ -22,8 +33,7 @@ const SpotlightImageExample = (): React.JSX.Element => {
 			<SpotlightTarget name="switch">
 				<Button>Switch projects</Button>
 			</SpotlightTarget>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ marginTop: token('space.200') }}>
+			<div css={styles.root}>
 				<Button appearance="primary" onClick={() => start()}>
 					Show example spotlight
 				</Button>

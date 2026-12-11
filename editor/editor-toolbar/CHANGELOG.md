@@ -1,5 +1,37 @@
 # @atlaskit/editor-toolbar
 
+## 2.14.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 2.14.0
+
+### Minor Changes
+
+- [`435f811e90dcb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/435f811e90dcb) -
+  Add the Content Reviewer toolbar introduction behind platform_editor_review_toolbar_popover with
+  the illustrated introduction with a Start Review action and selected toolbar trigger, per-user
+  completed-review count support, and start-event popover context correlated to lifecycle analytics
+  through the existing review session ID. Allow toolbar buttons to associate contextual help through
+  aria-describedby and use isHighlighted for visual-only selection. Notify the host of successful
+  reviews using the existing review session ID for browser-local introduction state. Use the boolean
+  isEnabled parameter for platform_editor_review_toolbar_popover, keeping the introduction off when
+  the parameter is false or unset and recording completed reviews while enabled. Render the
+  popover's agent, check, and sparkle illustration at its existing dimensions. Compose the
+  decorative Content Reviewer artwork with ADS Avatar and GeneratedAvatar instead of the deprecated
+  AgentAvatar API. Keep the highlighted Review disclosure free of toggle semantics, stabilize its
+  merged refs, and record popover views and dismissals as UI events separately from suggestion
+  lifecycle track events. Use inline no-exposure boolean reads with a false default, keeping
+  experiment exposure on the toolbar click. Keep chat cancellation analytics behind
+  platform_editor_rovo_chat_cancel_analytics independently of the toolbar introduction experiment.
+  Record a dismissal when Review becomes disabled while its toolbar introduction is open.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.13.10
 
 ### Patch Changes

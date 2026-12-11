@@ -9,6 +9,7 @@ import type { EditorState, PluginKey } from '@atlaskit/editor-prosemirror/state'
 import type { DecorationSet, EditorView } from '@atlaskit/editor-prosemirror/view';
 import { resolveSurface } from '@atlaskit/editor-ui-control-model/surface-renderer';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 
 import type {
 	ActiveNode,
@@ -66,7 +67,12 @@ const areAnchorsEqual = (a: ReadonlyMap<number, string>, b: ReadonlyMap<number, 
 /** Limited mode and dragging remove every sparse anchor decoration from the document. */
 const areSurfacesSuppressed = (api: Api, state: EditorState): boolean =>
 	Boolean(
-		api?.limitedMode?.sharedState.currentState()?.enabled ||
+		(api?.limitedMode?.sharedState.currentState()?.enabled &&
+			!UNSAFE_expValNoExposure(
+				'platform_editor_block_controls_in_limited_mode',
+				'isEnabled',
+				false,
+			)) ||
 		blockControlsKey.getState(state)?.isDragging,
 	);
 
@@ -295,7 +301,15 @@ export const createSparseSurfacesViewWithLifecycle = ({
 			return;
 		}
 		const previous = pluginKey.getState(view.state);
-		if (!previous || api?.limitedMode?.sharedState.currentState()?.enabled) {
+		if (
+			!previous ||
+			(api?.limitedMode?.sharedState.currentState()?.enabled &&
+				!UNSAFE_expValNoExposure(
+					'platform_editor_block_controls_in_limited_mode',
+					'isEnabled',
+					false,
+				))
+		) {
 			return;
 		}
 		const controls = blockControlsKey.getState(view.state);

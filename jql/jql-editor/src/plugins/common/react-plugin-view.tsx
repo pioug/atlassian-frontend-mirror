@@ -3,7 +3,7 @@ import React, { type FunctionComponent, useEffect, useState } from 'react';
 import { Subject } from 'rxjs/Subject';
 
 import { type PortalActions } from '../../ui/jql-editor-portal-provider/types';
-import { type PluginContainerKey } from '../types';
+import type { PluginContainerKey } from '../types';
 
 /**
  * Abstract class for Prosemirror plugin views which need to mount a React component. Concrete subclasses must implement

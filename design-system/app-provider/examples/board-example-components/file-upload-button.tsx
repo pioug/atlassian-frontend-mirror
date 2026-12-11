@@ -10,6 +10,7 @@ import { css, jsx } from '@compiled/react';
 import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
+import Image from '@atlaskit/image/image';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
@@ -17,6 +18,12 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import Toggle from '@atlaskit/toggle/toggle';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		display: 'none',
+	},
+});
 
 const fileUploadStyles = cssMap({
 	container: {
@@ -165,8 +172,7 @@ export const FileUploadButton = ({
 					{imageUrl ? (
 						<Fragment>
 							<Box xcss={fileUploadStyles.preview}>
-								{/* eslint-disable-next-line @atlaskit/design-system/no-html-image */}
-								<img
+								<Image
 									src={imageUrl}
 									alt="Preview"
 									css={previewImageBaseStyles}
@@ -211,11 +217,11 @@ export const FileUploadButton = ({
 			</Box>
 			<input
 				ref={fileInputRef}
+				aria-label={uploadButtonLabel}
 				type="file"
 				accept="image/*"
 				onChange={handleFileUpload}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-				style={{ display: 'none' }}
+				css={styles.root}
 			/>
 		</Stack>
 	);

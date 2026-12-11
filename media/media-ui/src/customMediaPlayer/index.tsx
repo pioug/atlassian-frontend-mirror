@@ -33,5 +33,5 @@ export const CustomMediaPlayer: React.ComponentType<
 	component: 'customMediaPlayer',
 })(withAnalyticsEvents()(withInsetViewer(injectIntl(CustomMediaPlayerBase))));
 
-export { type CustomMediaPlayerProps } from './index-compiled';
+export type { CustomMediaPlayerProps } from './index-compiled';
 export type { CustomMediaPlayerState, Action } from './index-compiled';

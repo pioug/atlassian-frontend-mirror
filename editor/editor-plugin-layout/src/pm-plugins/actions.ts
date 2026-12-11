@@ -1,4 +1,5 @@
 import type { Valign } from '@atlaskit/adf-schema/valign';
+import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import {
 	ACTION,
@@ -29,6 +30,7 @@ import {
 	DEFAULT_LAYOUT_COLUMN_VALIGN,
 	EVEN_DISTRIBUTED_COL_WIDTHS,
 	MAX_LAYOUT_COLUMNS,
+	MAX_STANDARD_LAYOUT_COLUMNS,
 	MIN_LAYOUT_COLUMN_WIDTH_PERCENT,
 } from './consts';
 import { pluginKey } from './plugin-key';
@@ -601,9 +603,16 @@ const mapLayoutColumnPreservedSelection = (tr: Transaction, api: LayoutPluginAPI
 	}
 };
 
+/**
+ * Returns the maximum layout column count: 5 with advanced layouts, otherwise 3.
+ */
+export const getMaxLayoutColumns = (allowAdvancedLayouts: boolean): number =>
+	allowAdvancedLayouts ? MAX_LAYOUT_COLUMNS : MAX_STANDARD_LAYOUT_COLUMNS;
+
 const insertLayoutColumnAt =
 	(
 		side: InsertLayoutColumnSide,
+		maxColumns: number,
 		editorAnalyticsAPI?: EditorAnalyticsAPI,
 		inputMethod: LayoutColumnActionInputMethod = INPUT_METHOD.LAYOUT_COLUMN_MENU,
 	): EditorCommand =>
@@ -620,7 +629,7 @@ const insertLayoutColumnAt =
 			selectedLayoutColumnsResult;
 		const selectedColumnIndex = side === 'left' ? startIndex : endIndex;
 		const selectedColumnCount = selectedLayoutColumns.length;
-		if (layoutSectionNode.childCount >= MAX_LAYOUT_COLUMNS) {
+		if (layoutSectionNode.childCount >= maxColumns) {
 			return null;
 		}
 
@@ -629,7 +638,7 @@ const insertLayoutColumnAt =
 		const redistributedWidths = redistributeProportionally(
 			existingWidths,
 			insertIndex,
-			MAX_LAYOUT_COLUMNS,
+			maxColumns,
 			MIN_LAYOUT_COLUMN_WIDTH_PERCENT,
 		);
 		if (redistributedWidths === existingWidths) {
@@ -724,7 +733,10 @@ export const insertLayoutColumn =
 		api?: LayoutPluginAPI,
 	): EditorCommand =>
 	({ tr }) => {
-		const result = insertLayoutColumnAt(side, editorAnalyticsAPI, inputMethod)({ tr });
+		const maxColumns = getMaxLayoutColumns(
+			api?.layout?.sharedState.currentState()?.allowAdvancedLayouts ?? resolveAdvancedLayouts(),
+		);
+		const result = insertLayoutColumnAt(side, maxColumns, editorAnalyticsAPI, inputMethod)({ tr });
 		if (result) {
 			mapLayoutColumnPreservedSelection(tr, api);
 		}

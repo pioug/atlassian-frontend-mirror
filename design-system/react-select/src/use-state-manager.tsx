@@ -1,13 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import type { PublicBaseSelectProps } from './select';
-import {
-	type ActionMeta,
-	type GroupBase,
-	type InputActionMeta,
-	type OnChangeValue,
-	type PropsValue,
-} from './types';
+import type { ActionMeta, GroupBase, InputActionMeta, OnChangeValue, PropsValue } from './types';
 
 type StateManagedPropKeys =
 	| 'inputValue'

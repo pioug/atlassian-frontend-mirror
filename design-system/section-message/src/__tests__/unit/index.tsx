@@ -17,7 +17,7 @@ import { token } from '@atlaskit/tokens';
 
 import SectionMessage from '../../section-message';
 import SectionMessageAction from '../../section-message-action';
-import { type Appearance } from '../../types';
+import type { Appearance } from '../../types';
 
 const iconSpacingStyles = cssMap({
 	space050: {
@@ -29,33 +29,43 @@ const iconSpacingStyles = cssMap({
 const appearances: [Appearance, ({}) => JSX.Element][] = [
 	[
 		'information',
-		(
-			props: {} /* eslint-disable-next-line @atlaskit/design-system/no-icon-spacing-prop -- TODO: Manually migrate spacing prop to Flex primitive (spread props detected) */,
-		) => <InfoIcon {...props} spacing="spacious" label="information" />,
+		(props: {}) => (
+			<Flex xcss={iconSpacingStyles.space050}>
+				<InfoIcon {...props} label="information" />
+			</Flex>
+		),
 	],
 	[
 		'warning',
-		(
-			props: {} /* eslint-disable-next-line @atlaskit/design-system/no-icon-spacing-prop -- TODO: Manually migrate spacing prop to Flex primitive (spread props detected) */,
-		) => <WarningIcon {...props} spacing="spacious" label="warning" />,
+		(props: {}) => (
+			<Flex xcss={iconSpacingStyles.space050}>
+				<WarningIcon {...props} label="warning" />
+			</Flex>
+		),
 	],
 	[
 		'error',
-		(
-			props: {} /* eslint-disable-next-line @atlaskit/design-system/no-icon-spacing-prop -- TODO: Manually migrate spacing prop to Flex primitive (spread props detected) */,
-		) => <ErrorIcon {...props} spacing="spacious" label="error" />,
+		(props: {}) => (
+			<Flex xcss={iconSpacingStyles.space050}>
+				<ErrorIcon {...props} label="error" />
+			</Flex>
+		),
 	],
 	[
 		'success',
-		(
-			props: {} /* eslint-disable-next-line @atlaskit/design-system/no-icon-spacing-prop -- TODO: Manually migrate spacing prop to Flex primitive (spread props detected) */,
-		) => <CheckCircleIcon {...props} spacing="spacious" label="success" />,
+		(props: {}) => (
+			<Flex xcss={iconSpacingStyles.space050}>
+				<CheckCircleIcon {...props} label="success" />
+			</Flex>
+		),
 	],
 	[
 		'discovery',
-		(
-			props: {} /* eslint-disable-next-line @atlaskit/design-system/no-icon-spacing-prop -- TODO: Manually migrate spacing prop to Flex primitive (spread props detected) */,
-		) => <QuestionCircleIcon {...props} spacing="spacious" label="discovery" />,
+		(props: {}) => (
+			<Flex xcss={iconSpacingStyles.space050}>
+				<QuestionCircleIcon {...props} label="discovery" />
+			</Flex>
+		),
 	],
 ];
 

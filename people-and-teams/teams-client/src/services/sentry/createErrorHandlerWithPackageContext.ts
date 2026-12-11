@@ -1,7 +1,7 @@
 // See Sentry accepted options in here https://docs.sentry.io/error-reporting/configuration/?platform=javascript
 
 import { createErrorHandler } from './createErrorHandler';
-import { type ErrorHandler } from './types';
+import type { ErrorHandler } from './types';
 
 export const createErrorHandlerWithPackageContext =
 	(packageContext: { packageName: string; packageVersion: string }) =>

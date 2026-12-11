@@ -1,5 +1,17 @@
 # @atlaskit/collab-provider
 
+## 47.1.0
+
+### Minor Changes
+
+- [`944436bdb4bfd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/944436bdb4bfd) -
+  Add the requirePermissionToken socket option for Confluence clients using
+  platform_editor_collab_socket_token_client_fixes.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 47.0.1
 
 ### Patch Changes

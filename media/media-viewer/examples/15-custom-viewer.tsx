@@ -18,7 +18,7 @@ import { ButtonList, Group, MainWrapper } from '../example-helpers/MainWrapper';
 import { NativeMediaPreview } from '../example-helpers/NativeMediaPreview';
 import { type CustomRendererStateProps, type ViewerOptionsProps, MediaViewer } from '../src';
 import { Spinner } from '../src/loading';
-import { type CustomRendererProps } from '../src/viewerOptions';
+import type { CustomRendererProps } from '../src/viewerOptions';
 
 const mediaClientConfig = createStorybookMediaClientConfig();
 const mediaClient = new MediaClient(mediaClientConfig);

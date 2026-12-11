@@ -32,7 +32,7 @@ const styles = cssMap({
  * Trigger is centered in the viewport so there is space in all directions.
  * Query `?axis=inline&edge=start` to change the placement at runtime.
  *
- * Also accepts `?align=start|center|end`, `?shift=<px>`,
+ * Also accepts `?align=start|center|end`, `?shift=<px>` or `?shiftCss=<length>`,
  * `?shiftDirection=forwards|backwards` and `?forceFallback=true`, so one fixture
  * covers the `offset.crossAxisShift` geometry on both positioning paths.
  */
@@ -41,7 +41,7 @@ export default function TestingPopoverPositioning(): ReactNode {
 	const axis = (params.get('axis') ?? 'block') as 'block' | 'inline';
 	const edge = (params.get('edge') ?? 'end') as TAnchoredPlacementOptions['edge'];
 	const align = (params.get('align') ?? 'center') as 'start' | 'center' | 'end';
-	const shift = Number(params.get('shift') ?? 0);
+	const shift = params.get('shiftCss') ?? Number(params.get('shift') ?? 0);
 	const shiftDirection = (params.get('shiftDirection') ?? 'forwards') as 'forwards' | 'backwards';
 	const shouldForceFallback = params.get('forceFallback') === 'true';
 

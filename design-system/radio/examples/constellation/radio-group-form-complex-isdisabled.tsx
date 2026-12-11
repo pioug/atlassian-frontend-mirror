@@ -27,14 +27,12 @@ export default function FormExample(): React.JSX.Element {
 				{({ formProps }: { formProps: object }) => {
 					return (
 						<form {...formProps} name="form-example">
-							{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
 							<Field
 								label="Radio group which can be dynamically disabled, with a single radio item disabled"
 								name="weather"
 								defaultValue="windy"
 								isDisabled={isDisabledChecked}
-							>
-								{({
+								component={({
 									fieldProps: { isDisabled, ...fieldProps },
 								}: {
 									fieldProps: FieldProps<string>;
@@ -45,7 +43,7 @@ export default function FormExample(): React.JSX.Element {
 										options={options}
 									/>
 								)}
-							</Field>
+							/>
 							<Checkbox
 								value="isDisabledChecked"
 								label="Make this radio group disabled"

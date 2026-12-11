@@ -4,7 +4,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { getGlobalTheme } from './get-global-theme';
 import { type ThemeIdsWithOverrides } from './theme-config';
-import { type ThemeState } from './theme-state';
+import type { ThemeState } from './theme-state';
 import { themeStateDefaults } from './theme-state-defaults';
 import configurePage from './utils/configure-page';
 import { findMissingCustomStyleElements } from './utils/custom-theme-loading-utils';

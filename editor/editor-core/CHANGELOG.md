@@ -1,5 +1,50 @@
 # @atlaskit/editor-core
 
+## 250.3.2
+
+### Patch Changes
+
+- [`f563c34c542b8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f563c34c542b8) -
+  Scope the layout styles of editors without advanced layouts to those editors, and apply the
+  advanced layout selection fix only with advanced layouts
+- Updated dependencies
+
+## 250.3.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 250.3.0
+
+### Minor Changes
+
+- [`f1f9771abffc9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f1f9771abffc9) -
+  initialFocus: `localId` as an alternative to `pos` (the caret goes into the node with that id, at
+  `expectedText` inside it when given, at the occurrence nearest to `textOffset`, else at its start;
+  a leaf node is aligned and the caret goes after it; no node or more than one with the id applies
+  nothing), optional `expectedText` with `pos` (initialFocus is not applied when the document has
+  other text at `pos`) and `onResult` (reports `applied`, `textMismatch`, `nodeNotFound` or
+  `focusRefused`). Behind the `platform_editor_view_to_edit_keep_position` experiment, with
+  viewportTop: align the line without animating in a smooth-scrolling container, never above the
+  scroll container's visible top, and already at mount when the editor mounts disabled (not again on
+  enable if the reader has scrolled since). An editor that mounts on an empty document (collab loads
+  it after mount) applies initialFocus to the first document that arrives instead, before it paints
+
+### Patch Changes
+
+- Updated dependencies
+
+## 250.2.2
+
+### Patch Changes
+
+- [`a162035791a19`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a162035791a19) -
+  Add the `allowAdvancedLayouts` layout plugin option so products opt in to advanced layouts. When
+  unset, products get standard layouts. The Confluence and company hub presets opt in. Behind
+  `platform_editor_advanced_layouts_opt_in`.
+- Updated dependencies
+
 ## 250.2.1
 
 ### Patch Changes

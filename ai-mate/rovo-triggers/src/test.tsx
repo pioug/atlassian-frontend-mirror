@@ -385,6 +385,33 @@ describe('PubSub', () => {
 				unmount();
 			});
 
+			it('delivers question answers live without replaying them to a later card', () => {
+				const answer: Payload = {
+					type: 'ask-question-chat-answer-submitted',
+					source: 'chatInput',
+					data: {
+						conversationId: 'conversation',
+						messageId: 'message',
+						invocationId: 'question',
+						text: 'My answer',
+						claim: () => true,
+					},
+				};
+				const liveCallback = jest.fn();
+				const replayCallback = jest.fn();
+				const { unmount: unmountLive } = renderHook(() =>
+					useSubscribe({ topic: 'ai-mate-actions' }, liveCallback),
+				);
+				publish('ai-mate-actions', answer);
+				expect(liveCallback).toHaveBeenCalledWith(answer);
+				unmountLive();
+				const { unmount } = renderHook(() =>
+					useSubscribe({ topic: 'ai-mate-actions', triggerLatest: true }, replayCallback),
+				);
+				expect(replayCallback).not.toHaveBeenCalled();
+				unmount();
+			});
+
 			it('delivers `chat-link-draft` live but never replays it to a later subscriber', () => {
 				const linkDraft: Payload = {
 					type: 'chat-link-draft',

@@ -112,12 +112,16 @@ class Example extends Component<ComponentProps, ComponentState> {
 		const file = event.currentTarget.files[0];
 		const uplodableFile = {
 			content: file,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			name: file.name,
 			collection: defaultCollectionName,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			mimeType: file.type,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			size: file.size,
 		};
 		const uploadController = new UploadController();
+		// @ts-expect-error - TS2345 - Argument of type '{ content: File | undefined; name: string; collection: string; mimeType: string; size: number; }' is not assignable to parameter of type 'UploadableFile'.
 		const stream = mediaClient.file.upload(uplodableFile, uploadController);
 
 		this.uploadController = uploadController;

@@ -1,10 +1,10 @@
 import { utils } from '@atlaskit/util-service-support/constants';
 import type { RequestServiceOptions } from '@atlaskit/util-service-support/types';
 
-import {
-	type NotificationLogProvider,
-	type NotificationCountResponse,
-	type NotificationLogGraphQLResponse,
+import type {
+	NotificationLogProvider,
+	NotificationCountResponse,
+	NotificationLogGraphQLResponse,
 } from './types';
 
 export const DEFAULT_SOURCE = 'atlaskitNotificationLogClient';

@@ -5,6 +5,7 @@ import ChromeCollapsed from '../ChromeCollapsed';
 import { IntlProviderIfMissingWrapper } from '../IntlProviderIfMissingWrapper/IntlProviderIfMissingWrapper';
 
 export interface Props {
+	assistiveDescribedBy?: string;
 	assistiveLabel?: string;
 	assistiveLabelledBy?: string;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,6 +60,7 @@ export default class CollapsedEditor extends React.Component<Props, State> {
 						text={this.props.placeholder}
 						label={this.props.assistiveLabel}
 						labelledBy={this.props.assistiveLabelledBy}
+						describedBy={this.props.assistiveDescribedBy}
 					/>
 				</IntlProviderIfMissingWrapper>
 			);

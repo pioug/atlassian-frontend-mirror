@@ -6,7 +6,7 @@ import type {
 } from '@atlaskit/media-common/analytics/types';
 import type { ProcessingFailReason } from '@atlaskit/media-state/file-state';
 
-import { type PrimaryErrorReason } from '../errors';
+import type { PrimaryErrorReason } from '../errors';
 
 /** This type takes FailureAttributes and redefines `failReason` to be the strong media-viewer type */
 export type MediaViewerFailureAttributes = Omit<FailureAttributes, 'failReason'> & {

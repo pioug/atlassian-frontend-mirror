@@ -55,12 +55,7 @@ import { MenuTopLayer } from '../internal/menu-top-layer';
 import { parseDate } from '../internal/parse-date';
 import { PickerButtonContainer } from '../internal/picker-button-container';
 import { makeSingleValue } from '../internal/single-value';
-import {
-	type Appearance,
-	type DatePickerBaseProps,
-	type DateTimePickerSelectProps,
-	type Spacing,
-} from '../types';
+import type { Appearance, DatePickerBaseProps, DateTimePickerSelectProps, Spacing } from '../types';
 
 const packageName = process.env._PACKAGE_NAME_ as string;
 const packageVersion = process.env._PACKAGE_VERSION_ as string;

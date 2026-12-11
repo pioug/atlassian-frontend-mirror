@@ -12,18 +12,22 @@ import {
 	BarChartApi,
 	ChoiceListApi,
 	ConfirmationPanelApi,
+	DataTableApi,
 	DonutChartApi,
 	LineChartApi,
-	OutcomeCardApi,
+	StatusCardApi,
 	StackBarChartApi,
+	TaskTrackerApi,
 } from './apis';
 
 export const AGENTIC_FORGE_CATALOG_COMPONENT_APIS: ReadonlyArray<ComponentApi> = [
 	BarChartApi,
 	ChoiceListApi,
 	ConfirmationPanelApi,
+	DataTableApi,
 	DonutChartApi,
 	LineChartApi,
-	OutcomeCardApi,
+	StatusCardApi,
 	StackBarChartApi,
+	TaskTrackerApi,
 ];

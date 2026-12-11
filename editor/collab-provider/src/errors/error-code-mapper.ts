@@ -19,6 +19,13 @@ export const errorCodeMapper = (error: InternalError): ProviderError | undefined
 		case INTERNAL_ERROR_CODE.CONNECTION_ERROR:
 			// These errors shouldn't be emitted, we're hoping the provider self-recovers over time
 			return;
+		case INTERNAL_ERROR_CODE.TOKEN_ACQUISITION_ERROR:
+			return {
+				code: PROVIDER_ERROR_CODE.INTERNAL_SERVICE_ERROR,
+				message: error.message,
+				reason: error.data.meta.reason,
+				recoverable: true,
+			};
 		case NCS_ERROR_CODE.INSUFFICIENT_EDITING_PERMISSION:
 		case INTERNAL_ERROR_CODE.TOKEN_PERMISSION_ERROR:
 			return {

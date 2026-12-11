@@ -44,6 +44,7 @@ export default (): React.JSX.Element => {
 				<Flex gap="space.100">
 					{identifiers.map((identifier, i) => {
 						const abuseClassification =
+							// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 							items[i].fileItem.details.abuseClassification?.classification;
 
 						return (

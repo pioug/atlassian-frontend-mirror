@@ -6,14 +6,14 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { type FireEventFunction } from '../../../common/analytics/types';
 import { ActionName, InternalActionName } from '../../../constants';
 import { type FlexibleUiActions } from '../../../state/flexible-ui-context/types';
-import { type AISummaryConfig } from '../../../state/hooks/use-ai-summary-config/types';
+import type { AISummaryConfig } from '../../../state/hooks/use-ai-summary-config/types';
 import type { RovoConfig } from '../../../state/hooks/use-rovo-config';
 import { type AnalyticsOrigin } from '../../../utils/types';
 import {
 	type InternalCardActionOptions as CardActionOptions,
 	type CardInnerAppearance,
 } from '../../../view/Card/types';
-import { type TransformUrlFn } from '../../action/types';
+import type { TransformUrlFn } from '../../action/types';
 import { extractAISummaryAction } from './extract-ai-summary-action';
 import { extractAutomationAction } from './extract-automation-action';
 import { extractCopyLinkClientAction } from './extract-copy-link-action';

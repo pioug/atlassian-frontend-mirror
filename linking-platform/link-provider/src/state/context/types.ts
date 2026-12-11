@@ -65,6 +65,7 @@ export type CardContext = {
 } & Pick<
 	// Most of the values are coming directly from Props given to CardProvider
 	CardProviderProps,
+	| 'getNavigationIdParam'
 	| 'linkNavigation'
 	| 'bridgeProduct'
 	| 'rovoOptions'
@@ -170,6 +171,11 @@ export type CardProviderProps = {
 	 * See `CardClient` for more details.
 	 */
 	client?: CardClient;
+	/**
+	 * Return the destination query parameter for a per-click navigation ID, or undefined to skip a link.
+	 * Nested providers inherit this callback when omitted. Pass undefined explicitly to clear it.
+	 */
+	getNavigationIdParam?: (resourceType: string | undefined) => string | undefined;
 	/**
 	 * Flag indicated whether AI feature is enabled in AdminHub.
 	 * This is required for AI summary in Smart Links.

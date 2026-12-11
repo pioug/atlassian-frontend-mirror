@@ -23,7 +23,6 @@ const ariaLiveMessages: AriaLiveMessages<Option, boolean, GroupBase<Option>> = {
 const SingleExample = (): React.JSX.Element => (
 	<>
 		<Label htmlFor="is-searchable-false-example">Which city do you live in?</Label>
-		{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
 		<Select
 			inputId="is-searchable-false-example"
 			options={[
@@ -37,7 +36,6 @@ const SingleExample = (): React.JSX.Element => (
 				{ label: 'Sydney', value: 'sydney' },
 			]}
 			isSearchable={false}
-			placeholder=""
 			ariaLiveMessages={ariaLiveMessages}
 			testId="react-select"
 		/>

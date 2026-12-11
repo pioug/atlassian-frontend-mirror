@@ -4,10 +4,11 @@
  */
 import { Component, type ImgHTMLAttributes } from 'react';
 
-import { css, jsx } from '@compiled/react';
+import { css } from '@compiled/react';
 import Lorem from 'react-lorem-component';
 
 import Code from '@atlaskit/code/code';
+import { cssMap, jsx } from '@atlaskit/css';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import Spotlight from '@atlaskit/onboarding/spotlight';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
@@ -22,6 +23,12 @@ import { token } from '@atlaskit/tokens';
 
 import logoInverted from './assets/logo-inverted.png';
 import logo from './assets/logo.png';
+
+const styles = cssMap({
+	root: {
+		display: 'none',
+	},
+});
 
 const Replacement = (rect: any) => {
 	const style = {
@@ -67,8 +74,7 @@ export default class SpotlightTargetReplacementExample extends Component<{}, Sta
 		return (
 			<SpotlightManager>
 				{/* so we don't get a gross flash on reveal */}
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<img alt="hidden" src={logoInverted} style={{ display: 'none' }} />
+				<img alt="hidden" src={logoInverted} css={styles.root} />
 
 				<SpotlightTarget name="target-replacement-example">
 					<Image alt="I will be replaced..." src={logo} />

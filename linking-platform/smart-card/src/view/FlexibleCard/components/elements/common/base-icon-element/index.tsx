@@ -17,7 +17,7 @@ import { token } from '@atlaskit/tokens';
 
 import { type IconType, SmartLinkPosition, SmartLinkSize } from '../../../../../../constants';
 import ImageIcon from '../../../../../common/image-icon';
-import { type ImageIconProps } from '../../../../../common/image-icon/types';
+import type { ImageIconProps } from '../../../../../common/image-icon/types';
 import AtlaskitIcon from '../../../common/atlaskit-icon';
 import { getIconWidth } from '../../../getIconWidth';
 import type { ElementProps } from '../../index';

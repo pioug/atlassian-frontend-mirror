@@ -24,7 +24,7 @@ import TextArea from '@atlaskit/textarea/text-area';
 import { token } from '@atlaskit/tokens';
 
 import { messages } from '../messages';
-import { type FormFields, type SelectOptionDetails, type SelectValue } from '../types';
+import type { FormFields, SelectOptionDetails, SelectValue } from '../types';
 import { IntlProviderWithResolvedMessages } from './IntlProviderWithResolvedMessages';
 
 interface Props {

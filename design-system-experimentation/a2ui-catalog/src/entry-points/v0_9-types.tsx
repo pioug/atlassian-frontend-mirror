@@ -21,6 +21,7 @@ export type {
 	A2UIv09FormHeaderProps,
 	A2UIv09FormProps,
 	A2UIv09FormSectionProps,
+	A2UIv09ModalProps,
 	A2UIv09MultipleChoiceProps,
 	A2UIv09RowProps,
 	A2UIv09SystemMessageProps,

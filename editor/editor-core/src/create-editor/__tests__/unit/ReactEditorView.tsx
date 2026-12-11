@@ -97,6 +97,7 @@ import type {
 import { SEVERITY } from '@atlaskit/editor-common/utils';
 import { toJSON } from '@atlaskit/editor-common/utils/nodes';
 import type { EditorProps } from '@atlaskit/editor-core/editor';
+import type { JSONDocNode } from '@atlaskit/editor-json-transformer/types';
 // @ts-ignore - this is not a valid package entry point and cannot be resolved when using a modern Typescript 'moduleResolution' setting
 import { replaceDocument } from '@atlaskit/editor-plugin-collab-edit/src/pm-plugins/utils';
 import type { AnalyticsPlugin } from '@atlaskit/editor-plugins/analytics';
@@ -122,6 +123,8 @@ import { addUFOCustomData } from '@atlaskit/react-ufo/add-ufo-custom-data';
 import { abortAll, getActiveInteraction } from '@atlaskit/react-ufo/interaction-metrics';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import type { EditorConfig } from '../../../types/editor-config';
 import { getEditorDomSize } from '../../../utils/getEditorDomSize';
@@ -131,6 +134,8 @@ import {
 } from '../../consts';
 import { createUniversalPreset } from '../../create-universal-preset';
 import ReactEditorView from '../../ReactEditorView';
+import * as applyInitialFocusModule from '../../ReactEditorView/applyInitialFocus';
+import * as handleEditorFocusModule from '../../ReactEditorView/handleEditorFocus';
 import * as useDispatchTransactionModule from '../../ReactEditorView/useDispatchTransaction';
 
 const initializeCollab = (view: EditorView) =>
@@ -327,6 +332,17 @@ describe('@atlaskit/editor-core', () => {
 	});
 
 	describe('initialFocus', () => {
+		afterEach(() => {
+			[
+				applyInitialFocusModule.applyInitialFocus,
+				handleEditorFocusModule.handleEditorFocus,
+			].forEach((fn) => {
+				if (jest.isMockFunction(fn)) {
+					fn.mockRestore();
+				}
+			});
+		});
+
 		// "First line" occupies 1-11; "Second line" content starts at 13.
 		const defaultValue = toJSON(doc(p('First line'), p('Second line'))(defaultSchema));
 		const IN_SECOND_LINE = 16;
@@ -448,6 +464,123 @@ describe('@atlaskit/editor-core', () => {
 			expect(createdView?.hasFocus()).toBe(true);
 		});
 
+		it('aligns the line at mount when the editor mounts disabled, before it is enabled', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const applyInitialFocus = jest.spyOn(applyInitialFocusModule, 'applyInitialFocus');
+			const initialFocus = { pos: IN_SECOND_LINE, viewportTop: 120 };
+			const { getView } = renderWithView({
+				appearance: 'comment',
+				disabled: true,
+				defaultValue,
+				initialFocus,
+			});
+
+			expect(applyInitialFocus).toHaveBeenCalledWith(getView(), initialFocus, {
+				placeCaret: false,
+				mountAlignment: expect.any(Object),
+			});
+			expect(getView()?.hasFocus()).toBe(false);
+		});
+
+		it('places the caret and focus exactly once when an editor aligned at mount is enabled', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const applyInitialFocus = jest.spyOn(applyInitialFocusModule, 'applyInitialFocus');
+			const initialFocus = { pos: IN_SECOND_LINE, viewportTop: 120 };
+			let createdView: EditorView | undefined;
+			const props = (disabled: boolean) => ({
+				...requiredProps({ appearance: 'comment', disabled, defaultValue, initialFocus }),
+				onEditorCreated: ({ view }: { view: EditorView }) => {
+					createdView = view;
+				},
+			});
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			const { rerender } = renderWithIntl(<ReactEditorView {...props(true)} />);
+
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			rerender(<ReactEditorView {...props(false)} />);
+
+			const [[, , atMount], [, , onEnable]] = applyInitialFocus.mock.calls;
+			expect(applyInitialFocus.mock.calls).toEqual([
+				[createdView, initialFocus, { placeCaret: false, mountAlignment: expect.any(Object) }],
+				[createdView, initialFocus, { mountAlignment: expect.any(Object) }],
+			]);
+			expect(onEnable?.mountAlignment).toBe(atMount?.mountAlignment);
+			expect(createdView?.state.selection.head).toBe(IN_SECOND_LINE);
+			expect(createdView?.hasFocus()).toBe(true);
+
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			rerender(<ReactEditorView {...props(false)} />);
+
+			expect(applyInitialFocus).toHaveBeenCalledTimes(2);
+		});
+
+		it('does not align again when the view is recreated while disabled', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const applyInitialFocus = jest.spyOn(applyInitialFocusModule, 'applyInitialFocus');
+			const props = (assistiveLabel: string) =>
+				requiredProps({
+					appearance: 'comment',
+					assistiveLabel,
+					disabled: true,
+					defaultValue,
+					initialFocus: { pos: IN_SECOND_LINE, viewportTop: 120 },
+				});
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			const { rerender } = renderWithIntl(<ReactEditorView {...props('Description')} />);
+
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			rerender(<ReactEditorView {...props('Edit description')} />);
+
+			expect(applyInitialFocus).toHaveBeenCalledTimes(1);
+		});
+
+		it('focuses as without it when an editor mounted disabled is enabled and the text at the position differs', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const handleEditorFocus = jest.spyOn(handleEditorFocusModule, 'handleEditorFocus');
+			const props = (disabled: boolean) =>
+				requiredProps({
+					appearance: 'comment',
+					disabled,
+					shouldFocus: true,
+					defaultValue,
+					initialFocus: { pos: IN_SECOND_LINE, expectedText: 'Not this text' },
+				});
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			const { rerender } = renderWithIntl(<ReactEditorView {...props(true)} />);
+			handleEditorFocus.mockClear();
+
+			// eslint-disable-next-line react/jsx-props-no-spreading
+			rerender(<ReactEditorView {...props(false)} />);
+
+			expect(handleEditorFocus).toHaveBeenCalled();
+		});
+
+		it('does not touch a disabled editor at mount without platform_editor_view_to_edit_keep_position', () => {
+			mockExpDisabled('platform_editor_view_to_edit_keep_position');
+			const applyInitialFocus = jest.spyOn(applyInitialFocusModule, 'applyInitialFocus');
+			renderWithView({
+				appearance: 'comment',
+				disabled: true,
+				defaultValue,
+				initialFocus: { pos: IN_SECOND_LINE, viewportTop: 120 },
+			});
+
+			expect(applyInitialFocus).not.toHaveBeenCalled();
+		});
+
+		it('does not align a disabled editor at mount without a viewport top', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const applyInitialFocus = jest.spyOn(applyInitialFocusModule, 'applyInitialFocus');
+			renderWithView({
+				appearance: 'comment',
+				disabled: true,
+				defaultValue,
+				initialFocus: { pos: IN_SECOND_LINE },
+			});
+
+			expect(applyInitialFocus).not.toHaveBeenCalled();
+		});
+
 		it('applies it only once when the view is recreated', () => {
 			const views: EditorView[] = [];
 			// A new assistive label recreates the ProseMirror element, so the view is destroyed and created again.
@@ -470,6 +603,304 @@ describe('@atlaskit/editor-core', () => {
 
 			expect(views).toHaveLength(2);
 			expect(views[1].state.selection.head).not.toBe(IN_SECOND_LINE);
+		});
+
+		describe('when the document arrives after mount (collab)', () => {
+			const SECOND_LINE_TEXT = 'ond line';
+			/** `defaultValue` with node ids, as a collab document has: `initialFocus` waits for the document by them. */
+			const valueWithIds: JSONDocNode = {
+				version: 1,
+				type: 'doc',
+				content: [
+					{
+						type: 'paragraph',
+						attrs: { localId: 'first' },
+						content: [{ type: 'text', text: 'First line' }],
+					},
+					{
+						type: 'paragraph',
+						attrs: { localId: 'second' },
+						content: [{ type: 'text', text: 'Second line' }],
+					},
+				],
+			};
+			const IN_SECOND_NODE = { localId: 'second', expectedText: SECOND_LINE_TEXT };
+			/** Same preset and providers on every render, as a product memoizes them; only `initialFocus` changes. */
+			const withLateInitialFocus = (
+				editorProps: EditorProps,
+				onViewCreated: (view: EditorView) => void,
+			) => {
+				const base = {
+					...requiredProps(editorProps),
+					onEditorCreated: ({ view }: { view: EditorView }) => onViewCreated(view),
+				};
+				return (initialFocus?: EditorProps['initialFocus']) => ({
+					...base,
+					editorProps: { ...editorProps, initialFocus },
+				});
+			};
+			const loadDocument = (view: EditorView | undefined, loaded = defaultValue) => {
+				if (!view) {
+					throw new Error('no view');
+				}
+				const loadedDoc = view.state.schema.nodeFromJSON(loaded);
+				act(() => {
+					view.dispatch(
+						view.state.tr.replaceWith(0, view.state.doc.content.size, loadedDoc.content),
+					);
+				});
+			};
+
+			it('applies it once the document is loaded', () => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const onResult = jest.fn();
+				const { getView } = renderWithView({
+					appearance: 'comment',
+					initialFocus: { ...IN_SECOND_NODE, onResult },
+				});
+				expect(onResult).not.toHaveBeenCalled();
+
+				loadDocument(getView(), valueWithIds);
+
+				expect(getView()?.state.selection.head).toBe(IN_SECOND_LINE);
+				expect(getView()?.hasFocus()).toBe(true);
+				expect(onResult.mock.calls).toEqual([['applied']]);
+			});
+
+			it('tries only the first loaded document', () => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const onResult = jest.fn();
+				const { getView } = renderWithView({
+					appearance: 'comment',
+					initialFocus: { ...IN_SECOND_NODE, onResult },
+				});
+
+				loadDocument(getView(), toJSON(doc(p('Other text'), p('Something else'))(defaultSchema)));
+				loadDocument(getView(), valueWithIds);
+
+				expect(getView()?.state.selection.head).not.toBe(IN_SECOND_LINE);
+				expect(onResult.mock.calls).toEqual([['nodeNotFound']]);
+			});
+
+			it('applies a position at mount, against the empty document, as without the experiment (only node ids wait)', () => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const onResult = jest.fn();
+				const { getView } = renderWithView({
+					appearance: 'comment',
+					initialFocus: { pos: IN_SECOND_LINE, expectedText: SECOND_LINE_TEXT, onResult },
+				});
+				expect(onResult.mock.calls).toEqual([['textMismatch']]);
+
+				loadDocument(getView());
+
+				expect(getView()?.state.selection.head).not.toBe(IN_SECOND_LINE);
+				expect(onResult).toHaveBeenCalledTimes(1);
+			});
+
+			it('aligns the line when the document loads into an editor mounted disabled, and places the caret on enable', () => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const applyInitialFocus = jest.spyOn(applyInitialFocusModule, 'applyInitialFocus');
+				const initialFocus = { ...IN_SECOND_NODE, viewportTop: 120 };
+				let createdView: EditorView | undefined;
+				const props = (disabled: boolean) => ({
+					...requiredProps({ appearance: 'comment', disabled, initialFocus }),
+					onEditorCreated: ({ view }: { view: EditorView }) => {
+						createdView = view;
+					},
+				});
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				const { rerender } = renderWithIntl(<ReactEditorView {...props(true)} />);
+				expect(applyInitialFocus).not.toHaveBeenCalled();
+
+				loadDocument(createdView, valueWithIds);
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				rerender(<ReactEditorView {...props(false)} />);
+
+				expect(applyInitialFocus.mock.calls).toEqual([
+					[createdView, initialFocus, { placeCaret: false, mountAlignment: expect.any(Object) }],
+					[createdView, initialFocus, { mountAlignment: expect.any(Object) }],
+				]);
+				expect(createdView?.state.selection.head).toBe(IN_SECOND_LINE);
+				expect(createdView?.hasFocus()).toBe(true);
+			});
+
+			it('waits for the document when an editor mounted disabled is enabled before it loads', () => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const onResult = jest.fn();
+				let createdView: EditorView | undefined;
+				const props = (disabled: boolean) => ({
+					...requiredProps({
+						appearance: 'comment',
+						disabled,
+						initialFocus: { ...IN_SECOND_NODE, onResult },
+					}),
+					onEditorCreated: ({ view }: { view: EditorView }) => {
+						createdView = view;
+					},
+				});
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				const { rerender } = renderWithIntl(<ReactEditorView {...props(true)} />);
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				rerender(<ReactEditorView {...props(false)} />);
+				expect(onResult).not.toHaveBeenCalled();
+
+				loadDocument(createdView, valueWithIds);
+
+				expect(createdView?.state.selection.head).toBe(IN_SECOND_LINE);
+				expect(onResult.mock.calls).toEqual([['applied']]);
+			});
+
+			it('applies initialFocus passed after the document has loaded', () => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const onResult = jest.fn();
+				let createdView: EditorView | undefined;
+				const props = withLateInitialFocus({ appearance: 'comment' }, (view) => {
+					createdView = view;
+				});
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				const { rerender } = renderWithIntl(<ReactEditorView {...props()} />);
+				loadDocument(createdView);
+				expect(createdView?.state.selection.head).not.toBe(IN_SECOND_LINE);
+
+				rerender(
+					<ReactEditorView
+						// eslint-disable-next-line react/jsx-props-no-spreading
+						{...props({ pos: IN_SECOND_LINE, expectedText: SECOND_LINE_TEXT, onResult })}
+					/>,
+				);
+
+				expect(createdView?.state.selection.head).toBe(IN_SECOND_LINE);
+				expect(createdView?.hasFocus()).toBe(true);
+				expect(onResult.mock.calls).toEqual([['applied']]);
+			});
+
+			it.each<[string, (view: EditorView) => void]>([
+				['scrolled', () => document.dispatchEvent(new Event('wheel'))],
+				[
+					'pressed a key',
+					() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' })),
+				],
+				['typed', (view) => view.dom.dispatchEvent(new Event('beforeinput', { bubbles: true }))],
+			])('ignores initialFocus passed after the user has %s', (_, interact) => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const onResult = jest.fn();
+				let createdView: EditorView | undefined;
+				const props = withLateInitialFocus({ appearance: 'comment', defaultValue }, (view) => {
+					createdView = view;
+				});
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				const { rerender } = renderWithIntl(<ReactEditorView {...props()} />);
+				if (!createdView) {
+					throw new Error('no view');
+				}
+				const headBefore = createdView.state.selection.head;
+				interact(createdView);
+
+				rerender(
+					<ReactEditorView
+						// eslint-disable-next-line react/jsx-props-no-spreading
+						{...props({ pos: IN_SECOND_LINE, expectedText: SECOND_LINE_TEXT, onResult })}
+					/>,
+				);
+
+				expect(createdView.state.selection.head).toBe(headBefore);
+				expect(onResult).not.toHaveBeenCalled();
+			});
+
+			it('applies initialFocus passed after mount once the document loads', () => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const onResult = jest.fn();
+				let createdView: EditorView | undefined;
+				const props = withLateInitialFocus({ appearance: 'comment' }, (view) => {
+					createdView = view;
+				});
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				const { rerender } = renderWithIntl(<ReactEditorView {...props()} />);
+				rerender(
+					<ReactEditorView
+						// eslint-disable-next-line react/jsx-props-no-spreading
+						{...props({ ...IN_SECOND_NODE, onResult })}
+					/>,
+				);
+				expect(onResult).not.toHaveBeenCalled();
+
+				loadDocument(createdView, valueWithIds);
+
+				expect(createdView?.state.selection.head).toBe(IN_SECOND_LINE);
+				expect(onResult.mock.calls).toEqual([['applied']]);
+			});
+
+			it('gives plugins the document update before the selection it places', () => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const stateUpdates = jest.fn();
+				let createdView: EditorView | undefined;
+				renderWithIntl(
+					<ReactEditorView
+						// eslint-disable-next-line react/jsx-props-no-spreading
+						{...requiredProps({
+							appearance: 'comment',
+							initialFocus: IN_SECOND_NODE,
+						})}
+						onEditorCreated={({ view, config }: Props) => {
+							createdView = view;
+							config.onEditorViewStateUpdatedCallbacks.push({
+								pluginName: 'mock',
+								callback: stateUpdates,
+							});
+						}}
+					/>,
+				);
+
+				loadDocument(createdView, valueWithIds);
+
+				// The document load first, then the caret placement and the dispatches that hold it.
+				const updates = stateUpdates.mock.calls.map(([update]) => ({
+					docChanged: update.originalTransaction.docChanged,
+					caretPlaced: update.newEditorState.selection.head === IN_SECOND_LINE,
+				}));
+				expect(updates[0]).toEqual({ docChanged: true, caretPlaced: false });
+				expect(updates.length).toBeGreaterThan(1);
+				expect(updates.slice(1)).toEqual(
+					updates.slice(1).map(() => ({ docChanged: false, caretPlaced: true })),
+				);
+			});
+
+			it('ignores initialFocus passed after mount without platform_editor_view_to_edit_keep_position', () => {
+				mockExpDisabled('platform_editor_view_to_edit_keep_position');
+				const onResult = jest.fn();
+				let createdView: EditorView | undefined;
+				const props = withLateInitialFocus({ appearance: 'comment', defaultValue }, (view) => {
+					createdView = view;
+				});
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				const { rerender } = renderWithIntl(<ReactEditorView {...props()} />);
+				const headBefore = createdView?.state.selection.head;
+
+				rerender(
+					<ReactEditorView
+						// eslint-disable-next-line react/jsx-props-no-spreading
+						{...props({ pos: IN_SECOND_LINE, expectedText: SECOND_LINE_TEXT, onResult })}
+					/>,
+				);
+
+				expect(createdView?.state.selection.head).toBe(headBefore);
+				expect(onResult).not.toHaveBeenCalled();
+			});
+
+			it('applies it at mount, against the empty document, without platform_editor_view_to_edit_keep_position', () => {
+				mockExpDisabled('platform_editor_view_to_edit_keep_position');
+				const onResult = jest.fn();
+				const { getView } = renderWithView({
+					appearance: 'comment',
+					initialFocus: { pos: IN_SECOND_LINE, expectedText: SECOND_LINE_TEXT, onResult },
+				});
+				expect(onResult.mock.calls).toEqual([['textMismatch']]);
+
+				loadDocument(getView());
+
+				expect(getView()?.state.selection.head).not.toBe(IN_SECOND_LINE);
+				expect(onResult).toHaveBeenCalledTimes(1);
+			});
 		});
 
 		it('keeps the existing initial selection without it', () => {

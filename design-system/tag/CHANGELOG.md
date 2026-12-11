@@ -1,5 +1,22 @@
 # @atlaskit/tag
 
+## 17.3.0
+
+### Minor Changes
+
+- [`8e66c2209f5f3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8e66c2209f5f3) -
+  Clean up the shipped `prefetch_nin_resources_on_user_intent_m2` experiment. When Tag motion
+  (`platform-dst-motion-uplift-labels`) is enabled, the Tag motion wrapper now lets linked Tag focus
+  outlines extend beyond its bounds once the tag has settled, and under reduced motion, in every
+  product. Previously this applied only where the experiment was enabled (Jira). Remove the unused
+  `@atlaskit/platform-feature-experiments` dependency.
+
+### Patch Changes
+
+- [`2684223096e32`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2684223096e32) -
+  Remove an unnecessary styling-standard suppression from the runtime swatch color. The rendered
+  values are unchanged.
+
 ## 17.2.1
 
 ### Patch Changes

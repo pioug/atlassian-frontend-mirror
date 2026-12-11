@@ -79,7 +79,9 @@ export const runTool = async ({
 	if (textBlocks.length === 1) {
 		const text = textBlocks[0];
 		return {
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			data: tryParseJson(text),
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			isError: Boolean(result.isError) || isErrorText(text),
 		};
 	}

@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 
 import Button from '@atlaskit/button/default/button';
 import Field from '@atlaskit/form/field';
@@ -12,52 +12,51 @@ export default function TextFieldFormNativeValidationExample(): React.JSX.Elemen
 			onSubmit={(formData) => console.log('form data', formData)}
 			name="native-validation-example"
 		>
-			{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
 			<Field
 				label="Input must contain less than 20 characters"
 				name="command"
 				isRequired
 				defaultValue=""
-			>
-				{({ fieldProps }: any) => (
-					<Fragment>
-						<Textfield {...fieldProps} pattern=".{0,20}" data-testid="nativeFormValidationTest" />
-					</Fragment>
+				component={({ fieldProps }) => (
+					<Textfield {...fieldProps} pattern=".{0,20}" data-testid="nativeFormValidationTest" />
 				)}
-			</Field>
-			{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
-			<Field label="Input must be numeric" name="number" isRequired defaultValue="">
-				{({ fieldProps }: any) => (
-					<Fragment>
-						<Textfield {...fieldProps} type="number" data-testid="nativeFormValidationTestNumber" />
-					</Fragment>
+			/>
+			<Field
+				label="Input must be numeric"
+				name="number"
+				isRequired
+				defaultValue=""
+				component={({ fieldProps }) => (
+					<Textfield {...fieldProps} type="number" data-testid="nativeFormValidationTestNumber" />
 				)}
-			</Field>
-			{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
-			<Field label="Input must be an email" name="email" isRequired defaultValue="">
-				{({ fieldProps }: any) => (
-					<Fragment>
-						<Textfield
-							{...fieldProps}
-							type="email"
-							data-testid="nativeFormValidationTestEmail"
-							autoComplete="email"
-						/>
-					</Fragment>
+			/>
+			<Field
+				label="Input must be an email"
+				name="email"
+				isRequired
+				defaultValue=""
+				component={({ fieldProps }) => (
+					<Textfield
+						{...fieldProps}
+						type="email"
+						data-testid="nativeFormValidationTestEmail"
+						autoComplete="email"
+					/>
 				)}
-			</Field>
-			{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
-			<Field label="Password must not be empty" name="password" isRequired defaultValue="">
-				{({ fieldProps }: any) => (
-					<Fragment>
-						<Textfield
-							{...fieldProps}
-							type="password"
-							data-testid="nativeFormValidationTestPassword"
-						/>
-					</Fragment>
+			/>
+			<Field
+				label="Password must not be empty"
+				name="password"
+				isRequired
+				defaultValue=""
+				component={({ fieldProps }) => (
+					<Textfield
+						{...fieldProps}
+						type="password"
+						data-testid="nativeFormValidationTestPassword"
+					/>
 				)}
-			</Field>
+			/>
 			<FormFooter>
 				<Button type="submit" appearance="primary">
 					Submit

@@ -51,7 +51,7 @@ const EMOJI_TOOLTIP_CLASS = 'emoji-tooltip-editor';
 const EMOJI_TOOLTIP_CLASS_NAMES = `${VANILLA_TOOLTIP_DEFAULT_CLASS} ${EMOJI_TOOLTIP_CLASS}`;
 
 export class EmojiNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	domElement: HTMLElement | undefined;
 	private readonly node: PMNode;
 	private readonly intl: IntlShape;

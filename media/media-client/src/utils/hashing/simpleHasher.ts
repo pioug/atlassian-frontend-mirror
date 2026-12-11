@@ -3,7 +3,7 @@ import * as Rusha from 'rusha';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { toFileReaderError } from './fileReaderError';
-import { type Hasher } from './hasher';
+import type { Hasher } from './hasher';
 
 export class SimpleHasher implements Hasher {
 	hash(blob: Blob): Promise<string> {

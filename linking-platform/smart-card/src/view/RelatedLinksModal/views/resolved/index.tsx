@@ -5,7 +5,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 
 import { messages } from '../../../../messages';
 import RelatedLinksList from '../../components/related-links-list';
-import { type RelatedLinksProps } from './types';
+import type { RelatedLinksProps } from './types';
 
 const RelatedLinksResolvedView = ({
 	incomingLinks = [],

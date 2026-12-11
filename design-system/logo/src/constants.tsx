@@ -1,4 +1,4 @@
-import { type LogoProps } from './types';
+import type { LogoProps } from './types';
 
 export type { LogoProps };
 

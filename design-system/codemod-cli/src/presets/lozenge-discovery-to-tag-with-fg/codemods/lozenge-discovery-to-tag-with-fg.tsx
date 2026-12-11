@@ -178,6 +178,7 @@ export default function transformer(file: FileInfo, api: API): any {
 
 		if (children && children.length > 0) {
 			// Check if there's a single JSX expression child (e.g., {formatMessage(...)})
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			if (children.length === 1 && children[0].type === 'JSXExpressionContainer') {
 				const expression = children[0].expression;
 				// Use the expression as the text value

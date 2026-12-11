@@ -7,7 +7,7 @@ import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 
 import IconMotion, { type IconMotionHandle } from '../../../entering/icon-motion';
-import { type Transition } from '../../../entering/types';
+import type { Transition } from '../../../entering/types';
 import { isReducedMotion } from '../../../utils/is-reduced-motion';
 
 const MOTION_DURATION = 350;

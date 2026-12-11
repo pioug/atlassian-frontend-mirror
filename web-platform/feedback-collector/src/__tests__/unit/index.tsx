@@ -7,7 +7,7 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 import FeedbackCollector from '../../components/FeedbackCollector';
 import FeedbackFlag from '../../components/FeedbackFlag';
 import FeedbackForm, { type OptionType } from '../../components/FeedbackForm';
-import { type FormFields } from '../../types';
+import type { FormFields } from '../../types';
 import { customFieldRecords, emptyOptionData } from './_data';
 
 jest.mock('../../i18n/fr', () => ({

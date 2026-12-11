@@ -1,6 +1,6 @@
 import type { ProcessingFailReason, FileState } from '@atlaskit/media-state/file-state';
 
-import { type RenderInlineCardFailedEventPayload } from '../utils/analytics';
+import type { RenderInlineCardFailedEventPayload } from '../utils/analytics';
 
 export const getFailedProcessingStatusPayload = (
 	fileId: string,

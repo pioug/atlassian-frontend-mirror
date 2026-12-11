@@ -8,7 +8,7 @@ import type MediaReducedMotion from '@atlaskit/css/at-rules/media-reduced-motion
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
-import { type Size } from './types';
+import type { Size } from './types';
 
 const styles = cssMap({
 	iconContainer: {

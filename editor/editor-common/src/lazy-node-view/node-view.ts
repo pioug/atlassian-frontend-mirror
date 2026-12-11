@@ -38,7 +38,7 @@ function sameOuterDeco(a: readonly Decoration[], b: readonly Decoration[]) {
  * A NodeView that serves as a placeholder until the actual NodeView is loaded.
  */
 export class LazyNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	contentDOM?: HTMLElement;
 	private node: PMNode;
 	private outerDeco: readonly Decoration[];

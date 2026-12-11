@@ -167,6 +167,10 @@ function toIsInvalidText(attribute: JSXAttribute, code: string, range: Range): s
 		return null;
 	}
 	const expression = value.expression as any;
+	// `{null}`, `{undefined}`: never invalid, so the prop just goes.
+	if (isNotErrorValue(expression)) {
+		return null;
+	}
 	const text = (node: any) => {
 		const { start, end } = range(node);
 		return code.slice(start, end);
@@ -192,23 +196,96 @@ function toIsInvalidText(attribute: JSXAttribute, code: string, range: Range): s
 }
 
 /**
+ * Whether nothing but whitespace shares the line with the range from `start` to `end`.
+ */
+function aloneOnLine(code: string, start: number, end: number): boolean {
+	const lineStart = code.lastIndexOf('\n', start - 1) + 1;
+	const nextNewline = code.indexOf('\n', end);
+	const lineEnd = nextNewline === -1 ? code.length : nextNewline;
+	return (
+		/^[ \t]*$/.test(code.slice(lineStart, start)) && /^[ \t]*\r?$/.test(code.slice(end, lineEnd))
+	);
+}
+
+/**
  * Removes an attribute, and its whole line when it is the only thing on that line.
  */
 function removalEdit(code: string, start: number, end: number): Edit {
 	const lineStart = code.lastIndexOf('\n', start - 1) + 1;
 	const nextNewline = code.indexOf('\n', end);
 	const lineEnd = nextNewline === -1 ? code.length : nextNewline;
-	if (
-		/^[ \t]*$/.test(code.slice(lineStart, start)) &&
-		/^[ \t]*\r?$/.test(code.slice(end, lineEnd))
-	) {
+	if (aloneOnLine(code, start, end)) {
 		return { start: lineStart, end: nextNewline === -1 ? lineEnd : lineEnd + 1, text: '' };
+	}
+	// First on a line with other code: keep the indentation and take the spaces after it instead.
+	if (/^[ \t]*$/.test(code.slice(lineStart, start))) {
+		let to = end;
+		while (to < lineEnd && (code[to] === ' ' || code[to] === '\t')) {
+			to++;
+		}
+		return { start, end: to, text: '' };
 	}
 	let from = start;
 	while (from > 0 && (code[from - 1] === ' ' || code[from - 1] === '\t')) {
 		from--;
 	}
 	return { start: from, end, text: '' };
+}
+
+const DIRECTIVE = /@ts-(expect-error|ignore)\b/;
+
+type Directive = {
+	comment: string;
+	/**
+	 * Removes the directive and the blank or `//` lines between it and the attribute. Set only when
+	 * the directive is a whole-line comment, nothing but blank or `//` lines sit between, and the
+	 * attribute is alone on its line, so the directive is that attribute's alone. `null` otherwise.
+	 */
+	edit: Edit | null;
+};
+
+/**
+ * Returns the `@ts-expect-error` / `@ts-ignore` directive TypeScript applies to the attribute's
+ * line, if any. TypeScript applies a directive to the next line with code, so it looks upward past
+ * blank and comment lines, and also at a comment trailing the nearest line of code above.
+ */
+function directiveFor(code: string, start: number, end: number): Directive | null {
+	const attributeLineStart = code.lastIndexOf('\n', start - 1) + 1;
+	let lineStart = attributeLineStart;
+	// Only blank and `//` lines are safe to delete with the directive. A block-comment line, such as
+	// the `*/` closing a comment around the directive, would break or lose that comment.
+	let onlyLineCommentsBetween = true;
+	while (lineStart > 0) {
+		const previousStart = code.lastIndexOf('\n', lineStart - 2) + 1;
+		const line = code.slice(previousStart, lineStart - 1).replace(/\r$/, '');
+		const trimmed = line.trim();
+		if (DIRECTIVE.test(line)) {
+			// `// @ts-expect-error …` or `/* @ts-expect-error … */` with nothing else on the line.
+			const wholeLine =
+				/^\/\/[ \t]*@ts-/.test(trimmed) ||
+				(/^\/\*[ \t*]*@ts-/.test(trimmed) && trimmed.indexOf('*/') === trimmed.length - 2);
+			return {
+				comment: line,
+				edit:
+					wholeLine && onlyLineCommentsBetween && aloneOnLine(code, start, end)
+						? { start: previousStart, end: attributeLineStart, text: '' }
+						: null,
+			};
+		}
+		const isCommentOrBlank =
+			trimmed === '' ||
+			trimmed.startsWith('//') ||
+			trimmed.startsWith('/*') ||
+			trimmed.startsWith('*');
+		if (!isCommentOrBlank) {
+			return null;
+		}
+		if (trimmed !== '' && !trimmed.startsWith('//')) {
+			onlyLineCommentsBetween = false;
+		}
+		lineStart = previousStart;
+	}
+	return null;
 }
 
 /**
@@ -225,11 +302,18 @@ function collectEdits(
 		(attribute): attribute is JSXAttribute => attribute.type === 'JSXAttribute',
 	);
 	const present = new Set(own.map(attributeName).filter(Boolean) as string[]);
+	// A spread can carry `label`, `isInvalid` or `validationState`, and which value wins depends on
+	// order. With `--safeOnly`, an element with a spread only gets the no-op removals.
+	const hasSpread = (element.attributes || []).some(
+		(attribute) => attribute.type === 'JSXSpreadAttribute',
+	);
+	const canRewrite = !safeOnly || !hasSpread;
 	// Prop names on the element once the edits apply, so no two attributes end up with one name.
 	const resulting = new Set(present);
 	const validationState = own.find((attribute) => attributeName(attribute) === 'validationState');
 	if (
 		validationState &&
+		canRewrite &&
 		!present.has('isInvalid') &&
 		toIsInvalidText(validationState, code, range) !== null
 	) {
@@ -250,19 +334,45 @@ function collectEdits(
 			);
 		}
 		if (PROPS_TO_REMOVE.includes(name) && (!safeOnly || SAFE_PROPS_TO_REMOVE.includes(name))) {
+			// A `@ts-expect-error` above the prop would move down to the next line once the prop's
+			// line is gone. When the prop is alone on its line the directive is only for it, so it
+			// goes too; when the line holds other code, `--safeOnly` leaves the prop for a human.
+			const directive = directiveFor(code, start, end);
+			if (directive) {
+				if (!directive.edit && safeOnly) {
+					continue;
+				}
+				if (directive.edit) {
+					edits.push(directive.edit);
+				}
+			}
 			edits.push(removalEdit(code, start, end));
 			removed.add(attribute);
 			continue;
 		}
 		if (name in PROPS_TO_REPLACE && (!safeOnly || SAFE_PROPS_TO_REPLACE.includes(name))) {
+			// A `@ts-expect-error` above the prop may stop matching an error once it is renamed.
+			const skipForDirective = safeOnly && directiveFor(code, start, end) !== null;
 			// Do not create a duplicate prop: leave it for a human when the target already exists.
-			if (!resulting.has(PROPS_TO_REPLACE[name])) {
+			if (canRewrite && !skipForDirective && !resulting.has(PROPS_TO_REPLACE[name])) {
 				edits.push({ ...range(attribute.name), text: PROPS_TO_REPLACE[name] });
 				resulting.add(PROPS_TO_REPLACE[name]);
 			}
 			continue;
 		}
-		if (name === 'validationState' && !present.has('isInvalid')) {
+		if (name === 'validationState' && canRewrite && !present.has('isInvalid')) {
+			// `@ts-expect-error` for the `ValidationState` type (for example a `null` value) is no
+			// longer needed once the prop is gone, and an unused one fails typechecking. It covers the
+			// whole line, so it is only the prop's when nothing else shares that line.
+			const directive = directiveFor(code, start, end);
+			const directiveIsForProp =
+				directive?.edit != null && /validationstate/i.test(directive.comment);
+			if (directive && !directiveIsForProp && safeOnly) {
+				continue;
+			}
+			if (directive?.edit && directiveIsForProp) {
+				edits.push(directive.edit);
+			}
 			const replacement = toIsInvalidText(attribute, code, range);
 			if (replacement === null) {
 				edits.push(removalEdit(code, start, end));

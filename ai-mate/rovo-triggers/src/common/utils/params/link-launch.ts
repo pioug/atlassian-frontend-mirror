@@ -1,13 +1,70 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
+import { ATL_ORIGIN_PARAM } from '../chat-link-draft/atlOriginParam';
 import {
 	buildLinkLaunchFields,
 	type HelperCarriedLinkLaunchField,
 	type LinkLaunchFields,
 } from './buildLinkLaunchFields';
-import { ROVO_PARAM_PREFIX } from './constants';
+import { DROPPED_PARAM_VALUE, ROVO_PARAM_PREFIX } from './constants';
 import { getRovoParams, updatePageRovoParams } from './index';
+import {
+	addLinkLaunchOutcomeListener,
+	type LinkLaunchRecord,
+	now,
+	readLinkAttribution,
+	reportLinkLaunchOutcome,
+	toLinkLaunchSurface,
+} from './link-launch-outcome';
 import type { RovoChatParams } from './types';
+
+/** A surface Chat read from a launch, or `default` when it read none. */
+export type LinkLaunchSurface = 'sidebar' | 'mini-modal' | 'default';
+
+/** Why Chat did not finish a launch it took, or `none` when it did. The catalog describes each. */
+export type LinkLaunchFallbackReason =
+	| 'none'
+	| 'unsentContent'
+	| 'userEdited'
+	| 'prefillFailed'
+	| 'expired'
+	| 'conversationChanged'
+	| 'chatClosed'
+	| 'navigatedAway'
+	| 'pageHidden'
+	| 'superseded'
+	| 'disabled'
+	| 'cancelled';
+
+/**
+ * The attributes of one `rovoChatLink handled` event, described in Chat's event catalog
+ * (`conversation-assistant/docs/rovo-chat-link-handled-event-catalog.yaml`). No URL, prompt or
+ * other free text is recorded.
+ */
+export type LinkLaunchOutcome = {
+	entry: 'link' | 'helper';
+	requestedDraft: boolean;
+	requestedOpen: boolean;
+	requestedSurface: LinkLaunchSurface;
+	appliedDraft: boolean;
+	appliedOpen: boolean;
+	appliedSurface: LinkLaunchSurface;
+	fallbackReason: LinkLaunchFallbackReason;
+	timeToOpenMs?: number;
+	legacyHandling: boolean;
+	originId?: string;
+	campaignId?: string;
+};
+
+/**
+ * Hands each settled launch to one subscriber, the first one still subscribed. Outcomes settled
+ * before any subscriber, up to ten, go to the first one to subscribe. Returns the unsubscribe.
+ */
+export function subscribeToLinkLaunchOutcomes(
+	listener: (outcome: LinkLaunchOutcome) => void,
+): () => void {
+	return addLinkLaunchOutcomeListener(listener);
+}
 
 /** What `beginLinkLaunchFromPrompt` takes in place of a bare prompt. */
 export type HelperLinkLaunchInput = Partial<
@@ -33,14 +90,43 @@ let draft: { conversationId: string; controller: AbortController; fromHelper: bo
 let hydratedFromHelper = false;
 let hostRoute: ReturnType<typeof getHostRoute> | undefined;
 let deadline: ReturnType<typeof setTimeout> | undefined;
+// What the current launch asked for, until Chat settles it and records its outcome once.
+let launchRecord: LinkLaunchRecord | undefined;
+// The draft the editor claimed and has not yet reported inserting.
+let claimedDraft: AbortSignal | undefined;
+// The last link recorded while the URL cleanup gate is off, a mode that tracks no launch, until
+// hydration reads an address without it.
+let legacyLaunchKey: string | undefined;
+
+/** Why a caller cancels a launch. `none` is reserved for a launch Chat finished. */
+type LinkLaunchCancelReason = Exclude<LinkLaunchFallbackReason, 'none'>;
+
+function settleLaunch(fallbackReason: LinkLaunchFallbackReason, appliedDraft = false): void {
+	const record = launchRecord;
+	launchRecord = undefined;
+	if (record) {
+		reportLinkLaunchOutcome(record, { appliedDraft, fallbackReason });
+	}
+}
+
+// A recorded launch with a draft is finished only once the editor reports inserting it. Until
+// then it keeps its deadline and page listeners, so it is settled even when no draft ever starts.
+function isAwaitingDraft(): boolean {
+	return Boolean(launchRecord?.requestedDraft);
+}
+
+const expireLinkLaunch = (): void => cancelLinkLaunch('expired');
+const cancelLinkLaunchOnPageHide = (): void => cancelLinkLaunch('pageHidden');
+const cancelLinkLaunchOnPopState = (): void => cancelLinkLaunch('navigatedAway');
 
 function getHostRoute() {
 	const { pathname, search, hash } = window.location;
-	// Chat rewrites its own parameters while the opener and editor are mounting.
+	// Chat rewrites its own parameters while the opener and editor are mounting, and origin tracing
+	// removes `atlOrigin` without navigating, sometimes after Chat has taken the launch.
 	const hostParams = new URLSearchParams();
 	const params = new URLSearchParams(search);
 	for (const [name, value] of params) {
-		if (!name.startsWith(ROVO_PARAM_PREFIX) && name !== 'cloudId') {
+		if (!name.startsWith(ROVO_PARAM_PREFIX) && name !== 'cloudId' && name !== ATL_ORIGIN_PARAM) {
 			hostParams.append(name, value);
 		}
 	}
@@ -59,7 +145,7 @@ function cancelIfHostRouteChanged(): void {
 		hostRoute.key !== next.key ||
 		(hostRoute.cloudId !== null && next.cloudId !== hostRoute.cloudId)
 	) {
-		cancelLinkLaunch();
+		cancelLinkLaunch('navigatedAway');
 	} else {
 		hostRoute = next;
 	}
@@ -67,8 +153,8 @@ function cancelIfHostRouteChanged(): void {
 
 export function checkLinkLaunchGateAndCancelIfDisabled(): boolean {
 	const enabled = fg('rovo_chat_url_param_fixes');
-	if (!enabled && (landing || draft)) {
-		cancelLinkLaunch();
+	if (!enabled && (landing || draft || launchRecord)) {
+		cancelLinkLaunch('disabled');
 	}
 	return enabled;
 }
@@ -76,21 +162,30 @@ export function checkLinkLaunchGateAndCancelIfDisabled(): boolean {
 function stopWaiting(): void {
 	hostRoute = undefined;
 	clearTimeout(deadline);
-	window.removeEventListener('pagehide', cancelLinkLaunch);
-	window.removeEventListener('popstate', cancelLinkLaunch);
+	window.removeEventListener('pagehide', cancelLinkLaunchOnPageHide);
+	window.removeEventListener('popstate', cancelLinkLaunchOnPopState);
 }
 
 function waitForConsumer(): void {
 	hostRoute ??= getHostRoute();
 	clearTimeout(deadline);
-	deadline = setTimeout(cancelLinkLaunch, WAIT_FOR_COMPOSER_MS);
-	window.addEventListener('pagehide', cancelLinkLaunch);
-	window.addEventListener('popstate', cancelLinkLaunch);
+	deadline = setTimeout(expireLinkLaunch, WAIT_FOR_COMPOSER_MS);
+	window.addEventListener('pagehide', cancelLinkLaunchOnPageHide);
+	window.addEventListener('popstate', cancelLinkLaunchOnPopState);
 }
 
-export function cancelLinkLaunch(): void {
+/** Discards the pending launch. The reason is recorded with its outcome. */
+export function cancelLinkLaunch(reason: LinkLaunchCancelReason = 'cancelled'): void {
 	hydratedFromHelper = false;
-	if (!landing && !draft) return;
+	claimedDraft = undefined;
+	const recorded = launchRecord !== undefined;
+	settleLaunch(reason);
+	if (!landing && !draft) {
+		if (recorded) {
+			stopWaiting();
+		}
+		return;
+	}
 	landing = undefined;
 	const previous = draft;
 	draft = undefined;
@@ -101,8 +196,10 @@ export function cancelLinkLaunch(): void {
 function finishLandingAction(): void {
 	if (!landing?.open && !landing?.hydrate) {
 		landing = undefined;
-		if (!draft) {
+		if (!draft && !isAwaitingDraft()) {
 			stopWaiting();
+			// Both of its actions have been taken.
+			settleLaunch('none');
 		}
 	}
 }
@@ -130,7 +227,7 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 		((cloudId && cloudId !== landing.cloudId) ||
 			(conversationId && conversationId !== landing.conversationId))
 	) {
-		cancelLinkLaunch();
+		cancelLinkLaunch('navigatedAway');
 	}
 	if (!isLinkLaunchInput(params)) {
 		releaseLinkInputAfterCleanup(params);
@@ -143,13 +240,20 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 	if (consumedInputKey === inputKey) {
 		return;
 	}
-	cancelLinkLaunch();
+	cancelLinkLaunch('superseded');
 	consumedInputKey = inputKey;
 	landing = {
 		cloudId,
 		conversationId,
 		open: Boolean(triggerOpen),
 		hydrate: hydration,
+	};
+	// Read before the cleanup below, while the address still has everything the link carried.
+	const pageLoadQuery = getPageLoadLaunchQuery(params, true);
+	launchRecord = {
+		...getLinkRecordFields(params, false, readLinkAttribution(pageLoadQuery)),
+		// A link the page was loaded with started at navigation start.
+		startedAt: pageLoadQuery ? 0 : now(),
 	};
 	waitForConsumer();
 	const consumed = {
@@ -167,18 +271,149 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 	}
 }
 
+// The fields that identify a launch, the way a link's address carries them.
+const getLaunchKey = (params: RovoChatParams): string =>
+	JSON.stringify([
+		params.pathway,
+		params.prompt,
+		params.insertPrompt,
+		Boolean(params.triggerOpen),
+		params.conversationId,
+		params.agentId,
+		params.cloudId,
+	]);
+
+// The page's navigation entry once a launch has been recorded from it. The browser returns the
+// same entry object for the life of the page.
+let usedPageLoadEntry: PerformanceEntry | undefined;
+
+/**
+ * The page-load query when the page was loaded with this launch, or undefined. Only that launch
+ * may read the join keys origin tracing has already removed from the address, so a later launch
+ * on the page, or one after a link Chat did not handle, never inherits them. `take` marks the
+ * entry used, so a later visit to the same link in the app is not taken for the page load.
+ */
+function getPageLoadLaunchQuery(params: RovoChatParams, take = false): URLSearchParams | undefined {
+	try {
+		const [entry] = performance.getEntriesByType('navigation');
+		if (!entry || entry === usedPageLoadEntry) {
+			return undefined;
+		}
+		const url = new URL(entry.name);
+		// The path is not compared: hosts rewrite it before Chat reads the launch. The cost: when
+		// Chat never takes the page-load link, a later in-app launch with the same pathway, prompt,
+		// trigger, conversation, agent and site matches this entry and inherits its origin and
+		// navigation-start timing. Such a launch on another route is most likely the arrival itself,
+		// carried over by a redirect that kept the query.
+		if (getLaunchKey(getRovoParams(url.href)) !== getLaunchKey(params)) {
+			return undefined;
+		}
+		if (take) {
+			usedPageLoadEntry = entry;
+		}
+		return url.searchParams;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * The join keys of the link in the page's address, read before Chat cleans the address up.
+ * Pass them to `reportLegacyLinkLaunch`. Reading an address without a link ends the last legacy
+ * launch, so a later visit to the same link is recorded again.
+ */
+export function readLinkLaunchAttribution(
+	params: RovoChatParams,
+): Pick<LinkLaunchRecord, 'originId' | 'campaignId'> {
+	if (!isLinkLaunchInput(params)) {
+		legacyLaunchKey = undefined;
+		return {};
+	}
+	return readLinkAttribution(getPageLoadLaunchQuery(params));
+}
+
+// What a link asked for, read from the params Chat took it from. Chat opened from a URL passes
+// no surface, so a requested surface is not applied.
+function getLinkRecordFields(
+	params: RovoChatParams,
+	legacyHandling: boolean,
+	attribution: Pick<LinkLaunchRecord, 'originId' | 'campaignId'>,
+): Omit<LinkLaunchRecord, 'startedAt'> {
+	// The reader keeps every `rovoChat` param. Chat does not act on this one, so it is not in the
+	// params type.
+	const surface: unknown = Reflect.get(params, 'surface');
+	return {
+		entry: 'link',
+		requestedDraft: Boolean(params.prompt) && params.prompt !== DROPPED_PARAM_VALUE,
+		requestedOpen: Boolean(params.triggerOpen),
+		requestedSurface: toLinkLaunchSurface(surface),
+		appliedOpen: legacyHandling && Boolean(params.triggerOpen),
+		appliedSurface: 'default',
+		legacyHandling,
+		...attribution,
+	};
+}
+
+/**
+ * Records a link Chat applied while the URL cleanup gate is off. That handling tracks no launch,
+ * so the draft counts as applied once Chat has handed it to the composer, and a remount that sees
+ * the same link again is not recorded twice. Pass the join keys read with
+ * `readLinkLaunchAttribution` before that handling rewrote the address.
+ */
+export function reportLegacyLinkLaunch(
+	params: RovoChatParams,
+	attribution: Pick<LinkLaunchRecord, 'originId' | 'campaignId'>,
+): void {
+	try {
+		if (!isLinkLaunchInput(params)) {
+			return;
+		}
+		// That handling removes a prompt before applying it, so a prompt is always a new launch. The
+		// open trigger can stay in the address, so the same link seen again without its prompt is
+		// the launch already recorded. A link from another campaign is a new launch. The origin is
+		// left out: tracing removes it from the address, so a remount would read none.
+		const key = JSON.stringify([
+			window.location.pathname,
+			params.cloudId,
+			params.conversationId,
+			Boolean(params.triggerOpen),
+			attribution.campaignId,
+		]);
+		if (!params.prompt && key === legacyLaunchKey) {
+			return;
+		}
+		legacyLaunchKey = key;
+		// Hydration reads the join keys again on each pass until it records the launch.
+		getPageLoadLaunchQuery(params, true);
+		const fields = getLinkRecordFields(params, true, attribution);
+		reportLinkLaunchOutcome(
+			{ ...fields, startedAt: 0 },
+			{
+				appliedDraft: fields.requestedDraft,
+				fallbackReason: 'none',
+			},
+		);
+	} catch {
+		// Recording an outcome must never affect the launch it describes.
+	}
+}
+
 /**
  * Starts the launch a link would, from a prompt Chat has already validated and accepted from the
  * in-product message helper. Nothing is written to the address, and hydration takes the draft
  * once, as it does for a link. Chat is opened by whoever accepted the launch, not from here.
+ * Pass the launch's record to have its outcome recorded once Chat settles it.
  */
-export function beginLinkLaunchFromPrompt(launch: string | HelperLinkLaunchInput): void {
+export function beginLinkLaunchFromPrompt(
+	launch: string | HelperLinkLaunchInput,
+	record?: LinkLaunchRecord,
+): void {
 	// Rebuilt here, so a caller cannot bypass the helper's rules.
 	const fields = buildLinkLaunchFields(
 		typeof launch === 'string' ? { prompt: launch } : launch,
 		'helper',
 	);
-	cancelLinkLaunch();
+	cancelLinkLaunch('superseded');
 	// capture() drops a launch whose site or conversation differs from the page's.
 	const { cloudId, conversationId } = getRovoParams();
 	landing = {
@@ -189,6 +424,7 @@ export function beginLinkLaunchFromPrompt(launch: string | HelperLinkLaunchInput
 		// The draft goes to a new conversation, whatever the page's address names.
 		hydrate: fields,
 	};
+	launchRecord = record;
 	waitForConsumer();
 }
 
@@ -219,6 +455,10 @@ export function takeLinkOpen(params: RovoChatParams): boolean | undefined {
 	}
 	const open = landing.open;
 	landing.open = false;
+	if (open && launchRecord) {
+		launchRecord.appliedOpen = true;
+		launchRecord.openedAt = now();
+	}
 	finishLandingAction();
 	return open;
 }
@@ -250,18 +490,24 @@ export function hasPendingLinkDraft(conversationId: string | undefined): boolean
 
 export function leaveLinkConversation(nextId: string | undefined): void {
 	if (draft || (landing && landing.conversationId !== nextId)) {
-		cancelLinkLaunch();
+		cancelLinkLaunch('conversationChanged');
 	}
 }
 
-/** A fresh empty conversation can reuse the same ID. */
-export function cancelPendingLinkDraft(conversationId?: string): void {
+/**
+ * Called when the user edits the composer, or with `conversationChanged` when Chat starts another
+ * conversation. A fresh empty conversation can reuse the same ID.
+ */
+export function cancelPendingLinkDraft(
+	conversationId?: string,
+	reason: LinkLaunchCancelReason = 'userEdited',
+): void {
 	if (
 		(landing?.hydrate &&
 			(!landing.conversationId || !conversationId || landing.conversationId === conversationId)) ||
 		(draft && (conversationId === undefined || draft.conversationId === conversationId))
 	) {
-		cancelLinkLaunch();
+		cancelLinkLaunch(reason);
 	}
 }
 
@@ -274,7 +520,11 @@ export function beginLinkDraft(conversationId: string): AbortSignal {
 	return controller.signal;
 }
 
-/** Claim synchronously before mutating the editor, including after asynchronous resolution. */
+/**
+ * Claim synchronously before mutating the editor, including after asynchronous resolution. Then
+ * report with `finishLinkDraft` whether the editor took the draft. A claim never reported is
+ * recorded as `expired`.
+ */
 export function claimLinkDraft(signal: AbortSignal, conversationId: string): boolean {
 	cancelIfHostRouteChanged();
 	if (!draft || draft.controller.signal !== signal || draft.conversationId !== conversationId) {
@@ -284,6 +534,26 @@ export function claimLinkDraft(signal: AbortSignal, conversationId: string): boo
 		return false;
 	}
 	draft = undefined;
+	claimedDraft = signal;
 	finishLandingAction();
 	return true;
+}
+
+/**
+ * Reports whether the editor inserted the draft it claimed with this signal. The launch is
+ * recorded then, with `prefillFailed` when the editor could not insert it. Later reports for the
+ * same claim are ignored.
+ */
+export function finishLinkDraft(signal: AbortSignal, inserted: boolean): void {
+	if (claimedDraft !== signal) {
+		return;
+	}
+	claimedDraft = undefined;
+	if (!launchRecord) {
+		return;
+	}
+	settleLaunch(inserted ? 'none' : 'prefillFailed', inserted);
+	if (!landing && !draft) {
+		stopWaiting();
+	}
 }

@@ -3,7 +3,7 @@ import type { FilePreview } from '@atlaskit/media-state/file-state';
 import { getOrientation } from '@atlaskit/media-ui/imageMetaData/getOrientation';
 
 import { LocalPreviewError } from '../LocalPreviewError';
-import { type MediaFilePreview } from '../types';
+import type { MediaFilePreview } from '../types';
 import { takeSnapshot } from './videoSnapshot';
 
 const getImageLocalPreview = async (value: Blob): Promise<MediaFilePreview> => {

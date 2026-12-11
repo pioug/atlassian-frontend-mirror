@@ -1,11 +1,25 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import AutoDismissFlag from '@atlaskit/flag/auto-dismiss-flag';
 import { FlagGroup } from '@atlaskit/flag/flag-group';
 import ErrorIcon from '@atlaskit/icon/core/status-error';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		paddingBlockStart: token('space.200'),
+		paddingInlineEnd: token('space.200'),
+		paddingBlockEnd: token('space.200'),
+		paddingInlineStart: token('space.200'),
+	},
+});
 
 const AutoDismissFlagErrorExample = (): React.JSX.Element => {
 	const [flags, setFlags] = React.useState<Array<number>>([]);
@@ -24,8 +38,7 @@ const AutoDismissFlagErrorExample = (): React.JSX.Element => {
 
 	return (
 		<Box>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<p style={{ padding: token('space.200') }}>
+			<p css={styles.root}>
 				<Button appearance="primary" onClick={addFlag}>
 					Add flag
 				</Button>

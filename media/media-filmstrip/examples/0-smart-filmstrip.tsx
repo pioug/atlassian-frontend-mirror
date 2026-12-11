@@ -53,8 +53,10 @@ class Example extends Component<{}, ExampleState> {
 			const item = items[currentItemIndex];
 			const newItem = {
 				...item,
+				// @ts-expect-error - TS18048 - 'item' is possibly 'undefined'.
 				selected: !item.selected,
 			};
+			// @ts-expect-error - TS2322 - Type '{ identifier?: Identifier | undefined; actions?: Array<CardAction>; selectable?: boolean; onClick?: CardOnClickCallback; onMouseEnter?: (result: CardEvent) => void; shouldEnableDownloadButton?: boolean; selected: boolean; }' is not assignable to type 'FilmstripItem'.
 			items[currentItemIndex] = newItem;
 
 			this.setState({
@@ -163,9 +165,12 @@ class Example extends Component<{}, ExampleState> {
 
 		const file = event.currentTarget.files[0];
 		const uploadableFile: UploadableFile = {
+			// @ts-expect-error - TS2322 - Type 'File | undefined' is not assignable to type 'ChunkinatorFile'.
 			content: file,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			name: file.name,
 			collection: defaultCollectionName,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			size: file.size,
 		};
 

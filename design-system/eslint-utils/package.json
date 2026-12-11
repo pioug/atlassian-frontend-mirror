@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/eslint-utils",
-	"version": "3.1.1",
+	"version": "3.2.0",
 	"description": "Shared utilities for ESLint rules",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -29,7 +29,12 @@
 		"./create-no-exported-rule": "./src/create-no-exported-rule/main.tsx",
 		"./schema": "./src/schema.tsx",
 		"./walk-style-properties": "./src/walk-style-properties.tsx",
-		"./context-compat": "./src/context-compat.tsx"
+		"./context-compat": "./src/context-compat.tsx",
+		"./create-fast-rule": "./src/create-fast-rule.tsx",
+		"./get-supported-import-names": "./src/get-supported-import-names.tsx",
+		"./has-import-declaration": "./src/has-import-declaration.tsx",
+		"./is-supported-import-name": "./src/is-supported-import-name.tsx",
+		"./report-exported-usage": "./src/create-no-exported-rule/report-exported-usage.tsx"
 	},
 	"dependencies": {
 		"@babel/runtime": "root:*",

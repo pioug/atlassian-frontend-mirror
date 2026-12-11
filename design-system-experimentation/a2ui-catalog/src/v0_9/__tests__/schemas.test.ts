@@ -24,6 +24,7 @@ import {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	ModalSchema,
 	RowSchema,
 	SystemMessageSchema,
 	TextFieldSchema,
@@ -94,7 +95,40 @@ describe('v0.9 ADS catalog schemas', () => {
 
 	it('Button schema rejects truly invalid input rather than silently coercing', () => {
 		expect(() => ButtonSchema.parse({ child: 'lbl' })).toThrow();
+		expect(() => ButtonSchema.parse({ child: 'lbl', action: {} })).toThrow();
+		expect(() =>
+			ButtonSchema.parse({
+				child: 'lbl',
+				action: { event: { name: 'submit' } },
+				disabled: { path: '/disabled' },
+			}),
+		).toThrow();
 	});
+
+	it('Modal schema requires content and accepts an optional footer and bound title', () => {
+		const required = { content: 'body' };
+		expect(ModalSchema.parse(required)).toEqual(required);
+		const input = {
+			...required,
+			footer: 'confirm-actions',
+			title: { path: '/title' },
+		};
+		expect(ModalSchema.parse(input)).toEqual(input);
+		expect(() => ModalSchema.parse({ title: 'Modal' })).toThrow();
+	});
+
+	it('Modal schema strips the previous trigger field', () => {
+		expect(ModalSchema.parse({ content: 'body', trigger: 'opener-label' })).toEqual({
+			content: 'body',
+		});
+	});
+
+	it.each(['', 42, { path: '/footer' }])(
+		'Modal schema rejects an invalid footer ID %p',
+		(footer) => {
+			expect(() => ModalSchema.parse({ content: 'body', footer })).toThrow();
+		},
+	);
 
 	it('Text/Row/Column parse with their declared shapes', () => {
 		// DSP-25080: v0.9 basic catalog renames the v0.8 `usageHint` prop to

@@ -2,7 +2,7 @@ import type { CommonMetrics } from './CommonMetrics';
 import type { UfoDurationMetrics } from './durationMetrics';
 import { getCommonMetrics } from './getCommonMetrics';
 import type { Marks } from './Marks';
-import { type ExperimentalPerformanceResourceTiming } from './types';
+import type { ExperimentalPerformanceResourceTiming } from './types';
 
 type RequiredCommonMetrics = Record<string, Marks>;
 

@@ -117,8 +117,11 @@ export default (): React.JSX.Element => {
 
 	return (
 		<MainWrapper developmentOnly>
+			{/* @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'FileIdentifier'. */}
 			<SimulateSsrPage title="Image" identifier={imageFileId} />
+			{/* @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'FileIdentifier'. */}
 			<SimulateSsrPage title="Video" identifier={videoFileId} />
+			{/* @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'FileIdentifier'. */}
 			<SimulateSsrPage title="Doc" identifier={pdfFileId} mediaGroup />
 		</MainWrapper>
 	);

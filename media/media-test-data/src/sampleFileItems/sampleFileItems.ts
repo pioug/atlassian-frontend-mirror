@@ -7,7 +7,7 @@ import {
 	type PartialResponseFileItem,
 } from '@atlaskit/media-client/test-helpers';
 
-import { type FileItemGenerator } from './types';
+import type { FileItemGenerator } from './types';
 
 const createGenerator =
 	(baseFileItem: ResponseFileItem): FileItemGenerator =>

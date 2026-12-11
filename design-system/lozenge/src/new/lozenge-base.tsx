@@ -11,8 +11,7 @@ import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import { useResizing } from '@atlaskit/motion/use-resizing';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
-import Pressable from '@atlaskit/primitives/pressable';
+import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import Spinner from '@atlaskit/spinner/spinner';
 import { token } from '@atlaskit/tokens';
 

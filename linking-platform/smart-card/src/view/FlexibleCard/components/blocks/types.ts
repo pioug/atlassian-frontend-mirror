@@ -11,7 +11,7 @@ import {
 	type SmartLinkSize,
 } from '../../../../constants';
 import type { RovoChatPromptKey } from '../../../common/rovo-chat-utils';
-import { type ActionProps } from '../actions/action/types';
+import type { ActionProps } from '../actions/action/types';
 import type { AssignedToGroupElementProps } from '../elements/assigned-to-group-element';
 import type { BaseAvatarGroupElementProps } from '../elements/common/base-avatar-group-element';
 import type { CreatedOnProps } from '../elements/created-on-element';

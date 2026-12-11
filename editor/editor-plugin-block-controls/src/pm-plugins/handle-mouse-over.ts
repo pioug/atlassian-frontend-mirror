@@ -1,5 +1,6 @@
 import memoizeOne from 'memoize-one';
 
+import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
 import { isMultiBlockSelection } from '@atlaskit/editor-common/selection/utils';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
@@ -11,7 +12,12 @@ import {
 	getTypeNameFromDom,
 	NODE_ANCHOR_ATTR_NAME,
 } from '../ui/utils/dom-attr-name';
-import { IGNORE_NODE_DESCENDANTS, IGNORE_NODES } from './decorations-anchor';
+import {
+	IGNORE_NODE_DESCENDANTS,
+	IGNORE_NODE_DESCENDANTS_STANDARD_LAYOUTS,
+	IGNORE_NODES,
+	IGNORE_NODES_STANDARD_LAYOUTS,
+} from './decorations-anchor';
 import { selectionPreservationPluginKey } from './selection-preservation/plugin-key';
 
 const isEmptyNestedParagraphOrHeading = (target: EventTarget | null) => {
@@ -58,6 +64,13 @@ const getDefaultNodeSelector = memoizeOne(() => {
 	// we don't show handler for node nested in table
 	return getNodeSelector([...IGNORE_NODES, 'media'], [...IGNORE_NODE_DESCENDANTS, 'table']);
 });
+
+const getStandardLayoutsNodeSelector = memoizeOne(() =>
+	getNodeSelector(
+		[...IGNORE_NODES_STANDARD_LAYOUTS, 'media'],
+		[...IGNORE_NODE_DESCENDANTS_STANDARD_LAYOUTS, 'table'],
+	),
+);
 
 const isPanelNodeTypeName = (nodeTypeName: string | null | undefined): boolean =>
 	nodeTypeName === 'panel';
@@ -163,7 +176,11 @@ export const handleMouseOver = (
 		return false;
 	}
 
-	let rootElement = target?.closest(getDefaultNodeSelector());
+	let rootElement = target?.closest(
+		isAdvancedLayoutsEnabled(view.state)
+			? getDefaultNodeSelector()
+			: getStandardLayoutsNodeSelector(),
+	);
 
 	// Fallback for table nodes in view mode: data-node-anchor is set on
 	// the first <tr> element.

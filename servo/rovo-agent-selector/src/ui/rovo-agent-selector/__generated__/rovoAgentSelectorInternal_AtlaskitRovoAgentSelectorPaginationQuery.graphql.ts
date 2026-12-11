@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<93463746bc6a61c04587823ba1e957ea>>
+ * @generated SignedSource<<fbccbfa9bd9f6b0b14bfa30757043c5c>>
  * @relayHash 9608ff2fc7403705c9b445abd3e91477
  * @lightSyntaxTransform
  * @nogrep
@@ -20,6 +20,7 @@ export type AgentStudioAgentQueryInput = {
   includeDraftAgents?: boolean | null;
   includeJiraCodingAgent?: boolean | null;
   includeRovoChatAgent?: boolean | null;
+  jiraAssignableOnly?: boolean | null;
   name?: string | null;
   onlyCodingAgents?: boolean | null;
   onlyEditableAgents?: boolean | null;

@@ -3,7 +3,7 @@ import React from 'react';
 import AKLink, { type LinkProps } from '@atlaskit/link/link';
 
 import { withLinkClickedEvent } from '../../../utils/analytics/withLinkClickedEvent';
-import { type LinkUrlProps } from '../types';
+import type { LinkUrlProps } from '../types';
 
 const Anchor = withLinkClickedEvent('a');
 export const LinkComponent: {

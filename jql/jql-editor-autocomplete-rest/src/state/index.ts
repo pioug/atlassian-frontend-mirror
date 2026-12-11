@@ -14,7 +14,7 @@ import { concatMap } from 'rxjs/operators/concatMap';
 import { EventType } from '@atlaskit/jql-editor-common/constants';
 
 import { Action, ActionSubject } from '../analytics/types';
-import { type JQLFieldResponse, type JQLFunctionResponse } from '../common/types';
+import type { JQLFieldResponse, JQLFunctionResponse } from '../common/types';
 import { type Actions, type Store as JqlAutocompleteStoreModel } from './types';
 
 const initialData = {

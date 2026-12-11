@@ -12,12 +12,12 @@ import {
 } from '@atlaskit/feature-gate-js-client/types';
 
 import { ResponseError } from './errors';
-import {
-	type EvalFlagsResponse,
-	type FetcherOptions,
-	type FrontendClientSdkKeyResponse,
-	type FrontendExperimentsRequest,
-	type FrontendExperimentsResponse,
+import type {
+	EvalFlagsResponse,
+	FetcherOptions,
+	FrontendClientSdkKeyResponse,
+	FrontendExperimentsRequest,
+	FrontendExperimentsResponse,
 } from './types';
 
 export type {

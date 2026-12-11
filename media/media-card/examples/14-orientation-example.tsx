@@ -54,6 +54,7 @@ class Example extends React.Component<{}, State> {
 			undefined,
 			{
 				id: fileId,
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				deferredUploadId: touchedFiles.then((touchedFiles) => touchedFiles.created[0].uploadId),
 			},
 		);

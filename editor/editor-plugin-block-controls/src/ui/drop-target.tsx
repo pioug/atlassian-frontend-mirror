@@ -9,6 +9,7 @@ import type { CSSProperties } from 'react';
 import { css, jsx } from '@emotion/react';
 import type { IntlShape } from 'react-intl';
 
+import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { getBaseNodeTypeName } from '@atlaskit/editor-common/utils/node-type-utils';
@@ -332,6 +333,8 @@ export const DropTarget = (
 		isSameLayout,
 		activeNode,
 		parentNode,
+		api?.blockControls?.sharedState.currentState()?.allowAdvancedLayouts ??
+			resolveAdvancedLayouts(),
 	);
 
 	return (

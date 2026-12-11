@@ -20,6 +20,13 @@ const containerCSS = css({
 	minHeight: '100px',
 	// by default all frames are hidden, this style is overridden in multiBodiedExtensions for active frame
 	display: 'none',
+	// Native Find needs a layout box. Collapse its spacing until the frame is revealed.
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- The browser can remove hidden on this frame without a React prop update.
+	'&[hidden="until-found"]': {
+		display: 'block',
+		minHeight: 0,
+		padding: 0,
+	},
 });
 
 type Props = React.PropsWithChildren<{

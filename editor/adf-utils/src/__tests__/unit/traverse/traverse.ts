@@ -1,9 +1,16 @@
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+
 import { traverse } from '../../../traverse/traverse';
+import type { ADFEntity } from '../../../types';
 import deepDoc from './__fixtures__/deep-adf.json';
 import emojiDoc from './__fixtures__/emoji.json';
 import mentionsDoc from './__fixtures__/mentions.json';
 
-describe('Traverse', () => {
+describe.each([false, true])('Traverse (immutable traversal: %s)', (immutableTraversal) => {
+	beforeEach(() => {
+		(immutableTraversal ? passGate : failGate)('platform_editor_adf_immutable_traversal');
+	});
+
 	it('should call a callback for all nodes of a given type', () => {
 		const visitor = jest.fn();
 		traverse(mentionsDoc, {
@@ -122,7 +129,7 @@ describe('Traverse', () => {
 
 	it('should allow node mutation outside of traversal using references', () => {
 		const mentions: any = [];
-		const doc = Object.assign({}, mentionsDoc);
+		const doc: typeof mentionsDoc = JSON.parse(JSON.stringify(mentionsDoc));
 
 		// collect all mentions
 		traverse(doc, {
@@ -146,5 +153,78 @@ describe('Traverse', () => {
 				return node;
 			},
 		});
+	});
+
+	it('preserves mutable visitor results retained by later sibling visitors', () => {
+		const paragraph: ADFEntity = { type: 'paragraph', content: [] };
+		const inlineCard: ADFEntity = {
+			type: 'inlineCard',
+			attrs: { url: 'https://example.com/retained-link' },
+		};
+		const result = traverse(
+			{ type: 'doc', content: [{ type: 'paragraph' }, { type: 'embedCard' }] },
+			{
+				paragraph: () => paragraph,
+				embedCard: () => {
+					paragraph.content?.push(inlineCard);
+					return false;
+				},
+			},
+		);
+
+		expect(result).toEqual({
+			type: 'doc',
+			content: [{ type: 'paragraph', content: [inlineCard] }],
+		});
+		expect(result && result.content?.[0]).toBe(paragraph);
+	});
+});
+
+describe('Traverse with frozen documents', () => {
+	beforeEach(() => {
+		passGate('platform_editor_adf_immutable_traversal');
+	});
+
+	it.each([false, true])(
+		'preserves frozen input when the visitor returns the original node: %s',
+		(returnsOriginal) => {
+			const paragraph = {
+				type: 'paragraph',
+				content: [{ type: 'text', text: 'Earlier steering instruction' }],
+			};
+			const doc = { type: 'doc', version: 1, content: [paragraph] };
+			for (const value of [doc, doc.content, paragraph, paragraph.content, paragraph.content[0]]) {
+				Object.freeze(value);
+			}
+
+			expect(
+				traverse(doc, {
+					doc: () => (returnsOriginal ? doc : undefined),
+					paragraph: () => (returnsOriginal ? paragraph : undefined),
+				}),
+			).toEqual(doc);
+			expect(doc.content).toEqual([paragraph]);
+			expect(paragraph.content).toEqual([{ type: 'text', text: 'Earlier steering instruction' }]);
+		},
+	);
+
+	it('copies a frozen replacement before transforming its children', () => {
+		const replacement = Object.freeze({
+			type: 'paragraph',
+			content: [{ type: 'text', text: 'Replacement instruction' }],
+		});
+		const doc = { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [] }] };
+
+		expect(
+			traverse(doc, {
+				paragraph: () => replacement,
+				text: (node) => ({ ...node, text: 'Updated instruction' }),
+			}),
+		).toEqual({
+			type: 'doc',
+			version: 1,
+			content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Updated instruction' }] }],
+		});
+		expect(replacement.content).toEqual([{ type: 'text', text: 'Replacement instruction' }]);
 	});
 });

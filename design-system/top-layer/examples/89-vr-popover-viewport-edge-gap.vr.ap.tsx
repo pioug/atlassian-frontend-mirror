@@ -42,6 +42,10 @@ const styles = cssMap({
 		insetInlineStart: token('space.0'),
 		insetBlockStart: '50%',
 	},
+	nearInlineEnd: {
+		insetInlineEnd: token('space.200'),
+		insetBlockStart: '50%',
+	},
 	trigger: {
 		width: '80px',
 	},
@@ -61,7 +65,7 @@ function VrEdgeGap({
 	hasMediumContent = false,
 	children,
 }: {
-	position: 'nearInlineStart' | 'atInlineStart';
+	position: 'nearInlineStart' | 'atInlineStart' | 'nearInlineEnd';
 	placement: TPlacementOptions;
 	inlineSize?: 'content' | 'match-anchor' | 'min-anchor';
 	/**
@@ -149,6 +153,27 @@ export function VrEdgeGapMinAnchorAtEdge(): ReactNode {
 	return (
 		<VrEdgeGap position="atInlineStart" placement={{ align: 'center' }} inlineSize="min-anchor">
 			On it
+		</VrEdgeGap>
+	);
+}
+
+const shiftedPlacement: TPlacementOptions = {
+	align: 'start',
+	offset: { crossAxisShift: { value: 20, direction: 'forwards' } },
+};
+
+export function VrShiftWithRoom(): ReactNode {
+	return (
+		<VrEdgeGap position="nearInlineStart" placement={shiftedPlacement} hasMediumContent>
+			20px from the trigger’s start edge
+		</VrEdgeGap>
+	);
+}
+
+export function VrShiftAtViewportEdge(): ReactNode {
+	return (
+		<VrEdgeGap position="nearInlineEnd" placement={shiftedPlacement} hasMediumContent>
+			20px shift near the viewport edge
 		</VrEdgeGap>
 	);
 }

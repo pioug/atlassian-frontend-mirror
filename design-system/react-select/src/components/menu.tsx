@@ -12,7 +12,7 @@ import { token } from '@atlaskit/tokens';
 import { getStyleProps } from '../get-style-props';
 import { isContentSizedWidth } from '../internal/is-content-sized-width';
 import { MenuInTopLayerPortalContext } from '../internal/menu-in-top-layer-portal-context';
-import { type CoercedMenuPlacement, type CommonPropsAndClassName, type GroupBase } from '../types';
+import type { CoercedMenuPlacement, CommonPropsAndClassName, GroupBase } from '../types';
 import type { MenuPlacementProps } from './menu-placer';
 
 export interface MenuProps<

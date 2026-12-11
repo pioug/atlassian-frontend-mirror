@@ -1,4 +1,4 @@
-import { type MediaFilePreview, type MediaFilePreviewSource } from '../types';
+import type { MediaFilePreview, MediaFilePreviewSource } from '../types';
 
 export const isSSRPreview = (preview: MediaFilePreview): boolean => {
 	const ssrClientSources: MediaFilePreviewSource[] = ['ssr-client', 'ssr-server', 'ssr-data'];

@@ -1,7 +1,20 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { type MouseEvent, useMemo } from 'react';
+
+import { cssMap, jsx } from '@atlaskit/css';
 
 import { TargetInner, TargetOverlay } from '../styled/target';
 import { useElementObserver } from '../utils/use-element-observer';
+
+const styles = cssMap({
+	root: {
+		height: '100%',
+		pointerEvents: 'none',
+	},
+});
 interface CloneProps {
 	/**
 	 * Whether to display a pulse animation around the spotlighted element.
@@ -114,11 +127,7 @@ const Clone = (props: CloneProps): React.JSX.Element => {
 			radius={targetRadius}
 			style={style}
 		>
-			<div
-				dangerouslySetInnerHTML={{ __html: contentHTML }}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				style={{ height: '100%', pointerEvents: 'none' }}
-			/>
+			<div dangerouslySetInnerHTML={{ __html: contentHTML }} css={styles.root} />
 			<TargetOverlay
 				onClick={
 					targetOnClick

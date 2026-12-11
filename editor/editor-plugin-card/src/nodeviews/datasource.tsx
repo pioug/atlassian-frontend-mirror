@@ -74,6 +74,14 @@ export class DatasourceComponent extends React.PureComponent<DatasourceComponent
 		}
 		const properties = this.getTableView()?.properties;
 		if (
+			properties?.nestedSelectionEnabled === false &&
+			columnKeys.some((key) => !isDirectColumnKey(key)) &&
+			fg('platform_lp_sllv_assets_reference_attribute_headers') &&
+			!fg('astral_assets_macro_table_ui_uplift')
+		) {
+			return true;
+		}
+		if (
 			properties?.nestedSelectionEnabled !== undefined ||
 			!fg('platform_lp_sllv_assets_reference_attribute_headers') ||
 			!fg('astral_assets_macro_table_ui_uplift')

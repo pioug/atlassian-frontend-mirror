@@ -2,10 +2,13 @@ import type { Expression, SpreadElement } from 'estree';
 import type { JSONSchema4 } from 'json-schema';
 
 import { getScope, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
+import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
+import { getSupportedImportNames } from '@atlaskit/eslint-utils/get-supported-import-names';
 import {
 	getImportSources,
 	hasStyleObjectArguments,
 } from '@atlaskit/eslint-utils/is-supported-import';
+import { isSupportedImportName } from '@atlaskit/eslint-utils/is-supported-import-name';
 
 import { createLintRule } from '../utils/create-rule';
 
@@ -22,26 +25,48 @@ const schema: JSONSchema4 = [
 	},
 ];
 
-const rule: import('eslint').Rule.RuleModule = createLintRule({
-	meta: {
-		name: 'no-array-arguments',
-		docs: {
-			description: 'Prevents usage of array arguments to style declaration functions',
-			recommended: true,
-			severity: 'error',
+const rule: import('eslint').Rule.RuleModule = createLintRule(
+	createFastRule({
+		meta: {
+			name: 'no-array-arguments',
+			docs: {
+				description: 'Prevents usage of array arguments to style declaration functions',
+				recommended: true,
+				severity: 'error',
+			},
+			messages: {
+				'no-array-arguments':
+					'Pass style objects as separate arguments instead of wrapping arguments in an array; delete an empty array argument.',
+			},
+			type: 'problem',
+			fixable: 'code',
+			schema,
 		},
-		messages: {
-			'no-array-arguments':
-				'Pass style objects as separate arguments instead of wrapping arguments in an array; delete an empty array argument.',
+		file: (context) => {
+			const importSources = getImportSources(context);
+			const names = getSupportedImportNames(
+				context,
+				['css', 'cssMap', 'keyframes', 'styled', 'xcss'],
+				importSources,
+			);
+			return (
+				(!names || names.size > 0) && {
+					importSources,
+					names,
+				}
+			);
 		},
-		type: 'problem',
-		fixable: 'code',
-		schema,
-	},
-	create(context) {
-		const importSources = getImportSources(context);
-		return {
-			CallExpression(node) {
+		visit: {
+			CallExpression: (node, { importSources, names }, context) => {
+				if (!isSupportedImportName(names, node.callee)) {
+					return;
+				}
+
+				// Scope analysis is costly, so calls without array arguments skip it
+				if (node.arguments.every((argument) => argument.type !== 'ArrayExpression')) {
+					return;
+				}
+
 				const { references } = getScope(context, node);
 
 				if (!hasStyleObjectArguments(node.callee, references, importSources)) {
@@ -81,8 +106,8 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 					}
 				}
 			},
-		};
-	},
-});
+		},
+	}),
+);
 
 export default rule;

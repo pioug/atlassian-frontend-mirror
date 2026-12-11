@@ -19,8 +19,6 @@ const styles = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const cloudLightAppearanceMap = cssMap({
 	brand: {
 		'--icon-color': 'initial',
@@ -41,8 +39,6 @@ const cloudLightAppearanceMap = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const cloudDarkAppearanceMap = cssMap({
 	brand: {
 		'--icon-color': 'initial',
@@ -63,8 +59,6 @@ const cloudDarkAppearanceMap = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const dataCenterLightAppearanceMap = cssMap({
 	brand: {
 		'--icon-color': '#1868DB',
@@ -88,8 +82,6 @@ const dataCenterLightAppearanceMap = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const dataCenterDarkAppearanceMap = cssMap({
 	brand: {
 		'--icon-color': '#1868DB',
@@ -167,8 +159,6 @@ const rovoLightAppearanceMap = cssMap({
 	},
 });
 
-/* eslint-enable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-enable @atlaskit/ui-styling-standard/no-unsafe-values */
 const sizeMap = cssMap({
 	xxsmall: {
 		height: '16px',
@@ -260,7 +250,6 @@ export function IconWrapper({
 			data-testid={testId}
 			style={
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 					'--themed-icon-color': customIconColor || 'initial',
 				} as React.CSSProperties
 			}

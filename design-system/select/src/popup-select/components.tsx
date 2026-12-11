@@ -10,12 +10,12 @@ import SearchIcon from '@atlaskit/icon/core/search';
 import { components } from '@atlaskit/react-select/components';
 import { token } from '@atlaskit/tokens';
 
-import {
-	type ClearIndicatorProps,
-	type ControlProps,
-	type MenuProps,
-	type MultiValueRemoveProps,
-	type OptionType,
+import type {
+	ClearIndicatorProps,
+	ControlProps,
+	MenuProps,
+	MultiValueRemoveProps,
+	OptionType,
 } from '../types';
 
 // ==============================

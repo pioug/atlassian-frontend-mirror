@@ -10,7 +10,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { request } from '../api';
 import { cache } from './cache';
-import { type UnitsRolloutSettings } from './types';
+import type { UnitsRolloutSettings } from './types';
 
 const AGG_URL = '/gateway/api/graphql';
 

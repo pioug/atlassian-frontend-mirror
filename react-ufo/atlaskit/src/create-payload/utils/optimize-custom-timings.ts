@@ -1,5 +1,5 @@
-import { type InteractionMetrics } from '../../common';
-import { type OptimizedLabelStack } from '../common/types';
+import type { InteractionMetrics } from '../../common';
+import type { OptimizedLabelStack } from '../common/types';
 
 export function optimizeCustomTimings(
 	customTimings: InteractionMetrics['customTimings'],

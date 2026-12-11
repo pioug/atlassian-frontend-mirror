@@ -1,5 +1,15 @@
 # @atlaskit/editor-card-provider
 
+## 8.2.66
+
+### Patch Changes
+
+- [`6e03cc9e98be9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6e03cc9e98be9) -
+  Cleanup `feature_gate` `platform_forge_ui_artifact_confluence_integration`. The Artifacts
+  Confluence integration is now always enabled: Artifacts URLs are claimed and rendered as embed
+  cards, and the Artifacts experience uses its own loading overlay.
+- Updated dependencies
+
 ## 8.2.65
 
 ### Patch Changes

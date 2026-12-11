@@ -1,10 +1,30 @@
-import React from 'react';
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
+import React, { useId } from 'react';
 
+import { cssMap, jsx } from '@atlaskit/css';
+import { HelperMessage } from '@atlaskit/form/helper-message';
 import { Label } from '@atlaskit/form/label/default';
 import { AtlassianIcon } from '@atlaskit/logo/atlassian-icon';
 import Select from '@atlaskit/select/default';
 import type { FormatOptionLabelMeta, OptionType } from '@atlaskit/select/types';
 import { token } from '@atlaskit/tokens';
+
+const staticStyles = cssMap({
+	root: {
+		paddingLeft: token('space.100'),
+	},
+});
+
+const styles = cssMap({
+	root: {
+		display: 'flex',
+		alignItems: 'center',
+	},
+});
 
 const icon = <AtlassianIcon size="xxsmall" />;
 
@@ -20,23 +40,9 @@ const options: OptionType[] = [
 ];
 
 const customJsx = (option: OptionType) => (
-	<div
-		style={{
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- example layout
-			display: 'flex',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- example layout
-			alignItems: 'center',
-		}}
-	>
+	<div css={styles.root}>
 		<AtlassianIcon size="small" />
-		<span
-			style={{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- example layout
-				paddingLeft: token('space.100'),
-			}}
-		>
-			{option.label}
-		</span>
+		<span css={staticStyles.root}>{option.label}</span>
 	</div>
 );
 
@@ -47,20 +53,26 @@ const formatOptionLabel = (option: OptionType, meta: FormatOptionLabelMeta<Optio
 	return customJsx(option);
 };
 
-const SelectMultiCustomValueTagLikeExample = (): React.JSX.Element => (
-	<>
-		<Label htmlFor="multi-select-custom-value-tag-like">
-			Multi select with custom value (icon + label)
-		</Label>
-		{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-		<Select
-			inputId="multi-select-custom-value-tag-like"
-			formatOptionLabel={formatOptionLabel}
-			options={options}
-			isMulti
-			placeholder="Select cities..."
-		/>
-	</>
-);
+const SelectMultiCustomValueTagLikeExample = (): React.JSX.Element => {
+	const citiesHelperId = useId();
+
+	return (
+		<>
+			<Label htmlFor="multi-select-custom-value-tag-like">
+				Multi select with custom value (icon + label)
+			</Label>
+			<Select
+				inputId="multi-select-custom-value-tag-like"
+				formatOptionLabel={formatOptionLabel}
+				options={options}
+				isMulti
+				aria-describedby={citiesHelperId}
+			/>
+			<div id={citiesHelperId}>
+				<HelperMessage>Select cities...</HelperMessage>
+			</div>
+		</>
+	);
+};
 
 export default SelectMultiCustomValueTagLikeExample;

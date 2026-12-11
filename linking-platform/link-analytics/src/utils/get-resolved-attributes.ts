@@ -5,8 +5,8 @@ import type { CardType } from '@atlaskit/linking-common/types';
 import { getStatus } from '@atlaskit/linking-common/utils/get-status';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import { type ResolvedAttributesType } from '../common/utils/analytics/analytics.types';
-import { type LinkDetails } from '../types';
+import type { ResolvedAttributesType } from '../common/utils/analytics/analytics.types';
+import type { LinkDetails } from '../types';
 import { getDisplayCategory } from './get-display-category';
 import { getResourceSubtype } from './get-resource-subtype';
 

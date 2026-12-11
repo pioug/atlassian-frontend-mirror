@@ -13,7 +13,9 @@ import {
 } from './_utils';
 
 jest.mock('@atlaskit/link-client-extension/use-data-source-client-extension', () => ({
-	useDatasourceClientExtension: () => ({ getDatasourceDetails: jest.fn() }),
+	useDatasourceClientExtension: () => ({
+		getDatasourceDetails: () => Promise.resolve({ meta: {}, data: { schema: { properties: [] } } }),
+	}),
 }));
 
 const child = 'os:1::version:0:0';
@@ -245,19 +247,63 @@ describe('nested attribute selection in Configure macro', () => {
 	});
 });
 
+it('keeps a nested column selected during uplift rollback when Configure is enabled again', async () => {
+	passGate('platform_lp_sllv_assets_reference_attribute_headers');
+	const datasourceTableHookState = getTableStateWithChild();
+	datasourceTableHookState.columns.push({
+		key: 'os:1',
+		title: 'Operating system',
+		type: 'string',
+		nestedPropertiesAvailable: true,
+	});
+	const modal = await setup({
+		parameters,
+		visibleColumnKeys: ['myColumn'],
+		nestedSelectionEnabled: false,
+		datasourceTableHookState,
+	});
+	expect(modal.component.queryByRole('button', { name: 'Configure table' })).toBeNull();
+	fireEvent.click(modal.getByTestId('column-picker-trigger-button'));
+	fireEvent.click(await modal.component.findByTestId('reference-expander-os:1'));
+	fireEvent.click(await modal.findByRole('option', { name: 'Version' }));
+	fireEvent.click(modal.getByRole('button', { name: 'Update table' }));
+	const { properties } = modal.onInsert.mock.calls[0][0].attrs.datasource.views[0];
+	expect(properties).toEqual({
+		columns: [{ key: 'myColumn' }, { key: child }],
+		nestedSelectionEnabled: true,
+	});
+	modal.component.unmount();
+
+	passGate('astral_assets_macro_table_ui_uplift');
+	const reopened = await setup({
+		parameters,
+		visibleColumnKeys: properties.columns.map(({ key }: { key: string }) => key),
+		nestedSelectionEnabled: properties.nestedSelectionEnabled,
+		datasourceTableHookState,
+	});
+	expect(reopened.getByTestId(child + '-column-heading')).toBeVisible();
+	expect(await openSettings(reopened)).toBeChecked();
+	fireEvent.click(reopened.getByRole('button', { name: 'Configure table' }));
+	fireEvent.click(reopened.getByRole('button', { name: 'Update table' }));
+	expect(reopened.onInsert.mock.calls[0][0].attrs.datasource.views[0].properties).toEqual(
+		properties,
+	);
+});
+
 it.each([true, false])(
 	'preserves the saved preference %s during a feature rollback',
 	async (nestedSelectionEnabled) => {
 		failGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const modal = await setup({
 			parameters,
-			visibleColumnKeys: ['myColumn'],
+			visibleColumnKeys: ['myColumn', child],
 			nestedSelectionEnabled,
 		});
 		fireEvent.click(modal.getByRole('button', { name: 'Update table' }));
-		expect(
-			modal.onInsert.mock.calls[0][0].attrs.datasource.views[0].properties.nestedSelectionEnabled,
-		).toBe(nestedSelectionEnabled);
+		expect(modal.onInsert.mock.calls[0][0].attrs.datasource.views[0].properties).toEqual({
+			columns: [{ key: 'myColumn' }, { key: child }],
+			nestedSelectionEnabled,
+		});
 	},
 );
 

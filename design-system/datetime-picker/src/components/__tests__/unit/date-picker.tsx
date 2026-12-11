@@ -10,7 +10,7 @@ import { skipA11yAudit } from '@af/accessibility-testing/skip-a11y-audit';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { convertTokens } from '../../../internal/parse-tokens';
-import { type DatePickerBaseProps } from '../../../types';
+import type { DatePickerBaseProps } from '../../../types';
 import DatePicker from '../../date-picker';
 
 const testId = 'dateTest';

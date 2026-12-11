@@ -4,6 +4,8 @@ import type { PresetLayout } from '../types';
 
 export type LayoutState = {
 	addSidebarLayouts: boolean;
+	/** Resolved value of the `allowAdvancedLayouts` plugin option. */
+	allowAdvancedLayouts: boolean;
 	allowBreakout: boolean;
 	allowSingleColumnLayout: boolean;
 	dangerPreviewLayoutColumnPositions: number[] | undefined;

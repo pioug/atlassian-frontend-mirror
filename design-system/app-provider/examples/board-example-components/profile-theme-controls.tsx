@@ -13,6 +13,7 @@ import { useSetColorMode } from '@atlaskit/app-provider/use-set-color-mode';
 import { cssMap } from '@atlaskit/css';
 import { DropdownItemRadio } from '@atlaskit/dropdown-menu/dropdown-item-radio';
 import { DropdownItemRadioGroup } from '@atlaskit/dropdown-menu/dropdown-item-radio-group';
+import Image from '@atlaskit/image/image';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -56,8 +57,7 @@ const colorModeData: Record<ThemeColorModes, ThemeConfigData> = {
  * Theme thumbnail component
  */
 const ThemeThumbnail = ({ src }: { src: string }) => (
-	// eslint-disable-next-line @atlaskit/design-system/no-html-image
-	<img src={src} alt="" css={themeThumbnailStyles.thumbnail} />
+	<Image src={src} alt="" css={themeThumbnailStyles.thumbnail} />
 );
 
 /**

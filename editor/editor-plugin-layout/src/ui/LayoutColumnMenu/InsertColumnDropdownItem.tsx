@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 
 import { useIntl, type MessageDescriptor } from 'react-intl';
 
+import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import {
 	addColumnAfter,
@@ -11,14 +12,14 @@ import {
 } from '@atlaskit/editor-common/keymaps';
 import { toolbarMessages as layoutMessages } from '@atlaskit/editor-common/messages/layout';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
+import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { TableColumnAddLeftIcon } from '@atlaskit/editor-toolbar/column-add-left-icon';
 import { TableColumnAddRightIcon } from '@atlaskit/editor-toolbar/column-add-right-icon';
 import { ToolbarDropdownItem } from '@atlaskit/editor-toolbar/toolbar-dropdown-item';
 import { ToolbarKeyboardShortcutHint } from '@atlaskit/editor-toolbar/toolbar-keyboard-shortcut-hint';
 
 import type { LayoutPlugin } from '../../layoutPluginType';
-import type { InsertLayoutColumnSide } from '../../pm-plugins/actions';
-import { MAX_LAYOUT_COLUMNS } from '../../pm-plugins/consts';
+import { getMaxLayoutColumns, type InsertLayoutColumnSide } from '../../pm-plugins/actions';
 import { useSelectedLayoutColumns } from './useSelectedLayoutColumns';
 
 type InsertColumnOption = {
@@ -54,7 +55,13 @@ export const InsertColumnDropdownItem = ({
 	const shortcut = side === 'left' ? addColumnBefore : addColumnAfter;
 	const selectedLayoutColumns = useSelectedLayoutColumns(api);
 	const columnCount = selectedLayoutColumns?.layoutSectionNode?.childCount ?? 0;
-	const canInsertColumn = selectedLayoutColumns !== undefined && columnCount < MAX_LAYOUT_COLUMNS;
+	const allowAdvancedLayouts = useSharedPluginStateWithSelector(
+		api,
+		['layout'],
+		({ layoutState }) => layoutState?.allowAdvancedLayouts,
+	);
+	const maxColumnCount = getMaxLayoutColumns(allowAdvancedLayouts ?? resolveAdvancedLayouts());
+	const canInsertColumn = selectedLayoutColumns !== undefined && columnCount < maxColumnCount;
 	const onClick = useCallback(() => {
 		const insertCommand = api?.layout?.commands.insertLayoutColumn({
 			side,

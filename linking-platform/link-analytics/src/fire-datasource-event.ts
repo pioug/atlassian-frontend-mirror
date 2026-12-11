@@ -11,7 +11,7 @@ import type { LinkCreatedAttributesType } from './common/utils/analytics/analyti
 import createEventPayload from './common/utils/analytics/create-event-payload';
 import { EVENT_CHANNEL } from './common/utils/constants';
 import { PACKAGE_DATA } from './fire-event';
-import { type DatasourceLifecycleEventCallback, type LifecycleAction } from './types';
+import type { DatasourceLifecycleEventCallback, LifecycleAction } from './types';
 import { getDomainFromUrl } from './utils/get-domain-from-url';
 import { mergeAttributes } from './utils/merge-attributes';
 

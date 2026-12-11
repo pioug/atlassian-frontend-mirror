@@ -24,7 +24,11 @@ import type { MenuListComponentProps } from '@atlaskit/select/types';
 import Skeleton from '@atlaskit/skeleton';
 import { token } from '@atlaskit/tokens';
 
-import { SELECT_ITEMS_MAXIMUM_THRESHOLD } from '../concatenated-menu-list';
+import {
+	limitUnselectedOptions,
+	ReorderableMenuList,
+	SELECT_ITEMS_MAXIMUM_THRESHOLD,
+} from '../concatenated-menu-list';
 import { columnPickerMessages } from '../messages';
 import type { ColumnPickerOption } from '../types';
 import { useUnselectedDropTarget } from '../use-unselected-drop-target';
@@ -184,8 +188,13 @@ export const ConcatenatedMenuList = ({
 		return <components.MenuList {...props}>{children}</components.MenuList>;
 	}
 
-	const hasExceededMaximumItems = children.length > SELECT_ITEMS_MAXIMUM_THRESHOLD;
-	const childrenInRange = Children.toArray(children.slice(0, SELECT_ITEMS_MAXIMUM_THRESHOLD));
+	const optionsInRange = showSelectedSeparator
+		? limitUnselectedOptions(children, (child) => {
+				const option = getOptionData(child);
+				return Boolean(option && (currentOptions?.get(option) ?? option).isSelectedGroup);
+			})
+		: children.slice(0, SELECT_ITEMS_MAXIMUM_THRESHOLD);
+	const childrenInRange = Children.toArray(optionsInRange);
 	const visibleChildren = currentOptions
 		? childrenInRange.map((child) => {
 				if (!isValidElement<{ data?: ColumnPickerOption }>(child) || !child.props.data) {
@@ -240,15 +249,19 @@ export const ConcatenatedMenuList = ({
 		}
 	}
 
-	return (
-		<components.MenuList {...props}>
+	if (optionsInRange.length < children.length) {
+		groupedChildren.push(
+			<div css={[messageStyles, maximumLimitReachedMessageStyles]} key="limit">
+				<FormattedMessage tagName="div" {...columnPickerMessages.maximumItemsShownLine1} />
+				<FormattedMessage tagName="div" {...columnPickerMessages.maximumItemsShownLine2} />
+			</div>,
+		);
+	}
+	return showSelectedSeparator ? (
+		<ReorderableMenuList {...props} visibleOptions={visibleChildren}>
 			{groupedChildren}
-			{hasExceededMaximumItems ? (
-				<div css={[messageStyles, maximumLimitReachedMessageStyles]}>
-					<FormattedMessage tagName="div" {...columnPickerMessages.maximumItemsShownLine1} />
-					<FormattedMessage tagName="div" {...columnPickerMessages.maximumItemsShownLine2} />
-				</div>
-			) : null}
-		</components.MenuList>
+		</ReorderableMenuList>
+	) : (
+		<components.MenuList {...props}>{groupedChildren}</components.MenuList>
 	);
 };

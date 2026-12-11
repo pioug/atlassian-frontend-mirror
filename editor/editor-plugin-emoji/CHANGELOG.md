@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-emoji
 
+## 39.0.6
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.5
+
+### Patch Changes
+
+- [`a654e7fe22517`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a654e7fe22517) -
+  Type node view `dom` properties as `HTMLElement`, as prosemirror-view 1.41.8 and later require.
+  Types only, no runtime change.
+- Updated dependencies
+
 ## 39.0.4
 
 ### Patch Changes

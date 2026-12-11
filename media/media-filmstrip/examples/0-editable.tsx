@@ -163,6 +163,7 @@ export class ViewStory extends React.Component<ViewStoryProps, ViewStoryState> {
 		for (let i = 0; i < cardCount; ++i) {
 			const idx = i % cards.length;
 			children.push(
+				// @ts-expect-error - TS2769 - No overload matches this call.
 				React.cloneElement(cards[idx], {
 					key: i,
 				}),

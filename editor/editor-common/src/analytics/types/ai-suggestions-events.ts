@@ -1,5 +1,5 @@
 import type { ACTION, ACTION_SUBJECT, ACTION_SUBJECT_ID } from './enums';
-import type { OperationalAEP, TrackAEP } from './utils';
+import type { OperationalAEP, TrackAEP, UIAEP } from './utils';
 
 export enum AiSuggestionsEntryPointValue {
 	PRIMARY_TOOLBAR = 'primaryToolbar',
@@ -31,6 +31,7 @@ export enum AiSuggestionsEntryPointValue {
 	CONTENT_REVIEWER_NUDGE_PANEL = 'contentReviewerNudgePanel',
 }
 export type AiSuggestionsEntryPoint = `${AiSuggestionsEntryPointValue}`;
+export type ContentReviewerToolbarVariant = 'control' | 'with_toolbar_popover';
 export type AiSuggestionInteractionPoint = 'sidebar' | 'card' | 'statusBar' | 'rovoChat';
 export enum AiSuggestionsRightRailEntryPointValue {
 	CONTENT_REVIEWER_NUDGE = 'contentReviewerNudge',
@@ -157,6 +158,10 @@ type EntryPointClickedAEP = TrackAEP<
 	undefined,
 	ReviewSessionAttributes & {
 		entryPoint: AiSuggestionsEntryPoint;
+		/** Whether this start followed the toolbar introduction, rather than bypassing it. */
+		toolbarPopoverShown?: boolean;
+		/** Cohort is recorded only on the start event; join later events via reviewSessionId. */
+		variant?: ContentReviewerToolbarVariant;
 	},
 	undefined
 >;
@@ -355,7 +360,20 @@ type EmptyStateExposedAEP = TrackAEP<
 	undefined
 >;
 
+type EntryPointInteractionAEP = UIAEP<
+	ACTION.VIEWED | ACTION.DISMISSED,
+	ACTION_SUBJECT.AI_SUGGESTIONS,
+	undefined,
+	{
+		entryPoint: AiSuggestionsEntryPointValue.PRIMARY_TOOLBAR;
+		surface: 'toolbarPopover';
+		variant: 'with_toolbar_popover';
+	},
+	undefined
+>;
+
 export type AiSuggestionsEventPayload =
+	| EntryPointInteractionAEP
 	| NoDiffSuggestionAEP
 	| ConversationErrorAEP
 	| RegenerateSuggestionsErrorAEP

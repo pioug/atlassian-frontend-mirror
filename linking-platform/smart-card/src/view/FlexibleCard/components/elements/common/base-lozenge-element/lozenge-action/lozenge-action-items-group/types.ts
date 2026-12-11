@@ -1,6 +1,6 @@
 import type { ThemeAppearance } from '@atlaskit/lozenge/lozenge';
 
-import { type LozengeItem } from '../types';
+import type { LozengeItem } from '../types';
 
 export type LozengeActionItemsGroupProps = {
 	items: LozengeItem[];

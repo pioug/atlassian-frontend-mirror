@@ -63,7 +63,7 @@ For local development, please configure \`CardClient\` to point to the staging e
 ${code`
 import { CardClient, SmartCardProvider } from '@atlaskit/link-provider';
 
-<SmartCardProvider client="new CardClient('stg')">
+<SmartCardProvider client={new CardClient('stg')}>
 	<Card appearance="inline" url="https://staging-link-url" />
 </SmartCardProvider>
 `}

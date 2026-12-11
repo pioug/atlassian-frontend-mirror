@@ -8,7 +8,7 @@ import noop from '@atlaskit/ds-lib/noop';
 import ButtonBase from './shared/button-base';
 import { getCss } from './shared/get-css';
 import getIsOnlySingleIcon from './shared/get-is-only-single-icon';
-import { type BaseProps } from './types';
+import type { BaseProps } from './types';
 
 const isFirefox: boolean =
 	typeof navigator !== 'undefined' && navigator.userAgent.toLowerCase().indexOf('firefox') > -1;

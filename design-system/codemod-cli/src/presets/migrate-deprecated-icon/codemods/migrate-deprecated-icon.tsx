@@ -17,11 +17,14 @@ const extractIconName = (importPath: string) => {
 };
 
 const getIconComponentName = (name: string) => {
-	return name
-		.split(/\W/)
-		.map((part) => `${part[0].toUpperCase()}${part.slice(1)}`)
-		.join('')
-		.concat('Icon');
+	return (
+		name
+			.split(/\W/)
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
+			.map((part) => `${part[0].toUpperCase()}${part.slice(1)}`)
+			.join('')
+			.concat('Icon')
+	);
 };
 
 /**
@@ -55,6 +58,7 @@ const transformer = (file: FileInfo, api: API): string => {
 			deprecatedIcons.includes(source) || deprecatedIconLabIcons.includes(source);
 
 		const hasReplacement =
+			// @ts-expect-error - TS2538: Indexed access may return undefined.
 			!!coreIconMetadata[iconName]?.replacement || !!coreIconLabMetadata[iconName]?.replacement;
 
 		return typeof source === 'string' && isDeprecated && hasReplacement;
@@ -80,6 +84,7 @@ const transformer = (file: FileInfo, api: API): string => {
 		//Extract icon name from import path
 		const iconName = extractIconName(source);
 		const replacementIconInfo =
+			// @ts-expect-error - TS2538: Indexed access may return undefined.
 			coreIconMetadata[iconName]?.replacement ?? coreIconLabMetadata[iconName]?.replacement;
 
 		if (!replacementIconInfo) {

@@ -273,8 +273,8 @@ function DropdownMenuLegacy<T extends HTMLElement = any>({
 	 * But not:
 	 * - shouldFitContainer={true} and shouldRenderToParent={false}
 	 *
-	 * By only including either shouldFitContainer or shouldRenderToParent, we can ensure that the Popup component
-	 * types are satisfied.
+	 * The spread overrides Popup's explicit shouldRenderToParent default when shouldFitContainer is false.
+	 * Fitting containers always render to their parent, so the explicit true also satisfies Popup's types.
 	 */
 	const conditionalProps = shouldFitContainer
 		? {
@@ -289,9 +289,8 @@ function DropdownMenuLegacy<T extends HTMLElement = any>({
 
 	return (
 		<SelectionStore>
-			{/* This is being handled in the spread props */}
-			{/* eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent */}
 			<Popup
+				shouldRenderToParent
 				id={isLocalOpen ? id : undefined}
 				shouldFlip={shouldFlip}
 				isOpen={isLocalOpen}

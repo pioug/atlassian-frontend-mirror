@@ -224,6 +224,7 @@ describe('formatToken', () => {
 		'border.width.focused',
 	])('renders the canonical MCP description for %s', async (name) => {
 		const result = await searchTokensTool({ terms: [name], limit: 1, includeMetadata: true });
+		// @ts-expect-error - TS2532: Indexed access may return undefined.
 		const token = JSON.parse(result.content[0].text as string)[0];
 		const out = formatToken(token);
 

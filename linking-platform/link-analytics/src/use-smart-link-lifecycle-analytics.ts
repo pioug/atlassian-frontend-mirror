@@ -6,10 +6,10 @@ import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-cont
 
 import createEventPayload from './common/utils/analytics/create-event-payload';
 import { EVENT_CHANNEL } from './common/utils/constants';
-import {
-	type LifecycleAction,
-	type LinkLifecycleEventCallback,
-	type SmartLinkLifecycleMethods,
+import type {
+	LifecycleAction,
+	LinkLifecycleEventCallback,
+	SmartLinkLifecycleMethods,
 } from './types';
 import { runWhenIdle } from './utils/run-when-idle';
 

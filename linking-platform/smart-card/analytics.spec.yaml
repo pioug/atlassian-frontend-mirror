@@ -672,6 +672,12 @@ events:
       description: fires an event that represents when a user clicks on a Smart Link.
       attributes:
         <<: [*PackageMetaDataContext, *CommonContext, *ResolvedContext]
+        navigationId:
+          required: false
+          type: string
+          description:
+            Opaque per-click ID shared with the destination when the host opts into navigation
+            attribution.
         id:
           required: true
           type: string

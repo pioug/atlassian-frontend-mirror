@@ -10,7 +10,7 @@ import type {
 } from '@atlaskit/linking-types/datasource';
 
 import { YouTubeVideoUrl } from '../../index';
-import { type GenerateDataResponse } from '../types';
+import type { GenerateDataResponse } from '../types';
 import { defaultInitialVisibleColumnKeys, mockJiraData } from './data';
 
 export { defaultInitialVisibleColumnKeys };

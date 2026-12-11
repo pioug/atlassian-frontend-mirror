@@ -14,7 +14,7 @@ import { useResizingHeight } from '@atlaskit/motion/use-resizing-height';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 
-import { type FormValues } from '../types';
+import type { FormValues } from '../types';
 import FeedbackScoreButtons from './FeedbackScoreButtons';
 import { SurveyFormExpandedFeedback } from './SurveyFormExpandedFeedback';
 

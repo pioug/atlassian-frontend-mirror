@@ -1,5 +1,25 @@
 # @atlaskit/calendar
 
+## 19.6.4
+
+### Patch Changes
+
+- [`0d2f5335f9538`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0d2f5335f9538) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+- Updated dependencies
+
+## 19.6.3
+
+### Patch Changes
+
+- [`fbf708e5585f9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fbf708e5585f9) -
+  [ux] Calendar headings use distinct narrow weekday names when three-character abbreviations repeat
+  and the narrow names fit, including in Vietnamese and Hebrew. Full weekday names preserve spaces
+  across locales. Calendar date buttons identify the language of their accessible names, and
+  changing the week start keeps seven headers when abbreviations repeat.
+- Updated dependencies
+
 ## 19.6.2
 
 ### Patch Changes

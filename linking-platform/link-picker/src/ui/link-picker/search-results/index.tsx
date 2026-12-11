@@ -14,10 +14,10 @@ import TabList from '@atlaskit/tabs/tab-list';
 import Tabs from '@atlaskit/tabs/tabs';
 import { token } from '@atlaskit/tokens';
 
-import {
-	type LinkPickerPlugin,
-	type LinkPickerProps,
-	type LinkSearchListItemData,
+import type {
+	LinkPickerPlugin,
+	LinkPickerProps,
+	LinkSearchListItemData,
 } from '../../../common/types';
 import { LinkSearchError, testIds as searchErrorTestIds } from './link-search-error';
 import { LinkSearchList, testIds as listTestIds } from './link-search-list';

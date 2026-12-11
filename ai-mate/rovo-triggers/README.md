@@ -193,8 +193,9 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
 - A button URL's `atlOrigin` is carried into the link when the page loads it, so the landing is
   attributed to the click. Only its shape is checked here; the page validates it. An `atlOrigin`
   already in the page's address belongs to an earlier visit and is left out. When Chat takes the
-  launch in place there is no page load, and the origin is not reported until Chat records a
-  landing for the launch (TREX-2923).
+  launch in place there is no page load and no `origin landed` event; Chat records the origin ID
+  with its `rovoChatLink handled` event instead. A typed call passes the message's origin as
+  `atlOrigin`, and a campaign ID as `campaign`, which a URL carries as `rovoChatCampaign`.
 - From a URL only the Chat query params and `atlOrigin` are read, with the rules a direct link
   goes through, and anything passed beside `url` is ignored. The URL you pass is never loaded.
 - Chat on the page takes the launch in place when its host has opted in (`linkDraftsEnabled` on

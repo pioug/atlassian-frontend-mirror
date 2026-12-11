@@ -1,5 +1,5 @@
 import { loadAndAppendCustomThemeCss } from './custom-theme';
-import { type ThemeState } from './theme-state';
+import type { ThemeState } from './theme-state';
 import { themeStateDefaults } from './theme-state-defaults';
 import { findMissingCustomStyleElements } from './utils/custom-theme-loading-utils';
 import { isValidBrandHex } from './utils/is-valid-brand-hex';

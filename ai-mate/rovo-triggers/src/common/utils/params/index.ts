@@ -8,7 +8,7 @@ import {
 } from './constants';
 import { getQueryPartName } from './getQueryPartName';
 import { getRovoParamName } from './getRovoParamName';
-import { type BaseRovoChatParams, type RovoChatParams, type ValidParam } from './types';
+import type { BaseRovoChatParams, RovoChatParams, ValidParam } from './types';
 
 // URLSearchParams has already decoded the value once. A second decode keeps live links that were
 // encoded twice working. Behind rovo_chat_params_single_decode, a value the second decode rejects,

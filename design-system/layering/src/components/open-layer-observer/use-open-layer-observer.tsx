@@ -1,7 +1,7 @@
 import { useContext, useMemo } from 'react';
 
 import { OpenLayerObserverContext } from './open-layer-observer-context';
-import { type OpenLayerObserverInternalAPI } from './types';
+import type { OpenLayerObserverInternalAPI } from './types';
 
 type OpenLayerObserverPublicAPI = Pick<
 	OpenLayerObserverInternalAPI,

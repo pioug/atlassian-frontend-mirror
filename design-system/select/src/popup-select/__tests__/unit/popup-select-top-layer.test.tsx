@@ -7,7 +7,7 @@ import { screen } from '@atlassian/testing-library/screen';
 import { render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
-import { type MenuProps, type OptionsType, type OptionType } from '../../../types';
+import type { MenuProps, OptionsType, OptionType } from '../../../types';
 import { PopupSelect, type PopupSelectProps } from '../../popup-select';
 import { getLegacyOffset } from '../../popup-select-top-layer';
 

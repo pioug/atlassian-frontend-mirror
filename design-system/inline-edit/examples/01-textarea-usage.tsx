@@ -10,8 +10,7 @@ const containerStyles = cssMap({
 	root: {
 		paddingInlineStart: token('space.100'),
 		paddingInlineEnd: token('space.600'),
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
-		width: '70%' as any,
+		width: '70%',
 	},
 });
 

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { createLocalizationProvider } from '@atlaskit/locale/localization-provider';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { WeekDay } from '../../types';
 
@@ -12,12 +13,20 @@ export default function useLocale({
 	locale: string;
 	weekStartDay?: WeekDay;
 }): {
+	dateLanguage: string | undefined;
 	monthsLong: string[];
 	daysShort: string[];
 	daysLong: string[];
 	weekStartDay: WeekDay;
 } {
 	const l10n = useMemo(() => createLocalizationProvider(locale), [locale]);
+	const dateLanguage = useMemo(
+		() =>
+			fg('platform_dst_locale_weekday_labels')
+				? new Intl.DateTimeFormat(locale.replace(/_/g, '-')).resolvedOptions().locale
+				: undefined,
+		[locale],
+	);
 	const resolvedWeekStartDay = useMemo(
 		() => weekStartDay ?? l10n.getFirstDayOfWeek(),
 		[l10n, weekStartDay],
@@ -34,6 +43,7 @@ export default function useLocale({
 	);
 
 	return {
+		dateLanguage,
 		monthsLong,
 		daysShort,
 		daysLong,

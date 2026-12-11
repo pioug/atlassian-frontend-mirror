@@ -1,5 +1,5 @@
 import defaultPalette, { type BaseToken } from '../../../../../schema/palettes/palette';
-import { type PaintToken, type ShadowToken } from '../../../../../src/types';
+import type { PaintToken, ShadowToken } from '../../../../../src/types';
 import paletteTransformer from '../../palette';
 
 const palette = paletteTransformer(defaultPalette);

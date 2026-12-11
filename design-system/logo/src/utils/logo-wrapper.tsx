@@ -2,14 +2,13 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
 import { cssMap, jsx } from '@compiled/react';
 
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import { useThemeObserver } from '@atlaskit/tokens/use-theme-observer';
 
-import { type LogoSize } from './types';
+import type { LogoSize } from './types';
 
 const styles = cssMap({
 	root: {
@@ -56,8 +55,6 @@ const sizeMap = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const textLightAppearanceMap = cssMap({
 	brand: {
 		'--text-color': token('color.text'),
@@ -73,8 +70,6 @@ const textLightAppearanceMap = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const textDarkAppearanceMap = cssMap({
 	brand: {
 		'--text-color': token('color.text'),
@@ -90,8 +85,6 @@ const textDarkAppearanceMap = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const cloudLightAppearanceMap = cssMap({
 	brand: {
 		'--icon-color': 'initial',
@@ -110,8 +103,6 @@ const cloudLightAppearanceMap = cssMap({
 		'--tile-color': '#1868DB',
 	},
 });
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const cloudDarkAppearanceMap = cssMap({
 	brand: {
 		'--icon-color': 'initial',
@@ -131,8 +122,6 @@ const cloudDarkAppearanceMap = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const dataCenterLightAppearanceMap = cssMap({
 	brand: {
 		'--icon-color': '#1868DB',
@@ -156,8 +145,6 @@ const dataCenterLightAppearanceMap = cssMap({
 	},
 });
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 const dataCenterDarkAppearanceMap = cssMap({
 	brand: {
 		'--icon-color': '#1868DB',
@@ -235,9 +222,6 @@ const rovoLightAppearanceMap = cssMap({
 	},
 });
 
-/* eslint-enable @atlaskit/ui-styling-standard/no-imported-style-values */
-/* eslint-enable @atlaskit/ui-styling-standard/no-unsafe-values */
-
 type LogoWrapperProps = {
 	appearance: 'brand' | 'neutral' | 'inverse' | 'legacy';
 	customThemeSvg?: string;
@@ -300,9 +284,7 @@ export function LogoWrapper({
 			style={
 				{
 					// Nav v3 passes in "inherit" incorrectly for iconColor, so we fall back to textColor when this happens.
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 					'--themed-icon-color': customIconColor === 'inherit' ? customTextColor : customIconColor,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 					'--themed-text-color': customTextColor || 'inherit',
 				} as React.CSSProperties
 			}

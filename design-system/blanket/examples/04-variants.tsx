@@ -5,6 +5,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+// Compiled supports the exact 144px offset, which is not an ADS spacing token.
+import { css as compiledCss } from '@compiled/react';
 import { bind } from 'bind-event-listener';
 
 import Badge from '@atlaskit/badge/badge';
@@ -41,9 +43,8 @@ const blanketStyles = cssMap({
 	},
 });
 
-const behindOffsetStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
-	marginInlineStart: '144px' as any,
+const behindOffsetStyles = compiledCss({
+	marginInlineStart: '144px',
 });
 
 const BasicExample = (): JSX.Element => {

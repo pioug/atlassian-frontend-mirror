@@ -1,6 +1,6 @@
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
-import { type ThemeState } from '../../theme-state';
+import type { ThemeState } from '../../theme-state';
 import { getThemeOverridePreferences } from '../../utils/get-theme-override-preferences';
 
 const defaultThemeState: ThemeState = {

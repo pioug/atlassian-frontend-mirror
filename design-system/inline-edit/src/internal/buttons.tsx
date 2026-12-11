@@ -8,6 +8,7 @@
 import { css, jsx } from '@compiled/react';
 
 import IconButton from '@atlaskit/button/icon/button';
+import { cssMap } from '@atlaskit/css';
 import CheckMarkIcon from '@atlaskit/icon/core/check-mark';
 import CrossIcon from '@atlaskit/icon/core/cross';
 import { token } from '@atlaskit/tokens';
@@ -29,10 +30,6 @@ const buttonWrapperBaseStyles = css({
 	borderRadius: token('radius.medium'),
 	boxShadow: token('elevation.shadow.overlay'),
 	font: token('font.body'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
-	'&:last-child': {
-		marginInlineStart: token('space.050'),
-	},
 	'& > button': {
 		backgroundColor: token('elevation.surface.overlay'),
 	},
@@ -42,6 +39,12 @@ const buttonWrapperBaseStyles = css({
 	'& > button:active': {
 		backgroundColor: token('elevation.surface.overlay.pressed'),
 		color: token('color.text'),
+	},
+});
+
+const cancelButtonWrapperStyles = cssMap({
+	root: {
+		marginInlineStart: token('space.050'),
 	},
 });
 
@@ -76,7 +79,7 @@ const Buttons: ({
 				testId={testId && `${testId}--confirm`}
 			/>
 		</div>
-		<div css={[buttonWrapperBaseStyles]} tabIndex={-1}>
+		<div css={[buttonWrapperBaseStyles, cancelButtonWrapperStyles.root]} tabIndex={-1}>
 			<IconButton
 				icon={(iconProps) => <CrossIcon {...iconProps} size="small" />}
 				label={cancelButtonLabel}

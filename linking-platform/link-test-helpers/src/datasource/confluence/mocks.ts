@@ -3,7 +3,7 @@ import type {
 	DatasourceDetailsResponse,
 } from '@atlaskit/linking-types/datasource';
 
-import { type GenerateDataResponse } from '../types';
+import type { GenerateDataResponse } from '../types';
 import { defaultInitialVisibleColumnKeys, mockConfluenceData } from './data';
 
 const defaultDetailsResponse: DatasourceDetailsResponse = {

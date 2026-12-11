@@ -2,7 +2,7 @@ import semver from 'semver';
 
 import { type UpgradeEvent } from '../../types';
 import { createUpgradeEvent, sendAnalytics } from '../../util/analytics';
-import { type PackageVersionHistoryAndTagsType } from '../../util/get-package-version-history';
+import type { PackageVersionHistoryAndTagsType } from '../../util/get-package-version-history';
 import getPackageVersionHistoryAndTags from '../../util/get-package-version-history';
 import { type PopulateHistoricDataFlags } from './types';
 import { getSupportedScopes, isPackageFromSupportedScopes } from './util/allowed-scopes';

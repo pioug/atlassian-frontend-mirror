@@ -23,6 +23,7 @@ import type {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	ModalSchema,
 	MultipleChoiceSchema,
 	RowSchema,
 	SystemMessageSchema,
@@ -47,6 +48,7 @@ export type A2UIv09CardDescriptionProps = z.infer<typeof CardDescriptionSchema>;
 export type A2UIv09CardBodyProps = z.infer<typeof CardBodySchema>;
 export type A2UIv09CardFooterProps = z.infer<typeof CardFooterSchema>;
 export type A2UIv09CollapsibleProps = z.infer<typeof CollapsibleSchema>;
+export type A2UIv09ModalProps = z.infer<typeof ModalSchema>;
 /** Wire shape — bindable fields are not yet resolved. */
 export type A2UIv09TextFieldProps = z.infer<typeof TextFieldSchema>;
 /** Wire shape — bindable fields are not yet resolved. */
@@ -80,6 +82,7 @@ export type A2UIv09ComponentInstance =
 	| { component: { CardBody: A2UIv09CardBodyProps }; id: string }
 	| { component: { CardFooter: A2UIv09CardFooterProps }; id: string }
 	| { component: { Collapsible: A2UIv09CollapsibleProps }; id: string }
+	| { component: { Modal: A2UIv09ModalProps }; id: string }
 	| { component: { TextField: A2UIv09TextFieldProps }; id: string }
 	| { component: { MultipleChoice: A2UIv09MultipleChoiceProps }; id: string }
 	| { component: { Form: A2UIv09FormProps }; id: string }
@@ -107,6 +110,7 @@ export type A2UIv09ComponentName =
 	| 'CardBody'
 	| 'CardFooter'
 	| 'Collapsible'
+	| 'Modal'
 	| 'TextField'
 	| 'MultipleChoice'
 	| 'Form'

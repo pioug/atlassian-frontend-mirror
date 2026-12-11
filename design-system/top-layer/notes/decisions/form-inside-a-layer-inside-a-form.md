@@ -64,12 +64,18 @@ With the gate on, a host form's `onSubmit` no longer sees the inner submit. Host
 against it (for example `PriorityForm.tsx` in Jira priorities) keep working; the guard becomes dead
 code on that path.
 
+A form that can also be the host skips a submit that is not its own, because the capture phase
+passes through the host on its way to the inner form.
+
 ## Known sites (9 Dec 2026)
 
 - `@atlaskit/media-avatar-picker` `AvatarPickerDialog` inside the Jira priority form (Pollinator
   AddPriority): fixed with this pattern (#596377).
 - Jira Forge custom field popup in the issue navigator (Pollinator, `/issues/?` reload): fix in
   progress with this pattern.
+- `@atlaskit/form` `Form` with JSX children: does this itself, with the skip above. This covers the
+  create team dialog and the create project form (both reloaded the page inside a Jira host form).
+  `Form` with function children does not: the consumer renders the `<form>` and uses the pattern.
 - Jira recur work item form (`RecurWorkForm.tsx`) and Forge UI `FormInlineEdit.tsx`: already use
   this pattern.
 - Goal create popup in the work item inline edit (HOT-308338): fixed another way (#538161).

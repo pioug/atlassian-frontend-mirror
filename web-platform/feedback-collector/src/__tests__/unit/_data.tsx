@@ -1,5 +1,5 @@
 import { type OptionType } from '../../components/FeedbackForm';
-import { type SelectOptionDetails, type SelectValue } from '../../types';
+import type { SelectOptionDetails, SelectValue } from '../../types';
 
 export const defaultFieldRecords: Partial<Record<SelectValue, SelectOptionDetails>> = {
 	question: {

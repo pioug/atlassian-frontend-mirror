@@ -76,17 +76,20 @@ function replaceIdentifiers(j: core.JSCodeshift, source: Collection<any>, specif
 					.get();
 			const tokenId = isDecendantOfToken
 				? tokenParentNode.value.arguments[0].value
-				: replacement.tokenId;
+				: // @ts-expect-error - TS18048: Indexed access may return undefined.
+					replacement.tokenId;
 
 			insertTokenImport(j, source);
 			insertImportSpecifier(
 				j,
 				source,
+				// @ts-expect-error - TS18048, TS2345: Indexed access may return undefined.
 				j.importSpecifier(j.identifier(replacement.importSpecifiers[0])),
 				'@atlaskit/theme/colors',
 			);
 
 			if (isDynamicReplacement) {
+				// @ts-expect-error - TS18048, TS2345: Indexed access may return undefined.
 				const token = buildToken(j, tokenId, j.identifier(replacement.importSpecifiers[0]));
 
 				if (isDecendantOfToken) {
@@ -98,16 +101,20 @@ function replaceIdentifiers(j: core.JSCodeshift, source: Collection<any>, specif
 				return;
 			}
 
+			// @ts-expect-error - TS18048: Indexed access may return undefined.
 			if (!isDecendantOfToken && replacement.tokenId) {
 				(isDecendantOfCallExpression ? identifier.parent : identifier).replace(
+					// @ts-expect-error - TS18048: Indexed access may return undefined.
 					buildToken(j, replacement.tokenId, j.identifier(replacement.staticReplacement)),
 				);
 
 				return;
 			}
 
+			// @ts-expect-error - TS18048: Indexed access may return undefined.
 			if (replacement.tokenId) {
 				(isDecendantOfCallExpression ? identifier.parent : identifier).replace(
+					// @ts-expect-error - TS18048: Indexed access may return undefined.
 					j.identifier(replacement.staticReplacement),
 				);
 
@@ -140,7 +147,8 @@ function replaceMemberExpressions(j: core.JSCodeshift, source: Collection<any>, 
 					.get();
 			const tokenId = isDecendantOfToken
 				? tokenParentNode.value.arguments[0].value
-				: replacement.tokenId;
+				: // @ts-expect-error - TS18048: Indexed access may return undefined.
+					replacement.tokenId;
 
 			insertTokenImport(j, source);
 
@@ -150,6 +158,7 @@ function replaceMemberExpressions(j: core.JSCodeshift, source: Collection<any>, 
 					tokenId,
 					j.memberExpression(
 						j.identifier(memberExpression.value.object.name),
+						// @ts-expect-error - TS18048, TS2345: Indexed access may return undefined.
 						j.identifier(replacement.importSpecifiers[0]),
 					),
 				);
@@ -163,13 +172,16 @@ function replaceMemberExpressions(j: core.JSCodeshift, source: Collection<any>, 
 				return;
 			}
 
+			// @ts-expect-error - TS18048: Indexed access may return undefined.
 			if (!isDecendantOfToken && replacement.tokenId) {
 				(isDecendantOfCallExpression ? identifier.parent.parent : identifier).replace(
 					buildToken(
 						j,
+						// @ts-expect-error - TS18048: Indexed access may return undefined.
 						replacement.tokenId,
 						j.memberExpression(
 							j.identifier(memberExpression.value.object.name),
+							// @ts-expect-error - TS18048: Indexed access may return undefined.
 							j.identifier(replacement.staticReplacement),
 						),
 					),
@@ -178,10 +190,12 @@ function replaceMemberExpressions(j: core.JSCodeshift, source: Collection<any>, 
 				return;
 			}
 
+			// @ts-expect-error - TS18048: Indexed access may return undefined.
 			if (replacement.tokenId) {
 				(isDecendantOfCallExpression ? identifier.parent.parent : identifier).replace(
 					j.memberExpression(
 						j.identifier(memberExpression.value.object.name),
+						// @ts-expect-error - TS18048: Indexed access may return undefined.
 						j.identifier(replacement.staticReplacement),
 					),
 				);

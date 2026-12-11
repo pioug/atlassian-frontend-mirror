@@ -7,7 +7,7 @@ import { CardLoading } from '@atlaskit/media-card/cardLoading';
 
 import { DeduplicatedFilmStrip } from './deduplicatedFilmstrip';
 import { FilmstripView } from './filmstripView';
-import { type FilmstripProps } from './types';
+import type { FilmstripProps } from './types';
 import { generateIdentifierKey } from './utils/generateIdentifierKey';
 
 export interface FilmstripState {

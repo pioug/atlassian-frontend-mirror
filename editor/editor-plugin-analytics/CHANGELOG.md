@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-analytics
 
+## 38.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.4
 
 ### Patch Changes

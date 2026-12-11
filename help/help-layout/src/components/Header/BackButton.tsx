@@ -10,7 +10,7 @@ import Button from '@atlaskit/button/standard-button';
 import ArrowleftIcon from '@atlaskit/icon/core/arrow-left';
 
 import { messages } from '../../messages';
-import { type TransitionStatus } from '../constants';
+import type { TransitionStatus } from '../constants';
 import { BackButtonContainer, TRANSITION_DURATION_MS } from './styled';
 
 interface Props {

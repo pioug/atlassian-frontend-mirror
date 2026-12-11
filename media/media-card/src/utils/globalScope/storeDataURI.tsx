@@ -1,6 +1,6 @@
 import type { NumericalCardDimensions } from '@atlaskit/media-common/main-types';
 
-import { type MediaCardErrorInfo } from '../analytics';
+import type { MediaCardErrorInfo } from '../analytics';
 import { getMediaCardSSR } from './getMediaCardSSR';
 
 export const storeDataURI = (

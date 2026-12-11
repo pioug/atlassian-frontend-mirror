@@ -6,7 +6,7 @@ import type { Renderer, StoryContext, PartialStoryFn as StoryFunction } from '@s
 import { token } from '@atlaskit/tokens';
 import { setGlobalTheme } from '@atlaskit/tokens/set-global-theme';
 
-import { type Themes } from './types';
+import type { Themes } from './types';
 
 const splitColumnStyles: CSSProperties = {
 	position: 'absolute',

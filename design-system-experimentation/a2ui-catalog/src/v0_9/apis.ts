@@ -46,6 +46,7 @@ import {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	ModalSchema,
 	MultipleChoiceSchema,
 	RowSchema,
 	SystemMessageSchema,
@@ -115,6 +116,8 @@ export const CollapsibleApi: ComponentApi<typeof CollapsibleSchema> = apiOf(
 	'Collapsible',
 	CollapsibleSchema,
 );
+
+export const ModalApi: ComponentApi<typeof ModalSchema> = apiOf('Modal', ModalSchema);
 
 // ── inputs ───────────────────────────────────────────────────────────
 export const CheckBoxApi: ComponentApi<typeof CheckBoxSchema> = apiOf('CheckBox', CheckBoxSchema);

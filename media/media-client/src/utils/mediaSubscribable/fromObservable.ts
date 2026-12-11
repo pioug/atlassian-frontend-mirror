@@ -4,7 +4,7 @@ import { type ReplaySubject } from 'rxjs/ReplaySubject';
 
 import type { FileState } from '@atlaskit/media-state/file-state';
 
-import { type MediaSubscribable, type MediaSubscription } from './types';
+import type { MediaSubscribable, MediaSubscription } from './types';
 
 export function fromObservable(observable: ReplaySubject<FileState>): MediaSubscribable {
 	return {

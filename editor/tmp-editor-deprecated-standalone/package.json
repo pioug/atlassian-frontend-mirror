@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/tmp-editor-deprecated-standalone",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"license": "Apache-2.0",
 	"description": "Deprecated, temporary home of the legacy Editor component and the default and universal presets, moved out of @atlaskit/editor-core",
 	"publishConfig": {

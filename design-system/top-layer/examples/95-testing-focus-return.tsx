@@ -14,8 +14,12 @@ export default function TestingFocusReturn(): React.ReactNode {
 			<button type="button" data-testid="dialog-trigger" onClick={() => setIsOpen(true)}>
 				Open dialog
 			</button>
-			{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-			<input data-testid="other-input" placeholder="Other focusable element" />
+			<span id="other-input-description">Other focusable element</span>
+			<input
+				data-testid="other-input"
+				aria-label="Other input"
+				aria-describedby="other-input-description"
+			/>
 			<Dialog onClose={handleClose} isOpen={isOpen} label="Focus return test" testId="dialog">
 				<button type="button" aria-label="Close" onClick={() => setIsOpen(false)}>
 					&#x2715;

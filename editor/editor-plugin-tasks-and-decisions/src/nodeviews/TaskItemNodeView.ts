@@ -22,7 +22,7 @@ interface TaskItemNodeViewOptions {
 	placeholder?: string;
 }
 export class TaskItemNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	domElement: HTMLElement | undefined;
 	contentDOM: HTMLElement | undefined;
 	private node: PMNode;

@@ -1,5 +1,12 @@
 # @atlaskit/ads-mcp
 
+## 2.1.13
+
+### Patch Changes
+
+- [`a21deaeb41a2e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a21deaeb41a2e) -
+  Refresh generated structured-content catalogs from AFM master.
+
 ## 2.1.12
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @atlaskit/form
 
+## 18.3.7
+
+### Patch Changes
+
+- [`302571cd742f4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/302571cd742f4) -
+  Form with JSX children no longer reloads the page on submit when the top layer renders it inside
+  another form.
+- Updated dependencies
+
 ## 18.3.6
 
 ### Patch Changes

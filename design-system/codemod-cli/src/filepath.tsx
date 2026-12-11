@@ -19,6 +19,7 @@ export async function findDependentPackagePaths(
 	// Convert array into glob string
 	const globString = searchStrings.length > 1 ? `{${searchStrings.join(',')}}` : searchStrings[0];
 
+	// @ts-expect-error - TS2769: Indexed access may return undefined.
 	const packageJsonPaths = globSync(globString, {
 		ignore: '**/node_modules/**',
 		nodir: true,

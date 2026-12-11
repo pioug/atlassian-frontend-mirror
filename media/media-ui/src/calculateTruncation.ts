@@ -1,4 +1,4 @@
-import { type TruncateOutput } from './truncateTextTypes';
+import type { TruncateOutput } from './truncateTextTypes';
 
 export const calculateTruncation = (
 	text: string,

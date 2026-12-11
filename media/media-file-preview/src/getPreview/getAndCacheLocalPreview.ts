@@ -3,7 +3,7 @@ import type { MediaStoreGetFileImageParams } from '@atlaskit/media-client/media-
 import type { MediaBlobUrlAttrs } from '@atlaskit/media-client/url';
 import type { FilePreview } from '@atlaskit/media-state/file-state';
 
-import { type MediaFilePreview, type MediaFilePreviewDimensions } from '../types';
+import type { MediaFilePreview, MediaFilePreviewDimensions } from '../types';
 import { enrichAttrsWithClientId } from './enrichAttrsWithClientId';
 import { extendAndCachePreview } from './extendAndCachePreview';
 import { getLocalPreview } from './getLocalPreview';

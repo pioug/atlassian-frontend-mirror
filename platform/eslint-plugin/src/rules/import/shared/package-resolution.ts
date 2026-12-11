@@ -2,7 +2,12 @@ import { dirname, join } from 'path';
 
 import * as ts from 'typescript';
 
-import { isRelativeImport, readFileContent, resolveImportPath } from './file-system';
+import {
+	isRelativeImport,
+	parseSourceFile,
+	readFileContent,
+	resolveImportPath,
+} from './file-system';
 import { isExportNameDeprecatedInFile, isNodeDeprecated } from './jsdoc';
 import { findPackageInRegistry } from './package-registry';
 import type { FileSystem } from './types';
@@ -50,12 +55,7 @@ function resolveEntryPointReExports({
 	}
 
 	try {
-		const sourceFile = ts.createSourceFile(
-			entryPointFilePath,
-			content,
-			ts.ScriptTarget.Latest,
-			true,
-		);
+		const sourceFile = parseSourceFile({ filePath: entryPointFilePath, content, fs });
 		const basedir = dirname(entryPointFilePath);
 		const results: EntryPointReExport[] = [];
 
@@ -401,7 +401,7 @@ export function findCrossPackageBridgeExportPath({
 		}
 
 		try {
-			const sourceFile = ts.createSourceFile(resolvedPath, content, ts.ScriptTarget.Latest, true);
+			const sourceFile = parseSourceFile({ filePath: resolvedPath, content, fs });
 
 			for (const statement of sourceFile.statements) {
 				if (!ts.isExportDeclaration(statement)) {

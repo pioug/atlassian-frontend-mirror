@@ -6,10 +6,10 @@ import { useDatasourceClientExtension } from '@atlaskit/link-client-extension/us
 
 import createEventPayload from './common/utils/analytics/create-event-payload';
 import { EVENT_CHANNEL } from './common/utils/constants';
-import {
-	type DatasourceLifecycleEventCallback,
-	type DatasourceLifecycleMethods,
-	type LifecycleAction,
+import type {
+	DatasourceLifecycleEventCallback,
+	DatasourceLifecycleMethods,
+	LifecycleAction,
 } from './types';
 import { runWhenIdle } from './utils/run-when-idle';
 

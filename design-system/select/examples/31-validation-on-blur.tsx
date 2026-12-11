@@ -8,7 +8,6 @@ import { FormFooter } from '@atlaskit/form/form-footer';
 import { MessageWrapper } from '@atlaskit/form/message-wrapper';
 import Select from '@atlaskit/select/default';
 import type { ValueType } from '@atlaskit/select/types';
-
 interface Option {
 	label: string;
 	value: string;
@@ -58,7 +57,6 @@ export default function OnBlurValidationExample(): React.JSX.Element {
 			}}
 		>
 			<Form onSubmit={handleSubmit}>
-				{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
 				<Field<ValueType<Option>>
 					name="colors"
 					label="Select a color"
@@ -67,8 +65,7 @@ export default function OnBlurValidationExample(): React.JSX.Element {
 					validate={(value) => {
 						setSelectValue(value);
 					}}
-				>
-					{({ fieldProps: { id, ...rest } }) => {
+					component={({ fieldProps: { id, ...rest } }) => {
 						return (
 							<Fragment>
 								<Select<Option>
@@ -91,7 +88,7 @@ export default function OnBlurValidationExample(): React.JSX.Element {
 							</Fragment>
 						);
 					}}
-				</Field>
+				/>
 				<FormFooter>
 					<Button type="submit">Next</Button>
 				</FormFooter>

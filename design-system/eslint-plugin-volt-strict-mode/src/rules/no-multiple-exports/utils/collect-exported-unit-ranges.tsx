@@ -1,6 +1,6 @@
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 
-import { type ExportedUnitRange } from './exported-unit-range';
+import type { ExportedUnitRange } from './exported-unit-range';
 
 /**
  * Collect the source ranges of the file's top-level runtime export declarations.

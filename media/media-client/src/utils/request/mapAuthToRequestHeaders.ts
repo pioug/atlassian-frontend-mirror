@@ -1,7 +1,7 @@
 import type { Auth } from '@atlaskit/media-core/auth';
 import { isClientBasedAuth } from '@atlaskit/media-core/is-client-based-auth';
 
-import { type RequestHeaders } from './types';
+import type { RequestHeaders } from './types';
 
 export function mapAuthToRequestHeaders(auth?: Auth): RequestHeaders {
 	if (!auth) {

@@ -1,5 +1,5 @@
 import { mapAuthToQueryParameters } from '../../models/auth-query-parameters';
-import { type CreateUrlOptions } from './types';
+import type { CreateUrlOptions } from './types';
 
 export function createUrl(url: string, { params, auth }: CreateUrlOptions): string {
 	const parsedUrl = new URL(url, auth?.baseUrl);

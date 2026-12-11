@@ -4,12 +4,8 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import type { MediaType } from '@atlaskit/media-common/main-types';
 
-import {
-	type FilePreview,
-	type MediaFileProcessingStatus,
-	type ProcessingFailReason,
-} from './file-state';
-import { type Store } from './store';
+import type { FilePreview, MediaFileProcessingStatus, ProcessingFailReason } from './file-state';
+import type { Store } from './store';
 
 export const createMediaStore = (
 	initialStore?: Store,

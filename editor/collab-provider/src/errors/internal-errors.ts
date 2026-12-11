@@ -2,6 +2,7 @@ import type { NCSErrors } from './ncs-errors';
 
 export enum INTERNAL_ERROR_CODE {
 	TOKEN_PERMISSION_ERROR = 'TOKEN_PERMISSION_ERROR',
+	TOKEN_ACQUISITION_ERROR = 'TOKEN_ACQUISITION_ERROR',
 	RECONNECTION_NETWORK_ISSUE = 'RECONNECTION_NETWORK_ISSUE',
 	CONNECTION_ERROR = 'CONNECTION_ERROR',
 	RECONNECTION_ERROR = 'RECONNECTION_ERROR',
@@ -57,6 +58,13 @@ export type TokenPermissionError = {
 		status: number; // 403
 	};
 	message: string; // 'Insufficient editing permissions'
+};
+export type TokenAcquisitionError = {
+	data: {
+		code: INTERNAL_ERROR_CODE.TOKEN_ACQUISITION_ERROR;
+		meta: { reason: 'missingCallback' | 'emptyToken' | 'refreshFailed' };
+	};
+	message: string;
 };
 export type ReconnectionError = {
 	data: {
@@ -121,6 +129,7 @@ export type InternalError =
 	| AddStepsError
 	| CatchUpFailedError
 	| TokenPermissionError
+	| TokenAcquisitionError
 	| ReconnectionError
 	| ConnectionError
 	| ReconnectionNetworkError

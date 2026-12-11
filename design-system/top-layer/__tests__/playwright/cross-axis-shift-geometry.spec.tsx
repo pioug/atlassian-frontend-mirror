@@ -252,3 +252,45 @@ test.describe('crossAxisShift geometry', () => {
 		expect(Math.abs(fallback - SHIFT)).toBeLessThanOrEqual(TOLERANCE);
 	});
 });
+
+test('preserves a 20px shift when it fits and keeps the popover inside the padded viewport', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 500 });
+	await page.visitExample<typeof import('../../examples/112-testing-popover-positioning.tsx')>(
+		'design-system',
+		'top-layer',
+		'testing-popover-positioning',
+		{ align: 'start', shift: '20' },
+	);
+	const trigger = page.getByTestId('popover-trigger');
+	const popover = page.getByRole('dialog', { name: 'Positioned popover' });
+	await trigger.click();
+	await expect(popover).toBeVisible();
+	const anchor = await trigger.boundingBox();
+	invariant(anchor, 'the trigger must have a bounding box');
+	await expect.poll(async () => (await popover.boundingBox())?.x).toBeCloseTo(anchor.x + 20, 0);
+
+	await trigger.evaluate((element) => {
+		element.style.position = 'fixed';
+		element.style.right = '16px';
+	});
+	await expect
+		.poll(() => popover.evaluate((element) => element.getBoundingClientRect().right))
+		.toBeLessThanOrEqual(385);
+	await expect(popover).toBeInViewport({ ratio: 1 });
+});
+
+test('preserves 5px of viewport padding for a string zero shift', async ({ page }) => {
+	await page.visitExample<typeof import('../../examples/112-testing-popover-positioning.tsx')>(
+		'design-system',
+		'top-layer',
+		'testing-popover-positioning',
+		{ align: 'start', shiftCss: '0' },
+	);
+	await page.getByTestId('popover-trigger').click();
+	const popover = page.getByRole('dialog', { name: 'Positioned popover' });
+	// The JavaScript fallback positions the popover with coordinates and resets its margins.
+	const usesNativePositioning = await page.evaluate(() => CSS.supports('anchor-name', '--a'));
+	await expect(popover).toHaveCSS('margin-inline-end', usesNativePositioning ? '5px' : '0px');
+});

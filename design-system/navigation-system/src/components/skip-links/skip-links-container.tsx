@@ -9,7 +9,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 
-import { type SkipLinkData } from '../../context/skip-links/types';
+import type { SkipLinkData } from '../../context/skip-links/types';
 import { SkipLink } from './skip-link';
 import { SkipLinksContent } from './skip-links-content';
 import { SkipLinksPopup } from './skip-links-popup';

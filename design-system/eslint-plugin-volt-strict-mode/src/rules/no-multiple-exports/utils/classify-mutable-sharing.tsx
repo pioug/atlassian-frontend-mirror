@@ -1,6 +1,6 @@
 import { type TSESLint, type TSESTree } from '@typescript-eslint/utils';
 
-import { type ExportedUnitRange } from './exported-unit-range';
+import type { ExportedUnitRange } from './exported-unit-range';
 import { isContainedBy } from './is-contained-by';
 
 /**

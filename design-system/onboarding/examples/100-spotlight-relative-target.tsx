@@ -2,7 +2,6 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-
 import { Component } from 'react';
 
 import { css, jsx } from '@compiled/react';

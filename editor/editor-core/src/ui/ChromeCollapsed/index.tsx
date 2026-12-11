@@ -7,6 +7,7 @@ import { ChromeCollapsed as ChromeCollapsedInput } from './ChromeCollapsed';
 import { messages } from './messages';
 
 export interface Props {
+	describedBy?: string;
 	label?: string;
 	labelledBy?: string;
 	onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
@@ -50,6 +51,7 @@ class ChromeCollapsed extends PureComponent<Props & WrappedComponentProps, objec
 				placeholder={placeholder}
 				aria-label={this.props.label}
 				aria-labelledby={this.props.labelledBy}
+				aria-describedby={this.props.describedBy}
 			/>
 		);
 	}

@@ -2,10 +2,10 @@ import { type Action } from 'react-sweet-state';
 import type { Observable } from 'rxjs/Observable';
 
 import type { JqlEditorAutocompleteAnalyticsEvent } from '../analytics/types';
-import {
-	type GetAutocompleteInitialData,
-	type JQLFieldResponse,
-	type JQLFunctionResponse,
+import type {
+	GetAutocompleteInitialData,
+	JQLFieldResponse,
+	JQLFunctionResponse,
 } from '../common/types';
 
 export type Store = {

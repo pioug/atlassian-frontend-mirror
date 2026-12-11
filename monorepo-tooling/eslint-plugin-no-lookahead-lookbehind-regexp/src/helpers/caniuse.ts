@@ -28,6 +28,7 @@ export function collectBrowserTargets(
 
 	function transformTarget(t: string): BrowserTarget {
 		const [browser, version] = t.split(' ');
+		// @ts-expect-error - TS2322: Indexed access may return undefined.
 		return { target: t, browser, version };
 	}
 
@@ -130,8 +131,11 @@ export function formatLinterMessage(
 	// If browser has no targets and we still want to report an error, it means that the feature is banned from use.
 	if (!targets.length || config.browserslist === false) {
 		if (violators.length === 1) {
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			return `Disallowed ${violators[0].negative ? 'negative ' : ''}${
+				// @ts-expect-error - TS2532: Indexed access may return undefined.
 				violators[0].type
+				// @ts-expect-error - TS2532: Indexed access may return undefined.
 			} match group at position ${violators[0].position}`;
 		}
 
@@ -146,18 +150,24 @@ export function formatLinterMessage(
 		if (!groupedTargets[target.browser]) {
 			groupedTargets[target.browser] = [];
 		}
+		// @ts-expect-error - TS2532: Indexed access may return undefined.
 		groupedTargets[target.browser].push(target.version);
 	}
 
 	if (violators.length === 1) {
 		return `${Object.keys(groupedTargets)
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			.map((g) => `${resolveCaniUseBrowserTarget(g)} ${groupedTargets[g].join(', ')}`)
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			.join(', ')}: unsupported ${violators[0].negative ? 'negative ' : ''}${
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			violators[0].type
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 		} match group at position ${violators[0].position}`;
 	}
 
 	return `${Object.keys(groupedTargets).map(
+		// @ts-expect-error - TS2532: Indexed access may return undefined.
 		(g) => `${resolveCaniUseBrowserTarget(g)} ${groupedTargets[g].join(', ')}`,
 	)}: unsupported lookahead and/or lookbehind match groups at positions ${violators
 		.map((violator) => violator.position)

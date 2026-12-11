@@ -31,6 +31,7 @@ const resizeModeOptions = resizeModeList.map((mode) => ({
 	value: mode,
 }));
 
+// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 const defaultOption = { label: identifiers[0][0], value: identifiers[0][1] };
 
 function Resizable() {
@@ -39,6 +40,7 @@ function Resizable() {
 	const [imageWidth, setImageWidth] = useState<string | undefined>();
 	const [imageHeight, setImageHeight] = useState<string | undefined>();
 	const [identifier, setIdentifier] = useState<FileIdentifier>(defaultOption.value);
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	const [resizeMode, setResizeMode] = useState<ImageResizeMode>(resizeModeOptions[0].value);
 
 	return (

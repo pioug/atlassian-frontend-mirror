@@ -40,24 +40,20 @@ import { createStatusBlockMenuItem } from './ui/statusBlockMenuItem';
 import { isStatusTurnIntoHidden } from './utils/turnInto';
 
 export const statusPlugin: StatusPlugin = ({ config: options, api }) => {
-	if (isExperimentEnabled('platform_editor_turn_into_status')) {
-		api?.blockMenu?.actions.registerBlockMenuComponents([
-			{
-				type: 'block-menu-item',
-				key: TRANSFORM_STRUCTURE_STATUS_MENU_ITEM.key,
-				parent: {
-					type: 'block-menu-section' as const,
-					key: TRANSFORM_STRUCTURE_MENU_SECTION.key,
-					rank: TRANSFORM_STRUCTURE_MENU_SECTION_RANK[TRANSFORM_STRUCTURE_STATUS_MENU_ITEM.key],
-				},
-				component: createStatusBlockMenuItem(api),
-				isHidden: () =>
-					isStatusTurnIntoHidden(
-						api?.blockControls?.sharedState.currentState()?.preservedSelection,
-					),
+	api?.blockMenu?.actions.registerBlockMenuComponents([
+		{
+			type: 'block-menu-item',
+			key: TRANSFORM_STRUCTURE_STATUS_MENU_ITEM.key,
+			parent: {
+				type: 'block-menu-section' as const,
+				key: TRANSFORM_STRUCTURE_MENU_SECTION.key,
+				rank: TRANSFORM_STRUCTURE_MENU_SECTION_RANK[TRANSFORM_STRUCTURE_STATUS_MENU_ITEM.key],
 			},
-		]);
-	}
+			component: createStatusBlockMenuItem(api),
+			isHidden: () =>
+				isStatusTurnIntoHidden(api?.blockControls?.sharedState.currentState()?.preservedSelection),
+		},
+	]);
 
 	const isRegisteredSlashCommandEnabled = isExperimentEnabled('platform_editor_slash_command');
 	if (options?.menuDisabled !== true && isRegisteredSlashCommandEnabled) {

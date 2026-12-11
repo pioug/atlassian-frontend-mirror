@@ -8,7 +8,7 @@ import { screen } from '@atlassian/testing-library/screen';
 import { fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
-import { type ActionProps } from '../action/types';
+import type { ActionProps } from '../action/types';
 import { default as DeleteAction } from '../delete-action';
 import { default as EditAction } from '../edit-action';
 

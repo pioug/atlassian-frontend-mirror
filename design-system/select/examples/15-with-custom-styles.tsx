@@ -11,7 +11,6 @@ const customStyles: StylesConfig = {
 const SingleExample = (): React.JSX.Element => (
 	<>
 		<Label htmlFor="custom-example">Which city do you live in?</Label>
-		{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
 		<Select<OptionType>
 			inputId="custom-example"
 			options={[
@@ -24,7 +23,6 @@ const SingleExample = (): React.JSX.Element => (
 				{ label: 'Perth', value: 'perth' },
 				{ label: 'Sydney', value: 'sydney' },
 			]}
-			placeholder=""
 			styles={customStyles}
 		/>
 	</>

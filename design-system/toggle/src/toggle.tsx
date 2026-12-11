@@ -18,7 +18,7 @@ import { token } from '@atlaskit/tokens';
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
 import IconContainer from './icon-container';
-import { type Size, type ToggleProps } from './types';
+import type { Size, ToggleProps } from './types';
 
 const LOADING_LABEL = ', Loading';
 
@@ -178,10 +178,8 @@ const inputStyles = css({
 	padding: 0,
 	border: 'none',
 	opacity: 0,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&:focus': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
-		outline: 'none !important',
+		outline: 'none',
 	},
 });
 

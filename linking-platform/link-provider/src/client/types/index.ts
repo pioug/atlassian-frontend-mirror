@@ -5,7 +5,7 @@ import type {
 	ServerActionOpts,
 } from '@atlaskit/linking-common/types';
 
-import { type BatchResponse } from './responses';
+import type { BatchResponse } from './responses';
 
 export interface CardClient {
 	/**

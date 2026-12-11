@@ -55,21 +55,21 @@ import { singleValueAsValue } from './internal/single-value-as-value';
 import { valueTernary } from './internal/value-ternary';
 import { isOptionDisabled as isOptionDisabledBuiltin } from './is-option-disabled';
 import { type ClassNamesConfig, type StylesConfig, type StylesProps } from './styles';
-import {
-	type ActionMeta,
-	type CommonProps,
-	type FocusDirection,
-	type GetOptionLabel,
-	type GetOptionValue,
-	type GroupBase,
-	type InputActionMeta,
-	type MenuPlacement,
-	type MenuPosition,
-	type OnChangeValue,
-	type Options,
-	type OptionsOrGroups,
-	type PropsValue,
-	type SetValueAction,
+import type {
+	ActionMeta,
+	CommonProps,
+	FocusDirection,
+	GetOptionLabel,
+	GetOptionValue,
+	GroupBase,
+	InputActionMeta,
+	MenuPlacement,
+	MenuPosition,
+	OnChangeValue,
+	Options,
+	OptionsOrGroups,
+	PropsValue,
+	SetValueAction,
 } from './types';
 
 const noop = __noop;

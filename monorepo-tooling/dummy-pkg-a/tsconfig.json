@@ -1,4 +1,7 @@
 {
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true
+  },
   "extends": "../../../tsconfig.json",
   "include": [
     "__tests__/**/*.ts",

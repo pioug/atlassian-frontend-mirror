@@ -1,3 +1,7 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
 import { AtlassianNavigation } from '@atlaskit/atlassian-navigation/atlassian-navigation';
@@ -7,11 +11,18 @@ import { PrimaryButton } from '@atlaskit/atlassian-navigation/primary-button';
 import type { PrimaryButtonProps } from '@atlaskit/atlassian-navigation/primary-button/types';
 import { PrimaryDropdownButton } from '@atlaskit/atlassian-navigation/primary-dropdown-button';
 import type { PrimaryDropdownButtonProps } from '@atlaskit/atlassian-navigation/primary-dropdown-button/types';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import ButtonItem from '@atlaskit/menu/button-item';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		width: '50%',
+		minWidth: '180px',
+	},
+});
 
 const iconSpacingStyles = cssMap({
 	space075: {
@@ -50,8 +61,7 @@ const ResponsivePrimaryDropdownButton = (props: PrimaryDropdownButtonProps) => {
 
 const OverflowMenuExample = (): React.JSX.Element => {
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		<div style={{ width: '50%', minWidth: 180 }}>
+		<div css={styles.root}>
 			<AtlassianNavigation
 				label="site"
 				renderProductHome={() => null}

@@ -5,9 +5,9 @@ import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import { ChunkHashAlgorithm } from '@atlaskit/media-core/chunk-hash-algorithm';
 import { mediaStore, type MediaStore } from '@atlaskit/media-state/media-store';
 
-import { type MobileUpload } from '../models/mobile-upload';
+import type { MobileUpload } from '../models/mobile-upload';
 import type { ClientOptions } from '../utils/request/types';
-import { type UploadEventPayloadMap, type EventPayloadListener } from './events';
+import type { UploadEventPayloadMap, EventPayloadListener } from './events';
 import { FileFetcherImpl, type FileFetcher } from './file-fetcher';
 import { MediaStore as MediaApi } from './media-store/MediaStore';
 import type { MediaStoreGetFileImageParams, ImageMetadata } from './media-store/types';

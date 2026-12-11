@@ -10,7 +10,7 @@ import Tile from '@atlaskit/tile/tile';
 import type { TileProps } from '@atlaskit/tile/types';
 import { token } from '@atlaskit/tokens';
 
-import { type IconTileAppearance, type IconTileProps } from '../../types';
+import type { IconTileAppearance, IconTileProps } from '../../types';
 import { type InternalIconPropsNew } from '../icon-new';
 
 // Icon color mapping for Tile-based icons

@@ -23,7 +23,7 @@ import {
 	singleQuotedJqlField,
 	statusJqlField,
 } from '../../common/mocks';
-import { type JQLFieldResponse } from '../../common/types';
+import type { JQLFieldResponse } from '../../common/types';
 import { normalize } from '../../utils/normalize';
 import { getFieldType } from './getFieldType';
 import useOnFields, { EXPANDED_MAX_VISIBLE_OPTIONS, MAX_VISIBLE_OPTIONS } from './index';

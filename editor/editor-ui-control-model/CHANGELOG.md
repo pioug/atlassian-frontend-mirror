@@ -1,5 +1,14 @@
 # @atlaskit/editor-ui-control-model
 
+## 3.1.2
+
+### Patch Changes
+
+- [`0e1c071f9a1d0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0e1c071f9a1d0) -
+  EDITOR-10005: Behind `platform_editor_ui_control_registry_migration`, deduplicate and replace
+  registrations without the slash command experiment, and do not render a `group`, `menu`,
+  `nested-menu` or `menu-section` that has no registered children.
+
 ## 3.1.1
 
 ### Patch Changes

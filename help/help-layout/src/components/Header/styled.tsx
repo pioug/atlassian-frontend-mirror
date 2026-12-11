@@ -11,7 +11,7 @@ import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
-import { type TransitionStatus } from '../constants';
+import type { TransitionStatus } from '../constants';
 
 const headerContainerStyles = css({
 	backgroundColor: token('color.background.neutral'),

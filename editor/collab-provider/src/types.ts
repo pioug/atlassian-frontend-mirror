@@ -135,6 +135,8 @@ export interface Config {
 	rateLimitStepCount?: number;
 	rateLimitTotalStepSize?: number;
 	rateLimitType?: number;
+	/** Require a nonblank token on every socket authentication attempt. */
+	requirePermissionToken?: boolean;
 	storage?: Storage;
 
 	/**

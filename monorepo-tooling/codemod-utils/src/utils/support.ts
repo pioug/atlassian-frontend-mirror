@@ -51,6 +51,7 @@ const getDynamicImportName = (
 					return !!(
 						isCallExpressionCalleeImportType(callee) &&
 						isCallExpressionArgumentStringLiteralType(callExpressionArguments) &&
+						// @ts-expect-error - TS2345 - Argument of type 'SpreadElement | ExpressionKind | undefined' is not assignable to parameter of type 'SpreadElement | ExpressionKind'.
 						isCallExpressionArgumentValueMatches(callExpressionArguments[0], j, importPath)
 					);
 				}).length > 0
@@ -61,6 +62,7 @@ const getDynamicImportName = (
 		return null;
 	}
 
+	// @ts-expect-error - TS2339 - Property 'id' does not exist on type 'VariableDeclarator | undefined'.
 	const { id } = dynamicImports.nodes()[0];
 
 	if (id.type !== 'Identifier') {
@@ -78,6 +80,7 @@ const isCallExpressionArgumentStringLiteralType = (
 	return (
 		callExpressionArguments &&
 		callExpressionArguments.length &&
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		callExpressionArguments[0].type === 'StringLiteral'
 	);
 };
@@ -291,6 +294,7 @@ export function placeholderStringMatches(placeholderStr: string, resolvedStr: st
 		if (p.startsWith('%')) {
 			// Trim remaining words from current position to avoid premature matching from previous parts
 			const remainingWords = partsResolved.slice(i + offset);
+			// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 			const nextWordIndex = remainingWords.indexOf(partsPlaceholder[i + 1]);
 			const hasNextWord = nextWordIndex !== -1;
 			if (hasNextWord) {
@@ -444,6 +448,7 @@ function tryCreateImport(
 		importDeclarationArgs.push('type');
 	}
 
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	base
 		.find(j.ImportDeclaration)
 		.filter((path) => path.value.source.value === relativeToPackage)

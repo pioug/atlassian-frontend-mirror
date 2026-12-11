@@ -1,7 +1,7 @@
 import { useContext, useEffect } from 'react';
 
 import { SkipLinksContext } from './skip-links-context';
-import { type SkipLinkData } from './types';
+import type { SkipLinkData } from './types';
 
 /**
  * Internal-only hook for registering skip links.

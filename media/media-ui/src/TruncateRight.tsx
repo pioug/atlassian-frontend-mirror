@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { TruncateRight as CompiledTruncateRight } from './TruncateRight-compiled';
-import { type TruncateStyledProps } from './truncateTextTypes';
+import type { TruncateStyledProps } from './truncateTextTypes';
 
 export const TruncateRight = (
 	props: TruncateStyledProps &

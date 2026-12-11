@@ -5602,8 +5602,10 @@ describe('Card ', () => {
 			const elem = await screen.findAllByTestId('media-card-svg');
 			expect(elem[0]).toBeDefined();
 			const imgElement = elem[0];
+			// @ts-expect-error - TS18048 - 'imgElement' is possibly 'undefined'.
 			expect(imgElement.nodeName.toLowerCase()).toBe('img');
 
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.load(imgElement);
 
 			// card should completely process the file
@@ -5666,8 +5668,10 @@ describe('Card ', () => {
 			const elem = await screen.findAllByTestId('media-card-svg');
 			expect(elem[0]).toBeDefined();
 			const imgElement = elem[0];
+			// @ts-expect-error - TS18048 - 'imgElement' is possibly 'undefined'.
 			expect(imgElement.nodeName.toLowerCase()).toBe('img');
 
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.load(imgElement);
 
 			// card should completely process the file
@@ -5725,8 +5729,10 @@ describe('Card ', () => {
 			const elem = await screen.findAllByTestId('media-card-svg');
 			expect(elem[0]).toBeDefined();
 			const imgElement = elem[0];
+			// @ts-expect-error - TS18048 - 'imgElement' is possibly 'undefined'.
 			expect(imgElement.nodeName.toLowerCase()).toBe('img');
 
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.load(imgElement);
 
 			// card should completely process the file
@@ -5785,8 +5791,10 @@ describe('Card ', () => {
 			const elem = await screen.findAllByTestId('media-card-svg');
 			expect(elem[0]).toBeDefined();
 			const imgElement = elem[0];
+			// @ts-expect-error - TS18048 - 'imgElement' is possibly 'undefined'.
 			expect(imgElement.nodeName.toLowerCase()).toBe('img');
 
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.load(imgElement);
 
 			// card should completely process the file
@@ -5975,7 +5983,9 @@ describe('Card ', () => {
 			const elem = await screen.findAllByTestId('media-card-svg');
 			expect(elem[0]).toBeDefined();
 			const imgElement = elem[0];
+			// @ts-expect-error - TS18048 - 'imgElement' is possibly 'undefined'.
 			expect(imgElement.nodeName.toLowerCase()).toBe('img');
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.error(imgElement);
 
 			await waitFor(async () =>
@@ -6067,7 +6077,9 @@ describe('Card ', () => {
 					['stretchy-fit', { width: '100%', maxHeight: '100%' }],
 				])('returns correct style for %s mode', async (resizeMode, expectedStyle) => {
 					const imgElem = await renderSvgCard(imgElement, resizeMode);
+					// @ts-expect-error - TS18048 - 'imgElem' is possibly 'undefined'.
 					expect(imgElem.nodeName.toLowerCase()).toBe('img');
+					// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 					fireEvent.load(imgElem);
 					expect(imgElem).toHaveStyle(expectedStyle);
 				});
@@ -6088,7 +6100,9 @@ describe('Card ', () => {
 					['stretchy-fit', { height: '100%', maxWidth: '100%' }],
 				])('returns correct style for %s mode', async (resizeMode, expectedStyle) => {
 					const imgElem = await renderSvgCard(imgElement, resizeMode);
+					// @ts-expect-error - TS18048 - 'imgElem' is possibly 'undefined'.
 					expect(imgElem.nodeName.toLowerCase()).toBe('img');
+					// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 					fireEvent.load(imgElem);
 					expect(imgElem).toHaveStyle(expectedStyle);
 				});
@@ -6109,7 +6123,9 @@ describe('Card ', () => {
 					['stretchy-fit', { width: '100%', maxHeight: '100%' }],
 				])('returns correct style for %s mode', async (resizeMode, expectedStyle) => {
 					const imgElem = await renderSvgCard(imgElement, resizeMode);
+					// @ts-expect-error - TS18048 - 'imgElem' is possibly 'undefined'.
 					expect(imgElem.nodeName.toLowerCase()).toBe('img');
+					// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 					fireEvent.load(imgElem);
 					expect(imgElem).toHaveStyle(expectedStyle);
 				});
@@ -6130,7 +6146,9 @@ describe('Card ', () => {
 					['stretchy-fit', { height: '100%', maxWidth: '100%' }],
 				])('returns correct style for %s mode', async (resizeMode, expectedStyle) => {
 					const imgElem = await renderSvgCard(imgElement, resizeMode);
+					// @ts-expect-error - TS18048 - 'imgElem' is possibly 'undefined'.
 					expect(imgElem.nodeName.toLowerCase()).toBe('img');
+					// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 					fireEvent.load(imgElem);
 					expect(imgElem).toHaveStyle(expectedStyle);
 				});

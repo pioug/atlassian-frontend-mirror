@@ -18,7 +18,7 @@ import * as customThemeUtils from '../../custom-theme';
 import type * as enableGlobalThemeTypes from '../../enable-global-theme';
 import type * as setGlobalThemeTypes from '../../set-global-theme';
 import { type ThemeIdsWithOverrides } from '../../theme-config';
-import { type ThemeOptionsSchema } from '../../theme-options-schema';
+import type { ThemeOptionsSchema } from '../../theme-options-schema';
 import { hash } from '../../utils/hash';
 
 // Mock window.matchMedia before importing setGlobalTheme

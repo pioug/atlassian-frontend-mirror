@@ -39,6 +39,7 @@
 	],
 	"exclude": ["./dist/**/*", "./build/**/*", "./node_modules/**/*"],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"disableReferencedProjectLoad": true,
 		"disableSolutionSearching": true,
 		"composite": true,

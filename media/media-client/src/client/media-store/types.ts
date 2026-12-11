@@ -9,18 +9,18 @@ import type {
 import type { ChunkHashAlgorithm } from '@atlaskit/media-core/chunk-hash-algorithm';
 import type { MediaFileArtifacts } from '@atlaskit/media-state/file-state';
 
-import {
-	type DocumentPageRangeContent,
-	type GetDocumentPageImage,
-	type GetDocumentContentOptions,
+import type {
+	DocumentPageRangeContent,
+	GetDocumentPageImage,
+	GetDocumentContentOptions,
 } from '../../models/document';
 import { type MediaItemDetails, type MediaFile, type MediaUpload } from '../../models/media';
-import {
-	type ClientOptions,
-	type RequestHeaders,
-	type RequestMethod,
-	type RequestParams,
-	type RequestMetadata,
+import type {
+	ClientOptions,
+	RequestHeaders,
+	RequestMethod,
+	RequestParams,
+	RequestMetadata,
 } from '../../utils/request/types';
 
 export interface ResponseFileItem {

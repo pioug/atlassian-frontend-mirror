@@ -1,6 +1,8 @@
 import type { JSONSchema4 } from 'json-schema';
 
 import { getScope } from '@atlaskit/eslint-utils/context-compat';
+import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
+import { getSupportedImportNames } from '@atlaskit/eslint-utils/get-supported-import-names';
 import {
 	getImportSources,
 	isCss,
@@ -9,6 +11,7 @@ import {
 	isStyled,
 	isXcss,
 } from '@atlaskit/eslint-utils/is-supported-import';
+import { isSupportedImportName } from '@atlaskit/eslint-utils/is-supported-import-name';
 
 import { createLintRule } from '../utils/create-rule';
 import { messages } from './messages';
@@ -48,23 +51,39 @@ const schema: JSONSchema4 = [
 	},
 ];
 
-const rule: import('eslint').Rule.RuleModule = createLintRule({
-	meta: {
-		name: 'no-unsafe-values',
-		docs: {
-			description: 'Disallows styles that are difficult/impossible to statically anaylze.',
-			recommended: true,
-			severity: 'error',
+const rule: import('eslint').Rule.RuleModule = createLintRule(
+	createFastRule({
+		meta: {
+			name: 'no-unsafe-values',
+			docs: {
+				description: 'Disallows styles that are difficult/impossible to statically anaylze.',
+				recommended: true,
+				severity: 'error',
+			},
+			messages,
+			type: 'problem',
+			schema,
 		},
-		messages,
-		type: 'problem',
-		schema,
-	},
-	create(context) {
-		const importSources = getImportSources(context);
+		file: (context) => {
+			const importSources = getImportSources(context);
+			const names = getSupportedImportNames(
+				context,
+				['css', 'cssMap', 'keyframes', 'styled', 'xcss'],
+				importSources,
+			);
+			return (
+				(!names || names.size > 0) && {
+					importSources,
+					names,
+				}
+			);
+		},
+		visit: {
+			CallExpression: (node, { importSources, names }, context) => {
+				if (!isSupportedImportName(names, node.callee)) {
+					return;
+				}
 
-		return {
-			CallExpression(node) {
 				const { references } = getScope(context, node);
 
 				if (
@@ -90,8 +109,8 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 				const linter = new Linter(context, node);
 				linter.run();
 			},
-		};
-	},
-});
+		},
+	}),
+);
 
 export default rule;

@@ -4,7 +4,7 @@
  */
 import { css, jsx } from '@compiled/react';
 
-import { type ActionIconProps } from './types';
+import type { ActionIconProps } from './types';
 
 const stackItemIconStylesCompiled = css({
 	display: 'inline-flex',

@@ -60,6 +60,8 @@ type InitialFocus = NonNullable<EditorProps['initialFocus']>;
  *
  * `?initialFocus=off` mounts the editor without it (the caret goes to the end), for comparison.
  *
+ * `?scrollBehavior=smooth` makes the scroll container scroll smoothly, like the full-page editor's.
+ *
  * Save keeps the edits and returns to the read view; Cancel or Escape discards them.
  */
 
@@ -98,6 +100,9 @@ const styles = {
 		borderStyle: 'solid',
 		borderWidth: token('border.width'),
 		borderRadius: token('radius.small'),
+	}),
+	smoothScroll: css({
+		scrollBehavior: 'smooth',
 	}),
 };
 
@@ -237,6 +242,7 @@ export default function RendererToEditorInitialFocus(): JSX.Element {
 	const useInitialFocus = params.get('initialFocus') !== 'off';
 	const useOutset = params.get('outset') !== 'off';
 	const alignLine = params.get('alignLine') !== 'off';
+	const smoothScroll = params.get('scrollBehavior') === 'smooth';
 
 	const captureReadColumn = useCallback(() => {
 		const column = readViewRef.current
@@ -280,7 +286,10 @@ export default function RendererToEditorInitialFocus(): JSX.Element {
 
 	return (
 		<IntlProvider locale="en">
-			<div css={styles.scrollContainer} data-testid="scroll-container">
+			<div
+				css={[styles.scrollContainer, smoothScroll && styles.smoothScroll]}
+				data-testid="scroll-container"
+			>
 				{initialFocus === null ? (
 					// eslint-disable-next-line @atlaskit/design-system/prefer-primitives
 					<div

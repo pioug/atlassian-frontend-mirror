@@ -1,4 +1,4 @@
-import { type FontWeightTokenSchema, type ValueSchema } from '../../../src/types';
+import type { FontWeightTokenSchema, ValueSchema } from '../../../src/types';
 import { type FontWeightBaseToken as BaseToken } from '../../palettes/typography-palette';
 
 const font: ValueSchema<FontWeightTokenSchema<BaseToken>> = {

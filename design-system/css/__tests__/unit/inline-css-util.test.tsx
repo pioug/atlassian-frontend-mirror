@@ -8,10 +8,7 @@ import { render, screen } from '@testing-library/react';
 
 import { isStyleElement } from '../../src/test-utils/inline-css';
 import { isExtendedElement } from '../../src/test-utils/is-extended-element';
-import {
-	type HTMLElementExtended,
-	type HTMLStyleElementExtended,
-} from '../../src/test-utils/types';
+import type { HTMLElementExtended, HTMLStyleElementExtended } from '../../src/test-utils/types';
 
 const styles = cssMap({ root: { color: 'red' } });
 

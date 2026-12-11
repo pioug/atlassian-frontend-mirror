@@ -161,8 +161,7 @@ export type ChatCreationContextParams = {
 		| 'remix_custom'
 		| 'remix_custom_edit'
 		| 'chat_edit'
-		| 'chat_view'
-		| 'keep_existing_page_structure';
+		| 'chat_view';
 	contentTypes?: string[];
 	blocks?: string[];
 	spaceKey?: string;
@@ -178,6 +177,10 @@ export type ChatNewPayload = PayloadCore<
 	'chat-new',
 	{
 		name?: string;
+		/** Suggested questions displayed with the seeded answer, without sending a prompt. */
+		followUps?: Array<{ text: string; type: 'SYNTHETIC' | 'LLM_GENERATED' }>;
+		/** Local loader resolved during chat setup. Never serialized. */
+		getFollowUps?: () => Promise<Array<{ text: string; type: 'SYNTHETIC' | 'LLM_GENERATED' }>>;
 		// Used to prefab the chat history
 		dialogues: Array<{
 			human_message: {
@@ -471,6 +474,10 @@ export type ChatLinkDraftInput =
 	| {
 			prompt: string;
 			surface?: ChatLinkDraftSurface;
+			/** The campaign ID a link carries as `rovoChatCampaign`. */
+			campaign?: string;
+			/** The message's encoded origin, as a link carries it in `atlOrigin`. */
+			atlOrigin?: string;
 	  };
 
 /**
@@ -1124,6 +1131,7 @@ export type Payload =
 	| TaskSkipAllQuestionsPayload
 	| TaskCancelPlanPayload
 	| TaskAskQuestionConfirmedPayload
+	| AskQuestionChatAnswerSubmittedPayload
 	| TaskModifyPlanRequestedPayload
 	| TaskModifyPlanSubmittedPayload
 	| ConfluenceContentFinalizedPayload
@@ -1147,6 +1155,18 @@ export type TaskPlanRenderedPayload = PayloadCore<
 export type TaskSkipAllQuestionsPayload = PayloadCore<
 	'task-skip-all-questions',
 	{ conversationId: string; invocationId: string }
+>;
+
+export type AskQuestionChatAnswerSubmittedPayload = PayloadCore<
+	'ask-question-chat-answer-submitted',
+	{
+		conversationId: string;
+		messageId: string;
+		invocationId: string;
+		text: string;
+		/** Synchronously claim this answer once, before changing the card or sending tools. */
+		claim: () => boolean;
+	}
 >;
 
 export type TaskAskQuestionConfirmedPayload = PayloadCore<

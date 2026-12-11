@@ -16,6 +16,7 @@
 		"16-flag-long-content.vr.ap.tsx",
 		"20-flag-group-in-modal-dialog.vr.ap.tsx",
 		"vr-flag-group-top-layer.vr.ap.tsx",
+		"testing-flag-over-modal-close.tsx",
 	],
 	"exampleDependencies": [],
 }

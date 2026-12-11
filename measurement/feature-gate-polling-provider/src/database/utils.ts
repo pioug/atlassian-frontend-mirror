@@ -1,4 +1,4 @@
-import { type TransactionsWithCommit } from './types';
+import type { TransactionsWithCommit } from './types';
 
 export const getClientSdkKeyDBKey = (entry: {
 	targetApp: string;

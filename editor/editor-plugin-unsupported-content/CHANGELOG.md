@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-unsupported-content
 
+## 38.0.1
+
+### Patch Changes
+
+- [`a654e7fe22517`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a654e7fe22517) -
+  Render the unsupported content icon from an `<svg>` element instead of a `DocumentFragment`, which
+  prosemirror-model 1.25.5 and later no longer accept in a DOM output spec.
+- Updated dependencies
+
 ## 38.0.0
 
 ### Patch Changes

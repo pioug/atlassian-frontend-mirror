@@ -3,10 +3,11 @@
  * @jsxRuntime classic
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
 import { cssMap, jsx } from '@atlaskit/css';
+import { HelperMessage } from '@atlaskit/form/helper-message';
 import ButtonItem from '@atlaskit/menu/button-item';
 import MenuGroup from '@atlaskit/menu/menu-group';
 import Section from '@atlaskit/menu/section';
@@ -55,6 +56,7 @@ function SelectPopupExample({
 }: SelectPopupExampleProps): React.JSX.Element {
 	const [isOpen, setIsOpen] = useState(false);
 	const [isLoaded, setIsLoaded] = useState(!isDelayed);
+	const searchHelperId = useId();
 
 	useEffect(() => {
 		if (!isOpen || !isDelayed) {
@@ -86,15 +88,17 @@ function SelectPopupExample({
 						<MenuGroup>
 							<Section>
 								<div css={styles.content}>
-									{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
 									<Select
 										autoFocus
 										menuRenderMode="inline"
 										isMulti={isMulti}
 										label={label}
 										options={options}
-										placeholder="Search cities"
+										aria-describedby={searchHelperId}
 									/>
+									<div id={searchHelperId}>
+										<HelperMessage>Search cities</HelperMessage>
+									</div>
 								</div>
 							</Section>
 							<Section hasSeparator>

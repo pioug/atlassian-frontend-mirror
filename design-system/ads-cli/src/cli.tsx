@@ -96,6 +96,7 @@ const buildHelpText = (invocation: string): string => {
 	const exampleLines = examples
 		.map(({ comment }, index) => {
 			const command = exampleCommands[index];
+			// @ts-expect-error - TS18048: Indexed access may return undefined.
 			return `  ${comment ? `${command.padEnd(exampleWidth)}  # ${comment}` : command}`;
 		})
 		.join('\n');
@@ -217,6 +218,7 @@ const runRegistryCommand = async ({
 	return renderSingleResult({
 		command,
 		input,
+		// @ts-expect-error - TS2322: Indexed access may return undefined.
 		result: results[0],
 		meta: resolved.meta ?? {},
 		json,

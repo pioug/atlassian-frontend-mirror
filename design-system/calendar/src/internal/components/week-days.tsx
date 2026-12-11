@@ -1,14 +1,14 @@
 import React, { memo } from 'react';
 
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
-import Box from '@atlaskit/primitives/box';
+import { Box } from '@atlaskit/primitives/compiled/box';
 
 import type { TabIndex } from '../../types';
-import { type DateObj, type Week } from '../types';
+import type { DateObj, Week } from '../types';
 import DateComponent from './date';
 import WeekdayGrid from './week-day-grid';
 
 interface WeekDaysProps {
+	dateLanguage?: string;
 	weeks: Week[];
 	handleClickDay: (date: DateObj) => void;
 	monthsLong: string[];
@@ -18,6 +18,7 @@ interface WeekDaysProps {
 }
 
 const WeekDays: React.NamedExoticComponent<WeekDaysProps> = memo<WeekDaysProps>(function WeekDays({
+	dateLanguage,
 	weeks,
 	handleClickDay,
 	monthsLong,
@@ -31,6 +32,7 @@ const WeekDays: React.NamedExoticComponent<WeekDaysProps> = memo<WeekDaysProps>(
 				<WeekdayGrid key={i} testId={testId && `${testId}--week`}>
 					{week.values.map((weekDay) => (
 						<DateComponent
+							lang={dateLanguage}
 							key={`${week.id}-${weekDay.id}`}
 							isDisabled={weekDay.isDisabled}
 							isFocused={weekDay.isFocused}

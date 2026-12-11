@@ -13,7 +13,7 @@ import type { WithShowControlMethodProp } from '@atlaskit/media-ui/types';
 import type { Outcome } from './domain/outcome';
 import { ItemViewerBase } from './ItemViewerBase';
 import type { MediaViewerError } from './MediaViewerError';
-import { type ViewerOptionsProps } from './viewerOptions';
+import type { ViewerOptionsProps } from './viewerOptions';
 
 export type Props = Readonly<{
 	identifier: Identifier;

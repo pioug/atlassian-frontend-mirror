@@ -5,7 +5,7 @@ import ActionButton from './action-button';
 import ActionDropdownItem from './action-dropdown-item';
 import ActionIcon from './action-icon';
 import ActionStackItem from './action-stack-item';
-import { type ActionProps } from './types';
+import type { ActionProps } from './types';
 
 /**
  * A base action that can be triggered with an on click.

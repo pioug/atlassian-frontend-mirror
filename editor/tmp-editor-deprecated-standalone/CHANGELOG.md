@@ -1,5 +1,14 @@
 # @atlaskit/tmp-editor-deprecated-standalone
 
+## 0.1.1
+
+### Patch Changes
+
+- [`f1f9771abffc9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f1f9771abffc9) -
+  Sync the legacy editor-props copy with editor-core: initialFocus accepts a node localId with a
+  text offset
+- Updated dependencies
+
 ## 0.1.0
 
 ### Minor Changes

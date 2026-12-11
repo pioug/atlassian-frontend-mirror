@@ -5,7 +5,7 @@ import { render } from '@atlassian/testing-library/testing-library/react';
 
 import context from '../../../../../../__fixtures__/flexible-ui-data-context';
 import { getFlexibleCardTestWrapper } from '../../../../../../__tests__/__utils__/unit-testing-library-helpers';
-import { type SmartLinkStatus } from '../../../../../../constants';
+import type { SmartLinkStatus } from '../../../../../../constants';
 import { ActionName, InternalActionName } from '../../../../../../constants';
 import ActionBlock from '../index';
 import type { ActionBlockProps } from '../types';

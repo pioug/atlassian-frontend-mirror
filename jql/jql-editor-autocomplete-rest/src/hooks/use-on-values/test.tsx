@@ -25,10 +25,10 @@ import {
 	singleQuotedJqlField,
 	statusJqlField,
 } from '../../common/mocks';
-import {
-	type AutocompleteSuggestionsResponse,
-	type JQLFieldResponse,
-	type JQLFieldValueResponse,
+import type {
+	AutocompleteSuggestionsResponse,
+	JQLFieldResponse,
+	JQLFieldValueResponse,
 } from '../../common/types';
 import { getAutocompleteSuggestionsUrl } from '../use-fetch-field-values/getAutocompleteSuggestionsUrl';
 import useOnValues, { type FieldValuesReducer } from './index';

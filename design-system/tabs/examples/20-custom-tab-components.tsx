@@ -2,8 +2,8 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { css, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
+import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import Tab from '@atlaskit/tabs/tab';
 import TabList from '@atlaskit/tabs/tab-list';
 import TabPanel from '@atlaskit/tabs/tab-panel';
@@ -30,10 +30,12 @@ const TooltipTab = ({
 	</Tooltip>
 );
 
-const lintTabStyles = css({
-	textDecoration: 'none',
-	'&:hover': {
+const styles = cssMap({
+	linkTab: {
 		textDecoration: 'none',
+		'&:hover': {
+			textDecoration: 'none',
+		},
 	},
 });
 /**
@@ -45,10 +47,9 @@ const LinkTab = ({ label, href }: { label: string; href: string }) => {
 	const { onKeyDown, tabIndex, ...tabAttributes } = useTab();
 
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/no-html-anchor
-		<a href={href} css={lintTabStyles} {...tabAttributes}>
+		<Anchor href={href} xcss={styles.linkTab} {...tabAttributes}>
 			{label}
-		</a>
+		</Anchor>
 	);
 };
 

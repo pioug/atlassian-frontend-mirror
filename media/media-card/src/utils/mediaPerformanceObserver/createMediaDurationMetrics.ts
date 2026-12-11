@@ -1,6 +1,6 @@
 import type { CommonMetrics } from './CommonMetrics';
 import { getCommonMetrics } from './getCommonMetrics';
-import { type ExperimentalPerformanceResourceTiming } from './types';
+import type { ExperimentalPerformanceResourceTiming } from './types';
 
 const getStartedAt = (entry: ExperimentalPerformanceResourceTiming, interactionStartTime: number) =>
 	entry.startTime - interactionStartTime;

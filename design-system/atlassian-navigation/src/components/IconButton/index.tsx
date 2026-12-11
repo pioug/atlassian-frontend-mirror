@@ -5,7 +5,7 @@ import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 import { useTheme } from '../../theme';
 import { getIconButtonTheme } from './styles';
-import { type IconButtonProps } from './types';
+import type { IconButtonProps } from './types';
 
 /**
  * __Icon button__

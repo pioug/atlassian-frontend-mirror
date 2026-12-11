@@ -23,11 +23,14 @@ export const useSvgUploader = (
 		const file = event.currentTarget.files[0];
 		const uplodableFile = {
 			content: file,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			name: file.name,
 			collection: collectionName,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			size: file.size,
 		};
 
+		// @ts-expect-error - TS2345 - Argument of type '{ content: File | undefined; name: string; collection: string | undefined; size: number; }' is not assignable to parameter of type 'UploadableFile'.
 		mediaClient.file.upload(uplodableFile).subscribe({
 			next: ({ status, id }) => {
 				if (status === 'error') {

@@ -16,7 +16,7 @@ import PageComponent from './internal/components/page';
 import renderDefaultEllipsis from './internal/components/render-ellipsis';
 import { emptyObject } from './internal/constants';
 import collapseRange from './internal/utils/collapse-range';
-import { type PaginationPropTypes } from './types';
+import type { PaginationPropTypes } from './types';
 
 const styles = cssMap({
 	paginationMenu: {

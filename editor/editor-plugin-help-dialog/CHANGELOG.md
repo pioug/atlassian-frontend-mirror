@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-help-dialog
 
+## 38.0.6
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.5
 
 ### Patch Changes

@@ -1,7 +1,7 @@
 /* eslint-disable @repo/internal/deprecations/deprecation-ticket-required -- VOLTC-139 tracks removal of these deprecated re-export shims. */
 
 import { PollingError } from './PollingError';
-import { type Executor } from './types';
+import type { Executor } from './types';
 
 /**
  * @deprecated Use `import { PollingError } from '@atlaskit/media-client/polling/errors'` instead.

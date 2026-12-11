@@ -10,6 +10,16 @@ import Radio from '@atlaskit/radio/radio';
 import { token } from '@atlaskit/tokens';
 
 const styles = cssMap({
+	headerCell: {
+		width: 0,
+	},
+	radioCell: {
+		width: '24px',
+		paddingRight: token('space.0'),
+	},
+	row: {
+		transition: 'background-color 200ms ease-in-out',
+	},
 	selectedValue: {
 		marginBlock: token('space.200'),
 		paddingBlockStart: token('space.100'),
@@ -82,8 +92,7 @@ export default function RadioInputExample(): JSX.Element {
 			<table>
 				<thead>
 					<tr>
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-						<td style={{ width: 0 }} />
+						<td css={styles.headerCell} />
 						<th id="head-description">Branch</th>
 						<th id="head-commit">Last commit</th>
 						<th id="head-updated">Updated</th>
@@ -94,15 +103,13 @@ export default function RadioInputExample(): JSX.Element {
 						<tr
 							onClick={() => setValue(item.value)}
 							key={`${item.value}${item.name}${item.id}`}
+							css={styles.row}
 							style={{
 								backgroundColor:
 									item.value === value ? token('color.background.selected') : 'transparent',
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								transition: 'background-color 200ms ease-in-out',
 							}}
 						>
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-							<th scope="row" style={{ width: 24, paddingRight: 0 }}>
+							<th scope="row" css={styles.radioCell}>
 								<Radio
 									isChecked={item.value === value}
 									onChange={onChange}

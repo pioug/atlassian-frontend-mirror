@@ -1,5 +1,5 @@
 import { isExtendedElement } from './is-extended-element';
-import { type HTMLStyleElementExtended } from './types';
+import type { HTMLStyleElementExtended } from './types';
 
 if (typeof Node !== 'undefined') {
 	/**

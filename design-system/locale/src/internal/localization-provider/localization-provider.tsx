@@ -1,7 +1,11 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import { normalizeLocale } from '../common';
 import { createDateParser, type CreateDateParserOptions, type DateParser } from '../date-parser';
 import { getWeekInfo } from './get-week-info';
 import { type FormattedParts, toFormattedParts } from './to-formatted-parts';
+
+const maxShortWeekdayLength = 3;
 
 export type DateFormatter = (date: Date) => string;
 
@@ -35,6 +39,36 @@ export const createLocalizationProvider = (
 		}).format(date);
 
 	const getDays = (weekStartDay: WeekDay = 0, length: 'long' | 'short') => {
+		if (fg('platform_dst_locale_weekday_labels')) {
+			// October 1, 2000 was a Sunday, so the offset selects the first weekday.
+			const week = Array.from(
+				{ length: 7 },
+				(_, index) => new Date(2000, 9, 1 + weekStartDay + index, 12),
+			);
+			const formatDays = (weekday: 'long' | 'short' | 'narrow') => {
+				const formatter = Intl.DateTimeFormat(normalizedLocale, { weekday });
+				// Some browsers insert left-to-right marks into formatted dates.
+				return week.map((day) => formatter.format(day).replace(/\u200E/g, ''));
+			};
+
+			const names = formatDays(length);
+			if (length === 'long') {
+				return names;
+			}
+
+			const compact = names.map((name) => name.replace(/\s/g, '').slice(0, maxShortWeekdayLength));
+			if (new Set(compact).size === week.length) {
+				return compact;
+			}
+
+			// Keep the calendar columns within their existing width when narrow names are unsuitable.
+			const narrow = formatDays('narrow');
+			return new Set(narrow).size === week.length &&
+				narrow.every((name) => name.length <= maxShortWeekdayLength)
+				? narrow
+				: compact;
+		}
+
 		const dayFormatter = Intl.DateTimeFormat(normalizedLocale, {
 			weekday: length,
 		});

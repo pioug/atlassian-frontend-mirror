@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/icon",
-	"version": "38.3.0",
+	"version": "38.3.1",
 	"description": "An icon is a symbol representing a command, device, directory, or common action.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -119,7 +119,19 @@
 	"homepage": "https://atlassian.design/components/icon/",
 	"exports": {
 		".": "./src/index.tsx",
-		"./animated/*": "./src/animated/*.tsx",
+		"./animated": "./src/animated",
+		"./animated/ai-generative-remove-silence": "./src/animated/ai-generative-remove-silence.tsx",
+		"./animated/ai-generative-text": "./src/animated/ai-generative-text.tsx",
+		"./animated/ai-generative-text-summary": "./src/animated/ai-generative-text-summary.tsx",
+		"./animated/ai-search": "./src/animated/ai-search.tsx",
+		"./animated/book-open": "./src/animated/book-open.tsx",
+		"./animated/list-checklist": "./src/animated/list-checklist.tsx",
+		"./animated/magic-wand": "./src/animated/magic-wand.tsx",
+		"./animated/scales": "./src/animated/scales.tsx",
+		"./animated/shapes": "./src/animated/shapes.tsx",
+		"./animated/signature": "./src/animated/signature.tsx",
+		"./animated/text-review": "./src/animated/text-review.tsx",
+		"./animated/whiteboard": "./src/animated/whiteboard.tsx",
 		"./animated-icon-trigger": "./src/components/animated-icon-trigger.tsx",
 		"./components/icon-new": "./src/components/icon-new.tsx",
 		"./core": "./core",

@@ -1,6 +1,6 @@
 import * as ts from 'typescript';
 
-import { readFileContent } from './file-system';
+import { parseSourceFile, readFileContent } from './file-system';
 import type { FileSystem } from './types';
 
 /**
@@ -103,7 +103,7 @@ export function isExportNameDeprecatedInFile({
 
 	let sourceFile: ts.SourceFile;
 	try {
-		sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
+		sourceFile = parseSourceFile({ filePath, content, fs });
 	} catch {
 		return false;
 	}

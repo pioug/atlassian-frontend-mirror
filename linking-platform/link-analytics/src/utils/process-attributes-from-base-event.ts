@@ -1,6 +1,6 @@
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 
-import { type LifecycleAction } from '../types';
+import type { LifecycleAction } from '../types';
 
 const getSourceEvent = (payload: Record<string, unknown>): string | null => {
 	const base = (

@@ -2,12 +2,13 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { type FC, useEffect, useState } from 'react';
+import { type FC, useEffect, useId, useState } from 'react';
 
 import { css, jsx } from '@compiled/react';
 
 import Button from '@atlaskit/button/default/button';
 import { Popup } from '@atlaskit/popup/popup';
+import Textfield from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
 
 const spacerStyles = css({
@@ -38,6 +39,7 @@ const PopupContent: FC = () => {
 
 export default (): JSX.Element => {
 	const [isOpen, setIsOpen] = useState(false);
+	const hintId = useId();
 
 	useEffect(() => {
 		const input = document.querySelector('input');
@@ -65,8 +67,8 @@ export default (): JSX.Element => {
 				placement="bottom"
 				autoFocus={false}
 			/>
-			{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-			<input data-testid="focused-input" placeholder="This should keep focus" />
+			<Textfield testId="focused-input" aria-label="Focus example" aria-describedby={hintId} />
+			<p id={hintId}>This should keep focus</p>
 		</div>
 	);
 };

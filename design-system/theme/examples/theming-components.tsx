@@ -1,9 +1,28 @@
 /* eslint-disable @repo/internal/react/no-unsafe-overrides */
 
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React, { type FC, useCallback, useState } from 'react';
+
+import { cssMap, jsx } from '@compiled/react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { createTheme, type ThemeProp } from '@atlaskit/theme/create-theme';
+
+// Compiled preserves the legacy radius and spacing without rounding to nearby tokens.
+const styles = cssMap({
+	button: {
+		border: 0,
+		borderRadius: '3px',
+		cursor: 'pointer',
+		marginBottom: '10px',
+		marginRight: '10px',
+		padding: '10px',
+	},
+});
 
 interface LocalThemeProps {
 	isHovered: boolean;
@@ -57,22 +76,8 @@ const Button: FC<ButtonProps> = ({ children, theme }) => {
 							onMouseEnter={onMouseEnter}
 							// eslint-disable-next-line @atlassian/a11y/mouse-events-have-key-events
 							onMouseLeave={onMouseLeave}
-							style={{
-								backgroundColor,
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								border: 0,
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								borderRadius: 3,
-								color,
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								cursor: 'pointer',
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								marginBottom: 10,
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								marginRight: 10,
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								padding: 10,
-							}}
+							css={styles.button}
+							style={{ backgroundColor, color }}
 							type="button"
 						>
 							{children}

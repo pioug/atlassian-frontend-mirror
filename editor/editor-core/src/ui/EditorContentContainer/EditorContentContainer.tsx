@@ -3586,6 +3586,23 @@ const editorContentStyles = cssMapScoped({
 		},
 	},
 	/**
+	 * Layout columns styles without advanced layouts
+	 */
+	layoutColumnStylesNotAdvanced: {
+		'.ProseMirror [data-layout-section]': {
+			'[data-layout-column] + [data-layout-column]': {
+				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
+				marginLeft: 8,
+			},
+
+			'@media screen and (max-width: 1024px)': {
+				'[data-layout-column] + [data-layout-column]': {
+					marginLeft: 0,
+				},
+			},
+		},
+	},
+	/**
 	 * Base responsive styles for layout
 	 */
 	// jest warning: JSDOM version (22) doesn't support the new @container CSS rule
@@ -3792,6 +3809,37 @@ const editorContentStyles = cssMapScoped({
 			},
 	},
 	/**
+	 * Layout section styles without advanced layouts
+	 */
+	layoutSectionStylesNotAdvanced: {
+		// Ignored via go/DSP-18766
+		'.ProseMirror [data-layout-section]': {
+			position: 'relative',
+			display: 'flex',
+			flexDirection: 'row',
+
+			// Ignored via go/DSP-18766
+			'& > *': {
+				flex: 1,
+				minWidth: 0,
+			},
+
+			// Ignored via go/DSP-18766
+			'& > .unsupportedBlockView-content-wrap': {
+				minWidth: 'initial',
+			},
+
+			'& > .layout-column-divider': {
+				flex: 'none',
+			},
+
+			// Ignored via go/DSP-18766
+			'@media screen and (max-width: 1024px)': {
+				flexDirection: 'column',
+			},
+		},
+	},
+	/**
 	 * Selected styles for layout
 	 */
 	layoutSelectedStylesAdvanced: {
@@ -3872,6 +3920,47 @@ const editorContentStyles = cssMapScoped({
 
 				'&.ak-editor-selected-node:not(.danger) [data-layout-section]': {
 					boxShadow: `0 0 0 0 ${token('color.border.selected')}`,
+				},
+			},
+		},
+	},
+	/**
+	 * Layout in view mode styles for selected state without advanced layouts.
+	 */
+	layoutSelectedStylesForViewNotAdvanced: {
+		'.ProseMirror': {
+			'[data-layout-section], .layoutSectionView-content-wrap': {
+				'&.selected [data-layout-column], &:hover [data-layout-column]': {
+					border: 0,
+				},
+			},
+		},
+	},
+	/**
+	 * Selected styles for layout without advanced layouts
+	 */
+	layoutSelectedStylesNotAdvanced: {
+		'.ProseMirror': {
+			'[data-layout-section], .layoutSectionView-content-wrap': {
+				// Shows the border when cursor is inside a layout
+				'&.selected [data-layout-column], &:hover [data-layout-column]': {
+					border: `1px solid ${token('color.border')}`,
+				},
+
+				'&.selected.danger [data-layout-column]': {
+					backgroundColor: token('color.background.danger'),
+					borderColor: token('color.border.danger'),
+				},
+
+				'&.ak-editor-selected-node:not(.danger)': {
+					'[data-layout-column]': {
+						...borderSelectionStyles,
+						...blanketSelectionStyles,
+						...hideNativeBrowserTextSelectionStyles,
+						'::after': {
+							backgroundColor: 'transparent',
+						},
+					},
 				},
 			},
 		},
@@ -8595,6 +8684,11 @@ const isFirefox: boolean =
 	typeof navigator !== 'undefined' && navigator.userAgent.toLowerCase().indexOf('firefox') > -1;
 
 export type EditorContentContainerProps = {
+	/**
+	 * When false, layouts use the standard styles without column resizing or column drag handles.
+	 * Defaults to true.
+	 */
+	allowAdvancedLayouts?: boolean;
 	appearance?: EditorAppearance;
 	children?: React.ReactNode;
 	className?: string;
@@ -8633,6 +8727,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 		appearance,
 		contentMode,
 		useStandardNodeWidth,
+		allowAdvancedLayouts = true,
 	} = props;
 	const { colorMode } = useThemeObserver();
 
@@ -8839,20 +8934,28 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.syncBlockFirstNodeStyles,
 				editorContentStyles.syncBlockTextSelectionStyles,
 				editorContentStyles.syncBlockInteractiveCursorStyles,
-				editorContentStyles.layoutBaseStylesAdvanced,
-				editorContentStyles.layoutSectionStylesAdvanced,
-				!fg('platform-dst-top-layer-tooltip') &&
+				allowAdvancedLayouts && editorContentStyles.layoutBaseStylesAdvanced,
+				allowAdvancedLayouts
+					? editorContentStyles.layoutSectionStylesAdvanced
+					: editorContentStyles.layoutSectionStylesNotAdvanced,
+				allowAdvancedLayouts &&
+					!fg('platform-dst-top-layer-tooltip') &&
 					editorContentStyles.layoutDragHandleWrapperStylesLegacy,
-				fg('platform-dst-top-layer-tooltip') &&
+				allowAdvancedLayouts &&
+					fg('platform-dst-top-layer-tooltip') &&
 					editorContentStyles.layoutDragHandleWrapperStylesTopLayer,
-				editorContentStyles.layoutColumnDividerStyles,
-				editorContentStyles.layoutColumnDividerStylesNestedDnD,
-				editorContentStyles.layoutColumnStylesAdvanced,
-				editorContentStyles.layoutColumnResizeStyles,
-				editorContentStyles.layoutSelectedStylesAdvanced,
-				editorContentStyles.layoutSelectedStylesAdvancedFix,
-				editorContentStyles.layoutColumnResponsiveStyles,
-				editorContentStyles.layoutResponsiveBaseStyles,
+				allowAdvancedLayouts && editorContentStyles.layoutColumnDividerStyles,
+				allowAdvancedLayouts && editorContentStyles.layoutColumnDividerStylesNestedDnD,
+				allowAdvancedLayouts
+					? editorContentStyles.layoutColumnStylesAdvanced
+					: editorContentStyles.layoutColumnStylesNotAdvanced,
+				allowAdvancedLayouts && editorContentStyles.layoutColumnResizeStyles,
+				allowAdvancedLayouts
+					? editorContentStyles.layoutSelectedStylesAdvanced
+					: editorContentStyles.layoutSelectedStylesNotAdvanced,
+				allowAdvancedLayouts && editorContentStyles.layoutSelectedStylesAdvancedFix,
+				allowAdvancedLayouts && editorContentStyles.layoutColumnResponsiveStyles,
+				allowAdvancedLayouts && editorContentStyles.layoutResponsiveBaseStyles,
 				editorContentStyles.layoutBaseStylesNestedDndExcludingBodiedSync,
 				editorContentStyles.layoutColumnMartinTopFixes,
 				editorContentStyles.smartLinksInLivePagesStyles,
@@ -8884,7 +8987,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 					editorContentStyles.pragmaticResizerStylesHiddenForExtensions,
 				isExperimentEnabled('platform_editor_collapsible_headings') &&
 					editorContentStyles.pragmaticResizerStylesHiddenForCollapsedContent,
-				editorContentStyles.pragmaticStylesLayoutFirstNodeResizeHandleFix,
+				allowAdvancedLayouts && editorContentStyles.pragmaticStylesLayoutFirstNodeResizeHandleFix,
 				editorContentStyles.pragmaticResizerStylesForTooltip,
 				editorContentStyles.pragmaticResizerStylesWithReducedEditorGutter,
 				editorContentStyles.aiPanelBaseStyles,
@@ -8892,8 +8995,15 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				colorMode === 'dark' && editorContentStyles.aiPanelDarkStyles,
 				colorMode === 'dark' && isFirefox && editorContentStyles.aiPanelDarkFirefoxStyles,
 				viewMode === 'view' && editorContentStyles.layoutStylesForView,
-				viewMode === 'view' && editorContentStyles.layoutSelectedStylesForViewAdvanced,
-				viewMode === 'view' && editorContentStyles.layoutResponsiveStylesForView,
+				viewMode === 'view' &&
+					allowAdvancedLayouts &&
+					editorContentStyles.layoutSelectedStylesForViewAdvanced,
+				viewMode === 'view' &&
+					!allowAdvancedLayouts &&
+					editorContentStyles.layoutSelectedStylesForViewNotAdvanced,
+				viewMode === 'view' &&
+					allowAdvancedLayouts &&
+					editorContentStyles.layoutResponsiveStylesForView,
 				isComment && editorContentStyles.commentEditorStyles,
 				isComment &&
 					props.hasSeparateContentFooter &&

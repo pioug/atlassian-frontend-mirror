@@ -160,32 +160,38 @@ export default (): React.JSX.Element => {
 		<MainWrapper developmentOnly>
 			<SimulateSsrPage
 				title="Server dataURI error"
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				identifier={items[0][1]}
 				serverError={'dataURI'}
 			/>
 			<SimulateSsrPage
 				title="Hydration dataURI error"
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				identifier={items[1][1]}
 				hydrationError={'dataURI'}
 			/>
 			<SimulateSsrPage
 				title="Sever + Hydration dataURI error"
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				identifier={items[2][1]}
 				serverError={'dataURI'}
 				hydrationError={'dataURI'}
 			/>
 			<SimulateSsrPage
 				title="Server getFileImageURLSync error"
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				identifier={items[3][1]}
 				serverError={'getFileImageURLSync'}
 			/>
 			<SimulateSsrPage
 				title="Hydration getFileImageURLSync error"
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				identifier={items[4][1]}
 				hydrationError={'getFileImageURLSync'}
 			/>
 			<SimulateSsrPage
 				title="Server + Hydration getFileImageURLSync error"
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				identifier={items[5][1]}
 				hydrationError={'getFileImageURLSync'}
 				serverError={'getFileImageURLSync'}

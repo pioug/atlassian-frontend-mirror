@@ -1,3 +1,4 @@
+import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
 import { surfaceDragHandleElementStore } from '@atlaskit/editor-common/block-controls/surface-drag-handle-element';
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
@@ -6,7 +7,7 @@ import { findParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
-import { IGNORE_NODES } from '../pm-plugins/decorations-anchor';
+import { IGNORE_NODES, IGNORE_NODES_STANDARD_LAYOUTS } from '../pm-plugins/decorations-anchor';
 import { getNodeTypeWithLevel } from '../pm-plugins/decorations-common';
 import { key } from '../pm-plugins/main';
 import { getNestedNodeStartingPosition } from '../pm-plugins/utils/getNestedNodePosition';
@@ -19,6 +20,9 @@ const findParentPosForHandle = (state: EditorState) => {
 	// if a node handle is already focused, return the parent pos of that node (with focused handle)
 	if (activeNode && activeNode.handleOptions?.isFocused) {
 		const $activeNodePos = state.doc.resolve(activeNode.pos);
+		const ignoredNodes = isAdvancedLayoutsEnabled(state)
+			? IGNORE_NODES
+			: IGNORE_NODES_STANDARD_LAYOUTS;
 
 		// if the handle is at the top level already, do nothing
 		if ($activeNodePos.depth === 0) {
@@ -30,7 +34,7 @@ const findParentPosForHandle = (state: EditorState) => {
 			let $parent = $activeNodePos;
 			while ($parent.depth > 0) {
 				const parentPos = $parent.before();
-				if (!IGNORE_NODES.includes(state.doc.nodeAt(parentPos)?.type.name ?? '')) {
+				if (!ignoredNodes.includes(state.doc.nodeAt(parentPos)?.type.name ?? '')) {
 					return parentPos;
 				}
 				$parent = state.doc.resolve(parentPos);

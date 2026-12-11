@@ -2,9 +2,9 @@ import { HttpError } from '../../common/utils/error/HttpError';
 import { SLOIgnoreHttpError } from '../../common/utils/error/SLOIgnoreHttpError';
 import { RestClient } from '../rest-client';
 import type { AddMembershipReponse } from './AddMembershipReponse';
-import {
-	type PublicApiTeamResponse,
-	type PublicApiTeamResponseWithMembers,
+import type {
+	PublicApiTeamResponse,
+	PublicApiTeamResponseWithMembers,
 } from './generated/data-contracts';
 import type { Member } from './Member';
 import type { RemoveMembershipReponse } from './RemoveMembershipReponse';

@@ -1,11 +1,11 @@
 import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
 
 import { BaseMediaClientError } from '../../models/errors/BaseMediaClientError';
-import {
-	type RequestErrorReason,
-	type RequestErrorMetadata,
-	type RequestErrorAttributes,
-	type RequestMethod,
+import type {
+	RequestErrorReason,
+	RequestErrorMetadata,
+	RequestErrorAttributes,
+	RequestMethod,
 } from './types';
 
 export class RequestError extends BaseMediaClientError<

@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-show-diff
 
+## 38.1.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.1.1
+
+### Patch Changes
+
+- [`4eaffd8617235`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4eaffd8617235) -
+  ENGHEALTH-62906: Keep deleted diff content fully opaque behind the `a11y_remediation_pipeline_2`
+  experiment so it meets the WCAG AA colour contrast ratio.
+
 ## 38.1.0
 
 ### Minor Changes

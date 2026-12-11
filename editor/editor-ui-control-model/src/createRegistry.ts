@@ -52,8 +52,11 @@ export const createRegistry = (): {
 	const registeredComponents = new Map<string, RegisterComponent>();
 	const surfaceCache = new Map<string, RegisterComponent[]>();
 	const listeners = new Set<RegistryListener>();
-	// Replacement and deduplication are part of the existing slash-command registration contract.
-	const supportsMutableRegistration = isExperimentEnabled('platform_editor_slash_command');
+	// Replacement and deduplication are part of the slash-command registration contract, and of the
+	// toolbar and block menu contracts that move onto this registry (EDITOR-10005).
+	const supportsMutableRegistration =
+		isExperimentEnabled('platform_editor_slash_command') ||
+		isExperimentEnabled('platform_editor_ui_control_registry_migration');
 	// The element toolbar host looks up toolbar roots by identity with getComponent.
 	const supportsComponentIndex =
 		supportsMutableRegistration || isExperimentEnabled('platform_editor_table_element_toolbar');

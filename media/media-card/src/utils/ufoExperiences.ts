@@ -19,7 +19,7 @@ import type { MediaCardErrorInfo, SSRStatus } from './analytics';
 import { extractErrorInfo } from './analytics/extractErrorInfo';
 import { getRenderErrorRequestMetadata } from './analytics/getRenderErrorRequestMetadata';
 import { getMediaGlobalScope } from './globalScope/getMediaGlobalScope';
-import { type ExperimentalPerformanceResourceTiming } from './mediaPerformanceObserver/types';
+import type { ExperimentalPerformanceResourceTiming } from './mediaPerformanceObserver/types';
 
 const packageName = process.env._PACKAGE_NAME_ as string;
 const packageVersion = process.env._PACKAGE_VERSION_ as string;
@@ -428,6 +428,7 @@ export const useMediaCardUfoExperience = ({
 						fileStateFlags,
 						...getBasePayloadAttributes(),
 					});
+					// @ts-expect-error - TS2345 - Argument of type 'UFOExperienceStateType | undefined' is not assignable to parameter of type 'UFOExperienceStateType'.
 					experience.transition(UFOExperienceState.SUCCEEDED, endTime);
 					break;
 				case 'failed-processing':

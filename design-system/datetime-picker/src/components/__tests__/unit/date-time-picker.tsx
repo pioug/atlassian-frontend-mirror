@@ -7,7 +7,7 @@ import Select from '@atlaskit/select/default';
 import type { OptionsType } from '@atlaskit/select/types';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
-import { type DateTimePickerBaseProps } from '../../../types';
+import type { DateTimePickerBaseProps } from '../../../types';
 import DateTimePicker from '../../date-time-picker';
 
 const inputMotionGate = 'platform-dst-motion-uplift-input';

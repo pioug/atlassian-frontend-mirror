@@ -1,20 +1,18 @@
 import React from 'react';
 
+import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Inline } from '@atlaskit/primitives/inline';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Stack } from '@atlaskit/primitives/stack';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
 
-const flexContainerStyles = xcss({ display: 'flex' });
-const fixedWidthFlexContainerStyles = xcss({ display: 'flex', width: '300px' });
-const flex1Styles = xcss({ borderStyle: 'solid', flex: '1' });
-const flexGrow0Styles = xcss({ borderStyle: 'solid', flexGrow: '0' });
-const flexGrow1Styles = xcss({ borderStyle: 'solid', flexGrow: '1' });
+const styles = cssMap({
+	flexContainer: { display: 'flex' },
+	fixedWidthFlexContainer: { display: 'flex', width: '300px' },
+	flex1: { borderStyle: 'solid', flex: '1' },
+	flexGrow0: { borderStyle: 'solid', flexGrow: '0' },
+	flexGrow1: { borderStyle: 'solid', flexGrow: '1' },
+});
 
 export default (): React.JSX.Element => {
 	return (
@@ -22,9 +20,9 @@ export default (): React.JSX.Element => {
 			<Stack space="space.200" testId="box-with-flex">
 				<Heading size="medium">flex</Heading>
 				<Inline space="space.200" alignBlock="center">
-					<Box padding="space.400" xcss={flexContainerStyles}>
-						<Box xcss={flex1Styles}>flex=1</Box>
-						<Box xcss={flex1Styles}>flex=1</Box>
+					<Box padding="space.400" xcss={styles.flexContainer}>
+						<Box xcss={styles.flex1}>flex=1</Box>
+						<Box xcss={styles.flex1}>flex=1</Box>
 					</Box>
 				</Inline>
 			</Stack>
@@ -32,9 +30,9 @@ export default (): React.JSX.Element => {
 			<Stack space="space.200" testId="box-with-flex">
 				<Heading size="medium">flexGrow</Heading>
 				<Inline space="space.200" alignBlock="center">
-					<Box xcss={fixedWidthFlexContainerStyles} padding="space.400">
-						<Box xcss={flexGrow0Styles}>flexGrow=0</Box>
-						<Box xcss={flexGrow1Styles}>flexGrow=1</Box>
+					<Box xcss={styles.fixedWidthFlexContainer} padding="space.400">
+						<Box xcss={styles.flexGrow0}>flexGrow=0</Box>
+						<Box xcss={styles.flexGrow1}>flexGrow=1</Box>
 					</Box>
 				</Inline>
 			</Stack>

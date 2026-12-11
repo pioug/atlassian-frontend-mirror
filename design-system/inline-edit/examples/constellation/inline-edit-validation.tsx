@@ -14,8 +14,7 @@ const containerStyles = cssMap({
 		paddingBlockStart: token('space.100'),
 		paddingInlineEnd: token('space.100'),
 		paddingBlockEnd: token('space.600'),
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
-		width: '50%' as any,
+		width: '50%',
 	},
 });
 

@@ -8,7 +8,7 @@ import moment from 'moment';
 import CreatableSelect from '@atlaskit/select/creatable-select';
 import type { OptionsType } from '@atlaskit/select/types';
 
-import { type TimePickerBaseProps } from '../../../types';
+import type { TimePickerBaseProps } from '../../../types';
 import TimePicker from '../../time-picker';
 
 jest.mock('@atlaskit/select/creatable-select', () => ({

@@ -6,8 +6,7 @@ import type { FC, ReactNode } from 'react';
 
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
 import { cssMap, jsx } from '@atlaskit/css';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
-import Inline from '@atlaskit/primitives/inline';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { token } from '@atlaskit/tokens';
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 

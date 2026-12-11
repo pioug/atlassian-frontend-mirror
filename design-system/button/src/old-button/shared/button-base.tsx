@@ -17,7 +17,7 @@ import FocusRing from '@atlaskit/focus-ring/focus-ring';
 import InteractionContext, { type InteractionContextType } from '@atlaskit/interaction-context';
 import { token } from '@atlaskit/tokens';
 
-import { type BaseProps } from '../types';
+import type { BaseProps } from '../types';
 import blockEvents from './block-events';
 import { getContentStyle } from './get-content-style';
 import { getFadingCss } from './get-fading-css';

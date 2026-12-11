@@ -11,7 +11,7 @@ import Hyperlink from './Hyperlink';
 import { HyperlinkWithSmartLinkResolver } from './HyperlinkResolver';
 import LinkWarningModal from './LinkWarningModal';
 import { useLinkWarningModal } from './LinkWarningModal/hooks/use-link-warning-modal';
-import { type LinkUrlProps, type PackageDataType } from './types';
+import type { LinkUrlProps, PackageDataType } from './types';
 const PACKAGE_DATA: PackageDataType = {
 	packageName: process.env._PACKAGE_NAME_ as string,
 	packageVersion: process.env._PACKAGE_VERSION_ as string,

@@ -1,6 +1,6 @@
 import type { ThemeAppearance } from '@atlaskit/lozenge/lozenge';
 
-import { type TagColor } from '../../../types';
+import type { TagColor } from '../../../types';
 
 /**
  * Maps Tag color values to Lozenge appearance values.

@@ -176,6 +176,7 @@ describe('init command', () => {
 		const code = await runInit(['init', '--json'], writer, { cwd: nestedCwd });
 
 		expect(code).toBe(ExitCode.Ok);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0]).data.projectRoot).toBe(cwd);
 		expect(mockSpawnSync).toHaveBeenCalledWith(
 			expect.any(String),
@@ -226,6 +227,7 @@ describe('init command', () => {
 
 		expect(await runInit(['init', '--json'], writer, { cwd })).toBe(ExitCode.Ok);
 
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0]).data.atlas).toEqual({ status: 'already-installed' });
 		expect(mockSpawnSync).toHaveBeenCalledTimes(1);
 		expect(mockSpawnSync).toHaveBeenCalledWith('atlas', ['ads', '--help'], expect.any(Object));
@@ -444,6 +446,7 @@ describe('init command', () => {
 		const code = await runInit(['init', '--json'], writer, { cwd });
 
 		expect(code).toBe(ExitCode.Ok);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		const envelope = JSON.parse(writer.stdout[0]);
 		expect(envelope.data.skills).toEqual(
 			skillNames.map((name) => ({
@@ -482,6 +485,7 @@ describe('init command', () => {
 		expect(skillInstallerRequests).toEqual([
 			['--yes', '@atlassian/skills', 'add', 'atlassian-design-system', '--universal', '--yes'],
 		]);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0]).data.skills).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
@@ -513,6 +517,7 @@ describe('init command', () => {
 			['--yes', '@atlassian/skills', 'add', 'atlassian-design-system', '--universal', '--yes'],
 			['--yes', '@atlassian/skills', 'add', 'ui-styling-standard', '--universal', '--yes'],
 		]);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0]).data.skills).toEqual([
 			{
 				name: 'atlassian-design-system',
@@ -574,6 +579,7 @@ describe('init command', () => {
 		const writer = createTestWriter();
 
 		expect(await runInit(['init', '--json'], writer, { cwd })).toBe(ExitCode.Ok);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0]).data.skills[0]).toMatchObject({
 			status: 'not-installed',
 			reason: 'skills-installer-unavailable',
@@ -587,6 +593,7 @@ describe('init command', () => {
 		const writer = createTestWriter();
 
 		expect(await runInit(['init', '--json'], writer, { cwd })).toBe(ExitCode.Ok);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0]).data.skills).toEqual(
 			skillNames.map((name) => ({
 				name,
@@ -712,6 +719,7 @@ describe('init command', () => {
 		expect(code).toBe(ExitCode.Ok);
 		expect(writer.stderr).toEqual([]);
 		expect(writer.stdout).toHaveLength(1);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0])).toEqual(
 			expect.objectContaining({
 				type: 'ads-cli/init',
@@ -789,6 +797,7 @@ describe('init command', () => {
 		expect(code).toBe(ExitCode.UsageError);
 		expect(writer.stderr).toEqual([]);
 		expect(writer.stdout).toHaveLength(1);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0])).toMatchObject({
 			command: 'init',
 			ok: false,
@@ -806,6 +815,7 @@ describe('init command', () => {
 		const code = await run(['batch', '--json', '--command', 'init'], writer);
 
 		expect(code).toBe(ExitCode.Ok);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0]).data[0]).toMatchObject({
 			request: ['init'],
 			status: 'failure',

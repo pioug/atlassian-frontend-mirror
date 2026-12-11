@@ -1,5 +1,5 @@
 import coinflip from '../coinflip';
-import { type PostInteractionLogOutput, type ReactProfilerTiming } from '../common';
+import type { PostInteractionLogOutput, ReactProfilerTiming } from '../common';
 import type { LateMutation } from '../common/react-ufo-payload-schema';
 import { type RevisionPayload, type RevisionPayloadEntry } from '../common/vc/types';
 import {

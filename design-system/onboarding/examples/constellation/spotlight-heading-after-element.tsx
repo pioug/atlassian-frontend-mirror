@@ -1,7 +1,12 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
 import IconButton from '@atlaskit/button/icon/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import CommentAddIcon from '@atlaskit/icon/core/comment-add';
 import CrossIcon from '@atlaskit/icon/core/cross';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
@@ -14,6 +19,12 @@ import SpotlightTarget from '@atlaskit/onboarding/spotlight-target';
 import SpotlightTransition from '@atlaskit/onboarding/spotlight-transition';
 import { token } from '@atlaskit/tokens';
 
+const styles = cssMap({
+	root: {
+		marginBlockStart: token('space.200'),
+	},
+});
+
 const SpotlightHeadingAfterElement = (): React.JSX.Element => {
 	const [isSpotlightActive, setIsSpotlightActive] = useState(false);
 	const start = () => setIsSpotlightActive(true);
@@ -23,8 +34,7 @@ const SpotlightHeadingAfterElement = (): React.JSX.Element => {
 			<SpotlightTarget name="comment">
 				<IconButton icon={CommentAddIcon} label="comment" />
 			</SpotlightTarget>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ marginTop: token('space.200') }}>
+			<div css={styles.root}>
 				<Button appearance="primary" onClick={() => start()}>
 					Show example spotlight
 				</Button>

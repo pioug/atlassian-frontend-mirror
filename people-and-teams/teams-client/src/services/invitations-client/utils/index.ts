@@ -1,8 +1,8 @@
-import {
-	type Capability,
-	type Recommendation,
-	type RecommendationMode,
-	type RecommendationsResponse,
+import type {
+	Capability,
+	Recommendation,
+	RecommendationMode,
+	RecommendationsResponse,
 } from '../types';
 import { type RecommendationsByProductAri, type RecommendationWithCapability } from './types';
 

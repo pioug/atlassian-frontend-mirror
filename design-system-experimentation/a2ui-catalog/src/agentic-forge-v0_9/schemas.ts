@@ -4,33 +4,37 @@
  * Zod schemas for the Agentic Forge v0.9 catalog
  * (`com.atlassian.agentic-forge/v0_9/v1`).
  *
- * `OutcomeCard` is a completed outcome: a heading, an optional subtitle,
- * status, and description. Every value is a literal. There is no action prop.
+ * The catalog has no card frame, heading, or module name. The host owns that frame.
+ *
+ * `StatusCard` is a status update: an optional status lozenge and markdown
+ * `content`. Every value is a literal. There is no action prop.
  * The host's tool-result envelope (`text`, `ui`, `completed`) stays outside
  * this schema.
  *
- * `ChoiceList` asks for one choice. `title` and `subtitle` are the card
- * heading. Each option is a numbered button. `value` (the picked option) and
+ * `ChoiceList` asks for one choice. Each option is a numbered button. `value` (the picked option) and
  * `disabled` accept a `{ path }` binding. `onSelect` fires after the pick is
  * written. Labels and descriptions are literal.
  *
- * `ConfirmationPanel` asks for confirmation in the same card. `heading` is the
- * bold line under the header and `description` is the paragraph under that.
- * The confirm button fires `onConfirm`. An optional cancel button fires `onCancel`.
- * Button text is literal. `disabled` is a boolean or a `{ path }` binding.
+ * `ConfirmationPanel` asks for confirmation. `content` is markdown above the
+ * buttons. The confirm button fires `onConfirm`. An optional
+ * cancel button fires `onCancel`. Button text is literal. `disabled` is a boolean
+ * or a `{ path }` binding.
+ *
+ * `DataTable` is a table of up to 25 rows, shown five at a time, with one or two
+ * columns. Each cell has a `primaryItem` on top and an optional `secondaryItem`
+ * under it. An item is text, subtext, a status, or a link.
+ * Every value is a literal.
+ *
+ * `TaskTracker` shows one to five steps, each with text, optional subtext, and a
+ * status: done, toDo, inProgress, or failed. An optional status line sits under
+ * the steps. The optional primary and secondary buttons fire `onPrimaryAction`
+ * and `onSecondaryAction`. `disabled` is a boolean or a `{ path }` binding.
  *
  * `BarChart`, `LineChart`, `StackBarChart`, and `DonutChart` match the Forge UI Kit
  * chart props.
  * `data` is an array of arrays or an array of objects, and accessors are a
- * column index or a property name. Titles, captions, colors, borders, and menus
- * are literals. The title and subtitle are the card heading,
- * not the plot's own title. There are no actions, `{ path }` bindings, or
- * accessibility props.
- *
- * `OutcomeCard`, `ChoiceList`, `ConfirmationPanel`, and the charts do not take
- * `accessibility`.
- * The shared `ComponentCommon` envelope still carries a dynamic accessibility
- * field; catalog JSON generation drops it for these components.
+ * column index or a property name. Captions, colors, borders, and menus
+ * are literals. There are no actions or `{ path }` bindings.
  */
 
 import { z } from 'zod';
@@ -57,7 +61,6 @@ const CONTEXT_MAX_PROPERTIES = 50;
 const ROUTING_KEY_MAX = 256;
 const TITLE_MAX = 200;
 const TEXT_MAX = 2000;
-const LIST_MAX = 10;
 const CHART_DATA_MAX = 1000;
 
 /**
@@ -138,7 +141,7 @@ const StringDataBindingSchema: z.ZodType = z
 		'The selected option value. A literal string, or { "path": "/pointer" } so the pick is written back.',
 	);
 
-const OutcomeStatusSchema: z.ZodObject<
+const StatusCardStatusSchema: z.ZodObject<
 	{
 		appearance: z.ZodOptional<
 			z.ZodEnum<['default', 'inprogress', 'moved', 'new', 'removed', 'success']>
@@ -162,37 +165,29 @@ const OutcomeStatusSchema: z.ZodObject<
 	})
 	.strict();
 
-type OutcomeCardFields = {
-	description: z.ZodOptional<z.ZodString>;
-	status: z.ZodOptional<typeof OutcomeStatusSchema>;
-	subtitle: z.ZodOptional<z.ZodString>;
-	title: z.ZodString;
+type StatusCardFields = {
+	content: z.ZodString;
+	status: z.ZodOptional<typeof StatusCardStatusSchema>;
 };
 
 /**
- * Agentic Forge v0.9 `OutcomeCard` schema.
+ * Agentic Forge v0.9 `StatusCard` schema.
  *
- * `title` is the heading. `subtitle` is the line under it. `status` is the
- * lozenge at the end of the header. `description` is the text under the
- * header. Unknown keys, including actions, are rejected.
+ * `status` is an optional lozenge above the markdown `content`. Unknown keys,
+ * including actions, are rejected.
  */
-export const OutcomeCardSchema: z.ZodObject<OutcomeCardFields, 'strict'> = z
+export const StatusCardSchema: z.ZodObject<StatusCardFields, 'strict'> = z
 	.object({
-		title: z.string().min(1).max(TITLE_MAX).describe('Card heading. A literal string.'),
-		subtitle: z
-			.string()
-			.max(TITLE_MAX)
-			.optional()
-			.describe('Secondary line under the heading. A literal string.'),
-		status: OutcomeStatusSchema.optional().describe(
-			'Status lozenge at the end of the header. text and appearance are literals.',
+		status: StatusCardStatusSchema.optional().describe(
+			'Optional status lozenge above the content. text and appearance are literals.',
 		),
-		description: z
+		content: z
 			.string()
 			.min(1)
 			.max(TEXT_MAX)
-			.optional()
-			.describe('Text under the header. A literal string.'),
+			.describe(
+				'Markdown content, for example paragraphs, lists, links, tables, and code. A literal string. Raw HTML shows as text and images show their alt text.',
+			),
 	})
 	.strict();
 
@@ -210,7 +205,7 @@ const ChoiceOptionSchema: z.ZodObject<ChoiceOptionFields, 'strict'> = z
 			.min(1)
 			.max(OPTION_VALUE_MAX)
 			.regex(OPTION_VALUE_PATTERN)
-			.describe('Stable identifier written to the card value when this button is pressed.'),
+			.describe('Stable identifier written to the bound value when this button is pressed.'),
 		description: z
 			.string()
 			.min(1)
@@ -224,31 +219,25 @@ type ChoiceListFields = {
 	disabled: z.ZodOptional<typeof BooleanDynamicValueSchema>;
 	onSelect: z.ZodOptional<z.ZodType>;
 	options: z.ZodArray<typeof ChoiceOptionSchema>;
-	subtitle: z.ZodOptional<z.ZodString>;
-	title: z.ZodString;
 	value: z.ZodType;
 };
 
 /**
  * Agentic Forge v0.9 `ChoiceList` schema.
  *
- * A card of numbered option buttons. `title` is the heading. `subtitle` is
- * the line under it. Pressing a button writes that option's `value` and fires
- * `onSelect`. The number is the option's position. Unknown keys are rejected.
+ * Two to five numbered option buttons. Pressing a button writes that option's
+ * `value` and fires `onSelect`. The number is the option's position. Unknown
+ * keys are rejected.
  */
 export const ChoiceListSchema: z.ZodObject<ChoiceListFields, 'strict'> = z
 	.object({
-		title: z.string().min(1).max(TITLE_MAX).describe('Card heading. A literal string.'),
-		subtitle: z
-			.string()
-			.max(TITLE_MAX)
-			.optional()
-			.describe('Secondary line under the heading. A literal string.'),
 		options: z
 			.array(ChoiceOptionSchema)
-			.min(1)
-			.max(LIST_MAX)
-			.describe('Buttons under the heading, in order. Each button shows its position as a number.'),
+			.min(2)
+			.max(5)
+			.describe(
+				'Option buttons, in order. Two to five options. Each button shows its position as a number.',
+			),
 		value: StringDataBindingSchema,
 		disabled: BooleanDynamicValueSchema.optional().describe(
 			'When true, the buttons do not dispatch. A literal boolean or a { path } binding.',
@@ -262,45 +251,30 @@ export const ChoiceListSchema: z.ZodObject<ChoiceListFields, 'strict'> = z
 type ConfirmationPanelFields = {
 	cancelLabel: z.ZodOptional<z.ZodString>;
 	confirmLabel: z.ZodString;
-	description: z.ZodOptional<z.ZodString>;
+	content: z.ZodOptional<z.ZodString>;
 	disabled: z.ZodOptional<typeof BooleanDynamicValueSchema>;
-	heading: z.ZodOptional<z.ZodString>;
 	onCancel: z.ZodOptional<z.ZodType>;
 	onConfirm: z.ZodType;
-	subtitle: z.ZodOptional<z.ZodString>;
-	title: z.ZodString;
 };
 
 /**
  * Agentic Forge v0.9 `ConfirmationPanel` schema.
  *
- * `title` is the card heading. `subtitle` is the line under it. `heading` is
- * the bold line in the body. `description` is the paragraph under that.
- * The confirm button (`confirmLabel`) is the primary button and fires `onConfirm`.
+ * `content` is markdown above the buttons. The confirm button (`confirmLabel`) is the primary button and fires `onConfirm`.
  * The cancel button (`cancelLabel`) is optional and fires `onCancel`. The two
  * actions are fixed props, not a list, so each one is a named slot a host can wire.
  * Unknown keys are rejected.
  */
 export const ConfirmationPanelSchema: z.ZodObject<ConfirmationPanelFields, 'strict'> = z
 	.object({
-		title: z.string().min(1).max(TITLE_MAX).describe('Card heading. A literal string.'),
-		subtitle: z
-			.string()
-			.max(TITLE_MAX)
-			.optional()
-			.describe('Secondary line under the heading. A literal string.'),
-		heading: z
-			.string()
-			.min(1)
-			.max(TITLE_MAX)
-			.optional()
-			.describe('Bold line under the header. A literal string.'),
-		description: z
+		content: z
 			.string()
 			.min(1)
 			.max(TEXT_MAX)
 			.optional()
-			.describe('Paragraph under the bold line. A literal string.'),
+			.describe(
+				'Markdown above the buttons, for example paragraphs, lists, links, tables, and code. A literal string. Raw HTML shows as text and images show their alt text.',
+			),
 		confirmLabel: z
 			.string()
 			.min(1)
@@ -319,6 +293,230 @@ export const ConfirmationPanelSchema: z.ZodObject<ConfirmationPanelFields, 'stri
 			),
 		onCancel: ActionSchema.optional().describe(
 			'Fired when the cancel button is pressed. Send it together with cancelLabel. { "event": { "name", "context" } } or { "functionCall": { "call", "args" } }.',
+		),
+		disabled: BooleanDynamicValueSchema.optional().describe(
+			'When true, the buttons do not dispatch. A literal boolean or a { path } binding.',
+		),
+	})
+	.strict();
+
+const DATA_TABLE_ROWS_MAX = 25;
+const DATA_TABLE_COLUMNS_MAX = 2;
+const URL_MAX = 2000;
+const HTTP_URL_PATTERN = /^https?:\/\//i;
+
+const DataTableTextItemSchema: z.ZodObject<
+	{ text: z.ZodString; type: z.ZodLiteral<'text'> },
+	'strict'
+> = z
+	.object({
+		type: z.literal('text'),
+		text: z.string().min(1).max(TITLE_MAX).describe('Primary text. A literal string.'),
+	})
+	.strict();
+
+const DataTableSubtextItemSchema: z.ZodObject<
+	{ text: z.ZodString; type: z.ZodLiteral<'subtext'> },
+	'strict'
+> = z
+	.object({
+		type: z.literal('subtext'),
+		text: z.string().min(1).max(TITLE_MAX).describe('Secondary text in a subtle color.'),
+	})
+	.strict();
+
+const DataTableStatusItemSchema: z.ZodObject<
+	{
+		appearance: z.ZodOptional<
+			z.ZodEnum<['default', 'inprogress', 'moved', 'new', 'removed', 'success']>
+		>;
+		text: z.ZodString;
+		type: z.ZodLiteral<'status'>;
+	},
+	'strict'
+> = z
+	.object({
+		type: z.literal('status'),
+		text: z.string().min(1).max(100).describe('Short status label, for example "Over target".'),
+		appearance: z
+			.enum(['default', 'inprogress', 'moved', 'new', 'removed', 'success'])
+			.optional()
+			.describe('Lozenge color. Omit it for the default color. moved is the yellow state.'),
+	})
+	.strict();
+
+const DataTableLinkItemSchema: z.ZodObject<
+	{ href: z.ZodString; text: z.ZodString; type: z.ZodLiteral<'link'> },
+	'strict'
+> = z
+	.object({
+		type: z.literal('link'),
+		text: z.string().min(1).max(TITLE_MAX).describe('Link text. A literal string.'),
+		href: z
+			.string()
+			.max(URL_MAX)
+			.url()
+			.regex(HTTP_URL_PATTERN)
+			.describe('Absolute http or https URL. It opens in a new tab.'),
+	})
+	.strict();
+
+const DataTableItemSchema: z.ZodUnion<
+	[
+		typeof DataTableTextItemSchema,
+		typeof DataTableSubtextItemSchema,
+		typeof DataTableStatusItemSchema,
+		typeof DataTableLinkItemSchema,
+	]
+> = z
+	.union([
+		DataTableTextItemSchema,
+		DataTableSubtextItemSchema,
+		DataTableStatusItemSchema,
+		DataTableLinkItemSchema,
+	])
+	.describe('One line in a cell: text, subtext, status, or link.');
+
+const DataTableCellSchema: z.ZodObject<
+	{
+		primaryItem: typeof DataTableItemSchema;
+		secondaryItem: z.ZodOptional<typeof DataTableItemSchema>;
+	},
+	'strict'
+> = z
+	.object({
+		primaryItem: DataTableItemSchema.describe('Top line of the cell.'),
+		secondaryItem: DataTableItemSchema.optional().describe(
+			'Optional bottom line of the cell, under primaryItem.',
+		),
+	})
+	.strict();
+
+const DataTableColumnSchema: z.ZodObject<{ header: z.ZodString }, 'strict'> = z
+	.object({
+		header: z.string().min(1).max(TITLE_MAX).describe('Column header. A literal string.'),
+	})
+	.strict();
+
+const DataTableRowSchema: z.ZodObject<{ cells: z.ZodArray<typeof DataTableCellSchema> }, 'strict'> =
+	z
+		.object({
+			cells: z
+				.array(DataTableCellSchema)
+				.min(1)
+				.max(DATA_TABLE_COLUMNS_MAX)
+				.describe('One cell per column, in column order.'),
+		})
+		.strict();
+
+type DataTableFields = {
+	columns: z.ZodArray<typeof DataTableColumnSchema>;
+	rows: z.ZodArray<typeof DataTableRowSchema>;
+};
+
+/**
+ * Agentic Forge v0.9 `DataTable` schema.
+ *
+ * `columns` are the column headers. There are no row headers. Each row has one cell per
+ * column. Each cell has a `primaryItem` on top and an optional `secondaryItem` under
+ * it. The table shows five rows per page.
+ * Unknown keys are rejected.
+ */
+export const DataTableSchema: z.ZodObject<DataTableFields, 'strict'> = z
+	.object({
+		columns: z
+			.array(DataTableColumnSchema)
+			.min(1)
+			.max(DATA_TABLE_COLUMNS_MAX)
+			.describe(
+				'At least one and at most two column headers. The second column is aligned to the end.',
+			),
+		rows: z
+			.array(DataTableRowSchema)
+			.min(1)
+			.max(DATA_TABLE_ROWS_MAX)
+			.describe(
+				'Up to 25 rows, shown five per page. Each row has one cell per column. There are no row headers.',
+			),
+	})
+	.strict();
+
+const TASK_TRACKER_STEPS_MAX = 5;
+
+const TaskTrackerStepSchema: z.ZodObject<
+	{
+		status: z.ZodEnum<['done', 'toDo', 'inProgress', 'failed']>;
+		subtext: z.ZodOptional<z.ZodString>;
+		text: z.ZodString;
+	},
+	'strict'
+> = z
+	.object({
+		text: z.string().min(1).max(TITLE_MAX).describe('Step label. A literal string.'),
+		subtext: z
+			.string()
+			.min(1)
+			.max(TEXT_MAX)
+			.optional()
+			.describe('Optional secondary line under the step label. A literal string.'),
+		status: z
+			.enum(['done', 'toDo', 'inProgress', 'failed'])
+			.describe('Step status. done, toDo, inProgress, or failed.'),
+	})
+	.strict();
+
+type TaskTrackerFields = {
+	disabled: z.ZodOptional<typeof BooleanDynamicValueSchema>;
+	onPrimaryAction: z.ZodOptional<z.ZodType>;
+	onSecondaryAction: z.ZodOptional<z.ZodType>;
+	primaryActionLabel: z.ZodOptional<z.ZodString>;
+	secondaryActionLabel: z.ZodOptional<z.ZodString>;
+	statusText: z.ZodOptional<z.ZodString>;
+	steps: z.ZodArray<typeof TaskTrackerStepSchema>;
+};
+
+/**
+ * Agentic Forge v0.9 `TaskTracker` schema.
+ *
+ * `steps` is one to five steps, each with `text`, an optional `subtext`, and a `status`.
+ * `statusText` is an optional line under the steps. The primary and secondary
+ * buttons are optional fixed slots: each renders only with both its label and
+ * its action. Unknown keys are rejected.
+ */
+export const TaskTrackerSchema: z.ZodObject<TaskTrackerFields, 'strict'> = z
+	.object({
+		steps: z
+			.array(TaskTrackerStepSchema)
+			.min(1)
+			.max(TASK_TRACKER_STEPS_MAX)
+			.describe('One to five steps, in order.'),
+		statusText: z
+			.string()
+			.min(1)
+			.max(TITLE_MAX)
+			.optional()
+			.describe('Optional line under the steps, for example "Status as of 8:24 AM".'),
+		primaryActionLabel: z
+			.string()
+			.min(1)
+			.max(TITLE_MAX)
+			.optional()
+			.describe(
+				'Label of the optional primary button. It needs onPrimaryAction: without it no primary button renders.',
+			),
+		onPrimaryAction: ActionSchema.optional().describe(
+			'Fired when the primary button is pressed. { "event": { "name", "context" } } or { "functionCall": { "call", "args" } }.',
+		),
+		secondaryActionLabel: z
+			.string()
+			.min(1)
+			.max(TITLE_MAX)
+			.optional()
+			.describe(
+				'Label of the optional secondary button. It needs onSecondaryAction: without it no secondary button renders.',
+			),
+		onSecondaryAction: ActionSchema.optional().describe(
+			'Fired when the secondary button is pressed. { "event": { "name", "context" } } or { "functionCall": { "call", "args" } }.',
 		),
 		disabled: BooleanDynamicValueSchema.optional().describe(
 			'When true, the buttons do not dispatch. A literal boolean or a { path } binding.',
@@ -346,33 +544,31 @@ const ChartColorPaletteSchema: z.ZodUnion<
 		'Colors for the series. A list of color strings, or { key, value } pairs that map a category to a color.',
 	);
 
-type ChartCardFields = {
+type ChartSharedFields = {
 	caption: z.ZodOptional<z.ZodString>;
 	captionSubtitle: z.ZodOptional<z.ZodString>;
 	colorPalette: z.ZodOptional<typeof ChartColorPaletteSchema>;
 	height: z.ZodOptional<z.ZodNumber>;
 	hideMenu: z.ZodOptional<z.ZodBoolean>;
 	showBorder: z.ZodOptional<z.ZodBoolean>;
-	subtitle: z.ZodOptional<z.ZodString>;
-	title: z.ZodOptional<z.ZodString>;
 	width: z.ZodOptional<z.ZodNumber>;
 };
 
-type CartesianChartFields = ChartCardFields & {
+type CartesianChartFields = ChartSharedFields & {
 	colorAccessor: z.ZodOptional<typeof ChartAccessorSchema>;
 	data: z.ZodArray<z.ZodUnknown>;
 	xAccessor: typeof ChartAccessorSchema;
 	yAccessor: typeof ChartAccessorSchema;
 };
 
-type StackBarChartFields = ChartCardFields & {
+type StackBarChartFields = ChartSharedFields & {
 	colorAccessor: typeof ChartAccessorSchema;
 	data: z.ZodArray<z.ZodUnknown>;
 	xAccessor: typeof ChartAccessorSchema;
 	yAccessor: typeof ChartAccessorSchema;
 };
 
-type DonutChartFields = ChartCardFields & {
+type DonutChartFields = ChartSharedFields & {
 	colorAccessor: typeof ChartAccessorSchema;
 	data: z.ZodArray<z.ZodUnknown>;
 	innerRadius: z.ZodOptional<z.ZodNumber>;
@@ -382,17 +578,7 @@ type DonutChartFields = ChartCardFields & {
 	valueAccessor: typeof ChartAccessorSchema;
 };
 
-const chartCardShape = {
-	title: z
-		.string()
-		.max(TITLE_MAX)
-		.optional()
-		.describe('Card heading. A literal string. This is not drawn inside the plot.'),
-	subtitle: z
-		.string()
-		.max(TITLE_MAX)
-		.optional()
-		.describe('Secondary line under the card heading. A literal string.'),
+const chartSharedShape = {
 	caption: z
 		.string()
 		.max(TEXT_MAX)
@@ -418,18 +604,18 @@ const chartCardShape = {
 	showBorder: z
 		.boolean()
 		.optional()
-		.describe('Draw a border around the plot. Defaults to false because the card is the frame.'),
+		.describe('Draw a border around the plot. Defaults to false because the host draws the frame.'),
 	hideMenu: z.boolean().optional().describe('Hide the plot menu in the top right corner.'),
 	colorPalette: ChartColorPaletteSchema.optional(),
 };
 
 /**
  * Agentic Forge v0.9 `BarChart` schema. Data and accessors match Forge UI Kit.
- * The surrounding title, subtitle, and caption are card text, not plot chrome.
+ * The caption is text under the plot, not plot chrome.
  */
 export const BarChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
 	.object({
-		...chartCardShape,
+		...chartSharedShape,
 		data: z
 			.array(z.unknown())
 			.min(1)
@@ -448,7 +634,7 @@ export const BarChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
  */
 export const LineChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
 	.object({
-		...chartCardShape,
+		...chartSharedShape,
 		data: z
 			.array(z.unknown())
 			.min(1)
@@ -463,12 +649,12 @@ export const LineChartSchema: z.ZodObject<CartesianChartFields, 'strict'> = z
 	.strict();
 
 /**
- * Agentic Forge v0.9 `StackBarChart` schema. Same card props as `BarChart`.
+ * Agentic Forge v0.9 `StackBarChart` schema. Same shared props as `BarChart`.
  * `colorAccessor` is required because each stack segment is a series.
  */
 export const StackBarChartSchema: z.ZodObject<StackBarChartFields, 'strict'> = z
 	.object({
-		...chartCardShape,
+		...chartSharedShape,
 		data: z
 			.array(z.unknown())
 			.min(1)
@@ -487,7 +673,7 @@ export const StackBarChartSchema: z.ZodObject<StackBarChartFields, 'strict'> = z
  */
 export const DonutChartSchema: z.ZodObject<DonutChartFields, 'strict'> = z
 	.object({
-		...chartCardShape,
+		...chartSharedShape,
 		data: z
 			.array(z.unknown())
 			.min(1)

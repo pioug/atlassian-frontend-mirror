@@ -7,7 +7,7 @@ import { getLastFocusable } from '../focus/get-last-focusable';
 import { getNextFocusable } from '../focus/get-next-focusable';
 import { isInContainerLayer } from '../focus/is-in-container-layer';
 import { isNestedLayerFocused } from '../focus/is-nested-layer-focused';
-import { type TFocusableFilter } from '../focus/types';
+import type { TFocusableFilter } from '../focus/types';
 import { pendingFocusReturns } from '../internal/manual-hide/pending-focus-returns';
 
 const menuSelector = '[role="menu"]';

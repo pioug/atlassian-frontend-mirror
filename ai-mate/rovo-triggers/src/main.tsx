@@ -65,6 +65,8 @@ const ignoredTriggerLatestEvents = new Set<Payload['type']>([
 	'submit-rovo-remix',
 	'rovo-remix-handoff-failed',
 	'sync-prompt-input-draft',
+	// Answers are handed to a mounted card synchronously, never replayed into a later card.
+	'ask-question-chat-answer-submitted',
 	// A link draft is delivered at most once by its own launch handling. Replaying it to a Chat
 	// that subscribes later would insert the draft a second time, or into another conversation.
 	'chat-link-draft',

@@ -5,7 +5,7 @@ import { injectIntl, type WithIntlProps, type WrappedComponentProps } from 'reac
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 
 import { messages } from '../../messages';
-import { type HelpPanelHeader } from '../../model/HelpLayout';
+import type { HelpPanelHeader } from '../../model/HelpLayout';
 import BackButton from './BackButton';
 import CloseButton from './CloseButton';
 import { HeaderContainer, HeaderTitle, HeaderContent } from './styled';

@@ -12,10 +12,10 @@ import type { JQLClause } from '@atlaskit/jql-autocomplete/jql-autocomplete/type
 import type { AutocompleteOptions } from '@atlaskit/jql-editor-common/autocomplete/types';
 import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 
-import { type JQLFieldResponse } from '../../common/types';
+import type { JQLFieldResponse } from '../../common/types';
 import { filterJqlValue } from '../../utils/filter-jql-value';
 import { normalize } from '../../utils/normalize';
-import { type OnFields } from '../use-autocomplete-provider/types';
+import type { OnFields } from '../use-autocomplete-provider/types';
 import { getFieldType } from './getFieldType';
 
 // Hard coded limit to prevent excessive number of options being rendered in the autocomplete dropdown.

@@ -1,12 +1,12 @@
 import type { AriaAttributes } from 'react';
 
-import {
-	type ActionMeta,
-	type GroupBase,
-	type InitialInputFocusedActionMeta,
-	type OnChangeValue,
-	type Options,
-	type OptionsOrGroups,
+import type {
+	ActionMeta,
+	GroupBase,
+	InitialInputFocusedActionMeta,
+	OnChangeValue,
+	Options,
+	OptionsOrGroups,
 } from '../types';
 
 export type OptionContext = 'menu' | 'value';

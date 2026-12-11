@@ -4,7 +4,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { SetSideNavVisibilityState } from './set-side-nav-visibility-state';
 import { SideNavVisibilityState } from './side-nav-visibility-state';
-import { type SideNavTrigger } from './types';
+import type { SideNavTrigger } from './types';
 import { useExpandSideNav } from './use-expand-side-nav';
 
 type ToggleSideNav = () => void;

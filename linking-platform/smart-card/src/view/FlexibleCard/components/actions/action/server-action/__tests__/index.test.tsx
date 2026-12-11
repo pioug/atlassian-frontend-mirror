@@ -15,7 +15,7 @@ import { userEvent } from '@atlassian/testing-library/user-event';
 import * as useInvoke from '../../../../../../../state/hooks/use-invoke';
 import * as useResolve from '../../../../../../../state/hooks/use-resolve';
 import ServerAction from '../index';
-import { type ServerActionProps } from '../types';
+import type { ServerActionProps } from '../types';
 
 describe('ServerAction', () => {
 	const testId = 'server-action-test-id';

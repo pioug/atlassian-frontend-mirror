@@ -13,7 +13,7 @@ import { userEvent } from '@atlassian/testing-library/user-event';
 import { within } from '@atlassian/testing-library/within';
 
 import { PopupSelect } from '../../../popup-select/popup-select';
-import { type OptionsType } from '../../../types';
+import type { OptionsType } from '../../../types';
 
 const user = userEvent.setup();
 

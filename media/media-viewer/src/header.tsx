@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { type ReactNode, type ReactChild, type Ref } from 'react';
+import type { ReactNode, ReactChild, Ref } from 'react';
 
 import { FormattedMessage, type WrappedComponentProps } from 'react-intl';
 

@@ -71,7 +71,7 @@ import { ControlsWrapper } from './styled-compiled';
 import { TimeRange } from './timeRange';
 import { TimeSaver, type TimeSaverConfig } from './timeSaver';
 import { toggleFullscreen } from './toggleFullscreen';
-import { type CustomMediaPlayerType } from './types';
+import type { CustomMediaPlayerType } from './types';
 import VolumeRange from './volumeRange';
 import { VolumeTimeRangeWrapper } from './VolumeTimeRangeWrapper-2';
 import { VolumeToggleWrapper } from './VolumeToggleWrapper-2';

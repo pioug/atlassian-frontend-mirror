@@ -7,13 +7,19 @@ import {
 } from '@atlaskit/editor-common/toolbar/keys';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { RegisterComponent } from '@atlaskit/editor-toolbar-model/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { SelectionExtensionPlugin } from '../../selectionExtensionPluginType';
-import type { ExtensionConfiguration, ExtensionMenuItemConfiguration } from '../../types';
+import type {
+	ExtensionConfiguration,
+	ExtensionMenuItemConfiguration,
+	GetToolbarItemFn,
+} from '../../types';
 import { SelectionExtensionMenuItems } from '../menu/SelectionExtensionMenuItems';
 import { SelectionExtensionComponentContextProvider } from '../SelectionExtensionComponentContext';
 import { ToolbarButton } from './ToolbarButton';
 import { ToolbarMenu } from './ToolbarMenu';
+import { useRerenderOnSelectionChange } from './use-rerender-on-selection-change';
 
 type RegisterExtensionProps = {
 	api: ExtractInjectionAPI<SelectionExtensionPlugin> | undefined;
@@ -56,6 +62,24 @@ const InlineToolbarMenuItemComponent = ({
 	);
 };
 
+type InlineToolbarItemProps = {
+	api: ExtractInjectionAPI<SelectionExtensionPlugin> | undefined;
+	getToolbarItem: GetToolbarItemFn;
+	isMenu: boolean;
+};
+
+/** Reads the toolbar item configuration at render, so it is current for each selection. */
+const InlineToolbarItem = ({ api, getToolbarItem, isMenu }: InlineToolbarItemProps) => {
+	useRerenderOnSelectionChange(api);
+	const config = getToolbarItem();
+
+	return isMenu ? (
+		<ToolbarMenu api={api} config={config} />
+	) : (
+		<ToolbarButton api={api} config={config} />
+	);
+};
+
 export const registerInlineToolbar = ({
 	api,
 	extension,
@@ -91,7 +115,21 @@ export const registerInlineToolbar = ({
 			],
 		});
 
-		const toolbarItemConfig = getToolbarItem();
+		let renderToolbarItem: (isMenu: boolean) => React.JSX.Element;
+		if (isExperimentEnabled('platform_editor_ui_control_registry_migration')) {
+			renderToolbarItem = (isMenu) => (
+				<InlineToolbarItem api={api} getToolbarItem={getToolbarItem} isMenu={isMenu} />
+			);
+		} else {
+			// Legacy: a snapshot that the plugin refreshes with a new registration on every selection change.
+			const toolbarItemConfig = getToolbarItem();
+			renderToolbarItem = (isMenu) =>
+				isMenu ? (
+					<ToolbarMenu api={api} config={toolbarItemConfig} />
+				) : (
+					<ToolbarButton api={api} config={toolbarItemConfig} />
+				);
+		}
 
 		// if toolbar item has menu items, assume it's a menu
 		if (getMenuItems) {
@@ -105,9 +143,7 @@ export const registerInlineToolbar = ({
 						rank: EXTENSION_RANK_MULTIPLIER,
 					},
 				],
-				component: () => {
-					return <ToolbarMenu api={api} config={toolbarItemConfig} />;
-				},
+				component: () => renderToolbarItem(true),
 			});
 		} else {
 			// else just regsiter a button
@@ -121,9 +157,7 @@ export const registerInlineToolbar = ({
 						rank: EXTENSION_RANK_MULTIPLIER,
 					},
 				],
-				component: () => {
-					return <ToolbarButton api={api} config={toolbarItemConfig} />;
-				},
+				component: () => renderToolbarItem(false),
 			});
 		}
 	}

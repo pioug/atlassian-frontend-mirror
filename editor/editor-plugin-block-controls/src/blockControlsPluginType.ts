@@ -105,6 +105,8 @@ export type BlockControlsSharedState =
 	| {
 			activeDropTargetNode?: ActiveDropTargetNode;
 			activeNode?: ActiveNode;
+			/** Whether advanced layouts (column drag handles, up to 5 columns) are enabled */
+			allowAdvancedLayouts?: boolean;
 			blockMenuOptions?: {
 				canMoveDown?: boolean;
 				canMoveUp?: boolean;

@@ -58,6 +58,7 @@ first, edit, then `kg.py edit <path> --message "<reason>"`.
 - React Compiler is enabled for this package
 - Peer dependencies: `@atlaskit/analytics-next`, `@atlaskit/media-state`, `react`, `react-dom`
 - Key internal dependency: `@atlaskit/media-client`
-- 4 feature flags registered, including `platform_media_cross_client_copy`
+- 4 feature flags registered, including `platform_media_cross_client_copy`. Attachment metadata
+  fallbacks are owned by `media-card`, not this package.
 - All new behaviour changes must be behind a feature gate (`fg()` from
   `@atlaskit/platform-feature-flags`)

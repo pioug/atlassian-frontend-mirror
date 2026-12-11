@@ -16,7 +16,7 @@ import { css, jsx } from '@emotion/react';
 
 import type { BackgroundColor } from '../compiled';
 import { SurfaceContext } from '../utils/surface-context';
-import { type SVGElements } from '../utils/types';
+import type { SVGElements } from '../utils/types';
 import { backgroundColorStylesMap } from '../xcss/background-color-styles-map';
 import { isSurfaceColorToken } from '../xcss/is-surface-color-token';
 import type { PaddingSpace } from '../xcss/padding-space';

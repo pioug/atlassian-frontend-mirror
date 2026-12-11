@@ -1,4 +1,4 @@
-import { type TRoleRequiringAccessibleName } from './role-types';
+import type { TRoleRequiringAccessibleName } from './role-types';
 
 /**
  * Roles accepted by `getAriaForTrigger`.

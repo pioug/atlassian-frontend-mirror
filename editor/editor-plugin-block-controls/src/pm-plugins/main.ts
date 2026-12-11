@@ -23,6 +23,7 @@ import { PluginKey, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element';
 import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
@@ -226,7 +227,14 @@ export const apply = (
 			.currentState()
 			?.limitedModePluginKey.getState(newState);
 
-		if (!!limitedModeState?.enabled) {
+		// The teardown below cannot be undone, so it is skipped outright when block controls stay on in
+		// limited mode. This is where limited-mode sessions are exposed to the experiment, so it is read
+		// after `enabled`. The per-event checks further down read it without exposure. The same applies
+		// to the control arm below.
+		if (
+			!!limitedModeState?.enabled &&
+			!isExperimentEnabled('platform_editor_block_controls_in_limited_mode')
+		) {
 			/**
 			 * INFO: This is a duplicate of the logic in destroy(). When we enter limited mode we want to
 			 * trigger the cleanup logic in destroy().
@@ -271,7 +279,10 @@ export const apply = (
 			.currentState()
 			?.limitedModePluginKey.getState(newState)?.documentSizeBreachesThreshold;
 
-		if (hasDocumentSizeBreachedThreshold) {
+		if (
+			hasDocumentSizeBreachedThreshold &&
+			!isExperimentEnabled('platform_editor_block_controls_in_limited_mode')
+		) {
 			/**
 			 * INFO: This if statement is a duplicate of the logic in destroy(). When the threshold is breached and we enter limited mode, we want to trigger the cleanup logic in destroy().
 			 */
@@ -533,7 +544,16 @@ export const createPlugin = (
 
 		props: {
 			decorations: (state: EditorState) => {
-				if (api?.limitedMode?.sharedState.currentState()?.enabled) {
+				// Exposure is fired where limited mode turns on (`apply` above, the node anchor provider and the
+				// limited mode plugin), so this and the other per-event checks read it without exposure.
+				if (
+					api?.limitedMode?.sharedState.currentState()?.enabled &&
+					!UNSAFE_expValNoExposure(
+						'platform_editor_block_controls_in_limited_mode',
+						'isEnabled',
+						false,
+					)
+				) {
 					return;
 				}
 
@@ -604,7 +624,14 @@ export const createPlugin = (
 					return false;
 				},
 				dragenter(view: EditorView, event: DragEvent) {
-					if (api?.limitedMode?.sharedState.currentState()?.enabled) {
+					if (
+						api?.limitedMode?.sharedState.currentState()?.enabled &&
+						!UNSAFE_expValNoExposure(
+							'platform_editor_block_controls_in_limited_mode',
+							'isEnabled',
+							false,
+						)
+					) {
 						return;
 					}
 
@@ -644,7 +671,14 @@ export const createPlugin = (
 					}
 				},
 				dragstart(view: EditorView) {
-					if (api?.limitedMode?.sharedState.currentState()?.enabled) {
+					if (
+						api?.limitedMode?.sharedState.currentState()?.enabled &&
+						!UNSAFE_expValNoExposure(
+							'platform_editor_block_controls_in_limited_mode',
+							'isEnabled',
+							false,
+						)
+					) {
 						return;
 					}
 
@@ -658,7 +692,14 @@ export const createPlugin = (
 					);
 				},
 				dragend(view: EditorView) {
-					if (api?.limitedMode?.sharedState.currentState()?.enabled) {
+					if (
+						api?.limitedMode?.sharedState.currentState()?.enabled &&
+						!UNSAFE_expValNoExposure(
+							'platform_editor_block_controls_in_limited_mode',
+							'isEnabled',
+							false,
+						)
+					) {
 						return;
 					}
 
@@ -674,14 +715,28 @@ export const createPlugin = (
 					}
 				},
 				mousedown: (view: EditorView, event: MouseEvent) => {
-					if (api?.limitedMode?.sharedState.currentState()?.enabled) {
+					if (
+						api?.limitedMode?.sharedState.currentState()?.enabled &&
+						!UNSAFE_expValNoExposure(
+							'platform_editor_block_controls_in_limited_mode',
+							'isEnabled',
+							false,
+						)
+					) {
 						return;
 					}
 
 					return handleMouseDown(api)(view, event);
 				},
 				keydown(view: EditorView, event: KeyboardEvent) {
-					if (api?.limitedMode?.sharedState.currentState()?.enabled) {
+					if (
+						api?.limitedMode?.sharedState.currentState()?.enabled &&
+						!UNSAFE_expValNoExposure(
+							'platform_editor_block_controls_in_limited_mode',
+							'isEnabled',
+							false,
+						)
+					) {
 						return;
 					}
 
@@ -722,7 +777,14 @@ export const createPlugin = (
 					return false;
 				},
 				blur(view: EditorView, event: FocusEvent) {
-					if (api?.limitedMode?.sharedState.currentState()?.enabled) {
+					if (
+						api?.limitedMode?.sharedState.currentState()?.enabled &&
+						!UNSAFE_expValNoExposure(
+							'platform_editor_block_controls_in_limited_mode',
+							'isEnabled',
+							false,
+						)
+					) {
 						return;
 					}
 					// Focus moving into the registry surface remains inside the editor experience.

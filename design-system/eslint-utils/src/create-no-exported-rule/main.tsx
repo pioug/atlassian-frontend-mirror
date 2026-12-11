@@ -1,9 +1,8 @@
 import type { Rule } from 'eslint';
 
 import { getSourceCode } from '../context-compat';
-import { getScope } from '../get-scope';
 import { getImportSources, type SupportedNameChecker } from '../is-supported-import';
-import { checkIfSupportedExport } from './check-if-supported-export';
+import { reportExportedUsage } from './report-exported-usage';
 
 type RuleModule = Rule.RuleModule;
 
@@ -33,38 +32,10 @@ export const createNoExportedRule =
 
 		return {
 			CallExpression: function (node) {
-				const { references } = getScope(context, node);
-
-				if (isUsage.every((func) => !func(node.callee, references, importSources))) {
-					return;
-				}
-
-				const state = checkIfSupportedExport(context, node, importSources);
-				if (!state.isExport) {
-					return;
-				}
-
-				context.report({
-					messageId,
-					node: state.node,
-				});
+				reportExportedUsage(context, node, node.callee, isUsage, importSources, messageId);
 			},
 			TaggedTemplateExpression: function (node) {
-				const { references } = getScope(context, node);
-
-				if (isUsage.every((func) => !func(node.tag, references, importSources))) {
-					return;
-				}
-
-				const state = checkIfSupportedExport(context, node, importSources);
-				if (!state.isExport) {
-					return;
-				}
-
-				context.report({
-					messageId,
-					node: state.node,
-				});
+				reportExportedUsage(context, node, node.tag, isUsage, importSources, messageId);
 			},
 		};
 	};

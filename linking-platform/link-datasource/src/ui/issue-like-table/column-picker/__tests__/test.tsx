@@ -1291,10 +1291,16 @@ describe('Column picker', () => {
 		);
 	});
 
-	it(`should list only first ${SELECT_ITEMS_MAXIMUM_THRESHOLD} items and explanation at the end`, async () => {
+	it(`caps the total at ${SELECT_ITEMS_MAXIMUM_THRESHOLD} even with selected columns when reordering is off`, async () => {
+		failGate('astral_assets_macro_table_ui_coloumn_reorder');
 		const columns = generateBunchOfItems(SELECT_ITEMS_MAXIMUM_THRESHOLD + 20);
-
-		const { openPopUpMenu, findByText } = renderColumnPicker(columns, []);
+		const { openPopUpMenu, findByText } = renderColumnPicker(
+			columns,
+			['matt', 'john'],
+			undefined,
+			undefined,
+			true,
+		);
 
 		openPopUpMenu();
 
@@ -1363,6 +1369,620 @@ describe('Column picker', () => {
 			{ key: 'bob', type: 'string', title: 'Bob' },
 		];
 
+		it.each(['gate off', 'filtered'])(
+			'still dismisses the picker on Tab when %s',
+			async (state) => {
+				const user = userEvent.setup();
+				(state === 'gate off' ? failGate : passGate)(
+					'astral_assets_macro_table_ui_coloumn_reorder',
+				);
+				renderColumnPicker(generateBunchOfItems(6), ['matt', 'john'], undefined, undefined, true);
+				await user.click(screen.getByRole('button', { name: 'Configure columns' }));
+				const input = await screen.findByRole('combobox');
+				await waitFor(() => expect(input).toHaveFocus());
+				if (state === 'filtered') {
+					expect(screen.getByRole('button', { name: 'Reorder Matt' })).toBeEnabled();
+					await user.type(input, 'Matt');
+					expect(screen.getByRole('button', { name: 'Reorder Matt' })).toBeDisabled();
+				} else {
+					expect(screen.queryByRole('button', { name: 'Reorder Matt' })).not.toBeInTheDocument();
+				}
+				await user.tab();
+				expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+				expect(mockOnChange).not.toHaveBeenCalled();
+			},
+		);
+
+		describe('move menu', () => {
+			beforeEach(() => passGate('astral_assets_macro_table_ui_coloumn_reorder'));
+
+			it.each([false, true])(
+				'switches the open menu to the clicked handle (grouped: %s)',
+				async (grouped) => {
+					passGate('platform-dst-top-layer');
+					const user = userEvent.setup();
+					renderColumnPicker(
+						columns,
+						['matt', 'tom', 'bob'],
+						undefined,
+						grouped ? jest.fn() : undefined,
+						true,
+					).openPopUpMenu();
+					await user.click(await screen.findByRole('button', { name: 'Reorder Tom' }));
+					expect(screen.getByRole('menu', { name: 'Reorder Tom' })).toBeVisible();
+					await user.click(screen.getByRole('button', { name: 'Reorder Matt' }));
+					const menu = await screen.findByRole('menu', { name: 'Reorder Matt' });
+					await user.click(within(menu).getByRole('menuitem', { name: 'Move to bottom' }));
+					expect(mockOnChange).toHaveBeenCalledTimes(1);
+					expect(mockOnChange).toHaveBeenCalledWith(['tom', 'bob', 'matt']);
+				},
+			);
+
+			it.each([
+				['Move to top', ['tom', 'matt', 'bob', 'last']],
+				['Move up', ['tom', 'matt', 'bob', 'last']],
+				['Move down', ['matt', 'bob', 'tom', 'last']],
+				['Move to bottom', ['matt', 'bob', 'last', 'tom']],
+			] as const)('%s reorders selected columns without toggling them', async (action, order) => {
+				const user = userEvent.setup();
+				renderColumnPicker(
+					[...columns, { key: 'last', title: 'Last', type: 'string' }],
+					['matt', 'tom', 'bob', 'last'],
+					undefined,
+					undefined,
+					true,
+				).openPopUpMenu();
+				await user.click(await screen.findByTestId('column-move-tom'));
+				expect(mockOnChange).not.toHaveBeenCalled();
+				await user.click(await screen.findByRole('menuitem', { name: action }));
+				expect(mockOnChange).toHaveBeenCalledTimes(1);
+				expect(mockOnChange).toHaveBeenCalledWith(order);
+				expect(screen.getByRole('listbox')).toBeVisible();
+				const message = `Tom moved from position 2 to position ${order.indexOf('tom') + 1} of 4.`;
+				expect(await screen.findByText(message)).toHaveAttribute('role', 'status');
+			});
+
+			it('moves between visible fields when the schema loads after opening', async () => {
+				const user = userEvent.setup();
+				const { rerender } = renderColumnPicker([], [], undefined, undefined, true);
+				await user.click(screen.getByRole('button', { name: 'Configure columns' }));
+
+				rerender(
+					<DatasourceExperienceIdProvider>
+						<IntlProvider locale="en">
+							<ColumnPicker
+								columns={[{ key: 'untitled', title: '', type: 'string' }, ...columns]}
+								selectedColumnKeys={['untitled', 'matt', 'tom', 'bob']}
+								onSelectedColumnKeysChange={mockOnChange}
+								isColumnReorderEnabled
+							/>
+						</IntlProvider>
+					</DatasourceExperienceIdProvider>,
+				);
+
+				await user.click(await screen.findByTestId('column-move-matt'));
+				expect(screen.queryByTestId('column-move-untitled')).not.toBeInTheDocument();
+				expect(screen.getByRole('menuitem', { name: 'Move to top' })).toBeDisabled();
+				expect(screen.getByRole('menuitem', { name: 'Move up' })).toBeDisabled();
+				await user.click(screen.getByRole('menuitem', { name: 'Move down' }));
+				expect(mockOnChange).toHaveBeenCalledWith(['untitled', 'tom', 'matt', 'bob']);
+				expect(screen.getByRole('button', { name: 'Reorder Matt' })).toHaveFocus();
+			});
+
+			it.each([
+				{ grouped: false, title: '' },
+				{ grouped: false, title: '   ' },
+				{ grouped: true, title: '' },
+				{ grouped: true, title: '   ' },
+			])(
+				'omits a saved column with title "$title" from the reorder handles and positions after reopening (grouped: $grouped)',
+				async ({ grouped, title }) => {
+					const user = userEvent.setup();
+					const { openPopUpMenu } = renderColumnPicker(
+						[{ key: 'untitled', title, type: 'string' }, ...columns],
+						['untitled', 'matt', 'tom', 'bob'],
+						undefined,
+						grouped ? jest.fn() : undefined,
+						true,
+					);
+					openPopUpMenu();
+					await user.keyboard('{Escape}');
+					expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+					openPopUpMenu();
+
+					expect(screen.queryByTestId('column-move-untitled')).not.toBeInTheDocument();
+					expect(screen.getAllByRole('button', { name: /^Reorder / })).toHaveLength(3);
+					await user.click(screen.getByRole('button', { name: 'Reorder Matt' }));
+					expect(screen.getByRole('menuitem', { name: 'Move up' })).toBeDisabled();
+					expect(screen.getByRole('menuitem', { name: 'Move to top' })).toBeDisabled();
+					await user.click(screen.getByRole('menuitem', { name: 'Move down' }));
+
+					expect(mockOnChange).toHaveBeenCalledWith(['untitled', 'tom', 'matt', 'bob']);
+					const announcement = await screen.findByText(
+						'Matt moved from position 1 to position 2 of 3.',
+					);
+					expect(announcement).toHaveAttribute('role', 'status');
+				},
+			);
+
+			it.each([false, true])(
+				'opens the group or column by touching its named handle (grouped: %s)',
+				async (grouped) => {
+					const user = userEvent.setup();
+					const ref = {
+						key: 'os',
+						title: 'Operating system',
+						type: 'string',
+						nestedPropertiesAvailable: true,
+					} as const;
+					const child = {
+						key: 'os::version',
+						title: 'Version',
+						parentKey: 'os',
+						type: 'string',
+					} as const;
+					renderColumnPicker(
+						[...columns, ref, child],
+						grouped ? ['os::version', 'matt', 'tom'] : ['os', 'matt', 'tom'],
+						undefined,
+						grouped ? jest.fn() : undefined,
+						true,
+					).openPopUpMenu();
+
+					const handle = await screen.findByRole('button', { name: 'Reorder Operating system' });
+					expect(screen.queryByRole('button', { name: 'Reorder Version' })).not.toBeInTheDocument();
+					await expect(screen.getByRole('listbox').parentElement).toBeAccessible();
+					await user.pointer({ keys: '[TouchA]', target: handle });
+					expect(mockOnChange).not.toHaveBeenCalled();
+					await user.click(await screen.findByRole('menuitem', { name: 'Move down' }));
+					expect(mockOnChange).toHaveBeenCalledWith([
+						'matt',
+						grouped ? 'os::version' : 'os',
+						'tom',
+					]);
+					expect(screen.getByRole('button', { name: 'Reorder Operating system' })).toHaveFocus();
+				},
+			);
+
+			it.each([
+				{ grouped: false, topLayer: false },
+				{ grouped: false, topLayer: true },
+				{ grouped: true, topLayer: false },
+				{ grouped: true, topLayer: true },
+			])(
+				'tabs between named handles and returns focus to the invoking handle after Escape (grouped: $grouped, top layer: $topLayer)',
+				async ({ grouped, topLayer }) => {
+					(topLayer ? passGate : failGate)('platform-dst-top-layer');
+					const user = userEvent.setup();
+					renderColumnPicker(
+						generateBunchOfItems(6),
+						['matt', 'john'],
+						undefined,
+						grouped ? jest.fn() : undefined,
+						true,
+					);
+					await user.click(screen.getByRole('button', { name: 'Configure columns' }));
+					const input = await screen.findByRole('combobox');
+					await waitFor(() => expect(input).toHaveFocus());
+					await user.tab();
+					const firstHandle = screen.getByRole('button', { name: 'Reorder Matt' });
+					expect(firstHandle).toHaveFocus();
+					await user.tab();
+					expect(screen.getByRole('button', { name: 'Reorder John' })).toHaveFocus();
+					await user.tab({ shift: true });
+					expect(firstHandle).toHaveFocus();
+					await user.tab({ shift: true });
+					expect(input).toHaveFocus();
+					await user.tab();
+					await user.keyboard('{Enter}');
+					expect(await screen.findByRole('menuitem', { name: 'Move up' })).toBeVisible();
+					await user.keyboard('{Escape}');
+					expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+					expect(firstHandle).toHaveFocus();
+					await user.keyboard('{Escape}');
+					expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+					expect(mockOnChange).not.toHaveBeenCalled();
+				},
+			);
+
+			it('closes the move menu when only its own column remains selected', async () => {
+				const user = userEvent.setup();
+				const picker = (keys: string[]) => (
+					<DatasourceExperienceIdProvider>
+						<IntlProvider locale="en">
+							<ColumnPicker
+								columns={columns}
+								selectedColumnKeys={keys}
+								onSelectedColumnKeysChange={mockOnChange}
+								isColumnReorderEnabled
+							/>
+						</IntlProvider>
+					</DatasourceExperienceIdProvider>
+				);
+				const { rerender } = render(picker(['matt', 'tom']));
+				await user.click(screen.getByTestId('column-picker-trigger-button'));
+				await user.click(await screen.findByRole('button', { name: 'Reorder Matt' }));
+				expect(screen.getByRole('menuitem', { name: 'Move down' })).toBeVisible();
+
+				rerender(picker(['matt']));
+				expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+				rerender(picker(['matt', 'tom']));
+				expect(screen.getByRole('button', { name: 'Reorder Matt' })).toBeEnabled();
+				expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+				expect(mockOnChange).not.toHaveBeenCalled();
+			});
+
+			const renderControlledPicker = (
+				initialKeys: string[],
+				grouped: boolean,
+				extraFields: DatasourceResponseSchemaProperty[] = [],
+			) => {
+				const reference = {
+					key: 'os',
+					title: 'Operating system',
+					type: 'string',
+					nestedPropertiesAvailable: true,
+				} as const;
+				const children = ['Version', 'Manufacturer'].map((title) => ({
+					key: 'os::' + title,
+					parentKey: 'os',
+					title,
+					type: 'string' as const,
+				}));
+				const fields = [...columns, reference, ...children, ...extraFields];
+				const onExpandReference = grouped ? jest.fn().mockResolvedValue(undefined) : undefined;
+				const ControlledPicker = () => {
+					const [keys, setKeys] = useState(initialKeys);
+					return (
+						<ColumnPicker
+							columns={fields}
+							selectedColumnKeys={keys}
+							onSelectedColumnKeysChange={(next) => {
+								mockOnChange(next);
+								setKeys(next);
+							}}
+							onExpandReference={onExpandReference}
+							isColumnReorderEnabled
+						/>
+					);
+				};
+				render(
+					<DatasourceExperienceIdProvider>
+						<IntlProvider locale="en">
+							<ControlledPicker />
+						</IntlProvider>
+					</DatasourceExperienceIdProvider>,
+				);
+			};
+
+			it.each([false, true])(
+				'advertises the move shortcut only when another column or group can be moved (grouped: %s)',
+				async (grouped) => {
+					renderControlledPicker(grouped ? ['os::Version', 'os::Manufacturer'] : ['os'], grouped);
+					fireEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
+					const row = await screen.findByRole('option', { name: 'Operating system' });
+					expect(screen.getByRole('button', { name: 'Reorder Operating system' })).toBeDisabled();
+					if (grouped) {
+						expect(row).toHaveAttribute('aria-keyshortcuts', 'ArrowRight');
+						fireEvent.click(screen.getByTestId('reference-expander-os'));
+						await waitFor(() => expect(row).toHaveAttribute('aria-keyshortcuts', 'ArrowLeft'));
+					} else {
+						expect(row).not.toHaveAttribute('aria-keyshortcuts');
+					}
+					fireEvent.click(screen.getByRole('option', { name: 'Matt' }));
+					expect(screen.getByRole('button', { name: 'Reorder Operating system' })).toBeEnabled();
+					expect(screen.getByRole('option', { name: 'Operating system' })).toHaveAttribute(
+						'aria-keyshortcuts',
+						grouped ? 'Shift+F10 ArrowLeft' : 'Shift+F10',
+					);
+				},
+			);
+
+			const numberedFields = (count: number): DatasourceResponseSchemaProperty[] =>
+				Array.from({ length: count }, (_, index) => ({
+					key: `field-${index + 1}`,
+					title: `Field ${String(index + 1).padStart(3, '0')}`,
+					type: 'string',
+				}));
+
+			it.each([false, true])(
+				'can move directly from first to last and back with 201 selected attributes (grouped: %s)',
+				async (grouped) => {
+					const fields = numberedFields(SELECT_ITEMS_MAXIMUM_THRESHOLD);
+					const otherKeys = fields.map(({ key }) => key);
+					const first = grouped ? 'os::Version' : 'os';
+					renderControlledPicker([first, ...otherKeys], grouped, fields);
+					fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+					fireEvent.click(await screen.findByTestId('column-move-os'));
+					fireEvent.click(screen.getByRole('menuitem', { name: 'Move to bottom' }));
+
+					expect(mockOnChange).toHaveBeenLastCalledWith([...otherKeys, first]);
+					expect(screen.getByTestId('column-move-os')).toHaveFocus();
+					expect(screen.getAllByTestId('column-picker-drag-handle')).toHaveLength(201);
+					expect(screen.queryByText('Your search returned too many results.')).toBeNull();
+					fireEvent.click(screen.getByTestId('column-move-os'));
+					fireEvent.click(screen.getByRole('menuitem', { name: 'Move to top' }));
+					expect(mockOnChange).toHaveBeenLastCalledWith([first, ...otherKeys]);
+					expect(screen.getByTestId('column-move-os')).toHaveFocus();
+				},
+			);
+
+			it.each([0, 1, SELECT_ITEMS_MAXIMUM_THRESHOLD + 1])(
+				'limits only the available rows with %i unchecked nested siblings',
+				async (siblingCount) => {
+					const grouped = siblingCount > 0;
+					const reference = {
+						key: 'os',
+						title: 'Operating system',
+						type: 'string',
+						nestedPropertiesAvailable: true,
+					} as const;
+					const nestedFields = [
+						...numberedFields(siblingCount).map((field) => ({
+							...field,
+							key: `os::${field.key}`,
+							title: `Nested ${field.title}`,
+							parentKey: 'os',
+						})),
+						{ key: 'os::Version', title: 'Version', parentKey: 'os', type: 'string' as const },
+					];
+					const { openPopUpMenu } = renderColumnPicker(
+						[
+							reference,
+							...(grouped ? nestedFields : []),
+							...numberedFields(SELECT_ITEMS_MAXIMUM_THRESHOLD + 1),
+						],
+						[grouped ? 'os::Version' : 'os'],
+						undefined,
+						grouped ? jest.fn().mockResolvedValue(undefined) : undefined,
+						true,
+					);
+					openPopUpMenu();
+					await screen.findByTestId('column-move-os');
+					if (grouped) {
+						await act(async () => {
+							fireEvent.click(screen.getByTestId('reference-expander-os'));
+						});
+						expect(screen.getByText('Version').closest('[role="option"]')).toHaveAttribute(
+							'aria-selected',
+							'true',
+						);
+					}
+					expect(screen.queryAllByText(/^Nested Field \d+$/)).toHaveLength(
+						Math.min(siblingCount, SELECT_ITEMS_MAXIMUM_THRESHOLD),
+					);
+					expect(screen.queryAllByText(/^Field \d+$/)).toHaveLength(
+						Math.max(0, SELECT_ITEMS_MAXIMUM_THRESHOLD - siblingCount),
+					);
+					expect(screen.getByText('Your search returned too many results.')).toBeVisible();
+				},
+			);
+
+			it.each([false, true])(
+				'keeps keyboard focus on the moved handle for consecutive commands (grouped: %s)',
+				async (grouped) => {
+					const user = userEvent.setup();
+					const member = grouped ? 'os::Version' : 'os';
+					renderControlledPicker([member, 'matt', 'bob'], grouped);
+					await user.click(screen.getByRole('button', { name: 'Configure columns' }));
+					const input = await screen.findByRole('combobox');
+					await waitFor(() => expect(input).toHaveFocus());
+					await user.tab();
+
+					for (const expectedOrder of [
+						['matt', member, 'bob'],
+						['matt', 'bob', member],
+					]) {
+						expect(screen.getByRole('button', { name: 'Reorder Operating system' })).toHaveFocus();
+						await user.keyboard('{Enter}');
+						const moveDown = await screen.findByRole('menuitem', { name: 'Move down' });
+						for (let step = 0; step < 4 && document.activeElement !== moveDown; step++) {
+							await user.keyboard('{ArrowDown}');
+						}
+						expect(moveDown).toHaveFocus();
+						await user.keyboard('{Enter}');
+						expect(mockOnChange).toHaveBeenLastCalledWith(expectedOrder);
+						await waitFor(() =>
+							expect(
+								screen.getByRole('button', { name: 'Reorder Operating system' }),
+							).toHaveFocus(),
+						);
+					}
+				},
+			);
+
+			it.each(['search shortcut', 'handle activation'])(
+				'restores focus to the invoker after a move from %s while search has focus',
+				async (origin) => {
+					const user = userEvent.setup();
+					renderControlledPicker(['os', 'matt', 'bob'], false);
+					await user.click(screen.getByRole('button', { name: 'Configure columns' }));
+					const input = await screen.findByRole('combobox');
+					await waitFor(() => expect(input).toHaveFocus());
+					const handleName = 'Reorder Operating system';
+					if (origin === 'search shortcut') {
+						await user.keyboard('{ArrowDown}{Shift>}{F10}{/Shift}');
+					} else {
+						// A screen reader can activate a button without moving DOM focus onto it.
+						fireEvent.click(screen.getByRole('button', { name: handleName }));
+					}
+					await user.click(await screen.findByRole('menuitem', { name: 'Move down' }));
+					expect(mockOnChange).toHaveBeenCalledTimes(1);
+					await waitFor(() =>
+						expect(
+							origin === 'search shortcut'
+								? input
+								: screen.getByRole('button', { name: handleName }),
+						).toHaveFocus(),
+					);
+				},
+			);
+
+			const osVersion = 'os::Version';
+			const osManufacturer = 'os::Manufacturer';
+			const group = [osVersion, osManufacturer];
+			const groupFirst = [osVersion, 'matt', osManufacturer, 'bob'];
+			const groupThird = ['matt', 'tom', osVersion, 'bob', osManufacturer];
+			it.each([
+				['Move to top', groupThird, [...group, 'matt', 'tom', 'bob'], 3, 1],
+				['Move up', groupThird, ['matt', ...group, 'tom', 'bob'], 3, 2],
+				['Move down', groupFirst, ['matt', ...group, 'bob'], 1, 2],
+				['Move to bottom', groupFirst, ['matt', 'bob', ...group], 1, 3],
+			] as const)(
+				'%s moves an unchecked reference with its interleaved selected children together',
+				async (action, initialOrder, finalOrder, from, to) => {
+					const user = userEvent.setup();
+					renderControlledPicker(initialOrder, true);
+					await user.click(screen.getByRole('button', { name: 'Configure columns' }));
+					await user.click(await screen.findByRole('button', { name: 'Reorder Operating system' }));
+					if (from === 1) {
+						expect(screen.getByRole('menuitem', { name: 'Move to top' })).toBeDisabled();
+						expect(screen.getByRole('menuitem', { name: 'Move up' })).toBeDisabled();
+					}
+					await user.click(screen.getByRole('menuitem', { name: action }));
+					expect(mockOnChange).toHaveBeenLastCalledWith(finalOrder);
+					expect(
+						await screen.findByText(
+							`Operating system moved from position ${from} to position ${to} of ${finalOrder.length - 1}.`,
+						),
+					).toHaveAttribute('role', 'status');
+				},
+			);
+
+			it('restores the row move action after dismissing a filtered flat picker', async () => {
+				failGate('platform-dst-top-layer');
+				passGate('platform_dst_select_popup_return_focus');
+				const user = userEvent.setup();
+				const extra = ['First', 'Second', 'Third'].map((title) => ({
+					key: title,
+					title,
+					type: 'string' as const,
+				}));
+				renderColumnPicker([...columns, ...extra], ['matt', 'tom'], undefined, undefined, true);
+				const trigger = screen.getByRole('button', { name: 'Configure columns' });
+
+				await user.click(trigger);
+				await user.type(screen.getByRole('combobox'), 'Tom');
+				expect(screen.getByRole('button', { name: 'Reorder Tom' })).toBeDisabled();
+				await user.keyboard('{Escape}');
+				expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+
+				await user.click(trigger);
+				expect(screen.getByRole('combobox')).toHaveValue('');
+				await user.click(screen.getByRole('button', { name: 'Reorder Tom' }));
+				expect(await screen.findByRole('menuitem', { name: 'Move up' })).toBeEnabled();
+				expect(mockOnChange).not.toHaveBeenCalled();
+			});
+
+			it('disables the last position commands and blocks reordering while searching', async () => {
+				const user = userEvent.setup();
+				const extra = ['a', 'b', 'c'].map((key) => ({ key, title: key, type: 'string' as const }));
+				renderColumnPicker(
+					[...columns, ...extra],
+					['tom', 'bob'],
+					undefined,
+					undefined,
+					true,
+				).openPopUpMenu();
+				await user.click(await screen.findByTestId('column-move-bob'));
+				expect(screen.getByRole('menuitem', { name: 'Move down' })).toBeDisabled();
+				expect(screen.getByRole('menuitem', { name: 'Move to bottom' })).toBeDisabled();
+				await user.keyboard('{Escape}');
+				await user.type(screen.getByRole('combobox'), 'Bob');
+				expect(screen.getByTestId('column-move-bob')).toBeDisabled();
+				expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+				expect(mockOnChange).not.toHaveBeenCalled();
+			});
+
+			it.each([false, true])(
+				'returns focus to the same attribute when loading a column displaces its open menu (grouped: %s)',
+				async (grouped) => {
+					const user = userEvent.setup();
+					const picker = (fields: DatasourceResponseSchemaProperty[]) => (
+						<DatasourceExperienceIdProvider>
+							<IntlProvider locale="en">
+								<ColumnPicker
+									columns={fields}
+									selectedColumnKeys={['matt', 'tom', 'bob']}
+									onSelectedColumnKeysChange={mockOnChange}
+									isColumnReorderEnabled
+									onExpandReference={grouped ? jest.fn() : undefined}
+								/>
+							</IntlProvider>
+						</DatasourceExperienceIdProvider>
+					);
+					const { rerender } = render(picker(columns.slice(1)));
+					await user.click(screen.getByRole('button', { name: 'Configure columns' }));
+					await user.click(await screen.findByRole('button', { name: 'Reorder Bob' }));
+					expect(await screen.findByRole('menuitem', { name: 'Move up' })).toBeVisible();
+
+					rerender(picker(columns));
+					expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+					expect(screen.getByRole('button', { name: 'Reorder Bob' })).toHaveFocus();
+					expect(mockOnChange).not.toHaveBeenCalled();
+				},
+			);
+
+			it.each([false, true])(
+				'keeps the move menu closed when its selected row disappears and returns (nested %s)',
+				async (nested) => {
+					const user = userEvent.setup();
+					const onExpandReference = nested ? jest.fn() : undefined;
+					const picker = (selectedColumnKeys: string[]) => (
+						<DatasourceExperienceIdProvider>
+							<IntlProvider locale="en">
+								<ColumnPicker
+									columns={columns}
+									selectedColumnKeys={selectedColumnKeys}
+									onSelectedColumnKeysChange={mockOnChange}
+									isColumnReorderEnabled
+									onExpandReference={onExpandReference}
+								/>
+							</IntlProvider>
+						</DatasourceExperienceIdProvider>
+					);
+					const { rerender } = render(picker(['tom', 'bob']));
+					await user.click(screen.getByTestId('column-picker-trigger-button'));
+					await user.click(await screen.findByTestId('column-move-bob'));
+					expect(await screen.findByRole('menuitem', { name: 'Move up' })).toBeVisible();
+
+					rerender(picker(['tom']));
+					expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+					expect(screen.queryByTestId('column-move-bob')).not.toBeInTheDocument();
+					expect(screen.getByRole('combobox')).toHaveFocus();
+
+					rerender(picker(['tom', 'bob']));
+					const handle = await screen.findByTestId('column-move-bob');
+					expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+					expect(handle).toHaveAttribute('aria-expanded', 'false');
+					await user.click(handle);
+					expect(await screen.findByRole('menuitem', { name: 'Move up' })).toBeVisible();
+					expect(mockOnChange).not.toHaveBeenCalled();
+				},
+			);
+
+			it.each([true, false])(
+				'opens from the focused option with Shift+F10 and Escape returns to the picker (top layer %s)',
+				async (topLayer) => {
+					(topLayer ? passGate : failGate)('platform-dst-top-layer');
+					const user = userEvent.setup();
+					renderColumnPicker(
+						columns,
+						['matt', 'tom', 'bob'],
+						undefined,
+						undefined,
+						true,
+					).openPopUpMenu();
+					const search = await screen.findByRole('combobox');
+					await user.keyboard('{ArrowDown}{Shift>}{F10}{/Shift}');
+					expect(await screen.findByRole('menuitem', { name: 'Move up' })).toBeVisible();
+					await user.keyboard('{Escape}');
+					expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
+					expect(search).toHaveFocus();
+					expect(mockOnChange).not.toHaveBeenCalled();
+				},
+			);
+		});
 		it('should show drag handles on selected options and a separator before unselected options when astral_assets_macro_table_ui_coloumn_reorder is enabled', async () => {
 			passGate('astral_assets_macro_table_ui_coloumn_reorder');
 			const { openPopUpMenu, findByText } = renderColumnPicker(

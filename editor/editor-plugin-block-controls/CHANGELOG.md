@@ -1,5 +1,39 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 39.0.8
+
+### Patch Changes
+
+- [`f563c34c542b8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f563c34c542b8) -
+  Scope the layout styles of editors without advanced layouts to those editors, and apply the
+  advanced layout selection fix only with advanced layouts
+- Updated dependencies
+
+## 39.0.7
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.6
+
+### Patch Changes
+
+- [`d0e702e81288a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d0e702e81288a) -
+  [ux] Keep block controls (drag handles, drop targets and their node anchors) available while the
+  editor is in limited mode, behind the `platform_editor_block_controls_in_limited_mode` experiment.
+- Updated dependencies
+
+## 39.0.5
+
+### Patch Changes
+
+- [`a162035791a19`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a162035791a19) -
+  Add the `allowAdvancedLayouts` layout plugin option so products opt in to advanced layouts. When
+  unset, products get standard layouts. The Confluence and company hub presets opt in. Behind
+  `platform_editor_advanced_layouts_opt_in`.
+- Updated dependencies
+
 ## 39.0.4
 
 ### Patch Changes

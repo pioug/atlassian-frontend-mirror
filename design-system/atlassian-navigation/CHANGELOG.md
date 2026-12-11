@@ -1,5 +1,14 @@
 # @atlaskit/atlassian-navigation
 
+## 6.4.18
+
+### Patch Changes
+
+- [`6603f8b3d0b89`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6603f8b3d0b89) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+- Updated dependencies
+
 ## 6.4.17
 
 ### Patch Changes

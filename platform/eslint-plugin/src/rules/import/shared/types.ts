@@ -1,6 +1,8 @@
 import { execSync } from 'child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'fs';
 
+import type { SourceFile } from 'typescript';
+
 /**
  * Directory entry returned by readdirSync with withFileTypes option.
  */
@@ -57,6 +59,11 @@ export interface FileSystemCache extends Partial<PackageRegistryCache> {
 			content: string;
 		}
 	>;
+
+	/**
+	 * Cache of parsed source files keyed by absolute file path, reused while the content is unchanged.
+	 */
+	sourceFileByPath?: Map<string, { content: string; sourceFile: SourceFile }>;
 
 	/**
 	 * Cache of parsed barrel exports keyed by barrel file path.

@@ -3,7 +3,15 @@
  * @jsx jsx
  */
 
-import { Children, type ReactElement, type ReactNode, useEffect, useMemo, useRef } from 'react';
+import {
+	Children,
+	type ReactElement,
+	type ReactNode,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 
 import { css, cssMap, jsx } from '@compiled/react';
 import { bind } from 'bind-event-listener';
@@ -13,8 +21,10 @@ import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents'
 import { getDocument } from '@atlaskit/browser-apis';
 import { cssMap as cssMapAK, cx } from '@atlaskit/css';
 import noop from '@atlaskit/ds-lib/noop';
+import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import Motion from '@atlaskit/motion/entering/motion';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
+import { useExitingPersistence } from '@atlaskit/motion/exiting-persistence/use-exiting-persistence';
 import SlideIn from '@atlaskit/motion/slide-in';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Portal from '@atlaskit/portal/portal';
@@ -176,6 +186,26 @@ function getFirstFlagId({
 }
 
 /**
+ * Top layer only. When a modal closes, `DialogAwarePortal` moves its flags out of it, and they
+ * remount. A dismissed flag would then play its exit again from the start and show again. So a flag
+ * that mounts while it is exiting renders nothing and ends its exit at once.
+ */
+function EndExitOnMove({ children }: { children: ReactNode }): ReactNode {
+	const { isExiting, onFinish } = useExitingPersistence();
+	const [isMovedWhileExiting] = useState(isExiting);
+	const onFinishRef = useRef(onFinish);
+	onFinishRef.current = onFinish;
+
+	useLayoutEffect(() => {
+		if (isMovedWhileExiting) {
+			onFinishRef.current?.();
+		}
+	}, [isMovedWhileExiting]);
+
+	return isMovedWhileExiting ? null : children;
+}
+
+/**
  * Top layer only. Each flag gets its own host element, so that the portal location is decided for
  * a flag at the point it is opened, and not when the first flag is opened. A flag that shows while
  * a modal is open renders inside the modal (see `DialogAwarePortal`). The first flag's host (the
@@ -194,16 +224,22 @@ function TopLayerFlagHost({
 }): JSX.Element {
 	return (
 		<DialogAwarePortal>
-			<Popover mode="manual" isOpen={true}>
-				<div id={id} css={[flagGroupContainerStyles, flagGroupContainerStylesTopLayer]} data-vc-oob>
-					{label === undefined ? null : (
-						<VisuallyHidden>
-							<LabelTag>{label}</LabelTag>
-						</VisuallyHidden>
-					)}
-					{children}
-				</div>
-			</Popover>
+			<EndExitOnMove>
+				<Popover mode="manual" isOpen={true}>
+					<div
+						id={id}
+						css={[flagGroupContainerStyles, flagGroupContainerStylesTopLayer]}
+						data-vc-oob
+					>
+						{label === undefined ? null : (
+							<VisuallyHidden>
+								<LabelTag>{label}</LabelTag>
+							</VisuallyHidden>
+						)}
+						{children}
+					</div>
+				</Popover>
+			</EndExitOnMove>
 		</DialogAwarePortal>
 	);
 }

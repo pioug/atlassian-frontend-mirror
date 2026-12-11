@@ -21,6 +21,7 @@ import type {
 	ReconnectionError,
 	ReconnectionNetworkError,
 	TokenPermissionError,
+	TokenAcquisitionError,
 	InternalError,
 } from './errors/internal-errors';
 import { INTERNAL_ERROR_CODE } from './errors/internal-errors';
@@ -44,6 +45,9 @@ import type {
 	GenerateDiffStepsResponseBody,
 } from './types';
 
+const INITIAL_TOKEN_RETRY_DELAY_MS = 1000;
+const MAX_TOKEN_RETRY_DELAY_MS = 30000;
+
 const logger = createLogger('Channel', 'green');
 
 export class Channel extends Emitter<ChannelEvent> {
@@ -65,6 +69,9 @@ export class Channel extends Emitter<ChannelEvent> {
 	private readonly analyticsHelper?: AnalyticsHelper;
 	private initExperience?: UFOExperience;
 	private token?: string;
+	private tokenAuthGeneration = 0;
+	private tokenRetryTimer?: ReturnType<typeof setTimeout>;
+	private tokenRetryDelayMs = INITIAL_TOKEN_RETRY_DELAY_MS;
 	private network: Network | null = null;
 	private disconnectTimer?: ReturnType<typeof setTimeout>;
 
@@ -116,8 +123,9 @@ export class Channel extends Emitter<ChannelEvent> {
 		const { documentAri, url, path, createSocket, permissionTokenRefresh } = this.config;
 
 		let auth: AuthCallback;
-		if (permissionTokenRefresh) {
+		if (permissionTokenRefresh || this.config.requirePermissionToken) {
 			auth = async (cb: (data: InitAndAuthData) => void) => {
+				const generation = this.config.requirePermissionToken ? this.cancelTokenAuth() : undefined;
 				// Rebuild authData to ensure values are current
 				const authData: InitAndAuthData = {
 					// The initialized status. If false, BE will send document, otherwise not.
@@ -126,16 +134,24 @@ export class Channel extends Emitter<ChannelEvent> {
 					need404: this.config.need404,
 				};
 				try {
-					const token = await permissionTokenRefresh();
-
-					if (token) {
-						authData.token = token;
-					} else {
-						authData.token = undefined;
+					const token = await permissionTokenRefresh?.();
+					if (generation !== undefined && generation !== this.tokenAuthGeneration) return;
+					if (this.config.requirePermissionToken && !token?.trim()) {
+						this.reportTokenAcquisitionError(
+							permissionTokenRefresh ? 'emptyToken' : 'missingCallback',
+						);
+						return;
 					}
-
+					authData.token = token || undefined;
 					cb(authData);
 				} catch (error) {
+					if (this.config.requirePermissionToken) {
+						if (generation !== this.tokenAuthGeneration) return;
+						if ((error as TokenPermissionError | null)?.data?.meta?.reason !== 'RESOURCE_DELETED') {
+							this.reportTokenAcquisitionError('refreshFailed');
+							return;
+						}
+					}
 					// Pass the error back to the consumers so they can deal with exceptional cases themselves (eg. no permissions because the page was deleted)
 					const authenticationError: TokenPermissionError = {
 						message: 'Insufficient editing permissions',
@@ -262,6 +278,7 @@ export class Channel extends Emitter<ChannelEvent> {
 		// Ignored via go/ees005
 		// eslint-disable-next-line require-await
 		this.socket.on('disconnect', async (reason: string) => {
+			this.cancelTokenAuth();
 			this.connected = false;
 			logger(`disconnect reason: ${reason}`);
 			this.emit('disconnect', { reason });
@@ -466,6 +483,29 @@ export class Channel extends Emitter<ChannelEvent> {
 		}
 	};
 
+	private cancelTokenAuth() {
+		clearTimeout(this.tokenRetryTimer);
+		return ++this.tokenAuthGeneration;
+	}
+
+	private reportTokenAcquisitionError(reason: TokenAcquisitionError['data']['meta']['reason']) {
+		const socket = this.socket;
+		// Socket.IO waits for the auth callback indefinitely. Reopening the namespace
+		// on its active transport requests fresh auth without sending a tokenless CONNECT.
+		if (socket?.active && reason !== 'missingCallback') {
+			this.tokenRetryTimer = setTimeout(() => {
+				if (socket.active && !socket.connected) {
+					socket.connect();
+				}
+			}, this.tokenRetryDelayMs);
+			this.tokenRetryDelayMs = Math.min(2 * this.tokenRetryDelayMs, MAX_TOKEN_RETRY_DELAY_MS);
+		}
+		this.emit('error', {
+			message: 'Could not obtain a collaboration permission token',
+			data: { code: INTERNAL_ERROR_CODE.TOKEN_ACQUISITION_ERROR, meta: { reason } },
+		});
+	}
+
 	private onConnect = () => {
 		if (this.measureAdmissions) {
 			this.previouslyConnected = true;
@@ -482,6 +522,9 @@ export class Channel extends Emitter<ChannelEvent> {
 			// See: https://bitbucket.org/atlassian/%7Bc8e2f021-38d2-46d0-9b7a-b3f7b428f724%7D/pull-requests/29905#comment-375308874
 			usedCachedToken: !!this.token,
 		});
+		if (this.config.requirePermissionToken) {
+			this.tokenRetryDelayMs = INITIAL_TOKEN_RETRY_DELAY_MS;
+		}
 		this.emit('connected', {
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -782,6 +825,7 @@ export class Channel extends Emitter<ChannelEvent> {
 			return setTimeout(
 				() => {
 					logger('visibilitychange: closing connection');
+					this.cancelTokenAuth();
 					this.socket?.close();
 				},
 				disconnectDelay || disconnectDelay === 0 ? disconnectDelay * 1000 : 60 * 1000,
@@ -798,6 +842,7 @@ export class Channel extends Emitter<ChannelEvent> {
 	};
 
 	disconnect(): void {
+		this.cancelTokenAuth();
 		this.unsubscribeAll();
 		this.cleanupAutoDisconnect();
 		this.network?.destroy();

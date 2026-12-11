@@ -1,5 +1,5 @@
 import { SENTRY_DSN } from '../constants';
-import { type SentryInstallConfig, type SentryOptions } from '../types';
+import type { SentryInstallConfig, SentryOptions } from '../types';
 
 const DEFAULT_SENTRY_CONFIG = {
 	whitelistUrls: [

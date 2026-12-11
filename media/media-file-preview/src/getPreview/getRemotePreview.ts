@@ -3,7 +3,7 @@ import type { MediaStoreGetFileImageParams } from '@atlaskit/media-client/media-
 import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
 
 import { RemotePreviewError } from '../RemotePreviewError';
-import { type MediaFilePreview } from '../types';
+import type { MediaFilePreview } from '../types';
 
 export const getRemotePreview = async (
 	mediaClient: MediaClient,

@@ -29,6 +29,7 @@ const codemods = [
 ];
 const mockPath = 'packages/design-system/button';
 const mockFlags = {
+	// @ts-expect-error - TS2532: Indexed access may return undefined.
 	transform: `${codemods[0].dir}/${codemods[0].base}`,
 	extensions: 'tsx, ts',
 	parser: 'tsx' as const,
@@ -201,6 +202,7 @@ describe('main', () => {
 			expect.stringContaining('jscodeshift'),
 			[
 				'--fail-on-error',
+				// @ts-expect-error - TS2532: Indexed access may return undefined.
 				`--transform=${codemods[1].dir}/${codemods[1].base}`,
 				`--ignore-pattern=${mockFlags.ignorePattern}`,
 				`--parser=${mockFlags.parser}`,
@@ -349,6 +351,7 @@ describe('main', () => {
 				expect.stringContaining('jscodeshift'),
 				[
 					'--fail-on-error',
+					// @ts-expect-error - TS2532: Indexed access may return undefined.
 					`--transform=${buttonCodemods[0].dir + '/' + buttonCodemods[0].base}`,
 					`--ignore-pattern=${mockFlags.ignorePattern}`,
 					`--parser=${mockFlags.parser}`,
@@ -363,6 +366,7 @@ describe('main', () => {
 				expect.stringContaining('jscodeshift'),
 				[
 					'--fail-on-error',
+					// @ts-expect-error - TS2532: Indexed access may return undefined.
 					`--transform=${buttonCodemods[1].dir + '/' + buttonCodemods[1].base}`,
 					`--ignore-pattern=${mockFlags.ignorePattern}`,
 					`--parser=${mockFlags.parser}`,
@@ -420,6 +424,7 @@ describe('main', () => {
 				expect.stringContaining('jscodeshift'),
 				[
 					'--fail-on-error',
+					// @ts-expect-error - TS2532: Indexed access may return undefined.
 					`--transform=${buttonCodemods[0].dir + '/' + buttonCodemods[0].base}`,
 					`--ignore-pattern=${mockFlags.ignorePattern}`,
 					`--parser=${mockFlags.parser}`,
@@ -434,6 +439,7 @@ describe('main', () => {
 				expect.stringContaining('jscodeshift'),
 				[
 					'--fail-on-error',
+					// @ts-expect-error - TS2532: Indexed access may return undefined.
 					`--transform=${buttonCodemods[1].dir + '/' + buttonCodemods[1].base}`,
 					`--ignore-pattern=${mockFlags.ignorePattern}`,
 					`--parser=${mockFlags.parser}`,

@@ -1,5 +1,15 @@
 # @atlaskit/eslint-plugin-design-system
 
+## 16.22.1
+
+### Patch Changes
+
+- [`cb575e60bb1d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cb575e60bb1d6) -
+  Make token, typography, spacing, xcss, cssMap, styled, layering and code rules faster under oxlint
+  by creating them once per run, skipping files they cannot report on and using node types instead
+  of selectors.
+- Updated dependencies
+
 ## 16.22.0
 
 ### Minor Changes

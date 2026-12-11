@@ -1,5 +1,15 @@
 # @atlaskit/adf-utils
 
+## 20.9.87
+
+### Patch Changes
+
+- [`cf408b36701f3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cf408b36701f3) -
+  Prevent ADF traversal from rewriting frozen input nodes and frozen visitor replacements while
+  preserving mutable visitor-result identity, behind the platform_editor_adf_immutable_traversal
+  feature gate.
+- Updated dependencies
+
 ## 20.9.86
 
 ### Patch Changes

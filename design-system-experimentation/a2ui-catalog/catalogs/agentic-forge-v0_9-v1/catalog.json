@@ -2,9 +2,9 @@
 	"$schema": "https://json-schema.org/draft/2019-09/schema",
 	"$comment": "Generated from @atlaskit/a2ui-catalog by `yarn workspace @atlaskit/a2ui-catalog codegen:catalog-json`. Do not edit by hand.",
 	"title": "Atlassian Agentic Forge A2UI catalog",
-	"description": "A dedicated Forge catalog. OutcomeCard shows a completed outcome from a heading, status, and description. ChoiceList asks for one choice with numbered buttons. ConfirmationPanel asks for confirmation with a heading, description, a confirm button, and an optional cancel button. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props inside a card. It is not a superset of the ADS catalog.",
+	"description": "A dedicated Forge catalog. StatusCard shows an optional status lozenge above markdown content. ChoiceList asks for one choice with numbered buttons. ConfirmationPanel asks for confirmation with markdown content, a confirm button, and an optional cancel button. DataTable shows up to 25 rows in one or two columns, five rows per page. TaskTracker shows one to five task steps with their status and optional primary and secondary buttons. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props. The host owns the card frame, so no component has a heading or module name. It is not a superset of the ADS catalog.",
 	"catalogId": "com.atlassian.agentic-forge/v0_9/v1",
-	"instructions": "Send A2UI v0.9 messages, each with \"version\": \"v0.9\". Start with createSurface using this catalogId, then send updateComponents. This catalog contains OutcomeCard, ChoiceList, ConfirmationPanel, BarChart, LineChart, StackBarChart, and DonutChart. It is not a superset of the ADS catalog. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props. data is an array of arrays or an array of objects, and accessors are a column index or a property name. StackBarChart requires colorAccessor. DonutChart uses colorAccessor, valueAccessor, and labelAccessor, and may set innerRadius and outerRadius. title and subtitle are the card heading. caption and captionSubtitle are the lines under the plot. Those strings, colorPalette, showBorder, and hideMenu are literal. The plot border is off unless showBorder is true, because the card is the frame. Do not send { path } bindings or actions on a chart. OutcomeCard is a completed outcome in the same card. Set component to \"OutcomeCard\". title is the heading. subtitle is the line under it. status is { text, appearance } for the lozenge at the end of the header. appearance is default, inprogress, moved, new, removed, or success. description is the text under the header. Those strings are literal. Do not add actions, data-binding path objects, or child component ids to OutcomeCard. ChoiceList asks for one choice as numbered buttons in the same card. Set component to \"ChoiceList\". title is the heading. subtitle is the line under it. options is an array of { label, value, description }. description is optional. The number on each button is its position. value is the selected option value: a string or { \"path\": \"/json/pointer\" }. The renderer writes the picked value to that path and fires onSelect. onSelect is { \"event\": { \"name\", \"context\" } }. disabled is a boolean or { path }. Option values are strings without whitespace, up to 100 characters, and a list has at most 10 options. Those strings are literal. ConfirmationPanel asks for confirmation in the same card. Set component to \"ConfirmationPanel\". title is the heading. subtitle is the line under it. heading is the bold line under the header. description is the paragraph under that. confirmLabel is the label of the primary button, and onConfirm is its action. cancelLabel is the optional cancel button label, and onCancel is its action. Each action is { \"event\": { \"name\", \"context\" } } or { \"functionCall\": { \"call\", \"args\" } }. Do not send a list of actions. disabled is a boolean or { \"path\": \"/json/pointer\" }. Those strings are literal. Every event name is an identifier: letters, digits and underscore, starting with a letter, up to 128 characters. Do not invent other component names.",
+	"instructions": "Send A2UI v0.9 messages, each with \"version\": \"v0.9\". Start with createSurface using this catalogId, then send updateComponents. This catalog contains StatusCard, ChoiceList, ConfirmationPanel, DataTable, TaskTracker, BarChart, LineChart, StackBarChart, and DonutChart. It is not a superset of the ADS catalog. BarChart, LineChart, StackBarChart, and DonutChart use the Forge UI Kit chart props. data is an array of arrays or an array of objects, and accessors are a column index or a property name. StackBarChart requires colorAccessor. DonutChart uses colorAccessor, valueAccessor, and labelAccessor, and may set innerRadius and outerRadius. caption and captionSubtitle are the lines under the plot. Those strings, colorPalette, showBorder, and hideMenu are literal. The plot border is off unless showBorder is true, because the host draws the frame. Do not send { path } bindings or actions on a chart. StatusCard is a status update. Set component to \"StatusCard\". status is an optional { text, appearance } lozenge above the content. appearance is default, inprogress, moved, new, removed, or success. content is the required markdown: paragraphs, headings, lists, links, tables, quotes, and code. Raw HTML shows as text and images show their alt text. Those strings are literal. Do not add actions, data-binding path objects, or child component ids to StatusCard. ChoiceList asks for one choice as numbered buttons. Set component to \"ChoiceList\". options is an array of { label, value, description }. description is optional. The number on each button is its position. value is the selected option value: a string or { \"path\": \"/json/pointer\" }. The renderer writes the picked value to that path and fires onSelect. onSelect is { \"event\": { \"name\", \"context\" } }. disabled is a boolean or { path }. Option values are strings without whitespace, up to 100 characters, and a list has two to five options. Those strings are literal. ConfirmationPanel asks for confirmation. Set component to \"ConfirmationPanel\". content is optional markdown above the buttons, like StatusCard content. confirmLabel is the label of the primary button, and onConfirm is its action. cancelLabel is the optional cancel button label, and onCancel is its action. Each action is { \"event\": { \"name\", \"context\" } } or { \"functionCall\": { \"call\", \"args\" } }. Do not send a list of actions. disabled is a boolean or { \"path\": \"/json/pointer\" }. Those strings are literal. DataTable is a table. Set component to \"DataTable\". columns is at least one and at most two { header } objects. There are no row headers. rows is 1 to 25 { cells } objects, shown five per page. Each row has one cell per column, in column order. Each cell is { primaryItem, secondaryItem }. primaryItem is the top line and is required. secondaryItem is the optional line under it. An item is { \"type\": \"text\", text }, { \"type\": \"subtext\", text }, { \"type\": \"status\", text, appearance }, or { \"type\": \"link\", text, href }. status appearance is default, inprogress, moved, new, removed, or success. href is an absolute http or https URL. Every DataTable value is literal. Do not send { path } bindings or actions on a DataTable. TaskTracker shows the progress of a task. Set component to \"TaskTracker\". steps is one to five { text, subtext, status } objects, in order. subtext is optional. status is done, toDo, inProgress, or failed. statusText is an optional line under the steps, for example \"Status as of 8:24 AM\". primaryActionLabel and onPrimaryAction are the optional primary button. secondaryActionLabel and onSecondaryAction are the optional secondary button. A button renders only when both its label and its action are set. Each action is { \"event\": { \"name\", \"context\" } } or { \"functionCall\": { \"call\", \"args\" } }. disabled is a boolean or { \"path\": \"/json/pointer\" }. The other TaskTracker strings are literal. Every event name is an identifier: letters, digits and underscore, starting with a letter, up to 128 characters. Do not invent other component names.",
 	"components": {
 		"BarChart": {
 			"allOf": [
@@ -17,16 +17,6 @@
 				{
 					"properties": {
 						"component": { "const": "BarChart" },
-						"title": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Card heading. A literal string. This is not drawn inside the plot."
-						},
-						"subtitle": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Secondary line under the card heading. A literal string."
-						},
 						"caption": {
 							"type": "string",
 							"maxLength": 2000,
@@ -51,7 +41,7 @@
 						},
 						"showBorder": {
 							"type": "boolean",
-							"description": "Draw a border around the plot. Defaults to false because the card is the frame."
+							"description": "Draw a border around the plot. Defaults to false because the host draws the frame."
 						},
 						"hideMenu": {
 							"type": "boolean",
@@ -120,17 +110,6 @@
 				{
 					"properties": {
 						"component": { "const": "ChoiceList" },
-						"title": {
-							"type": "string",
-							"minLength": 1,
-							"maxLength": 200,
-							"description": "Card heading. A literal string."
-						},
-						"subtitle": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Secondary line under the heading. A literal string."
-						},
 						"options": {
 							"type": "array",
 							"items": {
@@ -147,7 +126,7 @@
 										"minLength": 1,
 										"maxLength": 100,
 										"pattern": "^\\S*$",
-										"description": "Stable identifier written to the card value when this button is pressed."
+										"description": "Stable identifier written to the bound value when this button is pressed."
 									},
 									"description": {
 										"type": "string",
@@ -159,9 +138,9 @@
 								"required": ["label", "value"],
 								"additionalProperties": false
 							},
-							"minItems": 1,
-							"maxItems": 10,
-							"description": "Buttons under the heading, in order. Each button shows its position as a number."
+							"minItems": 2,
+							"maxItems": 5,
+							"description": "Option buttons, in order. Two to five options. Each button shows its position as a number."
 						},
 						"value": {
 							"anyOf": [
@@ -264,7 +243,7 @@
 							"description": "Fired after the picked value is written. It has no arguments. Read the value path to see the choice."
 						}
 					},
-					"required": ["component", "title", "options", "value"]
+					"required": ["component", "options", "value"]
 				}
 			]
 		},
@@ -279,28 +258,11 @@
 				{
 					"properties": {
 						"component": { "const": "ConfirmationPanel" },
-						"title": {
-							"type": "string",
-							"minLength": 1,
-							"maxLength": 200,
-							"description": "Card heading. A literal string."
-						},
-						"subtitle": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Secondary line under the heading. A literal string."
-						},
-						"heading": {
-							"type": "string",
-							"minLength": 1,
-							"maxLength": 200,
-							"description": "Bold line under the header. A literal string."
-						},
-						"description": {
+						"content": {
 							"type": "string",
 							"minLength": 1,
 							"maxLength": 2000,
-							"description": "Paragraph under the bold line. A literal string."
+							"description": "Markdown above the buttons, for example paragraphs, lists, links, tables, and code. A literal string. Raw HTML shows as text and images show their alt text."
 						},
 						"confirmLabel": {
 							"type": "string",
@@ -415,7 +377,165 @@
 							"description": "When true, the buttons do not dispatch. A literal boolean or a { path } binding."
 						}
 					},
-					"required": ["component", "title", "confirmLabel", "onConfirm"]
+					"required": ["component", "confirmLabel", "onConfirm"]
+				}
+			]
+		},
+		"DataTable": {
+			"allOf": [
+				{
+					"type": "object",
+					"description": "Identifier for a component that does not take accessibility attributes.",
+					"properties": { "id": { "$ref": "#/$defs/ComponentId" } },
+					"required": ["id"]
+				},
+				{
+					"properties": {
+						"component": { "const": "DataTable" },
+						"columns": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"header": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200,
+										"description": "Column header. A literal string."
+									}
+								},
+								"required": ["header"],
+								"additionalProperties": false
+							},
+							"minItems": 1,
+							"maxItems": 2,
+							"description": "At least one and at most two column headers. The second column is aligned to the end."
+						},
+						"rows": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"cells": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"primaryItem": {
+													"anyOf": [
+														{
+															"type": "object",
+															"properties": {
+																"type": { "type": "string", "const": "text" },
+																"text": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 200,
+																	"description": "Primary text. A literal string."
+																}
+															},
+															"required": ["type", "text"],
+															"additionalProperties": false
+														},
+														{
+															"type": "object",
+															"properties": {
+																"type": { "type": "string", "const": "subtext" },
+																"text": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 200,
+																	"description": "Secondary text in a subtle color."
+																}
+															},
+															"required": ["type", "text"],
+															"additionalProperties": false
+														},
+														{
+															"type": "object",
+															"properties": {
+																"type": { "type": "string", "const": "status" },
+																"text": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 100,
+																	"description": "Short status label, for example \"Over target\"."
+																},
+																"appearance": {
+																	"type": "string",
+																	"enum": [
+																		"default",
+																		"inprogress",
+																		"moved",
+																		"new",
+																		"removed",
+																		"success"
+																	],
+																	"description": "Lozenge color. Omit it for the default color. moved is the yellow state."
+																}
+															},
+															"required": ["type", "text"],
+															"additionalProperties": false
+														},
+														{
+															"type": "object",
+															"properties": {
+																"type": { "type": "string", "const": "link" },
+																"text": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 200,
+																	"description": "Link text. A literal string."
+																},
+																"href": {
+																	"type": "string",
+																	"maxLength": 2000,
+																	"format": "uri",
+																	"pattern": "^https?:\\/\\/",
+																	"description": "Absolute http or https URL. It opens in a new tab."
+																}
+															},
+															"required": ["type", "text", "href"],
+															"additionalProperties": false
+														}
+													],
+													"description": "Top line of the cell."
+												},
+												"secondaryItem": {
+													"anyOf": [
+														{
+															"$ref": "#/components/DataTable/allOf/1/properties/rows/items/properties/cells/items/properties/primaryItem/anyOf/0"
+														},
+														{
+															"$ref": "#/components/DataTable/allOf/1/properties/rows/items/properties/cells/items/properties/primaryItem/anyOf/1"
+														},
+														{
+															"$ref": "#/components/DataTable/allOf/1/properties/rows/items/properties/cells/items/properties/primaryItem/anyOf/2"
+														},
+														{
+															"$ref": "#/components/DataTable/allOf/1/properties/rows/items/properties/cells/items/properties/primaryItem/anyOf/3"
+														}
+													],
+													"description": "Optional bottom line of the cell, under primaryItem."
+												}
+											},
+											"required": ["primaryItem"],
+											"additionalProperties": false
+										},
+										"minItems": 1,
+										"maxItems": 2,
+										"description": "One cell per column, in column order."
+									}
+								},
+								"required": ["cells"],
+								"additionalProperties": false
+							},
+							"minItems": 1,
+							"maxItems": 25,
+							"description": "Up to 25 rows, shown five per page. Each row has one cell per column. There are no row headers."
+						}
+					},
+					"required": ["component", "columns", "rows"]
 				}
 			]
 		},
@@ -430,16 +550,6 @@
 				{
 					"properties": {
 						"component": { "const": "DonutChart" },
-						"title": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Card heading. A literal string. This is not drawn inside the plot."
-						},
-						"subtitle": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Secondary line under the card heading. A literal string."
-						},
 						"caption": {
 							"type": "string",
 							"maxLength": 2000,
@@ -464,7 +574,7 @@
 						},
 						"showBorder": {
 							"type": "boolean",
-							"description": "Draw a border around the plot. Defaults to false because the card is the frame."
+							"description": "Draw a border around the plot. Defaults to false because the host draws the frame."
 						},
 						"hideMenu": {
 							"type": "boolean",
@@ -549,16 +659,6 @@
 				{
 					"properties": {
 						"component": { "const": "LineChart" },
-						"title": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Card heading. A literal string. This is not drawn inside the plot."
-						},
-						"subtitle": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Secondary line under the card heading. A literal string."
-						},
 						"caption": {
 							"type": "string",
 							"maxLength": 2000,
@@ -583,7 +683,7 @@
 						},
 						"showBorder": {
 							"type": "boolean",
-							"description": "Draw a border around the plot. Defaults to false because the card is the frame."
+							"description": "Draw a border around the plot. Defaults to false because the host draws the frame."
 						},
 						"hideMenu": {
 							"type": "boolean",
@@ -641,7 +741,7 @@
 				}
 			]
 		},
-		"OutcomeCard": {
+		"StatusCard": {
 			"allOf": [
 				{
 					"type": "object",
@@ -651,18 +751,7 @@
 				},
 				{
 					"properties": {
-						"component": { "const": "OutcomeCard" },
-						"title": {
-							"type": "string",
-							"minLength": 1,
-							"maxLength": 200,
-							"description": "Card heading. A literal string."
-						},
-						"subtitle": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Secondary line under the heading. A literal string."
-						},
+						"component": { "const": "StatusCard" },
 						"status": {
 							"type": "object",
 							"properties": {
@@ -680,16 +769,16 @@
 							},
 							"required": ["text"],
 							"additionalProperties": false,
-							"description": "Status lozenge at the end of the header. text and appearance are literals."
+							"description": "Optional status lozenge above the content. text and appearance are literals."
 						},
-						"description": {
+						"content": {
 							"type": "string",
 							"minLength": 1,
 							"maxLength": 2000,
-							"description": "Text under the header. A literal string."
+							"description": "Markdown content, for example paragraphs, lists, links, tables, and code. A literal string. Raw HTML shows as text and images show their alt text."
 						}
 					},
-					"required": ["component", "title"]
+					"required": ["component", "content"]
 				}
 			]
 		},
@@ -704,16 +793,6 @@
 				{
 					"properties": {
 						"component": { "const": "StackBarChart" },
-						"title": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Card heading. A literal string. This is not drawn inside the plot."
-						},
-						"subtitle": {
-							"type": "string",
-							"maxLength": 200,
-							"description": "Secondary line under the card heading. A literal string."
-						},
 						"caption": {
 							"type": "string",
 							"maxLength": 2000,
@@ -738,7 +817,7 @@
 						},
 						"showBorder": {
 							"type": "boolean",
-							"description": "Draw a border around the plot. Defaults to false because the card is the frame."
+							"description": "Draw a border around the plot. Defaults to false because the host draws the frame."
 						},
 						"hideMenu": {
 							"type": "boolean",
@@ -793,6 +872,167 @@
 						}
 					},
 					"required": ["component", "data", "xAccessor", "yAccessor", "colorAccessor"]
+				}
+			]
+		},
+		"TaskTracker": {
+			"allOf": [
+				{
+					"type": "object",
+					"description": "Identifier for a component that does not take accessibility attributes.",
+					"properties": { "id": { "$ref": "#/$defs/ComponentId" } },
+					"required": ["id"]
+				},
+				{
+					"properties": {
+						"component": { "const": "TaskTracker" },
+						"steps": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"text": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200,
+										"description": "Step label. A literal string."
+									},
+									"subtext": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 2000,
+										"description": "Optional secondary line under the step label. A literal string."
+									},
+									"status": {
+										"type": "string",
+										"enum": ["done", "toDo", "inProgress", "failed"],
+										"description": "Step status. done, toDo, inProgress, or failed."
+									}
+								},
+								"required": ["text", "status"],
+								"additionalProperties": false
+							},
+							"minItems": 1,
+							"maxItems": 5,
+							"description": "One to five steps, in order."
+						},
+						"statusText": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 200,
+							"description": "Optional line under the steps, for example \"Status as of 8:24 AM\"."
+						},
+						"primaryActionLabel": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 200,
+							"description": "Label of the optional primary button. It needs onPrimaryAction: without it no primary button renders."
+						},
+						"onPrimaryAction": {
+							"anyOf": [
+								{
+									"type": "object",
+									"properties": {
+										"event": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 128,
+													"pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+												},
+												"context": {
+													"type": "object",
+													"properties": {
+														"values": {
+															"type": "object",
+															"additionalProperties": {},
+															"propertyNames": { "maxLength": 64 },
+															"description": "Bindings written by the component.",
+															"maxProperties": 50
+														},
+														"__a2uiHandle": { "type": "string", "maxLength": 256 },
+														"__a2uiMessageId": { "type": "string", "maxLength": 256 }
+													},
+													"additionalProperties": {},
+													"description": "Host-owned event context.",
+													"maxProperties": 50
+												}
+											},
+											"required": ["name"],
+											"additionalProperties": false
+										}
+									},
+									"required": ["event"],
+									"additionalProperties": false
+								},
+								{
+									"type": "object",
+									"properties": {
+										"functionCall": {
+											"type": "object",
+											"properties": {
+												"call": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100,
+													"pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+												},
+												"args": {
+													"type": "object",
+													"additionalProperties": {},
+													"propertyNames": { "maxLength": 64 },
+													"description": "Arguments for the function.",
+													"maxProperties": 50
+												},
+												"returnType": {
+													"type": "string",
+													"maxLength": 100,
+													"pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+												}
+											},
+											"required": ["call", "args"],
+											"additionalProperties": false
+										}
+									},
+									"required": ["functionCall"],
+									"additionalProperties": false
+								}
+							],
+							"description": "Fired when the primary button is pressed. { \"event\": { \"name\", \"context\" } } or { \"functionCall\": { \"call\", \"args\" } }."
+						},
+						"secondaryActionLabel": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 200,
+							"description": "Label of the optional secondary button. It needs onSecondaryAction: without it no secondary button renders."
+						},
+						"onSecondaryAction": {
+							"$ref": "#/components/TaskTracker/allOf/1/properties/onPrimaryAction",
+							"description": "Fired when the secondary button is pressed. { \"event\": { \"name\", \"context\" } } or { \"functionCall\": { \"call\", \"args\" } }."
+						},
+						"disabled": {
+							"anyOf": [
+								{ "type": "boolean" },
+								{
+									"type": "object",
+									"properties": {
+										"path": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 200,
+											"pattern": "^\\/[^\\n\\r]*$"
+										}
+									},
+									"required": ["path"],
+									"additionalProperties": false
+								}
+							],
+							"description": "When true, the buttons do not dispatch. A literal boolean or a { path } binding."
+						}
+					},
+					"required": ["component", "steps"]
 				}
 			]
 		}

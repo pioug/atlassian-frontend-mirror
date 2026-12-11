@@ -1,7 +1,7 @@
 import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
 
-import { type PluginItemPayload } from '../domain/plugin';
-import { type SelectedItem } from '../popup/domain';
+import type { PluginItemPayload } from '../domain/plugin';
+import type { SelectedItem } from '../popup/domain';
 import {
 	type MediaFile,
 	type Preview,

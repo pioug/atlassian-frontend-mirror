@@ -38,6 +38,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__focused-task-close-account/app",
 		"isolatedDeclarations": true

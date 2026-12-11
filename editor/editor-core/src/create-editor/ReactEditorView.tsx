@@ -64,7 +64,7 @@ import { abortAll, getActiveInteraction } from '@atlaskit/react-ufo/interaction-
 
 import { useProviders } from '../composable-editor/hooks/useProviders';
 import type { EditorConfig, EditorViewStateUpdatedCallbackProps } from '../types/editor-config';
-import type { EditorNextProps, EditorProps } from '../types/editor-props';
+import type { EditorNextProps, EditorProps, InitialFocus } from '../types/editor-props';
 import { createFeatureFlagsFromProps } from '../utils/feature-flags-from-props';
 import { getEditorDomSize } from '../utils/getEditorDomSize';
 import { getNodesCountWithExtensionKeys } from '../utils/getNodesCountWithExtensionKeys';
@@ -84,9 +84,10 @@ import { createErrorReporter } from './createErrorReporter';
 import { createPMPlugins } from './createPMPlugins';
 import { filterPluginsForReconfigure } from './filter-plugins-for-reconfigure';
 import { editorMessages } from './messages';
-import { applyInitialFocus } from './ReactEditorView/applyInitialFocus';
+import { applyInitialFocus, type MountAlignment } from './ReactEditorView/applyInitialFocus';
 import { getUAPrefix } from './ReactEditorView/getUAPrefix';
 import { handleEditorFocus } from './ReactEditorView/handleEditorFocus';
+import { onUserInput } from './ReactEditorView/onUserInput';
 import { useDispatchTransaction } from './ReactEditorView/useDispatchTransaction';
 import { useFireFullWidthEvent } from './ReactEditorView/useFireFullWidthEvent';
 
@@ -134,6 +135,15 @@ export interface EditorViewProps extends WrappedComponentProps {
 		view?: EditorView;
 	}) => JSX.Element;
 }
+
+/**
+ * Whether `initialFocus` must wait for the document: it names a node by id and the editor mounted on an empty
+ * document, which collab replaces with the content after mount. A position is applied at mount, as always.
+ */
+const isAwaitingInitialFocusDocument = (view: EditorView, initialFocus: InitialFocus): boolean =>
+	'localId' in initialFocus &&
+	isEmptyDocument(view.state.doc) &&
+	isExperimentEnabled('platform_editor_view_to_edit_keep_position');
 
 function getEditorAriaLabel(
 	intl: WrappedComponentProps['intl'],
@@ -184,7 +194,9 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 	const focusTimeoutId = useRef<number | undefined | void>();
 	// A veto consumes the one-time request, so a later editability change cannot replay it.
 	const initialFocusHandledRef = useRef(false);
-	// Mount-time only: a changed object must not recreate the view (it is read in handleEditorViewRef).
+	const initialFocusAlignedRef = useRef(false);
+	const initialFocusMountAlignmentRef = useRef<MountAlignment>({});
+	// Read in handleEditorViewRef, so a changed object does not recreate the view. Control keeps the first value.
 	const initialFocusRef = useRef(props.editorProps.initialFocus);
 	// ProseMirror is instantiated prior to the initial React render cycle,
 	// so we allow transactions by default, to avoid discarding the initial one.
@@ -636,6 +648,36 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 		[blur, dispatchAnalyticsEvent, eventDispatcher, dispatch, errorReporter, featureFlags],
 	);
 
+	/**
+	 * Applies `initialFocus` to a view that has its document: an editor mounted disabled only aligns the line, so
+	 * it does not paint at the top, and gets the caret and focus when it is enabled (see the disabled effect).
+	 * Behind platform_editor_view_to_edit_keep_position, an editor mounted on an empty document (collab loads it
+	 * after mount) waits for the first document instead, applied in `onEditorViewUpdated` before it paints.
+	 */
+	const applyInitialFocusOnMount = useCallback((view: EditorView) => {
+		const initialFocus = initialFocusRef.current;
+		if (!initialFocus || initialFocusHandledRef.current) {
+			return;
+		}
+		if (isAwaitingInitialFocusDocument(view, initialFocus)) {
+			return;
+		}
+		if (view.props.editable?.(view.state) !== false) {
+			applyInitialFocus(view, initialFocus, { autoFocusGuard: autoFocusGuardRef.current });
+			initialFocusHandledRef.current = true;
+		} else if (
+			initialFocus.viewportTop !== undefined &&
+			!initialFocusAlignedRef.current &&
+			isExperimentEnabled('platform_editor_view_to_edit_keep_position')
+		) {
+			applyInitialFocus(view, initialFocus, {
+				placeCaret: false,
+				mountAlignment: initialFocusMountAlignmentRef.current,
+			});
+			initialFocusAlignedRef.current = true;
+		}
+	}, []);
+
 	const onEditorViewUpdated = useCallback(
 		({
 			originalTransaction,
@@ -653,9 +695,52 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 					});
 				},
 			);
+			// After the callbacks: placing the caret dispatches again, and plugins must see the document first.
+			if (
+				viewRef.current &&
+				oldEditorState.doc !== newEditorState.doc &&
+				isExperimentEnabled('platform_editor_view_to_edit_keep_position')
+			) {
+				applyInitialFocusOnMount(viewRef.current);
+			}
 		},
-		[],
+		[applyInitialFocusOnMount],
 	);
+
+	/**
+	 * Behind platform_editor_view_to_edit_keep_position, `initialFocus` passed after the first render is still
+	 * applied once, when both it and the document are there (Confluence passes it once the draft's title is known),
+	 * unless the user has scrolled or typed by then: they have left the place the position was for.
+	 */
+	const hasUserInputRef = useRef(false);
+	useEffect(() => {
+		const view = viewRef.current;
+		if (!view || !isExperimentEnabled('platform_editor_view_to_edit_keep_position')) {
+			return;
+		}
+		return onUserInput(view, () => {
+			hasUserInputRef.current = true;
+		});
+	}, []);
+	const lateInitialFocus = props.editorProps.initialFocus;
+	useLayoutEffect(() => {
+		if (
+			!lateInitialFocus ||
+			lateInitialFocus === initialFocusRef.current ||
+			initialFocusHandledRef.current ||
+			!isExperimentEnabled('platform_editor_view_to_edit_keep_position')
+		) {
+			return;
+		}
+		initialFocusRef.current = lateInitialFocus;
+		if (hasUserInputRef.current) {
+			initialFocusHandledRef.current = true;
+			return;
+		}
+		if (viewRef.current) {
+			applyInitialFocusOnMount(viewRef.current);
+		}
+	}, [lateInitialFocus, applyInitialFocusOnMount]);
 
 	const dispatchTransaction = useDispatchTransaction({
 		onChange: props.editorProps.onChange,
@@ -945,16 +1030,7 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 				});
 
 				// The view's DOM is in the document but not yet painted: place the caret and its line now.
-				// An editor mounted disabled gets it when it is enabled (see the disabled effect below).
-				const initialFocus = initialFocusRef.current;
-				if (
-					initialFocus &&
-					!initialFocusHandledRef.current &&
-					view.props.editable?.(view.state) !== false
-				) {
-					applyInitialFocus(view, initialFocus, autoFocusGuardRef.current);
-					initialFocusHandledRef.current = true;
-				}
+				applyInitialFocusOnMount(view);
 
 				React.startTransition(() => {
 					// Force React to re-render so consumers get a reference to the editor view
@@ -1056,10 +1132,21 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 			} as DirectEditorProps);
 
 			const initialFocus = initialFocusRef.current;
-			if (!disabled && initialFocus && !initialFocusHandledRef.current) {
-				applyInitialFocus(viewRef.current, initialFocus, autoFocusGuardRef.current);
+			if (
+				!disabled &&
+				initialFocus &&
+				!initialFocusHandledRef.current &&
+				!isAwaitingInitialFocusDocument(viewRef.current, initialFocus)
+			) {
 				initialFocusHandledRef.current = true;
-				return;
+				if (
+					applyInitialFocus(viewRef.current, initialFocus, {
+						mountAlignment: initialFocusMountAlignmentRef.current,
+						autoFocusGuard: autoFocusGuardRef.current,
+					})
+				) {
+					return;
+				}
 			}
 
 			const focusesImmediately =

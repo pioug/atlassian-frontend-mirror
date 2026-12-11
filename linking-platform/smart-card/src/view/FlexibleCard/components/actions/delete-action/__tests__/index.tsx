@@ -10,7 +10,7 @@ import { render } from '@atlassian/testing-library/testing-library/react';
 import mockContext from '../../../../../../__fixtures__/flexible-ui-data-context';
 import { ANALYTICS_CHANNEL } from '../../../../../../utils/analytics/analytics';
 import DeleteAction from '../index';
-import { type DeleteActionProps } from '../types';
+import type { DeleteActionProps } from '../types';
 
 jest.mock('../../../../../../state/flexible-ui-context/useFlexibleUiContext', () => ({
 	...jest.requireActual('../../../../../../state/flexible-ui-context/useFlexibleUiContext'),

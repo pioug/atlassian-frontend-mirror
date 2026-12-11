@@ -961,6 +961,12 @@ describe('BitbucketTransformer: serializer', () => {
 				).toEqual('~~hello,~~  _how are_ **you**');
 			});
 
+			it('keeps strikethrough open when emphasis crosses its closing boundary', () => {
+				const node = doc(p(strike('left'), em(strike(' middle')), em(' right')))(defaultSchema);
+
+				expect(markdownSerializer.serialize(node)).toBe('~~left _middle_~~ _right_');
+			});
+
 			it('combinations should be properly serialized', () => {
 				expect(markdownSerializer.serialize(doc(p(em('hi'), '**there*'))(defaultSchema))).toEqual(
 					'_hi_\\*\\*there\\*',

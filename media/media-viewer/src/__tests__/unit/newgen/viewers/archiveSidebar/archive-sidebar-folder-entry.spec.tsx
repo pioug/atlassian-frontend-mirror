@@ -550,17 +550,17 @@ describe('ArchiveSidebarFolderEntry', () => {
 		it('should only mark the selected entry as selected', () => {
 			renderEntries(true);
 
-			expect(CustomButtonItemModule.CustomButtonItem).toHaveBeenCalledWith(
+			const entryProps = jest
+				.mocked(CustomButtonItemModule.CustomButtonItem)
+				.mock.calls.map(([props]) => props);
+			expect(entryProps).toContainEqual(
 				expect.objectContaining({ children: 'file2.mp4', isSelected: true }),
-				expect.anything(),
 			);
-			expect(CustomButtonItemModule.CustomButtonItem).toHaveBeenCalledWith(
+			expect(entryProps).toContainEqual(
 				expect.objectContaining({ children: 'file1.png', isSelected: false }),
-				expect.anything(),
 			);
-			expect(CustomButtonItemModule.CustomButtonItem).toHaveBeenCalledWith(
+			expect(entryProps).toContainEqual(
 				expect.objectContaining({ children: 'folder1/', isSelected: false }),
-				expect.anything(),
 			);
 		});
 
@@ -572,14 +572,11 @@ describe('ArchiveSidebarFolderEntry', () => {
 			({ isInsetViewer, spacing }) => {
 				renderEntries(isInsetViewer);
 
-				expect(MediaTypeIconModule.MediaTypeIcon).toHaveBeenCalledWith(
-					expect.objectContaining({ type: 'image', spacing }),
-					expect.anything(),
-				);
-				expect(MediaTypeIconModule.MediaTypeIcon).toHaveBeenCalledWith(
-					expect.objectContaining({ type: 'video', spacing }),
-					expect.anything(),
-				);
+				const iconProps = jest
+					.mocked(MediaTypeIconModule.MediaTypeIcon)
+					.mock.calls.map(([props]) => props);
+				expect(iconProps).toContainEqual(expect.objectContaining({ type: 'image', spacing }));
+				expect(iconProps).toContainEqual(expect.objectContaining({ type: 'video', spacing }));
 			},
 		);
 

@@ -5,7 +5,7 @@ import { screen } from '@atlassian/testing-library/screen';
 import { act, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
-import { type OptionsType, type OptionType } from '../../../types';
+import type { OptionsType, OptionType } from '../../../types';
 import { PopupSelect, type PopupSelectProps } from '../../popup-select';
 
 const OPTIONS: OptionsType = [

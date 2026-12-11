@@ -7,7 +7,7 @@ import { jsx, css } from '@compiled/react';
 import { token } from '@atlaskit/tokens';
 
 import { tickBoxClassName } from './styles';
-import { type TickBoxProps } from './types';
+import type { TickBoxProps } from './types';
 
 const selectedStyles = css({
 	backgroundColor: token('color.icon.information'),

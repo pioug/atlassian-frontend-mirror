@@ -2,7 +2,12 @@ import { dirname } from 'path';
 
 import * as ts from 'typescript';
 
-import { isRelativeImport, readFileContent, resolveImportPath } from './file-system';
+import {
+	isRelativeImport,
+	parseSourceFile,
+	readFileContent,
+	resolveImportPath,
+} from './file-system';
 import { resolveCrossPackageImport } from './package-resolution';
 import { perfInc, perfTime } from './perf';
 import type { CrossPackageSource, ExportInfo, FileSystem } from './types';
@@ -31,7 +36,7 @@ export function getNamedExportsFromFile({
 	}
 
 	try {
-		const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
+		const sourceFile = parseSourceFile({ filePath, content, fs });
 
 		ts.forEachChild(sourceFile, (node) => {
 			if (ts.isExportDeclaration(node)) {
@@ -697,7 +702,7 @@ export function parseBarrelExports({
 				sourceFile = perfTime({
 					fs,
 					key: 'parseBarrelExports.tsCreateSourceFileMs',
-					fn: () => ts.createSourceFile(barrelFilePath, content, ts.ScriptTarget.Latest, true),
+					fn: () => parseSourceFile({ filePath: barrelFilePath, content, fs }),
 				});
 			} catch {
 				return exports;

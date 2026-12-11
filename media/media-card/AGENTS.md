@@ -52,6 +52,14 @@ first, edit, then `kg.py edit <path> --message "<reason>"`.
 - All new behaviour changes must be behind a feature gate (`fg()` from
   `@atlaskit/platform-feature-flags`)
 
+## Attachment metadata
+
+`FileCard` always uses the former `dfo_attachments_late_render_fix` TRUE path. Supplied
+`ssrItemDetails` fill missing filenames, MIME types and dates, regardless of the host app. Media
+filenames take precedence over the fallback fetcher, followed by supplied attachment details.
+Without a FileState, metadata includes `name`, `mimeType` and `createdAt` keys even when undefined.
+Without supplied details, empty MIME strings and zero dates normalize to undefined.
+
 ## Cards without Media reads
 
 With `platform_media_upload_without_read` enabled, pass `skipRemoteFileState: true` to reuse

@@ -30,6 +30,7 @@ import {
 	FormFooterApi,
 	FormHeaderApi,
 	FormSectionApi,
+	ModalApi,
 	MultipleChoiceApi,
 	RowApi,
 	SystemMessageApi,
@@ -62,4 +63,5 @@ export const ADS_CATALOG_COMPONENT_APIS: ReadonlyArray<ComponentApi> = [
 	FormHeaderApi,
 	FormFooterApi,
 	SystemMessageApi,
+	ModalApi,
 ];

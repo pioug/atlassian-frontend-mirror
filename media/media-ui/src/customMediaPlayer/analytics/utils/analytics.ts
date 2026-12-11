@@ -1,9 +1,9 @@
 import type { UIAttributes, UIEventPayload } from '@atlaskit/media-common/analytics/types';
 
-import { type CustomMediaPlayerType } from '../../types';
-import {
-	type CaptionSucceededEventPayload,
-	type CaptionFailedEventPayload,
+import type { CustomMediaPlayerType } from '../../types';
+import type {
+	CaptionSucceededEventPayload,
+	CaptionFailedEventPayload,
 } from '../events/operational/captions';
 import { type CustomMediaPlayerScreenEventPayload } from '../events/screen/customMediaPlayer';
 import { type FirstPlayedTrackEventPayload } from '../events/track/playCount';

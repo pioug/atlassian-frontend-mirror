@@ -1,3 +1,8 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React, { useState } from 'react';
 
 import { AtlassianNavigation } from '@atlaskit/atlassian-navigation/atlassian-navigation';
@@ -6,8 +11,16 @@ import { useOverflowStatus } from '@atlaskit/atlassian-navigation/overflow';
 import { PrimaryButton } from '@atlaskit/atlassian-navigation/primary-button';
 import type { PrimaryButtonProps } from '@atlaskit/atlassian-navigation/primary-button/types';
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import ButtonItem from '@atlaskit/menu/button-item';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		marginTop: token('space.250'),
+		textAlign: 'center',
+	},
+});
 
 const ResponsivePrimaryButton = (props: PrimaryButtonProps) => {
 	const overflowStatus = useOverflowStatus();
@@ -44,14 +57,7 @@ export default (): React.JSX.Element => {
 				primaryItems={items}
 				moreLabel="More"
 			/>
-			<div
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					marginTop: token('space.250'),
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					textAlign: 'center',
-				}}
-			>
+			<div css={styles.root}>
 				<Button onClick={insertItems}>Insert 5</Button>
 				<Button onClick={insertSingleItem}>Insert 1</Button>
 				<Button onClick={clearItems}>Clear</Button>

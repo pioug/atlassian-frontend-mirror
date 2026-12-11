@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-table
 
+## 50.0.8
+
+### Patch Changes
+
+- Updated dependencies
+
+## 50.0.7
+
+### Patch Changes
+
+- [`a654e7fe22517`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a654e7fe22517) -
+  Type node view `dom` properties as `HTMLElement`, as prosemirror-view 1.41.8 and later require.
+  Types only, no runtime change.
+- Updated dependencies
+
 ## 50.0.6
 
 ### Patch Changes

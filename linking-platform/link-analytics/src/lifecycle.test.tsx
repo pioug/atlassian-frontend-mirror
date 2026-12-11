@@ -15,7 +15,7 @@ import '@atlaskit/link-test-helpers/jest';
 
 import { fakeFactory, mocks } from './__fixtures__/mocks';
 import { EVENT_CHANNEL } from './common/utils/constants';
-import { type LifecycleAction } from './types';
+import type { LifecycleAction } from './types';
 import { useSmartLinkLifecycleAnalytics } from './use-smart-link-lifecycle-analytics';
 import { runWhenIdle } from './utils/run-when-idle';
 

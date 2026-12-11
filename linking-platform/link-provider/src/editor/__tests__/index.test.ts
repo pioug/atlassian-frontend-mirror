@@ -1,7 +1,7 @@
 import { EditorCardProvider } from '..';
 import { urlResponsePromiseCache } from '../../client';
 import { mocks } from '../../client/__tests__/__fixtures__/mocks';
-import { type LinkAppearance, type ORSProvidersResponse, type UserPreferences } from '../types';
+import type { LinkAppearance, ORSProvidersResponse, UserPreferences } from '../types';
 
 const getMockProvidersResponse = ({
 	userPreferences,

@@ -342,6 +342,7 @@ export const nodes: {
 
 		for (let i = 0; i < lines.length; i++) {
 			state.write();
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			state.out += escapeMarkdown(lines[i]);
 
 			if (i !== lines.length - 1) {

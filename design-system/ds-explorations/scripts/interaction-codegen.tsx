@@ -41,6 +41,7 @@ const dragAndDropRoles = new Set(['droptarget', 'dropindicator', 'draghandle']);
 const activeTokens = tokens
 	.filter((t) => t.attributes.state !== 'deleted' && t.attributes.state !== 'deprecated')
 	// Drag-and-drop feedback has its own activation rules, not automatic :hover/:active states.
+	// @ts-expect-error - TS2345: Indexed access may return undefined.
 	.filter((t) => !dragAndDropRoles.has(t.path[2]))
 	.map((t): Token => ({
 		token: t.name,

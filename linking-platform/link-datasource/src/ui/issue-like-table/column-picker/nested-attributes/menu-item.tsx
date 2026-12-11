@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { type MouseEvent, useEffect, useRef, useState } from 'react';
+import { type MouseEvent, useContext, useEffect, useRef, useState } from 'react';
 
 import { css, cssMap as compiledCssMap, jsx } from '@compiled/react';
 import { useIntl } from 'react-intl';
@@ -18,6 +18,8 @@ import { token } from '@atlaskit/tokens';
 import { AttributeTooltip } from '../../../assets-modal/attribute-tooltip';
 import { messages } from '../../../assets-modal/attribute-tooltip/messages';
 import { PickerDetails } from '../../../assets-modal/attribute-tooltip/picker-details';
+import { ColumnPickerInstanceContext } from '../column-picker-instance';
+import { getColumnPickerList } from '../get-column-picker-list';
 import { columnPickerMessages } from '../messages';
 import type { ColumnPickerOption } from '../types';
 
@@ -59,6 +61,7 @@ export const MenuItem = ({
 	withDragHandle = false,
 	...props
 }: OptionProps<ColumnPickerOption, true> & { withDragHandle?: boolean }): JSX.Element => {
+	const moveMenuEnabled = useContext(ColumnPickerInstanceContext)?.moveMenu.enabled;
 	const intl = useIntl();
 	const { formatMessage } = intl;
 	const [hovered, setHovered] = useState(false);
@@ -77,7 +80,7 @@ export const MenuItem = ({
 	const { isFocused } = props;
 
 	const toggleExpansion = (element: HTMLElement | null) => {
-		const menuList = element?.closest<HTMLElement>('[role="listbox"]');
+		const menuList = getColumnPickerList(element)?.scrollContainer;
 		onExpansionToggle?.(menuList?.scrollTop ?? 0);
 	};
 
@@ -99,12 +102,12 @@ export const MenuItem = ({
 			const shouldExpand = event.key === 'ArrowRight' && !isExpanded;
 			const shouldCollapse = event.key === 'ArrowLeft' && isExpanded;
 			const target = event.target;
-			const listbox = wrapperRef.current?.closest('[role="listbox"]');
+			const listboxId = getColumnPickerList(wrapperRef.current)?.id;
 			const isSearchFieldEmpty =
 				target instanceof HTMLInputElement &&
 				target.value === '' &&
-				Boolean(listbox?.id) &&
-				target.getAttribute('aria-controls') === listbox?.id;
+				Boolean(listboxId) &&
+				target.getAttribute('aria-controls') === listboxId;
 			if (!isSearchFieldEmpty || !(shouldExpand || shouldCollapse)) {
 				return;
 			}
@@ -117,6 +120,14 @@ export const MenuItem = ({
 		document.addEventListener('keydown', handleKeyDown, true);
 		return () => document.removeEventListener('keydown', handleKeyDown, true);
 	}, [isExpandable, isExpanded, isFocused, onExpansionToggle]);
+
+	const shortcuts = [
+		withDragHandle && moveMenuEnabled && !props.selectProps.inputValue && 'Shift+F10',
+		details && 'F2',
+		isExpandable && (isExpanded ? 'ArrowLeft' : 'ArrowRight'),
+	]
+		.filter(Boolean)
+		.join(' ');
 
 	return (
 		<div
@@ -140,15 +151,12 @@ export const MenuItem = ({
 				{...props}
 				innerProps={{
 					...props.innerProps,
+					...(shortcuts && { 'aria-keyshortcuts': shortcuts }),
 					...(props.data.searchLabel && { 'aria-label': props.data.searchLabel }),
 					...(isExpandable && {
 						'aria-description': expansionLabel,
-						'aria-keyshortcuts': isExpanded ? 'ArrowLeft' : 'ArrowRight',
 					}),
 					...(details && {
-						'aria-keyshortcuts': isExpandable
-							? `F2 ${isExpanded ? 'ArrowLeft' : 'ArrowRight'}`
-							: 'F2',
 						'aria-description': expansionLabel
 							? formatMessage(messages.expandablePickerDescription, {
 									expansion: expansionLabel,

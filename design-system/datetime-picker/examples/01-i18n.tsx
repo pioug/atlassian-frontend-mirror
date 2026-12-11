@@ -5,7 +5,7 @@
 
 import React from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
+import { cssMap, cx, jsx } from '@compiled/react';
 
 import DatePicker from '@atlaskit/datetime-picker/date-picker';
 import DateTimePicker from '@atlaskit/datetime-picker/date-time-picker';
@@ -31,8 +31,8 @@ type WeekStartDayOption = {
 
 const selectContainerStyles = cssMap({
 	root: {
-		marginBlockEnd: token('space.100'),
-		marginBlockStart: token('space.100'),
+		marginBlockEnd: '0.5em',
+		marginBlockStart: '0.5em',
 		marginInlineStart: token('space.0'),
 		marginInlineEnd: token('space.0'),
 		width: '300px',
@@ -42,6 +42,10 @@ const selectContainerStyles = cssMap({
 const selectDropDownIndicatorStyles = cssMap({
 	root: {
 		paddingInlineStart: token('space.0'),
+	},
+	rtl: {
+		// The previous paddingLeft override also removed the end padding in RTL.
+		paddingInlineEnd: token('space.0'),
 	},
 });
 
@@ -80,18 +84,18 @@ const _default: () => JSX.Element = () => {
 				<Label htmlFor="week-start-day">Start day of the week</Label>
 				<Select<WeekStartDayOption>
 					inputId="week-start-day"
-					// eslint-disable-next-line @atlaskit/design-system/no-unsafe-style-overrides
-					styles={{
-						container: (css: {}) => ({ ...css, width: 300, margin: '0.5em 0' }),
-						dropdownIndicator: (css: {}) => ({ ...css, paddingLeft: 0 }),
-						menu: (css: {}) => ({ ...css, width: 300 }),
-					}}
 					components={{
 						SelectContainer: (props) => (
 							<components.SelectContainer {...props} xcss={selectContainerStyles.root} />
 						),
 						DropdownIndicator: (props) => (
-							<components.DropdownIndicator {...props} xcss={selectDropDownIndicatorStyles.root} />
+							<components.DropdownIndicator
+								{...props}
+								xcss={cx(
+									selectDropDownIndicatorStyles.root,
+									props.isRtl && selectDropDownIndicatorStyles.rtl,
+								)}
+							/>
 						),
 						Menu: (props) => <components.Menu {...props} xcss={selectMenuStyles.root} />,
 					}}

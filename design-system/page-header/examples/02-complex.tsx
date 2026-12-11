@@ -1,15 +1,26 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
 import Breadcrumbs from '@atlaskit/breadcrumbs/breadcrumbs';
 import { BreadcrumbsItem } from '@atlaskit/breadcrumbs/breadcrumbs-item';
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import __noop from '@atlaskit/ds-lib/noop';
 import PageHeader from '@atlaskit/page-header/page-header';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import Select from '@atlaskit/select/default';
 import TextField from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		display: 'flex',
+	},
+});
 
 const breadcrumbs = (
 	<Breadcrumbs onExpand={__noop}>
@@ -25,8 +36,7 @@ const actionsContent = (
 	</ButtonGroup>
 );
 const barContent = (
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-	<div style={{ display: 'flex' }}>
+	<div css={styles.root}>
 		{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
 		<div style={{ flex: '0 0 200px' }}>
 			<TextField isCompact aria-label="Filter" />

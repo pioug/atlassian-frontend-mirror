@@ -22,7 +22,7 @@ import { useSyncNativeOpen } from '../internal/sync-native-open/use-sync-native-
 import { useAnimatedVisibility } from '../internal/use-animated-visibility';
 import { useFocusWrap } from '../internal/use-focus-wrap';
 import { closeOpenDialogsInside } from './close-open-dialogs-inside';
-import { type TDialogDismissedBy, type TDialogProps } from './types';
+import type { TDialogDismissedBy, TDialogProps } from './types';
 import { useBackdropClick } from './use-backdrop-click';
 import { useCancelFallback } from './use-cancel-fallback';
 import { useEscapeKeydown } from './use-escape-keydown';

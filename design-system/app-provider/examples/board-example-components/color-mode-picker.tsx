@@ -9,6 +9,7 @@ import type { JSX } from 'react';
 import { css, jsx } from '@compiled/react';
 
 import { cssMap, cx } from '@atlaskit/css';
+import Image from '@atlaskit/image/image';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -137,8 +138,7 @@ export const ColorModePicker = ({
 							)}
 						>
 							<Box xcss={pickerStyles.thumbnailWrapper}>
-								{/* eslint-disable-next-line @atlaskit/design-system/no-html-image */}
-								<img
+								<Image
 									alt={option.label}
 									src={
 										option.mode === 'light'

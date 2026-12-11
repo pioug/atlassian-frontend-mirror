@@ -1,5 +1,28 @@
 import type { StructuredContentSource } from '@atlassian/structured-docs-types/types';
 
+// Every animated icon has the same API and guidance; only its glyph and motion differ.
+const animatedIcon = {
+	status: 'early-access',
+	usageGuidelines: [
+		'Animated icons are single purpose: they are reserved for Rovo prompt starter cards.',
+		'Wrap the icon and its interactive element in AnimatedIconTrigger (@atlaskit/icon/animated-icon-trigger) to play it on hover, focus or click, or call reanimate() on the icon ref to play it from code.',
+		'Animated icons always render at 16px and do not take a size prop.',
+		'Do not replace the animation with your own: it plays once and is skipped when someone prefers reduced motion.',
+	],
+	accessibilityGuidelines: [
+		'Provide a label when the icon has no accompanying text; set label to an empty string when adjacent text already conveys its meaning.',
+		'Never rely on the animation alone to convey meaning: it does not play when someone prefers reduced motion.',
+	],
+	examples: [
+		{
+			name: 'Animated icon',
+			description: 'An animated icon in a button, played on hover and focus by AnimatedIconTrigger',
+			source: `${__dirname}/examples/ai/animated-icon.tsx`,
+		},
+	],
+	categories: ['images-and-icons'],
+} satisfies Partial<NonNullable<StructuredContentSource['components']>[number]>;
+
 const documentation: StructuredContentSource = {
 	components: [
 		{
@@ -82,6 +105,174 @@ const documentation: StructuredContentSource = {
 			],
 			keywords: ['icon', 'tile', 'container', 'background', 'shape', 'appearance'],
 			categories: ['images-and-icons'],
+		},
+		{
+			...animatedIcon,
+			name: 'AiGenerativeRemoveSilenceIcon',
+			description:
+				'An animated icon for removing silence from audio with AI. It plays its animation once when triggered.',
+			import: {
+				name: 'AiGenerativeRemoveSilenceIcon',
+				package: '@atlaskit/icon/animated/ai-generative-remove-silence',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'remove silence', 'silence', 'audio', 'AI', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'AiGenerativeTextIcon',
+			description:
+				'An animated icon for writing or drafting text with AI. It plays its animation once when triggered.',
+			import: {
+				name: 'AiGenerativeTextIcon',
+				package: '@atlaskit/icon/animated/ai-generative-text',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'write', 'draft', 'pencil', 'AI', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'AiGenerativeTextSummaryIcon',
+			description:
+				'An animated icon for summarizing text with AI. It plays its animation once when triggered.',
+			import: {
+				name: 'AiGenerativeTextSummaryIcon',
+				package: '@atlaskit/icon/animated/ai-generative-text-summary',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'summarize', 'summarise', 'summary', 'AI', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'AiSearchIcon',
+			description:
+				'An animated icon for searching with AI. It plays its animation once when triggered.',
+			import: {
+				name: 'AiSearchIcon',
+				package: '@atlaskit/icon/animated/ai-search',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'search', 'find', 'lens', 'AI', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'BookOpenIcon',
+			description:
+				'An animated icon for an open book, such as a knowledge base article. It plays its animation once when triggered.',
+			import: {
+				name: 'BookOpenIcon',
+				package: '@atlaskit/icon/animated/book-open',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'book', 'knowledge base article', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'ListChecklistIcon',
+			description:
+				'An animated icon for a checklist or to-do list. It plays its animation once when triggered.',
+			import: {
+				name: 'ListChecklistIcon',
+				package: '@atlaskit/icon/animated/list-checklist',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'list', 'check mark', 'to-do', 'checklist', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'MagicWandIcon',
+			description:
+				'An animated icon for a magic wand, such as a suggestion. It plays its animation once when triggered.',
+			import: {
+				name: 'MagicWandIcon',
+				package: '@atlaskit/icon/animated/magic-wand',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'magic', 'wand', 'suggestion', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'ScalesIcon',
+			description:
+				'An animated icon for scales, such as a rule or comparison. It plays its animation once when triggered.',
+			import: {
+				name: 'ScalesIcon',
+				package: '@atlaskit/icon/animated/scales',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'scales', 'rule', 'law', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'ShapesIcon',
+			description:
+				'An animated icon for shapes, such as objects or assets. It plays its animation once when triggered.',
+			import: {
+				name: 'ShapesIcon',
+				package: '@atlaskit/icon/animated/shapes',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'shapes', 'objects', 'asset', 'graphic', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'SignatureIcon',
+			description:
+				'An animated icon for a handwritten signature. It plays its animation once when triggered.',
+			import: {
+				name: 'SignatureIcon',
+				package: '@atlaskit/icon/animated/signature',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'signature', 'sign', 'handwriting', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'TextReviewIcon',
+			description:
+				'An animated icon for reviewing or proofreading text. It plays its animation once when triggered.',
+			import: {
+				name: 'TextReviewIcon',
+				package: '@atlaskit/icon/animated/text-review',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'review', 'check', 'proofread', 'AI', 'motion'],
+		},
+		{
+			...animatedIcon,
+			name: 'WhiteboardIcon',
+			description:
+				'An animated icon for a whiteboard or canvas. It plays its animation once when triggered.',
+			import: {
+				name: 'WhiteboardIcon',
+				package: '@atlaskit/icon/animated/whiteboard',
+				type: 'default',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			keywords: ['animated icon', 'whiteboard', 'canvas', 'draw', 'motion'],
 		},
 	],
 };

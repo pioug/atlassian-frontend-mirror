@@ -8,7 +8,7 @@ import {
 } from './constants';
 import { type DataColorModes, type DataContrastModes } from './theme-config';
 import { themeObjectToString } from './theme-object-to-string';
-import { type ThemeState } from './theme-state';
+import type { ThemeState } from './theme-state';
 import { themeStateDefaults } from './theme-state-defaults';
 import { hash } from './utils/hash';
 import { isValidBrandHex } from './utils/is-valid-brand-hex';

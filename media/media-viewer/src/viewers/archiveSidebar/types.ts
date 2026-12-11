@@ -3,7 +3,7 @@ import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
 import type { FileState, ErrorFileState } from '@atlaskit/media-state/file-state';
 
 import type { ArchiveViewerError } from '../../ArchiveViewerError';
-import { type ViewerOptionsProps } from '../../viewerOptions';
+import type { ViewerOptionsProps } from '../../viewerOptions';
 
 export type ArchiveViewerProps = {
 	item: Exclude<FileState, ErrorFileState>;

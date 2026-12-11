@@ -1,4 +1,4 @@
-import { type MediaFilePreviewDimensions } from './types';
+import type { MediaFilePreviewDimensions } from './types';
 
 /** Verifies if the current screen is retina display */
 function isRetina(): boolean {

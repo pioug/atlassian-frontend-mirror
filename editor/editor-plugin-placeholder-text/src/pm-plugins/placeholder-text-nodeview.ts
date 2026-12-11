@@ -40,7 +40,7 @@ const serializePlaceholderNode = (node: PMNode): HTMLElement => {
 };
 
 export class PlaceholderTextNodeView implements NodeView {
-	public readonly dom: Node;
+	public readonly dom: HTMLElement;
 
 	public constructor(
 		private readonly node: PMNode,

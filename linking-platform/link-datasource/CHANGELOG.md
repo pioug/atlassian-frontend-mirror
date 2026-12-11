@@ -1,5 +1,18 @@
 # @atlaskit/link-datasource
 
+## 8.3.1
+
+### Patch Changes
+
+- [`97d73c69f5011`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/97d73c69f5011) -
+  Add move commands to selected drag handles in the Assets column picker when
+  `astral_assets_macro_table_ui_coloumn_reorder` is enabled.
+
+  Keep nested Assets columns selected during a table UI rollback visible when the feature is
+  re-enabled.
+
+- Updated dependencies
+
 ## 8.3.0
 
 ### Minor Changes

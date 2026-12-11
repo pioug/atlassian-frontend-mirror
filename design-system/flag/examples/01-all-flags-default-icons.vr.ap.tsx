@@ -3,8 +3,7 @@ import React from 'react';
 import noop from '@atlaskit/ds-lib/noop';
 import Flag from '@atlaskit/flag/flag';
 import { type AppearanceTypes } from '@atlaskit/flag/types';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
-import Stack from '@atlaskit/primitives/stack';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
 
 const actions = [
 	{ content: 'Understood', onClick: noop },

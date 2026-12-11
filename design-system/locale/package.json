@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/locale",
-	"version": "5.5.0",
+	"version": "5.5.1",
 	"description": "Utility functions for handling localization",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -48,6 +48,11 @@
 		"@atlassian/feature-flags-test-utils": "workspace:^",
 		"@atlassian/workbench": "workspace:^",
 		"react": "^19.0.0"
+	},
+	"platform-feature-flags": {
+		"platform_dst_locale_weekday_labels": {
+			"type": "boolean"
+		}
 	},
 	"homepage": "https://atlaskit.atlassian.com/packages/helpers/locale"
 }

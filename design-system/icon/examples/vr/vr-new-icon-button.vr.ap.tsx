@@ -1,15 +1,18 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React, { type ComponentProps } from 'react';
 
 import OldButton from '@atlaskit/button/button';
 import Button from '@atlaskit/button/default/button';
 import IconButton from '@atlaskit/button/icon/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Inline } from '@atlaskit/primitives/inline';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Stack } from '@atlaskit/primitives/stack';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { token } from '@atlaskit/tokens';
 
 import AddIcon from '../../core/add';
 import ChevronDownIcon from '../../core/chevron-down';
@@ -31,11 +34,19 @@ const FFChevronDownIcon = (props: ComponentProps<typeof AddIcon>) => (
 	/>
 );
 
-const styles = xcss({ padding: 'space.100' });
+const styles = cssMap({
+	wrapper: {
+		paddingBlockStart: token('space.100'),
+		paddingInlineEnd: token('space.100'),
+		paddingBlockEnd: token('space.100'),
+		paddingInlineStart: token('space.100'),
+	},
+});
+
 const IconSizeExample = (): React.JSX.Element => {
 	return (
 		<>
-			<Stack space="space.200" alignInline="start" xcss={styles}>
+			<Stack space="space.200" alignInline="start" xcss={styles.wrapper}>
 				{[true, false].map((isSelected: boolean) => (
 					<React.Fragment key={isSelected ? 'selected' : 'not-selected'}>
 						<Heading size="xsmall">{isSelected ? 'Selected buttons' : 'Not selected'}</Heading>

@@ -22,7 +22,7 @@ import { extractIsTrusted } from '../common/meta/extractIsTrusted';
 import { extractSmartLinkIcon } from '../flexible/icon/extract-smart-link-icon';
 import { extractInvokeDownloadAction } from './extract-invoke-download-action';
 import { extractInvokeViewAction } from './extract-invoke-view-action';
-import { type ExtractClientActionsParam, type TransformUrlFn } from './types';
+import type { ExtractClientActionsParam, TransformUrlFn } from './types';
 
 export type ExtractInvokePreviewActionParam = ExtractClientActionsParam & {
 	fireEvent?: FireEventFunction;

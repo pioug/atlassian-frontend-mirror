@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-limited-mode
 
+## 35.0.6
+
+### Patch Changes
+
+- Updated dependencies
+
+## 35.0.5
+
+### Patch Changes
+
+- [`d0e702e81288a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d0e702e81288a) -
+  [ux] Keep block controls (drag handles, drop targets and their node anchors) available while the
+  editor is in limited mode, behind the `platform_editor_block_controls_in_limited_mode` experiment.
+- Updated dependencies
+
 ## 35.0.4
 
 ### Patch Changes

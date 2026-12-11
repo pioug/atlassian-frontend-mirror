@@ -156,7 +156,19 @@ describe('getPositionFromPoint', () => {
 		expect(getPositionFromPoint(container, 10, CLICK_Y)).toEqual({
 			pos: posOf('Hello world', 6),
 			viewportTop: CLICK_Y,
+			textAfter: 'world',
 		});
+	});
+
+	it('has no text after a point between elements, where the caret offset counts children', () => {
+		render();
+		const paragraph = domTextNode('Hello world').parentElement?.closest('p');
+		if (!paragraph) {
+			throw new Error('"Hello world" rendered outside a paragraph');
+		}
+		caretAt(paragraph, 0);
+
+		expect(getPositionFromPoint(container, 10, CLICK_Y)?.textAfter).toBe('');
 	});
 
 	it('counts marks by character and inline nodes as one position', () => {
@@ -173,9 +185,18 @@ describe('getPositionFromPoint', () => {
 		caretAt(domTextNode('@Jim'), 2);
 
 		// "Second bold " ends right before the mention.
-		expect(getPositionFromPoint(container, 10, CLICK_Y)?.pos).toBe(
-			posOf('Second ', 0) + 'Second bold '.length,
-		);
+		expect(getPositionFromPoint(container, 10, CLICK_Y)).toMatchObject({
+			pos: posOf('Second ', 0) + 'Second bold '.length,
+			// The mention's rendered text is not document text, so there is no text to check against at `pos`.
+			textAfter: '',
+		});
+	});
+
+	it('has the rest of the text node after a point in marked text', () => {
+		render();
+		caretAt(domTextNode('bold'), 1);
+
+		expect(getPositionFromPoint(container, 10, CLICK_Y)?.textAfter).toBe('old');
 	});
 
 	it('returns null for a point outside the root', () => {
@@ -205,7 +226,10 @@ describe('getPositionFromPoint', () => {
 			const cell = numberCell(1);
 			caretAt(cell.firstChild ?? cell, 0);
 
-			expect(getPositionFromPoint(container, 10, CLICK_Y)?.pos).toBe(posOf('Body cell', 0));
+			expect(getPositionFromPoint(container, 10, CLICK_Y)).toMatchObject({
+				pos: posOf('Body cell', 0),
+				textAfter: 'Body cell',
+			});
 		});
 
 		it("maps a point on the header row's number cell to the first header cell", () => {
@@ -235,9 +259,10 @@ describe('getPositionFromPoint', () => {
 			const offsetInLine = secondLine.textContent?.indexOf('two') ?? 0;
 			caretAt(secondLine, offsetInLine);
 
-			expect(getPositionFromPoint(container, 10, CLICK_Y)?.pos).toBe(
-				codeStart + CODE.indexOf('two'),
-			);
+			expect(getPositionFromPoint(container, 10, CLICK_Y)).toMatchObject({
+				pos: codeStart + CODE.indexOf('two'),
+				textAfter: expect.stringMatching(/^two/u),
+			});
 		});
 
 		it('maps a point after the last child of an element to the end of its text', () => {

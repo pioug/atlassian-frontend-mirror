@@ -1,3 +1,4 @@
+import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import {
 	ACTION,
@@ -52,6 +53,9 @@ export const DEFAULT_LAYOUT = 'two_equal';
  * Returns `true` when it placed a selection and consumed the click, else `false`.
  */
 const applyBlankSpaceGapCursor = (view: EditorView, event: MouseEvent): boolean => {
+	if (!isAdvancedLayoutsEnabled(view.state)) {
+		return false;
+	}
 	const gapTarget = getGapCursorTargetForBlankSpaceClick(view, event);
 	if (gapTarget === undefined) {
 		return false;
@@ -163,6 +167,8 @@ const getInitialPluginState = (options: LayoutPluginOptions, state: EditorState)
 	);
 	return {
 		pos,
+		// Already resolved by resolveAdvancedLayouts in layoutPlugin
+		allowAdvancedLayouts: options.allowAdvancedLayouts === true,
 		allowBreakout,
 		addSidebarLayouts,
 		selectedLayout,

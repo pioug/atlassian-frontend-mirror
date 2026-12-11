@@ -2,9 +2,10 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { type CSSProperties, type FC, useCallback, useEffect, useState } from 'react';
+import { type FC, useCallback, useEffect, useState } from 'react';
 
-import { css } from '@compiled/react';
+// Compiled supports icon color tokens, which the ADS cssMap color schema restricts to text tokens.
+import { css, cssMap as compiledCssMap } from '@compiled/react';
 
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import { usePlatformLeafEventHandler } from '@atlaskit/analytics-next/usePlatformLeafEventHandler';
@@ -22,10 +23,8 @@ import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 import { DEFAULT_APPEARANCE } from './constants';
 import Actions from './flag-actions';
 import { flagBackgroundColor } from './flag-background-color';
-import { flagIconColor } from './flag-icon-color';
 import { flagIconGlyph } from './flag-icon-glyph';
 import { flagTextColor } from './flag-text-color';
-import { flagTextColorToken } from './flag-text-color-token';
 import { default as DismissButton } from './internal/dismiss-button';
 import { default as Expander } from './internal/expander';
 import { useFlagGroup } from './internal/use-flag-group';
@@ -53,7 +52,21 @@ const styles = cssMap({
 	},
 });
 
-const CSS_VAR_ICON_COLOR = '--flag-icon-color';
+const descriptionColorStyles = cssMap({
+	error: { color: token('color.text.inverse') },
+	info: { color: token('color.text.inverse') },
+	normal: { color: token('color.text') },
+	success: { color: token('color.text.inverse') },
+	warning: { color: token('color.text.warning.inverse') },
+});
+
+const iconColorStyles = compiledCssMap({
+	error: { color: token('color.icon.inverse') },
+	info: { color: token('color.icon.inverse') },
+	normal: { color: token('color.icon.subtle') },
+	success: { color: token('color.icon.inverse') },
+	warning: { color: token('color.icon.warning.inverse') },
+});
 
 const descriptionStyles = css({
 	maxHeight: 100, // height is defined as 5 lines maximum by design
@@ -73,7 +86,6 @@ const iconWrapperStyles = css({
 	alignItems: 'center',
 	justifyContent: 'center',
 	flexShrink: 0,
-	color: `var(${CSS_VAR_ICON_COLOR})`,
 });
 
 const transitionStyles = css({
@@ -189,7 +201,6 @@ const Flag: FC<FlagProps> = (props) => {
 	};
 
 	const textColor = flagTextColor[appearance];
-	const iconColor = flagIconColor[appearance];
 	const iconGlyph = flagIconGlyph[appearance];
 	const isDismissable = isBold || isDismissAllowed;
 	const shouldRenderGap = (!isBold && (description || actions.length)) || isExpanded;
@@ -212,9 +223,7 @@ const Flag: FC<FlagProps> = (props) => {
 			<Box padding="space.200" backgroundColor={flagBackgroundColor[appearance]} xcss={styles.flag}>
 				<Inline alignBlock="start" space="space.200">
 					<div
-						css={iconWrapperStyles}
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						style={{ [CSS_VAR_ICON_COLOR]: iconColor } as CSSProperties}
+						css={[iconWrapperStyles, iconColorStyles[appearance]]}
 						data-testid={testId && `${testId}-icon-container`}
 					>
 						{icon || iconGlyph}
@@ -258,9 +267,7 @@ const Flag: FC<FlagProps> = (props) => {
 							<Expander isExpanded={!isBold || isExpanded} testId={testId}>
 								{description && (
 									<div
-										// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-										style={{ color: flagTextColorToken[appearance] }}
-										css={descriptionStyles}
+										css={[descriptionStyles, descriptionColorStyles[appearance]]}
 										data-testid={testId && `${testId}-description`}
 										/* if isDelayToAnnounce is true, we will hide the content form screen reader to avoid duplicate announcement */
 										aria-hidden={isDelayToAnnounce}

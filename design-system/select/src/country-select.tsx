@@ -10,7 +10,7 @@ import { token } from '@atlaskit/tokens';
 
 import { groupedCountries } from './data/countries';
 import Select from './select';
-import { type FormatOptionLabelMeta, type SelectProps } from './types';
+import type { FormatOptionLabelMeta, SelectProps } from './types';
 
 type Country = (typeof groupedCountries)[number]['options'][number];
 

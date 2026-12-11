@@ -1,4 +1,4 @@
-import { type ButtonClickEventPayload } from './_clickedButton';
+import type { ButtonClickEventPayload } from './_clickedButton';
 import { type ZoomButtonClickAttributes } from './zoomInButtonClicked';
 
 export type ZoomOutButtonClickEventPayload = ButtonClickEventPayload<ZoomButtonClickAttributes> & {

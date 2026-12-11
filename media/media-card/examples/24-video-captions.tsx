@@ -93,6 +93,7 @@ const MockedProvider = ({
 
 	return (
 		<MockedMediaProvider>
+			{/* @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'FileIdentifier'. */}
 			<Example identifier={identifiers[0]} />
 		</MockedMediaProvider>
 	);
@@ -107,6 +108,7 @@ const BackendProvider = ({ canUpdateVideoCaptions }: { canUpdateVideoCaptions: b
 
 	return (
 		<MediaProvider mediaClientConfig={mediaClientConfig} mediaSettings={{ canUpdateVideoCaptions }}>
+			{/* @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'FileIdentifier'. */}
 			<Example identifier={identifiers[0]} />
 		</MediaProvider>
 	);

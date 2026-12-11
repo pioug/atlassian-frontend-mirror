@@ -5,7 +5,7 @@
  */
 import React, { type RefObject } from 'react';
 
-import { type TRoleWithInitialFocus } from '../../src/internal/role-types';
+import type { TRoleWithInitialFocus } from '../../src/internal/role-types';
 import { Popover } from '../../src/popover/popover';
 import { type TPopoverProps } from '../../src/popover/types';
 

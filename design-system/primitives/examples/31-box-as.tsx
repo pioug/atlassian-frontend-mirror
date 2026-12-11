@@ -1,13 +1,13 @@
 import React from 'react';
 
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { cssMap } from '@atlaskit/css';
+import { Box } from '@atlaskit/primitives/compiled/box';
 
-const boxStyles = xcss({
-	width: 'size.500',
-	height: 'size.500',
+const styles = cssMap({
+	box: {
+		width: '3rem',
+		height: '3rem',
+	},
 });
 
 export default function Basic(): React.JSX.Element {
@@ -17,7 +17,7 @@ export default function Basic(): React.JSX.Element {
 			testId="box-basic"
 			padding="space.100"
 			as="ul"
-			xcss={boxStyles}
+			xcss={styles.box}
 		>
 			<li></li>
 		</Box>

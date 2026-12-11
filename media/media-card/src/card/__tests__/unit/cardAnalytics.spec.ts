@@ -217,6 +217,7 @@ describe('fireOperationalEvent', () => {
 			undefined,
 		);
 		// Verify the payload includes 'not-available' as fallback
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		const payload = getRenderFailedFileStatusPayload.mock.results[0].value;
 		expect(payload.attributes.processingFailReason).toBe('not-available');
 		expect(event.fire).toHaveBeenCalledTimes(1);

@@ -8,7 +8,7 @@ import {
 	ActionSubject,
 	type JqlEditorAutocompleteAnalyticsEvent,
 } from '../../analytics/types';
-import { type GetAutocompleteSuggestions } from '../../common/types';
+import type { GetAutocompleteSuggestions } from '../../common/types';
 import { getAutocompleteSuggestionsUrl } from './getAutocompleteSuggestionsUrl';
 
 export const useFetchFieldValues = (

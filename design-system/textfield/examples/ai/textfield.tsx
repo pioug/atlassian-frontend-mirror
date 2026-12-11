@@ -1,21 +1,32 @@
 import React from 'react';
 
+import { Label } from '@atlaskit/form/label/default';
 import TextField from '@atlaskit/textfield/text-field';
 
 const Examples = (): React.JSX.Element => (
 	<>
-		{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-		<TextField label="Name" placeholder="Enter your name" />
-		{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
+		<Label htmlFor="ai-textfield-name">Name</Label>
+		<TextField id="ai-textfield-name" label="Name" aria-describedby="ai-textfield-name-hint" />
+		<p id="ai-textfield-name-hint">Enter your name</p>
+		<Label htmlFor="ai-textfield-email">Email</Label>
 		<TextField
+			id="ai-textfield-email"
 			label="Email"
 			type="email"
-			placeholder="Enter your email address"
+			aria-describedby="ai-textfield-email-hint"
 			isRequired
 			autoComplete="email"
 		/>
-		{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-		<TextField label="Password" type="password" placeholder="Enter your password" isRequired />
+		<p id="ai-textfield-email-hint">Enter your email address</p>
+		<Label htmlFor="ai-textfield-password">Password</Label>
+		<TextField
+			id="ai-textfield-password"
+			label="Password"
+			type="password"
+			aria-describedby="ai-textfield-password-hint"
+			isRequired
+		/>
+		<p id="ai-textfield-password-hint">Enter your password</p>
 	</>
 );
 export default Examples;

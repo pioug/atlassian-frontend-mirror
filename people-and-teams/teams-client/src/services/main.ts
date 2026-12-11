@@ -9,7 +9,7 @@ import {
 } from '../types/membership';
 import { type TeamWithImageUrls } from '../types/team';
 import { aggClient } from './agg-client';
-import { type TeamContainers } from './agg-client/TeamContainers';
+import type { TeamContainers } from './agg-client/TeamContainers';
 import { type AGGPageInfoVariables, type ResultWithPageInfo } from './agg-client/types';
 import collaborationGraphClient from './collaborationgraph-client';
 import { directoryClient } from './directory-client';
@@ -24,7 +24,7 @@ import replinesClient from './replines-client';
 import reportingLinesClient from './reporting-lines-client';
 import teamCentralClient from './team-central-client';
 import teamsInSlackClient from './teams-in-slack-client';
-import { type ClientContextProps } from './types';
+import type { ClientContextProps } from './types';
 import userPreferencesClient from './user-preferences-client';
 
 /**

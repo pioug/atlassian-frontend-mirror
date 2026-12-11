@@ -9,6 +9,8 @@ import {
 	strong,
 	code,
 	mention,
+	li,
+	ul,
 } from '@atlaskit/editor-test-helpers/doc-builder';
 
 import { MarkdownSerializer, marks, nodes } from '../../serializer';
@@ -138,6 +140,18 @@ describe('BitbucketTransformer: serializer', () => {
 					)(defaultSchema),
 				),
 			).toEqual('| h1 | h2 | h3 |\n| --- | --- | --- |\n| c111 c112 | c12 | c13 |\n');
+		});
+
+		it('flattens a list inside a table cell and limits pipe escaping to the table', () => {
+			const list = ul(li(p('a|b')), li(p('c')));
+			const node = doc(
+				table()(tr(th({})(p('H'))), tr(td({})(p('before'), list, p('after')))),
+				p('out|side'),
+			)(defaultSchema);
+
+			expect(markdownSerializer.serialize(node)).toBe(
+				'| H |\n| --- |\n| before a\\|b c after |\n\nout|side',
+			);
 		});
 
 		it('should not produce markdown if table has no header', () => {

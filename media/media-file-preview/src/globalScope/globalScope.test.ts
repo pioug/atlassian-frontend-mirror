@@ -1,7 +1,7 @@
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 
-import { type MediaFilePreviewErrorInfo } from '../analytics';
+import type { MediaFilePreviewErrorInfo } from '../analytics';
 import { generateScriptProps } from './generateScriptProps';
 import { getKey } from './getKey';
 import { getMediaCardSSR } from './getMediaCardSSR';

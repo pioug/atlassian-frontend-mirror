@@ -4,7 +4,7 @@ import type { Appearance } from '@atlaskit/button/old-button/types';
 
 import { ActionName, InternalActionName, type SmartLinkSize } from '../../../../../../constants';
 import Action from '../../../actions/action';
-import { type ActionProps } from '../../../actions/action/types';
+import type { ActionProps } from '../../../actions/action/types';
 import AISummaryAction from '../../../actions/ai-summary-action';
 import AutomationAction from '../../../actions/automation-action';
 import CopyLinkAction from '../../../actions/copy-link-action';

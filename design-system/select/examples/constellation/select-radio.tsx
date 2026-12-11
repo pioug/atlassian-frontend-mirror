@@ -8,7 +8,6 @@ import { cities } from '../common/data';
 const SelectRadioExample = (): React.JSX.Element => (
 	<>
 		<Label htmlFor="radio-select-example">What city do you live in?</Label>
-		{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
 		<RadioSelect
 			inputId="radio-select-example"
 			testId="react-select"
@@ -19,7 +18,6 @@ const SelectRadioExample = (): React.JSX.Element => (
 					value: 'test',
 				},
 			]}
-			placeholder=""
 		/>
 	</>
 );

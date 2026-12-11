@@ -27,6 +27,7 @@ import type { TriggerProps } from '@atlaskit/popup/types';
 import { token } from '@atlaskit/tokens';
 
 import { aboveModal } from '../../../common/zindex';
+import { getColumnPickerList } from '../../issue-like-table/column-picker/get-column-picker-list';
 import { messages } from './messages';
 import { PickerDetailsContext } from './picker-details-context';
 
@@ -96,12 +97,12 @@ export const AttributeTooltip = ({
 			return;
 		}
 		const handleKey = (event: KeyboardEvent) => {
-			const list = button.current?.closest('[role="listbox"]');
+			const listId = getColumnPickerList(button.current)?.id;
 			if (
 				event.key === 'F2' &&
-				list?.id &&
+				listId &&
 				event.target instanceof HTMLInputElement &&
-				event.target.getAttribute('aria-controls') === list.id
+				event.target.getAttribute('aria-controls') === listId
 			) {
 				event.preventDefault();
 				event.stopPropagation();

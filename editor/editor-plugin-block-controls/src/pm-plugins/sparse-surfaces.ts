@@ -7,6 +7,7 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import type { EditorState, ReadonlyTransaction } from '@atlaskit/editor-prosemirror/state';
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 import { DecorationSet, type EditorView } from '@atlaskit/editor-prosemirror/view';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
 import {
@@ -64,7 +65,12 @@ export const createSparseSurfacesPlugin = (
 				},
 			},
 			decorations(state: EditorState) {
-				return api?.limitedMode?.sharedState.currentState()?.enabled ||
+				return (api?.limitedMode?.sharedState.currentState()?.enabled &&
+					!UNSAFE_expValNoExposure(
+						'platform_editor_block_controls_in_limited_mode',
+						'isEnabled',
+						false,
+					)) ||
 					blockControlsKey.getState(state)?.isDragging
 					? DecorationSet.empty
 					: sparseSurfacesKey.getState(state)?.decorations;

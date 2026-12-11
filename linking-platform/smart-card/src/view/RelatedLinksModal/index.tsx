@@ -9,7 +9,7 @@ import { useAnalyticsEvents } from '../../common/analytics/generated/use-analyti
 import useIncomingOutgoingAri from '../../state/hooks/use-incoming-outgoing-links';
 import useResponse from '../../state/hooks/use-response';
 import RelatedLinksBaseModal from './components/RelatedLinksBaseModal';
-import { type RelatedLinksModalProps } from './types';
+import type { RelatedLinksModalProps } from './types';
 import RelatedLinksErroredView from './views/errored';
 import RelatedLinksResolvedView from './views/resolved';
 import RelatedLinksResolvingView from './views/resolving';

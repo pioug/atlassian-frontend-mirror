@@ -104,6 +104,7 @@ function getGroup(source: string): Group {
 	}
 
 	// node builtin (no prefix)
+	// @ts-expect-error - TS2345: Indexed access may return undefined.
 	if (NODE_BUILTINS.has(rootPkg)) return 'builtin';
 
 	// everything else is external
@@ -191,7 +192,9 @@ export default function transformer(file: FileInfo, api: API): string {
 		for (let i = 1; i < sorted.length; i++) {
 			const prev = sorted[i - 1];
 			const curr = sorted[i];
+			// @ts-expect-error - TS18048: Indexed access may return undefined.
 			const prevGroup = getGroup(prev.source.value as string);
+			// @ts-expect-error - TS18048: Indexed access may return undefined.
 			const currGroup = getGroup(curr.source.value as string);
 			const needsBlank = prevGroup !== currGroup;
 
@@ -237,6 +240,7 @@ function normaliseImportNewlines(source: string): string {
 
 	while (i < lines.length) {
 		const line = lines[i];
+		// @ts-expect-error - TS18048: Indexed access may return undefined.
 		const trimmed = line.trim();
 
 		if (
@@ -244,6 +248,7 @@ function normaliseImportNewlines(source: string): string {
 			!trimmed.startsWith('import{') &&
 			!trimmed.startsWith('import type ')
 		) {
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			result.push(line);
 			i++;
 			continue;
@@ -251,16 +256,20 @@ function normaliseImportNewlines(source: string): string {
 
 		// We're at the start of an import statement (possibly multi-line).
 		// Collect the full import statement.
+		// @ts-expect-error - TS2322: Indexed access may return undefined.
 		const importLines: string[] = [line];
 		let j = i + 1;
 
 		// Handle multi-line imports (ending with ';')
 		if (!trimmed.endsWith(';')) {
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			while (j < lines.length && !lines[j].trimEnd().endsWith(';')) {
+				// @ts-expect-error - TS2345: Indexed access may return undefined.
 				importLines.push(lines[j]);
 				j++;
 			}
 			if (j < lines.length) {
+				// @ts-expect-error - TS2345: Indexed access may return undefined.
 				importLines.push(lines[j]);
 				j++;
 			}
@@ -283,6 +292,7 @@ function normaliseImportNewlines(source: string): string {
 
 			if (currGroup && prevGroup) {
 				// Remove any existing blank lines between prev import and this one
+				// @ts-expect-error - TS2532: Indexed access may return undefined.
 				while (result.length > 0 && result[result.length - 1].trim() === '') {
 					result.pop();
 				}
@@ -302,6 +312,7 @@ function normaliseImportNewlines(source: string): string {
 
 function findLastImportLine(lines: string[]): string | null {
 	for (let i = lines.length - 1; i >= 0; i--) {
+		// @ts-expect-error - TS2532: Indexed access may return undefined.
 		const t = lines[i].trim();
 		if (t === '') continue;
 		if (t.endsWith(';') && t.includes('from ')) return t;

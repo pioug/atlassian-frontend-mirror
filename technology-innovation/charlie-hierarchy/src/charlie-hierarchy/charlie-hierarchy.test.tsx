@@ -91,6 +91,7 @@ describe('<CharlieHierarchy/>', () => {
 
 		expect(connectors).toHaveLength(1);
 		expect(connectors[0]).toHaveAttribute('d', expect.stringContaining('Q'));
+		// @ts-expect-error - TS2532: Indexed access may return undefined.
 		expect(connectors[0].getAttribute('d')?.match(/M/g)).toHaveLength(2);
 	});
 });

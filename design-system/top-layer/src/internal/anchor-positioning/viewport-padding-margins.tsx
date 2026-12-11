@@ -58,10 +58,14 @@ export function getViewportPaddingMarginDeclarations({
 
 	return [
 		{ property: `margin-${placement.axis}-${placement.edge}`, value: VIEWPORT_PADDING },
-		...crossAxisShiftMargins.map(({ property, value }) =>
-			paddedProperties.has(property)
-				? { property, value: `calc(${value} + ${VIEWPORT_PADDING})` }
-				: { property, value },
-		),
+		...crossAxisShiftMargins.map(({ property, value }) => {
+			if (!paddedProperties.has(property)) {
+				return { property, value };
+			}
+			// A negative outer margin makes a clipped border box count as fitting.
+			// Center alignment uses both signed margins to move the box the full shift.
+			const shift = placement.align === 'center' ? value : `max(0px, ${value})`;
+			return { property, value: `calc(${shift} + ${VIEWPORT_PADDING})` };
+		}),
 	];
 }

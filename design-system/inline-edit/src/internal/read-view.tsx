@@ -26,8 +26,7 @@ const editButtonStyles = cssMap({
 		paddingInlineStart: token('space.0'),
 		appearance: 'none',
 		backgroundColor: 'transparent',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
-		borderWidth: '0',
+		borderWidth: 0,
 		borderStyle: 'none',
 		borderColor: 'transparent',
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/use-tokens-typography

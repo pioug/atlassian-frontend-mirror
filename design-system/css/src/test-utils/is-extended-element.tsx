@@ -1,4 +1,4 @@
-import { type HTMLElementExtended } from './types';
+import type { HTMLElementExtended } from './types';
 
 export function isExtendedElement(node?: Node): node is HTMLElementExtended {
 	return (

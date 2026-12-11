@@ -48,7 +48,7 @@ import { convertTokens } from '../internal/parse-tokens';
 import { PickerButtonContainer } from '../internal/picker-button-container';
 import { placeholderDatetime } from '../internal/placeholder-date-time';
 import { makeSingleValue } from '../internal/single-value';
-import { type Appearance, type Spacing, type TimePickerBaseProps } from '../types';
+import type { Appearance, Spacing, TimePickerBaseProps } from '../types';
 
 const packageName = process.env._PACKAGE_NAME_ as string;
 const packageVersion = process.env._PACKAGE_VERSION_ as string;

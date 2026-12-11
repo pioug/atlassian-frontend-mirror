@@ -1,6 +1,6 @@
 import { addCustomSpans } from '@atlaskit/react-ufo/interaction-metrics';
 
-import { type UfoDurationMetrics } from './durationMetrics';
+import type { UfoDurationMetrics } from './durationMetrics';
 
 const mediaLabelStack = [{ name: 'media' }];
 

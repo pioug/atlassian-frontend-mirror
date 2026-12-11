@@ -1,8 +1,21 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import Breadcrumbs from '@atlaskit/breadcrumbs/breadcrumbs';
 import { BreadcrumbsCurrentItem } from '@atlaskit/breadcrumbs/breadcrumbs-current-item';
 import { BreadcrumbsItem } from '@atlaskit/breadcrumbs/breadcrumbs-item';
+import { cssMap, jsx } from '@atlaskit/css';
+
+const styles = cssMap({
+	root: {
+		display: 'flex',
+		flexDirection: 'column',
+		alignItems: 'flex-start',
+	},
+});
 
 export default (): React.JSX.Element => {
 	const [label, setLabel] = useState<string>('');
@@ -10,17 +23,7 @@ export default (): React.JSX.Element => {
 	return (
 		// with many items, and a maximum to display set
 		<div>
-			<label
-				htmlFor="label-input"
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					display: 'flex',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					flexDirection: 'column',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					alignItems: 'flex-start',
-				}}
-			>
+			<label htmlFor="label-input" css={styles.root}>
 				Ellipsis aria label:
 				<input id="label-input" value={label} onChange={(e) => setLabel(e.target.value)} />
 			</label>

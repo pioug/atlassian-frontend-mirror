@@ -40,6 +40,7 @@ export function collapseTrailingUnwind(state: MarkdownSerializerState): void {
 		return;
 	}
 	for (let j = 1; j < wsLines.length; j++) {
+		// @ts-expect-error - TS2532: Indexed access may return undefined.
 		if (wsLines[j].length >= wsLines[j - 1].length && wsLines[j].length > 0) {
 			return; // Not an unwinding pattern
 		}

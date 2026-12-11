@@ -53,9 +53,9 @@ describe('DownloadButton', () => {
 	it('should render the viewer icon button for the insetIcon variant', () => {
 		renderDownloadButton({ variant: 'insetIcon' });
 
-		expect(ViewerIconButton).toHaveBeenCalledWith(
+		expect(ViewerIconButton).toHaveBeenCalledTimes(1);
+		expect(jest.mocked(ViewerIconButton).mock.lastCall?.[0]).toEqual(
 			expect.objectContaining({ testId: 'download', label: 'Download' }),
-			expect.anything(),
 		);
 		expect(Button).not.toHaveBeenCalled();
 		expect(MediaButton).not.toHaveBeenCalled();
@@ -64,9 +64,9 @@ describe('DownloadButton', () => {
 	it('should render the themed primary button with the text for the insetText variant', () => {
 		renderDownloadButton({ variant: 'insetText', children: 'Download' });
 
-		expect(Button).toHaveBeenCalledWith(
+		expect(Button).toHaveBeenCalledTimes(1);
+		expect(jest.mocked(Button).mock.lastCall?.[0]).toEqual(
 			expect.objectContaining({ testId: 'download', appearance: 'primary', children: 'Download' }),
-			expect.anything(),
 		);
 		expect(ViewerIconButton).not.toHaveBeenCalled();
 		expect(MediaButton).not.toHaveBeenCalled();
@@ -77,9 +77,9 @@ describe('DownloadButton', () => {
 		({ variant }) => {
 			renderDownloadButton({ variant, children: 'Download' });
 
-			expect(MediaButton).toHaveBeenCalledWith(
+			expect(MediaButton).toHaveBeenCalledTimes(1);
+			expect(jest.mocked(MediaButton).mock.lastCall?.[0]).toEqual(
 				expect.objectContaining({ testId: 'download', children: 'Download' }),
-				expect.anything(),
 			);
 			expect(Button).not.toHaveBeenCalled();
 			expect(ViewerIconButton).not.toHaveBeenCalled();
@@ -114,9 +114,9 @@ describe('DownloadButton', () => {
 	it('should wrap the button in a tooltip with the tooltip text', () => {
 		renderDownloadButton({ tooltip: 'Downloads are blocked' });
 
-		expect(Tooltip).toHaveBeenCalledWith(
+		expect(Tooltip).toHaveBeenCalledTimes(1);
+		expect(jest.mocked(Tooltip).mock.lastCall?.[0]).toEqual(
 			expect.objectContaining({ content: 'Downloads are blocked', position: 'bottom' }),
-			expect.anything(),
 		);
 		expect(MediaButton).toHaveBeenCalled();
 	});

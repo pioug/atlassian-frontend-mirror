@@ -251,12 +251,7 @@ export function PopupContentTopLayer({
 		// surface. `width` works there; surface-level declarations apply one
 		// level in. Same shape as `../popup-top-layer.tsx`.
 		<PopoverSurface>
-			<div
-				css={styles.xcssWrapper}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
-				className={xcss}
-				data-testid={testId}
-			>
+			<div css={styles.xcssWrapper} className={xcss} data-testid={testId}>
 				<PopupContentRenderer render={children} contentProps={contentProps} />
 			</div>
 		</PopoverSurface>

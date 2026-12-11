@@ -3,7 +3,7 @@ import React, { type JSX } from 'react';
 import { components } from '@atlaskit/react-select/components';
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
-import { type ControlProps, type OptionType } from '../types';
+import type { ControlProps, OptionType } from '../types';
 /**
  * __Dummy control__
  * Overrides the default DummyControl component in Select.

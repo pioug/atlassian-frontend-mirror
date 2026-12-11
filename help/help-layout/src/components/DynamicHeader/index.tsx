@@ -12,7 +12,7 @@ import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { token } from '@atlaskit/tokens';
 
-import { type HeaderContent } from '../../model/HelpLayout';
+import type { HeaderContent } from '../../model/HelpLayout';
 import CloseButton from '../Header/CloseButton';
 import { NewChatButton } from './NewChatButton';
 

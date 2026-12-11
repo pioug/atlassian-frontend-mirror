@@ -112,6 +112,29 @@ describe('Provider', () => {
 		},
 	);
 
+	it('lets a nested provider inherit, override, or clear click attribution', () => {
+		const inspect = jest.fn((_context?: CardContext) => null);
+		const fromParent = () => 'parentId';
+		const fromChild = () => 'childId';
+		const providers = (childProps: Pick<CardProviderProps, 'getNavigationIdParam'>) => (
+			<SmartCardProvider getNavigationIdParam={fromParent}>
+				<SmartCardProvider {...childProps}>
+					<SmartCardProvider>
+						<Context.Consumer>{inspect}</Context.Consumer>
+					</SmartCardProvider>
+				</SmartCardProvider>
+			</SmartCardProvider>
+		);
+		const { rerender } = render(providers({}));
+		expect(inspect.mock.calls.at(-1)?.[0]?.getNavigationIdParam).toBe(fromParent);
+		rerender(providers({ getNavigationIdParam: fromChild }));
+		expect(inspect.mock.calls.at(-1)?.[0]?.getNavigationIdParam).toBe(fromChild);
+		rerender(providers({ getNavigationIdParam: undefined }));
+		expect(inspect.mock.calls.at(-1)?.[0]?.getNavigationIdParam).toBeUndefined();
+		rerender(providers({}));
+		expect(inspect.mock.calls.at(-1)?.[0]?.getNavigationIdParam).toBe(fromParent);
+	});
+
 	it('lets a child override the parent callback', () => {
 		passGate('confluence_ep_shim_macro_links_v2');
 		const inspect = jest.fn(() => null);

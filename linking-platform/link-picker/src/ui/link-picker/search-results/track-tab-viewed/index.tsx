@@ -7,7 +7,7 @@ import { useLayoutEffect } from 'react';
 import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
 
 import { ANALYTICS_CHANNEL } from '../../../../common/constants';
-import { type LinkPickerPlugin } from '../../../../common/types';
+import type { LinkPickerPlugin } from '../../../../common/types';
 import createEventPayload from '../../../../common/utils/analytics/analytics.codegen';
 
 export function TrackTabViewed({ activePlugin }: { activePlugin: LinkPickerPlugin | undefined }) {

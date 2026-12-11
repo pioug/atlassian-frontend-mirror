@@ -1,8 +1,14 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React, { useState } from 'react';
 
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
 import IconButton from '@atlaskit/button/icon/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import CommentAddIcon from '@atlaskit/icon/core/comment-add';
 import CopyIcon from '@atlaskit/icon/core/copy';
 import FullscreenEnterIcon from '@atlaskit/icon/core/fullscreen-enter';
@@ -17,6 +23,12 @@ import SpotlightTransition from '@atlaskit/onboarding/spotlight-transition';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import useSpotlight from '@atlaskit/onboarding/use-spotlight';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		marginBlockStart: token('space.200'),
+	},
+});
 
 const SpotlightWithConditionalTargets = () => {
 	const [active, setActive] = useState<number | null>(null);
@@ -115,8 +127,7 @@ const SpotlightWithConditionalTargets = () => {
 					<IconButton icon={FullscreenEnterIcon} label="Full screen" />
 				</SpotlightTarget>
 			</ButtonGroup>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ marginTop: token('space.200') }}>
+			<div css={styles.root}>
 				<ButtonGroup label="Choose spotlight options">
 					<Button appearance="primary" onClick={() => start()}>
 						Start example tour

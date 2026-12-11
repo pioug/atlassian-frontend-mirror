@@ -10,9 +10,9 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { token } from '@atlaskit/tokens';
 
-import { type ActionMessageAppearance } from '../../../actions/action/types';
+import type { ActionMessageAppearance } from '../../../actions/action/types';
 import MotionWrapper from '../../../common/motion-wrapper';
-import { type ActionFooterProps } from './types';
+import type { ActionFooterProps } from './types';
 
 const styles = cssMap({
 	containerStyles: {

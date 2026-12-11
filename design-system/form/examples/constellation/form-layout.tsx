@@ -36,9 +36,11 @@ const FormLayoutExample = (): React.JSX.Element => {
 				</FormHeader>
 
 				<FormSection>
-					{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
-					<Field<ValueType<OptionType>> label="Owner" name="owner" id="owner">
-						{({ fieldProps: { id, ...rest } }) => (
+					<Field<ValueType<OptionType>>
+						label="Owner"
+						name="owner"
+						id="owner"
+						component={({ fieldProps: { id, ...rest } }) => (
 							<Select
 								id={`${id}-select`}
 								isSearchable={false}
@@ -51,7 +53,7 @@ const FormLayoutExample = (): React.JSX.Element => {
 								{...rest}
 							/>
 						)}
-					</Field>
+					/>
 					<Field<ValueType<OptionType>>
 						name="app"
 						id="app"

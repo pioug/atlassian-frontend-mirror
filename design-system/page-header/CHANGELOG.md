@@ -1,5 +1,13 @@
 # @atlaskit/page-header
 
+## 13.3.6
+
+### Patch Changes
+
+- [`8962dde4d7388`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8962dde4d7388) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 13.3.5
 
 ### Patch Changes

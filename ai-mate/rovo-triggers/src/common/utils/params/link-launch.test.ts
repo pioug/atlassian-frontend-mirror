@@ -218,6 +218,19 @@ describe('Chat link delivery', () => {
 		expect(signal.aborted).toBe(true);
 	});
 
+	it('keeps a draft claimable when origin tracing removes atlOrigin after Chat took the launch', () => {
+		enableLifecycle();
+		window.history.replaceState(null, '', `${launch.replace('#anchor', '')}&atlOrigin=abc#anchor`);
+		expect(takeLinkHydration(getRovoParams(), true)?.prompt).toBe('hello');
+		const signal = beginLinkDraft('a');
+		const traced = new URL(window.location.href);
+		traced.searchParams.delete('atlOrigin');
+		window.history.replaceState(null, '', traced);
+		expect(hasPendingLinkDraft('a')).toBe(true);
+		expect(claimLinkDraft(signal, 'a')).toBe(true);
+		expect(signal.aborted).toBe(false);
+	});
+
 	it('does not reopen or recapture the old issue’s prompt while URL cleanup is pending', () => {
 		enableLifecycle();
 		expect(takeLinkHydration(getRovoParams(), true, {})?.prompt).toBe('hello');

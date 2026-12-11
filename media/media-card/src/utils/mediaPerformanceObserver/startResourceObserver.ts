@@ -5,7 +5,7 @@ import { getActiveInteraction } from '@atlaskit/react-ufo/interaction-metrics';
 import { createMediaDurationMetrics } from './createMediaDurationMetrics';
 import { createUfoDurationMetrics } from './createUfoDurationMetrics';
 import { MEDIA_CARD_PERF_STATE_KEY } from './mediaPerformanceObserver';
-import { type ExperimentalPerformanceResourceTiming } from './types';
+import type { ExperimentalPerformanceResourceTiming } from './types';
 import { sendUfoDurationMetrics } from './ufo';
 
 // this should fire around 10% of the time

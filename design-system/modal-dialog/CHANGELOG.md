@@ -1,5 +1,18 @@
 # @atlaskit/modal-dialog
 
+## 17.5.0
+
+### Minor Changes
+
+- [`8576b2d0367a6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8576b2d0367a6) -
+  Revert modal title icon localisation behind `platform_modal_title_icon_label` while a shared ADS
+  translation-loading approach is agreed. Restores the English warning and danger labels and removes
+  the React Intl runtime dependency.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 17.4.3
 
 ### Patch Changes

@@ -3,7 +3,7 @@ import { type Collection } from 'jscodeshift/src/Collection';
 
 import { addToImport } from './add-to-import';
 import { tryCreateImport } from './try-create-import';
-import { type Nullable } from './types';
+import type { Nullable } from './types';
 
 export const createRenameImportFor: ({
 	componentName,

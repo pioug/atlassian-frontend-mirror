@@ -3,8 +3,9 @@ import React from 'react';
 import Button from '@atlaskit/button/default/button';
 import __noop from '@atlaskit/ds-lib/noop';
 import TextField from '@atlaskit/textfield/text-field';
+import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
-import { render } from '@atlassian/testing-library/testing-library/react';
+import { fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
 import Field from '../../field';
@@ -287,5 +288,53 @@ describe('Form', () => {
 		expect(await screen.findByTestId('not-pristine')).toBeVisible();
 		await user.click(screen.getByRole('button', { name: 'Reset' }));
 		expect(screen.queryByTestId('not-pristine')).not.toBeInTheDocument();
+	});
+
+	describe('non-functional `children`, on the top layer', () => {
+		it('should call `onSubmit` once when submitted', async () => {
+			passGate('platform-dst-top-layer');
+			const onSubmit = jest.fn();
+			render(
+				<Form onSubmit={onSubmit}>
+					<input type="submit" value="Submit" />
+				</Form>,
+			);
+
+			await user.click(screen.getByRole('button'));
+
+			expect(onSubmit).toHaveBeenCalledTimes(1);
+		});
+
+		it('should not submit when a form inside it is submitted', async () => {
+			passGate('platform-dst-top-layer');
+			const onOuterSubmit = jest.fn();
+			const onInnerSubmit = jest.fn();
+			render(
+				<Form onSubmit={onOuterSubmit}>
+					<Form onSubmit={onInnerSubmit}>
+						<input type="submit" value="Submit" />
+					</Form>
+				</Form>,
+			);
+
+			await user.click(screen.getByRole('button'));
+
+			expect(onInnerSubmit).toHaveBeenCalledTimes(1);
+			expect(onOuterSubmit).not.toHaveBeenCalled();
+		});
+
+		it('should submit on a `submit` event from an element inside the form', () => {
+			passGate('platform-dst-top-layer');
+			const onSubmit = jest.fn();
+			render(
+				<Form onSubmit={onSubmit}>
+					<input type="submit" value="Submit" />
+				</Form>,
+			);
+
+			fireEvent.submit(screen.getByRole('button'));
+
+			expect(onSubmit).toHaveBeenCalledTimes(1);
+		});
 	});
 });

@@ -130,18 +130,20 @@ const themeStyles = css({
 	'--thumb-shadow': token('utility.UNSAFE.transparent'),
 	'--track-bg': token('color.background.neutral'),
 	'--track-fg': token('color.background.neutral.bold'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
-	'&:hover:not(:disabled)': {
+	'&:focus-visible': {
+		'--thumb-border': token('color.border.focused'),
+	},
+});
+
+// cssMap does not support custom properties inside pseudo-selectors.
+const enabledThemeStyles = css({
+	'&:hover': {
 		'--thumb-bg': token('color.background.neutral.bold.hovered'),
 		'--track-bg': token('color.background.neutral.hovered'),
 		'--track-fg': token('color.background.neutral.bold.hovered'),
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
-	'&:active:not(:disabled)': {
+	'&:active': {
 		'--thumb-bg': token('color.background.neutral.bold.pressed'),
-	},
-	'&:focus-visible': {
-		'--thumb-border': token('color.border.focused'),
 	},
 });
 
@@ -192,8 +194,10 @@ const rangeA11yStyles = css({
 		// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 		borderRadius: token('radius.full'),
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
-	'&:hover:not(:disabled)': {
+});
+
+const enabledRangeA11yStyles = css({
+	'&:hover': {
 		'--track-bg': token('color.background.inverse.subtle.hovered'),
 	},
 });
@@ -217,7 +221,15 @@ const Input: React.ForwardRefExoticComponent<
 				} as CSSProperties
 			}
 			ref={ref}
-			css={[baseStyles, webkitStyles, firefoxStyles, themeStyles, rangeA11yStyles]}
+			css={[
+				baseStyles,
+				webkitStyles,
+				firefoxStyles,
+				themeStyles,
+				!strippedProps.disabled && enabledThemeStyles,
+				rangeA11yStyles,
+				!strippedProps.disabled && enabledRangeA11yStyles,
+			]}
 		/>
 	);
 

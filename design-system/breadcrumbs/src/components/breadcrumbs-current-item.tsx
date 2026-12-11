@@ -25,7 +25,7 @@ import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { TriggerProps } from '@atlaskit/tooltip/types';
 
-import { type BreadcrumbsCurrentItemProps } from '../types';
+import type { BreadcrumbsCurrentItemProps } from '../types';
 import { useBreadcrumbsSize } from './internal/use-breadcrumbs-size';
 import useOverflowable from './internal/use-overflowable';
 
@@ -72,14 +72,13 @@ const unboundedStyles = unboundedCssMap({
 	copyButtonWrapper: {
 		display: 'inline-flex',
 		opacity: '0',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors -- data-attribute state selector
-		'&[data-copied="true"]': {
-			opacity: '1',
-		},
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&:focus-within': {
 			opacity: '1',
 		},
+	},
+	copyButtonWrapperCopied: {
+		opacity: '1',
 	},
 	iconWrapper: {
 		color: token('color.icon.subtlest'),
@@ -319,7 +318,10 @@ const BreadcrumbsCurrentItem: import('react').MemoExoticComponent<
 			>
 				{(tooltipProps) => (
 					<span
-						css={unboundedStyles.copyButtonWrapper}
+						css={[
+							unboundedStyles.copyButtonWrapper,
+							copied && unboundedStyles.copyButtonWrapperCopied,
+						]}
 						data-breadcrumbs-copy-link
 						data-copied={copied || undefined}
 					>

@@ -1,5 +1,13 @@
 # @atlaskit/drawer
 
+## 14.3.15
+
+### Patch Changes
+
+- [`dbcc4a616c609`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dbcc4a616c609) -
+  Revert the Drawer content top margin to `marginTop` so existing `marginTop` overrides work again.
+- Updated dependencies
+
 ## 14.3.14
 
 ### Patch Changes

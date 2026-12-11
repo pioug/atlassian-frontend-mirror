@@ -1,5 +1,34 @@
 import { defineMessages } from 'react-intl';
 
+export const contentReviewerIntroMessages: Record<
+	'title' | 'description' | 'reassurance' | 'startReview',
+	{ defaultMessage: string; description: string; id: string }
+> = defineMessages({
+	title: {
+		id: 'editor-common.ai-messages.ai-suggestions.title',
+		defaultMessage: 'Review with Content Reviewer',
+		description: 'Accessible name for the Content Reviewer introduction card',
+	},
+	description: {
+		id: 'editor-common.ai-messages.ai-suggestions.description',
+		defaultMessage:
+			'Get writing, structure, and accuracy suggestions from the Content Reviewer agent.',
+		description: 'Explains what the Content Reviewer agent checks before an author starts a review',
+	},
+	reassurance: {
+		id: 'editor-common.ai-messages.ai-suggestions.reassurance',
+		defaultMessage: 'Your content only changes if you accept a suggestion.',
+		description:
+			'Reassures authors that they control which Content Reviewer suggestions are applied',
+	},
+	startReview: {
+		id: 'editor-common.ai-messages.ai-suggestions.startReview',
+		defaultMessage: 'Start Review',
+		description:
+			'Label for the action in the Content Reviewer toolbar introduction that starts a review',
+	},
+});
+
 export const aiSuggestionsMessages: {
 	applyChangesButtonLabel: {
 		defaultMessage: string;

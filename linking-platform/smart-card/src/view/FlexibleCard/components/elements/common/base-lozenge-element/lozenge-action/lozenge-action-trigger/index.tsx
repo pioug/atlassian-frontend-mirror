@@ -18,7 +18,7 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
 import { messages } from '../../../../../../../../messages';
-import { type LozengeActionTriggerProps } from './type';
+import type { LozengeActionTriggerProps } from './type';
 
 const styles = cssMap({
 	chevronDown: {

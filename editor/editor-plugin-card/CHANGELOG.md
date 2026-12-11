@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-card
 
+## 45.1.2
+
+### Patch Changes
+
+- [`97d73c69f5011`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/97d73c69f5011) -
+  Add move commands to selected drag handles in the Assets column picker when
+  `astral_assets_macro_table_ui_coloumn_reorder` is enabled.
+
+  Keep nested Assets columns selected during a table UI rollback visible when the feature is
+  re-enabled.
+
+- [`a402df86f0acf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a402df86f0acf) -
+  Remove the `confluence_editor_paste_3p_link_actions_menu` experiment and keep the control
+  behavior. Single-link pastes use the existing paste flow, and Ask Rovo remains available for
+  eligible prose pastes. Consumers of the retired experiment key should remove their lookup and use
+  the control behavior.
+- Updated dependencies
+
 ## 45.1.1
 
 ### Patch Changes

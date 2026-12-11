@@ -15,7 +15,7 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 
 import { createMockedMediaClientProvider } from './__tests__/helpers/_MockedMediaClientProvider';
 import { mediaFilePreviewCache } from './getPreview/cache';
-import { type MediaFilePreview } from './types';
+import type { MediaFilePreview } from './types';
 import { useFilePreview, type UseFilePreviewParams } from './useFilePreview';
 
 const GLOBAL_MEDIA_CARD_SSR = 'mediaCardSsr';

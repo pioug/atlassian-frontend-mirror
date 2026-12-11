@@ -1,6 +1,13 @@
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
-import { EditorState, TextSelection, type Transaction } from '@atlaskit/editor-prosemirror/state';
+import {
+	EditorState,
+	NodeSelection,
+	TextSelection,
+	type Transaction,
+} from '@atlaskit/editor-prosemirror/state';
 import { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import { applyInitialFocus } from '../../ReactEditorView/applyInitialFocus';
 
@@ -102,6 +109,265 @@ describe('applyInitialFocus', () => {
 		expect(view.state.selection.head).toBe(IN_SECOND_PARAGRAPH);
 		expect(view.hasFocus()).toBe(true);
 		view.destroy();
+	});
+
+	describe('onResult', () => {
+		it('reports that it applied the caret', () => {
+			const view = createEditorView();
+			const onResult = jest.fn();
+
+			applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, onResult });
+
+			expect(onResult.mock.calls).toEqual([['applied']]);
+			view.destroy();
+		});
+
+		it('reports a text mismatch', () => {
+			const view = createEditorView();
+			const onResult = jest.fn();
+
+			applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, expectedText: 'First para', onResult });
+
+			expect(onResult.mock.calls).toEqual([['textMismatch']]);
+			view.destroy();
+		});
+
+		it('reports that focus was refused', () => {
+			const view = createEditorView();
+			const onResult = jest.fn();
+
+			applyInitialFocus(
+				view,
+				{ pos: IN_SECOND_PARAGRAPH, onResult },
+				{ autoFocusGuard: () => false },
+			);
+
+			expect(onResult.mock.calls).toEqual([['focusRefused']]);
+			view.destroy();
+		});
+
+		it('reports nothing for the alignment of an editor mounted disabled', () => {
+			const view = createEditorView();
+			const onResult = jest.fn();
+
+			applyInitialFocus(
+				view,
+				{ pos: IN_SECOND_PARAGRAPH, expectedText: 'First para', onResult },
+				{ placeCaret: false },
+			);
+
+			expect(onResult).not.toHaveBeenCalled();
+			view.destroy();
+		});
+	});
+
+	describe('with expectedText', () => {
+		it('puts the caret at the requested position when the document has the expected text there', () => {
+			const view = createEditorView();
+
+			expect(applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, expectedText: 'ond para' })).toBe(
+				true,
+			);
+
+			expect(view.state.selection.head).toBe(IN_SECOND_PARAGRAPH);
+			expect(view.hasFocus()).toBe(true);
+			view.destroy();
+		});
+
+		it('applies nothing when the document has other text at the requested position', () => {
+			const view = createEditorView();
+			const selectionBefore = view.state.selection.head;
+
+			expect(
+				applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, expectedText: 'First para' }),
+			).toBe(false);
+
+			expect(view.state.selection.head).toBe(selectionBefore);
+			expect(view.hasFocus()).toBe(false);
+			view.destroy();
+		});
+
+		it('checks it without platform_editor_view_to_edit_keep_position too (only that experiment sets it)', () => {
+			mockExpDisabled('platform_editor_view_to_edit_keep_position');
+			const view = createEditorView();
+
+			expect(
+				applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, expectedText: 'First para' }),
+			).toBe(false);
+			view.destroy();
+		});
+	});
+
+	describe('with localId', () => {
+		// "First paragraph" occupies 1-16, the rule 17-18; "Second paragraph" content starts at 19.
+		const SECOND_PARAGRAPH_START = 19;
+		const createViewWithLocalIds = () => {
+			const doc = defaultSchema.node('doc', null, [
+				defaultSchema.node('paragraph', { localId: 'first' }, [
+					defaultSchema.text('First paragraph'),
+				]),
+				defaultSchema.node('rule', { localId: 'divider' }),
+				defaultSchema.node('paragraph', { localId: 'second' }, [
+					defaultSchema.text('Second '),
+					defaultSchema.text('paragraph', [defaultSchema.marks.strong.create()]),
+				]),
+			]);
+			const mount = document.createElement('div');
+			document.body.appendChild(mount);
+			const view = new EditorView(mount, {
+				state: EditorState.create({ doc, schema: defaultSchema }),
+			});
+			return { view, mount };
+		};
+
+		it('puts the caret at the start of the node with the local id', () => {
+			const { view } = createViewWithLocalIds();
+			const onResult = jest.fn();
+
+			applyInitialFocus(view, { localId: 'second', onResult });
+
+			expect(view.state.selection.head).toBe(SECOND_PARAGRAPH_START);
+			expect(view.hasFocus()).toBe(true);
+			expect(onResult.mock.calls).toEqual([['applied']]);
+			view.destroy();
+		});
+
+		it('puts the caret at the expected text inside the node, whichever text node holds it', () => {
+			const { view } = createViewWithLocalIds();
+
+			applyInitialFocus(view, { localId: 'second', expectedText: 'paragraph' });
+
+			expect(view.state.selection.head).toBe(SECOND_PARAGRAPH_START + 'Second '.length);
+			view.destroy();
+		});
+
+		it('falls back to the start of the node when the expected text is not in it', () => {
+			const { view } = createViewWithLocalIds();
+			const onResult = jest.fn();
+
+			applyInitialFocus(view, {
+				localId: 'second',
+				expectedText: 'text that was edited away',
+				onResult,
+			});
+
+			expect(view.state.selection.head).toBe(SECOND_PARAGRAPH_START);
+			expect(onResult.mock.calls).toEqual([['applied']]);
+			view.destroy();
+		});
+
+		it('puts the caret at the occurrence of the expected text nearest to its text offset', () => {
+			const doc = defaultSchema.node('doc', null, [
+				defaultSchema.node('codeBlock', { localId: 'code' }, [
+					defaultSchema.text('return a;\nreturn b;\nreturn c;'),
+				]),
+			]);
+			const mount = document.createElement('div');
+			document.body.appendChild(mount);
+			const view = new EditorView(mount, {
+				state: EditorState.create({ doc, schema: defaultSchema }),
+			});
+
+			applyInitialFocus(view, { localId: 'code', expectedText: 'return', textOffset: 21 });
+
+			expect(view.state.selection.head).toBe(1 + 'return a;\nreturn b;\n'.length);
+			view.destroy();
+		});
+
+		it('finds the expected text across text nodes split by marks', () => {
+			const { view } = createViewWithLocalIds();
+
+			applyInitialFocus(view, { localId: 'second', expectedText: 'nd paragraph' });
+
+			expect(view.state.selection.head).toBe(SECOND_PARAGRAPH_START + 'Seco'.length);
+			view.destroy();
+		});
+
+		it('applies nothing and reports it when more than one node has the local id', () => {
+			const doc = defaultSchema.node('doc', null, [
+				defaultSchema.node('paragraph', { localId: 'twice' }, [defaultSchema.text('First')]),
+				defaultSchema.node('paragraph', { localId: 'twice' }, [defaultSchema.text('Second')]),
+			]);
+			const mount = document.createElement('div');
+			document.body.appendChild(mount);
+			const view = new EditorView(mount, {
+				state: EditorState.create({ doc, schema: defaultSchema }),
+			});
+			const onResult = jest.fn();
+
+			expect(applyInitialFocus(view, { localId: 'twice', onResult })).toBe(false);
+
+			expect(onResult.mock.calls).toEqual([['nodeNotFound']]);
+			view.destroy();
+		});
+
+		it('puts a text caret after a leaf node followed by another leaf node', () => {
+			const doc = defaultSchema.node('doc', null, [
+				defaultSchema.node('paragraph', null, [defaultSchema.text('Before')]),
+				defaultSchema.node('rule', { localId: 'first-rule' }),
+				defaultSchema.node('rule', { localId: 'second-rule' }),
+				defaultSchema.node('paragraph', null, [defaultSchema.text('After')]),
+			]);
+			const mount = document.createElement('div');
+			document.body.appendChild(mount);
+			const view = new EditorView(mount, {
+				state: EditorState.create({ doc, schema: defaultSchema }),
+			});
+
+			applyInitialFocus(view, { localId: 'first-rule' });
+
+			expect(view.state.selection).toBeInstanceOf(TextSelection);
+			expect(view.state.selection).not.toBeInstanceOf(NodeSelection);
+			expect(view.state.selection.head).toBe('Before'.length + 2 + 1 + 1 + 1);
+			view.destroy();
+		});
+
+		it('leaves a tall leaf node aligned by its top instead of scrolling the caret after it into view', () => {
+			const { view, mount } = createViewWithLocalIds();
+			makeOverflow(mount);
+			mount.style.overflowY = 'auto';
+			jest.spyOn(view, 'coordsAtPos').mockImplementation(() => ({
+				top: window.innerHeight + 100,
+				bottom: window.innerHeight + 120,
+				left: 0,
+				right: 0,
+			}));
+			const dispatched = recordDispatches(view);
+
+			applyInitialFocus(view, { localId: 'divider', viewportTop: 100 });
+			triggerResize();
+
+			expect(dispatched.some((tr) => tr.scrolledIntoView)).toBe(false);
+			view.destroy();
+		});
+
+		it('puts the caret next to a leaf node with the local id and aligns the node itself', () => {
+			const { view, mount } = createViewWithLocalIds();
+			makeOverflow(mount);
+			mount.style.overflowY = 'auto';
+			const coordsAtPos = jest
+				.spyOn(view, 'coordsAtPos')
+				.mockImplementation(() => ({ top: 300, bottom: 320, left: 0, right: 0 }));
+
+			applyInitialFocus(view, { localId: 'divider', viewportTop: 100 });
+
+			expect(view.state.selection.head).toBe(SECOND_PARAGRAPH_START);
+			expect(coordsAtPos.mock.calls.map(([pos]) => pos)).toContain(17);
+			view.destroy();
+		});
+
+		it('applies nothing and reports it when no node has the local id', () => {
+			const { view } = createViewWithLocalIds();
+			const onResult = jest.fn();
+
+			const applied = applyInitialFocus(view, { localId: 'gone', onResult });
+
+			expect(applied).toBe(false);
+			expect(view.state.selection.head).toBe(1);
+			expect(view.hasFocus()).toBe(false);
+			expect(onResult.mock.calls).toEqual([['nodeNotFound']]);
+			view.destroy();
+		});
 	});
 
 	it('does not scroll on open when the caret is already on screen', () => {
@@ -276,6 +542,49 @@ describe('applyInitialFocus', () => {
 		expect(view.state.selection.head).toBe(view.state.doc.content.size - 1);
 		view.destroy();
 	});
+
+	describe('aligns the caret line, not the requested position, when they differ', () => {
+		const mountInScrollContainer = (view: EditorView) => {
+			const mount = view.dom.parentElement;
+			if (!mount) {
+				throw new Error('editor mounted without a parent');
+			}
+			makeOverflow(mount);
+			mount.style.overflowY = 'auto';
+			mount.scrollTo = jest.fn();
+			return jest
+				.spyOn(view, 'coordsAtPos')
+				.mockImplementation(() => ({ top: 300, bottom: 320, left: 0, right: 0 }));
+		};
+
+		it.each([
+			['with platform_editor_view_to_edit_keep_position', mockExpEnabled],
+			['without platform_editor_view_to_edit_keep_position', mockExpDisabled],
+		])('%s: a position before the first paragraph aligns the caret inside it', (_, mockExp) => {
+			mockExp('platform_editor_view_to_edit_keep_position');
+			const view = createEditorView();
+			const coordsAtPos = mountInScrollContainer(view);
+
+			applyInitialFocus(view, { pos: 0, viewportTop: 100 });
+
+			expect(view.state.selection.head).toBe(1);
+			const measuredPositions = coordsAtPos.mock.calls.map(([pos]) => pos);
+			expect(measuredPositions).toContain(1);
+			expect(measuredPositions).not.toContain(0);
+			view.destroy();
+		});
+
+		it('tolerates a negative position', () => {
+			mockExpDisabled('platform_editor_view_to_edit_keep_position');
+			const view = createEditorView();
+			mountInScrollContainer(view);
+
+			expect(() => applyInitialFocus(view, { pos: -5, viewportTop: 100 })).not.toThrow();
+
+			expect(view.state.selection.head).toBe(1);
+			view.destroy();
+		});
+	});
 });
 
 describe('applyInitialFocus with viewportTop', () => {
@@ -284,20 +593,32 @@ describe('applyInitialFocus with viewportTop', () => {
 	let maxScrollTop: number;
 	let originalResizeObserver: typeof ResizeObserver;
 
+	let scrollTopWrites: number[];
+	let scrollToCalls: ScrollToOptions[];
+
+	/** jsdom has no scrolling: `scrollTop` writes and `scrollTo` calls are recorded and applied directly. */
 	const createScrollContainer = (initialScrollTop: number) => {
 		const container = document.createElement('div');
 		container.style.overflowY = 'auto';
 		let scrollTop = initialScrollTop;
+		const scrollTo = (value: number) => {
+			const clamped = Math.min(value, maxScrollTop);
+			// Scrolling the container moves its content up by the same amount.
+			caretTop -= clamped - scrollTop;
+			scrollTop = clamped;
+		};
 		Object.defineProperty(container, 'scrollTop', {
 			configurable: true,
 			get: () => scrollTop,
 			set: (value: number) => {
-				const clamped = Math.min(value, maxScrollTop);
-				// Scrolling the container moves its content up by the same amount.
-				caretTop -= clamped - scrollTop;
-				scrollTop = clamped;
+				scrollTopWrites.push(value);
+				scrollTo(value);
 			},
 		});
+		container.scrollTo = ((options: ScrollToOptions) => {
+			scrollToCalls.push(options);
+			scrollTo(options.top ?? scrollTop);
+		}) as typeof container.scrollTo;
 		makeOverflow(container);
 		jest
 			.spyOn(container, 'getBoundingClientRect')
@@ -321,6 +642,8 @@ describe('applyInitialFocus with viewportTop', () => {
 		jest.useFakeTimers();
 		caretTop = 300;
 		maxScrollTop = Infinity;
+		scrollTopWrites = [];
+		scrollToCalls = [];
 		resizeCallbacks = [];
 		originalResizeObserver = window.ResizeObserver;
 		window.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
@@ -347,6 +670,68 @@ describe('applyInitialFocus with viewportTop', () => {
 		expect(view.hasFocus()).toBe(true);
 		expect(container.scrollTop).toBe(1000 + 300 - CLICKED_LINE_TOP);
 		view.destroy();
+	});
+
+	it('jumps the line into place without animating when the container scrolls smoothly', () => {
+		mockExpEnabled('platform_editor_view_to_edit_keep_position');
+		const container = createScrollContainer(1000);
+		container.style.scrollBehavior = 'smooth';
+		const view = createEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		caretTop = CLICKED_LINE_TOP + 50;
+		triggerResize();
+
+		expect(scrollTopWrites).toEqual([]);
+		expect(scrollToCalls).toEqual([
+			{ top: 1000 + 300 - CLICKED_LINE_TOP, behavior: 'instant' },
+			{ top: 1000 + 300 - CLICKED_LINE_TOP + 50, behavior: 'instant' },
+		]);
+		view.destroy();
+	});
+
+	it('aligns the line to the top of its scroll container when the requested top is above it', () => {
+		mockExpEnabled('platform_editor_view_to_edit_keep_position');
+		const container = createScrollContainer(1000);
+		const CONTAINER_TOP = 160;
+		jest
+			.spyOn(container, 'getBoundingClientRect')
+			.mockReturnValue({ top: CONTAINER_TOP, bottom: 800 } as DOMRect);
+		const view = createEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+		expect(container.scrollTop).toBe(1000 + 300 - CONTAINER_TOP);
+		view.destroy();
+	});
+
+	describe('without platform_editor_view_to_edit_keep_position', () => {
+		it('writes scrollTop even when the container scrolls smoothly', () => {
+			mockExpDisabled('platform_editor_view_to_edit_keep_position');
+			const container = createScrollContainer(1000);
+			container.style.scrollBehavior = 'smooth';
+			const view = createEditorViewIn(container);
+
+			applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+			expect(scrollToCalls).toEqual([]);
+			expect(scrollTopWrites).toEqual([1000 + 300 - CLICKED_LINE_TOP]);
+			view.destroy();
+		});
+
+		it('aligns the line to the requested top first even when it is above the scroll container', () => {
+			mockExpDisabled('platform_editor_view_to_edit_keep_position');
+			const container = createScrollContainer(1000);
+			jest
+				.spyOn(container, 'getBoundingClientRect')
+				.mockReturnValue({ top: 160, bottom: 800 } as DOMRect);
+			const view = createEditorViewIn(container);
+
+			applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+			expect(scrollTopWrites[0]).toBe(1000 + 300 - CLICKED_LINE_TOP);
+			view.destroy();
+		});
 	});
 
 	it('aligns the line instead of only scrolling the caret into view', () => {
@@ -451,6 +836,170 @@ describe('applyInitialFocus with viewportTop', () => {
 
 		expect(container.scrollTop).toBe(1000 + 300 - CLICKED_LINE_TOP);
 		view.destroy();
+	});
+
+	describe('with placeCaret: false', () => {
+		it('scrolls the line into place without moving the selection or focusing', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const container = createScrollContainer(1000);
+			const view = createEditorViewIn(container);
+			const selectionBefore = view.state.selection.head;
+
+			applyInitialFocus(
+				view,
+				{ pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP },
+				{ placeCaret: false },
+			);
+
+			expect(container.scrollTop).toBe(1000 + 300 - CLICKED_LINE_TOP);
+			expect(view.state.selection.head).toBe(selectionBefore);
+			expect(view.hasFocus()).toBe(false);
+			view.destroy();
+		});
+
+		it('does not pull the line back on enable when the reader scrolled after the mount alignment', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const container = createScrollContainer(1000);
+			const view = createEditorViewIn(container);
+			const initialFocus = { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP };
+			const mountAlignment = {};
+			applyInitialFocus(view, initialFocus, { placeCaret: false, mountAlignment });
+			document.dispatchEvent(new Event('wheel'));
+			container.scrollTop += 50;
+			scrollTopWrites = [];
+			scrollToCalls = [];
+
+			applyInitialFocus(view, initialFocus, { mountAlignment });
+
+			expect(view.state.selection.head).toBe(IN_SECOND_PARAGRAPH);
+			expect(view.hasFocus()).toBe(true);
+			expect(scrollToCalls).toEqual([]);
+			expect(scrollTopWrites).toEqual([]);
+			view.destroy();
+		});
+
+		it.each<[string, () => void]>([
+			['a touch', () => document.dispatchEvent(new Event('touchmove'))],
+			[
+				'a key press',
+				() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown' })),
+			],
+		])(
+			"keeps the reader's scroll on enable after %s while the editor was disabled",
+			(_, interact) => {
+				mockExpEnabled('platform_editor_view_to_edit_keep_position');
+				const container = createScrollContainer(1000);
+				const view = createEditorViewIn(container);
+				const initialFocus = { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP };
+				const mountAlignment = {};
+				applyInitialFocus(view, initialFocus, { placeCaret: false, mountAlignment });
+				interact();
+				container.scrollTop += 50;
+				scrollToCalls = [];
+
+				applyInitialFocus(view, initialFocus, { mountAlignment });
+
+				expect(scrollToCalls).toEqual([]);
+				view.destroy();
+			},
+		);
+
+		it('aligns the line again on enable when the container moved without the reader (scroll anchoring)', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const container = createScrollContainer(1000);
+			const view = createEditorViewIn(container);
+			const initialFocus = { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP };
+			const mountAlignment = {};
+			applyInitialFocus(view, initialFocus, { placeCaret: false, mountAlignment });
+			container.scrollTop += 1;
+
+			applyInitialFocus(view, initialFocus, { mountAlignment });
+
+			expect(caretTop).toBe(CLICKED_LINE_TOP);
+			view.destroy();
+		});
+
+		it('ignores reader input before the mount alignment and after enable', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const container = createScrollContainer(1000);
+			const view = createEditorViewIn(container);
+			const initialFocus = { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP };
+			const mountAlignment = {};
+			document.dispatchEvent(new Event('wheel'));
+			applyInitialFocus(view, initialFocus, { placeCaret: false, mountAlignment });
+
+			applyInitialFocus(view, initialFocus, { mountAlignment });
+
+			expect(caretTop).toBe(CLICKED_LINE_TOP);
+			view.destroy();
+		});
+
+		it('does not scroll the old line back into view on enable when the reader scrolled it off screen', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const container = createScrollContainer(1000);
+			const view = createEditorViewIn(container);
+			const initialFocus = { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP };
+			const mountAlignment = {};
+			applyInitialFocus(view, initialFocus, { placeCaret: false, mountAlignment });
+			document.dispatchEvent(new Event('wheel'));
+			container.scrollTop += 2000;
+			scrollTopWrites = [];
+			scrollToCalls = [];
+			const dispatched = recordDispatches(view);
+
+			applyInitialFocus(view, initialFocus, { mountAlignment });
+			triggerResize();
+
+			expect(view.state.selection.head).toBe(IN_SECOND_PARAGRAPH);
+			expect(dispatched.some((tr) => tr.scrolledIntoView)).toBe(false);
+			expect(scrollToCalls).toEqual([]);
+			expect(scrollTopWrites).toEqual([]);
+			view.destroy();
+		});
+
+		it('aligns the line again on enable when the reader did not scroll after the mount alignment', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const container = createScrollContainer(1000);
+			const view = createEditorViewIn(container);
+			const initialFocus = { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP };
+			const mountAlignment = {};
+			applyInitialFocus(view, initialFocus, { placeCaret: false, mountAlignment });
+			// Content above the line grew while the editor was disabled.
+			caretTop += 40;
+
+			applyInitialFocus(view, initialFocus, { mountAlignment });
+
+			expect(caretTop).toBe(CLICKED_LINE_TOP);
+			view.destroy();
+		});
+
+		it('aligns the line for a later editor in the same container when an earlier one was never enabled', () => {
+			mockExpEnabled('platform_editor_view_to_edit_keep_position');
+			const container = createScrollContainer(1000);
+			const initialFocus = { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP };
+			const neverEnabled = createEditorViewIn(container);
+			applyInitialFocus(neverEnabled, initialFocus, { placeCaret: false, mountAlignment: {} });
+			neverEnabled.dom.parentElement?.remove();
+			neverEnabled.destroy();
+			container.scrollTop = 1500;
+			caretTop = 300;
+			const view = createEditorViewIn(container);
+
+			applyInitialFocus(view, initialFocus, { mountAlignment: {} });
+
+			expect(caretTop).toBe(CLICKED_LINE_TOP);
+			view.destroy();
+		});
+
+		it('does not scroll without a viewport top', () => {
+			const container = createScrollContainer(1000);
+			const view = createEditorViewIn(container);
+
+			applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH }, { placeCaret: false });
+
+			expect(container.scrollTop).toBe(1000);
+			view.destroy();
+		});
 	});
 
 	it('does not scroll an ancestor that is not a scroll container', () => {

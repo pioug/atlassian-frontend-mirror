@@ -2,7 +2,7 @@ import { createContext, type MutableRefObject } from 'react';
 
 import type { TooltipProps } from '@atlaskit/tooltip/types';
 
-import { type ResizeBounds, type ResizeStartCallback } from './types';
+import type { ResizeBounds, ResizeStartCallback } from './types';
 
 // Disabling the rule to allow for `Type` suffix, to differentiate from the Context object.
 // eslint-disable-next-line @repo/internal/react/consistent-types-definitions

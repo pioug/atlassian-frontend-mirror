@@ -1,32 +1,41 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Inline } from '@atlaskit/primitives/inline';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Stack } from '@atlaskit/primitives/stack';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { token } from '@atlaskit/tokens';
 
 import AppIcon from '../core/app';
 
-const iconContainerStyles = xcss({
-	borderStyle: 'dashed',
-	borderWidth: 'border.width',
-	borderRadius: 'radius.small',
-	borderColor: 'color.border.accent.magenta',
+const styles = cssMap({
+	iconContainerStyles: {
+		borderStyle: 'dashed',
+		borderWidth: token('border.width'),
+		borderRadius: token('radius.small'),
+		borderColor: token('color.border.accent.magenta'),
+	},
+	wrapper: {
+		paddingBlockStart: token('space.200'),
+		paddingInlineEnd: token('space.200'),
+		paddingBlockEnd: token('space.200'),
+		paddingInlineStart: token('space.200'),
+	},
 });
+
 const IconContainer = ({ children }: { children: React.ReactChild }) => (
 	// renders children with a surrounding box to show the icon size
-	<Box xcss={iconContainerStyles}>{children}</Box>
+	<Box xcss={styles.iconContainerStyles}>{children}</Box>
 );
 
-const styles = xcss({ padding: 'space.200' });
 const IconSizeExample = (): React.JSX.Element => {
 	return (
-		<Stack space="space.200" alignInline="start" xcss={styles}>
+		<Stack space="space.200" alignInline="start" xcss={styles.wrapper}>
 			<Heading size="small">Core Icon sizing</Heading>
 
 			<Inline space="space.100">

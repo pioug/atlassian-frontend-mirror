@@ -1,41 +1,53 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Inline } from '@atlaskit/primitives/inline';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Text } from '@atlaskit/primitives/text';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+// Compiled supports the zero line-height used to demonstrate the icon's exact dimensions.
+import { cssMap, jsx } from '@compiled/react';
 
-const TextBoxStyles = xcss({
-	width: '100px',
-	height: '24px',
-	backgroundColor: 'color.background.accent.teal.subtler',
-});
-const IconContainerStyles = xcss({
-	backgroundColor: 'color.background.accent.teal.subtle',
-	padding: 'space.050',
-});
-const IconWrapperStyles = xcss({
-	backgroundColor: 'color.background.accent.teal.subtler',
-	// To demonstrate dimensions of child icon
-	lineHeight: 0,
-});
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Text } from '@atlaskit/primitives/compiled/text';
+import { token } from '@atlaskit/tokens';
 
-const RowHeaderStyles = xcss({ width: '180px' });
+const styles = cssMap({
+	textBox: {
+		width: '100px',
+		height: '24px',
+		backgroundColor: token('color.background.accent.teal.subtler'),
+	},
+	iconContainer: {
+		backgroundColor: token('color.background.accent.teal.subtle'),
+		paddingBlockStart: token('space.050'),
+		paddingInlineEnd: token('space.050'),
+		paddingBlockEnd: token('space.050'),
+		paddingInlineStart: token('space.050'),
+	},
+	iconWrapper: {
+		boxSizing: 'border-box',
+		appearance: 'none',
+		border: 'none',
+		backgroundColor: token('color.background.accent.teal.subtler'),
+		// To demonstrate dimensions of child icon
+		lineHeight: 0,
+	},
+	rowHeader: {
+		width: '180px',
+	},
+});
 
 export const RowHeader = ({ children }: { children: React.ReactChild }): React.JSX.Element => (
-	<Box xcss={RowHeaderStyles}>
+	<Box xcss={styles.rowHeader}>
 		<Text weight="bold">{children}</Text>
 	</Box>
 );
 
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const IconContainer = ({ children }: { children: React.ReactChild }): React.JSX.Element => (
-	<Inline space="space.100" alignBlock="center" xcss={IconContainerStyles}>
-		<Box xcss={TextBoxStyles} />
-		<Box xcss={IconWrapperStyles}>{children}</Box>
+	<Inline space="space.100" alignBlock="center" xcss={styles.iconContainer}>
+		<Box xcss={styles.textBox} />
+		<div css={styles.iconWrapper}>{children}</div>
 	</Inline>
 );

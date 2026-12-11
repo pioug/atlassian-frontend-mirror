@@ -5,11 +5,11 @@ import { FeatureGateEnvironment, PerimeterType } from '@atlaskit/feature-gate-js
 
 import { ResponseError } from '../errors';
 import Fetcher, { getEvalFlagsStatus, toFrontendExperimentsResult } from '../index';
-import {
-	type EvalFlagsResponse,
-	type FetcherOptions,
-	type FrontendClientSdkKeyResponse,
-	type FrontendExperimentsResponse,
+import type {
+	EvalFlagsResponse,
+	FetcherOptions,
+	FrontendClientSdkKeyResponse,
+	FrontendExperimentsResponse,
 } from '../types';
 
 const CLIENT_VERSION = 'clientVersion';

@@ -4,11 +4,11 @@ import isAnchorNameStyleMutation from '../../vc-observer/observers/non-visual-st
 import isNonVisualStyleMutation from '../../vc-observer/observers/non-visual-styles/is-non-visual-style-mutation';
 import isPdndAttribute from '../../vc-observer/observers/non-visual-styles/is-pdnd-attribute';
 import { RLLPlaceholderHandlers } from '../../vc-observer/observers/rll-placeholders';
-import { type VCObserverEntryType } from '../types';
+import type { VCObserverEntryType } from '../types';
 import { createIntersectionObserver, type VCIntersectionObserver } from './intersection-observer';
 import createMutationObserver from './mutation-observer';
 import { default as createPerformanceObserver } from './performance-observer/index';
-import { type MutationData, type MutationDataWithTimestamp } from './types';
+import type { MutationData, MutationDataWithTimestamp } from './types';
 import checkWithinComponent from './utils/check-within-component';
 import { cleanupCaches } from './utils/cleanup-caches';
 import { isContainedWithinSmartAnswers } from './utils/is-contained-within-smart-answers';

@@ -1,6 +1,6 @@
 import type { FileState, ProcessedFileState } from '@atlaskit/media-state/file-state';
 
-import { type RenderInlineCardSucceededEventPayload } from '../utils/analytics';
+import type { RenderInlineCardSucceededEventPayload } from '../utils/analytics';
 
 export const getSucceededStatusPayload = (
 	fileState?: FileState,

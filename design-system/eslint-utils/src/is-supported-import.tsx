@@ -4,6 +4,7 @@ import type { CallExpression } from 'estree';
 
 import { CSS_IN_JS_IMPORTS } from './css-in-js-imports';
 import { findIdentifierNode } from './find-identifier-node';
+import { isSupportedSpecifier } from './is-supported-specifier';
 
 type Definition = Scope.Definition;
 type Callee = CallExpression['callee'];
@@ -175,27 +176,18 @@ function hasImportDefinition(
 	defaultFromImportSources: ImportSource[] = [],
 ): boolean {
 	return (
-		definitions?.some((def) => {
-			if (
-				def.type !== 'ImportBinding' ||
-				!def.parent ||
-				!importSources.includes(def.parent.source.value as ImportSource)
-			) {
-				return false;
-			}
-
-			const isNamedImport =
-				def.node.type === 'ImportSpecifier' &&
-				def.node.imported.type === 'Identifier' &&
-				def.node.imported.name === functionName;
-			const isDefaultImportMatchingLocal =
-				def.node.type === 'ImportDefaultSpecifier' && def.node.local.name === functionName;
-			const isKnownDefaultImport =
-				def.node.type === 'ImportDefaultSpecifier' &&
-				defaultFromImportSources.includes(def.parent.source.value as ImportSource);
-
-			return isNamedImport || isDefaultImportMatchingLocal || isKnownDefaultImport;
-		}) ?? false
+		definitions?.some(
+			(def) =>
+				def.type === 'ImportBinding' &&
+				!!def.parent &&
+				isSupportedSpecifier(
+					def.node,
+					def.parent.source.value,
+					functionName,
+					importSources,
+					defaultFromImportSources,
+				),
+		) ?? false
 	);
 }
 

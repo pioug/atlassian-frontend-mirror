@@ -358,8 +358,25 @@ const documentation: StructuredContentSource = {
 			kind: 'function',
 			usageGuidelines: [
 				'Claim immediately before changing the editor, after asynchronous work finishes. Leave the editor untouched if the claim fails.',
+				'After a successful claim, report with finishLinkDraft whether the editor took the draft.',
 			],
 			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'finishLinkDraft',
+			description:
+				'Reports whether the editor inserted a claimed URL draft, which settles the launch for its rovoChatLink handled outcome.',
+			status: 'early-access',
+			import: {
+				name: 'finishLinkDraft',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			keywords: ['rovo', 'chat', 'url', 'draft', 'analytics'],
 			categories: ['rovo', 'utilities'],
 		},
 		{
@@ -416,6 +433,57 @@ const documentation: StructuredContentSource = {
 				'Call when Chat closes or the user starts a new chat. The same URL inputs stay consumed until cleanup completes.',
 			],
 			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'reportLegacyLinkLaunch',
+			description:
+				'Records a link Chat applied while rovo_chat_url_param_fixes is off, when Chat tracks no launch, as one rovoChatLink handled outcome.',
+			status: 'early-access',
+			import: {
+				name: 'reportLegacyLinkLaunch',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Pass the join keys from readLinkLaunchAttribution, read before hydration rewrites the address.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'analytics', 'attribution'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'readLinkLaunchAttribution',
+			description:
+				"Reads a link's origin ID and campaign ID from the page's address, or from the page-load address for the launch the page was loaded with.",
+			status: 'early-access',
+			import: {
+				name: 'readLinkLaunchAttribution',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			keywords: ['rovo', 'chat', 'url', 'analytics', 'attribution'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'subscribeToLinkLaunchOutcomes',
+			description:
+				'Receives the outcome of each Chat launch from a link or the draft helper once Chat has settled it, for the rovoChatLink handled event.',
+			status: 'early-access',
+			import: {
+				name: 'subscribeToLinkLaunchOutcomes',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			keywords: ['rovo', 'chat', 'url', 'analytics', 'attribution'],
 			categories: ['rovo', 'utilities'],
 		},
 		{
@@ -693,7 +761,7 @@ const documentation: StructuredContentSource = {
 			kind: 'function',
 			usageGuidelines: [
 				"Chat on the page takes the launch in place when its host has opted in with linkDraftsEnabled on ChatOpenerSubscriber, Rovo is enabled there and the rovo_chat_strict_boolean_url_params gate is on as well as the helper's own gates. The draft then opens in a new conversation with no reload. Otherwise the helper loads the same link and the page reloads, or returns 'blocked' when loading it would replace Chat state.",
-				"Pass either { url } with the button URL the message is configured with, or { prompt, surface? } where surface is 'sidebar' or 'mini-modal'. Only the Chat query params and atlOrigin of a URL are read, and the URL itself is never loaded.",
+				"Pass either { url } with the button URL the message is configured with, or { prompt, surface?, campaign?, atlOrigin? } where surface is 'sidebar' or 'mini-modal'. Only the Chat query params and atlOrigin of a URL are read, and the URL itself is never loaded.",
 				'The result reports what the helper did, not what the user sees.',
 				"'opened': something on the page claimed the launch during the call. A claim is final, also when a subscriber threw after it was made. It does not confirm that the draft is on screen.",
 				"'navigated': nothing claimed the launch, so the helper started loading the same link on the current site. It does not confirm that the page opens Chat.",

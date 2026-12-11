@@ -1,3 +1,4 @@
+import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { logException } from '@atlaskit/editor-common/monitoring/error';
 import type { EditorCommand } from '@atlaskit/editor-common/types/editor-command';
@@ -17,7 +18,7 @@ import {
 } from '../pm-plugins/utils/analytics';
 import { containsNodeOfType, isFragmentOfType } from '../pm-plugins/utils/check-fragment';
 import { isCollapsedHeading } from '../pm-plugins/utils/collapsed-heading';
-import { MAX_LAYOUT_COLUMN } from '../pm-plugins/utils/consts';
+import { getMaxLayoutColumn } from '../pm-plugins/utils/consts';
 import { removeFromSource } from '../pm-plugins/utils/remove-from-source';
 import { getMultiSelectionIfPosInside } from '../pm-plugins/utils/selection';
 import { isInSameLayout } from '../pm-plugins/utils/validation';
@@ -25,8 +26,8 @@ import { DEFAULT_COLUMN_DISTRIBUTIONS } from '../ui/consts';
 
 type LayoutContent = Fragment | PMNode;
 
-const createNewLayout = (schema: Schema, layoutContents: LayoutContent[]) => {
-	if (layoutContents.length === 0 || layoutContents.length > MAX_LAYOUT_COLUMN) {
+const createNewLayout = (schema: Schema, layoutContents: LayoutContent[], maxColumns: number) => {
+	if (layoutContents.length === 0 || layoutContents.length > maxColumns) {
 		return null;
 	}
 
@@ -73,6 +74,10 @@ const moveToExistingLayout = (
 	selectMovedNode?: boolean,
 ) => {
 	const isSameLayout = isInSameLayout($originalFrom, $originalTo);
+	const maxColumns = getMaxLayoutColumn(
+		api?.blockControls?.sharedState.currentState()?.allowAdvancedLayouts ??
+			resolveAdvancedLayouts(),
+	);
 
 	const sourceContentEndPos: number = from + sourceContent.size;
 	const attributes = getMultiSelectAnalyticsAttributes(tr, from, sourceContentEndPos);
@@ -100,7 +105,7 @@ const moveToExistingLayout = (
 			api,
 			hasSelectedMultipleNodes,
 		);
-	} else if (toLayout.childCount < MAX_LAYOUT_COLUMN) {
+	} else if (toLayout.childCount < maxColumns) {
 		removeFromSource(tr, tr.doc.resolve(from), sourceContentEndPos);
 		insertToDestinationNoWidthUpdate(tr, tr.mapping.map(to), sourceContent);
 
@@ -361,7 +366,14 @@ export const moveToLayout =
 				? [toNodeWithoutBreakout, fromContentWithoutBreakout]
 				: [fromContentWithoutBreakout, toNodeWithoutBreakout];
 
-			const newLayout = createNewLayout(tr.doc.type.schema, layoutContents);
+			const newLayout = createNewLayout(
+				tr.doc.type.schema,
+				layoutContents,
+				getMaxLayoutColumn(
+					api.blockControls?.sharedState.currentState()?.allowAdvancedLayouts ??
+						resolveAdvancedLayouts(),
+				),
+			);
 
 			if (newLayout) {
 				const attributes = getMultiSelectAnalyticsAttributes(tr, $sourceFrom.pos, sourceTo);

@@ -1,4 +1,4 @@
-import { type ReadMediaTokenResponse } from '../../types/media';
+import type { ReadMediaTokenResponse } from '../../types/media';
 import { RestClient } from '../rest-client';
 
 const buildGetReadTokenURL = (accountId: string) =>

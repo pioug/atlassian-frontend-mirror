@@ -1,6 +1,6 @@
 import type { FetcherOptions } from '@atlaskit/feature-gate-fetcher/types';
 
-import { type ExperimentValuesEntry } from '../database/types';
+import type { ExperimentValuesEntry } from '../database/types';
 
 export type PollingConfig = {
 	interval: number;

@@ -1,7 +1,7 @@
 import type EmojiRepository from '@atlaskit/emoji/emoji-repository';
 
 import { MockNonUploadingEmojiResource } from './mock-non-uploading-emoji-resource';
-import { type MockEmojiResourceConfig, type PromiseBuilder } from './types';
+import type { MockEmojiResourceConfig, PromiseBuilder } from './types';
 
 export const mockNonUploadingEmojiResourceFactory = (
 	emojiRepository: EmojiRepository,

@@ -5,11 +5,11 @@ import {
 	INDEXEDDB_TIMEOUT,
 	StoreName,
 } from '../database/constants';
-import {
-	type ClientSdkKeyEntry,
-	type ClientSdkKeyEntryWithoutKey,
-	type ExperimentValuesEntry,
-	type RequestEvent,
+import type {
+	ClientSdkKeyEntry,
+	ClientSdkKeyEntryWithoutKey,
+	ExperimentValuesEntry,
+	RequestEvent,
 } from './types';
 import { commitTransaction, getClientSdkKeyDBKey, requestToPromise } from './utils';
 

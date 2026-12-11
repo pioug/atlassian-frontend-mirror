@@ -186,12 +186,6 @@ export const editorExperimentsConfig: {
 		typeGuard: IsBooleanType;
 	};
 	// Added 2026-06-10
-	confluence_editor_paste_3p_link_actions_menu: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-05-18
 	platform_editor_nest_table_in_panel: {
 		defaultValue: boolean;
@@ -415,13 +409,6 @@ export const editorExperimentsConfig: {
 		defaultValue: false,
 	}),
 	// Added 2026-06-10
-	confluence_editor_paste_3p_link_actions_menu: createBooleanExperiment({
-		productKeys: {
-			confluence: 'confluence_editor_paste_3p_link_actions_menu',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-06-01
 	platform_editor_lovability_text_bg_color: createBooleanExperiment({
 		productKeys: {

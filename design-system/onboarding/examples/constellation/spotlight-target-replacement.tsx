@@ -4,9 +4,10 @@
  */
 import { type ImgHTMLAttributes, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
+import { css } from '@compiled/react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import Spotlight from '@atlaskit/onboarding/spotlight';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
@@ -21,6 +22,18 @@ import { token } from '@atlaskit/tokens';
 
 import logoInverted from '../assets/logo-inverted.png';
 import logo from '../assets/logo.png';
+
+const staticStyles = cssMap({
+	root: {
+		display: 'none',
+	},
+});
+
+const styles = cssMap({
+	root: {
+		marginBlockStart: token('space.200'),
+	},
+});
 
 const Replacement = (rect: any) => {
 	const style = { overflow: 'hidden', ...rect };
@@ -48,13 +61,11 @@ const SpotlightTargetReplacementExample = (): JSX.Element => {
 	const end = () => setIsSpotlightActive(false);
 	return (
 		<SpotlightManager>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<img alt="hidden" src={logoInverted} style={{ display: 'none' }} />
+			<img alt="hidden" src={logoInverted} css={staticStyles.root} />
 			<SpotlightTarget name="target-replacement-example">
 				<Image alt="I will be replaced..." src={logo} />
 			</SpotlightTarget>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ marginTop: token('space.200') }}>
+			<div css={styles.root}>
 				<Button appearance="primary" onClick={() => start()}>
 					Show example spotlight
 				</Button>

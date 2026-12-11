@@ -4,7 +4,7 @@ import type {
 	WithTraceContext,
 } from '@atlaskit/media-common/analytics/types';
 
-import { type MediaFileEventPayload } from './_mediaFile';
+import type { MediaFileEventPayload } from './_mediaFile';
 
 export type CommencedAttributes = WithFileAttributes & WithTraceContext;
 

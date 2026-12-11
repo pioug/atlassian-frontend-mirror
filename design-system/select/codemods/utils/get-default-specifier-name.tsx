@@ -1,7 +1,7 @@
 import { type default as core } from 'jscodeshift';
 import { type Collection } from 'jscodeshift/src/Collection';
 
-import { type Nullable } from './types';
+import type { Nullable } from './types';
 
 export function getDefaultSpecifierName({
 	j,

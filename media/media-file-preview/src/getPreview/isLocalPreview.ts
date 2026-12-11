@@ -1,4 +1,4 @@
-import { type MediaFilePreview, type MediaFilePreviewSource } from '../types';
+import type { MediaFilePreview, MediaFilePreviewSource } from '../types';
 
 export const isLocalPreview = (preview: MediaFilePreview): boolean => {
 	const localSources: MediaFilePreviewSource[] = ['local', 'cache-local'];

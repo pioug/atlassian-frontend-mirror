@@ -25,7 +25,7 @@ import {
 	Score,
 	NavAction,
 } from './styled';
-import { type QuizElement, type QuizInterface } from './types';
+import type { QuizElement, QuizInterface } from './types';
 
 const boxWrapperStyles = xcss({
 	width: '32px',
@@ -93,6 +93,7 @@ const QuizWidget = (props: Props): React.JSX.Element => {
 				{!isLastSlide ? (
 					<React.Fragment>
 						<Question>{props.quizContent.questions[currentQuestionNumber]}</Question>
+						{/* @ts-expect-error - TS2532: Indexed access may return undefined. */}
 						{props.quizContent.answers[currentQuestionNumber].map((answer, index) => {
 							const checkedAnswer = checkedAnswers && checkedAnswers.get(currentQuestionNumber);
 							const correctAnswer =

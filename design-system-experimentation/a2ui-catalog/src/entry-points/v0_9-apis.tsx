@@ -21,6 +21,7 @@ export {
 	FormFooterApi,
 	FormHeaderApi,
 	FormSectionApi,
+	ModalApi,
 	MultipleChoiceApi,
 	RowApi,
 	SystemMessageApi,

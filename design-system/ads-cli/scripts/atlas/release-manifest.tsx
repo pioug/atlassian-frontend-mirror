@@ -29,6 +29,7 @@ export const statlas = (
 	args: string[],
 	options: Omit<ExecFileSyncOptionsWithStringEncoding, 'encoding'> = {},
 ): string =>
+	// @ts-expect-error - TS2769: Indexed access may return undefined.
 	execFileSync('atlas', ['statlas', args[0], '--namespace', namespace, ...args.slice(1)], {
 		encoding: 'utf8',
 		timeout: 30000,
@@ -64,9 +65,11 @@ export const validateRelease = (
 	channel: string,
 ): void => {
 	const matches = manifest.release.filter((entry) => entry.version === version);
+	// @ts-expect-error - TS2532: Indexed access may return undefined.
 	if (matches.length !== 1 || !matches[0].channels?.includes(channel)) {
 		throw new Error(`${version} is not uniquely published on the ADS ${channel} channel.`);
 	}
+	// @ts-expect-error - TS2532: Indexed access may return undefined.
 	if (!variants.every((variant) => matches[0].variants?.includes(variant))) {
 		throw new Error('The release must support all five ADS Atlas platforms.');
 	}

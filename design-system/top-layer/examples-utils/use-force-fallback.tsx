@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/ui-styling-standard/enforce-style-prop */
-
 import { useContext } from 'react';
 
 import { ForceFallbackContext } from './force-fallback-toggle';

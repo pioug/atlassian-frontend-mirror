@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
 import type { EnvironmentsKeys } from '@atlaskit/linking-common/types';
 
-import { type ControlDataExportConfig } from './types';
+import type { ControlDataExportConfig } from './types';
 
 export const useControlDataExportConfig = (): ControlDataExportConfig => {
 	const { connections, product, shouldControlDataExport } = useSmartLinkContext();

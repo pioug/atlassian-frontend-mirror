@@ -45,6 +45,7 @@ describe.each(gates)('hooks with the gate $gate', ({ setGate, usesCopy }) => {
 			const { result } = renderHook(() => useDefaultPreset(options));
 
 			expect(result.current).toHaveLength(1);
+			// @ts-expect-error -- noUncheckedIndexedAccess: the assertion above verifies the preset exists.
 			expect(describePreset(result.current[0])).toStrictEqual(
 				describePreset(corePresetDefault.createDefaultPreset(options)),
 			);

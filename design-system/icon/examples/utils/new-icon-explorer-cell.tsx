@@ -4,9 +4,8 @@
  */
 import { type ComponentType, type FC, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import IconTile from '@atlaskit/icon/icon-tile';
 import type coreIconMetadata from '@atlaskit/icon/metadata-core';
 import ModalBody from '@atlaskit/modal-dialog/modal-body';
@@ -15,38 +14,36 @@ import ModalFooter from '@atlaskit/modal-dialog/modal-footer';
 import ModalHeader from '@atlaskit/modal-dialog/modal-header';
 import ModalTitle from '@atlaskit/modal-dialog/modal-title';
 import ModalTransition from '@atlaskit/modal-dialog/modal-transition';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Inline } from '@atlaskit/primitives/inline';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Pressable } from '@atlaskit/primitives/pressable';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Stack } from '@atlaskit/primitives/stack';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Text } from '@atlaskit/primitives/text';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Pressable } from '@atlaskit/primitives/compiled/pressable';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Text } from '@atlaskit/primitives/compiled/text';
 import Textfield from '@atlaskit/textfield/text-field';
+import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
-const pressableStyles = xcss({
-	borderRadius: 'radius.small',
-	color: 'color.text',
-	width: 'size.600',
-	paddingInline: 'space.050',
-	backgroundColor: 'color.background.neutral.subtle',
-	':hover': {
-		backgroundColor: 'color.background.neutral.subtle.hovered',
+const styles = cssMap({
+	pressable: {
+		borderRadius: token('radius.small'),
+		color: token('color.text'),
+		width: '6rem',
+		paddingBlockStart: token('space.200'),
+		paddingBlockEnd: token('space.200'),
+		paddingInlineStart: token('space.050'),
+		paddingInlineEnd: token('space.050'),
+		backgroundColor: token('color.background.neutral.subtle'),
+		'&:hover': {
+			backgroundColor: token('color.background.neutral.subtle.hovered'),
+		},
+		'&:active': {
+			backgroundColor: token('color.background.neutral.subtle.pressed'),
+		},
 	},
-	':active': {
-		backgroundColor: 'color.background.neutral.subtle.pressed',
+	iconText: {
+		overflowWrap: 'break-word',
+		height: '2rem',
 	},
-});
-
-const iconTextStyles = xcss({
-	overflowWrap: 'break-word',
-	height: 'size.300',
 });
 
 export type IconExplorerCellProps = {
@@ -145,10 +142,10 @@ const IconExplorerCell: FC<IconExplorerCellProps> = ({
 	return (
 		<Box padding="space.050">
 			<Tooltip content={componentName}>
-				<Pressable padding="space.200" xcss={pressableStyles} onClick={openModal}>
+				<Pressable xcss={styles.pressable} onClick={openModal}>
 					<Stack space="space.100">
 						<ExampleIcon />
-						<Box xcss={iconTextStyles}>
+						<Box xcss={styles.iconText}>
 							<Text size="small">{splitIconNameCapitalized}</Text>
 						</Box>
 					</Stack>

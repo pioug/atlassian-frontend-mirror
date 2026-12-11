@@ -1,33 +1,37 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React from 'react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import { AtlassianIcon } from '@atlaskit/logo/atlassian-icon';
 import Select from '@atlaskit/select/default';
 import type { FormatOptionLabelMeta, OptionType } from '@atlaskit/select/types';
 import { token } from '@atlaskit/tokens';
 
+const staticStyles = cssMap({
+	root: {
+		paddingLeft: token('space.100'),
+		paddingBottom: 0,
+	},
+});
+
+const styles = cssMap({
+	root: {
+		display: 'flex',
+		alignItems: 'center',
+	},
+});
+
 const formatOptionLabel = (option: OptionType, { context }: FormatOptionLabelMeta<OptionType>) => {
 	if (context === 'menu') {
 		return (
-			<div
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					display: 'flex',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					alignItems: 'center',
-				}}
-			>
+			<div css={styles.root}>
 				<AtlassianIcon size="small" />
-				<span
-					style={{
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						paddingLeft: token('space.100'),
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						paddingBottom: 0,
-					}}
-				>
-					{option.label}
-				</span>
+				<span css={staticStyles.root}>{option.label}</span>
 			</div>
 		);
 	}

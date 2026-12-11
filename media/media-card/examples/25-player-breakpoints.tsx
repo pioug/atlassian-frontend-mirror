@@ -152,6 +152,7 @@ const MockedProvider = ({
 	}
 
 	if (isVideoUploading) {
+		// @ts-expect-error - TS2345 - Argument of type 'ItemWithBinaries | undefined' is not assignable to parameter of type 'ItemWithBinaries'.
 		uploadItem(items[0], 0.5);
 	}
 

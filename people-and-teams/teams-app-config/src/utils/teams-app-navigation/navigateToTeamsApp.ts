@@ -1,4 +1,4 @@
-import { type NavigationAction, type NavigationResult } from '../../common/types';
+import type { NavigationAction, NavigationResult } from '../../common/types';
 import { generatePath } from './generatePath';
 import { getHostProductFromPath } from './getHostProductFromPath';
 import { getPathAndQuery } from './getPathAndQuery';

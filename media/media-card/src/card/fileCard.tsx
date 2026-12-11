@@ -499,50 +499,28 @@ export const FileCard = ({
 			}
 		};
 
-		if (fg('dfo_attachments_late_render_fix')) {
-			if (fileStateValue) {
-				return {
-					id: fileStateValue.id,
-					name:
-						fileStateValue.name || fallbackMediaName || (ssrItemDetails && ssrItemDetails.filename),
-					size: fileStateValue.size,
-					mimeType: fileStateValue.mimeType || (ssrItemDetails && ssrItemDetails.mimetype),
-					createdAt: fileStateValue.createdAt || (ssrItemDetails && ssrItemDetails.createdDate),
-					mediaType: fileStateValue.mediaType,
-					processingStatus: getProcessingStatusFromFileState(fileStateValue.status),
-					failReason:
-						fileStateValue.status === 'failed-processing'
-							? (fileStateValue as ProcessingFailedState).failReason
-							: undefined,
-				};
-			} else {
-				return {
-					id: identifier.id,
-					name: ssrItemDetails && ssrItemDetails.filename,
-					mimeType: ssrItemDetails && ssrItemDetails.mimetype,
-					createdAt: ssrItemDetails && ssrItemDetails.createdDate,
-				};
-			}
+		if (fileStateValue) {
+			return {
+				id: fileStateValue.id,
+				name:
+					fileStateValue.name || fallbackMediaName || (ssrItemDetails && ssrItemDetails.filename),
+				size: fileStateValue.size,
+				mimeType: fileStateValue.mimeType || (ssrItemDetails && ssrItemDetails.mimetype),
+				createdAt: fileStateValue.createdAt || (ssrItemDetails && ssrItemDetails.createdDate),
+				mediaType: fileStateValue.mediaType,
+				processingStatus: getProcessingStatusFromFileState(fileStateValue.status),
+				failReason:
+					fileStateValue.status === 'failed-processing'
+						? (fileStateValue as ProcessingFailedState).failReason
+						: undefined,
+			};
 		} else {
-			if (fileStateValue) {
-				return {
-					id: fileStateValue.id,
-					name: fileStateValue.name || fallbackMediaName,
-					size: fileStateValue.size,
-					mimeType: fileStateValue.mimeType,
-					createdAt: fileStateValue.createdAt,
-					mediaType: fileStateValue.mediaType,
-					processingStatus: getProcessingStatusFromFileState(fileStateValue.status),
-					failReason:
-						fileStateValue.status === 'failed-processing'
-							? (fileStateValue as ProcessingFailedState).failReason
-							: undefined,
-				};
-			} else {
-				return {
-					id: identifier.id,
-				};
-			}
+			return {
+				id: identifier.id,
+				name: ssrItemDetails && ssrItemDetails.filename,
+				mimeType: ssrItemDetails && ssrItemDetails.mimetype,
+				createdAt: ssrItemDetails && ssrItemDetails.createdDate,
+			};
 		}
 	}, [fileStateValue, identifier.id, ssrItemDetails, fallbackMediaName]);
 

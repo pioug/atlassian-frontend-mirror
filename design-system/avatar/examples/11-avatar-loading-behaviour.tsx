@@ -1,12 +1,34 @@
-import React, { type ChangeEvent, type FC, type FormEvent, useState } from 'react';
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
+import { type ChangeEvent, type FC, type FormEvent, useState } from 'react';
 
 import Avatar from '@atlaskit/avatar/avatar';
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import Textfield from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
+
+const staticStyles = cssMap({
+	root: {
+		flexGrow: 1,
+	},
+});
+
+const styles = cssMap({
+	root: {
+		display: 'flex',
+		gap: token('space.100'),
+		marginBlockEnd: token('space.100'),
+		marginBlockStart: token('space.100'),
+		alignItems: 'end',
+		justifyContent: 'center',
+	},
+});
 
 type State = {
 	inputValue: string;
@@ -45,29 +67,13 @@ const ExternalSrcAvatar: FC = () => {
 			<Text size="large" color="color.text.subtle">
 				Try pasting a URL to see the loading behavior:
 			</Text>
-			<div
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					display: 'flex',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					gap: token('space.100'),
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					marginBottom: token('space.100'),
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					marginTop: token('space.100'),
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					alignItems: 'end',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					justifyContent: 'center',
-				}}
-			>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<label htmlFor="image-url" style={{ flexGrow: 1 }}>
+			<div css={styles.root}>
+				<label htmlFor="image-url" css={staticStyles.root}>
 					Image URL
 					<Textfield
 						id="image-url"
 						onChange={changeUrl}
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Textfield owns the styled element and does not expose a css or xcss prop.
 						style={{ flex: 1 }}
 						value={inputValue}
 					/>

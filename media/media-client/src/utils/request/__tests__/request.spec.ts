@@ -5,7 +5,7 @@ import { request } from '..';
 import { fetchRetry } from '../fetchRetry';
 import { isRequestError } from '../isRequestError';
 import { RequestError } from '../RequestError';
-import { type RequestMetadata } from '../types';
+import type { RequestMetadata } from '../types';
 
 // Mock dependencies for Edge retry functionality
 jest.mock('../../isPathBasedEnabled');

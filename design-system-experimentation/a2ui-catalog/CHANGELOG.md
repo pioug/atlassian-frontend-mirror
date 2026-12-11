@@ -1,5 +1,21 @@
 # @atlassian/a2ui-catalog
 
+## 2.9.0
+
+### Minor Changes
+
+- [`392d1b658005a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/392d1b658005a) -
+  Add a declarative A2UI v0.9 Modal to ADS and Agentic Jira behind
+  `jira_ai_repo_selection_save_defaults`. The modal supports a title and optional footer. Open it by
+  calling `openModal` with a `modalId` from a component action.
+
+## 2.8.0
+
+### Minor Changes
+
+- [`1bfd5257e5a50`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1bfd5257e5a50) -
+  Update the internal Agentic Forge catalog components
+
 ## 2.7.1
 
 ### Patch Changes

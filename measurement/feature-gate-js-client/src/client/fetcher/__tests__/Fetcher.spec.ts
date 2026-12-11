@@ -3,7 +3,7 @@ import fetchMock from 'jest-fetch-mock';
 import { FeatureGateEnvironment, PerimeterType } from '../../FeatureGates';
 import { ResponseError } from '../errors';
 import { EvalFlagsUnavailableError } from '../EvalFlagsUnavailableError';
-import { type FetcherOptions } from '../Fetcher';
+import type { FetcherOptions } from '../Fetcher';
 import { default as Fetcher } from '../Fetcher';
 import {
 	type EvalFlagsResponse,

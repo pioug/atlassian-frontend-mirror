@@ -24,7 +24,7 @@ import {
 	type FileStateFlags,
 	type SharedCardProps,
 } from '../types';
-import { type SSRStatus } from '../utils/analytics';
+import type { SSRStatus } from '../utils/analytics';
 import { getDefaultCardDimensions } from '../utils/cardDimensions';
 import { generateUniqueId } from '../utils/generateUniqueId';
 import { getMediaCardCursor } from '../utils/getMediaCardCursor';

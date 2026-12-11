@@ -154,7 +154,7 @@ function CustomSelect({
 								isClearable={true}
 								// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 								isValidNewOption={(value: string) => !!(isCreatable && value)}
-								validationState={error ? 'error' : 'default'}
+								isInvalid={!!error}
 								defaultOptions={defaultOptions}
 								// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 								formatCreateLabel={(value: string) =>

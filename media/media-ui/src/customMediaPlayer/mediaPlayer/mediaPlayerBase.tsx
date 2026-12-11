@@ -6,7 +6,7 @@ import React from 'react';
 import { Component } from 'react';
 
 import { injectIntl, type WithIntlProps } from 'react-intl';
-import { type WrappedComponentProps } from 'react-intl';
+import type { WrappedComponentProps } from 'react-intl';
 
 import type { WithAnalyticsEventsProps } from '@atlaskit/analytics-next/withAnalyticsEvents';
 import { cssMap, cx } from '@atlaskit/css';

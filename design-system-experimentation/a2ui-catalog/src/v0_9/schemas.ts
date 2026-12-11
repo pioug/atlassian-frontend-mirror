@@ -1212,3 +1212,26 @@ export const SystemMessageSchema: z.ZodObject<{
 		.optional()
 		.describe('`success` (default): green check icon. `neutral`: subtle cross icon.'),
 });
+
+/** A2UI v0.9 dialog with content and an optional title and footer. */
+export const ModalSchema: z.ZodObject<{
+	content: z.ZodString;
+	footer: z.ZodOptional<z.ZodString>;
+	title: z.ZodOptional<z.ZodType>;
+}> = z.object({
+	content: z
+		.string()
+		.min(1)
+		.describe(
+			'ID of the component rendered inside the modal. Open the modal from a component action ' +
+				'using `functionCall` with `call: "openModal"` and `args: { modalId: "<modal ID>" }`.',
+		),
+	footer: z
+		.string()
+		.min(1)
+		.optional()
+		.describe(
+			'ID of the component rendered in the modal footer, such as a Button or Row of actions.',
+		),
+	title: StringBindingSchema.optional().describe('Visible and accessible title of the modal.'),
+});

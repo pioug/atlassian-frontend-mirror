@@ -26,7 +26,7 @@ import { PickerRender } from '../ufo';
 import { Reaction } from './Reaction';
 import { type ReactionsProps, type OpenReactionsDialogOptions } from './Reactions';
 import { ReactionSummaryButton } from './ReactionSummaryButton';
-import { type TriggerProps } from './Trigger';
+import type { TriggerProps } from './Trigger';
 import { Trigger as EmojiPickerTrigger } from './Trigger';
 
 const styles = cssMap({

@@ -11,6 +11,7 @@ import { useColorMode } from '@atlaskit/app-provider/use-color-mode';
 import { useSetColorMode } from '@atlaskit/app-provider/use-set-color-mode';
 import { cssMap, cx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
+import Image from '@atlaskit/image/image';
 import { JiraIcon } from '@atlaskit/logo/jira/icon';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -484,8 +485,7 @@ export const ThemeControlsPanel = ({
 																</Box>
 															) : template.logoMonochrome ? (
 																<span css={panelStyles.paletteMonochromeWrapper}>
-																	{/* eslint-disable-next-line @atlaskit/design-system/no-html-image */}
-																	<img
+																	<Image
 																		alt=""
 																		src={template.logoUrl}
 																		css={panelStyles.paletteMonochromeImage}
@@ -501,8 +501,7 @@ export const ThemeControlsPanel = ({
 																	/>
 																</span>
 															) : (
-																/* eslint-disable-next-line @atlaskit/design-system/no-html-image */
-																<img
+																<Image
 																	src={template.logoUrl}
 																	alt={template.name}
 																	css={panelStyles.paletteLogoImage}
@@ -772,8 +771,7 @@ export const ThemeControlsPanel = ({
 																</Box>
 															) : template.logoMonochrome ? (
 																<span css={panelStyles.paletteMonochromeWrapper}>
-																	{/* eslint-disable-next-line @atlaskit/design-system/no-html-image */}
-																	<img
+																	<Image
 																		alt=""
 																		src={template.logoUrl}
 																		css={panelStyles.paletteMonochromeImage}
@@ -789,8 +787,7 @@ export const ThemeControlsPanel = ({
 																	/>
 																</span>
 															) : (
-																/* eslint-disable-next-line @atlaskit/design-system/no-html-image */
-																<img
+																<Image
 																	src={template.logoUrl}
 																	alt={template.name}
 																	css={panelStyles.paletteLogoImage}

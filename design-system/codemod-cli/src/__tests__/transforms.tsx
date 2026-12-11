@@ -30,6 +30,7 @@ describe('transforms', () => {
 
 	describe('hasTransform', () => {
 		it('should detect existing transform', () => {
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			expect(hasTransform(codemodPaths[0])).toBe(true);
 		});
 
@@ -146,12 +147,14 @@ describe('transforms', () => {
 
 	describe('parseTransformPath', () => {
 		it('should parse transform path', () => {
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			expect(parseTransformPath(codemodPaths[0])).toEqual(path.parse(codemodPaths[0]));
 		});
 	});
 
 	describe('getTransformPath', () => {
 		it('should build transform path', () => {
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			const parsedPath = path.parse(codemodPaths[0]);
 
 			expect(getTransformPath(parsedPath)).toEqual(codemodPaths[0]);

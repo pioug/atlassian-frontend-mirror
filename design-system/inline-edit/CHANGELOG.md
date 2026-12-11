@@ -1,5 +1,14 @@
 # @atlaskit/inline-edit
 
+## 16.7.2
+
+### Patch Changes
+
+- [`47578b225e980`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/47578b225e980) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+- Updated dependencies
+
 ## 16.7.1
 
 ### Patch Changes

@@ -1,7 +1,12 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { Component, Fragment } from 'react';
 
 import Lorem from 'react-lorem-component';
 
+import { cssMap, jsx } from '@atlaskit/css';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import Spotlight from '@atlaskit/onboarding/spotlight';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
@@ -14,6 +19,21 @@ import { token } from '@atlaskit/tokens';
 
 import { Highlight, HighlightGroup } from './styled';
 
+const staticStyles = cssMap({
+	root: {
+		paddingBlockEnd: token('space.500'),
+	},
+	button: {
+		marginBlockEnd: token('space.200'),
+	},
+});
+
+const styles = cssMap({
+	root: {
+		marginBlockEnd: token('space.250'),
+	},
+});
+
 interface State {
 	spotlight: 'target-one' | 'target-two' | 'off';
 }
@@ -21,8 +41,7 @@ interface State {
 const Paragraph = ({ position }: { position: number }) => (
 	<Fragment>
 		<h3>{position}</h3>
-		{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-		<div style={{ marginBottom: token('space.250') }}>
+		<div css={styles.root}>
 			<Lorem count={1} />
 		</div>
 	</Fragment>
@@ -43,8 +62,7 @@ export default class SpotlightAutoscrollExample extends Component<{}, State> {
 	render(): React.JSX.Element {
 		const { spotlight } = this.state;
 		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={{ paddingBottom: token('space.500') }}>
+			<div css={staticStyles.root}>
 				<SpotlightManager>
 					<p>
 						To save some time for consumers and provide a delightfull experience to users we check
@@ -52,8 +70,7 @@ export default class SpotlightAutoscrollExample extends Component<{}, State> {
 						dialog.
 					</p>
 					<p>Scroll down to see the target element.</p>
-					{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-					<p style={{ marginBottom: token('space.200') }}>
+					<p css={staticStyles.button}>
 						<button type="button" onClick={this.highlightOne}>
 							Show
 						</button>
@@ -89,8 +106,7 @@ export default class SpotlightAutoscrollExample extends Component<{}, State> {
 						</SpotlightTarget>
 					</HighlightGroup>
 
-					{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-					<p style={{ marginBottom: token('space.200') }}>
+					<p css={staticStyles.button}>
 						<button type="button" onClick={this.highlightTwo}>
 							Show
 						</button>

@@ -10,7 +10,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { getStyleProps } from '../../get-style-props';
-import { type CommonPropsAndClassName, type GroupBase } from '../../types';
+import type { CommonPropsAndClassName, GroupBase } from '../../types';
 
 export interface IndicatorsContainerProps<
 	Option = unknown,

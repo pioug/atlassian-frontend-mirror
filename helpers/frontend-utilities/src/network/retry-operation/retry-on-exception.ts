@@ -1,7 +1,7 @@
 import { convertToError } from '../../error-handling/convert-to-error/convertToError';
 import { NO_RETRIES } from './constants';
 import FailedFetchError from './errors/FailedFetchError';
-import { type RetryConfig } from './types';
+import type { RetryConfig } from './types';
 import { wait } from './wait';
 
 const NO_CALLS_ERROR = 'No calls made';

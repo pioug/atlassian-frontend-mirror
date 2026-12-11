@@ -1,3 +1,8 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React, { useEffect, useState } from 'react';
 
 import { AtlassianNavigation } from '@atlaskit/atlassian-navigation/atlassian-navigation';
@@ -6,8 +11,16 @@ import { useOverflowStatus } from '@atlaskit/atlassian-navigation/overflow';
 import { PrimaryButton } from '@atlaskit/atlassian-navigation/primary-button';
 import type { PrimaryButtonProps } from '@atlaskit/atlassian-navigation/primary-button/types';
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import ButtonItem from '@atlaskit/menu/button-item';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		marginTop: token('space.250'),
+		textAlign: 'center',
+	},
+});
 
 const ResponsivePrimaryButton = (props: PrimaryButtonProps) => {
 	const overflowStatus = useOverflowStatus();
@@ -48,15 +61,7 @@ export default (): React.JSX.Element => {
 				/>
 			</div>
 
-			<div
-				style={{
-					// TODO Delete this comment after verifying space token -> previous value `'20px'`
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					marginTop: token('space.250'),
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					textAlign: 'center',
-				}}
-			>
+			<div css={styles.root}>
 				<Button onClick={() => setSize((prev) => prev + 1)}>
 					Set width to {sizes[(sizeIndex + 1) % sizes.length]}
 				</Button>

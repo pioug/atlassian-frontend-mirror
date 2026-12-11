@@ -5,6 +5,8 @@
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles, @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
 import { css, Global, jsx } from '@emotion/react';
 
+import { ADVANCED_LAYOUTS_ATTR } from '@atlaskit/editor-common/advanced-layouts/create-advanced-layouts-plugin';
+import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import { DRAG_HANDLE_WIDTH } from '@atlaskit/editor-common/styles/drag-handle';
 import {
 	ANCHOR_VARIABLE_NAME,
@@ -294,6 +296,20 @@ const withAnchorNameZindexStyleNext = css({
 	},
 });
 
+// Global styles apply to every editor on the page, so scope to the editors without advanced layouts
+const withoutAdvancedLayoutsSelector = `.ProseMirror[${ADVANCED_LAYOUTS_ATTR}="false"]`;
+
+const layoutColumnWithoutHoverZone = css({
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
+	[withoutAdvancedLayoutsSelector]: {
+		// without advanced layouts, layout columns have no drag handles, so they need no hover zones
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
+		[`&&& ${dragHandlerAnchorSelectorWithTaskExclusion}[data-layout-column]::after`]: {
+			display: 'none',
+		},
+	},
+});
+
 // This style is used to define width for block card (with datasource) that does not have layout
 // In full-width editor, block card has width of full-width layout
 // In fixed-width editor, block card has width of wide layout
@@ -444,13 +460,12 @@ export const GlobalStylesWrapper = ({
 }: {
 	api: ExtractInjectionAPI<BlockControlsPlugin> | undefined;
 }): jsx.JSX.Element => {
-	const { isDragging: isDraggingFromState } = useSharedPluginStateWithSelector(
-		api,
-		['blockControls'],
-		(states) => ({
+	const { isDragging: isDraggingFromState, allowAdvancedLayouts } =
+		useSharedPluginStateWithSelector(api, ['blockControls'], (states) => ({
 			isDragging: states.blockControlsState?.isDragging,
-		}),
-	);
+			allowAdvancedLayouts:
+				states.blockControlsState?.allowAdvancedLayouts ?? resolveAdvancedLayouts(),
+		}));
 	const isDragging = isDraggingFromState;
 
 	const sparseSurfaceAnchorsEnabled = Boolean(isCSSAnchorSupported());
@@ -468,13 +483,15 @@ export const GlobalStylesWrapper = ({
 				withMediaSingleStyleFix,
 				legacyBreakoutWideLayoutStyle,
 				headingWithIndentationInLayoutStyleFix,
-				blockCardWithoutLayout,
+				allowAdvancedLayouts && blockCardWithoutLayout,
 				withDividerInPanelStyleFix,
 				isExperimentEnabled('platform_editor_lovability_dividers') && withRuleOverflowStyleFix,
 				withFormatInLayoutStyleFix,
 				isDragging && withRelativePosStyleNext,
 				isDragging && withAnchorNameZindexStyleNext,
-				isDragging && layoutColumnExtendedHoverZone,
+				allowAdvancedLayouts
+					? isDragging && layoutColumnExtendedHoverZone
+					: layoutColumnWithoutHoverZone,
 				sparseSurfaceAnchorsEnabled && isDragging && dragAnchorStyles,
 				sparseSurfaceAnchorsEnabled && sparseSurfaceAnchorStyles,
 				sparseSurfaceAnchorsEnabled &&

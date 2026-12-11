@@ -114,8 +114,10 @@ describe('CardActions', () => {
 
 		expect(iconButtons).toHaveLength(1);
 		const actionButton = iconButtons[0];
+		// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'HTMLElement'.
 		const actionButtonIcon = within(actionButton).getByRole('img');
 		expect(actionButtonIcon).toBeTruthy();
+		// @ts-expect-error - TS18048 - 'actionButton' is possibly 'undefined'.
 		expect(actionButton.style.color).toEqual(triggerColor);
 
 		expect(dropdownMenu).toBeNull();
@@ -160,6 +162,7 @@ describe('CardActions', () => {
 		const triggerColor = 'green';
 		const { iconButtons } = setup([annotateAction], triggerColor);
 
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		iconButtons[0].click();
 
 		expect(annotateAction.handler).toHaveBeenCalled();
@@ -200,8 +203,10 @@ describe('CardActions', () => {
 	it('should prevent default of mousedown event to avoid changing currently focused element', () => {
 		const { iconButtons } = setup([annotateAction], 'pink');
 
+		// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 		const mockEvent = createEvent.mouseDown(iconButtons[0]);
 		mockEvent.preventDefault = jest.fn();
+		// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 		fireEvent(iconButtons[0], mockEvent);
 
 		expect(mockEvent.preventDefault).toHaveBeenCalled();
@@ -209,8 +214,10 @@ describe('CardActions', () => {
 
 	describe('Analytics Events', () => {
 		const clickIconButton = async (card: RenderResult, at: number) =>
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			(await card.findAllByTestId(actionButtonTestId))[at].click();
 		const clickDropdownItem = async (card: RenderResult, at: number) =>
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			(await card.findAllByTestId(dropdownItemsTestId))[at].click();
 
 		const matchingActionEventPayload = (actionSubjectId: string, label: string) =>
@@ -240,11 +247,13 @@ describe('CardActions', () => {
 			expect(analyticsEventHandler).toHaveBeenCalledTimes(2);
 			expect(analyticsEventHandler).toHaveBeenNthCalledWith(
 				1,
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				matchingPrimaryAction(twoActions[0].label),
 				'media',
 			);
 			expect(analyticsEventHandler).toHaveBeenNthCalledWith(
 				2,
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				matchingSecondaryAction(twoActions[1].label),
 				'media',
 			);
@@ -279,6 +288,7 @@ describe('CardActions', () => {
 			);
 			expect(analyticsEventHandler).toHaveBeenNthCalledWith(
 				2,
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				matchingMenuItemAction(fourActions[1].label),
 				'media',
 			);
@@ -289,6 +299,7 @@ describe('CardActions', () => {
 			);
 			expect(analyticsEventHandler).toHaveBeenNthCalledWith(
 				4,
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				matchingMenuItemAction(fourActions[2].label),
 				'media',
 			);
@@ -299,6 +310,7 @@ describe('CardActions', () => {
 			);
 			expect(analyticsEventHandler).toHaveBeenNthCalledWith(
 				6,
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				matchingMenuItemAction(fourActions[3].label),
 				'media',
 			);

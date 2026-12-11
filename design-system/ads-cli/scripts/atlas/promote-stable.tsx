@@ -14,16 +14,19 @@ export const promoteStable = (): void => {
 	fetchManifest();
 	const manifest = parseManifest(readFileSync(manifestPath, 'utf8'));
 	const matches = manifest.release.filter((entry) => entry.version === version);
+	// @ts-expect-error - TS2532: Indexed access may return undefined.
 	if (matches.length !== 1 || !Array.isArray(matches[0].channels)) {
 		throw new Error(
 			`Release ${version} must appear once with channels in the remote manifest. Upload it to alpha first.`,
 		);
 	}
 	const release = matches[0];
+	// @ts-expect-error - TS18048: Indexed access may return undefined.
 	if (release.channels?.includes('stable')) {
 		process.stdout.write(`Release ${version} is already on the stable channel.\n`);
 		return;
 	}
+	// @ts-expect-error - TS18048: Indexed access may return undefined.
 	release.channels?.push('stable');
 	writeFileSync(manifestPath, toml.stringify(manifest));
 	const directory = mkdtempSync(path.join(tmpdir(), 'ads-atlas-promote-'));

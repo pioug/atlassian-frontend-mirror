@@ -4,7 +4,7 @@ import { AGGClient } from '../../src/services/agg-client';
 import { MOCK_TEAM } from '../../src/services/agg-client/mocks';
 import { DEFAULT_CONFIG } from '../../src/services/constants';
 import { handleGraphQLRequest } from '../../src/services/graphql-client/utils/handleGraphQLRequest';
-import { type ClientContextProps } from '../../src/services/types';
+import type { ClientContextProps } from '../../src/services/types';
 
 jest.mock('../../src/services/graphql-client/utils/handleGraphQLRequest', () => ({
 	handleGraphQLRequest: jest.fn(),

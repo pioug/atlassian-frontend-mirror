@@ -5,7 +5,7 @@
 import { type ChangeEvent, useCallback, useState } from 'react';
 
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
-import { css, jsx } from '@atlaskit/css';
+import { css, cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 const resultStyles = css({
@@ -21,6 +21,12 @@ const resultStyles = css({
 	paddingBlockStart: token('space.100'),
 	paddingInlineEnd: token('space.100'),
 	paddingInlineStart: token('space.100'),
+});
+
+const styles = cssMap({
+	group: {
+		display: 'flex',
+	},
 });
 
 export default function CheckboxGroups(): JSX.Element {
@@ -41,13 +47,7 @@ export default function CheckboxGroups(): JSX.Element {
 
 	return (
 		<div>
-			<div
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					display: 'flex',
-					flexDirection: flexDirection,
-				}}
-			>
+			<div css={styles.group} style={{ flexDirection }}>
 				<Checkbox
 					isDisabled={flexDirection === 'row'}
 					label="Flex-direction: column"

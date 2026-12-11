@@ -42,13 +42,11 @@ export default function ControlledExample(): JSX.Element {
 				{({ formProps }: { formProps: object }) => {
 					return (
 						<form {...formProps} name="form-example">
-							{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
 							<Field
 								name="color2"
 								label="Pick a color (Checked state is duplicated between Form and Component):"
 								defaultValue={null}
-							>
-								{({ fieldProps: { onChange, ...rest } }) => (
+								component={({ fieldProps: { onChange, ...rest } }) => (
 									<RadioGroup
 										{...rest}
 										onChange={(e) => {
@@ -59,7 +57,7 @@ export default function ControlledExample(): JSX.Element {
 										options={options}
 									/>
 								)}
-							</Field>
+							/>
 							<div css={radioGroupStyles}>onChange called with value: {selectedOption}</div>
 							<FormFooter>
 								<Button type="submit">Submit</Button>

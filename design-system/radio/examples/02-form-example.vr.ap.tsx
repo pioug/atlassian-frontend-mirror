@@ -51,38 +51,39 @@ export default function FormExample(): React.JSX.Element {
 									<Radio {...fieldProps} label="standalone radio" testId="standalone" />
 								)}
 							</CheckboxField>
-							{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
-							<Field label="Required radio group" name="color" defaultValue="blue" isRequired>
-								{({ fieldProps }: { fieldProps: object }) => (
+							<Field
+								label="Required radio group"
+								name="color"
+								defaultValue="blue"
+								isRequired
+								component={({ fieldProps }: { fieldProps: object }) => (
 									<RadioGroup {...fieldProps} options={colorItems} />
 								)}
-							</Field>
-							{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
-							<Field label="Regular radio group" name="fruit" defaultValue="peach">
-								{({ fieldProps }: { fieldProps: object }) => (
+							/>
+							<Field
+								label="Regular radio group"
+								name="fruit"
+								defaultValue="peach"
+								component={({ fieldProps }: { fieldProps: object }) => (
 									<RadioGroup {...fieldProps} options={fruitItems} />
 								)}
-							</Field>
-							{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
+							/>
 							<Field
 								label="Radio group with individual field disabled"
 								name="city"
 								defaultValue="sydney"
-							>
-								{({ fieldProps }: { fieldProps: object }) => (
+								component={({ fieldProps }: { fieldProps: object }) => (
 									<RadioGroup {...fieldProps} isDisabled={undefined} options={cityItems} />
 								)}
-							</Field>
-							{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
+							/>
 							<Field
 								label="Radio group with individual field enabled"
 								name="weather"
 								defaultValue="sunny"
-							>
-								{({ fieldProps }: { fieldProps: object }) => (
+								component={({ fieldProps }: { fieldProps: object }) => (
 									<RadioGroup {...fieldProps} isDisabled={undefined} options={weatherItems} />
 								)}
-							</Field>
+							/>
 							<FormFooter>
 								<Button type="submit" appearance="primary">
 									Submit

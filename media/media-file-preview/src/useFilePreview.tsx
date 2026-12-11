@@ -45,11 +45,7 @@ import { ImageLoadError } from './ImageLoadError';
 import { isBigger } from './isBigger';
 import { isWider } from './isWider';
 import { MediaFilePreviewError } from './MediaFilePreviewError';
-import {
-	type MediaFilePreview,
-	type MediaFilePreviewDimensions,
-	type MediaFilePreviewStatus,
-} from './types';
+import type { MediaFilePreview, MediaFilePreviewDimensions, MediaFilePreviewStatus } from './types';
 import { useCurrentValueRef } from './useCurrentValueRef';
 
 // CloudFront rejects URLs over 8,192 bytes; keep headroom for encoding differences.

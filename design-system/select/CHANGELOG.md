@@ -1,5 +1,20 @@
 # @atlaskit/select
 
+## 23.3.8
+
+### Patch Changes
+
+- [`29787547e9479`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/29787547e9479) -
+  Make the `18.3.0-select-props` codemod's `--safeOnly` mode safe around spreads and
+  `@ts-expect-error` comments.
+
+  - With `--safeOnly`, a Select element with a spread (`{...props}`) only gets the no-op removals of
+    `isRTL` and `captureMenuOnScroll`. A spread can carry `label`, `isInvalid` or `validationState`,
+    so renaming next to it could change which value wins.
+  - When it converts `validationState`, it also removes a `// @ts-expect-error` directly above it
+    that is about the `ValidationState` type, which would otherwise be unused and fail typechecking.
+    With `--safeOnly`, a prop under any other `@ts-expect-error` is left unchanged.
+
 ## 23.3.7
 
 ### Patch Changes

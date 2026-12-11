@@ -1,5 +1,21 @@
 # @atlaskit/icon
 
+## 38.3.1
+
+### Patch Changes
+
+- [`6a316d5d3d32c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6a316d5d3d32c) -
+  Declare each animated icon as its own entry point (`@atlaskit/icon/animated/<name>`) instead of a
+  wildcard, so the types build can resolve them, and keep the `@atlaskit/icon/animated` directory
+  entry for dynamic imports.
+
+  Update the `whiteboard` and `ai-search` animated icons to their latest motion: the whiteboard's
+  circle and triangle keep their line weight as they scale and its squiggle no longer scales, and
+  the AI search icon follows the new timing for its lens, handle and sparkle.
+
+  Fix the `book-open` animated icon in Chromium: the first page was not drawn while it started to
+  turn, and pages vanished instead of turning back when the animation was interrupted.
+
 ## 38.3.0
 
 ### Minor Changes

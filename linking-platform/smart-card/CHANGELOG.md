@@ -1,5 +1,27 @@
 # @atlaskit/smart-card
 
+## 46.30.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.30.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.30.2
+
+### Patch Changes
+
+- [`99e53fbcf816d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/99e53fbcf816d) -
+  Add an optional `getNavigationIdParam` callback to `SmartCardProvider`. Rovo Chat uses it to
+  correlate inferred project Smart Link clicks with Home visits using shared URL parameter names.
+  Allow inferred project feedback to identify the Home entity page and Chat or direct entry points.
+- Updated dependencies
+
 ## 46.30.1
 
 ### Patch Changes

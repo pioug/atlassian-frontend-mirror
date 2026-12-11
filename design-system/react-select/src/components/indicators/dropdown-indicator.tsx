@@ -14,7 +14,7 @@ import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { token } from '@atlaskit/tokens';
 
 import { getStyleProps } from '../../get-style-props';
-import { type CommonPropsAndClassName, type GroupBase } from '../../types';
+import type { CommonPropsAndClassName, GroupBase } from '../../types';
 
 const dropdownWrapperStyles = cssMap({
 	root: {

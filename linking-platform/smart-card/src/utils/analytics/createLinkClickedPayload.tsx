@@ -4,7 +4,7 @@ import { type AnalyticsPayload } from '../types';
 import { buttonMap } from './click';
 import { getKeys } from './getKeys';
 import { getLinkClickOutcome } from './getLinkClickOutcome';
-import { type UiLinkClickedEventProps } from './types';
+import type { UiLinkClickedEventProps } from './types';
 
 const linkClickedEvent = ({
 	clickType,

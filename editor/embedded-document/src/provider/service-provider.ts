@@ -9,6 +9,7 @@ export type Config = ServiceConfig;
 function queryBuilder(data: { [k: string]: string }): string {
 	return Object.keys(data)
 		.map((key) => {
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			return [key, data[key]].map(encodeURIComponent).join('=');
 		})
 		.join('&');
@@ -45,6 +46,7 @@ export default class ServiceProvider implements Provider {
 				path: `document?${queryString}`,
 			});
 			if (documents && documents.length) {
+				// @ts-expect-error - TS2322, TS2532: Indexed access may return undefined.
 				return documents[0].language[language || 'default'].versions[0];
 			}
 			return null;

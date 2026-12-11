@@ -1,31 +1,29 @@
 import React from 'react';
 
+import { cssMap } from '@atlaskit/css';
 import __noop from '@atlaskit/ds-lib/noop';
 import LozengeDropdownTrigger from '@atlaskit/lozenge/lozenge-dropdown-trigger';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Stack } from '@atlaskit/primitives/stack';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Text } from '@atlaskit/primitives/text';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 
-const fixedWidthStyles = xcss({
-	width: '400px',
-	border: `solid ${token('border.width')} ${token('color.border')}`,
-});
-
-const fixedContainerStyles = xcss({
-	overflow: 'hidden',
-	width: '125px',
-});
-
-const percentageWidthStyles = xcss({
-	width: '20%',
-	overflow: 'hidden',
+const styles = cssMap({
+	fixedWidth: {
+		width: '400px',
+		borderStyle: 'solid',
+		borderWidth: token('border.width'),
+		borderColor: token('color.border'),
+	},
+	fixedContainer: {
+		overflow: 'hidden',
+		width: '125px',
+	},
+	percentageWidth: {
+		width: '20%',
+		overflow: 'hidden',
+	},
 });
 
 export default (): React.JSX.Element => (
@@ -45,7 +43,7 @@ export default (): React.JSX.Element => (
 				100px maxwidth truncates
 			</Lozenge>
 		</Text>
-		<Box xcss={fixedWidthStyles}>
+		<Box xcss={styles.fixedWidth}>
 			<Stack space="space.100" testId="test-container">
 				<Text>
 					<Text weight="medium" as="p">
@@ -91,14 +89,14 @@ export default (): React.JSX.Element => (
 		</Box>
 
 		<Text weight="medium">Constrained by container size</Text>
-		<Box xcss={fixedContainerStyles}>
+		<Box xcss={styles.fixedContainer}>
 			<Lozenge appearance="success" testId="lozenge-truncated-by-container-size">
 				very very very wide text which truncates
 			</Lozenge>
 		</Box>
 
 		<Text weight="medium">In a % width context truncates at lowest of % and maxWidth</Text>
-		<Box xcss={percentageWidthStyles}>
+		<Box xcss={styles.percentageWidth}>
 			<Lozenge appearance="success" testId="lozenge-truncated-by-container-pc">
 				very very very wide text which truncates
 			</Lozenge>
@@ -118,7 +116,7 @@ export default (): React.JSX.Element => (
 		</LozengeDropdownTrigger>
 
 		<Text weight="medium">LozengeDropdownTrigger — Constrained by container size</Text>
-		<Box xcss={fixedContainerStyles}>
+		<Box xcss={styles.fixedContainer}>
 			<LozengeDropdownTrigger
 				appearance="success"
 				isSelected={false}
@@ -132,7 +130,7 @@ export default (): React.JSX.Element => (
 		<Text weight="medium">
 			LozengeDropdownTrigger — In a % width context truncates at lowest of % and maxWidth
 		</Text>
-		<Box xcss={percentageWidthStyles}>
+		<Box xcss={styles.percentageWidth}>
 			<LozengeDropdownTrigger
 				appearance="success"
 				isSelected={false}

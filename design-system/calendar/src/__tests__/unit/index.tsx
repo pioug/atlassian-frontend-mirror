@@ -924,3 +924,37 @@ describe('Calendar', () => {
 		);
 	});
 });
+
+describe('localized Calendar dates and weekday headers', () => {
+	it.each([
+		['vi_VN', 'vi-VN'],
+		['zz-ZZ', new Intl.DateTimeFormat().resolvedOptions().locale],
+	])(
+		'sets the date button language for %s to the formatter’s resolved locale',
+		(locale, language) => {
+			passGate('platform_dst_locale_weekday_labels');
+			render(<Calendar locale={locale} weekStartDay={1} defaultYear={2020} defaultMonth={12} />);
+			expect(getDayElement(7)).toHaveAttribute('lang', language);
+			if (locale === 'vi_VN') {
+				expect(getDayElement(7)).toHaveAccessibleName(/Thứ Hai/);
+			}
+		},
+	);
+
+	it('keeps the inherited date language when the gate is off', () => {
+		failGate('platform_dst_locale_weekday_labels');
+		render(<Calendar locale="vi-VN" />);
+		expect(getDayElement(7)).not.toHaveAttribute('lang');
+	});
+
+	it('keeps seven hidden headers in weekday order when repeated Swahili names rotate', () => {
+		passGate('platform_dst_locale_weekday_labels');
+		const { rerender } = render(<Calendar locale="sw-TZ" weekStartDay={0} />);
+		const headers = () =>
+			screen.getAllByRole('columnheader', { hidden: true }).map((header) => header.textContent);
+		expect(headers()).toEqual(['Jum', 'Jum', 'Jum', 'Jum', 'Alh', 'Iju', 'Jum']);
+		rerender(<Calendar locale="sw-TZ" weekStartDay={3} />);
+		expect(headers()).toEqual(['Jum', 'Alh', 'Iju', 'Jum', 'Jum', 'Jum', 'Jum']);
+		expect(screen.queryByRole('columnheader')).not.toBeInTheDocument();
+	});
+});

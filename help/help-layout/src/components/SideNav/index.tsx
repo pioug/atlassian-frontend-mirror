@@ -16,7 +16,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
-import { type SideNavTab } from '../../model/HelpLayout';
+import type { SideNavTab } from '../../model/HelpLayout';
 import { DynamicHeader } from '../DynamicHeader';
 
 interface SideNavProps {

@@ -3,6 +3,7 @@ import { dirname } from 'path';
 import type { TSESTree } from '@typescript-eslint/utils';
 import type { Rule } from 'eslint';
 
+import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
 import { PACKAGE_NAMES } from '@atlaskit/volt-components-entry-point-config/package-names';
 
 import { parseBarrelExports } from '../shared/barrel-parsing';
@@ -57,6 +58,9 @@ type AugmentedSpecifier = ImportSpecifierNode & { importKind?: 'type' | 'value' 
  * Convert only at that boundary — never to weaken typing elsewhere.
  */
 const asRuleNode = (node: TSESTree.Node): Rule.Node => node as unknown as Rule.Node;
+
+// Whether a package directory is in the applyToImportsFrom folders, by folder list and then by workspace root and package directory
+const inScopeByFolders = new WeakMap<string[], Map<string, boolean>>();
 
 const isAwaitingConsumerMigration = (packageName: string): boolean => {
 	const packageReadiness = PACKAGE_NAMES[packageName as keyof typeof PACKAGE_NAMES];
@@ -318,7 +322,14 @@ function resolveImportContextFromModulePath({
 	}
 
 	// Only check imports from packages in our applyToImportsFrom folders
-	if (!isPackageInApplyToImportsFrom({ packageDir, workspaceRoot, applyToImportsFrom })) {
+	const inScope = inScopeByFolders.get(applyToImportsFrom) ?? new Map<string, boolean>();
+	inScopeByFolders.set(applyToImportsFrom, inScope);
+	const scopeKey = `${workspaceRoot}\0${packageDir}`;
+	const isInScope =
+		inScope.get(scopeKey) ??
+		isPackageInApplyToImportsFrom({ packageDir, workspaceRoot, applyToImportsFrom });
+	inScope.set(scopeKey, isInScope);
+	if (!isInScope) {
 		return null;
 	}
 
@@ -1462,63 +1473,86 @@ function resolveApplyToImportsFromOptions(options: RuleOptions): string[] {
 	return Array.from(new Set([...applyToImportsFrom, ...debarrelPackageFolders]));
 }
 
+// The folders of each options object, as the debarrel list makes them costly to build for every file
+const applyToImportsFromByOptions = new WeakMap<RuleOptions, string[]>();
+const noOptions: RuleOptions = {};
+
+// A file system that answers existsSync and statSync once per path, as one file asks for the same paths over and over
+const withStatsOncePerFile = (fs: FileSystem): FileSystem => {
+	const exists = new Map<string, boolean>();
+	const stats = new Map<string, () => ReturnType<FileSystem['statSync']>>();
+	return {
+		...fs,
+		existsSync: (path) => {
+			const known = exists.get(path);
+			if (known !== undefined) {
+				return known;
+			}
+			const result = fs.existsSync(path);
+			exists.set(path, result);
+			return result;
+		},
+		statSync: (path) => {
+			const known = stats.get(path);
+			if (known) {
+				return known();
+			}
+			try {
+				const result = fs.statSync(path);
+				stats.set(path, () => result);
+				return result;
+			} catch (error) {
+				stats.set(path, () => {
+					throw error;
+				});
+				throw error;
+			}
+		},
+	};
+};
+
 /**
  * Factory function to create the ESLint rule with a given file system.
  * This enables testing with mock file systems.
  */
 export function createRule(fs: FileSystem): Rule.RuleModule {
-	return {
+	return createFastRule({
 		meta: ruleMeta,
-		create(context) {
-			const options = (context.options[0] || {}) as RuleOptions;
-			const applyToImportsFrom = resolveApplyToImportsFromOptions(options);
-			const preferImportedPackageSubpath = options.preferImportedPackageSubpath ?? true;
-			const migratePendingConsumers = options.migratePendingConsumers ?? false;
-			const workspaceRoot = findWorkspaceRoot({
-				startPath: dirname(context.filename),
-				fs,
-				applyToImportsFrom,
-			});
-
+		file: (context) => {
+			const options: RuleOptions = context.options[0] || noOptions;
+			const applyToImportsFrom =
+				applyToImportsFromByOptions.get(options) ?? resolveApplyToImportsFromOptions(options);
+			applyToImportsFromByOptions.set(options, applyToImportsFrom);
+			const fileFs = withStatsOncePerFile(fs);
 			return {
-				ImportDeclaration(rawNode) {
-					const node = rawNode as ImportDeclarationNode;
-
-					handleImportDeclaration({
-						migratePendingConsumers,
-						node,
-						context,
-						workspaceRoot,
-						fs,
-						applyToImportsFrom,
-						preferImportedPackageSubpath,
-					});
-				},
-				MemberExpression(rawNode) {
-					handleRequireMemberExpression({
-						migratePendingConsumers,
-						node: rawNode as TSESTree.MemberExpression,
-						context,
-						workspaceRoot,
-						fs,
-						applyToImportsFrom,
-						preferImportedPackageSubpath,
-					});
-				},
-				VariableDeclarator(rawNode) {
-					handleRequireDestructuringDeclarator({
-						migratePendingConsumers,
-						node: rawNode as TSESTree.VariableDeclarator,
-						context,
-						workspaceRoot,
-						fs,
-						applyToImportsFrom,
-						preferImportedPackageSubpath,
-					});
-				},
+				applyToImportsFrom,
+				preferImportedPackageSubpath: options.preferImportedPackageSubpath ?? true,
+				migratePendingConsumers: options.migratePendingConsumers ?? false,
+				workspaceRoot: findWorkspaceRoot({
+					startPath: dirname(context.filename),
+					fs: fileFs,
+					applyToImportsFrom,
+				}),
+				fs: fileFs,
 			};
 		},
-	};
+		visit: {
+			ImportDeclaration: (rawNode, state, context) =>
+				handleImportDeclaration({ ...state, node: rawNode as ImportDeclarationNode, context }),
+			MemberExpression: (rawNode, state, context) =>
+				handleRequireMemberExpression({
+					...state,
+					node: rawNode as TSESTree.MemberExpression,
+					context,
+				}),
+			VariableDeclarator: (rawNode, state, context) =>
+				handleRequireDestructuringDeclarator({
+					...state,
+					node: rawNode as TSESTree.VariableDeclarator,
+					context,
+				}),
+		},
+	});
 }
 
 const rule: Rule.RuleModule = createRule(realFileSystem);

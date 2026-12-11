@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 
 import { RadioOption } from './components/radio-option';
 import Select from './select';
-import { type OptionType, type SelectProps } from './types';
+import type { OptionType, SelectProps } from './types';
 
 export const RadioSelect: React.MemoExoticComponent<
 	({ components, ...props }: SelectProps<OptionType>) => React.JSX.Element

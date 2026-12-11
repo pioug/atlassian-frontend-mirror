@@ -13,15 +13,15 @@ import {
 	LegionClient,
 	type OriginQuery,
 } from './index';
-import {
-	type LegionLinkResponseV4,
-	type LegionPaginatedResponse,
-	type LegionTeamCreateResponseV3,
-	type LegionTeamCreateResponseV4,
-	type LegionTeamGetResponseV4,
-	type LegionTeamSearchResponseV4,
-	type OrgAlignmentStatus,
-	type TeamStatesInBulkResponse,
+import type {
+	LegionLinkResponseV4,
+	LegionPaginatedResponse,
+	LegionTeamCreateResponseV3,
+	LegionTeamCreateResponseV4,
+	LegionTeamGetResponseV4,
+	LegionTeamSearchResponseV4,
+	OrgAlignmentStatus,
+	TeamStatesInBulkResponse,
 } from './types';
 
 jest.mock('../rest-client', () => {

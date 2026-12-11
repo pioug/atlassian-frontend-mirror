@@ -11,10 +11,10 @@ import { toArray } from 'rxjs/operators/toArray';
 import type { AutocompleteOptions } from '@atlaskit/jql-editor-common/autocomplete/types';
 import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 
-import { type JQLFieldResponse, type JQLFunctionResponse } from '../../common/types';
+import type { JQLFieldResponse, JQLFunctionResponse } from '../../common/types';
 import findField$ from '../../utils/find-field-observable';
 import { normalize } from '../../utils/normalize';
-import { type OnFunctions } from '../use-autocomplete-provider/types';
+import type { OnFunctions } from '../use-autocomplete-provider/types';
 
 // TO DO: https://jplat.atlassian.net/browse/EM-13390 Remove once agentSessions[agent] field
 // has a separate from other User fields, and we can use it to determine what functions to show from the BE

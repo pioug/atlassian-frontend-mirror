@@ -1,6 +1,6 @@
 import { LRUMap } from 'lru_map';
 
-import { type MediaFilePreview } from '../types';
+import type { MediaFilePreview } from '../types';
 
 interface EvictionLRUCacheOptions<K, V> {
 	/** Return false to prevent the oldest entry from being evicted (flag-gated). */

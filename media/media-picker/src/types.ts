@@ -10,7 +10,7 @@ import type {
 } from '@atlaskit/media-common/analytics/types';
 
 import { type LocalUploadConfig } from './components/types';
-import { type PluginItemPayload } from './domain/plugin';
+import type { PluginItemPayload } from './domain/plugin';
 
 export interface UploadParams {
 	collection?: string;

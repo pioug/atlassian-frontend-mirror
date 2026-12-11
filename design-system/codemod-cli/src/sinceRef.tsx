@@ -23,7 +23,9 @@ const parseDiffLine = (line: string): DiffEntry | null => {
 
 	return {
 		type,
+		// @ts-expect-error - TS2322: Indexed access may return undefined.
 		name: match[1],
+		// @ts-expect-error - TS2322: Indexed access may return undefined.
 		version: match[2],
 	};
 };
@@ -68,6 +70,7 @@ export const getPackagesSinceRef = async (ref: string): Promise<ParsedPkg[]> => 
 };
 
 if (require.main === module) {
+	// @ts-expect-error - TS2345: Indexed access may return undefined.
 	// eslint-disable-next-line no-console
 	getPackagesSinceRef(process.argv[2]).then((res) => console.log(res));
 }

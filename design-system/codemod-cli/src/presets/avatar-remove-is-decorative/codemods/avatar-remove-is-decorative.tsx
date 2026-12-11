@@ -67,10 +67,12 @@ export default function transformer(file: FileInfo, api: API): string {
 		}
 
 		const isDecorativeAttr = attrs[isDecorativeIndex];
+		// @ts-expect-error - TS18048: Indexed access may return undefined.
 		if (isDecorativeAttr.type !== 'JSXAttribute') {
 			return;
 		}
 
+		// @ts-expect-error - TS18048, TS2339: Indexed access may return undefined.
 		const value = isDecorativeAttr.value;
 
 		// isDecorative (no value) or isDecorative={true} → add label=""

@@ -11,9 +11,9 @@ import type {
 } from '@atlaskit/jql-editor-common/autocomplete/types';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import {
-	type OnFunctionArguments,
-	type OnValuesWithFunctionName,
+import type {
+	OnFunctionArguments,
+	OnValuesWithFunctionName,
 } from '../use-autocomplete-provider/types';
 
 const TEAM_SEARCHABLE_FIELD_NAME = '"Team[Team]"';

@@ -24,7 +24,7 @@ import {
 	statusJqlField,
 	updatedByFunction,
 } from '../../common/mocks';
-import { type JQLFieldResponse, type JQLFunctionResponse } from '../../common/types';
+import type { JQLFieldResponse, JQLFunctionResponse } from '../../common/types';
 import useOnFunctions from './index';
 
 const agentSessionsAgentApplicationUserField: JQLFieldResponse = {

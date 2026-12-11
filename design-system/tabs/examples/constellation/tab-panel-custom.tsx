@@ -19,8 +19,7 @@ const customPanelStyles = css({
 	flexDirection: 'column',
 	flexGrow: 1,
 	backgroundColor: token('color.background.neutral'),
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
-	borderRadius: token('radius.small', '3px'),
+	borderRadius: token('radius.small'),
 	color: token('color.text.subtlest'),
 	font: token('font.heading.xxlarge'),
 	marginBlockEnd: token('space.100'),
@@ -29,13 +28,6 @@ const customPanelStyles = css({
 	paddingBlockStart: token('space.400'),
 	paddingInlineEnd: token('space.400'),
 	paddingInlineStart: token('space.400'),
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	'&&': {
-		paddingBlockEnd: token('space.400'),
-		paddingBlockStart: token('space.400'),
-		paddingInlineEnd: token('space.400'),
-		paddingInlineStart: token('space.400'),
-	},
 });
 
 const CustomTabPanel = ({ heading, body }: { heading: string; body: string }) => {

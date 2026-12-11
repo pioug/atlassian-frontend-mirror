@@ -1,5 +1,5 @@
 import React, { type Ref, forwardRef, useCallback, useRef, useState } from 'react';
-import { type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 import { useMergeRefs } from 'use-callback-ref';
 

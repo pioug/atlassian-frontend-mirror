@@ -114,7 +114,9 @@ export const updateNodeLayout = <Datum>(
 	} else {
 		const stackRefrencePoint = stackLocations[index - stackingThreshold];
 
+		// @ts-expect-error - TS18048: Indexed access may return undefined.
 		top = stackRefrencePoint.top + stackingSpacing;
+		// @ts-expect-error - TS18048: Indexed access may return undefined.
 		left = stackRefrencePoint.left;
 
 		stackLocations.push({ top: top, left: left });

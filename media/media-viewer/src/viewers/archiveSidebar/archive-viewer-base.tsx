@@ -38,7 +38,7 @@ import {
 import { getMediaTypeFromFilename } from '../../utils/getMediaTypeFromFilename';
 import { getMimeTypeFromFilename } from '../../utils/getMimeTypeFromFilename';
 import { rejectAfter } from '../../utils/rejectAfter';
-import { type CustomRendererConfig } from '../../viewerOptions';
+import type { CustomRendererConfig } from '../../viewerOptions';
 import { BaseViewer } from '../base-viewer';
 import { CodeViewRenderer } from '../codeViewer/CodeViewRenderer-2';
 import { DEFAULT_LANGUAGE } from '../codeViewer/util';

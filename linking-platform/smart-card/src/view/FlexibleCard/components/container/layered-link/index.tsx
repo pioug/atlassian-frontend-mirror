@@ -6,7 +6,7 @@
 import { css, jsx } from '@compiled/react';
 
 import { useMouseDownEvent } from '../../../../../state/analytics/useMouseDownEvent';
-import { type LayeredLinkProps } from './types';
+import type { LayeredLinkProps } from './types';
 
 const styles = css({
 	// Stretch the invisible link over the whole of the post.

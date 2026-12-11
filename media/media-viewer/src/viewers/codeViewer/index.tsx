@@ -14,7 +14,7 @@ import { Spinner } from '../../loading';
 import { MediaViewerError } from '../../MediaViewerError';
 import { BaseViewer } from '../base-viewer';
 import { CodeRendererAdvanced } from './CodeRendererAdvanced/CodeRendererAdvanced';
-import { type Props as RendererProps } from './codeViewerRenderer';
+import type { Props as RendererProps } from './codeViewerRenderer';
 import { msgToText } from './msgToText';
 import { normaliseLineBreaks } from './normaliseLineBreaks';
 import { DEFAULT_LANGUAGE } from './util';

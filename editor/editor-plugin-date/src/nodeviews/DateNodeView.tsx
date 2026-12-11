@@ -14,7 +14,7 @@ import { dateToDOM } from './dateNodeSpec';
  *
  */
 export class DateNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	private node: PMNode;
 	private readonly intl: IntlShape;
 	private readonly view: EditorView;

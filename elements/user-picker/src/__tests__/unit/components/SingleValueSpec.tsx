@@ -7,7 +7,7 @@ import { IntlProvider } from 'react-intl';
 import getAppearanceForAppType from '@atlaskit/avatar/get-appearance';
 import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
-import { type Props } from '../../../components/SingleValue';
+import type { Props } from '../../../components/SingleValue';
 import { SingleValue } from '../../../components/SingleValue';
 import { type Props as SizeableAvatarProps } from '../../../components/SizeableAvatar';
 import { type Team, type Group } from '../../../types';

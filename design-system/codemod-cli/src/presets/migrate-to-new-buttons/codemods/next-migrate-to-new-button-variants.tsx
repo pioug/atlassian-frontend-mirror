@@ -74,6 +74,7 @@ const transformer = (file: FileInfo, api: API): string => {
 	const loadingButtonDirectImportName = getDefaultImportSpecifierName(
 		j,
 		fileSource,
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		entryPointsMapping.LoadingButton,
 	);
 
@@ -85,6 +86,7 @@ const transformer = (file: FileInfo, api: API): string => {
 	 */
 	let hasVariant = {
 		defaultButton: checkIfVariantAlreadyImported(
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			NEW_BUTTON_VARIANTS.default,
 			NEW_BUTTON_ENTRY_POINT,
 			fileSource,
@@ -92,18 +94,21 @@ const transformer = (file: FileInfo, api: API): string => {
 			true,
 		),
 		linkButton: checkIfVariantAlreadyImported(
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			NEW_BUTTON_VARIANTS.link,
 			NEW_BUTTON_ENTRY_POINT,
 			fileSource,
 			j,
 		),
 		iconButton: checkIfVariantAlreadyImported(
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			NEW_BUTTON_VARIANTS.icon,
 			NEW_BUTTON_ENTRY_POINT,
 			fileSource,
 			j,
 		),
 		linkIconButton: checkIfVariantAlreadyImported(
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			NEW_BUTTON_VARIANTS.linkIcon,
 			NEW_BUTTON_ENTRY_POINT,
 			fileSource,
@@ -194,18 +199,21 @@ const transformer = (file: FileInfo, api: API): string => {
 		if (isLinkIconButton && !isLoadingButton) {
 			hasVariant.linkIconButton = true;
 
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			j(element).replaceWith(generateNewElement(NEW_BUTTON_VARIANTS.linkIcon, element.value, j));
 		}
 
 		if (isIconButton && !isLoadingButton) {
 			hasVariant.iconButton = true;
 
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			j(element).replaceWith(generateNewElement(NEW_BUTTON_VARIANTS.icon, element.value, j));
 		}
 
 		if (isLinkButton && !isLoadingButton) {
 			hasVariant.linkButton = true;
 
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			j(element).replaceWith(generateNewElement(NEW_BUTTON_VARIANTS.link, element.value, j));
 
 			const attribute = element.node.attributes?.find(
@@ -236,6 +244,7 @@ const transformer = (file: FileInfo, api: API): string => {
 
 			j(element).replaceWith(
 				generateNewElement(
+					// @ts-expect-error - TS2345: Indexed access may return undefined.
 					newDefaultImportSpecifiers?.length
 						? // If new button already has a default import, use that incase it's aliased
 							newDefaultImportSpecifiers[0]
@@ -248,6 +257,7 @@ const transformer = (file: FileInfo, api: API): string => {
 
 		if (isLoadingButton) {
 			const newElement = generateNewElement(
+				// @ts-expect-error - TS2345: Indexed access may return undefined.
 				NEW_BUTTON_VARIANTS[isIconButton || isLinkIconButton ? 'icon' : 'default'],
 				element.value,
 				j,
@@ -338,6 +348,7 @@ const transformer = (file: FileInfo, api: API): string => {
 		hasVariant.linkIconButton ? 'linkIcon' : null,
 	].forEach((variant) => {
 		if (variant) {
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			specifiers.push(j.importSpecifier(j.identifier(NEW_BUTTON_VARIANTS[variant])));
 		}
 	});
@@ -370,6 +381,7 @@ const transformer = (file: FileInfo, api: API): string => {
 			.find(j.Identifier)
 			.forEach((path) => {
 				if (path.node.name === loadingButtonDirectImportName) {
+					// @ts-expect-error - TS2322: Indexed access may return undefined.
 					path.node.name = NEW_BUTTON_VARIANTS.default;
 				}
 			});
@@ -381,6 +393,7 @@ const transformer = (file: FileInfo, api: API): string => {
 		(!specifiers.find((specifier) => specifier.type === 'ImportDefaultSpecifier') &&
 			remainingDefaultButtons)
 	) {
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		specifiers.push(j.importDefaultSpecifier(j.identifier(NEW_BUTTON_VARIANTS.default)));
 	}
 

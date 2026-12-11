@@ -1,9 +1,24 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
+import { cssMap, jsx } from '@compiled/react';
 import color from 'color';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { createTheme } from '@atlaskit/theme/create-theme';
+
+// Compiled preserves the legacy 10px spacing, which has no exact spacing token.
+const styles = cssMap({
+	swatch: {
+		display: 'inline-block',
+		marginBottom: '10px',
+		marginRight: '10px',
+		padding: '10px',
+	},
+});
 
 interface ThemeTokens {
 	backgroundColor?: string;
@@ -20,35 +35,21 @@ const DisplayThemeColors = () => (
 		{({ textColor, backgroundColor }) => (
 			<div>
 				<div
+					css={styles.swatch}
 					style={{
 						backgroundColor: textColor,
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 						color: `${color(textColor).negate()}`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						display: 'inline-block',
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						marginBottom: 10,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						marginRight: 10,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						padding: 10,
 					}}
 				>
 					{textColor}
 				</div>
 				<div
+					css={styles.swatch}
 					style={{
-						backgroundColor: backgroundColor,
+						backgroundColor,
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 						color: `${color(backgroundColor).negate()}`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						display: 'inline-block',
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						marginBottom: 10,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						marginRight: 10,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						padding: 10,
 					}}
 				>
 					{backgroundColor}

@@ -19,7 +19,7 @@ import AsyncSelect from '../../../async-select';
 import { CheckboxSelect } from '../../../checkbox-select';
 import CreatableSelect from '../../../creatable-select';
 import AtlaskitSelect from '../../../select';
-import { type MenuProps } from '../../../types';
+import type { MenuProps } from '../../../types';
 interface Option {
 	readonly label: string;
 	readonly value: string;

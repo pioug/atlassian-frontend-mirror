@@ -9,7 +9,7 @@ import { getSecondaryErrorReason } from '../../../getSecondaryErrorReason';
 import type { MediaViewerError } from '../../../MediaViewerError';
 import { getMimeTypeFromFilename } from '../../../utils/getMimeTypeFromFilename';
 import { getFileAttributes } from '../../getFileAttributes';
-import { type MediaFileEventPayload } from './_mediaFile';
+import type { MediaFileEventPayload } from './_mediaFile';
 
 export type ZipEntryLoadFailedAttributes = MediaViewerFailureAttributes & {
 	size: number;

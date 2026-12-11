@@ -5,7 +5,7 @@ import React, { Component } from 'react';
 import type { WidthNames } from '@atlaskit/modal-dialog/types';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import { type FormFields, type SelectOptionDetails, type SelectValue } from '../types';
+import type { FormFields, SelectOptionDetails, SelectValue } from '../types';
 import { isApiGatewayUrl } from '../utils/is-api-gateway-url';
 import truncate from '../utils/Truncate';
 import FeedbackForm, { type OptionType } from './FeedbackForm';

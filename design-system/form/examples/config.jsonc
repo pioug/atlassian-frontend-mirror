@@ -9,6 +9,7 @@
 		"06-create-repository.vr.ap.tsx",
 		"10-submission-validation.tsx",
 		"21-messages.vr.ap.tsx",
+		"testing-form-in-host-form.tsx",
 	],
 	"exampleDependencies": [],
 }

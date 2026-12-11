@@ -53,6 +53,7 @@ import noSparseCheckout from './rules/no-sparse-checkout';
 import noStatsigVersionBump from './rules/no-statsig-version-bump';
 import noXcssInCx from './rules/no-xcss-in-cx';
 import preferCryptoRandomUuid from './rules/prefer-crypto-random-uuid';
+import requireSkipChatUIWithOverridingChildren from './rules/require-skip-chat-ui-with-overriding-children';
 import useEntrypointsInExamples from './rules/use-entrypoints-in-examples';
 import visitExampleTypeImportRequired from './rules/visit-example-type-import-required';
 
@@ -133,6 +134,7 @@ const rules: {
 	'use-motion-token-values': Rule.RuleModule;
 	'expand-motion-shorthand': Rule.RuleModule;
 	'no-statsig-version-bump': Rule.RuleModule;
+	'require-skip-chat-ui-with-overriding-children': Rule.RuleModule;
 } = {
 	'ensure-atlassian-team': ensureAtlassianTeam,
 	'ensure-critical-dependency-resolutions': ensureCriticalDependencyResolutions,
@@ -184,6 +186,7 @@ const rules: {
 	'use-motion-token-values': useMotionTokenValues,
 	'expand-motion-shorthand': expandMotionShorthand,
 	'no-statsig-version-bump': noStatsigVersionBump,
+	'require-skip-chat-ui-with-overriding-children': requireSkipChatUIWithOverridingChildren,
 };
 
 const commonConfig = {
@@ -292,6 +295,7 @@ const plugin: {
 		'ensure-use-sync-external-store-server-snapshot': Rule.RuleModule;
 		'use-motion-token-values': Rule.RuleModule;
 		'expand-motion-shorthand': Rule.RuleModule;
+		'require-skip-chat-ui-with-overriding-children': Rule.RuleModule;
 	};
 	configs: {
 		recommended: {

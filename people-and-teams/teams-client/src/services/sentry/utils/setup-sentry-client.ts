@@ -1,4 +1,4 @@
-import { type SentryClient } from '../types';
+import type { SentryClient } from '../types';
 import { initialiseSentry } from './initialise-sentry';
 import type { SentryClientConfig } from './sentry-client';
 

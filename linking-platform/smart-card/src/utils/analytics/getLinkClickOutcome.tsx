@@ -2,7 +2,7 @@ import React from 'react';
 
 import { browser } from '@atlaskit/linking-common/user-agent';
 
-import { type ClickOutcome, type ClickType } from './types';
+import type { ClickOutcome, ClickType } from './types';
 
 const isContentEditable = (el: Element) => {
 	return el instanceof HTMLElement && el.isContentEditable;

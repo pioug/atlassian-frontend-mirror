@@ -1,8 +1,22 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import Spinner from '@atlaskit/spinner/spinner';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		paddingBlockStart: token('space.100'),
+		paddingInlineEnd: token('space.100'),
+		paddingBlockEnd: token('space.100'),
+		paddingInlineStart: token('space.100'),
+	},
+});
 
 const InvertedSpinner = () => <Spinner appearance="invert" label="Loading" />;
 
@@ -21,8 +35,7 @@ function SpinnerButton() {
 }
 
 export default (): React.JSX.Element => (
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-	<div style={{ padding: token('space.100') }}>
+	<div css={styles.root}>
 		<SpinnerButton />
 	</div>
 );

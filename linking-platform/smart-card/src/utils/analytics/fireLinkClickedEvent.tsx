@@ -6,7 +6,7 @@ import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 
 import { ANALYTICS_CHANNEL } from './analytics';
 import { createLinkClickedPayload } from './createLinkClickedPayload';
-import { type UiLinkClickedEventProps } from './types';
+import type { UiLinkClickedEventProps } from './types';
 
 type DeepPartial<T> = T extends object
 	? {

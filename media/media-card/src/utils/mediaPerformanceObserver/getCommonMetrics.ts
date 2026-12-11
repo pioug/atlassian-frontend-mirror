@@ -1,5 +1,5 @@
 import type { CommonMetrics } from './CommonMetrics';
-import { type ExperimentalPerformanceResourceTiming } from './types';
+import type { ExperimentalPerformanceResourceTiming } from './types';
 
 export const getCommonMetrics = (entry: ExperimentalPerformanceResourceTiming): CommonMetrics => ({
 	tcpHandshakeTime: { end: entry.connectEnd, start: entry.connectStart },

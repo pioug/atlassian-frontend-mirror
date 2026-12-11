@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 import { QuizWidget } from '../src';
-import { type QuizElement } from '../src/components/QuizWidget/types';
+import type { QuizElement } from '../src/components/QuizWidget/types';
 import { QuizWrapper } from '../src/styled';
 
 export const quizContent: {

@@ -1,4 +1,4 @@
-import { type MediaClientError, type MediaClientErrorReason } from './types';
+import type { MediaClientError, MediaClientErrorReason } from './types';
 
 export function isMediaClientError(error: any): error is MediaClientError<{
 	reason: MediaClientErrorReason;

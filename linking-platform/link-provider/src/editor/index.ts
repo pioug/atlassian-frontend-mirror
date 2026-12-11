@@ -18,12 +18,12 @@ import { getStatus } from '@atlaskit/linking-common/utils/get-status';
 
 import CardClient from '../client';
 import { Transformer } from './transformer';
-import {
-	type CardProvider,
-	type LinkAppearance,
-	type ORSProvidersResponse,
-	type ProviderPattern,
-	type ProvidersData,
+import type {
+	CardProvider,
+	LinkAppearance,
+	ORSProvidersResponse,
+	ProviderPattern,
+	ProvidersData,
 } from './types';
 
 const BATCH_WAIT_TIME = 50;

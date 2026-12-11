@@ -1,6 +1,6 @@
 import { CUSTOM_THEME_ATTRIBUTE, THEME_DATA_ATTRIBUTE } from '../../constants';
 import * as customThemeUtils from '../../custom-theme';
-import { type ThemeOptionsSchema } from '../../theme-options-schema';
+import type { ThemeOptionsSchema } from '../../theme-options-schema';
 import { UNSAFE_loadCustomThemeStyles } from '../../unsafe-load-custom-theme-styles';
 import { findMissingCustomStyleElements } from '../../utils/custom-theme-loading-utils';
 import { hash } from '../../utils/hash';

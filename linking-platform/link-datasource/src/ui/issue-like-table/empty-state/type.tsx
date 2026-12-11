@@ -9,7 +9,7 @@ import StoryObject from '@atlaskit/object/story';
 import TaskObject from '@atlaskit/object/task';
 import WorkItemObject from '@atlaskit/object/work-item';
 
-import { type IssueType } from './types';
+import type { IssueType } from './types';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- To migrate as part of go/ui-styling-standard
 const IconWrapper = styled.div({

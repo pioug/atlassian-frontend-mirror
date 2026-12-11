@@ -1,7 +1,10 @@
 import type { JSONSchema4 } from 'json-schema';
 
-import { createNoExportedRule } from '@atlaskit/eslint-utils/create-no-exported-rule';
+import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
+import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
+import { getSupportedImportNames } from '@atlaskit/eslint-utils/get-supported-import-names';
 import {
+	getImportSources,
 	isCss,
 	isCssMap,
 	isKeyframes,
@@ -9,6 +12,8 @@ import {
 	isXcss,
 	type SupportedNameChecker,
 } from '@atlaskit/eslint-utils/is-supported-import';
+import { isSupportedImportName } from '@atlaskit/eslint-utils/is-supported-import-name';
+import { reportExportedUsage } from '@atlaskit/eslint-utils/report-exported-usage';
 
 import { createLintRule } from '../utils/create-rule';
 
@@ -33,22 +38,59 @@ const supportedImports: readonly SupportedNameChecker[] = [
 	isStyled,
 ];
 
-const rule: import('eslint').Rule.RuleModule = createLintRule({
-	meta: {
-		name: 'no-exported-styles',
-		docs: {
-			description: 'Disallows exports of css, keyframes, styled and xcss',
-			recommended: true,
-			severity: 'error',
+const rule: import('eslint').Rule.RuleModule = createLintRule(
+	createFastRule({
+		meta: {
+			name: 'no-exported-styles',
+			docs: {
+				description: 'Disallows exports of css, keyframes, styled and xcss',
+				recommended: true,
+				severity: 'error',
+			},
+			messages: {
+				'no-exported-styles':
+					'Keep css, cssMap, keyframes, styled and xcss declarations in the file that uses them. Export a component to share its styling instead of exporting style values.',
+			},
+			type: 'problem',
+			schema,
 		},
-		messages: {
-			'no-exported-styles':
-				'Keep css, cssMap, keyframes, styled and xcss declarations in the file that uses them. Export a component to share its styling instead of exporting style values.',
+		file: (context) => {
+			const importSources = getImportSources(context);
+			const { text } = getSourceCode(context);
+			if (importSources.every((importSource) => !text.includes(importSource))) {
+				return false;
+			}
+
+			const names = getSupportedImportNames(
+				context,
+				['css', 'cssMap', 'keyframes', 'xcss', 'styled'],
+				importSources,
+			);
+			return (!names || names.size > 0) && { importSources, names };
 		},
-		type: 'problem',
-		schema,
-	},
-	create: createNoExportedRule(supportedImports, 'no-exported-styles'),
-});
+		visit: {
+			CallExpression: (node, { importSources, names }, context) =>
+				isSupportedImportName(names, node.callee) &&
+				reportExportedUsage(
+					context,
+					node,
+					node.callee,
+					supportedImports,
+					importSources,
+					'no-exported-styles',
+				),
+			TaggedTemplateExpression: (node, { importSources, names }, context) =>
+				isSupportedImportName(names, node.tag) &&
+				reportExportedUsage(
+					context,
+					node,
+					node.tag,
+					supportedImports,
+					importSources,
+					'no-exported-styles',
+				),
+		},
+	}),
+);
 
 export default rule;

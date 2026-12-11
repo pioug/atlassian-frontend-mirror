@@ -8,6 +8,12 @@ import {
 	hasPendingLinkHydration,
 	isLinkLaunchInput,
 } from '../params/link-launch';
+import {
+	type LinkLaunchRecord,
+	now,
+	reportLinkLaunchOutcome,
+	toOriginId,
+} from '../params/link-launch-outcome';
 import { type ChatLinkDraftFields, readChatLinkDraftInput } from './readChatLinkDraftInput';
 
 /**
@@ -76,8 +82,28 @@ export const acceptChatLinkDraft = (
 	if (claim() !== true) {
 		return undefined;
 	}
-	if (!hasUnsentContent) {
-		beginLinkLaunchFromPrompt(fields);
+	// The caller opens Chat in the returned surface. The host can still open another one.
+	const surface = fields.surface ?? 'default';
+	const originId = toOriginId(fields.atlOrigin);
+	const startedAt = now();
+	const record: LinkLaunchRecord = {
+		entry: 'helper',
+		requestedDraft: true,
+		requestedOpen: true,
+		requestedSurface: surface,
+		appliedOpen: true,
+		appliedSurface: surface,
+		legacyHandling: false,
+		...(originId !== undefined && { originId }),
+		...(fields.campaignId !== undefined && { campaignId: fields.campaignId }),
+		startedAt,
+		// The caller opens Chat as soon as this returns.
+		openedAt: startedAt,
+	};
+	if (hasUnsentContent) {
+		reportLinkLaunchOutcome(record, { appliedDraft: false, fallbackReason: 'unsentContent' });
+	} else {
+		beginLinkLaunchFromPrompt(fields, record);
 	}
 	return fields;
 };

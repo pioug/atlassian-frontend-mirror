@@ -5,7 +5,7 @@ import type { Identifier } from '@atlaskit/media-client/identifier';
 import type { MediaClient } from '@atlaskit/media-client/media-client';
 import type { MediaFeatureFlags } from '@atlaskit/media-common/types';
 
-import { type ViewerOptionsProps } from '../viewerOptions';
+import type { ViewerOptionsProps } from '../viewerOptions';
 
 export type FileStateFlags = {
 	wasStatusProcessing: boolean;

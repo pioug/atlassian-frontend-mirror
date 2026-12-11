@@ -1,4 +1,4 @@
-import { type FontFamilyTokenSchema, type ValueSchema } from '../../../src/types';
+import type { FontFamilyTokenSchema, ValueSchema } from '../../../src/types';
 import { type FontFamilyBaseToken as BaseToken } from '../../palettes/typography-palette';
 
 const font: ValueSchema<FontFamilyTokenSchema<BaseToken>> = {

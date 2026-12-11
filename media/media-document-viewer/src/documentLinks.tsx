@@ -5,7 +5,7 @@ import React from 'react';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
 import Anchor from '@atlaskit/primitives/anchor';
 
-import { type Link } from './types';
+import type { Link } from './types';
 
 const foreignObjectProps = {
 	xmlns: 'http://www.w3.org/1999/xhtml',

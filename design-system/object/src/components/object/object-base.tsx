@@ -2,7 +2,7 @@ import React from 'react';
 
 import type { NewIconProps } from '@atlaskit/icon/types';
 
-import { type ObjectProps } from './types';
+import type { ObjectProps } from './types';
 
 type ObjectBaseProps = ObjectProps & {
 	icon: React.ComponentType<NewIconProps>;

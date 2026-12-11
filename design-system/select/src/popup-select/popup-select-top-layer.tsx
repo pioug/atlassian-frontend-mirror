@@ -37,13 +37,13 @@ import { useManualLightDismiss } from '@atlaskit/top-layer/use-manual-light-dism
 import { usePopoverId } from '@atlaskit/top-layer/use-popover-id';
 
 import Select from '../select';
-import {
-	type ActionMeta,
-	type AtlaskitSelectRefType,
-	type OptionType,
-	type SelectComponentsConfig,
-	type StylesConfig,
-	type ValueType,
+import type {
+	ActionMeta,
+	AtlaskitSelectRefType,
+	OptionType,
+	SelectComponentsConfig,
+	StylesConfig,
+	ValueType,
 } from '../types';
 import { defaultComponents } from './components';
 import { DummyControl } from './dummy-control';

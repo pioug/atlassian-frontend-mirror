@@ -1,9 +1,9 @@
-import {
-	type FontFamilyPaletteTokenSchema,
-	type FontSizeScaleTokenSchema,
-	type FontWeightScaleTokenSchema,
-	type LetterSpacingScaleTokenSchema,
-	type LineHeightScaleTokenSchema,
+import type {
+	FontFamilyPaletteTokenSchema,
+	FontSizeScaleTokenSchema,
+	FontWeightScaleTokenSchema,
+	LetterSpacingScaleTokenSchema,
+	LineHeightScaleTokenSchema,
 } from '../../src/types';
 
 export type FontSizeScaleValues =

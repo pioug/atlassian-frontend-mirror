@@ -5,6 +5,7 @@ import { IntlProvider } from 'react-intl';
 
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
+import { Box } from '@atlaskit/primitives/compiled/box';
 
 import { ComposableEditor } from '../../../composable-editor';
 import Editor from '../../../editor';
@@ -43,23 +44,26 @@ describe('CollapsedEditor', () => {
 		await expect(document.body).toBeAccessible();
 	});
 
-	it('uses a visible label when its ID is provided', async () => {
+	it('uses a visible label and description when their IDs are provided', async () => {
 		render(
 			<>
-				<label id="editor-label">Step description</label>
+				<label id="editor-label">Editor content</label>
+				<Box id="editor-hint">Use the toolbar to format your content.</Box>
 				<CollapsedEditor
 					isExpanded={false}
 					assistiveLabel="Placeholder hint"
 					assistiveLabelledBy="editor-label"
+					assistiveDescribedBy="editor-hint"
 				>
 					<Editor />
 				</CollapsedEditor>
 			</>,
 		);
 
-		const input = screen.getByRole('textbox', { name: 'Step description' });
+		const input = screen.getByRole('textbox', { name: 'Editor content' });
 		expect(input).toHaveAttribute('aria-labelledby', 'editor-label');
 		expect(input).toHaveAttribute('aria-label', 'Placeholder hint');
+		expect(input).toHaveAccessibleDescription('Use the toolbar to format your content.');
 		await expect(document.body).toBeAccessible();
 	});
 

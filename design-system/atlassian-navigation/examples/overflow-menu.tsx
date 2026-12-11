@@ -1,3 +1,8 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React, { useState } from 'react';
 
 import { AtlassianNavigation } from '@atlaskit/atlassian-navigation/atlassian-navigation';
@@ -8,11 +13,18 @@ import type { PrimaryButtonProps } from '@atlaskit/atlassian-navigation/primary-
 import { PrimaryDropdownButton } from '@atlaskit/atlassian-navigation/primary-dropdown-button';
 import type { PrimaryDropdownButtonProps } from '@atlaskit/atlassian-navigation/primary-dropdown-button/types';
 import Button from '@atlaskit/button/default/button';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import ChevronIcon from '@atlaskit/icon/core/chevron-down';
 import ButtonItem from '@atlaskit/menu/button-item';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		marginTop: token('space.250'),
+		textAlign: 'center',
+	},
+});
 
 const iconSpacingStyles = cssMap({
 	space075: {
@@ -75,14 +87,7 @@ export default (): React.JSX.Element => {
 				/>
 			</div>
 
-			<div
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					marginTop: token('space.250'),
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					textAlign: 'center',
-				}}
-			>
+			<div css={styles.root}>
 				<Button onClick={() => setSize((prev) => prev + 1)}>
 					Set width to {sizes[(sizeIndex + 1) % sizes.length]}
 				</Button>

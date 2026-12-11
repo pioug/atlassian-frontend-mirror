@@ -1,5 +1,5 @@
 import { PFF_GLOBAL_KEY } from './resolvers';
-import { type FeatureFlagResolverBoolean } from './resolvers';
+import type { FeatureFlagResolverBoolean } from './resolvers';
 
 type WindowFeatureFlagVars = {
 	[PFF_GLOBAL_KEY]: {

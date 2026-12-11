@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { type SkipLinkData } from './types';
+import type { SkipLinkData } from './types';
 import { useSkipLinks } from './use-skip-links';
 
 export const useSkipLink = (

@@ -1,4 +1,4 @@
-import { type TypographyToken } from '../../../../../src/types';
+import type { TypographyToken } from '../../../../../src/types';
 import { default as webFont } from '../../web-font';
 
 describe('webFont transformer', () => {

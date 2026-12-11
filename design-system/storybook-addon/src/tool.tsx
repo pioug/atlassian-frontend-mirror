@@ -12,7 +12,7 @@ import {
 import { useGlobals, useParameter } from '@storybook/manager-api';
 
 import { TOOL_ID } from './constants';
-import { type Themes } from './types';
+import type { Themes } from './types';
 
 interface ThemeOption {
 	id: Themes;

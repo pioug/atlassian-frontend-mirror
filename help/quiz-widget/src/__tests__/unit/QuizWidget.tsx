@@ -15,6 +15,7 @@ describe('QuizWidget', () => {
 	});
 
 	it('should capture and report a11y violations', async () => {
+		// @ts-expect-error - TS2532: Indexed access may return undefined.
 		await expect(quizComponent.getAllByRole('radio')[0].parentElement).toBeAccessible();
 	});
 

@@ -13,7 +13,7 @@ import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 
 import { getStyleProps } from '../../get-style-props';
-import { type CommonPropsAndClassName, type GroupBase } from '../../types';
+import type { CommonPropsAndClassName, GroupBase } from '../../types';
 
 const iconContainerStyles = cssMap({
 	root: {

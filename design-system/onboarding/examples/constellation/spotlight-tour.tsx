@@ -1,8 +1,13 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
 import IconButton from '@atlaskit/button/icon/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import CommentAddIcon from '@atlaskit/icon/core/comment-add';
 import CopyIcon from '@atlaskit/icon/core/copy';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
@@ -14,6 +19,12 @@ import SpotlightTarget from '@atlaskit/onboarding/spotlight-target';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import SpotlightTransition from '@atlaskit/onboarding/spotlight-transition';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		marginBlockStart: token('space.200'),
+	},
+});
 
 const SpotlightTourExample = (): React.JSX.Element => {
 	const [activeSpotlight, setActiveSpotlight] = useState<null | number>(null);
@@ -73,8 +84,7 @@ const SpotlightTourExample = (): React.JSX.Element => {
 					<IconButton icon={CopyIcon} label="Copy" />
 				</SpotlightTarget>
 			</ButtonGroup>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ marginTop: token('space.200') }}>
+			<div css={styles.root}>
 				<Button appearance="primary" onClick={() => start()}>
 					Start example tour
 				</Button>

@@ -8,6 +8,7 @@ import { cssMap, jsx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 
+import type { WeekDay } from '../../types';
 import WeekDayGrid from './week-day-grid';
 
 const styles = cssMap({
@@ -20,19 +21,20 @@ const styles = cssMap({
 });
 
 interface WeekHeaderProps {
+	weekStartDay: WeekDay;
 	daysShort: string[];
 	testId?: string;
 }
 
 const WeekHeader: import('react').NamedExoticComponent<WeekHeaderProps> = memo<WeekHeaderProps>(
-	function WeekHeader({ daysShort, testId }) {
+	function WeekHeader({ daysShort, weekStartDay, testId }) {
 		return (
 			<WeekDayGrid isHidden testId={testId && `${testId}--column-headers`}>
-				{daysShort.map((shortDay) => (
+				{daysShort.map((shortDay, offset) => (
 					<Box
 						padding="space.100"
 						xcss={styles.columnHeader}
-						key={shortDay}
+						key={(weekStartDay + offset) % 7}
 						role="columnheader"
 						testId={testId && `${testId}--column-header`}
 					>

@@ -12,6 +12,7 @@ import type {
 import { usePluginStateEffect } from '@atlaskit/editor-common/use-plugin-state-effect';
 import type { Selection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { insertAdfAtEndOfDoc } from './pm-plugins/actions/insertAdfAtEndOfDoc';
 import { replaceWithAdf } from './pm-plugins/actions/replaceWithAdf';
@@ -40,6 +41,10 @@ export const selectionExtensionPlugin: SelectionExtensionPlugin = ({ api, config
 	let cachedSelection: Selection;
 	let cachedOverflowMenuOptions: FloatingToolbarOverflowDropdown<Command>['options'] | undefined;
 	const isToolbarAIFCEnabled = Boolean(api?.toolbar);
+	// EDITOR-10005: the toolbar components read the selection at render, so one registration is enough.
+	const registersToolbarComponentsOnce =
+		isToolbarAIFCEnabled && isExperimentEnabled('platform_editor_ui_control_registry_migration');
+	let hasRegisteredToolbarComponents = false;
 
 	const { extensionList = [], extensions = {} } = config || {};
 	const { firstParty = [], external = [] } = extensions || {};
@@ -130,6 +135,10 @@ export const selectionExtensionPlugin: SelectionExtensionPlugin = ({ api, config
 				}
 
 				if (isToolbarAIFCEnabled) {
+					if (registersToolbarComponentsOnce && hasRegisteredToolbarComponents) {
+						return;
+					}
+					hasRegisteredToolbarComponents = true;
 					api?.toolbar?.actions.registerComponents(getToolbarComponents({ api, config }), true);
 				}
 			});

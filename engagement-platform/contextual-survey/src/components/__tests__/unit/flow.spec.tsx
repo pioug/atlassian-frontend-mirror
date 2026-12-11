@@ -2,7 +2,7 @@ import React, { StrictMode, useState } from 'react';
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
-import { type FormValues } from '../../../types';
+import type { FormValues } from '../../../types';
 import ContextualSurvey, { AUTO_DISAPPEAR_DURATION } from '../../ContextualSurvey';
 import SurveyMarshal from '../../SurveyMarshal';
 

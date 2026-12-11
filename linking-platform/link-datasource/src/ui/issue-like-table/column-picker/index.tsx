@@ -7,6 +7,7 @@ import TableColumnsDistributeIcon from '@atlaskit/icon/core/table-columns-distri
 import type { DatasourceResponseSchemaProperty } from '@atlaskit/linking-types/datasource';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge';
+import type { Edge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/types';
 import { reorderWithEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/reorder-with-edge';
 import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
 import { createFilter } from '@atlaskit/react-select/filters';
@@ -15,6 +16,7 @@ import type { OptionType } from '@atlaskit/select/types';
 
 import { succeedUfoExperience } from '../../../analytics/ufoExperiences/succeedUfoExperience';
 import { useDatasourceExperienceId } from '../../../contexts/datasource-experience-id/use-datasource-experience-id';
+import { useColumnMoveMenu } from './column-move-menu';
 import { ColumnPickerInstanceContext } from './column-picker-instance';
 import {
 	ConcatenatedMenuList,
@@ -25,7 +27,7 @@ import { MenuItem } from './menu-item';
 import { columnPickerMessages } from './messages';
 import { NestedAttributesColumnPicker } from './nested-attributes';
 import { ReorderableMenuItem } from './reorderable-menu-item';
-import { type ColumnPickerProps } from './types';
+import type { ColumnPickerProps } from './types';
 
 const sortOptionsByLabel = (options: OptionType[]): OptionType[] =>
 	[...options].sort((a, b) => a.label.localeCompare(b.label));
@@ -47,6 +49,11 @@ const FlatColumnPicker = ({
 		isColumnReorderEnabled && fg('astral_assets_macro_table_ui_coloumn_reorder');
 	const experienceId = useDatasourceExperienceId();
 	const [allOptions, setAllOptions] = useState<OptionType[]>([]);
+	const pickerOptions = useMemo(
+		() => (shouldShowReorderUI ? allOptions.filter(({ label }) => label?.trim()) : allOptions),
+		[allOptions, shouldShowReorderUI],
+	);
+	const [isSearching, setIsSearching] = useState(false);
 	const pickerRef = useRef<PopupSelect<OptionType, true, ModifierList>>(null);
 	const [pickerId] = useState(() => Symbol('column-picker'));
 
@@ -97,6 +104,46 @@ const FlatColumnPicker = ({
 		[columns, onSelectedColumnKeysChange, shouldShowReorderUI, moveSelectedOptionsToTop],
 	);
 
+	const moveColumn = useCallback(
+		(sourceKey: string, targetKey: string, edge: Edge | null) => {
+			const startIndex = selectedColumnKeys.indexOf(sourceKey);
+			const indexOfTarget = selectedColumnKeys.indexOf(targetKey);
+			if (startIndex === -1 || indexOfTarget === -1 || startIndex === indexOfTarget) {
+				return;
+			}
+
+			const nextSelectedKeys = reorderWithEdge({
+				list: selectedColumnKeys,
+				startIndex,
+				indexOfTarget,
+				closestEdgeOfTarget: edge,
+				axis: 'vertical',
+			});
+			moveSelectedOptionsToTop(nextSelectedKeys);
+			onSelectedColumnKeysChange(nextSelectedKeys);
+		},
+		[selectedColumnKeys, moveSelectedOptionsToTop, onSelectedColumnKeysChange],
+	);
+
+	const movableKeys = useMemo(() => {
+		if (!shouldShowReorderUI) {
+			return [];
+		}
+		const optionKeys = new Set(pickerOptions.map(({ value }) => value));
+		return selectedColumnKeys.filter((key) => optionKeys.has(key));
+	}, [pickerOptions, selectedColumnKeys, shouldShowReorderUI]);
+
+	const moveMenu = useColumnMoveMenu(
+		shouldShowReorderUI,
+		pickerRef,
+		isSearching ? [] : movableKeys,
+		moveColumn,
+	);
+	const pickerInstance = useMemo(
+		() => ({ id: pickerId, moveMenu: moveMenu.controls }),
+		[pickerId, moveMenu.controls],
+	);
+
 	useEffect(() => {
 		if (!shouldShowReorderUI) {
 			return;
@@ -126,24 +173,11 @@ const FlatColumnPicker = ({
 					return;
 				}
 
-				const startIndex = selectedColumnKeys.indexOf(sourceKey);
-				const indexOfTarget = selectedColumnKeys.indexOf(target.data.value as string);
-				if (startIndex === -1 || indexOfTarget === -1 || startIndex === indexOfTarget) {
-					return;
-				}
-
-				const nextSelectedKeys = reorderWithEdge({
-					list: selectedColumnKeys,
-					startIndex,
-					indexOfTarget,
-					closestEdgeOfTarget: extractClosestEdge(target.data),
-					axis: 'vertical',
-				});
-				moveSelectedOptionsToTop(nextSelectedKeys);
-				onSelectedColumnKeysChange(nextSelectedKeys);
+				moveColumn(sourceKey, target.data.value as string, extractClosestEdge(target.data));
 			},
 		});
 	}, [
+		moveColumn,
 		shouldShowReorderUI,
 		pickerId,
 		selectedColumnKeys,
@@ -152,11 +186,11 @@ const FlatColumnPicker = ({
 	]);
 
 	const sortSelectedColumnsTop = useCallback(() => {
-		if (!allOptions.length) {
+		if (!pickerOptions.length) {
 			return;
 		}
 
-		const nonSelectedOptions = allOptions.filter(
+		const nonSelectedOptions = pickerOptions.filter(
 			(option) => !selectedOptions.find((selectedOption) => selectedOption.value === option.value),
 		);
 
@@ -165,7 +199,7 @@ const FlatColumnPicker = ({
 			: [...selectedOptions, ...nonSelectedOptions];
 
 		sortedOptions.length > 0 && setAllOptions(sortedOptions);
-	}, [allOptions, selectedOptions, shouldShowReorderUI]);
+	}, [pickerOptions, selectedOptions, shouldShowReorderUI]);
 
 	const stopEscapePropagationWhenOpen = (e: React.KeyboardEvent<HTMLDivElement>) => {
 		if (e.key === 'Escape') {
@@ -190,11 +224,15 @@ const FlatColumnPicker = ({
 	};
 
 	useEffect(() => {
+		const menu = pickerRef.current?.menuRef;
+		if (shouldShowReorderUI && menu?.contains(menu.ownerDocument.activeElement)) {
+			return;
+		}
 		if (pickerRef?.current && allOptions.length > 0) {
 			// necessary to refocus the search input after the loading state
 			pickerRef?.current?.selectRef?.select?.inputRef?.focus();
 		}
-	}, [allOptions.length]);
+	}, [allOptions.length, shouldShowReorderUI]);
 
 	useEffect(() => {
 		if (allOptions.length) {
@@ -205,7 +243,7 @@ const FlatColumnPicker = ({
 	}, [allOptions, experienceId]);
 
 	return (
-		<ColumnPickerInstanceContext.Provider value={pickerId}>
+		<ColumnPickerInstanceContext.Provider value={pickerInstance}>
 			<PopupSelect
 				classNamePrefix={'column-picker-popup'}
 				testId={'column-picker-popup'}
@@ -215,9 +253,20 @@ const FlatColumnPicker = ({
 						: { Option: MenuItem, MenuList: ConcatenatedMenuList }
 				}
 				filterOption={createFilter({ ignoreAccents: false })}
-				options={allOptions}
+				options={pickerOptions}
 				value={selectedOptions}
 				onOpen={handleOpen}
+				onClose={
+					shouldShowReorderUI
+						? () => {
+								setIsSearching(false);
+								moveMenu.close();
+							}
+						: undefined
+				}
+				onInputChange={shouldShowReorderUI ? (value) => setIsSearching(Boolean(value)) : undefined}
+				shouldCloseMenuOnTab={!moveMenu.controls.enabled}
+				footer={moveMenu.menu}
 				closeMenuOnSelect={false}
 				hideSelectedOptions={false}
 				id={'column-picker-popup'}

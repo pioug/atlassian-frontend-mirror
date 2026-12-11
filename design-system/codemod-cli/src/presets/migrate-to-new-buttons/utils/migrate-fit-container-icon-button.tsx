@@ -45,7 +45,9 @@ export const migrateFitContainerIconButton = (
 			.filter((path) => path.node.name.name === 'iconBefore' || path.node.name.name === 'iconAfter')
 			.remove();
 		const newButton = j.jsxElement(
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			j.jsxOpeningElement(j.jsxIdentifier(NEW_BUTTON_VARIANTS.default), attributes),
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			j.jsxClosingElement(j.jsxIdentifier(NEW_BUTTON_VARIANTS.default)),
 			[j.jsxText(formattedLabel)],
 		);

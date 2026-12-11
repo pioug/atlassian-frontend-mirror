@@ -135,6 +135,7 @@ const UserPickerExample = React.memo(() => {
 			if (value && Array.isArray(value)) {
 				// For UserPickers, the last item in the array is the most recently selected
 				// for the multipicker case
+				// @ts-expect-error - TS2532: Indexed access may return undefined.
 				value.length > 0 && selectUser(value[value.length - 1].id);
 			} else {
 				// please ensure ID is not PII/UGC

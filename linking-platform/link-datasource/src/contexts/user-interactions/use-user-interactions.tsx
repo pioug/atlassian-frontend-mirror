@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 
-import { type UserInteractions } from './types';
+import type { UserInteractions } from './types';
 import { UserInteractionsContext } from './user-interactions-context';
 
 /**

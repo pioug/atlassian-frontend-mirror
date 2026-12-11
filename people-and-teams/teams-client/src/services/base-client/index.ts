@@ -1,5 +1,5 @@
 import { logException } from '../sentry/logException';
-import { type ClientContext, type ClientContextProps } from '../types';
+import type { ClientContext, ClientContextProps } from '../types';
 
 type NestedContext = {
 	[key: string]: string | number | boolean | NestedContext;

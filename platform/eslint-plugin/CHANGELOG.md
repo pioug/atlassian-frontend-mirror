@@ -1,5 +1,25 @@
 # @atlaskit/eslint-plugin-platform
 
+## 6.1.1
+
+### Patch Changes
+
+- [`cb575e60bb1d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cb575e60bb1d6) -
+  Make no-barrel-entry-imports faster under oxlint by creating it once per run and caching parsed
+  source files, file stats and package scope checks.
+- Updated dependencies
+
+## 6.1.0
+
+### Minor Changes
+
+- [`76e649c769af5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/76e649c769af5) -
+  Add the opt-in `require-skip-chat-ui-with-overriding-children` rule. It requires recognized
+  Conversation Assistant components to pass `skipChatUI` explicitly after the last prop spread
+  whenever `overridingChildren` is used, including in inline object spreads, while leaving unrelated
+  components unchanged. Configure `componentNames` to check additional aliases or wrappers. The same
+  implementation supports ESLint and Oxlint's JavaScript-plugin API.
+
 ## 6.0.0
 
 ### Major Changes

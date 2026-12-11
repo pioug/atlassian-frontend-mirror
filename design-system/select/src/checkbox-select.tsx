@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 
 import { CheckboxOption } from './components/checkbox-option';
 import Select from './select';
-import { type OptionType, type SelectComponentsConfig, type SelectProps } from './types';
+import type { OptionType, SelectComponentsConfig, SelectProps } from './types';
 
 const CheckboxSelectInternal = <OptionT extends OptionType>({
 	components,

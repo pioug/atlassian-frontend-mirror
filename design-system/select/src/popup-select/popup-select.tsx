@@ -22,14 +22,14 @@ import type { GroupBase } from '@atlaskit/react-select/types';
 import { token } from '@atlaskit/tokens';
 
 import Select from '../select';
-import {
-	type ActionMeta,
-	type AtlaskitSelectRefType,
-	type OptionType,
-	type ReactSelectProps,
-	type StylesConfig,
-	type ValidationState,
-	type ValueType,
+import type {
+	ActionMeta,
+	AtlaskitSelectRefType,
+	OptionType,
+	ReactSelectProps,
+	StylesConfig,
+	ValidationState,
+	ValueType,
 } from '../types';
 import { defaultComponents } from './components';
 import { DummyControl } from './dummy-control';

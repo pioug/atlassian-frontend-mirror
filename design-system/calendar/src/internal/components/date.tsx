@@ -138,6 +138,7 @@ const dateCellSelectedMotionStyles = css({
 });
 
 interface DateProps {
+	lang?: string;
 	children: number;
 	isDisabled?: boolean;
 	isFocused?: boolean;
@@ -164,6 +165,7 @@ const Date: import('react').MemoExoticComponent<
 		(
 			{
 				children: day,
+				lang,
 				isDisabled = false,
 				isFocused = false,
 				isToday = false,
@@ -233,6 +235,7 @@ const Date: import('react').MemoExoticComponent<
 						]}
 						aria-current={isToday ? 'date' : undefined}
 						aria-disabled={isDisabled || undefined}
+						lang={lang}
 						aria-label={`${day}, ${dayLong} ${monthLong} ${year}`}
 						aria-pressed={isSelected ? 'true' : 'false'}
 						tabIndex={isFocused ? tabIndex : -1}

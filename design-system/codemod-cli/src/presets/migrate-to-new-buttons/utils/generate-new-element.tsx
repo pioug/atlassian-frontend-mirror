@@ -35,6 +35,7 @@ export const generateNewElement: (
 		handleIconAttributes(element, j, true);
 
 		// rename iconBefore/iconAfter to icon
+		// @ts-expect-error - TS2532: Indexed access may return undefined.
 		iconAttrs[0].name.name = 'icon';
 
 		const ariaLabelAttr = j(element.openingElement)

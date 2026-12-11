@@ -11,7 +11,7 @@ import { bind } from 'bind-event-listener';
 
 import { token } from '@atlaskit/tokens';
 
-import { type TileProps } from './types';
+import type { TileProps } from './types';
 
 // Pixel sizes per tile size, used for retina validation
 const tileSizePx: Record<string, number> = {

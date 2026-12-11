@@ -6,7 +6,7 @@ import { getExtensionKey } from '../../state/getExtensionKey';
 import { getResourceType } from '../../state/getResourceType';
 import { type InvokeClientActionProps } from '../../state/hooks/use-invoke-client-action/types';
 import { canShowAction } from '../../utils/actions/can-show-action';
-import { type ExtractClientActionsParam } from './types';
+import type { ExtractClientActionsParam } from './types';
 
 export const extractInvokeCopyLinkAction = ({
 	actionOptions,

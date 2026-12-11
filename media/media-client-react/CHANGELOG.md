@@ -1,5 +1,15 @@
 # @atlaskit/media-client-react
 
+## 7.1.1
+
+### Patch Changes
+
+- [`d9358105e7696`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d9358105e7696) -
+  Remove dfo_attachments_late_render_fix and keep its existing TRUE metadata path for every FileCard
+  caller. Supplied attachment details remain the fallback for missing filename, MIME type and date
+  values; cards without details use the TRUE path's existing undefined-value normalization and
+  object shape. Remove the retired gate registrations.
+
 ## 7.1.0
 
 ### Minor Changes

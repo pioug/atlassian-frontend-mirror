@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import usePreviousValue from '@atlaskit/ds-lib/use-previous-value';
 
-import { type SideNavTrigger } from './types';
+import type { SideNavTrigger } from './types';
 
 export type VisibilityCallback = (args: {
 	screen: 'mobile' | 'desktop';

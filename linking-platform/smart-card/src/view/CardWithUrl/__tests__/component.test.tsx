@@ -26,7 +26,7 @@ type SmartLinkMetaWithFirstPartySignal = SmartLinkResponse['meta'] & {
 	is1PLink?: boolean;
 };
 
-const createSmartLinkDetails = (isFirstPartyLink?: boolean): SmartLinkResponse => ({
+const createSmartLinkDetails = (isFirstPartyLink?: boolean, ari?: string): SmartLinkResponse => ({
 	meta: {
 		access: 'granted',
 		visibility: 'public',
@@ -40,6 +40,7 @@ const createSmartLinkDetails = (isFirstPartyLink?: boolean): SmartLinkResponse =
 			atlassian: 'https://schema.atlassian.com/ns/vocabulary#',
 			schema: 'http://schema.org/',
 		},
+		...(ari && { 'atlassian:ari': ari }),
 		name: 'Link title',
 		url: 'https://example.com',
 		// `preview` needs to be defined for embed link to not fall back to BlockCard
@@ -256,6 +257,145 @@ describe('CardWithUrl', () => {
 				</IntlProvider>,
 			);
 		};
+		const linkUrl = 'https://example.com/page?cloudId=cloud#overview';
+		const renderAttributionLink = (
+			getNavigationIdParam?: React.ComponentProps<typeof SmartCardProvider>['getNavigationIdParam'],
+			openPreviewPanel?: ReturnType<typeof useSmartLink>['openPreviewPanel'],
+		) => {
+			const details = createSmartLinkDetails(true, 'ari:cloud:confluence::page/123');
+			details.meta.resourceType = 'page';
+			(useSmartLink as jest.Mock).mockReturnValue({
+				...createUseSmartLinkResult(details),
+				isPreviewPanelAvailable: () => true,
+				openPreviewPanel,
+			});
+			(useCrossProductUrlWrapper as jest.Mock).mockReturnValue((url: string) => url);
+			const onEvent = jest.fn();
+			const { container } = render(
+				<IntlProvider locale="en">
+					<AnalyticsListener channel={ANALYTICS_CHANNEL} onEvent={onEvent}>
+						<SmartCardProvider
+							client={new CardClient()}
+							product="CONFLUENCE"
+							getNavigationIdParam={getNavigationIdParam}
+						>
+							<CardWithUrl id="id" url={linkUrl} appearance="inline" />
+						</SmartCardProvider>
+					</AnalyticsListener>
+				</IntlProvider>,
+			);
+			const anchor = container.querySelector('a')!;
+			const smartLinkClicks = () =>
+				onEvent.mock.calls
+					.map(([event]) => event.payload)
+					.filter(
+						(payload) => payload.actionSubject === 'smartLink' && payload.action === 'clicked',
+					);
+			const click = (gesture = { metaKey: true }) => {
+				onEvent.mockClear();
+				openSpy.mockClear();
+				fireEvent.click(anchor, gesture);
+				const [click] = smartLinkClicks();
+				expect(click).toBeDefined();
+				const openedUrl = openSpy.mock.calls[0]?.[0];
+				return {
+					attributes: click.attributes,
+					destination: openedUrl ? new URL(openedUrl) : undefined,
+				};
+			};
+			return { anchor, click, smartLinkClicks };
+		};
+
+		it('puts a fresh ID on each click event and its destination using the provider’s parameter', () => {
+			const getNavigationIdParam = jest.fn(() => 'clickId');
+			const { click } = renderAttributionLink(getNavigationIdParam);
+			const first = click();
+			const second = click();
+
+			expect(getNavigationIdParam).toHaveBeenCalledWith('page');
+			for (const { attributes, destination } of [first, second]) {
+				expect(attributes.navigationId).toEqual(expect.any(String));
+				expect(destination?.searchParams.get('clickId')).toBe(attributes.navigationId);
+				expect(destination?.searchParams.get('cloudId')).toBe('cloud');
+				expect(destination?.hash).toBe('#overview');
+			}
+			expect(second.attributes.navigationId).not.toBe(first.attributes.navigationId);
+		});
+
+		it('puts the same ID on the middle-click event and the native new-tab URL', () => {
+			const { anchor, smartLinkClicks } = renderAttributionLink(() => 'ipNavigationId');
+			const middleClick = new MouseEvent('auxclick', {
+				button: 1,
+				bubbles: true,
+				cancelable: true,
+			});
+			expect(fireEvent(anchor, middleClick)).toBe(true);
+			const destination = new URL(anchor.href);
+			const navigationId = destination.searchParams.get('ipNavigationId');
+			expect(navigationId).toMatch(/^[0-9a-f-]{36}$/i);
+			expect(smartLinkClicks().map(({ attributes }) => attributes)).toEqual([
+				expect.objectContaining({ navigationId, isModifierKeyPressed: true }),
+			]);
+			expect(destination.searchParams.get('cloudId')).toBe('cloud');
+			expect(destination.hash).toBe('#overview');
+			expect(openSpy).not.toHaveBeenCalled();
+		});
+
+		it('attributes the native context-menu URL without emitting a Smart Link click', () => {
+			const { anchor, smartLinkClicks } = renderAttributionLink(() => 'ipNavigationId');
+			expect(fireEvent.contextMenu(anchor, { button: 2 })).toBe(true);
+			const destination = new URL(anchor.href);
+			expect(destination.searchParams.get('ipNavigationId')).toMatch(/^[0-9a-f-]{36}$/i);
+			expect(destination.searchParams.get('cloudId')).toBe('cloud');
+			expect(destination.hash).toBe('#overview');
+
+			// Windows can send a right-button auxclick after the context menu opens.
+			fireEvent(anchor, new MouseEvent('auxclick', { button: 2, bubbles: true }));
+			expect(anchor.href).toBe(destination.href);
+			expect(openSpy).not.toHaveBeenCalled();
+			expect(smartLinkClicks()).toHaveLength(0);
+		});
+
+		it.each(['contextmenu', 'auxclick'])(
+			'keeps native %s unattributed when the provider omits attribution',
+			(type) => {
+				const { anchor, smartLinkClicks } = renderAttributionLink();
+				fireEvent(
+					anchor,
+					new MouseEvent(type, { button: type === 'auxclick' ? 1 : 2, bubbles: true }),
+				);
+				expect(smartLinkClicks()).toHaveLength(0);
+				expect(anchor.href).toBe(linkUrl);
+			},
+		);
+
+		it('only attributes the click that navigates when a link also supports preview', () => {
+			const getNavigationIdParam = jest.fn(() => 'clickId');
+			const openPreviewPanel = jest.fn();
+			const { click } = renderAttributionLink(getNavigationIdParam, openPreviewPanel);
+
+			const preview = click({ metaKey: false });
+			expect(openPreviewPanel).toHaveBeenCalledTimes(1);
+			expect(openSpy).not.toHaveBeenCalled();
+			expect(preview.attributes).not.toHaveProperty('navigationId');
+			expect(getNavigationIdParam).not.toHaveBeenCalled();
+
+			const navigation = click({ metaKey: true });
+			expect(openPreviewPanel).toHaveBeenCalledTimes(1);
+			expect(navigation.attributes.navigationId).toEqual(expect.any(String));
+			expect(navigation.destination?.searchParams.get('clickId')).toBe(
+				navigation.attributes.navigationId,
+			);
+		});
+
+		it.each([undefined, () => undefined])(
+			'preserves the URL and click event when the provider omits attribution',
+			(getNavigationIdParam) => {
+				const { attributes, destination } = renderAttributionLink(getNavigationIdParam).click();
+				expect(attributes).not.toHaveProperty('navigationId');
+				expect(destination?.href).toBe(linkUrl);
+			},
+		);
 		beforeEach(() => {
 			openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
 			wrapUrl = jest.fn((url: string) => `${url}?xpis=wrapped`);

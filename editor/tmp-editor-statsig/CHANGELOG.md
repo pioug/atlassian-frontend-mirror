@@ -1,5 +1,15 @@
 # @atlaskit/editor-statsig-tmp
 
+## 303.0.0
+
+### Major Changes
+
+- [`a402df86f0acf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a402df86f0acf) -
+  Remove the `confluence_editor_paste_3p_link_actions_menu` experiment and keep the control
+  behavior. Single-link pastes use the existing paste flow, and Ask Rovo remains available for
+  eligible prose pastes. Consumers of the retired experiment key should remove their lookup and use
+  the control behavior.
+
 ## 302.0.0
 
 ### Major Changes

@@ -1,4 +1,4 @@
-import { type Capability, type ProductARI, type Recommendation } from '../types';
+import type { Capability, ProductARI, Recommendation } from '../types';
 
 export type RecommendationWithCapability = Recommendation & {
 	capability: Capability;

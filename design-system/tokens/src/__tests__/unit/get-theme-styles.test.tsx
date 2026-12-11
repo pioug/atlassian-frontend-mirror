@@ -4,7 +4,7 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 
 import getThemeStyles, { type ThemeStyles } from '../../get-theme-styles';
 import { type ThemeIdsWithOverrides } from '../../theme-config';
-import { type ThemeOptionsSchema } from '../../theme-options-schema';
+import type { ThemeOptionsSchema } from '../../theme-options-schema';
 import { hash } from '../../utils/hash';
 
 const UNSAFE_themeOptions: ThemeOptionsSchema = {

@@ -1,7 +1,7 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { SLOIgnoreError } from '../../common/utils/error/SLOIgnoreError';
-import { type TeamSlackRequestOptions } from '../../types/slack';
+import type { TeamSlackRequestOptions } from '../../types/slack';
 import { DEFAULT_CONFIG } from '../constants';
 import { RestClient } from '../rest-client';
 import { redirectCount } from '../rest-client/utils/redirect-count';

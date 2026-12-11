@@ -1,8 +1,4 @@
-import {
-	type LinkPickerPlugin,
-	type LinkPickerState,
-	type ResolveResult,
-} from '../../common/types';
+import type { LinkPickerPlugin, LinkPickerState, ResolveResult } from '../../common/types';
 
 export class CancellationError extends Error {}
 

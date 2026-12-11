@@ -227,6 +227,15 @@ const FormBase = <FormValues extends Record<string, any>>(
 		form.submit();
 	};
 
+	const handleSubmitCapture = (e: React.FormEvent<HTMLFormElement>) => {
+		// Nested forms: the capture phase also passes through this form for the submit of a
+		// form inside it. That submit belongs to the inner form.
+		if ((e.target as Element).closest('form') !== e.currentTarget) {
+			return;
+		}
+		handleSubmit(e);
+	};
+
 	const handleReset = (initialValues?: FormValues) => {
 		form.reset(initialValues);
 	};
@@ -319,8 +328,21 @@ const FormBase = <FormValues extends Record<string, any>>(
 					: (children as () => ReactNode | void)();
 			return result === undefined ? null : result;
 		} else {
+			// Nested forms (a `<form>` inside a `<form>`). With the top layer, a layer renders in
+			// place, so this form can be inside a host `<form>`: for example, a modal with a form
+			// that opens from a form.
+			// The browser stops a nested form's `submit` event at the outer form: it does not
+			// bubble further. React listens at the root, so `onSubmit` never runs, nothing
+			// cancels the submit, and the browser reloads the page.
+			// The capture phase runs from the root down, so `onSubmitCapture` still runs.
+			const isTopLayer = fg('platform-dst-top-layer');
 			return (
-				<form {...formProps} {...userProvidedFormProps}>
+				<form
+					{...formProps}
+					onSubmit={isTopLayer ? undefined : handleSubmit}
+					onSubmitCapture={isTopLayer ? handleSubmitCapture : undefined}
+					{...userProvidedFormProps}
+				>
 					{children}
 				</form>
 			);

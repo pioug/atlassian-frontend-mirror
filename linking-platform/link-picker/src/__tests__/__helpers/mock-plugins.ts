@@ -1,9 +1,9 @@
-import {
-	type LinkPickerPlugin,
-	type LinkPickerPluginAction,
-	type LinkPickerPluginErrorFallback,
-	type LinkPickerState,
-	type LinkSearchListItemData,
+import type {
+	LinkPickerPlugin,
+	LinkPickerPluginAction,
+	LinkPickerPluginErrorFallback,
+	LinkPickerState,
+	LinkSearchListItemData,
 } from '../../common/types';
 import { UnauthenticatedError } from '../../common/utils/errors';
 import mockPluginData from './mock-plugin-data';

@@ -9,7 +9,7 @@ import { css, cssMap, jsx, keyframes } from '@compiled/react';
 
 import { token } from '@atlaskit/tokens';
 
-import { type DefaultProgressBarProps } from '../types';
+import type { DefaultProgressBarProps } from '../types';
 
 const MIN_VALUE = 0;
 const MAX_VALUE = 1;

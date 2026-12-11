@@ -14,9 +14,9 @@ import type {
 	AtomicActionInterface,
 } from '@atlaskit/linking-types/datasource-actions';
 
-import {
-	type DatasourceOperationFailedAttributesType,
-	type EventKey,
+import type {
+	DatasourceOperationFailedAttributesType,
+	EventKey,
 } from '../../../src/analytics/generated/analytics.types';
 import type createEventPayload from '../../../src/analytics/generated/create-event-payload';
 type IntegrationKey = string;

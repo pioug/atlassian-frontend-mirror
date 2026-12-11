@@ -400,5 +400,5 @@ export { themeIds, type ThemeIds } from './theme-ids';
  * @deprecated Use `import { themeStateDefaults } from '@atlaskit/tokens/theme-state-defaults'` instead.
  */
 export { themeStateDefaults } from './theme-state-defaults';
-export { type ThemeOptionsSchema, type CSSColor } from './theme-options-schema';
-export { type ThemeState } from './theme-state';
+export type { ThemeOptionsSchema, CSSColor } from './theme-options-schema';
+export type { ThemeState } from './theme-state';

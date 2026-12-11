@@ -1,8 +1,9 @@
 /**
  * Catalog-side guarantees for the Agentic Forge v0.9 schemas.
- * OutcomeCard props are a literal heading, status, and description, with no
- * action payload. ChoiceList accepts a bound or literal string value.
- * ConfirmationPanel takes a heading, description, a confirm action and an optional cancel action.
+ * StatusCard is an optional status and literal markdown content with no action
+ * payload. No component
+ * takes toolName or moduleName. ChoiceList accepts a bound or literal string value.
+ * ConfirmationPanel takes markdown content, a confirm action and an optional cancel action.
  */
 
 import {
@@ -11,8 +12,10 @@ import {
 	LineChartSchema,
 	ChoiceListSchema,
 	ConfirmationPanelSchema,
-	OutcomeCardSchema,
+	DataTableSchema,
+	StatusCardSchema,
 	StackBarChartSchema,
+	TaskTrackerSchema,
 } from '../schemas';
 import type {
 	AgenticForgeV09BarChartProps,
@@ -21,47 +24,58 @@ import type {
 	AgenticForgeV09LineChartProps,
 	AgenticForgeV09ChoiceListProps,
 	AgenticForgeV09ConfirmationPanelProps,
-	AgenticForgeV09OutcomeCardProps,
+	AgenticForgeV09StatusCardProps,
 	AgenticForgeV09StackBarChartProps,
 } from '../types';
 
-const outcomeCard = {
-	title: 'Release note published',
-	subtitle: 'Released',
-	status: { text: 'Published', appearance: 'success' as const },
-	description:
-		'Published to in-product release notes and the support newsletter. Visible to Jira Cloud customers who use ActionableAgile.',
+const statusCard = {
+	content:
+		'Published to **in-product release notes** and the support newsletter.\n\n- Jira Cloud\n- [ActionableAgile](https://example.com)',
 };
 
-describe('Agentic Forge v0.9 OutcomeCard schema', () => {
-	it('parses a heading, status, and description', () => {
-		const parsed = OutcomeCardSchema.parse(outcomeCard);
-
-		expect(parsed.title).toBe('Release note published');
-		expect(parsed.subtitle).toBe('Released');
-		expect(parsed.status).toEqual({ text: 'Published', appearance: 'success' });
-		expect(parsed.description).toBe(outcomeCard.description);
+describe('Agentic Forge v0.9 StatusCard schema', () => {
+	it('parses markdown content', () => {
+		expect(StatusCardSchema.parse(statusCard).content).toBe(statusCard.content);
 	});
 
-	it('rejects an empty title and an empty description', () => {
-		expect(() => OutcomeCardSchema.parse({ ...outcomeCard, title: '' })).toThrow();
-		expect(() => OutcomeCardSchema.parse({ ...outcomeCard, description: '' })).toThrow();
-		expect(() => OutcomeCardSchema.parse({ title: 'Release note published' })).not.toThrow();
+	it('parses an optional status lozenge', () => {
+		const status = { text: 'Published', appearance: 'success' as const };
+
+		expect(StatusCardSchema.parse({ ...statusCard, status }).status).toEqual(status);
+		expect(StatusCardSchema.parse({ ...statusCard, status: { text: 'Draft' } }).status).toEqual({
+			text: 'Draft',
+		});
+	});
+
+	it('rejects an empty status, an unknown appearance, and a bound status', () => {
+		expect(() => StatusCardSchema.parse({ ...statusCard, status: { text: '' } })).toThrow();
+		expect(() =>
+			StatusCardSchema.parse({ ...statusCard, status: { text: 'Done', appearance: 'green' } }),
+		).toThrow();
+		expect(() => StatusCardSchema.parse({ ...statusCard, status: { path: '/status' } })).toThrow();
+	});
+
+	it('rejects the old description key', () => {
+		const { content } = statusCard;
+
+		expect(() => StatusCardSchema.parse({ description: content })).toThrow();
+	});
+
+	it('requires non-empty content', () => {
+		expect(() => StatusCardSchema.parse({ content: '' })).toThrow();
+		expect(() => StatusCardSchema.parse({})).toThrow();
+	});
+
+	it('rejects the card props: toolName and moduleName', () => {
+		expect(() => StatusCardSchema.parse({ ...statusCard, toolName: 'Release' })).toThrow();
+		expect(() => StatusCardSchema.parse({ ...statusCard, moduleName: 'Released' })).toThrow();
 	});
 
 	it('rejects path bindings and actions', () => {
+		expect(() => StatusCardSchema.parse({ content: { path: '/result/content' } })).toThrow();
 		expect(() =>
-			OutcomeCardSchema.parse({ ...outcomeCard, title: { path: '/result/title' } }),
-		).toThrow();
-		expect(() =>
-			OutcomeCardSchema.parse({
-				...outcomeCard,
-				description: { path: '/result/description' },
-			}),
-		).toThrow();
-		expect(() =>
-			OutcomeCardSchema.parse({
-				...outcomeCard,
+			StatusCardSchema.parse({
+				...statusCard,
 				action: { event: { name: 'approve' } },
 			}),
 		).toThrow();
@@ -69,8 +83,6 @@ describe('Agentic Forge v0.9 OutcomeCard schema', () => {
 });
 
 const choiceList = {
-	title: 'Which period should the chart cover?',
-	subtitle: 'ActionableAgile',
 	options: [
 		{
 			label: 'Last 2 weeks',
@@ -86,8 +98,6 @@ describe('Agentic Forge v0.9 ChoiceList schema', () => {
 	it('parses a bound choice list and keeps the options', () => {
 		const parsed = ChoiceListSchema.parse(choiceList);
 
-		expect(parsed.title).toBe('Which period should the chart cover?');
-		expect(parsed.subtitle).toBe('ActionableAgile');
 		expect(parsed.options).toEqual(choiceList.options);
 		expect(parsed.value).toEqual({ path: '/period' });
 	});
@@ -112,29 +122,51 @@ describe('Agentic Forge v0.9 ChoiceList schema', () => {
 		expect(ChoiceListSchema.parse({ ...choiceList, onSelect: call }).onSelect).toEqual(call);
 	});
 
-	it('rejects bindings on the heading and option text, and rejects an empty list', () => {
-		expect(() => ChoiceListSchema.parse({ ...choiceList, title: { path: '/title' } })).toThrow();
+	it('rejects toolName and option text bindings, and rejects an empty option value', () => {
+		const lastSixWeeks = { label: 'Last 6 weeks', value: 'last-6-weeks' };
+
+		expect(() => ChoiceListSchema.parse({ ...choiceList, toolName: 'Period' })).toThrow();
 		expect(() =>
 			ChoiceListSchema.parse({
 				...choiceList,
-				options: [{ label: { path: '/label' }, value: 'last-2-weeks' }],
+				options: [{ label: { path: '/label' }, value: 'last-2-weeks' }, lastSixWeeks],
 			}),
 		).toThrow();
+		expect(() =>
+			ChoiceListSchema.parse({
+				...choiceList,
+				options: [{ label: 'Last 2 weeks', value: '' }, lastSixWeeks],
+			}),
+		).toThrow();
+	});
+
+	it('accepts two to five options', () => {
+		const options = [1, 2, 3, 4, 5].map((weeks) => ({
+			label: `Last ${weeks} weeks`,
+			value: `last-${weeks}-weeks`,
+		}));
+
+		expect(ChoiceListSchema.parse({ ...choiceList, options: options.slice(0, 2) }).options).toEqual(
+			options.slice(0, 2),
+		);
+		expect(ChoiceListSchema.parse({ ...choiceList, options }).options).toEqual(options);
+	});
+
+	it('rejects fewer than two or more than five options', () => {
+		const options = [1, 2, 3, 4, 5, 6].map((weeks) => ({
+			label: `Last ${weeks} weeks`,
+			value: `last-${weeks}-weeks`,
+		}));
+
 		expect(() => ChoiceListSchema.parse({ ...choiceList, options: [] })).toThrow();
-		expect(() =>
-			ChoiceListSchema.parse({
-				...choiceList,
-				options: [{ label: 'Last 2 weeks', value: '' }],
-			}),
-		).toThrow();
+		expect(() => ChoiceListSchema.parse({ ...choiceList, options: options.slice(0, 1) })).toThrow();
+		expect(() => ChoiceListSchema.parse({ ...choiceList, options })).toThrow();
 	});
 });
 
 const confirmationPanel = {
-	title: 'Publish release note',
-	subtitle: 'Released',
-	heading: 'See your team’s weekly throughput',
-	description: 'Open any saved view to see how many items your team finished each week.',
+	content:
+		'**See your team’s weekly throughput**\n\nOpen any saved view to see how many items your team finished each week.',
 	cancelLabel: 'Shorten',
 	onCancel: { event: { name: 'shorten' } },
 	confirmLabel: 'Publish',
@@ -142,12 +174,10 @@ const confirmationPanel = {
 };
 
 describe('Agentic Forge v0.9 ConfirmationPanel schema', () => {
-	it('parses a heading, description, a confirm action and a cancel action', () => {
+	it('parses markdown content, a confirm action and a cancel action', () => {
 		const parsed = ConfirmationPanelSchema.parse(confirmationPanel);
 
-		expect(parsed.title).toBe('Publish release note');
-		expect(parsed.heading).toBe('See your team’s weekly throughput');
-		expect(parsed.description).toContain('saved view');
+		expect(parsed.content).toBe(confirmationPanel.content);
 		expect(parsed.confirmLabel).toBe('Publish');
 		expect(parsed.cancelLabel).toBe('Shorten');
 	});
@@ -236,14 +266,177 @@ describe('Agentic Forge v0.9 ConfirmationPanel schema', () => {
 		).toThrow();
 	});
 
-	it('rejects an empty description and a binding for description', () => {
-		expect(() =>
-			ConfirmationPanelSchema.parse({ ...confirmationPanel, description: '' }),
-		).toThrow();
+	it('rejects empty content and a binding for content', () => {
+		expect(() => ConfirmationPanelSchema.parse({ ...confirmationPanel, content: '' })).toThrow();
 		expect(() =>
 			ConfirmationPanelSchema.parse({
 				...confirmationPanel,
-				description: { path: '/note' },
+				content: { path: '/note' },
+			}),
+		).toThrow();
+	});
+
+	it('rejects the old heading and description keys', () => {
+		const { content, ...rest } = confirmationPanel;
+
+		expect(() => ConfirmationPanelSchema.parse({ ...rest, heading: 'Heading' })).toThrow();
+		expect(() => ConfirmationPanelSchema.parse({ ...rest, description: content })).toThrow();
+	});
+});
+
+const dataTableRow = {
+	cells: [
+		{
+			primaryItem: { type: 'link', text: 'Backfill note', href: 'https://example.com/DT-110' },
+			secondaryItem: { type: 'subtext', text: 'DT-110' },
+		},
+		{
+			primaryItem: { type: 'text', text: '10 days' },
+			secondaryItem: { type: 'status', text: 'Over target', appearance: 'moved' },
+		},
+	],
+};
+
+const dataTable = {
+	columns: [{ header: 'Work item' }, { header: 'Days, Target' }],
+	rows: [dataTableRow],
+};
+
+describe('Agentic Forge v0.9 DataTable schema', () => {
+	it('parses columns and rows with every item type', () => {
+		const parsed = DataTableSchema.parse(dataTable);
+
+		expect(parsed.columns).toEqual(dataTable.columns);
+		expect(parsed.rows).toEqual(dataTable.rows);
+	});
+
+	it('accepts a minimum of one and a maximum of two columns', () => {
+		const column = { header: 'Work item' };
+
+		expect(() => DataTableSchema.parse({ ...dataTable, columns: [column] })).not.toThrow();
+		expect(() => DataTableSchema.parse({ ...dataTable, columns: [] })).toThrow();
+		expect(() =>
+			DataTableSchema.parse({ ...dataTable, columns: [column, column, column] }),
+		).toThrow();
+	});
+
+	it('accepts 1 to 25 rows', () => {
+		const rows = (count: number): unknown[] => Array.from({ length: count }, () => dataTableRow);
+
+		expect(() => DataTableSchema.parse({ ...dataTable, rows: rows(25) })).not.toThrow();
+		expect(() => DataTableSchema.parse({ ...dataTable, rows: rows(26) })).toThrow();
+		expect(() => DataTableSchema.parse({ ...dataTable, rows: [] })).toThrow();
+	});
+
+	it('requires primaryItem, makes secondaryItem optional, and rejects an items list', () => {
+		const item = { type: 'text', text: 'Item' };
+		const withCell = (cell: unknown): unknown => ({ ...dataTable, rows: [{ cells: [cell] }] });
+
+		expect(() => DataTableSchema.parse(withCell({ primaryItem: item }))).not.toThrow();
+		expect(() =>
+			DataTableSchema.parse(withCell({ primaryItem: item, secondaryItem: item })),
+		).not.toThrow();
+		expect(() => DataTableSchema.parse(withCell({ secondaryItem: item }))).toThrow();
+		expect(() => DataTableSchema.parse(withCell({ items: [item, item] }))).toThrow();
+	});
+
+	it('rejects more than two cells in a row', () => {
+		const cell = { primaryItem: { type: 'text', text: 'Item' } };
+
+		expect(() =>
+			DataTableSchema.parse({ ...dataTable, rows: [{ cells: [cell, cell, cell] }] }),
+		).toThrow();
+	});
+
+	it('rejects unknown item types, non-http links, row headers, and bindings', () => {
+		const withItem = (item: unknown): unknown => ({
+			...dataTable,
+			rows: [{ cells: [{ primaryItem: item }] }],
+		});
+
+		expect(() => DataTableSchema.parse(withItem({ type: 'image', text: 'x' }))).toThrow();
+		expect(() =>
+			DataTableSchema.parse(withItem({ type: 'link', text: 'x', href: 'javascript:alert(1)' })),
+		).toThrow();
+		expect(() =>
+			DataTableSchema.parse(withItem({ type: 'text', text: { path: '/summary' } })),
+		).toThrow();
+		expect(() =>
+			DataTableSchema.parse({ ...dataTable, rows: [{ ...dataTableRow, header: 'Row' }] }),
+		).toThrow();
+	});
+});
+
+const taskTracker = {
+	steps: [
+		{ text: 'Read saved view', status: 'done' },
+		{
+			text: 'Couldn’t load all completed work items',
+			subtext: 'The request timed out after loading 24 of 34 items.',
+			status: 'failed',
+		},
+		{ text: 'Load more items', status: 'inProgress' },
+		{ text: 'Build throughput chart', status: 'toDo' },
+	],
+	statusText: 'Status as of 8:24 AM',
+	secondaryActionLabel: 'Use loaded data',
+	onSecondaryAction: { event: { name: 'use_loaded_data' } },
+	primaryActionLabel: 'Try again',
+	onPrimaryAction: { event: { name: 'try_again' } },
+};
+
+describe('Agentic Forge v0.9 TaskTracker schema', () => {
+	it('parses steps with every status, the status line, and both buttons', () => {
+		const parsed = TaskTrackerSchema.parse(taskTracker);
+
+		expect(parsed.steps).toEqual(taskTracker.steps);
+		expect(parsed.statusText).toBe('Status as of 8:24 AM');
+		expect(parsed.primaryActionLabel).toBe('Try again');
+		expect(parsed.secondaryActionLabel).toBe('Use loaded data');
+	});
+
+	it('needs only steps', () => {
+		expect(() =>
+			TaskTrackerSchema.parse({
+				steps: [{ text: 'Read saved view', status: 'inProgress' }],
+			}),
+		).not.toThrow();
+	});
+
+	it('accepts one to five steps', () => {
+		const step = { text: 'Step', status: 'toDo' };
+		const withSteps = (count: number): unknown => ({
+			...taskTracker,
+			steps: Array.from({ length: count }, () => step),
+		});
+
+		expect(() => TaskTrackerSchema.parse(withSteps(1))).not.toThrow();
+		expect(() => TaskTrackerSchema.parse(withSteps(5))).not.toThrow();
+		expect(() => TaskTrackerSchema.parse(withSteps(0))).toThrow();
+		expect(() => TaskTrackerSchema.parse(withSteps(6))).toThrow();
+	});
+
+	it('rejects an unknown status, a step without text, and bindings on text', () => {
+		const withStep = (step: unknown): unknown => ({ ...taskTracker, steps: [step] });
+
+		expect(() => TaskTrackerSchema.parse(withStep({ text: 'Step', status: 'skipped' }))).toThrow();
+		expect(() => TaskTrackerSchema.parse(withStep({ status: 'done' }))).toThrow();
+		expect(() =>
+			TaskTrackerSchema.parse(withStep({ text: { path: '/step' }, status: 'done' })),
+		).toThrow();
+		expect(() =>
+			TaskTrackerSchema.parse({ ...taskTracker, statusText: { path: '/status' } }),
+		).toThrow();
+	});
+
+	it('accepts a { path } binding for disabled and rejects a list of actions', () => {
+		expect(
+			TaskTrackerSchema.parse({ ...taskTracker, disabled: { path: '/busy' } }).disabled,
+		).toEqual({ path: '/busy' });
+		expect(() =>
+			TaskTrackerSchema.parse({
+				...taskTracker,
+				actions: [{ label: 'Try again', action: { event: { name: 'try_again' } } }],
 			}),
 		).toThrow();
 	});
@@ -252,8 +445,6 @@ describe('Agentic Forge v0.9 ConfirmationPanel schema', () => {
 describe('Agentic Forge v0.9 chart schemas', () => {
 	it('parses a bar chart with card text and object rows', () => {
 		const parsed = BarChartSchema.parse({
-			title: 'Weekly throughput',
-			subtitle: 'ActionableAgile',
 			caption: 'Delivery team • Oct 12 – Nov 22, 2026',
 			captionSubtitle: 'Items completed by week starting',
 			data: [{ week: 'Oct 12', count: 4 }],
@@ -261,7 +452,6 @@ describe('Agentic Forge v0.9 chart schemas', () => {
 			yAccessor: 'count',
 		});
 
-		expect(parsed.title).toBe('Weekly throughput');
 		expect(parsed.xAccessor).toBe('week');
 	});
 
@@ -308,10 +498,10 @@ describe('Agentic Forge v0.9 chart schemas', () => {
 		expect(parsed.innerRadius).toBe(40);
 	});
 
-	it('rejects a bound title, an empty data array, a donut missing its value, and a stack missing its color', () => {
+	it('rejects toolName, an empty data array, a donut missing its value, and a stack missing its color', () => {
 		expect(() =>
 			BarChartSchema.parse({
-				title: { path: '/title' },
+				toolName: 'Weekly throughput',
 				data: [{ week: 'Oct 12', count: 4 }],
 				xAccessor: 'week',
 				yAccessor: 'count',
@@ -348,9 +538,9 @@ describe('Agentic Forge v0.9 public prop types', () => {
 		(<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 	it('does not expose accessibility on Forge component props', () => {
 		// Fails to compile if `accessibility` is added back. Charts follow UI Kit,
-		// which does not take accessibility. The card heading names ChoiceList.
-		const outcomeCardHasNone: Equal<
-			'accessibility' extends keyof AgenticForgeV09OutcomeCardProps ? true : false,
+		// which does not take accessibility. The host card names each component.
+		const statusCardHasNone: Equal<
+			'accessibility' extends keyof AgenticForgeV09StatusCardProps ? true : false,
 			false
 		> = true;
 		const choiceListHasNone: Equal<
@@ -380,7 +570,7 @@ describe('Agentic Forge v0.9 public prop types', () => {
 		const instanceHasNone: Equal<
 			'accessibility' extends keyof Extract<
 				AgenticForgeV09ComponentInstance,
-				{ component: 'OutcomeCard' }
+				{ component: 'StatusCard' }
 			>
 				? true
 				: false,
@@ -388,7 +578,7 @@ describe('Agentic Forge v0.9 public prop types', () => {
 		> = true;
 
 		expect([
-			outcomeCardHasNone,
+			statusCardHasNone,
 			choiceListHasNone,
 			confirmationPanelHasNone,
 			barChartHasNone,

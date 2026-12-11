@@ -235,7 +235,7 @@ export {
 	AI_SUGGESTION_TRIGGERED_FROM,
 } from './types/ai-inline-suggestion-events';
 
-export { type TelepointerClickPayload } from './types/telepointer-events';
+export type { TelepointerClickPayload } from './types/telepointer-events';
 
 export type { BlockMenuEventPayload } from './types/block-menu-events';
 export type { BreakoutEventPayload, BreakoutSupportedNodes } from './types/breakout-events';

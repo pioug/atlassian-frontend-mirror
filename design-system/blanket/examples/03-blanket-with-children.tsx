@@ -17,8 +17,7 @@ import { token } from '@atlaskit/tokens';
 
 const blanketChildStyles = cssMap({
 	root: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
-		width: '50%' as any,
+		width: '50%',
 		marginBlock: token('space.800'),
 		marginInline: 'auto',
 		paddingBlockStart: token('space.500'),

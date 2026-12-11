@@ -221,7 +221,7 @@ const getNewState = (
 };
 
 export class MentionNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	domElement: HTMLElement | undefined;
 	contentDOM: HTMLElement | undefined;
 	private config: MentionNodeViewProps;

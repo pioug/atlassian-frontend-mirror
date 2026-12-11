@@ -14,6 +14,8 @@ import { token } from '@atlaskit/tokens';
 const styles = cssMap({
 	expander: {
 		width: '100%',
+		flex: '1 1 100%',
+		minWidth: 0,
 	},
 	expanderTransition: {
 		transitionProperty: 'max-height',
@@ -50,13 +52,7 @@ const Expander = ({ children, isExpanded, testId }: ExpanderProps): JSX.Element 
 				isCollapseAnimationEnabled && styles.expanderTransition,
 				isCollapseAnimationEnabled && !isExpanded && styles.expanderCollapsed,
 			)}
-			style={{
-				maxHeight: isExpanded ? 150 : 0,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				flex: '1 1 100%',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				minWidth: 0,
-			}}
+			style={{ maxHeight: isExpanded ? 150 : 0 }}
 			aria-hidden={!isExpanded}
 			testId={testId && `${testId}-expander`}
 		>

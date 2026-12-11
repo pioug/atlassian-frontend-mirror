@@ -140,6 +140,7 @@ export async function afterAll(options: RemoveTokenFallbackOptions): Promise<voi
 				const filePaths = fileContent.split(/\r?\n/).filter(Boolean);
 
 				// Get the first file path and strip any quotes
+				// @ts-expect-error - TS2532: Indexed access may return undefined.
 				const firstFilePath = filePaths[0].replace(/^['"]|['"]$/g, '');
 
 				// Determine the root directory using findRoot

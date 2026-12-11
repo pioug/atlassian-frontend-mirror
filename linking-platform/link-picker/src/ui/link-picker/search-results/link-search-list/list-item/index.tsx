@@ -16,7 +16,7 @@ import { type IntlShape, useIntl } from 'react-intl';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 
-import { type LinkSearchListItemData } from '../../../../../common/types';
+import type { LinkSearchListItemData } from '../../../../../common/types';
 import { transformTimeStamp } from '../../../transformTimeStamp';
 
 export const testIds = {

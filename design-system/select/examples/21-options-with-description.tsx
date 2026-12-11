@@ -1,8 +1,21 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React from 'react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import Select from '@atlaskit/select/default';
 import type { FormatOptionLabelMeta, OptionType } from '@atlaskit/select/types';
+
+const styles = cssMap({
+	root: {
+		display: 'flex',
+		flexDirection: 'column',
+	},
+});
 
 type CustomOption = {
 	label: string;
@@ -44,8 +57,7 @@ const options: CustomOption[] = [
 const formatOptionLabel = (option: OptionType, { context }: FormatOptionLabelMeta<OptionType>) => {
 	if (context === 'menu') {
 		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={{ display: 'flex', flexDirection: 'column' }}>
+			<div css={styles.root}>
 				<div>{option.label}</div>
 				{option.description ? (
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766

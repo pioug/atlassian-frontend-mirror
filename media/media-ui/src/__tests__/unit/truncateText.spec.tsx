@@ -6,7 +6,7 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 
 import { calculateTruncation } from '../../calculateTruncation';
 import { Truncate } from '../../Truncate';
-import { type TruncateProps } from '../../truncateTextTypes';
+import type { TruncateProps } from '../../truncateTextTypes';
 
 const setupRTL = (props: TruncateProps) => render(<Truncate {...props} />);
 

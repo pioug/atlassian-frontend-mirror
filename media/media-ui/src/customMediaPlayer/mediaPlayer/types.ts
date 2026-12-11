@@ -8,7 +8,7 @@ import { type WithShowControlMethodProp } from '../../types';
 import type { WithPlaybackProps } from '../analytics/utils/playbackAttributes';
 import type { VideoTextTracks } from '../react-video-renderer/text';
 import { type TimeSaverConfig } from '../timeSaver';
-import { type CustomMediaPlayerType } from '../types';
+import type { CustomMediaPlayerType } from '../types';
 
 export interface MediaPlayerProps extends WithPlaybackProps, WithShowControlMethodProp {
 	readonly type: CustomMediaPlayerType;

@@ -19,7 +19,6 @@ import mergeRefs from '@atlaskit/ds-lib/merge-refs';
 import { useMotion } from '@atlaskit/motion/entering/use-motion';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { useExitingPersistence } from '@atlaskit/motion/exiting-persistence/use-exiting-persistence';
-import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 import { token } from '@atlaskit/tokens';
 
 import { TagStatus } from './tag-status';
@@ -83,11 +82,6 @@ function TagMotionContent({
 	hasMargin,
 	onExitComplete,
 }: Omit<TagMotionProps, 'status'>): ReactNode {
-	const shouldAllowFocusRingOverflow = expVal(
-		'prefetch_nin_resources_on_user_intent_m2',
-		'isEnabled',
-		false,
-	);
 	const [motionPhase, setMotionPhase] = useState<MotionPhase | null>(null);
 	const [hasEllipsis, setHasEllipsis] = useState<boolean | null>(null);
 	const motionElementRef = useRef<HTMLSpanElement | null>(null);
@@ -125,13 +119,11 @@ function TagMotionContent({
 			onAnimationEnd={onAnimationEnd}
 			css={[
 				motionWrapperStyles.root,
-				shouldAllowFocusRingOverflow &&
-					activeMotionPhase === null &&
-					motionWrapperStyles.focusRingOverflow,
+				activeMotionPhase === null && motionWrapperStyles.focusRingOverflow,
 				activeMotionPhase === 'entering' && motionWrapperStyles.entering,
 				activeMotionPhase === 'exiting' && motionWrapperStyles.exiting,
 				motionWrapperStyles.reducedMotion,
-				shouldAllowFocusRingOverflow && motionWrapperStyles.reducedMotionFocusRingOverflow,
+				motionWrapperStyles.reducedMotionFocusRingOverflow,
 			]}
 		>
 			{hasMargin ? (

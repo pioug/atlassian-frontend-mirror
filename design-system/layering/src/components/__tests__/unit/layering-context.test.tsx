@@ -7,6 +7,7 @@ import Button from '@atlaskit/button/default/button';
 import ModalBody from '@atlaskit/modal-dialog/modal-body';
 import Modal from '@atlaskit/modal-dialog/modal-dialog';
 import ModalHeader from '@atlaskit/modal-dialog/modal-header';
+import ModalTitle from '@atlaskit/modal-dialog/modal-title';
 
 import { useLayering } from '../../../hooks/use-layering';
 import { Layering } from '../../layering';
@@ -80,10 +81,10 @@ describe('Layering', () => {
 	it('should set topLevel correctly when parent re-rendered', async () => {
 		const ChildModal = ({ onCancel, onClose }: { onCancel: () => void; onClose: () => void }) => {
 			return (
-				// eslint-disable-next-line @atlaskit/design-system/no-modal-label
-				<Modal width={400} onClose={onCancel} label="child modal">
-					{/* eslint-disable-next-line @atlaskit/design-system/use-modal-title */}
-					<ModalHeader hasCloseButton>Are you sure?</ModalHeader>
+				<Modal width={400} onClose={onCancel}>
+					<ModalHeader hasCloseButton>
+						<ModalTitle>Are you sure?</ModalTitle>
+					</ModalHeader>
 					<ModalBody>
 						<Button onClick={onCancel}>Whoops go back!!!</Button>
 						<Button onClick={onClose}>Yep shut it all down!</Button>
@@ -104,15 +105,14 @@ describe('Layering', () => {
 						Open Modal
 					</Button>
 					{isParentOpen && (
-						// eslint-disable-next-line @atlaskit/design-system/no-modal-label
 						<Modal
-							label="parent modal"
 							onClose={() => {
 								setIsChildOpen(true);
 							}}
 						>
-							{/* eslint-disable-next-line @atlaskit/design-system/use-modal-title */}
-							<ModalHeader hasCloseButton>Primary Modal</ModalHeader>
+							<ModalHeader hasCloseButton>
+								<ModalTitle>Primary Modal</ModalTitle>
+							</ModalHeader>
 							<ModalBody>
 								{isChildOpen && (
 									<ChildModal
@@ -140,7 +140,7 @@ describe('Layering', () => {
 		);
 		expect(
 			screen.getByRole('dialog', {
-				name: 'parent modal',
+				name: 'Primary Modal',
 			}),
 		).toBeInTheDocument();
 
@@ -148,7 +148,7 @@ describe('Layering', () => {
 
 		expect(
 			screen.getByRole('dialog', {
-				name: 'child modal',
+				name: 'Are you sure?',
 			}),
 		).toBeInTheDocument();
 
@@ -156,13 +156,13 @@ describe('Layering', () => {
 
 		expect(
 			screen.queryByRole('dialog', {
-				name: 'child modal',
+				name: 'Are you sure?',
 			}),
 		).not.toBeInTheDocument();
 
 		expect(
 			screen.getByRole('dialog', {
-				name: 'parent modal',
+				name: 'Primary Modal',
 			}),
 		).toBeInTheDocument();
 	});

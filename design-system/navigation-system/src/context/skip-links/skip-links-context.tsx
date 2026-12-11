@@ -2,7 +2,7 @@ import { createContext } from 'react';
 
 import noop from '@atlaskit/ds-lib/noop';
 
-import { type SkipLinkData } from './types';
+import type { SkipLinkData } from './types';
 
 export type SkipLinksContextData = {
 	registerSkipLink: (skipLinkData: SkipLinkData) => void;

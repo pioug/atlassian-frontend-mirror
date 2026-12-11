@@ -1,6 +1,6 @@
 import { customThemeContrastChecker } from '../../../examples/utils/custom-theme-contrast-checker';
 import type tokens from '../../artifacts/token-names';
-import { type CSSColor } from '../../theme-options-schema';
+import type { CSSColor } from '../../theme-options-schema';
 import { additionalContrastChecker } from '../../utils/additional-contrast-checker';
 import { generateColors } from '../../utils/generate-colors';
 import { generateTokenMap } from '../../utils/generate-token-map';

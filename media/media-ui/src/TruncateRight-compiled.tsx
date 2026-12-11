@@ -6,7 +6,7 @@ import React from 'react';
 
 import { css, jsx } from '@compiled/react';
 
-import { type TruncateStyledProps } from './truncateTextTypes';
+import type { TruncateStyledProps } from './truncateTextTypes';
 
 // Declared locally rather than shared via an import: @atlaskit/ui-styling-standard/no-imported-style-values
 // requires style values to be defined in the same file that uses them.

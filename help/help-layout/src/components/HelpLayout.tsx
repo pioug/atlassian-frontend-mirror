@@ -8,7 +8,7 @@ import withAnalyticsEvents, {
 } from '@atlaskit/analytics-next/withAnalyticsEvents';
 
 import { defaultAnalyticsAttributes } from '../analytics';
-import { type HelpLayout as HelpLayoutProps } from '../model/HelpLayout';
+import type { HelpLayout as HelpLayoutProps } from '../model/HelpLayout';
 import HelpContent from './HelpLayoutContent';
 import MessagesIntlProvider from './MessagesIntlProvider';
 

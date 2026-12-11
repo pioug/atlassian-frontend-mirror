@@ -7,7 +7,7 @@ import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import type { UserSearchItem } from '@atlaskit/smart-common/types';
 
-import { type UseUserRecommendationsProps } from '../../types';
+import type { UseUserRecommendationsProps } from '../../types';
 
 const createAndFireEventInElementsChannel = createAndFireEvent(FabricChannel.elements);
 

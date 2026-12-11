@@ -2,7 +2,7 @@ import { AST_NODE_TYPES, type TSESLint, type TSESTree } from '@typescript-eslint
 
 import { classifyMutableSharing } from './utils/classify-mutable-sharing';
 import { expandTransitiveReaders } from './utils/expand-transitive-readers';
-import { type ExportedUnitRange } from './utils/exported-unit-range';
+import type { ExportedUnitRange } from './utils/exported-unit-range';
 import { isContainedBy } from './utils/is-contained-by';
 
 /**

@@ -11,7 +11,7 @@ import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import { LoadingSkeleton } from '../loading-skeleton';
-import { type ImageIconProps } from './types';
+import type { ImageIconProps } from './types';
 
 const styles = cssMap({
 	roundImg: {

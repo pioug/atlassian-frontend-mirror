@@ -1,5 +1,5 @@
 import invitationsClient from './index';
-import { type AccessRequestBulkSimplified } from './types';
+import type { AccessRequestBulkSimplified } from './types';
 import { removeDuplicateRecommendations } from './utils';
 
 jest.mock('./utils', () => ({

@@ -84,14 +84,12 @@ function createUnsupportedInlineDOM(node: PMNode, intl: IntlShape) {
 		intl,
 	);
 	const { dom } = DOMSerializer.renderSpec(document, getInlineSpec(node, label));
-	const domElement = dom instanceof HTMLElement ? dom : undefined;
-	const icon =
-		domElement?.querySelector<HTMLElement>(`.${VanillaUnsupportedInlineCssClassName.ICON}`) ?? null;
+	const icon = dom.querySelector<HTMLElement>(`.${VanillaUnsupportedInlineCssClassName.ICON}`);
 	return { dom, icon };
 }
 
 export class UnsupportedInlineNodeViewVanilla implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 
 	private node: PMNode;
 	private tooltip: VanillaTooltip | null = null;

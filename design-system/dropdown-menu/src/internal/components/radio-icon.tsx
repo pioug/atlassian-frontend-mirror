@@ -77,9 +77,7 @@ const RadioIcon = ({
 			height={24}
 			viewBox="0 0 24 24"
 			style={{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 				color: checked ? token('color.background.selected.bold') : token('color.background.input'),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 				fill: checked ? token('color.icon.inverse') : 'transparent',
 			}}
 			css={svgStyles}

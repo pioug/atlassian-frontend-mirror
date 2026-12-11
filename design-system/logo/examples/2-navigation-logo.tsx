@@ -6,6 +6,7 @@ import React, { Fragment, type ReactNode } from 'react';
 
 import { css, jsx } from '@compiled/react';
 
+import { cssMap } from '@atlaskit/css';
 import {
 	AdminIcon,
 	AdminIcon as AtlassianAdminIcon,
@@ -38,6 +39,13 @@ import { RovoIcon } from '@atlaskit/logo/rovo/icon';
 import { StatuspageIcon } from '@atlaskit/logo/statuspage-icon';
 import { TrelloIcon } from '@atlaskit/logo/trello-icon';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		display: 'flex',
+		marginBlockEnd: token('space.250'),
+	},
+});
 
 const logoOptions = [
 	AtlassianIcon,
@@ -117,11 +125,7 @@ const Wrapper = (props: WrapperDivProps) => (
 const _default: () => JSX.Element = () => (
 	<Fragment>
 		{logoOptions.map((Child, index) => (
-			<div
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				style={{ display: 'flex', marginBottom: token('space.250') }}
-				key={index}
-			>
+			<div css={styles.root} key={index}>
 				{iconVariants.map((pairing, index2) => (
 					<Wrapper color={pairing.color} background={pairing.background} key={`${index}${index2}`}>
 						<Child iconColor="inherit" />

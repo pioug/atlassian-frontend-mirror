@@ -146,7 +146,7 @@ export function applyAnchorPositioning({
 	});
 	const shiftMargins = crossAxisShiftMargins({
 		placement,
-		crossAxisShiftCssValue: placement.offset.crossAxisShift.value,
+		crossAxisShiftCssValue: toCalcLength(placement.offset.crossAxisShift.value),
 		direction: placement.offset.crossAxisShift.direction,
 	});
 

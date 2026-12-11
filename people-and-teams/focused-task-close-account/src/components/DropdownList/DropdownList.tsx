@@ -6,7 +6,7 @@ import Button from '@atlaskit/button/button';
 
 import { overviewMessages, dropDownListMessages } from '../../messages';
 import * as Styled from './styled';
-import { type DropDownListProps } from './types';
+import type { DropDownListProps } from './types';
 
 type State = {
 	isExpanded: boolean;

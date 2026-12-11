@@ -13,10 +13,10 @@ import EditorAddIcon from '@atlaskit/icon/core/add';
 import { token } from '@atlaskit/tokens';
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
-import {
-	type LinkPickerPluginAction,
-	type LinkPickerState,
-	type LinkSearchListItemData,
+import type {
+	LinkPickerPluginAction,
+	LinkPickerState,
+	LinkSearchListItemData,
 } from '../../../common/types';
 import { UnauthenticatedError } from '../../../common/utils/errors';
 import { LinkPickerSubmitButton } from './link-picker-submit-button';

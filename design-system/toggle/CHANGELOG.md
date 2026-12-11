@@ -1,5 +1,13 @@
 # @atlaskit/toggle
 
+## 17.3.8
+
+### Patch Changes
+
+- [`cfe71501f8c28`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cfe71501f8c28) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 17.3.7
 
 ### Patch Changes

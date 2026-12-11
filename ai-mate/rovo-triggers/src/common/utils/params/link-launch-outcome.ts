@@ -1,0 +1,189 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
+import { ATL_ORIGIN_PARAM } from '../chat-link-draft/atlOriginParam';
+import { ROVO_PARAM_PREFIX } from './constants';
+// Types only: the public entry imports this module at run time.
+import type { LinkLaunchFallbackReason, LinkLaunchOutcome, LinkLaunchSurface } from './link-launch';
+
+export type LinkLaunchRecord = Omit<
+	LinkLaunchOutcome,
+	'appliedDraft' | 'fallbackReason' | 'timeToOpenMs'
+> & {
+	/** On the `performance.now()` clock, where 0 is navigation start. */
+	startedAt: number;
+	/** When Chat opened for the launch, on the same clock. */
+	openedAt?: number;
+};
+
+/** Recorded for an attribution value that is present but not usable. */
+const INVALID_ATTRIBUTION_VALUE = 'invalid';
+
+/** The opaque campaign ID Marketing adds to a link. Chat never acts on its value. */
+export const CAMPAIGN_PARAM: string = `${ROVO_PARAM_PREFIX}Campaign`;
+
+const CAMPAIGN_ID_SHAPE = /^[A-Za-z0-9._-]{1,64}$/;
+// The origin ID rules of the origin tracing library, which this public package cannot depend on.
+const ORIGIN_ID_SHAPE = /^[-_a-zA-Z0-9]{1,36}$/;
+// Outcomes settled before any Chat has subscribed, for example while Chat is still loading.
+const MAX_QUEUED_OUTCOMES = 10;
+
+export const now = (): number => performance.now();
+
+/** A campaign ID as given, `invalid` when it breaks the documented shape, or undefined if absent. */
+export const toCampaignId = (value: unknown): string | undefined => {
+	if (value === undefined) {
+		return undefined;
+	}
+	return typeof value === 'string' && CAMPAIGN_ID_SHAPE.test(value)
+		? value
+		: INVALID_ATTRIBUTION_VALUE;
+};
+
+/**
+ * The origin ID inside an `atlOrigin` value, the key MarTech's `origin landed` event records.
+ * No other origin field is read. `invalid` when the value cannot be decoded or its ID is not
+ * valid, undefined when there is no origin.
+ */
+export const toOriginId = (atlOrigin: string | null | undefined): string | undefined => {
+	if (!atlOrigin) {
+		return undefined;
+	}
+	try {
+		const parsed: unknown = JSON.parse(atob(atlOrigin.replace(/-/g, '+').replace(/_/g, '/')));
+		const id = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'i') : undefined;
+		return typeof id === 'string' && ORIGIN_ID_SHAPE.test(id) ? id : INVALID_ATTRIBUTION_VALUE;
+	} catch {
+		return INVALID_ATTRIBUTION_VALUE;
+	}
+};
+
+/** The surface Chat reads from a launch. An unknown value is ignored, as Chat ignores it. */
+export const toLinkLaunchSurface = (value: unknown): LinkLaunchSurface =>
+	value === 'sidebar' || value === 'mini-modal' ? value : 'default';
+
+/**
+ * The campaign ID in a query, read straight from the query so Chat's own parameter reader cannot
+ * change it. A repeated parameter is ambiguous and recorded as `invalid`.
+ */
+export const readCampaignId = (query: URLSearchParams): string | undefined => {
+	const values = query.getAll(CAMPAIGN_PARAM);
+	if (values.length === 0) {
+		return undefined;
+	}
+	return values.length === 1 ? toCampaignId(values[0]) : INVALID_ATTRIBUTION_VALUE;
+};
+
+/**
+ * The join keys of a link, read from the page's address. Origin tracing removes `atlOrigin` from
+ * the address as the page starts, often before Chat reads the launch. For the launch the page
+ * was loaded with, pass the page-load query so the origin is read from it when the address has
+ * lost it. The origin is read the way the tracing library reads it.
+ */
+export const readLinkAttribution = (
+	pageLoadQuery?: URLSearchParams,
+): Pick<LinkLaunchRecord, 'originId' | 'campaignId'> => {
+	try {
+		const query = new URLSearchParams(window.location.search);
+		const atlOrigin = query.get(ATL_ORIGIN_PARAM) ?? pageLoadQuery?.get(ATL_ORIGIN_PARAM);
+		const originId = toOriginId(atlOrigin);
+		const campaignId = readCampaignId(query);
+		return {
+			...(originId !== undefined && { originId }),
+			...(campaignId !== undefined && { campaignId }),
+		};
+	} catch {
+		return {};
+	}
+};
+
+type Listener = (outcome: LinkLaunchOutcome) => void;
+
+const listeners: Listener[] = [];
+const queued: LinkLaunchOutcome[] = [];
+
+const isRecording = (): boolean => fg('rovo_chat_campaign_attribution');
+
+/** How many outcomes wait for a subscriber. Tests read it, since a gate keeps one value per test. */
+export const getQueuedOutcomeCount = (): number => queued.length;
+
+const deliver = (outcome: LinkLaunchOutcome): void => {
+	const listener = listeners[0];
+	if (!listener) {
+		if (queued.length >= MAX_QUEUED_OUTCOMES) {
+			queued.shift();
+		}
+		queued.push(outcome);
+		return;
+	}
+	try {
+		listener(outcome);
+	} catch {
+		// Recording an outcome must never affect the launch it describes.
+	}
+};
+
+/**
+ * Records how Chat settled one launch. Each launch is reported once. Nothing is recorded with the
+ * `rovo_chat_campaign_attribution` gate off. This never throws, so a failure to record cannot
+ * stop the draft.
+ */
+export const reportLinkLaunchOutcome = (
+	record: LinkLaunchRecord,
+	{
+		appliedDraft,
+		fallbackReason,
+	}: { appliedDraft: boolean; fallbackReason: LinkLaunchFallbackReason },
+): void => {
+	try {
+		if (!isRecording()) {
+			return;
+		}
+		const shown = appliedDraft || fallbackReason === 'none';
+		const shownAt = shown ? now() : record.openedAt;
+		const timeToOpenMs = record.legacyHandling
+			? 0
+			: shownAt === undefined
+				? undefined
+				: Math.max(0, Math.round(shownAt - record.startedAt));
+		// Each attribute is named, so nothing else a caller puts on the record reaches the event.
+		const outcome: LinkLaunchOutcome = {
+			entry: record.entry,
+			requestedDraft: record.requestedDraft,
+			requestedOpen: record.requestedOpen,
+			requestedSurface: record.requestedSurface,
+			appliedDraft,
+			appliedOpen: record.appliedOpen,
+			appliedSurface: record.appliedSurface,
+			fallbackReason,
+			...(timeToOpenMs !== undefined && { timeToOpenMs }),
+			legacyHandling: record.legacyHandling,
+			...(record.originId !== undefined && { originId: record.originId }),
+			...(record.campaignId !== undefined && { campaignId: record.campaignId }),
+		};
+		deliver(outcome);
+	} catch {
+		// Recording an outcome must never affect the launch it describes.
+	}
+};
+
+/**
+ * Hands each settled launch to one listener, the first one still added. Outcomes settled before
+ * any listener, up to ten, go to the first one added. Returns the removal. Other packages use
+ * `subscribeToLinkLaunchOutcomes` from `link-launch`.
+ */
+export const addLinkLaunchOutcomeListener = (listener: Listener): (() => void) => {
+	listeners.push(listener);
+	if (listeners[0] === listener) {
+		const pending = queued.splice(0);
+		// The gate is read again, so outcomes held while it was turned off are dropped.
+		if (isRecording()) {
+			pending.forEach(deliver);
+		}
+	}
+	return () => {
+		const index = listeners.indexOf(listener);
+		if (index !== -1) {
+			listeners.splice(index, 1);
+		}
+	};
+};

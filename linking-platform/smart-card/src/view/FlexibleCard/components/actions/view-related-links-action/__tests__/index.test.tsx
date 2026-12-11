@@ -17,7 +17,7 @@ import { useFlexibleUiContext } from '../../../../../../state/flexible-ui-contex
 import { SmartLinkModalProvider } from '../../../../../../state/modal/SmartLinkModalProvider';
 import { ANALYTICS_CHANNEL } from '../../../../../../utils/analytics/analytics';
 import ViewRelatedLinksAction from '../index';
-import { type ViewRelatedLinksActionProps } from '../types';
+import type { ViewRelatedLinksActionProps } from '../types';
 
 jest.mock('../../../../../../state/flexible-ui-context/useFlexibleUiContext', () => ({
 	...jest.requireActual('../../../../../../state/flexible-ui-context/useFlexibleUiContext'),

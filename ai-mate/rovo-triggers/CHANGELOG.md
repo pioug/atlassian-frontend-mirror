@@ -1,5 +1,89 @@
 # @atlaskit/rovo-triggers
 
+## 14.0.0
+
+### Major Changes
+
+- [`594cc43b3ebe6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/594cc43b3ebe6) -
+  Remove the `keep_existing_page_structure` creation context experience. No product sends it since
+  the copy-with-rovo experiment was removed.
+
+  **Breaking scenario**: code passing `experience: 'keep_existing_page_structure'` in a creation
+  context no longer type-checks.
+
+## 13.5.0
+
+### Minor Changes
+
+- [`fc1db00ee5567`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fc1db00ee5567) -
+  Made replying to ask_question actions in Rovo Chat respond to the action instead of sending a new
+  chat message.
+
+### Patch Changes
+
+- [`5d20d5f8596e1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5d20d5f8596e1) -
+  Rovo Chat sends one `rovoChatLink handled` operational event for each launch it handles from a
+  link or from `openChatLinkDraft`, behind the `rovo_chat_campaign_attribution` gate. Chat reads the
+  optional `rovoChatCampaign` link parameter, and the helper's `campaign` and `atlOrigin` fields,
+  only for this event. `cancelLinkLaunch` and `cancelPendingLinkDraft` take an optional reason. A
+  composer that claims a link draft reports whether it inserted it with the new `finishLinkDraft`.
+  Adds `finishLinkDraft`, `readLinkLaunchAttribution`, `reportLegacyLinkLaunch` and
+  `subscribeToLinkLaunchOutcomes` to `@atlaskit/rovo-triggers/link-launch`. With
+  `rovo_chat_url_param_fixes` on, a link's draft is no longer dropped when origin tracing removes
+  `atlOrigin` from the address after Chat has taken the launch.
+
+## 13.4.2
+
+### Patch Changes
+
+- [`a0cd5e8d07a9f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a0cd5e8d07a9f) -
+  Allow chat-new callers to supply suggested questions alongside seeded answers, using the existing
+  Rovo follow-up renderer and send flow. Jira uses this for questions generated from work item
+  summaries.
+
+  Show the default Rovo loading screen while a seeded answer is created. Expand the floating chat
+  before painting the loader, persist that size through setup, and replace loading with the summary
+  and questions without a later content-driven resize.
+
+  Add a source-scoped opt-in standard loading fallback across the assistant and UI bundles. Jira
+  enables it behind `thor_work_item_summary_rovo_continuation`, only for a pending work-item-summary
+  launch. Preserve existing bundle loading for ordinary Rovo and other seeded-chat sources, and keep
+  the loading boundary stable when setup completes so the chat and unsent draft are not remounted.
+
+  Under `thor_work_item_summary_rovo_continuation`, reuse the pending seeded-chat state to keep the
+  standard loader visible before the chat event handler is ready, and clear it after setup settles.
+
+  Show the saved summary as soon as chat setup finishes, then append background-generated follow-ups
+  without blocking the summary or replacing newer messages. Reuse Jira's questions through
+  `getFollowUps`, gated by `thor_work_item_summary_rovo_continuation`.
+
+  Use persisted seeded message IDs from CAP's create response to attach follow-ups without fetching
+  the same transcript again. Retain the history fallback for older CAP responses.
+
+  Build the seeded summary with the existing assistant-message helper and its canonical agent
+  identity so suggested questions can be sent immediately, before background metadata hydration.
+
+  Limit the legacy-response assistant identity fallback to the gated Jira work item handoff and
+  report failed legacy history lookups through the existing error logger without logging content or
+  errors from the server.
+
+  Let Jira atomically claim the existing pending seeded-chat state behind its work item summary
+  gate. Ignore repeated launches until setup settles, including when follow-ups are cached, and
+  reuse the existing completion and failure cleanup to allow retries. Other Rovo callers retain
+  their existing pending-state and chat event behavior.
+
+  Preserve the seeded placeholder loading status through queued chat selection for the gated Jira
+  work item summary handoff. Other launches retain the existing new-chat status reset.
+
+  Release an unhandled work-item-summary launch after 60 seconds behind
+  `thor_work_item_summary_rovo_continuation`. Cancel that delivery timeout when the chat subscriber
+  accepts the event, leaving active setup under the existing completion/failure cleanup. Expired or
+  cancelled timers cannot release a newer launch or another feature's pending state.
+
+  Keep the supplied work item summary when legacy CAP history is empty or has no assistant message.
+  Require both `thor_work_item_summary_rovo_continuation` and the work-item-summary source before
+  creating its loading placeholder or forwarding generated follow-ups through chat-new.
+
 ## 13.4.1
 
 ### Patch Changes

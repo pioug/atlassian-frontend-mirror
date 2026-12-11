@@ -10,7 +10,7 @@ import { isReducedMotion } from '../utils/is-reduced-motion';
 import { resolveMotionToken } from '../utils/resolve-motion-token';
 import { useLayoutEffect } from '../utils/use-layout-effect';
 import { Reanimate } from './reanimate';
-import { type Transition } from './types';
+import type { Transition } from './types';
 import { useExitingPersistence } from './use-exiting-persistence';
 import { useStaggeredEntrance } from './use-staggered-entrance';
 

@@ -13,7 +13,7 @@ import { useIsInsetViewer } from './insetViewerContext';
 import { ItemViewer } from './item-viewer';
 import { Navigation } from './navigation';
 import { HeaderWrapper, ItemStage, ListWrapper } from './styleWrappers';
-import { type ViewerOptionsProps } from './viewerOptions';
+import type { ViewerOptionsProps } from './viewerOptions';
 
 export type Props = Readonly<
 	{

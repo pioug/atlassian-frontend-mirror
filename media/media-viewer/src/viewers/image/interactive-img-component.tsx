@@ -1,5 +1,5 @@
 import React from 'react';
-import { type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 import VideoHdIcon from '@atlaskit/icon-lab/core/video-hd';
 import VideoHdFilledIcon from '@atlaskit/icon-lab/core/video-hd-filled';

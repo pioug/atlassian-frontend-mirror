@@ -7,23 +7,21 @@ const QUESTION_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 16 16" fill=
 </svg>`;
 
 /**
- * Parsing the SVG markup is the same work for every unsupported node, so the template is
- * built once and reused.
- *
- * Only the parse is cached: appending a `DocumentFragment` moves its children out of it, so
- * each caller needs its own clone — sharing one fragment would leave every icon after the
- * first empty.
+ * Parsing the SVG markup is the same work for every unsupported node, so it is parsed once and
+ * cloned per caller. `renderSpec` only accepts element nodes, so the `<svg>` element is returned
+ * rather than the template's `DocumentFragment`.
  */
-const getIconFragment = (() => {
-	let template: HTMLTemplateElement | undefined;
+const getIconElement = (() => {
+	let icon: Element | undefined;
 
-	return (): DocumentFragment => {
-		if (!template) {
-			template = document.createElement('template');
+	return (): Element => {
+		if (!icon) {
+			const template = document.createElement('template');
 			template.innerHTML = QUESTION_ICON_SVG;
+			icon = template.content.firstElementChild ?? document.createElement('span');
 		}
 
-		return template.content.cloneNode(true) as DocumentFragment;
+		return icon.cloneNode(true) as Element;
 	};
 })();
 
@@ -31,5 +29,5 @@ const getIconFragment = (() => {
  * Builds the accessible question-circle icon spec used as an unsupported-content tooltip trigger.
  */
 export function getUnsupportedContentIconSpec(iconClassName: string): DOMOutputSpec {
-	return ['span', { class: iconClassName, role: 'img', 'aria-label': '?' }, getIconFragment()];
+	return ['span', { class: iconClassName, role: 'img', 'aria-label': '?' }, getIconElement()];
 }

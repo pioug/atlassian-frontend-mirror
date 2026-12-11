@@ -602,6 +602,16 @@ describe('document-service', () => {
 				],
 			} as JSONDocNode;
 			const mockPMDocument = transformer.parse(mockDocument);
+			// Parsing joins adjacent text nodes that have the same marks.
+			const encodedDocument = {
+				...mockDocument,
+				content: [
+					{
+						type: 'paragraph',
+						content: [{ text: 'Hello, World!/', type: 'text' }],
+					},
+				],
+			};
 
 			it('Encodes current document and returns the current state', async () => {
 				const { service, analyticsHelperMock } = createMockService();
@@ -613,7 +623,7 @@ describe('document-service', () => {
 
 				const state = await service.getCurrentState();
 				expect(state).toEqual({
-					content: mockDocument,
+					content: encodedDocument,
 					stepVersion: 1,
 				});
 				expect(analyticsHelperMock.sendActionEvent).toHaveBeenCalledTimes(1);
@@ -675,7 +685,7 @@ describe('document-service', () => {
 					state: { doc: mockPMDocument },
 					collabState: undefined,
 					expectedState: {
-						content: mockDocument,
+						content: encodedDocument,
 						stepVersion: 0,
 					},
 					actionEventCalls: 1,
@@ -693,7 +703,7 @@ describe('document-service', () => {
 					state: { doc: mockPMDocument },
 					collabState: {},
 					expectedState: {
-						content: mockDocument,
+						content: encodedDocument,
 						stepVersion: 0,
 					},
 					actionEventCalls: 1,

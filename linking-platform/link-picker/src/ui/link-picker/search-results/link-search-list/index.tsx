@@ -21,10 +21,10 @@ import Spinner from '@atlaskit/spinner/spinner';
 import { token } from '@atlaskit/tokens';
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
-import {
-	type LinkPickerPlugin,
-	type LinkPickerProps,
-	type LinkSearchListItemData,
+import type {
+	LinkPickerPlugin,
+	LinkPickerProps,
+	LinkSearchListItemData,
 } from '../../../../common/types';
 import { MinHeightContainer } from '../../../../common/ui/min-height-container';
 import { handleNavKeyDown } from '../../../../common/utils/handleNavKeyDown';

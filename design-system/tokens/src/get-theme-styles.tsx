@@ -5,7 +5,7 @@ import {
 	themeIdsWithOverrides,
 	themeOverrideIds,
 } from './theme-config';
-import { type ThemeState } from './theme-state';
+import type { ThemeState } from './theme-state';
 import { themeStateDefaults } from './theme-state-defaults';
 import { getThemeOverridePreferences } from './utils/get-theme-override-preferences';
 import { getThemePreferences } from './utils/get-theme-preferences';

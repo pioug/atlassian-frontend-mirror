@@ -110,7 +110,6 @@ export default function SwatchBefore({
 			{...(swatchBeforeLabel && swatchBeforeRole
 				? { 'aria-label': swatchBeforeLabel, role: swatchBeforeRole }
 				: {})}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			style={{ backgroundColor: swatchBefore }}
 		/>
 	);

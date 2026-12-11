@@ -1,6 +1,11 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { Component } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import Spotlight from '@atlaskit/onboarding/spotlight';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
@@ -11,6 +16,12 @@ import SpotlightTarget from '@atlaskit/onboarding/spotlight-target';
 import SpotlightTransition from '@atlaskit/onboarding/spotlight-transition';
 
 import { Highlight } from './styled';
+
+const staticStyles = cssMap({
+	root: {
+		position: 'relative',
+	},
+});
 
 interface State {
 	active: boolean;
@@ -43,12 +54,7 @@ export default class SpotlightTargetFixedPositionExample extends Component<{}, S
 							background: 'salmon',
 						}}
 					>
-						<div
-							style={{
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								position: 'relative',
-							}}
-						>
+						<div css={staticStyles.root}>
 							<SpotlightTarget name="fixed-position">
 								<Highlight color="neutral">
 									<h1>Target</h1>

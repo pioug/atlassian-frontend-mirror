@@ -23,8 +23,12 @@ export default function TestingNativeFocusRestoration(): React.ReactNode {
 			<PopoverAutoDialog />
 			<PopoverAutoMenu />
 			<ProgrammaticClose />
-			{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-			<input data-testid="external-input" placeholder="External focusable element" />
+			<span id="external-input-description">External focusable element</span>
+			<input
+				data-testid="external-input"
+				aria-label="External input"
+				aria-describedby="external-input-description"
+			/>
 		</div>
 	);
 }

@@ -6,6 +6,9 @@ const exampleName =
 const CODE_BLOCK_EXPERIMENT = JSON.stringify({
 	platform_renderer_code_block_start_pos: { isEnabled: true },
 });
+const KEEP_POSITION_EXPERIMENT = JSON.stringify({
+	platform_editor_view_to_edit_keep_position: { isEnabled: true },
+});
 
 type ClickTarget = { lineTop: number; textBefore: string; x: number; y: number };
 
@@ -19,7 +22,7 @@ const readViewTarget = (page: Page, prefix: string): Promise<ClickTarget> =>
 		if (!block) {
 			throw new Error(`No read-view block starts with "${prefix}"`);
 		}
-		block.scrollIntoView({ block: 'center' });
+		block.scrollIntoView({ block: 'center', behavior: 'instant' });
 		// The first line box, from the block's first character (a code block's own box spans every line).
 		const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
 		const firstText = walker.nextNode();
@@ -192,6 +195,19 @@ test.describe('renderer to editor with initialFocus', () => {
 			expect(after.caretOnScreen).toBe(true);
 		});
 	}
+
+	test('keeps the clicked line in place without animating in a container that scrolls smoothly', async ({
+		page,
+	}) => {
+		const { target, after } = await openEditorAt(page, 'Paragraph 8:', {
+			scrollBehavior: 'smooth',
+			platformExperimentOverrides: KEEP_POSITION_EXPERIMENT,
+		});
+
+		expect(after.textBefore).toBe(target.textBefore);
+		const drift = after.lineTops.map((top) => Math.abs(top - target.lineTop));
+		expect(Math.max(...drift)).toBeLessThanOrEqual(2);
+	});
 
 	test('opens at the clicked character in a code block', async ({ page }) => {
 		const { target, after } = await openEditorAt(page, 'const anchor', {

@@ -3,7 +3,7 @@ import React from 'react';
 import Spinner from '@atlaskit/spinner/spinner';
 import type { Appearance, Size } from '@atlaskit/spinner/types';
 
-import { type BaseProps } from '../types';
+import type { BaseProps } from '../types';
 
 type LoadingSpinnerProps = Pick<BaseProps, 'appearance' | 'isDisabled' | 'isSelected' | 'spacing'>;
 

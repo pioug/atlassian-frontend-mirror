@@ -1,4 +1,4 @@
-import { type MediaFilePreview } from '../types';
+import type { MediaFilePreview } from '../types';
 import type { MediaFilePreviewCache, Mode } from './cache';
 import { getCacheKey } from './getCacheKey';
 import type { ObjectURLCache } from './ObjectURLCache-2';

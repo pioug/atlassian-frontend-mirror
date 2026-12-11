@@ -5,12 +5,12 @@ import { convertToError } from '@atlaskit/frontend-utilities/convertToError';
 
 import { useLinkPickerAnalytics } from '../../common/analytics';
 import { ANALYTICS_CHANNEL, RECENT_SEARCH_LIST_SIZE } from '../../common/constants';
-import {
-	type LinkPickerPlugin,
-	type LinkPickerPluginAction,
-	type LinkPickerPluginErrorFallback,
-	type LinkPickerState,
-	type LinkSearchListItemData,
+import type {
+	LinkPickerPlugin,
+	LinkPickerPluginAction,
+	LinkPickerPluginErrorFallback,
+	LinkPickerState,
+	LinkSearchListItemData,
 } from '../../common/types';
 import createEventPayload from '../../common/utils/analytics/analytics.codegen';
 import { usePluginReducer } from './reducer';

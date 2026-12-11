@@ -521,7 +521,7 @@ export class EditorCardProvider
 			isCustomer360LandingPage(url) ||
 			isJiraIssueNavigator(url) ||
 			isAvpVisualizationView(url) ||
-			(isArtifactsShareView(url) && fg('platform_forge_ui_artifact_confluence_integration'))
+			isArtifactsShareView(url)
 		) {
 			return 'embed';
 		}

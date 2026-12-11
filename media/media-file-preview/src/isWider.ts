@@ -1,4 +1,4 @@
-import { type MediaFilePreviewDimensions } from './types';
+import type { MediaFilePreviewDimensions } from './types';
 
 export const isWider = (
 	current?: MediaFilePreviewDimensions,

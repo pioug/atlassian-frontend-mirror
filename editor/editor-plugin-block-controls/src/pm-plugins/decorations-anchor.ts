@@ -14,6 +14,15 @@ export const IGNORE_NODES: string[] = [
 export const IGNORE_NODE_DESCENDANTS: string[] = ['listItem', 'taskList', 'decisionList'];
 
 /**
+ * Without advanced layouts, layout columns and nodes inside media have no drag handle.
+ */
+export const IGNORE_NODES_STANDARD_LAYOUTS: string[] = [...IGNORE_NODES, 'layoutColumn'];
+export const IGNORE_NODE_DESCENDANTS_STANDARD_LAYOUTS: string[] = [
+	...IGNORE_NODE_DESCENDANTS,
+	'mediaSingle',
+];
+
+/**
  * Find node decorations corresponding to nodes with starting position between from and to (non-inclusive)
  * @param from Position to start search from (inclusive)
  * @param to Position to end search at (non-inclusive)

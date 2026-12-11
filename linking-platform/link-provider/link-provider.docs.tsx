@@ -25,6 +25,7 @@ const documentation: StructuredContentSource = {
 			},
 			usageGuidelines: [
 				'Use at the root of any tree that renders Smart Links (Card, HoverCard, etc.). Pass a CardClient or use the default; configure authFlow and renderers as needed.',
+				'Pass getNavigationIdParam to correlate clicks with destination visits. Return a query parameter name for an eligible resource type, or undefined to skip it. A nested provider inherits the callback unless it supplies its own value. Pass getNavigationIdParam={undefined} to disable it for that subtree.',
 			],
 			contentGuidelines: [],
 			accessibilityGuidelines: [

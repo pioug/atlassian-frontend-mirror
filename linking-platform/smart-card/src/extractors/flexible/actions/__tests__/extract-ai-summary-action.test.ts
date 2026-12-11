@@ -1,4 +1,4 @@
-import { type AISummaryConfig } from '../../../../state/hooks/use-ai-summary-config/types';
+import type { AISummaryConfig } from '../../../../state/hooks/use-ai-summary-config/types';
 import {
 	TEST_DOCUMENT_WITH_ARI,
 	TEST_RESOLVED_META_DATA,

@@ -16,7 +16,7 @@ import type {
 	Provider,
 } from '@atlaskit/feature-gate-js-client/types';
 
-import { type ProviderOptions } from './types';
+import type { ProviderOptions } from './types';
 
 export type { ProviderOptions } from './types';
 

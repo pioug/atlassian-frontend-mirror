@@ -22,7 +22,7 @@ import { useStaticCallback } from '@atlaskit/media-common/useStaticCallback';
 import { token } from '@atlaskit/tokens';
 
 import { Page } from './page';
-import { type PageRangeContent } from './types';
+import type { PageRangeContent } from './types';
 import { usePageContent } from './usePageContent';
 import { getScrollElement } from './utils/getScrollElement';
 import { useCachedGetImage } from './utils/useCachedGetImage';

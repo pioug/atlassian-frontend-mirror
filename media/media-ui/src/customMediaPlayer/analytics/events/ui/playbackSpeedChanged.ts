@@ -1,6 +1,6 @@
 import type { UIAttributes, UIEventPayload } from '@atlaskit/media-common/analytics/types';
 
-import { type CustomMediaPlayerType, type WithCustomMediaPlayerType } from '../../../types';
+import type { CustomMediaPlayerType, WithCustomMediaPlayerType } from '../../../types';
 import {
 	createPlaybackAttributes,
 	type PlaybackState,

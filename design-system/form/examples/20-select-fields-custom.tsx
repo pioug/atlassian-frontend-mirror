@@ -1,6 +1,11 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import Field from '@atlaskit/form/field';
 import Form from '@atlaskit/form/form';
 import { FormFooter } from '@atlaskit/form/form-footer';
@@ -73,24 +78,19 @@ const flavorValidation = (data: Category, errors?: Record<string, string>) => {
 	return errors;
 };
 
+const styles = cssMap({
+	colorBox: {
+		width: '10px',
+		height: '10px',
+		display: 'inline-block',
+		marginRight: token('space.100'),
+		marginBottom: token('space.050'),
+		verticalAlign: 'middle',
+	},
+});
+
 const ColorBox = ({ color }: { color: string }) => (
-	<span
-		style={{
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			width: '10px',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			height: '10px',
-			backgroundColor: color,
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			display: 'inline-block',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			marginRight: token('space.100'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			marginBottom: token('space.050'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			verticalAlign: 'middle',
-		}}
-	/>
+	<span css={styles.colorBox} style={{ backgroundColor: color }} />
 );
 
 type ColorOption = (typeof colors)[number];

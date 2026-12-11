@@ -39,7 +39,7 @@ import type { LeftSidebarState } from '../../controllers/types';
 import GrabArea from './grab-area';
 import ResizeButton from './resize-button';
 import Shadow from './shadow';
-import { type ResizeButtonProps, type ResizeControlProps } from './types';
+import type { ResizeButtonProps, ResizeControlProps } from './types';
 
 const cssSelector = { [RESIZE_CONTROL_SELECTOR]: true };
 

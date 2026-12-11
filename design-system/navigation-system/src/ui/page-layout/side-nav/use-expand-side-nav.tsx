@@ -6,7 +6,7 @@ import { bind } from 'bind-event-listener';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { SetSideNavVisibilityState } from './set-side-nav-visibility-state';
-import { type SideNavTrigger } from './types';
+import type { SideNavTrigger } from './types';
 import { useSideNavRef } from './use-side-nav-ref';
 
 type ExpandSideNav = () => void;

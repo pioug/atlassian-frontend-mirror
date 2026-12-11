@@ -22,7 +22,7 @@ import {
 	type CardInnerAppearance,
 } from '../../view/Card/types';
 import { extractInvokePreviewAction } from '../action/extract-invoke-preview-action';
-import { type TransformUrlFn } from '../action/types';
+import type { TransformUrlFn } from '../action/types';
 import { extractLozenge } from '../common/lozenge/extractLozenge';
 import { type LinkLozenge, type LinkLozengeInvokeActions } from '../common/lozenge/types';
 import extractServerAction from './extract-server-action';

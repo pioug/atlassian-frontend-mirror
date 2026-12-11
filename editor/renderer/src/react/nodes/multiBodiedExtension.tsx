@@ -83,6 +83,7 @@ const MultiBodiedExtensionChildrenContainer = ({
 	return (
 		<article
 			css={getFramesActiveFrameStyles(activeChildIndex)}
+			data-multibodiedextension-frames
 			data-testid="multiBodiedExtension--frames"
 		>
 			{children}

@@ -3,7 +3,7 @@ import type { Auth } from '@atlaskit/media-core/auth';
 
 import { ZipkinHeaderKeys } from './helpers';
 import { mapAuthToRequestHeaders } from './mapAuthToRequestHeaders';
-import { type RequestHeaders } from './types';
+import type { RequestHeaders } from './types';
 
 const mapTraceIdToRequestHeaders = (traceContext?: Required<MediaTraceContext>) => {
 	return traceContext

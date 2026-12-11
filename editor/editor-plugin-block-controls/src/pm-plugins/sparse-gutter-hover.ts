@@ -1,5 +1,6 @@
 import { bind } from 'bind-event-listener';
 
+import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
 import { DRAG_HANDLE_WIDTH } from '@atlaskit/editor-common/styles/drag-handle';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
@@ -134,6 +135,7 @@ const findColumnBelowPointer = (
 	pointerTarget: Element,
 ): Element | null => {
 	if (
+		!isAdvancedLayoutsEnabled(view.state) ||
 		pointerTarget.closest(LAYOUT_COLUMN_SELECTOR) ||
 		(pointerTarget !== view.dom && !pointerTarget.closest(LAYOUT_SECTION_SELECTOR))
 	) {

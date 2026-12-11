@@ -23,16 +23,14 @@ export default function FormExampleSingleDisabled(): React.JSX.Element {
 				{({ formProps }: { formProps: object }) => {
 					return (
 						<form {...formProps} name="form-example">
-							{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
 							<Field
 								label="Radio group with a single radio item disabled"
 								name="city"
 								defaultValue="sydney"
-							>
-								{({ fieldProps }: { fieldProps: FieldProps<string> }) => (
+								component={({ fieldProps }: { fieldProps: FieldProps<string> }) => (
 									<RadioGroup {...fieldProps} isDisabled={undefined} options={options} />
 								)}
-							</Field>
+							/>
 							<FormFooter>
 								<Button type="submit" appearance="primary">
 									Submit

@@ -10,9 +10,9 @@ import { toArray } from 'rxjs/operators/toArray';
 
 import type { AutocompleteOptions } from '@atlaskit/jql-editor-common/autocomplete/types';
 
-import { type JQLFieldResponse } from '../../common/types';
+import type { JQLFieldResponse } from '../../common/types';
 import findField$ from '../../utils/find-field-observable';
-import { type OnOperators } from '../use-autocomplete-provider/types';
+import type { OnOperators } from '../use-autocomplete-provider/types';
 
 const useOnOperators = (
 	jqlSearchableFields$: Observable<JQLFieldResponse>,

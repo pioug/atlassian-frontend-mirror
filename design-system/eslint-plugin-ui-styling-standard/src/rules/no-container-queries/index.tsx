@@ -2,6 +2,8 @@ import estraverse from 'estraverse';
 import type { JSONSchema4 } from 'json-schema';
 
 import { getScope, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
+import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
+import { getSupportedImportNames } from '@atlaskit/eslint-utils/get-supported-import-names';
 import {
 	getImportSources,
 	isCss,
@@ -10,6 +12,7 @@ import {
 	isStyled,
 	isXcss,
 } from '@atlaskit/eslint-utils/is-supported-import';
+import { isSupportedImportName } from '@atlaskit/eslint-utils/is-supported-import-name';
 
 import { createLintRule } from '../utils/create-rule';
 
@@ -155,36 +158,49 @@ const isContainerQuery = (node: TypeScriptExpression): boolean => {
 	);
 };
 
-const rule: import('eslint').Rule.RuleModule = createLintRule({
-	meta: {
-		name: 'no-container-queries',
-		docs: {
-			description: 'Prevents usage of @container query within css styling',
-			recommended: true,
-			severity: 'error',
+const rule: import('eslint').Rule.RuleModule = createLintRule(
+	createFastRule({
+		meta: {
+			name: 'no-container-queries',
+			docs: {
+				description: 'Prevents usage of @container query within css styling',
+				recommended: true,
+				severity: 'error',
+			},
+			messages: {
+				'no-container-queries':
+					'Use a named container declared in this file and a width/height condition; type the static query key with satisfies and the default Container import from @atlaskit/css/at-rules/container.',
+				'no-container-style-queries':
+					'Replace the style query with an explicit prop and local cssMap variant, or use a width/height-based query when size is the intended condition.',
+				'no-unbound-container-queries':
+					'Name the container in the same file and reference it in the query, for example containerName: "card" with "@container card (min-width: 30rem)".',
+				'no-mismatched-container-name':
+					'Use the same container name in this @container query and the containerName declaration in this file; rename the mismatched declaration or query.',
+				'no-non-dimension-container-queries':
+					'Use a width/height condition for this named local container. Represent other conditions as explicit props selecting local styles.',
+			},
+			type: 'problem',
+			schema,
 		},
-		messages: {
-			'no-container-queries':
-				'Use a named container declared in this file and a width/height condition; type the static query key with satisfies and the default Container import from @atlaskit/css/at-rules/container.',
-			'no-container-style-queries':
-				'Replace the style query with an explicit prop and local cssMap variant, or use a width/height-based query when size is the intended condition.',
-			'no-unbound-container-queries':
-				'Name the container in the same file and reference it in the query, for example containerName: "card" with "@container card (min-width: 30rem)".',
-			'no-mismatched-container-name':
-				'Use the same container name in this @container query and the containerName declaration in this file; rename the mismatched declaration or query.',
-			'no-non-dimension-container-queries':
-				'Use a width/height condition for this named local container. Represent other conditions as explicit props selecting local styles.',
+		// Only queries in style calls report
+		file: (context) => {
+			const importSources = getImportSources(context);
+			const names = getSupportedImportNames(
+				context,
+				['css', 'cssMap', 'keyframes', 'styled', 'xcss'],
+				importSources,
+			);
+			return (
+				(!names || names.size > 0) && {
+					importSources,
+					names,
+					containerNames: new Set<string>(),
+					styleCalls: new Array<import('eslint').Rule.Node>(),
+				}
+			);
 		},
-		type: 'problem',
-		schema,
-	},
-	create(context) {
-		const importSources = getImportSources(context);
-		const containerNames = new Set<string>();
-		const styleCalls: import('eslint').Rule.Node[] = [];
-
-		return {
-			Property(node) {
+		visit: {
+			Property: (node, { containerNames }) => {
 				const property = node as unknown as {
 					key: TypeScriptExpression;
 					value?: TypeScriptExpression;
@@ -196,7 +212,11 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 					}
 				}
 			},
-			CallExpression(node) {
+			CallExpression: (node, { importSources, names, styleCalls }, context) => {
+				if (!isSupportedImportName(names, node.callee)) {
+					return;
+				}
+
 				const { references } = getScope(context, node);
 
 				if (
@@ -210,7 +230,7 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 				}
 			},
 			// Container names can be declared after the style call that uses them, so check queries once the file is visited
-			'Program:exit'() {
+			'Program:exit': (_node, { containerNames, styleCalls }, context) => {
 				styleCalls.forEach((styleCall) => {
 					estraverse.traverse(styleCall, {
 						enter(node) {
@@ -259,8 +279,8 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 					});
 				});
 			},
-		};
-	},
-});
+		},
+	}),
+);
 
 export default rule;

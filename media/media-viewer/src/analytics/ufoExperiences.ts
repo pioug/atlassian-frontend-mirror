@@ -7,7 +7,7 @@ import { UFOExperience } from '@atlaskit/ufo/experience';
 import { ExperiencePerformanceTypes, ExperienceTypes } from '@atlaskit/ufo/experience-types';
 
 import { type FileStateFlags } from '../components/types';
-import { type PrimaryErrorReason } from '../errors';
+import type { PrimaryErrorReason } from '../errors';
 
 export type UFOFailedEventPayload = {
 	failReason?: PrimaryErrorReason;

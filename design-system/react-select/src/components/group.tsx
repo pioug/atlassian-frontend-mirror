@@ -10,7 +10,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { getStyleProps } from '../get-style-props';
-import { type CommonPropsAndClassName, type GroupBase, type Options } from '../types';
+import type { CommonPropsAndClassName, GroupBase, Options } from '../types';
 import { type ForwardedHeadingProps, type GroupHeadingProps } from './group-heading';
 
 export interface GroupProps<

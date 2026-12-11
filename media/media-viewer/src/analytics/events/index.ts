@@ -15,7 +15,7 @@ import { type PdfPasswordInputScreenEventPayload } from './screen/pdfPasswordInp
 import { type ClosedEventPayload } from './ui/closed';
 import { type DownloadButtonClickedEventPayload } from './ui/downloadButtonClicked';
 import { type FailedPreviewDownloadButtonClickedEventPayload } from './ui/failedPreviewDownloadButtonClicked';
-import { type NavigatedEventPayload } from './ui/navigated';
+import type { NavigatedEventPayload } from './ui/navigated';
 import { type ZoomInButtonClickEventPayload } from './ui/zoomInButtonClicked';
 import { type ZoomOutButtonClickEventPayload } from './ui/zoomOutButtonClicked';
 

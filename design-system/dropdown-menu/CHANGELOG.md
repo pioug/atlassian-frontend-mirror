@@ -1,5 +1,14 @@
 # @atlaskit/dropdown-menu
 
+## 22.2.14
+
+### Patch Changes
+
+- [`13534014609aa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/13534014609aa) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+- Updated dependencies
+
 ## 22.2.13
 
 ### Patch Changes

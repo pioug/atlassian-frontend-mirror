@@ -1,5 +1,14 @@
 # @atlaskit/eslint-plugin-ui-styling-standard
 
+## 3.0.6
+
+### Patch Changes
+
+- [`cb575e60bb1d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cb575e60bb1d6) -
+  Make style call rules faster under oxlint by creating them once per run and skipping files without
+  a matching CSS-in-JS import.
+- Updated dependencies
+
 ## 3.0.5
 
 ### Patch Changes

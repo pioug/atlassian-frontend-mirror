@@ -13,7 +13,7 @@ import {
 
 import Broadcast from '../../Broadcast';
 import FeatureGatesDB from '../../database/FeatureGatesDB';
-import { type ExperimentValuesEntry } from '../../database/types';
+import type { ExperimentValuesEntry } from '../../database/types';
 import PollingProvider, { type ProviderOptions } from '../index';
 import Refresh from '../Refresh';
 import { type FeatureGateState } from '../types';
@@ -152,12 +152,15 @@ describe('PollingProvider', () => {
 		test('sets profile as expected', async () => {
 			await provider.setProfile(mockClientOptions, mockIdentifiers, mockCustomAttributes);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].updateProfile).toHaveBeenCalledWith(
 				expectedProfileHash,
 				expectedRulesetProfile,
 				mockCurrentDate,
 			);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].start).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedBroadcast.mock.instances[0].updateUserContext).toHaveBeenCalledWith(
 				expectedProfileHash,
 			);
@@ -173,12 +176,15 @@ describe('PollingProvider', () => {
 
 			await provider.setProfile(mockClientOptions, mockIdentifiers, mockCustomAttributes);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].updateProfile).toHaveBeenCalledWith(
 				expectedProfileHash,
 				expectedRulesetProfile,
 				mockCurrentDate,
 			);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].start).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedBroadcast.mock.instances[0].updateUserContext).toHaveBeenCalledWith(
 				expectedProfileHash,
 			);
@@ -191,12 +197,15 @@ describe('PollingProvider', () => {
 		test('sets profile as expected when no last updated time', async () => {
 			await provider.setProfile(mockClientOptions, mockIdentifiers, mockCustomAttributes);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].updateProfile).toHaveBeenCalledWith(
 				expectedProfileHash,
 				expectedRulesetProfile,
 				mockCurrentDate,
 			);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].start).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedBroadcast.mock.instances[0].updateUserContext).toHaveBeenCalledWith(
 				expectedProfileHash,
 			);
@@ -209,6 +218,7 @@ describe('PollingProvider', () => {
 		test('can get experiment values after setting profile', async () => {
 			await provider.setProfile(mockClientOptions, mockIdentifiers, mockCustomAttributes);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedFeatureGateDB.mock.instances[0].getExperimentValues = jest.fn().mockResolvedValue(null);
 			await expect(provider.getExperimentValues()).resolves.toStrictEqual(
 				expectedExperimentValuesResult,
@@ -232,6 +242,7 @@ describe('PollingProvider', () => {
 		test('can get client sdk key after setting profile', async () => {
 			await provider.setProfile(mockClientOptions, mockIdentifiers, mockCustomAttributes);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedFeatureGateDB.mock.instances[0].getClientSdkKey = jest.fn().mockResolvedValue(null);
 
 			await expect(provider.getClientSdkKey()).resolves.toBe(mockClientSdkKey);
@@ -313,6 +324,7 @@ describe('PollingProvider', () => {
 		test('get values from fetch when db does not have entry', async () => {
 			setProfile();
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedFeatureGateDB.mock.instances[0].getExperimentValues = jest.fn().mockResolvedValue(null);
 			await expect(provider.getExperimentValues()).resolves.toStrictEqual(
 				expectedExperimentValuesResult,
@@ -339,17 +351,21 @@ describe('PollingProvider', () => {
 				timestamp: mockCurrentDate,
 			};
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedBroadcast.mock.instances[0].sendFeatureGateState).toHaveBeenCalledWith(
 				expectedFGState,
 			);
 
 			await expect(mockApplyUpdate).toHaveBeenCalledTimes(0);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].setTimestamp).toHaveBeenCalledWith(
 				mockCurrentDate,
 			);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].start).toHaveBeenCalledTimes(1);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].setExperimentValues).toHaveBeenCalledWith(
 				expectedFGState,
 			);
@@ -362,6 +378,7 @@ describe('PollingProvider', () => {
 		test('error thrown when db does not have entry and fetch rejects', async () => {
 			setProfile();
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedFeatureGateDB.mock.instances[0].getExperimentValues = jest.fn().mockResolvedValue(null);
 			mockedFetcher.fetchEvalFlags.mockRejectedValue(
 				new Error('failed to fetch experiment values'),
@@ -385,10 +402,14 @@ describe('PollingProvider', () => {
 				mockCustomAttributes,
 			);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedBroadcast.mock.instances[0].sendFeatureGateState).toHaveBeenCalledTimes(0);
 			await expect(mockApplyUpdate).toHaveBeenCalledTimes(0);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].setTimestamp).toHaveBeenCalledWith(0);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].start).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].setExperimentValues).toHaveBeenCalledTimes(
 				0,
 			);
@@ -417,6 +438,7 @@ describe('PollingProvider', () => {
 				status: { statsig: 'OK', ffp: 'OK' },
 			};
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedFeatureGateDB.mock.instances[0].getExperimentValues = jest
 				.fn()
 				.mockResolvedValue(mockDBEntry);
@@ -427,16 +449,21 @@ describe('PollingProvider', () => {
 			await new Promise(process.nextTick);
 
 			await expect(mockedFetcher.fetchEvalFlags).toHaveBeenCalledTimes(0);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].setExperimentValues).toHaveBeenCalledTimes(
 				0,
 			);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedBroadcast.mock.instances[0].sendFeatureGateState).toHaveBeenCalledTimes(0);
 			await expect(mockApplyUpdate).toHaveBeenCalledTimes(0);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].setTimestamp).toHaveBeenCalledWith(
 				dbEntryTimestamp,
 			);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[0].start).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].setExperimentValues).toHaveBeenCalledTimes(
 				0,
 			);
@@ -472,17 +499,21 @@ describe('PollingProvider', () => {
 				timestamp: mockCurrentDate,
 			};
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedBroadcast.mock.instances[1].sendFeatureGateState).toHaveBeenCalledWith(
 				expectedFGState,
 			);
 
 			await expect(mockApplyUpdate).toHaveBeenCalledTimes(0);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[1].setTimestamp).toHaveBeenCalledWith(
 				mockCurrentDate,
 			);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedRefresh.mock.instances[1].start).toHaveBeenCalledTimes(1);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[1].setExperimentValues).toHaveBeenCalledTimes(
 				0,
 			);
@@ -497,6 +528,7 @@ describe('PollingProvider', () => {
 		test('get sdk key from fetch when db does not have entry', async () => {
 			setProfile();
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedFeatureGateDB.mock.instances[0].getClientSdkKey = jest.fn().mockResolvedValue(null);
 
 			await expect(provider.getClientSdkKey()).resolves.toBe(mockClientSdkKey);
@@ -512,6 +544,7 @@ describe('PollingProvider', () => {
 				useGatewayURL: true,
 			});
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].setClientSdkKey).toHaveBeenCalledWith({
 				clientSdkKey: mockClientSdkKey,
 				targetApp: mockClientOptions.targetApp,
@@ -520,6 +553,7 @@ describe('PollingProvider', () => {
 				timestamp: mockCurrentDate,
 			});
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].getClientSdkKey).toHaveBeenCalledWith({
 				targetApp: mockClientOptions.targetApp,
 				environment: mockClientOptions.environment,
@@ -530,6 +564,7 @@ describe('PollingProvider', () => {
 		test('error thrown when db does not have entry and fetch rejects', async () => {
 			setProfile();
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedFeatureGateDB.mock.instances[0].getClientSdkKey = jest.fn().mockResolvedValue(null);
 
 			mockedFetcher.fetchClientSdkKey.mockRejectedValue(
@@ -546,6 +581,7 @@ describe('PollingProvider', () => {
 				useGatewayURL: true,
 			});
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].getClientSdkKey).toHaveBeenCalledWith({
 				targetApp: mockClientOptions.targetApp,
 				environment: mockClientOptions.environment,
@@ -562,6 +598,7 @@ describe('PollingProvider', () => {
 				timestamp: mockCurrentDate,
 			};
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedFeatureGateDB.mock.instances[0].getClientSdkKey = jest
 				.fn()
 				.mockResolvedValue(mockDBEntry);
@@ -571,11 +608,13 @@ describe('PollingProvider', () => {
 			await new Promise(process.nextTick);
 
 			await expect(mockedFetcher.fetchClientSdkKey).toHaveBeenCalledTimes(0);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].getClientSdkKey).toHaveBeenCalledWith({
 				targetApp: mockClientOptions.targetApp,
 				environment: mockClientOptions.environment,
 				perimeter: mockClientOptions.perimeter,
 			});
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].setClientSdkKey).toHaveBeenCalledTimes(0);
 		});
 
@@ -604,7 +643,9 @@ describe('PollingProvider', () => {
 				useGatewayURL: true,
 			});
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[1].getClientSdkKey).toHaveBeenCalledTimes(0);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[1].setClientSdkKey).toHaveBeenCalledTimes(0);
 		});
 
@@ -615,6 +656,7 @@ describe('PollingProvider', () => {
 			await expect(provider.getClientSdkKey()).rejects.toThrow('Client version has not been set');
 			await expect(mockedFetcher.fetchClientSdkKey).toHaveBeenCalledTimes(0);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].getClientSdkKey).toHaveBeenCalledTimes(0);
 		});
 
@@ -625,6 +667,7 @@ describe('PollingProvider', () => {
 			await expect(provider.getClientSdkKey()).rejects.toThrow('Profile has not been set');
 			await expect(mockedFetcher.fetchClientSdkKey).toHaveBeenCalledTimes(0);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].getClientSdkKey).toHaveBeenCalledTimes(0);
 		});
 
@@ -635,6 +678,7 @@ describe('PollingProvider', () => {
 			await expect(provider.getClientSdkKey()).rejects.toThrow('Profile has not been set');
 			await expect(mockedFetcher.fetchClientSdkKey).toHaveBeenCalledTimes(0);
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			await expect(mockedFeatureGateDB.mock.instances[0].getClientSdkKey).toHaveBeenCalledTimes(0);
 		});
 	});
@@ -739,9 +783,11 @@ describe('PollingProvider', () => {
 				ffp: mockFfpValues,
 				status: { statsig: 'OK', ffp: 'OK' },
 			});
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedFeatureGateDB.mock.instances[0].setExperimentValues).toHaveBeenCalledWith(
 				merged,
 			);
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedBroadcast.mock.instances[0].sendFeatureGateState).toHaveBeenCalledWith(merged);
 		});
 
@@ -781,6 +827,7 @@ describe('PollingProvider', () => {
 
 		test('values read from the cache keep the last OK section on the next poll', async () => {
 			provider['lastEvalFlags'] = undefined;
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedFeatureGateDB.mock.instances[0].getExperimentValues = jest.fn().mockResolvedValue({
 				...getMockEVEntry(mockCurrentDate),
 				evalFlagsResponse: mockExperimentValuesResponse,
@@ -816,8 +863,11 @@ describe('PollingProvider', () => {
 	describe('retries after the initial fetch', () => {
 		beforeEach(() => {
 			setProfile();
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedRefresh.mock.instances[0].start = jest.fn();
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedRefresh.mock.instances[0].stop = jest.fn();
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			mockedRefresh.mock.instances[0].setFetchedStatus = jest.fn();
 		});
 
@@ -829,10 +879,12 @@ describe('PollingProvider', () => {
 
 			await provider.getExperimentValues();
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].setFetchedStatus).toHaveBeenCalledWith({
 				statsig: 'OK',
 				ffp: 'UNAVAILABLE',
 			});
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].start).toHaveBeenCalled();
 		});
 
@@ -843,7 +895,9 @@ describe('PollingProvider', () => {
 
 			await expect(provider.getExperimentValues()).rejects.toThrow();
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].start).not.toHaveBeenCalled();
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].stop).toHaveBeenCalled();
 		});
 
@@ -874,9 +928,13 @@ describe('PollingProvider', () => {
 				global.fetch = originalFetch;
 			}
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].start).toHaveBeenCalled();
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].stop).not.toHaveBeenCalled();
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].setFetchedStatus).not.toHaveBeenCalled();
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedFeatureGateDB.mock.instances[0].setExperimentValues).not.toHaveBeenCalled();
 			expect(mockApplyUpdate).not.toHaveBeenCalled();
 		});
@@ -888,7 +946,9 @@ describe('PollingProvider', () => {
 
 			await expect(provider.getExperimentValues()).rejects.toThrow();
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].start).toHaveBeenCalled();
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].stop).not.toHaveBeenCalled();
 		});
 
@@ -902,6 +962,7 @@ describe('PollingProvider', () => {
 				timestamp: mockCurrentDate,
 			});
 
+			// @ts-expect-error - TS2532: Indexed access may return undefined.
 			expect(mockedRefresh.mock.instances[0].setFetchedStatus).toHaveBeenCalledWith({
 				statsig: 'OK',
 				ffp: 'OK',

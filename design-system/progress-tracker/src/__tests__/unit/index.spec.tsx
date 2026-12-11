@@ -5,7 +5,7 @@ import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
 import { ProgressTracker, type Stages } from '../../index';
-import { type Stage } from '../../types';
+import type { Stage } from '../../types';
 
 const items: Stages = [
 	{

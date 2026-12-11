@@ -12,7 +12,7 @@ import mergeRefs from '@atlaskit/ds-lib/merge-refs';
 import { Popup } from '@atlaskit/popup/popup';
 import { token } from '@atlaskit/tokens';
 
-import { type SkipLinkData } from '../../context/skip-links/types';
+import type { SkipLinkData } from '../../context/skip-links/types';
 import { focusElement } from './focus-element';
 import { SkipLink } from './skip-link';
 import { SkipLinksContent } from './skip-links-content';

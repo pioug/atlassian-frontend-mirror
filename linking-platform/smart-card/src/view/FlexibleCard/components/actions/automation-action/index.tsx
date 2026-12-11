@@ -12,7 +12,7 @@ import { type AutomationActionData } from '../../../../../state/flexible-ui-cont
 import { useFlexibleUiContext } from '../../../../../state/flexible-ui-context/useFlexibleUiContext';
 import { useSmartLinkModal } from '../../../../../state/modal/useSmartLinkModal';
 import Action from '../action';
-import { type LinkActionProps } from '../types';
+import type { LinkActionProps } from '../types';
 import { getModalContent } from './utils';
 
 const AutomationModal = lazy(

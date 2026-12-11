@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-selection-extension
 
+## 41.0.1
+
+### Patch Changes
+
+- [`0e1c071f9a1d0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0e1c071f9a1d0) -
+  EDITOR-10005: Behind `platform_editor_ui_control_registry_migration`, register the selection
+  extension toolbar components one time. The components read the current selection at render, and
+  are not registered again on each selection change.
+
 ## 41.0.0
 
 ### Patch Changes

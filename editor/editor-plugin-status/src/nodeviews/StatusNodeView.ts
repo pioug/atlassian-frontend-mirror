@@ -14,7 +14,7 @@ import { statusToDOM } from './statusNodeSpec';
  *
  */
 export class StatusNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	domElement: HTMLElement | undefined;
 	private box: HTMLElement | null = null;
 	private textContainer: HTMLElement | null = null;

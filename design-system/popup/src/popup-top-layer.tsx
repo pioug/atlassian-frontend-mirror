@@ -290,12 +290,7 @@ export const PopupTopLayer: FC<DialogPopupProps | PopupProps> = memo(function Po
 		// surface. `width` works there; surface-level declarations apply one
 		// level in. Same shape as `compositional/popup-content-top-layer.tsx`.
 		<PopoverSurface>
-			<div
-				css={styles.xcssWrapper}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
-				className={xcss}
-				data-testid={testId}
-			>
+			<div css={styles.xcssWrapper} className={xcss} data-testid={testId}>
 				<MotionPresenceBoundary>
 					<PopupContentRenderer render={content} contentProps={contentProps} />
 				</MotionPresenceBoundary>

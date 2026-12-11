@@ -969,7 +969,7 @@ describe('the viewport padding margins', () => {
 		});
 
 		expect(declarations['margin-inline-start']).toBe('40px');
-		expect(declarations['margin-inline-end']).toBe('calc(calc(-1 * 40px) + 5px)');
+		expect(declarations['margin-inline-end']).toBe('calc(max(0px, calc(-1 * 40px)) + 5px)');
 	});
 
 	it('pads only the viewport-facing cross side for an END-aligned popover, mirrored', () => {
@@ -978,7 +978,7 @@ describe('the viewport padding margins', () => {
 			crossAxisShift: '40px',
 		});
 
-		expect(declarations['margin-block-start']).toBe('calc(40px + 5px)');
+		expect(declarations['margin-block-start']).toBe('calc(max(0px, 40px) + 5px)');
 		expect(declarations['margin-block-end']).toBe('calc(-1 * 40px)');
 	});
 

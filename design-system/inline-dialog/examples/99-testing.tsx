@@ -1,7 +1,18 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { Component } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import InlineDialog from '@atlaskit/inline-dialog/inline-dialog';
+
+const styles = cssMap({
+	root: {
+		minHeight: '120px',
+	},
+});
 
 interface State {
 	dialogOpen: boolean;
@@ -25,8 +36,7 @@ export default class InlineDialogTestingExample extends Component<{}, State> {
 
 	render(): React.JSX.Element {
 		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={{ minHeight: '120px' }}>
+			<div css={styles.root}>
 				<InlineDialog
 					onClose={() => {
 						this.setState({ dialogOpen: false });

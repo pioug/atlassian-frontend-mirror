@@ -1,23 +1,34 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { Component } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import InlineDialog from '@atlaskit/inline-dialog/inline-dialog';
 import { token } from '@atlaskit/tokens';
 
 import { Placements } from '../utils';
 
+const styles = cssMap({
+	root: {
+		alignItems: 'center',
+		justifyContent: 'center',
+		display: 'flex',
+		flexDirection: 'column',
+		height: '100%',
+		width: '100%',
+	},
+	target: {
+		marginBlockStart: token('space.1000'),
+		marginBlockEnd: token('space.1000'),
+	},
+});
+
 interface State {
 	placementIndex: number;
 }
-
-const styles: React.CSSProperties = {
-	alignItems: 'center',
-	justifyContent: 'center',
-	display: 'flex',
-	flexDirection: 'column',
-	height: '100%',
-	width: '100%',
-};
 
 // eslint-disable-next-line @repo/internal/react/no-class-components
 export default class InlineDialogPositioningExample extends Component<{}, State> {
@@ -36,16 +47,8 @@ export default class InlineDialogPositioningExample extends Component<{}, State>
 
 	render(): React.JSX.Element {
 		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={styles}>
-				<div
-					style={{
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						marginTop: token('space.1000'),
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						marginBottom: token('space.1000'),
-					}}
-				>
+			<div css={styles.root}>
+				<div css={styles.target}>
 					<InlineDialog
 						content={
 							<div>

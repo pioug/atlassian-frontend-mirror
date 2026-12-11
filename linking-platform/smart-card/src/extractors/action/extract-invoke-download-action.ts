@@ -9,7 +9,7 @@ import { type InvokeClientActionProps } from '../../state/hooks/use-invoke-clien
 import { canShowAction } from '../../utils/actions/can-show-action';
 import { downloadUrl as download } from '../../utils/download-url';
 import { getActionsFromJsonLd } from '../common/actions/extractActions';
-import { type ExtractClientActionsParam } from './types';
+import type { ExtractClientActionsParam } from './types';
 
 export const extractInvokeDownloadAction = ({
 	actionOptions,

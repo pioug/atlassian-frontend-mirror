@@ -18,7 +18,7 @@ import type { ConcurrentExperience } from '@atlaskit/ufo/concurrent-experience';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { EVENT_CHANNEL } from '../../analytics/constants';
-import { type DatasourceRenderSuccessAttributesType } from '../../analytics/generated/analytics.types';
+import type { DatasourceRenderSuccessAttributesType } from '../../analytics/generated/analytics.types';
 import { DatasourceExperienceIdProvider } from '../../contexts/datasource-experience-id/datasource-experience-id-provider';
 import {
 	type DatasourceTableState,

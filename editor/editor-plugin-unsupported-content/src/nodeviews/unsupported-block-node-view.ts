@@ -93,7 +93,7 @@ function getBlockSpec(label: string): DOMOutputSpec {
 function createUnsupportedDOM(
 	node: PMNode,
 	intl: IntlShape,
-): { dom: Node; icon: HTMLElement | null } {
+): { dom: HTMLElement; icon: HTMLElement | null } {
 	const label = getUnsupportedContent(
 		unsupportedContentMessages.unsupportedBlockContent,
 		`${unsupportedContentMessages.unsupportedBlockContent.defaultMessage}:`,
@@ -102,15 +102,13 @@ function createUnsupportedDOM(
 	);
 
 	const { dom } = DOMSerializer.renderSpec(document, getBlockSpec(label));
-	const domElement = dom instanceof HTMLElement ? dom : undefined;
-	const icon =
-		domElement?.querySelector<HTMLElement>(`.${VanillaUnsupportedCssClassName.ICON}`) ?? null;
+	const icon = dom.querySelector<HTMLElement>(`.${VanillaUnsupportedCssClassName.ICON}`);
 
 	return { dom, icon };
 }
 
 export class UnsupportedBlockNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 
 	private node: PMNode;
 	private tooltip: VanillaTooltip | null = null;

@@ -14,6 +14,7 @@ export const renameDefaultButtonToLegacyButtonImport: (
 	oldButtonImport.insertBefore(
 		j.importDeclaration(
 			[j.importDefaultSpecifier(j.identifier('LegacyButton'))],
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			j.stringLiteral(entryPointsMapping.Button),
 		),
 	);

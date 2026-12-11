@@ -5,12 +5,12 @@
 import { useRef } from 'react';
 
 import { cssMap, cx, jsx } from '@atlaskit/css';
-import DragHandleVerticalIcon from '@atlaskit/icon/core/drag-handle-vertical';
 import { DropIndicator } from '@atlaskit/pragmatic-drag-and-drop-react-drop-indicator/box';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import type { OptionProps } from '@atlaskit/select/types';
 import { token } from '@atlaskit/tokens';
 
+import { ColumnMoveButton } from '../column-move-button';
 import type { ColumnPickerOption } from '../types';
 import { useSelectedColumnDrag } from '../use-selected-column-drag';
 import { useUnselectedDropTarget } from '../use-unselected-drop-target';
@@ -34,16 +34,6 @@ const dragHandleStyles = cssMap({
 	container: {
 		position: 'relative',
 	},
-	// Sits over the option's leading padding as a sibling, so clicking it doesn't toggle the option
-	handle: {
-		display: 'flex',
-		position: 'absolute',
-		alignItems: 'center',
-		cursor: 'grab',
-		insetBlockEnd: token('space.0'),
-		insetBlockStart: token('space.0'),
-		insetInlineStart: token('space.200'),
-	},
 });
 
 const SelectedMenuItem = ({
@@ -58,6 +48,7 @@ const SelectedMenuItem = ({
 	return (
 		<Box
 			ref={ref}
+			data-column-move-row
 			xcss={cx(
 				dragHandleStyles.container,
 				listItemStyles.root,
@@ -67,14 +58,12 @@ const SelectedMenuItem = ({
 			<MenuItem {...props} withDragHandle>
 				{children}
 			</MenuItem>
-			<Box
-				as="span"
-				ref={dragHandleRef}
-				xcss={dragHandleStyles.handle}
-				testId="column-picker-drag-handle"
-			>
-				<DragHandleVerticalIcon label="" color={token('color.icon.subtle')} />
-			</Box>
+			<ColumnMoveButton
+				dragHandleRef={dragHandleRef}
+				columnKey={props.data.value as string}
+				label={props.label}
+				isSearching={Boolean(props.selectProps.inputValue)}
+			/>
 			{closestEdge && <DropIndicator edge={closestEdge} />}
 		</Box>
 	);

@@ -14,7 +14,7 @@ import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { TitleBlock } from '../../../index';
 import { ANALYTICS_CHANNEL } from '../../../utils/analytics/analytics';
-import { type ClickOutcome } from '../../../utils/analytics/types';
+import type { ClickOutcome } from '../../../utils/analytics/types';
 import { fakeFactory } from '../../../utils/fake-factory';
 import { mocks } from '../../../utils/mocks';
 import { Card, type CardProps } from '../../Card';

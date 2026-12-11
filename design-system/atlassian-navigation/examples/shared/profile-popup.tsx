@@ -1,6 +1,11 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import { Profile } from '@atlaskit/atlassian-navigation/profile';
+import { cssMap, jsx } from '@atlaskit/css';
 import ButtonItem from '@atlaskit/menu/button-item';
 import HeadingItem from '@atlaskit/menu/heading-item';
 import MenuGroup from '@atlaskit/menu/menu-group';
@@ -41,11 +46,13 @@ const ProfileContent = () => (
 	</MenuGroup>
 );
 
-const imgCSS = {
-	borderRadius: token('radius.full'),
-	height: 24,
-	width: 24,
-};
+const styles = cssMap({
+	avatar: {
+		borderRadius: token('radius.full'),
+		height: '24px',
+		width: '24px',
+	},
+});
 export const ProfilePopup = (): React.JSX.Element => {
 	const [isOpen, setIsOpen] = useState(false);
 
@@ -66,14 +73,7 @@ export const ProfilePopup = (): React.JSX.Element => {
 			onClose={onClose}
 			trigger={(triggerProps) => (
 				<Profile
-					icon={
-						<img
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							style={imgCSS}
-							src={avatarUrl}
-							alt="Your profile and settings"
-						/>
-					}
+					icon={<img css={styles.avatar} src={avatarUrl} alt="Your profile and settings" />}
 					onClick={onClick}
 					isSelected={isOpen}
 					tooltip="Your profile and settings"

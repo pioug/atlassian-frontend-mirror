@@ -1,5 +1,7 @@
 import { dirname, join, resolve } from 'path';
 
+import * as ts from 'typescript';
+
 import type { FileSystem } from './types';
 
 /**
@@ -56,6 +58,28 @@ export function readFileContent({
 		// Silently fail if file cannot be read
 	}
 	return null;
+}
+
+// Parses a file read with readFileContent, reusing the previous parse while its content is unchanged
+export function parseSourceFile({
+	filePath,
+	content,
+	fs,
+}: {
+	filePath: string;
+	content: string;
+	fs: FileSystem;
+}): ts.SourceFile {
+	if (!fs.cache.sourceFileByPath) {
+		fs.cache.sourceFileByPath = new Map();
+	}
+	const cached = fs.cache.sourceFileByPath.get(filePath);
+	if (cached && cached.content === content) {
+		return cached.sourceFile;
+	}
+	const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
+	fs.cache.sourceFileByPath.set(filePath, { content, sourceFile });
+	return sourceFile;
 }
 
 /**

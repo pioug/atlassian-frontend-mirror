@@ -48,19 +48,28 @@ ${(
   Plugins provide an interface to provide additional functionality to the link picker.
   Currently plugins give the link picker the ability to surface your most recently visited/viewed items as well as supplying a mechanism to search for the link you want to insert without leaving your context.
 
+  Keep static plugin configuration outside the component so it retains the same reference between renders.
+  If configuration depends on props or state, memoize it inside the component with those inputs as dependencies, then include that configuration in the plugin memo's dependency array.
+
   <br/>
 
   ${code`
   import { LinkPicker } from '@atlaskit/link-picker';
-  import { AtlassianLinkPickerPlugin } from '@atlassian/link-picker-atlassian-plugin';
+  import {
+    AtlassianLinkPickerPlugin,
+    type AtlassianLinkPickerPluginConfig,
+  } from '@atlassian/link-picker-atlassian-plugin/atlassian-link-picker-plugin';
   import { SmartCardProvider, CardClient } from '@atlaskit/link-provider';
+
+  // Outside the component: these values stay stable between renders.
+  const smartCardClient = new CardClient(ENV);
+  const config: AtlassianLinkPickerPluginConfig = {
+    // Add static plugin configuration here.
+  };
 
   ...
   // Inside a component with proper state and event management
-  const smartCardClient = new CardClient(ENV);
-
-  const config = {...} as AtlassianLinkPickerPluginConfig;
-  const plugins = React.useMemo(() => [new AtlassianLinkPickerPlugin(config)],
+  const plugins = React.useMemo(() => [new AtlassianLinkPickerPlugin(config)], []);
 
   return (
     <SmartCardProvider client={smartCardClient}>

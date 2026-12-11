@@ -21,7 +21,7 @@ import type {
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { JqlEditorAutocompleteAnalyticsEvent } from '../../analytics/types';
-import { type GetAutocompleteSuggestions, type JQLFieldResponse } from '../../common/types';
+import type { GetAutocompleteSuggestions, JQLFieldResponse } from '../../common/types';
 import findField$ from '../../utils/find-field-observable';
 import { normalize } from '../../utils/normalize';
 import {
@@ -32,10 +32,10 @@ import {
 	FOCUS_AREA_FIELD_TYPE,
 	ASSETS_FIELD_TYPE,
 } from '../constants';
-import {
-	type FieldValuesCache,
-	type OnValuesWithFunctionName,
-	type UpdateCacheAction,
+import type {
+	FieldValuesCache,
+	OnValuesWithFunctionName,
+	UpdateCacheAction,
 } from '../use-autocomplete-provider/types';
 import { useFetchFieldValues } from '../use-fetch-field-values/useFetchFieldValues';
 

@@ -82,6 +82,7 @@ describe('analyzeRegExpForLookaheadAndLookbehind', () => {
 		for (const expression in expressions) {
 			if (rule === expression) {
 				expect(
+					// @ts-expect-error - TS2345: Indexed access may return undefined.
 					analyzeRegExpForLookaheadAndLookbehind(expressions[expression], {
 						[expression]: 0,
 					}),
@@ -89,6 +90,7 @@ describe('analyzeRegExpForLookaheadAndLookbehind', () => {
 			} else {
 				expect(
 					analyzeRegExpForLookaheadAndLookbehind(
+						// @ts-expect-error - TS2345: Indexed access may return undefined.
 						expressions[expression],
 						getExpressionsToCheckFromConfiguration([]).rules,
 					),

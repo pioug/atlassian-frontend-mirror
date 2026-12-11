@@ -9,10 +9,10 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { FILE_CACHE_MAX_AGE } from '../../constants';
 import { getArtifactUrl } from '../../models/artifacts';
-import {
-	type GetDocumentPageImage,
-	type DocumentPageRangeContent,
-	type GetDocumentContentOptions,
+import type {
+	GetDocumentPageImage,
+	DocumentPageRangeContent,
+	GetDocumentContentOptions,
 } from '../../models/document';
 import { type MediaFile, type MediaUpload } from '../../models/media';
 import { isCDNEnabled } from '../../utils/isCDNEnabled';
@@ -27,12 +27,12 @@ import { createMapResponseToJson } from '../../utils/request/createMapResponseTo
 import { createUrl } from '../../utils/request/createUrl';
 import { defaultShouldRetryError } from '../../utils/request/defaultShouldRetryError';
 import { extendTraceContext } from '../../utils/request/extendTraceContext';
-import {
-	type ClientOptions,
-	type RequestHeaders,
-	type RequestMetadata,
-	type CreateUrlOptions,
-	type RequestOptions,
+import type {
+	ClientOptions,
+	RequestHeaders,
+	RequestMetadata,
+	CreateUrlOptions,
+	RequestOptions,
 } from '../../utils/request/types';
 import { getWatermarkVersionFromToken } from '../../utils/watermarkVersion';
 import { cdnFeatureFlag } from './cdnFeatureFlag';

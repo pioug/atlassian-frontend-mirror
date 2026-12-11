@@ -11,13 +11,13 @@ import React, {
 
 import type BaseSelect from '@atlaskit/react-select/base';
 
-import {
-	type AsyncSelectProps,
-	type AtlaskitSelectRefType,
-	type CreatableSelectProps,
-	type MenuProps,
-	type OptionType,
-	type SelectProps,
+import type {
+	AsyncSelectProps,
+	AtlaskitSelectRefType,
+	CreatableSelectProps,
+	MenuProps,
+	OptionType,
+	SelectProps,
 } from './types';
 
 type AtlaskitSelectProps<Option extends unknown, IsMulti extends boolean> =

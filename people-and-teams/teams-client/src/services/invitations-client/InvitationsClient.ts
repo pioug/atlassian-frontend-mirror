@@ -1,14 +1,14 @@
 import { type ClientConfig } from '../base-client';
 import { RestClient } from '../rest-client';
 import { PRODUCT_JOIN_OR_REQUEST_BULK, PRODUCT_RECCOMENDATIONS } from './index';
-import {
-	type AccessRequestBulk,
-	type AccessRequestBulkSimplified,
-	type AccessResourcesResponse,
-	type Capability,
-	type Product,
-	type RecommendationsResponse,
-	type Resource,
+import type {
+	AccessRequestBulk,
+	AccessRequestBulkSimplified,
+	AccessResourcesResponse,
+	Capability,
+	Product,
+	RecommendationsResponse,
+	Resource,
 } from './types';
 import { removeDuplicateRecommendations } from './utils';
 

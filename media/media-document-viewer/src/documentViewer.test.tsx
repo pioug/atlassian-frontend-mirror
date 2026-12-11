@@ -6,15 +6,15 @@ import { userEvent } from '@testing-library/user-event';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 
 import { DocumentViewer, type DocumentViewerProps } from './documentViewer';
-import {
-	type ComboBoxField,
-	type Font,
-	type Link,
-	type PageAnnotations,
-	type PageContent,
-	type PageRangeContent,
-	type Span,
-	type TextField,
+import type {
+	ComboBoxField,
+	Font,
+	Link,
+	PageAnnotations,
+	PageContent,
+	PageRangeContent,
+	Span,
+	TextField,
 } from './types';
 
 // Mock URL.createObjectURL and URL.revokeObjectURL

@@ -4,7 +4,7 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 
 import type { ActiveNode } from '../../blockControlsPluginType';
 import { isWrappedMedia } from './check-media-layout';
-import { MAX_LAYOUT_COLUMN } from './consts';
+import { getMaxLayoutColumn } from './consts';
 
 const syncedBlockTypes = ['syncBlock', 'bodiedSyncBlock'];
 
@@ -20,6 +20,7 @@ export const shouldAllowInlineDropTarget = (
 	isSameLayout: boolean = false,
 	activeNode?: ActiveNode,
 	parentNode?: PMNode,
+	allowAdvancedLayouts: boolean = true,
 ): boolean => {
 	// Inline drop targets create layouts, so hide them when the schema has no layout nodes
 	if (
@@ -30,6 +31,11 @@ export const shouldAllowInlineDropTarget = (
 	}
 
 	const isInsideBodiedSyncBlock = parentNode?.type.name === 'bodiedSyncBlock';
+
+	// Inline drop targets are an advanced layouts feature
+	if (!allowAdvancedLayouts) {
+		return false;
+	}
 
 	if (isNested) {
 		// If nested inside bodiedSyncBlock, enable inline drop target so user can drop to create a layout inside it
@@ -54,7 +60,7 @@ export const shouldAllowInlineDropTarget = (
 	}
 
 	if (node?.type.name === 'layoutSection') {
-		return node.childCount < MAX_LAYOUT_COLUMN || isSameLayout;
+		return node.childCount < getMaxLayoutColumn(allowAdvancedLayouts) || isSameLayout;
 	}
 	return !isEmptyParagraph(node);
 };

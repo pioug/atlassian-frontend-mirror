@@ -31,6 +31,7 @@ import type { BasePlugin } from '@atlaskit/editor-plugins/base';
 import type { BlockMenuPlugin } from '@atlaskit/editor-plugins/block-menu';
 import type { ContextPanelPlugin } from '@atlaskit/editor-plugins/context-panel';
 import type { ViewMode } from '@atlaskit/editor-plugins/editor-viewmode';
+import type { LayoutPlugin } from '@atlaskit/editor-plugins/layout';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import {
 	akEditorGutterPaddingDynamic,
@@ -253,7 +254,12 @@ const compiledStyles = cssMap({
 });
 
 type EditorAPI = PublicPluginAPI<
-	[OptionalPlugin<ContextPanelPlugin>, BasePlugin, OptionalPlugin<BlockMenuPlugin>]
+	[
+		OptionalPlugin<ContextPanelPlugin>,
+		BasePlugin,
+		OptionalPlugin<BlockMenuPlugin>,
+		OptionalPlugin<LayoutPlugin>,
+	]
 >;
 
 interface FullPageEditorContentAreaProps {
@@ -337,6 +343,9 @@ const Content = React.forwardRef<
 			appearance={props.appearance}
 			contentMode={props.contentMode}
 			useStandardNodeWidth={useStandardNodeWidth}
+			allowAdvancedLayouts={
+				props.editorAPI?.layout?.sharedState?.currentState()?.allowAdvancedLayouts
+			}
 		>
 			<ClickAreaBlock editorView={props.editorView} editorDisabled={props.disabled}>
 				<div

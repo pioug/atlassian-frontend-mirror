@@ -44,6 +44,7 @@ const renderedWithWhiteBackground = (props: Partial<CardViewProps> = {}) => {
 			/>
 		</IntlProvider>,
 	);
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	return jest.mocked(ImageRenderer).mock.calls[0][0].useWhiteBackground;
 };
 

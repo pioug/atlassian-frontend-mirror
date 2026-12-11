@@ -547,9 +547,6 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 
 			const firstAssetUrl = retrieveUrlForSmartCardRender();
 			const applyingDirectSelection = directSelectionOnly && hasSavedNestedColumns;
-			const nestedSelectionEnabled = canConfigureNestedSelection
-				? allowNestedSelection
-				: savedNestedSelection;
 			const preferenceChanged =
 				canConfigureNestedSelection && allowNestedSelection !== initialNestedSelection;
 			const keepTable =
@@ -569,6 +566,12 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 				);
 			} else {
 				const savedKeys = (preserveHiddenColumns ? restoredColumns : previewColumnKeys) ?? [];
+				let nestedSelectionEnabled = savedNestedSelection;
+				if (canConfigureNestedSelection) {
+					nestedSelectionEnabled = allowNestedSelection;
+				} else if (!hideNestedColumns && savedNestedSelection === false) {
+					nestedSelectionEnabled = savedKeys.some((key) => !isDirectColumnKey(key));
+				}
 				const keepColumnFormatting =
 					!!currentRollback ||
 					applyingDirectSelection ||
@@ -616,6 +619,7 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 			savedNestedSelection,
 			directSelectionOnly,
 			hasSavedNestedColumns,
+			hideNestedColumns,
 			currentRollback,
 			preserveHiddenColumns,
 			restoredColumns,

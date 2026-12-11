@@ -1,8 +1,10 @@
+import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
 import { getNodeIdProvider } from '@atlaskit/editor-common/node-anchor-provider';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { Node as PMNode, ResolvedPos } from '@atlaskit/editor-prosemirror/model';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { BlockControlsPlugin } from '../blockControlsPluginType';
@@ -19,8 +21,10 @@ const OPAQUE_BLOCKS = new Set([
 const EXCLUDED_BLOCKS = new Set(['listItem', 'tableRow', 'tableCell', 'tableHeader', 'caption']);
 // Only Native Tabs frames are structural here; other extensions retain their controls.
 // Embed chrome can resolve to the frame rather than its child; retain the Tabs ancestor.
-const isExcludedBlock = (node: PMNode, parent: PMNode): boolean =>
+const isExcludedBlock = (node: PMNode, parent: PMNode, allowAdvancedLayouts = true): boolean =>
 	EXCLUDED_BLOCKS.has(node.type.name) ||
+	// Without advanced layouts, layout columns have no drag handle.
+	(!allowAdvancedLayouts && node.type.name === 'layoutColumn') ||
 	(fg('platform_editor_native_tabs_block_controls') &&
 		node.type.name === 'extensionFrame' &&
 		parent.type.name === 'multiBodiedExtension' &&
@@ -74,7 +78,12 @@ export const isSparseHoverSuppressed = (
 	api: ExtractInjectionAPI<BlockControlsPlugin> | undefined,
 ): boolean => {
 	if (
-		api?.limitedMode?.sharedState.currentState()?.enabled ||
+		(api?.limitedMode?.sharedState.currentState()?.enabled &&
+			!UNSAFE_expValNoExposure(
+				'platform_editor_block_controls_in_limited_mode',
+				'isEnabled',
+				false,
+			)) ||
 		getNodeIdProvider(view)?.isLimitedMode()
 	) {
 		return true;
@@ -139,11 +148,12 @@ export const handleSparseHoverTarget = (
 	}
 
 	const $pos = view.state.doc.resolve(position);
+	const allowAdvancedLayouts = isAdvancedLayoutsEnabled(view.state);
 	let targetPosition: number | undefined;
 	let opaque = false;
 	for (let depth = 1; depth <= $pos.depth; depth++) {
 		const node = $pos.node(depth);
-		if (!node.isBlock || isExcludedBlock(node, $pos.node(depth - 1))) {
+		if (!node.isBlock || isExcludedBlock(node, $pos.node(depth - 1), allowAdvancedLayouts)) {
 			continue;
 		}
 		// Legacy hover excludes direct cell children, but can target deeper blocks inside them.
@@ -158,7 +168,7 @@ export const handleSparseHoverTarget = (
 	if (
 		!opaque &&
 		$pos.nodeAfter?.isBlock &&
-		!isExcludedBlock($pos.nodeAfter, $pos.parent) &&
+		!isExcludedBlock($pos.nodeAfter, $pos.parent, allowAdvancedLayouts) &&
 		!TABLE_CELLS.has($pos.parent.type.name)
 	) {
 		// Browser positions over non-editable node chrome can resolve to the first editable child.

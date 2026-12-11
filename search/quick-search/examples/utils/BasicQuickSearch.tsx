@@ -49,6 +49,7 @@ const mapResultsDataToComponents = (resultData: DataShape[]) => {
 	return resultData.map((group: DataShape) => (
 		<ResultItemGroup title={group.title} key={group.title}>
 			{group.items.map((props) => {
+				// @ts-expect-error - TS2322: Indexed access may return undefined.
 				const Result: React.ComponentClass = availableResultTypes[props.type!];
 				return Result ? <Result key={props.resultId} {...props} /> : null;
 			})}
@@ -137,6 +138,7 @@ export default class BasicQuickSearch extends React.Component<Props, State> {
 	autocomplete = (query: string): void => {
 		const tokens = query.split(' ');
 		const lastToken = tokens.slice(-1)[0];
+		// @ts-expect-error - TS18048: Indexed access may return undefined.
 		if (lastToken.length === 0) {
 			this.setState({
 				autocompleteText: query,
@@ -145,9 +147,11 @@ export default class BasicQuickSearch extends React.Component<Props, State> {
 		}
 		const restTokens = tokens.slice(0, -1);
 		const autocompleteList = mockAutocompleteData
+			// @ts-expect-error - TS2345: Indexed access may return undefined.
 			.filter((token) => token.startsWith(lastToken))
 			.map((token) => restTokens.concat([token]).join(' '));
 		this.setState({
+			// @ts-expect-error - TS2322: Indexed access may return undefined.
 			autocompleteText: autocompleteList[0],
 		});
 	};

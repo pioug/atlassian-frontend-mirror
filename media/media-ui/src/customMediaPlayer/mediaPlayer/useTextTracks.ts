@@ -25,7 +25,7 @@ import type {
 import { createCaptionDisplayFailedEventPayload } from '../analytics/events/operational/createCaptionDisplayFailedEventPayload';
 import { fireAnalyticsEvent } from '../analytics/utils/fireAnalyticsEvent';
 import type { VideoTextTrack, VideoTextTracks } from '../react-video-renderer/text';
-import { type CustomMediaPlayerType } from '../types';
+import type { CustomMediaPlayerType } from '../types';
 import { getUserCaptionsEnabled } from './captions/getUserCaptionsEnabled';
 import { getUserCaptionsLocale } from './captions/getUserCaptionsLocale';
 import { findPreselectedTrackIndex } from './captions/selectTracks';

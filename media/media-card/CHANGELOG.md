@@ -1,5 +1,25 @@
 # @atlaskit/media-card
 
+## 82.6.0
+
+### Minor Changes
+
+- [`d9358105e7696`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d9358105e7696) -
+  Remove dfo_attachments_late_render_fix and keep its existing TRUE metadata path for every FileCard
+  caller. Supplied attachment details remain the fallback for missing filename, MIME type and date
+  values; cards without details use the TRUE path's existing undefined-value normalization and
+  object shape. Remove the retired gate registrations.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 82.5.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 82.5.4
 
 ### Patch Changes

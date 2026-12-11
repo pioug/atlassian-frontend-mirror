@@ -1,5 +1,13 @@
 # @atlaskit/popup
 
+## 11.1.3
+
+### Patch Changes
+
+- [`f107918e5c7af`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f107918e5c7af) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 11.1.2
 
 ### Patch Changes

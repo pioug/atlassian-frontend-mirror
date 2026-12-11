@@ -248,7 +248,4 @@ export { getInputMethodFromParentKeys } from './getInputMethodFromParentKeys';
 export { shouldShowPrimaryToolbar } from './shouldShowPrimaryToolbar';
 export { shouldShowSelectionToolbar } from './shouldShowSelectionToolbar';
 
-export {
-	type ContextualFormattingEnabledOptions,
-	type PluginToolbarComponentConfig,
-} from './types';
+export type { ContextualFormattingEnabledOptions, PluginToolbarComponentConfig } from './types';

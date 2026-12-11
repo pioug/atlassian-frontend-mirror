@@ -5,7 +5,7 @@ import type { PrimaryErrorReason } from '../../../errors';
 import { getPrimaryErrorReason } from '../../../getPrimaryErrorReason';
 import type { MediaViewerError } from '../../../MediaViewerError';
 import { getFileAttributes } from '../../getFileAttributes';
-import { type MediaFileEventPayload } from './_mediaFile';
+import type { MediaFileEventPayload } from './_mediaFile';
 
 export type PreviewTooLargeAttributes = WithFileAttributes & {
 	failReason: PrimaryErrorReason;

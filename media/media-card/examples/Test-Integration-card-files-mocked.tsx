@@ -36,7 +36,9 @@ const files = generateFilesFromTestData(
 );
 const loadingFiles = generateFilesFromTestData([
 	{
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		id: identifiers[3].id as string,
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		name: `media-test-file-${identifiers[3].id}.png`,
 		dataUri: wideImage,
 		processingStatus: 'pending',
@@ -64,6 +66,7 @@ const standardCards = [
 		content: (
 			<div data-testid="media-card-standard">
 				<Card
+					// @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'Identifier'.
 					identifier={identifiers[0]}
 					mediaClientConfig={mediaClientConfig}
 					appearance="image"
@@ -78,6 +81,7 @@ const cardWithContextId = [
 		content: (
 			<div data-testid="media-card-with-context-id">
 				<Card
+					// @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'Identifier'.
 					identifier={identifiers[1]}
 					mediaClientConfig={mediaClientConfig}
 					appearance="image"
@@ -93,10 +97,12 @@ const standardCardWithMediaViewer = [
 		content: (
 			<div data-testid="media-card-standard-with-media-viewer">
 				<Card
+					// @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'Identifier'.
 					identifier={identifiers[2]}
 					mediaClientConfig={mediaClientConfig}
 					appearance="image"
 					shouldOpenMediaViewer
+					// @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'Identifier'.
 					mediaViewerItems={[identifiers[2]]}
 				/>
 			</div>
@@ -109,6 +115,7 @@ const loadingCard = [
 		content: (
 			<div data-testid="media-card-loading-card">
 				<Card
+					// @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'Identifier'.
 					identifier={identifiers[3]}
 					mediaClientConfig={mediaClientConfig}
 					appearance="image"

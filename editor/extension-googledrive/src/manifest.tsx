@@ -36,6 +36,7 @@ function pickerCallback(data: { [x: string]: any[] }) {
 	}
 	let url = 'nothing';
 	if (data[window.google.picker.Response.ACTION] === window.google.picker.Action.PICKED) {
+		// @ts-expect-error -- FUN-1770: noUncheckedIndexedAccess (TS2532)
 		const doc = data[window.google.picker.Response.DOCUMENTS][0];
 		url = doc[window.google.picker.Document.URL];
 	}

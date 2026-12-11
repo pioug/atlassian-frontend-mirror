@@ -37,6 +37,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__quiz-widget/app",
 		"isolatedDeclarations": true

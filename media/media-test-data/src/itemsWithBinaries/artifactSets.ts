@@ -1,5 +1,5 @@
 import { sampleBinaries } from './sampleBinaries';
-import { type ArtifactsSets } from './types';
+import type { ArtifactsSets } from './types';
 
 export const artifactSets: ArtifactsSets = {
 	jpgCat: {

@@ -6,7 +6,7 @@ import { render as renderFn } from '@atlassian/testing-library/testing-library/r
 
 import ProgressTrackerLink from '../../internal/link';
 import ProgressTrackerStage from '../../internal/stage';
-import { type LinkComponentProps, type Stage } from '../../types';
+import type { LinkComponentProps, Stage } from '../../types';
 
 const defaultTestId = 'test';
 

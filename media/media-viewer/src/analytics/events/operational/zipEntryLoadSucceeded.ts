@@ -5,7 +5,7 @@ import type { FileState } from '@atlaskit/media-state/file-state';
 
 import { getMimeTypeFromFilename } from '../../../utils/getMimeTypeFromFilename';
 import { getFileAttributes } from '../../getFileAttributes';
-import { type MediaFileEventPayload } from './_mediaFile';
+import type { MediaFileEventPayload } from './_mediaFile';
 
 export type ZipEntryLoadSucceededAttributes = SuccessAttributes &
 	WithFileAttributes & {

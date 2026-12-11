@@ -8,7 +8,7 @@ import { act, fireEvent, render, waitFor } from '@atlassian/testing-library/test
 import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { Dialog } from '../../src/dialog/dialog-content';
-import { type TDialogCloseReason, type TDialogDismissedBy } from '../../src/dialog/types';
+import type { TDialogCloseReason, TDialogDismissedBy } from '../../src/dialog/types';
 import { hasOpenDialogOrPopover } from '../../src/page-surface/has-open-dialog-or-popover';
 import { requestClosePopovers } from '../../src/page-surface/request-close-popovers';
 

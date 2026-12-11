@@ -8,7 +8,7 @@ import { messages } from '../../../../messages';
 import { useConnectHandler } from '../../../../state/actions/use-connect-handler';
 import UnauthorisedViewContent from '../../../common/UnauthorisedViewContent';
 import UnresolvedView from '../unresolved-view';
-import { type UnauthorizedViewProps } from './types';
+import type { UnauthorizedViewProps } from './types';
 import { UnauthorizedSVG } from './unauthorized-svg';
 
 const UnauthorizedView = ({

@@ -1,6 +1,11 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/standard-button';
+import { cssMap, jsx } from '@atlaskit/css';
 import CrossIcon from '@atlaskit/icon/core/cross';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import Spotlight from '@atlaskit/onboarding/spotlight';
@@ -11,6 +16,12 @@ import SpotlightTarget from '@atlaskit/onboarding/spotlight-target';
 // eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import SpotlightTransition from '@atlaskit/onboarding/spotlight-transition';
 import { token } from '@atlaskit/tokens';
+
+const styles = cssMap({
+	root: {
+		marginBlockStart: token('space.200'),
+	},
+});
 
 type Placement = (typeof options)[number];
 
@@ -47,8 +58,7 @@ const SpotlightDialogPlacement = (): React.JSX.Element => {
 			<SpotlightTarget name="placement">
 				<Button>Example target</Button>
 			</SpotlightTarget>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ marginTop: token('space.200') }}>
+			<div css={styles.root}>
 				<Button appearance="primary" onClick={() => start()}>
 					Show example spotlight
 				</Button>

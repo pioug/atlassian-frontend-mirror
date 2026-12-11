@@ -11,7 +11,7 @@ import useUserRecommendations, {
 	instrumentFailureOption,
 } from '../../services/use-user-recommendations';
 import { UsersFetchedUfoExperience } from '../../services/use-user-recommendations/ufoExperiences';
-import { type UseUserRecommendationsProps } from '../../types';
+import type { UseUserRecommendationsProps } from '../../types';
 
 jest.mock('../../services/use-user-recommendations/ufoExperiences', () => ({
 	UsersFetchedUfoExperience: {
@@ -257,6 +257,7 @@ describe('useUserRecommendations hook', () => {
 
 			await act(() => {
 				// clicks on user
+				// @ts-expect-error - TS2532: Indexed access may return undefined.
 				result.current.selectUserFactory()(mockUserSearchData[0].id);
 			});
 
@@ -290,6 +291,7 @@ describe('useUserRecommendations hook', () => {
 
 			// clicks on user
 			await act(() => {
+				// @ts-expect-error - TS2532: Indexed access may return undefined.
 				result.current.selectUserFactory()(mockUserSearchData[3].id);
 			});
 

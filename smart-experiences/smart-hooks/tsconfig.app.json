@@ -36,6 +36,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__smart-hooks/app",
 		"isolatedDeclarations": true

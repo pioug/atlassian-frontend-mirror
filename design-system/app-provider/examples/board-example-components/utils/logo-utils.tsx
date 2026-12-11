@@ -6,6 +6,7 @@
 import type { CSSProperties, JSX } from 'react';
 
 import { cssMap, jsx } from '@atlaskit/css';
+import Image from '@atlaskit/image/image';
 
 const logoImageStyles = cssMap({
 	image: {
@@ -63,8 +64,7 @@ export const generateImageComponent = (
 				css={logoImageStyles.monochromeWrapper}
 				style={{ '--logo-url': `url(${imageUrl})` } as CSSProperties}
 			>
-				{/* eslint-disable-next-line @atlaskit/design-system/no-html-image */}
-				<img alt="" src={imageUrl} css={logoImageStyles.monochromeImage} />
+				<Image alt="" src={imageUrl} css={logoImageStyles.monochromeImage} />
 				<span
 					css={logoImageStyles.monochromeMask}
 					style={
@@ -77,8 +77,5 @@ export const generateImageComponent = (
 			</span>
 		);
 	}
-	return () => (
-		// eslint-disable-next-line @atlaskit/design-system/no-html-image
-		<img alt="" src={imageUrl} css={logoImageStyles.image} />
-	);
+	return () => <Image alt="" src={imageUrl} css={logoImageStyles.image} />;
 };

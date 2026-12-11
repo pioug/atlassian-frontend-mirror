@@ -5,6 +5,8 @@ import {
 	layoutSectionWithSingleColumnLocalId,
 } from '@atlaskit/adf-schema/layout-section';
 import { layoutColumn, layoutColumnWithLocalId } from '@atlaskit/adf-schema/nodes/layout-column';
+import { createAdvancedLayoutsPlugin } from '@atlaskit/editor-common/advanced-layouts/create-advanced-layouts-plugin';
+import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import {
 	ACTION,
 	ACTION_SUBJECT,
@@ -15,6 +17,7 @@ import {
 import {
 	IconFiveColumnLayout,
 	IconFourColumnLayout,
+	IconLayout,
 	IconOneColumnLayout,
 	IconThreeColumnLayout,
 	IconTwoColumnLayout,
@@ -45,6 +48,7 @@ import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment
 
 import type { LayoutPlugin } from './layoutPluginType';
 import {
+	createDefaultLayoutSection,
 	createMultiColumnLayoutSection,
 	deleteLayoutColumn,
 	distributeLayoutColumns,
@@ -99,10 +103,11 @@ export const selectIntoLayoutSection = (tr: Transaction): Transaction => {
 };
 
 export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
-	const allowAdvancedSingleColumnLayout = editorExperiment('single_column_layouts', true, {
-		exposure: true,
-	});
-	const isRegisteredSlashCommandEnabled = isExperimentEnabled('platform_editor_slash_command');
+	const isAdvancedLayoutEnabled = resolveAdvancedLayouts(options.allowAdvancedLayouts);
+	const allowAdvancedSingleColumnLayout =
+		isAdvancedLayoutEnabled && editorExperiment('single_column_layouts', true, { exposure: true });
+	const isRegisteredSlashCommandEnabled =
+		isExperimentEnabled('platform_editor_slash_command') && isAdvancedLayoutEnabled;
 
 	api?.blockMenu?.actions.registerBlockMenuComponents([
 		{
@@ -149,8 +154,17 @@ export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 			const isViewMode = () => api?.editorViewMode?.sharedState.currentState()?.mode === 'view';
 			const plugins = [
 				{
+					name: 'advancedLayouts',
+					plugin: () => createAdvancedLayoutsPlugin(isAdvancedLayoutEnabled),
+				},
+				{
 					name: 'layout',
-					plugin: () => createLayoutPlugin(options, api?.analytics?.actions, isViewMode),
+					plugin: () =>
+						createLayoutPlugin(
+							{ ...options, allowAdvancedLayouts: isAdvancedLayoutEnabled },
+							api?.analytics?.actions,
+							isViewMode,
+						),
 				},
 			] as Array<PMPlugin>;
 
@@ -163,7 +177,8 @@ export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 				(options.editorAppearance === 'full-page' ||
 					options.editorAppearance === 'full-width' ||
 					options.editorAppearance === 'max') &&
-				api
+				api &&
+				isAdvancedLayoutEnabled
 			) {
 				plugins.push({
 					name: 'layoutResizing',
@@ -219,6 +234,33 @@ export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 
 							return tr;
 						};
+
+						if (!isAdvancedLayoutEnabled) {
+							return [
+								{
+									id: 'layout',
+									registeredKey: TWO_COLUMNS_LAYOUT_MENU_ITEM.key,
+									title: formatMessage(messages.columns),
+									description: formatMessage(messages.columnsDescription),
+									keywords: ['column', 'section'],
+									priority: 1100,
+									icon: () => <IconLayout />,
+									action(insert, state) {
+										const tr = insert(createDefaultLayoutSection(state));
+										api?.analytics?.actions?.attachAnalyticsEvent({
+											action: ACTION.INSERTED,
+											actionSubject: ACTION_SUBJECT.DOCUMENT,
+											actionSubjectId: ACTION_SUBJECT_ID.LAYOUT,
+											attributes: {
+												inputMethod: INPUT_METHOD.QUICK_INSERT,
+											},
+											eventType: EVENT_TYPE.TRACK,
+										})(tr);
+										return tr;
+									},
+								},
+							];
+						}
 
 						const createAdvancedColumnLayoutOption = ({
 							columnCount,
@@ -323,7 +365,7 @@ export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 		}: UiComponentFactoryParams) {
 			return (
 				<>
-					<GlobalStylesWrapper />
+					{isAdvancedLayoutEnabled ? <GlobalStylesWrapper /> : null}
 					{editorView ? (
 						<LayoutColumnMenu
 							api={api}

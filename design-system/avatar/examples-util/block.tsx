@@ -1,6 +1,6 @@
 import React from 'react';
 // oxlint-disable-next-line no-duplicate-imports
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import Heading from '@atlaskit/heading/heading';
 import { Inline } from '@atlaskit/primitives/compiled/inline';

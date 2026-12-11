@@ -12,7 +12,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { type Motion as MotionToken } from '@atlaskit/tokens/css-type-schema';
 
 import { Reanimate } from './reanimate';
-import { type Transition } from './types';
+import type { Transition } from './types';
 import { type CustomMotionXCSS, useMotion } from './use-motion';
 
 export type { CustomMotionXCSS } from './use-motion';

@@ -69,6 +69,24 @@ const SelectedOptionsSeparator = (): JSX.Element => {
 const isSelectedOption = (child: ReactNode): boolean =>
 	isValidElement<OptionProps<OptionType, true>>(child) && !!child.props.isSelected;
 
+export function limitUnselectedOptions(
+	options: ReactNode[],
+	isSelectedGroup?: (option: ReactNode) => boolean,
+): ReactNode[] {
+	if (options.length <= SELECT_ITEMS_MAXIMUM_THRESHOLD) {
+		return options;
+	}
+
+	let unselectedCount = 0;
+	return options.filter((option) => {
+		if (isSelectedOption(option) || isSelectedGroup?.(option)) {
+			return true;
+		}
+		unselectedCount += 1;
+		return unselectedCount <= SELECT_ITEMS_MAXIMUM_THRESHOLD;
+	});
+}
+
 const withSelectedOptionsSeparator = (options: ReactNode[]): ReactNode[] => {
 	const firstUnselectedIndex = options.findIndex((option) => !isSelectedOption(option));
 
@@ -100,6 +118,32 @@ const withSelectedOptionsSeparator = (options: ReactNode[]): ReactNode[] => {
 	];
 };
 
+export function ReorderableMenuList<Option>({
+	children,
+	visibleOptions,
+	innerProps,
+	...props
+}: MenuListComponentProps<Option, true> & {
+	visibleOptions: readonly ReactNode[];
+}): JSX.Element {
+	const optionIds = visibleOptions.flatMap((option) =>
+		isValidElement<{ innerProps?: { id?: string } }>(option) && option.props.innerProps?.id
+			? [option.props.innerProps.id]
+			: [],
+	);
+	// The combobox owns the options. Their adjacent reorder buttons belong to the popup dialog.
+	const scrollProps = {
+		id: `${innerProps.id}-scroll`,
+		'data-column-picker-list-id': innerProps.id,
+	};
+	return (
+		<components.MenuList {...props} innerProps={scrollProps}>
+			<div {...innerProps} aria-owns={optionIds.join(' ')} />
+			{children}
+		</components.MenuList>
+	);
+}
+
 export const ConcatenatedMenuListWithSelectedSeparator = ({
 	children,
 	...props
@@ -108,20 +152,17 @@ export const ConcatenatedMenuListWithSelectedSeparator = ({
 		return <components.MenuList {...props}>{children}</components.MenuList>;
 	}
 
-	if (children.length <= SELECT_ITEMS_MAXIMUM_THRESHOLD) {
-		return (
-			<components.MenuList {...props}>{withSelectedOptionsSeparator(children)}</components.MenuList>
-		);
-	}
-
+	const visibleOptions = limitUnselectedOptions(children);
 	return (
-		<components.MenuList {...props}>
-			{withSelectedOptionsSeparator(children.slice(0, SELECT_ITEMS_MAXIMUM_THRESHOLD))}
-			<div css={[messageStyles, maximumLimitReachedMessageStyles]}>
-				<FormattedMessage tagName={'div'} {...columnPickerMessages.maximumItemsShownLine1} />
-				<FormattedMessage tagName={'div'} {...columnPickerMessages.maximumItemsShownLine2} />
-			</div>
-		</components.MenuList>
+		<ReorderableMenuList {...props} visibleOptions={visibleOptions}>
+			{withSelectedOptionsSeparator(visibleOptions)}
+			{visibleOptions.length < children.length && (
+				<div css={[messageStyles, maximumLimitReachedMessageStyles]}>
+					<FormattedMessage tagName={'div'} {...columnPickerMessages.maximumItemsShownLine1} />
+					<FormattedMessage tagName={'div'} {...columnPickerMessages.maximumItemsShownLine2} />
+				</div>
+			)}
+		</ReorderableMenuList>
 	);
 };
 

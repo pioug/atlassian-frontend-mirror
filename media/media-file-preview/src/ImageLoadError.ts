@@ -1,6 +1,6 @@
 import type { ImageLoadPrimaryReason } from './errors';
 import { MediaFilePreviewError } from './MediaFilePreviewError';
-import { type MediaFilePreview } from './types';
+import type { MediaFilePreview } from './types';
 
 const getImageLoadPrimaryReason = (source?: MediaFilePreview['source']): ImageLoadPrimaryReason => {
 	switch (source) {

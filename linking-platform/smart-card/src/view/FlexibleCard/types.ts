@@ -8,7 +8,7 @@ import type { SmartLinkResponse } from '@atlaskit/linking-types/smart-link';
 import { type FireEventFunction } from '../../common/analytics/types';
 import { type SmartLinkSize, type SmartLinkStatus, type SmartLinkTheme } from '../../constants';
 import type { TransformUrlFn } from '../../extractors/action/types';
-import { type AISummaryConfig } from '../../state/hooks/use-ai-summary-config/types';
+import type { AISummaryConfig } from '../../state/hooks/use-ai-summary-config/types';
 import { type ResolveFunction } from '../../state/hooks/use-resolve';
 import type { RovoConfig } from '../../state/hooks/use-rovo-config';
 import { type AnalyticsOrigin } from '../../utils/types';

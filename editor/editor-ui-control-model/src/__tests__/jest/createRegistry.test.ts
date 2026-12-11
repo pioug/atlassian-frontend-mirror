@@ -14,6 +14,7 @@ describe('createRegistry', () => {
 		beforeEach(() => {
 			mockExpDisabled('platform_editor_slash_command');
 			mockExpDisabled('platform_editor_table_element_toolbar');
+			mockExpDisabled('platform_editor_ui_control_registry_migration');
 		});
 
 		it('appends registrations', () => {
@@ -82,6 +83,26 @@ describe('createRegistry', () => {
 
 			expect(registry.getComponents(surfaceA.key)).toEqual([surfaceA]);
 			expect(registry.getComponents(surfaceB.key)).toEqual([surfaceB, sectionB]);
+		});
+	});
+
+	describe('when only the registry migration experiment is enabled', () => {
+		beforeEach(() => {
+			mockExpDisabled('platform_editor_slash_command');
+			mockExpDisabled('platform_editor_table_element_toolbar');
+			mockExpEnabled('platform_editor_ui_control_registry_migration');
+		});
+
+		it('does not grow when the same component is registered again with replaceExisting', () => {
+			const registry = createRegistry();
+			registry.register([component('item')]);
+			registry.register([component('item')]);
+			registry.register([{ ...component('item'), isHidden: () => true }], {
+				replaceExisting: true,
+			});
+
+			expect(registry.components).toHaveLength(1);
+			expect(registry.getComponent({ type: 'menu-item', key: 'item' })?.isHidden).toBeDefined();
 		});
 	});
 

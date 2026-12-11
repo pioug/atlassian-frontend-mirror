@@ -1,4 +1,4 @@
-import { type JastListener, type JastVisitor } from '../api';
+import type { JastListener, JastVisitor } from '../api';
 
 /**
  * Tuple representing the [start, stop] position of an element.

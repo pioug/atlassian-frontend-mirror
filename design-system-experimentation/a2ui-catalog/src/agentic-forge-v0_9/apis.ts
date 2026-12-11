@@ -14,10 +14,12 @@ import {
 	BarChartSchema,
 	ChoiceListSchema,
 	ConfirmationPanelSchema,
+	DataTableSchema,
 	DonutChartSchema,
 	LineChartSchema,
-	OutcomeCardSchema,
+	StatusCardSchema,
 	StackBarChartSchema,
+	TaskTrackerSchema,
 } from './schemas';
 import type { AgenticForgeV09ComponentName } from './types';
 
@@ -57,12 +59,22 @@ export const ConfirmationPanelApi: ComponentApi<typeof ConfirmationPanelSchema> 
 	ConfirmationPanelSchema,
 );
 
+export const DataTableApi: ComponentApi<typeof DataTableSchema> = apiOf(
+	'DataTable',
+	DataTableSchema,
+);
+
 export const StackBarChartApi: ComponentApi<typeof StackBarChartSchema> = apiOf(
 	'StackBarChart',
 	StackBarChartSchema,
 );
 
-export const OutcomeCardApi: ComponentApi<typeof OutcomeCardSchema> = apiOf(
-	'OutcomeCard',
-	OutcomeCardSchema,
+export const TaskTrackerApi: ComponentApi<typeof TaskTrackerSchema> = apiOf(
+	'TaskTracker',
+	TaskTrackerSchema,
+);
+
+export const StatusCardApi: ComponentApi<typeof StatusCardSchema> = apiOf(
+	'StatusCard',
+	StatusCardSchema,
 );

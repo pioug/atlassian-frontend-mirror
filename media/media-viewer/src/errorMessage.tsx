@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 import React from 'react';
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { FormattedMessage, type MessageDescriptor, type WrappedComponentProps } from 'react-intl';
 

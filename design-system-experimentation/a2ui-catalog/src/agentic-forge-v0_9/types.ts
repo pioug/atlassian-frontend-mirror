@@ -11,19 +11,23 @@ import type {
 	BarChartSchema,
 	ChoiceListSchema,
 	ConfirmationPanelSchema,
+	DataTableSchema,
 	DonutChartSchema,
 	LineChartSchema,
-	OutcomeCardSchema,
+	StatusCardSchema,
 	StackBarChartSchema,
+	TaskTrackerSchema,
 } from './schemas';
 
 export type AgenticForgeV09BarChartProps = z.infer<typeof BarChartSchema>;
 export type AgenticForgeV09ChoiceListProps = z.infer<typeof ChoiceListSchema>;
 export type AgenticForgeV09ConfirmationPanelProps = z.infer<typeof ConfirmationPanelSchema>;
+export type AgenticForgeV09DataTableProps = z.infer<typeof DataTableSchema>;
 export type AgenticForgeV09DonutChartProps = z.infer<typeof DonutChartSchema>;
 export type AgenticForgeV09LineChartProps = z.infer<typeof LineChartSchema>;
-export type AgenticForgeV09OutcomeCardProps = z.infer<typeof OutcomeCardSchema>;
+export type AgenticForgeV09StatusCardProps = z.infer<typeof StatusCardSchema>;
 export type AgenticForgeV09StackBarChartProps = z.infer<typeof StackBarChartSchema>;
+export type AgenticForgeV09TaskTrackerProps = z.infer<typeof TaskTrackerSchema>;
 
 /**
  * One flat `updateComponents` entry for this catalog, the shape
@@ -52,13 +56,21 @@ export type AgenticForgeV09ComponentInstance =
 			id: string;
 	  } & AgenticForgeV09ConfirmationPanelProps)
 	| ({
-			component: 'OutcomeCard';
+			component: 'DataTable';
 			id: string;
-	  } & AgenticForgeV09OutcomeCardProps)
+	  } & AgenticForgeV09DataTableProps)
+	| ({
+			component: 'StatusCard';
+			id: string;
+	  } & AgenticForgeV09StatusCardProps)
 	| ({
 			component: 'StackBarChart';
 			id: string;
-	  } & AgenticForgeV09StackBarChartProps);
+	  } & AgenticForgeV09StackBarChartProps)
+	| ({
+			component: 'TaskTracker';
+			id: string;
+	  } & AgenticForgeV09TaskTrackerProps);
 
 /**
  * Component names registered by this catalog.
@@ -69,5 +81,7 @@ export type AgenticForgeV09ComponentName =
 	| 'LineChart'
 	| 'ChoiceList'
 	| 'ConfirmationPanel'
-	| 'OutcomeCard'
-	| 'StackBarChart';
+	| 'DataTable'
+	| 'StatusCard'
+	| 'StackBarChart'
+	| 'TaskTracker';

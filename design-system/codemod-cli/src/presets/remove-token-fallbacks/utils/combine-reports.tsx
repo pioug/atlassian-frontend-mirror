@@ -34,6 +34,7 @@ export async function combineReports(reportFolder: string): Promise<void> {
 			const replacements = await readCsv(filePath);
 			const codeFilePaths = replacements.map((x) => x.split(',')[2]);
 			for (const codeFilePath of codeFilePaths) {
+				// @ts-expect-error - TS2345: Indexed access may return undefined.
 				affectedPaths.add(codeFilePath);
 			}
 			totalReplaced += replacements.length;
@@ -65,6 +66,7 @@ export async function combineReports(reportFolder: string): Promise<void> {
 			const aCols = a.split(',');
 			const bCols = b.split(',');
 			for (let i = 0; i < 4; i++) {
+				// @ts-expect-error - TS2532, TS2769: Indexed access may return undefined.
 				const comparison = aCols[i].localeCompare(bCols[i]);
 				if (comparison !== 0) {
 					return comparison;

@@ -55,6 +55,23 @@ describe('Confluence Transformer', () => {
 		expect(confluenceTransformer.parse(confluenceTransformer.encode(parsed)).eq(parsed)).toBe(true);
 	});
 
+	it('preserves Confluence page link metadata through a storage round trip', () => {
+		const link = defaultSchema.marks.link.create({
+			href: '/wiki/pages/42',
+			__confluenceMetadata: { linkType: 'page', contentId: '42', spaceKey: 'DOC' },
+		});
+		const paragraph = defaultSchema.nodes.paragraph.create(
+			null,
+			defaultSchema.text('Guide', [link]),
+		);
+		const original = defaultSchema.nodes.doc.create(null, paragraph);
+
+		const storage = confluenceTransformer.encode(original);
+
+		expect(storage).toContain('<fab:adf>');
+		expect(confluenceTransformer.parse(storage).eq(original)).toBe(true);
+	});
+
 	it('keeps overlapping inline comment references in storage order', () => {
 		const storage =
 			'<p><ac:inline-comment-marker ac:ref="outer"><ac:inline-comment-marker ac:ref="inner">' +
@@ -207,6 +224,21 @@ describe('Confluence Transformer', () => {
 			};
 
 			expect(toJSON(confluenceTransformer.parse('<p />'))).toEqual(standardEmptyAdf);
+		});
+
+		it('keeps a Jira issue-list macro and its JQL intact through a storage round trip', () => {
+			const macro =
+				'<ac:structured-macro ac:name="jira">' +
+				'<ac:parameter ac:name="jqlQuery">project = EDITOR AND status = Open</ac:parameter>' +
+				'<ac:parameter ac:name="maximumIssues">20</ac:parameter></ac:structured-macro>';
+			const storage = `<p>${macro}</p>`;
+
+			const parsed = confluenceTransformer.parse(storage);
+			const issueList = parsed.child(0).child(0);
+
+			expect(issueList.type).toBe(defaultSchema.nodes.confluenceUnsupportedInline);
+			expect(issueList.attrs.cxhtml).toBe(macro);
+			expect(confluenceTransformer.encode(parsed)).toBe(storage);
 		});
 
 		describe('should parse jira issue node', () => {

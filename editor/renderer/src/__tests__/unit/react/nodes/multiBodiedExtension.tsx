@@ -100,7 +100,9 @@ describe('MultiBodiedExtension node', () => {
 		it('should render children', () => {
 			render(<MultiBodiedExtension {...defaultProps}>Test Content</MultiBodiedExtension>);
 
-			expect(screen.getByTestId('multiBodiedExtension--frames')).toBeVisible();
+			const frames = screen.getByTestId('multiBodiedExtension--frames');
+			expect(frames).toBeVisible();
+			expect(frames).toHaveAttribute('data-multibodiedextension-frames');
 			expect(screen.getByText('Test Content')).toBeVisible();
 		});
 	});

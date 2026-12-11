@@ -3,7 +3,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 
 import EmptyState from '../../empty-state';
-import { type Width } from '../../types';
+import type { Width } from '../../types';
 
 const widths: Width[] = ['narrow', 'wide'];
 

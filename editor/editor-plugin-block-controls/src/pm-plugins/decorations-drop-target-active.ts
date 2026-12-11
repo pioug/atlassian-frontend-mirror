@@ -1,6 +1,7 @@
 import memoizeOne from 'memoize-one';
 import type { IntlShape } from 'react-intl';
 
+import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
 import type { PortalProviderAPI } from '@atlaskit/editor-common/common';
 import { expandSelectionBounds } from '@atlaskit/editor-common/selection';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
@@ -364,7 +365,11 @@ export const getActiveDropTargetDecorations = (
 
 	const hasUnsupportedContent = UNSUPPORTED_LAYOUT_CONTENT.includes(activeNode?.nodeType || '');
 
-	if (anchorEmitNodeWithPos.node.type.name === 'layoutSection' && !hasUnsupportedContent) {
+	if (
+		isAdvancedLayoutsEnabled(state) &&
+		anchorEmitNodeWithPos.node.type.name === 'layoutSection' &&
+		!hasUnsupportedContent
+	) {
 		const layoutSectionNode = anchorEmitNodeWithPos.node;
 		if (layoutSectionNode.childCount < MAX_LAYOUT_COLUMN || isSameLayout) {
 			layoutSectionNode.descendants((childNode, childPos, parent, index) => {

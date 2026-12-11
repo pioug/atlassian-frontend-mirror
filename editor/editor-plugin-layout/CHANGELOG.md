@@ -1,5 +1,24 @@
 # @atlaskit/editor-plugin-layout
 
+## 39.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.1.0
+
+### Minor Changes
+
+- [`a162035791a19`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a162035791a19) -
+  Add the `allowAdvancedLayouts` layout plugin option so products opt in to advanced layouts. When
+  unset, products get standard layouts. The Confluence and company hub presets opt in. Behind
+  `platform_editor_advanced_layouts_opt_in`.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.4
 
 ### Patch Changes

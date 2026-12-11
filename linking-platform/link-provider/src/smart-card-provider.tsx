@@ -26,28 +26,33 @@ const isUnsupportedError = (error: APIError): boolean =>
 	error.type === 'ResolveUnsupportedError' ||
 	error.type === 'SearchUnsupportedError';
 
-export function SmartCardProvider({
-	linkNavigation,
-	storeOptions,
-	bridgeProduct,
-	client: customClient,
-	authFlow: customAuthFlow,
-	children,
-	renderers,
-	isAdminHubAIEnabled,
-	product,
-	shouldControlDataExport,
-	isPreviewPanelAvailable,
-	isPreviewRestricted,
-	openPreviewPanel,
-	onSmartLinkAuthFailed,
-	plugins,
-	rovoOptions,
-	choreographer,
-	xpcProduct,
-	xpcSubProduct,
-}: CardProviderProps): React.JSX.Element {
+export function SmartCardProvider(props: CardProviderProps): React.JSX.Element {
+	const {
+		linkNavigation,
+		storeOptions,
+		bridgeProduct,
+		client: customClient,
+		authFlow: customAuthFlow,
+		children,
+		renderers,
+		isAdminHubAIEnabled,
+		product,
+		shouldControlDataExport,
+		isPreviewPanelAvailable,
+		isPreviewRestricted,
+		openPreviewPanel,
+		onSmartLinkAuthFailed,
+		plugins,
+		rovoOptions,
+		choreographer,
+		xpcProduct,
+		xpcSubProduct,
+	} = props;
 	const parentContext = useContext(SmartCardContext);
+	const getNavigationIdParam =
+		'getNavigationIdParam' in props
+			? props.getNavigationIdParam
+			: parentContext?.getNavigationIdParam;
 	const [connectFlags, setConnectFlags] = useState<React.ReactElement[]>([]);
 	const mountConnectAuthFlag = useCallback((flag: React.ReactElement) => {
 		setConnectFlags((current) => [...current, flag]);
@@ -199,17 +204,20 @@ export function SmartCardProvider({
 	]);
 
 	const value = useMemo(
-		() =>
-			merge({}, parentContext || providerValue, {
+		() => ({
+			...merge({}, parentContext || providerValue, {
 				...(fg('confluence_ep_shim_macro_links_v2') ? { linkNavigation } : undefined),
 				isPreviewPanelAvailable,
 				...(fg('preview_panel_unit_check') ? { isPreviewRestricted } : undefined),
 				openPreviewPanel,
 				onSmartLinkAuthFailed,
 			}),
+			getNavigationIdParam,
+		}),
 		[
 			parentContext,
 			providerValue,
+			getNavigationIdParam,
 			isPreviewPanelAvailable,
 			isPreviewRestricted,
 			openPreviewPanel,

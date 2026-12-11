@@ -7,10 +7,10 @@ import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
 import type { SSR } from '@atlaskit/media-common/main-types';
 
 import type { MediaFilePreviewError } from './MediaFilePreviewError';
-import {
-	type MediaFilePreviewDimensions,
-	type MediaFilePreviewSource,
-	type MediaFilePreviewStatus,
+import type {
+	MediaFilePreviewDimensions,
+	MediaFilePreviewSource,
+	MediaFilePreviewStatus,
 } from './types';
 import { useFilePreview } from './useFilePreview';
 

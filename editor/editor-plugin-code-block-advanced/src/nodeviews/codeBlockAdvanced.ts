@@ -54,7 +54,7 @@ export interface ConfigProps {
 
 // Based on: https://prosemirror.net/examples/codemirror/
 class CodeBlockAdvancedNodeView implements NodeView {
-	dom: Node;
+	dom: HTMLElement;
 	private updating: boolean;
 	private view: EditorView;
 	private lineWrappingCompartment = new Compartment();

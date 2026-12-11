@@ -256,6 +256,7 @@ const parseArgs = async (input: string[], flags: Flags) => {
 
 	if (flags.packages) {
 		const unvalidatedPackages = parsePackagesFlag(flags.packages);
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		packages = validatePackages(unvalidatedPackages, (errors) => {
 			throw new ValidationError(errors.join('\n'));
 		});

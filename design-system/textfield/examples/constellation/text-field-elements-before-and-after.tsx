@@ -2,8 +2,6 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { Fragment } from 'react';
-
 import Avatar from '@atlaskit/avatar/avatar';
 import { cssMap, jsx } from '@atlaskit/css';
 import Field from '@atlaskit/form/field';
@@ -17,6 +15,7 @@ const elemStyles = cssMap({
 	before: {
 		paddingInlineStart: token('space.075'),
 	},
+
 	after: {
 		paddingInlineEnd: token('space.075'),
 	},
@@ -28,36 +27,36 @@ export default function TextFieldElementsBeforeAndAfterExample(): JSX.Element {
 			onSubmit={(formData) => console.log('form data', formData)}
 			name="elements-before-and-after-example"
 		>
-			{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
-			<Field label="After input" name="after-input" defaultValue="">
-				{({ fieldProps }: any) => (
-					<Fragment>
-						<Textfield
-							{...fieldProps}
-							elemAfterInput={
-								<Box xcss={elemStyles.after}>
-									<ErrorIcon label="error" />
-								</Box>
-							}
-						/>
-					</Fragment>
+			<Field
+				label="After input"
+				name="after-input"
+				defaultValue=""
+				component={({ fieldProps }) => (
+					<Textfield
+						{...fieldProps}
+						elemAfterInput={
+							<Box xcss={elemStyles.after}>
+								<ErrorIcon label="error" />
+							</Box>
+						}
+					/>
 				)}
-			</Field>
-			{/* eslint-disable-next-line @atlaskit/design-system/use-simple-field */}
-			<Field label="Before input" name="before-input" defaultValue="">
-				{({ fieldProps }: any) => (
-					<Fragment>
-						<Textfield
-							{...fieldProps}
-							elemBeforeInput={
-								<Box xcss={elemStyles.before}>
-									<Avatar size="small" borderColor="transparent" />
-								</Box>
-							}
-						/>
-					</Fragment>
+			/>
+			<Field
+				label="Before input"
+				name="before-input"
+				defaultValue=""
+				component={({ fieldProps }) => (
+					<Textfield
+						{...fieldProps}
+						elemBeforeInput={
+							<Box xcss={elemStyles.before}>
+								<Avatar size="small" borderColor="transparent" />
+							</Box>
+						}
+					/>
 				)}
-			</Field>
+			/>
 		</Form>
 	);
 }

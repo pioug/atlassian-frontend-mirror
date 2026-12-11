@@ -1,4 +1,4 @@
-import { type RequestErrorReason } from './types';
+import type { RequestErrorReason } from './types';
 
 export function createRequestErrorReason(statusCode: number): RequestErrorReason {
 	switch (statusCode) {

@@ -13,7 +13,7 @@ import {
 	removePrefix,
 	updatePageRovoParams,
 } from './index';
-import { type RovoChatParams, type ValidParam } from './types';
+import type { RovoChatParams, ValidParam } from './types';
 
 describe('Rovo Query', () => {
 	beforeAll(() => {

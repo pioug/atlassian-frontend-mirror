@@ -70,14 +70,13 @@ describe('InsetSidebarHeader', () => {
 		const hideSidebarButtonRef = React.createRef<HTMLButtonElement>();
 		renderSidebarHeader({ hideSidebarButtonRef, label: 'Hide comments' });
 
-		expect(ViewerIconButton).toHaveBeenCalledWith(
+		expect(jest.mocked(ViewerIconButton).mock.calls.map(([props]) => props)).toContainEqual(
 			expect.objectContaining({
 				testId: 'media-viewer-sidebar-button',
 				icon: PanelRightIcon,
 				label: 'Hide comments',
 				buttonRef: hideSidebarButtonRef,
 			}),
-			expect.anything(),
 		);
 	});
 
@@ -110,9 +109,8 @@ describe('InsetSidebarHeader', () => {
 		);
 
 		await waitFor(() =>
-			expect(ToolbarDownloadButton).toHaveBeenLastCalledWith(
+			expect(jest.mocked(ToolbarDownloadButton).mock.lastCall?.[0]).toEqual(
 				expect.objectContaining({ fallbackMediaName: 'fallback-file-name.jpg' }),
-				expect.anything(),
 			),
 		);
 		expect(fallbackMediaNameFetcher).toHaveBeenCalledWith(fileItem.id);

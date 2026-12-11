@@ -57,6 +57,7 @@ const transformer = (file: FileInfo, api: API): string => {
 			const existingSpecifier = getDefaultImportSpecifierName(
 				j,
 				fileSource,
+				// @ts-expect-error - TS2345: Indexed access may return undefined.
 				entryPointsMapping.Button,
 			);
 
@@ -65,6 +66,7 @@ const transformer = (file: FileInfo, api: API): string => {
 			} else {
 				const newImport = j.importDeclaration(
 					[j.importDefaultSpecifier(j.identifier(defaultSpecifier.local.name))],
+					// @ts-expect-error - TS2345: Indexed access may return undefined.
 					j.stringLiteral(entryPointsMapping.Button),
 				);
 				j(node).insertAfter(newImport);
@@ -112,6 +114,7 @@ const transformer = (file: FileInfo, api: API): string => {
 					const existingSpecifier = getDefaultImportSpecifierName(
 						j,
 						fileSource,
+						// @ts-expect-error - TS2345: Indexed access may return undefined.
 						entryPointsMapping[specifier.imported.name],
 					);
 
@@ -120,6 +123,7 @@ const transformer = (file: FileInfo, api: API): string => {
 					} else {
 						const newImport = j.importDeclaration(
 							[j.importDefaultSpecifier(j.identifier(specifier.local.name))],
+							// @ts-expect-error - TS2345: Indexed access may return undefined.
 							j.stringLiteral(entryPointsMapping[specifier.imported.name]),
 						);
 						j(node).insertAfter(newImport);

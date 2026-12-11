@@ -7,7 +7,7 @@ import type {
 } from '@atlaskit/media-common/analytics/types';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import { type MediaFileEventPayload } from './_mediaFile';
+import type { MediaFileEventPayload } from './_mediaFile';
 
 type WithFeatureFlags = {
 	featureFlags: {

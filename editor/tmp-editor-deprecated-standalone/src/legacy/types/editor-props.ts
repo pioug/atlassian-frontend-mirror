@@ -48,16 +48,52 @@ import type EditorActions from '../actions';
 import type { EditorOnChangeHandler } from './editor-onchange';
 import type { ExtensionConfig } from './extension-config';
 
-/** See `EditorProps.initialFocus`. */
-export type InitialFocus = {
-	/** Document position to put the caret at. */
-	pos: number;
+type InitialFocusOptions = {
+	/**
+	 * Called once, when the editor places (or declines to place) the caret: `textMismatch` when the document does
+	 * not have `expectedText` at `pos`, `nodeNotFound` when no node has `localId`, `focusRefused` when
+	 * `autoFocusGuard` refuses focus. For observability.
+	 */
+	onResult?: (result: InitialFocusResult) => void;
 	/**
 	 * Viewport top, in px, to scroll the caret's line to (for example where it was in the read view), held while
 	 * node views settle. Without it the caret is only kept on screen.
 	 */
 	viewportTop?: number;
 };
+
+/** The caret goes to a document position. */
+export type InitialFocusAtPosition = InitialFocusOptions & {
+	/**
+	 * Text the document is expected to have at `pos` (for example the read view's text at the click). When the
+	 * document has other text there (it differs from what was read), `initialFocus` is not applied.
+	 */
+	expectedText?: string;
+	/** Document position to put the caret at. */
+	pos: number;
+};
+
+/** The caret goes into a node found by its `localId`, wherever the document now has it. */
+export type InitialFocusInNode = InitialFocusOptions & {
+	/**
+	 * Text inside the node to put the caret at (for example the read view's text on the line at the top of the
+	 * viewport). When the node does not have it, the caret goes to the start of the node.
+	 */
+	expectedText?: string;
+	/** `localId` attribute of the node (a paragraph, heading, code block, extension) to put the caret in. */
+	localId: string;
+	/**
+	 * Character offset of `expectedText` in the node's text, as rendered. When the node has the text more than
+	 * once (a code block's repeated tokens), the occurrence nearest to it is used; without it, the first.
+	 */
+	textOffset?: number;
+};
+
+/** See `EditorProps.initialFocus`. */
+export type InitialFocus = InitialFocusAtPosition | InitialFocusInNode;
+
+/** What became of `EditorProps.initialFocus`. */
+export type InitialFocusResult = 'applied' | 'textMismatch' | 'nodeNotFound' | 'focusRefused';
 
 export type ReactComponents = ReactElement | ReactElement[];
 

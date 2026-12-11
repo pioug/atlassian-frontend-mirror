@@ -1,14 +1,13 @@
 import React from 'react';
 
+import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Stack } from '@atlaskit/primitives/stack';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
 
-const customWidthStyles = xcss({ borderStyle: 'solid', width: '600px' });
+const styles = cssMap({
+	customWidth: { borderStyle: 'solid', width: '600px' },
+});
 
 const CustomPaddingBox = ({
 	paddingLeft,
@@ -27,7 +26,7 @@ export default (): React.JSX.Element => {
 		<Stack space="space.400" alignInline="start">
 			<Heading size="medium">Custom width</Heading>
 			<Stack space="space.200" testId="box-custom-width">
-				<Box xcss={customWidthStyles}>custom width</Box>
+				<Box xcss={styles.customWidth}>custom width</Box>
 			</Stack>
 
 			<Stack space="space.200" testId="box-custom-padding">

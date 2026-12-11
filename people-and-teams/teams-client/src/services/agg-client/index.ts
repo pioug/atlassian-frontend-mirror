@@ -12,7 +12,7 @@ import { type ClientConfig } from '../base-client';
 import { DEFAULT_CONFIG } from '../constants';
 import { BaseGraphQlClient } from '../graphql-client/main';
 import { logException } from '../sentry/logException';
-import { type TeamContainers } from './TeamContainers';
+import type { TeamContainers } from './TeamContainers';
 import { type AGGPageInfoVariables, type ResultWithPageInfo } from './types';
 import {
 	UnlinkContainerMutation,

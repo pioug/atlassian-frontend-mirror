@@ -3,7 +3,7 @@ import type CardClient from '@atlaskit/link-provider/client';
 
 import createEventPayload from './common/utils/analytics/create-event-payload';
 import { EVENT_CHANNEL } from './common/utils/constants';
-import { type LinkLifecycleEventCallback, type LifecycleAction, type CardStore } from './types';
+import type { LinkLifecycleEventCallback, LifecycleAction, CardStore } from './types';
 import { getDomainFromUrl } from './utils/get-domain-from-url';
 import { mergeAttributes } from './utils/merge-attributes';
 import { resolveAttributes } from './utils/resolve-attributes';

@@ -1,6 +1,6 @@
 import { type DownloadActionData } from '../../../state/flexible-ui-context/types';
 import { extractInvokeDownloadAction } from '../../action/extract-invoke-download-action';
-import { type ExtractClientActionsParam } from '../../action/types';
+import type { ExtractClientActionsParam } from '../../action/types';
 
 export const extractDownloadClientAction = (
 	param: ExtractClientActionsParam,

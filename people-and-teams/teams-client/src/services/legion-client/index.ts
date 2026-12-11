@@ -1,5 +1,5 @@
 import { type LinkOrder, type NewTeamLink, type TeamLink } from '../../types/links';
-import { type ReadMediaTokenResponse } from '../../types/media';
+import type { ReadMediaTokenResponse } from '../../types/media';
 import {
 	type InvitedUser,
 	type TeamMembership,
@@ -31,17 +31,17 @@ import {
 import { type UserInSiteUserbase } from '../../types/user';
 import { DEFAULT_CONFIG } from '../constants';
 import { RestClient } from '../rest-client';
-import {
-	type LegionAssociateAgentResponse,
-	type LegionLinkResponseV3,
-	type LegionLinkResponseV4,
-	type LegionPaginatedResponse,
-	type LegionTeamAndGroupDifferenceResponse,
-	type LegionTeamCreateResponseV4,
-	type LegionTeamGetResponseV4,
-	type LegionTeamSearchResponseV4,
-	type OrgAlignmentStatus,
-	type TeamStatesInBulkResponse,
+import type {
+	LegionAssociateAgentResponse,
+	LegionLinkResponseV3,
+	LegionLinkResponseV4,
+	LegionPaginatedResponse,
+	LegionTeamAndGroupDifferenceResponse,
+	LegionTeamCreateResponseV4,
+	LegionTeamGetResponseV4,
+	LegionTeamSearchResponseV4,
+	OrgAlignmentStatus,
+	TeamStatesInBulkResponse,
 } from './types';
 
 export interface PaginationResult<T> {

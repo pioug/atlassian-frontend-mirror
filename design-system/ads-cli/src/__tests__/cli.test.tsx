@@ -1093,6 +1093,7 @@ describe('run — output contract', () => {
 		await run(['search', 'avatar', '--type', 'component', '--json'], writer);
 		expect(writer.stdout).toHaveLength(1);
 		expect(writer.stdout[0]).toContain('\n  "data": [\n');
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(writer.stdout[0]).data[0]).toEqual({
 			name: 'Avatar',
 			propCount: 0,
@@ -1137,6 +1138,7 @@ describe('run — output contract', () => {
 		await run(['token', 'space.100', '--json'], tokenWriter);
 		await run(['icon', 'AddIcon', '--json'], iconWriter);
 
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(tokenWriter.stdout[0]).data).toEqual({
 			name: 'space.100',
 			exampleValue: '8px',
@@ -1146,6 +1148,7 @@ describe('run — output contract', () => {
 			},
 			usage: "token('space.100')",
 		});
+		// @ts-expect-error - TS2345: Indexed access may return undefined.
 		expect(JSON.parse(iconWriter.stdout[0]).data).toEqual({
 			componentName: 'AddIcon',
 			package: '@atlaskit/icon/core/add',

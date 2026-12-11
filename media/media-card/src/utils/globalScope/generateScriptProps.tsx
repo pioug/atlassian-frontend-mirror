@@ -3,7 +3,7 @@ import type React from 'react';
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { NumericalCardDimensions } from '@atlaskit/media-common/main-types';
 
-import { type MediaCardErrorInfo } from '../analytics';
+import type { MediaCardErrorInfo } from '../analytics';
 import { printFunctionCall } from '../printFunctionCall';
 import { printScript } from '../printScript';
 import { getKey } from './getKey';

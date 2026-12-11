@@ -12,7 +12,7 @@ import { getRequestMetadata } from '../../../getRequestMetadata';
 import { getSecondaryErrorReason } from '../../../getSecondaryErrorReason';
 import { MediaViewerError } from '../../../MediaViewerError';
 import type { WarmUpOutcome } from '../../../warmedImages';
-import { type MediaFileEventPayload } from './_mediaFile';
+import type { MediaFileEventPayload } from './_mediaFile';
 
 /** Fired when a warm-up request fails for a reason other than an abort. Never sampled. */
 export type PreloadFailedEventPayload = MediaFileEventPayload<

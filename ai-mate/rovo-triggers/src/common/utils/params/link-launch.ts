@@ -1,6 +1,9 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
+import { getApprovedLinkDraftPrompt } from '../approved-link-drafts/getApprovedLinkDraftPrompt';
+import type { LinkDraftInput } from '../approved-link-drafts/readLinkDraftContent';
 import { ATL_ORIGIN_PARAM } from '../chat-link-draft/atlOriginParam';
+import { readChatLinkDraftInput } from '../chat-link-draft/readChatLinkDraftInput';
 import {
 	buildLinkLaunchFields,
 	type HelperCarriedLinkLaunchField,
@@ -47,6 +50,7 @@ export type LinkLaunchOutcome = {
 	requestedOpen: boolean;
 	requestedSurface: LinkLaunchSurface;
 	appliedDraft: boolean;
+	reviewBannerHidden: boolean;
 	appliedOpen: boolean;
 	appliedSurface: LinkLaunchSurface;
 	fallbackReason: LinkLaunchFallbackReason;
@@ -80,14 +84,25 @@ type Landing = {
 	hydrate?: RovoChatParams;
 	/** Staged by the in-product message helper, not read from the address. */
 	fromHelper?: boolean;
+	/** The approved wording of the launch's draft, when it may open without the review banner. */
+	approvedPrompt?: string;
 };
 
 // Canceling pending actions must not re-arm their input while it is still in the URL.
 let consumedInputKey: string | undefined;
 let landing: Landing | undefined;
-let draft: { conversationId: string; controller: AbortController; fromHelper: boolean } | undefined;
+let draft:
+	| {
+			conversationId: string;
+			controller: AbortController;
+			fromHelper: boolean;
+			approvedPrompt?: string;
+	  }
+	| undefined;
 // The source of the launch hydration last took, for the draft it then begins.
 let hydratedFromHelper = false;
+// The approved wording of the launch hydration last took, for the draft it then begins.
+let hydratedApprovedPrompt: string | undefined;
 let hostRoute: ReturnType<typeof getHostRoute> | undefined;
 let deadline: ReturnType<typeof setTimeout> | undefined;
 // What the current launch asked for, until Chat settles it and records its outcome once.
@@ -101,11 +116,57 @@ let legacyLaunchKey: string | undefined;
 /** Why a caller cancels a launch. `none` is reserved for a launch Chat finished. */
 type LinkLaunchCancelReason = Exclude<LinkLaunchFallbackReason, 'none'>;
 
-function settleLaunch(fallbackReason: LinkLaunchFallbackReason, appliedDraft = false): void {
+/**
+ * The approved wording of a launch's draft, or undefined when the draft keeps its review banner.
+ *
+ * This is the only place a draft is checked against the approved list. It runs where the launch
+ * is built, for a link and for the helper alike, on the original input and on the prompt the
+ * launch goes on to insert. Nothing a caller says about approval is read. A failure here keeps
+ * the banner and never stops the launch.
+ */
+function readApprovedPrompt(
+	source: LinkDraftInput,
+	prompt: string | undefined,
+): string | undefined {
+	try {
+		// The prompt the launch inserts must be the one the original input carries.
+		const inputPrompt =
+			source.entry === 'url'
+				? getRovoParams().prompt
+				: readChatLinkDraftInput(source.input)?.prompt;
+		if (prompt === undefined || inputPrompt !== prompt) {
+			return undefined;
+		}
+		const approvedPrompt = getApprovedLinkDraftPrompt(source, prompt);
+		if (approvedPrompt === undefined) {
+			return undefined;
+		}
+		// The gates are read only for a draft on the approved list, so other launches do not log an
+		// exposure for them. The link fixes the new link behavior depends on come with it.
+		if (!fg('rovo_chat_campaign_new_params')) {
+			return undefined;
+		}
+		if (!fg('rovo_chat_strict_boolean_url_params')) {
+			return undefined;
+		}
+		if (!fg('rovo_chat_params_single_decode')) {
+			return undefined;
+		}
+		return fg('rovo_chat_url_param_fixes') ? approvedPrompt : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+function settleLaunch(
+	fallbackReason: LinkLaunchFallbackReason,
+	appliedDraft = false,
+	reviewBannerHidden = false,
+): void {
 	const record = launchRecord;
 	launchRecord = undefined;
 	if (record) {
-		reportLinkLaunchOutcome(record, { appliedDraft, fallbackReason });
+		reportLinkLaunchOutcome(record, { appliedDraft, reviewBannerHidden, fallbackReason });
 	}
 }
 
@@ -177,6 +238,7 @@ function waitForConsumer(): void {
 /** Discards the pending launch. The reason is recorded with its outcome. */
 export function cancelLinkLaunch(reason: LinkLaunchCancelReason = 'cancelled'): void {
 	hydratedFromHelper = false;
+	hydratedApprovedPrompt = undefined;
 	claimedDraft = undefined;
 	const recorded = launchRecord !== undefined;
 	settleLaunch(reason);
@@ -247,6 +309,11 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 		conversationId,
 		open: Boolean(triggerOpen),
 		hydrate: hydration,
+		// Read before the cleanup below, while the address still has every key the link carried.
+		approvedPrompt: readApprovedPrompt(
+			{ entry: 'url', query: new URLSearchParams(window.location.search) },
+			hydration.prompt,
+		),
 	};
 	// Read before the cleanup below, while the address still has everything the link carried.
 	const pageLoadQuery = getPageLoadLaunchQuery(params, true);
@@ -403,10 +470,14 @@ export function reportLegacyLinkLaunch(
  * in-product message helper. Nothing is written to the address, and hydration takes the draft
  * once, as it does for a link. Chat is opened by whoever accepted the launch, not from here.
  * Pass the launch's record to have its outcome recorded once Chat settles it.
+ *
+ * Pass the helper's original input as `input` for the draft to be checked against the approved
+ * list. Without it, or when it does not carry the same prompt, the draft keeps its review banner.
  */
 export function beginLinkLaunchFromPrompt(
 	launch: string | HelperLinkLaunchInput,
 	record?: LinkLaunchRecord,
+	input?: unknown,
 ): void {
 	// Rebuilt here, so a caller cannot bypass the helper's rules.
 	const fields = buildLinkLaunchFields(
@@ -423,6 +494,7 @@ export function beginLinkLaunchFromPrompt(
 		fromHelper: true,
 		// The draft goes to a new conversation, whatever the page's address names.
 		hydrate: fields,
+		approvedPrompt: readApprovedPrompt({ entry: 'helper', input }, fields.prompt),
 	};
 	launchRecord = record;
 	waitForConsumer();
@@ -478,6 +550,7 @@ export function takeLinkHydration(
 	}
 	const hydration = landing.hydrate;
 	hydratedFromHelper = Boolean(landing.fromHelper);
+	hydratedApprovedPrompt = landing.approvedPrompt;
 	landing.hydrate = undefined;
 	finishLandingAction();
 	return hydration;
@@ -515,9 +588,25 @@ export function beginLinkDraft(conversationId: string): AbortSignal {
 	cancelIfHostRouteChanged();
 	draft?.controller.abort();
 	const controller = new AbortController();
-	draft = { conversationId, controller, fromHelper: hydratedFromHelper };
+	draft = {
+		conversationId,
+		controller,
+		fromHelper: hydratedFromHelper,
+		approvedPrompt: hydratedApprovedPrompt,
+	};
+	// One launch approves one draft.
+	hydratedApprovedPrompt = undefined;
 	waitForConsumer();
 	return controller.signal;
+}
+
+/**
+ * The approved wording of the draft begun with this signal, or undefined when the draft keeps its
+ * review banner. Show the banner unless the inserted draft is exactly this text, as plain text.
+ * Approval belongs to this one draft: a later insertion starts without it.
+ */
+export function getApprovedLinkDraftPromptForDraft(signal: AbortSignal): string | undefined {
+	return draft?.controller.signal === signal ? draft.approvedPrompt : undefined;
 }
 
 /**
@@ -542,9 +631,14 @@ export function claimLinkDraft(signal: AbortSignal, conversationId: string): boo
 /**
  * Reports whether the editor inserted the draft it claimed with this signal. The launch is
  * recorded then, with `prefillFailed` when the editor could not insert it. Later reports for the
- * same claim are ignored.
+ * same claim are ignored. Pass `reviewBannerHidden` as true when the composer showed the inserted
+ * draft without its review banner, so the launch records that.
  */
-export function finishLinkDraft(signal: AbortSignal, inserted: boolean): void {
+export function finishLinkDraft(
+	signal: AbortSignal,
+	inserted: boolean,
+	reviewBannerHidden = false,
+): void {
 	if (claimedDraft !== signal) {
 		return;
 	}
@@ -552,7 +646,7 @@ export function finishLinkDraft(signal: AbortSignal, inserted: boolean): void {
 	if (!launchRecord) {
 		return;
 	}
-	settleLaunch(inserted ? 'none' : 'prefillFailed', inserted);
+	settleLaunch(inserted ? 'none' : 'prefillFailed', inserted, reviewBannerHidden);
 	if (!landing && !draft) {
 		stopWaiting();
 	}

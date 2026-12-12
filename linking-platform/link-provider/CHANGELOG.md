@@ -1,5 +1,38 @@
 # @atlaskit/link-provider
 
+## 6.9.0
+
+### Minor Changes
+
+- [`c4891ab89a4f0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c4891ab89a4f0) -
+  Add a shared plugin capability gated by `rovo_smartlink_enable_inferred_project_hover` for custom
+  resolved Smart Link hovers, including inline links and Flexible Card rows in Lumina link lists.
+  Reuse the inferred-project card body through the restricted plugin bundle, retaining standard link
+  rendering and fallback previews.
+
+  Fetch rich Inferred Project data from the frontend only when the custom hover opens, including
+  related artifacts and existing promotion state. Reuse cached details and refresh promotion on each
+  opening, independently of the backend hydration gate.
+
+  Register the shared plugins in Rovo Chat so its inline Smart Links can use the same
+  inferred-project hover in sidebar and full-page layouts.
+
+  Expose the inferred-project Smart Link plugin from smart-knowledge-cards so Chat can register it
+  without the Remix dependency cycle.
+
+  Keep shared custom-hover registration in a dedicated factory and memoize hydrated hover data
+  across rerenders.
+
+  Preserve Chat link navigation attribution, support explicit dismissal after custom-hover
+  interaction on both popup paths, and report unavailable hydration instead of remaining in a
+  loading state when disabled or missing context.
+
+  Hide claim controls when a promotion refresh fails after a cached unclaimed result, while
+  preserving cached confirmed claims.
+
+  Inherit host navigation attribution when the Chat-specific callback is inactive instead of
+  overriding it with an explicit undefined value.
+
 ## 6.8.0
 
 ### Minor Changes

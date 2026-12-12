@@ -15,7 +15,8 @@ const makeResolver = () => ({
 });
 
 describe('nested provider plugins', () => {
-	it('does not resolve or render plugins with the kill switch off', () => {
+	it('does not resolve or render plugins with both gates off', () => {
+		failGate('rovo_smartlink_enable_inferred_project_hover');
 		failGate('platform_sl_3p_auth_visualize_killswitch');
 		const parent = makeResolver();
 		const child = makeResolver();
@@ -31,6 +32,23 @@ describe('nested provider plugins', () => {
 		expect(child.resolve).not.toHaveBeenCalled();
 		expect(parent.render).not.toHaveBeenCalled();
 		expect(child.render).not.toHaveBeenCalled();
+	});
+
+	it('provides custom plugins when the custom-hover gate is on and Remix is off', () => {
+		passGate('rovo_smartlink_enable_inferred_project_hover');
+		failGate('platform_sl_3p_auth_visualize_killswitch');
+		const parent = makeResolver();
+		const child = makeResolver();
+		const { result } = renderHook(usePlugins, {
+			wrapper: ({ children }) => (
+				<SmartCardProvider plugins={parent}>
+					<SmartCardProvider plugins={child}>{children}</SmartCardProvider>
+				</SmartCardProvider>
+			),
+		});
+		expect(parent.resolve).toHaveBeenCalledTimes(1);
+		expect(child.resolve).not.toHaveBeenCalled();
+		expect(result.current.remix?.open).toBe(parent.resolve.mock.results[0].value.remix.open);
 	});
 
 	it('rechecks resolution when the gate becomes enabled with unchanged plugin props', () => {

@@ -39,7 +39,8 @@
 		"isolatedDeclarations": true,
 		"types": [
 			"@types/testing-library__jest-dom"
-		]
+		],
+		"noUncheckedIndexedAccess": true
 	},
 	"references": [
 		{

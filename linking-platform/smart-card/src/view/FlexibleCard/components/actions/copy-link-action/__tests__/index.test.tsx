@@ -16,7 +16,7 @@ import mockContext from '../../../../../../__fixtures__/flexible-ui-data-context
 import * as useInvokeClientAction from '../../../../../../state/hooks/use-invoke-client-action';
 import { ANALYTICS_CHANNEL } from '../../../../../../utils/analytics/analytics';
 import CopyLinkAction from '../index';
-import { type CopyLinkActionProps } from '../types';
+import type { CopyLinkActionProps } from '../types';
 
 jest.mock('../../../../../../state/flexible-ui-context/useFlexibleUiContext', () => ({
 	...jest.requireActual('../../../../../../state/flexible-ui-context/useFlexibleUiContext'),

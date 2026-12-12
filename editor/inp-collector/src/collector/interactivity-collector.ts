@@ -40,8 +40,8 @@ export type InteractivityCollectorOptions<
 	endReasons: string extends EndReason ? never : readonly Exclude<EndReason, InterimReason>[];
 	/**
 	 * Called with what the collector could not do as asked, where it carries on instead of throwing:
-	 * an undeclared region, session key or end reason, or an `emit` that threw. Each one is reported
-	 * once per collector.
+	 * an undeclared region, session key or end reason, a region selector the browser cannot parse,
+	 * or an `emit` that threw. Each one is reported once per collector.
 	 */
 	onError: (error: Error) => void;
 	/**
@@ -76,7 +76,10 @@ export type SessionKeysChange<Keys extends SessionKeys, EndReason extends string
 	values: Partial<Keys>;
 };
 
-const UNDECLARED_REGION: InteractivityRegion = { addElement: () => () => {} };
+const UNDECLARED_REGION: InteractivityRegion = {
+	addElement: () => () => {},
+	addSelector: () => () => {},
+};
 
 /** Declared as end reasons by an untyped owner, they would make a session's end look like it goes on. */
 const INTERIM_REASONS: ReadonlySet<string> = new Set<InterimReason>([
@@ -139,7 +142,13 @@ export class InteractivityCollector<
 
 		this.interactionObserver = new InteractionObserver((entries) => this.recordEntries(entries));
 		for (const region of this.regions) {
-			this.regionEventObservers.set(region, new RegionEventObserver());
+			this.regionEventObservers.set(
+				region,
+				new RegionEventObserver({
+					onInvalidSelector: (selector) =>
+						this.reportOnce(new Error(`Invalid interactivity region selector: ${selector}`)),
+				}),
+			);
 		}
 		this.pressObserver = new PressObserver((event, pressStartedAt) =>
 			this.recordPressEnd(event, pressStartedAt),
@@ -198,7 +207,8 @@ export class InteractivityCollector<
 
 	/**
 	 * What the region is made of, for its owner to fill in; the same object every time. The session
-	 * is not tied to it: interactions from before an element arrives are counted in `page` only.
+	 * is not tied to it: interactions from before an element or a selector arrives are counted in
+	 * `page` only.
 	 */
 	region(name: RegionName): InteractivityRegion {
 		const regionEventObserver = this.regionEventObservers.get(name);

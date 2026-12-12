@@ -16,9 +16,9 @@ import { FlagsProvider } from '@atlaskit/flag/flags-provider';
 import SortAscendingIcon from '@atlaskit/icon/core/sort-ascending';
 import SortDescendingIcon from '@atlaskit/icon/core/sort-descending';
 import { Skeleton } from '@atlaskit/linking-common/skeleton';
-import {
-	type DatasourceResponseSchemaProperty,
-	type DatasourceType,
+import type {
+	DatasourceResponseSchemaProperty,
+	DatasourceType,
 } from '@atlaskit/linking-types/datasource';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge';

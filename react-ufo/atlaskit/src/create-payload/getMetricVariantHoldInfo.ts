@@ -1,5 +1,3 @@
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import type { HoldActive, HoldInfo, InteractionMetrics, MetricVariantCategory } from '../common';
 import { type LabelStackRegistry } from './common/utils/label-stack-registry';
 import { type getReactUFOPayloadVersion } from './utils/get-react-ufo-payload-version';
@@ -43,10 +41,6 @@ export const getMetricVariantHoldInfo: any = (
 	reactUFOVersion: ReturnType<typeof getReactUFOPayloadVersion>,
 	registry?: LabelStackRegistry,
 ) => {
-	if (!fg('platform_ufo_emit_metric_variant_holds')) {
-		return {};
-	}
-
 	const holdInfoByCategory = Object.fromEntries(
 		METRIC_VARIANT_CATEGORIES.map((category) => {
 			const categoryHoldInfo = (interaction.hold3pInfo ?? []).filter((hold) =>

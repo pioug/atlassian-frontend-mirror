@@ -14,7 +14,12 @@ jest.mock('react-render-image', () => ({ src, errored, onError }: any) => {
 import '@atlaskit/link-test-helpers/jest';
 import React from 'react';
 
+import type {
+	LinkProviderCustomHoverProps,
+	LinkProviderPluginResolver,
+} from '@atlaskit/link-provider/types';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { act, fireEvent, waitFor } from '@atlassian/testing-library/testing-library/react';
 
@@ -22,6 +27,7 @@ import { closeOpenEmbedModal } from '../../../__tests__/__utils__/unit-helpers';
 import { ActionName, ElementName } from '../../../constants';
 import { Card, type CardAppearance } from '../../Card';
 import { default as TitleBlock } from '../../FlexibleCard/components/blocks/title-block';
+import { mockConfluenceResponse } from './__mocks__/mocks';
 import { analyticsTests } from './common/analytics.test-utils';
 import {
 	forbiddenViewTests,
@@ -134,6 +140,76 @@ describe('hover card over flexible smart links', () => {
 			erroredTestId: 'smart-block-title-errored-view',
 		},
 	};
+
+	describe('shared custom hover', () => {
+		const Preview = ({ onDismiss }: LinkProviderCustomHoverProps) => (
+			<button onClick={onDismiss}>Custom project preview</button>
+		);
+		const getRenderer = jest.fn(() => Preview);
+		const plugins: LinkProviderPluginResolver = {
+			resolve: () => ({ customHover: { getRenderer } }),
+		};
+
+		beforeEach(() => {
+			jest.useFakeTimers();
+			getRenderer.mockClear();
+		});
+
+		it('renders custom content for a flexible block card without changing its title', async () => {
+			passGate('rovo_smartlink_enable_inferred_project_hover');
+			const result = await setupComponent({ plugins });
+			await hoverAndVerify(result, hoverCardTestId, 'smart-element-link', true);
+			const link = screen.getByTestId('smart-element-link');
+			expect(await screen.findByRole('button', { name: 'Custom project preview' })).toBeVisible();
+			expect(link).toHaveTextContent(mockConfluenceResponse.data.name);
+		});
+
+		it('retains the standard hover when the custom-hover gate is off', async () => {
+			failGate('rovo_smartlink_enable_inferred_project_hover');
+			const result = await setupComponent({ plugins });
+			await hoverAndVerify(result, hoverCardTestId, 'smart-element-link', true);
+			expect(await screen.findByTestId(hoverCardTestId)).toBeVisible();
+			expect(
+				screen.queryByRole('button', { name: 'Custom project preview' }),
+			).not.toBeInTheDocument();
+			expect(getRenderer).not.toHaveBeenCalled();
+		});
+
+		it('focuses custom content opened with Space and restores link focus on Escape', async () => {
+			passGate('rovo_smartlink_enable_inferred_project_hover');
+			const { element, event } = await setupComponent({
+				plugins,
+				userEventOptions: userEventOptionsWithAdvanceTimers,
+			});
+			await event.unhover(element);
+			act(() => jest.advanceTimersByTime(1000));
+			const link = screen.getByTestId('smart-element-link');
+			act(() => link.focus());
+			await event.keyboard(' ');
+			act(() => jest.advanceTimersByTime(1000));
+			expect(
+				await screen.findByRole('group', { name: mockConfluenceResponse.data.name }),
+			).toHaveFocus();
+			await event.tab();
+			expect(screen.getByRole('button', { name: 'Custom project preview' })).toHaveFocus();
+			await event.keyboard('{Escape}');
+			act(() => jest.advanceTimersByTime(1000));
+			expect(link).toHaveFocus();
+		});
+
+		it('honors explicit caller hover overrides ahead of the shared plugin', async () => {
+			passGate('rovo_smartlink_enable_inferred_project_hover');
+			const result = await setupComponent({
+				plugins,
+				extraCardProps: {
+					hoverPreviewOptions: { render: () => <span>Caller preview</span> },
+				},
+			});
+			await hoverAndVerify(result, hoverCardTestId, 'smart-element-link', true);
+			expect(await screen.findByText('Caller preview')).toBeVisible();
+			expect(getRenderer).not.toHaveBeenCalled();
+		});
+	});
 
 	describe('hover card view', () => {
 		it.each<[string, boolean]>([

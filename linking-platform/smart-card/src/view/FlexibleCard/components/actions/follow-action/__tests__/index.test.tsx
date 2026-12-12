@@ -10,7 +10,7 @@ import mockContext from '../../../../../../__fixtures__/flexible-ui-data-context
 import { getFlexibleCardTestWrapper } from '../../../../../../__tests__/__utils__/unit-testing-library-helpers';
 import { ANALYTICS_CHANNEL } from '../../../../../../utils/analytics/analytics';
 import FollowAction from '../index';
-import { type FollowActionProps } from '../types';
+import type { FollowActionProps } from '../types';
 
 describe('FollowAction', () => {
 	const testId = 'smart-action-follow-action';

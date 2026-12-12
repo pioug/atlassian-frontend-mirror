@@ -1,5 +1,13 @@
 # @atlaskit/inp-collector
 
+## 0.1.3
+
+### Patch Changes
+
+- [`cba3765323d43`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cba3765323d43) -
+  A region can be given a selector with `region(name).addSelector(selector)`, for an element its
+  owner cannot hand over.
+
 ## 0.1.2
 
 ### Patch Changes

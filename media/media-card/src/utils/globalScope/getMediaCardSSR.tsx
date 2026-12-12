@@ -1,5 +1,5 @@
 import { getMediaGlobalScope } from './getMediaGlobalScope';
-import { type MediaCardSsr } from './types';
+import type { MediaCardSsr } from './types';
 
 export function getMediaCardSSR(globalScope: any = window): MediaCardSsr {
 	const globalMedia = getMediaGlobalScope(globalScope);

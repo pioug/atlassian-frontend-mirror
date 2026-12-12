@@ -9,8 +9,6 @@ import { defaultSchema as schema } from '@atlaskit/adf-schema/schema-default';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import { ReactSerializer } from '../../../entry-points/serializer-default';
 import TextWrapperComponent from '../../nodes/text-wrapper';
@@ -61,9 +59,10 @@ describe('Renderer - ReactSerializer - TextWrapperComponent', () => {
 	});
 
 	describe('plainTextFastPath prop', () => {
-		const expectPropOnEveryWrapper = (expected: boolean) => {
+		const expectPropOnEveryWrapper = (expected: boolean, allowTextFastPath?: boolean) => {
 			const reactSerializer = new ReactSerializer({
 				surroundTextNodesWithTextWrapper: true,
+				allowTextFastPath,
 			});
 
 			// Ignored via go/ees005
@@ -76,22 +75,16 @@ describe('Renderer - ReactSerializer - TextWrapperComponent', () => {
 			}
 		};
 
-		describe('plainTextFastPath prop [true]', () => {
-			beforeEach(() => {
-				mockExpEnabled('platform_renderer_text_paragraph_fast_path');
-			});
-			it('should pass plainTextFastPath=true to every TextWrapper', () => {
-				expectPropOnEveryWrapper(true);
-			});
+		it('should pass plainTextFastPath=true to every TextWrapper when allowTextFastPath is true', () => {
+			expectPropOnEveryWrapper(true, true);
 		});
 
-		describe('plainTextFastPath prop [false]', () => {
-			beforeEach(() => {
-				mockExpDisabled('platform_renderer_text_paragraph_fast_path');
-			});
-			it('should pass plainTextFastPath=false to every TextWrapper', () => {
-				expectPropOnEveryWrapper(false);
-			});
+		it('should pass plainTextFastPath=false to every TextWrapper when allowTextFastPath is false', () => {
+			expectPropOnEveryWrapper(false, false);
+		});
+
+		it('should pass plainTextFastPath=false to every TextWrapper by default', () => {
+			expectPropOnEveryWrapper(false);
 		});
 	});
 

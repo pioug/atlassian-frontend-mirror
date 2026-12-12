@@ -19,7 +19,7 @@ import type {
 } from '@atlaskit/linking-common/types';
 import { getStatus } from '@atlaskit/linking-common/utils/get-status';
 
-import { type CardClient as CardClientInterface } from './types';
+import type { CardClient as CardClientInterface } from './types';
 import { isErrorResponse } from './types/isErrorResponse';
 import { isSuccessfulResponse } from './types/isSuccessfulResponse';
 import type { ResourcePayload, ResourceType, InvokeRequest } from './types/requests';

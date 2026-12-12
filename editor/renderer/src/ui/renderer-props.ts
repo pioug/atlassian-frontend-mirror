@@ -78,6 +78,10 @@ export interface RendererProps {
 	allowPlaceholderText?: boolean;
 	allowRendererContainerStyles?: boolean;
 	allowSelectAllTrap?: boolean;
+	/**
+	 * Renders plain text nodes through the text fast path. Defaults to false.
+	 */
+	allowTextFastPath?: boolean;
 	allowUgcScrubber?: boolean;
 	allowWrapCodeBlock?: boolean;
 	/**

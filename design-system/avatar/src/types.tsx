@@ -42,5 +42,5 @@ export type Status = 'approved' | 'declined' | 'locked' | 'warning';
 export type Presence = 'online' | 'busy' | 'focus' | 'offline';
 
 // Public API aliases preserved from an eliminated entry-point (volt-migrate-package).
-export { type Presence as PresenceType };
-export { type Status as StatusType };
+export type { Presence as PresenceType };
+export type { Status as StatusType };

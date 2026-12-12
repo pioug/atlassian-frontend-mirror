@@ -7,7 +7,7 @@ import type { LinkLaunchFallbackReason, LinkLaunchOutcome, LinkLaunchSurface } f
 
 export type LinkLaunchRecord = Omit<
 	LinkLaunchOutcome,
-	'appliedDraft' | 'fallbackReason' | 'timeToOpenMs'
+	'appliedDraft' | 'reviewBannerHidden' | 'fallbackReason' | 'timeToOpenMs'
 > & {
 	/** On the `performance.now()` clock, where 0 is navigation start. */
 	startedAt: number;
@@ -131,8 +131,14 @@ export const reportLinkLaunchOutcome = (
 	record: LinkLaunchRecord,
 	{
 		appliedDraft,
+		reviewBannerHidden = false,
 		fallbackReason,
-	}: { appliedDraft: boolean; fallbackReason: LinkLaunchFallbackReason },
+	}: {
+		appliedDraft: boolean;
+		/** Whether the composer showed the applied draft without its review banner. */
+		reviewBannerHidden?: boolean;
+		fallbackReason: LinkLaunchFallbackReason;
+	},
 ): void => {
 	try {
 		if (!isRecording()) {
@@ -152,6 +158,8 @@ export const reportLinkLaunchOutcome = (
 			requestedOpen: record.requestedOpen,
 			requestedSurface: record.requestedSurface,
 			appliedDraft,
+			// Only a draft that reached the composer can have been shown without its banner.
+			reviewBannerHidden: appliedDraft && reviewBannerHidden,
 			appliedOpen: record.appliedOpen,
 			appliedSurface: record.appliedSurface,
 			fallbackReason,

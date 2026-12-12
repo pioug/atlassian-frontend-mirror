@@ -1,12 +1,3 @@
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
-/**
- * Matches only the editor drag and drop anchors. This is the pre-gate behaviour.
- */
-const isDnDAnchorNameDeclaration = (declaration: string): boolean => {
-	return declaration.startsWith('anchor-name: --node-anchor');
-};
-
 /**
  * Matches any `anchor-name` declaration.
  *
@@ -46,9 +37,8 @@ const parseStyleSet = (style?: string | null | undefined): Set<string> | null =>
  * Checks if a mutation record represents a `style` change that consists only
  * of `anchor-name` declarations being added or removed.
  *
- * Without `platform_ufo_exclude_anchor_name_from_ttvc` this is limited to the
- * editor's drag and drop anchors (`--node-anchor…`), which is where the check
- * originated. With the gate on, every `anchor-name` is treated as non-visual,
+ * Every `anchor-name` is treated as non-visual (including the editor's drag
+ * and drop `--node-anchor…` anchors, which is where the check originated),
  * because the property never affects the rendering of the element it is set on.
  *
  * @param mutation - The mutation record to check
@@ -85,12 +75,6 @@ function containsAnchorNameMutationInStyle({
 		return false;
 	}
 
-	// Resolved once per mutation rather than once per declaration: this runs
-	// inside the MutationObserver callback.
-	const isIgnoredDeclaration = fg('platform_ufo_exclude_anchor_name_from_ttvc')
-		? isAnyAnchorNameDeclaration
-		: isDnDAnchorNameDeclaration;
-
 	const oldStyles = parseStyleSet(oldValue);
 	const newStyles = parseStyleSet(newValue);
 
@@ -98,7 +82,7 @@ function containsAnchorNameMutationInStyle({
 
 	for (const s of oldStyles ?? []) {
 		if (!newStyles?.has(s)) {
-			if (!isIgnoredDeclaration(s)) {
+			if (!isAnyAnchorNameDeclaration(s)) {
 				return false;
 			}
 			isAnchorNameMutation = true;
@@ -107,7 +91,7 @@ function containsAnchorNameMutationInStyle({
 
 	for (const s of newStyles ?? []) {
 		if (!oldStyles?.has(s)) {
-			if (!isIgnoredDeclaration(s)) {
+			if (!isAnyAnchorNameDeclaration(s)) {
 				return false;
 			}
 			isAnchorNameMutation = true;

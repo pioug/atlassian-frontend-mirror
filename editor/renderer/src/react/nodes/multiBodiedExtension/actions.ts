@@ -7,6 +7,7 @@ import type { MBEChangeActiveAnalyticsEvent } from '../../../analytics/events';
 import { useRendererContext } from '../../../renderer-context';
 
 type ActionsProps = {
+	activeChildIndex?: number;
 	// Allows MBE macro to render bodies; see RFC: https://hello.atlassian.net/wiki/spaces/EDITOR/pages/4843571091/Editor+RFC+064+MultiBodiedExtension+Extensibility
 	allowBodiedOverride: boolean;
 	children: React.ReactNode;
@@ -18,6 +19,7 @@ type ActionsProps = {
 };
 
 export const useMultiBodiedExtensionActions = ({
+	activeChildIndex,
 	updateActiveChild,
 	children,
 	allowBodiedOverride,
@@ -30,6 +32,7 @@ export const useMultiBodiedExtensionActions = ({
 
 	return React.useMemo(() => {
 		return {
+			activeChildIndex,
 			changeActive(index: number) {
 				if (!Number.isInteger(index)) {
 					return false;
@@ -75,6 +78,7 @@ export const useMultiBodiedExtensionActions = ({
 			},
 		};
 	}, [
+		activeChildIndex,
 		updateActiveChild,
 		children,
 		allowBodiedOverride,

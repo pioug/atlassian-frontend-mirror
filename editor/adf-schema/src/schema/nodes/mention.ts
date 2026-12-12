@@ -102,4 +102,4 @@ export const toJSON = (
 
 // Public API aliases preserved from an eliminated entry-point (volt-migrate-package).
 export { toJSON as mentionToJSON };
-export { type UserType as MentionUserType };
+export type { UserType as MentionUserType };

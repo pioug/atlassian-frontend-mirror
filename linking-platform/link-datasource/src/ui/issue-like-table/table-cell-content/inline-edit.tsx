@@ -4,7 +4,7 @@ import { cssMap } from '@compiled/react';
 import { useIntl } from 'react-intl';
 
 import AKInlineEdit from '@atlaskit/inline-edit/inline-edit';
-import { type DatasourceDataResponseItem, type Link } from '@atlaskit/linking-types/datasource';
+import type { DatasourceDataResponseItem, Link } from '@atlaskit/linking-types/datasource';
 import type { AtomicActionExecuteResponse } from '@atlaskit/linking-types/datasource-actions';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { useSmartLinkReload } from '@atlaskit/smart-card/hook/use-smart-link-reload';

@@ -20,9 +20,10 @@ const documentation: StructuredContentSource = {
 			},
 			usageGuidelines: [
 				'Use SmartUserPicker to allow users to select other users or teams.',
-				'Provides intelligent recommendations to help users find the right person quickly.',
-				'Supports searching by name, email, and other criteria.',
-				'This local fixture uses package-private helpers and mocked responses; those imports are not consumer APIs.',
+				'Pass the host tenant ID as siteId, its product key as productKey, and a fieldId that identifies the picker placement.',
+				'For a controlled picker, store the selection from onChange and pass it back as value. Save the selected IDs separately when the host form submits.',
+				'Use bootstrapOptions for already-resolved suggestions shown before the user types. Use defaultValue to initialize an uncontrolled selection.',
+				'The Workbench fixture uses package-private endpoint mocks. Use the host application’s recommendation service context in production.',
 			],
 			examples: [
 				{

@@ -1,5 +1,14 @@
 # @atlaskit/media-viewer
 
+## 54.14.6
+
+### Patch Changes
+
+- [`e259dd7a0e0d1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e259dd7a0e0d1) -
+  Send a `mediaViewerSidebar` `opened` or `closed` UI event when the user opens or closes the Media
+  Viewer's sidebar, and report `isInsetViewer` on the media analytics events fired in and by the
+  Media Viewer.
+
 ## 54.14.5
 
 ### Patch Changes

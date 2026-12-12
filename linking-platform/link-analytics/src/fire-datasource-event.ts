@@ -1,9 +1,9 @@
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import { DEFAULT_GET_DATASOURCE_DATA_PAGE_SIZE } from '@atlaskit/link-client-extension/use-data-source-client-extension';
 import { getStatus } from '@atlaskit/linking-common/utils/get-status';
-import {
-	type DatasourceDataRequest,
-	type DatasourceDataResponse,
+import type {
+	DatasourceDataRequest,
+	DatasourceDataResponse,
 } from '@atlaskit/linking-types/datasource';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 

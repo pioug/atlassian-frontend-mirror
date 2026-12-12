@@ -4,7 +4,7 @@
  * @jsx jsx
  */
 
-import { type DatasourceResponseSchemaProperty } from '@atlaskit/linking-types/datasource';
+import type { DatasourceResponseSchemaProperty } from '@atlaskit/linking-types/datasource';
 
 const sortColumns = (
 	firstOption: DatasourceResponseSchemaProperty,

@@ -22,17 +22,13 @@ export const typescriptTokenFormatter: Format['formatter'] = ({ dictionary }) =>
 		.map((name) => `  '${name}': '${tokens[name]}',`)
 		.join('\n');
 
-	const tokenReturnKeyValues = Object.keys(tokens)
-		.map((name) => `  '${name}': 'var(${tokens[name]})',`)
-		.join('\n');
-
 	return format(
 		`const tokens = {
       ${tokensKeyValues}
     } as const;
 
     export type CSSTokenMap = {
-      ${tokenReturnKeyValues}
+      -readonly [Name in keyof typeof tokens]: \`var(\${(typeof tokens)[Name]})\`;
     };
 
     export type CSSToken = CSSTokenMap[keyof CSSTokenMap];

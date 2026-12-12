@@ -26,10 +26,10 @@ import {
 import { asMock } from '@atlaskit/link-test-helpers/jest/as-mock';
 import '@atlaskit/link-test-helpers/jest/to-be-fired-with-analytic-event-once';
 import { flushPromises } from '@atlaskit/link-test-helpers/promise/flush-promises';
-import {
-	type DatasourceDataResponseItem,
-	type DatasourceResponseSchemaProperty,
-	type Icon,
+import type {
+	DatasourceDataResponseItem,
+	DatasourceResponseSchemaProperty,
+	Icon,
 } from '@atlaskit/linking-types/datasource';
 import { ActionOperationStatus } from '@atlaskit/linking-types/datasource-actions';
 import type { Input } from '@atlaskit/pragmatic-drag-and-drop/internal-types';

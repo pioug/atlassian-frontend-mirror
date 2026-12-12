@@ -1,5 +1,13 @@
 # @atlaskit/forge-react-types
 
+## 2.20.1
+
+### Patch Changes
+
+- [`07fe3f625c281`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/07fe3f625c281) -
+  Make type-only imports and re-exports explicit while preserving runtime module evaluation.
+- Updated dependencies
+
 ## 2.20.0
 
 ### Minor Changes

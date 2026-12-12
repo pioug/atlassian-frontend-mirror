@@ -1,5 +1,3 @@
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
-
 import type { InteractionMetrics } from '../../common';
 import { setUFOConfig } from '../../config';
 import { createPayloads } from '../createPayloads';
@@ -176,8 +174,6 @@ describe('Payload Creation with Third-Party Holds', () => {
 	});
 
 	it('should emit metric variant hold info for GenAI holds without adding them to root holdInfo', async () => {
-		passGate('platform_ufo_emit_metric_variant_holds');
-
 		const interaction: InteractionMetrics = {
 			id: 'test-interaction',
 			start: 1000,
@@ -285,8 +281,6 @@ describe('Payload Creation with Third-Party Holds', () => {
 	});
 
 	it('should use metric category end for active GenAI holds finalized before interaction end', async () => {
-		passGate('platform_ufo_emit_metric_variant_holds');
-
 		const interaction: InteractionMetrics = {
 			id: 'test-interaction',
 			start: 1000,

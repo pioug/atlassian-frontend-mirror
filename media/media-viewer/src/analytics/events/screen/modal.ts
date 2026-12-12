@@ -1,13 +1,16 @@
 import type { ScreenEventPayload, ScreenAttributes } from '@atlaskit/media-common/analytics/types';
 
-export type ModalEventPayload = Omit<
-	ScreenEventPayload<ScreenAttributes, 'mediaViewerModal'>,
-	'attributes'
+import { type WithIsInsetViewerAttributes } from '../..';
+
+export type ModalEventPayload = ScreenEventPayload<
+	ScreenAttributes & WithIsInsetViewerAttributes,
+	'mediaViewerModal'
 >;
 
-export const createModalEvent = (): ModalEventPayload => ({
+export const createModalEvent = (isInsetViewer: boolean): ModalEventPayload => ({
 	eventType: 'screen',
 	action: 'viewed',
 	actionSubject: 'mediaViewerModal',
 	name: 'mediaViewerModal',
+	attributes: { isInsetViewer },
 });

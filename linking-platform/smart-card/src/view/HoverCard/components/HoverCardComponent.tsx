@@ -63,12 +63,25 @@ export const HoverCardComponent = ({
 	const mousePos = useRef<{ x: number; y: number }>();
 	const popupOffset = useRef<[number, number]>();
 	const parentSpan = useRef<HTMLSpanElement>(null);
+	const customContentRef = useRef<HTMLDivElement>(null);
+	const customInteraction = useRef(false);
+	const [shouldFocusCustomContent, setShouldFocusCustomContent] = React.useState(false);
+	const onCustomInteraction = useCallback((interacting: boolean) => {
+		customInteraction.current = interacting;
+		if (interacting && fadeOutTimeoutId.current) {
+			clearTimeout(fadeOutTimeoutId.current);
+		}
+	}, []);
 
 	const renderers = useSmartLinkRenderers();
 	const linkState = useLinkState(url);
 
 	const handleSetIsOpen = useCallback(
 		(isOpen: boolean) => {
+			if (!isOpen) {
+				customInteraction.current = false;
+				setShouldFocusCustomContent(false);
+			}
 			setIsOpen(isOpen);
 			onVisibilityChange?.(isOpen);
 		},
@@ -106,6 +119,10 @@ export const HoverCardComponent = ({
 	);
 
 	const hideCard = useCallback(() => {
+		// Only restore focus when it is still inside the custom popup, never after an outside click.
+		if (customContentRef.current?.contains(customContentRef.current.ownerDocument.activeElement)) {
+			parentSpan.current?.querySelector<HTMLAnchorElement>('a[href]')?.focus();
+		}
 		if (handleSetIsOpen) {
 			handleSetIsOpen(false);
 		} else {
@@ -114,6 +131,10 @@ export const HoverCardComponent = ({
 	}, [handleSetIsOpen]);
 
 	const initHideCard = useCallback(() => {
+		// Interacting with custom controls keeps them available until Escape, outside click or dismiss.
+		if (customInteraction.current) {
+			return;
+		}
 		if (fadeInTimeoutId.current) {
 			clearTimeout(fadeInTimeoutId.current);
 			// because fadeInTimeoutId.current is set by mouseOver which triggers multiple times in a hover,
@@ -133,6 +154,12 @@ export const HoverCardComponent = ({
 			fadeOutTimeoutId.current = setTimeout(() => hideCard(), FADE_OUT_DELAY);
 		}
 	}, [hideCard, noFadeDelay]);
+
+	// Escape and outside clicks must still dismiss content kept open for interaction.
+	const onExplicitClose = useCallback(
+		() => (customInteraction.current ? hideCard() : initHideCard()),
+		[hideCard, initHideCard],
+	);
 
 	// Closes at once, and drops a pending show, so only the trigger can open the card again.
 	const hideCardNow = useCallback(() => {
@@ -278,6 +305,9 @@ export const HoverCardComponent = ({
 	const content = useCallback(
 		({ update }: { update: () => void }) => {
 			const hoverCardContentProps: React.ComponentProps<typeof HoverCardContent> = {
+				customContentRef,
+				onCustomInteraction,
+				shouldFocusCustomContent,
 				onMouseEnter: initShowCard,
 				onMouseLeave: initHideCard,
 				cardState: linkState,
@@ -303,6 +333,8 @@ export const HoverCardComponent = ({
 			);
 		},
 		[
+			onCustomInteraction,
+			shouldFocusCustomContent,
 			initShowCard,
 			initHideCard,
 			linkState,
@@ -319,6 +351,9 @@ export const HoverCardComponent = ({
 	const handleKeyDown = useCallback(
 		(e: React.KeyboardEvent) => {
 			if (e.key === ' ') {
+				if (fg('rovo_smartlink_enable_inferred_project_hover')) {
+					setShouldFocusCustomContent(true);
+				}
 				e.preventDefault();
 				initShowCard(e);
 			}
@@ -398,7 +433,7 @@ export const HoverCardComponent = ({
 				<HoverCardPointPopover
 					testId="hover-card"
 					isOpen={isCardOpen}
-					onClose={initHideCard}
+					onClose={onExplicitClose}
 					onOutsideScroll={hideCardNow}
 					getPoint={getCardPoint}
 					triggerRef={parentSpan}
@@ -416,7 +451,7 @@ export const HoverCardComponent = ({
 		<Popup
 			testId="hover-card"
 			isOpen={isCardOpen}
-			onClose={initHideCard}
+			onClose={onExplicitClose}
 			placement={gatedPlacement ?? 'bottom-start'}
 			// A trigger-anchored card keeps the same gap the cursor-anchored one leaves.
 			offset={gatedPlacement ? [0, CARD_GAP_PX] : popupOffset.current}

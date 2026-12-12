@@ -8,7 +8,7 @@ import { typescriptTokenFormatter as formatter } from '../../typescript-token-fo
 describe('formatter', () => {
 	beforeEach(() => {
 		(format as jest.Mock).mockImplementation((str: string) =>
-			str.split('{').pop()!.split('}')[0].trim(),
+			str.split('{')[1].split('}')[0].trim(),
 		);
 	});
 
@@ -30,7 +30,7 @@ describe('formatter', () => {
 			},
 		} as any);
 
-		expect(result).toEqual(`'color.brand': 'var(--${CSS_PREFIX}-brand)',`);
+		expect(result).toEqual(`'color.brand': '--${CSS_PREFIX}-brand',`);
 	});
 
 	it('should preserve camelCase tokens', () => {
@@ -47,7 +47,7 @@ describe('formatter', () => {
 			},
 		} as any);
 
-		expect(result).toEqual(`'color.specialAccent': 'var(--${CSS_PREFIX}-specialAccent)',`);
+		expect(result).toEqual(`'color.specialAccent': '--${CSS_PREFIX}-specialAccent',`);
 	});
 
 	it('should omit palette tokens', () => {
@@ -83,7 +83,7 @@ describe('formatter', () => {
 			},
 		} as any);
 
-		expect(result).toEqual(`'color.accent': 'var(--${CSS_PREFIX}-accent)',`);
+		expect(result).toEqual(`'color.accent': '--${CSS_PREFIX}-accent',`);
 	});
 
 	it('should parse deeply nested token', () => {
@@ -100,7 +100,7 @@ describe('formatter', () => {
 			},
 		} as any);
 
-		expect(result).toEqual(`'color.accent.brand': 'var(--${CSS_PREFIX}-accent-brand)',`);
+		expect(result).toEqual(`'color.accent.brand': '--${CSS_PREFIX}-accent-brand',`);
 	});
 
 	it('should omit [default] keywords in token paths', () => {
@@ -122,7 +122,7 @@ describe('formatter', () => {
 			},
 		} as any);
 
-		expect(result).toEqual(`'color.background.brand': 'var(--${CSS_PREFIX}-background-brand)',`);
+		expect(result).toEqual(`'color.background.brand': '--${CSS_PREFIX}-background-brand',`);
 	});
 
 	it('should omit nested [default] keywords in token paths', () => {
@@ -144,7 +144,7 @@ describe('formatter', () => {
 			},
 		} as any);
 
-		expect(result).toEqual(`'color.background.brand': 'var(--${CSS_PREFIX}-background-brand)',`);
+		expect(result).toEqual(`'color.background.brand': '--${CSS_PREFIX}-background-brand',`);
 	});
 
 	it('should omit nested [default] keywords in the middle of token paths', () => {
@@ -164,7 +164,7 @@ describe('formatter', () => {
 		} as any);
 
 		expect(result).toEqual(
-			`'color.background.brand.pressed': 'var(--${CSS_PREFIX}-background-brand-pressed)',`,
+			`'color.background.brand.pressed': '--${CSS_PREFIX}-background-brand-pressed',`,
 		);
 	});
 });

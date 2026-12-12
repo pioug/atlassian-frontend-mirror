@@ -2,7 +2,7 @@ import React from 'react';
 
 import dateFnsFormat from 'date-fns/format';
 
-import { type HeadType } from '@atlaskit/dynamic-table/types';
+import type { HeadType } from '@atlaskit/dynamic-table/types';
 import CheckCircleOutlineIcon from '@atlaskit/icon/core/check-circle';
 import {
 	audioNoCoverFileId,

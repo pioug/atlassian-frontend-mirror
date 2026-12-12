@@ -176,6 +176,7 @@ export type SearchResultsReturnContext = {
 export type ChatNewPayload = PayloadCore<
 	'chat-new',
 	{
+		workItemChat?: { issueKey: string; draftId: string };
 		name?: string;
 		/** Suggested questions displayed with the seeded answer, without sending a prompt. */
 		followUps?: Array<{ text: string; type: 'SYNTHETIC' | 'LLM_GENERATED' }>;
@@ -206,6 +207,8 @@ export type ChatNewPayload = PayloadCore<
 		 * user completion, rather than sending them immediately.
 		 */
 		overrideAutoSend?: boolean;
+		/** Skill selected by Try skill, for attribution on its editable draft. */
+		trySkillId?: string;
 		// Used to indicate if the prompt is a placeholder, only works if `prompt` is a string
 		isPromptPlaceholder?: boolean;
 		files?: UploadedFile[];
@@ -620,6 +623,7 @@ export type ConversationReadPayload = PayloadCore<
 export type ChatOpenPayload = PayloadCore<
 	'chat-open',
 	{
+		workItemIssueKey?: string;
 		channelId: string;
 		// @deprecated this is not being used, please use `chat-new` if you want to open a new chat with an agent
 		agentId?: string;
@@ -998,6 +1002,17 @@ export type CustomSkillUpdatePayload = PayloadCore<
  */
 export type CustomSkillCreatePayload = PayloadCore<'custom-skill-create'>;
 
+export type TryCustomSkillPayload = PayloadCore<
+	'try-custom-skill',
+	{ cloudId: string; skill: { id: string; slug: string; name: string; description?: string } }
+>;
+
+/** Lets the originating Studio authoring modal close once Studio accepts the handoff. */
+export type TryCustomSkillHandoffPayload = PayloadCore<
+	'try-custom-skill-handoff',
+	{ cloudId: string }
+>;
+
 /**
  * Published once a Rovo agent draft has been created (e.g. by Smart Create or the inline
  * create-agent card). Lets hosts such as the Studio Agents landing page add the draft to
@@ -1122,6 +1137,8 @@ export type Payload =
 	| RecommendedSpacesFirstTimeSelectedPayload
 	| CustomSkillUpdatePayload
 	| CustomSkillCreatePayload
+	| TryCustomSkillPayload
+	| TryCustomSkillHandoffPayload
 	| RovoAgentDraftCreatedPayload
 	| RovoAgentPublishedPayload
 	| CustomSkillDeletedPayload

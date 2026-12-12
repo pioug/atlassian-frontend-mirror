@@ -51,6 +51,13 @@ export type InteractivityRegion = {
 	 * listened to once, until each of them is removed.
 	 */
 	addElement: (element: Element) => () => void;
+	/**
+	 * Makes interactions with whatever matches the selector interactions with the region, until the
+	 * function it returns is called, for an element its owner cannot hand over. What matches is
+	 * looked up at each interaction, so it can arrive, leave or be replaced. A selector added
+	 * several times stays until each of them is removed.
+	 */
+	addSelector: (selector: string) => () => void;
 };
 
 /** The value of each session key, `undefined` while it is not known. */

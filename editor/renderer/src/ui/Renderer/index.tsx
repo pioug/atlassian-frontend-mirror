@@ -331,6 +331,7 @@ export const RendererFunctionalComponent = (
 				allowAnnotations: props.allowAnnotations,
 				allowSelectAllTrap: props.allowSelectAllTrap,
 				allowPlaceholderText: props.allowPlaceholderText,
+				allowTextFastPath: props.allowTextFastPath,
 				nodeComponents: props.nodeComponents,
 				allowWindowedCodeBlock: featureFlags?.allowWindowedCodeBlock,
 				isInsideOfInlineExtension: props.isInsideOfInlineExtension,

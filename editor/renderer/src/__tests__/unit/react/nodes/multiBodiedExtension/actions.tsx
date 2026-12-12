@@ -29,6 +29,24 @@ describe('useMultiBodiedExtensionActions', () => {
 	});
 
 	describe('provides actions', () => {
+		it('reports the renderer-owned active frame after it changes', () => {
+			const { result, rerender } = renderHook(
+				({ activeChildIndex }) =>
+					useMultiBodiedExtensionActions({
+						activeChildIndex,
+						updateActiveChild,
+						children,
+						allowBodiedOverride,
+						childrenContainer,
+					}),
+				{ initialProps: { activeChildIndex: 0 } },
+			);
+
+			expect(result.current.activeChildIndex).toBe(0);
+			rerender({ activeChildIndex: 1 });
+			expect(result.current.activeChildIndex).toBe(1);
+		});
+
 		describe('changeActive', () => {
 			it('should change active child when index is valid', () => {
 				const { result } = renderHook(() =>

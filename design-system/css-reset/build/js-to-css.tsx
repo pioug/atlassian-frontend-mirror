@@ -2,8 +2,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { promisify } from 'util';
 
-import makeDir from 'mkdirp';
-
 import format from '@af/formatting/sync';
 import { platformRootResolve } from '@af/root-path';
 
@@ -78,7 +76,7 @@ function addAutoFallbacks(css: string): string {
  * This is the standard CSS output used by consumers of @atlaskit/css-reset.
  */
 async function buildBundleCss() {
-	makeDir.sync(SRC);
+	fs.mkdirSync(SRC, { recursive: true });
 	const output = format(styleSheet, 'css');
 	await writeFile(path.join(SRC, 'bundle.css'), output);
 }
@@ -87,7 +85,7 @@ async function buildBundleCss() {
  * Generate the standalone scrollbar stylesheet for products that do not consume the full reset.
  */
 async function buildScrollbarCss() {
-	makeDir.sync(SRC);
+	fs.mkdirSync(SRC, { recursive: true });
 	const output = format(scrollbarStyles, 'css');
 	await writeFile(path.join(SRC, 'scrollbars.css'), output);
 }
@@ -101,7 +99,7 @@ async function buildScrollbarCss() {
  * normally run at Parcel bundle time.
  */
 async function buildGeminiResetStyles() {
-	makeDir.sync(GEMINI_TEMPLATE);
+	fs.mkdirSync(GEMINI_TEMPLATE, { recursive: true });
 	const cssWithFallbacks = addAutoFallbacks(styleSheet);
 	const escapedCss = cssWithFallbacks.replace(/\\/g, '\\\\');
 	const resetStylesTs = `const resetStyles = \`${escapedCss}\`;\n\nexport default resetStyles;\n`;

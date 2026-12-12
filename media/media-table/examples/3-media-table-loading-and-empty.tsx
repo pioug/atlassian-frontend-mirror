@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { type HeadType } from '@atlaskit/dynamic-table/types';
+import type { HeadType } from '@atlaskit/dynamic-table/types';
 import { createUploadMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 
 import { RenderMediaTableWithFieldRange } from '../example-helpers/helpers';

@@ -84,7 +84,7 @@ function recordMinorPress(name: string, timestamp?: number) {
 }
 
 /** A portion of the page we apply measurement to */
-const UFOSegment: {
+const EnabledUFOSegment: {
 	(props: Props): React.JSX.Element;
 	displayName: string;
 } = ({
@@ -94,10 +94,6 @@ const UFOSegment: {
 	type = 'first-party',
 	excludeFromMetrics = false,
 }: Props): React.JSX.Element => {
-	// If UFO is disabled, render children without any tracking overhead
-	// Note: isUFOEnabled() returns a stable value based on config, so it's safe to call before hooks
-	const ufoEnabled = isUFOEnabled();
-
 	const parentContext = useContext(UFOInteractionContext) as EnhancedUFOInteractionContextType;
 
 	const segmentIdMap = useMemo(() => {
@@ -449,11 +445,6 @@ const UFOSegment: {
 		[labelStack],
 	);
 
-	// If UFO is disabled, just render children without tracking overhead
-	if (!ufoEnabled) {
-		return <>{children}</>;
-	}
-
 	const ufoSegment = (
 		<UFOInteractionContext.Provider value={interactionContext}>
 			<Profiler id={reactProfilerId} onRender={onRender}>
@@ -469,6 +460,25 @@ const UFOSegment: {
 		>
 			{ufoSegment}
 		</SsrRenderProfiler>
+	);
+};
+
+EnabledUFOSegment.displayName = 'EnabledUFOSegment';
+
+const UFOSegment: {
+	(props: Props): React.JSX.Element;
+	displayName: string;
+} = (props) => {
+	if (isUFOEnabled()) {
+		return <EnabledUFOSegment {...props} />;
+	}
+
+	// Match the children/marker slots used by both enabled profiler implementations.
+	return (
+		<>
+			{props.children}
+			{null}
+		</>
 	);
 };
 

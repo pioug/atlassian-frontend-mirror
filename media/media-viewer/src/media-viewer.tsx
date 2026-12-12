@@ -19,6 +19,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { createModalEvent } from './analytics/events/screen/modal';
 import { createClosedEvent } from './analytics/events/ui/closed';
+import { createSidebarEvent } from './analytics/events/ui/sidebar';
 import { fireAnalytics } from './analytics/fireAnalytics';
 import { mediaViewerPopupClass } from './classnames';
 import {
@@ -90,17 +91,21 @@ const MediaViewerComponent = ({
 	// value flows out through InsetViewerProvider, so with the gate off every downstream
 	// useIsInsetViewer() is false and the full-bleed overlay renders unchanged.
 	const isInsetViewer = shouldUseInsetViewer(extensions);
+	const { createAnalyticsEvent } = useAnalyticsEvents();
+	const createAnalyticsEventRef = useRef(createAnalyticsEvent);
+	createAnalyticsEventRef.current = createAnalyticsEvent;
 	const setIsSidebarVisible = useCallback(
 		(isVisible: boolean) => {
 			setIsSidebarVisibleState(isVisible);
 			onSidebarVisibilityChange?.(isVisible);
+			fireAnalytics(
+				createSidebarEvent(isVisible ? 'opened' : 'closed', isInsetViewer),
+				createAnalyticsEventRef.current,
+			);
 		},
-		[onSidebarVisibilityChange],
+		[onSidebarVisibilityChange, isInsetViewer],
 	);
 	const [selectedIdentifier, setSelectedIdentifier] = useState<Identifier>();
-	const { createAnalyticsEvent } = useAnalyticsEvents();
-	const createAnalyticsEventRef = useRef(createAnalyticsEvent);
-	createAnalyticsEventRef.current = createAnalyticsEvent;
 
 	// Delegation helpers: if the consumer provides an interceptor, call it and
 	// let the consumer decide when (or whether) to invoke `proceed`. Otherwise
@@ -140,9 +145,9 @@ const MediaViewerComponent = ({
 	);
 
 	useLayoutEffect(() => {
-		fireAnalytics(createModalEvent(), createAnalyticsEventRef.current);
+		fireAnalytics(createModalEvent(isInsetViewer), createAnalyticsEventRef.current);
 		start('MediaViewer.SessionDuration');
-	}, []);
+	}, [isInsetViewer]);
 
 	const defaultSelectedItem: Identifier | undefined = selectedItem || items[0];
 	const currentIdentifier = selectedIdentifier || defaultSelectedItem;
@@ -186,12 +191,12 @@ const MediaViewerComponent = ({
 		(reason: 'escKey' | 'button' | 'blanket' | 'other') => {
 			requestPreviewClose(() => {
 				if (reason !== 'other') {
-					fireAnalytics(createClosedEvent(reason), createAnalyticsEventRef.current);
+					fireAnalytics(createClosedEvent(reason, isInsetViewer), createAnalyticsEventRef.current);
 				}
 				onClose && onClose();
 			});
 		},
-		[onClose, requestPreviewClose],
+		[onClose, requestPreviewClose, isInsetViewer],
 	);
 
 	// Compute the navigation direction by comparing the new identifier's index

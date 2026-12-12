@@ -41,7 +41,8 @@
 	"exclude": ["./dist/**/*", "./build/**/*", "./node_modules/**/*"],
 	"compilerOptions": {
 		"composite": true,
-		"outDir": "../../../tsDist/@atlaskit__ads-ai-tooling-content/app"
+		"outDir": "../../../tsDist/@atlaskit__ads-ai-tooling-content/app",
+		"noUncheckedIndexedAccess": true
 	},
 	"references": [
 		{

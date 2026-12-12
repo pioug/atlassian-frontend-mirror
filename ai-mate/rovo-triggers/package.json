@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/rovo-triggers",
-	"version": "14.0.0",
+	"version": "14.3.0",
 	"description": "Provides various trigger events to drive Rovo Chat functionality, such as a publish-subscribe and URL parameter hooks",
 	"author": "Atlassian Pty Ltd",
 	"publishConfig": {
@@ -47,6 +47,7 @@
 		"./jsm-journey-builder-types": "./src/common/types/jsm-journey-builder/index.ts",
 		"./loom-recording-surface": "./src/LoomRecordingAllowedContext.ts",
 		"./main": "./src/main.tsx",
+		"./work-item-chat": "./src/work-item-chat.ts",
 		"./link-launch": "./src/common/utils/params/link-launch.ts",
 		"./params": "./src/common/utils/params/index.ts",
 		"./params-types": "./src/common/utils/params/types.ts",

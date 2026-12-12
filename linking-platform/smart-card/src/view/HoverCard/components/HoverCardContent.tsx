@@ -28,6 +28,7 @@ import { flexibleUiOptions } from '../styled';
 import { type HoverPreviewOptions } from '../types';
 import { getMetadata } from '../utils';
 import ContentContainer from './ContentContainer';
+import { CustomHoverCardContent } from './CustomHoverCardContent';
 import HoverCardForbiddenView from './views/forbidden';
 import HoverCardResolvedView from './views/resolved';
 import HoverCardLoadingView from './views/resolving';
@@ -39,9 +40,11 @@ export const hoverCardClassName = 'smart-links-hover-preview';
 type HoverCardContentProps = {
 	actionOptions?: InternalCardActionOptions;
 	cardState: CardState;
+	customContentRef?: React.RefObject<HTMLDivElement>;
 	hoverPreviewOptions?: HoverPreviewOptions;
 	id?: string;
 	onActionClick: (actionId: string | ActionName) => void;
+	onCustomInteraction?: (interacting: boolean) => void;
 	/**
 	 * Closes the hover card popup (e.g. secondary actions like "Maybe later").
 	 */
@@ -50,11 +53,15 @@ type HoverCardContentProps = {
 	onMouseLeave?: MouseEventHandler;
 	onResolve: () => void;
 	renderers?: CardProviderRenderers;
+	shouldFocusCustomContent?: boolean;
 	url: string;
 };
 
 const HoverCardContent = ({
 	id = '',
+	customContentRef,
+	onCustomInteraction,
+	shouldFocusCustomContent,
 	cardState,
 	onActionClick,
 	onResolve,
@@ -82,6 +89,11 @@ const HoverCardContent = ({
 
 	const { isAdminHubAIEnabled, product } = useSmartLinkContext();
 	const isAISummaryEnabled = getIsAISummaryEnabled(isAdminHubAIEnabled, cardState.details);
+
+	const customResource = useMemo(
+		() => (cardState.details ? { response: cardState.details, url } : undefined),
+		[cardState.details, url],
+	);
 
 	const appendCrossProductAnalyticsParams = useSmartLinkCrossProductUrlWrapper({
 		details: linkState.details,
@@ -214,6 +226,31 @@ const HoverCardContent = ({
 		children: null,
 	};
 
+	const resolvedView = (
+		<HoverCardResolvedView
+			cardState={cardState}
+			extensionKey={extensionKey}
+			flexibleCardProps={flexibleCardProps}
+			isAISummaryEnabled={isAISummaryEnabled}
+			onActionClick={onActionClick}
+			titleBlockProps={titleBlockProps}
+		/>
+	);
+	const resolvedContent = customResource ? (
+		<CustomHoverCardContent
+			contentRef={customContentRef}
+			onDismiss={onDismiss ?? (() => undefined)}
+			onInteraction={onCustomInteraction}
+			onLayoutChange={onResolve}
+			resource={customResource}
+			shouldFocus={shouldFocusCustomContent}
+		>
+			{resolvedView}
+		</CustomHoverCardContent>
+	) : (
+		resolvedView
+	);
+
 	const onClickStopPropagation = useCallback((e: any) => e.stopPropagation(), []);
 
 	const cardView = ((): React.ReactNode | null => {
@@ -261,16 +298,7 @@ const HoverCardContent = ({
 		}
 
 		if (cardState.status === 'resolved') {
-			return (
-				<HoverCardResolvedView
-					cardState={cardState}
-					extensionKey={extensionKey}
-					flexibleCardProps={flexibleCardProps}
-					isAISummaryEnabled={isAISummaryEnabled}
-					onActionClick={onActionClick}
-					titleBlockProps={titleBlockProps}
-				/>
-			);
+			return resolvedContent;
 		}
 		return null;
 	})();

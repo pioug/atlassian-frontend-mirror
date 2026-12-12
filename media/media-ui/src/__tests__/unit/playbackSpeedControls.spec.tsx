@@ -1,7 +1,7 @@
 import React from 'react';
 import { act } from 'react';
 
-import { type OptionType } from '@atlaskit/select/types';
+import type { OptionType } from '@atlaskit/select/types';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { userEvent } from '@atlassian/testing-library/user-event';

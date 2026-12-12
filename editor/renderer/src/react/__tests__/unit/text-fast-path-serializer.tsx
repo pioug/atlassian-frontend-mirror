@@ -3,8 +3,6 @@ import React from 'react';
 import { defaultSchema as schema } from '@atlaskit/adf-schema/schema-default';
 // eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import { ReactSerializer } from '../../../index';
 import type { TextHighlighter } from '../../types';
@@ -67,8 +65,8 @@ const EXPECTED_HIGHLIGHTED = expectedHtml(HL);
 
 type Opts = { surroundTextNodesWithTextWrapper?: boolean; textHighlighter?: TextHighlighter };
 
-const renderDoc = (opts: Opts) => {
-	const serializer = new ReactSerializer({ disableHeadingIDs: true, ...opts });
+const renderDoc = (opts: Opts, allowTextFastPath: boolean) => {
+	const serializer = new ReactSerializer({ disableHeadingIDs: true, allowTextFastPath, ...opts });
 	const node = schema.nodeFromJSON(doc);
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -87,23 +85,12 @@ const cases: Array<[string, Opts, string]> = [
 ];
 
 describe('Renderer - ReactSerializer - text/paragraph fast path', () => {
-	const assertAllCases = () => {
-		it.each(cases)('renders the expected DOM for %s', (_case, opts, expected) => {
-			expect(renderDoc(opts)).toBe(expected);
-		});
-	};
-
-	describe('serializer output [true]', () => {
-		beforeEach(() => {
-			mockExpEnabled('platform_renderer_text_paragraph_fast_path');
-		});
-		assertAllCases();
-	});
-
-	describe('serializer output [false]', () => {
-		beforeEach(() => {
-			mockExpDisabled('platform_renderer_text_paragraph_fast_path');
-		});
-		assertAllCases();
-	});
+	describe.each([true, false])(
+		'serializer output with allowTextFastPath %s',
+		(allowTextFastPath) => {
+			it.each(cases)('renders the expected DOM for %s', (_case, opts, expected) => {
+				expect(renderDoc(opts, allowTextFastPath)).toBe(expected);
+			});
+		},
+	);
 });

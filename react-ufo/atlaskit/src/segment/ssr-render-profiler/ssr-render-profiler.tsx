@@ -15,11 +15,11 @@ const SsrRenderProfiler = (
 		return <SsrRenderProfilerInner {...props} />;
 	}
 
-	// ensure structure similar to SSR implementation
+	// Keep children in the same slot as the SSR implementation for useId hydration.
 	return (
 		<>
-			<ProfilerMarker />
 			{props.children}
+			<ProfilerMarker />
 		</>
 	);
 };

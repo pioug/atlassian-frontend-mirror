@@ -1,7 +1,7 @@
 import { type CommencedEventPayload } from './operational/commenced';
-import {
-	type DownloadFailedEventPayload,
-	type DownloadSucceededEventPayload,
+import type {
+	DownloadFailedEventPayload,
+	DownloadSucceededEventPayload,
 } from './operational/download';
 import { type LoadFailedEventPayload } from './operational/loadFailed';
 import { type LoadSucceededEventPayload } from './operational/loadSucceeded';
@@ -16,6 +16,7 @@ import { type ClosedEventPayload } from './ui/closed';
 import { type DownloadButtonClickedEventPayload } from './ui/downloadButtonClicked';
 import { type FailedPreviewDownloadButtonClickedEventPayload } from './ui/failedPreviewDownloadButtonClicked';
 import type { NavigatedEventPayload } from './ui/navigated';
+import type { SidebarEventPayload } from './ui/sidebar';
 import { type ZoomInButtonClickEventPayload } from './ui/zoomInButtonClicked';
 import { type ZoomOutButtonClickEventPayload } from './ui/zoomOutButtonClicked';
 
@@ -34,6 +35,7 @@ export type MediaViewerEventPayload =
 	| DownloadButtonClickedEventPayload
 	| FailedPreviewDownloadButtonClickedEventPayload
 	| NavigatedEventPayload
+	| SidebarEventPayload
 	| ZoomInButtonClickEventPayload
 	| ZoomOutButtonClickEventPayload
 	| DownloadFailedEventPayload

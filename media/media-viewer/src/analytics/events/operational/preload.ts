@@ -5,7 +5,7 @@ import type {
 	WithTraceContext,
 } from '@atlaskit/media-common/analytics/types';
 
-import { type MediaViewerFailureAttributes } from '../..';
+import type { MediaViewerFailureAttributes } from '../..';
 import { getErrorDetail } from '../../../getErrorDetail';
 import { getPrimaryErrorReason } from '../../../getPrimaryErrorReason';
 import { getRequestMetadata } from '../../../getRequestMetadata';

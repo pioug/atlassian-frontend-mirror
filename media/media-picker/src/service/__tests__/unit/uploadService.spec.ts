@@ -15,7 +15,7 @@ import { createMediaSubject } from '@atlaskit/media-client/create-media-subject'
 import { fromObservable } from '@atlaskit/media-client/from-observable';
 import type { MediaClient } from '@atlaskit/media-client/media-client';
 import type { FileState } from '@atlaskit/media-client/media-state';
-import { type ProcessingFileState } from '@atlaskit/media-client/media-state';
+import type { ProcessingFileState } from '@atlaskit/media-client/media-state';
 import type { TouchedFiles } from '@atlaskit/media-client/media-store/types';
 import type { UploadableFile } from '@atlaskit/media-client/uploader';
 import { fakeMediaClient } from '@atlaskit/media-test-helpers/fakeMediaClient';

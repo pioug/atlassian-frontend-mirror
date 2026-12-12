@@ -1066,6 +1066,30 @@ describe('InteractivityCollector', () => {
 			expect(regions.side.typing).toMatchObject({ totalCount: 1, observedCount: 1 });
 		});
 
+		it('counts the interactions with what matches a selector of the region', () => {
+			main.setAttribute('data-main', '');
+			document.body.append(main);
+			start();
+			collector.region('main').addSelector('[data-main]');
+
+			dispatchInteraction(main, 'keydown', 100);
+			jest.advanceTimersByTime(10_000);
+			main.remove();
+
+			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({ totalCount: 1 });
+		});
+
+		it('reports a selector the browser cannot parse once, and carries on', () => {
+			start();
+
+			collector.region('main').addSelector('[data-main');
+			collector.region('main').addSelector('[data-main');
+
+			expect(onError.mock.calls).toEqual([
+				[new Error('Invalid interactivity region selector: [data-main')],
+			]);
+		});
+
 		it('counts an interaction with a region it was not created with in `page` only', async () => {
 			startWithTwoRegions();
 			const other = document.createElement('div');

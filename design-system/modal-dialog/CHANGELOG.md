@@ -1,5 +1,12 @@
 # @atlaskit/modal-dialog
 
+## 17.5.1
+
+### Patch Changes
+
+- [`7ddeac6a2fdd1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7ddeac6a2fdd1) -
+  Make type-only imports and re-exports explicit while preserving runtime module evaluation.
+
 ## 17.5.0
 
 ### Minor Changes

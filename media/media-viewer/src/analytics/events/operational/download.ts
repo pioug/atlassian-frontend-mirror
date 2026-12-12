@@ -4,7 +4,7 @@ import type {
 	WithTraceContext,
 } from '@atlaskit/media-common/analytics/types';
 
-import { type MediaViewerFailureAttributes } from '../..';
+import type { MediaViewerFailureAttributes } from '../..';
 import type { MediaFileEventPayload } from './_mediaFile';
 
 export type DownloadFailedEventPayload = MediaFileEventPayload<

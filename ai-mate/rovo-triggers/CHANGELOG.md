@@ -1,5 +1,48 @@
 # @atlaskit/rovo-triggers
 
+## 14.3.0
+
+### Minor Changes
+
+- [`c1f46c36bb883`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c1f46c36bb883) -
+  Add the list of approved link drafts and carry a draft's approval from the link launch to the
+  composer, behind rovo_chat_campaign_new_params. A link or in-product message whose plain-text
+  draft exactly matches an approved entry can open without the review banner.
+  `@atlaskit/rovo-triggers/link-launch` adds `getApprovedLinkDraftPromptForDraft`, and
+  `beginLinkLaunchFromPrompt` takes the helper's original input as an optional third argument.
+  `insertHighlightActionsEditorPlaceholder` takes an optional `isApprovedLinkDraft` option.
+  `finishLinkDraft` takes an optional third argument, whether the composer showed the draft without
+  the review banner, and the `rovoChatLink handled` outcome records it as `reviewBannerHidden`.
+
+## 14.2.0
+
+### Minor Changes
+
+- [`3d130026273fe`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d130026273fe) -
+  Offer Try skill after successful manual or natural-language skill creation, behind the
+  rovo_chat_try_created_skill gate. Keep the success flag visible when it offers Try skill.
+  Selecting the action dismisses the flag and opens Chat with an editable skill draft.
+
+  Use the shared Chat opener for Studio's Test action. Reuse the current Studio sidebar when
+  available; otherwise navigate to the created skill before opening Chat.
+
+  Attribute skill selection and subsequent invocation to trySkill.
+
+  Refresh the receiving Chat's skill library before inserting a Try skill draft. Mount the Studio
+  Try skill subscriber only when the rollout gate is enabled. Wait for navigation identifiers to
+  load and cancel pending drafts when navigation leaves the requested skill.
+
+  Dismiss the Studio authoring modal before opening the Try skill draft, reveal the Chat composer
+  when a menu is active, and retain invocation attribution with the originating draft.
+
+## 14.1.0
+
+### Minor Changes
+
+- [`52d9e2efb8200`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/52d9e2efb8200) -
+  Expose a work-item chat entrypoint for binding a Jira picker draft to its issue-linked
+  conversation in rovo_as_agent_v2_experiment.
+
 ## 14.0.0
 
 ### Major Changes

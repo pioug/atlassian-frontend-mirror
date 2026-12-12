@@ -334,6 +334,7 @@ describe('<MediaViewer />', () => {
 				actionSubject: 'mediaViewerModal',
 				eventType: 'screen',
 				name: 'mediaViewerModal',
+				attributes: { isInsetViewer: false },
 			});
 
 			// eslint-disable-next-line @atlassian/a11y/no-violation-count
@@ -534,8 +535,24 @@ describe('<MediaViewer />', () => {
 			const sidebarButton = screen.getByLabelText('sidebar');
 			fireEvent.click(sidebarButton);
 			expect(screen.queryByText('Sidebar Content')).toBeInTheDocument();
+			expect(fireAnalyticsMock).toHaveBeenCalledWith(
+				expect.objectContaining({
+					action: 'opened',
+					actionSubject: 'mediaViewerSidebar',
+					attributes: { isInsetViewer: false },
+				}),
+				expect.anything(),
+			);
 			fireEvent.click(sidebarButton);
 			expect(screen.queryByText('Sidebar Content')).not.toBeInTheDocument();
+			expect(fireAnalyticsMock).toHaveBeenCalledWith(
+				expect.objectContaining({
+					action: 'closed',
+					actionSubject: 'mediaViewerSidebar',
+					attributes: { isInsetViewer: false },
+				}),
+				expect.anything(),
+			);
 
 			// eslint-disable-next-line @atlassian/a11y/no-violation-count
 			await expect(document.body).toBeAccessible({ violationCount: 1 });
@@ -629,7 +646,7 @@ describe('<MediaViewer />', () => {
 				expect.objectContaining({
 					action: 'closed',
 					actionSubject: 'mediaViewer',
-					attributes: expect.objectContaining({ input: 'blanket' }),
+					attributes: expect.objectContaining({ input: 'blanket', isInsetViewer: true }),
 				}),
 				expect.anything(),
 			);
@@ -727,7 +744,7 @@ describe('<MediaViewer />', () => {
 				expect.objectContaining({
 					action: 'closed',
 					actionSubject: 'mediaViewer',
-					attributes: expect.objectContaining({ input: 'button' }),
+					attributes: expect.objectContaining({ input: 'button', isInsetViewer: true }),
 				}),
 				expect.anything(),
 			);
@@ -747,11 +764,27 @@ describe('<MediaViewer />', () => {
 				expect.objectContaining({ isOpen: true }),
 				expect.anything(),
 			);
+			expect(fireAnalyticsMock).toHaveBeenCalledWith(
+				expect.objectContaining({
+					action: 'opened',
+					actionSubject: 'mediaViewerSidebar',
+					attributes: { isInsetViewer: true },
+				}),
+				expect.anything(),
+			);
 
 			act(() => jest.mocked(List).mock.lastCall?.[0].onSidebarButtonClick?.());
 
 			expect(SidebarColumn).toHaveBeenLastCalledWith(
 				expect.objectContaining({ isOpen: false }),
+				expect.anything(),
+			);
+			expect(fireAnalyticsMock).toHaveBeenCalledWith(
+				expect.objectContaining({
+					action: 'closed',
+					actionSubject: 'mediaViewerSidebar',
+					attributes: { isInsetViewer: true },
+				}),
 				expect.anything(),
 			);
 		});
@@ -2205,10 +2238,18 @@ describe('<MediaViewer />', () => {
 
 				expect(onSidebarClose).toHaveBeenCalledTimes(1);
 				expect(await screen.findByTestId('sidebar-body')).toBeInTheDocument();
+				expect(fireAnalyticsMock).not.toHaveBeenCalledWith(
+					expect.objectContaining({ action: 'closed', actionSubject: 'mediaViewerSidebar' }),
+					expect.anything(),
+				);
 
 				act(() => onSidebarClose.mock.calls[0][0]());
 
 				expect(screen.queryByTestId('sidebar-body')).not.toBeInTheDocument();
+				expect(fireAnalyticsMock).toHaveBeenCalledWith(
+					expect.objectContaining({ action: 'closed', actionSubject: 'mediaViewerSidebar' }),
+					expect.anything(),
+				);
 
 				// eslint-disable-next-line @atlassian/a11y/no-violation-count
 				await expect(document.body).toBeAccessible({ violationCount: 1 });
@@ -2260,6 +2301,10 @@ describe('<MediaViewer />', () => {
 				act(() => onSidebarClose.mock.calls[0][0]());
 
 				expect(screen.queryByRole('button', { name: 'Dismiss sidebar' })).not.toBeInTheDocument();
+				expect(fireAnalyticsMock).toHaveBeenCalledWith(
+					expect.objectContaining({ action: 'closed', actionSubject: 'mediaViewerSidebar' }),
+					expect.anything(),
+				);
 			});
 		});
 

@@ -11,7 +11,7 @@ import withAnalyticsEvents, {
 import type { ArchiveViewerError } from '../../ArchiveViewerError';
 import { withInsetViewer } from '../../insetViewerContext';
 import { ArchiveViewerBase } from './archive-viewer-base';
-import { type ArchiveViewerProps } from './types';
+import type { ArchiveViewerProps } from './types';
 
 export type Props = ArchiveViewerProps & WithAnalyticsEventsProps;
 

@@ -1,5 +1,13 @@
 # @atlaskit/onboarding
 
+## 15.4.14
+
+### Patch Changes
+
+- [`80f13550b31cf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/80f13550b31cf) -
+  Cleanup `feature_gate` `platform_dst-modal_title_phase2`. Modal titles are now always rendered
+  through `ModalTitle`.
+
 ## 15.4.13
 
 ### Patch Changes

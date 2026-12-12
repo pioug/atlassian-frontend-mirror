@@ -12,7 +12,7 @@ import mockContext from '../../../../../../__fixtures__/flexible-ui-data-context
 import * as useInvokeClientAction from '../../../../../../state/hooks/use-invoke-client-action';
 import { ANALYTICS_CHANNEL } from '../../../../../../utils/analytics/analytics';
 import DownloadAction from '../index';
-import { type DownloadActionProps } from '../types';
+import type { DownloadActionProps } from '../types';
 
 jest.mock('../../../../../../state/flexible-ui-context/useFlexibleUiContext', () => ({
 	...jest.requireActual('../../../../../../state/flexible-ui-context/useFlexibleUiContext'),

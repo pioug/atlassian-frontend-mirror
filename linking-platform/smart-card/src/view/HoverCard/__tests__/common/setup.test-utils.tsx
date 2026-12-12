@@ -33,6 +33,7 @@ export type SetUpParams = {
 	extraCardProps?: Partial<CardProps>;
 	mock?: any;
 	mockFetch?: () => unknown;
+	plugins?: React.ComponentProps<typeof Provider>['plugins'];
 	product?: ProductType;
 	rovoOptions?: React.ComponentProps<typeof Provider>['rovoOptions'];
 	storeOptions?: React.ComponentProps<typeof Provider>['storeOptions'];
@@ -52,6 +53,7 @@ export const userEventOptionsWithAdvanceTimers: {
 };
 
 export const setup = async ({
+	plugins,
 	mock = mockConfluenceResponse,
 	testId = 'inline-card-resolved-view',
 	component,
@@ -109,6 +111,7 @@ export const setup = async ({
 					<IntlProvider locale="en">
 						<Provider
 							client={mockClient}
+							plugins={plugins}
 							product={product}
 							rovoOptions={rovoOptions}
 							storeOptions={storeOptions}

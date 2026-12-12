@@ -1,5 +1,14 @@
 # @atlaskit/ufo-interaction-ignore
 
+## 8.11.1
+
+### Patch Changes
+
+- [`12b9adf842c45`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/12b9adf842c45) -
+  Cleanup `feature_gate` `platform_ufo_exclude_anchor_name_from_ttvc`. `style` mutations that only
+  add or remove `anchor-name` declarations are now always excluded from TTVC, for every anchor name
+  rather than only the editor drag and drop `--node-anchor` names.
+
 ## 8.11.0
 
 ### Minor Changes

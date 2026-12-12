@@ -89,6 +89,8 @@ export type ChangeActiveOptions = {
 
 //Update action api once finalised
 export type MultiBodiedExtensionActions = {
+	/** Zero-based index of the visible frame, when supplied by the renderer. */
+	readonly activeChildIndex?: number;
 	addChild: () => boolean;
 	changeActive: (index: number, options?: ChangeActiveOptions) => boolean;
 	getChildren: () => Array<ADFEntity>;

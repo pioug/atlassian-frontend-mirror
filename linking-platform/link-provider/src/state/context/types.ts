@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import { type Store } from 'redux';
 
+import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import type { LinkPreview, CardPlatform } from '@atlaskit/link-extractors/types';
 import type { CardStore } from '@atlaskit/linking-common/store';
 import type { CardAppearance, CardType, ProductType } from '@atlaskit/linking-common/types';
@@ -127,7 +128,34 @@ export type LinkProviderPluginContext = Pick<CardProviderProps, 'product' | 'rov
  * plugins package.
  */
 export interface LinkProviderPlugins {
+	/** Optional custom hover content for resolved resources, selected by the registered plugin. */
+	customHover?: LinkProviderCustomHoverPlugin;
 	remix?: LinkProviderRemixPlugin;
+}
+
+/** Resolved resource information, without exposing Smart Card's internal store. */
+export type LinkProviderHoverResource = {
+	response: JsonLd.Response;
+	url: string;
+};
+
+export type LinkProviderCustomHoverProps = {
+	/** Standard content for a preview's own lazy-loading boundary. */
+	fallback: ReactNode;
+	onDismiss: () => void;
+	/** Reposition the popup after asynchronous content or an expanded section changes its size. */
+	onLayoutChange: () => void;
+	/** Use the standard preview for the rest of this opening. Reopening permits another attempt. */
+	onUnavailable: () => void;
+	resource: LinkProviderHoverResource;
+};
+
+/** Domain-neutral hover extension; entity-specific resource selection belongs to implementations. */
+export interface LinkProviderCustomHoverPlugin {
+	/** Pure, synchronous selection. Return a stable component, or decline this resource. */
+	getRenderer: (
+		resource: LinkProviderHoverResource,
+	) => ComponentType<LinkProviderCustomHoverProps> | undefined;
 }
 
 export interface LinkProviderRemixPlugin {

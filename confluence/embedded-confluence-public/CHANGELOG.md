@@ -1,5 +1,15 @@
 # @atlaskit/embedded-confluence
 
+## 6.5.0
+
+### Minor Changes
+
+- [`43f00d83a81b9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/43f00d83a81b9) -
+  `EditPage`, and `Page` in edit mode, now support `isHeightSetFromContent`. The host sends
+  `supportsContentSizing` to the iframe and keeps the current height until the iframe sends a
+  `contentSize` message with `isContentSized: true`. Then the host uses the reported content height.
+  The iframe side is controlled by the `embedded_confluence_editor_content_based_height` experiment.
+
 ## 6.4.4
 
 ### Patch Changes

@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::8d17bf79a6b48e323b2c212402e6d9b9>>
+ * @codegen <<SignedSource::e44ce60c4add339301001f106e13d3f1>>
  * @codegenCommand yarn build tokens
  */
 var tokens = {

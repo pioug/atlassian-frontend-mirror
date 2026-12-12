@@ -15,7 +15,7 @@ import withAnalyticsEvents, {
 	type WithAnalyticsEventsProps,
 } from '@atlaskit/analytics-next/withAnalyticsEvents';
 import DynamicTableStateless from '@atlaskit/dynamic-table/stateless';
-import { type RowType, type RowCellType } from '@atlaskit/dynamic-table/types';
+import type { RowType, RowCellType } from '@atlaskit/dynamic-table/types';
 import { isFileIdentifier, isProcessedFileState } from '@atlaskit/media-client';
 import {
 	withMediaClient,
@@ -25,12 +25,7 @@ import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { MediaSubscription } from '@atlaskit/media-client/media-subscribable/types';
 import MediaViewer from '@atlaskit/media-viewer/media-viewer-loader';
 
-import {
-	type RowData,
-	type OnSortData,
-	type MediaTableProps,
-	type MediaTableState,
-} from '../types';
+import type { RowData, OnSortData, MediaTableProps, MediaTableState } from '../types';
 import {
 	generateRowValues,
 	getValidTableProps,

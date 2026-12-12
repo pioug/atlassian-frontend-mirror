@@ -1,7 +1,7 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
-import { type HeadType } from '@atlaskit/dynamic-table/types';
-import { type SortOrderType } from '@atlaskit/dynamic-table/types';
+import type { HeadType } from '@atlaskit/dynamic-table/types';
+import type { SortOrderType } from '@atlaskit/dynamic-table/types';
 import type { Identifier, FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { MediaClient } from '@atlaskit/media-client/media-client';
 import type { ViewerOptionsProps } from '@atlaskit/media-viewer/viewer-options';

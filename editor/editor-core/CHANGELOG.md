@@ -1,5 +1,13 @@
 # @atlaskit/editor-core
 
+## 250.4.0
+
+### Minor Changes
+
+- [`bfcf0b4076955`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bfcf0b4076955) -
+  Add optional assistiveDescribedBy to CollapsedEditor so consumers can associate visible
+  instructions with the input.
+
 ## 250.3.2
 
 ### Patch Changes

@@ -16,10 +16,17 @@ import React from 'react';
 
 import type CardClient from '@atlaskit/link-provider/client';
 import { SmartCardProvider as Provider } from '@atlaskit/link-provider/smart-card-provider';
+import type {
+	LinkProviderCustomHoverProps,
+	LinkProviderPluginResolver,
+} from '@atlaskit/link-provider/types';
+import { Popup } from '@atlaskit/popup/popup';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { act, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
+import { within } from '@atlassian/testing-library/within';
 
 import * as useSmartCardActions from '../../../state/actions';
 import { fakeFactory } from '../../../utils/fake-factory';
@@ -290,6 +297,194 @@ describe('HoverCard', () => {
 				expect(await screen.findByTestId('hover-card-unauthorised-view')).toBeInTheDocument();
 				expect(screen.queryByTestId('hover-card-rovo-unauthorised-view')).not.toBeInTheDocument();
 			});
+		});
+	});
+	describe('shared custom inline hover', () => {
+		const Preview = ({ onDismiss }: LinkProviderCustomHoverProps) => (
+			<button onClick={onDismiss}>Promote inferred project</button>
+		);
+		const getRenderer = jest.fn(() => Preview);
+		const plugins: LinkProviderPluginResolver = {
+			resolve: () => ({ customHover: { getRenderer } }),
+		};
+
+		beforeEach(() => {
+			getRenderer.mockClear();
+		});
+
+		it('changes only the hover body and retains it while its controls are being used', async () => {
+			passGate('rovo_smartlink_enable_inferred_project_hover');
+			const { element, event } = await setup({
+				plugins,
+				userEventOptions: userEventOptionsWithAdvanceTimers,
+			});
+			act(() => jest.advanceTimersByTime(1000));
+			const control = await screen.findByRole('button', { name: 'Promote inferred project' });
+			expect(element).toHaveTextContent(mockConfluenceResponse.data.name);
+			await event.hover(control);
+			act(() => control.focus());
+			await event.unhover(control);
+			act(() => jest.advanceTimersByTime(1000));
+			expect(control).toBeVisible();
+			await event.keyboard('{Escape}');
+			act(() => jest.advanceTimersByTime(1000));
+			expect(
+				screen.queryByRole('button', { name: 'Promote inferred project' }),
+			).not.toBeInTheDocument();
+			expect(element).toHaveFocus();
+		});
+
+		it.each([
+			['legacy', failGate],
+			['top-layer', passGate],
+		] as const)(
+			'opens custom content with Space and restores focus on Escape (%s)',
+			async (_layer, mockGate) => {
+				mockGate('platform-dst-top-layer');
+				passGate('rovo_smartlink_enable_inferred_project_hover');
+				const { element, event } = await setup({
+					plugins,
+					userEventOptions: userEventOptionsWithAdvanceTimers,
+				});
+				await event.unhover(element);
+				act(() => jest.advanceTimersByTime(1000));
+				act(() => element.focus());
+				await event.keyboard(' ');
+				act(() => jest.advanceTimersByTime(1000));
+				expect(
+					await screen.findByRole('group', { name: mockConfluenceResponse.data.name }),
+				).toHaveFocus();
+				await event.tab();
+				expect(screen.getByRole('button', { name: 'Promote inferred project' })).toHaveFocus();
+				await event.keyboard('{Escape}');
+				act(() => jest.advanceTimersByTime(1000));
+				await waitFor(() =>
+					expect(
+						screen.queryByRole('button', { name: 'Promote inferred project' }),
+					).not.toBeInTheDocument(),
+				);
+				expect(element).toHaveFocus();
+			},
+		);
+
+		it.each([
+			['legacy', failGate],
+			['top-layer', passGate],
+		] as const)(
+			'dismisses interacted custom content on outside click without stealing focus (%s)',
+			async (_layer, mockGate) => {
+				mockGate('platform-dst-top-layer');
+				passGate('rovo_smartlink_enable_inferred_project_hover');
+				const InteractivePreview = () => <button>Project action</button>;
+				const interactivePlugins: LinkProviderPluginResolver = {
+					resolve: () => ({ customHover: { getRenderer: () => InteractivePreview } }),
+				};
+				render(<button>Outside control</button>);
+				const { event } = await setup({
+					plugins: interactivePlugins,
+					userEventOptions: userEventOptionsWithAdvanceTimers,
+				});
+				act(() => jest.advanceTimersByTime(1000));
+				const action = await screen.findByRole('button', { name: 'Project action' });
+				await event.click(action);
+				await event.unhover(action);
+				act(() => jest.advanceTimersByTime(1000));
+				expect(action).toBeVisible();
+				const outside = screen.getByRole('button', { name: 'Outside control' });
+				await event.click(outside);
+				act(() => jest.advanceTimersByTime(1000));
+				await waitFor(() =>
+					expect(screen.queryByRole('button', { name: 'Project action' })).not.toBeInTheDocument(),
+				);
+				expect(outside).toHaveFocus();
+			},
+		);
+
+		it.each([
+			['legacy', failGate],
+			['top-layer', passGate],
+		] as const)(
+			'restores mouse-leave dismissal after custom content becomes unavailable (%s)',
+			async (_layer, mockGate) => {
+				mockGate('platform-dst-top-layer');
+				passGate('rovo_smartlink_enable_inferred_project_hover');
+				const UnavailablePreview = ({ onUnavailable }: LinkProviderCustomHoverProps) => (
+					<button onClick={onUnavailable}>Use standard preview</button>
+				);
+				const { event } = await setup({
+					plugins: { resolve: () => ({ customHover: { getRenderer: () => UnavailablePreview } }) },
+					userEventOptions: userEventOptionsWithAdvanceTimers,
+				});
+				act(() => jest.advanceTimersByTime(1000));
+				await event.click(await screen.findByRole('button', { name: 'Use standard preview' }));
+				const hoverCard = await screen.findByTestId('hover-card');
+				const fallbackTitle = within(hoverCard).getByText(mockConfluenceResponse.data.name);
+				await event.hover(fallbackTitle);
+				await event.unhover(fallbackTitle);
+				act(() => jest.advanceTimersByTime(1000));
+				await waitFor(() => expect(screen.queryByTestId('hover-card')).not.toBeInTheDocument());
+			},
+		);
+
+		it('keeps custom content available while a contributor popup is used through a portal', async () => {
+			passGate('rovo_smartlink_enable_inferred_project_hover');
+			const onProfileAction = jest.fn();
+			const ProfilePreview = () => {
+				const [profileOpen, setProfileOpen] = React.useState(false);
+				return (
+					<Popup
+						isOpen={profileOpen}
+						onClose={() => setProfileOpen(false)}
+						autoFocus={false}
+						content={() => <button onClick={onProfileAction}>View contributor</button>}
+						trigger={(props) => (
+							<button {...props} onMouseEnter={() => setProfileOpen(true)}>
+								Contributor
+							</button>
+						)}
+					/>
+				);
+			};
+			const profilePlugins: LinkProviderPluginResolver = {
+				resolve: () => ({ customHover: { getRenderer: () => ProfilePreview } }),
+			};
+			const { event } = await setup({
+				plugins: profilePlugins,
+				userEventOptions: userEventOptionsWithAdvanceTimers,
+			});
+			act(() => jest.advanceTimersByTime(1000));
+			await event.hover(await screen.findByRole('button', { name: 'Contributor' }));
+			const action = await screen.findByRole('button', { name: 'View contributor' });
+			await event.hover(action);
+			act(() => jest.advanceTimersByTime(1000));
+			expect(action).toBeVisible();
+			await event.click(action);
+			expect(onProfileAction).toHaveBeenCalledTimes(1);
+			expect(screen.getByRole('button', { name: 'Contributor' })).toBeVisible();
+		});
+
+		it('retains explicit caller hover overrides ahead of shared custom selection', async () => {
+			passGate('rovo_smartlink_enable_inferred_project_hover');
+			await setup({
+				plugins,
+				userEventOptions: userEventOptionsWithAdvanceTimers,
+				extraCardProps: { hoverPreviewOptions: { render: () => <span>Caller preview</span> } },
+			});
+			act(() => jest.advanceTimersByTime(1000));
+			expect(await screen.findByText('Caller preview')).toBeVisible();
+			expect(getRenderer).not.toHaveBeenCalled();
+		});
+
+		it('does not select custom content for unauthorized links', async () => {
+			passGate('rovo_smartlink_enable_inferred_project_hover');
+			await setup({
+				plugins,
+				mock: mockUnauthorisedResponse,
+				testId: 'inline-card-unauthorized-view',
+				userEventOptions: userEventOptionsWithAdvanceTimers,
+			});
+			act(() => jest.advanceTimersByTime(1000));
+			expect(getRenderer).not.toHaveBeenCalled();
 		});
 	});
 });

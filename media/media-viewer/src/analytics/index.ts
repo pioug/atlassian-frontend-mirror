@@ -16,3 +16,7 @@ export type MediaViewerFailureAttributes = Omit<FailureAttributes, 'failReason'>
 	processingFailReason?: ProcessingFailReason | 'not-available';
 } & WithFileAttributes &
 	WithTraceContext;
+
+export type WithIsInsetViewerAttributes = {
+	isInsetViewer?: boolean;
+};

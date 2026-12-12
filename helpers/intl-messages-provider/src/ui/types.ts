@@ -1,6 +1,6 @@
 import { type I18NMessages } from '../common/types';
 
-export { type I18NMessages };
+export type { I18NMessages };
 
 export type IntlMessagesProviderProps = {
 	/**

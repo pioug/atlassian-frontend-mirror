@@ -191,6 +191,43 @@ const documentation: StructuredContentSource = {
 	],
 	utilities: [
 		{
+			name: 'registerWorkItemChat',
+			description:
+				'Returns a local draft ID for a pending work item conversation in the treatment cohort.',
+			status: 'early-access',
+			import: {
+				name: 'registerWorkItemChat',
+				package: `${packageName}/work-item-chat`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Pass the draft ID in the work item chat launch event while Jira starts the session. An undefined result means the experiment is disabled.',
+			],
+			keywords: ['rovo', 'chat', 'work item'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'getWorkItemChatConversation',
+			description: 'Resolves the linked conversation ID for the current work item chat draft.',
+			status: 'early-access',
+			import: {
+				name: 'getWorkItemChatConversation',
+				package: `${packageName}/work-item-chat`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Use the draft ID from the launch event. A null result means the session could not be linked.',
+			],
+			keywords: ['rovo', 'chat', 'work item'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
 			name: 'LoomRecordingAllowedContext',
 			description: 'Controls whether a subtree participates in Rovo Chat Loom recording.',
 			status: 'general-availability',
@@ -325,6 +362,26 @@ const documentation: StructuredContentSource = {
 			categories: ['rovo', 'utilities'],
 		},
 		{
+			name: 'getApprovedLinkDraftPromptForDraft',
+			description:
+				'Returns the approved wording of the draft begun with the given signal, or undefined when the draft keeps its review banner.',
+			status: 'early-access',
+			import: {
+				name: 'getApprovedLinkDraftPromptForDraft',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Used by Chat hydration straight after beginLinkDraft. The launch has already checked its original input against the approved drafts in src/common/utils/approved-link-drafts/approvedLinkDrafts.ts, so do not pass or accept approval from anywhere else.',
+				'Hide the review banner only when the inserted document is exactly the returned wording, as plain text. Approval belongs to this one draft and is not carried to a later insertion.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft', 'banner'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
 			name: 'hasPendingLinkDraft',
 			description:
 				'Checks whether a draft awaits delivery to the given conversation on the current path.',
@@ -366,7 +423,7 @@ const documentation: StructuredContentSource = {
 		{
 			name: 'finishLinkDraft',
 			description:
-				'Reports whether the editor inserted a claimed URL draft, which settles the launch for its rovoChatLink handled outcome.',
+				'Reports whether the editor inserted a claimed URL draft, and whether the composer showed it without the review banner, which settles the launch for its rovoChatLink handled outcome.',
 			status: 'early-access',
 			import: {
 				name: 'finishLinkDraft',
@@ -822,6 +879,7 @@ const documentation: StructuredContentSource = {
 			kind: 'function',
 			usageGuidelines: [
 				'Called by acceptChatLinkDraft straight after it claims a launch. It replaces any launch still pending, and the draft goes to a new conversation. It does not open Chat.',
+				"Pass the helper's original input as the third argument. The launch checks it against the approved drafts, and a draft started without it keeps its review banner.",
 			],
 			keywords: ['rovo', 'chat', 'url', 'draft'],
 			categories: ['rovo', 'utilities'],

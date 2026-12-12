@@ -126,7 +126,9 @@ export function SmartCardProvider(props: CardProviderProps): React.JSX.Element {
 		};
 	}, [store, client]);
 
-	const arePluginsEnabled = fg('platform_sl_3p_auth_visualize_killswitch');
+	const arePluginsEnabled =
+		fg('platform_sl_3p_auth_visualize_killswitch') ||
+		fg('rovo_smartlink_enable_inferred_project_hover');
 	const availablePlugins = useMemo(() => {
 		if (!arePluginsEnabled) {
 			return undefined;

@@ -48,4 +48,4 @@ export enum WidthType {
 export type ExtendedMediaAttributes = DefaultMediaAttributes | FixedLayoutMediaAttributes;
 
 // Public API aliases preserved from an eliminated entry-point (volt-migrate-package).
-export { type Layout as RichMediaLayout };
+export type { Layout as RichMediaLayout };

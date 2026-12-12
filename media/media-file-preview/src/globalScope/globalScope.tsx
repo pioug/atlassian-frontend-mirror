@@ -1,4 +1,4 @@
-import { type MediaCardSsr } from './types';
+import type { MediaCardSsr } from './types';
 
 // ----- WARNING -----
 // This is a very sensitive fraction of code.

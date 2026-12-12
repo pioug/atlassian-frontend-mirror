@@ -1,5 +1,10 @@
 import React, { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
 
+import { MEDIA_CONTEXT } from '@atlaskit/analytics-namespaced-context/MediaAnalyticsContext';
+import AnalyticsContext from '@atlaskit/analytics-next/AnalyticsContext';
+
+import { type WithIsInsetViewerAttributes } from './analytics';
+
 const InsetViewerContext = createContext(false);
 
 // The inset media footer element, once mounted, so controls can portal into it.
@@ -28,6 +33,9 @@ export const InsetViewerProvider = ({
 	const [mediaFooterControls, setMediaFooterControls] = useState<HTMLElement | null>(null);
 	const [hasPlayerControls, setHasPlayerControls] = useState(false);
 	const [hasArchiveColumn, setHasArchiveColumn] = useState(false);
+	const analyticsContextData: { [MEDIA_CONTEXT]: WithIsInsetViewerAttributes } = {
+		[MEDIA_CONTEXT]: { isInsetViewer },
+	};
 	return (
 		<InsetViewerContext.Provider value={isInsetViewer}>
 			<SetMediaFooterControlsContext.Provider value={setMediaFooterControls}>
@@ -36,7 +44,8 @@ export const InsetViewerProvider = ({
 						<HasMediaFooterPlayerControlsContext.Provider value={hasPlayerControls}>
 							<SetHasArchiveColumnContext.Provider value={setHasArchiveColumn}>
 								<HasArchiveColumnContext.Provider value={hasArchiveColumn}>
-									{children}
+									{/* Media events fired inside the viewer report whether it's inset. */}
+									<AnalyticsContext data={analyticsContextData}>{children}</AnalyticsContext>
 								</HasArchiveColumnContext.Provider>
 							</SetHasArchiveColumnContext.Provider>
 						</HasMediaFooterPlayerControlsContext.Provider>

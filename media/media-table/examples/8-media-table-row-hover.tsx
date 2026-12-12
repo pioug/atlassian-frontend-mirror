@@ -7,7 +7,7 @@ import React from 'react';
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { jsx } from '@emotion/react';
 
-import { type HeadType } from '@atlaskit/dynamic-table/types';
+import type { HeadType } from '@atlaskit/dynamic-table/types';
 import { createUploadMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 
 import { RenderMediaTableWithFieldRange, generateItems } from '../example-helpers/helpers';

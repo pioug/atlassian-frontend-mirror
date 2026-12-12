@@ -7,7 +7,7 @@ import { messages } from '../../../../../messages';
 import { useFlexibleUiContext } from '../../../../../state/flexible-ui-context/useFlexibleUiContext';
 import { renderNothingOnLoadError, withSuspense } from '../../../../../utils/lazy-component';
 import ServerAction from '../action/server-action';
-import { type FollowActionProps } from './types';
+import type { FollowActionProps } from './types';
 import { getFollowActionErrorMessage } from './utils';
 
 // Inline module-scope lazy() calls so product SSR tooling can preload them before hydration.

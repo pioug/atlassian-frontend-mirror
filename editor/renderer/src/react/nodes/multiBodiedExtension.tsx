@@ -198,6 +198,7 @@ const MultiBodiedExtension = (props: Props): jsx.JSX.Element => {
 		extensionKey,
 	});
 	const actions = useMultiBodiedExtensionActions({
+		activeChildIndex,
 		updateActiveChild: setActiveChildIndex,
 		children,
 		childrenContainer: (

@@ -18,7 +18,7 @@ import * as useInvokeClientAction from '../../../../../../state/hooks/use-invoke
 import { ANALYTICS_CHANNEL } from '../../../../../../utils/analytics/analytics';
 import type { InternalFlexibleUiOptions } from '../../../../types';
 import PreviewAction from '../index';
-import { type PreviewActionProps } from '../types';
+import type { PreviewActionProps } from '../types';
 
 jest.mock('../../../../../../state/flexible-ui-context/useFlexibleUiContext', () => ({
 	...jest.requireActual('../../../../../../state/flexible-ui-context/useFlexibleUiContext'),

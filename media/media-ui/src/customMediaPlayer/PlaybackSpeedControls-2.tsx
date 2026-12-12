@@ -6,12 +6,7 @@ import { FormattedMessage, type WrappedComponentProps } from 'react-intl';
 import type { NumericalCardDimensions } from '@atlaskit/media-common/main-types';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { PopupSelect } from '@atlaskit/select/popup-select';
-import {
-	type OptionType,
-	type ValueType,
-	type GroupedOptionsType,
-	type ActionMeta,
-} from '@atlaskit/select/types';
+import type { OptionType, ValueType, GroupedOptionsType, ActionMeta } from '@atlaskit/select/types';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import { WidthObserver } from '@atlaskit/width-detector/width-observer';
 

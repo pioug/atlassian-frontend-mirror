@@ -1,5 +1,12 @@
 # @atlaskit/select
 
+## 23.3.9
+
+### Patch Changes
+
+- [`7ddeac6a2fdd1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7ddeac6a2fdd1) -
+  Make type-only imports and re-exports explicit while preserving runtime module evaluation.
+
 ## 23.3.8
 
 ### Patch Changes

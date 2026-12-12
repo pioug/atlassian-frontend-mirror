@@ -5,7 +5,7 @@ import { useIsInsetViewer } from '../../insetViewerContext';
 import { Spinner } from '../../loading';
 import { MediaViewerError } from '../../MediaViewerError';
 import ModalSpinner from '../modalSpinner';
-import { type ArchiveViewerProps } from './types';
+import type { ArchiveViewerProps } from './types';
 
 export type archiveViewerState = {
 	ArchiveViewer?: React.ComponentType<ArchiveViewerProps>;

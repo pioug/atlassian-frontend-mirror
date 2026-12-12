@@ -103,7 +103,8 @@ export const acceptChatLinkDraft = (
 	if (hasUnsentContent) {
 		reportLinkLaunchOutcome(record, { appliedDraft: false, fallbackReason: 'unsentContent' });
 	} else {
-		beginLinkLaunchFromPrompt(fields, record);
+		// The original input goes with the launch, which checks it against the approved drafts.
+		beginLinkLaunchFromPrompt(fields, record, input);
 	}
 	return fields;
 };

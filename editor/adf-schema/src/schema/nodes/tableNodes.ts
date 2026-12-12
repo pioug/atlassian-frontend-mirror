@@ -785,8 +785,8 @@ export const tableCellWithNestedTableStage0: NodeSpec = tableCellWithNestedTable
 export const tableHeaderWithNestedTableStage0: NodeSpec = tableHeaderWithNestedTableWithLocalId;
 
 // Public API aliases preserved from an eliminated entry-point (volt-migrate-package).
-export { type TableCell as TableCellDefinition };
-export { type DisplayMode as TableDisplayMode };
-export { type TableHeader as TableHeaderDefinition };
-export { type Layout as TableLayout };
-export { type TableRow as TableRowDefinition };
+export type { TableCell as TableCellDefinition };
+export type { DisplayMode as TableDisplayMode };
+export type { TableHeader as TableHeaderDefinition };
+export type { Layout as TableLayout };
+export type { TableRow as TableRowDefinition };

@@ -20,7 +20,6 @@ import * as contentGetter from '../../../react/utils/content-getter';
 import { AnnotationRangeStateContext } from '../../../ui/annotations/contexts/AnnotationRangeContext';
 import type { Position } from '../../../ui/annotations/types';
 
-const textExperiment = 'platform_renderer_text_paragraph_fast_path';
 const propsExperiment = 'platform_editor_renderer_paragraph_props_fast_path';
 const CustomParagraph = (props: NodeProps) => <Paragraph {...props} />;
 
@@ -56,9 +55,9 @@ function elements(node: React.ReactNode): React.ReactElement<Record<string, unkn
 
 function serialize(init: ReactSerializerInit = {}, textFastPath = true, source = document) {
 	resetAllExperiments();
-	(textFastPath ? mockExpEnabled : mockExpDisabled)(textExperiment);
 	mockExpEnabled(propsExperiment);
 	return new ReactSerializer({
+		allowTextFastPath: textFastPath,
 		...init,
 		nodeComponents: { ...nodes, ...init.nodeComponents },
 	}).serializeFragment(source.content);

@@ -1,5 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
+import { MEDIA_CONTEXT } from '@atlaskit/analytics-namespaced-context/MediaAnalyticsContext';
+import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
+import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
+import { ANALYTICS_MEDIA_CHANNEL } from '@atlaskit/media-common/constants';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -54,6 +58,35 @@ describe('insetViewerContext', () => {
 				</InsetViewerProvider>,
 			);
 			expect(screen.getByTestId('flag')).toHaveTextContent('true');
+		});
+	});
+
+	describe('analytics context', () => {
+		const EventProbe = () => {
+			const { createAnalyticsEvent } = useAnalyticsEvents();
+			useEffect(() => {
+				createAnalyticsEvent({ action: 'tested' }).fire(ANALYTICS_MEDIA_CHANNEL);
+			}, [createAnalyticsEvent]);
+			return null;
+		};
+
+		it('should give media events fired inside the provider its inset state', () => {
+			const onEvent = jest.fn();
+
+			render(
+				<AnalyticsListener onEvent={onEvent} channel={ANALYTICS_MEDIA_CHANNEL}>
+					<InsetViewerProvider isInsetViewer>
+						<EventProbe />
+					</InsetViewerProvider>
+				</AnalyticsListener>,
+			);
+
+			expect(onEvent).toHaveBeenCalledWith(
+				expect.objectContaining({
+					context: expect.arrayContaining([{ [MEDIA_CONTEXT]: { isInsetViewer: true } }]),
+				}),
+				ANALYTICS_MEDIA_CHANNEL,
+			);
 		});
 	});
 

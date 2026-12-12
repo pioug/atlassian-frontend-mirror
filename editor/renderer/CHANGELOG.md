@@ -1,5 +1,24 @@
 # @atlaskit/renderer
 
+## 162.5.1
+
+### Patch Changes
+
+- [`d331bbf607d9d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d331bbf607d9d) -
+  Expose the renderer's active frame index as an optional read-only field on the multibodied
+  extension actions. Native Tabs uses it to keep the selected tab and visible content in sync behind
+  `confluence_native_tabs_feedback_fixes`.
+- Updated dependencies
+
+## 162.5.0
+
+### Minor Changes
+
+- [`247b7e97c9602`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/247b7e97c9602) -
+  Clean up the `platform_renderer_text_paragraph_fast_path` experiment. The text fast path is now
+  controlled by the new opt-in `allowTextFastPath` option on the `Renderer` props and
+  `ReactSerializerInit`, which defaults to `false`.
+
 ## 162.4.1
 
 ### Patch Changes

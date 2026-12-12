@@ -56,11 +56,16 @@ const expectNothingRecorded = (outcomes: LinkLaunchOutcome[]): void => {
 	expect(outcomeModule.reportLinkLaunchOutcome).not.toHaveBeenCalled();
 };
 
-// What the composer does with a draft: it claims it, inserts it and reports the insert.
-const insertDraft = (signal: AbortSignal, inserted = true): boolean => {
+// What the composer does with a draft: it claims it, inserts it and reports the insert, with
+// whether it showed the draft without the review banner.
+const insertDraft = (
+	signal: AbortSignal,
+	inserted = true,
+	reviewBannerHidden?: boolean,
+): boolean => {
 	const claimed = claimLinkDraft(signal, CONVERSATION_ID);
 	if (claimed) {
-		finishLinkDraft(signal, inserted);
+		finishLinkDraft(signal, inserted, reviewBannerHidden);
 	}
 	return claimed;
 };
@@ -140,6 +145,7 @@ describe('rovoChatLink handled outcomes', () => {
 					requestedOpen: true,
 					requestedSurface: 'default',
 					appliedDraft: true,
+					reviewBannerHidden: false,
 					appliedOpen: true,
 					appliedSurface: 'default',
 					fallbackReason: 'none',
@@ -321,6 +327,37 @@ describe('rovoChatLink handled outcomes', () => {
 			]);
 		});
 
+		it.each([
+			{
+				name: 'records a draft the composer showed without its review banner',
+				inserted: true,
+				reviewBannerHidden: true,
+				expected: true,
+			},
+			{
+				name: 'records the banner as shown when the composer reports no decision',
+				inserted: true,
+				reviewBannerHidden: undefined,
+				expected: false,
+			},
+			{
+				name: 'never records a hidden banner for a draft the editor could not insert',
+				inserted: false,
+				reviewBannerHidden: true,
+				expected: false,
+			},
+		])('$name', ({ inserted, reviewBannerHidden, expected }) => {
+			enableLinkHandling();
+			window.history.replaceState(null, '', '/wiki/home?rovoChatPathway=chat&rovoChatPrompt=Hi');
+			takeLinkHydration(getRovoParams(), true);
+
+			insertDraft(beginLinkDraft(CONVERSATION_ID), inserted, reviewBannerHidden);
+
+			expect(outcomes).toEqual([
+				expect.objectContaining({ appliedDraft: inserted, reviewBannerHidden: expected }),
+			]);
+		});
+
 		it('records a claimed draft the editor never reports as expired', () => {
 			enableLinkHandling();
 			window.history.replaceState(null, '', '/wiki/home?rovoChatPathway=chat&rovoChatPrompt=Hi');
@@ -470,6 +507,7 @@ describe('rovoChatLink handled outcomes', () => {
 					requestedOpen: true,
 					requestedSurface: 'mini-modal',
 					appliedDraft: true,
+					reviewBannerHidden: false,
 					appliedOpen: true,
 					appliedSurface: 'mini-modal',
 					fallbackReason: 'none',
@@ -624,6 +662,7 @@ describe('rovoChatLink handled outcomes', () => {
 					requestedOpen: true,
 					requestedSurface: 'default',
 					appliedDraft: true,
+					reviewBannerHidden: false,
 					appliedOpen: true,
 					appliedSurface: 'default',
 					fallbackReason: 'none',

@@ -36,4 +36,5 @@ export interface InlineExtensionAttributes {
 }
 
 // Public API aliases preserved from an eliminated entry-point (volt-migrate-package).
-export { type Layout as ExtensionLayout };
+export type { Layout as ExtensionLayout };
+export {};

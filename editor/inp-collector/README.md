@@ -61,8 +61,17 @@ useInteractivityRegionElement({ region: collector.region('board'), element });
 return <div ref={setElement}>…</div>;
 ```
 
+An element the owner cannot hand over, such as one a library renders without taking a ref, is
+described by a selector instead. What matches is looked up at each interaction, so it can arrive,
+leave or be replaced:
+
+```ts
+const removeSelector = collector.region('sidebar').addSelector('nav[data-layout-slot]');
+```
+
 An interaction with two regions is counted in each of them. What renders outside the region's
-elements, such as a portal, is counted in `page` only, as is everything before an element arrives.
+elements and selectors, such as a portal, is counted in `page` only, as is everything before an
+element or a selector arrives.
 
 ## Session keys
 
@@ -145,7 +154,8 @@ Known gaps, all of which only move interactions out of a region and never betwee
 ## Errors
 
 The collector never throws at what it is handed. An undeclared region, session key or end reason
-from an untyped caller, a reserved end reason, or an `emit` that threw goes to `onError` instead,
+from an untyped caller, a reserved end reason, a region selector the browser cannot parse, or an
+`emit` that threw goes to `onError` instead,
 each once per collector, and the collector carries on.
 
 ## Support

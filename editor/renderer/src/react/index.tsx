@@ -19,7 +19,6 @@ import { MarkType } from '@atlaskit/editor-prosemirror/model';
 import { findChildrenByType } from '@atlaskit/editor-prosemirror/utils';
 import type { EmojiResourceConfig } from '@atlaskit/emoji/emoji-resource';
 import type { EmojiProviderLookupOrder } from '@atlaskit/emoji/types';
-import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
@@ -86,6 +85,10 @@ export interface ReactSerializerInit {
 	allowSelectAllTrap?: boolean;
 	allowTableAlignment?: boolean;
 	allowTableResizing?: boolean;
+	/**
+	 * Renders plain text nodes through the text fast path. Defaults to false.
+	 */
+	allowTextFastPath?: boolean;
 	allowWindowedCodeBlock?: boolean;
 	allowWrapCodeBlock?: boolean;
 	appearance?: RendererAppearance;
@@ -283,7 +286,7 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 		this.allowMediaLinking = init.allowMediaLinking;
 		this.allowAnnotations = Boolean(init.allowAnnotations);
 		this.surroundTextNodesWithTextWrapper = Boolean(init.surroundTextNodesWithTextWrapper);
-		this.textFastPath = expVal('platform_renderer_text_paragraph_fast_path', 'isEnabled', false);
+		this.textFastPath = Boolean(init.allowTextFastPath);
 		this.media = init.media;
 		this.mentionNodeDataProvider = init.mentionNodeDataProvider;
 		this.emojiProviderLookupOrder = init.emojiProviderLookupOrder;

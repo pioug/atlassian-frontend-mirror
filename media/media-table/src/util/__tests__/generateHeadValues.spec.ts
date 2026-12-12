@@ -1,4 +1,4 @@
-import { type HeadType, type HeadCellType } from '@atlaskit/dynamic-table/types';
+import type { HeadType, HeadCellType } from '@atlaskit/dynamic-table/types';
 
 import generateHeadValues from '../generateHeadValues';
 

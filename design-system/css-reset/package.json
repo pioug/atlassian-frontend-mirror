@@ -45,7 +45,6 @@
 		"@atlassian/ts-loader": "workspace:^",
 		"@atlassian/workbench": "workspace:*",
 		"csso": "root:*",
-		"mkdirp": "root:*",
 		"react": "^19.0.0"
 	},
 	"keywords": [

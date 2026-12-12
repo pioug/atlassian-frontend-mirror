@@ -1,4 +1,4 @@
-import { type CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
+import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 
 export const MEDIA_CARD_PERF_STATE_KEY = '__mediaCardPerfState_asflkajsdflja' as const;
 

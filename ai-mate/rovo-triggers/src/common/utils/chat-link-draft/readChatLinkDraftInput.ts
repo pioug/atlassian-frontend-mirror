@@ -3,6 +3,7 @@ import { DROPPED_PARAM_VALUE } from '../params/constants';
 import { getRovoParams } from '../params/index';
 import { readCampaignId, toCampaignId } from '../params/link-launch-outcome';
 import { ATL_ORIGIN_PARAM } from './atlOriginParam';
+import { parseChatLinkDraftUrl } from './parseChatLinkDraftUrl';
 
 export type ChatLinkDraftFields = {
 	prompt: string;
@@ -60,17 +61,8 @@ const toFields = (
 };
 
 const readUrl = (url: unknown): ChatLinkDraftFields | undefined => {
-	if (typeof url !== 'string') {
-		return undefined;
-	}
-	let parsed: URL;
-	try {
-		// A button URL can be relative to the page it sits on. The page's own query and fragment are
-		// left out of the base, so a URL without a query cannot pick up a launch the page was opened
-		// with.
-		const { origin, pathname } = window.location;
-		parsed = new URL(url, `${origin}${pathname}`);
-	} catch {
+	const parsed = parseChatLinkDraftUrl(url);
+	if (!parsed) {
 		return undefined;
 	}
 	// The reader a direct link goes through, so decoding and repeated keys resolve the same way.

@@ -1,5 +1,18 @@
 # @atlaskit/editor-common
 
+## 142.8.0
+
+### Minor Changes
+
+- [`d331bbf607d9d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d331bbf607d9d) -
+  Expose the renderer's active frame index as an optional read-only field on the multibodied
+  extension actions. Native Tabs uses it to keep the selected tab and visible content in sync behind
+  `confluence_native_tabs_feedback_fixes`.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 142.7.2
 
 ### Patch Changes

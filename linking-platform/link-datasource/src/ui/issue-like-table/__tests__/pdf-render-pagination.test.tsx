@@ -11,9 +11,9 @@ import {
 	type MockIntersectionObserverOpts,
 } from '@atlaskit/link-test-helpers/intersection-observer';
 import { asMock } from '@atlaskit/link-test-helpers/jest/as-mock';
-import {
-	type DatasourceDataResponseItem,
-	type DatasourceResponseSchemaProperty,
+import type {
+	DatasourceDataResponseItem,
+	DatasourceResponseSchemaProperty,
 } from '@atlaskit/linking-types/datasource';
 
 import SmartLinkClient from '../../../../examples-helpers/smartLinkCustomClient';

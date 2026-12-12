@@ -1,5 +1,12 @@
 # @atlaskit/jql-ast
 
+## 4.3.2
+
+### Patch Changes
+
+- [`07fe3f625c281`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/07fe3f625c281) -
+  Make type-only imports and re-exports explicit while preserving runtime module evaluation.
+
 ## 4.3.1
 
 ### Patch Changes

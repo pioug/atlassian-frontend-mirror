@@ -1,5 +1,12 @@
 # @atlaskit/agent-color
 
+## 1.2.1
+
+### Patch Changes
+
+- [`e6b673d089da2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e6b673d089da2) -
+  Enable noUncheckedIndexedAccess type checking.
+
 ## 1.2.0
 
 ### Minor Changes

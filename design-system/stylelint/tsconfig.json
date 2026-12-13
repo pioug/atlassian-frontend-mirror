@@ -15,5 +15,8 @@
 		"transpileOnly": true,
 		// We must load files for third party defs - https://typestrong.org/ts-node/docs/types
 		"files": true
+	},
+	"compilerOptions": {
+		"noUncheckedIndexedAccess": true
 	}
 }

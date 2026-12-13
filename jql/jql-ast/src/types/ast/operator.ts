@@ -10,7 +10,7 @@ import {
 	WAS_IN_OPERATORS,
 	WAS_OPERATORS,
 } from '../../constants';
-import { type AstNode } from './common';
+import type { AstNode } from './common';
 
 export type OperatorValue = (typeof OPERATORS)[number];
 export type EqualsOperatorValue = (typeof EQUALS_OPERATORS)[number];

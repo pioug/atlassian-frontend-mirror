@@ -18,7 +18,7 @@ import Broadcast from '../Broadcast';
 import FeatureGatesDB from '../database/FeatureGatesDB';
 import type { ExperimentValuesEntry, RulesetProfile } from '../database/types';
 import Refresh from './Refresh';
-import { type FeatureGateState, type ProviderOptions } from './types';
+import type { FeatureGateState, ProviderOptions } from './types';
 import {
 	cloneObject,
 	createHash,

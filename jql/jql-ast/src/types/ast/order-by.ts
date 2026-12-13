@@ -4,8 +4,8 @@ import {
 	type ORDER_BY_DIRECTION_DESC,
 	type ORDER_BY_OPERATOR_ORDER_BY,
 } from '../../constants';
-import { type AstNode, type Removable, type Replaceable } from './common';
-import { type Field } from './field';
+import type { AstNode, Removable, Replaceable } from './common';
+import type { Field } from './field';
 
 export type OrderByDirectionValue = typeof ORDER_BY_DIRECTION_ASC | typeof ORDER_BY_DIRECTION_DESC;
 

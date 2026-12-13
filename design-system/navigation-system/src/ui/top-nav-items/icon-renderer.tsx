@@ -1,7 +1,7 @@
 import React, { type ComponentClass, type FunctionComponent } from 'react';
 
 import type { IconProp } from '@atlaskit/button/variants/types';
-import { type IconProps, type NewIconProps } from '@atlaskit/icon/types';
+import type { IconProps, NewIconProps } from '@atlaskit/icon/types';
 
 function isIconRenderProp(
 	func:

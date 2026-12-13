@@ -16,7 +16,7 @@ import FeatureGatesDB from '../../database/FeatureGatesDB';
 import type { ExperimentValuesEntry } from '../../database/types';
 import PollingProvider, { type ProviderOptions } from '../index';
 import Refresh from '../Refresh';
-import { type FeatureGateState } from '../types';
+import type { FeatureGateState } from '../types';
 import { createHash, getFrontendExperimentsResult } from '../utils';
 
 jest.mock('@atlaskit/feature-gate-fetcher/Fetcher', () => ({

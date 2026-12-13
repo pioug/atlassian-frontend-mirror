@@ -13,7 +13,7 @@ import MessagesIntlProvider from '../MessagesIntlProvider';
 import StatefulInlineDialog from '../StatefulInlineDialog';
 import UserInfo from '../UserInfo';
 import * as Styled from './styled';
-import { type DeleteUserOverviewScreenProps } from './types';
+import type { DeleteUserOverviewScreenProps } from './types';
 
 export class DeleteUserOverviewScreen extends React.Component<DeleteUserOverviewScreenProps> {
 	static defaultProps: Partial<DeleteUserOverviewScreenProps> = {

@@ -7,7 +7,7 @@ import { DropdownList } from '../DropdownList';
 import MessagesIntlProvider from '../MessagesIntlProvider';
 import UserInfo from '../UserInfo';
 import * as Styled from './styled';
-import { type DeactivateUserOverviewScreenProps } from './types';
+import type { DeactivateUserOverviewScreenProps } from './types';
 
 export class DeactivateUserOverviewScreen extends React.Component<DeactivateUserOverviewScreenProps> {
 	static defaultProps: Partial<DeactivateUserOverviewScreenProps> = {

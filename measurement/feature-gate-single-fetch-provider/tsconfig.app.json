@@ -37,7 +37,8 @@
 	"compilerOptions": {
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__feature-gate-single-fetch-provider/app",
-		"isolatedDeclarations": true
+    "isolatedDeclarations": true,
+    "noUncheckedIndexedAccess": true
 	},
 	"references": [
 		{

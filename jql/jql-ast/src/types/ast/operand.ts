@@ -6,8 +6,8 @@ import {
 	type OPERAND_TYPE_LIST,
 	type OPERAND_TYPE_VALUE,
 } from '../../constants';
-import { type Argument } from './argument';
-import { type AstNode } from './common';
+import type { Argument } from './argument';
+import type { AstNode } from './common';
 
 export type KeywordOperandValue = typeof OPERAND_EMPTY;
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import DynamicTableStateless from '@atlaskit/dynamic-table/stateless';
-import { type RowType } from '@atlaskit/dynamic-table/types';
+import type { RowType } from '@atlaskit/dynamic-table/types';
 import { token } from '@atlaskit/tokens';
 
 import { head, rows } from './content/sample-data';

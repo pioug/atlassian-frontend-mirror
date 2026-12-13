@@ -4,7 +4,7 @@ import type {
 	RecommendationMode,
 	RecommendationsResponse,
 } from '../types';
-import { type RecommendationsByProductAri, type RecommendationWithCapability } from './types';
+import type { RecommendationsByProductAri, RecommendationWithCapability } from './types';
 
 /**
  * Determines which capability is more desirable.

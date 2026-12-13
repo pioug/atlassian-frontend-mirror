@@ -3,7 +3,7 @@
 
 import React from 'react';
 
-import { type CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
+import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
 import { usePatchedProps } from '@atlaskit/analytics-next/usePatchedProps';

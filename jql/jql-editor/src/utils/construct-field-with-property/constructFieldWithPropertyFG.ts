@@ -1,4 +1,4 @@
-import { type Field } from '@atlaskit/jql-ast/field';
+import type { Field } from '@atlaskit/jql-ast/field';
 import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 
 import { constructFieldWithProperty } from './constructFieldWithProperty';

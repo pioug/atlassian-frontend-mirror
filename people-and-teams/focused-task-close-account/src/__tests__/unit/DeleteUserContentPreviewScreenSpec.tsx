@@ -7,7 +7,7 @@ import { render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { DeleteUserContentPreviewScreen } from '../../components/DeleteUserContentPreviewScreen';
-import { type DeleteUserContentPreviewScreenProps } from '../../components/DeleteUserContentPreviewScreen/types';
+import type { DeleteUserContentPreviewScreenProps } from '../../components/DeleteUserContentPreviewScreen/types';
 import { catherineHirons } from '../../mocks/users';
 
 const defaultProps: DeleteUserContentPreviewScreenProps = {

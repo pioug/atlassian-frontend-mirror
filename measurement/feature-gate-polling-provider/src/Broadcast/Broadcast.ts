@@ -1,4 +1,4 @@
-import { type FeatureGateState } from '../provider/types';
+import type { FeatureGateState } from '../provider/types';
 
 export const CHANNEL_PREFIX = 'gateData';
 

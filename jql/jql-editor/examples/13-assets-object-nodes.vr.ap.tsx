@@ -3,9 +3,9 @@ import React, { useCallback } from 'react';
 import fetchMock from 'fetch-mock/cjs/client';
 
 import { normaliseJqlString } from '@atlaskit/jql-ast/normalise-jql-string';
-import {
-	type GetAutocompleteInitialData,
-	type GetAutocompleteSuggestions,
+import type {
+	GetAutocompleteInitialData,
+	GetAutocompleteSuggestions,
 } from '@atlaskit/jql-editor-autocomplete-rest/types';
 import { useAutocompleteProvider } from '@atlaskit/jql-editor-autocomplete-rest/use-autocomplete-provider';
 

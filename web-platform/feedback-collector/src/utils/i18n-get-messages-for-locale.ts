@@ -163,5 +163,6 @@ export const getMessagesForLocale = async (locale: string): Promise<Messages | u
 	const localeKey = locale.replace('-', '_');
 	const messages = await getMessages(localeKey);
 
+	// @ts-expect-error TS2345: The first locale segment may be undefined.
 	return messages ?? getMessages(localeKey.split(/[-_]/)[0]);
 };

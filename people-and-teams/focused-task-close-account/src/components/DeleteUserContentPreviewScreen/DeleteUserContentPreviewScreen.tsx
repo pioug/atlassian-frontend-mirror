@@ -7,9 +7,9 @@ import Avatar from '@atlaskit/avatar/avatar';
 import { contentPreviewMessages } from '../../messages';
 import MessagesIntlProvider from '../MessagesIntlProvider';
 import * as Styled from './styled';
-import {
-	type DeleteUserContentPreviewScreenProps,
-	type DeleteUserContentPreviewScreenState,
+import type {
+	DeleteUserContentPreviewScreenProps,
+	DeleteUserContentPreviewScreenState,
 } from './types';
 
 export class DeleteUserContentPreviewScreen extends React.Component<

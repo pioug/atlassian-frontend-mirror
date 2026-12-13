@@ -1,6 +1,7 @@
 {
 	"extends": "./tsconfig.app.json",
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"disableReferencedProjectLoad": true,
 		"disableSolutionSearching": true
 	}

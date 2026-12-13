@@ -21,7 +21,7 @@ import {
 import { useTheme } from '../../theme';
 import { stripEmptyProperties } from '../../utils';
 import { IconButton } from '../IconButton';
-import { type SearchProps } from './types';
+import type { SearchProps } from './types';
 
 const searchInputContainerStyles = css({
 	position: 'relative',

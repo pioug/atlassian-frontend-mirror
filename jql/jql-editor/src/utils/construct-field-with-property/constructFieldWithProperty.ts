@@ -1,4 +1,4 @@
-import { type Field } from '@atlaskit/jql-ast/field';
+import type { Field } from '@atlaskit/jql-ast/field';
 
 /**
  * Reconstructs the full field identity from an AST field node, including any entity property keys.

@@ -1,4 +1,4 @@
-import { type FeatureGateState } from '../../provider/types';
+import type { FeatureGateState } from '../../provider/types';
 import Broadcast, { CHANNEL_PREFIX } from '../Broadcast';
 
 type MessageFunction = (message: Partial<MessageEvent>) => void;

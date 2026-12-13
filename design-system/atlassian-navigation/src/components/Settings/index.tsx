@@ -6,7 +6,7 @@ import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { token } from '@atlaskit/tokens';
 
 import { IconButton } from '../IconButton';
-import { type SettingsProps } from './types';
+import type { SettingsProps } from './types';
 
 const iconSpacingStyles = cssMap({
 	space050: {

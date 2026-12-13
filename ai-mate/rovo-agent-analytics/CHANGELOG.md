@@ -1,5 +1,12 @@
 # @atlaskit/rovo-agent-analytics
 
+## 6.10.1
+
+### Patch Changes
+
+- [`e6b673d089da2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e6b673d089da2) -
+  Enable noUncheckedIndexedAccess type checking.
+
 ## 6.10.0
 
 ### Minor Changes

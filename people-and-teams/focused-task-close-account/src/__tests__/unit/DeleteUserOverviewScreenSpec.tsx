@@ -6,7 +6,7 @@ import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
 import { DeleteUserOverviewScreen } from '../../components/DeleteUserOverviewScreen';
-import { type DeleteUserOverviewScreenProps } from '../../components/DeleteUserOverviewScreen/types';
+import type { DeleteUserOverviewScreenProps } from '../../components/DeleteUserOverviewScreen/types';
 import accessibleSites from '../../mocks/accessibleSites';
 import { catherineHirons } from '../../mocks/users';
 

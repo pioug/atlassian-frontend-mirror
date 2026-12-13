@@ -756,7 +756,9 @@ We have some formatting here
 			);
 
 			const select = getAllByRole('combobox')[0];
+			// @ts-expect-error TS2345: The indexed test query may return no matching element.
 			fireEvent.change(select, { target: { value: 'comment' } });
+			// @ts-expect-error TS2345: The indexed test query may return no matching element.
 			fireEvent.keyDown(select, { key: 'Enter', code: 13 });
 
 			expect(getAllByRole('combobox')).toHaveLength(1);
@@ -844,6 +846,7 @@ We have some formatting here
 
 			const checkBoxes = getAllByRole('checkbox');
 
+			// @ts-expect-error TS2532: The queried checkbox entry may be absent at this index.
 			const label = checkBoxes[0].closest('label');
 
 			expect(label?.querySelector('a')).toBeNull();
@@ -864,6 +867,7 @@ We have some formatting here
 
 			const checkBoxes = getAllByRole('checkbox');
 
+			// @ts-expect-error TS2532: The queried checkbox entry may be absent at this index.
 			const label = checkBoxes[0].closest('label');
 
 			expect(label?.querySelector('a')).toBeNull();
@@ -875,7 +879,9 @@ We have some formatting here
 		describe('disableSubmitButton', () => {
 			const enterFormData = () => {
 				const select = screen.getAllByRole('combobox')[0];
+				// @ts-expect-error TS2345: The indexed test query may return no matching element.
 				fireEvent.change(select, { target: { value: 'comment' } });
+				// @ts-expect-error TS2345: The indexed test query may return no matching element.
 				fireEvent.keyDown(select, { key: 'Enter', code: 13 });
 
 				const textarea = screen.getByRole('textbox');

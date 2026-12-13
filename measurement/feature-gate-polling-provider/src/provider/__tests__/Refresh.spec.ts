@@ -13,7 +13,7 @@ import Refresh, {
 	SCHEDULER_OPTIONS_DEFAULT,
 	UNAVAILABLE_RETRY_MIN_WAIT_INTERVAL_MS,
 } from '../Refresh';
-import { type ProviderOptions } from '../types';
+import type { ProviderOptions } from '../types';
 
 jest.mock('@atlaskit/feature-gate-fetcher/Fetcher', () => ({
 	...jest.requireActual('@atlaskit/feature-gate-fetcher/Fetcher'),

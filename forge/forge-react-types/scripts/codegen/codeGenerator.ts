@@ -473,6 +473,7 @@ const getTypeDeclarationCodeFromImport = (
 		);
 		return null;
 	}
+	// @ts-ignore - TS2532 - Go-only on imported source outside the direct root list.
 	const importSourcePath = declarations[0]
 		.getType()
 		.getText()
@@ -814,6 +815,7 @@ const extractPlatformPropsTypeDeclarationAndTargetPropertyKeys = (
 	const pickKeys = extractPickKeys(typeWhichPicksPlatformProps);
 	let omitKeys: string[] = [];
 	if (specialPlatformPropsTypeDeclaration && mainPlatformPropsTypeDeclaration) {
+		// @ts-ignore - TS2532 - Go-only on imported source outside the direct root list.
 		const omitNode = mainPlatformPropsTypeDeclaration
 			.getTypeNodeOrThrow()
 			.asKindOrThrow(SyntaxKind.IntersectionType)
@@ -1169,6 +1171,7 @@ const handleXCSSProp: CodeConsolidator = ({
 		.addSourceFileAtPath(require.resolve('@atlassian/forge-ui/utils/xcssValidate'));
 	try {
 		const xcssValidatorDeclarationCode = normalizeXcssValidateDtsKeyof(
+			// @ts-ignore - TS2532 - Go-only on imported source outside the direct root list.
 			utilsFile.getEmitOutput({
 				emitOnlyDtsFiles: true,
 			}).compilerObject.outputFiles[0].text,

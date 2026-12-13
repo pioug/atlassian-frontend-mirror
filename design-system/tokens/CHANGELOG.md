@@ -1,5 +1,13 @@
 # @atlaskit/tokens
 
+## 20.15.1
+
+### Patch Changes
+
+- [`65cc4d680678f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/65cc4d680678f) -
+  Derive CSS token types from the existing token-name map without repeating every token key and
+  variable.
+
 ## 20.15.0
 
 ### Minor Changes

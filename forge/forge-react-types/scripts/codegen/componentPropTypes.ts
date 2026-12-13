@@ -181,6 +181,7 @@ const updatePackageJsonWithADSComponentDependencies = (componentOutputDir: strin
 				// clean up import path so it contains only @atlaskit/package-name (without @atlaskit/package-name/further)
 				const packageMatch = importPath.match(/(@atlaskit\/[^/]+)/);
 				if (packageMatch) {
+					// @ts-ignore - TS2345 - Go-only on imported source outside the direct root list.
 					packages.add(packageMatch[1]);
 				}
 			});

@@ -54,7 +54,6 @@ describe('Lozenge', () => {
 	it.each([Lozenge, LozengeDropdownTrigger])(
 		'does not synchronously measure unchanged renders or animation state updates',
 		(Component) => {
-			passGate('platform-dst-motion-uplift');
 			passGate('platform-dst-motion-observed-resizing');
 			const measure = jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
 			const { rerender } = render(<Component testId="status">Ready</Component>);

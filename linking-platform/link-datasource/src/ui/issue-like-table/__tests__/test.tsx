@@ -293,12 +293,17 @@ describe('IssueLikeDataTableView', () => {
 
 		it('keeps the flat picker on its existing path when the Assets tooltip gate is on', async () => {
 			tooltipGate.mockReturnValue(true);
-			const { rerenderTable } = setup({ columns: [column], visibleColumnKeys: ['cpu'] });
-			await userEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
-			await screen.findByRole('option', { name: 'CPU' });
+			const { rerenderTable, openColumnPicker, onLoadDatasourceDetails } = setup({
+				columns: [column],
+				visibleColumnKeys: ['cpu'],
+			});
+			const { close } = await openColumnPicker();
+			close();
 
 			rerenderTable({ columns: updated });
+			await openColumnPicker();
 			expect(screen.getByRole('option', { name: 'CPU' })).toBeVisible();
+			expect(onLoadDatasourceDetails).toHaveBeenCalledTimes(1);
 			expect(tooltipGate).not.toHaveBeenCalled();
 		});
 
@@ -321,6 +326,33 @@ describe('IssueLikeDataTableView', () => {
 			tooltipGate.mockReturnValue(false);
 			rerenderTable({ columns: updated });
 			expect(await screen.findByRole('option', { name: 'CPU' })).toBeVisible();
+		});
+		it('refreshes expanders and removes replaced fields while preserving existing labels and order', async () => {
+			tooltipGate.mockReturnValue(false);
+			const os = { key: 'os', title: 'OS', type: 'objectReference' } as const;
+			const disk = { key: 'disk', title: 'Disk', type: 'string' } as const;
+			const vendor = { key: 'vendor', title: 'Vendor', type: 'string' } as const;
+			const { rerenderTable } = setup({
+				columns: [column, os, disk],
+				visibleColumnKeys: ['os', 'cpu'],
+				onLoadNestedDatasourceDetails: jest.fn(),
+			});
+			await userEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
+			await screen.findByRole('option', { name: 'Disk' });
+			const reference = { ...os, nestedPropertiesAvailable: true };
+			rerenderTable({ columns: [vendor, ...updated, reference] });
+
+			expect(screen.getByTestId('reference-expander-os')).toBeVisible();
+			expect(screen.queryByRole('option', { name: 'Disk' })).toBeNull();
+			expect(screen.queryByRole('option', { name: 'Processor' })).toBeNull();
+			const options = screen.getAllByRole('option');
+			expect(options).toHaveLength(3);
+			expect(options[0]).toHaveTextContent('OS');
+			expect(options[1]).toHaveTextContent('CPU');
+			expect(options[2]).toHaveTextContent('Vendor');
+
+			rerenderTable({ columns: [vendor, ...updated, os] });
+			expect(screen.queryByTestId('reference-expander-os')).toBeNull();
 		});
 	});
 

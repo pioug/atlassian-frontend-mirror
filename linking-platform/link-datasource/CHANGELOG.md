@@ -1,5 +1,20 @@
 # @atlaskit/link-datasource
 
+## 8.4.0
+
+### Minor Changes
+
+- [`4d7845929cdb8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4d7845929cdb8) -
+  Export `isAssetsReferenceAttributeFeatureEnabled` from
+  `@atlaskit/link-datasource/assets-modal/is-reference-attribute-enabled`. It returns true when both
+  `astral_assets_macro_table_ui_uplift` and `platform_lp_sllv_assets_reference_attribute_headers`
+  are enabled. Turning either gate off hides nested columns and preserves saved selections for
+  rollback. Direct attribute tooltips continue to use their own gate.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 8.3.1
 
 ### Patch Changes

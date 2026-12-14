@@ -49,9 +49,10 @@ it('renders only the selected reaction and forwards its profile wrapper', () => 
 
 it.each([{ reactions }, { reactions: [] }])(
 	'renders no panel when the selection is missing',
-	(props) => {
-		render(<ReactionsList {...props} selectedEmojiId="missing" />);
+	async (props) => {
+		const { container } = render(<ReactionsList {...props} selectedEmojiId="missing" />);
 
 		expect(screen.queryByTestId('selected-reaction')).not.toBeInTheDocument();
+		await expect(container).toBeAccessible();
 	},
 );

@@ -1,5 +1,6 @@
 /* eslint-disable react/sort-comp */
 import React, { Component } from 'react';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import PropTypes from 'prop-types';
 
 import matchEvent from './matchEvent';
@@ -28,10 +29,13 @@ class AnalyticsDecorator extends Component {
 		matchPrivate: false,
 	};
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static contextTypes = ContextTypes;
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static childContextTypes = ContextTypes;
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	getChildContext() {
 		return {
 			onAnalyticsEvent: this.onAnalyticsEvent,

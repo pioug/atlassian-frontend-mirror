@@ -4,12 +4,15 @@ const isPerformanceAvailable = (): boolean => {
 
 const performanceAvailable = isPerformanceAvailable();
 
-const initialPageTime: number = Date.now();
+let initialPageTime: number | undefined;
 
 export const getPageTime = (): number => {
 	if (performanceAvailable) {
 		return performance.now();
 	}
 
+	if (initialPageTime === undefined) {
+		initialPageTime = Date.now();
+	}
 	return Date.now() - initialPageTime;
 };

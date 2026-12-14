@@ -236,7 +236,6 @@ export default (): JSX.Element => {
 					padding="space.200"
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					style={{ width: 'fit-content' }}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 					xcss={styles.borderBox}
 				>
 					<Stack space="space.100">
@@ -310,11 +309,7 @@ export default (): JSX.Element => {
 									X{i + 1}
 									00
 								</b>
-								<Box
-									as="span"
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
-									xcss={styles.colorText}
-								>
+								<Box as="span" xcss={styles.colorText}>
 									{colorString}
 								</Box>
 							</div>
@@ -330,7 +325,6 @@ export default (): JSX.Element => {
 								key={tokenName}
 								paddingInline="space.100"
 								paddingBlock="space.050"
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 								xcss={styles.modifiedToken}
 							>
 								<Inline space="space.100">

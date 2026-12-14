@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 
 import { keyframes } from '@compiled/react';
 
-import { cssMap, cx, jsx } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { useMotion } from '@atlaskit/motion/entering/use-motion';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { token } from '@atlaskit/tokens';
@@ -53,8 +53,7 @@ function AnimatedItem(): JSX.Element {
 	return (
 		<div
 			ref={ref}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/local-cx-xcss, @compiled/local-cx-xcss
-			className={cx(state === 'entering' && styles.entering, state === 'exiting' && styles.exiting)}
+			css={[state === 'entering' && styles.entering, state === 'exiting' && styles.exiting]}
 		>
 			Content
 		</div>

@@ -1,5 +1,13 @@
 # @atlaskit/menu
 
+## 11.2.1
+
+### Patch Changes
+
+- [`e10d9e12d36d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e10d9e12d36d6) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 11.2.0
 
 ### Minor Changes

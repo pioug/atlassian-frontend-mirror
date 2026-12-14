@@ -114,9 +114,6 @@
 		"platform-dst-flag-collapse-animation-fix": {
 			"type": "boolean"
 		},
-		"platform-dst-motion-uplift": {
-			"type": "boolean"
-		},
 		"platform-dst-top-layer": {
 			"type": "boolean"
 		},

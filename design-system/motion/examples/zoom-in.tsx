@@ -4,9 +4,10 @@
  */
 import React, { useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
+import { jsx } from '@compiled/react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap } from '@atlaskit/css';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import StaggeredEntrance from '@atlaskit/motion/staggered-entrance';
 import ZoomIn from '@atlaskit/motion/zoom-in';
@@ -14,8 +15,13 @@ import ZoomIn from '@atlaskit/motion/zoom-in';
 import { Block } from './utils/blocks';
 import { Centered, RetryContainer } from './utils/containers';
 
-const centeredStyles = css({
-	height: '82px',
+const centeredStyles = cssMap({
+	centered: {
+		height: '82px',
+	},
+	buttonCenter: {
+		textAlign: 'center',
+	},
 });
 
 export default (): JSX.Element => {
@@ -23,12 +29,11 @@ export default (): JSX.Element => {
 
 	return (
 		<RetryContainer>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ textAlign: 'center' }}>
+			<div css={centeredStyles.buttonCenter}>
 				<Button onClick={() => setIsIn((prev) => !prev)}>{isIn ? 'Exit' : 'Enter'}</Button>
 			</div>
 
-			<Centered css={centeredStyles}>
+			<Centered css={centeredStyles.centered}>
 				<StaggeredEntrance>
 					<ExitingPersistence appear>
 						{isIn && (

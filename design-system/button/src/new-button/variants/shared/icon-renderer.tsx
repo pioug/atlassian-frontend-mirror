@@ -1,9 +1,9 @@
 import React, { type ComponentClass, type FunctionComponent } from 'react';
 
-import { type IconProps, type NewIconProps } from '@atlaskit/icon/types';
+import type { IconProps, NewIconProps } from '@atlaskit/icon/types';
 import { token } from '@atlaskit/tokens';
 
-import { type IconProp, type Spacing } from '../types';
+import type { IconProp, Spacing } from '../types';
 
 type IconRenderPropArg = (IconProps | NewIconProps) & {
 	motionOvershoot?: string;

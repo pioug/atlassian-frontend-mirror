@@ -10,6 +10,19 @@ import { onUserInput } from './onUserInput';
 
 /** How long node views get to settle before the editor stops holding the caret. */
 const HOLD_MS = 1500;
+/** The editor's frame: its toolbar sits at the frame's top, or sticks to the top of the scroll container. */
+const EDITOR_FRAME_SELECTOR = '.akEditor';
+const MAIN_TOOLBAR_SELECTOR = '[data-testid="ak-editor-main-toolbar"]';
+/** Space kept between the toolbar's bottom edge and the caret's line: about a line, so the line reads as clear of it. */
+const TOOLBAR_GAP = 24;
+/** How long moving the line out from under the toolbar takes. */
+const TOOLBAR_CLEARANCE_MS = 280;
+
+const easeOut = (progress: number): number => 1 - (1 - progress) ** 3;
+
+const prefersReducedMotion = (editorView: EditorView): boolean =>
+	editorView.dom.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')
+		?.matches ?? false;
 
 /**
  * Nearest ancestor that scrolls: `overflow-y` auto or scroll and more content than fits. Host apps often wrap
@@ -44,34 +57,221 @@ const getCaretTop = (editorView: EditorView, pos: number): number => {
 	return editorView.coordsAtPos(pos).top;
 };
 
-/** Viewport top of the area a scroll container shows: content above it (a toolbar) hides anything higher. */
-const getVisibleTop = (scrollContainer: Element): number =>
-	scrollContainer === scrollContainer.ownerDocument.scrollingElement
-		? 0
-		: scrollContainer.getBoundingClientRect().top;
+/** Viewport bounds of what the scroll container shows: the viewport itself for the document scroller. */
+const getVisibleBounds = (editorView: EditorView, scrollContainer: Element | null) => {
+	const viewportHeight = editorView.dom.ownerDocument.defaultView?.innerHeight ?? 0;
+	const isDocumentScroller =
+		!scrollContainer || scrollContainer === editorView.dom.ownerDocument.scrollingElement;
+	const containerBounds = isDocumentScroller
+		? { top: 0, bottom: viewportHeight }
+		: scrollContainer.getBoundingClientRect();
+	return {
+		top: Math.max(0, containerBounds.top),
+		bottom: Math.min(viewportHeight, containerBounds.bottom),
+	};
+};
 
-const scrollLineTo = (
+const getEditorFrame = (editorView: EditorView): HTMLElement | null =>
+	editorView.dom.closest<HTMLElement>(EDITOR_FRAME_SELECTOR);
+
+/**
+ * Where the top of the editor's frame sits relative to the top of the visible area, once the frame has a
+ * layout (on mount it can still be unsized, which reads as a rectangle at 0). For the document scroller the
+ * visible top is the viewport's top, so a host's fixed header is not accounted for.
+ */
+const getEditorTopOffset = (
 	editorView: EditorView,
 	scrollContainer: Element | null,
-	pos: number,
+): number | undefined => {
+	const frameRect = getEditorFrame(editorView)?.getBoundingClientRect();
+	if (!frameRect || frameRect.height === 0) {
+		return undefined;
+	}
+	return frameRect.top - getVisibleBounds(editorView, scrollContainer).top;
+};
+
+/**
+ * Bottom edge of the editor's toolbar where it will be stuck over the content once the container has scrolled by
+ * `scrollBy`. A toolbar already stuck (its top below the frame's) stays where it is. One still at the frame's
+ * top sticks at the visible top once the scroll takes the frame's top past it; before that it sits above the
+ * content and covers nothing.
+ */
+const getStuckToolbarBottom = (
+	editorView: EditorView,
+	scrollContainer: Element | null,
+	scrollBy: number,
+): number | undefined => {
+	const frame = getEditorFrame(editorView);
+	const toolbar = frame?.querySelector(MAIN_TOOLBAR_SELECTOR);
+	if (!frame || !toolbar) {
+		return undefined;
+	}
+	const frameRect = frame.getBoundingClientRect();
+	const toolbarRect = toolbar.getBoundingClientRect();
+	if (toolbarRect.top > frameRect.top + 1) {
+		return toolbarRect.bottom;
+	}
+	const visibleTop = getVisibleBounds(editorView, scrollContainer).top;
+	if (frameRect.top - scrollBy < visibleTop - 1) {
+		return visibleTop + toolbarRect.height;
+	}
+	return undefined;
+};
+
+type LineAligner = {
+	/** Scrolls so the caret's line, at `pos`, is where it belongs; see `createLineAligner`. */
+	align: (pos: number) => void;
+	/** Ends any easing under way, leaving the scroll where it is. */
+	cancel: () => void;
+};
+
+/**
+ * Keeps the caret's line at `viewportTop`, within two limits: the top of the editor is not scrolled off screen
+ * to get there (the content shifts down instead), and the line is kept below the editor's toolbar, which
+ * sticks over the content once the editor's top has scrolled away. Holding the line is instant, so it never
+ * appears to move; clearing the toolbar eases, so the line visibly settles below it. Everything is re-measured
+ * on every `align`: the toolbar can still be growing when the editor mounts. Once the line has been moved clear
+ * of the toolbar, that is where it is held: a later move of the content puts it back there instantly, and only
+ * a further rise of the toolbar eases it again, even on a call where the toolbar cannot be measured (it
+ * re-renders as it grows). The easing moves the line, each frame, by the share of what is left that the
+ * ease-out assigns to it, measured afresh, so a raised goal or an outside scroll change (the browser anchoring
+ * the scroll) converges on the goal instead of snapping.
+ */
+const createLineAligner = (
+	editorView: EditorView,
+	scrollContainer: Element | null,
 	viewportTop: number,
-): void => {
-	if (!scrollContainer || pos > editorView.state.doc.content.size) {
-		return;
-	}
-	if (isExperimentEnabled('platform_editor_view_to_edit_keep_position')) {
-		const lineTop = Math.max(viewportTop, getVisibleTop(scrollContainer));
-		const delta = getCaretTop(editorView, pos) - lineTop;
-		if (Math.abs(delta) >= 1) {
+	{
+		eased = true,
+	}: {
+		/** Whether clearing the toolbar may ease over time; instant when nothing could cancel an easing. */
+		eased?: boolean;
+	} = {},
+): LineAligner => {
+	const keepsPositionAcrossScrollers = isExperimentEnabled(
+		'platform_editor_view_to_edit_keep_position',
+	);
+	/** Content above the scroll container (a host's own toolbar) hides anything higher than the container's top. */
+	const lowestVisibleTop = keepsPositionAcrossScrollers
+		? getVisibleBounds(editorView, scrollContainer).top
+		: Number.NEGATIVE_INFINITY;
+	// Where the line rests: the clicked top, raised once the toolbar is found covering it. Never lowered again.
+	let goalTop = Math.max(viewportTop, lowestVisibleTop);
+	const scrollContainerBy = (container: Element, delta: number) => {
+		if (keepsPositionAcrossScrollers) {
 			// A `scrollTop` write animates in a `scroll-behavior: smooth` container (the full-page editor's).
-			scrollContainer.scrollTo({ top: scrollContainer.scrollTop + delta, behavior: 'instant' });
+			container.scrollTo({ top: container.scrollTop + delta, behavior: 'instant' });
+		} else {
+			container.scrollTop += delta;
 		}
-		return;
-	}
-	const delta = getCaretTop(editorView, pos) - viewportTop;
-	if (Math.abs(delta) >= 1) {
-		scrollContainer.scrollTop += delta;
-	}
+	};
+	/**
+	 * Whether the start of the content was on screen before the editor replaced the read view, worked out from
+	 * where the clicked line was then (`viewportTop`) and how far below the content's top it sits now. If it
+	 * was, the editor's top (and the toolbar there) is kept on screen too, so the content shifts down instead of
+	 * the start disappearing. The live scroll position cannot tell: the swap can collapse the container and reset
+	 * it. Decided on the first alignment where the frame has a layout.
+	 */
+	let keepEditorTopVisible: boolean | undefined;
+
+	/**
+	 * How far the scroll container may scroll down: when the editor's top is kept visible, no further than keeps
+	 * it so; negative when something (this aligner, or the browser anchoring the scroll while the toolbar grows)
+	 * has already pushed it past, so this alignment brings it back. Unlimited otherwise, or until the frame has
+	 * a layout.
+	 */
+	const getScrollDownLimit = (caretTop: number): number => {
+		const offset = getEditorTopOffset(editorView, scrollContainer);
+		if (offset === undefined) {
+			return Number.POSITIVE_INFINITY;
+		}
+		if (keepEditorTopVisible === undefined) {
+			const contentTop = editorView.dom.getBoundingClientRect().top;
+			const contentTopBeforeSwap = viewportTop - (caretTop - contentTop);
+			keepEditorTopVisible =
+				contentTopBeforeSwap >= getVisibleBounds(editorView, scrollContainer).top;
+		}
+		return keepEditorTopVisible ? offset : Number.POSITIVE_INFINITY;
+	};
+
+	/** The easing under way: `remaining` is how far the line still had to move after its last frame. */
+	let easing: { frame: number; pos: number; progress: number; remaining: number } | null = null;
+
+	const cancel = () => {
+		if (easing) {
+			cancelAnimationFrame(easing.frame);
+			easing = null;
+		}
+	};
+
+	const easeLineToGoal = (container: Element, pos: number, remaining: number) => {
+		const start = performance.now();
+		const animation = { frame: 0, pos, progress: 0, remaining };
+		const step = (now: number) => {
+			// The position can stop existing while the easing runs (an incoming edit); `getCaretTop` would throw.
+			if (editorView.isDestroyed || pos > editorView.state.doc.content.size) {
+				cancel();
+				return;
+			}
+			const elapsed = Math.min(1, Math.max(0, (now - start) / TOOLBAR_CLEARANCE_MS));
+			const eased = easeOut(elapsed);
+			const share = eased >= 1 ? 1 : (eased - animation.progress) / (1 - animation.progress);
+			animation.progress = eased;
+			const stillToMove = getCaretTop(editorView, pos) - goalTop;
+			scrollContainerBy(container, stillToMove * share);
+			animation.remaining = stillToMove * (1 - share);
+			if (elapsed < 1) {
+				animation.frame = requestAnimationFrame(step);
+			} else {
+				easing = null;
+			}
+		};
+		animation.frame = requestAnimationFrame(step);
+		easing = animation;
+	};
+
+	const align = (pos: number) => {
+		if (!scrollContainer || pos > editorView.state.doc.content.size) {
+			return;
+		}
+		const caretTop = getCaretTop(editorView, pos);
+		const scrollDownLimit = getScrollDownLimit(caretTop);
+		if (easing) {
+			// A toolbar that grew raises the goal; the easing absorbs that. Anything else that moved the line off
+			// its planned path (content above it resizing) is put straight back.
+			const stuckToolbarBottom = getStuckToolbarBottom(editorView, scrollContainer, 0);
+			const raised =
+				stuckToolbarBottom === undefined
+					? 0
+					: Math.max(0, stuckToolbarBottom + TOOLBAR_GAP - goalTop);
+			goalTop += raised;
+			easing.remaining -= raised;
+			const shift = Math.min(caretTop - goalTop - easing.remaining, scrollDownLimit);
+			if (Math.abs(shift) >= 1) {
+				scrollContainerBy(scrollContainer, shift);
+			}
+			return;
+		}
+		const keepDelta = Math.min(caretTop - goalTop, scrollDownLimit);
+		const stuckToolbarBottom = getStuckToolbarBottom(editorView, scrollContainer, keepDelta);
+		if (stuckToolbarBottom !== undefined) {
+			goalTop = Math.max(goalTop, stuckToolbarBottom + TOOLBAR_GAP);
+		}
+		if (Math.abs(keepDelta) >= 1) {
+			scrollContainerBy(scrollContainer, keepDelta);
+		}
+		const clearance = Math.max(0, goalTop - (caretTop - keepDelta));
+		if (clearance < 1) {
+			return;
+		}
+		if (!eased || prefersReducedMotion(editorView)) {
+			scrollContainerBy(scrollContainer, -clearance);
+			return;
+		}
+		easeLineToGoal(scrollContainer, pos, -clearance);
+	};
+
+	return { align, cancel };
 };
 
 /** Observes the editor and every ancestor up to its scroll container (content above it can resize too). */
@@ -91,14 +291,7 @@ const observeEditorAndAncestors = (
 
 /** Whether the caret is inside both its scroll container and the viewport. */
 const isCaretVisible = (editorView: EditorView, scrollContainer: Element | null): boolean => {
-	const viewportHeight = editorView.dom.ownerDocument.defaultView?.innerHeight ?? 0;
-	const isDocumentScroller =
-		!scrollContainer || scrollContainer === editorView.dom.ownerDocument.scrollingElement;
-	const containerBounds = isDocumentScroller
-		? { top: 0, bottom: viewportHeight }
-		: scrollContainer.getBoundingClientRect();
-	const top = Math.max(0, containerBounds.top);
-	const bottom = Math.min(viewportHeight, containerBounds.bottom);
+	const { top, bottom } = getVisibleBounds(editorView, scrollContainer);
 	const caret = editorView.coordsAtPos(editorView.state.selection.head);
 	return caret.top >= top && caret.bottom <= bottom;
 };
@@ -138,22 +331,22 @@ const untilUserInput = (editorView: EditorView, onStop: () => void): (() => void
  * Until the user interacts (or HOLD_MS passes): puts the caret back if a node view rewrite moves the selection
  * without user input (tables rewrite their node after mount, dropping a selection inside them), and when the
  * editor or an ancestor resizes (node views sizing themselves after mount; ResizeObserver runs after layout and
- * before paint), re-aligns the caret's line to `viewportTop` and, with `keepCaretOnScreen`, scrolls the caret back
+ * before paint), re-aligns the caret's line with `lineAligner` and, with `keepCaretOnScreen`, scrolls the caret back
  * into view if it is off screen. Once an edit moves positions, the line is no longer re-aligned (the position now holds other content).
  */
 const holdCaret = (
 	editorView: EditorView,
 	{
 		scrollContainer,
-		viewportTop,
+		lineAligner,
 		alignPos,
 		keepCaretOnScreen,
 	}: {
-		/** The position whose line is kept at `viewportTop`; the caret's when not given. */
+		/** The position whose line `lineAligner` keeps; the caret's when not given. */
 		alignPos?: number;
 		keepCaretOnScreen: boolean;
+		lineAligner?: LineAligner;
 		scrollContainer: Element | null;
-		viewportTop?: number;
 	},
 ): void => {
 	const placedPos = editorView.state.selection.head;
@@ -181,6 +374,7 @@ const holdCaret = (
 		cancelAnimationFrame(frame);
 		unbindSelectionChange();
 		resizeObserver?.disconnect();
+		lineAligner?.cancel();
 	});
 
 	if (typeof ResizeObserver === 'function') {
@@ -189,8 +383,12 @@ const holdCaret = (
 				stop();
 				return;
 			}
-			if (viewportTop !== undefined && keepsPositions(editorView.state.doc)) {
-				scrollLineTo(editorView, scrollContainer, alignedPos, viewportTop);
+			if (lineAligner) {
+				if (keepsPositions(editorView.state.doc)) {
+					lineAligner.align(alignedPos);
+				} else {
+					lineAligner.cancel();
+				}
 			}
 			if (keepCaretOnScreen) {
 				keepCaretVisible(editorView, scrollContainer);
@@ -373,7 +571,12 @@ const READER_SCROLL_EVENTS = ['wheel', 'touchmove', 'keydown'];
  * What a mount alignment (`placeCaret: false`) learns until the caret is placed: whether the reader scrolled
  * since. Kept by the caller per editor.
  */
-export type MountAlignment = { readerScrolled?: boolean; stopListening?: UnbindFn };
+export type MountAlignment = {
+	readerScrolled?: boolean;
+	/** Ends the mount alignment's easing out from under the toolbar, if one is still under way. */
+	stopAligning?: () => void;
+	stopListening?: UnbindFn;
+};
 
 /** Records reader input in `mountAlignment` from now until the first input or `stopListening`. */
 const listenForReaderScroll = (editorView: EditorView, mountAlignment: MountAlignment): void => {
@@ -385,6 +588,7 @@ const listenForReaderScroll = (editorView: EditorView, mountAlignment: MountAlig
 			type,
 			listener: () => {
 				mountAlignment.readerScrolled = true;
+				mountAlignment.stopAligning?.();
 				unbind();
 			},
 			options: { capture: true, passive: true },
@@ -434,10 +638,16 @@ export const applyInitialFocus = (
 	const scrollContainer = getScrollContainer(editorView.dom);
 	if (!placeCaret) {
 		if (initialFocus.viewportTop !== undefined && scrollContainer) {
-			scrollLineTo(editorView, scrollContainer, alignPos, initialFocus.viewportTop);
+			// Only `mountAlignment` can end an easing here (on reader input, or when the editor is enabled).
+			const lineAligner = createLineAligner(editorView, scrollContainer, initialFocus.viewportTop, {
+				eased: mountAlignment !== undefined,
+			});
 			if (mountAlignment) {
+				mountAlignment.stopAligning?.();
+				mountAlignment.stopAligning = lineAligner.cancel;
 				listenForReaderScroll(editorView, mountAlignment);
 			}
+			lineAligner.align(alignPos);
 		}
 		return true;
 	}
@@ -446,6 +656,7 @@ export const applyInitialFocus = (
 		return true;
 	}
 	mountAlignment?.stopListening?.();
+	mountAlignment?.stopAligning?.();
 	// Input, not the scroll position: browser scroll anchoring moves the container by itself as content settles.
 	const readerScrolledSinceMount = mountAlignment?.readerScrolled === true;
 	const viewportTop = readerScrolledSinceMount ? undefined : initialFocus.viewportTop;
@@ -453,16 +664,18 @@ export const applyInitialFocus = (
 	// Focus first (ProseMirror focuses with preventScroll): it skips scrolling while the DOM selection is still
 	// outside the editor, as it is when the click was on a read view.
 	editorView.focus();
-	if (viewportTop !== undefined) {
-		scrollLineTo(editorView, scrollContainer, alignPos, viewportTop);
-	}
+	const lineAligner =
+		viewportTop === undefined
+			? undefined
+			: createLineAligner(editorView, scrollContainer, viewportTop);
+	lineAligner?.align(alignPos);
 	// A reader who scrolled while the editor was disabled keeps their scroll: the caret is placed, off screen. So
 	// does a reader looking at a tall leaf node: the caret after it may be off screen.
 	const keepCaretOnScreen = !readerScrolledSinceMount && !isLeafAligned;
 	if (keepCaretOnScreen) {
 		keepCaretVisible(editorView, scrollContainer);
 	}
-	holdCaret(editorView, { scrollContainer, viewportTop, alignPos, keepCaretOnScreen });
+	holdCaret(editorView, { scrollContainer, lineAligner, alignPos, keepCaretOnScreen });
 	initialFocus.onResult?.('applied');
 	return true;
 };

@@ -11,6 +11,16 @@ import {
 	RENDER_FLASHANIMATION_TESTID,
 } from './FlashAnimation';
 
+it.each([false, true])('keeps its content accessible with flash set to %s', async (flash) => {
+	const { container } = renderWithIntl(
+		<FlashAnimation flash={flash}>
+			<Text>Reaction added</Text>
+		</FlashAnimation>,
+	);
+	expect(screen.getByText('Reaction added')).toBeVisible();
+	await expect(container).toBeAccessible();
+});
+
 describe('@atlaskit/reactions/components/FlashAnimation', () => {
 	const renderFlash = (props: Partial<FlashAnimationProps> = {}) => (
 		<FlashAnimation {...props}>

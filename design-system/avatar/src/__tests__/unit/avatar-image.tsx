@@ -6,7 +6,7 @@ import { screen } from '@atlassian/testing-library/screen';
 import { fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 
 import AvatarImage from '../../internal/avatar-image';
-import { type SizeType } from '../../types';
+import type { SizeType } from '../../types';
 
 describe('AvatarImage', () => {
 	it('should display the default avatar if no image is provided', () => {

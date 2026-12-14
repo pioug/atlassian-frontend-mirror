@@ -444,7 +444,7 @@ describe('<ResourcedEmoji />', () => {
 
 	describe('has an unresolved emoji provider', () => {
 		it('shows ResourcedEmojiComponent placeholder', async () => {
-			renderWithIntl(
+			const { container } = renderWithIntl(
 				<ResourcedEmoji
 					emojiProvider={getEmojiResourcePromise()}
 					emojiId={{ shortName: 'does-not-exist', id: 'does-not-exist' }}
@@ -453,6 +453,7 @@ describe('<ResourcedEmoji />', () => {
 			const label = screen.queryByLabelText('does-not-exist');
 			expect(label).toBeInTheDocument();
 			expect(screen.queryByTestId('emoji-placeholder-does-not-exist')).toBeInTheDocument();
+			await expect(container).toBeAccessible();
 		});
 		it('shows optimistic image when provided', async () => {
 			renderWithIntl(
@@ -486,11 +487,12 @@ describe('<ResourcedEmoji />', () => {
 	describe('has a resolved instance of emoji provider', () => {
 		it('should render an emoji', async () => {
 			const resolvedEmojiProvider = await getEmojiResourcePromise();
-			renderWithIntl(
+			const { container } = renderWithIntl(
 				<ResourcedEmoji emojiProvider={resolvedEmojiProvider} emojiId={{ ...grinEmoji }} />,
 			);
 			const emoji = await screen.findByTestId(`sprite-emoji-${grinEmoji.shortName}`);
 			expect(emoji).toBeInTheDocument();
+			await expect(container).toBeAccessible();
 		});
 
 		it('should not add an aria-label to an editor emoji without a role', async () => {

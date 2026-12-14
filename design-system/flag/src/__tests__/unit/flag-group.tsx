@@ -35,8 +35,8 @@ describe('FlagGroup', () => {
 
 		expect(screen.getByTestId('0')).toBeInTheDocument();
 		/* eslint-disable testing-library/no-node-access */
-		const flag1Container = screen.getByTestId('1').parentElement;
-		const flag2Container = screen.getByTestId('2').parentElement;
+		const flag1Container = screen.getByTestId('1').closest('[data-vc-oob]');
+		const flag2Container = screen.getByTestId('2').closest('[data-vc-oob]');
 		if (flag1Container === null || flag2Container === null) {
 			throw Error('Flag 1 and 1 missing container');
 		}
@@ -49,11 +49,8 @@ describe('FlagGroup', () => {
 			</FlagGroup>,
 		);
 
-		const flag1ContainerStyle = window.getComputedStyle(flag1Container);
-		expect(flag1ContainerStyle.transform).toBe('translateX(0) translateY(100%) translateY(1pc)');
-
-		const flag2ContainerStyle = window.getComputedStyle(flag2Container);
-		expect(flag2ContainerStyle.transform).toBe('translateX(0) translateY(100%) translateY(1pc)');
+		expect(flag1Container).toHaveCompiledCss('transform', 'translateY(100%) translateY(1pc)');
+		expect(flag2Container).toHaveCompiledCss('transform', 'translateY(200%) translateY(2pc)');
 	});
 
 	it('should render FlagGroup in direct parent when shouldRenderToParent is true', () => {
@@ -101,8 +98,8 @@ describe('FlagGroup', () => {
 			jest.runAllTimers();
 		});
 		expect(screen.queryByTestId('0')).not.toBeInTheDocument();
-		const flag1Container = screen.getByTestId('1').parentElement;
-		const flag2Container = screen.getByTestId('2').parentElement;
+		const flag1Container = screen.getByTestId('1').closest('[data-vc-oob]');
+		const flag2Container = screen.getByTestId('2').closest('[data-vc-oob]');
 		if (flag1Container === null || flag2Container === null) {
 			throw Error('Flag 1 or 2 missing container');
 		}
@@ -114,11 +111,9 @@ describe('FlagGroup', () => {
 			</FlagGroup>,
 		);
 
-		expect(window.getComputedStyle(flag1Container).transform).toBe('translate(0,0)');
-		expect(window.getComputedStyle(flag2Container).transform).toBe(
-			'translateX(0) translateY(100%) translateY(1pc)',
-		);
-		expect(window.getComputedStyle(flag2Container).visibility).toBe('visible');
+		expect(flag1Container).toHaveCompiledCss('transform', 'translate(0,0)');
+		expect(flag2Container).toHaveCompiledCss('transform', 'translateY(100%) translateY(1pc)');
+		expect(flag2Container).not.toHaveCompiledCss('visibility', 'hidden');
 	});
 
 	it('should move Flag children down when new flag is added', () => {
@@ -142,22 +137,16 @@ describe('FlagGroup', () => {
 			jest.runAllTimers();
 		});
 
-		const flag0Container = screen.getByTestId('0').parentElement;
-		const flag1Container = screen.getByTestId('1').parentElement;
-		const flag2Container = screen.getByTestId('2').parentElement;
+		const flag0Container = screen.getByTestId('0').closest('[data-vc-oob]');
+		const flag1Container = screen.getByTestId('1').closest('[data-vc-oob]');
+		const flag2Container = screen.getByTestId('2').closest('[data-vc-oob]');
 		if (flag0Container === null || flag1Container === null || flag2Container === null) {
 			throw Error('Flag 0, 1 or 2 missing container');
 		}
 
 		expect(flag0Container).toHaveCompiledCss('transform', 'translate(0,0)');
-		expect(flag1Container).toHaveCompiledCss(
-			'transform',
-			'translateX(0) translateY(100%) translateY(1pc)',
-		);
-		expect(flag2Container).toHaveCompiledCss(
-			'transform',
-			'translateX(0) translateY(100%) translateY(1pc)',
-		);
+		expect(flag1Container).toHaveCompiledCss('transform', 'translateY(100%) translateY(1pc)');
+		expect(flag2Container).toHaveCompiledCss('transform', 'translateY(200%) translateY(2pc)');
 	});
 
 	it('onDismissed provided by FlagGroup should be called when child Flag is dismissed', () => {

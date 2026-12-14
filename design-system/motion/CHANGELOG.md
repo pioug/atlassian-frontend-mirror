@@ -1,5 +1,13 @@
 # @atlaskit/motion
 
+## 10.0.5
+
+### Patch Changes
+
+- [`0d82a72d7ef82`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0d82a72d7ef82) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 10.0.4
 
 ### Patch Changes

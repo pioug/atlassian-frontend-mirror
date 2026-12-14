@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { type ProfileCardWrapper, type User } from '../types';
 import { AgentReactionAvatar } from './AgentReactionAvatar';
@@ -21,12 +22,34 @@ const ProfileWrapper: ProfileCardWrapper = ({ children, userId }) => (
 	<a href={`/profiles/${userId}`}>{children}</a>
 );
 
-it('renders the agent and person using their own avatar images', () => {
-	render(<AgentReactionAvatar agent={agent} user={user} />);
+it('renders the agent and person using their own avatar images', async () => {
+	const { container } = render(<AgentReactionAvatar agent={agent} user={user} />);
 
 	expect(screen.getByTestId('agent-profile--image')).toHaveAttribute('src', '/agent.png');
 	expect(screen.getByTestId('agent-person-profile--image')).toHaveAttribute('src', '/person.png');
 	expect(screen.queryByRole('link')).not.toBeInTheDocument();
+	await expect(container).toBeAccessible();
+});
+
+it('keeps both caller-provided profile links reachable by keyboard', async () => {
+	const keyboard = userEvent.setup();
+	const NamedProfileWrapper: ProfileCardWrapper = ({ children, userId }) => (
+		<a
+			href={`/profiles/${userId}`}
+			aria-label={userId === agent.identityAccountId ? 'Writing agent profile' : 'Taylor profile'}
+		>
+			{children}
+		</a>
+	);
+	const { container } = render(
+		<AgentReactionAvatar agent={agent} user={user} ProfileCardWrapper={NamedProfileWrapper} />,
+	);
+
+	await keyboard.tab();
+	expect(screen.getByRole('link', { name: 'Writing agent profile' })).toHaveFocus();
+	await keyboard.tab();
+	expect(screen.getByRole('link', { name: 'Taylor profile' })).toHaveFocus();
+	await expect(container).toBeAccessible();
 });
 
 it('opens separate profiles for the agent and the person when both accounts are available', () => {

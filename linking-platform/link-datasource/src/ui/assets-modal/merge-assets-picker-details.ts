@@ -4,15 +4,15 @@ import type { DatasourceResponseSchemaProperty } from '@atlaskit/linking-types/d
 
 type AssetsPickerDetailsOptions = {
 	includeAssetsPaths: boolean;
-	groupAssetsReferences: boolean;
+	includeReferenceDetails: boolean;
 };
 
 export function mergeAssetsPickerDetails(
 	columns: DatasourceResponseSchemaProperty[],
 	details: DatasourceResponseSchemaProperty[],
-	{ includeAssetsPaths, groupAssetsReferences }: AssetsPickerDetailsOptions = {
+	{ includeAssetsPaths, includeReferenceDetails }: AssetsPickerDetailsOptions = {
 		includeAssetsPaths: true,
-		groupAssetsReferences: false,
+		includeReferenceDetails: false,
 	},
 ): DatasourceResponseSchemaProperty[] {
 	const byKey = new Map(columns.map((column) => [column.key, column]));
@@ -29,15 +29,15 @@ export function mergeAssetsPickerDetails(
 				(assetsAttributeType !== current.assetsAttributeType ||
 					!isEqual(sourceObjectTypes, current.sourceObjectTypes));
 			const { nestedPropertiesAvailable, referencedObjectTypes } = field;
-			const groupingChanged =
-				groupAssetsReferences &&
+			const referenceChanged =
+				includeReferenceDetails &&
 				(nestedPropertiesAvailable !== current.nestedPropertiesAvailable ||
 					!isEqual(referencedObjectTypes, current.referencedObjectTypes));
-			if (tooltipChanged || groupingChanged) {
+			if (tooltipChanged || referenceChanged) {
 				byKey.set(field.key, {
 					...current,
 					...(tooltipChanged && { sourceObjectTypes, assetsAttributeType }),
-					...(groupingChanged && { nestedPropertiesAvailable, referencedObjectTypes }),
+					...(referenceChanged && { nestedPropertiesAvailable, referencedObjectTypes }),
 				});
 				changed = true;
 			}

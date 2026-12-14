@@ -56,7 +56,7 @@ describe('UnauthorisedViewV2', () => {
 		);
 
 	describe('without social proof', () => {
-		it('renders benefit copy, Connect CTA and a Learn more link to the support article', async () => {
+		it('renders benefit copy, Connect CTA and a Why use Smart Links? link to the support article', async () => {
 			renderComponent();
 
 			expect(await screen.findByTestId(`${testId}-benefit`)).toHaveTextContent(
@@ -64,16 +64,16 @@ describe('UnauthorisedViewV2', () => {
 			);
 			expect(await screen.findByTestId(connectTestId)).toHaveTextContent('Connect 3P to update');
 
-			const learnMore = await screen.findByRole('link', { name: /learn more/i });
+			const learnMore = await screen.findByRole('link', { name: /^Why use Smart Links\?/ });
 			expect(learnMore).toHaveAttribute('href', CONTENT_URL_PRE_AUTH_DATA_SENT_AND_RECEIVED);
 			expect(screen.queryByTestId('smart-block-social-proof-message')).not.toBeInTheDocument();
 		});
 
-		it('does not link Learn more to OAuth', async () => {
+		it('does not link Why use Smart Links? to OAuth', async () => {
 			const onAuthorize = jest.fn();
 			renderComponent({ onAuthorize });
 
-			fireEvent.click(await screen.findByRole('link', { name: /learn more/i }));
+			fireEvent.click(await screen.findByRole('link', { name: /^Why use Smart Links\?/ }));
 
 			expect(onAuthorize).not.toHaveBeenCalled();
 		});
@@ -89,13 +89,15 @@ describe('UnauthorisedViewV2', () => {
 	});
 
 	describe('with social proof', () => {
-		it('replaces Learn more with the not-low social proof message', async () => {
+		it('replaces the link with the not-low social proof message', async () => {
 			renderComponent({ socialProof: { tier: 'not-low', connectedPct: 45 } });
 
 			const socialProof = await screen.findByTestId('smart-block-social-proof-message');
 			expect(socialProof).toHaveTextContent(/45% of your team has connected 3P\./);
 			expect(socialProof).toHaveTextContent(/3P/);
-			expect(screen.queryByRole('link', { name: /learn more/i })).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole('link', { name: /^Why use Smart Links\?/ }),
+			).not.toBeInTheDocument();
 			expect(await screen.findByTestId(connectTestId)).toBeInTheDocument();
 		});
 
@@ -107,7 +109,7 @@ describe('UnauthorisedViewV2', () => {
 			expect(socialProof).not.toHaveTextContent(/0%/);
 		});
 
-		it('replaces Learn more with the low-tier social proof message', async () => {
+		it('replaces the link with the low-tier social proof message', async () => {
 			renderComponent({ socialProof: { tier: 'low' } });
 
 			expect(await screen.findByTestId('smart-block-social-proof-message')).toHaveTextContent(
@@ -162,7 +164,7 @@ describe('UnauthorisedViewV2', () => {
 			expect(screen.queryByTestId('competitor-prompt')).not.toBeInTheDocument();
 		});
 
-		it('keeps the existing explanation, with no heading, Connect CTA or Learn more, when there is no auth flow', async () => {
+		it('keeps the existing explanation, with no heading, Connect CTA or link, when there is no auth flow', async () => {
 			renderComponent({ onAuthorize: undefined });
 
 			expect(await screen.findByTestId(`${testId}-benefit`)).toHaveTextContent(
@@ -207,24 +209,41 @@ describe('UnauthorisedViewV2', () => {
 				expect(screen.queryByTestId(connectTestId)).not.toBeInTheDocument();
 			});
 
-			it('keeps the current explanation and its product-integration link, with Connect, instead of the V2 copy', async () => {
+			it('shows the V2 copy and Connect, with the product-integration link and no social proof', async () => {
 				renderComponent({
 					cardState: appifyCardState(),
 					socialProof: { tier: 'not-low', connectedPct: 45 },
 				});
 
 				expect(await screen.findByTestId(`${testId}-benefit`)).toHaveTextContent(
-					'Turn your URLs into rich, interactive previews.',
+					/Connect 3P to preview, search, and get answers about linked content\./,
 				);
-				// Same test id as the current card's learn-more link, but the product-integration url.
+				expect(await screen.findByTestId(`${testId}-heading`)).toBeInTheDocument();
+				const link = screen.getByRole('link', {
+					name: /^Learn more about connecting your account to Atlassian apps\./,
+				});
+				expect(link).toHaveAttribute('href', CONTENT_URL_3P_ACCOUNT_AUTH);
+				expect(link).toBe(screen.getByTestId(`${testId}-learn-more`));
+				expect(screen.queryByTestId('smart-block-social-proof-message')).not.toBeInTheDocument();
+				expect(await screen.findByTestId(connectTestId)).toBeInTheDocument();
+				expect(await screen.findByTestId(`${testId}-illustration`)).toBeInTheDocument();
+			});
+			it('shows the no-provider copy, the product-integration link and Connect when the provider name is unknown', async () => {
+				renderComponent({
+					cardState: {
+						...appifyCardState(),
+						details: { ...appifyCardState().details, data: {} },
+					} as CardState,
+				});
+
+				expect(await screen.findByTestId(`${testId}-benefit`)).toHaveTextContent(
+					/Connect your account to preview, search, and get answers about linked content\./,
+				);
 				expect(screen.getByTestId(`${testId}-learn-more`)).toHaveAttribute(
 					'href',
 					CONTENT_URL_3P_ACCOUNT_AUTH,
 				);
-				expect(screen.queryByTestId(`${testId}-heading`)).not.toBeInTheDocument();
-				expect(screen.queryByTestId('smart-block-social-proof-message')).not.toBeInTheDocument();
-				expect(await screen.findByTestId(connectTestId)).toBeInTheDocument();
-				expect(await screen.findByTestId(`${testId}-illustration`)).toBeInTheDocument();
+				expect(await screen.findByTestId(connectTestId)).toHaveTextContent('Connect');
 			});
 		});
 
@@ -309,6 +328,23 @@ describe('UnauthorisedViewV2', () => {
 			expect(screen.queryByTestId(connectTestId)).not.toBeInTheDocument();
 			expect(wasExperimentExposed('platform_sl_3p_unauth_block_v2_exp')).toBe(true);
 		});
+
+		it.each([true, false])(
+			'shows the same view without recording exposure for a resolved card with blocked data export (experiment on: %s)',
+			async (enabled) => {
+				(enabled ? mockExpEnabled : mockExpDisabled)('platform_sl_3p_unauth_block_v2_exp');
+				renderProduction({ cardState: { ...cardState(), status: 'resolved' } });
+
+				if (enabled) {
+					expect(await screen.findByText("See what's inside at a glance")).toBeInTheDocument();
+				} else {
+					expect(
+						await screen.findByTestId('smart-block-unauthorized-view-content'),
+					).toBeInTheDocument();
+				}
+				expect(wasExperimentExposed('platform_sl_3p_unauth_block_v2_exp')).toBe(false);
+			},
+		);
 
 		it('keeps the current card with the experiment off when there is no auth flow', async () => {
 			mockExpDisabled('platform_sl_3p_unauth_block_v2_exp');

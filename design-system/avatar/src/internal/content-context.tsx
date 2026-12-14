@@ -2,7 +2,7 @@ import { createContext, type ForwardedRef, type MouseEventHandler, type ReactNod
 
 import type { TriggerAriaProps } from '@atlaskit/popup/types';
 
-import { type AppearanceType, type SizeType } from '../types';
+import type { AppearanceType, SizeType } from '../types';
 
 type AvatarContentContextProps = Partial<TriggerAriaProps> & {
 	as: 'a' | 'button' | 'span';

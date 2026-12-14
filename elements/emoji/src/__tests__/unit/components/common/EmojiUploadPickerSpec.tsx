@@ -25,6 +25,25 @@ jest.mock('../../../../api/ai/generateEmojiImage', () => ({
 describe('EmojiUploadPicker', () => {
 	afterEach(() => jest.restoreAllMocks());
 
+	it('cancels with the keyboard and returns focus to the upload trigger', async () => {
+		const user = userEvent.setup();
+		const onUploadCancelled = jest.fn();
+		renderWithIntl(<button id="upload-trigger">Open emoji upload</button>);
+		const trigger = screen.getByRole('button', { name: 'Open emoji upload' });
+		await user.tab();
+		expect(trigger).toHaveFocus();
+
+		renderWithIntl(
+			<EmojiUploadPicker onUploadEmoji={jest.fn()} onUploadCancelled={onUploadCancelled} />,
+		);
+		const cancel = screen.getByRole('button', { name: 'Cancel' });
+		cancel.focus();
+		await user.keyboard('{Enter}');
+
+		expect(onUploadCancelled).toHaveBeenCalledTimes(1);
+		await waitFor(() => expect(trigger).toHaveFocus());
+	});
+
 	it('sanitizes the initial name and updates it when the initial value changes', () => {
 		const props = {
 			onUploadEmoji: jest.fn(),
@@ -73,12 +92,14 @@ describe('EmojiUploadPicker', () => {
 			onUploadEmoji,
 			onUploadCancelled: jest.fn(),
 		};
-		const { rerender } = renderWithIntl(<EmojiUploadPicker {...props} />);
+		const { container, rerender } = renderWithIntl(<EmojiUploadPicker {...props} />);
 		const file = createPngFile();
 
 		expect(screen.getByRole('button', { name: 'Add emoji' })).toBeDisabled();
+		await expect(container).toBeAccessible();
 		fireEvent.change(screen.getByTestId(fileUploadInputTestId), { target: { files: [file] } });
 		await waitFor(() => expect(screen.getByRole('button', { name: 'Add emoji' })).toBeEnabled());
+		await expect(container).toBeAccessible();
 		fireEvent.click(screen.getByRole('button', { name: 'Add emoji' }));
 
 		await waitFor(() =>
@@ -96,10 +117,12 @@ describe('EmojiUploadPicker', () => {
 
 		expect(screen.getByRole('button', { name: /^Add emoji.*Loading$/ })).toBeDisabled();
 		expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+		await expect(container).toBeAccessible();
 
 		rerender(<EmojiUploadPicker {...props} errorMessage="This emoji name already exists" />);
 
 		expect(screen.getByText('This emoji name already exists')).toBeInTheDocument();
+		await expect(container).toBeAccessible();
 		expect(screen.getByRole('button', { name: 'Add emoji' })).toBeEnabled();
 		expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
 		fireEvent.click(screen.getByRole('button', { name: 'Add emoji' }));

@@ -9,9 +9,13 @@ describe('encodeCxhtml', () => {
 		const parent = xml.documentElement;
 		const [before, parameter, after] = Array.from(parent.children);
 
+		// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(encodeCxhtml(parameter)).toBe('<ac:parameter ac:name="title">A &amp; B</ac:parameter>');
+		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(parameter.parentNode).toBe(parent);
+		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(parameter.previousSibling).toBe(before);
+		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(parameter.nextSibling).toBe(after);
 	});
 });

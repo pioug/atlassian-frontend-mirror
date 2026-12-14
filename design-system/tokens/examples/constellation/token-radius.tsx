@@ -1,21 +1,23 @@
 import React, { type ReactNode } from 'react';
 
+import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import HeadingContextProvider from '@atlaskit/heading/heading-context/default';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
-const cardStyles = xcss({
-	display: 'flex',
-	gap: 'space.200',
-	padding: 'space.200',
-	backgroundColor: 'color.background.neutral',
-	borderWidth: 'border.width',
-	borderStyle: 'solid',
-	borderColor: 'color.border',
+const styles = cssMap({
+	card: {
+		display: 'flex',
+		rowGap: token('space.200'),
+		columnGap: token('space.200'),
+		paddingBlock: token('space.200'),
+		paddingInline: token('space.200'),
+		backgroundColor: token('color.background.neutral'),
+		borderWidth: token('border.width'),
+		borderStyle: 'solid',
+		borderColor: token('color.border'),
+	},
 });
 
 const RadiusCard = ({
@@ -33,7 +35,7 @@ const RadiusCard = ({
 
 	return (
 		<HeadingContextProvider>
-			<Box xcss={cardStyles} style={{ borderRadius: radiusMap[heading] }}>
+			<Box xcss={styles.card} style={{ borderRadius: radiusMap[heading] }}>
 				<Heading size="xsmall">{heading}</Heading>
 				{children}
 			</Box>

@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import merge from 'lodash/merge';
 import { createStore, type Reducer } from 'redux';
@@ -69,6 +69,29 @@ export function SmartCardProvider(props: CardProviderProps): React.JSX.Element {
 	const store = useMemo(() => {
 		return createStore(cardReducer as Reducer<CardStore>, initialState);
 	}, [initialState]);
+
+	const rovoOptionsRef = useRef(rovoOptions);
+	rovoOptionsRef.current = rovoOptions;
+	const postAuthChatState = useMemo(() => ({ active: true, attempt: 0 }), [store]);
+	useEffect(() => {
+		postAuthChatState.active = true;
+		return () => {
+			postAuthChatState.active = false;
+			postAuthChatState.attempt += 1;
+		};
+	}, [postAuthChatState]);
+	const postAuthChat = useMemo(
+		() => ({
+			startAttempt: () => {
+				const attempt = ++postAuthChatState.attempt;
+				return () => postAuthChatState.active && attempt === postAuthChatState.attempt;
+			},
+			isRovoChatEnabled: () =>
+				postAuthChatState.active &&
+				Boolean(rovoOptionsRef.current?.isRovoEnabled && rovoOptionsRef.current?.isRovoLLMEnabled),
+		}),
+		[postAuthChatState],
+	);
 
 	const client = useMemo(() => {
 		const c = customClient || new CardClient();
@@ -180,6 +203,7 @@ export function SmartCardProvider(props: CardProviderProps): React.JSX.Element {
 			openPreviewPanel,
 			onSmartLinkAuthFailed,
 			rovoOptions,
+			postAuthChat,
 			choreographer,
 			xpcProduct,
 			xpcSubProduct,
@@ -199,6 +223,7 @@ export function SmartCardProvider(props: CardProviderProps): React.JSX.Element {
 		renderers,
 		shouldControlDataExport,
 		rovoOptions,
+		postAuthChat,
 		choreographer,
 		store,
 		xpcProduct,

@@ -89,13 +89,13 @@ describe('EmojiTypeAheadComponent', () => {
 		);
 	});
 
-	it('announces visibility changes and selects only a unique exact short name', () => {
+	it('announces visibility changes and selects only a unique exact short name', async () => {
 		const { provider, subscribe } = createProvider();
 		const onOpen = jest.fn();
 		const onClose = jest.fn();
 		const onSelection = jest.fn();
 		const ref = createRef<EmojiTypeAheadComponent>();
-		renderWithIntl(
+		const { container } = renderWithIntl(
 			<EmojiTypeAheadComponent
 				ref={ref}
 				emojiProvider={provider}
@@ -109,12 +109,14 @@ describe('EmojiTypeAheadComponent', () => {
 		act(() => listener.result?.({ query: 'none', emojis: [] }));
 		expect(screen.queryByTestId('spinner-wrapper')).toBeNull();
 		expect(onClose).toHaveBeenCalledTimes(1);
+		await expect(container).toBeAccessible();
 
 		const duplicate = { ...teamWaveEmoji, id: 'another-wave', name: 'Another wave' };
 		act(() => listener.result?.({ query: ':TEAM-WAVE:', emojis: [teamWaveEmoji, duplicate] }));
 		expect(onOpen).toHaveBeenCalledTimes(2);
 		expect(onSelection).not.toHaveBeenCalled();
 		expect(ref.current?.count()).toBe(2);
+		await expect(container).toBeAccessible();
 
 		act(() => listener.result?.({ query: ':TEAM-WAVE:', emojis: [teamWaveEmoji] }));
 		expect(onSelection).toHaveBeenCalledTimes(1);

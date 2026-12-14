@@ -40,9 +40,13 @@ describe('Confluence storage encoding', () => {
 		const spans = xml.querySelectorAll('span');
 
 		expect(spans).toHaveLength(2);
+		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(spans[0].style.color).toBe('rgb(255, 0, 0)');
+		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(spans[0].textContent).toBe('red');
+		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(spans[1].style.backgroundColor).toBe('rgb(0, 0, 255)');
+		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(spans[1].textContent).toBe('blue');
 	});
 
@@ -55,7 +59,9 @@ describe('Confluence storage encoding', () => {
 			'application/xml',
 		);
 
+		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(xml.getElementsByTagName('ac:parameter')[0].textContent).toBe('py');
+		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		expect(xml.getElementsByTagName('ac:plain-text-body')[0].textContent).toBe(source);
 	});
 });

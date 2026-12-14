@@ -3,7 +3,7 @@
  *
  * To change the format of this file, modify `createIconDocsNew` in icon-build-process/src/create-icon-docs.tsx.
  *
- * @codegen <<SignedSource::1fd942cb8ea69913b9e6b261750dad8a>>
+ * @codegen <<SignedSource::53e5d327ea8df521c9fc4779c99af902>>
  * @codegenCommand yarn build:icon-glyphs
  */
 interface metadata {
@@ -1113,6 +1113,15 @@ const metadata: Record<string, metadata> = {
 		categorization: 'single-purpose',
 		usage: 'Reserved for representing the cart in online purchase experiences.',
 		team: 'Creative',
+		status: 'published',
+	},
+	certificate: {
+		keywords: ['certificate', 'icon', 'icon-lab', 'certificate', 'certificate management', 'award'],
+		componentName: 'CertificateIcon',
+		package: '@atlaskit/icon-lab/core/certificate',
+		categorization: 'single-purpose',
+		usage: 'Reserved for representing certificate management in JSM.',
+		team: 'JSM',
 		status: 'published',
 	},
 	'chart-area': {
@@ -5076,6 +5085,15 @@ const metadata: Record<string, metadata> = {
 		team: 'Jira Enterprise',
 		status: 'published',
 	},
+	inventory: {
+		keywords: ['inventory', 'icon', 'icon-lab', 'inventory', 'objects'],
+		componentName: 'InventoryIcon',
+		package: '@atlaskit/icon-lab/core/inventory',
+		categorization: 'multi-purpose',
+		usage: 'Known usages: Representing multiple objects in ITAM',
+		team: 'ITAM',
+		status: 'published',
+	},
 	jira: {
 		keywords: ['jira', 'icon', 'icon-lab'],
 		componentName: 'JiraIcon',
@@ -6348,6 +6366,15 @@ const metadata: Record<string, metadata> = {
 		categorization: 'single-purpose',
 		usage: 'Reserved for reinstating a previously skipped step.',
 		team: 'Automation',
+		status: 'published',
+	},
+	software: {
+		keywords: ['software', 'icon', 'icon-lab', 'software', 'application', 'SAM'],
+		componentName: 'SoftwareIcon',
+		package: '@atlaskit/icon-lab/core/software',
+		categorization: 'single-purpose',
+		usage: 'Reserved for representing Software asset management in navigation',
+		team: 'ITAM',
 		status: 'published',
 	},
 	'sort-options': {

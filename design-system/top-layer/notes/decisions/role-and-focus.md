@@ -37,6 +37,23 @@ own combobox still takes focus. Without this guard, a combobox inside the dialog
 `aria-controls` points at a listbox inside the dialog matches the check and stops the dialog from
 taking focus. This is why the carve-out is per role, not hoisted above all roles.
 
+### Accepted exception: an `InlineDialog` with nothing to focus
+
+**Decision recorded 2026-12-11.** On the top-layer path, `InlineDialog` always renders
+`role="dialog"` (`inline-dialog-top-layer.tsx`), and it has no role prop. When its content holds
+nothing that can take focus, for example a text-only message, initial focus finds no target and
+focus stays where it is. So the layer has a focus-moving role and takes no focus. We accept this for
+`InlineDialog`:
+
+- Focus is where it is on the legacy path. The legacy `InlineDialog` has no role and moves no focus.
+- `InlineDialog` is intent-to-deprecate, so it gets no role prop.
+- A fallback that focuses the container changes `Popover` for every consumer, and it puts focus in a
+  layer where Tab has no stop (see "TODO: empty layers" in
+  [`../architecture/focus.md`](../architecture/focus.md)).
+
+Found in Jira's issue create modal: the "field is not supported on this screen" message of
+`IncompatibleField`.
+
 ## `autoFocus` on `@atlaskit/popup`
 
 On the top-layer path, `autoFocus` has no effect on initial focus. To keep focus where it is, do not

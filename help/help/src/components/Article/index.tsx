@@ -6,6 +6,7 @@
 import React, { useState, useLayoutEffect, useRef, useEffect, useCallback } from 'react';
 
 import { css, jsx } from '@compiled/react';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { Transition } from 'react-transition-group';
 
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';

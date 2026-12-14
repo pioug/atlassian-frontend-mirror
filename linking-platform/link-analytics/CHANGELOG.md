@@ -1,5 +1,14 @@
 # @atlaskit/link-analytics
 
+## 13.0.4
+
+### Patch Changes
+
+- [`1d14360b10055`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1d14360b10055) -
+  Cleanup `feature_gate` `platform_bandicoots-smartlink-unresolved-error-key`. Unresolved smart link
+  analytics now always include the error and fall back to the error's `extensionKey`.
+- Updated dependencies
+
 ## 13.0.3
 
 ### Patch Changes

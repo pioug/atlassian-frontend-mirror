@@ -38,7 +38,7 @@ import Title from '../view/FlexibleCard/components/elements/title-element';
 import UserAttributes from '../view/FlexibleCard/components/elements/user-attributes-element';
 import ViewCount from '../view/FlexibleCard/components/elements/view-count-element';
 import VoteCount from '../view/FlexibleCard/components/elements/vote-count-element';
-import { isStyleCacheProvider } from './is-style-cache-provider';
+import { unwrapCompiled } from './compiled-wrapper';
 
 const Elements = {
 	AppliedToComponentsCount,
@@ -82,28 +82,8 @@ const Elements = {
 };
 
 export const isFlexibleUiElement = (node: React.ReactNode): boolean => {
-	if (!React.isValidElement(node)) {
-		return false;
-	}
-
-	if (Object.values(Elements).some((type) => type === node.type)) {
-		return true;
-	}
-
-	if (isStyleCacheProvider(node)) {
-		// Component wrapped with compiled at runtime, check for children
-		let isChildrenValid = true;
-		React.Children.map(node.props.children, (child) => {
-			if (!React.isValidElement(child)) {
-				isChildrenValid = false;
-				return;
-			}
-
-			if (typeof child.type !== 'string' && child.type?.name !== 'Style') {
-				isChildrenValid = isFlexibleUiElement(child);
-			}
-		});
-		return isChildrenValid;
-	}
-	return false;
+	const target = unwrapCompiled(node);
+	return (
+		React.isValidElement(target) && Object.values(Elements).some((type) => type === target.type)
+	);
 };

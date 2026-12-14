@@ -1,7 +1,10 @@
 import { type IntlShape } from 'react-intl';
 
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { buildAgentRecommendationFields } from '@atlaskit/smart-common/agent-request-fields';
+import {
+	AGENT_RECOMMENDATION_PRODUCT_KEYS,
+	buildAgentRecommendationFields,
+} from '@atlaskit/smart-common/agent-request-fields';
 import type { OptionData } from '@atlaskit/user-picker/types';
 
 import { config } from '../config';
@@ -30,7 +33,7 @@ const getUserRecommendations = (
 			includeGroups: request.includeGroups,
 			includeTeams: request.includeTeams,
 			...(request.includeAgents === true &&
-			['jira', 'confluence'].includes(request.context.productKey.toLowerCase()) &&
+			AGENT_RECOMMENDATION_PRODUCT_KEYS.includes(request.context.productKey.toLowerCase()) &&
 			isExperimentEnabled('platform_user_picker_agent_recommendations')
 				? buildAgentRecommendationFields(request)
 				: {}),

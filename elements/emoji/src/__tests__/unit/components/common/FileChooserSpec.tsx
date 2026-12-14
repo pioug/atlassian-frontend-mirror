@@ -24,7 +24,6 @@ jest.mock('@atlaskit/pragmatic-drag-and-drop/utils/get-files', () => ({
 	getFiles: jest.fn(),
 }));
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('File Chooser', () => {
 	let user: ReturnType<typeof userEvent.setup>;
 	let initializeCompletedSpy: jest.SpiedFunction<typeof FeatureGates.initializeCompleted>;
@@ -42,6 +41,18 @@ describe('File Chooser', () => {
 		initializeCompletedSpy.mockRestore();
 	});
 
+	it('opens the named file chooser with the keyboard', async () => {
+		const onFileDialogOpen = jest.fn();
+		const { container } = render(<FileChooser label="Choose a file" onClick={onFileDialogOpen} />);
+		const button = screen.getByRole('button', { name: 'Choose a file' });
+
+		await user.tab();
+		expect(button).toHaveFocus();
+		await user.keyboard('{Enter}');
+		expect(onFileDialogOpen).toHaveBeenCalledTimes(1);
+		await expect(container).toBeAccessible();
+	});
+
 	it('is displayed to the user', async () => {
 		await render(<FileChooser label="click to upload" />);
 		expect(await screen.findByText('click to upload')).toBeInTheDocument();
@@ -50,9 +61,12 @@ describe('File Chooser', () => {
 	it('is disabled to the user', async () => {
 		const onFileDialogOpen = jest.fn();
 
-		await render(<FileChooser label="click to upload" isDisabled onClick={onFileDialogOpen} />);
+		const { container } = render(
+			<FileChooser label="click to upload" isDisabled onClick={onFileDialogOpen} />,
+		);
 
-		const filePickerOpenButton = await screen.findByRole('button');
+		const filePickerOpenButton = await screen.findByRole('button', { name: 'click to upload' });
+		await expect(container).toBeAccessible();
 		expect(filePickerOpenButton).toHaveAttribute('disabled');
 
 		await user.click(filePickerOpenButton);

@@ -70,7 +70,7 @@ const styles = cssMap({
 		containerType: 'inline-size',
 		containerName: 'navigation-main-space',
 		boxSizing: 'content-box',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Shared layout CSS variable name.
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 		width: `max(0px, calc(var(--n_layoutW) - var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}) - var(--n_fitAside, 0px) - var(--n_fitRibbon, 0px) - var(--n_fitPanel, 0px)))`,
 	},
 	panelNavSpace: {
@@ -113,7 +113,7 @@ const styles = cssMap({
 		},
 	},
 	root: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Shared layout CSS variable name.
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 		['--n_mainMinW' satisfies typeof mainMinimumWidthVar]: '20rem',
 		display: 'grid',
 		minHeight: '100vh',
@@ -134,7 +134,7 @@ const styles = cssMap({
                 "main chat-panel"
                 "aside chat-panel"
            `,
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Shared layout CSS variable name.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 			gridTemplateColumns: `minmax(var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}), 1fr) var(--n_chatTrack, 0px)`,
 		},
 		// There is no ribbon grid area below 64rem. SideNav is inline from this breakpoint.
@@ -145,7 +145,7 @@ const styles = cssMap({
                 "ribbon side-nav main aside chat-panel"
            `,
 			gridTemplateRows: 'auto auto 3fr',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Shared layout CSS variable name.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 			gridTemplateColumns: `auto auto minmax(var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}), 1fr) auto var(--n_chatTrack, 0px)`,
 		},
 		// The legacy navigation-system Panel keeps its existing large-viewport grid area.
@@ -155,7 +155,7 @@ const styles = cssMap({
                 "ribbon top-bar top-bar top-bar top-bar chat-panel"
                 "ribbon side-nav main aside panel chat-panel"
            `,
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Shared layout CSS variable name.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 			gridTemplateColumns: `auto auto minmax(var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}), 1fr) auto auto var(--n_chatTrack, 0px)`,
 		},
 	},

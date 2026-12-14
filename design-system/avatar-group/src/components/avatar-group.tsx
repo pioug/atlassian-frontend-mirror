@@ -320,15 +320,13 @@ const AvatarGroup = ({
 			});
 
 			// Every overflow path must complete its exit so Stack can release removed children.
-			return fg('platform-dst-motion-uplift') ? (
+			return (
 				<Motion
 					enteringAnimation={token('motion.avatar.enter')}
 					exitingAnimation={token('motion.avatar.exit')}
 				>
 					{moreButton}
 				</Motion>
-			) : (
-				moreButton
 			);
 		};
 
@@ -451,40 +449,25 @@ const AvatarGroup = ({
 					idx,
 				);
 
-				if (fg('platform-dst-motion-uplift')) {
-					return (
-						<Motion
-							enteringAnimation={token('motion.avatar.enter')}
-							exitingAnimation={token('motion.avatar.exit')}
-							key={composeUniqueKey(avatarData, idx)}
-						>
-							{!isTooltipDisabled && !avatarData.isDisabled ? (
-								<Tooltip
-									content={avatarData.name}
-									testId={testId && `${testId}--tooltip-${idx}`}
-									position={tooltipPosition}
-								>
-									{finalAvatar}
-								</Tooltip>
-							) : (
-								finalAvatar
-							)}
-						</Motion>
-					);
-				} else {
-					return !isTooltipDisabled && !avatarData.isDisabled ? (
-						<Tooltip
-							key={composeUniqueKey(avatarData, idx)}
-							content={avatarData.name}
-							testId={testId && `${testId}--tooltip-${idx}`}
-							position={tooltipPosition}
-						>
-							{finalAvatar}
-						</Tooltip>
-					) : (
-						finalAvatar
-					);
-				}
+				return (
+					<Motion
+						enteringAnimation={token('motion.avatar.enter')}
+						exitingAnimation={token('motion.avatar.exit')}
+						key={composeUniqueKey(avatarData, idx)}
+					>
+						{!isTooltipDisabled && !avatarData.isDisabled ? (
+							<Tooltip
+								content={avatarData.name}
+								testId={testId && `${testId}--tooltip-${idx}`}
+								position={tooltipPosition}
+							>
+								{finalAvatar}
+							</Tooltip>
+						) : (
+							finalAvatar
+						)}
+					</Motion>
+				);
 			})}
 			{renderMoreDropdown(+maxAvatar, total, groupId)}
 		</Stack>
@@ -509,40 +492,25 @@ const AvatarGroup = ({
 					idx,
 				);
 
-				if (fg('platform-dst-motion-uplift')) {
-					return (
-						<Motion
-							enteringAnimation={token('motion.avatar.enter')}
-							exitingAnimation={token('motion.avatar.exit')}
-							key={composeUniqueKey(avatarData, idx)}
-						>
-							{!isTooltipDisabled && !avatarData.isDisabled ? (
-								<Tooltip
-									content={avatarData.name}
-									testId={testId && `${testId}--tooltip-${idx}`}
-									position={tooltipPosition}
-								>
-									{finalAvatar}
-								</Tooltip>
-							) : (
-								finalAvatar
-							)}
-						</Motion>
-					);
-				} else {
-					return !isTooltipDisabled && !avatarData.isDisabled ? (
-						<Tooltip
-							key={composeUniqueKey(avatarData, idx)}
-							content={avatarData.name}
-							testId={testId && `${testId}--tooltip-${idx}`}
-							position={tooltipPosition}
-						>
-							{finalAvatar}
-						</Tooltip>
-					) : (
-						finalAvatar
-					);
-				}
+				return (
+					<Motion
+						enteringAnimation={token('motion.avatar.enter')}
+						exitingAnimation={token('motion.avatar.exit')}
+						key={composeUniqueKey(avatarData, idx)}
+					>
+						{!isTooltipDisabled && !avatarData.isDisabled ? (
+							<Tooltip
+								content={avatarData.name}
+								testId={testId && `${testId}--tooltip-${idx}`}
+								position={tooltipPosition}
+							>
+								{finalAvatar}
+							</Tooltip>
+						) : (
+							finalAvatar
+						)}
+					</Motion>
+				);
 			})}
 			{renderMoreDropdown(+maxAvatar, total, groupId)}
 		</Grid>

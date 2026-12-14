@@ -11,8 +11,8 @@ describe('EmojiTypeAheadListContainer', () => {
 		{ hasEmoji: true, loading: false, visible: true },
 	])(
 		'renders children with hasEmoji=$hasEmoji and loading=$loading',
-		({ hasEmoji, loading, visible }) => {
-			render(
+		async ({ hasEmoji, loading, visible }) => {
+			const { container } = render(
 				<EmojiTypeAheadListContainer hasEmoji={hasEmoji} loading={loading}>
 					<span>Typeahead content</span>
 				</EmojiTypeAheadListContainer>,
@@ -25,6 +25,7 @@ describe('EmojiTypeAheadListContainer', () => {
 			} else {
 				expect(content).not.toBeVisible();
 			}
+			await expect(container).toBeAccessible();
 		},
 	);
 });

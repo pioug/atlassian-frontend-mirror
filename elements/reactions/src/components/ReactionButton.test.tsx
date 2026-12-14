@@ -8,8 +8,8 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 import { RENDER_FLASHANIMATION_TESTID } from './FlashAnimation';
 import { ReactionButton } from './ReactionButton';
 
-it('exposes caller-provided label, state, content and data attributes', () => {
-	const { rerender } = render(
+it('exposes caller-provided label, state, content and data attributes', async () => {
+	const { container, rerender } = render(
 		<ReactionButton
 			ariaLabel="Remove thumbs up reaction"
 			ariaPressed
@@ -30,12 +30,14 @@ it('exposes caller-provided label, state, content and data attributes', () => {
 	expect(button).toHaveAttribute('data-testid', 'thumbs-up');
 	expect(button).toHaveAttribute('data-emoji-id', '1f44d');
 	expect(within(button).getByText('2')).toBeInTheDocument();
+	await expect(container).toBeAccessible();
 
 	rerender(<ReactionButton ariaLabel="Add thumbs up reaction" onClick={jest.fn()} />);
 
 	const addButton = screen.getByRole('button', { name: 'Add thumbs up reaction' });
 	expect(addButton).not.toHaveAttribute('aria-pressed');
 	expect(addButton).not.toHaveAttribute('aria-expanded');
+	await expect(container).toBeAccessible();
 });
 
 it('forwards mouse and keyboard interactions to the respective callbacks', async () => {

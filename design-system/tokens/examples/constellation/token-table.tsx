@@ -89,7 +89,7 @@ const styles = cssMap({
 	wrapper: {
 		position: 'relative',
 		overflow: 'hidden',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- DynamicTable owns the table element.
 		table: {
 			width: '1000px',
 		},

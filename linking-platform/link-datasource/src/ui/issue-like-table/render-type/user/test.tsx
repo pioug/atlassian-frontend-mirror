@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
@@ -436,7 +436,7 @@ describe('User Type', () => {
 	});
 
 	describe('when column width changes', () => {
-		const assertMaxCount = (
+		const assertMaxCount = async (
 			userCount: number,
 			availableWidth: number,
 			expectedAvatarCircles: number,
@@ -447,33 +447,39 @@ describe('User Type', () => {
 
 			act(() => setWidth(availableWidth));
 
-			expect(getByTestId(`${USER_TYPE_TEST_ID}--avatar-group`).children).toHaveLength(
-				expectedAvatarCircles + 1,
+			// AvatarGroup swaps avatars through ExitingPersistence, so the count settles after the exit.
+			// Each avatar and the overflow button render as one list item.
+			await waitFor(() =>
+				expect(
+					Array.from(getByTestId(`${USER_TYPE_TEST_ID}--avatar-group`).children).filter(
+						(child) => child.tagName !== 'STYLE',
+					),
+				).toHaveLength(expectedAvatarCircles),
 			);
 		};
 
-		it('should return 1 avatar image when width is not enough to display any images', () => {
-			assertMaxCount(5, 15, 1);
+		it('should return 1 avatar image when width is not enough to display any images', async () => {
+			await assertMaxCount(5, 15, 1);
 		});
 
-		it('should return 1 avatar image when width is just enough to display an image', () => {
-			assertMaxCount(5, 29, 1);
+		it('should return 1 avatar image when width is just enough to display an image', async () => {
+			await assertMaxCount(5, 29, 1);
 		});
 
-		it('should return 1 avatar image when width is exactly enough to display 2 images (48px)', () => {
-			assertMaxCount(5, 48, 1);
+		it('should return 1 avatar image when width is exactly enough to display 2 images (48px)', async () => {
+			await assertMaxCount(5, 48, 1);
 		});
 
-		it('should return 2 avatar images with enough width', () => {
-			assertMaxCount(5, 50, 2);
+		it('should return 2 avatar images with enough width', async () => {
+			await assertMaxCount(5, 50, 2);
 		});
 
-		it('should return 5 avatar images with enough width', () => {
-			assertMaxCount(5, 110, 5);
+		it('should return 5 avatar images with enough width', async () => {
+			await assertMaxCount(5, 110, 5);
 		});
 
-		it('should return 5 avatar images with 10 users and enough width', () => {
-			assertMaxCount(10, 1000, 5);
+		it('should return 5 avatar images with 10 users and enough width', async () => {
+			await assertMaxCount(10, 1000, 5);
 		});
 	});
 	it('should capture and report a11y violations', async () => {

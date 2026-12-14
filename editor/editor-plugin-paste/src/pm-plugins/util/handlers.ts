@@ -1,6 +1,7 @@
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 import { v4 as uuid } from 'uuid';
 
+import { getLinkMatch } from '@atlaskit/adf-schema/get-link-match';
 import type { MentionAttributes } from '@atlaskit/adf-schema/mention';
 import { transformContainerNodes } from '@atlaskit/adf-utils/depth-limited-nesting-container-nodes-transform';
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
@@ -35,6 +36,7 @@ import type { Command, CommandDispatch } from '@atlaskit/editor-common/types/com
 import {
 	canLinkBeCreatedInRange,
 	insideTableCell,
+	isInBodiedRule,
 	isInListItem,
 	isListItemNode,
 	isListNode,
@@ -69,6 +71,7 @@ import {
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { replaceSelectedTable } from '@atlaskit/editor-tables/utils/replace-table';
 import type { CardAdf, CardAppearance, DatasourceAdf } from '@atlaskit/linking-common/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { closeHistory } from '@atlaskit/prosemirror-history/closeHistory';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 // TODO: ED-20519 - Needs Macro extraction
@@ -255,7 +258,8 @@ export function handlePasteIntoTaskOrDecisionOrPanel(
 		if (
 			sliceIsInvalid ||
 			sliceIsAPanelReceivingLowDepthText ||
-			(!selectionIsValidNode && !selectionHasValidParentNode)
+			(!selectionIsValidNode && !selectionHasValidParentNode) ||
+			canPasteIntoBodiedRule(state, slice)
 		) {
 			return false;
 		}
@@ -1997,6 +2001,66 @@ function isLinkOrUrlString(slice: Slice, schema: Schema): boolean {
 	const hasLinkMark = marks.some((mark) => isLinkMark(mark, schema));
 
 	return hasLinkMark || isUrlString(text);
+}
+
+function canPasteIntoBodiedRule(state: EditorState, slice: Slice): boolean {
+	if (!isInBodiedRule(state) || !isExperimentEnabled('platform_editor_lovability_dividers_m2')) {
+		return false;
+	}
+
+	const { $from, $to } = state.selection;
+	const { paragraph, heading } = state.schema.nodes;
+	return (
+		$from.sameParent($to) &&
+		slice.content.childCount > 0 &&
+		slice.content.content.every((node) => node.type === paragraph || node.type === heading)
+	);
+}
+
+export function handleBodiedRule(slice: Slice, isPlainText: boolean): Command {
+	return (state, dispatch) => {
+		if (!canPasteIntoBodiedRule(state, slice)) {
+			return false;
+		}
+
+		if (isPlainText && slice.content.childCount === 1) {
+			const text = slice.content.child(0).textContent;
+			if (isUrlString(text) && getLinkMatch(text)?.raw === text) {
+				return false;
+			}
+		}
+
+		const tr = closeHistory(state.tr);
+		const { $from, $to } = state.selection;
+		const { heading, paragraph } = state.schema.nodes;
+		const firstBlock = slice.content.firstChild;
+		const isEmptyLabel = $from.parent.content.size === 0;
+		// if we are pasting a heading into an empty label, we need to preserve the divider around the heading.
+		if (isEmptyLabel && firstBlock?.type === heading) {
+			tr.replaceWith($from.before(), $to.after(), slice.content);
+		} else {
+			if (
+				!isPlainText &&
+				isEmptyLabel &&
+				$from.parent.type === paragraph &&
+				firstBlock?.type === paragraph
+			) {
+				const { fontSize } = state.schema.marks;
+				const sourceSize = getBlockMarkAttrs(firstBlock, fontSize);
+				if (sourceSize || getBlockMarkAttrs($from.parent, fontSize)) {
+					reconcileBlockMarkForParagraphAtPos(tr, $from.pos, fontSize, sourceSize);
+				}
+			}
+			tr.replace($from.pos, $to.pos, new Slice(slice.content, 1, 1));
+		}
+
+		tr.setSelection(TextSelection.near(tr.doc.resolve(tr.mapping.map($to.pos)), -1));
+		if (dispatch) {
+			dispatch(tr.scrollIntoView());
+		}
+
+		return true;
+	};
 }
 
 export function handlePasteIntoCaption(slice: Slice): Command {

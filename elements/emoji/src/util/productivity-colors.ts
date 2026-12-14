@@ -22,7 +22,7 @@ const zeroSquareVariantParent = '0_zero_square_blue';
 
 export const defaultProductivityColor: ProductivityColor = 'blue';
 
-const isProductivityColor = (color: string | null): color is ProductivityColor =>
+const isProductivityColor = (color: string | null | undefined): color is ProductivityColor =>
 	!!color && productivityColorSet.has(color);
 
 let selectedProductivityColor: ProductivityColor | undefined;
@@ -68,12 +68,12 @@ type ProductivityVariant = {
 };
 
 const getProductivityVariant = (emoji: EmojiDescription): ProductivityVariant | undefined => {
-	if (emoji.type !== 'ATLASSIAN' || !emoji.color || !productivityColorSet.has(emoji.color)) {
+	if (emoji.type !== 'ATLASSIAN' || !isProductivityColor(emoji.color)) {
 		return undefined;
 	}
 
 	return {
-		color: emoji.color as ProductivityColor,
+		color: emoji.color,
 	};
 };
 

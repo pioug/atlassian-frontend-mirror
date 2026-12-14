@@ -1,5 +1,8 @@
 import React from 'react';
 
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
 import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 
@@ -233,6 +236,40 @@ describe('@atlaskit/reactions/containers/ConnectedReactionsView', () => {
 				failureCallBack,
 			);
 		});
+	});
+
+	it('allows keyboard activation in the connected ready view', async () => {
+		const user = userEvent.setup();
+		const connectedStore = {
+			...(await store),
+			setCreateAnalyticsEvent: jest.fn(),
+			toggleReaction: jest.fn(),
+			getState: () => ({
+				reactions: {
+					[reactionKey]: {
+						status: ReactionStatus.ready,
+						reactions: [{ ari, containerAri, emojiId: '1f44d', reacted: false, count: 2 }],
+					},
+				},
+				flash: {},
+				particleEffectByEmoji: {},
+			}),
+		} satisfies Awaited<StorePropInput>;
+		const { container } = renderWithIntl(
+			<ConnectedReactionsView
+				store={connectedStore}
+				containerAri={containerAri}
+				ari={ari}
+				emojiProvider={getTestEmojiResource()}
+			/>,
+		);
+
+		const reaction = await screen.findByRole('button', { name: /thumbs up/i });
+		await user.tab();
+		expect(reaction).toHaveFocus();
+		await user.keyboard('{Enter}');
+		expect(connectedStore.toggleReaction).toHaveBeenCalled();
+		await expect(container).toBeAccessible();
 	});
 
 	it('should set createAnalyticsEvent function in the store in the componentDidMount', async () => {

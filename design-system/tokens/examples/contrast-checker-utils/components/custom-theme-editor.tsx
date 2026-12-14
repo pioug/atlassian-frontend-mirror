@@ -154,7 +154,6 @@ const TokenSelect = ({
 
 	return (
 		<Inline space="space.100" grow="fill">
-			{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
 			<Select<{ label: TokenName; value: TokenName }>
 				options={TokenNameOptions}
 				value={{ label: selectedToken, value: selectedToken }}
@@ -163,14 +162,13 @@ const TokenSelect = ({
 						onChange({ selectedToken: e?.value, value: value });
 					}
 				}}
-				placeholder="Choose a token"
+				aria-label="Choose a token"
 				inputId={`token-select-${selectedToken}`}
 				spacing={'compact'}
 				// eslint-disable-next-line @atlaskit/design-system/no-unsafe-style-overrides
 				css={styles.select}
 			/>
 			<Stack space="space.025" grow="fill">
-				{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
 				<Select<{ label: string; value: string }>
 					options={baseTokenNameOptionsWithCustom}
 					value={currentBaseTokenValue}
@@ -182,7 +180,7 @@ const TokenSelect = ({
 							e?.value && handleBaseTokenValueChange(e.value);
 						}
 					}}
-					placeholder="Choose a value"
+					aria-label="Choose a value"
 					inputId={`token-select-${selectedToken}`}
 					spacing={'compact'}
 				/>
@@ -196,7 +194,6 @@ const TokenSelect = ({
 								debouncedOnChange(e.target.value);
 							}}
 						/>
-						{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
 						<TextField
 							value={colorFieldValue}
 							isCompact={true}
@@ -205,7 +202,7 @@ const TokenSelect = ({
 								const result = e?.target.value;
 								handleCustomValueChange(result);
 							}}
-							placeholder="Set a value"
+							aria-label="Set a value"
 						/>
 					</Inline>
 				)}

@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import type PropTypes from 'prop-types';
 
 import index, { type Matcher } from '../matchEvent';
@@ -29,16 +30,19 @@ export class AnalyticsDecorator extends Component<AnalyticsDecoratorProps> {
 		matchPrivate: false,
 	};
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static contextTypes: {
 		getParentAnalyticsData: PropTypes.Requireable<(...args: any[]) => any>;
 		onAnalyticsEvent: PropTypes.Requireable<(...args: any[]) => any>;
 	} = ContextTypes;
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static childContextTypes: {
 		getParentAnalyticsData: PropTypes.Requireable<(...args: any[]) => any>;
 		onAnalyticsEvent: PropTypes.Requireable<(...args: any[]) => any>;
 	} = ContextTypes;
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	getChildContext(): AnalyticsDecoratorContext {
 		return {
 			onAnalyticsEvent: this.onAnalyticsEvent,

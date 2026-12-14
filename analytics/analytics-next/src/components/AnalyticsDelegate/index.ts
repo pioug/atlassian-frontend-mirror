@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import PropTypes from 'prop-types';
 
 type AnalyticsDelegateProps = {
@@ -21,14 +22,17 @@ const ContextTypes = {
  */
 // eslint-disable-next-line @repo/internal/react/no-class-components
 class AnalyticsDelegate extends Component<AnalyticsDelegateProps> {
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static contextTypes: {
 		onAnalyticsEvent: PropTypes.Requireable<(...args: any[]) => any>;
 	} = ContextTypes;
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static childContextTypes: {
 		onAnalyticsEvent: PropTypes.Requireable<(...args: any[]) => any>;
 	} = ContextTypes;
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	getChildContext(): AnalyticsDelegateContext {
 		return {
 			onAnalyticsEvent: this.onAnalyticsEvent,

@@ -1,4 +1,4 @@
-import { type ButtonSpacing, type IconProp } from '../types';
+import type { ButtonSpacing, IconProp } from '../types';
 
 export type CommonDefaultButtonProps = {
 	/**

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
 import DynamicTableStateless from '@atlaskit/dynamic-table/stateless';
-import { type HeadType, type RowType } from '@atlaskit/dynamic-table/types';
+import type { HeadType, RowType } from '@atlaskit/dynamic-table/types';
 
 const head: HeadType = {
 	cells: [

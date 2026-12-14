@@ -156,7 +156,7 @@ const ContentComponentInternal = ({
 		],
 	);
 
-	const useNewMenu = fg('platform-dst-new-menu');
+	const useNewMenu = fg('platform-dst-new-menu') || fg('platform-dst-top-layer');
 
 	return (
 		<>

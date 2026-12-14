@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/avatar",
-	"version": "31.0.6",
+	"version": "31.0.7",
 	"description": "An avatar is a visual representation of a user or entity.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -101,9 +101,6 @@
 	"homepage": "https://atlassian.design/components/avatar/",
 	"platform-feature-flags": {
 		"platform.design-system-team.avatar-item-font-size_830x6": {
-			"type": "boolean"
-		},
-		"platform-dst-motion-uplift": {
 			"type": "boolean"
 		},
 		"platform-dst-avatar-updated-geometry": {

@@ -1,5 +1,11 @@
 import type { UserSearchRequest } from '../../types';
 
+export const AGENT_RECOMMENDATION_PRODUCT_KEYS: readonly string[] = [
+	'jira',
+	'confluence',
+	'people',
+];
+
 type AgentRecommendationOptions = Pick<
 	UserSearchRequest,
 	'agentFilter' | 'maxNumberOfResults' | 'minimumAgents' | 'query'

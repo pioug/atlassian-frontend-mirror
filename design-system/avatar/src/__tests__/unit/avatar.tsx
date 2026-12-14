@@ -15,7 +15,7 @@ import { userEvent } from '@atlassian/testing-library/user-event';
 import Avatar from '../../avatar';
 import { AvatarContent } from '../../avatar-content';
 import { AvatarContext } from '../../avatar-context';
-import { type AppearanceType, type SizeType } from '../../types';
+import type { AppearanceType, SizeType } from '../../types';
 
 const packageName = process.env._PACKAGE_NAME_ as string;
 const packageVersion = process.env._PACKAGE_VERSION_ as string;

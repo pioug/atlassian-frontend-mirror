@@ -3,6 +3,7 @@ import type { Socket } from 'socket.io-client';
 
 import type { Metadata, UserPermitType } from '@atlaskit/editor-common/collab';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import type { UFOExperience } from '@atlaskit/ufo/experience';
 import { utils } from '@atlaskit/util-service-support/constants';
 
@@ -507,6 +508,13 @@ export class Channel extends Emitter<ChannelEvent> {
 	}
 
 	private onConnect = () => {
+		// A CONNECT packet can still arrive after `disconnect()` has closed the socket
+		// and set it to null (e.g. the user leaves the editor while connecting).
+		// `connect()` always creates a new socket, so a reconnect still passes this check.
+		if (!this.socket && fg('collab_provider_channel_on_connect_null_socket_fix')) {
+			logger('Ignoring connect event, socket has been disconnected.');
+			return;
+		}
 		if (this.measureAdmissions) {
 			this.previouslyConnected = true;
 		}
@@ -537,6 +545,13 @@ export class Channel extends Emitter<ChannelEvent> {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	private onReceiveData = (data: any) => {
 		logger('Received data', data);
+
+		// Same teardown race as `onConnect`: a queued 'data' packet can arrive after
+		// `disconnect()` has set the socket to null. Drop it rather than crash.
+		if (!this.socket && fg('collab_provider_channel_on_connect_null_socket_fix')) {
+			logger('Ignoring data event, socket has been disconnected.');
+			return;
+		}
 
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion

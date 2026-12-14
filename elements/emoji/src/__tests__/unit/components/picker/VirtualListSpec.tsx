@@ -2,6 +2,7 @@ import React, { type ComponentProps } from 'react';
 
 import * as reactVirtual from '@tanstack/react-virtual';
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
@@ -74,6 +75,22 @@ describe('VirtualList', () => {
 		jest.resetAllMocks();
 		cleanup();
 		jest.useRealTimers();
+	});
+
+	it('exposes rendered row actions to keyboard users', async () => {
+		const user = userEvent.setup();
+		const onActivate = jest.fn();
+		const { container } = renderList(undefined, ({ index }) => (
+			<button type="button" onClick={() => onActivate(index)}>
+				Emoji {index}
+			</button>
+		));
+
+		await user.tab();
+		expect(screen.getByRole('button', { name: 'Emoji 0' })).toHaveFocus();
+		await user.keyboard('{Enter}');
+		expect(onActivate).toHaveBeenCalledWith(0);
+		await expect(container).toBeAccessible();
 	});
 
 	it('renders', async () => {

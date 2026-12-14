@@ -90,7 +90,6 @@ function finish() {
 
 describe('useResizing', () => {
 	beforeEach(() => {
-		passGate('platform-dst-motion-uplift');
 		passGate('platform-dst-motion-observed-resizing');
 		animations.length = 0;
 		HTMLElement.prototype.animate = animate as unknown as typeof HTMLElement.prototype.animate;
@@ -312,7 +311,6 @@ describe('useResizing', () => {
 });
 
 it('does not attach observers when the rollout gate is disabled', () => {
-	passGate('platform-dst-motion-uplift');
 	failGate('platform-dst-motion-observed-resizing');
 	(isReducedMotion as jest.Mock).mockReturnValue(false);
 	const observerConstructor = jest.fn();

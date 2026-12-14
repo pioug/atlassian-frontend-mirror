@@ -13,11 +13,6 @@ performance = {
 
 jest.doMock('../../../utils/analytics/analytics');
 
-jest.doMock('@atlaskit/platform-feature-flags/fg', () => ({
-	...jest.requireActual<object>('@atlaskit/platform-feature-flags/fg'),
-	fg: jest.fn().mockReturnValue(false),
-}));
-
 jest.doMock('@atlaskit/outbound-auth-flow-client/auth', () => ({
 	auth: jest.fn(),
 }));

@@ -61,6 +61,7 @@ type InitialFocus = NonNullable<EditorProps['initialFocus']>;
  * `?initialFocus=off` mounts the editor without it (the caret goes to the end), for comparison.
  *
  * `?scrollBehavior=smooth` makes the scroll container scroll smoothly, like the full-page editor's.
+ * The toolbar is sticky, as hosts with a pinned toolbar have it; `?stickyToolbar=off` lets it scroll with the content.
  *
  * Save keeps the edits and returns to the read view; Cancel or Escape discards them.
  */
@@ -185,6 +186,7 @@ const Editor = ({
 	content,
 	initialFocus,
 	readColumn,
+	stickyToolbar,
 	onExit,
 }: {
 	content: DocNode;
@@ -192,6 +194,7 @@ const Editor = ({
 	/** Called with the edited document on save, or without one on cancel. */
 	onExit: (savedContent?: DocNode) => void;
 	readColumn: ReadColumn | null;
+	stickyToolbar: boolean;
 }) => {
 	const { preset } = useExamplePreset();
 	const wrapperRef = useRef<HTMLDivElement>(null);
@@ -225,6 +228,7 @@ const Editor = ({
 				defaultValue={content}
 				shouldFocus
 				initialFocus={initialFocus}
+				useStickyToolbar={stickyToolbar}
 				onSave={onSave}
 				onCancel={onCancel}
 			/>
@@ -243,6 +247,7 @@ export default function RendererToEditorInitialFocus(): JSX.Element {
 	const useOutset = params.get('outset') !== 'off';
 	const alignLine = params.get('alignLine') !== 'off';
 	const smoothScroll = params.get('scrollBehavior') === 'smooth';
+	const stickyToolbar = params.get('stickyToolbar') !== 'off';
 
 	const captureReadColumn = useCallback(() => {
 		const column = readViewRef.current
@@ -308,6 +313,7 @@ export default function RendererToEditorInitialFocus(): JSX.Element {
 						content={content}
 						initialFocus={initialFocus}
 						readColumn={readColumn}
+						stickyToolbar={stickyToolbar}
 						onExit={onExit}
 					/>
 				)}

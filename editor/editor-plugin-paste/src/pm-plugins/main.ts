@@ -67,6 +67,7 @@ import {
 import {
 	createPasteMeasurePayload,
 	getContentNodeTypes,
+	handleBodiedRuleWithAnalytics,
 	handleCodeBlockWithAnalytics,
 	handleExpandWithAnalytics,
 	handleMarkdownWithAnalytics,
@@ -519,6 +520,15 @@ export function createPlugin(
 
 				let markdownSlice: Slice | undefined;
 				if (isPlainText) {
+					if (
+						handleBodiedRuleWithAnalytics(editorAnalyticsAPI)(event, slice, PasteTypes.plain)(
+							state,
+							dispatch,
+						)
+					) {
+						return true;
+					}
+
 					markdownSlice = getMarkdownSlice(text, slice.openStart, slice.openEnd);
 
 					// https://product-fabric.atlassian.net/browse/ED-15134
@@ -784,6 +794,16 @@ export function createPlugin(
 					// for the cases when they are pasted from external pages
 					if (slice.content.size && containsAnyAnnotations(slice, state)) {
 						pluginInjectionApi?.annotation?.actions.stripNonExistingAnnotations(slice, state);
+					}
+
+					if (
+						handleBodiedRuleWithAnalytics(editorAnalyticsAPI)(
+							event,
+							slice,
+							isPastedFile ? PasteTypes.binary : PasteTypes.richText,
+						)(state, dispatch)
+					) {
+						return true;
 					}
 
 					if (

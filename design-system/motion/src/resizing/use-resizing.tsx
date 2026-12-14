@@ -86,5 +86,5 @@ export const useResizing = (opts: ResizingOpts): { ref: CallbackRef } => {
 	const legacy = useLegacyResizing(opts);
 	// Only the selected implementation receives an element. The inactive hook
 	// performs no observations, layout reads, or animation writes.
-	return fg('platform-dst-motion-uplift') && enableObservedResizing ? observed : legacy;
+	return enableObservedResizing ? observed : legacy;
 };

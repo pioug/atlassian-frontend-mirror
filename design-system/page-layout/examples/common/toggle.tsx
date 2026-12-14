@@ -5,8 +5,7 @@
 
 import type { ChangeEventHandler, HTMLAttributes, ReactNode } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { css, jsx } from '@emotion/react';
+import { cssMap, jsx } from '@atlaskit/css';
 
 type ToggleProps = HTMLAttributes<HTMLInputElement> & {
 	children: ReactNode;
@@ -15,14 +14,16 @@ type ToggleProps = HTMLAttributes<HTMLInputElement> & {
 	onChange: ChangeEventHandler<HTMLInputElement>;
 };
 
-const labelStyles = css({
-	display: 'block',
-	whiteSpace: 'nowrap',
+const labelStyles = cssMap({
+	base: {
+		display: 'block',
+		whiteSpace: 'nowrap',
+	},
 });
 
-const Toggle = ({ children, id, isChecked, onChange, ...props }: ToggleProps): jsx.JSX.Element => {
+const Toggle = ({ children, id, isChecked, onChange, ...props }: ToggleProps): JSX.Element => {
 	return (
-		<label htmlFor={id} css={labelStyles}>
+		<label htmlFor={id} css={labelStyles.base}>
 			<input
 				id={id}
 				type="checkbox"

@@ -237,6 +237,7 @@ export default function encode(node: PMNode, schema: Schema): string {
 				if (!groupedMarks[mark.type.name]) {
 					groupedMarks[mark.type.name] = [];
 				}
+				// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				groupedMarks[mark.type.name].push(mark);
 			}, {});
 
@@ -256,6 +257,7 @@ export default function encode(node: PMNode, schema: Schema): string {
 						elem = elem.appendChild(doc.createElement('u'));
 						break;
 					case 'subsup':
+						// @ts-expect-error TS18048, TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 						elem = elem.appendChild(doc.createElement(marks[0].attrs['type']));
 						break;
 					case 'code':
@@ -264,6 +266,7 @@ export default function encode(node: PMNode, schema: Schema): string {
 					case 'mentionQuery':
 						break;
 					case 'link':
+						// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 						const mark = getNodeMarkOfType(node, schema.marks.link);
 						if (mark && mark.attrs.__confluenceMetadata !== null) {
 							// need to use fab:adf to maintain confluenceMetadata
@@ -276,6 +279,7 @@ export default function encode(node: PMNode, schema: Schema): string {
 						// Because this function encodes marks into dom nodes inwards, multiple inline comment
 						// marks on the same PM node will be applied in reverse order. The code below compensates
 						// for that while retaining current behaviour.
+						// @ts-expect-error TS2488: noUncheckedIndexedAccess flags this pre-existing access assumption.
 						for (const mark of [...marks].reverse()) {
 							elem = elem.appendChild(encodeConfluenceInlineComment(mark));
 						}
@@ -328,6 +332,7 @@ export default function encode(node: PMNode, schema: Schema): string {
 
 	function encodeLink(node: PMNode) {
 		const link: HTMLAnchorElement = doc.createElement('a');
+		// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const mark = getNodeMarkOfType(node, schema.marks.link);
 		link.href = mark ? mark.attrs.href : '';
 		return link;
@@ -335,6 +340,7 @@ export default function encode(node: PMNode, schema: Schema): string {
 
 	function encodeTextColor(node: PMNode, schema: Schema) {
 		const elem: HTMLSpanElement = doc.createElement('span');
+		// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const mark = getNodeMarkOfType(node, schema.marks.textColor);
 		const color = hexToRgb(mark ? mark.attrs.color : '');
 		if (color !== null) {
@@ -345,6 +351,7 @@ export default function encode(node: PMNode, schema: Schema): string {
 
 	function encodeBackgroundColor(node: PMNode, schema: Schema) {
 		const elem: HTMLSpanElement = doc.createElement('span');
+		// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const mark = getNodeMarkOfType(node, schema.marks.backgroundColor);
 		const color = hexToRgb(mark ? mark.attrs.color : '');
 		if (color !== null) {

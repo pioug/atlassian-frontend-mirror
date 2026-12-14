@@ -6,8 +6,8 @@ import EmojiPickerTabPanel from '../../../../components/picker/EmojiPickerTabPan
 import { renderWithIntl } from '../../_testing-library';
 
 describe('EmojiPickerTabPanel', () => {
-	it('describes the full emoji list and updates for search results', () => {
-		const { rerender } = renderWithIntl(
+	it('describes the full emoji list and updates for search results', async () => {
+		const { container, rerender } = renderWithIntl(
 			<EmojiPickerTabPanel showSearchResults={false}>Picker content</EmojiPickerTabPanel>,
 		);
 		const panel = screen.getByRole('tabpanel', { name: 'Emojis actions and list panel' });
@@ -18,6 +18,7 @@ describe('EmojiPickerTabPanel', () => {
 			'emoji-picker-table-description',
 		);
 
+		await expect(container).toBeAccessible();
 		rerender(<EmojiPickerTabPanel showSearchResults>Picker content</EmojiPickerTabPanel>);
 
 		expect(within(panel).getByText('Search results')).toHaveAttribute(
@@ -25,5 +26,6 @@ describe('EmojiPickerTabPanel', () => {
 			'emoji-picker-table-description',
 		);
 		expect(within(panel).queryByText('Emojis')).toBeNull();
+		await expect(container).toBeAccessible();
 	});
 });

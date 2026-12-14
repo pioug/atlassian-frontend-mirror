@@ -7,11 +7,11 @@ import { renderWithIntl } from '../../_testing-library';
 import { teamWaveEmoji } from '../_component-test-data';
 
 describe('EmojiTypeAheadItem', () => {
-	it('forwards its ref, accepts primary selection and ignores secondary clicks', () => {
+	it('forwards its ref, accepts primary selection and ignores secondary clicks', async () => {
 		const ref = createRef<HTMLDivElement>();
 		const onSelection = jest.fn();
 		const onMouseMove = jest.fn();
-		renderWithIntl(
+		const { container } = renderWithIntl(
 			<EmojiTypeAheadItem
 				ref={ref}
 				emoji={teamWaveEmoji}
@@ -23,6 +23,7 @@ describe('EmojiTypeAheadItem', () => {
 		const item = screen.getByText('Team wave');
 		expect(ref.current).toContainElement(item);
 		expect(ref.current).toHaveClass('emoji-typeahead-selected');
+		await expect(container).toBeAccessible();
 		expect(fireEvent.mouseDown(item, { button: 2 })).toBe(true);
 		expect(onSelection).not.toHaveBeenCalled();
 		expect(fireEvent.mouseDown(item, { button: 0 })).toBe(false);

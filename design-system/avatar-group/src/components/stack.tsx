@@ -7,7 +7,6 @@ import { Children, type FC, type ReactNode } from 'react';
 import { css, jsx } from '@compiled/react';
 
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { type AvatarGroupSize } from './types';
@@ -57,23 +56,13 @@ const Stack: FC<{
 		aria-label={label}
 		css={[listStyles, size === 'small' && listSmallStyles]}
 	>
-		{fg('platform-dst-motion-uplift') ? (
-			<ExitingPersistence exitThenEnter>
-				{Children.map(
-					children,
-					(child) =>
-						child && (
-							<li css={[listItemStyles, size === 'small' && listItemSmallStyles]}>{child}</li>
-						),
-				)}
-			</ExitingPersistence>
-		) : (
-			Children.map(
+		<ExitingPersistence exitThenEnter>
+			{Children.map(
 				children,
 				(child) =>
 					child && <li css={[listItemStyles, size === 'small' && listItemSmallStyles]}>{child}</li>,
-			)
-		)}
+			)}
+		</ExitingPersistence>
 	</ul>
 );
 

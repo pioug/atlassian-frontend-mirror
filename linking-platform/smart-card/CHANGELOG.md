@@ -1,5 +1,50 @@
 # @atlaskit/smart-card
 
+## 46.31.3
+
+### Patch Changes
+
+- [`6f3cc004317a0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6f3cc004317a0) -
+  Change the V2 unauthenticated block card link (behind `platform_sl_3p_unauth_block_v2_exp`) to
+  "Why use Smart Links?". Providers with auth scope overrides (appify) now show the V2 copy and
+  Connect action with their existing product-integration link and no social proof. Cards shown
+  because data export is blocked no longer record exposure for `platform_sl_3p_unauth_block_v2_exp`.
+- Updated dependencies
+
+## 46.31.2
+
+### Patch Changes
+
+- [`1d14360b10055`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1d14360b10055) -
+  Cleanup `feature_gate` `platform_bandicoots-smartlink-unresolved-error-key`. Unresolved smart link
+  analytics now always include the error and fall back to the error's `extensionKey`.
+- [`fd6f255bd1ce7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fd6f255bd1ce7) -
+  Open Rovo with the connected Slack conversation after successful authentication and resolution,
+  behind `platform_sl_slack_post_auth_chat_open_fg` and `platform_sl_slack_post_auth_chat_open_exp`.
+  Add Slack onboarding copy and starter prompts, and attach the conversation to typed questions.
+  Draft prompt payloads remain excluded from translation uploads.
+
+  Add the optional `postAuthChat` context API for shared attempt tracking and live Rovo
+  availability, and support Slack in the existing post-auth provider type. Prevent stale or
+  duplicate launches, preserve connection feedback, and respect context dismissal and chat resets.
+  Google Drive behavior is unchanged.
+
+  Clear Slack-owned context on chat switches and previous empty-chat launches on onboarding. Hide
+  Slack suggestions after context removal, and isolate the initiating Slack resolution from sibling
+  batches.
+
+  Keep typed and suggestion-click Slack context scoped to its conversation, including during
+  asynchronous request preparation.
+
+- Updated dependencies
+
+## 46.31.1
+
+### Patch Changes
+
+- [`13216ba4eb78d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/13216ba4eb78d) -
+  Identify Compiled wrappers without depending on minified component names.
+
 ## 46.31.0
 
 ### Minor Changes

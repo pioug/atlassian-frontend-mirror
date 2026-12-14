@@ -490,7 +490,6 @@
 																"href": {
 																	"type": "string",
 																	"maxLength": 2000,
-																	"format": "uri",
 																	"pattern": "^https?:\\/\\/",
 																	"description": "Absolute http or https URL. It opens in a new tab."
 																}

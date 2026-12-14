@@ -8,3 +8,5 @@ tsconfig.app.json
 tsconfig.dev.json
 scripts/
 *.docs.tsx
+.agents/
+AGENTS.md

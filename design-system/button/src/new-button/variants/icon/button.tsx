@@ -7,8 +7,8 @@ import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 import ButtonBase from '../shared/button-base';
 import Content from '../shared/content';
 import IconRenderer from '../shared/icon-renderer';
-import { type CommonButtonVariantProps } from '../types';
-import { type CommonIconButtonProps } from './types';
+import type { CommonButtonVariantProps } from '../types';
+import type { CommonIconButtonProps } from './types';
 export type IconButtonProps = CommonIconButtonProps & CommonButtonVariantProps;
 
 /**

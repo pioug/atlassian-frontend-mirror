@@ -1,5 +1,14 @@
 # @atlaskit/renderer
 
+## 162.5.2
+
+### Patch Changes
+
+- [`f0f4fdbc05e0a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f0f4fdbc05e0a) -
+  [EDITOR-9631] Clean up the rolled-out breakout resizing gate
+  `platform_editor_lovability_resize_exts_gracefully`
+- Updated dependencies
+
 ## 162.5.1
 
 ### Patch Changes

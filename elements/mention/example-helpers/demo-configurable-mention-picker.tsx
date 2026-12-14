@@ -24,6 +24,7 @@ export default class ConfigurableMentionPicker extends React.Component<Props, St
 		};
 	}
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: Props): void {
 		this.refreshMentions(nextProps.config);
 	}

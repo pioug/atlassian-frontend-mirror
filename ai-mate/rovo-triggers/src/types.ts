@@ -251,6 +251,8 @@ export type ChatNewPayload = PayloadCore<
 		// Each key-value pair is set via setAIFeatureContext. Stale entries for
 		// known keys (e.g. 'projectContext') are cleared before new values are applied.
 		aiFeatureContext?: Record<string, unknown>;
+		/** Provider owning post-auth suggestion context for the created conversation. */
+		smartLink3PPostAuthProvider?: SmartLink3PPostAuthProvider;
 		/**
 		 * Optional static analytics attribution for result events generated from this
 		 * launched conversation.
@@ -508,7 +510,7 @@ export type SmartLink3PProjectContext = {
 	projectUrl: string;
 };
 
-export type SmartLink3PPostAuthProvider = 'Google Drive';
+export type SmartLink3PPostAuthProvider = 'Google Drive' | 'Slack';
 
 /**
  * Smart Link post-auth launch event for opening Rovo Chat in mini-modal mode with

@@ -101,7 +101,6 @@ const unboundStyles = unboundCssMap({
 		backgroundColor: 'transparent',
 		// NOTE: The left/right sides of this are intentionally inset by 10% on each side to be more visually appealing and work with circular images.
 		clipPath: `polygon(45% 1.33975%, 46.5798% 0.60307%, 48.26352% 0.15192%, 50% 0%, 51.73648% 0.15192%, 53.4202% 0.60307%, 55% 1.33975%, 89.64102% 21.33975%, 91.06889% 22.33956%, 92.30146% 23.57212%, 93.30127% 25%, 94.03794% 26.5798%, 94.48909% 28.26352%, 94.64102% 30%, 94.64102% 70%, 94.48909% 71.73648%, 94.03794% 73.4202%, 93.30127% 75%, 92.30146% 76.42788%, 91.06889% 77.66044%, 89.64102% 78.66025%, 55% 98.66025%, 53.4202% 99.39693%, 51.73648% 99.84808%, 50% 100%, 48.26352% 99.84808%, 46.5798% 99.39693%, 45% 98.66025%, 10.35898% 78.66025%, 8.93111% 77.66044%, 7.69854% 76.42788%, 6.69873% 75%, 5.96206% 73.4202%, 5.51091% 71.73648%, 5.35898% 70%, 5.35898% 30%, 5.51091% 28.26352%, 5.96206% 26.5798%, 6.69873% 25%, 7.69854% 23.57212%, 8.93111% 22.33956%, 10.35898% 21.33975%)`,
-
 		// NOTE: The `clip-path` changes padding in an unexpected way, so `1.25` is a magic number
 		// to increase the padding on this outer layer, but keep `padding-inline` unchanged.
 		// The goal here is emulating a 2px "outline"
@@ -109,7 +108,6 @@ const unboundStyles = unboundCssMap({
 		paddingInline: token('border.width.selected'),
 		marginBlock: `calc(${token('border.width.selected')} * 1.25 * -1)`,
 		marginInline: `calc(${token('border.width.selected')} * -1)`,
-
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- We have to hack the focus together with this hexagon `clip-path`
 		'&:has(:focus-visible)': {
 			backgroundColor: token('color.border.focused'),
@@ -174,7 +172,7 @@ const unboundStyles = unboundCssMap({
 			},
 		},
 	},
-	// This can be combined with the interactive style when "platform-dst-motion-uplift" is cleaned up
+	// Kept separate from `interactive` because it is not applied to the hexagon appearance
 	interactiveMotion: {
 		transition: token('motion.avatar.hovered'),
 		willChange: 'transform',
@@ -227,10 +225,8 @@ const hexagonInnerBorderStyles = unboundCssMap({
 	root: {
 		'--avatar-inner-border-width': token('border.width'),
 		// Option 3a: https://hello.atlassian.net/wiki/spaces/DST/pages/8105858255
-		// There is no semantic token for these palette values yet, so the raw values are used directly.
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage -- Neutral200A, no semantic token exists
-		// '--avatar-inner-border-color': '#0515240F', // Neutral200A
-		'--avatar-inner-border-color': token('color.border'), // Neutral200A
+		// The dark-mode palette override below has no semantic token yet.
+		'--avatar-inner-border-color': token('color.border'),
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- swaps the color by color mode without re-rendering
 		'html[data-color-mode="dark"] &': {
 			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage -- DarkNeutral350A, no semantic token exists
@@ -382,11 +378,7 @@ export const AvatarContent: React.ForwardRefExoticComponent<
 					],
 				(hasHexagonInnerBorder || stackIndex !== undefined) && styles.positionRelative,
 				isInteractive && !isDisabled && unboundStyles.interactive,
-				isInteractive &&
-					!isDisabled &&
-					appearance !== 'hexagon' &&
-					fg('platform-dst-motion-uplift') &&
-					unboundStyles.interactiveMotion,
+				isInteractive && !isDisabled && appearance !== 'hexagon' && unboundStyles.interactiveMotion,
 				isDisabled && styles.disabled,
 			]}
 			style={
@@ -428,10 +420,7 @@ export const AvatarContent: React.ForwardRefExoticComponent<
 			css={[
 				unboundStyles.hexagonFocusContainer,
 				UNSAFE_isUpdatedGeometry && unboundStyles.updatedHexagonClipPath,
-				isInteractive &&
-					!isDisabled &&
-					fg('platform-dst-motion-uplift') &&
-					unboundStyles.interactiveMotion,
+				isInteractive && !isDisabled && unboundStyles.interactiveMotion,
 				UNSAFE_isUpdatedGeometry && updatedHexagonBorderFixStyles.hexagonFocusContainer,
 				!UNSAFE_isUpdatedGeometry && hexagonBorderFixStyles.hexagonFocusContainer,
 			]}

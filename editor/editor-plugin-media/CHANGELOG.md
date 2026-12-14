@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-media
 
+## 41.1.0
+
+### Minor Changes
+
+- [`b07db9c814e1b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b07db9c814e1b) -
+  Remove the platform_editor_media_drop_position experiment. Files dropped into the editor always
+  insert at the pointer position, replace a directly hovered image, and show the pointer drop
+  indicator.
+
 ## 41.0.3
 
 ### Patch Changes

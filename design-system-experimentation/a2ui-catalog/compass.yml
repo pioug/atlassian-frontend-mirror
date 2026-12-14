@@ -25,7 +25,7 @@ customFields:
     value: Eng - Design System Fundamentals
   - name: Technical Owner
     type: user
-    value: ari:cloud:identity::user/557058:86a9b692-7997-49cb-9984-080801b1de91 # Jared Crowe
+    value: ari:cloud:identity::user/5d53579aacb80e0d853a5ede # Sudharsanam Narasimhan
   - name: Reviewer Team
     type: text
     value: ari:cloud:teams::team/be19136e-6275-419f-be0c-fcee844b8684 # Design System Engineers

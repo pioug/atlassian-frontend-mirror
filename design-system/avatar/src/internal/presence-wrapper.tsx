@@ -9,7 +9,7 @@ import { cssMap as unboundCssMap } from '@compiled/react';
 import { cssMap, jsx } from '@atlaskit/css';
 
 import AvatarPresence, { type PresenceProps } from '../presence';
-import { type AppearanceType, type IndicatorSizeType } from '../types';
+import type { AppearanceType, IndicatorSizeType } from '../types';
 
 interface PresenceWrapperProps extends PresenceProps {
 	appearance: AppearanceType;

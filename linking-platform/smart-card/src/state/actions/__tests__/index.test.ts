@@ -1,19 +1,37 @@
 // eslint-disable-next-line import/order
 import * as testMocks from './index.test.mock';
 
+import { createElement, type ReactNode, useEffect, useState } from 'react';
+
+import { act, waitFor } from '@testing-library/react';
+
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
+import CardClient from '@atlaskit/link-provider/client';
+import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import type { CardContext } from '@atlaskit/link-provider/types';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
 import { flushPromises } from '@atlaskit/link-test-helpers/promise/flush-promises';
-import { ACTION_RESOLVING } from '@atlaskit/linking-common/actions';
+import { ACTION_RELOADING, ACTION_RESOLVING } from '@atlaskit/linking-common/actions';
+import * as resolverApi from '@atlaskit/linking-common/api';
 import { APIError, type APIErrorKind } from '@atlaskit/linking-common/api-error';
 import type { CardState } from '@atlaskit/linking-common/store';
+import { getStatus } from '@atlaskit/linking-common/utils/get-status';
 import { asMockFunction } from '@atlaskit/media-test-helpers/jestHelpers';
 import { auth } from '@atlaskit/outbound-auth-flow-client/auth';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { render } from '@atlassian/testing-library/render';
 import { renderHook } from '@atlassian/testing-library/render-hook';
+import { screen } from '@atlassian/testing-library/screen';
+import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { mocks } from '../../../utils/mocks';
+import { usePreAuthValuePropositionModal } from '../../../view/PreAuthValuePropositionModal/use-pre-auth-value-proposition-modal';
 import * as useActionFlags from '../../hooks/use-action-flags';
+import * as useSocialProof from '../../hooks/use-social-proof';
+import { preAuthValuePropositionModalService } from '../../services/pre-auth-value-proposition-modal';
 import { useSmartCardActions } from '../index';
 
 describe('Smart Card: Actions', () => {
@@ -161,11 +179,12 @@ describe('Smart Card: Actions', () => {
 				return useSmartCardActions(id, url);
 			});
 
-			result.current.reload();
+			expect(result.current.reload()).toBeUndefined();
 			await deferrable.promise;
 			await deferrable.flush();
 
 			expect(mockContext.connections.client.fetchData).toHaveBeenCalledWith(url, true, undefined);
+			expect(mockContext.connections.client.fetchData).toHaveBeenCalledTimes(1);
 		});
 
 		it('dispatches reloading action when reload API invoked', async () => {
@@ -655,11 +674,15 @@ describe('Smart Card: Actions', () => {
 				auth: [{ key: 'gdrive-oauth', displayName: 'Connect', url: 'https://outbound-auth/flow' }],
 			},
 			data: {
-				'@context': { '@vocab': 'https://www.w3.org/ns/activitystreams#' },
+				'@context': {
+					'@vocab': 'https://www.w3.org/ns/activitystreams#',
+					atlassian: 'https://schema.atlassian.com/ns/vocabulary#',
+					schema: 'http://schema.org/',
+				},
 				'@type': 'Object',
 				name: 'Q3 Planning Notes',
 			},
-		};
+		} satisfies JsonLd.Response;
 
 		const enabledRovoOptions = { isRovoEnabled: true, isRovoLLMEnabled: true };
 
@@ -677,6 +700,654 @@ describe('Smart Card: Actions', () => {
 
 			return { mockPostMessage, mockShowConnectFlag };
 		};
+
+		describe('Slack experiment', () => {
+			let originalPageUrl: string;
+			beforeEach(() => {
+				originalPageUrl = window.location.href;
+			});
+			afterEach(() => {
+				window.history.replaceState(null, '', originalPageUrl);
+			});
+			const gate = 'platform_sl_slack_post_auth_chat_open_fg';
+			const experiment = 'platform_sl_slack_post_auth_chat_open_exp';
+			const setupSlack = (
+				key = 'slack-object-provider',
+				status: CardState['status'] = 'unauthorized',
+				candidateUrl = 'https://example.slack.com/archives/C123ABC/p1234567890123456?thread_ts=1234567890.123456&cid=C123ABC',
+			) => {
+				const spies = setupPostAuthTest();
+				let sharedAttempt = 0;
+				mockContext.postAuthChat = {
+					startAttempt: () => {
+						const attempt = ++sharedAttempt;
+						return () => attempt === sharedAttempt;
+					},
+					isRovoChatEnabled: () =>
+						Boolean(
+							mockContext.rovoOptions?.isRovoEnabled && mockContext.rovoOptions?.isRovoLLMEnabled,
+						),
+				};
+				url = candidateUrl;
+				const slackUrl = url;
+				const details = {
+					...gdriveMockDetails,
+					meta: { ...gdriveMockDetails.meta, key },
+					data: { ...gdriveMockDetails.data, generator: { '@type': 'Application', name: 'Slack' } },
+				} satisfies JsonLd.Response;
+				asMockFunction(mockContext.store.getState).mockReturnValue({
+					[slackUrl]: { status, details },
+				});
+				// Model the store update that happens before the resolve promise settles.
+				asMockFunction(mockContext.store.dispatch).mockImplementation((action) => {
+					if (action.type === ACTION_RELOADING && action.url === slackUrl) {
+						asMockFunction(mockContext.store.getState).mockReturnValue({
+							...mockContext.store.getState(),
+							[slackUrl]: { status: getStatus(action.payload), details: action.payload },
+						});
+					}
+					return action;
+				});
+				const resolvedDetails: JsonLd.Response = {
+					...details,
+					meta: { ...details.meta, access: 'granted' },
+					data: { ...details.data, name: 'Resolved Slack conversation' },
+				};
+				return { ...spies, resolvedDetails };
+			};
+
+			it('opens Slack before a slow same-workspace sibling resolves through the real batch client', async () => {
+				passGate(gate);
+				mockExpEnabled(experiment);
+				const { mockPostMessage, resolvedDetails } = setupSlack();
+				const initiatingUrl = url;
+				const siblingUrl = 'https://example.slack.com/archives/C123ABC/p9999999999999999';
+				const originalState = mockContext.store.getState();
+				asMockFunction(mockContext.store.getState).mockReturnValue({
+					...originalState,
+					[siblingUrl]: originalState[initiatingUrl],
+				});
+				let finishSibling!: () => void;
+				const siblingResponse = new Promise<Array<{ body: JsonLd.Response; status: number }>>(
+					(resolve) => {
+						finishSibling = () => resolve([{ status: 200, body: resolvedDetails }]);
+					},
+				);
+				const batches: string[][] = [];
+				const requestSpy = jest.spyOn(resolverApi, 'request').mockImplementation((async (
+					_method: unknown,
+					_endpoint: unknown,
+					resources: Array<{ resourceUrl: string }>,
+				) => {
+					const urls = resources.map((resource) => resource.resourceUrl);
+					batches.push(urls);
+					if (urls.includes(siblingUrl)) {
+						return siblingResponse;
+					}
+					return [{ status: 200, body: resolvedDetails }];
+				}) as typeof resolverApi.request);
+				mockContext.connections.client = new CardClient('stg');
+				try {
+					const result = renderHook(() => useSmartCardActions(id, url));
+					act(() => result.current.authorize('inline'));
+					await waitFor(() => expect(mockPostMessage).toHaveBeenCalledTimes(1));
+					expect(batches[0]).toEqual([initiatingUrl]);
+					await waitFor(() => expect(batches).toContainEqual([siblingUrl]));
+				} finally {
+					finishSibling();
+					await flushPromises();
+					requestSpy.mockRestore();
+				}
+			});
+
+			const AuthConsumer = ({
+				resourceUrl,
+				onReady,
+			}: {
+				onReady: (actions: ReturnType<typeof useSmartCardActions>) => void;
+				resourceUrl: string;
+			}) => {
+				const actions = useSmartCardActions(resourceUrl, resourceUrl);
+				useEffect(() => onReady(actions), [actions, onReady]);
+				return null;
+			};
+
+			const setupRealProvider = (secondHasAuth = true) => {
+				const spies = setupSlack();
+				const initialState = mockContext.store.getState();
+				const firstUrl = url;
+				const secondUrl = 'https://example.slack.com/archives/C123ABC/p9999999999999999';
+				const details = initialState[firstUrl].details!;
+				// Independent cards: avoid sibling refreshes obscuring completion ordering.
+				initialState[firstUrl] = {
+					...initialState[firstUrl],
+					details: { ...details, meta: { ...details.meta, definitionId: undefined } },
+				};
+				initialState[secondUrl] = {
+					...initialState[firstUrl],
+					details: {
+						...initialState[firstUrl].details!,
+						meta: {
+							...initialState[firstUrl].details!.meta,
+							auth: secondHasAuth ? details.meta.auth : [],
+						},
+					},
+				};
+				const storeOptions = { initialState };
+				const client = mockContext.connections.client;
+				const actualContext = jest.requireActual<
+					typeof import('@atlaskit/link-provider/use-smart-link-context')
+				>('@atlaskit/link-provider/use-smart-link-context');
+				asMockFunction(useSmartLinkContext).mockImplementation(actualContext.useSmartLinkContext);
+				const tree = (children: ReactNode, enabled = true) =>
+					createElement(SmartCardProvider, {
+						children,
+						client,
+						storeOptions,
+						rovoOptions: { isRovoEnabled: enabled, isRovoLLMEnabled: enabled },
+					});
+				return { ...spies, client, firstUrl, secondUrl, tree };
+			};
+
+			it.each([
+				{ phase: 'OAuth', secondHasAuth: true },
+				{ phase: 'resolution', secondHasAuth: true },
+				{ phase: 'OAuth', secondHasAuth: false },
+				{ phase: 'resolution', secondHasAuth: false },
+			])(
+				'handles a newer auth call during $phase (new card can authenticate: $secondHasAuth)',
+				async ({ phase, secondHasAuth }) => {
+					passGate(gate);
+					mockExpEnabled(experiment);
+					const { mockPostMessage, resolvedDetails, client, firstUrl, secondUrl, tree } =
+						setupRealProvider(secondHasAuth);
+					let finishAuth!: () => void;
+					const authCompletion = new Promise<void>((resolve) => {
+						finishAuth = resolve;
+					});
+					asMockFunction(auth).mockReturnValue(authCompletion);
+					let finishFirst!: (details: JsonLd.Response) => void;
+					let finishSecond!: (details: JsonLd.Response) => void;
+					const firstResolution = new Promise<JsonLd.Response>((resolve) => {
+						finishFirst = resolve;
+					});
+					const secondResolution = new Promise<JsonLd.Response>((resolve) => {
+						finishSecond = resolve;
+					});
+					asMockFunction(client.fetchData).mockImplementation((resourceUrl) =>
+						resourceUrl === firstUrl ? firstResolution : secondResolution,
+					);
+					let firstActions!: ReturnType<typeof useSmartCardActions>;
+					let secondActions!: ReturnType<typeof useSmartCardActions>;
+					const { rerender } = render(
+						tree(
+							createElement(AuthConsumer, {
+								key: 'first',
+								resourceUrl: firstUrl,
+								onReady: (actions) => {
+									firstActions = actions;
+								},
+							}),
+						),
+					);
+					act(() => firstActions.authorize('inline'));
+					if (phase === 'resolution') {
+						await act(async () => {
+							finishAuth();
+							await flushPromises();
+						});
+					}
+					rerender(
+						tree(
+							createElement(AuthConsumer, {
+								key: 'second',
+								resourceUrl: secondUrl,
+								onReady: (actions) => {
+									secondActions = actions;
+								},
+							}),
+						),
+					);
+					act(() => secondActions.authorize('inline'));
+					await act(async () => {
+						finishAuth();
+						await flushPromises();
+					});
+					await act(async () => {
+						finishSecond(resolvedDetails);
+						await flushPromises();
+					});
+					await act(async () => {
+						finishFirst(resolvedDetails);
+						await flushPromises();
+					});
+					// Successful authentication must still refresh the original card, even if its
+					// chat launch was superseded and it has no definition ID for sibling refreshes.
+					expect(client.fetchData).toHaveBeenCalledWith(firstUrl, true, undefined);
+					expect(auth).toHaveBeenCalledTimes(secondHasAuth ? 2 : 1);
+					expect(mockPostMessage).toHaveBeenCalledTimes(1);
+					expect(mockPostMessage).toHaveBeenCalledWith(
+						expect.objectContaining({
+							payload: expect.objectContaining({
+								data: expect.objectContaining({
+									projectContext: expect.objectContaining({
+										projectUrl: secondHasAuth ? secondUrl : firstUrl,
+									}),
+								}),
+							}),
+						}),
+						'*',
+					);
+				},
+			);
+
+			it.each(['OAuth', 'resolution'])(
+				'uses live provider availability after dismissal during %s',
+				async (phase) => {
+					passGate(gate);
+					mockExpEnabled(experiment);
+					const { mockPostMessage, resolvedDetails, client, firstUrl, tree } = setupRealProvider();
+					let finishAuth!: () => void;
+					asMockFunction(auth).mockReturnValue(
+						new Promise<void>((resolve) => {
+							finishAuth = resolve;
+						}),
+					);
+					let finishResolution!: (details: JsonLd.Response) => void;
+					asMockFunction(client.fetchData).mockReturnValue(
+						new Promise<JsonLd.Response>((resolve) => {
+							finishResolution = resolve;
+						}),
+					);
+					let actions!: ReturnType<typeof useSmartCardActions>;
+					const { rerender } = render(
+						tree(
+							createElement(AuthConsumer, {
+								resourceUrl: firstUrl,
+								onReady: (value) => {
+									actions = value;
+								},
+							}),
+						),
+					);
+					act(() => actions.authorize('inline'));
+					rerender(tree(null));
+					if (phase === 'resolution') {
+						await act(async () => {
+							finishAuth();
+							await flushPromises();
+						});
+					}
+					rerender(tree(null, false));
+					await act(async () => {
+						finishAuth();
+						finishResolution(resolvedDetails);
+						await flushPromises();
+					});
+					expect(mockPostMessage).not.toHaveBeenCalled();
+					expect(wasExperimentExposed(experiment)).toBe(false);
+				},
+			);
+
+			it.each(['slack-object-provider', 'slack-object-provider-vnext'])(
+				'waits for resolution and opens the exact Slack thread for %s',
+				async (key) => {
+					passGate(gate);
+					mockExpEnabled(experiment);
+					const { mockPostMessage, mockShowConnectFlag, resolvedDetails } = setupSlack(key);
+					let finishResolution!: (details: JsonLd.Response) => void;
+					mockFetchData(
+						new Promise((resolve) => {
+							finishResolution = resolve;
+						}),
+					);
+					const result = renderHook(() => useSmartCardActions(id, url));
+					result.current.authorize('inline');
+					await flushPromises();
+					expect(mockPostMessage).not.toHaveBeenCalled();
+					finishResolution(resolvedDetails);
+					await flushPromises();
+					expect(mockPostMessage).toHaveBeenCalledTimes(1);
+					expect(mockPostMessage).toHaveBeenCalledWith(
+						expect.objectContaining({
+							payload: expect.objectContaining({
+								type: 'chat-smartlink-3p-post-auth-launch',
+								openChatMode: 'mini-modal',
+								data: {
+									extensionKey: 'slack',
+									provider: 'Slack',
+									projectContext: {
+										projectId: url,
+										projectUrl: url,
+										projectName: 'Resolved Slack conversation',
+									},
+								},
+							}),
+						}),
+						'*',
+					);
+					expect(mockShowConnectFlag).not.toHaveBeenCalled();
+				},
+			);
+
+			it.each([
+				'gate off',
+				'control',
+				'Rovo disabled',
+				'inaccessible',
+				'unsupported URL',
+				'legacy provider',
+			])('keeps the success flag without opening chat for %s', async (scenario) => {
+				const { mockPostMessage, mockShowConnectFlag, resolvedDetails } = setupSlack(
+					undefined,
+					undefined,
+					scenario === 'unsupported URL' ? 'https://example.slack.com/archives/C123ABC' : undefined,
+				);
+				if (scenario === 'gate off') {
+					failGate(gate);
+				} else {
+					passGate(gate);
+				}
+				if (scenario === 'control') {
+					mockExpDisabled(experiment);
+				} else {
+					mockExpEnabled(experiment);
+				}
+				if (scenario === 'Rovo disabled') {
+					mockContext.rovoOptions = { isRovoEnabled: true, isRovoLLMEnabled: false };
+				}
+				if (scenario === 'legacy provider') {
+					mockContext.postAuthChat = undefined;
+				}
+				if (scenario === 'inaccessible') {
+					resolvedDetails.meta.access = 'forbidden';
+				}
+				mockFetchData(Promise.resolve(resolvedDetails));
+				const result = renderHook(() => useSmartCardActions(id, url));
+				result.current.authorize('inline');
+				await flushPromises();
+				expect(mockPostMessage).not.toHaveBeenCalled();
+				expect(mockShowConnectFlag).toHaveBeenCalledTimes(1);
+				expect(wasExperimentExposed(experiment)).toBe(scenario === 'control');
+				if (scenario === 'unsupported URL') {
+					expect(mockContext.store.getState()[url].status).toBe('resolved');
+				}
+			});
+
+			it('opens Slack onboarding after the pre-auth modal closes during OAuth', async () => {
+				passGate(gate);
+				mockExpEnabled(experiment);
+				const { mockPostMessage, resolvedDetails } = setupSlack();
+				const initiatingUrl = url;
+				const socialProof = jest.spyOn(useSocialProof, 'default').mockReturnValue({
+					connectedPct: undefined,
+					isEnabled: false,
+					isLoading: false,
+				});
+				const showLimit = jest
+					.spyOn(preAuthValuePropositionModalService, 'hasReachedShowLimit')
+					.mockReturnValue(false);
+				const recordShow = jest
+					.spyOn(preAuthValuePropositionModalService, 'recordShow')
+					.mockImplementation(() => {});
+				let finishAuth!: () => void;
+				asMockFunction(auth).mockImplementationOnce(
+					() =>
+						new Promise<void>((resolve) => {
+							finishAuth = resolve;
+						}),
+				);
+				mockFetchData(Promise.resolve(resolvedDetails));
+				const Modal = ({ onFinished }: { onFinished: () => void }) => {
+					const { modal } = usePreAuthValuePropositionModal({ url: initiatingUrl, onFinished });
+					return createElement('button', { onClick: modal.onConnect }, 'Connect Slack');
+				};
+				const Host = () => {
+					const [open, setOpen] = useState(true);
+					return open ? createElement(Modal, { onFinished: () => setOpen(false) }) : null;
+				};
+				try {
+					const user = userEvent.setup();
+					const { container } = render(createElement(Host));
+					await expect(container).toBeAccessible();
+					await user.click(screen.getByRole('button', { name: 'Connect Slack' }));
+					expect(screen.queryByRole('button', { name: 'Connect Slack' })).not.toBeInTheDocument();
+					expect(auth).toHaveBeenCalledTimes(1);
+					await act(async () => {
+						finishAuth();
+						await flushPromises();
+					});
+					expect(mockPostMessage).toHaveBeenCalledTimes(1);
+					expect(mockPostMessage).toHaveBeenCalledWith(
+						expect.objectContaining({
+							payload: expect.objectContaining({
+								data: expect.objectContaining({
+									projectContext: expect.objectContaining({ projectUrl: initiatingUrl }),
+								}),
+							}),
+						}),
+						'*',
+					);
+				} finally {
+					socialProof.mockRestore();
+					showLimit.mockRestore();
+					recordShow.mockRestore();
+				}
+			});
+
+			it.each(['page navigation', 'changed link', 'newer auth attempt', 'Rovo disabled'])(
+				'cancels a pending launch after %s',
+				async (scenario) => {
+					passGate(gate);
+					mockExpEnabled(experiment);
+					const { mockPostMessage, mockShowConnectFlag, resolvedDetails } = setupSlack();
+					let finishResolution!: (details: JsonLd.Response) => void;
+					mockFetchData(
+						new Promise((resolve) => {
+							finishResolution = resolve;
+						}),
+					);
+					const result = renderHook(() => useSmartCardActions(id, url));
+					result.current.authorize('inline');
+					await flushPromises();
+					if (scenario === 'page navigation') {
+						window.history.replaceState(null, '', '/another-page');
+						result.unmount();
+					}
+					if (scenario === 'changed link') {
+						url = 'https://example.slack.com/archives/C123ABC/p9999999999999999';
+						result.update();
+					}
+					if (scenario === 'Rovo disabled') {
+						mockContext.rovoOptions = { isRovoEnabled: false, isRovoLLMEnabled: false };
+						result.update();
+					}
+					if (scenario === 'newer auth attempt') {
+						asMockFunction(auth).mockImplementationOnce(() => new Promise(() => {}));
+						result.current.authorize('inline');
+					}
+					finishResolution(resolvedDetails);
+					await flushPromises();
+					expect(mockPostMessage).not.toHaveBeenCalled();
+					expect(mockShowConnectFlag).toHaveBeenCalledTimes(scenario === 'page navigation' ? 0 : 1);
+					expect(wasExperimentExposed(experiment)).toBe(false);
+				},
+			);
+
+			it.each(['resolved', 'forbidden'] as const)(
+				'does not launch from a %s card',
+				async (status) => {
+					passGate(gate);
+					mockExpEnabled(experiment);
+					const { mockPostMessage, resolvedDetails } = setupSlack(undefined, status);
+					mockFetchData(Promise.resolve(resolvedDetails));
+					const result = renderHook(() => useSmartCardActions(id, url));
+					result.current.authorize('inline');
+					await flushPromises();
+					expect(mockPostMessage).not.toHaveBeenCalled();
+				},
+			);
+
+			it('does not enroll from cached data when the initiating refresh fails', async () => {
+				passGate(gate);
+				mockExpEnabled(experiment);
+				const { mockPostMessage, mockShowConnectFlag, resolvedDetails } = setupSlack();
+				let rejectRefresh!: (error: APIError) => void;
+				mockFetchData(
+					new Promise((_, reject) => {
+						rejectRefresh = reject;
+					}),
+				);
+				const result = renderHook(() => useSmartCardActions(id, url));
+				result.current.authorize('inline');
+				await flushPromises();
+				// Another request resolves this URL before this refresh fails.
+				asMockFunction(mockContext.store.getState).mockReturnValue({
+					[url]: { status: 'resolved', details: resolvedDetails },
+				});
+				rejectRefresh(new APIError('fatal', url, 'refresh failed'));
+				await flushPromises();
+				expect(mockPostMessage).not.toHaveBeenCalled();
+				expect(wasExperimentExposed(experiment)).toBe(false);
+				expect(mockShowConnectFlag).toHaveBeenCalledTimes(1);
+			});
+
+			it('shows confirmation if Rovo becomes available after auth starts', async () => {
+				passGate(gate);
+				const { mockPostMessage, mockShowConnectFlag, resolvedDetails } = setupSlack();
+				mockContext.rovoOptions = { isRovoEnabled: false, isRovoLLMEnabled: false };
+				let finishAuth!: () => void;
+				asMockFunction(auth).mockReturnValue(
+					new Promise<void>((resolve) => {
+						finishAuth = resolve;
+					}),
+				);
+				mockFetchData(Promise.resolve(resolvedDetails));
+				const result = renderHook(() => useSmartCardActions(id, url));
+				result.current.authorize('inline');
+				mockContext.rovoOptions = { isRovoEnabled: true, isRovoLLMEnabled: true };
+				finishAuth();
+				await flushPromises();
+				expect(mockPostMessage).not.toHaveBeenCalled();
+				expect(wasExperimentExposed(experiment)).toBe(false);
+				expect(mockShowConnectFlag).toHaveBeenCalledTimes(1);
+			});
+
+			it.each([
+				['#decisions', true],
+				['?pageId=another-page', false],
+			] as const)(
+				'handles host navigation to %s while resolving',
+				async (destination, shouldLaunch) => {
+					passGate(gate);
+					mockExpEnabled(experiment);
+					const { mockPostMessage, resolvedDetails } = setupSlack();
+					let finishResolution!: (response: JsonLd.Response) => void;
+					mockFetchData(
+						new Promise((resolve) => {
+							finishResolution = resolve;
+						}),
+					);
+					const result = renderHook(() => useSmartCardActions(id, url));
+					result.current.authorize('inline');
+					await flushPromises();
+					window.history.replaceState(null, '', destination);
+					finishResolution(resolvedDetails);
+					await flushPromises();
+					expect(mockPostMessage).toHaveBeenCalledTimes(shouldLaunch ? 1 : 0);
+					expect(wasExperimentExposed(experiment)).toBe(shouldLaunch);
+					if (shouldLaunch)
+						expect(mockPostMessage).toHaveBeenCalledWith(
+							expect.objectContaining({
+								payload: expect.objectContaining({
+									data: expect.objectContaining({
+										projectContext: expect.objectContaining({ projectUrl: url }),
+									}),
+								}),
+							}),
+							'*',
+						);
+				},
+			);
+
+			it('does not expose the experiment when resolution fails', async () => {
+				passGate(gate);
+				mockExpEnabled(experiment);
+				const { mockPostMessage, mockShowConnectFlag } = setupSlack();
+				mockFetchData(Promise.reject(new APIError('fatal', url, 'resolution failed')));
+				const result = renderHook(() => useSmartCardActions(id, url));
+				result.current.authorize('inline');
+				await flushPromises();
+				expect(mockPostMessage).not.toHaveBeenCalled();
+				expect(mockShowConnectFlag).toHaveBeenCalledTimes(1);
+				expect(wasExperimentExposed(experiment)).toBe(false);
+			});
+
+			it.each(['pending', 'failed'])(
+				'reloads each link once without waiting for a %s sibling or using its context',
+				async (siblingState) => {
+					passGate(gate);
+					mockExpEnabled(experiment);
+					const { mockPostMessage, resolvedDetails } = setupSlack();
+					const siblingUrl = 'https://example.slack.com/archives/C123ABC/p9999999999999999';
+					const initialState = mockContext.store.getState()[url];
+					asMockFunction(mockContext.store.getState).mockReturnValue({
+						[url]: initialState,
+						[siblingUrl]: initialState,
+					});
+					asMockFunction(mockContext.connections.client.fetchData).mockImplementation(
+						(resourceUrl) =>
+							resourceUrl === url
+								? Promise.resolve(resolvedDetails)
+								: siblingState === 'failed'
+									? Promise.reject(new APIError('fatal', resourceUrl, 'sibling failed'))
+									: new Promise(() => {}),
+					);
+					const result = renderHook(() => useSmartCardActions(id, url));
+					result.current.authorize('inline');
+					await flushPromises();
+					expect(mockContext.connections.client.fetchData).toHaveBeenCalledWith(
+						siblingUrl,
+						true,
+						undefined,
+					);
+					expect(mockContext.connections.client.fetchData).toHaveBeenCalledTimes(2);
+					expect(mockContext.connections.client.fetchData).toHaveBeenCalledWith(
+						url,
+						true,
+						undefined,
+					);
+					expect(mockPostMessage).toHaveBeenCalledTimes(1);
+					expect(mockPostMessage).toHaveBeenCalledWith(
+						expect.objectContaining({
+							payload: expect.objectContaining({
+								data: expect.objectContaining({
+									projectContext: {
+										projectId: url,
+										projectUrl: url,
+										projectName: 'Resolved Slack conversation',
+									},
+								}),
+							}),
+						}),
+						'*',
+					);
+				},
+			);
+
+			it('does not launch on cancelled auth', async () => {
+				passGate(gate);
+				mockExpEnabled(experiment);
+				const { mockPostMessage, resolvedDetails } = setupSlack();
+				asMockFunction(auth).mockRejectedValue({ type: 'auth_window_closed' });
+				mockFetchData(Promise.resolve(resolvedDetails));
+				const result = renderHook(() => useSmartCardActions(id, url));
+				result.current.authorize('inline');
+				await flushPromises();
+				expect(mockPostMessage).not.toHaveBeenCalled();
+				expect(wasExperimentExposed(experiment)).toBe(false);
+			});
+		});
 
 		describe('eligible Google Drive authentication', () => {
 			it('posts the post-auth chat launch message after successful GDrive auth', async () => {

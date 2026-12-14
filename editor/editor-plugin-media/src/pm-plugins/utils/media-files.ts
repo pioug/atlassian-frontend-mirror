@@ -43,7 +43,6 @@ import {
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 
 import type { MediaState } from '../../types';
-import { isMediaDropPositionEnabled } from '../media-drop-position-experiment';
 import { isImage } from './is-type';
 import {
 	copyOptionalAttrsFromMediaState,
@@ -320,9 +319,7 @@ export const insertMediaGroupNode =
 			return;
 		}
 		const mediaNodes = createMediaFileNodes(mediaStates, collection, media);
-		const mediaInsertPos = isMediaDropPositionEnabled()
-			? (dropPosition ?? findMediaInsertPos(state))
-			: findMediaInsertPos(state);
+		const mediaInsertPos = dropPosition ?? findMediaInsertPos(state);
 		const resolvedInsertPos = tr.doc.resolve(mediaInsertPos);
 		const parent = resolvedInsertPos.parent;
 		const nodeAtInsertionPoint = tr.doc.nodeAt(mediaInsertPos);

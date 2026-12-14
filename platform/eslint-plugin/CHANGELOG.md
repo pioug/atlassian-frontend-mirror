@@ -1,5 +1,22 @@
 # @atlaskit/eslint-plugin-platform
 
+## 6.3.0
+
+### Minor Changes
+
+- [`5f3fb3447b0a2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5f3fb3447b0a2) -
+  Add `no-external-network-in-tests`, which reports real requests to external hosts (fetch, axios,
+  Node http/https, WebSocket and EventSource) in unit and integration test files that do not mock
+  that API.
+
+## 6.2.0
+
+### Minor Changes
+
+- [`cca9abe6b494f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cca9abe6b494f) -
+  Add no-unsafe-react-apis and an opt-in react19-migration preset to block React migration
+  incompatibilities. Existing violations can be suppressed inline.
+
 ## 6.1.1
 
 ### Patch Changes

@@ -7,7 +7,7 @@ import { type FC } from 'react';
 import { cssMap, jsx } from '@compiled/react';
 
 import AvatarStatus, { type StatusProps } from '../status';
-import { type AppearanceType, type IndicatorSizeType } from '../types';
+import type { AppearanceType, IndicatorSizeType } from '../types';
 
 const styles = cssMap({
 	root: {

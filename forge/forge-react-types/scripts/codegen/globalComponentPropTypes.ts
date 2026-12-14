@@ -55,7 +55,6 @@ const getJSDocComment = (node: InterfaceDeclaration | PropertySignature): string
 
 	// Get only the last JSDoc (the one directly attached to the declaration)
 	const lastJsDoc = jsDocs[jsDocs.length - 1];
-	// @ts-ignore - TS18048 - Go-only on imported source outside the direct root list.
 	const comment = lastJsDoc.getInnerText();
 
 	if (!comment || comment.length === 0) {

@@ -2,8 +2,7 @@
 
 ## Drop positioning
 
-When `platform_editor_media_drop_position` experiment's `isEnabled` parameter is true, `Dropzone`
-accepts optional `onDragOver(event)` and `onDropWithContext(event, traceContext)` callbacks. The
+`Dropzone` accepts optional `onDragOver(event)` and `onDropWithContext(event, traceContext)` callbacks. The
 latter runs before upload preparation. Return `false` to reject the drop, or a cleanup function to
 release preparation state after all upload batches have been prepared.
 

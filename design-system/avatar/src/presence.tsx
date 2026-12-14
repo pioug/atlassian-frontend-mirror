@@ -8,7 +8,7 @@ import { jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import IconWrapper from './internal/icon-wrapper';
-import { type Presence } from './types';
+import type { Presence } from './types';
 
 export interface PresenceProps {
 	/**

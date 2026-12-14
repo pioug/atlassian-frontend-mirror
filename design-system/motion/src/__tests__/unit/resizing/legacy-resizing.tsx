@@ -3,7 +3,7 @@ import React, { forwardRef } from 'react';
 import replaceRaf from 'raf-stub';
 
 import { token } from '@atlaskit/tokens';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 
@@ -71,7 +71,6 @@ const TestComponent = (props: {
 describe('useResizing', () => {
 	beforeEach(() => {
 		failGate('platform-dst-motion-observed-resizing');
-		passGate('platform-dst-motion-uplift');
 		(isReducedMotion as jest.Mock).mockReturnValue(false);
 	});
 

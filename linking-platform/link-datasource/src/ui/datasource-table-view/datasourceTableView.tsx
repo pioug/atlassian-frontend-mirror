@@ -103,11 +103,9 @@ const DatasourceTableViewWithoutAnalytics = ({
 	const activeParameters = isSessionBasedOnCurrentParameters ? sessionParameters : parameters;
 
 	const referencesEnabled = isAssetsDatasource && isAssetsReferenceAttributeFeatureEnabled();
-	const useMacroPreference = referencesEnabled && fg('astral_assets_macro_table_ui_uplift');
 	const supportsNestedSelection =
 		referencesEnabled &&
-		(!useMacroPreference ||
-			(nestedSelectionEnabled ?? !!savedColumnKeys?.some((key) => !isDirectColumnKey(key))));
+		(nestedSelectionEnabled ?? !!savedColumnKeys?.some((key) => !isDirectColumnKey(key)));
 	const hideNestedColumns = isAssetsDatasource && !supportsNestedSelection;
 	const requestedKeys = useMemo(
 		() =>
@@ -389,7 +387,7 @@ const DatasourceTableViewWithoutAnalytics = ({
 				fg('astral_assets_macro_table_ui_coloumn_reorder') && isAssetsDatasource,
 			scrollableContainerHeight: isInPDFRender ? undefined : scrollableContainerHeight,
 			extensionKey,
-			showDirectAttributeDetails: useMacroPreference && !supportsNestedSelection,
+			showDirectAttributeDetails: isAssetsDatasource && !supportsNestedSelection,
 		};
 
 		return supportsNestedSelection ? (

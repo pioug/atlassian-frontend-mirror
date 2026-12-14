@@ -320,6 +320,10 @@ export const isInListItem = (state: EditorState): boolean => {
 	return hasParentNodeOfType(state.schema.nodes.listItem)(state.selection);
 };
 
+export const isInBodiedRule = (state: EditorState): boolean => {
+	return hasParentNodeOfType(state.schema.nodes.bodiedRule)(state.selection);
+};
+
 /**
  * Find the farthest node given a condition
  * @param predicate Function to check the node

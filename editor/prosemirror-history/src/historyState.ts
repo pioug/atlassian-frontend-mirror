@@ -1,6 +1,6 @@
 import type { SelectionBookmark } from '@atlaskit/editor-prosemirror/state';
 
-import type { Branch } from './branch';
+import type { Branch, ExternalItemMetadata } from './branch';
 import type { InvertableStep } from './utils/InvertableStep';
 
 // The value of the state field that tracks undo/redo history for that
@@ -21,6 +21,7 @@ export class HistoryState {
 		readonly historySliceActive?: boolean,
 		readonly trackedSteps?: InvertableStep[],
 		readonly selectionBookmark?: SelectionBookmark | undefined,
+		readonly historySliceMetadata?: ExternalItemMetadata | undefined,
 		/**
 		 * FORK ADDITION END
 		 * ===

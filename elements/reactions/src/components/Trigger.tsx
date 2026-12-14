@@ -24,6 +24,14 @@ export const defaultAddReactionTooltip: React.JSX.Element = (
 	<FormattedMessage {...messages.addReaction} />
 );
 
+function AddReactionTooltipWithLanguage(): React.JSX.Element {
+	const { formatMessage, textComponent: Text = React.Fragment } = useIntl();
+	const label = formatMessage(messages.addReaction);
+	const content = <Text>{label}</Text>;
+
+	return label === messages.addReaction.defaultMessage ? <span lang="en">{content}</span> : content;
+}
+
 const styles = cssMap({
 	trigger: {
 		minWidth: '32px',
@@ -213,7 +221,14 @@ const noMarkerListStyle = css({
 export const Trigger: React.ForwardRefExoticComponent<
 	TriggerProps & React.RefAttributes<HTMLButtonElement>
 > = React.forwardRef((props: TriggerProps, ref: React.Ref<HTMLButtonElement>) => {
-	const { formatMessage } = useIntl();
+	const intl = useIntl();
+	const { formatMessage } = intl;
+	const markFallbackLanguage =
+		fg('a11y-42839-fix-for-translated-text') && intl.locale.split(/[-_]/)[0].toLowerCase() !== 'en';
+	const defaultButtonName =
+		markFallbackLanguage && !props.reactionPickerTriggerIcon
+			? formatMessage(i18n.addReaction)
+			: undefined;
 
 	const {
 		onClick,
@@ -225,7 +240,7 @@ export const Trigger: React.ForwardRefExoticComponent<
 		showAddReactionText = false,
 		subtleReactionsSummaryAndPicker = false,
 		reactionPickerTriggerIcon,
-		reactionPickerTriggerText = formatMessage(i18n.addReaction),
+		reactionPickerTriggerText = defaultButtonName ?? formatMessage(i18n.addReaction),
 		fullWidthSummaryViewReactionPickerTrigger = false,
 		isListItem = false,
 		fullWidthSelectorTrayReactionPickerTrigger = false,
@@ -237,6 +252,22 @@ export const Trigger: React.ForwardRefExoticComponent<
 			onClick(e, analyticsEvent);
 		}
 	};
+
+	let buttonAttributes: AriaAttributes & { lang?: string } = ariaAttributes;
+	if (defaultButtonName !== undefined && !ariaAttributes['aria-label']?.trim()) {
+		const hasVisibleName = showAddReactionText && Boolean(reactionPickerTriggerText.trim());
+		const buttonName = hasVisibleName ? reactionPickerTriggerText : defaultButtonName;
+		buttonAttributes = { ...ariaAttributes };
+		if (!hasVisibleName) {
+			buttonAttributes['aria-label'] = buttonName;
+		}
+		if (
+			buttonName === i18n.addReaction.defaultMessage &&
+			!ariaAttributes['aria-labelledby']?.trim()
+		) {
+			buttonAttributes.lang = 'en';
+		}
+	}
 
 	const renderPressableButton = () => (
 		<Pressable
@@ -264,7 +295,7 @@ export const Trigger: React.ForwardRefExoticComponent<
 			ref={ref}
 			data-subtle={subtleReactionsSummaryAndPicker}
 			data-mini-mode={miniMode}
-			{...ariaAttributes}
+			{...buttonAttributes}
 		>
 			{!!reactionPickerTriggerIcon ? (
 				reactionPickerTriggerIcon
@@ -273,13 +304,20 @@ export const Trigger: React.ForwardRefExoticComponent<
 				<EmojiAddIcon
 					testId="emoji-add-icon"
 					color={disabled ? token('color.icon.disabled') : token('color.icon')}
-					label={formatMessage(i18n.addReaction)}
+					label={defaultButtonName === undefined ? formatMessage(i18n.addReaction) : ''}
 					aria-hidden
 					size={emojiPickerSize === 'small' ? 'small' : 'medium'}
 				/>
 			)}
 			{showAddReactionText && (
-				<Box xcss={cx(addReactionStyles.addReactionMessage)}>{reactionPickerTriggerText}</Box>
+				<Box
+					xcss={cx(addReactionStyles.addReactionMessage)}
+					{...(markFallbackLanguage && reactionPickerTriggerText === i18n.addReaction.defaultMessage
+						? { lang: 'en' }
+						: undefined)}
+				>
+					{reactionPickerTriggerText}
+				</Box>
 			)}
 		</Pressable>
 	);
@@ -296,7 +334,13 @@ export const Trigger: React.ForwardRefExoticComponent<
 		>
 			<Tooltip
 				testId={RENDER_TOOLTIP_TRIGGER_TESTID}
-				content={tooltipContent}
+				content={
+					markFallbackLanguage && tooltipContent === defaultAddReactionTooltip ? (
+						<AddReactionTooltipWithLanguage />
+					) : (
+						tooltipContent
+					)
+				}
 				canAppear={() => !showAddReactionText}
 				isScreenReaderAnnouncementDisabled={
 					fg('platform_reactions_dedupe_picker_tooltip') &&

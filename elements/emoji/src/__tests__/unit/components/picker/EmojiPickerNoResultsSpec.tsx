@@ -18,9 +18,11 @@ describe('EmojiPickerNoResults', () => {
 		['dark', '#4B4D51'],
 	] as const)(
 		'shows the %s illustration without an upload action when uploads are disabled',
-		(colorMode, fill) => {
+		async (colorMode, fill) => {
 			jest.spyOn(themeObserver, 'useThemeObserver').mockReturnValue({ colorMode });
-			renderWithIntl(<EmojiPickerNoResults onOpenUpload={jest.fn()} uploadEnabled={false} />);
+			const { container } = renderWithIntl(
+				<EmojiPickerNoResults onOpenUpload={jest.fn()} uploadEnabled={false} />,
+			);
 
 			const illustration = screen
 				.getByTestId(RENDER_EMOJI_PICKER_NO_RESULTS_TESTID)
@@ -28,6 +30,7 @@ describe('EmojiPickerNoResults', () => {
 			expect(illustration).toHaveAttribute('viewBox', '0 0 275 275');
 			expect(illustration?.querySelector('path')).toHaveAttribute('fill', fill);
 			expect(screen.queryByRole('button')).toBeNull();
+			await expect(container).toBeAccessible();
 		},
 	);
 
@@ -36,7 +39,9 @@ describe('EmojiPickerNoResults', () => {
 		async (key) => {
 			const user = userEvent.setup();
 			const onOpenUpload = jest.fn();
-			renderWithIntl(<EmojiPickerNoResults onOpenUpload={onOpenUpload} uploadEnabled />);
+			const { container } = renderWithIntl(
+				<EmojiPickerNoResults onOpenUpload={onOpenUpload} uploadEnabled />,
+			);
 			const upload = screen.getByRole('button', { name: 'Add custom emoji' });
 
 			await user.tab();
@@ -44,6 +49,7 @@ describe('EmojiPickerNoResults', () => {
 			await user.keyboard(key);
 
 			expect(onOpenUpload).toHaveBeenCalledTimes(1);
+			await expect(container).toBeAccessible();
 		},
 	);
 

@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { cssMap } from '@atlaskit/css';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 import type { IconColor, TextColor } from '@atlaskit/tokens/css-type-schema';
@@ -102,17 +101,10 @@ const IconRenderer: (props: IconRendererProps) => React.JSX.Element = ({
 }: IconRendererProps) => {
 	const iconColor = getIconColor(color);
 
-	return fg('platform-dst-motion-uplift') ? (
+	return (
 		<Box xcss={styles.motion} style={{ color: iconColor }}>
 			<Icon label="" size={size} testId={testId} />
 		</Box>
-	) : (
-		// Cast required because the lozenge intentionally uses some
-		// `color.text.*.bolder` tokens for icons that don't pass 3:1 contrast
-		// at their default `color.icon.*` stop. The Icon component types only
-		// accept `IconColor`, but text tokens are valid CSS color values and
-		// render correctly at runtime.
-		<Icon color={iconColor as IconColor} label="" size={size} testId={testId} />
 	);
 };
 

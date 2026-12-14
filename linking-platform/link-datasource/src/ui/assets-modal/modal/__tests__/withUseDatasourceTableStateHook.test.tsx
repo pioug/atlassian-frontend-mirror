@@ -221,6 +221,7 @@ describe('AssetsConfigModal with the real useDatasourceTableState', () => {
 		{ gate: true, card: 'inlineCard' },
 		{ gate: false, card: 'blockCard' },
 	])('saves a single result as $card when the nested gate is $gate', async ({ gate, card }) => {
+		passGate('astral_assets_macro_table_ui_uplift');
 		(gate ? passGate : failGate)('platform_lp_sllv_assets_reference_attribute_headers');
 		respondWith(
 			dataResponse({
@@ -522,15 +523,27 @@ describe('AssetsConfigModal with the real useDatasourceTableState', () => {
 		return { parent, child, direct, selected };
 	};
 
+	const toggleNesting = async () => {
+		fireEvent.click(screen.getByRole('button', { name: 'Configure table' }));
+		fireEvent.click(
+			await screen.findByRole('checkbox', {
+				name: 'Enable nested reference attribute selection',
+			}),
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'Configure table' }));
+	};
+
 	it.each(['Cancel', 'Update table'])(
 		'keeps a newly picked child through a gate cycle, then handles %s',
 		async (action) => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			const gate = jest
 				.spyOn(referenceGate, 'isAssetsReferenceAttributeFeatureEnabled')
 				.mockReturnValue(true);
 			const { parent, child, direct, selected } = mockOperatingSystemFields();
 			const onCancel = jest.fn();
 			const { rerenderModal, insert, onInsert } = await setup([direct], { onCancel });
+			await toggleNesting();
 			await userEvent.click(screen.getByRole('button', { name: 'Configure columns' }));
 			await userEvent.click(await screen.findByTestId('reference-expander-' + parent));
 			await userEvent.click(await screen.findByRole('option', { name: 'Version' }));
@@ -628,6 +641,7 @@ describe('AssetsConfigModal with the real useDatasourceTableState', () => {
 		])(
 			'keeps only the columns confirmed by /data when /details arrives first ($returned)',
 			async ({ returned, saved, requests }) => {
+				passGate('astral_assets_macro_table_ui_uplift');
 				passGate('platform_lp_sllv_assets_reference_attribute_headers');
 				passGate('astral_assets_macro_attribute_tooltips');
 				const rackData = dataResponse({
@@ -702,16 +716,6 @@ describe('AssetsConfigModal with the real useDatasourceTableState', () => {
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			passGate('astral_assets_macro_table_ui_uplift');
 		});
-
-		const toggleNesting = async () => {
-			fireEvent.click(screen.getByRole('button', { name: 'Configure table' }));
-			fireEvent.click(
-				await screen.findByRole('checkbox', {
-					name: 'Enable nested reference attribute selection',
-				}),
-			);
-			fireEvent.click(screen.getByRole('button', { name: 'Configure table' }));
-		};
 
 		it('restores a nested-only preview after the checkbox loads direct defaults', async () => {
 			failGate('astral_assets_macro_attribute_tooltips');

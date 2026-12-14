@@ -1,5 +1,16 @@
 # @atlaskit/teams-public
 
+## 3.26.0
+
+### Minor Changes
+
+- [`791aa22182248`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/791aa22182248) -
+  Update i18n NPM package versions for people-and-teams,identity (Group 8)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 3.25.0
 
 ### Minor Changes

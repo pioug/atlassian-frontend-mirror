@@ -11,7 +11,7 @@ import PersonIcon from '@atlaskit/icon/core/person';
 import ReleaseIcon from '@atlaskit/icon/core/release';
 import { token } from '@atlaskit/tokens';
 
-import { type AppearanceType, type SizeType } from '../types';
+import type { AppearanceType, SizeType } from '../types';
 
 interface AvatarImageProps {
 	appearance: AppearanceType;

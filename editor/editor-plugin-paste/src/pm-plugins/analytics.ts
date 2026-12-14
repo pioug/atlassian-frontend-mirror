@@ -30,6 +30,7 @@ import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 import type { PastePlugin } from '../index';
 import { getPasteSource } from './util';
 import {
+	handleBodiedRule,
 	handleCodeBlock,
 	handleExpandPaste,
 	handleMarkdown,
@@ -457,6 +458,13 @@ export const handleCodeBlockWithAnalytics =
 				type: PasteTypes.plain,
 			}),
 		)(handleCodeBlock(text));
+
+export const handleBodiedRuleWithAnalytics =
+	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined) =>
+	(event: ClipboardEvent, slice: Slice, type: PasteType): Command =>
+		injectAnalyticsPayloadBeforeCommand(editorAnalyticsAPI)(
+			createPasteAnalyticsPayloadBySelection(event, slice, { type }),
+		)(handleBodiedRule(slice, type === PasteTypes.plain));
 
 export const handleMediaSingleWithAnalytics =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined) =>

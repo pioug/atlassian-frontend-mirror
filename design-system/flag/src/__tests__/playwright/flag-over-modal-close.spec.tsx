@@ -4,8 +4,7 @@ import type { TFlagOverModalDriver } from '../../../examples/testing-flag-over-m
 
 // The motion gates that are on in production. With them, `ExitingPersistence` keeps a dismissed
 // flag mounted through the re-render that closes the modal.
-const productionMotion =
-	'platform-dst-motion-uplift,platform-dst-motion-uplift-labels,platform-dst-motion-uplift-input';
+const productionMotion = 'platform-dst-motion-uplift-labels,platform-dst-motion-uplift-input';
 const topLayerOff = 'platform-dst-top-layer=false,platform-dst-top-layer-tooltip=false';
 
 type TStep =

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { fireEvent, waitFor, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils';
 import * as sinon from 'sinon';
 
@@ -28,6 +29,24 @@ jest.mock('../../../../util/constants', () => {
 const mockConstants = constants as {
 	SAMPLING_RATE_EMOJI_RENDERED_EXP: number;
 };
+
+describe('CachingEmoji accessibility', () => {
+	it('exposes a named cached image and supports keyboard selection in interactive mode', async () => {
+		const user = userEvent.setup();
+		const onSelected = jest.fn();
+		const { container, rerender } = renderWithIntl(<CachingEmoji emoji={imageEmoji} />);
+		expect(screen.getByRole('img', { name: 'Change emoji, currently Grimacing' })).toBeVisible();
+		await expect(container).toBeAccessible();
+
+		rerender(<CachingEmoji emoji={imageEmoji} shouldBeInteractive onSelected={onSelected} />);
+		const emoji = screen.getByRole('button', { name: 'Change emoji, currently Grimacing' });
+		await user.tab();
+		expect(emoji).toHaveFocus();
+		await user.keyboard('{Enter}');
+		expect(onSelected).toHaveBeenCalledTimes(1);
+		await expect(container).toBeAccessible();
+	});
+});
 
 // Skipping as tests timing out due to open handles (#hot-112198)
 describe.skip('<CachingEmoji />', () => {

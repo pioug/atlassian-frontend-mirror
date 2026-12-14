@@ -35,6 +35,7 @@ class MultiPopupSelectExample extends Component<{}, State> {
 		controlShouldRenderValue: false,
 	};
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillMount() {
 		this.setState((state) => ({
 			valuesString: state.values.map((v) => v.label).join(', '),

@@ -11,9 +11,13 @@ import { teamWaveEmoji } from '../_component-test-data';
 
 describe('CachingMediaEmoji', () => {
 	it('shows a titled placeholder until the provider returns the tokenized image', async () => {
-		const getMediaEmojiDescriptionURLWithInlineToken = jest.fn().mockResolvedValue(teamWaveEmoji);
+		let resolveEmoji!: (emoji: typeof teamWaveEmoji) => void;
+		const pendingEmoji = new Promise<typeof teamWaveEmoji>((resolve) => {
+			resolveEmoji = resolve;
+		});
+		const getMediaEmojiDescriptionURLWithInlineToken = jest.fn().mockReturnValue(pendingEmoji);
 		const provider = { getMediaEmojiDescriptionURLWithInlineToken } as unknown as EmojiProvider;
-		renderWithIntl(
+		const { container } = renderWithIntl(
 			<EmojiCommonProvider emojiProvider={provider}>
 				<CachingMediaEmoji emoji={mediaEmoji} showTooltip />
 			</EmojiCommonProvider>,
@@ -24,7 +28,10 @@ describe('CachingMediaEmoji', () => {
 			mediaEmoji.shortName,
 		);
 		expect(getMediaEmojiDescriptionURLWithInlineToken).toHaveBeenCalledWith(mediaEmoji);
+		await expect(container).toBeAccessible();
+		resolveEmoji(teamWaveEmoji);
 		expect(await screen.findByAltText('Team wave')).toHaveAttribute('src', '/wave.png');
 		expect(screen.queryByRole('status')).toBeNull();
+		await expect(container).toBeAccessible();
 	});
 });

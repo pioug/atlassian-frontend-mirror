@@ -9,9 +9,9 @@ import { renderWithIntl } from '../__tests__/_testing-library';
 import { messages } from '../shared/i18n';
 import { AgentReactionName } from './AgentReactionName';
 
-it('replaces the whole label with a flexible skeleton until the agent loads', () => {
+it('replaces the whole label with a flexible skeleton until the agent loads', async () => {
 	passGate('platform_reactions_agent_name_skeleton');
-	const { rerender } = renderWithIntl(
+	const { container, rerender } = renderWithIntl(
 		<AgentReactionName agent={{ name: 'External agent', isLoading: true }} personName="Person" />,
 	);
 	const skeleton = screen.getByTestId('agent-name-skeleton');
@@ -29,19 +29,22 @@ it('replaces the whole label with a flexible skeleton until the agent loads', ()
 		flexGrow: '1',
 	});
 	expect(screen.queryByText('External agent', { exact: false })).not.toBeInTheDocument();
+	await expect(container).toBeAccessible();
 
 	rerender(<AgentReactionName agent={{ name: 'Agent' }} personName="Person" />);
 	expect(screen.getByText('Agent with Person')).toBeInTheDocument();
+	await expect(container).toBeAccessible();
 	expect(screen.queryByTestId('agent-name-skeleton')).not.toBeInTheDocument();
 });
 
-it('shows the fallback when the request has finished without a name', () => {
+it('shows the fallback when the request has finished without a name', async () => {
 	passGate('platform_reactions_agent_name_skeleton');
-	renderWithIntl(
+	const { container } = renderWithIntl(
 		<AgentReactionName agent={{ name: 'External agent', isLoading: false }} personName="Person" />,
 	);
 	expect(screen.getByText('External agent with Person')).toBeInTheDocument();
 	expect(screen.queryByTestId('agent-name-skeleton')).not.toBeInTheDocument();
+	await expect(container).toBeAccessible();
 });
 
 it('keeps the previous display when the gate is off', () => {

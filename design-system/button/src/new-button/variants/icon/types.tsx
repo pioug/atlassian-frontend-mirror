@@ -1,6 +1,6 @@
 import type { TooltipProps } from '@atlaskit/tooltip/types';
 
-import { type IconButtonAppearance, type IconButtonSpacing, type IconProp } from '../types';
+import type { IconButtonAppearance, IconButtonSpacing, IconProp } from '../types';
 
 export type CommonIconButtonProps = {
 	// Prevent duplicate labels being added.

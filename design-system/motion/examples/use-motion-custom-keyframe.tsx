@@ -7,7 +7,7 @@ import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { keyframes } from '@compiled/react';
 
 import Button from '@atlaskit/button/default/button';
-import { cssMap, cx, jsx } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import { useMotion } from '@atlaskit/motion/entering/use-motion';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
@@ -43,6 +43,9 @@ const styles = cssMap({
 		width: '80px',
 		backgroundColor: token('color.background.accent.blue.subtle'),
 		borderRadius: token('radius.small'),
+	},
+	buttonCenter: {
+		textAlign: 'center',
 	},
 	init: {
 		visibility: 'hidden',
@@ -85,14 +88,13 @@ const AnimatedBox = (): React.JSX.Element => {
 		<div
 			ref={ref}
 			// Apply your own element styling and combine it with the animation styles
-			// selected from the hook's `state` via `cx`.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/local-cx-xcss, @compiled/local-cx-xcss
-			className={cx(
+			// selected from the hook's `state` via css composition.
+			css={[
 				styles.block,
 				state === 'init' && styles.init,
 				state === 'entering' && styles.entering,
 				state === 'exiting' && styles.exiting,
-			)}
+			]}
 		/>
 	);
 };
@@ -115,14 +117,13 @@ const ReanimatingBox = forwardRef<ReanimatingBoxHandle>((_props, forwardedRef) =
 		<div
 			ref={ref}
 			// Apply your own element styling and combine it with the animation styles
-			// selected from the hook's `state` via `cx`.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/local-cx-xcss, @compiled/local-cx-xcss
-			className={cx(
+			// selected from the hook's `state` via css composition.
+			css={[
 				styles.block,
 				state === 'init' && styles.init,
 				state === 'entering' && styles.entering,
 				state === 'exiting' && styles.exiting,
-			)}
+			]}
 		/>
 	);
 });
@@ -137,8 +138,7 @@ export default function UseMotionCustomKeyframeExample(): React.JSX.Element {
 
 	return (
 		<RetryContainer>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ textAlign: 'center' }}>
+			<div css={styles.buttonCenter}>
 				<Button onClick={() => setIsIn((prev) => !prev)}>{isIn ? 'Exit' : 'Enter'}</Button>
 			</div>
 			<Heading size="medium">useMotion (no wrapper element)</Heading>

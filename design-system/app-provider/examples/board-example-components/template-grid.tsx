@@ -84,6 +84,13 @@ const templateStyles = cssMap({
 		overflow: 'hidden',
 		position: 'relative',
 	},
+	templateImage: {
+		width: '100%',
+		height: '100%',
+		objectFit: 'cover',
+		objectPosition: 'center',
+		display: 'block',
+	},
 });
 
 export interface TemplateGridProps<T> {
@@ -180,18 +187,6 @@ export const TemplateImagePreview = ({
 	name: string;
 }): JSX.Element => (
 	<Box xcss={templateStyles.templateImageContainer}>
-		<Image
-			src={imageUrl}
-			alt={name}
-			/* eslint-disable @atlaskit/ui-styling-standard/enforce-style-prop */
-			style={{
-				width: '100%',
-				height: '100%',
-				objectFit: 'cover',
-				objectPosition: 'center',
-				display: 'block',
-			}}
-			/* eslint-enable @atlaskit/ui-styling-standard/enforce-style-prop */
-		/>
+		<Image src={imageUrl} alt={name} css={templateStyles.templateImage} />
 	</Box>
 );

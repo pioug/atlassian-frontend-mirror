@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import PropTypes from 'prop-types';
 
 import {
@@ -32,10 +33,12 @@ const noop = () => [];
 // eslint-disable-next-line @repo/internal/react/no-class-components
 class AnalyticsListener extends Component<Props> {
 	context: any;
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static contextTypes: {
 		getAtlaskitAnalyticsEventHandlers: PropTypes.Requireable<(...args: any[]) => any>;
 		getAtlaskitAnalyticsContext: PropTypes.Requireable<(...args: any[]) => any>;
 	} = ContextTypes;
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static childContextTypes: {
 		getAtlaskitAnalyticsEventHandlers: PropTypes.Requireable<(...args: any[]) => any>;
 		getAtlaskitAnalyticsContext: PropTypes.Requireable<(...args: any[]) => any>;
@@ -52,6 +55,7 @@ class AnalyticsListener extends Component<Props> {
 		};
 	}
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	getChildContext = (): {
 		getAtlaskitAnalyticsContext: () => any;
 		getAtlaskitAnalyticsEventHandlers: () => any[];

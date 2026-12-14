@@ -249,7 +249,6 @@ describe('FlagGroup host', () => {
 
 		it('animates in a flag that shows after the group mounts, but not a flag present at mount', () => {
 			passGate('platform-dst-top-layer');
-			passGate('platform-dst-motion-uplift');
 			function Group({ flagIds }: { flagIds: string[] }) {
 				return (
 					<FlagGroup>

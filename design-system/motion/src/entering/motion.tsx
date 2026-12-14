@@ -9,7 +9,7 @@ import type { XCSSProp } from '@compiled/react';
 
 import { cssMap, cx, jsx, type XCSSAllProperties, type XCSSAllPseudos } from '@atlaskit/css';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { type Motion as MotionToken } from '@atlaskit/tokens/css-type-schema';
+import type { Motion as MotionToken } from '@atlaskit/tokens/css-type-schema';
 
 import { Reanimate } from './reanimate';
 import type { Transition } from './types';

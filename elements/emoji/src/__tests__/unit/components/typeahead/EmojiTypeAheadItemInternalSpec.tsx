@@ -7,9 +7,9 @@ import { renderWithIntl } from '../../_testing-library';
 import { teamWaveEmoji } from '../_component-test-data';
 
 describe('EmojiTypeAheadItemInternal', () => {
-	it('ignores modifier clicks while forwarding unmodified selections', () => {
+	it('ignores modifier clicks while forwarding unmodified selections', async () => {
 		const onSelection = jest.fn();
-		renderWithIntl(
+		const { container } = renderWithIntl(
 			<EmojiTypeAheadItemInternal
 				emoji={teamWaveEmoji}
 				onSelection={onSelection}
@@ -18,6 +18,7 @@ describe('EmojiTypeAheadItemInternal', () => {
 			/>,
 		);
 		const item = screen.getByText('Team wave');
+		await expect(container).toBeAccessible();
 
 		expect(fireEvent.mouseDown(item, { button: 0, metaKey: true })).toBe(true);
 		expect(onSelection).not.toHaveBeenCalled();
@@ -28,4 +29,8 @@ describe('EmojiTypeAheadItemInternal', () => {
 			expect.anything(),
 		);
 	});
+
+	it.todo(
+		'expose selectable emoji options consistently to screen readers when editor focus stays in the host',
+	);
 });

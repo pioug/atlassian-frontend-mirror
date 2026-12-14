@@ -68,7 +68,7 @@ const styles = cssMap({
 		position: 'sticky',
 		backgroundColor: token('elevation.surface.overlay'),
 		boxSizing: 'border-box',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		height:
 			'calc(100vh - var(--n_bnrM, 0px) - var(--n_tNvM, 0px))' satisfies typeof contentHeightWhenFixed,
 		// Main already accounts for the banner and TopNav. Keep this sticky origin
@@ -87,7 +87,7 @@ const styles = cssMap({
 		 * - only shrinks below its minimum width if the viewport is too small
 		 * - is not forced to grow if it is smaller than `400px`
 		 */
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		width: `min(90%, var(${panelSplitterResizingVar}, var(${localPanelVar})))`,
 	},
 	chatMotion: {
@@ -383,7 +383,7 @@ export function LocalPanelSurface({
 			data-layout-with-panel-slot=""
 			style={
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-imported-style-values
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 					[localPanelVar]: `${renderedWidth}px`,
 				} as CSSProperties
 			}

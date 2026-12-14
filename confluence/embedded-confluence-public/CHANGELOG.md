@@ -1,5 +1,13 @@
 # @atlaskit/embedded-confluence
 
+## 6.5.1
+
+### Patch Changes
+
+- [`a15483bed9bf5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a15483bed9bf5) -
+  Rebuild the Embedded Confluence bundle with current dependencies, so it no longer bundles a
+  `@atlaskit/button` version that evaluates the removed `platform_dst_button_chevron_sizing` gate.
+
 ## 6.5.0
 
 ### Minor Changes

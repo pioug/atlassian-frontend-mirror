@@ -8,7 +8,7 @@ import { cssMap, jsx } from '@compiled/react';
 
 import { token } from '@atlaskit/tokens';
 
-import { type AppearanceType, type SizeType } from './types';
+import type { AppearanceType, SizeType } from './types';
 
 export interface SkeletonProps {
 	/**

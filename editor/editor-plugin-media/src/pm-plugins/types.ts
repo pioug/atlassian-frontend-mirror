@@ -36,7 +36,7 @@ export interface MediaPluginState {
 	destroy: () => void;
 	dispatch?: Dispatch;
 	dropInternalMediaDrag: (event: DragEvent, slice: Slice, moved: boolean) => boolean;
-	dropTargets: MediaDropTargets | undefined;
+	dropTargets: MediaDropTargets;
 	editingMediaSinglePos?: number;
 	element?: HTMLElement;
 	endInternalDrag: () => void;

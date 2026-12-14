@@ -30,13 +30,13 @@ import { EnsureIsInsideAvatarContext } from './internal/ensure-is-inside-avatar-
 import getCustomElement from './internal/get-custom-element';
 import PresenceWrapper from './internal/presence-wrapper';
 import StatusWrapper from './internal/status-wrapper';
-import {
-	type AppearanceType,
-	type AvatarClickEventHandler,
-	type IndicatorSizeType,
-	type Presence,
-	type SizeType,
-	type Status,
+import type {
+	AppearanceType,
+	AvatarClickEventHandler,
+	IndicatorSizeType,
+	Presence,
+	SizeType,
+	Status,
 } from './types';
 import { useAvatarContext } from './use-avatar-context';
 

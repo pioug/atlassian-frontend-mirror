@@ -439,6 +439,7 @@ describe('Column picker', () => {
 	it.each([false, true])(
 		'preserves the active option when nested fields load (moved during request: %s)',
 		async (moveWhileLoading) => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			const columns: DatasourceResponseSchemaProperty[] = [
 				{ key: 'tag', title: 'Asset tag', type: 'string' },
@@ -621,6 +622,7 @@ describe('Column picker', () => {
 	it.each([true, false])(
 		'preserves the search while toggling a nested result with reordering set to %s',
 		async (reorderEnabled) => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			(reorderEnabled ? passGate : failGate)('astral_assets_macro_table_ui_coloumn_reorder');
 			const parent = {
@@ -685,6 +687,7 @@ describe('Column picker', () => {
 	);
 
 	it('distinguishes selected children of collapsed references to the same object type in search', async () => {
+		passGate('astral_assets_macro_table_ui_uplift');
 		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		passGate('astral_assets_macro_table_ui_coloumn_reorder');
 		const parent = {
@@ -763,6 +766,7 @@ describe('Column picker', () => {
 		}));
 
 		beforeEach(() => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		});
 
@@ -833,6 +837,7 @@ describe('Column picker', () => {
 	});
 
 	it('keeps matching nested fields in their respective reference groups when filtering', async () => {
+		passGate('astral_assets_macro_table_ui_uplift');
 		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const trainerReferenceColumn = {
 			key: 'trainer:1',
@@ -1163,6 +1168,7 @@ describe('Column picker', () => {
 	});
 
 	it.each([false, true])('uses the expected loading announcement (cached: %s)', async (cached) => {
+		passGate('astral_assets_macro_table_ui_uplift');
 		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const columns: DatasourceResponseSchemaProperty[] = cached
 			? Array.from({ length: 6 }, (_, i) => ({

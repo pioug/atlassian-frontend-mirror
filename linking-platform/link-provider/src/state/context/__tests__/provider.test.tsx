@@ -149,6 +149,49 @@ describe('Provider', () => {
 		expect(inspect).toHaveBeenCalledWith(expect.objectContaining({ linkNavigation: child }));
 	});
 
+	it('shares post-auth attempts across nested providers and survives consumer dismissal', () => {
+		let outerContext: CardContext | undefined;
+		let innerContext: CardContext | undefined;
+		const tree = (showConsumer: boolean, enabled = true) => (
+			<SmartCardProvider rovoOptions={{ isRovoEnabled: enabled, isRovoLLMEnabled: enabled }}>
+				{showConsumer && (
+					<Context.Consumer>
+						{(context) => {
+							outerContext = context;
+							return null;
+						}}
+					</Context.Consumer>
+				)}
+				<SmartCardProvider rovoOptions={{ isRovoEnabled: false, isRovoLLMEnabled: false }}>
+					{showConsumer && (
+						<Context.Consumer>
+							{(context) => {
+								innerContext = context;
+								return null;
+							}}
+						</Context.Consumer>
+					)}
+				</SmartCardProvider>
+			</SmartCardProvider>
+		);
+		const { rerender, unmount } = render(tree(true));
+		const outer = outerContext!.postAuthChat!;
+		const inner = innerContext!.postAuthChat!;
+		const first = outer.startAttempt();
+		expect(first()).toBe(true);
+		const second = inner.startAttempt();
+		expect(first()).toBe(false);
+		expect(second()).toBe(true);
+		expect(inner.isRovoChatEnabled()).toBe(true);
+		rerender(tree(false));
+		expect(second()).toBe(true);
+		rerender(tree(false, false));
+		expect(inner.isRovoChatEnabled()).toBe(false);
+		unmount();
+		expect(second()).toBe(false);
+		expect(inner.isRovoChatEnabled()).toBe(false);
+	});
+
 	it('should expose extractors to consumers', () => {
 		const fn = (context?: CardContext) => {
 			const linkPreview = context && context.extractors.getPreview('some-url');

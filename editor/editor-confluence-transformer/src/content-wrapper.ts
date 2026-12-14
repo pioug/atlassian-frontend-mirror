@@ -19,6 +19,7 @@ export const docContentWrapper = (
 	const blockContent: PMNode[] = [];
 	content.forEach((node: PMNode) => {
 		if (node.type === schema.nodes.confluenceUnsupportedInline) {
+			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			const unsupportedBlock: PMNode = schema.nodes.confluenceUnsupportedBlock.createChecked({
 				cxhtml: node.attrs.cxhtml,
 			});
@@ -54,6 +55,7 @@ export const listContentWrapper = (
 				Fragment.from(node),
 				convertedNodesReverted,
 			);
+			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			const listItem = schema.nodes.listItem.createChecked({}, listItemContent);
 			result.push(listItem);
 		} else {
@@ -76,6 +78,7 @@ const convertInvalidToParagraph = (
 	convertedNodesReverted: WeakMap<Fragment | PMNode, Node>,
 ) => {
 	const paragraphContent = ensureInline(schema, Fragment.from(node), convertedNodesReverted);
+	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 	const paragraph = schema.nodes.paragraph.createChecked({}, paragraphContent);
 	return paragraph;
 };
@@ -91,8 +94,11 @@ export const listItemContentWrapper = (
 	convertedNodesReverted: WeakMap<Fragment | PMNode, Node>,
 ): Fragment => {
 	const validSpec: NodeType[] = [
+		// @ts-expect-error TS2322: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		schema.nodes.paragraph,
+		// @ts-expect-error TS2322: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		schema.nodes.bulletList,
+		// @ts-expect-error TS2322: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		schema.nodes.orderedList,
 	];
 	const validContent = (node: PMNode) => {
@@ -121,6 +127,7 @@ export const blockquoteContentWrapper = (
 	content: Fragment,
 	convertedNodesReverted: WeakMap<Fragment | PMNode, Node>,
 ): Fragment => {
+	// @ts-expect-error TS2322: noUncheckedIndexedAccess flags this pre-existing access assumption.
 	const validSpec: NodeType[] = [schema.nodes.paragraph];
 	const validContent = (node: PMNode) => {
 		if (
@@ -160,6 +167,7 @@ export const ensureInline = (
 		}
 		// We replace an non-inline node with UnsupportedInline node
 		const originalNode = convertedNodesReverted.get(node) || convertedNodesReverted.get(content);
+		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const unsupportedInline: PMNode = schema.nodes.confluenceUnsupportedInline.createChecked({
 			cxhtml: originalNode ? encodeCxhtml(originalNode) : '',
 		});
@@ -211,6 +219,7 @@ export function ensureBlock(
 	const blocks: PMNode[] = [];
 	const defaultConvertInvalid = (node: PMNode) => {
 		const originalNode = convertedNodesReverted.get(node) || convertedNodesReverted.get(content);
+		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const unsupportedBlock: PMNode = schema.nodes.confluenceUnsupportedBlock.createChecked({
 			cxhtml: originalNode ? encodeCxhtml(originalNode) : '',
 		});
@@ -220,22 +229,28 @@ export function ensureBlock(
 	let i: number;
 	for (i = 0; i < nodes.length; i++) {
 		const node = nodes[i];
+		// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		if (validContent(node)) {
+			// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			blocks.push(node);
+			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		} else if (node.isInline) {
 			// An inline node is found. Now step through until we find the last inline
 			// node, then throw everything in a paragraph.
 			let j = i + 1;
 			for (j; j < nodes.length; j++) {
 				const nextNode = nodes[j];
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				if (nextNode.isBlock) {
 					break;
 				}
 			}
+			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			blocks.push(schema.nodes.paragraph.createChecked({}, nodes.slice(i, j)));
 			i = j - 1;
 		} else {
 			// This is an block node but invalid content
+			// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			blocks.push(convertInvalid ? convertInvalid(node) : defaultConvertInvalid(node));
 		}
 	}

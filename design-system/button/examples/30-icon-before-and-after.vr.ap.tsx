@@ -11,7 +11,7 @@ import ChartTrendUpIcon from '@atlaskit/icon/core/chart-trend-up';
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import LightbulbIcon from '@atlaskit/icon/core/lightbulb';
 import MoreIcon from '@atlaskit/icon/core/show-more-horizontal';
-import { type IconSize } from '@atlaskit/icon/types';
+import type { IconSize } from '@atlaskit/icon/types';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { token } from '@atlaskit/tokens';
 

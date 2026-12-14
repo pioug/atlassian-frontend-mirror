@@ -23,7 +23,6 @@ import { useMotion } from '@atlaskit/motion/entering/use-motion';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { Reanimate } from '@atlaskit/motion/reanimate';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- TODO: migrate to @atlaskit/primitives/compiled
 import { token } from '@atlaskit/tokens';
 
 import { useSkipLinkInternal } from '../../context/skip-links/use-skip-link-internal';
@@ -75,19 +74,19 @@ const styles = cssMap({
 		justifySelf: 'end',
 		boxSizing: 'border-box',
 		// On small viewports the panel is displayed above other slots so we set its zindex.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		zIndex: 1 satisfies typeof localSlotLayers.panelSmallViewports,
 		// Height is set so it takes up all of the available viewport space minus top bar + banner.
 		// Since panel is always rendered ontop of other grid items across all viewports height is
 		// always set.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		height:
 			'calc(100vh - var(--n_bnrM, 0px) - var(--n_tNvM, 0px))' satisfies typeof contentHeightWhenFixed,
 		position: 'sticky',
 		// This sets the sticky point to be just below top bar + banner. It's needed to ensure the stick
 		// point is exactly where this element is rendered to with no wiggle room. Unfortunately the CSS
 		// spec for sticky doesn't support "stick to where I'm initially rendered" so we need to tell it.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		insetBlockStart:
 			'calc(var(--n_bnrM, 0px) + var(--n_tNvM, 0px))' satisfies typeof contentInsetBlockStart,
 		backgroundColor: token('elevation.surface.overlay'),
@@ -103,7 +102,7 @@ const styles = cssMap({
 		 */
 		width: `min(90%, var(--minWidth))`,
 		'@media (min-width: 48rem)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			width: `var(${panelSplitterResizingVar}, var(${'--n_pnlW' satisfies typeof panelVar}))`,
 		},
 		'@media (min-width: 64rem)': {

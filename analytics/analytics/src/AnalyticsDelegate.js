@@ -1,5 +1,6 @@
 /* eslint-disable react/sort-comp */
 import React, { Component } from 'react';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import PropTypes from 'prop-types';
 
 /*
@@ -22,10 +23,13 @@ if (process.env.NODE_ENV !== 'production' && !process.env.CI) {
  * @deprecated Please use @atlaskit/analytics-next instead
  */
 class AnalyticsDelegate extends Component {
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static contextTypes = ContextTypes;
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static childContextTypes = ContextTypes;
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	getChildContext() {
 		return {
 			onAnalyticsEvent: this.onAnalyticsEvent,

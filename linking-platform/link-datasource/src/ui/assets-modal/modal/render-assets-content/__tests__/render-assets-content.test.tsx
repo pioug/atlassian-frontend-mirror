@@ -151,6 +151,7 @@ describe('AssetsConfigModal', () => {
 		] as unknown as DatasourceResponseSchemaProperty[];
 
 		it('shows the child name and both returned reference paths when the gate is enabled', async () => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			passGate('astral_assets_macro_attribute_tooltips');
 			failGate('platform-dst-top-layer');
@@ -173,6 +174,7 @@ describe('AssetsConfigModal', () => {
 		});
 
 		it('uses the one supplied path for a saved child even when its parent is outside the visible schema', async () => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			passGate('astral_assets_macro_attribute_tooltips');
 			const child = {
@@ -194,6 +196,7 @@ describe('AssetsConfigModal', () => {
 		it.each([false, true])(
 			'omits picker tooltips without source metadata with the gate set to %s',
 			async (enabled) => {
+				passGate('astral_assets_macro_table_ui_uplift');
 				passGate('platform_lp_sllv_assets_reference_attribute_headers');
 				(enabled ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
 				setup({
@@ -226,6 +229,7 @@ describe('AssetsConfigModal', () => {
 		it.each([false, true])(
 			'shows source details on hover only when the tooltip gate is %s',
 			async (enabled) => {
+				passGate('astral_assets_macro_table_ui_uplift');
 				passGate('platform_lp_sllv_assets_reference_attribute_headers');
 				(enabled ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
 				const columns = [
@@ -283,7 +287,29 @@ describe('AssetsConfigModal', () => {
 			},
 		);
 
+		it('shows eligible direct attribute details when only tooltips are enabled', async () => {
+			passGate('astral_assets_macro_attribute_tooltips');
+			failGate('platform_lp_sllv_assets_reference_attribute_headers');
+			failGate('astral_assets_macro_table_ui_uplift');
+			const trainer = {
+				...referenceColumns[0],
+				sourceObjectTypes: [{ id: '1', name: 'Compute' }],
+				assetsAttributeType: 'objectReference',
+			};
+			setup({ columns: [trainer], visibleColumnKeys: [trainer.key] });
+			fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+			const list = within(await screen.findByRole('listbox'));
+			expect(list.queryByTestId('reference-expander-trainer')).not.toBeInTheDocument();
+			fireEvent.mouseEnter(list.getByText('Details for Trainer'));
+			const tooltip = await screen.findByRole('tooltip');
+			expect(tooltip).toHaveTextContent('Compute');
+			expect(tooltip).toHaveTextContent('Trainer');
+			expect(tooltip).toHaveTextContent('Linked object');
+			expect(getDatasourceDetails).not.toHaveBeenCalled();
+		});
+
 		it('keeps the parent header on React runtimes without useId', () => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			passGate('astral_assets_macro_attribute_tooltips');
 			const headerProps = {
@@ -315,6 +341,7 @@ describe('AssetsConfigModal', () => {
 		});
 
 		it('loads nested reference attributes in the column picker when the gate is enabled', async () => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			setup({
 				columns: referenceColumns,

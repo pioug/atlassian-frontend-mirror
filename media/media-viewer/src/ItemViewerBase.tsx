@@ -23,7 +23,7 @@ import {
 	startMediaFileUfoExperience,
 	succeedMediaFileUfoExperience,
 } from './analytics/ufoExperiences';
-import { loadImageViewerChunk } from './chunkLoaders';
+import { loadImageViewerChunk } from './imageViewerChunkLoader';
 import { type FileStateFlags } from './components/types';
 import { Outcome } from './domain/outcome';
 import ErrorMessage from './errorMessageWithAnalytics';

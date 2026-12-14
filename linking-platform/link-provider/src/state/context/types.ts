@@ -61,6 +61,13 @@ export type CardContext = {
 	 * `usePlugins`.
 	 */
 	plugins?: LinkProviderPlugins;
+	/** Shared lifetime for post-auth chat, independent of transient cards and modals. */
+	postAuthChat?: {
+		/** Read current provider availability, including after the initiating UI unmounts. */
+		isRovoChatEnabled: () => boolean;
+		/** Start an attempt; the returned predicate is false after a newer attempt or provider disposal. */
+		startAttempt: () => () => boolean;
+	};
 	prefetchStore: Record<string, boolean>;
 	store: Store<CardStore>;
 } & Pick<

@@ -4,6 +4,7 @@ import type {
 	SelectionBookmark,
 	Transaction,
 } from '@atlaskit/editor-prosemirror/state';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { Branch, ExternalItemMetadata } from './branch';
 import { agentUndoDiagnostics } from './diagnostics/agent-undo-diagnostics';
@@ -51,7 +52,10 @@ function blockedExternalTransaction(
 		// on. Leaving it on top would block every later undo too, so history drops it.
 		eventDiscarded: true,
 	};
-	if (agentUndoDiagnostics.isEnabled()) {
+	if (isExperimentEnabled('platform_editor_ai_suggestion_history_events')) {
+		outcome.invocationId = externalMetadata.invocationId;
+	}
+	if (externalMetadata.editorInstanceId !== undefined && agentUndoDiagnostics.isEnabled()) {
 		const history = historyKey.getState(state);
 		agentUndoDiagnostics.record(
 			redo ? 'redo-blocked' : 'undo-blocked',
@@ -178,7 +182,10 @@ function histTransaction(
 			operation: redo ? 'redo' : 'undo',
 			outcome: 'succeeded',
 		};
-		if (agentUndoDiagnostics.isEnabled()) {
+		if (isExperimentEnabled('platform_editor_ai_suggestion_history_events')) {
+			outcome.invocationId = externalMetadata.invocationId;
+		}
+		if (externalMetadata.editorInstanceId !== undefined && agentUndoDiagnostics.isEnabled()) {
 			agentUndoDiagnostics.record(
 				redo ? 'redo-succeeded' : 'undo-succeeded',
 				externalMetadata.editorInstanceId,

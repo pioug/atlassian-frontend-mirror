@@ -6,7 +6,7 @@ import {
 	type XCSSAllPseudos,
 } from '@compiled/react';
 
-import { type DesignTokenStyles } from '@atlaskit/tokens/css-type-schema';
+import type { DesignTokenStyles } from '@atlaskit/tokens/css-type-schema';
 
 export { jsx } from '@compiled/react';
 

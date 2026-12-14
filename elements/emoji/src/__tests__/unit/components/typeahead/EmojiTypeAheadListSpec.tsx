@@ -106,15 +106,19 @@ describe('EmojiTypeAheadList', () => {
 		);
 	});
 
-	it('replaces results with a spinner while searching', () => {
-		const { rerender } = renderWithIntl(<EmojiTypeAheadList emojis={[teamWaveEmoji]} loading />);
+	it('replaces results with a spinner while searching', async () => {
+		const { container, rerender } = renderWithIntl(
+			<EmojiTypeAheadList emojis={[teamWaveEmoji]} loading />,
+		);
 
 		expect(screen.getByTestId('spinner-wrapper')).toBeVisible();
 		expect(screen.queryByText('Team wave')).toBeNull();
+		await expect(container).toBeAccessible();
 
 		rerender(<EmojiTypeAheadList emojis={[teamWaveEmoji]} />);
 
 		expect(screen.getByText('Team wave')).toBeVisible();
 		expect(screen.queryByTestId('spinner-wrapper')).toBeNull();
+		await expect(container).toBeAccessible();
 	});
 });

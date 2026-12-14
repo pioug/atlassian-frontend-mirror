@@ -12,6 +12,7 @@ import { di } from 'react-magnetic-di';
 import { extractSmartLinkProvider } from '@atlaskit/link-extractors/extract-smart-link-provider';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
 import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
@@ -34,7 +35,7 @@ import { AuthorizeAction } from '../actions/AuthorizeAction';
 import unauthIllustrationGeneral from './assets/general@2x.png';
 import SocialProofMessage from './SocialProofMessage';
 import { type FlexibleBlockCardProps } from './types';
-import UnauthorisedViewV2, { rendersV2BenefitCopy } from './UnauthorisedViewV2';
+import UnauthorisedViewV2, { rendersV2SocialProof } from './UnauthorisedViewV2';
 import { type UnresolvedViewProps } from './unresolved-view/types';
 import { FlexibleCardUiOptions, titleBlockOptions } from './utils';
 import { getBetterTitle } from './utils/getBetterTitle';
@@ -316,13 +317,20 @@ const UnauthorisedView = ({
 	// Exposure is recorded here, before branching into control or V2, so neither the V2 view nor
 	// the Connect click records it. Every unauthorised block card is eligible: with an auth flow
 	// V2 shows the benefit copy and Connect, without one it keeps the current explanation.
-	if (expVal('platform_sl_3p_unauth_block_v2_exp', 'isEnabled', false)) {
+	// A 'resolved' card also reaches this view when its data export is blocked (see BlockCard).
+	// It renders the same view, but it is not an unauthorised link the user can connect, so it is
+	// not counted as an exposure.
+	const isV2Enabled =
+		props.cardState.status === 'unauthorized'
+			? expVal('platform_sl_3p_unauth_block_v2_exp', 'isEnabled', false)
+			: UNSAFE_expValNoExposure('platform_sl_3p_unauth_block_v2_exp', 'isEnabled', false);
+	if (isV2Enabled) {
 		// V2 only renders social proof with its benefit copy: an auth flow and no auth scope overrides
 		// (appify), so do not pass it for other cards.
 		const showSocialProof =
 			isTreatment &&
 			!!providerName &&
-			rendersV2BenefitCopy(props.cardState.details, props.onAuthorize);
+			rendersV2SocialProof(props.cardState.details, props.onAuthorize);
 
 		return (
 			<UnauthorisedViewV2

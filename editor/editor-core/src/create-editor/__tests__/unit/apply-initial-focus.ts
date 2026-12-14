@@ -589,7 +589,17 @@ describe('applyInitialFocus', () => {
 
 describe('applyInitialFocus with viewportTop', () => {
 	const CLICKED_LINE_TOP = 120;
+	const TOOLBAR_HEIGHT = 48;
+	const TOOLBAR_GAP = 24;
 	let caretTop: number;
+	/** Current toolbar height: it can grow after the editor mounts, as its items render. */
+	let toolbarHeight: number;
+	/** Viewport top of the editor frame; scrolls with the content. */
+	let frameTop: number;
+	/** Whether the frame's toolbar is stuck to the top of the scroll container instead of scrolling with the frame. */
+	let toolbarStuckAt: number | null;
+	/** Whether the frame has been laid out yet; on mount it can still read as an empty rectangle at 0. */
+	let frameHasLayout: boolean;
 	let maxScrollTop: number;
 	let originalResizeObserver: typeof ResizeObserver;
 
@@ -602,9 +612,10 @@ describe('applyInitialFocus with viewportTop', () => {
 		container.style.overflowY = 'auto';
 		let scrollTop = initialScrollTop;
 		const scrollTo = (value: number) => {
-			const clamped = Math.min(value, maxScrollTop);
+			const clamped = Math.max(0, Math.min(value, maxScrollTop));
 			// Scrolling the container moves its content up by the same amount.
 			caretTop -= clamped - scrollTop;
+			frameTop -= clamped - scrollTop;
 			scrollTop = clamped;
 		};
 		Object.defineProperty(container, 'scrollTop', {
@@ -638,9 +649,74 @@ describe('applyInitialFocus with viewportTop', () => {
 		return view;
 	};
 
+	/** Mounts the editor inside an `.akEditor` frame whose main toolbar sits at the frame's top, or sticks. */
+	const createFramedEditorViewIn = (parent: HTMLElement) => {
+		const frame = document.createElement('div');
+		frame.className = 'akEditor';
+		const toolbar = document.createElement('div');
+		toolbar.dataset.testid = 'ak-editor-main-toolbar';
+		frame.appendChild(toolbar);
+		parent.appendChild(frame);
+		jest
+			.spyOn(frame, 'getBoundingClientRect')
+			.mockImplementation(() =>
+				frameHasLayout
+					? ({ top: frameTop, bottom: frameTop + 2000, height: 2000 } as DOMRect)
+					: ({ top: 0, bottom: 0, height: 0 } as DOMRect),
+			);
+		jest.spyOn(toolbar, 'getBoundingClientRect').mockImplementation(() => {
+			// Sticky at the scroll container's top (0), or pinned at an explicit offset; at the frame's top otherwise.
+			const top = toolbarStuckAt ?? Math.max(frameTop, 0);
+			return { top, bottom: top + toolbarHeight, height: toolbarHeight } as DOMRect;
+		});
+		const view = createEditorViewIn(frame);
+		// The content starts right under the toolbar's place in the frame.
+		jest
+			.spyOn(view.dom, 'getBoundingClientRect')
+			.mockImplementation(() => ({ top: frameTop + toolbarHeight }) as DOMRect);
+		return view;
+	};
+
+	let now: number;
+	let nextFrameId: number;
+	let frames: Map<number, FrameRequestCallback>;
+	/** Replaces the immediate requestAnimationFrame mock with frames that run when `advanceFrames` is called. */
+	const useManualFrames = () => {
+		now = 0;
+		nextFrameId = 1;
+		frames = new Map();
+		jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+			const id = nextFrameId++;
+			frames.set(id, callback);
+			return id;
+		});
+		jest.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+			frames.delete(id);
+		});
+		jest.spyOn(performance, 'now').mockImplementation(() => now);
+	};
+	/** Runs any eased frames when manual frames are in use; a no-op under the immediate rAF mock. */
+	const advanceFramesIfAny = () => {
+		if (frames && frames.size) {
+			advanceFrames(400);
+		}
+	};
+	const advanceFrames = (ms: number) => {
+		for (let elapsed = 0; elapsed < ms; elapsed += 16) {
+			now += 16;
+			const pending = [...frames.values()];
+			frames = new Map();
+			pending.forEach((callback) => callback(now));
+		}
+	};
+
 	beforeEach(() => {
 		jest.useFakeTimers();
 		caretTop = 300;
+		frameTop = -1000;
+		toolbarStuckAt = null;
+		toolbarHeight = TOOLBAR_HEIGHT;
+		frameHasLayout = true;
 		maxScrollTop = Infinity;
 		scrollTopWrites = [];
 		scrollToCalls = [];
@@ -778,6 +854,347 @@ describe('applyInitialFocus with viewportTop', () => {
 		view.destroy();
 	});
 
+	it('eases the caret line out from under a toolbar stuck to the top of the scroll container', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+
+		// The clicked line was under where the toolbar now sticks: it is held there first, then eased below it.
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		expect(caretTop).toBe(CLICKED_LINE_TOP);
+		advanceFrames(140);
+		expect(caretTop).toBeGreaterThan(CLICKED_LINE_TOP);
+		expect(caretTop).toBeLessThan(toolbarStuckAt + TOOLBAR_HEIGHT + TOOLBAR_GAP);
+		advanceFrames(300);
+
+		expect(caretTop).toBeCloseTo(toolbarStuckAt + TOOLBAR_HEIGHT + TOOLBAR_GAP, 5);
+		view.destroy();
+	});
+
+	it('stops the easing and the hold when the user scrolls, and a new editor starts afresh', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		advanceFrames(100);
+		const midway = caretTop;
+
+		document.dispatchEvent(new Event('wheel'));
+		advanceFrames(300);
+		expect(caretTop).toBe(midway);
+		caretTop += 30;
+		triggerResize();
+		expect(caretTop).toBe(midway + 30);
+		view.destroy();
+
+		// A second editor in the same scroll container holds its line instantly: nothing is left of the first.
+		caretTop = 300;
+		const next = createFramedEditorViewIn(container);
+		applyInitialFocus(next, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+		expect(caretTop).toBe(CLICKED_LINE_TOP);
+		next.destroy();
+	});
+
+	it('does not scroll the top of the editor off screen to keep the line in place', () => {
+		const container = createScrollContainer(1000);
+		// The editor starts 40px below the top of the scroll container, toolbar first.
+		frameTop = 40;
+		const view = createFramedEditorViewIn(container);
+
+		// Keeping the line would need a 48px scroll (the toolbar's height); only 40px is possible before the
+		// editor's top, and the toolbar, leave the screen.
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: 252 });
+
+		expect(container.scrollTop).toBe(1040);
+		expect(frameTop).toBe(0);
+		expect(caretTop).toBe(260);
+		view.destroy();
+	});
+
+	it('keeps the line where the user clicked when the toolbar is not in the way', () => {
+		const container = createScrollContainer(1000);
+		const view = createFramedEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+
+		expect(container.scrollTop).toBe(1000 + 300 - CLICKED_LINE_TOP);
+		view.destroy();
+	});
+
+	it('keeps the line below the stuck toolbar when content above it resizes', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		advanceFrames(300);
+
+		// A node view above shrinks by 50px, pulling the caret line up under the toolbar.
+		caretTop -= 50;
+		triggerResize();
+		advanceFrames(300);
+
+		expect(caretTop).toBe(toolbarStuckAt + TOOLBAR_HEIGHT + TOOLBAR_GAP);
+		view.destroy();
+	});
+
+	it('re-aligns a line that moved while it was still easing, without jumping', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		advanceFrames(100);
+		const midway = caretTop;
+
+		// Content above grows by 30px while the easing runs: the line is put straight back, and the easing goes on.
+		caretTop += 30;
+		triggerResize();
+		expect(caretTop).toBe(midway);
+		advanceFrames(300);
+
+		expect(caretTop).toBeCloseTo(toolbarStuckAt + TOOLBAR_HEIGHT + TOOLBAR_GAP, 5);
+		view.destroy();
+	});
+
+	it('clears the toolbar at its final height when it grows after the editor mounts', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		toolbarHeight = 16;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		advanceFrames(50);
+
+		// The toolbar's items render: it grows to its full height, and the browser anchors the scroll to keep
+		// the content in place while the editor's frame grows above it.
+		toolbarHeight = TOOLBAR_HEIGHT;
+		container.scrollTop += TOOLBAR_HEIGHT - 16;
+		caretTop += TOOLBAR_HEIGHT - 16;
+		triggerResize();
+		advanceFrames(400);
+
+		expect(caretTop).toBeCloseTo(toolbarStuckAt + TOOLBAR_HEIGHT + TOOLBAR_GAP, 5);
+		view.destroy();
+	});
+
+	it('never moves the line away from the goal while easing towards it', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		const goal = toolbarStuckAt + TOOLBAR_HEIGHT + TOOLBAR_GAP;
+
+		let previous = caretTop;
+		for (let frame = 0; frame < 25; frame++) {
+			advanceFrames(16);
+			expect(caretTop).toBeGreaterThanOrEqual(previous);
+			expect(caretTop).toBeLessThanOrEqual(goal);
+			previous = caretTop;
+		}
+		view.destroy();
+	});
+
+	it('brings the editor top back on screen when the browser anchors the scroll as the toolbar grows', () => {
+		const container = createScrollContainer(1000);
+		frameTop = 40;
+		toolbarHeight = 16;
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: 252 });
+		expect(frameTop).toBe(0);
+
+		// The toolbar grows by 32px and sticks; the browser keeps the content in place by scrolling that far,
+		// taking the editor's top off screen.
+		toolbarHeight = TOOLBAR_HEIGHT;
+		toolbarStuckAt = 0;
+		container.scrollTop += 32;
+		expect(frameTop).toBe(-32);
+		triggerResize();
+		advanceFramesIfAny();
+
+		// Back on screen, with no clearance applied for a toolbar that is no longer stuck.
+		expect(frameTop).toBe(0);
+		expect(container.scrollTop).toBe(1040);
+		view.destroy();
+	});
+
+	it('holds the cleared position through a re-alignment where the toolbar cannot be measured', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		advanceFrames(400);
+		const cleared = toolbarStuckAt + TOOLBAR_HEIGHT + TOOLBAR_GAP;
+		expect(caretTop).toBe(cleared);
+
+		// The toolbar re-renders as it grows: for a moment the frame has no toolbar element.
+		const toolbar = container.querySelector('[data-testid="ak-editor-main-toolbar"]');
+		toolbar?.remove();
+		triggerResize();
+		advanceFrames(400);
+
+		expect(caretTop).toBe(cleared);
+		view.destroy();
+	});
+
+	it('puts a moved line straight back at its cleared position, without easing from the clicked top', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		advanceFrames(400);
+		const cleared = toolbarStuckAt + TOOLBAR_HEIGHT + TOOLBAR_GAP;
+
+		// Content above grows by 30px after the line has settled below the toolbar.
+		caretTop += 30;
+		triggerResize();
+
+		expect(caretTop).toBe(cleared);
+		view.destroy();
+	});
+
+	it('keeps the line when the frame has no layout yet on mount and turns out to be scrolled past', () => {
+		const container = createScrollContainer(1000);
+		frameHasLayout = false;
+		frameTop = -300;
+		const view = createFramedEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		expect(caretTop).toBe(CLICKED_LINE_TOP);
+
+		// The frame lays out well above the visible top: no cap, the line stays where it was clicked.
+		frameHasLayout = true;
+		caretTop += 20;
+		triggerResize();
+
+		expect(caretTop).toBe(CLICKED_LINE_TOP);
+		view.destroy();
+	});
+
+	it('starts keeping the editor top on screen once the frame lays out with its top on screen', () => {
+		const container = createScrollContainer(1000);
+		frameHasLayout = false;
+		frameTop = 40;
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: 252 });
+		// Without a laid-out frame the line is simply kept.
+		expect(caretTop).toBe(252);
+		expect(frameTop).toBe(-8);
+
+		frameHasLayout = true;
+		triggerResize();
+
+		// The frame's top is pulled back on screen; the line shifts down by that much.
+		expect(frameTop).toBe(0);
+		expect(caretTop).toBe(260);
+		view.destroy();
+	});
+
+	it('keeps a line the user had scrolled to even when swapping in the editor reset the scroll to the top', () => {
+		// The read view was scrolled far down; replacing it collapsed the container and the browser reset the
+		// scroll, so the editor mounts with its frame at the top and the clicked line far below where it was.
+		const container = createScrollContainer(0);
+		frameTop = 1;
+		caretTop = 704;
+		const view = createFramedEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: 292 });
+
+		expect(caretTop).toBe(292);
+		expect(container.scrollTop).toBe(412);
+		view.destroy();
+	});
+
+	it('does not treat a toolbar at the frame top as stuck because the keep scrolls down', () => {
+		const container = createScrollContainer(1000);
+		// Editor top on screen; the clicked line sits right under where the toolbar is.
+		frameTop = 40;
+		caretTop = 148;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: 100 });
+		advanceFrames(400);
+
+		// Capped at 40px: the toolbar stays at the frame's top and covers nothing, so no clearance is added.
+		expect(container.scrollTop).toBe(1040);
+		expect(caretTop).toBe(108);
+		view.destroy();
+	});
+
+	it('clears a toolbar that will stick only once the keep has scrolled the editor top away', () => {
+		// Swap reset: frame at the top, the clicked line was near the top of the box.
+		const container = createScrollContainer(0);
+		frameTop = 1;
+		caretTop = 704;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: 20 });
+		expect(caretTop).toBe(20);
+		advanceFrames(400);
+
+		// The keep scrolled the frame's top off; the toolbar now sticks at the container's top (0..48).
+		expect(caretTop).toBeCloseTo(TOOLBAR_HEIGHT + TOOLBAR_GAP, 5);
+		view.destroy();
+	});
+
+	it('stops an easing that is under way when an edit moves positions', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		advanceFrames(100);
+		const midway = caretTop;
+
+		// An incoming edit before the caret, then content above resizes.
+		view.dispatch(view.state.tr.insertText('x', 3));
+		triggerResize();
+		advanceFrames(400);
+
+		expect(caretTop).toBe(midway);
+		view.destroy();
+	});
+
+	it('ends an easing without throwing when the document shrinks below the caret position', () => {
+		const container = createScrollContainer(1000);
+		toolbarStuckAt = 100;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		advanceFrames(100);
+		const midway = caretTop;
+
+		// An incoming edit removes everything after the first paragraph: the position no longer exists.
+		view.dispatch(view.state.tr.delete(IN_SECOND_PARAGRAPH - 5, view.state.doc.content.size));
+
+		expect(() => advanceFrames(400)).not.toThrow();
+		expect(caretTop).toBe(midway);
+		view.destroy();
+	});
+
+	it('leaves a toolbar that scrolls with the content alone, even when the line is right under it', () => {
+		const container = createScrollContainer(1000);
+		// Editor top on screen, toolbar at the frame's top (not stuck), first line just below it.
+		frameTop = 40;
+		caretTop = frameTop + TOOLBAR_HEIGHT + 4;
+		useManualFrames();
+		const view = createFramedEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: caretTop });
+		advanceFrames(400);
+
+		expect(container.scrollTop).toBe(1000);
+		view.destroy();
+	});
+
 	it('scrolls the caret into view when the container cannot scroll far enough to align the line', () => {
 		const container = createScrollContainer(1000);
 		maxScrollTop = 1000;
@@ -839,6 +1256,63 @@ describe('applyInitialFocus with viewportTop', () => {
 	});
 
 	describe('with placeCaret: false', () => {
+		it("stops the mount alignment's easing when the reader scrolls", () => {
+			const container = createScrollContainer(1000);
+			toolbarStuckAt = 100;
+			useManualFrames();
+			const view = createFramedEditorViewIn(container);
+			const mountAlignment = {};
+			applyInitialFocus(
+				view,
+				{ pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP },
+				{ placeCaret: false, mountAlignment },
+			);
+			advanceFrames(100);
+			const lineTopAtScroll = caretTop;
+
+			document.dispatchEvent(new Event('wheel'));
+			advanceFrames(300);
+
+			expect(caretTop).toBe(lineTopAtScroll);
+			expect(frames.size).toBe(0);
+			view.destroy();
+		});
+
+		it("ends the mount alignment's easing when the editor is enabled", () => {
+			const container = createScrollContainer(1000);
+			toolbarStuckAt = 100;
+			useManualFrames();
+			const view = createFramedEditorViewIn(container);
+			const initialFocus = { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP };
+			const mountAlignment = {};
+			applyInitialFocus(view, initialFocus, { placeCaret: false, mountAlignment });
+			advanceFrames(50);
+			const [mountFrame] = [...frames.keys()];
+
+			applyInitialFocus(view, initialFocus, { mountAlignment });
+
+			expect(window.cancelAnimationFrame).toHaveBeenCalledWith(mountFrame);
+			expect(frames.has(mountFrame)).toBe(false);
+			view.destroy();
+		});
+
+		it('clears the toolbar without easing when nothing could cancel the easing', () => {
+			const container = createScrollContainer(1000);
+			toolbarStuckAt = 100;
+			useManualFrames();
+			const view = createFramedEditorViewIn(container);
+
+			applyInitialFocus(
+				view,
+				{ pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP },
+				{ placeCaret: false },
+			);
+
+			expect(caretTop).toBeCloseTo(toolbarStuckAt + TOOLBAR_HEIGHT + TOOLBAR_GAP, 5);
+			expect(frames.size).toBe(0);
+			view.destroy();
+		});
+
 		it('scrolls the line into place without moving the selection or focusing', () => {
 			mockExpEnabled('platform_editor_view_to_edit_keep_position');
 			const container = createScrollContainer(1000);

@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-import { type SizeType } from './types';
+import type { SizeType } from './types';
 
 export type AvatarContextProps = {
 	size: SizeType;

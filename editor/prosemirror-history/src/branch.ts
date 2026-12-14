@@ -8,6 +8,7 @@ import type {
 import { Mapping, StepMap } from '@atlaskit/editor-prosemirror/transform';
 import type { Transform } from '@atlaskit/editor-prosemirror/transform';
 import type { Step } from '@atlaskit/editor-prosemirror/transform-override';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type {
 	ExternalHistoryBlockedReason,
@@ -43,7 +44,7 @@ const DEPTH_OVERFLOW = 20;
  * owned the invocation, and the invocation itself.
  */
 export type ExternalItemMetadata = {
-	editorInstanceId: string;
+	editorInstanceId?: string;
 	invocationId: string;
 	/**
 	 * Set by `compress` on the step-less marker it leaves in place of an item whose inverse could
@@ -198,11 +199,41 @@ export class Branch {
 		 * other caller omits it, leaving the items byte-identical to upstream.
 		 */
 		externalMetadata?: ExternalItemMetadata,
+		recordHistoryEvent = false,
 	): Branch {
 		const newItems: Item[] = [];
 		let eventCount = this.eventCount;
-		let oldItems = this.items,
-			lastItem = !preserveItems && oldItems.length ? oldItems.get(oldItems.length - 1) : null;
+		let oldItems = this.items;
+		if (
+			recordHistoryEvent &&
+			externalMetadata &&
+			!selection &&
+			oldItems.length &&
+			isExperimentEnabled('platform_editor_ai_suggestion_history_events')
+		) {
+			// An ID joining an existing group must also be reported from its starting item.
+			const items: Item[] = [];
+			oldItems.forEach(
+				(item) => {
+					items.unshift(
+						new Item(
+							item.map,
+							item.step,
+							item.selection,
+							item.mirrorOffset,
+							item.externalMetadata?.unmappable
+								? { ...externalMetadata, unmappable: true }
+								: externalMetadata,
+						),
+					);
+					return !item.selection;
+				},
+				oldItems.length,
+				0,
+			);
+			oldItems = oldItems.slice(0, oldItems.length - items.length).append(items);
+		}
+		let lastItem = !preserveItems && oldItems.length ? oldItems.get(oldItems.length - 1) : null;
 
 		for (let i = 0; i < transform.steps.length; i++) {
 			const step = transform.steps[i].invert(transform.docs[i]);

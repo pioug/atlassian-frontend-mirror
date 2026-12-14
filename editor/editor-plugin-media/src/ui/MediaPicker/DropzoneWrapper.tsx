@@ -17,10 +17,6 @@ import type {
 } from '@atlaskit/media-picker/types';
 
 import type { MediaNextEditorPluginType } from '../../mediaPluginType';
-import {
-	exposeMediaDropPosition,
-	isMediaDropPositionEnabled,
-} from '../../pm-plugins/media-drop-position-experiment';
 import type PickerFacade from '../../pm-plugins/picker-facade';
 import PickerFacadeProvider from './PickerFacadeProvider';
 
@@ -65,15 +61,9 @@ const DropzoneWrapperInternal = ({
 }: DropzoneWrapperInternalProps) => {
 	const { options, handleDrag, handleDragOver, handleDrop, dropTargets } =
 		useSharedPluginStateWithSelector(api, ['media'], selector);
-	const usePointerPosition = isMediaDropPositionEnabled();
-	/** The mounted dropzone invokes this only for accepted external file drags and drops. */
-	const enrolInMediaDropExperiment = useCallback(() => {
-		exposeMediaDropPosition();
-	}, []);
 	const handleDragEnter = useCallback(() => {
-		enrolInMediaDropExperiment();
 		handleDrag?.('enter');
-	}, [enrolInMediaDropExperiment, handleDrag]);
+	}, [handleDrag]);
 	const handleError = useCallback(
 		(payload: UploadErrorEventPayload) => {
 			dropTargets?.inserted(payload.fileId);
@@ -101,11 +91,11 @@ const DropzoneWrapperInternal = ({
 	const container = customDropzoneContainer || (scrollParent ? scrollParent : editorHtmlElement);
 	/** Clears a stale hover indicator when the dropzone is removed or replaced mid-drag. */
 	useEffect(() => {
-		if (!usePointerPosition || !isActive) {
+		if (!isActive) {
 			return;
 		}
 		return () => handleDrag?.('leave');
-	}, [container, handleDrag, isActive, usePointerPosition]);
+	}, [container, handleDrag, isActive]);
 	const dropzoneConfig: DropzoneConfig = {
 		...config,
 		container,
@@ -115,11 +105,10 @@ const DropzoneWrapperInternal = ({
 		<Dropzone
 			mediaClientConfig={mediaClientConfig}
 			config={dropzoneConfig}
-			onDragOver={usePointerPosition ? handleDragOver : undefined}
-			onDrop={enrolInMediaDropExperiment}
-			onDropWithContext={usePointerPosition ? handleDrop : undefined}
-			onUploadsStart={usePointerPosition ? handleUploadsStart : undefined}
-			onError={usePointerPosition ? handleError : pickerFacadeInstance.handleUploadError}
+			onDragOver={handleDragOver}
+			onDropWithContext={handleDrop}
+			onUploadsStart={handleUploadsStart}
+			onError={handleError}
 			onPreviewUpdate={pickerFacadeInstance.handleUploadPreviewUpdate}
 			onEnd={pickerFacadeInstance.handleReady}
 			onDragEnter={handleDragEnter}

@@ -1,5 +1,10 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import Card from './token-card-base';
@@ -56,10 +61,13 @@ const neutralStyles = {
 	},
 };
 
+const styles = cssMap({
+	container: { display: 'flex', columnGap: token('space.300') },
+});
+
 export const TokenNeutral = (): React.JSX.Element => {
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		<div style={{ display: 'flex', columnGap: '24px' }}>
+		<div css={styles.container}>
 			{Object.entries(neutralStyles).map(([key, subStyle]) => (
 				<Card key={key} tokenSet={subStyle} />
 			))}

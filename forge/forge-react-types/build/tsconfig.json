@@ -2,8 +2,7 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "rootDir": "../src",
-    "paths": {},
-    "noUncheckedIndexedAccess": true
+    "paths": {}
   },
   "include": [
     "../src/**/*.ts"

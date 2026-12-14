@@ -89,9 +89,6 @@
 		"platform-dst-motion-observed-resizing": {
 			"type": "boolean"
 		},
-		"platform-dst-motion-uplift": {
-			"type": "boolean"
-		},
 		"platform-dst-motion-lozenge-truncation-fix": {
 			"type": "boolean"
 		}

@@ -3,7 +3,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 
-import { type CommonButtonProps } from '../../../new-button/variants/types';
+import type { CommonButtonProps } from '../../../new-button/variants/types';
 import type { Variant } from '../../../utils/variants';
 
 const events: Array<keyof React.DOMAttributes<HTMLElement>> = [

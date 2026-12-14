@@ -83,6 +83,9 @@ const cardStyles = cssMap({
 	cardFooterRight: {
 		marginInlineStart: 'auto',
 	},
+	cardImage: {
+		objectFit: 'cover',
+	},
 });
 
 export interface BoardCardProps {
@@ -93,14 +96,7 @@ export const BoardCardComponent = ({ card }: BoardCardProps): JSX.Element => (
 	<Box xcss={cardStyles.card}>
 		{card.imageUrl && (
 			<Box xcss={cardStyles.cardImageContainer}>
-				<Image
-					src={card.imageUrl}
-					alt=""
-					width="100%"
-					height="100px"
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-					style={{ objectFit: 'cover' }}
-				/>
+				<Image src={card.imageUrl} alt="" width="100%" height="100px" css={cardStyles.cardImage} />
 			</Box>
 		)}
 		<Box xcss={cardStyles.cardSummary}>

@@ -2,6 +2,7 @@ import React, { type PropsWithChildren, useContext, useSyncExternalStore } from 
 
 import { act, renderHook } from '@testing-library/react';
 
+import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import type { CardState } from '@atlaskit/linking-common/store';
 import { auth } from '@atlaskit/outbound-auth-flow-client/auth';
@@ -42,6 +43,7 @@ const setup = (
 		'onSmartLinkAuthFailed' | 'rovoOptions'
 	> = {},
 	hasFlagDisplayHandler = true,
+	resourceUrl = url,
 ) => {
 	const fireEvent = jest.fn();
 	jest.mocked(useAnalyticsEvents).mockReturnValue({ fireEvent });
@@ -49,7 +51,7 @@ const setup = (
 	const client = new (fakeFactory(fetchData))();
 	const showConnectFlag = jest.fn();
 	const storeOptions = {
-		initialState: { [url]: cardState },
+		initialState: { [resourceUrl]: cardState },
 	};
 	jest.mocked(useActionFlags).mockReturnValue({ showConnectFlag });
 
@@ -57,7 +59,7 @@ const setup = (
 		() => {
 			const store = useContext(ConnectAuthPromptContext)!;
 			return {
-				authorize: useSmartCardActions('connect-card', url).authorize,
+				authorize: useSmartCardActions('connect-card', resourceUrl).authorize,
 				prompt: useSyncExternalStore(
 					hasFlagDisplayHandler ? store.registerFlagDisplayHandler : store.subscribe,
 					store.getSnapshot,
@@ -93,6 +95,67 @@ describe('Connect prompt authorization callbacks', () => {
 	afterEach(() => {
 		jest.clearAllMocks();
 		jest.restoreAllMocks();
+	});
+
+	const setupSlack = (treatment: boolean) => {
+		enableAssignment('flag');
+		passGate('platform_sl_slack_post_auth_chat_open_fg');
+		mockExp('platform_sl_slack_post_auth_chat_open_exp', { isEnabled: treatment });
+		const details = {
+			...mocks.unauthorized,
+			meta: { ...mocks.unauthorized.meta, key: 'slack-object-provider' },
+		};
+		const resolvedDetails: JsonLd.Response = {
+			...mocks.success,
+			meta: { ...mocks.success.meta, key: 'slack-object-provider' },
+		};
+		const view = setup(
+			{ status: 'unauthorized', details },
+			{ rovoOptions: { isRovoEnabled: true, isRovoLLMEnabled: true } },
+			true,
+			'https://example.slack.com/archives/C123ABC/p1234567890123456',
+		);
+		view.fetchData.mockResolvedValue(resolvedDetails);
+		const postMessage = jest.spyOn(window, 'postMessage').mockImplementation(() => {});
+		return { ...view, postMessage, resolvedDetails };
+	};
+
+	it.each([true, false])(
+		'completes the connect prompt without duplicate flags for Slack (treatment: %s)',
+		async (treatment) => {
+			const authorization = deferredAuth();
+			jest.mocked(auth).mockReturnValueOnce(authorization.promise);
+			const { result, showConnectFlag, postMessage } = setupSlack(treatment);
+			act(() => result.current.authorize('inline'));
+			expect(result.current.prompt?.status).toBe('pending');
+			await act(async () => authorization.resolve());
+			expect(result.current.prompt?.status).toBe('success');
+			expect(showConnectFlag).not.toHaveBeenCalled();
+			expect(postMessage).toHaveBeenCalledTimes(treatment ? 1 : 0);
+		},
+	);
+
+	it('clears the Slack retry as soon as OAuth succeeds while resolution is pending', async () => {
+		const authorization = deferredAuth();
+		jest.mocked(auth).mockReturnValueOnce(authorization.promise);
+		const { result, fetchData, postMessage, resolvedDetails, showConnectFlag } = setupSlack(true);
+		let finishResolution!: (details: JsonLd.Response) => void;
+		fetchData.mockReturnValueOnce(
+			new Promise((resolve) => {
+				finishResolution = resolve;
+			}),
+		);
+		act(() => result.current.authorize('inline'));
+		const staleRetry = result.current.prompt?.onRetry;
+		await act(async () => authorization.resolve());
+		expect(result.current.prompt?.status).toBe('success');
+		expect(result.current.prompt?.onRetry).toBeUndefined();
+		act(() => staleRetry?.());
+		expect(auth).toHaveBeenCalledTimes(1);
+		expect(postMessage).not.toHaveBeenCalled();
+		await act(async () => finishResolution(resolvedDetails));
+		expect(postMessage).toHaveBeenCalledTimes(1);
+		expect(showConnectFlag).not.toHaveBeenCalled();
 	});
 
 	it('launches before presentation and publishes just the success result when OAuth finishes first', async () => {

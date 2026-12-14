@@ -106,6 +106,15 @@ this, with no API change.
   screen reader reads it again.
 - A flag that shows in the commit that closes its modal (for example, a submit handler that shows a
   flag and closes the modal) moves before paint. It does not show in the closing modal first.
+- **Expected difference (recorded 2026-12-11):** a product can focus a flag by code after its modal
+  closes, and on the top-layer path that focus stays. Jira's Global issue create does this for its
+  success flag (A11y-18146): after a create, `CreateModal` looks for the flag's Dismiss button on a
+  0 ms timer and focuses it. The top-layer modal returns focus to its trigger when it closes. The
+  timer then moves focus to Dismiss, when it finds the button; it does not always find it, and then
+  focus stays on the trigger. On the legacy path, focus ended on the trigger. By reading, the
+  `ModalDialog` focus lock stays mounted while the modal exits and pulls that focus back. The focus
+  call is the product's own, added for an accessibility bug, and focus is not lost on either path.
+  So there is no code change.
 - **Accepted cost:** top-layer paint order is show order, not `z-index`. When flags remount
   together, an older one can paint above the newest one during the slide after a dismiss.
 - **Known gap:** when a new flag shows while the first flag exits, the group label and `id` can be

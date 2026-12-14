@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Label } from '@atlaskit/form/label/default';
 import AsyncSelect from '@atlaskit/select/async-select';
-import { type OptionsType } from '@atlaskit/select/types';
+import type { OptionsType } from '@atlaskit/select/types';
 
 import { cities } from '../common/data';
 

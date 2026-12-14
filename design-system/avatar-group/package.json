@@ -92,9 +92,6 @@
 		},
 		"jira-ai-agent-stack": {
 			"type": "boolean"
-		},
-		"platform-dst-motion-uplift": {
-			"type": "boolean"
 		}
 	}
 }

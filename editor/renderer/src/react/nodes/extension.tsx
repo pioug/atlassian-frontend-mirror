@@ -243,9 +243,7 @@ export const renderExtension = (
 	// by default, we assume the extension is at top level, (direct child of doc node)
 	const { isTopLevel = true, rendererAppearance, fireAnalyticsEvent } = options || {};
 
-	const isBreakoutResizingEnabled = fg('platform_editor_lovability_resize_exts_gracefully');
-
-	const isBreakoutWidth = isBreakoutResizingEnabled && hasBreakoutWidth(options.marks);
+	const isBreakoutWidth = hasBreakoutWidth(options.marks);
 
 	/**
 	 * To reduce cumulative layout shift, we check installed manifest values (viewportSize) for Forge and extension node parameters
@@ -589,8 +587,6 @@ const ExtensionContent = ({
 		? { height: props.nodePresetHeight }
 		: {};
 
-	const isBreakoutResizingEnabled = fg('platform_editor_lovability_resize_exts_gracefully');
-
 	return (
 		<ExtensionRenderer
 			// Ignored via go/ees005
@@ -617,7 +613,7 @@ const ExtensionContent = ({
 								...presetOptions,
 								dataAttributes: props.dataAttributes,
 								isTopLevel: path.length < 1,
-								marks: isBreakoutResizingEnabled ? props.marks : undefined,
+								marks: props.marks,
 								handleRef: extensionRef ? handleExtensionRef : handleRef,
 								shadowClassNames,
 								tabIndex: props.tabIndex,
@@ -663,7 +659,7 @@ const ExtensionContent = ({
 						...presetOptions,
 						dataAttributes: props.dataAttributes,
 						isTopLevel: path.length < 1,
-						marks: isBreakoutResizingEnabled ? props.marks : undefined,
+						marks: props.marks,
 						handleRef: extensionRef ? handleExtensionRef : handleRef,
 						shadowClassNames,
 						tabIndex: props.tabIndex,

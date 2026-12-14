@@ -2,7 +2,10 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 
 import { PRD_CONFIG } from '../../config';
 import { type UserSearchRequest, type UserSearchResponse } from '../../types';
-import { buildAgentRecommendationFields } from './agent-request-fields';
+import {
+	AGENT_RECOMMENDATION_PRODUCT_KEYS,
+	buildAgentRecommendationFields,
+} from './agent-request-fields';
 
 const fetchUserRecommendationsResponse = (
 	request: UserSearchRequest,
@@ -22,7 +25,7 @@ const fetchUserRecommendationsResponse = (
 			includeGroups: request.includeGroups,
 			includeTeams: request.includeTeams,
 			...(request.includeAgents === true &&
-			['jira', 'confluence'].includes(request.context.productKey.toLowerCase()) &&
+			AGENT_RECOMMENDATION_PRODUCT_KEYS.includes(request.context.productKey.toLowerCase()) &&
 			isExperimentEnabled('platform_user_picker_agent_recommendations')
 				? buildAgentRecommendationFields(request)
 				: {}),

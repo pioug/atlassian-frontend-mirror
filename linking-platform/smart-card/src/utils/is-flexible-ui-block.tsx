@@ -9,7 +9,7 @@ import MetadataBlock from '../view/FlexibleCard/components/blocks/metadata-block
 import PreviewBlock from '../view/FlexibleCard/components/blocks/preview-block';
 import SnippetBlock from '../view/FlexibleCard/components/blocks/snippet-block';
 import TitleBlock from '../view/FlexibleCard/components/blocks/title-block';
-import { isStyleCacheProvider } from './is-style-cache-provider';
+import { unwrapCompiled } from './compiled-wrapper';
 
 const Blocks = {
 	ActionBlock,
@@ -24,27 +24,6 @@ const Blocks = {
 };
 
 export const isFlexibleUiBlock = (node: React.ReactNode): boolean => {
-	if (!React.isValidElement(node)) {
-		return false;
-	}
-
-	if (isStyleCacheProvider(node)) {
-		// Component wrapped with compiled at runtime, check for children
-		let isChildrenValid = true;
-		React.Children.map(node.props.children, (child) => {
-			if (!React.isValidElement(child)) {
-				isChildrenValid = false;
-				return;
-			}
-
-			if (typeof child.type !== 'string' && child.type?.name !== 'Style') {
-				isChildrenValid = isFlexibleUiBlock(child);
-			}
-		});
-		return isChildrenValid;
-	}
-	if (Object.values(Blocks).some((type) => type === node.type)) {
-		return true;
-	}
-	return false;
+	const target = unwrapCompiled(node);
+	return React.isValidElement(target) && Object.values(Blocks).some((type) => type === target.type);
 };

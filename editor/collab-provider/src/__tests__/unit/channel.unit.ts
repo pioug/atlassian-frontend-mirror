@@ -274,6 +274,89 @@ describe('Channel unit tests', () => {
 		channel.getSocket()!.emit('connect');
 	});
 
+	describe('connect event after disconnect', () => {
+		const gate = 'collab_provider_channel_on_connect_null_socket_fix';
+
+		it('ignores a connect event that arrives after disconnect when the gate is on', () => {
+			passGate(gate);
+			const channel = getChannel();
+			const socket = channel.getSocket()!;
+			channel.disconnect();
+			const onConnected = jest.fn();
+			channel.on('connected', onConnected);
+
+			expect(() => socket.emit('connect')).not.toThrow();
+			expect(onConnected).not.toHaveBeenCalled();
+			expect(channel.getConnected()).toBe(false);
+		});
+
+		// The gate is evaluated last, so it is not read while a socket exists.
+		it('still connects a new socket after disconnect and reconnect', () => {
+			const channel = getChannel();
+			channel.disconnect();
+			channel.connect();
+			const onConnected = jest.fn();
+			channel.on('connected', onConnected);
+
+			channel.getSocket()!.emit('connect');
+
+			expect(onConnected).toHaveBeenCalledWith({
+				sid: channel.getSocket()!.id,
+				initialized: false,
+			});
+			expect(channel.getConnected()).toBe(true);
+			channel.disconnect();
+		});
+
+		it('keeps throwing on a connect event after disconnect when the gate is off', () => {
+			failGate(gate);
+			const channel = getChannel();
+			const socket = channel.getSocket()!;
+			channel.disconnect();
+			const onConnected = jest.fn();
+			channel.on('connected', onConnected);
+
+			expect(() => socket.emit('connect')).toThrow("Cannot read properties of null (reading 'id')");
+			expect(onConnected).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('data event after disconnect', () => {
+		const gate = 'collab_provider_channel_on_connect_null_socket_fix';
+		const initialData = {
+			type: 'initial',
+			doc: { type: 'doc', content: [] },
+			version: 1,
+			userId: 'user-id',
+			metadata: {},
+		};
+
+		it('ignores a data event that arrives after disconnect when the gate is on', () => {
+			passGate(gate);
+			const channel = getChannel();
+			const socket = channel.getSocket()!;
+			channel.disconnect();
+			const onInit = jest.fn();
+			channel.on('init', onInit);
+
+			expect(() => socket.emit('data', initialData)).not.toThrow();
+			expect(onInit).not.toHaveBeenCalled();
+			expect(channel.getInitialized()).toBe(false);
+		});
+
+		it('keeps throwing on a data event after disconnect when the gate is off', () => {
+			failGate(gate);
+			const channel = getChannel();
+			const socket = channel.getSocket()!;
+			channel.disconnect();
+
+			expect(() => socket.emit('data', initialData)).toThrow(
+				"Cannot read properties of null (reading 'id')",
+			);
+			expect(channel.getInitialized()).toBe(false);
+		});
+	});
+
 	it('should create connected channel with "need404" flag', (done) => {
 		let authData: any;
 

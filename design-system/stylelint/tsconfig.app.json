@@ -36,8 +36,7 @@
 	"compilerOptions": {
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__stylelint-design-system/app",
-		"isolatedDeclarations": true,
-		"noUncheckedIndexedAccess": true
+		"isolatedDeclarations": true
 	},
 	"references": [
 		{

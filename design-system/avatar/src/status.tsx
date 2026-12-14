@@ -9,7 +9,7 @@ import { jsx } from '@compiled/react';
 import { token } from '@atlaskit/tokens';
 
 import IconWrapper from './internal/icon-wrapper';
-import { type Status } from './types';
+import type { Status } from './types';
 
 export interface StatusProps {
 	/**

@@ -355,7 +355,6 @@ const DataTableLinkItemSchema: z.ZodObject<
 		href: z
 			.string()
 			.max(URL_MAX)
-			.url()
 			.regex(HTTP_URL_PATTERN)
 			.describe('Absolute http or https URL. It opens in a new tab.'),
 	})

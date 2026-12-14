@@ -25,16 +25,19 @@ export function marksFromStyle(schema: Schema, style: CSSStyleDeclaration): Read
 			case 'text-decoration':
 				switch (value) {
 					case 'line-through':
+						// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 						marks = schema.marks.strike.create().addToSet(marks);
 						// eslint-disable-next-line no-labels
 						continue styles;
 				}
 				break;
 			case 'color':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				marks = schema.marks.textColor.create({ color: normalizeHexColor(value) }).addToSet(marks);
 				// eslint-disable-next-line no-labels
 				continue styles;
 			case 'background-color':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				marks = schema.marks.backgroundColor
 					.create({ color: normalizeHexColor(value) })
 					.addToSet(marks);
@@ -42,6 +45,7 @@ export function marksFromStyle(schema: Schema, style: CSSStyleDeclaration): Read
 				continue styles;
 			case 'font-family':
 				if (value === 'monospace') {
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					marks = schema.marks.code.create().addToSet(marks);
 					// eslint-disable-next-line no-labels
 					continue styles;
@@ -75,6 +79,7 @@ export function getNodeMarkOfType(node: PMNode, markType: MarkType): Mark | null
 		return null;
 	}
 	const foundMarks = node.marks.filter((mark) => mark.type.name === markType.name);
+	// @ts-expect-error TS2322: noUncheckedIndexedAccess flags this pre-existing access assumption.
 	return foundMarks.length ? foundMarks[foundMarks.length - 1] : null;
 }
 
@@ -103,6 +108,7 @@ export function findTraversalPath(roots: Node[]): Node[] {
 			let childIndex;
 			for (childIndex = 0; childIndex < children.length; childIndex++) {
 				const child = children[childIndex];
+				// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				inqueue.push(child);
 			}
 		}
@@ -239,6 +245,7 @@ export function getMacroParameters(node: Element): any {
 			// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 			const param = paramStr.split('=');
 			if (param.length) {
+				// @ts-expect-error TS2538: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				params[param[0]] = param[1];
 			}
 		});
@@ -254,10 +261,12 @@ export function createCodeFragment(
 	const content: PMNode[] = [];
 
 	if (!!title) {
+		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const titleNode = schema.nodes.heading.createChecked({ level: 5 }, schema.text(title));
 		content.push(titleNode);
 	}
 
+	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 	const codeBlockNode = schema.nodes.codeBlock.createChecked(
 		{ language },
 		schema.text(codeContent),
@@ -298,6 +307,7 @@ export function getContent(node: Node, convertedNodes: WeakMap<Node, Fragment | 
 	let fragment = Fragment.fromArray([]);
 	for (let childIndex = 0; childIndex < node.childNodes.length; childIndex++) {
 		const child = node.childNodes[childIndex];
+		// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const thing = convertedNodes.get(child);
 		if (thing instanceof Fragment || thing instanceof PMNode) {
 			fragment = fragment.append(Fragment.from(thing));
@@ -397,6 +407,7 @@ export const encodeMacroParams = (
 	Object.keys(params).forEach((name) => {
 		const el = doc.createElementNS(AC_XMLNS, 'ac:parameter');
 		el.setAttributeNS(AC_XMLNS, 'ac:name', name);
+		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		el.textContent = params[name].value;
 		elem.appendChild(el);
 	});

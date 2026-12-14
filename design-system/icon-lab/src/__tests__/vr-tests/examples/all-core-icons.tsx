@@ -3,7 +3,7 @@
  *
  * To change the format of this file, modify `createVRTest` in icon-build-process/src/create-vr-test.tsx.
  *
- * @codegen <<SignedSource::d13924bd5cd0c81ea1077e7a2ba65140>>
+ * @codegen <<SignedSource::526bbe016f9bf9e5e5dde147b6ecb307>>
  * @codegenCommand yarn build:icon-glyphs
  */
 /* eslint-disable @atlaskit/platform/use-entrypoints-in-examples */
@@ -84,6 +84,7 @@ import CalendarUnavailableIcon from '../../../../core/calendar-unavailable';
 import CapabilityIcon from '../../../../core/capability';
 import CarouselIcon from '../../../../core/carousel';
 import CartIcon from '../../../../core/cart';
+import CertificateIcon from '../../../../core/certificate';
 import ChartAreaIcon from '../../../../core/chart-area';
 import ChartBarLineIcon from '../../../../core/chart-bar-line';
 import ChartBoxPlotIcon from '../../../../core/chart-box-plot';
@@ -322,6 +323,7 @@ import ImageRatioWideIcon from '../../../../core/image-ratio-wide';
 import ImageStrikethroughIcon from '../../../../core/image-strikethrough';
 import IncognitoIcon from '../../../../core/incognito';
 import InitiativeIcon from '../../../../core/initiative';
+import InventoryIcon from '../../../../core/inventory';
 import JiraIcon from '../../../../core/jira';
 import JiraAddIcon from '../../../../core/jira-add';
 import JiraUploadIcon from '../../../../core/jira-upload';
@@ -410,6 +412,7 @@ import SineWaveIcon from '../../../../core/sine-wave';
 import SkillIcon from '../../../../core/skill';
 import SkipIcon from '../../../../core/skip';
 import SkipUnskipIcon from '../../../../core/skip-unskip';
+import SoftwareIcon from '../../../../core/software';
 import SortOptionsIcon from '../../../../core/sort-options';
 import SpacesIcon from '../../../../core/spaces';
 import SpeedometerLeftIcon from '../../../../core/speedometer-left';
@@ -1057,6 +1060,9 @@ const Icons = [
 	AiCursorIcon,
 	AiSelectionToolIcon,
 	MermaidDiagramIcon,
+	CertificateIcon,
+	InventoryIcon,
+	SoftwareIcon,
 ];
 
 const groupSize = 50;

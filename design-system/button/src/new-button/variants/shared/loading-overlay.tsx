@@ -3,7 +3,7 @@ import React from 'react';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Spinner from '@atlaskit/spinner/spinner';
 
-import { type Appearance, type ButtonSpacing } from '../types';
+import type { Appearance, ButtonSpacing } from '../types';
 
 function getIconSpacing(spacing?: ButtonSpacing) {
 	switch (spacing) {

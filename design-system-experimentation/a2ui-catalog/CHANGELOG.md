@@ -1,5 +1,12 @@
 # @atlassian/a2ui-catalog
 
+## 2.9.1
+
+### Patch Changes
+
+- [`010d742daa488`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/010d742daa488) -
+  internal forge agentic catalog changes
+
 ## 2.9.0
 
 ### Minor Changes

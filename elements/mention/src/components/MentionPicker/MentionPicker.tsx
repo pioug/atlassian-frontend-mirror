@@ -48,6 +48,7 @@ export class MentionPicker extends React.PureComponent<
 	componentDidMount(): void {
 		this.subscribeResourceProvider(this.props.resourceProvider);
 	}
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: Props & WithAnalyticsEventsProps): void {
 		this.applyPropChanges(this.props, nextProps);
 	}

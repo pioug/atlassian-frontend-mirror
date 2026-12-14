@@ -117,7 +117,7 @@ export const ScrollingTabList = (props: ScrollingTabListProps): JSX.Element => {
 		const container = ref.current;
 
 		let scrollingContainer: HTMLElement | null | undefined;
-		let tabs: Element[];
+		let tabs: Element[] = [];
 
 		const handleConditionalButtonsChange = () => {
 			const buttons = calculateConditionalButtons(scrollingContainer, isTouchDevice());
@@ -135,7 +135,7 @@ export const ScrollingTabList = (props: ScrollingTabListProps): JSX.Element => {
 
 					if (found && tablist) {
 						ghost.remove();
-						const tabs = Array.from(tablist.children);
+						tabs = Array.from(tablist.children);
 						tabs.forEach((tab) => {
 							tab.removeEventListener('click', onTabClick);
 							tab.addEventListener('click', onTabClick);
@@ -171,6 +171,7 @@ export const ScrollingTabList = (props: ScrollingTabListProps): JSX.Element => {
 			}
 
 			return () => {
+				observer.disconnect();
 				if (scrollingContainer) {
 					// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 					scrollingContainer.removeEventListener('scroll', handleConditionalButtonsChange);

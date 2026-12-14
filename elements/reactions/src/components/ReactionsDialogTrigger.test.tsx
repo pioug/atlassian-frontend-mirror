@@ -9,7 +9,7 @@ import { ReactionsDialogTrigger } from './ReactionsDialogTrigger';
 it('opens the dialog when the labelled trigger is activated with the keyboard', async () => {
 	const user = userEvent.setup();
 	const onClick = jest.fn();
-	renderWithIntl(<ReactionsDialogTrigger onClick={onClick} />);
+	const { container } = renderWithIntl(<ReactionsDialogTrigger onClick={onClick} />);
 
 	const button = screen.getByRole('button', { name: 'View all user reactions' });
 	await user.tab();
@@ -17,6 +17,7 @@ it('opens the dialog when the labelled trigger is activated with the keyboard', 
 
 	await user.keyboard('{Enter}');
 	expect(onClick).toHaveBeenCalledTimes(1);
+	await expect(container).toBeAccessible();
 });
 
 it('shows what the trigger opens on hover', async () => {
@@ -26,4 +27,5 @@ it('shows what the trigger opens on hover', async () => {
 	await user.hover(screen.getByRole('img', { name: 'View all' }));
 
 	expect(await screen.findByRole('tooltip')).toHaveTextContent('View all user reactions');
+	await expect(document.body).toBeAccessible();
 });

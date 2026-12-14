@@ -713,6 +713,7 @@ describe('useDatasourceTableState', () => {
 			});
 
 			it('retains picker columns across selection and pagination, including newly returned flat fields', async () => {
+				passGate('astral_assets_macro_table_ui_uplift');
 				passGate('platform_lp_sllv_assets_reference_attribute_headers');
 				passGate('astral_assets_macro_attribute_tooltips');
 				const { result, rerender } = setup(['type']);
@@ -832,6 +833,7 @@ describe('useDatasourceTableState', () => {
 			});
 
 			it('uses the existing Assets data request when the tooltip gate is off', async () => {
+				passGate('astral_assets_macro_table_ui_uplift');
 				passGate('platform_lp_sllv_assets_reference_attribute_headers');
 				failGate('astral_assets_macro_attribute_tooltips');
 				const { result, rerender } = setup(['type']);
@@ -1107,17 +1109,19 @@ describe('useDatasourceTableState', () => {
 			[true, false],
 			[true, true],
 		])(
-			'updates only enabled Assets metadata (tooltips: %s, grouping: %s)',
-			async (tooltip, grouping) => {
-				passGate('platform_lp_sllv_assets_reference_attribute_headers');
-				(tooltip ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
-				(grouping ? passGate : failGate)('astral_assets_macro_table_ui_coloumn_reorder');
+			'updates only enabled Assets metadata (references: %s, tooltips: %s)',
+			async (references, tooltips) => {
+				if (references) {
+					passGate('astral_assets_macro_table_ui_uplift');
+				}
+				(references ? passGate : failGate)('platform_lp_sllv_assets_reference_attribute_headers');
+				(tooltips ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
 				const reference = { key: 'os', title: 'OS', type: 'objectReference' };
 				const tooltipFields = {
 					sourceObjectTypes: [{ id: '1', name: 'Laptop' }],
 					assetsAttributeType: 'Object',
 				};
-				const groupFields = {
+				const referenceFields = {
 					nestedPropertiesAvailable: true,
 					referencedObjectTypes: [{ id: '2', name: 'Operating system' }],
 				};
@@ -1132,11 +1136,13 @@ describe('useDatasourceTableState', () => {
 				await waitFor(() => expect(result.current.status).toBe('resolved'));
 				getDatasourceDetails.mockResolvedValueOnce({
 					meta: { access: 'granted' },
-					data: { schema: { properties: [{ ...reference, ...tooltipFields, ...groupFields }] } },
+					data: {
+						schema: { properties: [{ ...reference, ...tooltipFields, ...referenceFields }] },
+					},
 				});
 				await act(async () => result.current.loadDatasourceDetails());
 				expect(result.current.columns).toEqual([
-					{ ...reference, ...(tooltip && tooltipFields), ...(grouping && groupFields) },
+					{ ...reference, ...(tooltips && tooltipFields), ...(references && referenceFields) },
 				]);
 			},
 		);
@@ -1144,6 +1150,7 @@ describe('useDatasourceTableState', () => {
 		it.each(['cached', 'pending'])(
 			'clears %s details when refreshing all columns for the same query',
 			async (state) => {
+				passGate('astral_assets_macro_table_ui_uplift');
 				passGate('platform_lp_sllv_assets_reference_attribute_headers');
 				passGate('astral_assets_macro_attribute_tooltips');
 				const serial = { key: 'serial', title: 'Serial', type: 'string' };
@@ -1188,6 +1195,7 @@ describe('useDatasourceTableState', () => {
 		it.each(['details', 'data'])(
 			'retains only the active query picker fields when %s arrives first',
 			async (first) => {
+				passGate('astral_assets_macro_table_ui_uplift');
 				passGate('platform_lp_sllv_assets_reference_attribute_headers');
 				passGate('astral_assets_macro_attribute_tooltips');
 				const datasourceId = ASSETS_LIST_OF_LINKS_DATASOURCE_ID;
@@ -1235,6 +1243,7 @@ describe('useDatasourceTableState', () => {
 		);
 
 		it('accepts details requested by a child effect when the query changes', async () => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			passGate('astral_assets_macro_attribute_tooltips');
 			asMock(useDatasourceClientExtension).mockReturnValue({
@@ -1283,6 +1292,7 @@ describe('useDatasourceTableState', () => {
 			['success', 'new query without a request'],
 			['failure', 'new query without a request'],
 		])('ignores stale details %s after %s', async (outcome, nextQuery) => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			passGate('astral_assets_macro_attribute_tooltips');
 			const { result, rerender } = setup();
@@ -1328,10 +1338,10 @@ describe('useDatasourceTableState', () => {
 		});
 
 		it.each(['success', 'error'] as const)(
-			'ignores a late %s from the previous Assets query when grouping is enabled',
+			'ignores a late %s from the previous Assets query when nested references are enabled',
 			async (outcome) => {
+				passGate('astral_assets_macro_table_ui_uplift');
 				passGate('platform_lp_sllv_assets_reference_attribute_headers');
-				passGate('astral_assets_macro_table_ui_coloumn_reorder');
 				const fieldKey = 'liaison';
 				const query = (aql: string) => ({
 					datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,

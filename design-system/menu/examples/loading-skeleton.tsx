@@ -1,6 +1,11 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useEffect, useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import StarStarredIcon from '@atlaskit/icon/core/star-starred';
 import StarUnstarredIcon from '@atlaskit/icon/core/star-unstarred';
 import ButtonItem from '@atlaskit/menu/button-item';
@@ -18,6 +23,10 @@ import Invision from './icons/invision';
 import Portfolio from './icons/portfolio';
 import Slack from './icons/slack';
 import Tempo from './icons/tempo';
+
+const styles = cssMap({
+	controls: { textAlign: 'center' },
+});
 
 const Item = ({ isLoading, ...props }: ButtonItemProps & { isLoading?: boolean }) => {
 	if (isLoading) {
@@ -108,8 +117,7 @@ export default (): React.JSX.Element => {
 					</Section>
 				</MenuGroup>
 			</MenuGroupContainer>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ textAlign: 'center' }}>
+			<div css={styles.controls}>
 				<Button testId="toggle-loading" onClick={() => setRetryLoading(true)}>
 					Reload
 				</Button>

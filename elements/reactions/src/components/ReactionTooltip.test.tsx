@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
@@ -82,6 +82,33 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 				</div>
 			</ReactionTooltip>,
 		);
+
+	it('opens from keyboard focus on a named reaction and dismisses on Escape', async () => {
+		const user = userEvent.setup();
+		renderWithIntl(
+			<ReactionTooltip
+				reaction={demoReaction}
+				emojiName="Thumbs up"
+				maxReactions={5}
+				handleOpenReactionsDialog={jest.fn()}
+				dismissTooltip={jest.fn()}
+			>
+				<button type="button">Thumbs up reaction</button>
+			</ReactionTooltip>,
+		);
+		const reaction = screen.getByRole('button', { name: 'Thumbs up reaction' });
+		expect(screen.queryByRole('tooltip')).toBeNull();
+		await expect(document.body).toBeAccessible();
+
+		await user.tab();
+		expect(reaction).toHaveFocus();
+		expect(await screen.findByRole('tooltip')).toHaveTextContent('User 1');
+		await expect(document.body).toBeAccessible();
+
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+		expect(reaction).toHaveFocus();
+	});
 
 	it('shows only a full-width skeleton beside a longer hydrated entry', async () => {
 		passGate('platform_reactions_agent_name_skeleton');

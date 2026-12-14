@@ -1,5 +1,14 @@
 # @atlaskit/collab-provider
 
+## 47.1.1
+
+### Patch Changes
+
+- [`d5279a32dbe67`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d5279a32dbe67) -
+  Ignore socket `connect` and `data` events that arrive after the channel has disconnected, behind
+  collab_provider_channel_on_connect_null_socket_fix.
+- Updated dependencies
+
 ## 47.1.0
 
 ### Minor Changes

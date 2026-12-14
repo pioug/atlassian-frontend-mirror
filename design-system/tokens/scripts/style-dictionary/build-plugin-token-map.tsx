@@ -61,42 +61,44 @@ function requireJsonish(modulePath: string) {
 }
 
 function getThemeValues(theme: Token[]): FormattedTokens {
-	return theme.reduce((formatted: FormattedTokens, rawToken: Token) => {
-		let value;
-		if (typeof rawToken.value === 'string') {
-			value = rawToken.value;
-		} else if (typeof rawToken.value === 'number') {
-			value = String(rawToken.value);
-		} else if (Array.isArray(rawToken.value)) {
-			value = rawToken.value.reduce((prev: string, curr: ShadowToken, index: number) => {
-				let { color } = curr;
-				if (typeof color === 'string' && color.length === 7 && curr.opacity) {
-					const opacityAsHex = curr.opacity.toString(16);
-					let shortenedHex = opacityAsHex.slice(2, 4);
-					if (shortenedHex.length === 1) {
-						shortenedHex += '0';
-					}
-					color += shortenedHex;
-				}
-				let v = `${curr.offset.x}px ${curr.offset.y}px ${curr.radius}px ${color}`;
-				if (index === 0) {
-					v += `, `;
-				}
-				return prev + v;
-			}, '');
-		} else {
-			if (
-				Object(rawToken.value).hasOwnProperty('keyframes') ||
-				Object(rawToken.value).hasOwnProperty('properties')
-			) {
-				value = rawObjectToAnimation(rawToken.value);
-			} else {
-				// Unknown value shape – default to string coercion to avoid crashing codegen
+	return Object.fromEntries(
+		theme.map((rawToken) => {
+			let value;
+			if (typeof rawToken.value === 'string') {
+				value = rawToken.value;
+			} else if (typeof rawToken.value === 'number') {
 				value = String(rawToken.value);
+			} else if (Array.isArray(rawToken.value)) {
+				value = rawToken.value.reduce((prev: string, curr: ShadowToken, index: number) => {
+					let { color } = curr;
+					if (typeof color === 'string' && color.length === 7 && curr.opacity) {
+						const opacityAsHex = curr.opacity.toString(16);
+						let shortenedHex = opacityAsHex.slice(2, 4);
+						if (shortenedHex.length === 1) {
+							shortenedHex += '0';
+						}
+						color += shortenedHex;
+					}
+					let v = `${curr.offset.x}px ${curr.offset.y}px ${curr.radius}px ${color}`;
+					if (index === 0) {
+						v += `, `;
+					}
+					return prev + v;
+				}, '');
+			} else {
+				if (
+					Object(rawToken.value).hasOwnProperty('keyframes') ||
+					Object(rawToken.value).hasOwnProperty('properties')
+				) {
+					value = rawObjectToAnimation(rawToken.value);
+				} else {
+					// Unknown value shape – default to string coercion to avoid crashing codegen
+					value = String(rawToken.value);
+				}
 			}
-		}
-		return { ...formatted, [rawToken.cleanName]: value };
-	}, {});
+			return [rawToken.cleanName, value];
+		}),
+	);
 }
 
 async function main() {

@@ -345,7 +345,6 @@ export const mediaPlugin: MediaNextEditorPluginType = ({ config: options = {}, a
 								allowResizing: !!(options && options.allowResizing),
 								fallbackMediaNameFetcher: options && options.fallbackMediaNameFetcher,
 							},
-							getIntl,
 							api,
 							nodeViewPortalProviderAPI,
 							dispatch,

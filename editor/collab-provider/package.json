@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/collab-provider",
-	"version": "47.1.0",
+	"version": "47.1.1",
 	"description": "A provider for collaborative editing.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -57,6 +57,9 @@
 	},
 	"platform-feature-flags": {
 		"platform_editor_collab_rest_via_pmr": {
+			"type": "boolean"
+		},
+		"collab_provider_channel_on_connect_null_socket_fix": {
 			"type": "boolean"
 		},
 		"platform_move_presence_agents": {

@@ -28,6 +28,9 @@ const styles = cssMap({
 		paddingBlockEnd: token('space.100'),
 		paddingInlineStart: token('space.100'),
 	},
+	buttonCenter: {
+		textAlign: 'center',
+	},
 	entering: {
 		animationDuration: token('motion.duration.xxlong'),
 		animationTimingFunction: token('motion.easing.out.practical'),
@@ -51,8 +54,7 @@ export default (): React.JSX.Element => {
 
 	return (
 		<RetryContainer>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ textAlign: 'center' }}>
+			<div css={styles.buttonCenter}>
 				<Button onClick={() => setIsIn((prev) => !prev)}>{isIn ? 'Exit' : 'Enter'}</Button>
 			</div>
 			<Heading size="medium">Basic</Heading>

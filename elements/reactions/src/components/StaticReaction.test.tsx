@@ -22,7 +22,7 @@ it('forwards hover and keyboard focus in view-only mode', async () => {
 	const onMouseEnter = jest.fn();
 	const onFocus = jest.fn();
 
-	render(
+	const { container } = render(
 		<StaticReaction onMouseEnter={onMouseEnter} onFocus={onFocus}>
 			Thumbs up
 		</StaticReaction>,
@@ -35,4 +35,5 @@ it('forwards hover and keyboard focus in view-only mode', async () => {
 	await user.tab();
 	expect(reaction).toHaveFocus();
 	expect(onFocus).toHaveBeenCalledTimes(1);
+	await expect(container).toBeAccessible();
 });

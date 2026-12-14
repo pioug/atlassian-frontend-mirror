@@ -12,7 +12,7 @@ for (const testId of ['resizing-lozenge', 'resizing-dropdown']) {
 			'resizing',
 			{
 				featureFlag:
-					'platform-dst-motion-uplift,platform-dst-motion-lozenge-truncation-fix,platform-dst-motion-observed-resizing',
+					'platform-dst-motion-lozenge-truncation-fix,platform-dst-motion-observed-resizing',
 			},
 		);
 		const content = page.getByTestId(`${testId}--content`);

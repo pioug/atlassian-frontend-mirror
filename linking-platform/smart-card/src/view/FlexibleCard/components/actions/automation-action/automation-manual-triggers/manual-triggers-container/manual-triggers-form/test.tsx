@@ -1,5 +1,6 @@
 import React from 'react';
 
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { act } from 'react-dom/test-utils';
 
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';

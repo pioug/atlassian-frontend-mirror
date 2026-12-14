@@ -1,5 +1,15 @@
 # @atlaskit/reactions
 
+## 37.11.3
+
+### Patch Changes
+
+- [`13806a3c797fb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/13806a3c797fb) -
+  [ux] A11Y-42839: Identify the English fallback name of the “Add a reaction” button on non-English
+  pages, including when the button receives keyboard focus. The visible fallback text and default
+  tooltip also identify their language. This change is behind `a11y-42839-fix-for-translated-text`.
+- Updated dependencies
+
 ## 37.11.2
 
 ### Patch Changes

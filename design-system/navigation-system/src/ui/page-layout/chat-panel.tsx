@@ -79,7 +79,6 @@ const styles = cssMap({
 		boxSizing: 'border-box',
 		// Root can constrain the initial inline track before the sizing effects run.
 		maxWidth: '100%',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 		zIndex: chatPanelOverlayLayer,
 		height: 'calc(100vh - var(--n_bnrM, 0px))',
 		position: 'sticky',
@@ -90,7 +89,7 @@ const styles = cssMap({
 			gridArea: 'chat-panel',
 			zIndex: 'auto',
 			backgroundColor: token('elevation.surface'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			width: `var(${panelSplitterResizingVar}, var(${'--n_cPnlW' satisfies typeof chatPanelVar}))`,
 		},
 	},
@@ -104,7 +103,7 @@ const styles = cssMap({
 			gridArea: 'chat-panel',
 			zIndex: 'auto',
 			backgroundColor: token('elevation.surface'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			width: `var(${panelSplitterResizingVar}, var(${'--n_cPnlW' satisfies typeof chatPanelVar}))`,
 		},
 	},
@@ -112,7 +111,6 @@ const styles = cssMap({
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
 		'&&': {
 			gridArea: '2 / 1 / -1 / -1',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 			zIndex: chatPanelOverlayLayer,
 			backgroundColor: token('elevation.surface.overlay'),
 			width: `var(${panelSplitterResizingVar}, var(${chatPanelOverlayWidthVar}))`,

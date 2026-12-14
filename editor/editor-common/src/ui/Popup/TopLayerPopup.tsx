@@ -76,6 +76,9 @@ function TopLayerPopup(props: TopLayerPopupProps) {
 
 	return (
 		<Popover
+			// The type-ahead hides a closed popover by its `id`. A new `id` gets a new popover, so the
+			// next type-ahead (quick insert to mention) does not reuse the hidden one.
+			key={id}
 			id={id}
 			mode="manual"
 			ref={popoverRef}

@@ -100,7 +100,7 @@ const styles = cssMap({
 			gridTemplateAreas: `'main panel'`,
 			gridTemplateRows: 'auto',
 			// Share navigation-system's CSS variable name so both layouts honor the same minimum.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			gridTemplateColumns: `minmax(var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}, 320px), 1fr) clamp(var(${localPanelMinWidthVar}), var(${localPanelResizingVar}, var(${localPanelTrackWidthVar})), calc(100% - var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}, 320px)))`,
 		},
 	},
@@ -267,16 +267,16 @@ export function PanelLayoutShell({
 				style={
 					{
 						// These runtime track widths are shared with the panel splitter.
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-unsafe-values
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 						[localPanelTrackWidthVar]: `${panelWidth}px`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-unsafe-values
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 						[localPanelMinWidthVar]: `${panelMinWidth}px`,
 						'--p_lclPnlCompactW': `${compactPanelWidth}px`,
 						'--p_lclPnlXlW': `${xlPanelWidth}px`,
 						'--p_lclPnlXlDefaultW': `${xlDefaultPanelWidth}px`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-unsafe-values
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 						'--p_lclPnlDefaultW': `${defaultPanelWidth}px`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-unsafe-values
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 						'--p_lclPnlCompactDefaultW': `${compactDefaultPanelWidth}px`,
 					} as CSSProperties
 				}

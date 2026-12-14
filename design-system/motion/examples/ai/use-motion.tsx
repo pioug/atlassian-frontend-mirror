@@ -4,7 +4,7 @@
  */
 import React, { useEffect, useState } from 'react';
 
-import { cssMap, cx, jsx } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { useMotion } from '@atlaskit/motion/entering/use-motion';
 import { Reanimate } from '@atlaskit/motion/reanimate';
 import { token } from '@atlaskit/tokens';
@@ -43,12 +43,11 @@ function AnimatedItem({ isVisible }: { isVisible: boolean }): JSX.Element {
 	return (
 		<div
 			ref={ref}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/local-cx-xcss, @compiled/local-cx-xcss
-			className={cx(
+			css={[
 				(state === 'init' || state === 'hidden') && styles.hidden,
 				state === 'entering' && styles.entering,
 				state === 'exiting' && styles.exiting,
-			)}
+			]}
 		>
 			Content
 		</div>

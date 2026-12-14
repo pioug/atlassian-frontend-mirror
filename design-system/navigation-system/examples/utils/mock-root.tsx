@@ -1,14 +1,18 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { type ReactNode } from 'react';
 
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { cssMap, jsx } from '@atlaskit/css';
+import { Box } from '@atlaskit/primitives/compiled/box';
 
-const mockRootStyles = xcss({
-	display: 'grid',
-	gridTemplateAreas: '"top-bar"',
-	height: '48px',
+const mockRootStyles = cssMap({
+	root: {
+		display: 'grid',
+		gridTemplateAreas: '"top-bar"',
+		height: '48px',
+	},
 });
 
 /**
@@ -17,5 +21,5 @@ const mockRootStyles = xcss({
  * It also avoids examples occupying the full screen height.
  */
 export function MockRoot({ children }: { children: ReactNode }): React.JSX.Element {
-	return <Box xcss={mockRootStyles}>{children}</Box>;
+	return <Box xcss={mockRootStyles.root}>{children}</Box>;
 }

@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-history
 
+## 38.0.1
+
+### Patch Changes
+
+- [`d60dc45825a3f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d60dc45825a3f) -
+  Generalize atomic history metadata to identify local suggestion acceptances as well as backend
+  agent events. Behind platform_editor_ai_suggestion_history_events, reuse backend atomic history
+  handling for acceptance and match undo/redo by identity after history trimming.
+- Updated dependencies
+
 ## 38.0.0
 
 ### Patch Changes

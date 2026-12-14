@@ -54,6 +54,7 @@ export default function (cxhtml: string, schema: Schema): PMNode {
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	const dom = parseCxhtml(cxhtml).querySelector('body')!;
+	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 	return schema.nodes.doc.createChecked({}, parseDomNode(schema, dom));
 }
 
@@ -63,10 +64,14 @@ function parseDomNode(schema: Schema, dom: Element): PMNode {
 	// Process through nodes in reverse (so deepest child elements are first).
 	for (let i = nodes.length - 1; i >= 0; i--) {
 		const node = nodes[i];
+		// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const content = getContent(node, convertedNodes);
+		// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const candidate = converter(schema, content, node);
 		if (typeof candidate !== 'undefined' && candidate !== null) {
+			// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			convertedNodes.set(node, candidate);
+			// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			convertedNodesReverted.set(candidate, node);
 		}
 	}
@@ -76,10 +81,12 @@ function parseDomNode(schema: Schema, dom: Element): PMNode {
 		content.childCount > 0
 			? // Dangling inline nodes can't be directly inserted into a document, so
 				// we attempt to wrap in a paragraph.
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				schema.nodes.doc.validContent(content)
 				? content
 				: docContentWrapper(schema, content, convertedNodesReverted)
 			: // The document must have at least one block element.
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				schema.nodes.paragraph.createChecked({});
 
 	return compatibleContent as PMNode;
@@ -99,6 +106,7 @@ function converter(
 	// All unsupported content is wrapped in an `unsupportedInline` node. Wrapping
 	// `unsupportedInline` inside `paragraph` where appropriate is handled when
 	// the content is inserted into a parent.
+	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 	const unsupportedInline = schema.nodes.confluenceUnsupportedInline.createChecked({
 		cxhtml: encodeCxhtml(node),
 	});
@@ -111,31 +119,40 @@ function converter(
 			// Marks
 			case 'DEL':
 			case 'S':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return content ? addMarks(content, [schema.marks.strike.create()]) : null;
 			case 'B':
 			case 'STRONG':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return content ? addMarks(content, [schema.marks.strong.create()]) : null;
 			case 'I':
 			case 'EM':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return content ? addMarks(content, [schema.marks.em.create()]) : null;
 			case 'CODE':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return content ? addMarks(content, [schema.marks.code.create()]) : null;
 			case 'SUB':
 			case 'SUP':
 				const type = tag === 'SUB' ? 'sub' : 'sup';
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return content ? addMarks(content, [schema.marks.subsup.create({ type })]) : null;
 			case 'U':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return content ? addMarks(content, [schema.marks.underline.create()]) : null;
 			case 'A':
 				const href = node.getAttribute('href');
 				if (content) {
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					return href ? addMarks(content, [schema.marks.link.create({ href })]) : content;
 				}
 				return null;
 			// Nodes
 			case 'BLOCKQUOTE':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.blockquote.createChecked(
 					{},
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					schema.nodes.blockquote.validContent(content)
 						? content
 						: blockquoteContentWrapper(schema, content, convertedNodesReverted),
@@ -150,8 +167,10 @@ function converter(
 			case 'H6':
 				const level = Number(tag.charAt(1));
 				const supportedMarks = [schema.marks.link].filter((mark) => !!mark);
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.heading.createChecked(
 					{ level },
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					schema.nodes.heading.validContent(content)
 						? content
 						: ensureInline(
@@ -165,26 +184,34 @@ function converter(
 							),
 				);
 			case 'BR':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.hardBreak.createChecked();
 			case 'HR':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.rule.createChecked();
 			case 'UL':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.bulletList.createChecked(
 					{},
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					schema.nodes.bulletList.validContent(content)
 						? content
 						: listContentWrapper(schema, content, convertedNodesReverted),
 				);
 			case 'OL':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.orderedList.createChecked(
 					{},
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					schema.nodes.orderedList.validContent(content)
 						? content
 						: listContentWrapper(schema, content, convertedNodesReverted),
 				);
 			case 'LI':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.listItem.createChecked(
 					{},
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					schema.nodes.listItem.validContent(content)
 						? content
 						: listItemContentWrapper(schema, content, convertedNodesReverted),
@@ -193,6 +220,7 @@ function converter(
 				const textNodes: PMNode[] = [];
 
 				if (!node.childNodes.length) {
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					return schema.nodes.paragraph.createChecked({}, content);
 				}
 
@@ -202,6 +230,7 @@ function converter(
 
 				// combine remaining text nodes
 				if (textNodes.length) {
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					return schema.nodes.paragraph.createChecked(
 						{},
 						ensureInline(schema, Fragment.fromArray(textNodes), convertedNodesReverted),
@@ -228,6 +257,7 @@ function converter(
 					}
 				}
 
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.emoji.createChecked(emoji);
 
 			case 'AC:STRUCTURED-MACRO':
@@ -242,6 +272,7 @@ function converter(
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					const cdata = node.firstChild.firstChild!;
 
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					return schema.nodes.mention.createChecked({
 						id: node.firstChild.getAttribute('atlassian-id'),
 						// Ignored via go/ees005
@@ -255,6 +286,7 @@ function converter(
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				const cdata = node.firstChild!;
 
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.mention.createChecked({
 					id: node.getAttribute('atlassian-id'),
 					// Ignored via go/ees005
@@ -277,6 +309,7 @@ function converter(
 				});
 
 				if (mediaNodes.length) {
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					return schema.nodes.mediaGroup.createChecked({}, mediaNodes);
 				}
 
@@ -298,6 +331,7 @@ function converter(
 						: 'center') as MediaSingleLayout,
 				};
 
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.mediaSingle.createChecked(mediaSingleAttrs, mediaNode);
 			case 'FAB:MEDIA':
 				const mediaAttrs: MediaAttributes = {
@@ -336,6 +370,7 @@ function converter(
 					mediaAttrs.__fileMimeType = node.getAttribute('file-mime-type')!;
 				}
 
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.media.createChecked(mediaAttrs);
 
 			case 'AC:INLINE-COMMENT-MARKER':
@@ -343,6 +378,7 @@ function converter(
 					return null;
 				}
 				const attrs = { reference: node.getAttribute('ac:ref') };
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return addMarks(content, [schema.marks.confluenceInlineComment.create(attrs)]);
 
 			case 'AC:TASK-LIST':
@@ -351,6 +387,7 @@ function converter(
 			case 'AC:PLACEHOLDER':
 				const text = node.textContent;
 				if (text) {
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					return schema.nodes.placeholder.createChecked({ text });
 				}
 				return null;
@@ -359,6 +396,7 @@ function converter(
 				return convertADF(schema, node) || unsupportedInline;
 
 			case 'PRE':
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.codeBlock.createChecked(
 					{ language: null },
 					schema.text(node.textContent || ''),
@@ -374,13 +412,16 @@ function converter(
 				const dateStr = node.getAttribute('datetime');
 				if (dateStr) {
 					const timestamp = Date.parse(dateStr);
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					return schema.nodes.date.createChecked({ timestamp });
 				}
 				return unsupportedInline;
 			case 'DIV':
 				if (hasClass(node, 'codeHeader')) {
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					const codeHeader = schema.text(node.textContent || '', [schema.marks.strong.create()]);
 					const supportedMarks = [schema.marks.link].filter((mark) => !!mark);
+					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					return schema.nodes.heading.createChecked(
 						{ level: 5 },
 						ensureInline(
@@ -434,14 +475,17 @@ function convertConfluenceMacro(
 			let panelBody: Array<PMNode | Fragment> = [];
 
 			if (panelTitle) {
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				panelBody.push(schema.nodes.heading.createChecked({ level: 3 }, schema.text(panelTitle)));
 			}
 
 			if (richTextBody) {
 				panelBody = panelBody.concat(richTextBody);
 			} else {
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				panelBody.push(schema.nodes.paragraph.createChecked({}));
 			}
+			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			return schema.nodes.panel.createChecked(
 				{ panelType: mapPanelTypeToPm(macroName) },
 				// TODO: ED-5048 - Fix any, potential issue.
@@ -451,8 +495,10 @@ function convertConfluenceMacro(
 			);
 
 		case 'PANEL':
+			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			return schema.nodes.panel.createChecked(
 				{ panelType: 'note' },
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				richTextBody || [schema.nodes.paragraph.createChecked()],
 			);
 
@@ -462,6 +508,7 @@ function convertConfluenceMacro(
 			// if this is an issue list, render it as unsupported node
 			// @see https://product-fabric.atlassian.net/browse/ED-1193?focusedCommentId=26672&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-26672
 			if (!issueKey) {
+				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.confluenceUnsupportedInline.createChecked({
 					cxhtml: encodeCxhtml(node),
 				});
@@ -471,11 +518,13 @@ function convertConfluenceMacro(
 	}
 
 	if (plainTextBody) {
+		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		return schema.nodes.codeBlock.createChecked({ language: null }, schema.text(plainTextBody));
 	}
 
 	switch (properties['fab:display-type']) {
 		case 'INLINE':
+			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			return schema.nodes.inlineExtension.createChecked({
 				extensionType: 'com.atlassian.confluence.macro.core',
 				extensionKey: macroName,
@@ -512,8 +561,10 @@ function convertConfluenceMacro(
 				},
 			};
 			return richTextBody
-				? schema.nodes.bodiedExtension.createChecked(attrs, Fragment.from(richTextBody))
-				: schema.nodes.extension.createChecked(attrs);
+				? // @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
+					schema.nodes.bodiedExtension.createChecked(attrs, Fragment.from(richTextBody))
+				: // @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
+					schema.nodes.extension.createChecked(attrs);
 	}
 
 	return null;
@@ -542,6 +593,7 @@ function convertCodeFromView(schema: Schema, node: Element): Fragment | PMNode |
 	if (container) {
 		const { childNodes } = container;
 		for (let i = 0, len = childNodes.length; i < len; i++) {
+			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			content += childNodes[i].textContent + (i === len - 1 ? '' : '\n');
 		}
 	}
@@ -579,7 +631,9 @@ function convertTable(schema: Schema, node: HTMLTableElement) {
 	const columnSizes: number[] = [];
 	for (let i = 0, len = columnInfos.length; i < len; i++) {
 		const columnInfo = columnInfos[i];
+		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		if (columnInfo.style.width) {
+			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			columnSizes.push(calcPixelsFromCSSValue(columnInfo.style.width, tableBaseWidth));
 		} else {
 			columnSizes.push(0);
@@ -589,16 +643,20 @@ function convertTable(schema: Schema, node: HTMLTableElement) {
 	let isNumberColumnEnabled;
 	for (let i = 0, rowsCount = rows.length; i < rowsCount; i++) {
 		// skip nested tables from query selector
+		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		if (rows[i].parentNode !== null) {
 			let parent;
 
 			// Ignored via go/ees005
+			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			if (rows[i].parentNode!.nodeName === 'tbody') {
 				// Ignored via go/ees005
+				// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				parent = rows[i].parentNode!.parentNode;
 			} else {
+				// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				parent = rows[i].parentNode;
 			}
 
@@ -608,8 +666,10 @@ function convertTable(schema: Schema, node: HTMLTableElement) {
 		}
 
 		const cellNodes: PMNode[] = [];
+		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		const cols = rows[i].querySelectorAll('td,th');
 		if (typeof isNumberColumnEnabled === 'undefined') {
+			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			isNumberColumnEnabled = cols[0].classList.contains('numberingColumn');
 		}
 
@@ -620,14 +680,19 @@ function convertTable(schema: Schema, node: HTMLTableElement) {
 		let colwidthIdx = 0;
 		for (let j = 0, colsCount = cols.length; j < colsCount; j++) {
 			// skip nested tables from query selector
+			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			if (cols[j].parentElement && cols[j].parentElement !== rows[i]) {
 				continue;
 			}
 
+			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			const cell = cols[j].nodeName === 'td' ? tableCell : tableHeader;
+			// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			const pmNode = parseDomNode(schema, cols[j]);
+			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			const colspan = parseInt(cols[j].getAttribute('colspan') || '1', 10);
 
+			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			let background = cols[j].getAttribute('data-highlight-colour') || null;
 			if (background) {
 				// convert confluence color name to editor color
@@ -643,15 +708,19 @@ function convertTable(schema: Schema, node: HTMLTableElement) {
 				colwidth:
 					colwidth && colwidth.length && colwidth.every((width) => width > 0) ? colwidth : null,
 				background,
+				// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				rowspan: parseInt(cols[j].getAttribute('rowspan') || '1', 10),
 			};
 
 			colwidthIdx += colspan;
+			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			cellNodes.push(cell.createChecked(attrs, pmNode));
 		}
+		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 		rowNodes.push(tableRow.createChecked(undefined, Fragment.from(cellNodes)));
 	}
 
+	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 	return table.createChecked(
 		{
 			isNumberColumnEnabled,
@@ -671,6 +740,7 @@ function convertTaskList(schema: Schema, node: Element) {
 		}
 	}
 
+	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 	return nodes.length ? schema.nodes.taskList.createChecked({}, nodes) : null;
 }
 
@@ -700,6 +770,7 @@ function convertTaskItem(schema: Schema, node: Element) {
 		attrs['state'] = status.textContent === 'complete' ? 'DONE' : 'TODO';
 	}
 
+	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 	return schema.nodes.taskItem.createChecked(attrs, nodes);
 }
 

@@ -35,11 +35,14 @@ describe('<EmojiErrorMessage />', () => {
 });
 
 describe('EmojiErrorMessage content', () => {
-	it('shows the error message inline when the tooltip is disabled', () => {
-		renderWithIntl(<EmojiErrorMessage errorStyle="chooseFile" message="Image is too large" />);
+	it('shows the error message inline when the tooltip is disabled', async () => {
+		const { container } = renderWithIntl(
+			<EmojiErrorMessage errorStyle="chooseFile" message="Image is too large" />,
+		);
 
 		const message = screen.getByTestId(emojiErrorMessageTestId);
 		expect(within(message).getByText('Image is too large')).toBeInTheDocument();
+		await expect(container).toBeAccessible();
 	});
 
 	it('shows the message on hovering over the error icon when tooltips are enabled', async () => {
@@ -47,7 +50,9 @@ describe('EmojiErrorMessage content', () => {
 		renderWithIntl(<EmojiErrorMessage errorStyle="delete" message="Try again" tooltip />);
 
 		expect(screen.queryByRole('tooltip')).toBeNull();
+		await expect(document.body).toBeAccessible();
 		await user.hover(screen.getByTestId(emojiErrorIconTestId));
 		expect(await screen.findByRole('tooltip')).toHaveTextContent('Try again');
+		await expect(document.body).toBeAccessible();
 	});
 });

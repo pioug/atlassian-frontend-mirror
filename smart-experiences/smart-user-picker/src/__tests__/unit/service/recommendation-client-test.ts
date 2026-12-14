@@ -153,11 +153,17 @@ describe('default-value-hydration-client', () => {
 	});
 
 	it.each([
-		['enabled', mockExpEnabled, true],
-		['disabled', mockExpDisabled, false],
+		['enabled', 'jira', mockExpEnabled, true],
+		['disabled', 'jira', mockExpDisabled, false],
+		['enabled', 'confluence', mockExpEnabled, true],
+		['disabled', 'confluence', mockExpDisabled, false],
+		['enabled', 'people', mockExpEnabled, true],
+		['disabled', 'people', mockExpDisabled, false],
+		['enabled', 'PeOpLe', mockExpEnabled, true],
+		['enabled', 'bitbucket', mockExpEnabled, false],
 	] as const)(
-		'serializes agent options when the experiment is %s',
-		async (_, setExperiment, enabled) => {
+		'serializes agent options when the experiment is %s for %s',
+		async (_, productKey, setExperiment, enabled) => {
 			setExperiment('platform_user_picker_agent_recommendations');
 			let requestBody: Record<string, unknown> = {};
 			fetchMock.post(
@@ -173,7 +179,7 @@ describe('default-value-hydration-client', () => {
 			await getUserRecommendations(
 				{
 					...exampleRequest,
-					context: { ...mockBitbucketContext, productKey: 'jira' },
+					context: { ...mockBitbucketContext, productKey },
 					query: '',
 					includeAgents: true,
 					agentFilter: { checkRunnableBy: true },

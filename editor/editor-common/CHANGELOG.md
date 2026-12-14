@@ -1,5 +1,35 @@
 # @atlaskit/editor-common
 
+## 142.9.1
+
+### Patch Changes
+
+- [`f0f4fdbc05e0a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f0f4fdbc05e0a) -
+  [EDITOR-9631] Clean up the rolled-out breakout resizing gate
+  `platform_editor_lovability_resize_exts_gracefully`
+- Updated dependencies
+
+## 142.9.0
+
+### Minor Changes
+
+- [`9f557e865b774`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9f557e865b774) -
+  [ux] [EDITOR-10571] allow pasting into the bodied rule behind
+  `platform_editor_lovability_dividers_m2`.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.8.1
+
+### Patch Changes
+
+- [`fb76fee8e7545`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fb76fee8e7545) -
+  Fixed the type-ahead list not showing when quick insert opens the mention list with the top layer
+  on.
+- Updated dependencies
+
 ## 142.8.0
 
 ### Minor Changes

@@ -23,6 +23,13 @@ const iconSpacingStyles = cssMap({
 		paddingBlock: token('space.050'),
 		paddingInline: token('space.050'),
 	},
+	container: {
+		display: 'flex',
+		flexDirection: 'column',
+		maxWidth: '500px',
+		marginBlock: '0',
+		marginInline: 'auto',
+	},
 });
 
 const overrideStyles = css({
@@ -50,18 +57,7 @@ const Star = (
 
 const ItemVariants: () => JSX.Element = () => {
 	return (
-		<div
-			style={{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				display: 'flex',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				flexDirection: 'column',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				maxWidth: 500,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				margin: '0 auto',
-			}}
-		>
+		<div css={iconSpacingStyles.container}>
 			<HeadingItem testId="heading-item">This is a heading Item</HeadingItem>
 			<ButtonItem testId="item-button">Regular Item</ButtonItem>
 			<ButtonItem

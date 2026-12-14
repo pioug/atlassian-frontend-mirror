@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/consistent-css-prop-usage */
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
 /* eslint-disable @atlaskit/ui-styling-standard/no-nested-selectors */
 /**
  * @jsxRuntime classic
@@ -16,6 +14,77 @@ import { token } from '@atlaskit/tokens';
 import { Block } from './utils/blocks';
 import { Centered, RetryContainer } from './utils/containers';
 
+const listContainerStyles = css({
+	width: '158px',
+	marginBlockEnd: token('space.200'),
+	marginBlockStart: token('space.200'),
+	marginInlineEnd: 'auto',
+	marginInlineStart: 'auto',
+	'> *': {
+		marginBlockEnd: token('space.100'),
+		marginBlockStart: token('space.100'),
+		marginInlineEnd: token('space.100'),
+		marginInlineStart: token('space.100'),
+	},
+});
+
+const gridResponsiveContainerStyles = css({
+	display: 'flex',
+	maxWidth: '474px',
+	justifyContent: 'flex-start',
+	flexWrap: 'wrap',
+	marginBlockEnd: token('space.200'),
+	marginBlockStart: token('space.200'),
+	marginInlineEnd: 'auto',
+	marginInlineStart: 'auto',
+	'> *': {
+		marginBlockEnd: token('space.050'),
+		marginBlockStart: token('space.050'),
+		marginInlineEnd: token('space.050'),
+		marginInlineStart: token('space.050'),
+	},
+});
+
+const gridFixedContainerStyles = css({
+	display: 'flex',
+	width: '474px',
+	flexWrap: 'wrap',
+	marginBlockEnd: token('space.200'),
+	marginBlockStart: token('space.200'),
+	marginInlineEnd: 'auto',
+	marginInlineStart: 'auto',
+	'> *': {
+		marginBlockEnd: token('space.050'),
+		marginBlockStart: token('space.050'),
+		marginInlineEnd: token('space.050'),
+		marginInlineStart: token('space.050'),
+	},
+});
+
+const centeredContainerStyles = css({
+	width: '600px',
+	margin: '0 auto',
+	padding: '0',
+	flexWrap: 'wrap',
+	paddingBlockStart: token('space.200'),
+	li: {
+		margin: 0,
+		listStyle: 'none',
+	},
+	div: {
+		marginBlockEnd: token('space.100'),
+		marginBlockStart: 0,
+		marginInlineEnd: 0,
+		marginInlineStart: 0,
+	},
+	'> div': {
+		marginBlockEnd: token('space.050'),
+		marginBlockStart: token('space.050'),
+		marginInlineEnd: token('space.050'),
+		marginInlineStart: token('space.050'),
+	},
+});
+
 export default (): any => md`
   ## Single element
 
@@ -31,21 +100,7 @@ export default (): any => md`
 
   ${(
 		<RetryContainer>
-			<div
-				css={css({
-					width: '158px',
-					marginBlockEnd: token('space.200'),
-					marginBlockStart: token('space.200'),
-					marginInlineEnd: 'auto',
-					marginInlineStart: 'auto',
-					'> *': {
-						marginBlockEnd: token('space.100'),
-						marginBlockStart: token('space.100'),
-						marginInlineEnd: token('space.100'),
-						marginInlineStart: token('space.100'),
-					},
-				})}
-			>
+			<div css={listContainerStyles}>
 				<StaggeredEntrance columns={1}>
 					<FadeIn>{(props) => <Block {...props} />}</FadeIn>
 					<FadeIn>{(props) => <Block {...props} />}</FadeIn>
@@ -59,24 +114,7 @@ export default (): any => md`
 
   ${(
 		<RetryContainer>
-			<div
-				css={css({
-					display: 'flex',
-					maxWidth: '474px',
-					justifyContent: 'flex-start',
-					flexWrap: 'wrap',
-					marginBlockEnd: token('space.200'),
-					marginBlockStart: token('space.200'),
-					marginInlineEnd: 'auto',
-					marginInlineStart: 'auto',
-					'> *': {
-						marginBlockEnd: token('space.050'),
-						marginBlockStart: token('space.050'),
-						marginInlineEnd: token('space.050'),
-						marginInlineStart: token('space.050'),
-					},
-				})}
-			>
+			<div css={gridResponsiveContainerStyles}>
 				<StaggeredEntrance columns="responsive">
 					<FadeIn>{(props) => <Block {...props} />}</FadeIn>
 					<FadeIn>{(props) => <Block {...props} />}</FadeIn>
@@ -97,23 +135,7 @@ export default (): any => md`
 
   ${(
 		<RetryContainer>
-			<div
-				css={css({
-					display: 'flex',
-					width: '474px',
-					flexWrap: 'wrap',
-					marginBlockEnd: token('space.200'),
-					marginBlockStart: token('space.200'),
-					marginInlineEnd: 'auto',
-					marginInlineStart: 'auto',
-					'> *': {
-						marginBlockEnd: token('space.050'),
-						marginBlockStart: token('space.050'),
-						marginInlineEnd: token('space.050'),
-						marginInlineStart: token('space.050'),
-					},
-				})}
-			>
+			<div css={gridFixedContainerStyles}>
 				<StaggeredEntrance columns={3}>
 					<FadeIn>{(props) => <Block {...props} />}</FadeIn>
 					<FadeIn>{(props) => <Block {...props} />}</FadeIn>
@@ -133,31 +155,7 @@ export default (): any => md`
 
   ${(
 		<RetryContainer>
-			<Centered
-				css={css({
-					width: '600px',
-					margin: '0 auto',
-					padding: '0',
-					flexWrap: 'wrap',
-					paddingBlockStart: token('space.200'),
-					li: {
-						margin: 0,
-						listStyle: 'none',
-					},
-					div: {
-						marginBlockEnd: token('space.100'),
-						marginBlockStart: 0,
-						marginInlineEnd: 0,
-						marginInlineStart: 0,
-					},
-					'> div': {
-						marginBlockEnd: token('space.050'),
-						marginBlockStart: token('space.050'),
-						marginInlineEnd: token('space.050'),
-						marginInlineStart: token('space.050'),
-					},
-				})}
-			>
+			<Centered css={centeredContainerStyles}>
 				<div>
 					<StaggeredEntrance column={0}>
 						<FadeIn>{(props) => <Block {...props} />}</FadeIn>

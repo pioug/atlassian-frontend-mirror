@@ -15,7 +15,8 @@ import {
 	createPreloadFailedEventPayload,
 	type MediaViewerPreloadEventPayload,
 } from './analytics/events/operational/preload';
-import { loadImageViewerChunk, loadMediaViewerChunk } from './chunkLoaders';
+import { loadMediaViewerChunk } from './chunkLoaders';
+import { loadImageViewerChunk } from './imageViewerChunkLoader';
 import {
 	getImageViewerRequestParams,
 	IMAGE_VIEWER_FETCH_MAX_RES,

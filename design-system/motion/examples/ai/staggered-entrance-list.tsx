@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { cssMap, cx, jsx } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { useMotion } from '@atlaskit/motion/entering/use-motion';
 import StaggeredEntrance from '@atlaskit/motion/staggered-entrance';
 import { token } from '@atlaskit/tokens';
@@ -35,11 +35,7 @@ function AnimatedItem({ label }: { label: string }): JSX.Element {
 	const { state, ref } = useMotion<HTMLDivElement>();
 
 	return (
-		<div
-			ref={ref}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/local-cx-xcss, @compiled/local-cx-xcss
-			className={cx(state === 'init' && styles.init, state === 'entering' && styles.entering)}
-		>
+		<div ref={ref} css={[state === 'init' && styles.init, state === 'entering' && styles.entering]}>
 			{label}
 		</div>
 	);

@@ -2,7 +2,6 @@ import React from 'react';
 
 import AnalyticsContext from '@atlaskit/analytics-next/AnalyticsContext';
 import type { getResolvedAttributes } from '@atlaskit/link-analytics/get-resolved-attributes';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { useSmartCardState as useSmartLinkState } from '../../state/store/index';
 import { type context } from './analytics';
@@ -44,7 +43,7 @@ export const SmartLinkAnalyticsContext = ({
 		source,
 		status,
 		url,
-		error: fg('platform_bandicoots-smartlink-unresolved-error-key') ? error : undefined,
+		error,
 	});
 
 	return <AnalyticsContext data={data}>{children}</AnalyticsContext>;

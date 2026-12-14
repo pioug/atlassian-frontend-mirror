@@ -233,7 +233,7 @@ export type MessageKey =
 	| 'pre_auth_block_v2_social_proof_not_low'
 	| 'pre_auth_block_v2_benefit'
 	| 'pre_auth_block_v2_benefit_no_provider'
-	| 'pre_auth_block_v2_learn_more';
+	| 'pre_auth_block_v2_why_use_smart_links';
 
 type Messages = {
 	[K in MessageKey]: MessageDescriptor;
@@ -1517,11 +1517,11 @@ export const messages: Messages = defineMessages({
 		description:
 			'Benefit-led message on the V2 unauthorized block card when the 3P app name is unknown.',
 	},
-	pre_auth_block_v2_learn_more: {
-		id: 'fabric.linking.pre_auth_block_v2_learn_more.non-final',
-		defaultMessage: 'Learn more',
+	pre_auth_block_v2_why_use_smart_links: {
+		id: 'fabric.linking.pre_auth_block_v2_why_use_smart_links.non-final',
+		defaultMessage: 'Why use Smart Links?',
 		description:
-			'Link on the V2 unauthorized 3P block card (shown when there is no social proof) to a support article about what data is sent and received when pasting a Smart Link.',
+			'Link on the V2 unauthorized 3P block card (shown when there is no social proof, and not for providers with auth scope overrides) to a support article about what data is sent and received when pasting a Smart Link.',
 	},
 	rovo_prompt_button_remix: {
 		id: 'fabric.linking.rovo_prompt_button_remix.non-final',

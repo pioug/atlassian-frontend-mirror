@@ -2,6 +2,7 @@ import React, { Component, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { canUseDOM } from 'exenv';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { Transition } from 'react-transition-group';
 
 import { RightSidePanelDrawer, RightSidePanelDrawerContent, transitionDurationMs } from './styled';

@@ -107,6 +107,7 @@ export default class ResizableMediaSingle extends React.Component<Props, State> 
 		}
 	}
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: Props): void {
 		if (this.props.viewMediaClientConfig !== nextProps.viewMediaClientConfig) {
 			this.checkVideoFile(nextProps.viewMediaClientConfig);

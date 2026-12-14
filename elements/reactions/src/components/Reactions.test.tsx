@@ -466,7 +466,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 
 	describe('added reactions group', () => {
 		it('groups only added reaction controls with an accessible name', async () => {
-			renderReactions();
+			const { container } = renderReactions();
 
 			const group = await screen.findByRole('group', {
 				name: messages.addedReaction.defaultMessage,
@@ -474,6 +474,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			expect(within(group).getAllByTestId(RENDER_REACTION_TESTID)).toHaveLength(reactions.length);
 			expect(within(group).queryByTestId(RENDER_REACTIONPICKER_TESTID)).not.toBeInTheDocument();
 			expect(screen.getByTestId(RENDER_REACTIONPICKER_TESTID)).toBeInTheDocument();
+			await expect(container).toBeAccessible();
 		});
 
 		it('preserves list semantics inside the group when the list gate is on', async () => {

@@ -118,6 +118,26 @@ const renderReactionsDialog = async (extraProps: Partial<ReactionsDialogProps> =
 	});
 };
 
+it('exposes the named modal and its pagination to keyboard users', async () => {
+	const user = userEvent.setup();
+	const handleCloseReactionsDialog = jest.fn();
+	await renderReactionsDialog({ handleCloseReactionsDialog });
+	const dialog = screen.getByRole('dialog', { name: '100 total reactions' });
+	const nextPage = within(dialog).getByRole('button', { name: 'Right Navigate' });
+
+	expect(nextPage).toBeEnabled();
+	// Pagination buttons are embedded in the tablist, which only permits tabs.
+	await expect(document.body).toBeAccessible({ violationCount: 1 });
+	nextPage.focus();
+	await user.keyboard('{Enter}');
+	expect(within(dialog).getByRole('button', { name: 'Left Navigate' })).toBeVisible();
+	// The last page still places its Previous button inside the tablist.
+	await expect(document.body).toBeAccessible({ violationCount: 1 });
+
+	await user.keyboard('{Escape}');
+	expect(handleCloseReactionsDialog).toHaveBeenCalledTimes(1);
+});
+
 it('should display reactions count', async () => {
 	await renderReactionsDialog({ reactions: reactionsData.slice(0, 5) });
 
@@ -272,6 +292,7 @@ it('should not render nagivation buttons if there is only one page', async () =>
 
 	expect(screen.queryByRole('button', { name: /left navigate/i })).not.toBeInTheDocument();
 	expect(screen.queryByRole('button', { name: /right navigate/i })).not.toBeInTheDocument();
+	await expect(document.body).toBeAccessible();
 });
 
 it('should render the first emoji after navigating to a new page', async () => {
@@ -389,6 +410,7 @@ it('renders a zero count and no tabs or navigation when reactions are empty', as
 	await renderReactionsDialog({ reactions: [] });
 
 	expect(screen.getByText('0 total reactions')).toBeVisible();
+	await expect(document.body).toBeAccessible();
 	expect(screen.queryByRole('tab')).not.toBeInTheDocument();
 	expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
 	expect(screen.queryByRole('button', { name: 'Left Navigate' })).not.toBeInTheDocument();

@@ -1,5 +1,28 @@
 # @atlaskit/editor-core
 
+## 250.5.1
+
+### Patch Changes
+
+- [`f0f4fdbc05e0a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f0f4fdbc05e0a) -
+  [EDITOR-9631] Clean up the rolled-out breakout resizing gate
+  `platform_editor_lovability_resize_exts_gracefully`
+- [`f6ed9bf3324ee`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f6ed9bf3324ee) -
+  Preserve the minHeight development warning on React 19 without relying on propTypes.
+- Updated dependencies
+
+## 250.5.0
+
+### Minor Changes
+
+- [`69e2286e8b541`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/69e2286e8b541) -
+  Keep the caret line clear of a stuck toolbar when initialFocus places it, and do not scroll the
+  editor's top off screen to hold the line
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 250.4.0
 
 ### Minor Changes

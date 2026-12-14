@@ -36,7 +36,9 @@ export const selectInAModalStyleFixProps: {
 	styles: {
 		menuPortal: (base: any): any => ({ ...base, zIndex: aboveModal }),
 	},
-	menuPortalTarget: document.body,
+	get menuPortalTarget() {
+		return document.body;
+	},
 };
 
 export const PAGE_SIZE_OPTIONS: readonly number[] = [10, 20, 50, 100];

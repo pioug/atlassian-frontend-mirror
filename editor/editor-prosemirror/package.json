@@ -42,11 +42,9 @@
 	"devDependencies": {
 		"@atlaskit/adf-schema": "workspace:^",
 		"@atlaskit/docs": "workspace:^",
-		"@atlassian/atlassian-frontend-prettier-config-1.0.1": "root:*",
 		"@babel/cli": "root:*",
 		"typescript": "root:*"
 	},
-	"prettier": "@atlassian/atlassian-frontend-prettier-config-1.0.1",
 	"exports": {
 		".": "./src/index.ts",
 		"./commands": "./src/commands.ts",

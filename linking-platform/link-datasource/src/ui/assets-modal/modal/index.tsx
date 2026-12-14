@@ -110,9 +110,7 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 	const hasSavedNestedColumns = !!initialVisibleColumnKeys?.some((key) => !isDirectColumnKey(key));
 	const initialNestedSelection = savedNestedSelection ?? hasSavedNestedColumns;
 	const [allowNestedSelection, setAllowNestedSelection] = useState(initialNestedSelection);
-	const canConfigureNestedSelection =
-		!hideNestedColumns && fg('astral_assets_macro_table_ui_uplift');
-	const directSelectionOnly = canConfigureNestedSelection && !allowNestedSelection;
+	const directSelectionOnly = !hideNestedColumns && !allowNestedSelection;
 	const showDirectColumns = hideNestedColumns || directSelectionOnly;
 	const [rollback, setRollback] = useState(() =>
 		hideNestedColumns && hasSavedNestedColumns && initialVisibleColumnKeys
@@ -548,7 +546,7 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 			const firstAssetUrl = retrieveUrlForSmartCardRender();
 			const applyingDirectSelection = directSelectionOnly && hasSavedNestedColumns;
 			const preferenceChanged =
-				canConfigureNestedSelection && allowNestedSelection !== initialNestedSelection;
+				!hideNestedColumns && allowNestedSelection !== initialNestedSelection;
 			const keepTable =
 				preferenceChanged ||
 				preserveHiddenColumns ||
@@ -566,12 +564,9 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 				);
 			} else {
 				const savedKeys = (preserveHiddenColumns ? restoredColumns : previewColumnKeys) ?? [];
-				let nestedSelectionEnabled = savedNestedSelection;
-				if (canConfigureNestedSelection) {
-					nestedSelectionEnabled = allowNestedSelection;
-				} else if (!hideNestedColumns && savedNestedSelection === false) {
-					nestedSelectionEnabled = savedKeys.some((key) => !isDirectColumnKey(key));
-				}
+				const nestedSelectionEnabled = hideNestedColumns
+					? savedNestedSelection
+					: allowNestedSelection;
 				const keepColumnFormatting =
 					!!currentRollback ||
 					applyingDirectSelection ||
@@ -612,7 +607,6 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 			onInsert,
 			datasourceId,
 			previewColumnKeys,
-			canConfigureNestedSelection,
 			allowNestedSelection,
 			initialNestedSelection,
 			initialParameters?.schemaId,
@@ -716,7 +710,7 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 					}}
 					onSearch={handleOnSearch}
 					nestedSelection={
-						canConfigureNestedSelection
+						!hideNestedColumns
 							? { enabled: allowNestedSelection, onChange: onNestedSelectionChange }
 							: undefined
 					}
@@ -735,7 +729,7 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 		objectSchemas,
 		handleOnSearch,
 		allowNestedSelection,
-		canConfigureNestedSelection,
+		hideNestedColumns,
 		onNestedSelectionChange,
 		status,
 		onCancel,

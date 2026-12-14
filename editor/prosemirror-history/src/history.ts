@@ -2,6 +2,7 @@
 import { Plugin } from '@atlaskit/editor-prosemirror/state';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { Mapping, StepMap, Transform } from '@atlaskit/editor-prosemirror/transform';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { Branch } from './branch';
 import { closeHistoryKey } from './closeHistoryKey';
@@ -17,6 +18,8 @@ import type {
 	ExternalHistoryPromotionMeta,
 	ExternalHistoryTransactionMeta,
 } from './external-history-event';
+import type { HistoryEventMeta } from './history-event';
+import { HISTORY_EVENT_META } from './history-event';
 import { historyKey } from './historyKey';
 import { HistoryState } from './historyState';
 import { redo } from './redo';
@@ -116,6 +119,7 @@ function applyTransaction(
 					history.historySliceActive,
 					history.trackedSteps,
 					history.selectionBookmark,
+					history.historySliceMetadata,
 				);
 			}
 		}
@@ -201,6 +205,18 @@ function applyTransaction(
 		}
 	}
 
+	const appended = tr.getMeta('appendedTransaction');
+	// Appended fixes inherit the originating event ID so they undo together.
+	const historyEvent: HistoryEventMeta | undefined =
+		tr.getMeta(HISTORY_EVENT_META) ?? appended?.getMeta(HISTORY_EVENT_META);
+	const shouldRecordHistoryEvent =
+		historyEvent &&
+		isExperimentEnabled('platform_editor_ai_suggestion_history_events') &&
+		!tr.doc.eq(tr.before) &&
+		tr.getMeta('addToHistory') !== false &&
+		appended?.getMeta('addToHistory') !== false &&
+		!appended?.getMeta(historyKey);
+
 	/**
 	 * If history slicing is active, we want to continue the current slice
 	 */
@@ -225,8 +241,13 @@ function applyTransaction(
 				true,
 				mapInvertableSteps(history.trackedSteps, tr),
 				history.selectionBookmark,
+				history.historySliceMetadata,
 			);
 		}
+		// Keep the event ID until the slice is recorded.
+		const historySliceMetadata = shouldRecordHistoryEvent
+			? historyEvent
+			: history.historySliceMetadata;
 		const startHistorySlice = tr.getMeta('startHistorySlice') === true;
 		const newTrackedSteps = [
 			...(history.trackedSteps || []),
@@ -242,6 +263,7 @@ function applyTransaction(
 			true,
 			newTrackedSteps,
 			startHistorySlice ? state.selection.getBookmark() : history.selectionBookmark,
+			historySliceMetadata,
 		);
 	} else if (tr.getMeta('endHistorySlice') === true && history.historySliceActive) {
 		const trackedSteps = history.historySliceActive ? history.trackedSteps || [] : [];
@@ -252,7 +274,13 @@ function applyTransaction(
 		return new HistoryState(
 			history.done
 				.addMaps(tr.mapping.maps)
-				.addTransform(transform, history.selectionBookmark, options, mustPreserveItems(state)),
+				.addTransform(
+					transform,
+					history.selectionBookmark,
+					options,
+					mustPreserveItems(state),
+					history.historySliceMetadata,
+				),
 			history.undone.addMaps(tr.mapping.maps),
 			mappedRanges,
 			history.prevTime,
@@ -268,8 +296,6 @@ function applyTransaction(
 	if (tr.getMeta(closeHistoryKey)) {
 		history = new HistoryState(history.done, history.undone, null, 0, -1);
 	}
-
-	const appended = tr.getMeta('appendedTransaction');
 
 	// To match existing behaviour of prosemirror-history
 	// eslint-disable-next-line eqeqeq
@@ -322,6 +348,8 @@ function applyTransaction(
 				newGroup ? state.selection.getBookmark() : undefined,
 				options,
 				mustPreserveItems(state),
+				shouldRecordHistoryEvent ? historyEvent : undefined,
+				shouldRecordHistoryEvent,
 			),
 			Branch.empty,
 			prevRanges,
@@ -422,6 +450,7 @@ function promoteExternalEvent(
 		history.historySliceActive,
 		mapInvertableSteps(history.trackedSteps, tr),
 		history.selectionBookmark,
+		history.historySliceMetadata,
 	);
 	const outcome: ExternalHistoryPromotionMeta = {
 		promotedEventCount: promotion.events,

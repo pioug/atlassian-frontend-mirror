@@ -1,5 +1,27 @@
 # @atlaskit/rovo-triggers
 
+## 14.4.0
+
+### Minor Changes
+
+- [`fd6f255bd1ce7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fd6f255bd1ce7) -
+  Open Rovo with the connected Slack conversation after successful authentication and resolution,
+  behind `platform_sl_slack_post_auth_chat_open_fg` and `platform_sl_slack_post_auth_chat_open_exp`.
+  Add Slack onboarding copy and starter prompts, and attach the conversation to typed questions.
+  Draft prompt payloads remain excluded from translation uploads.
+
+  Add the optional `postAuthChat` context API for shared attempt tracking and live Rovo
+  availability, and support Slack in the existing post-auth provider type. Prevent stale or
+  duplicate launches, preserve connection feedback, and respect context dismissal and chat resets.
+  Google Drive behavior is unchanged.
+
+  Clear Slack-owned context on chat switches and previous empty-chat launches on onboarding. Hide
+  Slack suggestions after context removal, and isolate the initiating Slack resolution from sibling
+  batches.
+
+  Keep typed and suggestion-click Slack context scoped to its conversation, including during
+  asynchronous request preparation.
+
 ## 14.3.0
 
 ### Minor Changes

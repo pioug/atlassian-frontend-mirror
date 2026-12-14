@@ -1,5 +1,10 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import Card from './token-card-base';
@@ -65,18 +70,18 @@ const elevationStyles = {
 	},
 };
 
+const styles = cssMap({
+	container: {
+		display: 'flex',
+		rowGap: token('space.300'),
+		columnGap: token('space.300'),
+		flexWrap: 'wrap',
+	},
+});
+
 export const TokenElevation = (): React.JSX.Element => {
 	return (
-		<div
-			style={{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				display: 'flex',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				gap: '24px',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				flexWrap: 'wrap',
-			}}
-		>
+		<div css={styles.container}>
 			{Object.entries(elevationStyles).map(([key, subStyle]) => (
 				<Card key={key} tokenSet={subStyle} />
 			))}

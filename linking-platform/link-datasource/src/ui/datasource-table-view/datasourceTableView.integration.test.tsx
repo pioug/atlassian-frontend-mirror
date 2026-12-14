@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import fetchMock from 'fetch-mock/cjs/client';
 import { IntlProvider } from 'react-intl';
 import { defaultRegistry } from 'react-sweet-state';
@@ -14,7 +14,7 @@ import type {
 	DatasourceDataSchema,
 } from '@atlaskit/linking-types/datasource';
 import type { AtomicActionInterface } from '@atlaskit/linking-types/datasource-actions';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import * as localeMessages from '../../common/utils/locale/fetch-messages-for-locale';
 import { DatasourceExperienceIdProvider } from '../../contexts/datasource-experience-id/datasource-experience-id-provider';
@@ -29,6 +29,7 @@ import {
 	mockFetchDatasourceDataEndpoint,
 } from './__tests__/_utils';
 import { DatasourceTableView } from './datasourceTableView';
+import type { DatasourceTableViewProps } from './types';
 
 jest.mock('@atlaskit/link-client-extension/use-data-source-client-extension', () => {
 	const originalModule = jest.requireActual(
@@ -130,10 +131,7 @@ describe('2-way sync', () => {
 		mockActionsDiscovery(items, integrationKey);
 	};
 
-	const renderTable = (
-		props: Partial<React.ComponentProps<typeof DatasourceTableView>> = {},
-		locale = 'en',
-	) => {
+	const renderTable = (props: Partial<DatasourceTableViewProps> = {}, locale = 'en') => {
 		return render(
 			<DatasourceTableView
 				datasourceId="datasource"
@@ -159,6 +157,7 @@ describe('2-way sync', () => {
 	it.each([false, true])(
 		'reopens a saved nested Asset field using its root schema (parent selected: %s)',
 		async (parentSelected) => {
+			passGate('astral_assets_macro_table_ui_uplift');
 			passGate('platform_lp_sllv_assets_reference_attribute_headers');
 			passGate('astral_assets_macro_table_ui_coloumn_reorder');
 			const reference = {
@@ -237,6 +236,86 @@ describe('2-way sync', () => {
 		},
 	);
 
+	describe.each([false, true])('with table uplift %s', (uplift) => {
+		it.each([
+			[false, false, false],
+			[false, false, true],
+			[false, true, false],
+			[false, true, true],
+			[true, false, false],
+			[true, false, true],
+			[true, true, false],
+			[true, true, true],
+		])('honors nesting=%s, tooltips=%s and reorder=%s', async (nesting, tooltips, reorder) => {
+			(uplift ? passGate : failGate)('astral_assets_macro_table_ui_uplift');
+			(nesting ? passGate : failGate)('platform_lp_sllv_assets_reference_attribute_headers');
+			(tooltips ? passGate : failGate)('astral_assets_macro_attribute_tooltips');
+			(reorder ? passGate : failGate)('astral_assets_macro_table_ui_coloumn_reorder');
+
+			const serial = { key: 'serial:0:0', title: 'Serial', type: 'string' } as const;
+			const os = { key: 'os:1', title: 'Operating system', type: 'objectReference' } as const;
+			const meta = {
+				access: 'granted' as const,
+				auth: [],
+				product: 'assets',
+				extensionKey: 'assets-object-provider',
+				destinationObjectTypes: ['assets'],
+			};
+			mockFetchDatasourceDataEndpoint({
+				meta,
+				data: {
+					schema: { properties: [serial, os], defaultProperties: [serial.key] },
+					items: [
+						{
+							[serial.key]: { data: 'LT-001' },
+							[os.key]: { data: { url: 'https://example.com/os', text: 'Linux' } },
+						},
+					],
+					totalCount: 1,
+				},
+			});
+			fetchMock.post(/\/fetch\/details$/, {
+				meta,
+				data: {
+					schema: {
+						properties: [
+							{
+								...serial,
+								sourceObjectTypes: [{ id: '1', name: 'Laptop' }],
+								assetsAttributeType: 'text',
+							},
+							{ ...os, nestedPropertiesAvailable: true },
+						],
+						defaultProperties: [serial.key],
+					},
+				},
+			});
+
+			renderTable({
+				datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+				parameters: {
+					workspaceId: 'workspace',
+					schemaId: '41',
+					aql: 'objectType = Laptop',
+					version: '2',
+				},
+				visibleColumnKeys: [serial.key, os.key],
+				nestedSelectionEnabled: true,
+				onVisibleColumnKeysChange: jest.fn(),
+			});
+			await screen.findByText('LT-001');
+			expect(Boolean(screen.queryByTestId('link-datasource-render-type--object-reference'))).toBe(
+				uplift,
+			);
+			fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+			const menu = within(await screen.findByTestId('column-picker-popup--menu'));
+			await menu.findByText('Operating system');
+			expect(Boolean(menu.queryByTestId('reference-expander-' + os.key))).toBe(nesting && uplift);
+			expect(Boolean(menu.queryByText('Details for Serial'))).toBe(tooltips);
+			expect(menu.queryAllByTestId('column-picker-drag-handle').length > 0).toBe(reorder);
+		});
+	});
+
 	const ari = 'ari:cloud:platform::site/123';
 	const alternateAri = 'ari:cloud:platform::site/456';
 
@@ -244,6 +323,84 @@ describe('2-way sync', () => {
 		actionsStore.storeState.resetState();
 		fetchMock.reset();
 	});
+
+	it.each(['tooltips', 'nesting'] as const)(
+		'shows %s after its gate is enabled on a macro whose picker was already opened',
+		async (feature) => {
+			const tooltip = jest
+				.spyOn(tooltipGate, 'isAssetsAttributeTooltipEnabled')
+				.mockReturnValue(false);
+			const nesting = jest
+				.spyOn(referenceGate, 'isAssetsReferenceAttributeFeatureEnabled')
+				.mockReturnValue(false);
+			const serial = { key: 'serial:0:0', title: 'Serial', type: 'string' } as const;
+			const os = { key: 'os:1', title: 'Operating system', type: 'objectReference' } as const;
+			const meta = { access: 'granted' as const, auth: [] };
+			mockFetchDatasourceDataEndpoint({
+				meta,
+				data: {
+					schema: { properties: [serial, os], defaultProperties: [serial.key] },
+					items: [{ [serial.key]: { data: 'LT-001' } }],
+					totalCount: 1,
+				},
+			});
+			fetchMock.post(/\/fetch\/details$/, {
+				meta,
+				data: {
+					schema: {
+						properties: [
+							{
+								...serial,
+								sourceObjectTypes: [{ id: '1', name: 'Laptop' }],
+								assetsAttributeType: 'text',
+							},
+							{ ...os, nestedPropertiesAvailable: true },
+						],
+					},
+				},
+			});
+			const props = {
+				datasourceId: ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
+				parameters: {
+					aql: 'objectType = Laptop',
+					schemaId: '41',
+					workspaceId: feature,
+					version: '2',
+				},
+				visibleColumnKeys: [os.key, serial.key],
+				nestedSelectionEnabled: true,
+				onVisibleColumnKeysChange: jest.fn(),
+			};
+			try {
+				const { rerender } = renderTable(props);
+				await screen.findByText('LT-001');
+				fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+				await screen.findByRole('option', { name: 'Serial' });
+				expect(screen.queryByText('Details for Serial')).toBeNull();
+				expect(screen.queryByTestId('reference-expander-' + os.key)).toBeNull();
+				fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' });
+
+				const featureGate = feature === 'nesting' ? nesting : tooltip;
+				featureGate.mockReturnValue(true);
+				rerender(<DatasourceTableView {...props} />);
+				fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
+				if (feature === 'nesting') {
+					expect(await screen.findByTestId('reference-expander-' + os.key)).toBeVisible();
+					expect(screen.queryByText('Details for Serial')).toBeNull();
+				} else {
+					fireEvent.mouseEnter(await screen.findByText('Details for Serial'));
+					const popup = await screen.findByRole('tooltip');
+					expect(popup).toHaveTextContent('Laptop');
+					expect(popup).toHaveTextContent('Text');
+					expect(screen.queryByTestId('reference-expander-' + os.key)).toBeNull();
+				}
+				expect(props.onVisibleColumnKeysChange).not.toHaveBeenCalled();
+			} finally {
+				nesting.mockRestore();
+				tooltip.mockRestore();
+			}
+		},
+	);
 
 	it('requests restored Assets columns and their schema together when attribute tooltips are off', async () => {
 		const parentGate = jest

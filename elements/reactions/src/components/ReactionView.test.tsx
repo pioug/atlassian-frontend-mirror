@@ -30,8 +30,8 @@ const ProfileWrapper: ProfileCardWrapper = ({ children, userId }) => (
 
 it.each([undefined, null, []])(
 	'shows a spinner for an unavailable user list (%j)',
-	(reactionUsers) => {
-		renderWithIntl(
+	async (reactionUsers) => {
+		const { container } = renderWithIntl(
 			<Tabs id="reactions">
 				<TabList>
 					<Tab>Thumbs up</Tab>
@@ -42,11 +42,12 @@ it.each([undefined, null, []])(
 
 		expect(screen.getByTestId('spinner-wrapper')).toBeInTheDocument();
 		expect(screen.queryByRole('list')).not.toBeInTheDocument();
+		await expect(container).toBeAccessible();
 	},
 );
 
-it('sorts by the displayed agent or person name without mutating the reaction users', () => {
-	renderWithIntl(
+it('sorts by the displayed agent or person name without mutating the reaction users', async () => {
+	const { container } = renderWithIntl(
 		<Tabs id="reactions">
 			<TabList>
 				<Tab>Thumbs up</Tab>
@@ -68,4 +69,5 @@ it('sorts by the displayed agent or person name without mutating the reaction us
 		within(screen.getByTestId('profile-card-zoe-account')).getByTestId('profile'),
 	).toBeInTheDocument();
 	expect(screen.getAllByTestId(/^profile-card-/)).toHaveLength(1);
+	await expect(container).toBeAccessible();
 });

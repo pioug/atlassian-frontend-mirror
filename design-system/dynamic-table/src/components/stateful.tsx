@@ -72,6 +72,7 @@ export default class DynamicTable extends React.Component<StatefulProps, State> 
 		rows: this.props.rows,
 	};
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(newProps: StatefulProps): void {
 		const sortKey = newProps.sortKey || this.state.sortKey;
 		const sortOrder = newProps.sortOrder || this.state.sortOrder;

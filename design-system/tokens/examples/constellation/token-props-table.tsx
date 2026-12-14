@@ -25,27 +25,24 @@ const styles = cssMap({
 	table: {
 		width: '100%',
 		borderCollapse: 'collapse',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
-		th: {
-			paddingBlockEnd: token('space.050'),
-			paddingBlockStart: token('space.050'),
-			paddingInlineEnd: token('space.200'),
-			paddingInlineStart: token('space.100'),
-			textAlign: 'left',
-			verticalAlign: 'top',
-			whiteSpace: 'nowrap',
-		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
-		td: {
-			width: '100%',
-			paddingBlockEnd: token('space.050'),
-			paddingBlockStart: token('space.050'),
-			paddingInlineStart: token('space.100'),
-		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
-		tbody: {
-			borderBlockEnd: 'none',
-		},
+	},
+	th: {
+		paddingBlockEnd: token('space.050'),
+		paddingBlockStart: token('space.050'),
+		paddingInlineEnd: token('space.200'),
+		paddingInlineStart: token('space.100'),
+		textAlign: 'left',
+		verticalAlign: 'top',
+		whiteSpace: 'nowrap',
+	},
+	td: {
+		width: '100%',
+		paddingBlockEnd: token('space.050'),
+		paddingBlockStart: token('space.050'),
+		paddingInlineStart: token('space.100'),
+	},
+	tbody: {
+		borderBlockEnd: 'none',
 	},
 	header: {
 		borderBlockEnd: `1px solid ${token('color.border')}`,
@@ -109,34 +106,34 @@ const TokenPropsTable = ({
 						{deprecated && <code css={styles.deprecated}>deprecated</code>}
 					</h3>
 				</caption>
-				<tbody>
+				<tbody css={styles.tbody}>
 					<tr>
-						<th scope="row">
+						<th scope="row" css={styles.th}>
 							<Text size="small" weight="bold" color="color.text.subtlest">
 								Description
 							</Text>
 						</th>
-						<td>{description}</td>
+						<td css={styles.td}>{description}</td>
 					</tr>
 					{defaultValue !== undefined && (
 						<tr>
-							<th scope="row">
+							<th scope="row" css={styles.th}>
 								<Text size="small" weight="bold" color="color.text.subtlest">
 									Default
 								</Text>
 							</th>
-							<td>
+							<td css={styles.td}>
 								<Code>{defaultValue}</Code>
 							</td>
 						</tr>
 					)}
 					<tr>
-						<th>
+						<th css={styles.th}>
 							<Text size="small" weight="bold" color="color.text.subtlest">
 								Type
 							</Text>
 						</th>
-						<td css={styles.type}>
+						<td css={[styles.td, styles.type]}>
 							<span>
 								<Code>{typing}</Code>
 							</span>

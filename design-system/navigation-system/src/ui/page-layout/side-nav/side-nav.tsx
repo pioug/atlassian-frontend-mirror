@@ -162,13 +162,13 @@ const styles = cssMap({
 		// Height is set so it takes up all of the available viewport space minus top bar + banner.
 		// Since the side nav is always rendered ontop of other grid items across all viewports height is
 		// always set.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		height:
 			'calc(100vh - var(--n_bnrM, 0px) - var(--n_tNvM, 0px))' satisfies typeof contentHeightWhenFixed,
 		// This sets the sticky point to be just below top bar + banner. It's needed to ensure the stick
 		// point is exactly where this element is rendered to with no wiggle room. Unfortunately the CSS
 		// spec for sticky doesn't support "stick to where I'm initially rendered" so we need to tell it.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		insetBlockStart:
 			'calc(var(--n_bnrM, 0px) + var(--n_tNvM, 0px))' satisfies typeof contentInsetBlockStart,
 		position: 'sticky',
@@ -179,7 +179,7 @@ const styles = cssMap({
 		// This comes with a caveat that main is rendered underneath the side nav content so for any
 		// menu dialogs rendered with "shouldRenderToParent" they could be cut off unintentionally.
 		// Unfortunately this is the best of bad solutions.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		zIndex: 2 satisfies typeof localSlotLayers.sideNav,
 		// Not required, but declaring explicitly because we really don't want a border at small sizes
 		// Previously we had a transparent border to maintain width, but this unintentionally acted as padding
@@ -193,7 +193,7 @@ const styles = cssMap({
 			gridArea: 'main / aside / aside / aside',
 		},
 		'@media (min-width: 48rem)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			width: `var(${panelSplitterResizingVar}, var(${'--n_sNvw' satisfies typeof sideNavVar}))`,
 		},
 		'@media (min-width: 64rem)': {
@@ -206,7 +206,7 @@ const styles = cssMap({
 	},
 	chatPanelSizing: {
 		// On compact viewports, the allocation system caps the overlay width.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		width: `var(${panelSplitterResizingVar}, var(${'--n_sNvw' satisfies typeof sideNavVar}))`,
 	},
 	managedOverlay: {
@@ -1395,7 +1395,7 @@ function SideNavInternal({
 				aria-label={label}
 				style={
 					{
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/enforce-style-prop
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-imported-style-values
 						[sideNavVar]: clampedWidth,
 					} as CSSProperties
 				}

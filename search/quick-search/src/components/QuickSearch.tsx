@@ -2,6 +2,7 @@ import React from 'react';
 
 import keycode from 'keycode';
 
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { withAnalytics } from '@atlaskit/analytics';
 
 import {
@@ -175,6 +176,7 @@ export class QuickSearch extends React.Component<Props, State> {
 		}
 	}
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: Props): void {
 		if (nextProps.children !== this.props.children) {
 			this.setState({

@@ -9,7 +9,9 @@ import React, {
 import type { CSSProperties, ForwardRefRenderFunction, PropsWithChildren } from 'react';
 
 import classnames from 'classnames';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import type { HandleComponent, ResizeDirection } from 're-resizable';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { Resizable } from 're-resizable';
 import { useIntl } from 'react-intl';
 

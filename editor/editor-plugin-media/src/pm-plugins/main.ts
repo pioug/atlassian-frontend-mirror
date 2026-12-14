@@ -4,8 +4,6 @@ import React from 'react';
 
 import type { UnbindFn } from 'bind-event-listener';
 import { bind } from 'bind-event-listener';
-import type { IntlShape } from 'react-intl';
-import { RawIntlProvider } from 'react-intl';
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 import { v4 as uuid } from 'uuid';
 
@@ -36,20 +34,9 @@ import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { EditorContainerWidth as WidthPluginState } from '@atlaskit/editor-common/types/editor-container-width';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { Node as PMNode, Schema, Slice } from '@atlaskit/editor-prosemirror/model';
-import type { EditorState } from '@atlaskit/editor-prosemirror/state';
-import {
-	AllSelection,
-	NodeSelection,
-	Selection,
-	TextSelection,
-} from '@atlaskit/editor-prosemirror/state';
-import { insertPoint } from '@atlaskit/editor-prosemirror/transform';
-import {
-	findDomRefAtPos,
-	findParentNodeOfType,
-	findSelectedNodeOfType,
-	isNodeSelection,
-} from '@atlaskit/editor-prosemirror/utils';
+import type { EditorState, Selection } from '@atlaskit/editor-prosemirror/state';
+import { AllSelection, NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
+import { findDomRefAtPos, isNodeSelection } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { Decoration, DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
@@ -91,12 +78,9 @@ import type {
 	MediaStateEventSubscriber,
 } from '../types';
 import type { MediaPluginOptions } from '../types/media-plugin-options';
-import type { PlaceholderType } from '../ui/Media/DropPlaceholder';
-import DropPlaceholder from '../ui/Media/DropPlaceholder';
 import { MediaDropIndicator } from '../ui/Media/MediaDropIndicator';
 import { ACTIONS } from './actions';
 import { setMediaDragPreview } from './media-drag-preview';
-import { isMediaDropPositionEnabled } from './media-drop-position-experiment';
 import type { MediaDropReplacement } from './media-drop-target';
 import {
 	findDraggedMediaSinglePos,
@@ -136,48 +120,6 @@ const createPointerDropIndicator = (
 		dropPlaceholder,
 		dropPlaceholderKey,
 	);
-	return dropPlaceholder;
-};
-
-const createDropPlaceholder = (
-	intl: IntlShape,
-	nodeViewPortalProviderAPI: PortalProviderAPI,
-	dropPlaceholderKey: string,
-	allowDropLine?: boolean,
-	inline?: boolean,
-) => {
-	if (isMediaDropPositionEnabled()) {
-		return createPointerDropIndicator(
-			nodeViewPortalProviderAPI,
-			dropPlaceholderKey,
-			inline ?? false,
-		);
-	}
-	// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage
-	const dropPlaceholder = document.createElement('div');
-	const createElement = React.createElement;
-
-	if (allowDropLine) {
-		nodeViewPortalProviderAPI.render(
-			() =>
-				createElement(
-					RawIntlProvider,
-					{ value: intl },
-					createElement(DropPlaceholder, { type: 'single' } as {
-						type: PlaceholderType;
-					}),
-				),
-			dropPlaceholder,
-			dropPlaceholderKey,
-		);
-	} else {
-		nodeViewPortalProviderAPI.render(
-			() => createElement(RawIntlProvider, { value: intl }, createElement(DropPlaceholder)),
-			dropPlaceholder,
-			dropPlaceholderKey,
-		);
-	}
-
 	return dropPlaceholder;
 };
 
@@ -271,14 +213,8 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 	pluginInjectionApi: ExtractInjectionAPI<MediaNextEditorPluginType> | undefined;
 	singletonCreatedAt: number;
 
-	/**
-	 * Pending and hovered drop targets, allocated on first use and only for the test cohort, so
-	 * the control cohort runs none of this code and retains none of its state.
-	 */
-	get dropTargets(): MediaDropTargets | undefined {
-		if (!isMediaDropPositionEnabled()) {
-			return undefined;
-		}
+	/** Pending and hovered external file drop targets, allocated on first use. */
+	get dropTargets(): MediaDropTargets {
 		this.mediaDropTargets ??= new MediaDropTargets();
 		return this.mediaDropTargets;
 	}
@@ -540,14 +476,14 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 		pickerType?: string,
 		insertMediaVia?: InsertMediaVia,
 	): void => {
-		const dropTargets = this.dropTargets;
-		if (dropTargets && this.destroyed) {
+		if (this.destroyed) {
 			return;
 		}
-		const dropPos = dropTargets?.positionFor(mediaState.id);
+		const dropTargets = this.dropTargets;
+		const dropPos = dropTargets.positionFor(mediaState.id);
 		const replacement =
 			dropPos !== undefined && mediaState.fileMimeType?.startsWith('image/')
-				? dropTargets?.replacementFor(mediaState.id, this.view.state.doc)
+				? dropTargets.replacementFor(mediaState.id, this.view.state.doc)
 				: undefined;
 		if (dropPos !== undefined) {
 			this.replaceMediaFileId = null;
@@ -569,7 +505,7 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 
 		const collection = mediaState.collection ?? this.collectionFromProvider();
 		if (collection === undefined) {
-			this.dropTargets?.inserted(mediaState.id);
+			this.dropTargets.inserted(mediaState.id);
 			return;
 		}
 
@@ -722,7 +658,7 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 			}
 
 			if (dropPos !== undefined) {
-				this.dropTargets?.inserted(mediaState.id);
+				this.dropTargets.inserted(mediaState.id);
 			}
 			const { view } = this;
 			if (!view.hasFocus()) {
@@ -807,7 +743,7 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 				break;
 		}
 
-		this.dropTargets?.inserted(mediaState.id);
+		this.dropTargets.inserted(mediaState.id);
 
 		// do events when media state changes
 		onMediaStateChanged(this.handleMediaState);
@@ -1233,7 +1169,7 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 		if (!event.dataTransfer || !this.allowsUploads || this.destroyed) {
 			return;
 		}
-		const hover = this.dropTargets?.hover;
+		const hover = this.dropTargets.hover;
 		if (
 			event.target instanceof Element &&
 			event.target.closest('[data-media-drop-placeholder]') &&
@@ -1263,9 +1199,6 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 
 	handleDragOver = (event: DragEvent): void => {
 		const dropTargets = this.dropTargets;
-		if (!dropTargets) {
-			return;
-		}
 		const target = this.getDropTarget(event);
 		const isActive = target !== undefined;
 		if (
@@ -1283,16 +1216,12 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 	};
 
 	handleDrop = (event: DragEvent, traceContext: { traceId: string }): false | (() => void) => {
-		const dropTargets = this.dropTargets;
-		if (!dropTargets) {
-			return false;
-		}
 		const target = this.getDropTarget(event);
 		this.handleDrag('leave');
 		if (!target) {
 			return false;
 		}
-		return dropTargets.start(traceContext.traceId, target.pos, target.replacement);
+		return this.dropTargets.start(traceContext.traceId, target.pos, target.replacement);
 	};
 
 	updateInternalDragHover = (event: DragEvent): void => {
@@ -1416,37 +1345,16 @@ export class MediaPluginStateImplementation implements MediaPluginState {
 	}
 
 	handleDrag = (dragState: 'enter' | 'leave'): void => {
+		if (dragState === 'enter' || this.destroyed) {
+			return;
+		}
 		const dropTargets = this.dropTargets;
-		if (dropTargets) {
-			if (dragState === 'enter' || this.destroyed) {
-				return;
-			}
-			if (!this.showDropzone && dropTargets.hover === undefined) {
-				return;
-			}
-			this.showDropzone = false;
-			dropTargets.clearHover();
-			this.view.dispatch(this.view.state.tr);
+		if (!this.showDropzone && dropTargets.hover === undefined) {
 			return;
 		}
-
-		const isActive = dragState === 'enter';
-		if (this.showDropzone === isActive) {
-			return;
-		}
-		this.showDropzone = isActive;
-		const { dispatch, state } = this.view;
-		const { tr, selection, doc } = state;
-		const { media, mediaGroup } = state.schema.nodes;
-		const pos = Math.max(0, selection.$from.pos - 1);
-		const sel = Selection.findFrom(doc.resolve(pos), -1);
-		if (sel && findSelectedNodeOfType(media)(sel)) {
-			const parent = findParentNodeOfType(mediaGroup)(sel);
-			if (parent) {
-				tr.setSelection(NodeSelection.create(tr.doc, parent.start));
-			}
-		}
-		dispatch(tr);
+		this.showDropzone = false;
+		dropTargets.clearHover();
+		this.view.dispatch(this.view.state.tr);
 	};
 
 	updateAndDispatch(
@@ -1473,14 +1381,11 @@ export const getMediaPluginState = (state: EditorState) =>
 export const createPlugin = (
 	_schema: Schema,
 	options: MediaPluginOptions,
-	getIntl: () => IntlShape,
 	pluginInjectionApi: ExtractInjectionAPI<MediaNextEditorPluginType> | undefined,
 	nodeViewPortalProviderAPI: PortalProviderAPI,
 	dispatch?: Dispatch,
 	mediaOptions?: MediaOptions,
 ): SafePlugin<MediaPluginState> => {
-	const intl = getIntl();
-
 	return new SafePlugin({
 		state: {
 			init(_config, state) {
@@ -1493,7 +1398,7 @@ export const createPlugin = (
 				);
 			},
 			apply(tr, pluginState: MediaPluginState) {
-				pluginState.dropTargets?.map(tr.mapping);
+				pluginState.dropTargets.map(tr.mapping);
 				if (pluginState.internalDragHover !== undefined) {
 					pluginState.internalDragHover = tr.mapping.map(pluginState.internalDragHover);
 				}
@@ -1690,43 +1595,21 @@ export const createPlugin = (
 					return DecorationSet.create(state.doc, mediaNodes);
 				}
 
-				const dropTargets = pluginState.dropTargets;
-				let pos: number | null | undefined;
-				if (dropTargets) {
-					const replacement = dropTargets.hoverReplacementFor(state.doc);
-					if (replacement) {
-						const node = state.doc.nodeAt(replacement.pos);
-						if (node) {
-							return DecorationSet.create(state.doc, [
-								Decoration.node(replacement.pos, replacement.pos + node.nodeSize, {
-									class: 'richMedia-selected',
-								}),
-								...mediaNodes,
-							]);
-						}
-					}
-					pos = dropTargets.hover;
-				} else {
-					if (state.selection instanceof NodeSelection) {
-						const node = state.selection.node;
-						if (node.type === schema.nodes.mediaSingle) {
-							const deco = Decoration.node(state.selection.from, state.selection.to, {
+				const { dropTargets } = pluginState;
+				const replacement = dropTargets.hoverReplacementFor(state.doc);
+				if (replacement) {
+					const node = state.doc.nodeAt(replacement.pos);
+					if (node) {
+						return DecorationSet.create(state.doc, [
+							Decoration.node(replacement.pos, replacement.pos + node.nodeSize, {
 								class: 'richMedia-selected',
-							});
-							return DecorationSet.create(state.doc, [deco, ...mediaNodes]);
-						}
-						return DecorationSet.create(state.doc, mediaNodes);
-					}
-					const { $anchor } = state.selection;
-					pos = $anchor.pos;
-					if (
-						$anchor.parent.type !== schema.nodes.paragraph &&
-						$anchor.parent.type !== schema.nodes.codeBlock
-					) {
-						pos = insertPoint(state.doc, pos, schema.nodes.mediaGroup);
+							}),
+							...mediaNodes,
+						]);
 					}
 				}
-				if (pos === null || pos === undefined) {
+				const pos = dropTargets.hover;
+				if (pos === undefined) {
 					return DecorationSet.create(state.doc, mediaNodes);
 				}
 				// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
@@ -1735,12 +1618,10 @@ export const createPlugin = (
 					Decoration.widget(
 						pos,
 						() => {
-							return createDropPlaceholder(
-								intl,
+							return createPointerDropIndicator(
 								nodeViewPortalProviderAPI,
 								dropPlaceholderKey,
-								mediaOptions && mediaOptions.allowDropzoneDropLine,
-								dropTargets !== undefined && state.doc.resolve(pos).parent.inlineContent,
+								state.doc.resolve(pos).parent.inlineContent,
 							);
 						},
 						{

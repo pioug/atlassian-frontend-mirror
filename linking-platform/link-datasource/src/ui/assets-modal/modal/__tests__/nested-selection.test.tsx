@@ -1,5 +1,6 @@
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, within } from '@testing-library/react';
 
+import * as platformFlags from '@atlaskit/platform-feature-flags/fg';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import * as referenceGate from '../../is-assets-reference-attribute-feature-enabled';
@@ -247,52 +248,127 @@ describe('nested attribute selection in Configure macro', () => {
 	});
 });
 
-it('keeps a nested column selected during uplift rollback when Configure is enabled again', async () => {
-	passGate('platform_lp_sllv_assets_reference_attribute_headers');
-	const datasourceTableHookState = getTableStateWithChild();
-	datasourceTableHookState.columns.push({
-		key: 'os:1',
-		title: 'Operating system',
-		type: 'string',
-		nestedPropertiesAvailable: true,
-	});
-	const modal = await setup({
-		parameters,
-		visibleColumnKeys: ['myColumn'],
-		nestedSelectionEnabled: false,
-		datasourceTableHookState,
-	});
-	expect(modal.component.queryByRole('button', { name: 'Configure table' })).toBeNull();
-	fireEvent.click(modal.getByTestId('column-picker-trigger-button'));
-	fireEvent.click(await modal.component.findByTestId('reference-expander-os:1'));
-	fireEvent.click(await modal.findByRole('option', { name: 'Version' }));
-	fireEvent.click(modal.getByRole('button', { name: 'Update table' }));
-	const { properties } = modal.onInsert.mock.calls[0][0].attrs.datasource.views[0];
-	expect(properties).toEqual({
-		columns: [{ key: 'myColumn' }, { key: child }],
-		nestedSelectionEnabled: true,
-	});
-	modal.component.unmount();
+it.each([
+	{ nesting: false, uplift: false },
+	{ nesting: true, uplift: false },
+	{ nesting: false, uplift: true },
+	{ nesting: true, uplift: true },
+])(
+	'shows gated controls only inside table settings (nesting=$nesting, uplift=$uplift)',
+	async ({ nesting, uplift }) => {
+		(nesting ? passGate : failGate)('platform_lp_sllv_assets_reference_attribute_headers');
+		(uplift ? passGate : failGate)('astral_assets_macro_table_ui_uplift');
+		const { component } = await setup({ parameters: undefined, visibleColumnKeys: undefined });
+		expect(component.queryByRole('checkbox', { name: checkboxName })).not.toBeInTheDocument();
+		const trigger = component.queryByRole('button', { name: 'Configure table' });
+		if (!uplift) {
+			expect(trigger).not.toBeInTheDocument();
+			return;
+		}
+		fireEvent.click(component.getByRole('button', { name: 'Configure table' }));
+		const popup = within(await component.findByRole('dialog', { name: 'Configure table' }));
+		const checkbox = popup.queryByRole('checkbox', { name: checkboxName });
+		if (nesting) {
+			expect(checkbox).toBeVisible();
+			expect(checkbox).not.toBeChecked();
+		} else {
+			expect(checkbox).not.toBeInTheDocument();
+		}
+		expect(popup.getByRole('combobox', { name: 'Table pagination:' })).toBeVisible();
+	},
+);
 
-	passGate('astral_assets_macro_table_ui_uplift');
-	const reopened = await setup({
-		parameters,
-		visibleColumnKeys: properties.columns.map(({ key }: { key: string }) => key),
-		nestedSelectionEnabled: properties.nestedSelectionEnabled,
-		datasourceTableHookState,
+it('inserts a new macro in the legacy layout with direct columns and no inferred opt-in', async () => {
+	passGate('platform_lp_sllv_assets_reference_attribute_headers');
+	passGate('platform_lp_sllv_assets_default_schema_aql');
+	failGate('astral_assets_macro_table_ui_uplift');
+	const modal = await setup({
+		parameters: undefined,
+		visibleColumnKeys: undefined,
+		datasourceTableHookState: getEmptyDatasourceTableHookState(),
 	});
-	expect(reopened.getByTestId(child + '-column-heading')).toBeVisible();
-	expect(await openSettings(reopened)).toBeChecked();
-	fireEvent.click(reopened.getByRole('button', { name: 'Configure table' }));
-	fireEvent.click(reopened.getByRole('button', { name: 'Update table' }));
-	expect(reopened.onInsert.mock.calls[0][0].attrs.datasource.views[0].properties).toEqual(
-		properties,
+	await modal.selectNewSchema('schemaTwo');
+	modal.setDatasourceTableHookState({
+		...getTableStateWithChild(),
+		defaultVisibleColumnKeys: ['myColumn', child],
+	});
+	modal.rerenderModal();
+	expect(modal.queryByTestId(child + '-column-heading')).not.toBeInTheDocument();
+	fireEvent.click(modal.getByTestId('assets-datasource-modal--insert-button'));
+	expect(modal.onInsert.mock.calls[0][0].attrs.datasource.views[0].properties).toEqual({
+		columns: [{ key: 'myColumn' }],
+	});
+});
+
+it('preserves the saved preference when uplift rolls back after an unapplied checkbox edit', async () => {
+	let upliftEnabled = true;
+	await jest.spyOn(platformFlags, 'fg').withImplementation(
+		(key) =>
+			key === 'platform_lp_sllv_assets_reference_attribute_headers' ||
+			(key === 'astral_assets_macro_table_ui_uplift' && upliftEnabled),
+		async () => {
+			const modal = await setup({
+				parameters,
+				visibleColumnKeys: ['myColumn', child],
+				nestedSelectionEnabled: true,
+				datasourceTableHookState: getTableStateWithChild(),
+			});
+			fireEvent.click(await openSettings(modal));
+			expect(modal.queryByTestId(child + '-column-heading')).not.toBeInTheDocument();
+			upliftEnabled = false;
+			modal.rerenderModal();
+			expect(
+				modal.component.queryByRole('checkbox', { name: checkboxName }),
+			).not.toBeInTheDocument();
+			expect(modal.queryByTestId(child + '-column-heading')).not.toBeInTheDocument();
+			fireEvent.click(modal.getByRole('button', { name: 'Update table' }));
+			expect(modal.onInsert.mock.calls[0][0].attrs.datasource.views[0].properties).toEqual({
+				columns: [{ key: 'myColumn' }, { key: child }],
+				nestedSelectionEnabled: true,
+			});
+		},
 	);
 });
+
+it.each([
+	{ saved: true, keys: ['myColumn', child] },
+	{ saved: undefined, keys: ['myColumn', child] },
+	{ saved: false, keys: ['myColumn', child] },
+	{ saved: false, keys: ['myColumn'] },
+	{ saved: undefined, keys: ['myColumn'] },
+])(
+	'preserves the existing preference and columns in legacy Configure on Cancel and Update (saved=$saved, keys=$keys)',
+	async ({ saved, keys }) => {
+		passGate('platform_lp_sllv_assets_reference_attribute_headers');
+		failGate('astral_assets_macro_table_ui_uplift');
+		const props = {
+			parameters,
+			visibleColumnKeys: keys,
+			nestedSelectionEnabled: saved,
+			datasourceTableHookState: getTableStateWithChild(),
+		};
+		const modal = await setup(props);
+		expect(
+			modal.component.queryByRole('button', { name: 'Configure table' }),
+		).not.toBeInTheDocument();
+		expect(modal.queryByTestId(child + '-column-heading')).not.toBeInTheDocument();
+		fireEvent.click(modal.getByTestId('asset-datasource-modal--cancel-button'));
+		expect(modal.onCancel).toHaveBeenCalledTimes(1);
+		expect(modal.onInsert).not.toHaveBeenCalled();
+		modal.component.unmount();
+		const reopened = await setup(props);
+		fireEvent.click(reopened.getByRole('button', { name: 'Update table' }));
+		expect(reopened.onInsert.mock.calls[0][0].attrs.datasource.views[0].properties).toEqual({
+			columns: keys.map((key) => ({ key })),
+			...(saved !== undefined && { nestedSelectionEnabled: saved }),
+		});
+	},
+);
 
 it.each([true, false])(
 	'preserves the saved preference %s during a feature rollback',
 	async (nestedSelectionEnabled) => {
+		passGate('astral_assets_macro_table_ui_uplift');
 		failGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const modal = await setup({
 			parameters,
@@ -316,10 +392,8 @@ it.each([
 ])(
 	'keeps the single-result inline link with an unchanged preference (references=$references, uplift=$uplift, saved=$saved)',
 	async ({ references, uplift, saved }) => {
+		(uplift ? passGate : failGate)('astral_assets_macro_table_ui_uplift');
 		(references ? passGate : failGate)('platform_lp_sllv_assets_reference_attribute_headers');
-		if (references) {
-			(uplift ? passGate : failGate)('astral_assets_macro_table_ui_uplift');
-		}
 		const modal = await setup({
 			parameters,
 			visibleColumnKeys: ['myColumn'],

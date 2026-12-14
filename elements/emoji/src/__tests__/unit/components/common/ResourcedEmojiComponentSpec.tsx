@@ -20,7 +20,7 @@ describe('ResourcedEmojiComponent', () => {
 		const onEmojiLoadSuccess = jest.fn();
 		const onEmojiLoadFail = jest.fn();
 
-		renderWithIntl(
+		const { container } = renderWithIntl(
 			<ResourcedEmojiComponent
 				emojiId={emojiId}
 				emojiProvider={Promise.resolve(provider)}
@@ -34,16 +34,19 @@ describe('ResourcedEmojiComponent', () => {
 			'true',
 		);
 		await waitFor(() => expect(fetchByEmojiId).toHaveBeenCalledWith(emojiId, false, undefined));
+		await expect(container).toBeAccessible();
 
 		await act(async () => resolveEmoji(teamWaveEmoji));
 		const image = screen.getByAltText('Team wave');
 		expect(image).toHaveAttribute('src', '/wave.png');
+		await expect(container).toBeAccessible();
 
 		fireEvent.load(image);
 		expect(onEmojiLoadSuccess).toHaveBeenCalledWith('team-wave');
 		fireEvent.error(image);
 		expect(onEmojiLoadFail).toHaveBeenCalledWith('team-wave', 'load error');
 		expect(screen.getByText('👋')).toBeInTheDocument();
+		await expect(container).toBeAccessible();
 	});
 
 	it.each([
@@ -52,7 +55,7 @@ describe('ResourcedEmojiComponent', () => {
 	] as const)('uses the caller fallback when lookup reports %s', async (lookup, reason) => {
 		const provider = { fetchByEmojiId: lookup } as unknown as EmojiProvider;
 		const onEmojiLoadFail = jest.fn();
-		renderWithIntl(
+		const { container } = renderWithIntl(
 			<ResourcedEmojiComponent
 				emojiId={emojiId}
 				emojiProvider={Promise.resolve(provider)}
@@ -64,6 +67,7 @@ describe('ResourcedEmojiComponent', () => {
 		expect(await screen.findByText('Emoji unavailable')).toBeInTheDocument();
 		expect(onEmojiLoadFail).toHaveBeenCalledWith('team-wave', reason);
 		expect(screen.queryByRole('status')).toBeNull();
+		await expect(container).toBeAccessible();
 	});
 
 	it('uses the specified provider lookup order for a synchronous emoji result', async () => {

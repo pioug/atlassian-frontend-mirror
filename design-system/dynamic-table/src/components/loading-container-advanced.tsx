@@ -104,6 +104,7 @@ export default class LoadingContainerAdvanced extends React.Component<
 		}
 	};
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps = (nextProps: LoadingContainerAdvancedProps): void => {
 		if (!nextProps.isLoading || !this.hasTargetNode(nextProps)) {
 			this.detachListeners();

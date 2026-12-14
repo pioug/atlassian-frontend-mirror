@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 
 import { injectIntl, type WithIntlProps, type WrappedComponentProps } from 'react-intl';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { Transition } from 'react-transition-group';
 
 import AnalyticsContext from '@atlaskit/analytics-next/AnalyticsContext';

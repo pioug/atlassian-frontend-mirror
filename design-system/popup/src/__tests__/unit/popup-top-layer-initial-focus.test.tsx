@@ -124,7 +124,7 @@ describe('Popup top-layer: `autoFocus` inside the content', () => {
 				content={() => (
 					<Select
 						inputId="project"
-						aria-label="Project"
+						label="Project"
 						autoFocus
 						options={[{ label: 'One', value: 'one' }]}
 					/>

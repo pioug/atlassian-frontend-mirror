@@ -133,6 +133,7 @@ describe('EmojiTypeAhead', () => {
 		const { container } = await setupTypeAhead();
 		const emojiItems = await findEmojiItems(container);
 		expect(emojiItems).toHaveLength(defaultListLimit);
+		await expect(container).toBeAccessible();
 	});
 
 	it('should limit results to those matching "thumbs"', async () => {

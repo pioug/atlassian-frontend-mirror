@@ -150,6 +150,28 @@ const documentation: StructuredContentSource = {
 	utilities: [
 		{
 			kind: 'function',
+			name: 'isAssetsReferenceAttributeFeatureEnabled',
+			import: {
+				name: 'isAssetsReferenceAttributeFeatureEnabled',
+				package: '@atlaskit/link-datasource/assets-modal/is-reference-attribute-enabled',
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			description: 'Checks whether nested reference attributes are available for Assets macros.',
+			status: 'general-availability',
+			signature: '() => boolean',
+			parameters: [],
+			returns: {
+				type: 'boolean',
+				description:
+					'True when both the Assets table UI uplift and nested reference attribute gates are enabled.',
+			},
+			keywords: ['assets', 'datasource', 'nested attributes'],
+			categories: ['linking'],
+		},
+		{
+			kind: 'function',
 			name: 'isDirectColumnKey',
 			import: {
 				name: 'isDirectColumnKey',

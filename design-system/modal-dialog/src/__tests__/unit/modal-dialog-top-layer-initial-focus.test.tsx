@@ -105,7 +105,7 @@ describe('ModalDialog top-layer initial focus', () => {
 				<ModalBody>
 					<Select
 						inputId="parent"
-						aria-label="Parent"
+						label="Parent"
 						autoFocus
 						options={[{ label: 'One', value: 'one' }]}
 					/>

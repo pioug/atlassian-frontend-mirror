@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
@@ -29,6 +30,22 @@ describe('<CategorySelector />', () => {
 
 	afterEach(() => {
 		jest.restoreAllMocks();
+	});
+
+	it('exposes the selected tab and activates it with Enter', async () => {
+		passGate('platform_ally_emoji_fixes_various');
+		const user = userEvent.setup();
+		const onCategorySelected = jest.fn();
+		const { container } = setupComponentWithTabPanel({
+			activeCategoryId: 'PEOPLE',
+			onCategorySelected,
+		});
+		const people = screen.getByRole('tab', { name: 'People', selected: true });
+
+		expect(people).toHaveFocus();
+		await user.keyboard('{Enter}');
+		expect(onCategorySelected).toHaveBeenCalledWith('PEOPLE');
+		await expect(container).toBeAccessible();
 	});
 
 	it('does not label category icons when the accessibility gate is enabled', async () => {
@@ -120,15 +137,20 @@ describe('<CategorySelector />', () => {
 		});
 	});
 
-	it('does not activate a category through a disabled tab', () => {
+	it('does not activate a category through a disabled tab', async () => {
+		passGate('platform_ally_emoji_fixes_various');
 		const onCategorySelected = jest.fn();
-		setupComponent({ disableCategories: true, onCategorySelected });
+		const { container } = setupComponentWithTabPanel({
+			disableCategories: true,
+			onCategorySelected,
+		});
 
 		const people = screen.getByRole('tab', { name: 'People' });
 		expect(people).toBeDisabled();
 		fireEvent.click(people);
 		fireEvent.keyDown(people, { key: 'Enter' });
 		expect(onCategorySelected).not.toHaveBeenCalled();
+		await expect(container).toBeAccessible();
 	});
 
 	it('onCategorySelected called which clicking a category', async () => {

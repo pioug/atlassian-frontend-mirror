@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import EmojiPickerEmojiRow from '../../../../components/picker/EmojiPickerEmojiRow';
 import { EmojiPickerListContextProvider } from '../../../../context/EmojiPickerListContext';
@@ -10,6 +11,34 @@ import { teamWaveEmoji } from '../_component-test-data';
 const smile = { ...teamWaveEmoji, id: 'team-smile', name: 'Team smile', shortName: ':team-smile:' };
 
 describe('EmojiPickerEmojiRow', () => {
+	it('selects the named emoji at the current roving tab stop', async () => {
+		const user = userEvent.setup();
+		const onSelected = jest.fn();
+		const { container } = renderWithIntl(
+			<EmojiPickerListContextProvider initialEmojisFocus={{ rowIndex: 0, columnIndex: 1 }}>
+				<EmojiPickerEmojiRow
+					category="CUSTOM"
+					emojis={[teamWaveEmoji, smile]}
+					title="Custom"
+					showDelete={false}
+					onSelected={onSelected}
+				/>
+			</EmojiPickerListContextProvider>,
+		);
+
+		await user.tab();
+		expect(
+			screen.getByRole('button', { name: 'Change emoji, currently Team smile' }),
+		).toHaveFocus();
+		await user.keyboard('{Enter}');
+		expect(onSelected).toHaveBeenCalledWith(
+			expect.objectContaining({ id: smile.id }),
+			smile,
+			expect.anything(),
+		);
+		await expect(container).toBeAccessible();
+	});
+
 	it('renders list items and updates the roving tab stop on focus', () => {
 		const onFocus = jest.fn();
 		const onSelected = jest.fn();

@@ -67,12 +67,10 @@ const ruleBase: RuleBase = (isEnabled = defaultIsEnabled, _secondaryOptions, con
 			valueParser(decl.value).walk((node) => {
 				if (isEnabled.color) {
 					if (isFunction(node) && isVar(node)) {
-						// @ts-expect-error - TS2345 - Argument of type 'Node | undefined' is not assignable to parameter of type 'Node'.
 						if (isToken(node.nodes[0])) {
 							return false;
 						}
 
-						// @ts-expect-error - TS2345 - Argument of type 'Node | undefined' is not assignable to parameter of type 'Node'.
 						if (isEnabled.nonTokenCssVariables && !isToken(node.nodes[0])) {
 							/**
 							 * If we find a var, ensure it's a token var
@@ -110,7 +108,6 @@ const ruleBase: RuleBase = (isEnabled = defaultIsEnabled, _secondaryOptions, con
 					if (isSpacingRule(decl.prop)) {
 						if (isFunction(node) && isVar(node)) {
 							// A valid token was used, exit
-							// @ts-expect-error - TS2345 - Argument of type 'Node | undefined' is not assignable to parameter of type 'Node'.
 							if (isToken(node.nodes[0])) {
 								return false;
 							}
@@ -173,7 +170,6 @@ const ruleBase: RuleBase = (isEnabled = defaultIsEnabled, _secondaryOptions, con
 					if (isTypographyRule(decl.prop)) {
 						if (isFunction(node) && isVar(node)) {
 							// A valid token was used, exit
-							// @ts-expect-error - TS2345 - Argument of type 'Node | undefined' is not assignable to parameter of type 'Node'.
 							if (isToken(node.nodes[0])) {
 								return false;
 							}

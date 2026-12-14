@@ -5,10 +5,7 @@
 
 import capitalize from 'lodash/capitalize';
 
-import {
-	type IconButtonAppearance,
-	type LinkButtonAppearance,
-} from '@atlaskit/button/variants/types';
+import type { IconButtonAppearance, LinkButtonAppearance } from '@atlaskit/button/variants/types';
 import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import LinkExternalIcon from '@atlaskit/icon/core/link-external';

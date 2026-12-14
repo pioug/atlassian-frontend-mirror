@@ -9,6 +9,7 @@ describe('parseCxhtml', () => {
 		expect(xml.body.childNodes).toHaveLength(2);
 		expect(xml.body.firstChild?.textContent).toBe('first paragraph');
 		expect(
+			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
 			xml.getElementsByTagNameNS('http://example.com/ac', 'plain-text-body')[0].textContent,
 		).toBe('  first\n  second  ');
 	});

@@ -1,6 +1,7 @@
 import React, { memo, PureComponent, useCallback } from 'react';
 
 import { fireEvent, render } from '@testing-library/react';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import PropTypes from 'prop-types';
 
 import type { AnalyticsReactContextInterface } from '@atlaskit/analytics-next-stable-react-context';
@@ -33,6 +34,7 @@ class FakeLegacyConsumerButton extends PureComponent<FakeConsumerButtonProps> {
 	context: any;
 	renderCounter: number;
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static contextTypes = {
 		getAtlaskitAnalyticsEventHandlers: PropTypes.func,
 		getAtlaskitAnalyticsContext: PropTypes.func,

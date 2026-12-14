@@ -43,12 +43,13 @@ export type ExternalHistoryTransactionMeta = {
 };
 
 export type ExternalHistoryOutcomeMeta = {
-	editorInstanceId: string;
+	editorInstanceId?: string;
 	/**
 	 * Set on a blocked operation whose event was dropped from its branch because it can never be
 	 * applied, so the next undo or redo reaches the event beneath it instead of being blocked again.
 	 */
 	eventDiscarded?: boolean;
+	invocationId?: string;
 	operation: 'undo' | 'redo';
 	outcome: 'blocked' | 'succeeded';
 	reason?: ExternalHistoryBlockedReason;

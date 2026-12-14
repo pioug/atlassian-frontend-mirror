@@ -1,5 +1,14 @@
 # @atlaskit/prosemirror-history
 
+## 1.5.0
+
+### Minor Changes
+
+- [`d60dc45825a3f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d60dc45825a3f) -
+  Generalize atomic history metadata to identify local suggestion acceptances as well as backend
+  agent events. Behind platform_editor_ai_suggestion_history_events, reuse backend atomic history
+  handling for acceptance and match undo/redo by identity after history trimming.
+
 ## 1.4.0
 
 ### Minor Changes

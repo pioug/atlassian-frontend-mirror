@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import EmojiDeletePreview from '../../../../components/common/EmojiDeletePreview';
 import { emojiErrorIconTestId } from '../../../../components/common/EmojiErrorMessage';
@@ -30,10 +31,36 @@ describe('EmojiDeletePreview', () => {
 		expect(onDeleteEmoji).not.toHaveBeenCalled();
 	});
 
-	it('retries a failed removal and closes only on success', async () => {
-		const onDeleteEmoji = jest.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+	it('reaches the named removal action and cancels from the keyboard', async () => {
+		const user = userEvent.setup();
+		const onDeleteEmoji = jest.fn();
 		const onCloseDelete = jest.fn();
-		renderWithIntl(
+		const { container } = renderWithIntl(
+			<EmojiDeletePreview
+				emoji={teamWaveEmoji}
+				onDeleteEmoji={onDeleteEmoji}
+				onCloseDelete={onCloseDelete}
+			/>,
+		);
+		const cancelButton = screen.getByRole('button', { name: 'Cancel' });
+		expect(screen.getByRole('button', { name: 'Remove' })).toHaveFocus();
+		await expect(container).toBeAccessible();
+
+		await user.tab({ shift: true });
+		expect(cancelButton).toHaveFocus();
+		await user.keyboard('{Enter}');
+		expect(onCloseDelete).toHaveBeenCalledTimes(1);
+		expect(onDeleteEmoji).not.toHaveBeenCalled();
+	});
+
+	it('retries a failed removal and closes only on success', async () => {
+		let failRemoval!: (result: boolean) => void;
+		const pendingRemoval = new Promise<boolean>((resolve) => {
+			failRemoval = resolve;
+		});
+		const onDeleteEmoji = jest.fn().mockReturnValueOnce(pendingRemoval).mockResolvedValueOnce(true);
+		const onCloseDelete = jest.fn();
+		const { container } = renderWithIntl(
 			<EmojiDeletePreview
 				emoji={teamWaveEmoji}
 				onDeleteEmoji={onDeleteEmoji}
@@ -43,8 +70,12 @@ describe('EmojiDeletePreview', () => {
 
 		fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
 		expect(screen.getByTestId('spinner-wrapper')).toBeInTheDocument();
+		await expect(container).toBeAccessible();
 
-		fireEvent.click(await screen.findByTestId(retryUploadButtonTestId));
+		failRemoval(false);
+		const retry = await screen.findByTestId(retryUploadButtonTestId);
+		await expect(container).toBeAccessible();
+		fireEvent.click(retry);
 		expect(onCloseDelete).not.toHaveBeenCalled();
 		expect(onDeleteEmoji.mock.calls).toEqual([[teamWaveEmoji], [teamWaveEmoji]]);
 		await waitFor(() => expect(onCloseDelete).toHaveBeenCalledTimes(1));

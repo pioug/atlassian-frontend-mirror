@@ -46,14 +46,11 @@ const isCustomEventHandlerType = (tsType: TSType): boolean => {
 	// we already import React, hence we don't have to serialize it
 	if (
 		callSignatures.length > 0 &&
-		// @ts-ignore - TS2532 - Go-only on imported source outside the direct root list.
 		callSignatures[0].getParameters().length > 1 &&
 		!tsType.getText().startsWith('React.')
 	) {
-		// @ts-ignore - TS2532 - Go-only on imported source outside the direct root list.
 		const analyticsEventSymbol = callSignatures[0].getParameters()[1];
 		if (analyticsEventSymbol) {
-			// @ts-ignore - TS2532 - Go-only on imported source outside the direct root list.
 			const eventTypeName = analyticsEventSymbol
 				.getDeclarations()[0]
 				.asKind(SyntaxKind.Parameter)
@@ -83,16 +80,11 @@ const serializeSimpleEventType = (tsType: TSType): string => {
 
 const serializeCustomEventHandlerType = (tsType: TSType): string => {
 	const callSignature = tsType.getCallSignatures()[0];
-	// @ts-ignore - TS18048 - Go-only on imported source outside the direct root list.
 	const eventSymbol = callSignature.getParameters()[0];
-	// @ts-ignore - TS18048, TS2532 - Go-only on imported source outside the direct root list.
 	const parameterDeclaration = eventSymbol.getDeclarations()[0].asKindOrThrow(SyntaxKind.Parameter);
 	const eventType = parameterDeclaration.getType();
-	// @ts-ignore - TS18048 - Go-only on imported source outside the direct root list.
 	const analyticsEventName = callSignature.getParameters()[1]?.getName() ?? 'analyticsEvent';
-	// @ts-ignore - TS18048 - Go-only on imported source outside the direct root list.
 	const returnType = callSignature.getReturnType().getText();
-	// @ts-ignore - TS18048 - Go-only on imported source outside the direct root list.
 	return `(${eventSymbol.getName()}: ${serializeSimpleEventType(eventType)}, ${analyticsEventName}: any) => ${returnType}`;
 };
 
@@ -163,14 +155,10 @@ const flattenPickType = (
 			const propertySignature = propertySignatures[0];
 			const { jsDoc, typeCode } =
 				propertyCallback({
-					// @ts-ignore - TS2322 - Go-only on imported source outside the direct root list.
 					propertySignature,
-					// @ts-ignore - TS18048 - Go-only on imported source outside the direct root list.
 					jsDoc: propertySignature.getJsDocs()?.[0]?.getText(),
-					// @ts-ignore - TS2345 - Go-only on imported source outside the direct root list.
 					typeCode: serializePropertySignatureCode(propertySignature),
 				}) || {};
-			// @ts-ignore - TS18048 - Go-only on imported source outside the direct root list.
 			getUnresolvableTypes(propertySignature.getType()).forEach((typeName) => {
 				usedExternalTypesOutput.add(typeName);
 			});
@@ -241,7 +229,6 @@ const extractPropertySignatures = (prop: TSSymbol): PropertySignature[] => {
 };
 
 const isTypeAssignableTo = (prop: TSSymbol, sourceType: TSType, targetType: TSType): boolean => {
-	// @ts-ignore - TS2532 - Go-only on imported source outside the direct root list.
 	const typeChecker = prop.getDeclarations()[0].getProject().getTypeChecker().compilerObject;
 
 	// ts typecker has an intneral method `isTypeAssignableTo` we can leverage here:
@@ -320,7 +307,6 @@ export const extractUnionKeysFromTypeReferenceNode = (
 		);
 	}
 	const unionType = typeArgs[1];
-	// @ts-ignore - TS2345 - Go-only on imported source outside the direct root list.
 	return extractUnionKeys(unionType);
 };
 

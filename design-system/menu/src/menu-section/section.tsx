@@ -15,15 +15,9 @@ import type { SectionProps } from '../types';
 const itemHeadingTopMargin = 20;
 const itemHeadingBottomMargin = 6;
 // Skeleton content is slightly shorter than the real content.
-// Because of that we slightly increase the top margin to offset this so the
-// containing size both real and skeleton always equal approx 30px.
-const itemHeadingContentHeight = 16; // Originally headingSizes.h100.lineHeight from '@atlaskit/theme/typography'
-const skeletonHeadingHeight = 8;
+// Offset its 8px height against the original 16px heading line height and 3px margin.
 const skeletonHeadingMarginOffset = 3;
-const skeletonHeadingTopMargin =
-	itemHeadingTopMargin +
-	(itemHeadingContentHeight - skeletonHeadingHeight) -
-	skeletonHeadingMarginOffset;
+const skeletonHeadingTopMargin = 25;
 const sectionPaddingTopBottom = 6;
 
 const styles = cssMap({
@@ -39,20 +33,17 @@ const styles = cssMap({
 			marginBlockStart: itemHeadingTopMargin,
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 			'&:first-of-type': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
-				marginBlockStart: itemHeadingTopMargin - sectionPaddingTopBottom,
+				marginBlockStart: 14,
 			},
 		},
 		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 		'[data-ds--menu--skeleton-heading-item]': {
 			// We want to move the entire body up by 3px without affecting the height of the skeleton container.
 			marginBlockEnd: itemHeadingBottomMargin + skeletonHeadingMarginOffset,
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			marginBlockStart: skeletonHeadingTopMargin,
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 			'&:first-of-type': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
-				marginBlockStart: skeletonHeadingTopMargin - sectionPaddingTopBottom,
+				marginBlockStart: 19,
 			},
 		},
 		'&:focus': {
@@ -83,6 +74,19 @@ const styles = cssMap({
 	},
 	sideNavSectionHeading: {
 		paddingInline: token('space.100'),
+	},
+	listItem: {
+		listStyleType: 'none',
+		marginBlock: '0px',
+		marginInline: '0px',
+		paddingBlock: '0px',
+		paddingInline: '0px',
+	},
+	list: {
+		marginBlock: '0px',
+		marginInline: '0px',
+		paddingBlock: '0px',
+		paddingInline: '0px',
 	},
 });
 
@@ -127,20 +131,9 @@ const Section: React.ForwardRefExoticComponent<
 		ref,
 	) => {
 		const content = isList ? (
-			<ul
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					margin: 0,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					padding: 0,
-				}}
-			>
+			<ul css={styles.list}>
 				{Children.map(Children.toArray(children), (child, index) => (
-					<li
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						style={{ listStyleType: 'none', margin: 0, padding: 0 }}
-						key={index}
-					>
+					<li css={styles.listItem} key={index}>
 						{child}
 					</li>
 				))}

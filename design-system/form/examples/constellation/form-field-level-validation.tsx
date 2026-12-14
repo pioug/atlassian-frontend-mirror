@@ -11,7 +11,7 @@ import { RequiredAsterisk } from '@atlaskit/form/required-asterisk';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import Select from '@atlaskit/select/default';
-import { type ValueType } from '@atlaskit/select/types';
+import type { ValueType } from '@atlaskit/select/types';
 import TextField from '@atlaskit/textfield/text-field';
 
 interface Option {

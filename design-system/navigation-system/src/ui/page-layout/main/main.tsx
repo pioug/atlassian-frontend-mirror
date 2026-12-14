@@ -61,11 +61,11 @@ const mainElementStyles = cssMap({
 		// This sets the sticky point to be just below top bar + banner. It's needed to ensure the stick
 		// point is exactly where this element is rendered to with no wiggle room. Unfortunately the CSS
 		// spec for sticky doesn't support "stick to where I'm initially rendered" so we need to tell it.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		insetBlockStart: contentInsetBlockStartStatic,
 		// Height is set so it takes up all of the available viewport space minus top bar + banner.
 		// Set for all sizes of viewports to allow for in-app panels (panels that live inside Main).
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		height: contentHeightWhenFixedStatic,
 		'@media (min-width: 64rem)': {
 			isolation: 'auto',

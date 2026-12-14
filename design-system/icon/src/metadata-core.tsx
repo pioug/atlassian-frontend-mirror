@@ -3,7 +3,7 @@
  *
  * To change the format of this file, modify `createIconDocsNew` in icon-build-process/src/create-icon-docs.tsx.
  *
- * @codegen <<SignedSource::7adc55eba2e2fb39d134950f1718db2d>>
+ * @codegen <<SignedSource::776d498882ed8d3f0a21349a626d765e>>
  * @codegenCommand yarn build:icon-glyphs
  */
 interface metadata {
@@ -1342,6 +1342,16 @@ const metadata: Record<string, metadata> = {
 		team: 'Design System Team',
 		status: 'deprecated',
 	},
+	'dot-square': {
+		keywords: ['dot-square', 'dotsquare', 'icon', 'diff', 'modified', 'changed', 'delta'],
+		componentName: 'DotSquareIcon',
+		package: '@atlaskit/icon/core/dot-square',
+		categorization: 'multi-purpose',
+		usage: 'Known uses: To represent modified content in diffs.',
+		team: 'CSM',
+		status: 'published',
+		slackChannel: '#csm-design-soulmates',
+	},
 	download: {
 		keywords: ['download', 'cloud', 'icon', 'down arrow', 'file download'],
 		componentName: 'DownloadIcon',
@@ -2535,11 +2545,21 @@ const metadata: Record<string, metadata> = {
 		status: 'published',
 	},
 	'minus-square': {
-		keywords: ['minus-square', 'minussquare', 'icon', 'square', 'minus', 'subtract', 'work type'],
+		keywords: [
+			'minus-square',
+			'minussquare',
+			'icon',
+			'square',
+			'minus',
+			'subtract',
+			'work type',
+			'diff',
+			'change removed',
+		],
 		componentName: 'MinusSquareIcon',
 		package: '@atlaskit/icon/core/minus-square',
 		categorization: 'multi-purpose',
-		usage: "Known usages: \'Remove feature\' work type.",
+		usage: "Known usages: \'Remove feature\' work type, removed content in diffs",
 		team: 'Design System Team',
 		status: 'published',
 	},
@@ -2853,11 +2873,21 @@ const metadata: Record<string, metadata> = {
 		status: 'published',
 	},
 	'plus-square': {
-		keywords: ['plus-square', 'plussquare', 'icon', 'square', 'plus', 'add', 'work type'],
+		keywords: [
+			'plus-square',
+			'plussquare',
+			'icon',
+			'square',
+			'plus',
+			'add',
+			'work type',
+			'diff',
+			'change added',
+		],
 		componentName: 'PlusSquareIcon',
 		package: '@atlaskit/icon/core/plus-square',
 		categorization: 'multi-purpose',
-		usage: "Known usages: \'New feature\' work type.",
+		usage: "Known usages: \'New feature\' work type, new content in diffs",
 		team: 'Design System Team',
 		status: 'published',
 	},

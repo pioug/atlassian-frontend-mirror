@@ -1,9 +1,11 @@
 import { useCallback } from 'react';
 
+import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import { isEntityPresent } from '@atlaskit/link-extractors/is-entity-present';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
 import type { CardState } from '@atlaskit/linking-common/store';
 import type { CardAppearance } from '@atlaskit/linking-common/types';
+import { getStatus } from '@atlaskit/linking-common/utils/get-status';
 
 import { SmartLinkStatus } from '../../../constants';
 import { addMetadataToExperience } from '../../analytics/addMetadataToExperience';
@@ -14,6 +16,8 @@ export interface ResolveUrlParams {
 	id?: string;
 	isMetadataRequest?: boolean;
 	isReloading?: boolean;
+	/** Reports only a successful response from this fetch, never cached error fallback data. */
+	onResolved?: (response: JsonLd.Response) => void;
 	url: string;
 }
 
@@ -28,7 +32,14 @@ const useResolve = (): ((params: ResolveUrlParams) => Promise<void>) => {
 
 	return useCallback(
 		async (params: ResolveUrlParams) => {
-			const { url, isReloading = false, isMetadataRequest = false, id = '', appearance } = params;
+			const {
+				url,
+				isReloading = false,
+				isMetadataRequest = false,
+				id = '',
+				appearance,
+				onResolved,
+			} = params;
 			const isOptimizedBlockRequest = appearance === 'block';
 
 			const { details, metadataStatus: currentMetadataStatus } =
@@ -53,15 +64,18 @@ const useResolve = (): ((params: ResolveUrlParams) => Promise<void>) => {
 
 				return connections.client
 					.fetchData(url, shouldForceFetch, appearance)
-					.then((response) =>
+					.then((response) => {
 						handleResolvedLinkResponse(
 							url,
 							response,
 							shouldReplaceExistingData,
 							isMetadataRequest,
 							metadataStatus,
-						),
-					)
+						);
+						if (response && getStatus(response) === 'resolved') {
+							onResolved?.(response);
+						}
+					})
 					.catch((error) => handleResolvedLinkError(url, error, undefined, isMetadataRequest));
 			} else {
 				addMetadataToExperience('smart-link-rendered', id, { cached: true });

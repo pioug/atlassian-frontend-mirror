@@ -14,8 +14,8 @@ import {
 
 import type { XCSSProp } from '@compiled/react';
 
-import { cssMap, cx, jsx, type XCSSAllProperties, type XCSSAllPseudos } from '@atlaskit/css';
-import { type MotionIconography } from '@atlaskit/tokens/css-type-schema';
+import { cssMap, jsx, type XCSSAllProperties, type XCSSAllPseudos } from '@atlaskit/css';
+import type { MotionIconography } from '@atlaskit/tokens/css-type-schema';
 
 import { isReducedMotion } from '../utils/is-reduced-motion';
 import ExitingPersistence from './exiting-persistence';
@@ -217,8 +217,7 @@ const IconMotionBase: ForwardRefExoticComponent<
 
 	return (
 		<span
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/local-cx-xcss, @compiled/local-cx-xcss
-			className={cx(xcss)}
+			className={xcss}
 			css={styles.root}
 			// The keyframes of the `cycle` tokens and the clip in `styles.root` read this from here
 			style={{ '--ds-motion-slide-overshoot': overshoot } as CSSProperties}

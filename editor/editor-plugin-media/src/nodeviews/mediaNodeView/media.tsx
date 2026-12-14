@@ -53,7 +53,6 @@ import { MediaCardWrapper } from '../styles';
 // A stable object, so the card doesn't see new props on every render.
 const INSET_VIEWER_EXTENSIONS = { useInsetViewer: true };
 
-// This is being used by DropPlaceholder now
 export const MEDIA_HEIGHT = 125;
 export const FILE_WIDTH = 156;
 

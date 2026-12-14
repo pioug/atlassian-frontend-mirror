@@ -10,6 +10,7 @@ import React, { Fragment, memo, useCallback, useEffect, useMemo, useState } from
 import { css, jsx } from '@emotion/react';
 import type { SerializedStyles } from '@emotion/react';
 import { useIntl } from 'react-intl';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { Grid, List } from 'react-virtualized';
 import type { Size } from 'react-virtualized/dist/commonjs/AutoSizer';
 import { AutoSizer } from 'react-virtualized/dist/commonjs/AutoSizer';

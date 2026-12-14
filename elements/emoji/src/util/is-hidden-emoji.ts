@@ -13,22 +13,18 @@ const PICKER_EXCLUDED_EMOJI_IDS_BY_TYPE: Record<string, ReadonlyArray<string>> =
 const isPickerExcludedEmoji = (emoji: EmojiDescription): boolean =>
 	!!emoji.id && !!PICKER_EXCLUDED_EMOJI_IDS_BY_TYPE[emoji.type]?.includes(emoji.id);
 
-type EmojiDescriptionWithHiddenMetadata = EmojiDescription & {
-	hidden?: boolean;
-	metadata?:
-		| string
-		| string[]
-		| {
-				tags?: string[];
-		  };
-	tags?: string[];
+const hasHiddenTag = (tags: unknown): boolean => {
+	if (tags === null || tags === undefined) {
+		return false;
+	}
+	if (typeof tags === 'string' || Array.isArray(tags)) {
+		return tags.includes('hidden');
+	}
+	throw new TypeError('Emoji tags must be an array or a string');
 };
 
-const hasHiddenTag = (tags?: string[]) => tags?.includes('hidden') ?? false;
-
 const hasHiddenMetadataTag = (emoji: EmojiDescription): boolean => {
-	const emojiWithMetadata = emoji as EmojiDescriptionWithHiddenMetadata;
-	const { metadata } = emojiWithMetadata;
+	const metadata = 'metadata' in emoji ? emoji.metadata : undefined;
 
 	if (typeof metadata === 'string') {
 		return metadata === 'hidden';
@@ -38,13 +34,15 @@ const hasHiddenMetadataTag = (emoji: EmojiDescription): boolean => {
 		return hasHiddenTag(metadata);
 	}
 
-	return hasHiddenTag(metadata?.tags) || hasHiddenTag(emojiWithMetadata.tags);
+	const metadataTags =
+		typeof metadata === 'object' && metadata !== null && 'tags' in metadata
+			? metadata.tags
+			: undefined;
+	return hasHiddenTag(metadataTags) || ('tags' in emoji && hasHiddenTag(emoji.tags));
 };
 
 export const isHiddenEmoji = (emoji: EmojiDescription): boolean => {
-	const emojiWithMetadata = emoji as EmojiDescriptionWithHiddenMetadata;
-
-	if (emojiWithMetadata.hidden) {
+	if (emoji.hidden) {
 		return true;
 	}
 

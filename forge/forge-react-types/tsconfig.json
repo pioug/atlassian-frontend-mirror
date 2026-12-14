@@ -2,8 +2,7 @@
 	"extends": "../../../tsconfig.json",
 	"include": ["./src/**/*", "./scripts/*"],
 	"compilerOptions": {
-		"removeComments": false,
-		"noUncheckedIndexedAccess": true
+		"removeComments": false
 	},
 	"ts-node": {
 		"transpileOnly": true,

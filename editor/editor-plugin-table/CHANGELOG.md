@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-table
 
+## 50.0.10
+
+### Patch Changes
+
+- Updated dependencies
+
+## 50.0.9
+
+### Patch Changes
+
+- [`65df76e3fd558`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/65df76e3fd558) -
+  Use the ADS cell menu when either `platform-dst-new-menu` or `platform-dst-top-layer` is enabled.
+  Updated row and column menus use the anchored Editor Popup inside dialogs with top layer enabled.
+- Updated dependencies
+
 ## 50.0.8
 
 ### Patch Changes

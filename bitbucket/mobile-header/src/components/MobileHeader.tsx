@@ -36,6 +36,7 @@ class MobileHeader extends PureComponent<MobileHeaderProps, MobileHeaderState> {
 		drawerState: '',
 	};
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: MobileHeaderProps): void {
 		if (nextProps.drawerState === 'none') {
 			if (this.props.drawerState === 'navigation') {

@@ -2,4 +2,5 @@ import type { EmojiServiceRepresentation, SpriteServiceRepresentation } from '..
 
 export const isSpriteServiceRepresentation = (
 	rep: EmojiServiceRepresentation,
-): rep is SpriteServiceRepresentation => !!(rep && (rep as SpriteServiceRepresentation).spriteRef);
+): rep is SpriteServiceRepresentation =>
+	!!(rep && typeof rep === 'object' && 'spriteRef' in rep && rep.spriteRef);

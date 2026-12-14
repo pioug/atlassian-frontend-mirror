@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-paste
 
+## 39.0.6
+
+### Patch Changes
+
+- [`9f557e865b774`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9f557e865b774) -
+  [ux] [EDITOR-10571] allow pasting into the bodied rule behind
+  `platform_editor_lovability_dividers_m2`.
+- Updated dependencies
+
 ## 39.0.5
 
 ### Patch Changes

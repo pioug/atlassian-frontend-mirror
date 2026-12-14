@@ -87,15 +87,15 @@ const styles = cssMap({
 		backgroundColor: token('elevation.surface'),
 		boxSizing: 'border-box',
 		borderBlockEnd: `${token('border.width')} solid ${token('color.border')}`,
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		height: `var(${'--n_tNvM' satisfies typeof topNavMountedVar})`,
 		// This sets the sticky point to be just below banner. It's needed to ensure the stick
 		// point is exactly where this element is rendered to with no wiggle room. Unfortunately the CSS
 		// spec for sticky doesn't support "stick to where I'm initially rendered" so we need to tell it.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		insetBlockStart: `var(${'--n_bnrM' satisfies typeof bannerMountedVar}, 0px)`,
 		position: 'sticky',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		zIndex: 4 satisfies typeof localSlotLayers.topBar,
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		' > span[data-ep-placeholder-id="top_navigation_skeleton"]': {

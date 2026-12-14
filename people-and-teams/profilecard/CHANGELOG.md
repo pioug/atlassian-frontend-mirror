@@ -1,5 +1,34 @@
 # @atlaskit/profilecard
 
+## 27.25.0
+
+### Minor Changes
+
+- [`791aa22182248`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/791aa22182248) -
+  Update i18n NPM package versions for people-and-teams,identity (Group 8)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.24.0
+
+### Minor Changes
+
+- [`2910eb00901bd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2910eb00901bd) -
+  Remove three unused internal files that nothing imported. No entry point changes.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.23.1
+
+### Patch Changes
+
+- Start the getPageTime fallback clock on its first call instead of at module evaluation, so a
+  pre-evaluated (snapshot) module graph does not freeze its origin.
+
 ## 27.23.0
 
 ### Minor Changes

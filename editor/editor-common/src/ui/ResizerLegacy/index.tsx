@@ -2,7 +2,9 @@ import type { RefObject } from 'react';
 import React from 'react';
 
 import classnames from 'classnames';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import type { HandleComponent, ResizeDirection } from 're-resizable';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { Resizable } from 're-resizable';
 
 import type { Layout as RichMediaLayout } from '@atlaskit/adf-schema/rich-media-common';

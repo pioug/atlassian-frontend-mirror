@@ -56,6 +56,9 @@ const styles = cssMap({
 		overflow: 'auto',
 		height: '100%',
 	},
+	listContainer: {
+		overflowX: 'hidden',
+	},
 });
 
 /**
@@ -155,8 +158,7 @@ const ResultsAccordion = ({
 					itemCount={filteredResultsList.length}
 					itemSize={getItemSize}
 					width="100%"
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					style={{ overflowX: 'hidden' }}
+					css={styles.listContainer}
 					overscanCount={2}
 				>
 					{PairingCard}

@@ -68,7 +68,7 @@ describe('UnauthorisedView V2 with the social proof experiment', () => {
 		mockUseSocialProofExperiment.mockReturnValue(defaultHookResult);
 	});
 
-	it('replaces Learn more with the social proof message for the treatment cohort', async () => {
+	it('replaces the link with the social proof message for the treatment cohort', async () => {
 		mockUseSocialProofExperiment.mockReturnValue({
 			isTreatment: true,
 			tier: 'not-low',
@@ -79,11 +79,11 @@ describe('UnauthorisedView V2 with the social proof experiment', () => {
 		renderComponent();
 
 		expect(await screen.findByTestId(socialProofTestId)).toHaveTextContent(/60%.*3P/);
-		expect(screen.queryByRole('link', { name: /learn more/i })).not.toBeInTheDocument();
+		expect(screen.queryByRole('link', { name: /why use smart links/i })).not.toBeInTheDocument();
 		expect(await screen.findByTestId(connectTestId)).toBeInTheDocument();
 	});
 
-	it('shows Learn more when the cohort is not treatment, even with a connected percentage', async () => {
+	it('shows the link when the cohort is not treatment, even with a connected percentage', async () => {
 		mockUseSocialProofExperiment.mockReturnValue({
 			isTreatment: false,
 			tier: 'not-low',
@@ -93,19 +93,19 @@ describe('UnauthorisedView V2 with the social proof experiment', () => {
 
 		renderComponent();
 
-		expect(await screen.findByRole('link', { name: /learn more/i })).toBeInTheDocument();
+		expect(await screen.findByRole('link', { name: /why use smart links/i })).toBeInTheDocument();
 		expect(screen.queryByTestId(socialProofTestId)).not.toBeInTheDocument();
 		expect(await screen.findByTestId(connectTestId)).toBeInTheDocument();
 	});
 
-	it('shows Learn more when the hook has no data yet (cold cache)', async () => {
+	it('shows the link when the hook has no data yet (cold cache)', async () => {
 		renderComponent();
 
-		expect(await screen.findByRole('link', { name: /learn more/i })).toBeInTheDocument();
+		expect(await screen.findByRole('link', { name: /why use smart links/i })).toBeInTheDocument();
 		expect(screen.queryByTestId(socialProofTestId)).not.toBeInTheDocument();
 	});
 
-	describe('when V2 does not render the benefit copy', () => {
+	describe('social proof eligibility', () => {
 		const treatmentWithData = {
 			isTreatment: true,
 			tier: 'not-low',
@@ -113,7 +113,7 @@ describe('UnauthorisedView V2 with the social proof experiment', () => {
 			isLoading: false,
 		} satisfies SocialProofExperiment;
 
-		it('shows the social proof when V2 renders the benefit copy', async () => {
+		it('shows the social proof when there is an auth flow and no auth scope overrides', async () => {
 			mockUseSocialProofExperiment.mockReturnValue(treatmentWithData);
 
 			renderComponent();

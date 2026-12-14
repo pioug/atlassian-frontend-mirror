@@ -27,7 +27,6 @@ import {
 	removeParentNodeOfType,
 	removeSelectedNode,
 } from '@atlaskit/editor-prosemirror/utils';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { ExtensionAction, ExtensionState, RejectSave } from '../extensionPluginType';
 import { createCommand } from '../pm-plugins/plugin-factory';
@@ -96,23 +95,18 @@ export const updateExtensionLayout = (
 
 		if (selectedExtension) {
 			let marks = selectedExtension.node.marks;
-			if (fg('platform_editor_lovability_resize_exts_gracefully')) {
-				const breakoutMark = marks.find((mark) => mark.type.name === 'breakout');
-				if (
-					breakoutMark &&
-					(layout === 'default' || layout === 'wide' || layout === 'full-width')
-				) {
-					// the resizing:false cohort is still using the layout presets, so updating
-					// the layout should also update the breakout mark's width, which is the source of
-					// truth for the node's width.
-					marks = breakoutMark.type
-						.create({
-							...breakoutMark.attrs,
-							width: getExtensionPresetWidth(layout),
-							mode: layout === 'full-width' ? 'full-width' : 'wide',
-						})
-						.addToSet(marks);
-				}
+			const breakoutMark = marks.find((mark) => mark.type.name === 'breakout');
+			if (breakoutMark && (layout === 'default' || layout === 'wide' || layout === 'full-width')) {
+				// the resizing:false cohort is still using the layout presets, so updating
+				// the layout should also update the breakout mark's width, which is the source of
+				// truth for the node's width.
+				marks = breakoutMark.type
+					.create({
+						...breakoutMark.attrs,
+						width: getExtensionPresetWidth(layout),
+						mode: layout === 'full-width' ? 'full-width' : 'wide',
+					})
+					.addToSet(marks);
 			}
 			const trWithNewNodeMarkup: Transaction = tr.setNodeMarkup(
 				selectedExtension.pos,

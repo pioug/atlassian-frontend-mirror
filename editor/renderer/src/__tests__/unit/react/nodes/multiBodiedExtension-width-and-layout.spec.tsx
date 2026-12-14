@@ -7,7 +7,6 @@ import { render, screen } from '@testing-library/react';
 import { getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { RendererCssClassName } from '../../../../consts';
 import MultiBodiedExtension from '../../../../react/nodes/multiBodiedExtension';
@@ -56,8 +55,6 @@ describe('multi-bodied extensions with breakout marks', () => {
 	it('uses breakout sizing when extension resizing is enabled', () => {
 		mockExpEnabled('platform_editor_lovability_resize_extensions');
 
-		passGate('platform_editor_lovability_resize_exts_gracefully');
-
 		const schema = getSchemaBasedOnStage('stage0');
 		const marks = [schema.marks.breakout.create({ mode: 'wide', width: 900 })];
 
@@ -80,8 +77,6 @@ describe('multi-bodied extensions with breakout marks', () => {
 
 	it('uses breakout sizing when extension resizing is disabled', () => {
 		mockExpDisabled('platform_editor_lovability_resize_extensions');
-
-		passGate('platform_editor_lovability_resize_exts_gracefully');
 
 		const schema = getSchemaBasedOnStage('stage0');
 		const marks = [schema.marks.breakout.create({ mode: 'wide', width: 900 })];

@@ -1,7 +1,7 @@
 export { components } from '@atlaskit/react-select/components';
 export { createFilter } from '@atlaskit/react-select/filters';
 export { mergeStyles } from '@atlaskit/react-select/styles';
-export { type CSSObjectWithLabel } from '@atlaskit/react-select/types';
+export type { CSSObjectWithLabel } from '@atlaskit/react-select/types';
 export { default as useAsync } from '@atlaskit/react-select/use-async';
 export { default as useCreatable } from '@atlaskit/react-select/use-creatable';
 

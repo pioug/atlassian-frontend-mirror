@@ -31,6 +31,7 @@ export default function withDimensions<WrappedComponentProps extends WithDimensi
 			}
 		};
 
+		// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 		UNSAFE_componentWillReceiveProps(nextProps: WrappedProps) {
 			const wasRanking = this.props.isRanking;
 			const willRanking = nextProps.isRanking;

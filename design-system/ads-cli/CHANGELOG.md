@@ -1,5 +1,13 @@
 # @atlaskit/ads-cli
 
+## 1.0.27
+
+### Patch Changes
+
+- [`cdd2408a35ce2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cdd2408a35ce2) -
+  Refresh generated structured-content catalogs from AFM master.
+- Updated dependencies
+
 ## 1.0.26
 
 ### Patch Changes

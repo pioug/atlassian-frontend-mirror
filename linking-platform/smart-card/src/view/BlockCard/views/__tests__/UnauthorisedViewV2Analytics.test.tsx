@@ -37,7 +37,7 @@ describe('UnauthorisedViewV2 analytics', () => {
 		mockFireEvent.mockClear();
 	});
 
-	it('fires the learn more clicked event, like the current card, when Learn more is clicked', async () => {
+	it('fires the learn more clicked event, like the current card, when the link is clicked', async () => {
 		renderComponent();
 
 		fireEvent.click(await screen.findByTestId(`${testId}-learn-more`));

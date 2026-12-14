@@ -1,5 +1,15 @@
 # @atlassian/smart-user-picker
 
+## 12.23.1
+
+### Patch Changes
+
+- [`6e178b346ae4a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6e178b346ae4a) -
+  Export a shared `AGENT_RECOMMENDATION_PRODUCT_KEYS` constant and use it in both recommendation
+  clients so People product requests consistently support agents behind
+  `platform_user_picker_agent_recommendations`.
+- Updated dependencies
+
 ## 12.23.0
 
 ### Minor Changes

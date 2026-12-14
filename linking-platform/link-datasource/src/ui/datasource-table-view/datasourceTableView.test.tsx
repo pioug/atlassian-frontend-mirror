@@ -1535,7 +1535,31 @@ describe('UFO metrics: DatasourceTableView', () => {
 			setupAssetsTable({ visibleColumnKeys: keys }, { nestedSelectionEnabled: preference });
 			const props = table.mock.calls[0][0];
 			expect(Boolean(props.onLoadNestedDatasourceDetails)).toBe(enabled);
+			expect(props.showDirectAttributeDetails).toBe(!enabled);
 			expect(useDatasourceTableState).toHaveBeenCalledWith(
+				expect.objectContaining({ fieldKeys: enabled ? keys : ['myColumn'] }),
+			);
+		},
+	);
+
+	it.each([true, false])(
+		'restores the direct picker and requests for saved nesting %s after uplift rollback',
+		(enabled) => {
+			passGate('platform_lp_sllv_assets_reference_attribute_headers');
+			const keys = ['myColumn', 'trainer::name'];
+			const table = jest.spyOn(issueLikeModule, 'IssueLikeDataTableView');
+			const macro = () =>
+				setupAssetsTable({ visibleColumnKeys: keys }, { nestedSelectionEnabled: enabled });
+			macro().unmount();
+			expect(table.mock.lastCall?.[0].onLoadNestedDatasourceDetails).toBeUndefined();
+			expect(useDatasourceTableState).toHaveBeenLastCalledWith(
+				expect.objectContaining({ fieldKeys: ['myColumn'] }),
+			);
+
+			passGate('astral_assets_macro_table_ui_uplift');
+			macro();
+			expect(Boolean(table.mock.lastCall?.[0].onLoadNestedDatasourceDetails)).toBe(enabled);
+			expect(useDatasourceTableState).toHaveBeenLastCalledWith(
 				expect.objectContaining({ fieldKeys: enabled ? keys : ['myColumn'] }),
 			);
 		},
@@ -1545,7 +1569,6 @@ describe('UFO metrics: DatasourceTableView', () => {
 		const referenceGate = jest
 			.spyOn(assetsReferenceGate, 'isAssetsReferenceAttributeFeatureEnabled')
 			.mockReturnValue(true);
-		passGate('astral_assets_macro_table_ui_uplift');
 		passGate('astral_assets_macro_table_ui_coloumn_reorder');
 		const table = jest.spyOn(issueLikeModule, 'IssueLikeDataTableView');
 		setup(

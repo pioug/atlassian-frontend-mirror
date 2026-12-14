@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
@@ -31,6 +32,37 @@ describe('@atlaskit/reactions/containers/ConnectedReactionPicker', () => {
 				onChange: jest.fn(),
 				removeOnChangeListener: jest.fn(),
 			}),
+		);
+	});
+
+	it('exposes a named keyboard trigger and scans the open connected picker', async () => {
+		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+		const { container } = renderWithIntl(
+			<ConnectedReactionPicker
+				store={store}
+				containerAri={containerAri}
+				ari={ari}
+				emojiProvider={getTestEmojiResource()}
+			/>,
+		);
+		const trigger = await screen.findByRole('button', { name: 'Add a reaction' });
+		await expect(container).toBeAccessible();
+
+		await user.tab();
+		expect(trigger).toHaveFocus();
+		await user.keyboard('{Enter}');
+		const picker = await screen.findByRole('dialog', { name: 'Add reactions' });
+		const reaction = within(picker).getByRole('button', { name: /react with .*thumbs.up/i });
+		expect(reaction).toBeEnabled();
+		await expect(picker).toBeAccessible();
+
+		reaction.focus();
+		await user.keyboard('{Enter}');
+		const connectedStore = await store;
+		expect(connectedStore.addReaction).toHaveBeenCalledWith(
+			containerAri,
+			ari,
+			'atlassian-thumbs_up',
 		);
 	});
 

@@ -1,5 +1,12 @@
 # @atlaskit/stylelint-design-system
 
+## 5.1.5
+
+### Patch Changes
+
+- [`78fb1d949e554`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/78fb1d949e554) -
+  Internal TypeScript updates to enable noUncheckedIndexedAccess.
+
 ## 5.1.4
 
 ### Patch Changes

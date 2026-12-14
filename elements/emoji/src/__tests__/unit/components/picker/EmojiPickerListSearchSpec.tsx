@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 
 import { act, fireEvent, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { EmojiPickerListSearch } from '../../../../components/picker/EmojiPickerListSearch';
 import { EMOJI_SEARCH_DEBOUNCE } from '../../../../util/constants';
@@ -47,16 +50,38 @@ describe('EmojiPickerListSearch', () => {
 		expect(status).toHaveTextContent('Seeing all emojis');
 	});
 
-	it('shows the initial query when a hidden search box is made visible', () => {
+	it.each([
+		['Emoji name', failGate],
+		['Search emoji by name', passGate],
+	] as const)('supports keyboard entry into the search box labelled %s', async (name, setGate) => {
+		setGate('platform_ally_emoji_fixes_various');
+		const user = userEvent.setup();
+		function Search() {
+			const [query, setQuery] = useState('');
+			return <EmojiPickerListSearch query={query} resultsCount={0} onChange={setQuery} />;
+		}
+		const { container } = renderWithIntl(<Search />);
+		const search = screen.getByRole('searchbox', { name });
+
+		await user.tab();
+		expect(search).toHaveFocus();
+		await user.keyboard('w');
+		expect(search).toHaveValue('w');
+		await expect(container).toBeAccessible();
+	});
+
+	it('shows the initial query when a hidden search box is made visible', async () => {
 		const onChange = jest.fn();
-		const { rerender } = renderWithIntl(
+		const { container, rerender } = renderWithIntl(
 			<EmojiPickerListSearch isVisible={false} query="wave" resultsCount={0} onChange={onChange} />,
 		);
 		expect(screen.queryByRole('searchbox')).toBeNull();
+		await expect(container).toBeAccessible();
 
 		rerender(<EmojiPickerListSearch query="wave" resultsCount={0} onChange={onChange} />);
 
 		expect(screen.getByRole('searchbox')).toHaveValue('wave');
 		expect(onChange).not.toHaveBeenCalled();
+		await expect(container).toBeAccessible();
 	});
 });

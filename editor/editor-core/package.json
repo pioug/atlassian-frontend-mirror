@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-core",
-	"version": "250.4.0",
+	"version": "250.5.1",
 	"description": "A package contains Atlassian editor core functionality",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -258,9 +258,6 @@
 		"platform-dst-top-layer-tooltip": {
 			"type": "boolean",
 			"referenceOnly": true
-		},
-		"platform_editor_lovability_resize_exts_gracefully": {
-			"type": "boolean"
 		}
 	},
 	"exports": {

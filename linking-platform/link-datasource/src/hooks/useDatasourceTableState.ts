@@ -101,13 +101,10 @@ export const useDatasourceTableState = ({
 	const { discoverActions } = useDiscoverActions({ captureError, fireEvent });
 
 	const isInPDFRender = useIsInPDFRender();
-	const assetsReferencesEnabled =
-		datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID &&
-		isAssetsReferenceAttributeFeatureEnabled();
-	const includeAssetsPaths = assetsReferencesEnabled && isAssetsAttributeTooltipEnabled();
-	const groupAssetsReferences =
-		assetsReferencesEnabled && fg('astral_assets_macro_table_ui_coloumn_reorder');
-	const tracksAssetsDetails = includeAssetsPaths || groupAssetsReferences;
+	const isAssetsDatasource = datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID;
+	const includeReferenceDetails = isAssetsDatasource && isAssetsReferenceAttributeFeatureEnabled();
+	const includeAssetsPaths = isAssetsDatasource && isAssetsAttributeTooltipEnabled();
+	const tracksAssetsDetails = includeAssetsPaths || includeReferenceDetails;
 	const idFieldCount = 1;
 	const keyFieldCount = 1;
 
@@ -151,7 +148,7 @@ export const useDatasourceTableState = ({
 		datasourceId: string;
 		parameters: DatasourceParameters;
 		includeAssetsPaths: boolean;
-		groupAssetsReferences: boolean;
+		includeReferenceDetails: boolean;
 		properties?: DatasourceResponseSchemaProperty[];
 	}>();
 	const getActiveDetailsRequest = useCallback(() => {
@@ -159,11 +156,11 @@ export const useDatasourceTableState = ({
 		return tracksAssetsDetails &&
 			request?.datasourceId === datasourceId &&
 			request.includeAssetsPaths === includeAssetsPaths &&
-			request.groupAssetsReferences === groupAssetsReferences &&
+			request.includeReferenceDetails === includeReferenceDetails &&
 			isEqual(request.parameters, parameters)
 			? request
 			: undefined;
-	}, [datasourceId, groupAssetsReferences, includeAssetsPaths, parameters, tracksAssetsDetails]);
+	}, [datasourceId, includeReferenceDetails, includeAssetsPaths, parameters, tracksAssetsDetails]);
 
 	useIsomorphicLayoutEffect(() => {
 		latestDetailsRequest.current = getActiveDetailsRequest();
@@ -178,7 +175,7 @@ export const useDatasourceTableState = ({
 			datasourceId,
 			parameters,
 			includeAssetsPaths,
-			groupAssetsReferences,
+			includeReferenceDetails,
 			properties: getActiveDetailsRequest()?.properties,
 		};
 		if (tracksAssetsDetails) {
@@ -216,7 +213,7 @@ export const useDatasourceTableState = ({
 			setColumns((current) =>
 				mergeAssetsPickerDetails(current, schema.properties, {
 					includeAssetsPaths,
-					groupAssetsReferences,
+					includeReferenceDetails,
 				}),
 			);
 		} catch (e) {
@@ -243,7 +240,7 @@ export const useDatasourceTableState = ({
 		datasourceId,
 		getActiveDetailsRequest,
 		getDatasourceDetails,
-		groupAssetsReferences,
+		includeReferenceDetails,
 		includeAssetsPaths,
 		parameters,
 		initialEmptyArray,
@@ -276,7 +273,7 @@ export const useDatasourceTableState = ({
 			const pickerColumns = details
 				? mergeAssetsPickerDetails(propertiesToBeUsed, details, {
 						includeAssetsPaths,
-						groupAssetsReferences,
+						includeReferenceDetails,
 					})
 				: propertiesToBeUsed;
 			if (!isEqual(columns, pickerColumns)) {
@@ -299,7 +296,7 @@ export const useDatasourceTableState = ({
 			columns,
 			defaultVisibleColumnKeys,
 			getActiveDetailsRequest,
-			groupAssetsReferences,
+			includeReferenceDetails,
 			includeAssetsPaths,
 			lastRequestedFieldKeys,
 		],

@@ -446,63 +446,59 @@ describe('<AvatarGroup />', () => {
 		expect(onClick).toHaveBeenCalled();
 	});
 
-	describe.each([{ motionEnabled: true }, { motionEnabled: false }])(
-		'overflow removal with motion uplift: $motionEnabled',
-		({ motionEnabled }) => {
-			afterEach(() => jest.useRealTimers());
+	describe('overflow removal with motion uplift', () => {
+		afterEach(() => jest.useRealTimers());
 
-			it.each(['custom', 'popup', 'top-layer'] as const)(
-				'handles %s overflow when the group shrinks',
-				(overflowType) => {
-					(motionEnabled ? passGate : failGate)('platform-dst-motion-uplift');
-					(overflowType === 'top-layer' ? passGate : failGate)('platform-dst-top-layer');
-					jest.useFakeTimers();
+		it.each(['custom', 'popup', 'top-layer'] as const)(
+			'handles %s overflow when the group shrinks',
+			(overflowType) => {
+				(overflowType === 'top-layer' ? passGate : failGate)('platform-dst-top-layer');
+				jest.useFakeTimers();
 
-					const data = generateData({ avatarCount: 8 });
-					const onMoreClick = jest.fn();
-					const renderGroup = (avatars: AvatarProps[]) => (
-						<AvatarGroup
-							testId="test"
-							appearance="stack"
-							maxCount={4}
-							data={avatars}
-							isTooltipDisabled
-							onMoreClick={overflowType === 'custom' ? onMoreClick : undefined}
-							// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides
-							overrides={
-								overflowType === 'custom'
-									? {
-											MoreIndicator: {
-												render: (_, { onClick, testId, count }) => (
-													<button type="button" onClick={onClick} data-testid={testId}>
-														{count} more people
-													</button>
-												),
-											},
-										}
-									: undefined
-							}
-						/>
-					);
-					const { rerender } = render(renderGroup(data));
-					expect(screen.getByTestId('test--overflow-menu--trigger')).toBeInTheDocument();
-					if (overflowType === 'custom') {
-						act(() => screen.getByTestId('test--overflow-menu--trigger').click());
-						expect(onMoreClick).toHaveBeenCalledTimes(1);
-					}
+				const data = generateData({ avatarCount: 8 });
+				const onMoreClick = jest.fn();
+				const renderGroup = (avatars: AvatarProps[]) => (
+					<AvatarGroup
+						testId="test"
+						appearance="stack"
+						maxCount={4}
+						data={avatars}
+						isTooltipDisabled
+						onMoreClick={overflowType === 'custom' ? onMoreClick : undefined}
+						// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides
+						overrides={
+							overflowType === 'custom'
+								? {
+										MoreIndicator: {
+											render: (_, { onClick, testId, count }) => (
+												<button type="button" onClick={onClick} data-testid={testId}>
+													{count} more people
+												</button>
+											),
+										},
+									}
+								: undefined
+						}
+					/>
+				);
+				const { rerender } = render(renderGroup(data));
+				expect(screen.getByTestId('test--overflow-menu--trigger')).toBeInTheDocument();
+				if (overflowType === 'custom') {
+					act(() => screen.getByTestId('test--overflow-menu--trigger').click());
+					expect(onMoreClick).toHaveBeenCalledTimes(1);
+				}
 
-					// Expiry can remove all agents together, leaving only the current person.
-					rerender(renderGroup(data.slice(0, 1)));
-					act(() => jest.runAllTimers());
+				// Expiry can remove all agents together, leaving only the current person.
+				rerender(renderGroup(data.slice(0, 1)));
+				act(() => jest.runAllTimers());
 
-					expect(screen.queryByTestId('test--overflow-menu--trigger')).not.toBeInTheDocument();
-					expect(
-						within(screen.getByTestId('test--avatar-group')).getAllByRole('listitem'),
-					).toHaveLength(1);
-				},
-			);
-		},
-	);
+				expect(screen.queryByTestId('test--overflow-menu--trigger')).not.toBeInTheDocument();
+				expect(
+					within(screen.getByTestId('test--avatar-group')).getAllByRole('listitem'),
+				).toHaveLength(1);
+			},
+		);
+	});
 
 	it('should pass the index of the avatar when onAvatarClicked is fired', async () => {
 		const user = userEvent.setup();

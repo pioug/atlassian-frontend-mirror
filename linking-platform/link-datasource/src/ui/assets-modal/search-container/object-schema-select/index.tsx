@@ -63,7 +63,9 @@ export const selectInAModalStyleFixProps: {
 	styles: {
 		menuPortal: (base: any): any => ({ ...base, zIndex: layers.modal() }),
 	},
-	menuPortalTarget: document.body,
+	get menuPortalTarget() {
+		return document.body;
+	},
 };
 
 export const AssetsObjectSchemaSelect = ({

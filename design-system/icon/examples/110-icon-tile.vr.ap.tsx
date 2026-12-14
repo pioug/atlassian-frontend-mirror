@@ -6,7 +6,7 @@ import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import GlobeIcon from '@atlaskit/icon/core/globe';
 import IconTile from '@atlaskit/icon/icon-tile';
-import { type IconTileProps } from '@atlaskit/icon/types';
+import type { IconTileProps } from '@atlaskit/icon/types';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { token } from '@atlaskit/tokens';

@@ -3,4 +3,4 @@ import type { EmojiDescriptionWithVariations, OptionalEmojiDescription } from '.
 export const isEmojiDescriptionWithVariations = (
 	emoji: OptionalEmojiDescription,
 ): emoji is EmojiDescriptionWithVariations =>
-	!!(emoji && (emoji as EmojiDescriptionWithVariations).skinVariations);
+	!!(emoji && typeof emoji === 'object' && 'skinVariations' in emoji && emoji.skinVariations);

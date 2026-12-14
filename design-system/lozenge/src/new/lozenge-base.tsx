@@ -120,7 +120,6 @@ const styles = cssMap({
 	metricBadgeWrapper: {
 		display: 'flex',
 	},
-
 	// Semantic colors
 	'semantic.success': {
 		// @ts-expect-error -- CSS variables not valid in cssMap types
@@ -543,8 +542,6 @@ const LozengeBase: import('react').MemoExoticComponent<
 			};
 			const hasTrailingMetric = trailingMetric != null && trailingMetric !== '';
 
-			const enableMotionFG = fg('platform-dst-motion-uplift');
-
 			const innerContent = (
 				<span
 					data-testid={testId ? `${testId}--content` : undefined}
@@ -559,7 +556,7 @@ const LozengeBase: import('react').MemoExoticComponent<
 						// the explicit maxWidth.
 						styles.maxWidth,
 					]}
-					{...(enableMotionFG ? resizingWidth : undefined)}
+					{...resizingWidth}
 				>
 					{iconBefore && (
 						<IconRenderer
@@ -575,7 +572,6 @@ const LozengeBase: import('react').MemoExoticComponent<
 							styles.text,
 							// Clip while the width animates, otherwise an ellipsis flickers in for text
 							// that fits. Text that genuinely truncates at the settled width keeps its ellipsis.
-							enableMotionFG &&
 							resizing &&
 							(enableTruncationFixFG
 								? !isTruncated
@@ -623,9 +619,7 @@ const LozengeBase: import('react').MemoExoticComponent<
 						ref={ref as Ref<HTMLButtonElement>}
 						xcss={cx(
 							styles.container,
-							!isLoading
-								? interactiveMotionStyles.motion
-								: enableMotionFG && styles.motionContainer,
+							!isLoading ? interactiveMotionStyles.motion : styles.motionContainer,
 							spacing === 'spacious' && styles.containerSpacious,
 							!isSelected && styles.iconBorderFilter,
 							styles[colorStyleKey],

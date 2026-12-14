@@ -8867,8 +8867,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				isInlineExtensionSpansEnabled
 					? editorContentStyles.inlineExtensionSpanLabelStyles
 					: editorContentStyles.inlineExtensionDivLabelStyles,
-				fg('platform_editor_lovability_resize_exts_gracefully') &&
-					editorContentStyles.extensionWithBreakoutStyles,
+				editorContentStyles.extensionWithBreakoutStyles,
 				contentMode === 'compact' && editorContentStyles.extensionStylesDense,
 				editorContentStyles.bodiedExtensionLayoutShiftFix,
 				editorContentStyles.extensionDiffStyles,

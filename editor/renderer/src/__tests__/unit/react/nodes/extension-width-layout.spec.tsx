@@ -9,7 +9,6 @@ import type { ExtensionHandlers } from '@atlaskit/editor-common/extensions/exten
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { RendererCssClassName } from '../../../../consts';
 import { ReactSerializer } from '../../../../entry-points/serializer-default';
@@ -67,8 +66,6 @@ describe('Extension - canUseCustomLayout behavior with rendererAppearance', () =
 	it('uses breakout sizing when extension resizing is enabled', () => {
 		mockExpEnabled('platform_editor_lovability_resize_extensions');
 
-		passGate('platform_editor_lovability_resize_exts_gracefully');
-
 		const schema = getSchemaBasedOnStage('stage0');
 		const marks = [schema.marks.breakout.create({ mode: 'wide', width: 900 })];
 		render(<Extension {...baseProps} marks={marks} layout="wide" rendererAppearance="full-page" />);
@@ -80,8 +77,6 @@ describe('Extension - canUseCustomLayout behavior with rendererAppearance', () =
 
 	it('uses breakout sizing when extension resizing is disabled', () => {
 		mockExpDisabled('platform_editor_lovability_resize_extensions');
-
-		passGate('platform_editor_lovability_resize_exts_gracefully');
 
 		const schema = getSchemaBasedOnStage('stage0');
 		const marks = [schema.marks.breakout.create({ mode: 'wide', width: 900 })];
@@ -234,8 +229,6 @@ describe('BodiedExtension - passes rendererAppearance to renderExtension', () =>
 	it('uses breakout sizing when extension resizing is enabled', () => {
 		mockExpEnabled('platform_editor_lovability_resize_extensions');
 
-		passGate('platform_editor_lovability_resize_exts_gracefully');
-
 		const schema = getSchemaBasedOnStage('stage0');
 		const marks = [schema.marks.breakout.create({ mode: 'wide', width: 900 })];
 
@@ -252,8 +245,6 @@ describe('BodiedExtension - passes rendererAppearance to renderExtension', () =>
 
 	it('uses breakout sizing when extension resizing is disabled', () => {
 		mockExpDisabled('platform_editor_lovability_resize_extensions');
-
-		passGate('platform_editor_lovability_resize_exts_gracefully');
 
 		const schema = getSchemaBasedOnStage('stage0');
 		const marks = [schema.marks.breakout.create({ mode: 'wide', width: 900 })];

@@ -235,7 +235,7 @@ const ExitingPersistence: React.MemoExoticComponent<
 
 	if (exitThenEnter) {
 		if (exitingChildren.length) {
-			visibleChildren = fg('platform-dst-motion-uplift') ? previous : exitingChildren;
+			visibleChildren = previous;
 		} else {
 			const nextExitingChildren = visibleChildren.filter((child) => missingKeys.has(child.key));
 			if (nextExitingChildren.length) {

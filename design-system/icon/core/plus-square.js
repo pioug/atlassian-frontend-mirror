@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::75b15001cf7d06f4a9bb02e13489df50>>
+ * @codegen <<SignedSource::02f5cc97b8dca72fe64e95a8b965fd78>>
  * @codegenCommand yarn build:icon-glyphs
  */
 "use strict";
@@ -17,7 +17,7 @@ function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e
  * Category: multi-purpose
  * Location: @atlaskit/icon/core/plus-square
  * Usage guidance:
- * Known usages: 'New feature' work type.
+ * Known usages: 'New feature' work type, new content in diffs
  * - [Examples](https://atlaskit.atlassian.com/packages/design-system/icon)
  * - [Code](https://atlaskit.atlassian.com/packages/design-system/icon/docs/custom-icons)
  */

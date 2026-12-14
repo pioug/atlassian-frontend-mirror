@@ -41,6 +41,7 @@ import noDirectDocumentUsage from './rules/no-direct-document-usage';
 import noDirectWebStorageUsage from './rules/no-direct-web-storage-usage';
 import noDoubleTypeAssertions from './rules/no-double-type-assertions';
 import noDuplicateDependencies from './rules/no-duplicate-dependencies';
+import noExternalNetworkInTests from './rules/no-external-network-in-tests';
 import noInlineImages from './rules/no-inline-images';
 import noInternalDependenciesInPublicPackages from './rules/no-internal-dependencies-in-public-packages';
 import noInvalidFeatureFlagUsage from './rules/no-invalid-feature-flag-usage';
@@ -51,6 +52,7 @@ import noRestrictedFedrampImports from './rules/no-restricted-fedramp-imports';
 import noSetImmediate from './rules/no-set-immediate';
 import noSparseCheckout from './rules/no-sparse-checkout';
 import noStatsigVersionBump from './rules/no-statsig-version-bump';
+import noUnsafeReactApis from './rules/no-unsafe-react-apis';
 import noXcssInCx from './rules/no-xcss-in-cx';
 import preferCryptoRandomUuid from './rules/prefer-crypto-random-uuid';
 import requireSkipChatUIWithOverridingChildren from './rules/require-skip-chat-ui-with-overriding-children';
@@ -116,8 +118,10 @@ const rules: {
 	'no-direct-document-usage': Rule.RuleModule;
 	'no-inline-images': Rule.RuleModule;
 	'no-direct-web-storage-usage': Rule.RuleModule;
+	'no-unsafe-react-apis': Rule.RuleModule;
 	'no-native-embed-bridge-query-param-literals': Rule.RuleModule;
 	'no-set-immediate': Rule.RuleModule;
+	'no-external-network-in-tests': Rule.RuleModule;
 	'prefer-crypto-random-uuid': Rule.RuleModule;
 	'no-restricted-fedramp-imports': Rule.RuleModule;
 	'no-double-type-assertions': Rule.RuleModule;
@@ -168,8 +172,10 @@ const rules: {
 	'no-direct-document-usage': noDirectDocumentUsage,
 	'no-inline-images': noInlineImages,
 	'no-direct-web-storage-usage': noDirectWebStorageUsage,
+	'no-unsafe-react-apis': noUnsafeReactApis,
 	'no-native-embed-bridge-query-param-literals': noNativeEmbedBridgeQueryParamLiterals,
 	'no-set-immediate': noSetImmediate,
+	'no-external-network-in-tests': noExternalNetworkInTests,
 	'prefer-crypto-random-uuid': preferCryptoRandomUuid,
 	'no-restricted-fedramp-imports': noRestrictedFedrampImports,
 	'no-double-type-assertions': noDoubleTypeAssertions,
@@ -280,8 +286,10 @@ const plugin: {
 		'no-inline-images': Rule.RuleModule;
 		'no-direct-document-usage': Rule.RuleModule;
 		'no-direct-web-storage-usage': Rule.RuleModule;
+		'no-unsafe-react-apis': Rule.RuleModule;
 		'no-native-embed-bridge-query-param-literals': Rule.RuleModule;
 		'no-set-immediate': Rule.RuleModule;
+		'no-external-network-in-tests': Rule.RuleModule;
 		'prefer-crypto-random-uuid': Rule.RuleModule;
 		'no-restricted-fedramp-imports': Rule.RuleModule;
 		'no-barrel-entry-imports': Rule.RuleModule;
@@ -298,6 +306,12 @@ const plugin: {
 		'require-skip-chat-ui-with-overriding-children': Rule.RuleModule;
 	};
 	configs: {
+		'react19-migration': {
+			plugins: string[];
+			rules: {
+				'@atlaskit/platform/no-unsafe-react-apis': 'error';
+			};
+		};
 		recommended: {
 			plugins: string[];
 			rules: {
@@ -438,6 +452,12 @@ const plugin: {
 	},
 	rules,
 	configs: {
+		'react19-migration': {
+			plugins: ['@atlaskit/platform'],
+			rules: {
+				'@atlaskit/platform/no-unsafe-react-apis': 'error',
+			},
+		},
 		recommended: {
 			plugins: ['@atlaskit/platform', '@compiled'],
 			rules: recommendedRules,

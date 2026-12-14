@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react';
+// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import PropTypes from 'prop-types';
 
 if (process.env.NODE_ENV !== 'production' && !process.env.CI) {
@@ -35,6 +36,7 @@ const withAnalytics = (WrappedComponent, map = {}, defaultProps = {}, withDelega
 
 		static displayName = `WithAnalytics(${WrappedComponent.displayName || WrappedComponent.name})`;
 
+		// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 		static contextTypes = {
 			onAnalyticsEvent: PropTypes.func,
 			getParentAnalyticsData: PropTypes.func,
@@ -47,6 +49,7 @@ const withAnalytics = (WrappedComponent, map = {}, defaultProps = {}, withDelega
 
 		evaluatedMap = {};
 
+		// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 		UNSAFE_componentWillMount() {
 			this.evaluatedMap = typeof map === 'function' ? map(this.fireAnalyticsEvent) : map;
 		}

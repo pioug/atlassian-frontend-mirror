@@ -3,7 +3,6 @@ import type { JsonLdDatasourceResponse } from '@atlaskit/link-client-extension/u
 import type { CardState } from '@atlaskit/linking-common/store';
 import type { CardType } from '@atlaskit/linking-common/types';
 import { getStatus } from '@atlaskit/linking-common/utils/get-status';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { ResolvedAttributesType } from '../common/utils/analytics/analytics.types';
 import type { LinkDetails } from '../types';
@@ -35,9 +34,7 @@ export const getResolvedAttributes = (
 		status: status ?? null,
 		statusDetails: details?.meta?.requestAccess?.accessType ?? null,
 		displayCategory,
-		extensionKey: fg('platform_bandicoots-smartlink-unresolved-error-key')
-			? (details?.meta?.key ?? error?.extensionKey ?? null)
-			: (details?.meta?.key ?? null),
+		extensionKey: details?.meta?.key ?? error?.extensionKey ?? null,
 		destinationTenantId: details?.meta?.tenantId ?? null,
 		destinationActivationId: details?.meta?.activationId ?? null,
 		destinationContainerId: details?.meta?.containerId ?? null,

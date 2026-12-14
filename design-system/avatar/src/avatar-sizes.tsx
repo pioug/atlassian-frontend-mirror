@@ -1,4 +1,4 @@
-import { type AvatarSizeMap } from './types';
+import type { AvatarSizeMap } from './types';
 
 export const AVATAR_SIZES: AvatarSizeMap = {
 	xxsmall: 16,

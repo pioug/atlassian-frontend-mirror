@@ -3,7 +3,7 @@
 import React from 'react';
 
 import Avatar from '@atlaskit/avatar/avatar';
-import { type AppearanceType } from '@atlaskit/avatar/types';
+import type { AppearanceType } from '@atlaskit/avatar/types';
 
 import { Block } from './block';
 

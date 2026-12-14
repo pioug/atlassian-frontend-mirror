@@ -35,7 +35,7 @@ const styles = cssMap({
 		position: 'sticky',
 		boxSizing: 'border-box',
 		overflow: 'hidden',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		zIndex: localSlotLayersStatic.ribbon,
 		display: 'none',
 		'@media (min-width: 64rem)': {

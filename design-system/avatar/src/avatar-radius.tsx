@@ -1,4 +1,4 @@
-import { type AvatarSizeMap } from './types';
+import type { AvatarSizeMap } from './types';
 
 // border radius only applies to "square" avatars
 export const AVATAR_RADIUS: AvatarSizeMap = {

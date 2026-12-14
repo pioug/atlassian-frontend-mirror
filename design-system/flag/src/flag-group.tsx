@@ -13,7 +13,7 @@ import {
 	useState,
 } from 'react';
 
-import { css, cssMap, jsx } from '@compiled/react';
+import { css, jsx } from '@compiled/react';
 import { bind } from 'bind-event-listener';
 
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
@@ -25,7 +25,6 @@ import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import Motion from '@atlaskit/motion/entering/motion';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { useExitingPersistence } from '@atlaskit/motion/exiting-persistence/use-exiting-persistence';
-import SlideIn from '@atlaskit/motion/slide-in';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Portal from '@atlaskit/portal/portal';
 import { Box } from '@atlaskit/primitives/compiled/box';
@@ -74,35 +73,6 @@ type FlagGroupProps = {
 
 // transition: none is set on first-of-type to prevent a bug in Firefox
 // that causes a broken transition
-const groupStyles = cssMap({
-	root: {
-		width: 400,
-		position: 'absolute',
-		insetBlockEnd: 0,
-		transition: 'transform 350ms ease-in-out',
-		'@media (max-width: 560px)': {
-			width: '100vw',
-		},
-	},
-	first: {
-		transform: 'translate(0,0)',
-		transition: 'none',
-		zIndex: 5,
-	},
-	second: {
-		zIndex: 4,
-	},
-	nth: {
-		animationDuration: '0ms',
-		transform: 'translateX(0) translateY(100%) translateY(16px)',
-	},
-	hidden: {
-		visibility: 'hidden',
-	},
-});
-
-// transition: none is set on first-of-type to prevent a bug in Firefox
-// that causes a broken transition
 const groupStylesNew = cssMapAK({
 	root: {
 		position: 'absolute',
@@ -130,20 +100,6 @@ const groupStylesNew = cssMapAK({
 	hidden: {
 		visibility: 'hidden',
 	},
-});
-
-// Transform needed to push up while 1st flag is leaving
-// Exiting time should match the exiting time of motion so is halved
-const dismissAllowedStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	'&& + *': {
-		transitionDuration: '175ms',
-	},
-});
-
-// Top layer only: the `dismissAllowedStyles` duration, for the flag after the first one.
-const secondFlagTransitionStyles = css({
-	transitionDuration: '175ms',
 });
 
 const flagGroupContainerStyles = css({
@@ -306,33 +262,27 @@ export const FlagGroup = (props: FlagGroupProps): JSX.Element => {
 				if (event.key !== 'Escape' || event.defaultPrevented) {
 					return;
 				}
-
 				const currentChildren = latestRef.current.children;
 				const firstFlag = Array.isArray(currentChildren)
 					? currentChildren.find(Boolean)
 					: currentChildren;
-
 				if (!firstFlag || typeof firstFlag !== 'object') {
 					return;
 				}
-
 				const id = (firstFlag as ReactElement).props?.id;
 				if (id === undefined || id === null || id === '') {
 					return;
 				}
-
 				const analyticsEvent = latestRef.current.createAnalyticsEvent({
 					action: 'dismissed',
 					actionSubject: 'flag',
 					attributes: { dismissedVia: 'keyboardShortcut', key: 'Escape' },
 				});
-
 				const timeoutId = setTimeout(() => {
 					timeoutIds.delete(timeoutId);
 					if (event.defaultPrevented) {
 						return;
 					}
-
 					event.preventDefault();
 					latestRef.current.onDismissed?.(id, analyticsEvent);
 				});
@@ -358,7 +308,6 @@ export const FlagGroup = (props: FlagGroupProps): JSX.Element => {
 			if (id === null) {
 				return;
 			}
-
 			// Take the Escape, so a second flag group or a later listener leaves it: one press, one
 			// action. No deferral: the hook has already found no layer above the flags.
 			event.preventDefault();
@@ -378,7 +327,7 @@ export const FlagGroup = (props: FlagGroupProps): JSX.Element => {
 			? Children.map(children, (flag: ReactElement, index: number) => {
 					const isDismissAllowed = index === 0;
 
-					const item = fg('platform-dst-motion-uplift') ? (
+					const item = (
 						<Box
 							xcss={cx(
 								groupStylesNew.root,
@@ -403,42 +352,6 @@ export const FlagGroup = (props: FlagGroupProps): JSX.Element => {
 								</FlagGroupContext.Provider>
 							</Motion>
 						</Box>
-					) : (
-						<SlideIn
-							enterFrom="left"
-							fade="inout"
-							duration="medium"
-							animationTimingFunction="ease-in"
-						>
-							{({ className, ref }) => (
-								<div
-									css={[
-										groupStyles.root,
-										index === 0 && groupStyles.first,
-										index === 1 && groupStyles.second,
-										index >= 1 && groupStyles.nth,
-										index >= 2 && groupStyles.hidden,
-										isDismissAllowed && dismissAllowedStyles,
-										// Each flag has its own host on top layer, so `dismissAllowedStyles` cannot
-										// reach the next flag as a sibling.
-										useTopLayer && index === 1 && secondFlagTransitionStyles,
-									]}
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
-									className={className}
-									ref={ref}
-									data-vc-oob
-								>
-									<FlagGroupContext.Provider
-										value={
-											// Only the first flag should be able to be dismissed.
-											isDismissAllowed ? dismissFlagContext : defaultFlagGroupContext
-										}
-									>
-										{flag}
-									</FlagGroupContext.Provider>
-								</div>
-							)}
-						</SlideIn>
 					);
 
 					if (!useTopLayer) {

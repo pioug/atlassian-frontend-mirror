@@ -1,5 +1,4 @@
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { EditorAppearance } from '../../types';
 
@@ -37,7 +36,7 @@ export const shouldExtensionBreakout = ({
 	hasBreakoutWidth = false,
 }: ShouldExtensionBreakoutArgs): boolean => {
 	// the breakout mark wrapper owns the width, so the legacy layout must not size the node too
-	if (fg('platform_editor_lovability_resize_exts_gracefully') && hasBreakoutWidth) {
+	if (hasBreakoutWidth) {
 		return false;
 	}
 

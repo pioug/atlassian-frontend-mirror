@@ -19,12 +19,13 @@ describe.each([
 		setExperiment('platform_editor_mentions_email_search');
 	});
 
-	it('displays the name and short name alongside the emoji image', () => {
-		renderWithIntl(<EmojiPreviewComponent emoji={emoji} />);
+	it('displays the name and short name alongside the emoji image', async () => {
+		const { container } = renderWithIntl(<EmojiPreviewComponent emoji={emoji} />);
 
 		expect(screen.getByText(emoji.name)).toBeVisible();
 		expect(screen.getByText(emoji.shortName)).toBeVisible();
 		expect(screen.getByAltText(emoji.name)).toHaveAttribute('src', emoji.representation.imagePath);
+		await expect(container).toBeAccessible();
 	});
 
 	it('updates the visible name and image label when the emoji changes', () => {
@@ -39,13 +40,16 @@ describe.each([
 		expect(screen.getByText(emoji.shortName)).toBeVisible();
 	});
 
-	it('uses one visible short name when the emoji has no display name', () => {
-		renderWithIntl(<EmojiPreviewComponent emoji={{ ...emoji, name: undefined }} />);
+	it('uses one visible short name when the emoji has no display name', async () => {
+		const { container } = renderWithIntl(
+			<EmojiPreviewComponent emoji={{ ...emoji, name: undefined }} />,
+		);
 
 		expect(screen.getByText(emoji.shortName)).toBeVisible();
 		expect(screen.getByAltText(emoji.shortName)).toHaveAttribute(
 			'src',
 			emoji.representation.imagePath,
 		);
+		await expect(container).toBeAccessible();
 	});
 });

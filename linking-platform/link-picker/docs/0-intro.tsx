@@ -87,7 +87,7 @@ ${(
 
   ## Analytics
 
-  Used with [@atlaskit/link-analytics](https://bitbucket.org/atlassian/atlassian-frontend/src/master/packages/linking-platform/link-analytics) and [@atlaskit/link-provider](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/src/master/platform/packages/linking-platform/link-provider/) to instrument analytics of link lifecycle events such as link creation and deletion.
+  Used with [@atlaskit/link-analytics](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/src/master/platform/packages/linking-platform/link-analytics/) and [@atlaskit/link-provider](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/src/master/platform/packages/linking-platform/link-provider/) to instrument analytics of link lifecycle events such as link creation and deletion.
 
   <br/>
 

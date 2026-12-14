@@ -260,9 +260,7 @@ const MultiBodiedExtension = (props: Props): jsx.JSX.Element => {
 	]);
 
 	const isTopLevel = path.length < 1;
-	const isBreakoutResizingEnabled = fg('platform_editor_lovability_resize_exts_gracefully');
-
-	const isBreakoutWidth = isBreakoutResizingEnabled && hasBreakoutWidth(marks);
+	const isBreakoutWidth = hasBreakoutWidth(marks);
 
 	const useCenterWrapper =
 		!isBreakoutWidth && isTopLevel && ['wide', 'full-width'].includes(layout);

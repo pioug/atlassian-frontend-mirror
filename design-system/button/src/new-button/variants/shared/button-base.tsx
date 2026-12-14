@@ -16,12 +16,7 @@ import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
 import { SplitButtonContext } from '../../containers/split-button/split-button-context';
 import { useSplitButtonContext } from '../../containers/split-button/use-split-button-context';
-import {
-	type Appearance,
-	type CommonBaseProps,
-	type CommonButtonProps,
-	type Spacing,
-} from '../types';
+import type { Appearance, CommonBaseProps, CommonButtonProps, Spacing } from '../types';
 import blockEvents from './block-events';
 import renderLoadingOverlay from './loading-overlay';
 

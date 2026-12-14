@@ -11,7 +11,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 
 import getCustomElement from './internal/get-custom-element';
-import { type AvatarClickEventHandler } from './types';
+import type { AvatarClickEventHandler } from './types';
 
 const bgColorCssVar = '--avatar-item-bg-color';
 

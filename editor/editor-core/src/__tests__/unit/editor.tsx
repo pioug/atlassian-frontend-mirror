@@ -157,26 +157,66 @@ describe(`Editor`, () => {
 				await expect(document.body).toBeAccessible();
 			});
 
-			// Testing prop-types has some issues due to `loggedTypeFailures` preventing multiple errors of the same code being logged
-			// github.com/facebook/react/issues/7047
-			// https://github.com/facebook/prop-types/blob/be165febc8133dfbe2c45133db6d25664dd68ad8/checkPropTypes.js#L47-L50
-			it('should minHeight prop error for full-page', async () => {
-				const consoleErrorSpy = global.console.error as jest.Mock;
-				render(<Editor appearance="full-page" minHeight={250} />);
+			it('should warn once when minHeight is set for full-page across StrictMode renders', async () => {
+				const consoleWarnSpy = global.console.warn as jest.Mock;
+				const { rerender } = render(
+					<React.StrictMode>
+						<Editor appearance="full-page" minHeight={200} />
+					</React.StrictMode>,
+				);
 
-				expect(consoleErrorSpy.mock.calls.length).toBeGreaterThan(0);
-				const consoleErrorMessages = consoleErrorSpy.mock.calls.map((call) => call.join(' '));
+				rerender(
+					<React.StrictMode>
+						<Editor appearance="full-page" minHeight={200} />
+					</React.StrictMode>,
+				);
+				rerender(
+					<React.StrictMode>
+						<Editor appearance="full-page" minHeight={250} />
+					</React.StrictMode>,
+				);
 
-				expect(consoleErrorMessages).toEqual(
-					expect.arrayContaining([
-						expect.stringContaining(
+				expect(
+					consoleWarnSpy.mock.calls.filter(
+						([message]) =>
+							message ===
 							'minHeight only supports editor appearance chromeless and comment for Editor',
-						),
-					]),
+					),
+				).toHaveLength(1);
+
+				await expect(document.body).toBeAccessible();
+			});
+
+			it('should warn when the appearance changes from supported to unsupported', async () => {
+				const consoleWarnSpy = global.console.warn as jest.Mock;
+				const { rerender } = render(<Editor appearance="comment" minHeight={200} />);
+
+				expect(consoleWarnSpy).not.toHaveBeenCalledWith(
+					'minHeight only supports editor appearance chromeless and comment for Editor',
+				);
+
+				rerender(<Editor appearance="full-page" minHeight={200} />);
+
+				expect(consoleWarnSpy).toHaveBeenCalledWith(
+					'minHeight only supports editor appearance chromeless and comment for Editor',
 				);
 
 				await expect(document.body).toBeAccessible();
 			});
+
+			it.each<EditorAppearance>(['comment', 'chromeless'])(
+				'should not warn when minHeight is set for %s',
+				async (appearance) => {
+					const consoleWarnSpy = global.console.warn as jest.Mock;
+					render(<Editor appearance={appearance} minHeight={200} />);
+
+					expect(consoleWarnSpy).not.toHaveBeenCalledWith(
+						'minHeight only supports editor appearance chromeless and comment for Editor',
+					);
+
+					await expect(document.body).toBeAccessible();
+				},
+			);
 
 			it('should fire onCancel when Cancel is clicked', async () => {
 				const cancelled = jest.fn();

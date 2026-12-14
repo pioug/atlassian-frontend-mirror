@@ -1,5 +1,13 @@
 # @atlaskit/avatar
 
+## 31.0.7
+
+### Patch Changes
+
+- [`c5469235dfdac`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c5469235dfdac) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 31.0.6
 
 ### Patch Changes

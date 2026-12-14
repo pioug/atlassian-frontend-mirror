@@ -56,6 +56,7 @@ export default class ResourcedTaskItem extends PureComponent<Props, State> {
 		this.subscribe(this.props.taskDecisionProvider, this.props.objectAri, this.props.isDone);
 	}
 
+	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: Props): void {
 		if (nextProps.isDone !== this.props.isDone) {
 			// This only occurs for Actions (DONE vs TODO), since Decisions only support DECIDED.

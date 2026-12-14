@@ -88,6 +88,7 @@ describe('AssetsModalConfigPopup', () => {
 	});
 
 	it('renders the pagination select with default values and the checkbox', async () => {
+		passGate('astral_assets_macro_table_ui_uplift');
 		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const user = userEvent.setup();
 		renderPopup();
@@ -102,6 +103,7 @@ describe('AssetsModalConfigPopup', () => {
 	});
 
 	it('renders the provided initial config', async () => {
+		passGate('astral_assets_macro_table_ui_uplift');
 		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const user = userEvent.setup();
 		renderPopup({
@@ -146,6 +148,7 @@ describe('AssetsModalConfigPopup', () => {
 	});
 
 	it('calls onChange with a boolean when the checkbox is toggled', async () => {
+		passGate('astral_assets_macro_table_ui_uplift');
 		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		const user = userEvent.setup();
 		renderPopup({ initialConfig: { pageSize: 10 } });

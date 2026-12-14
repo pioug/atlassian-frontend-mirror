@@ -1,15 +1,144 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React from 'react';
+
+import { css, jsx } from '@compiled/react';
+import { CC, CS } from '@compiled/react/runtime';
 
 import Block from '../../view/FlexibleCard/components/blocks/block';
 import { default as PreviewBlock } from '../../view/FlexibleCard/components/blocks/preview-block';
 import { default as SnippetBlock } from '../../view/FlexibleCard/components/blocks/snippet-block';
 import { default as TitleBlock } from '../../view/FlexibleCard/components/blocks/title-block';
+import { getFlexibleUiBlock } from '../../view/FlexibleCard/components/container/getFlexibleUiBlock';
 import { default as Title } from '../../view/FlexibleCard/components/elements/title-element';
+import { unwrapCompiled } from '../compiled-wrapper';
 import { isFlexibleUiBlock } from '../is-flexible-ui-block';
 import { isFlexibleUiCard } from '../is-flexible-ui-card';
 import { isFlexibleUiElement } from '../is-flexible-ui-element';
 import { isFlexibleUiPreviewBlock } from '../is-flexible-ui-preview-block';
 import { isFlexibleUiTitleBlock } from '../is-flexible-ui-title-block';
+
+describe('Compiled wrappers', () => {
+	it('recognizes a block wrapped by the Compiled css-prop transform', () => {
+		const styles = css({ color: 'red' });
+		const wrappedTitle = <TitleBlock css={styles} />;
+
+		expect(wrappedTitle.type).toBe(CC);
+		expect(isFlexibleUiBlock(wrappedTitle)).toBe(true);
+		expect(isFlexibleUiTitleBlock(wrappedTitle)).toBe(true);
+	});
+
+	it('recognizes the exported wrapper rather than a component with the same name', () => {
+		const CCImpostor = function CC({ children }: { children: React.ReactNode }) {
+			return <>{children}</>;
+		};
+		const impostor = (
+			<CCImpostor>
+				<TitleBlock />
+			</CCImpostor>
+		);
+		const title = <TitleBlock />;
+
+		expect(unwrapCompiled(impostor)).toBe(impostor);
+		expect(
+			unwrapCompiled(
+				<CC>
+					<CS>{[]}</CS>
+					{title}
+				</CC>,
+			),
+		).toBe(title);
+	});
+
+	it('finds the original block and element inside Compiled wrappers', () => {
+		const title = <TitleBlock />;
+		const wrappedTitle = (
+			<CC>
+				<CS>{[]}</CS>
+				{title}
+			</CC>
+		);
+		const wrappedPreview = (
+			<CC>
+				<CS>{[]}</CS>
+				<PreviewBlock />
+			</CC>
+		);
+		const wrappedElement = (
+			<CC>
+				<CS>{[]}</CS>
+				<Title />
+			</CC>
+		);
+
+		expect(isFlexibleUiTitleBlock(wrappedTitle)).toBe(true);
+		expect(isFlexibleUiBlock(wrappedTitle)).toBe(true);
+		expect(getFlexibleUiBlock(wrappedTitle)).toBe(title);
+		expect(isFlexibleUiPreviewBlock(wrappedPreview)).toBe(true);
+		expect(isFlexibleUiElement(wrappedElement)).toBe(true);
+	});
+
+	it('unwraps nested Compiled wrappers', () => {
+		const title = <TitleBlock />;
+		const nestedTitle = (
+			<CC>
+				<CS>{[]}</CS>
+				<CC>
+					<CS>{[]}</CS>
+					{title}
+				</CC>
+			</CC>
+		);
+
+		expect(getFlexibleUiBlock(nestedTitle)).toBe(title);
+	});
+
+	it('rejects wrappers with missing, extra, or non-block content', () => {
+		expect(
+			isFlexibleUiBlock(
+				<CC>
+					<CS>{[]}</CS>
+				</CC>,
+			),
+		).toBe(false);
+		expect(
+			isFlexibleUiBlock(
+				<CC>
+					<CS>{[]}</CS>
+					<div />
+				</CC>,
+			),
+		).toBe(false);
+		expect(
+			isFlexibleUiTitleBlock(
+				<CC>
+					<CS>{[]}</CS>
+					<TitleBlock />
+					<div />
+				</CC>,
+			),
+		).toBe(false);
+	});
+
+	it('does not ignore an unrelated component named Style', () => {
+		const Style = ({ children }: { children: React.ReactNode }) => <>{children}</>;
+
+		expect(
+			isFlexibleUiTitleBlock(
+				<CC>
+					<CS>{[]}</CS>
+					<TitleBlock />
+					<Style>
+						<div />
+					</Style>
+				</CC>,
+			),
+		).toBe(false);
+	});
+});
 
 describe('isFlexibleUiCard', () => {
 	it('returns true if card has TitleBlock as children', () => {

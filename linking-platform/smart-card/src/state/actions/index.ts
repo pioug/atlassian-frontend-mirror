@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import { extractSmartLinkProvider } from '@atlaskit/link-extractors/extract-smart-link-provider';
@@ -10,6 +10,7 @@ import {
 	cardAction,
 } from '@atlaskit/linking-common/actions';
 import type { CardAppearance, MetadataStatus } from '@atlaskit/linking-common/types';
+import { getStatus } from '@atlaskit/linking-common/utils/get-status';
 import { auth } from '@atlaskit/outbound-auth-flow-client/auth';
 import type { AuthError } from '@atlaskit/outbound-auth-flow-client/error';
 import { ROVO_POST_MESSAGE_EVENT_TYPE } from '@atlaskit/rovo-triggers/post-message-to-pubsub';
@@ -37,11 +38,12 @@ import {
 	createAuthAttempt,
 	fireAuthStarted,
 } from './auth-journey';
+import { getSlackPostAuthChatEligibility } from './slack-post-auth-chat/get-slack-post-auth-chat-eligibility';
 
 const POST_AUTH_CHAT_EXTENSION_KEY = 'google-object-provider';
 // Smart Card resolver key differs from the consumer-facing Rovo payload key.
 const POST_AUTH_CHAT_PAYLOAD_EXTENSION_KEY = 'google-drive';
-
+const SLACK_POST_AUTH_CHAT_PAYLOAD_EXTENSION_KEY = 'slack';
 const SMART_LINK_3P_POST_AUTH_SOURCE = 'smart-link-3p-post-auth';
 
 const getAuthServiceKey = (authUrl: string): string | undefined => {
@@ -80,7 +82,11 @@ const getPostAuthChatPayloadId = () => {
 	return `smart-link-post-auth-chat-${Date.now()}`;
 };
 
-const sendPostAuthChatOpenMessage = (url: string, documentTitle?: string) => {
+const sendPostAuthChatOpenMessage = (
+	url: string,
+	documentTitle?: string,
+	provider: ChatSmartLink3PPostAuthLaunchPayload['data']['provider'] = 'Google Drive',
+) => {
 	if (typeof window === 'undefined' || typeof window.parent?.postMessage !== 'function') {
 		return;
 	}
@@ -91,11 +97,14 @@ const sendPostAuthChatOpenMessage = (url: string, documentTitle?: string) => {
 		openChat: true,
 		openChatMode: 'mini-modal',
 		data: {
-			extensionKey: POST_AUTH_CHAT_PAYLOAD_EXTENSION_KEY,
-			provider: 'Google Drive',
+			extensionKey:
+				provider === 'Slack'
+					? SLACK_POST_AUTH_CHAT_PAYLOAD_EXTENSION_KEY
+					: POST_AUTH_CHAT_PAYLOAD_EXTENSION_KEY,
+			provider,
 			projectContext: {
 				projectId: url,
-				projectName: documentTitle ?? 'Google Drive',
+				projectName: documentTitle ?? provider,
 				projectUrl: url,
 			},
 		},
@@ -132,11 +141,16 @@ export const useSmartCardActions = (
 	const beginConnectAuthPrompt = useBeginConnectAuthPrompt();
 
 	const context = useSmartLinkContext();
-	const { store, rovoOptions, onSmartLinkAuthFailed } = context;
+	const { store, rovoOptions, onSmartLinkAuthFailed, postAuthChat } = context;
 	const isFlagHost = isConnectAuthFlagHost(context);
 	const rovoOptionsRef = useRef(rovoOptions);
 	rovoOptionsRef.current = rovoOptions;
 	const { getState, dispatch } = store;
+	const postAuthAttempt = useRef(0);
+	useEffect(() => {
+		// A changed link invalidates the attempt, but closing a transient auth UI does not.
+		postAuthAttempt.current += 1;
+	}, [url]);
 
 	const getSmartLinkState = useCallback(() => {
 		const { details, status, metadataStatus } = getState()[url] ?? {
@@ -163,8 +177,16 @@ export const useSmartCardActions = (
 				isReloading = false,
 				isMetadataRequest = false,
 				appearance,
+				onResolved,
 			} = params;
-			return resolveUrl({ url: resourceUrl, isReloading, isMetadataRequest, id, appearance });
+			return resolveUrl({
+				url: resourceUrl,
+				isReloading,
+				isMetadataRequest,
+				id,
+				appearance,
+				onResolved,
+			});
 		},
 		[id, resolveUrl, url],
 	);
@@ -190,19 +212,53 @@ export const useSmartCardActions = (
 		[getSmartLinkState, resolveNew, dispatch, url, setMetadataStatus],
 	);
 
+	// Refresh sibling cards independently; only the initiating link supplies the response.
+	const reloadWithResponse = useCallback(
+		async (
+			definitionId?: string,
+			appearance?: CardAppearance,
+			isolateInitiatingLink = false,
+		): Promise<JsonLd.Response | undefined> => {
+			const refreshSiblings = () => {
+				if (definitionId) {
+					getByDefinitionId(definitionId, getState())
+						.filter((reloadUrl) => reloadUrl !== url)
+						.forEach((reloadUrl) => {
+							void resolveNew({ url: reloadUrl, isReloading: true, appearance }).catch(() => {});
+						});
+				}
+			};
+			if (!isolateInitiatingLink) {
+				refreshSiblings();
+			}
+
+			let resolvedDetails: JsonLd.Response | undefined;
+			try {
+				await resolveNew({
+					url,
+					isReloading: true,
+					appearance,
+					onResolved: (response) => {
+						resolvedDetails = response;
+					},
+				});
+			} catch {
+				// The resolver handles card errors. Cached fallback data is not a fresh response.
+			}
+			if (isolateInitiatingLink) {
+				refreshSiblings();
+			}
+			return resolvedDetails;
+		},
+		[url, getState, resolveNew],
+	);
+
 	const reload = useCallback(
 		(appearance?: CardAppearance) => {
 			const { details } = getSmartLinkState();
-			const definitionId = getDefinitionId(details);
-			if (definitionId) {
-				getByDefinitionId(definitionId, getState()).map((reloadUrl) =>
-					resolveNew({ url: reloadUrl, isReloading: true, appearance }),
-				);
-			} else {
-				resolveNew({ url, isReloading: true, appearance });
-			}
+			void reloadWithResponse(getDefinitionId(details), appearance);
 		},
-		[getSmartLinkState, url, getState, resolveNew],
+		[getSmartLinkState, reloadWithResponse],
 	);
 
 	/**
@@ -225,6 +281,8 @@ export const useSmartCardActions = (
 
 	const authorize = useCallback(
 		(appearance: CardInnerAppearance, startTracking?: AuthStartTracking) => {
+			const pageUrl =
+				typeof window !== 'undefined' ? window.location.href.split('#')[0] : undefined;
 			const { details, status } = getSmartLinkState();
 			const definitionId = getDefinitionId(details);
 			const extensionKey = getExtensionKey(details);
@@ -255,9 +313,21 @@ export const useSmartCardActions = (
 			let currentAttempt: ConnectAuthPromptAttempt | undefined;
 			const launchProviderAuth = (
 				promptAttempt?: ConnectAuthPromptAttempt,
-				attempt?: AuthJourneyAttempt,
+				journeyAttempt?: AuthJourneyAttempt,
 			) => {
 				currentAttempt = promptAttempt;
+				// Only an actual auth flow can supersede a pending Slack launch.
+				const attempt = ++postAuthAttempt.current;
+				const isCurrentSharedAttempt =
+					getSlackPostAuthChatEligibility({
+						phase: 'post-auth',
+						status,
+						extensionKey,
+						url,
+						isRovoChatEnabled: postAuthChat?.isRovoChatEnabled() ?? false,
+					}) === 'candidate'
+						? postAuthChat?.startAttempt()
+						: undefined;
 				fireEvent('screen.consentModal.viewed', {
 					definitionId: definitionId ?? null,
 				});
@@ -283,7 +353,7 @@ export const useSmartCardActions = (
 				};
 
 				auth(service.url).then(
-					() => {
+					async () => {
 						if (currentAttempt !== promptAttempt) {
 							return;
 						}
@@ -296,8 +366,47 @@ export const useSmartCardActions = (
 						});
 						fireEvent('operational.smartLink.connectSucceeded', {
 							definitionId: definitionId ?? null,
-							...attempt,
+							...journeyAttempt,
 						});
+
+						if (isCurrentSharedAttempt) {
+							const showDefaultSuccessFlag = () =>
+								flags.showConnectFlag({
+									id: `smart-link-connect-success-${extensionKey}`,
+									provider: extractSmartLinkProvider(details),
+								});
+							// OAuth is complete: remove the retry action before waiting for the link.
+							const suppressDefaultSuccessFlag =
+								promptAttempt?.handleAuthSuccess(showDefaultSuccessFlag);
+							// Refresh even if a newer attempt superseded this launch.
+							const resolvedDetails = await reloadWithResponse(definitionId, undefined, true);
+							// The auth attempt can outlive its modal/hover card. Cancel on actual page
+							// navigation even when that component has already unmounted.
+							if (typeof window !== 'undefined' && window.location.href.split('#')[0] !== pageUrl) {
+								return;
+							}
+							if (attempt !== postAuthAttempt.current || !isCurrentSharedAttempt()) {
+								if (!suppressDefaultSuccessFlag) {
+									showDefaultSuccessFlag();
+								}
+								return;
+							}
+							if (
+								resolvedDetails &&
+								getSlackPostAuthChatEligibility({
+									phase: 'post-resolution',
+									status: getStatus(resolvedDetails),
+									extensionKey: getExtensionKey(resolvedDetails),
+									url,
+									isRovoChatEnabled: postAuthChat?.isRovoChatEnabled() ?? false,
+								}) === 'treatment'
+							) {
+								sendPostAuthChatOpenMessage(url, extractSmartLinkTitle(resolvedDetails), 'Slack');
+							} else if (!suppressDefaultSuccessFlag) {
+								showDefaultSuccessFlag();
+							}
+							return;
+						}
 
 						// Post-auth Chat onboarding: auto-open Rovo Chat mini-modal with the
 						// authed 3P link as context, for supported providers (e.g. Google Drive).
@@ -340,7 +449,7 @@ export const useSmartCardActions = (
 						fireEvent('operational.smartLink.connectFailed', {
 							definitionId: definitionId ?? null,
 							reason: err.type ?? null,
-							...attempt,
+							...journeyAttempt,
 						});
 						reportAuthFailure(err);
 						if (err.type === 'auth_window_closed') {
@@ -387,6 +496,8 @@ export const useSmartCardActions = (
 			onSmartLinkAuthFailed,
 			beginConnectAuthPrompt,
 			isFlagHost,
+			postAuthChat,
+			reloadWithResponse,
 		],
 	);
 

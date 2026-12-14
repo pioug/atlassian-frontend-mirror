@@ -54,6 +54,7 @@ import { shortcutStyle } from '@atlaskit/editor-shared-styles/shortcut/main';
 import type { Rect } from '@atlaskit/editor-tables/rect';
 import { splitCell } from '@atlaskit/editor-tables/utils/split-cell';
 import { getShortcutKeys } from '@atlaskit/editor-toolbar/toolbar-keyboard-shortcut-hint';
+import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
 import PaintBucketIcon from '@atlaskit/icon/core/paint-bucket';
 import TableCellClearIcon from '@atlaskit/icon/core/table-cell-clear';
 import TableCellMergeIcon from '@atlaskit/icon/core/table-cell-merge';
@@ -64,8 +65,10 @@ import TableColumnsDistributeIcon from '@atlaskit/icon/core/table-columns-distri
 import TableRowAddBelowIcon from '@atlaskit/icon/core/table-row-add-below';
 import TableRowDeleteIcon from '@atlaskit/icon/core/table-row-delete';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { Box } from '@atlaskit/primitives/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { xcss } from '@atlaskit/primitives/xcss/xcss';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
@@ -293,7 +296,16 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 							ref={triggerRef}
 							testId={testId}
 							elemBefore={item.elemBefore}
-							elemAfter={item.elemAfter}
+							elemAfter={
+								fg('platform-dst-new-menu') ? (
+									item.elemAfter
+								) : (
+									<Inline alignBlock="center" space="space.050">
+										{item.elemAfter}
+										<ChevronRightIcon size="small" label="" />
+									</Inline>
+								)
+							}
 							hasNestedMenu
 							aria-expanded={ariaExpanded}
 							aria-haspopup="menu"
@@ -316,6 +328,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 				key={item.value.name}
 				testId={testId}
 				elemBefore={item.elemBefore}
+				elemAfter={item.elemAfter}
 				shortcut={item.shortcutKeys}
 				appearance={hasDeletePreview ? 'danger' : undefined}
 				isDisabled={item.isDisabled}
@@ -565,7 +578,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 	};
 
 	private getShortcutItemProps(keymap: Keymap): Pick<CellMenuItem, 'elemAfter' | 'shortcutKeys'> {
-		if (this.props.menuTrigger) {
+		if (this.props.menuTrigger && fg('platform-dst-new-menu')) {
 			return { shortcutKeys: getShortcutKeys(formatShortcut(keymap)) };
 		}
 		return {

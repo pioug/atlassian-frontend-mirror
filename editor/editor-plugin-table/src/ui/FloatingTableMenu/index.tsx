@@ -1,6 +1,6 @@
 import React, { useCallback, useContext, useMemo, useRef } from 'react';
 
-import Popup from '@atlaskit/editor-common/Popup';
+import Popup from '@atlaskit/editor-common/TopLayerPopup';
 import { OutsideClickTargetRefContext } from '@atlaskit/editor-common/ui-react';
 import withReactEditorViewOuterListeners from '@atlaskit/editor-common/ui-react/with-react-editor-view-outer-listeners';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';

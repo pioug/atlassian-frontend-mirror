@@ -3,7 +3,7 @@
  *
  * To change the format of this file, modify `createVRTest` in icon-build-process/src/create-vr-test.tsx.
  *
- * @codegen <<SignedSource::ae01f44c0415fe3905ea1a1e90b25c01>>
+ * @codegen <<SignedSource::692b220b2c448a6a067b79b29962a758>>
  * @codegenCommand yarn build:icon-glyphs
  */
 /* eslint-disable @atlaskit/platform/use-entrypoints-in-examples */
@@ -123,6 +123,7 @@ import DepartmentIcon from '../../../../../core/department';
 import DeviceMobileIcon from '../../../../../core/device-mobile';
 import DevicesIcon from '../../../../../core/devices';
 import DiscoveryIcon from '../../../../../core/discovery';
+import DotSquareIcon from '../../../../../core/dot-square';
 import DownloadIcon from '../../../../../core/download';
 import DragHandleHorizontalIcon from '../../../../../core/drag-handle-horizontal';
 import DragHandleVerticalIcon from '../../../../../core/drag-handle-vertical';
@@ -773,6 +774,7 @@ const Icons = [
 	FigmaComponentInstanceIcon,
 	FigmaComponentInstanceSwapIcon,
 	FigmaSlotIcon,
+	DotSquareIcon,
 ];
 
 const groupSize = 50;

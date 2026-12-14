@@ -36,6 +36,7 @@ import { succeedUfoExperience } from '../../analytics/ufoExperiences/succeedUfoE
 import { useDatasourceExperienceId } from '../../contexts/datasource-experience-id/use-datasource-experience-id';
 import { useIsInPDFRender } from '../../hooks/useIsInPDFRender';
 import { isAssetsAttributeTooltipEnabled } from '../assets-modal/is-assets-attribute-tooltip-enabled';
+import { mergeAssetsPickerDetails } from '../assets-modal/merge-assets-picker-details';
 import { NoResults } from '../common/error-state/no-results';
 import { ColumnPicker } from './column-picker';
 import { DragColumnPreview } from './drag-column-preview';
@@ -423,7 +424,7 @@ export const IssueLikeDataTableView = ({
 	const tableHeaderRowRef = useRef<HTMLTableRowElement>(null);
 
 	const [lastRowElement, setLastRowElement] = useState<HTMLTableRowElement | null>(null);
-	const [hasFullSchema, setHasFullSchema] = useState(false);
+	const [loadedPickerSchema, setLoadedPickerSchema] = useState<'basic' | 'withTooltipDetails'>();
 
 	const isInPDFRender = useIsInPDFRender();
 	const isResultAnalyticsEnabled = fg('kd_jira_card_result_analytics');
@@ -439,15 +440,25 @@ export const IssueLikeDataTableView = ({
 	const showAssetsPickerDetails =
 		(Boolean(onLoadNestedDatasourceDetails) || showDirectAttributeDetails === true) &&
 		isAssetsAttributeTooltipEnabled();
+	const pickerSchema = showAssetsPickerDetails ? 'withTooltipDetails' : 'basic';
 	const orderedColumns = useMemo(() => {
-		if (showAssetsPickerDetails) {
-			return getOrderedColumns(
-				[...columns],
-				columnOrder.map(({ key }) => key),
-			);
+		if (!onLoadNestedDatasourceDetails && !showAssetsPickerDetails) {
+			return columnOrder;
 		}
-		return columnOrder;
-	}, [columns, columnOrder, showAssetsPickerDetails]);
+		const current = getOrderedColumns(
+			[...columns],
+			columnOrder.map(({ key }) => key),
+		);
+		if (showAssetsPickerDetails) {
+			return current;
+		}
+		const currentKeys = new Set(current.map(({ key }) => key));
+		return mergeAssetsPickerDetails(
+			columnOrder.filter(({ key }) => currentKeys.has(key)),
+			current,
+			{ includeAssetsPaths: false, includeReferenceDetails: true },
+		);
+	}, [columns, columnOrder, onLoadNestedDatasourceDetails, showAssetsPickerDetails]);
 
 	useEffect(() => {
 		if (columnOrder.length !== columns.length) {
@@ -773,7 +784,7 @@ export const IssueLikeDataTableView = ({
 	);
 
 	const handlePickerOpen = useCallback(async () => {
-		if (hasFullSchema) {
+		if (loadedPickerSchema === pickerSchema) {
 			return;
 		}
 
@@ -789,11 +800,11 @@ export const IssueLikeDataTableView = ({
 
 		try {
 			await onLoadDatasourceDetails();
-			setHasFullSchema(true);
+			setLoadedPickerSchema(pickerSchema);
 		} catch {
-			setHasFullSchema(false);
+			setLoadedPickerSchema(undefined);
 		}
-	}, [experienceId, extensionKey, hasFullSchema, onLoadDatasourceDetails]);
+	}, [experienceId, extensionKey, loadedPickerSchema, onLoadDatasourceDetails, pickerSchema]);
 
 	const isEditable = onVisibleColumnKeysChange && hasData;
 	// Sorting is enabled only when the table owns the header interaction (read-only mode).
@@ -809,7 +820,7 @@ export const IssueLikeDataTableView = ({
 			? columns
 			: orderedColumns;
 	const shouldDisplayColumnsInPicker =
-		hasFullSchema &&
+		loadedPickerSchema !== undefined &&
 		(Boolean(onLoadNestedDatasourceDetails) || orderedColumns.length === columns.length);
 
 	const view = (
@@ -979,7 +990,7 @@ export const IssueLikeDataTableView = ({
 											selectedColumnKeys={shouldDisplayColumnsInPicker ? visibleColumnKeys : []}
 											onSelectedColumnKeysChange={onSelectedColumnKeysChange}
 											onOpen={handlePickerOpen}
-											isLoadingColumns={!hasFullSchema}
+											isLoadingColumns={loadedPickerSchema === undefined}
 											isColumnReorderEnabled={isColumnReorderEnabled}
 											onExpandReference={onLoadNestedDatasourceDetails}
 										/>
@@ -995,7 +1006,7 @@ export const IssueLikeDataTableView = ({
 										selectedColumnKeys={shouldDisplayColumnsInPicker ? visibleColumnKeys : []}
 										onSelectedColumnKeysChange={onSelectedColumnKeysChange}
 										onOpen={handlePickerOpen}
-										isLoadingColumns={!hasFullSchema}
+										isLoadingColumns={loadedPickerSchema === undefined}
 										isColumnReorderEnabled={isColumnReorderEnabled}
 										onExpandReference={onLoadNestedDatasourceDetails}
 									/>

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import isEqual from 'lodash/isEqual';
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
@@ -159,8 +159,22 @@ const useMemoEditorFeatureFlags = (featureFlags?: { [featureFlag: string]: strin
  * @param props
  * @example
  */
-// oxlint-disable-next-line eslint/no-redeclare
 export function CoreEditor(props: EditorNextProps & WithAppearanceComponent): React.JSX.Element {
+	const hasWarnedMinHeight = useRef(false);
+	useEffect(() => {
+		if (
+			process.env.NODE_ENV !== 'production' &&
+			!hasWarnedMinHeight.current &&
+			props.minHeight &&
+			props.appearance &&
+			!['comment', 'chromeless'].includes(props.appearance)
+		) {
+			hasWarnedMinHeight.current = true;
+			// oxlint-disable-next-line no-console -- Preserve development-only prop validation in React 19.
+			console.warn('minHeight only supports editor appearance chromeless and comment for Editor');
+		}
+	}, [props.appearance, props.minHeight]);
+
 	// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 	const editorSessionId = useRef(uuid());
 	const data = useMemo(() => {
@@ -190,27 +204,5 @@ export function CoreEditor(props: EditorNextProps & WithAppearanceComponent): Re
 		</FabricEditorAnalyticsContext>
 	);
 }
-// eslint-disable-next-line @typescript-eslint/no-namespace, @atlaskit/volt-strict-mode/no-multiple-exports
-export declare namespace CoreEditor {
-	// eslint-disable-next-line no-var
-	export var propTypes: {
-		minHeight: ({
-			appearance,
-			minHeight,
-		}: Pick<EditorNextProps, 'appearance' | 'minHeight'>) => Error | null;
-	};
-}
-
-CoreEditor.propTypes = {
-	minHeight: ({ appearance, minHeight }: Pick<EditorNextProps, 'appearance' | 'minHeight'>) => {
-		if (minHeight && appearance && !['comment', 'chromeless'].includes(appearance)) {
-			return new Error(
-				'minHeight only supports editor appearance chromeless and comment for Editor',
-			);
-		}
-		return null;
-	},
-};
-
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default CoreEditor;

@@ -249,7 +249,6 @@ const FileChooser = (props: Props): React.JSX.Element => {
 			aria-label={label}
 		>
 			{previewImage ? (
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 				<img src={previewImage} alt={previewAlt} css={previewImageStyles} />
 			) : (
 				<Button

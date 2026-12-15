@@ -328,8 +328,7 @@ describe('Jira round trip / marks', () => {
 		});
 
 		// Ignored via go/ees007
-		// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-		// @TODO We don't have a node for this, using blockquote. Confirm with JIRA
+		// Known limitation: We don't have a node for this, using blockquote. Confirm with JIRA
 		describe('citation', () => {
 			let WIKI_NOTATION = `??citation text??`;
 

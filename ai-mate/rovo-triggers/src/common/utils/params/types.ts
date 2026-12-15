@@ -13,6 +13,9 @@ export type RovoChatPathway =
 
 export type RovoChatOpenMode = 'sidebar' | 'mini-modal' | 'large-modal';
 
+/** The surfaces a link can ask Chat to open in. */
+export type RovoChatLinkSurface = Extract<RovoChatOpenMode, 'sidebar' | 'mini-modal'>;
+
 export interface BaseRovoChatParams {
 	pathway: RovoChatPathway;
 	agentId: string;
@@ -29,6 +32,8 @@ export interface BaseRovoChatParams {
 	rovoJourneyId: string;
 	searchQuery: string;
 	spaceId: string;
+	/** As written in the link. Narrow it with `buildLinkLaunchFields` before use. */
+	surface?: string;
 }
 
 export type ValidPrefix = 'rovoChat';

@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { matchers } from '@emotion/jest';
 import * as reactVirtual from '@tanstack/react-virtual';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
@@ -37,8 +37,6 @@ import {
 } from '../../_test-data';
 import { mockReactDomWarningGlobal, renderWithIntl } from '../../_testing-library';
 import * as helperTestingLibrary from './_emoji-picker-helpers-testing-library';
-
-expect.extend(matchers);
 
 describe('<EmojiPickerList />', () => {
 	mockReactDomWarningGlobal();
@@ -137,11 +135,12 @@ describe('<EmojiPickerList />', () => {
 
 	describe('list', () => {
 		it('offers the upload action in a refreshed empty search and forwards it', async () => {
+			const user = userEvent.setup();
 			const onOpenUpload = jest.fn();
 			renderEmojiPickerList({ emojis: [], query: 'missing', uploadEnabled: true, onOpenUpload });
 
 			const upload = await screen.findByRole('button', { name: 'Add custom emoji' });
-			fireEvent.click(upload);
+			await user.click(upload);
 			expect(onOpenUpload).toHaveBeenCalledTimes(1);
 		});
 
@@ -921,6 +920,7 @@ describe('<EmojiPickerList />', () => {
 		});
 
 		it('should call onEmojiDelete if delete button is clicked', async () => {
+			const user = userEvent.setup();
 			const mockOnDelete = jest.fn();
 			renderEmojiPickerList({
 				emojis: customEmojis,
@@ -929,13 +929,12 @@ describe('<EmojiPickerList />', () => {
 			});
 			const deleteBtn = await screen.findByTestId(RENDER_EMOJI_DELETE_BUTTON_TESTID);
 			expect(deleteBtn).toBeInTheDocument();
-			act(() => {
-				fireEvent.click(deleteBtn.querySelector('button') as HTMLElement);
-			});
+			await user.click(within(deleteBtn).getByLabelText(deleteEmojiLabel));
 			expect(mockOnDelete).toHaveBeenCalledTimes(1);
 		});
 
 		it('should not call onEmojiSelected if delete button is clicked', async () => {
+			const user = userEvent.setup();
 			const mockOnEmojiSelected = jest.fn();
 			renderEmojiPickerList({
 				emojis: customEmojis,
@@ -944,9 +943,7 @@ describe('<EmojiPickerList />', () => {
 			});
 			const deleteBtn = await screen.findByTestId(RENDER_EMOJI_DELETE_BUTTON_TESTID);
 			expect(deleteBtn).toBeInTheDocument();
-			act(() => {
-				fireEvent.click(deleteBtn.querySelector('button') as HTMLElement);
-			});
+			await user.click(within(deleteBtn).getByLabelText(deleteEmojiLabel));
 			expect(mockOnEmojiSelected).not.toHaveBeenCalled();
 		});
 
@@ -959,6 +956,7 @@ describe('<EmojiPickerList />', () => {
 		 * x x
 		 */
 		it('should be able to press backspace to delete', async () => {
+			const user = userEvent.setup();
 			const mockOnDelete = jest.fn();
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
@@ -967,15 +965,9 @@ describe('<EmojiPickerList />', () => {
 			});
 			const emojisList = await screen.getAllByRole('button');
 			const firstCell = emojisList[atlassianEmojis.length];
-			firstCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(firstCell);
+			act(() => firstCell.focus());
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));
-			act(() => {
-				fireEvent.keyDown(firstCell, {
-					key: 'Backspace',
-				});
-			});
+			await user.keyboard('{Backspace}');
 			expect(mockOnDelete).toHaveBeenCalledTimes(1);
 		});
 	});
@@ -996,34 +988,19 @@ describe('<EmojiPickerList />', () => {
 		 * x x
 		 */
 		it('should not be able to move left or top when at first cell of row', async () => {
+			const user = userEvent.setup();
 			renderEmojiPickerList({
 				emojis: standardEmojis,
 				currentUser: { id: 'hulk' },
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const emojiAtFirstCell = emojisList[0];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			emojiAtFirstCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(emojiAtFirstCell);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowUp',
-				});
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowLeft',
-				});
-				fireEvent.keyDown(virtualList, {
-					key: 'PageUp',
-				});
-				fireEvent.keyDown(virtualList, {
-					key: 'Home',
-				});
-				fireEvent.keyDown(virtualList, {
-					key: 'Home',
-					ctrlKey: true,
-				});
-			});
+			act(() => emojiAtFirstCell.focus());
+			await user.keyboard('{ArrowUp}');
+			await user.keyboard('{ArrowLeft}');
+			await user.keyboard('{PageUp}');
+			await user.keyboard('{Home}');
+			await user.keyboard('{Control>}{Home}{/Control}');
 			await waitFor(() => expect(emojiAtFirstCell).toHaveFocus());
 			expect(emojiAtFirstCell.tabIndex).toEqual(0);
 		});
@@ -1035,33 +1012,18 @@ describe('<EmojiPickerList />', () => {
 		 * x S                <- press arrow right, arrow down, page down, end key or ctrl+end key won't move it
 		 */
 		it('should not be able to move to right or bottom when at last cell of row', async () => {
+			const user = userEvent.setup();
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const emojiAtLastCell = emojisList[emojisList.length - 1];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			emojiAtLastCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(emojiAtLastCell);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowRight',
-				});
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowDown',
-				});
-				fireEvent.keyDown(virtualList, {
-					key: 'PageDown',
-				});
-				fireEvent.keyDown(virtualList, {
-					key: 'End',
-				});
-				fireEvent.keyDown(virtualList, {
-					key: 'End',
-					ctrlKey: true,
-				});
-			});
+			act(() => emojiAtLastCell.focus());
+			await user.keyboard('{ArrowRight}');
+			await user.keyboard('{ArrowDown}');
+			await user.keyboard('{PageDown}');
+			await user.keyboard('{End}');
+			await user.keyboard('{Control>}{End}{/Control}');
 			await waitFor(() => expect(emojiAtLastCell).toHaveFocus());
 			expect(emojiAtLastCell.tabIndex).toEqual(0);
 		});
@@ -1071,6 +1033,7 @@ describe('<EmojiPickerList />', () => {
 		 * E x x x x x        <- press arrow left to go back to E
 		 */
 		it('should be able to move to next available emoji if at start/end of row', async () => {
+			const user = userEvent.setup();
 			renderEmojiPickerList({
 				emojis: atlassianEmojis,
 			});
@@ -1078,23 +1041,12 @@ describe('<EmojiPickerList />', () => {
 			const startCell = emojisList[lastColumnIndex];
 			// target is next emoji which is shown at first cell of 2nd row
 			const targetCell = emojisList[lastColumnIndex + 1];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			startCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(startCell);
+			act(() => startCell.focus());
 			await waitFor(() => expect(startCell.tabIndex).toEqual(0));
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowRight',
-				});
-			});
+			await user.keyboard('{ArrowRight}');
 			expect(targetCell).toHaveFocus();
 			expect(targetCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowLeft',
-				});
-			});
+			await user.keyboard('{ArrowLeft}');
 			expect(startCell).toHaveFocus();
 			expect(startCell.tabIndex).toEqual(0);
 		});
@@ -1106,6 +1058,7 @@ describe('<EmojiPickerList />', () => {
 		 * E x              <- press arrow left to go back to S
 		 */
 		it('should be able to move to the first cell of next row if having gaps on the right, and be able to move it back', async () => {
+			const user = userEvent.setup();
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
 			});
@@ -1114,23 +1067,12 @@ describe('<EmojiPickerList />', () => {
 			const startCell = emojisList[atlassianEmojis.length - 1];
 			// target is next emoji which is shown at first cell of 2nd row
 			const nextCell = emojisList[atlassianEmojis.length];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			startCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(startCell);
+			act(() => startCell.focus());
 			await waitFor(() => expect(startCell.tabIndex).toEqual(0));
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowRight',
-				});
-			});
+			await user.keyboard('{ArrowRight}');
 			expect(nextCell).toHaveFocus();
 			expect(nextCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowLeft',
-				});
-			});
+			await user.keyboard('{ArrowLeft}');
 			expect(startCell).toHaveFocus();
 			expect(startCell.tabIndex).toEqual(0);
 		});
@@ -1142,6 +1084,7 @@ describe('<EmojiPickerList />', () => {
 		 * x E              <- press arrow up to go back to S
 		 */
 		it('should be able to move up/down to the correct column of next row if having gaps in between rows', async () => {
+			const user = userEvent.setup();
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
 			});
@@ -1150,23 +1093,12 @@ describe('<EmojiPickerList />', () => {
 			const startCell = emojisList[lastColumnIndex + 2];
 			// target is 2nd cell of 4th row, 3rd row is category heading "All uploads"
 			const nextCell = emojisList[emojisList.length - 1];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			startCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(startCell);
+			act(() => startCell.focus());
 			await waitFor(() => expect(startCell.tabIndex).toEqual(0));
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowDown',
-				});
-			});
+			await user.keyboard('{ArrowDown}');
 			expect(nextCell).toHaveFocus();
 			expect(nextCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowUp',
-				});
-			});
+			await user.keyboard('{ArrowUp}');
 			expect(startCell).toHaveFocus();
 			expect(startCell.tabIndex).toEqual(0);
 		});
@@ -1176,29 +1108,19 @@ describe('<EmojiPickerList />', () => {
 		 * x x x x x x
 		 */
 		it('should be able to move to right or left if have a emoji in same row', async () => {
+			const user = userEvent.setup();
 			renderEmojiPickerList({
 				emojis: atlassianEmojis,
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[0];
 			const secondCell = emojisList[1];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			firstCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(firstCell);
+			act(() => firstCell.focus());
 			expect(firstCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowRight',
-				});
-			});
+			await user.keyboard('{ArrowRight}');
 			expect(secondCell).toHaveFocus();
 			expect(secondCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowLeft',
-				});
-			});
+			await user.keyboard('{ArrowLeft}');
 			expect(firstCell).toHaveFocus();
 			expect(firstCell.tabIndex).toEqual(0);
 		});
@@ -1208,29 +1130,19 @@ describe('<EmojiPickerList />', () => {
 		 * B x x x x x
 		 */
 		it('should be able to move to up or down if have emojis in same column with no gaps', async () => {
+			const user = userEvent.setup();
 			renderEmojiPickerList({
 				emojis: atlassianEmojis,
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[0];
 			const secondCell = emojisList[lastColumnIndex + 1];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			firstCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(firstCell);
+			act(() => firstCell.focus());
 			expect(firstCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowDown',
-				});
-			});
+			await user.keyboard('{ArrowDown}');
 			expect(secondCell).toHaveFocus();
 			expect(secondCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'ArrowUp',
-				});
-			});
+			await user.keyboard('{ArrowUp}');
 			expect(firstCell).toHaveFocus();
 			expect(firstCell.tabIndex).toEqual(0);
 		});
@@ -1240,6 +1152,7 @@ describe('<EmojiPickerList />', () => {
 		 * x x x x x x
 		 */
 		it('should be able to move to start or end of row', async () => {
+			const user = userEvent.setup();
 			renderEmojiPickerList({
 				emojis: atlassianEmojis,
 			});
@@ -1247,23 +1160,12 @@ describe('<EmojiPickerList />', () => {
 			const firstCell = emojisList[0];
 			const midCell = emojisList[3];
 			const lastCell = emojisList[lastColumnIndex];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			midCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(midCell);
+			act(() => midCell.focus());
 			await waitFor(() => expect(midCell.tabIndex).toEqual(0));
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'Home',
-				});
-			});
+			await user.keyboard('{Home}');
 			expect(firstCell).toHaveFocus();
 			expect(firstCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'End',
-				});
-			});
+			await user.keyboard('{End}');
 			expect(lastCell).toHaveFocus();
 			expect(lastCell.tabIndex).toEqual(0);
 		});
@@ -1275,6 +1177,7 @@ describe('<EmojiPickerList />', () => {
 		 * x x
 		 */
 		it('should be able to move to start or end of row', async () => {
+			const user = userEvent.setup();
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
 			});
@@ -1282,23 +1185,12 @@ describe('<EmojiPickerList />', () => {
 			const startCell = emojisList[lastColumnIndex + 1];
 			const midCell = emojisList[lastColumnIndex + 3];
 			const endCell = emojisList[atlassianEmojis.length - 1];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			midCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(midCell);
+			act(() => midCell.focus());
 			await waitFor(() => expect(midCell.tabIndex).toEqual(0));
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'Home',
-				});
-			});
+			await user.keyboard('{Home}');
 			expect(startCell).toHaveFocus();
 			expect(startCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'End',
-				});
-			});
+			await user.keyboard('{End}');
 			expect(endCell).toHaveFocus();
 			expect(endCell.tabIndex).toEqual(0);
 		});
@@ -1311,6 +1203,7 @@ describe('<EmojiPickerList />', () => {
 		 */
 		it('should be able to move to first cell of first row, or the last cell of last row', async () => {
 			jest.useFakeTimers();
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
 			});
@@ -1321,28 +1214,15 @@ describe('<EmojiPickerList />', () => {
 			const midCell = emojisList[lastColumnIndex + 2];
 			// last cell of last row
 			const lastCell = emojisList[emojisList.length - 1];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			midCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(midCell);
+			act(() => midCell.focus());
 			await waitFor(() => expect(midCell.tabIndex).toEqual(0));
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'Home',
-					ctrlKey: true,
-				});
-			});
+			await user.keyboard('{Control>}{Home}{/Control}');
 			jest.runAllTimers();
 			expect(firstCell).toHaveFocus();
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));
 
 			jest.useFakeTimers();
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'End',
-					ctrlKey: true,
-				});
-			});
+			await user.keyboard('{Control>}{End}{/Control}');
 			jest.runAllTimers();
 			expect(lastCell).toHaveFocus();
 			await waitFor(() => expect(lastCell.tabIndex).toEqual(0));
@@ -1359,30 +1239,20 @@ describe('<EmojiPickerList />', () => {
 		it.skip('should not be able to page up/down if target row is out side of grid', async () => {
 			Object.defineProperty(constants, 'EMOJI_LIST_PAGE_COUNT', { value: 3 });
 			jest.useFakeTimers();
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[lastColumnIndex + 1];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			firstCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(firstCell);
+			act(() => firstCell.focus());
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'PageDown',
-				});
-			});
+			await user.keyboard('{PageDown}');
 			jest.runAllTimers();
 			expect(firstCell).toHaveFocus();
 			expect(firstCell.tabIndex).toEqual(0);
 			jest.useFakeTimers();
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'PageUp',
-				});
-			});
+			await user.keyboard('{PageUp}');
 			jest.runAllTimers();
 			expect(firstCell).toHaveFocus();
 			expect(firstCell.tabIndex).toEqual(0);
@@ -1396,22 +1266,16 @@ describe('<EmojiPickerList />', () => {
 		 */
 		it('should still be able to page down if no emoji in the target row, and move to the next row of the target row', async () => {
 			jest.useFakeTimers();
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[0];
 			const nextCell = emojisList[atlassianEmojis.length];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			firstCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(firstCell);
+			act(() => firstCell.focus());
 			expect(firstCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'PageDown',
-				});
-			});
+			await user.keyboard('{PageDown}');
 			jest.runAllTimers();
 			expect(nextCell).toHaveFocus();
 			await waitFor(() => expect(nextCell.tabIndex).toEqual(0));
@@ -1428,6 +1292,7 @@ describe('<EmojiPickerList />', () => {
 		it('should still be able to page up if no emoji in the target row, and move to the upper row to the target row', async () => {
 			Object.defineProperty(constants, 'EMOJI_LIST_PAGE_COUNT', { value: 3 });
 			jest.useFakeTimers();
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
 				currentUser: { id: 'hulk' },
@@ -1435,16 +1300,9 @@ describe('<EmojiPickerList />', () => {
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[emojisList.length - 2];
 			const nextCell = emojisList[lastColumnIndex + 1];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			firstCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(firstCell);
+			act(() => firstCell.focus());
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'PageUp',
-				});
-			});
+			await user.keyboard('{PageUp}');
 			jest.runAllTimers();
 			expect(nextCell).toHaveFocus();
 			await waitFor(() => expect(nextCell.tabIndex).toEqual(0));
@@ -1459,22 +1317,16 @@ describe('<EmojiPickerList />', () => {
 		it('should be able to page up/down if there is a emoji in the target row', async () => {
 			Object.defineProperty(constants, 'EMOJI_LIST_PAGE_COUNT', { value: 3 });
 			jest.useFakeTimers();
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 			renderEmojiPickerList({
 				emojis: [...atlassianEmojis, ...customEmojis],
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[0];
 			const nextCell = emojisList[atlassianEmojis.length];
-			const virtualList = helperTestingLibrary.getVirtualList().firstChild!;
-			firstCell.focus();
-			// TODO: Remove once we upgrade to JSDom v16.3.0 that has the fix for focus
-			fireEvent.focusIn(firstCell);
+			act(() => firstCell.focus());
 			expect(firstCell.tabIndex).toEqual(0);
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'PageDown',
-				});
-			});
+			await user.keyboard('{PageDown}');
 			jest.runAllTimers();
 			expect(nextCell).toHaveFocus();
 			await waitFor(() => expect(nextCell.tabIndex).toEqual(0));
@@ -1485,11 +1337,7 @@ describe('<EmojiPickerList />', () => {
 			 * S x             <- start
 			 */
 			jest.useFakeTimers();
-			act(() => {
-				fireEvent.keyDown(virtualList, {
-					key: 'PageUp',
-				});
-			});
+			await user.keyboard('{PageUp}');
 			jest.runAllTimers();
 			expect(firstCell).toHaveFocus();
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));

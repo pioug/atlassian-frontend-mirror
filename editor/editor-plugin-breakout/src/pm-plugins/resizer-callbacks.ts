@@ -173,9 +173,7 @@ export function createResizerCallbacks({
 				newWidth = WIDTHS.MAX;
 			}
 
-			const isEditMode = api?.editorViewMode?.sharedState.currentState()?.mode === 'edit';
-
-			setBreakoutWidth(newWidth, mode, pos, isEditMode)(view.state, view.dispatch);
+			setBreakoutWidth(newWidth, mode, pos)(view.state, view.dispatch);
 
 			dom.style.removeProperty(LOCAL_RESIZE_PROPERTY);
 

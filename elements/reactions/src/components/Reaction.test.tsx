@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
@@ -133,6 +134,7 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 	});
 
 	it('should call onClick on click', async () => {
+		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 		const count = 1;
 		const reacted = false;
 		const onClickSpy = jest.fn();
@@ -142,9 +144,7 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 		const emojiButton = await screen.findByTestId(RENDER_REACTION_TESTID);
 		expect(emojiButton).toBeInTheDocument();
 
-		act(() => {
-			fireEvent.click(emojiButton);
-		});
+		await user.click(emojiButton);
 		expect(onClickSpy).toHaveBeenCalled();
 	});
 
@@ -298,6 +298,7 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 
 	describe('with analytics', () => {
 		it('should trigger clicked for Reaction', async () => {
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 			const count = 10;
 			const reacted = false;
 			const onClickSpy = jest.fn();
@@ -317,9 +318,7 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 			expect(btn).toBeInTheDocument();
 
 			// Click the Reaction emoji button
-			act(() => {
-				fireEvent.click(btn);
-			});
+			await user.click(btn);
 			expect(onEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
 					payload: expect.objectContaining({
@@ -339,6 +338,7 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 		});
 
 		it('should trigger hovered for Reaction', async () => {
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 			const count = 10;
 			const reacted = false;
 			const onClickSpy = jest.fn();
@@ -365,9 +365,7 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 			expect(btn).toBeInTheDocument();
 
 			// Click the Reaction emoji button
-			act(() => {
-				fireEvent.mouseOver(btn);
-			});
+			await user.hover(btn);
 
 			expect(onEventSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
@@ -388,6 +386,7 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 
 	describe('Particle effect', () => {
 		it('should render particle effect if the prop showParticleEffect is set', async () => {
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 			const count = 10;
 			const reacted = false;
 			const onClickSpy = jest.fn();
@@ -410,14 +409,13 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 			expect(btn).toBeInTheDocument();
 
 			// Click the Reaction emoji button
-			act(() => {
-				fireEvent.click(btn);
-			});
+			await user.click(btn);
 
 			expect(screen.getByText('ReactionParticleEffect')).toBeInTheDocument();
 		});
 
 		it('should not render particle effect if the prop showParticleEffect is not set', async () => {
+			const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 			const count = 10;
 			const reacted = false;
 			const onClickSpy = jest.fn();
@@ -440,19 +438,20 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 			expect(btn).toBeInTheDocument();
 
 			// Click the Reaction emoji button
-			act(() => {
-				fireEvent.click(btn);
-			});
+			await user.click(btn);
 
 			expect(screen.queryByText('ReactionParticleEffect')).not.toBeInTheDocument();
 		});
 	});
 
 	it('does not toggle the reaction on a modified click', async () => {
+		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 		const onClick = jest.fn();
 		renderReaction({ reacted: false, count: 2, onClick });
 
-		fireEvent.click(await screen.findByRole('button'), { metaKey: true });
+		await user.keyboard('{Meta>}');
+		await user.click(await screen.findByRole('button'));
+		await user.keyboard('{/Meta}');
 
 		expect(onClick).not.toHaveBeenCalled();
 	});

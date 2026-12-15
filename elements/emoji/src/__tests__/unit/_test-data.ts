@@ -1,4 +1,3 @@
-/* eslint-disable import/no-extraneous-dependencies -- test fixtures; not in the package manifest to avoid circular deps */
 import * as sinon from 'sinon';
 
 import { mediaBaseUrl } from '@atlaskit/util-data-test/emoji-constants';
@@ -42,7 +41,6 @@ import type {
 } from '../../types';
 import { convertMediaToImageRepresentation } from '../../util/convert-media-to-image-representation';
 
-/* eslint-disable import/no-extraneous-dependencies */
 export { mediaEmojiImagePath, mediaBaseUrl } from '@atlaskit/util-data-test/emoji-constants';
 
 export { mediaEmoji, mediaEmojiId } from '@atlaskit/util-data-test/media-emoji';
@@ -227,7 +225,6 @@ export const siteEmojiFoo: {
 export { getTestEmojiResource as getEmojiResourcePromise } from '@atlaskit/util-data-test/get-test-emoji-resource';
 export { getTestEmojiResourceFromRepository as getEmojiResourcePromiseFromRepository } from '@atlaskit/util-data-test/get-test-emoji-resource-from-repository';
 export { getTestEmojiResourceNonUploading as getNonUploadingEmojiResourcePromise } from '@atlaskit/util-data-test/get-test-emoji-resource-non-uploading';
-/* eslint-enable import/no-extraneous-dependencies */
 
 export const newEmojiRepository: () => any = getTestEmojiRepository;
 export const newSiteEmojiRepository: () => any = getTestSiteEmojiRepository;

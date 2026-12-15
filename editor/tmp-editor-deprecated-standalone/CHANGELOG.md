@@ -1,5 +1,13 @@
 # @atlaskit/tmp-editor-deprecated-standalone
 
+## 0.2.0
+
+### Minor Changes
+
+- [`7dad531df86e2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7dad531df86e2) -
+  Add a codemod that moves imports of the legacy Editor, the default preset and the universal preset
+  from @atlaskit/editor-core to @atlaskit/tmp-editor-deprecated-standalone.
+
 ## 0.1.1
 
 ### Patch Changes

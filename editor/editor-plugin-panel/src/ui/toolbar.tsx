@@ -40,6 +40,7 @@ import type { EmojiId } from '@atlaskit/emoji/types';
 import CopyIcon from '@atlaskit/icon/core/copy';
 import DeleteIcon from '@atlaskit/icon/core/delete';
 import EmojiRemoveIcon from '@atlaskit/icon/core/emoji-remove';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { changePanelType, removePanel } from '../editor-actions/actions';
@@ -298,6 +299,7 @@ export const getToolbarItems = (
 				},
 				{
 					title: formatMessage(commonMessages.delete),
+					appearance: fg('platform-dst-new-menu') ? 'danger' : undefined,
 					onClick: removePanel(editorAnalyticsAPI),
 					icon: <DeleteIcon label="" />,
 					...hoverDecorationProps(panelNodeType),

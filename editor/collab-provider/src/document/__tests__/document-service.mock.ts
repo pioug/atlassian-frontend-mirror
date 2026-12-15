@@ -1,6 +1,6 @@
 import AnalyticsHelper from '../../analytics/analytics-helper';
 import { MetadataService } from '../../metadata/metadata-service';
-import type { ParticipantsService } from '../../participants/participants-service';
+import { ParticipantsService } from '../../participants/participants-service';
 import type { CommitStepService } from '../../provider/commit-step';
 import type { Config } from '../../types';
 import { DocumentService } from '../document-service';
@@ -27,12 +27,21 @@ export const createMockService = (
 	service: DocumentService;
 	stepQueue: StepQueueState;
 } => {
-	const participantsServiceMock = {
-		updateLastActive: jest.fn(),
-		emitTelepointersFromSteps: jest.fn(),
-		getCollabMode: jest.fn(),
-		upsertAIProviderParticipantLocally: jest.fn(),
-	} as unknown as ParticipantsService;
+	const participantsServiceMock = new ParticipantsService(
+		undefined,
+		undefined,
+		jest.fn(),
+		undefined,
+		undefined,
+		jest.fn(),
+		jest.fn(),
+		() => ({ clientId: 'client', sessionId: 'session', userId: undefined }),
+		jest.fn(),
+	);
+	jest.spyOn(participantsServiceMock, 'updateLastActive').mockImplementation();
+	jest.spyOn(participantsServiceMock, 'emitTelepointersFromSteps').mockImplementation();
+	jest.spyOn(participantsServiceMock, 'getCollabMode').mockImplementation();
+	jest.spyOn(participantsServiceMock, 'upsertAIProviderParticipantLocally').mockImplementation();
 
 	const fetchCatchupv2Mock = jest.fn();
 	const fetchReconcileMock = jest.fn();
@@ -48,8 +57,7 @@ export const createMockService = (
 
 	const service = new DocumentService(
 		participantsServiceMock,
-		// @ts-expect-error - mock class
-		new AnalyticsHelper(),
+		new AnalyticsHelper('document-service-test'),
 		fetchCatchupv2Mock,
 		fetchReconcileMock,
 		fetchGeneratedDiffStepsMock,
@@ -64,19 +72,16 @@ export const createMockService = (
 		getConnected,
 	);
 
-	// @ts-expect-error - jest mock class
-	const analyticsHelperMock = AnalyticsHelper.mock.instances[0];
-	// @ts-expect-error - get private member
-	const stepQueue = service.stepQueue;
-	// @ts-expect-error - get private member
-	const commitStepServiceMock = service.commitStepService;
+	const analyticsHelperMock = jest.mocked(AnalyticsHelper).mock.instances[0];
+	const stepQueue = service['stepQueue'];
+	const commitStepServiceMock = service['commitStepService'];
 
 	// `CommitStepService` starts out ready to commit (see its constructor). When the class is
 	// automocked by a consuming test file, `getReadyToCommitStatus` returns `undefined` instead,
 	// which makes `DocumentService.send` bail out early. Restore the real default here so tests
 	// only have to opt in to the "not ready" case explicitly.
 	if (jest.isMockFunction(commitStepServiceMock?.getReadyToCommitStatus)) {
-		(commitStepServiceMock.getReadyToCommitStatus as jest.Mock).mockReturnValue(true);
+		jest.mocked(commitStepServiceMock.getReadyToCommitStatus).mockReturnValue(true);
 	}
 
 	return {

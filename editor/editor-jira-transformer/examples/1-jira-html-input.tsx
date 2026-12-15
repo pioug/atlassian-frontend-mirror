@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { CollapsedEditor } from '@atlaskit/editor-core/CollapsedEditor';
 import Editor from '@atlaskit/editor-core/editor';
@@ -31,72 +31,69 @@ declare global {
 	}
 }
 
-// Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components
-export default class EditorWithFeedback extends React.Component<Props, State> {
-	state = {
+/**
+ * Comment editor that loads jQuery first and shows the Jira HTML output.
+ */
+export default function EditorWithFeedback(): React.JSX.Element {
+	const [state, setState] = useState<State>({
 		hasJquery: false,
 		isExpanded: false,
-	};
+	});
 
-	componentDidMount(): void {
+	useEffect(() => {
 		delete window.jQuery;
-		this.loadJquery();
-	}
 
-	onFocus = (): void => this.setState((prevState) => ({ isExpanded: !prevState.isExpanded }));
-
-	render(): React.JSX.Element {
-		if (!this.state.hasJquery) {
-			return <h3>Please wait, loading jQuery ...</h3>;
-		}
-
-		return (
-			<EditorContext>
-				<div>
-					<ToolsDrawer
-						renderEditor={({ onChange, disabled }: RenderEditorProps) => (
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							<div style={{ padding: token('space.250') }}>
-								<CollapsedEditor
-									placeholder="What do you want to say?"
-									isExpanded={this.state.isExpanded}
-									onFocus={this.onFocus}
-									onExpand={EXPAND_ACTION}
-								>
-									<Editor
-										appearance="comment"
-										placeholder="What do you want to say?"
-										shouldFocus={true}
-										allowRule={true}
-										disabled={disabled}
-										mentionProvider={Promise.resolve(mentionResourceProvider)}
-										onChange={onChange}
-										onSave={SAVE_ACTION}
-										onCancel={CANCEL_ACTION}
-										contentTransformerProvider={(schema) => new JIRATransformer(schema)}
-									/>
-								</CollapsedEditor>
-							</div>
-						)}
-					/>
-				</div>
-			</EditorContext>
-		);
-	}
-
-	private loadJquery = () => {
 		const scriptElem = document.createElement('script');
 		scriptElem.type = 'text/javascript';
 		scriptElem.src = 'https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js';
 
 		scriptElem.onload = () => {
-			this.setState({
-				...this.state,
+			setState((prevState) => ({
+				...prevState,
 				hasJquery: true,
-			});
+			}));
 		};
 
 		document.body.appendChild(scriptElem);
-	};
+	}, []);
+
+	const onFocus = (): void =>
+		setState((prevState) => ({ ...prevState, isExpanded: !prevState.isExpanded }));
+
+	if (!state.hasJquery) {
+		return <h3>Please wait, loading jQuery ...</h3>;
+	}
+
+	return (
+		<EditorContext>
+			<div>
+				<ToolsDrawer
+					renderEditor={({ onChange, disabled }: RenderEditorProps) => (
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						<div style={{ padding: token('space.250') }}>
+							<CollapsedEditor
+								placeholder="What do you want to say?"
+								isExpanded={state.isExpanded}
+								onFocus={onFocus}
+								onExpand={EXPAND_ACTION}
+							>
+								<Editor
+									appearance="comment"
+									placeholder="What do you want to say?"
+									shouldFocus={true}
+									allowRule={true}
+									disabled={disabled}
+									mentionProvider={Promise.resolve(mentionResourceProvider)}
+									onChange={onChange}
+									onSave={SAVE_ACTION}
+									onCancel={CANCEL_ACTION}
+									contentTransformerProvider={(schema) => new JIRATransformer(schema)}
+								/>
+							</CollapsedEditor>
+						</div>
+					)}
+				/>
+			</div>
+		</EditorContext>
+	);
 }

@@ -124,6 +124,11 @@ export const createReducer = ({
 }: ReducerOptions) => {
 	const findHandler = createFindHandler(typeAheadHandlers);
 
+	const removeQueryDecoration = (state: TypeAheadPluginState) => {
+		state.panelRefs?.onAnchorDestroy?.();
+		removeDecorations(state.decorationSet);
+	};
+
 	type OpenMenuProps = {
 		inputMethod: TypeAheadInputMethod;
 		removePrefixTriggerOnCancel?: boolean;
@@ -143,8 +148,8 @@ export const createReducer = ({
 			removePrefixTriggerOnCancel,
 		}: OpenMenuProps,
 	): TypeAheadPluginState => {
-		removeDecorations(currentPluginState.decorationSet);
-		const { decorationSet, decorationElement, stats } = createDecorations(tr, {
+		removeQueryDecoration(currentPluginState);
+		const { decorationSet, decorationElement, stats, panelRefs } = createDecorations(tr, {
 			triggerHandler,
 			inputMethod,
 			reopenQuery,
@@ -152,7 +157,9 @@ export const createReducer = ({
 		return {
 			...currentPluginState,
 			...clearLoading(currentPluginState),
+			activePanel: undefined,
 			stats,
+			panelRefs,
 			decorationSet,
 			triggerHandler,
 			decorationElement,
@@ -167,13 +174,15 @@ export const createReducer = ({
 	};
 
 	const closeMenu = (currentPluginState: TypeAheadPluginState): TypeAheadPluginState => {
-		removeDecorations(currentPluginState.decorationSet);
+		removeQueryDecoration(currentPluginState);
 		return {
 			...currentPluginState,
 			...clearLoading(currentPluginState),
+			activePanel: undefined,
 			inputMethod: null,
 			query: '',
 			decorationElement: null,
+			panelRefs: undefined,
 			decorationSet: DecorationSet.empty,
 			stats: null,
 			triggerHandler: undefined,
@@ -232,6 +241,13 @@ export const createReducer = ({
 			});
 		} else if (shouldCloseMenu) {
 			return closeMenu(currentPluginState);
+		} else if (action === ACTIONS.SET_ACTIVE_PANEL) {
+			return {
+				...currentPluginState,
+				activePanel: params.item,
+				query: params.query ?? currentPluginState.query,
+				selectedIndex: -1,
+			};
 		} else if (shouldUpdateQuery) {
 			return {
 				...currentPluginState,
@@ -301,7 +317,7 @@ export const createReducer = ({
 			const onRemove = () => {
 				// Make sure we are unmounting the component
 				// from the react tree when this decoration is removed
-				removeDecorations(currentPluginState.decorationSet);
+				removeQueryDecoration(currentPluginState);
 			};
 			const mappedDecorationSet = decorationSet.map(tr.mapping, tr.doc, {
 				onRemove,

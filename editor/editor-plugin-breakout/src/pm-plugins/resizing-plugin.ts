@@ -28,6 +28,7 @@ import {
 	akEditorCalculatedWideLayoutWidth,
 } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type {
@@ -38,7 +39,7 @@ import type {
 import type { GUIDELINE_KEYS } from './get-guidelines';
 import { handleKeyDown } from './handle-key-down';
 import { ResizingMarkView } from './resizing-mark-view';
-import { updateExpandedStateNew } from './utils/single-player-expand';
+import { updateExpandedState } from './utils/single-player-expand';
 
 type AddBreakoutToResizableNodeProps = {
 	breakoutResizableNodes: Set<NodeType>;
@@ -108,12 +109,21 @@ const addBreakoutToResizableNode = ({
 			};
 		}
 
+		const setBreakoutMark = (width: number) => {
+			// this gate is a kill-switch and the true path is the original behaviour.
+			// during clean-up, remove this and preserve the false path.
+			if (fg('platform_editor_lovability_extensions_bugfix')) {
+				const marks = breakout.create({ width }).addToSet(node.marks);
+				return newTr.setNodeMarkup(pos, node.type, node.attrs, marks);
+			}
+			return newTr.addNodeMark(pos, breakout.create({ width, mode: breakoutMark?.attrs.mode }));
+		};
+
 		if (!breakoutMark) {
 			const width = getInitialBreakoutWidth(node, isFullWidthEnabled, isMaxWidthEnabled);
 
 			if (isExperimentEnabled('platform_editor_lovability_resize_extensions')) {
-				const marks = breakout.create({ width: width }).addToSet(node.marks);
-				updatedTr = newTr.setNodeMarkup(pos, node.type, node.attrs, marks);
+				updatedTr = setBreakoutMark(width);
 			} else {
 				updatedTr = newTr.setNodeMarkup(pos, node.type, node.attrs, [
 					breakout.create({ width: width }),
@@ -121,7 +131,7 @@ const addBreakoutToResizableNode = ({
 			}
 
 			if (isExpand) {
-				updateExpandedStateNew({ tr: updatedTr, node, pos, isLivePage: true });
+				updateExpandedState({ tr: updatedTr, node, pos });
 			}
 
 			updatedDocChanged = true;
@@ -136,8 +146,7 @@ const addBreakoutToResizableNode = ({
 					: akEditorCalculatedWideLayoutWidth;
 
 			if (isExperimentEnabled('platform_editor_lovability_resize_extensions')) {
-				const marks = breakout.create({ width: width }).addToSet(node.marks);
-				updatedTr = newTr.setNodeMarkup(pos, node.type, node.attrs, marks);
+				updatedTr = setBreakoutMark(width);
 			} else {
 				updatedTr = newTr.setNodeMarkup(pos, node.type, node.attrs, [
 					breakout.create({ width: width, mode: mode }),
@@ -145,7 +154,7 @@ const addBreakoutToResizableNode = ({
 			}
 
 			if (isExpand) {
-				updateExpandedStateNew({ tr: updatedTr, node, pos, isLivePage: true });
+				updateExpandedState({ tr: updatedTr, node, pos });
 			}
 
 			updatedDocChanged = true;

@@ -1,3 +1,4 @@
+import { waitFor } from '@testing-library/react';
 import * as sinon from 'sinon';
 
 import { Gateway } from '../../../../api/internal/Gateway';
@@ -22,50 +23,22 @@ describe('UsageFrequencyTracker', () => {
 			expect(() => new Gateway(0)).toThrow(RangeError);
 		});
 
-		it('should allow work when none in-flight', (done) => {
+		it('should allow work when none in-flight', async () => {
 			const gateway = new Gateway(1);
-			expect(
-				gateway.submit(async () => {
-					// Gateway internally invokes the submit callback via a setTimeout which runs on the next tick in the event loop.
-					// To avoid an Invariation Violation in React we use async/await to ensure the test suit hasn't dismounted
-					// before the callback is triggered.
-					done();
-				}),
-			).toEqual(true);
+			const work = jest.fn();
+
+			expect(gateway.submit(work)).toEqual(true);
+			await waitFor(() => expect(work).toHaveBeenCalledTimes(1));
 		});
 
-		it('should prevent work when too much in flight', (done) => {
-			const queueSize = 2;
-			let doneCounter = 0;
-			const doneCollector = async () => {
-				doneCounter++;
-				if (doneCounter >= queueSize) {
-					// Gateway internally invokes the submit callback via a setTimeout which runs on the next tick in the event loop.
-					// To avoid an Invariation Violation in React we use async/await to ensure the test suit hasn't dismounted
-					// before the callback is triggered.
-					done();
-				} else {
-					await Promise.resolve();
-				}
-			};
+		it('should prevent work when too much in flight', async () => {
+			const gateway = new Gateway(2);
+			const work = jest.fn();
 
-			const gateway = new Gateway(queueSize);
-			expect(
-				gateway.submit(async () => {
-					await doneCollector();
-				}),
-			).toEqual(true);
-			expect(
-				gateway.submit(async () => {
-					await doneCollector();
-				}),
-			).toEqual(true);
-
-			expect(
-				gateway.submit(async () => {
-					await doneCollector();
-				}),
-			).toEqual(false);
+			expect(gateway.submit(work)).toEqual(true);
+			expect(gateway.submit(work)).toEqual(true);
+			expect(gateway.submit(work)).toEqual(false);
+			await waitFor(() => expect(work).toHaveBeenCalledTimes(2));
 		});
 
 		it('should allow more work once in-flight work completes', async () => {
@@ -120,20 +93,6 @@ describe('UsageFrequencyTracker', () => {
 		let mockEnqueue: sinon.SinonStub;
 		let mockClear: sinon.SinonSpy;
 
-		// delay and periodically check if mockEnqueue has been called
-		const waitForEnqueue = (testCompleter: () => void, assertions?: () => void) => {
-			// now delay, and periodically check if the work has completed.
-			const intervalId = window.setInterval(() => {
-				if (mockEnqueue.called) {
-					clearInterval(intervalId);
-					if (assertions) {
-						assertions();
-					}
-					testCompleter();
-				}
-			}, 50);
-		};
-
 		beforeEach(() => {
 			mockQueue = {} as DuplicateLimitedQueue<string>;
 			mockEnqueue = sinon.stub();
@@ -142,22 +101,21 @@ describe('UsageFrequencyTracker', () => {
 			mockQueue.clear = mockClear;
 		});
 
-		it('should do work asynchronously', (done) => {
+		it('should do work asynchronously', async () => {
 			const tracker = new TestUsageFrequencyTracker(mockQueue);
 
 			tracker.recordUsage(grinEmoji);
 			expect(mockEnqueue.called).toEqual(false);
 
-			// now delay, and periodically check if the work has completed.
-			waitForEnqueue(done);
+			await waitFor(() => expect(mockEnqueue.called).toEqual(true));
 		});
 
-		it('should record base emoji not skin tone variation', (done) => {
+		it('should record base emoji not skin tone variation', async () => {
 			const tracker = new TestUsageFrequencyTracker(mockQueue);
 			const skinToneEmoji = generateSkinVariation(grinEmoji, 3);
 			tracker.recordUsage(skinToneEmoji);
 
-			waitForEnqueue(done, () => {
+			await waitFor(() => {
 				expect(mockEnqueue.calledWith(grinEmoji.id)).toEqual(true);
 			});
 		});

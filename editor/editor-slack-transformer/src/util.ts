@@ -4,9 +4,7 @@
  *
  */
 export const escapeMarkdown = (str: string): string => {
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	return str.replace(/[`*_~&<>]/g, (matched) => {
+	return str.replace(/[`*_~&<>]/gu, (matched) => {
 		switch (matched) {
 			case '&':
 				return '&amp;';

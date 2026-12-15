@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-unsupported-content
 
+## 38.0.2
+
+### Patch Changes
+
+- [`18139f72465e7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/18139f72465e7) -
+  Use the tooltip’s HTMLElement contract and check the cloned unsupported-content icon.
+- Updated dependencies
+
 ## 38.0.1
 
 ### Patch Changes

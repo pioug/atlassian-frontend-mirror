@@ -2,6 +2,7 @@ import React from 'react';
 
 import cases from 'jest-in-case';
 
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 
@@ -276,4 +277,31 @@ it('should render images on the first tick if they were cached', () => {
 
 	const imgElement = screen.getByTestId('avatar--image');
 	expect(imgElement).toHaveAttribute('alt', 'Carole Baskin');
+});
+
+describe('AvatarImage dragging', () => {
+	const renderImage = () =>
+		render(
+			<AvatarImage
+				appearance="circle"
+				size="large"
+				alt="Carole Baskin"
+				testId="avatar"
+				src="https://example.com/avatar.png"
+			/>,
+		);
+
+	it('is not natively draggable when platform-dst-avatar-image-not-draggable is on', () => {
+		passGate('platform-dst-avatar-image-not-draggable');
+		renderImage();
+
+		expect(screen.getByTestId('avatar--image')).toHaveAttribute('draggable', 'false');
+	});
+
+	it('keeps the browser default when platform-dst-avatar-image-not-draggable is off', () => {
+		failGate('platform-dst-avatar-image-not-draggable');
+		renderImage();
+
+		expect(screen.getByTestId('avatar--image')).not.toHaveAttribute('draggable');
+	});
 });

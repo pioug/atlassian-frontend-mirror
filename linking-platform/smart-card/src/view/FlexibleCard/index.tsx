@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { usePlugins } from '@atlaskit/link-provider/use-plugins';
 import { useSmartLinkContext } from '@atlaskit/link-provider/use-smart-link-context';
@@ -55,6 +55,7 @@ const FlexibleCard = ({
 
 	const rovoConfig = useRovoConfig();
 	const { remix } = usePlugins();
+	const containerRef = useRef<HTMLDivElement | null>(null);
 
 	const { fireEvent } = useAnalyticsEvents();
 
@@ -136,6 +137,7 @@ const FlexibleCard = ({
 
 	const flexibleCardContext = useMemo<FlexibleCardContextType>(
 		() => ({
+			containerRef,
 			data: context,
 			navigation: context ? navigation : undefined,
 			status: placeHolderStatus ?? status,

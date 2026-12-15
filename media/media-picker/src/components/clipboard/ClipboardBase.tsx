@@ -33,7 +33,9 @@ class ClipboardImpl {
 		this.deactivate();
 
 		if (!this.container) {
-			document.addEventListener('paste', ClipboardImpl.legacyHandleEvent);
+			if (ClipboardImpl.instances.length === 0) {
+				document.addEventListener('paste', ClipboardImpl.legacyHandleEvent);
+			}
 			ClipboardImpl.instances.push(this);
 		} else {
 			this.container.addEventListener('paste', this.handleEvent);
@@ -45,13 +47,14 @@ class ClipboardImpl {
 			const index = ClipboardImpl.instances.indexOf(this);
 			if (index > -1) {
 				ClipboardImpl.instances.splice(index, 1);
-			} else {
-				/**
-				 * We want to remove the handleEvent only when there are no more instances.
-				 * Since handleEvent is static, if we remove it right away, and there is still an active instance,
-				 * we will loose the clipboard functionality.
-				 */
-				document.removeEventListener('paste', ClipboardImpl.legacyHandleEvent);
+				if (ClipboardImpl.instances.length === 0) {
+					/**
+					 * We want to remove the handleEvent only when there are no more instances.
+					 * Since handleEvent is static, if we remove it right away, and there is still an active instance,
+					 * we will lose the clipboard functionality.
+					 */
+					document.removeEventListener('paste', ClipboardImpl.legacyHandleEvent);
+				}
 			}
 		} else {
 			this.container.removeEventListener('paste', this.handleEvent);

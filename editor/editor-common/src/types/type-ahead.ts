@@ -58,6 +58,20 @@ export type TypeAheadItem = {
 	keyshortcut?: string;
 	lozenge?: ReactNode;
 	priority?: number;
+	/**
+	 * Describes a panel owned by the plugin that provides this item. Mentions uses
+	 * it to keep the recipient editable in the `inline_invite_from_mentions_v2` experiment.
+	 */
+	panel?: {
+		/** The query that produced this item. */
+		query: string;
+		/** Initial editable text when it differs from the query. */
+		draft?: string;
+		/** Recheck availability when the user selects this item. */
+		isAvailable?: () => boolean;
+		/** Whether the panel stays open for the edited query. */
+		keepOpen?: (query: string) => boolean;
+	};
 	render?: (props: TypeAheadItemRenderProps) => React.ReactElement<TypeAheadItemRenderProps> | null;
 	testId?: string;
 	title: string;
@@ -170,6 +184,13 @@ export type TypeAheadHandler = {
 
 	id: TypeAheadAvailableNodes;
 	onInvokeAnalytics?: TypeAheadPayload;
+
+	/** Called once when selecting a result opens its intermediate panel. */
+	onItemPanelOpen?: (
+		state: EditorState,
+		item: TypeAheadItem,
+		meta: Parameters<TypeAheadSelectItem>[3],
+	) => void;
 
 	/** Handler executes logic when TypeAhead opens */
 	onOpen?: (editorState: EditorState) => void;

@@ -6,7 +6,7 @@ import meow from 'meow';
 import { populateProduct, populatePackage } from './commands/populate-historic-data';
 import type { UpgradeEvent } from './types';
 
-// prettier-ignore
+// oxfmt-ignore
 const HELP_MSG = `
 ${chalk.green('Global options')}
      ${chalk.yellow('--dev')}            Send analytics to dev analytics pipeline instead of prod

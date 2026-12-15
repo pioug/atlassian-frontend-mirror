@@ -130,8 +130,7 @@ describe('removeBySessionId', () => {
 	participantsState.removeBySessionId(activeUser.sessionId);
 
 	it('should remove correct participant', () => {
-		// @ts-ignore Private variable access to check
-		expect(participantsState.participants).toEqual(new Map());
+		expect(participantsState.getParticipants()).toEqual([]);
 	});
 });
 
@@ -143,8 +142,7 @@ describe('clear', () => {
 	participantsState.clear();
 
 	it('should remove all participants', () => {
-		// @ts-ignore Private variable access to check
-		expect(participantsState.participants).toEqual(new Map());
+		expect(participantsState.getParticipants()).toEqual([]);
 	});
 });
 

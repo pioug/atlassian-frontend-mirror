@@ -39,10 +39,6 @@ export default class Editor extends React.Component<AppearanceProps> {
 	private appearance: EditorAppearance = 'chromeless';
 	private containerElement: HTMLElement | null = null;
 
-	private setContainerElement = (ref: HTMLElement | null) => {
-		this.containerElement = ref;
-	};
-
 	private renderChrome = ({ maxContentSize }: { maxContentSize?: MaxContentSizePluginState }) => {
 		const {
 			editorDOMElement,
@@ -76,16 +72,13 @@ export default class Editor extends React.Component<AppearanceProps> {
 				fg('wiv_modernization_cohort')) &&
 			(this.props.editorAPI?.blockMenu?.sharedState?.currentState()?.useStandardNodeWidth ?? false);
 
-		const containerRef = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-			? this.setContainerElement
-			: (ref: HTMLElement | null) => (this.containerElement = ref);
-
 		return (
 			<WithFlash animate={maxContentSizeReached}>
 				<ChromelessEditorContainer
 					maxHeight={maxHeight}
 					minHeight={minHeight}
-					containerRef={containerRef}
+					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+					containerRef={(ref: HTMLElement | null) => (this.containerElement = ref)}
 				>
 					<EditorContentContainer
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop

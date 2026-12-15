@@ -23,11 +23,11 @@ import {
 	startMediaFileUfoExperience,
 	succeedMediaFileUfoExperience,
 } from './analytics/ufoExperiences';
-import { loadImageViewerChunk } from './imageViewerChunkLoader';
 import { type FileStateFlags } from './components/types';
 import { Outcome } from './domain/outcome';
 import ErrorMessage from './errorMessageWithAnalytics';
 import { ErrorViewDownloadButton } from './ErrorViewDownloadButton';
+import { loadImageViewerChunk } from './imageViewerChunkLoader';
 import { isFileStateItem } from './isFileStateItem';
 import { MAX_FILE_SIZE_SUPPORTED_BY_CODEVIEWER } from './item-viewer';
 import type { FileItem, Props, State } from './item-viewer';

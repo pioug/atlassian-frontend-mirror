@@ -28,6 +28,7 @@ import ImageInlineIcon from '@atlaskit/icon/core/image-inline';
 import MaximizeIcon from '@atlaskit/icon/core/maximize';
 import { getMediaClient } from '@atlaskit/media-client-react/get-media-client';
 import { messages } from '@atlaskit/media-ui/messages';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { MediaNextEditorPluginType } from '../../mediaPluginType';
 import type { MediaPluginState } from '../../pm-plugins/types';
@@ -238,6 +239,7 @@ export const getMediaSingleAndMediaInlineSwitcherDropdown = (
 
 	const InlineIcon = () => <ImageInlineIcon color="currentColor" spacing="spacious" label="" />;
 	const BlockIcon = () => <MaximizeIcon color="currentColor" spacing="spacious" label="" />;
+	const itemIconSpacing = fg('platform-dst-new-menu') ? 'none' : 'spacious';
 
 	const dropdownConfig = {
 		inline: {
@@ -269,7 +271,7 @@ export const getMediaSingleAndMediaInlineSwitcherDropdown = (
 			title: mediaInlineImageTitle,
 			onClick: dropdownConfig[nodeType].handleInlineButtonClick,
 			selected: nodeType === 'inline',
-			icon: <InlineIcon />,
+			icon: <ImageInlineIcon color="currentColor" spacing={itemIconSpacing} label="" />,
 			tooltip: hasCaption ? inlineSwitcherTitle : undefined,
 		},
 		{
@@ -277,7 +279,7 @@ export const getMediaSingleAndMediaInlineSwitcherDropdown = (
 			title: mediaSingleTitle,
 			onClick: dropdownConfig[nodeType].handleBlockButtonClick,
 			selected: nodeType === 'block',
-			icon: <BlockIcon />,
+			icon: <MaximizeIcon color="currentColor" spacing={itemIconSpacing} label="" />,
 		},
 	];
 

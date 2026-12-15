@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import RetryableButton from '../../../../components/common/RetryableButton';
@@ -11,6 +11,7 @@ describe('RetryableButton', () => {
 		[false, 'Upload'],
 		[true, 'Retry'],
 	])('submits from the %s error state', async (error, name) => {
+		const user = userEvent.setup();
 		const onSubmit = jest.fn();
 		const { container } = renderWithIntl(
 			<>
@@ -29,7 +30,7 @@ describe('RetryableButton', () => {
 		const button = screen.getByRole('button', { name });
 		expect(button).toHaveFocus();
 		expect(button).toHaveAccessibleDescription('Choose an image before submitting');
-		fireEvent.click(button);
+		await user.click(button);
 		expect(onSubmit).toHaveBeenCalledTimes(1);
 		await expect(container).toBeAccessible();
 	});

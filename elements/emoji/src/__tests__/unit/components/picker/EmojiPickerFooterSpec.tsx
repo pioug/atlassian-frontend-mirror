@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import EmojiPickerFooter from '../../../../components/picker/EmojiPickerFooter';
@@ -9,6 +9,7 @@ import { teamWaveEmoji } from '../_component-test-data';
 
 describe('EmojiPickerFooter', () => {
 	it('shows the selected emoji and makes upload available after its selection clears', async () => {
+		const user = userEvent.setup();
 		const onOpenUpload = jest.fn();
 		const { container, rerender } = renderWithIntl(
 			<EmojiPickerFooter onOpenUpload={onOpenUpload} uploadEnabled selectedEmoji={teamWaveEmoji} />,
@@ -20,7 +21,7 @@ describe('EmojiPickerFooter', () => {
 		rerender(<EmojiPickerFooter onOpenUpload={onOpenUpload} uploadEnabled />);
 
 		expect(screen.queryByText('Team wave')).toBeNull();
-		fireEvent.click(screen.getByRole('button', { name: 'Add emoji' }));
+		await user.click(screen.getByRole('button', { name: 'Add emoji' }));
 		expect(onOpenUpload).toHaveBeenCalledTimes(1);
 		await expect(container).toBeAccessible();
 	});

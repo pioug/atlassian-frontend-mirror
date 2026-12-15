@@ -1,9 +1,8 @@
 import React from 'react';
 
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 
 import {
@@ -67,12 +66,13 @@ describe('@atlaskit/reactions/containers/ConnectedReactionPicker', () => {
 	});
 
 	it(`Should call addReaction onSelection`, async () => {
+		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 		renderWithIntl(
 			<ConnectedReactionPicker
 				store={store}
 				containerAri={containerAri}
 				ari={ari}
-				emojiProvider={getTestEmojiResource() as Promise<EmojiProvider>}
+				emojiProvider={getTestEmojiResource()}
 			/>,
 		);
 		const triggerPickerButton = await screen.findByLabelText('Add a reaction');
@@ -80,13 +80,13 @@ describe('@atlaskit/reactions/containers/ConnectedReactionPicker', () => {
 		const btn = triggerPickerButton.closest('button');
 		expect(btn).toBeInTheDocument();
 		if (btn) {
-			fireEvent.click(btn);
+			await user.click(btn);
 		}
 		const selectorButtons = await screen.findAllByTestId(RENDER_BUTTON_TESTID);
 		const firstEmoji = selectorButtons.at(0);
 		expect(firstEmoji).toBeInTheDocument();
 		if (firstEmoji) {
-			fireEvent.click(firstEmoji);
+			await user.click(firstEmoji);
 		}
 
 		// Fast-forward until all timers have been executed

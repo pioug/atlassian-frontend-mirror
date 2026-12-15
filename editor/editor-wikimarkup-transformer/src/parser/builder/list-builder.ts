@@ -4,9 +4,7 @@ import type { AddArgs, List, ListItem, ListType } from '../../interfaces';
 
 const supportedContentType = ['paragraph', 'orderedList', 'bulletList', 'mediaSingle', 'codeBlock'];
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const ORDERED_LIST_REGEX = /#$/;
+const ORDERED_LIST_REGEX = /#$/u;
 
 /**
  * Return the type of a list from the bullets

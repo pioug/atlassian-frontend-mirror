@@ -13,6 +13,8 @@ type PortalBucketProps = {
  * in state would retain removed portals until the next render.
  */
 function TickPortalBucket({ id, portalManager }: PortalBucketProps): React.JSX.Element {
+	'use no memo'; // PortalManager mutates the bucket without changing either prop.
+
 	const [, forceRender] = useReducer((tick: number) => tick + 1, 0);
 	const updater = useCallback(() => forceRender(), []);
 	useLayoutEffect(() => {

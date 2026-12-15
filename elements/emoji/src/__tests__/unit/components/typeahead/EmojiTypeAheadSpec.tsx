@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 
 import type { AnalyticsEventPayload } from '@atlaskit/analytics-next/AnalyticsEvent';
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
+import UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 
 import EmojiTypeAhead, { type Props } from '../../../../components/typeahead/EmojiTypeAhead';
 import type { OnLifecycle } from '../../../../components/typeahead/EmojiTypeAheadComponent';
@@ -51,14 +52,10 @@ const setupTypeAhead = async (props?: Partial<Props>): Promise<RenderResult> =>
 const getCreateAnalyticsSpy = (
 	spy: (payload: AnalyticsEventPayload) => void,
 ): CreateUIAnalyticsEvent => {
-	const wrapper: CreateUIAnalyticsEvent = ((payload: AnalyticsEventPayload) => {
+	return (payload) => {
 		spy(payload);
-		return {
-			fire: (_: string) => {},
-		};
-	}) as any;
-
-	return wrapper;
+		return new UIAnalyticsEvent({ payload });
+	};
 };
 
 const withSessionId = ({ attributes, ...rest }: AnalyticsEventPayload) => ({
@@ -100,7 +97,7 @@ describe('EmojiTypeAhead', () => {
 
 	it('waits for an anchor before displaying a positioned typeahead', async () => {
 		const emojiProvider = getEmojiResourcePromise();
-		const onOpen = jest.fn();
+		const onOpen = jest.fn<ReturnType<OnLifecycle>, Parameters<OnLifecycle>>();
 		const { rerender } = await setupTypeAhead({
 			emojiProvider,
 			query: 'grin',
@@ -330,12 +327,12 @@ describe('EmojiTypeAhead', () => {
 	});
 
 	it('should fire onOpen on initial display', async () => {
-		const onOpen = jest.fn();
-		const onClose = jest.fn();
+		const onOpen = jest.fn<ReturnType<OnLifecycle>, Parameters<OnLifecycle>>();
+		const onClose = jest.fn<ReturnType<OnLifecycle>, Parameters<OnLifecycle>>();
 
 		const { container } = await setupTypeAhead({
-			onOpen: onOpen as OnLifecycle,
-			onClose: onClose as OnLifecycle,
+			onOpen,
+			onClose,
 		});
 
 		const emojiItems = await findEmojiItems(container);
@@ -346,13 +343,13 @@ describe('EmojiTypeAhead', () => {
 	});
 
 	it('should fire onOpen when first result shown', async () => {
-		const onOpen = jest.fn();
-		const onClose = jest.fn();
+		const onOpen = jest.fn<ReturnType<OnLifecycle>, Parameters<OnLifecycle>>();
+		const onClose = jest.fn<ReturnType<OnLifecycle>, Parameters<OnLifecycle>>();
 		const emojiProvider = getEmojiResourcePromise();
 
 		const { rerender, container } = await setupTypeAhead({
-			onOpen: onOpen as OnLifecycle,
-			onClose: onClose as OnLifecycle,
+			onOpen,
+			onClose,
 			query: 'zeroresults',
 			emojiProvider,
 		});
@@ -367,8 +364,8 @@ describe('EmojiTypeAhead', () => {
 				emojiProvider={emojiProvider}
 				query=""
 				ref={emojiTypeAheadRef}
-				onOpen={onOpen as OnLifecycle}
-				onClose={onClose as OnLifecycle}
+				onOpen={onOpen}
+				onClose={onClose}
 			/>,
 		);
 
@@ -381,13 +378,13 @@ describe('EmojiTypeAhead', () => {
 	});
 
 	it('should fire onClose when no matches', async () => {
-		const onOpen = jest.fn();
-		const onClose = jest.fn();
+		const onOpen = jest.fn<ReturnType<OnLifecycle>, Parameters<OnLifecycle>>();
+		const onClose = jest.fn<ReturnType<OnLifecycle>, Parameters<OnLifecycle>>();
 
 		const emojiProvider = getEmojiResourcePromise();
 		const { rerender, container } = await setupTypeAhead({
-			onOpen: onOpen as OnLifecycle,
-			onClose: onClose as OnLifecycle,
+			onOpen,
+			onClose,
 			emojiProvider,
 		});
 
@@ -402,8 +399,8 @@ describe('EmojiTypeAhead', () => {
 				emojiProvider={emojiProvider}
 				query="zeroresults"
 				ref={emojiTypeAheadRef}
-				onOpen={onOpen as OnLifecycle}
-				onClose={onClose as OnLifecycle}
+				onOpen={onOpen}
+				onClose={onClose}
 			/>,
 		);
 
@@ -499,11 +496,11 @@ describe('EmojiTypeAhead', () => {
 	});
 
 	it('should fire onSelection if a query ends in a colon and has an exact match with one emoji shortName', async () => {
-		const onSelection = jest.fn();
+		const onSelection = jest.fn<ReturnType<OnEmojiEvent>, Parameters<OnEmojiEvent>>();
 		const fireEventSpy: (payload: AnalyticsEventPayload) => void = jest.fn();
 
 		const { container } = await setupTypeAhead({
-			onSelection: onSelection as OnEmojiEvent,
+			onSelection,
 			query: ':grin:',
 			createAnalyticsEvent: getCreateAnalyticsSpy(fireEventSpy),
 		});
@@ -531,10 +528,10 @@ describe('EmojiTypeAhead', () => {
 	});
 
 	it('should not fire onSelection if a query ends in a colon and more than one emoji has an exact shortName match', async () => {
-		const onSelection = jest.fn();
+		const onSelection = jest.fn<ReturnType<OnEmojiEvent>, Parameters<OnEmojiEvent>>();
 
 		const { container } = await setupTypeAhead({
-			onSelection: onSelection as OnEmojiEvent,
+			onSelection,
 			query: ':boom:',
 		});
 		expect((await itemsVisibleCount(container)) > 1).toEqual(true);
@@ -542,10 +539,10 @@ describe('EmojiTypeAhead', () => {
 	});
 
 	it('should not fire onSelection if a query ends in a colon and an odd number of emoji have an exact shortName match', async () => {
-		const onSelection = jest.fn();
+		const onSelection = jest.fn<ReturnType<OnEmojiEvent>, Parameters<OnEmojiEvent>>();
 
 		const { container } = await setupTypeAhead({
-			onSelection: onSelection as OnEmojiEvent,
+			onSelection,
 			query: ':ftfy:',
 		});
 		expect(
@@ -555,10 +552,10 @@ describe('EmojiTypeAhead', () => {
 	});
 
 	it('should not fire onSelection if a query ends in a colon and no emojis have an exact shortName match', async () => {
-		const onSelection = jest.fn();
+		const onSelection = jest.fn<ReturnType<OnEmojiEvent>, Parameters<OnEmojiEvent>>();
 
 		await setupTypeAhead({
-			onSelection: onSelection as OnEmojiEvent,
+			onSelection,
 			query: ':blah:',
 		});
 		expect(screen.queryByRole('img')).not.toBeInTheDocument();
@@ -566,10 +563,10 @@ describe('EmojiTypeAhead', () => {
 	});
 
 	it('should perform case insensitive exact shortName matching', async () => {
-		const onSelection = jest.fn();
+		const onSelection = jest.fn<ReturnType<OnEmojiEvent>, Parameters<OnEmojiEvent>>();
 
 		await setupTypeAhead({
-			onSelection: onSelection as OnEmojiEvent,
+			onSelection,
 			query: ':GRIN:',
 		});
 		await waitFor(() => expect(onSelection).toHaveBeenCalledTimes(1));

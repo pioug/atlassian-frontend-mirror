@@ -167,6 +167,8 @@ the real-catalog check live in `src/catalog-json/__tests__/validate-forge-catalo
 |-----------|-------------|
 | `Button` | `@atlaskit/button` (new) |
 | `Text` | `@atlaskit/primitives` Text + `@atlaskit/heading` |
+| `Box` | `@atlaskit/primitives` Box with allowlisted background, padding and radius tokens |
+| `Lozenge` | `@atlaskit/lozenge/new/lozenge` with a short label and semantic appearance |
 | `Row` | `@atlaskit/primitives` Inline |
 | `Column` | `@atlaskit/primitives` Stack |
 | `CheckBox` | `@atlaskit/checkbox` (single + group via `group[]`) |

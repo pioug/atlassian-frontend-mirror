@@ -1,5 +1,20 @@
 # @atlaskit/media-viewer
 
+## 54.14.8
+
+### Patch Changes
+
+- Updated dependencies
+
+## 54.14.7
+
+### Patch Changes
+
+- [`2c5eb91a3a1ef`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2c5eb91a3a1ef) -
+  Move the image viewer chunk loader into its own module so `ItemViewerBase` no longer imports the
+  module that lazily loads the media viewer chunk containing it.
+- Updated dependencies
+
 ## 54.14.6
 
 ### Patch Changes

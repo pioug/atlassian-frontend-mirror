@@ -7,7 +7,7 @@ it.afterEach(async ({ page }) => {
 	await page.clock.resume();
 });
 
-// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), legacy Popup puts its
+// TODO(top-layer): in production, legacy Popup puts its
 // focus trap on the motion container, which cannot take focus, so focus does not move into the popup
 // on open. The top layer should fix this.
 const legacyOpenFocusLost = 'Legacy Popup does not move focus into itself on open';

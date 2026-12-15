@@ -1,4 +1,4 @@
-import type { NodeType, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
+import type { NodeType } from '@atlaskit/editor-prosemirror/model';
 import type { TableRect } from '@atlaskit/editor-tables/table-map';
 import type { CellAttributes } from '@atlaskit/editor-tables/types';
 import { columnIsHeader } from '@atlaskit/editor-tables/utils';
@@ -52,7 +52,7 @@ export function* cellsAtColumn(
 		if (!hasMergedCells) {
 			pos = map.positionAt(row, col, table);
 		}
-		const cell = table.nodeAt(pos) as PMNode;
+		const cell = table.nodeAt(pos);
 
 		const cellInfo: Cell = {
 			from: tableStart + pos,

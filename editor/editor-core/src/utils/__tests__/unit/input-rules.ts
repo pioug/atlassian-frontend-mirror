@@ -68,7 +68,7 @@ describe('createWrappingJoinRule()', () => {
 		describe('without marks', () => {
 			it('should wrap in a list', () => {
 				const { editorView } = editor(
-					// prettier-ignore
+					// oxfmt-ignore
 					doc(
           mediaSingle()(
             media({
@@ -98,7 +98,7 @@ describe('createWrappingJoinRule()', () => {
 				const matchResult = /(\w)/.exec('a');
 				const tr = handler(state, matchResult!, 1, 1);
 				expect(tr!.doc).toEqualDocument(
-					// prettier-ignore
+					// oxfmt-ignore
 					doc(
           ul(
             li(
@@ -118,7 +118,7 @@ describe('createWrappingJoinRule()', () => {
 		describe('with a link mark', () => {
 			it('should wrap in a list and keep link mark', () => {
 				const { editorView } = editor(
-					// prettier-ignore
+					// oxfmt-ignore
 					doc(
             mediaSingle()(
               link({ href: 'http://www.atlassian.com' })(
@@ -150,7 +150,7 @@ describe('createWrappingJoinRule()', () => {
 				const matchResult = /(\w)/.exec('a');
 				const tr = handler(state, matchResult!, 1, 1);
 				expect(tr!.doc).toEqualDocument(
-					// prettier-ignore
+					// oxfmt-ignore
 					doc(
           ul(
             li(
@@ -172,7 +172,7 @@ describe('createWrappingJoinRule()', () => {
 		describe('with link and alignment marks', () => {
 			it('should wrap in a list and remove the alignment mark', () => {
 				const { editorView } = editor(
-					// prettier-ignore
+					// oxfmt-ignore
 					doc(
           alignment({ align: 'center' })(
               mediaSingle()(
@@ -206,7 +206,7 @@ describe('createWrappingJoinRule()', () => {
 				const matchResult = /(\w)/.exec('a');
 				const tr = handler(state, matchResult!, 1, 1);
 				expect(tr!.doc).toEqualDocument(
-					// prettier-ignore
+					// oxfmt-ignore
 					doc(
           ul(
             li(

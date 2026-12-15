@@ -5,7 +5,6 @@ import { JSONTransformer } from '@atlaskit/editor-json-transformer/JSONTransform
 import type { JSONDocNode } from '@atlaskit/editor-json-transformer/types';
 import { Schema } from '@atlaskit/editor-prosemirror/model';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	backgroundColor,
 	code_block,

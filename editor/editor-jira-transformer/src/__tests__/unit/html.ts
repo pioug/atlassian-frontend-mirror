@@ -72,7 +72,7 @@ describe('JIRATransformer html:', () => {
 	});
 
 	describe('marks formatting:', () => {
-		describe('checkParseEncodeRoundTrips', () => {
+		describe('monospace formatting with the tt tag', () => {
 			let customSchema: Schema;
 
 			beforeEach(() => {
@@ -151,9 +151,7 @@ describe('JIRATransformer html:', () => {
 			'<p>Text with <em><b>strong emphasised words</b></em>.</p>',
 		);
 
-		// Ignored via go/ees005
-		// eslint-disable-next-line jest/no-identical-title
-		describe('checkParseEncodeRoundTrips', () => {
+		describe('strikethrough formatting with the del tag', () => {
 			it(`parses HTML: <del> tag`, () => {
 				const customSchema = createJIRASchema({
 					allowAdvancedTextFormatting: true,

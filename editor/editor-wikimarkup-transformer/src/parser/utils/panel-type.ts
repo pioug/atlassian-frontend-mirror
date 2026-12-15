@@ -2,18 +2,10 @@ import colorNameMapping from './color-name-mapping';
 import type { RGB, RGBColors } from './color-name-mapping';
 
 const COLOR_TYPE_REGEX = {
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	hexShort: /^#?([a-f\d])([a-f\d])([a-f\d])$/i,
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	hexLong: /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i,
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	rgb: /^#?rgb\((\d+),\s*(\d+),\s*(\d+)\)$/,
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	prgb: /^#?rgb\((\d+)%,\s*(\d+)%,\s*(\d+)%\)$/,
+	hexShort: /^#?([a-f\d])([a-f\d])([a-f\d])$/iu,
+	hexLong: /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/iu,
+	rgb: /^#?rgb\((\d+),\s*(\d+),\s*(\d+)\)$/u,
+	prgb: /^#?rgb\((\d+)%,\s*(\d+)%,\s*(\d+)%\)$/u,
 };
 
 const PANEL_TYPE_TO_RGB: RGBColors = {

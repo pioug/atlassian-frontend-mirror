@@ -1,4 +1,4 @@
-import { createContext, type Context } from 'react';
+import { createContext, type Context, type MutableRefObject } from 'react';
 
 import { type SmartLinkStatus } from '../../constants';
 import {
@@ -8,6 +8,8 @@ import {
 import { type FlexibleUiDataContext } from './types';
 
 export type FlexibleCardContextType = {
+	/** The card's root element. Typed to hold `null` so it compiles with React 18 and React 19 ref types. */
+	containerRef?: MutableRefObject<HTMLDivElement | null>;
 	data?: FlexibleUiDataContext;
 	navigation?: FlexibleCardProps['navigation'];
 	status?: SmartLinkStatus;

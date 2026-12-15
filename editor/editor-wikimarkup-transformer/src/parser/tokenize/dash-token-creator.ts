@@ -25,9 +25,7 @@ export const createDashTokenParser =
 		return token;
 	};
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const WHITESPACE_REGEX = /\s/;
+const WHITESPACE_REGEX = /\s/u;
 
 const isSpace = (char: string): boolean => {
 	return WHITESPACE_REGEX.test(char);

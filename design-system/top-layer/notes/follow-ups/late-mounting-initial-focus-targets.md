@@ -29,6 +29,10 @@ Each site below that still has the gap has a `TODO` that links here.
 | `jira/src/packages/issue/field-agent-sessions-inline-edit-popup/src/AgentSessionsList.tsx`              | Same as above                                                   | No                      |
 | `jira/src/packages/navigation-apps/horizontal-nav-add-tab/src/AddTabContent.tsx`                        | Entry-point content with a loading fallback                     | Via `applyInitialFocus` |
 | `jira/src/packages/portfolio-3/portfolio/src/app-simple-plans/view/top/filter-bar/goal-filter/view.tsx` | Renders `SearchField` after a `LoadingIndicator`                | No                      |
+| `jira/src/packages/software/roadmap-timeline-table-kit/src/RoadmapVersionFlyout.tsx`                    | Timeline entry-point content with a `null` fallback             | Via `applyInitialFocus` |
+| `jira/src/packages/software/roadmap-timeline-table-kit/src/RoadmapSprintFlyout.tsx`                     | Timeline entry-point content with a `null` fallback             | Via `applyInitialFocus` |
+| `jira/src/packages/software/roadmap-standard/src/ReleasesHeader.tsx`                                    | Lazy version flyout with a `null` fallback; passes no `isOpen`  | No                      |
+| `jira/src/packages/software/roadmap-standard/src/RoadmapIntervalsHeader.tsx`                            | Lazy sprint flyout with a `null` fallback; passes no `isOpen`   | No                      |
 | `jira/src/packages/work-item/work-item-meatball-menu/src/WorkItemActionsMeatballMenuEntrypoint.tsx`     | Entry-point content; no `role`, so the target is ignored anyway | Yes                     |
 | `jira/src/packages/navigation-apps/project-actions-action-menu/src/MenuContent.tsx`                     | Entry-point content with a loading fallback                     | Via `applyInitialFocus` |
 | `platform/packages/people-and-teams/team-profilecard/src/ui/components/MoreActions.tsx`                 | Async entry-point item; target set from state in a `useEffect`  | No                      |

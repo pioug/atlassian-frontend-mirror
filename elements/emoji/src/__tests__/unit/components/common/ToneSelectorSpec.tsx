@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, fireEvent } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
@@ -47,14 +47,16 @@ describe('<ToneSelector />', () => {
 		expect((await screen.findAllByRole('radio')).length).toEqual(6);
 	});
 
-	it('offers only the base emoji when no skin variations are available', () => {
+	it('offers only the base emoji when no skin variations are available', async () => {
+		const user = userEvent.setup();
 		const onToneSelected = jest.fn();
 		renderWithIntl(
 			<ToneSelector emoji={baseHandEmoji} onToneSelected={onToneSelected} isVisible />,
 		);
 
 		const radio = screen.getByRole('radio');
-		fireEvent.keyDown(radio, { key: 'Enter' });
+		act(() => radio.focus());
+		await user.keyboard('{Enter}');
 		expect(onToneSelected).toHaveBeenCalledWith(0);
 	});
 
@@ -90,6 +92,7 @@ describe('<ToneSelector />', () => {
 	});
 
 	it('should call onToneSelected on Enter key press', async () => {
+		const user = userEvent.setup();
 		const handleToneSelectedMock = jest.fn();
 
 		await renderWithIntl(
@@ -98,7 +101,8 @@ describe('<ToneSelector />', () => {
 
 		// tone index 4 is the 5th radio in DOM order (0-indexed): base, 1, 2, 3, 4, 5
 		const radios = screen.getAllByRole('radio');
-		fireEvent.keyDown(radios[4], { key: 'Enter' });
+		act(() => radios[4].focus());
+		await user.keyboard('{Enter}');
 
 		expect(handleToneSelectedMock).toHaveBeenCalledTimes(1);
 		expect(handleToneSelectedMock).toHaveBeenCalledWith(4);

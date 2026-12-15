@@ -7,7 +7,7 @@ import React, {
 	useState,
 } from 'react';
 
-import { bind, type UnbindFn } from 'bind-event-listener';
+import { bind } from 'bind-event-listener';
 
 import Avatar from '@atlaskit/avatar/avatar';
 import noop from '@atlaskit/ds-lib/noop';
@@ -260,7 +260,7 @@ const AvatarGroup = ({
 			return noop;
 		}
 
-		bind(window, {
+		return bind(window, {
 			type: 'keydown',
 			listener: function openOnKeyDown(e: KeyboardEvent) {
 				if (e.key === 'ArrowDown') {
@@ -270,21 +270,6 @@ const AvatarGroup = ({
 				}
 			},
 		});
-
-		const unbind: UnbindFn = () => {
-			bind(window, {
-				type: 'keydown',
-				listener: function openOnKeyDown(e: KeyboardEvent) {
-					if (e.key === 'ArrowDown') {
-						// prevent page scroll
-						e.preventDefault();
-						handleTriggerClicked(e);
-					}
-				},
-			});
-		};
-
-		return unbind;
 	}, [isFocused, isOpen, handleTriggerClicked]);
 
 	function renderMoreDropdown(max: number, total: number, labelId: string) {

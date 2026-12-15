@@ -2,7 +2,6 @@ import {
 	type EmojiMeta,
 	type EmojiRepresentation,
 	type EmojiServiceRepresentation,
-	type SpriteServiceRepresentation,
 } from '../types';
 import { convertImageToMediaRepresentation } from '../util/convert-image-to-media-representation';
 import { isImageRepresentation } from '../util/is-image-representation';
@@ -15,8 +14,7 @@ export const denormaliseServiceRepresentation = (
 	meta?: EmojiMeta,
 ): EmojiRepresentation => {
 	if (isSpriteServiceRepresentation(representation) && meta && meta.spriteSheets) {
-		const { height, width, x, y, xIndex, yIndex, spriteRef } =
-			representation as SpriteServiceRepresentation;
+		const { height, width, x, y, xIndex, yIndex, spriteRef } = representation;
 		const spriteSheet = meta.spriteSheets[spriteRef];
 		if (spriteSheet) {
 			return {

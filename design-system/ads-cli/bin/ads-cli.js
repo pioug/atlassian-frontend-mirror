@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* eslint-disable */
-/* prettier-ignore */
+/* oxfmt-ignore */
 
 /**
  * Executable entrypoint for `npx @atlaskit/ads-cli`.

@@ -771,6 +771,7 @@ describe('Rovo Query', () => {
 				'rovoChatSearchQuery',
 				'rovoChatSpaceId',
 				'rovoChatInitiator',
+				'rovoChatSurface',
 			]);
 		});
 

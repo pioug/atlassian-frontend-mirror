@@ -1,10 +1,8 @@
 import React from 'react';
 
-import { matchers } from '@emotion/jest';
-import { act, fireEvent, type RenderResult, screen, waitFor, within } from '@testing-library/react';
+import { act, type RenderResult, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import fetchMock from 'fetch-mock/cjs/client';
-import { axe, toHaveNoViolations } from 'jest-axe';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 // These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
@@ -109,10 +107,6 @@ const raisedHandEmoji = helper.allEmojis.find(
 ) as EmojiDescription & {
 	skinVariations?: EmojiDescription[];
 };
-// Add the custom matchers provided by '@emotion/jest'
-expect.extend(matchers);
-// Add matcher provided by 'jest-axe'
-expect.extend(toHaveNoViolations);
 
 describe('<EmojiPicker />', () => {
 	let onEvent: jest.Mock;
@@ -362,6 +356,7 @@ describe('<EmojiPicker />', () => {
 		});
 
 		it('should keep preview after emoji blur when upload is unsupported', async () => {
+			const user = userEvent.setup();
 			// oxlint-disable-next-line eslint/no-lone-blocks
 			{
 				await helper.setupPicker({
@@ -382,7 +377,7 @@ describe('<EmojiPicker />', () => {
 					hoveredEmojiLabel,
 				);
 
-				fireEvent.blur(hoverButton.parentElement as HTMLElement);
+				await user.tab();
 
 				expect(within(footer).getAllByRole('img', { name: hoveredEmojiLabel })[0]).toHaveAttribute(
 					'aria-label',
@@ -999,6 +994,7 @@ describe('<EmojiPicker />', () => {
 		});
 
 		it('should fire selector cancelled when no tone selected', async () => {
+			const user = userEvent.setup();
 			const onEvent = jest.fn();
 			await helper.setupPicker(undefined, undefined, onEvent);
 
@@ -1025,7 +1021,8 @@ describe('<EmojiPicker />', () => {
 				}),
 				'fabric-elements',
 			);
-			fireEvent.mouseLeave(toneEmoji);
+			await user.hover(toneEmoji);
+			await user.unhover(toneEmoji);
 
 			expect(onEvent).toHaveBeenLastCalledWith(
 				expect.objectContaining({
@@ -1175,9 +1172,7 @@ describe('<EmojiPicker />', () => {
 			const list = getUpdatedList();
 			await helper.emojisVisible(list);
 
-			const results = await axe(container);
-
-			expect(results).toHaveNoViolations();
+			await expect(container).toBeAccessible();
 		});
 	});
 
@@ -1280,7 +1275,8 @@ describe('<EmojiPicker />', () => {
 	});
 
 	describe('escape key propagation', () => {
-		it('should allow escape key events to propagate to parent components when feature gate is enabled', () => {
+		it('should allow escape key events to propagate to parent components when feature gate is enabled', async () => {
+			const user = userEvent.setup();
 			let parentEscapeReceived = false;
 			let childEscapeReceived = false;
 
@@ -1321,17 +1317,16 @@ describe('<EmojiPicker />', () => {
 			const emojiPicker = getByTestId('emoji-picker-mock');
 
 			// Simulate escape key press
-			fireEvent.keyDown(emojiPicker, {
-				key: 'Escape',
-				bubbles: true,
-			});
+			act(() => emojiPicker.focus());
+			await user.keyboard('{Escape}');
 
 			// Both child and parent should have received the event
 			expect(childEscapeReceived).toBe(true);
 			expect(parentEscapeReceived).toBe(true);
 		});
 
-		it('should allow escape key events to propagate to parent components when jira feature gate is enabled', () => {
+		it('should allow escape key events to propagate to parent components when jira feature gate is enabled', async () => {
+			const user = userEvent.setup();
 			let parentEscapeReceived = false;
 			let childEscapeReceived = false;
 
@@ -1372,17 +1367,16 @@ describe('<EmojiPicker />', () => {
 			const emojiPicker = getByTestId('emoji-picker-mock');
 
 			// Simulate escape key press
-			fireEvent.keyDown(emojiPicker, {
-				key: 'Escape',
-				bubbles: true,
-			});
+			act(() => emojiPicker.focus());
+			await user.keyboard('{Escape}');
 
 			// Both child and parent should have received the event
 			expect(childEscapeReceived).toBe(true);
 			expect(parentEscapeReceived).toBe(true);
 		});
 
-		it('should block escape key events when feature gate is disabled', () => {
+		it('should block escape key events when feature gate is disabled', async () => {
+			const user = userEvent.setup();
 			let parentEscapeReceived = false;
 			let childEscapeReceived = false;
 
@@ -1417,17 +1411,16 @@ describe('<EmojiPicker />', () => {
 			const emojiPicker = getByTestId('emoji-picker-mock');
 
 			// Simulate escape key press
-			fireEvent.keyDown(emojiPicker, {
-				key: 'Escape',
-				bubbles: true,
-			});
+			act(() => emojiPicker.focus());
+			await user.keyboard('{Escape}');
 
 			// Child should receive it, but parent should NOT (blocked by stopPropagation)
 			expect(childEscapeReceived).toBe(true);
 			expect(parentEscapeReceived).toBe(false);
 		});
 
-		it('should still block non-escape key events from propagating regardless of feature gate', () => {
+		it('should still block non-escape key events from propagating regardless of feature gate', async () => {
+			const user = userEvent.setup();
 			let parentEnterReceived = false;
 			let childEnterReceived = false;
 
@@ -1467,10 +1460,8 @@ describe('<EmojiPicker />', () => {
 			const emojiPicker = getByTestId('emoji-picker-mock');
 
 			// Simulate enter key press
-			fireEvent.keyDown(emojiPicker, {
-				key: 'Enter',
-				bubbles: true,
-			});
+			act(() => emojiPicker.focus());
+			await user.keyboard('{Enter}');
 
 			// Child should receive it, but parent should NOT (blocked by stopPropagation)
 			expect(childEnterReceived).toBe(true);

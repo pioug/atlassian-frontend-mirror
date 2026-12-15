@@ -1,8 +1,9 @@
 import React, { createRef } from 'react';
 
 import { act, screen } from '@testing-library/react';
+import * as sinon from 'sinon';
 
-import type { OnEmojiProviderChange } from '../../../../api/EmojiResource';
+import { EmojiResource, type OnEmojiProviderChange } from '../../../../api/EmojiResource';
 import EmojiTypeAheadComponent from '../../../../components/typeahead/EmojiTypeAheadComponent';
 import { SearchSort, type EmojiProvider } from '../../../../types';
 import { renderWithIntl } from '../../_testing-library';
@@ -12,12 +13,13 @@ function createProvider() {
 	const subscribe = jest.fn<void, [OnEmojiProviderChange]>();
 	const unsubscribe = jest.fn();
 	const filter = jest.fn();
-	const provider = {
+	const provider: EmojiProvider = Object.assign(sinon.createStubInstance(EmojiResource), {
 		subscribe,
 		unsubscribe,
 		filter,
 		getSelectedTone: () => 3,
-	} as unknown as EmojiProvider;
+	});
+	provider.recordSelection = undefined;
 	return { provider, subscribe, unsubscribe, filter };
 }
 

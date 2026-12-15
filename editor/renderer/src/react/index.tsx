@@ -48,6 +48,11 @@ import {
 	toReact,
 } from './nodes';
 import Paragraph from './nodes/paragraph';
+import {
+	getCellEdgePropsFromLookup,
+	getTableEdgeLookup,
+	type TableEdgeLookup,
+} from './nodes/table/cached-cell-edges';
 import TextWrapperComponent from './nodes/text-wrapper';
 import type { ScheduleExtensionHeightRemoval } from './nodes/useNodeHeight';
 import {
@@ -137,6 +142,8 @@ interface ParentInfo {
 	parentIsIncompleteTask: boolean;
 	path: Array<Node>;
 	pos: number;
+	rowIndex?: number;
+	tableEdges?: TableEdgeLookup;
 }
 
 interface FragmentChildContext {
@@ -187,6 +194,18 @@ function mergeMarks(marksAndNodes: Array<MarkWithContent | Node>) {
 		[] as Array<MarkWithContent | Node>,
 	);
 }
+
+const withTableCellEdges = <T extends object>(
+	baseProps: T,
+	parentInfo: ParentInfo | undefined,
+	index: number | undefined,
+) => {
+	if (parentInfo?.tableEdges && parentInfo.rowIndex !== undefined && index !== undefined) {
+		const edgeProps = getCellEdgePropsFromLookup(parentInfo.tableEdges, parentInfo.rowIndex, index);
+		return edgeProps ? { ...baseProps, ...edgeProps } : baseProps;
+	}
+	return baseProps;
+};
 
 export default class ReactSerializer implements Serializer<JSX.Element> {
 	private providers?: ProviderFactory;
@@ -319,7 +338,7 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 		this.startPos = this.initStartPos;
 	}
 
-	private getNodeProps(node: Node, parentInfo?: ParentInfo) {
+	private getNodeProps(node: Node, parentInfo?: ParentInfo, index?: number) {
 		const path = parentInfo ? parentInfo.path : undefined;
 		switch (node.type.name) {
 			case 'paragraph':
@@ -357,6 +376,9 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 			case 'table':
 				return this.getTableProps(node, path);
 			case 'tableHeader':
+				return withTableCellEdges(this.getTableChildrenProps(node), parentInfo, index);
+			case 'tableCell':
+				return withTableCellEdges(this.getProps(node, path), parentInfo, index);
 			case 'tableRow':
 				return this.getTableChildrenProps(node);
 			case 'taskItem':
@@ -469,10 +491,22 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 			// is an incomplete task item, because blockTaskItems can have nested nodes
 			(node.type.schema.nodes.blockTaskItem && parentInfo?.parentIsIncompleteTask === true);
 
+		let nextTableEdges: TableEdgeLookup | undefined;
+		if (node.type.name === 'table') {
+			if (
+				expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
+				fg('platform_editor_table_q4_inp_fix')
+			) {
+				nextTableEdges = getTableEdgeLookup(node);
+			}
+		} else if (node.type.name === 'tableRow') {
+			nextTableEdges = parentInfo?.tableEdges;
+		}
+
 		const nodeKey = `${node.type.name}__${this.startPos}`;
 		const serializedContent = this.serializeFragment(
 			node.content,
-			this.getNodeProps(node, parentInfo),
+			this.getNodeProps(node, parentInfo, index),
 			toReact(
 				node,
 				{
@@ -486,6 +520,12 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 				parentIsIncompleteTask,
 				path: [...currentPath, node],
 				pos: this.startPos,
+				...(nextTableEdges
+					? {
+							rowIndex: node.type.name === 'tableRow' ? index : undefined,
+							tableEdges: nextTableEdges,
+						}
+					: undefined),
 			},
 		);
 
@@ -724,6 +764,10 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 			isPresentational: fg('platform_renderer_ispresentational') ? this.isPresentational : false,
 			disableTableOverflowShadow: this.disableTableOverflowShadow,
 			allowFixedColumnWidthOption: this.allowFixedColumnWidthOption,
+			...(expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
+			fg('platform_editor_table_q4_inp_fix')
+				? { hasPrecomputedCellEdges: true }
+				: undefined),
 		};
 	}
 

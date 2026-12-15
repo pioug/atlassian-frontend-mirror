@@ -1,9 +1,7 @@
 import { createRuleNode } from '../nodes/rule';
 import type { TokenParser } from './';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const RULER_REGEX = /^-{4,5}(\s|$)/;
+const RULER_REGEX = /^-{4,5}(\s|$)/u;
 
 export const ruler: TokenParser = ({ input, position, schema }) => {
 	const match = input.substring(position).match(RULER_REGEX);

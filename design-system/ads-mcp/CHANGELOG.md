@@ -1,5 +1,21 @@
 # @atlaskit/ads-mcp
 
+## 2.1.18
+
+### Patch Changes
+
+- [`e026fe3ceac92`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e026fe3ceac92) -
+  Refresh generated structured-content catalogs from AFM master.
+- [`a29c6fa051e29`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a29c6fa051e29) -
+  Refresh generated prop documentation using the ts-morph v17 syntax extractor.
+
+## 2.1.17
+
+### Patch Changes
+
+- [`a0c9d0353c24a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a0c9d0353c24a) -
+  Refresh generated structured-content catalogs from AFM master.
+
 ## 2.1.16
 
 ### Patch Changes

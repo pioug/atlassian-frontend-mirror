@@ -133,10 +133,15 @@ export class CommitStepService {
 		// - and is just a boolean -- so no real risk of data loss.
 		if (__livePage) {
 			stepsWithClientAndUserId = stepsWithClientAndUserId.map((step: StepJson) => {
-				if (this.isExpandChangeStep(step)) {
-					// The title is also updated via this step, which we do want to send to the server.
-					// so we strip out the __expanded attribute from the step.
-					return { ...step, attrs: { title: step.attrs.title } };
+				if (step.stepType === 'setAttrs') {
+					if (!('attrs' in step)) {
+						throw new TypeError('A setAttrs step requires attributes');
+					}
+					if ('__expanded' in step.attrs) {
+						// The title is also updated via this step, which we do want to send to the server.
+						// so we strip out the __expanded attribute from the step.
+						return { ...step, attrs: { title: step.attrs.title } };
+					}
 				}
 				return step;
 			});
@@ -167,6 +172,8 @@ export class CommitStepService {
 					userId,
 				},
 				(response: AddStepAcknowledgementPayload) => {
+					// Keep the wire discriminator available for logging if the server sends another value.
+					const wireResponse: { type?: unknown } = response;
 					this.lastBroadcastRequestAcked = true;
 					const latency = new Date().getTime() - start;
 					// this most closely replicates the BE ack delay behaviour. 500ms hardcoded + 180ms network delay (tested on hello)
@@ -203,8 +210,7 @@ export class CommitStepService {
 						console.error(ADD_STEPS_ACKNOWLEDGEMENT_ERROR_MSG);
 					} else {
 						this.analyticsHelper?.sendErrorEvent(
-							// @ts-expect-error We didn't type the invalid type case
-							new Error(`Response type: ${response?.type || 'No response type'}`),
+							new Error(`Response type: ${wireResponse?.type || 'No response type'}`),
 							ADD_STEPS_ACKNOWLEDGEMENT_ERROR_MSG,
 						);
 						this.emit('commit-status', { status: 'failure', version });
@@ -222,15 +228,6 @@ export class CommitStepService {
 			// eslint-disable-next-line no-console
 			console.error(ADD_STEPS_BROADCAST_ERROR_MSG);
 		}
-	}
-
-	private isExpandChangeStep(step: StepJson): step is StepJson & { attrs: { title: string } } {
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		if (step.stepType === 'setAttrs' && '__expanded' in (step as any).attrs) {
-			return true;
-		}
-		return false;
 	}
 
 	private addOfflineMetadata(

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/renderer",
-	"version": "162.5.2",
+	"version": "162.7.0",
 	"description": "Renderer component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -80,6 +80,7 @@
 		"bind-event-listener": "root:*",
 		"lodash": "root:*",
 		"memoize-one": "root:*",
+		"mermaid": "root:*",
 		"react-loadable": "root:*",
 		"react-loosely-lazy": "root:*",
 		"uuid": "root:*"
@@ -180,6 +181,9 @@
 		},
 		"platform_editor_collapsible_headings_css_hover": {
 			"type": "boolean"
+		},
+		"platform_editor_table_q4_inp_fix": {
+			"type": "boolean"
 		}
 	},
 	"exports": {
@@ -207,6 +211,7 @@
 		},
 		"./loosely-lazy": "./src/entry-points/loosely-lazy.ts",
 		"./media-options": "./src/entry-points/media-options.ts",
+		"./mermaid": "./src/react/nodes/codeBlock/mermaid/mermaidCodeBlock.tsx",
 		"./messages": "./src/entry-points/messages.ts",
 		"./nodes": "./src/entry-points/nodes.ts",
 		"./nodes/default": "./src/entry-points/nodes-default.ts",

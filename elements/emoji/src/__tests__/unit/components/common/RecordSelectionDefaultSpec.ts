@@ -1,5 +1,7 @@
 import { waitFor } from '@testing-library/react';
+import * as sinon from 'sinon';
 
+import { EmojiResource } from '../../../../api/EmojiResource';
 import { createRecordSelectionDefault } from '../../../../components/common/RecordSelectionDefault';
 import { SearchSourceTypes, type EmojiProvider } from '../../../../types';
 import { ufoExperiences } from '../../../../util/analytics/ufoExperiences';
@@ -7,6 +9,12 @@ import { teamWaveEmoji } from '../_component-test-data';
 
 const emojiId = { id: teamWaveEmoji.id, shortName: teamWaveEmoji.shortName };
 const experience = ufoExperiences['emoji-selection-recorded'];
+
+function createProvider(recordSelection?: EmojiProvider['recordSelection']): EmojiProvider {
+	const provider: EmojiProvider = sinon.createStubInstance(EmojiResource);
+	provider.recordSelection = recordSelection;
+	return provider;
+}
 
 describe('createRecordSelectionDefault', () => {
 	afterEach(() => jest.restoreAllMocks());
@@ -22,7 +30,7 @@ describe('createRecordSelectionDefault', () => {
 			const recordSelection = error
 				? jest.fn().mockRejectedValue(error)
 				: jest.fn().mockResolvedValue(undefined);
-			const provider = { recordSelection } as unknown as EmojiProvider;
+			const provider = createProvider(recordSelection);
 			const onSelect = jest.fn();
 			const fireAnalytics = jest.fn();
 			const select = createRecordSelectionDefault(provider, onSelect, fireAnalytics);
@@ -52,10 +60,7 @@ describe('createRecordSelectionDefault', () => {
 	it('forwards an unresolved emoji without attempting to record it', () => {
 		const recordSelection = jest.fn();
 		const onSelect = jest.fn();
-		const select = createRecordSelectionDefault(
-			{ recordSelection } as unknown as EmojiProvider,
-			onSelect,
-		);
+		const select = createRecordSelectionDefault(createProvider(recordSelection), onSelect);
 
 		select(emojiId, undefined);
 
@@ -66,7 +71,7 @@ describe('createRecordSelectionDefault', () => {
 	it('allows providers without a selection recorder', () => {
 		const onSelect = jest.fn();
 		const fireAnalytics = jest.fn();
-		const select = createRecordSelectionDefault({} as EmojiProvider, onSelect, fireAnalytics);
+		const select = createRecordSelectionDefault(createProvider(), onSelect, fireAnalytics);
 
 		select(emojiId, teamWaveEmoji);
 
@@ -81,10 +86,7 @@ describe('createRecordSelectionDefault', () => {
 			throw error;
 		});
 		const onSelect = jest.fn();
-		const select = createRecordSelectionDefault(
-			{ recordSelection } as unknown as EmojiProvider,
-			onSelect,
-		);
+		const select = createRecordSelectionDefault(createProvider(recordSelection), onSelect);
 
 		expect(() => select(emojiId, teamWaveEmoji)).toThrow(error);
 		expect(onSelect).toHaveBeenCalledWith(emojiId, teamWaveEmoji, undefined);

@@ -20,6 +20,7 @@ export function ContentComponent({
 	popupMountRef,
 }: ContentComponentProps): React.JSX.Element | null {
 	const {
+		activePanel,
 		triggerHandler,
 		items,
 		sections,
@@ -30,6 +31,7 @@ export function ContentComponent({
 		query,
 		selectedIndex,
 	} = useSharedPluginStateWithSelector(api, ['typeAhead'], (states) => ({
+		activePanel: states.typeAheadState?.activePanel,
 		triggerHandler: states.typeAheadState?.triggerHandler,
 		items: states.typeAheadState?.items,
 		sections: states.typeAheadState?.sections,
@@ -52,7 +54,7 @@ export function ContentComponent({
 		return null;
 	}
 
-	if (triggerHandler?.registeredMenuKey) {
+	if (triggerHandler?.registeredMenuKey || activePanel) {
 		return null;
 	}
 

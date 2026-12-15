@@ -4,8 +4,7 @@
  */
 import React, { useState } from 'react';
 
-/* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
-import { jsx } from '@emotion/react';
+import { css, jsx } from '@compiled/react';
 
 import type { ActivityProvider } from '@atlaskit/activity';
 // eslint-disable-next-line no-restricted-imports -- Legacy package outside of AFM lacks entry points
@@ -19,7 +18,14 @@ import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
 
 import { SlackTransformer } from '../src';
-import { content } from './styles';
+
+// The only rule of the old shared Emotion `content` style that matched anything in this example.
+const legendStyles = css({
+	marginTop: token('space.100'),
+	marginRight: 0,
+	marginBottom: token('space.100'),
+	marginLeft: 0,
+});
 
 const rejectedPromise = Promise.reject(new Error('Simulated provider rejection'));
 // Ignored via go/ees005
@@ -74,7 +80,7 @@ export type Props = {
 	}) => React.ReactChild;
 };
 
-export default function ToolsDrawer({ renderEditor }: Props): jsx.JSX.Element {
+export default function ToolsDrawer({ renderEditor }: Props): JSX.Element {
 	const [
 		{ mentionProvider, emojiProvider, activityProvider, document, reloadEditor, editorEnabled },
 		setState,
@@ -98,8 +104,7 @@ export default function ToolsDrawer({ renderEditor }: Props): jsx.JSX.Element {
 	};
 
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
-		<div css={content}>
+		<div>
 			<div style={{ padding: `${token('space.075')} 0` }}>️️️Slack Editor</div>
 			{reloadEditor
 				? ''
@@ -110,7 +115,7 @@ export default function ToolsDrawer({ renderEditor }: Props): jsx.JSX.Element {
 						activityProvider: providers.activityProvider[activityProvider],
 						onChange: handleChange,
 					})}
-			<legend>Markdown output:</legend>
+			<legend css={legendStyles}>Markdown output:</legend>
 			<pre>{document}</pre>
 		</div>
 	);

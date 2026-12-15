@@ -876,7 +876,7 @@ export type JiraWorkflowWizardAction =
 	| { operationType: 'DELETE_STATUS'; payload: DeleteStatusRovoPayload }
 	| { operationType: 'ADD_TRANSITION'; payload: AddNewTransitionRovoPayload }
 	| { operationType: 'UPDATE_TRANSITION'; payload: UpdateTransitionRovoPayload }
-	// TODO: Remove DeleteTransitionRovoPayloadOld when hix-7888_-_delete_transition_expanded_fields is cleaned up
+	// TODO: Remove DeleteTransitionRovoPayloadOld from this union in a future breaking release; consumers now only handle DeleteTransitionRovoPayload
 	| {
 			operationType: 'DELETE_TRANSITION';
 			payload: DeleteTransitionRovoPayloadOld | DeleteTransitionRovoPayload;

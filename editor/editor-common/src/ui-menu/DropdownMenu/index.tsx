@@ -5,7 +5,7 @@
  */
 
 import type { MouseEventHandler, PointerEvent } from 'react';
-import React, { PureComponent, useCallback, useContext, useMemo } from 'react';
+import React, { PureComponent, useContext } from 'react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic
 import { css, jsx } from '@emotion/react';
@@ -15,7 +15,6 @@ import CustomItem from '@atlaskit/menu/custom-item';
 import MenuGroup from '@atlaskit/menu/menu-group';
 import Section from '@atlaskit/menu/section';
 import type { CustomItemComponentProps } from '@atlaskit/menu/types';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { PositionType } from '@atlaskit/tooltip/types';
@@ -341,39 +340,6 @@ export function DropdownMenuItem({
 >): jsx.JSX.Element {
 	const [submenuActive, setSubmenuActive] = React.useState(false);
 
-	const memoizedOnClick = useCallback(
-		() => onItemActivated && onItemActivated({ item }),
-		[onItemActivated, item],
-	);
-	const onClick = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedOnClick
-		: () => onItemActivated && onItemActivated({ item });
-
-	const memoizedOnMouseDown = useCallback((e: React.MouseEvent) => {
-		e.preventDefault();
-	}, []);
-	const onMouseDown = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedOnMouseDown
-		: (e: React.MouseEvent) => {
-				e.preventDefault();
-			};
-
-	const memoizedOnMouseEnter = useCallback(
-		() => onMouseEnter && onMouseEnter({ item }),
-		[onMouseEnter, item],
-	);
-	const onMouseEnterHandler = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedOnMouseEnter
-		: () => onMouseEnter && onMouseEnter({ item });
-
-	const memoizedOnMouseLeave = useCallback(
-		() => onMouseLeave && onMouseLeave({ item }),
-		[onMouseLeave, item],
-	);
-	const onMouseLeaveHandler = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedOnMouseLeave
-		: () => onMouseLeave && onMouseLeave({ item });
-
 	// onClick and value.name are the action indicators in the handlers
 	// If neither are present, don't wrap in an Item.
 	if (!item.onClick && !(item.value && item.value.name)) {
@@ -413,14 +379,20 @@ export function DropdownMenuItem({
 				iconBefore={item.elemBefore}
 				iconAfter={item.elemAfter}
 				isDisabled={item.isDisabled}
-				onClick={onClick}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				onClick={() => onItemActivated && onItemActivated({ item })}
 				aria-label={ariaLabel}
 				aria-pressed={shouldUseDefaultRole ? item.isActive : undefined}
 				aria-keyshortcuts={item['aria-keyshortcuts']}
-				onMouseDown={onMouseDown}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				onMouseDown={(e) => {
+					e.preventDefault();
+				}}
 				component={DropdownMenuItemCustomComponent}
-				onMouseEnter={onMouseEnterHandler}
-				onMouseLeave={onMouseLeaveHandler}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				onMouseEnter={() => onMouseEnter && onMouseEnter({ item })}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				onMouseLeave={() => onMouseLeave && onMouseLeave({ item })}
 			>
 				{item.content}
 			</CustomItem>
@@ -452,18 +424,15 @@ export const DropdownMenuWithKeyboardNavigation: React.MemoExoticComponent<
 	({ ...props }: React.PropsWithChildren<any>): jsx.JSX.Element => {
 		const keyDownHandlerContext = useContext(KeyDownHandlerContext);
 
-		// This context is to handle the tab, Arrow Right/Left key events for dropdown.
-		// Default context has the void callbacks for above key events
-		const memoizedArrowKeyNavOptions = useMemo(
-			() => ({ ...props.arrowKeyNavigationProviderOptions, keyDownHandlerContext }),
-			[props.arrowKeyNavigationProviderOptions, keyDownHandlerContext],
-		);
-		const arrowKeyNavOptions = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-			? memoizedArrowKeyNavOptions
-			: { ...props.arrowKeyNavigationProviderOptions, keyDownHandlerContext };
 		return (
 			<DropdownMenuWrapper
-				arrowKeyNavigationProviderOptions={arrowKeyNavOptions}
+				// This context is to handle the tab, Arrow Right/Left key events for dropdown.
+				// Default context has the void callbacks for above key events
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				arrowKeyNavigationProviderOptions={{
+					...props.arrowKeyNavigationProviderOptions,
+					keyDownHandlerContext,
+				}}
 				// eslint-disable-next-line react/jsx-props-no-spreading -- Spreading props to pass through dynamic component props
 				{...props}
 			/>

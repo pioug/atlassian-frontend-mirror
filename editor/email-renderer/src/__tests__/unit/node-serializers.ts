@@ -1,4 +1,4 @@
-import { nodeSerializers } from '../../node-serializers';
+import { nodeSerializers } from '../../entry-points/node-serializers';
 import blockCard from '../../nodes/block-card';
 import bodiedExtension from '../../nodes/bodiedExtension';
 import bodiedSyncBlock from '../../nodes/bodiedSyncBlock';

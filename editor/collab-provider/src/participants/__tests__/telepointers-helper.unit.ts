@@ -1,8 +1,8 @@
-import type { ProviderParticipant, StepJson } from '@atlaskit/editor-common/collab';
+import type { ProviderParticipant, ReplaceStepPM, StepJson } from '@atlaskit/editor-common/collab';
 import { UFOExperience } from '@atlaskit/ufo/experience';
 import { ExperiencePerformanceTypes, ExperienceTypes } from '@atlaskit/ufo/experience-types';
 
-import type { InternalError } from '../../errors/internal-errors';
+import { INTERNAL_ERROR_CODE, type ConnectionError } from '../../errors/internal-errors';
 import { AcknowledgementResponseTypes } from '../../types';
 import { telepointerCallback, telepointerFromStep } from '../telepointers-helper';
 
@@ -59,17 +59,12 @@ describe('telepointerCallback', () => {
 	});
 
 	it('should finish experience with ufo on error', () => {
-		ackCallback({
-			type: AcknowledgementResponseTypes.ERROR,
-			error: {
-				message: 'Oh no we did a oopsie whoospie',
-			} as InternalError,
-		});
-		expect(metadataMock).toHaveBeenCalledWith({
-			error: {
-				message: 'Oh no we did a oopsie whoospie',
-			},
-		});
+		const error = {
+			message: 'Oh no we did a oopsie whoospie',
+			data: { code: INTERNAL_ERROR_CODE.CONNECTION_ERROR },
+		} satisfies ConnectionError;
+		ackCallback({ type: AcknowledgementResponseTypes.ERROR, error });
+		expect(metadataMock).toHaveBeenCalledWith({ error });
 		expect(successMock).not.toHaveBeenCalled();
 		expect(failureMock).toHaveBeenCalledTimes(1);
 		expect(abortMock).not.toHaveBeenCalled();
@@ -77,7 +72,7 @@ describe('telepointerCallback', () => {
 
 	it('should finish experience with ufo on abort', () => {
 		ackCallback({
-			//@ts-ignore we're breaking this on purpose
+			// @ts-expect-error Verify an unrecognised acknowledgement is reported as a failure.
 			type: 'herpaderp',
 		});
 		expect(successMock).not.toHaveBeenCalled();
@@ -100,21 +95,22 @@ describe('telepointerFromStep', () => {
 		email: 'fake.user@email.com',
 	};
 	const participants: ProviderParticipant[] = [yaBoi];
-	const stepWithoutFrom: any = {
+	const stepWithoutFrom: Omit<ReplaceStepPM, 'from'> = {
 		to,
 		stepType: 'replace',
 		clientId: clientId,
 		userId: '6198',
-		createdAt: 0,
 		structure: false,
 		slice: {
+			openStart: 0,
+			openEnd: 0,
 			content: [
 				{
 					type: 'text',
-					text: {
-						length: 1,
-					},
-					length: 1,
+					text: 'a',
+					attrs: {},
+					marks: [],
+					content: [],
 				},
 			],
 		},
@@ -147,7 +143,8 @@ describe('telepointerFromStep', () => {
 	});
 
 	it('returns undefined when given no steps', () => {
-		const response = telepointerFromStep(participants, {} as any);
+		// @ts-expect-error Verify an empty step record from the server is ignored.
+		const response = telepointerFromStep(participants, {});
 
 		expect(response).toBeUndefined();
 	});

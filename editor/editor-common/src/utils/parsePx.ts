@@ -12,7 +12,7 @@
  * ```
  */
 // At time of writting prettier would strip the extend here.
-// prettier-ignore
+// oxfmt-ignore
 export function parsePx<PXString extends `${number}px`>(pxStr: PXString): number;
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function parsePx<PXString extends string>(pxStr: PXString): number | undefined;

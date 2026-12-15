@@ -8,12 +8,9 @@ import type { Catchupv2Options, StepsPayload } from '../types';
 const logger = createLogger('Catchupv2', 'red');
 
 export const catchupv2 = async (opt: Catchupv2Options): Promise<boolean> => {
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	let steps: any;
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	let metadata: any;
+	type CatchupResponse = Awaited<ReturnType<Catchupv2Options['fetchCatchupv2']>>;
+	let steps: CatchupResponse['steps'];
+	let metadata: CatchupResponse['metadata'];
 	const fromVersion = opt.getCurrentPmVersion();
 
 	try {

@@ -14,20 +14,18 @@ const config = {
 	providers: [{ url: 'https://api-private.stg.atlassian.com/emoji/standard' }],
 };
 
-class UsageShowingEmojiPickerTextInput extends UsageShowAndClearComponent {
-	constructor(props: UsagingShowingProps) {
-		super(props);
-	}
-
-	getWrappedComponent() {
-		const { emojiResource } = this.props;
-		return (
-			<EmojiPicker
-				onSelection={this.onSelection}
-				emojiProvider={Promise.resolve(emojiResource as EmojiProvider)}
-			/>
-		);
-	}
+function UsageShowingEmojiPickerTextInput({ emojiResource }: UsagingShowingProps) {
+	return (
+		<UsageShowAndClearComponent
+			emojiResource={emojiResource}
+			renderWrappedComponent={(onSelection) => (
+				<EmojiPicker
+					onSelection={onSelection}
+					emojiProvider={Promise.resolve(emojiResource as EmojiProvider)}
+				/>
+			)}
+		/>
+	);
 }
 
 export default function Example(): React.JSX.Element {

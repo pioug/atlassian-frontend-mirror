@@ -37,15 +37,23 @@ export function getUploadEmojiNameInput(): HTMLElement {
 	return screen.getByLabelText('Enter a name for the new emoji');
 }
 
-export function typeEmojiName(value: string): void {
-	fireEvent.change(getUploadEmojiNameInput(), { target: { value } });
+export async function typeEmojiName(
+	user: ReturnType<typeof userEvent.setup>,
+	value: string,
+): Promise<void> {
+	const input = getUploadEmojiNameInput();
+	await user.clear(input);
+	await user.type(input, value);
 }
 
-export async function chooseFile(file: any): Promise<void> {
+export async function chooseFile(
+	user: ReturnType<typeof userEvent.setup>,
+	file: any,
+): Promise<void> {
 	const chooseFileButton = screen.getByTestId(chooseFileButtonTestId);
-	fireEvent.click(chooseFileButton);
+	await user.click(chooseFileButton);
 	const fileUploadInput = screen.getByTestId(fileUploadInputTestId);
-	await userEvent.upload(fileUploadInput, file);
+	await user.upload(fileUploadInput, file);
 }
 
 export function getUploadPreview(): HTMLElement {
@@ -60,13 +68,13 @@ export function getUploadEmojiButton(): HTMLElement {
 	return screen.getByRole('button', { name: 'Add emoji' });
 }
 
-export function uploadNewEmoji(): void {
-	fireEvent.click(getUploadEmojiButton());
+export async function uploadNewEmoji(user: ReturnType<typeof userEvent.setup>): Promise<void> {
+	await user.click(getUploadEmojiButton());
 }
 
-export function cancelUpload(): void {
+export async function cancelUpload(user: ReturnType<typeof userEvent.setup>): Promise<void> {
 	const cancelUploadButton = screen.getByTestId(cancelEmojiUploadPickerTestId);
-	fireEvent.click(cancelUploadButton);
+	await user.click(cancelUploadButton);
 }
 
 export function getVirtualList(): HTMLElement {
@@ -74,6 +82,7 @@ export function getVirtualList(): HTMLElement {
 }
 
 export function scrollToIndex(index: number): void {
+	// JSDOM requires an explicit scroll event after the viewport offset changes.
 	fireEvent.scroll(getVirtualList(), { target: { scrollTop: 40 * index } });
 }
 

@@ -1,5 +1,25 @@
 # @atlaskit/editor-plugin-breakout
 
+## 38.0.7
+
+### Patch Changes
+
+- [`78981bf2c2e15`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/78981bf2c2e15) -
+  [ux] [NO-ISSUE] preserve macro IDs when the editor sets an extension's width so newly inserted
+  diagrams can be saved. the fix is gated by `platform_editor_lovability_extensions_bugfix` behind
+  the `platform_editor_lovability_resize_extensions` experiment.
+- Updated dependencies
+
+## 38.0.6
+
+### Patch Changes
+
+- [`761ebb5f6ea75`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/761ebb5f6ea75) -
+  [FFCLEANUP-123565] remove `platform_editor_single_player_expand` from the experiment registry. the
+  editor now always uses single-player expands and preserves their open or closed state during
+  resizing.
+- Updated dependencies
+
 ## 38.0.5
 
 ### Patch Changes

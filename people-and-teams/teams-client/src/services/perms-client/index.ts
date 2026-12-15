@@ -6,7 +6,6 @@ import { PermsClient } from './PermsClient';
  *
  * @type {RestClient}
  */
-// eslint-disable-next-line import/no-anonymous-default-export
 const _default_1: PermsClient = new PermsClient({
 	serviceUrl: DEFAULT_CONFIG.permsServiceUrl,
 });

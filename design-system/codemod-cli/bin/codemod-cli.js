@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* eslint-disable */
-/* prettier-ignore */
+/* oxfmt-ignore */
 
 const fs = require('fs');
 const path = require('path');

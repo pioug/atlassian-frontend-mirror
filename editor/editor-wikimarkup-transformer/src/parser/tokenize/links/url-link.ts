@@ -7,9 +7,7 @@ import { hasAnyOfMarks } from '../../utils/text';
 import { TokenType } from '../index';
 import type { ContentLink } from './link-parser';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const MAILTO_PREFIX_REGEX = /^mailto:/;
+const MAILTO_PREFIX_REGEX = /^mailto:/u;
 
 export function urlLinkResolver(
 	link: ContentLink,

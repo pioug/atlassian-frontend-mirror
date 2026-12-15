@@ -12,7 +12,6 @@ import {
 	akEditorGutterPaddingReduced,
 	akEditorFullPageNarrowBreakout,
 } from '@atlaskit/editor-shared-styles/constants';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { EditorAnalyticsAPI } from '../analytics';
@@ -84,7 +83,6 @@ const defaultStyles = { display: 'grid' };
 type ResizerNextHandler = React.ElementRef<typeof Resizer>;
 
 const RESIZE_STEP_VALUE = 10;
-const RESIZER_ENABLE_HANDLES = { left: true, right: true };
 
 type BreakoutResizerProps = {
 	disabled?: boolean;
@@ -400,11 +398,8 @@ const BreakoutResizer = ({
 	return (
 		<Resizer
 			ref={resizerRef}
-			enable={
-				isExperimentEnabled('platform_editor_perf_lint_cleanup')
-					? RESIZER_ENABLE_HANDLES
-					: { left: true, right: true }
-			}
+			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+			enable={{ left: true, right: true }}
 			snap={snaps || undefined}
 			snapGap={SNAP_GAP}
 			handleStyles={getHandleStyle(nodeType, hidden)}

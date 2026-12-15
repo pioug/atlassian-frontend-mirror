@@ -1,4 +1,7 @@
 import { fromHTML, toHTML } from '@af/adf-test-helpers/src/adf-schema/html-helpers';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
 
 import { createSchema } from '../../../../schema/create-schema';
 import type { TableAttributes, CellAttributes } from '../../../../schema/nodes/tableNodes';
@@ -1446,6 +1449,37 @@ describe(`${packageName}/schema table node`, () => {
 		it('omits data-valign when valign is not set', () => {
 			const cell = fullSchema.nodes.tableCell.create();
 			expect(toHTML(cell, fullSchema)).not.toContain('data-valign');
+		});
+	});
+
+	describe('serializing a cell with a malformed width', () => {
+		const experiment = 'platform_editor_fix_invalid_colwidth';
+
+		it.each([
+			['tableCell', '200', 1, 'data-colwidth="200"', true],
+			['tableCell', '200,150', 2, 'data-colwidth="200,150"', true],
+			['tableHeader', 'unreadable', 1, null, true],
+			['tableHeader', [200], 1, 'data-colwidth="200"', false],
+		] as const)(
+			'serializes %s colwidth %p (colspan %p)',
+			(type, colwidth, colspan, attr, exposed) => {
+				mockExpEnabled(experiment);
+				const html = toHTML(schema.nodes[type].create({ colwidth, colspan }), schema);
+
+				if (attr) {
+					expect(html).toContain(attr);
+				} else {
+					expect(html).not.toContain('data-colwidth');
+				}
+				expect(wasExperimentExposed(experiment)).toBe(exposed);
+			},
+		);
+
+		it('reproduces the serializer error in control', () => {
+			mockExpDisabled(experiment);
+			const cell = schema.nodes.tableCell.create({ colwidth: '200' });
+
+			expect(() => toHTML(cell, schema)).toThrow(TypeError);
 		});
 	});
 });

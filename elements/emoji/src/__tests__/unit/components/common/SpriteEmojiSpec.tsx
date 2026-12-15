@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { SpriteEmoji } from '../../../../components/common/SpriteEmoji';
@@ -26,14 +26,16 @@ describe('SpriteEmoji', () => {
 		await expect(container).toBeAccessible();
 	});
 
-	it('renders a named sprite and forwards keyboard selection', () => {
+	it('renders a named sprite and forwards keyboard selection', async () => {
+		const user = userEvent.setup();
 		const onSelected = jest.fn();
 		renderWithIntl(<SpriteEmoji emoji={spriteEmoji} shouldBeInteractive onSelected={onSelected} />);
 
 		const button = screen.getByRole('button');
 		expect(button).toHaveAttribute('data-emoji-type', 'sprite');
 		expect(button).toHaveAccessibleName();
-		fireEvent.keyDown(button, { key: 'Enter' });
+		act(() => button.focus());
+		await user.keyboard('{Enter}');
 		expect(onSelected).toHaveBeenCalledWith(
 			expect.objectContaining({ shortName: spriteEmoji.shortName }),
 			spriteEmoji,

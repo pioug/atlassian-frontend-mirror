@@ -1,11 +1,10 @@
-import React, { Fragment, useCallback, useMemo } from 'react';
+import React, { Fragment, useMemo } from 'react';
 
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import { getRandomHex } from '@atlaskit/media-common/helpers';
 import type { SSR } from '@atlaskit/media-common/main-types';
 import { useFilePreview } from '@atlaskit/media-file-preview/use-file-preview';
 import { MediaImage } from '@atlaskit/media-ui/mediaImage';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { Dimensions } from './types';
 import { InlineImageCardLoadingView } from './views/loading-view';
@@ -54,10 +53,6 @@ export const InlineImageCard = ({
 		traceContext,
 	});
 
-	const memoizedOnImageLoad = useCallback(() => {
-		onImageLoad(preview);
-	}, [onImageLoad, preview]);
-
 	if (previewError) {
 		return renderError({ error: previewError });
 	}
@@ -72,13 +67,10 @@ export const InlineImageCard = ({
 				dataURI={preview.dataURI}
 				alt={alt}
 				previewOrientation={preview.orientation}
-				onImageLoad={
-					isExperimentEnabled('platform_editor_perf_lint_cleanup')
-						? memoizedOnImageLoad
-						: () => {
-								onImageLoad(preview);
-							}
-				}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				onImageLoad={() => {
+					onImageLoad(preview);
+				}}
 				onImageError={onImageError}
 				loading={isLazy ? 'lazy' : undefined}
 				forceSyncDisplay={!!ssr}

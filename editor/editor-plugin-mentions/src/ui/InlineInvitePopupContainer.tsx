@@ -7,7 +7,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { jsx } from '@compiled/react';
 
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
-import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import type {
 	InlineInvitePopupResult,
@@ -15,10 +14,14 @@ import type {
 	MentionDisabledStateInput,
 	MentionProvider,
 } from '@atlaskit/mention/types';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { MentionsPlugin } from '../mentionsPluginType';
+import type { MentionProviderWithInlineInvitePanel } from '../types';
+import { EditableMentionInvites, type InvitePopupMountPoints } from './EditableMentionInvites';
+import { findMentionAnchor, findMentionRange } from './pending-invite-mention';
 
-interface Props {
+interface Props extends InvitePopupMountPoints {
 	api: ExtractInjectionAPI<MentionsPlugin> | undefined;
 	editorView: EditorView;
 	mentionProvider: Promise<MentionProvider> | undefined;
@@ -29,33 +32,15 @@ type PendingMention = { email: string; localId: string };
 // Match the fixed width of the Editor typeahead picker.
 const INLINE_INVITE_POPUP_WIDTH = 320;
 
-const findMentionRange = (doc: PMNode, localId: string): { from: number; to: number } | null => {
-	let range: { from: number; to: number } | null = null;
-	doc.descendants((node, pos) => {
-		if (range) {
-			return false;
-		}
-		if (node.type.name === 'mention' && node.attrs.localId === localId) {
-			range = { from: pos, to: pos + node.nodeSize };
-			return false;
-		}
-		return true;
-	});
-	return range;
-};
-
-const findMentionAnchor = (editorView: EditorView, localId: string): HTMLElement | null => {
-	const range = findMentionRange(editorView.state.doc, localId);
-	const dom = range ? editorView.nodeDOM(range.from) : null;
-	return dom instanceof HTMLElement ? dom : null;
-};
-
 export const InlineInvitePopupContainer = ({
 	mentionProvider,
 	api,
 	editorView,
+	popupsMountPoint,
+	popupsBoundariesElement,
+	popupsScrollableElement,
 }: Props): JSX.Element | null => {
-	const [provider, setProvider] = useState<MentionProvider | null>(null);
+	const [provider, setProvider] = useState<MentionProviderWithInlineInvitePanel | null>(null);
 	const [anchorElement, setAnchorElement] = useState<HTMLElement | null>(null);
 	const pendingMentionRef = useRef<PendingMention | null>(null);
 
@@ -86,15 +71,21 @@ export const InlineInvitePopupContainer = ({
 		let cleanupProvider: (() => void) | undefined;
 
 		mentionProvider
-			.then((resolvedProvider) => {
+			.then((resolvedProvider: MentionProviderWithInlineInvitePanel) => {
 				// A legacy provider can supply a popup before it supplies the new invite row.
 				if (
+					!fg('inline_invite_from_mentions_v2_kill_switch') ||
 					!isMounted ||
-					!resolvedProvider.InlineInvitePopup ||
 					!resolvedProvider.getInlineInviteOption
 				) {
 					return;
 				}
+
+				if (resolvedProvider.InlineInvitePanel) {
+					setProvider(resolvedProvider);
+					return;
+				}
+				if (!resolvedProvider.InlineInvitePopup) return;
 
 				const originalGetMentionDisabledState =
 					resolvedProvider.getMentionDisabledState?.bind(resolvedProvider);
@@ -188,6 +179,18 @@ export const InlineInvitePopupContainer = ({
 		[provider, editorView],
 	);
 
+	if (provider?.InlineInvitePanel && api?.typeAhead) {
+		return (
+			<EditableMentionInvites
+				Panel={provider.InlineInvitePanel}
+				api={api}
+				editorView={editorView}
+				popupsMountPoint={popupsMountPoint}
+				popupsBoundariesElement={popupsBoundariesElement}
+				popupsScrollableElement={popupsScrollableElement}
+			/>
+		);
+	}
 	if (!provider?.InlineInvitePopup || !api?.core?.actions?.execute) {
 		return null;
 	}

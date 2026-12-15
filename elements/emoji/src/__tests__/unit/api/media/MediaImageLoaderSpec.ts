@@ -162,7 +162,7 @@ describe('MediaImageLoader', () => {
 				});
 		});
 
-		it('image Promise rejection when image load fails', (done) => {
+		it('image Promise rejection when image load fails', async () => {
 			const mediaImageLoader = createMediaImageLoader();
 			fetchMock.mock({
 				matcher: `begin:${mediaEmojiImagePath}`,
@@ -170,13 +170,7 @@ describe('MediaImageLoader', () => {
 				name: 'media-emoji',
 			});
 
-			mediaImageLoader
-				.loadMediaImage(mediaEmojiImagePath)
-				.then(() => done.fail('Promise should be rejected.'))
-				.catch(() => {
-					expect(true).toEqual(true);
-					done();
-				});
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toThrow();
 		});
 
 		it('image Promise resolves when image load fails with 403 first time', () => {
@@ -201,33 +195,24 @@ describe('MediaImageLoader', () => {
 			});
 		});
 
-		it('image Promise rejection when image load fails with 403 twice', (done) => {
+		it('image Promise rejection when image load fails with 403 twice', async () => {
 			const mediaImageLoader = createMediaImageLoader();
 			fetchMock.mock({
 				matcher: `begin:${mediaEmojiImagePath}`,
 				response: 403,
 				name: 'media-emoji',
 			});
-			mediaImageLoader
-				.loadMediaImage(mediaEmojiImagePath)
-				.then(() => done.fail('Promise should be rejected.'))
-				.catch(() => {
-					expect(fetchMock.calls('media-emoji').length).toEqual(2);
-					done();
-				});
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toThrow();
+			expect(fetchMock.calls('media-emoji').length).toEqual(2);
 		});
 
-		it('image Promise rejection when token load fails', (done) => {
+		it('image Promise rejection when token load fails', async () => {
 			const tokenError = 'get token failure';
 			const tokenManager = createTokenManager(Promise.reject(tokenError));
 			const mediaImageLoader = createMediaImageLoader(tokenManager);
-			mediaImageLoader
-				.loadMediaImage(mediaEmojiImagePath)
-				.then(() => done.fail('Promise should be rejected.'))
-				.catch((err) => {
-					expect(err).toEqual(tokenError);
-					done();
-				});
+			await expect(mediaImageLoader.loadMediaImage(mediaEmojiImagePath)).rejects.toEqual(
+				tokenError,
+			);
 		});
 	});
 

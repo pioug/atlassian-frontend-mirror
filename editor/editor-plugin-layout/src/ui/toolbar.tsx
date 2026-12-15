@@ -33,6 +33,7 @@ import LayoutTwoColumnsIcon from '@atlaskit/icon/core/layout-two-columns';
 import LayoutTwoColumnsSidebarLeftIcon from '@atlaskit/icon/core/layout-two-columns-sidebar-left';
 import LayoutTwoColumnsSidebarRightIcon from '@atlaskit/icon/core/layout-two-columns-sidebar-right';
 import TableColumnsDistributeIcon from '@atlaskit/icon/core/table-columns-distribute';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { LayoutPlugin } from '../index';
 import {
@@ -370,6 +371,7 @@ export const buildToolbar = (
 				},
 				{
 					title: intl.formatMessage(commonMessages.delete),
+					appearance: fg('platform-dst-new-menu') ? 'danger' : undefined,
 					onClick: deleteActiveLayoutNode(editorAnalyticsAPI, INPUT_METHOD.FLOATING_TB),
 					icon: <DeleteIcon label="" />,
 					...hoverDecorationProps(nodeType),

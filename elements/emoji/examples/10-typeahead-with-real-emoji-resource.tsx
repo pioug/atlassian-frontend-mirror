@@ -1,5 +1,4 @@
-import React from 'react';
-import { Component } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
@@ -18,111 +17,94 @@ import { EmojiTypeAhead } from '../src/typeahead';
 import type { EmojiId, OptionalEmojiDescription } from '../src/types';
 import { emojiTypeAheadMaxHeight } from '../src/util/shared-styles';
 
-class EmojiTypeAheadTextInput extends Component<TypeaheadProps, TypeaheadState> {
-	private emojiTypeAheadRef?: EmojiTypeAhead | null;
+const noop = () => {};
 
-	static defaultProps = {
-		onSelection: () => {},
+type TypeaheadTextInputProps = Omit<TypeaheadProps, 'onSelection'> &
+	Partial<Pick<TypeaheadProps, 'onSelection'>>;
+
+function EmojiTypeAheadTextInput({
+	label,
+	emojiProvider,
+	position,
+	onSelection = noop,
+}: TypeaheadTextInputProps) {
+	const emojiTypeAheadRef = useRef<EmojiTypeAhead | null>(null);
+
+	const [state, setState] = useState<TypeaheadState>({
+		active: false,
+		query: '',
+	});
+
+	const showEmojiPopup = () => {
+		setState((prevState) => ({ ...prevState, active: true }));
 	};
 
-	constructor(props: TypeaheadProps) {
-		super(props);
-		this.state = {
-			active: false,
-			query: '',
-		};
-	}
-
-	showEmojiPopup = () => {
-		this.setState({
-			active: true,
-		});
+	const hideEmojiPopup = () => {
+		setState((prevState) => ({ ...prevState, active: false }));
 	};
 
-	hideEmojiPopup = () => {
-		this.setState({
-			active: false,
-		});
-	};
-
-	handleSelection = (emojiId: EmojiId, emoji: OptionalEmojiDescription) => {
-		this.hideEmojiPopup();
-		this.props.onSelection(emojiId, emoji);
-	};
-
-	updateSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-		if (this.state.active) {
-			this.setState({
-				query: event.target.value || '',
-			} as TypeaheadState);
+	const handleSearchTextInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		if (state.active) {
+			setState((prevState) => ({ ...prevState, query: event.target.value || '' }));
 		}
 	};
-
-	private handleSearchTextInputChange = (query: React.ChangeEvent<HTMLInputElement>) => {
-		this.updateSearch(query);
-	};
-	private handleSearchTextInputUp = () => {
+	const handleSearchTextInputUp = () => {
 		// eslint-disable-next-line no-unused-expressions
-		this.emojiTypeAheadRef && this.emojiTypeAheadRef.selectPrevious();
+		emojiTypeAheadRef.current && emojiTypeAheadRef.current.selectPrevious();
 	};
-	private handleSearchTextInputDown = () => {
+	const handleSearchTextInputDown = () => {
 		// eslint-disable-next-line no-unused-expressions
-		this.emojiTypeAheadRef && this.emojiTypeAheadRef.selectNext();
+		emojiTypeAheadRef.current && emojiTypeAheadRef.current.selectNext();
 	};
-	private handleSearchTextInputEnter = () => {
+	const handleSearchTextInputEnter = () => {
 		// eslint-disable-next-line no-unused-expressions
-		this.emojiTypeAheadRef && this.emojiTypeAheadRef.chooseCurrentSelection();
+		emojiTypeAheadRef.current && emojiTypeAheadRef.current.chooseCurrentSelection();
 	};
-	private handleEmojiTypeAheadRef = (ref: EmojiTypeAhead | null) => {
-		this.emojiTypeAheadRef = ref;
-	};
-	private handleEmojiTypeAheadSelection = (emojiId: EmojiId, emoji: OptionalEmojiDescription) => {
-		this.handleSelection(emojiId, emoji);
+	const handleEmojiTypeAheadSelection = (emojiId: EmojiId, emoji: OptionalEmojiDescription) => {
+		hideEmojiPopup();
+		onSelection(emojiId, emoji);
 	};
 
-	render() {
-		const { label, emojiProvider, position } = this.props;
-		const target = position ? '#demo-input' : undefined;
-		const searchInput = (
-			<SearchTextInput
-				inputId="demo-input"
-				label={label}
-				onChange={this.handleSearchTextInputChange}
-				onUp={this.handleSearchTextInputUp}
-				onDown={this.handleSearchTextInputDown}
-				onEnter={this.handleSearchTextInputEnter}
-				onEscape={this.hideEmojiPopup}
-				onFocus={this.showEmojiPopup}
-				onBlur={this.hideEmojiPopup}
+	const target = position ? '#demo-input' : undefined;
+	const searchInput = (
+		<SearchTextInput
+			inputId="demo-input"
+			label={label}
+			onChange={handleSearchTextInputChange}
+			onUp={handleSearchTextInputUp}
+			onDown={handleSearchTextInputDown}
+			onEnter={handleSearchTextInputEnter}
+			onEscape={hideEmojiPopup}
+			onFocus={showEmojiPopup}
+			onBlur={hideEmojiPopup}
+		/>
+	);
+
+	let emojiTypeAhead;
+
+	if (state.active) {
+		emojiTypeAhead = (
+			<EmojiTypeAhead
+				target={target}
+				position={position}
+				onSelection={handleEmojiTypeAheadSelection}
+				onOpen={onOpen}
+				onClose={onClose}
+				ref={emojiTypeAheadRef}
+				query={state.query}
+				emojiProvider={emojiProvider}
+				zIndex={layers.modal()}
 			/>
 		);
-
-		let emojiTypeAhead;
-
-		if (this.state.active) {
-			emojiTypeAhead = (
-				<EmojiTypeAhead
-					target={target}
-					position={position}
-					onSelection={this.handleEmojiTypeAheadSelection}
-					onOpen={onOpen}
-					onClose={onClose}
-					ref={this.handleEmojiTypeAheadRef}
-					query={this.state.query}
-					emojiProvider={emojiProvider}
-					zIndex={layers.modal()}
-				/>
-			);
-		}
-
-		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={{ padding: '10px' }}>
-				{searchInput}
-				{emojiTypeAhead}
-			</div>
-		);
 	}
+
+	return (
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+		<div style={{ padding: '10px' }}>
+			{searchInput}
+			{emojiTypeAhead}
+		</div>
+	);
 }
 
 const emojiProvider = getRealEmojiProvider();

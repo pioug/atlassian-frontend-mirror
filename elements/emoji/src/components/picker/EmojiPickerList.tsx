@@ -70,7 +70,7 @@ export const RENDER_EMOJI_PICKER_LIST_TESTID = 'render-emoji-picker-list';
 
 const categoryClassname = 'emoji-category';
 
-const atlassianCategory = 'ATLASSIAN' as CategoryGroupKey;
+const atlassianCategory = 'ATLASSIAN' satisfies CategoryGroupKey;
 const productivityAtlassianSubcategory = 'Productivity';
 const atlassianSubcategoryOrder = [
 	'Faces',
@@ -99,7 +99,7 @@ const getAtlassianSubcategoryHeadingTitle = (title: string): string => {
 	return atlassianSubcategoryMessageKeys[title] || title;
 };
 
-type CategoryKeyToGroup = { [key in CategoryGroupKey]: EmojiGroup };
+type CategoryKeyToGroup = Partial<Record<CategoryGroupKey, EmojiGroup>>;
 
 export interface OnSearch {
 	(query: string): void;
@@ -391,14 +391,13 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 
 	const buildEmojiGroupedByCategory = useCallback(
 		(emojis: EmojiDescription[], currentUser?: User) => {
-			const categoryToGroupMap = emojis.reduce(
+			const categoryToGroupMap = emojis.reduce<CategoryKeyToGroup>(
 				groupByCategory(currentUser),
-				{} as CategoryKeyToGroup,
+				{},
 			);
 
 			setAllEmojiGroups(
-				(Object.keys(categoryToGroupMap) as CategoryGroupKey[])
-					.map((key: CategoryGroupKey) => categoryToGroupMap[key])
+				Object.values(categoryToGroupMap)
 					.map((group) => {
 						if (selectedProductivityColor) {
 							group.emojis = filterProductivityEmojisByColor(
@@ -561,7 +560,7 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 				allEmojiGroups.forEach((group) => {
 					// Optimisation - avoid re-rendering unaffected groups for the current selectedShortcut
 					// by not passing it to irrelevant groups
-					categoryTracker.add(group.category as CategoryId, items.length);
+					categoryTracker.add(group.category, items.length);
 
 					items = [...items, ...buildVirtualItemFromGroup(group)];
 
@@ -683,8 +682,7 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 			reveal(category: CategoryId, preferYourUploads = false) {
 				const row =
 					preferYourUploads && category === customCategory
-						? (categoryTracker.getRow(yourUploadsCategory as CategoryId) ??
-							categoryTracker.getRow(category))
+						? (categoryTracker.getRow(yourUploadsCategory) ?? categoryTracker.getRow(category))
 						: categoryTracker.getRow(category);
 				scrollToRow(listRef, row);
 			},

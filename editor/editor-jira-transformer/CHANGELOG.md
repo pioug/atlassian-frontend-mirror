@@ -1,5 +1,21 @@
 # @atlaskit/editor-jira-transformer
 
+## 46.0.2
+
+### Patch Changes
+
+- [`62257cd510c7d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/62257cd510c7d) -
+  Use typed DOM and ProseMirror nodes in the Jira HTML transformer.
+- Updated dependencies
+
+## 46.0.1
+
+### Patch Changes
+
+- [`b59075925f919`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b59075925f919) -
+  Add the `u` flag to the transformers' regular expressions. No behaviour change.
+- Updated dependencies
+
 ## 46.0.0
 
 ### Patch Changes

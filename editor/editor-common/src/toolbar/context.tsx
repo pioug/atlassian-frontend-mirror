@@ -1,7 +1,6 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext } from 'react';
 
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { EditorAppearance } from '../types';
 import type { ToolbarDocking } from '../user-preferences';
@@ -47,27 +46,18 @@ export const EditorToolbarProvider = ({
 	editorToolbarDockingPreference,
 	isOffline,
 }: EditorToolbarProviderProps): React.JSX.Element => {
-	const memoizedValue = useMemo(
-		() => ({
-			editorView,
-			editorAppearance,
-			editorViewMode,
-			editorToolbarDockingPreference,
-			isOffline,
-		}),
-		[editorView, editorAppearance, editorViewMode, editorToolbarDockingPreference, isOffline],
-	);
-	const contextValue = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedValue
-		: {
+	return (
+		<EditorToolbarContext.Provider
+			// eslint-disable-next-line @atlassian/perf-linting/no-inline-context-value, @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+			value={{
 				editorView,
 				editorAppearance,
 				editorViewMode,
 				editorToolbarDockingPreference,
 				isOffline,
-			};
-
-	return (
-		<EditorToolbarContext.Provider value={contextValue}>{children}</EditorToolbarContext.Provider>
+			}}
+		>
+			{children}
+		</EditorToolbarContext.Provider>
 	);
 };

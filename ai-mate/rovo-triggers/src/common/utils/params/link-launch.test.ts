@@ -13,6 +13,7 @@ import {
 	releaseLinkInputAfterCleanup,
 	takeLinkHydration,
 	takeLinkOpen,
+	takeLinkOpenWithSurface,
 } from './link-launch';
 
 function enableLifecycle() {
@@ -322,6 +323,7 @@ describe('Chat link launch from the helper', () => {
 		conversationId: undefined,
 		agentId: undefined,
 		rovoJourneyId: undefined,
+		surface: undefined,
 	};
 
 	beforeEach(() => {
@@ -358,5 +360,118 @@ describe('Chat link launch from the helper', () => {
 
 		expect(fields).toEqual(HELPER_FIELDS);
 		expect(Object.keys({ ...fields })).toEqual(Object.keys(HELPER_FIELDS));
+	});
+});
+
+describe('Chat link surface', () => {
+	const passNewLinkOptionGates = (): void => {
+		passGate('rovo_chat_campaign_new_params');
+		passGate('rovo_chat_strict_boolean_url_params');
+		passGate('rovo_chat_params_single_decode');
+	};
+	const visit = (query: string): void => {
+		window.history.replaceState(null, '', `/wiki/home?${query}`);
+	};
+	const draftLink = (surface: string): string =>
+		`rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatPrompt=hello&rovoChatSurface=${surface}&other=keep`;
+
+	afterEach(() => {
+		cancelLinkLaunch();
+		window.history.replaceState(null, '', '/chat');
+		releaseLinkInputAfterCleanup();
+	});
+
+	it.each(['sidebar', 'mini-modal'] as const)(
+		'opens in the %s the link asks for and takes it out of the address',
+		(surface) => {
+			enableLifecycle();
+			passNewLinkOptionGates();
+			visit(draftLink(surface));
+
+			expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: true, surface });
+			expect(window.location.search).toBe('?rovoChatPathway=chat&other=keep');
+			expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: false });
+		},
+	);
+
+	it('keeps the surface for the opener when hydration reads the link first', () => {
+		enableLifecycle();
+		passNewLinkOptionGates();
+		visit(draftLink('mini-modal'));
+
+		expect(takeLinkHydration(getRovoParams(), true)?.prompt).toBe('hello');
+		expect(window.location.search).not.toContain('rovoChatSurface');
+		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: true, surface: 'mini-modal' });
+	});
+
+	// The gates are read only for a surface a link can ask for.
+	it.each(['large-modal', 'banana', ''])('ignores the unknown surface %p', (surface) => {
+		enableLifecycle();
+		visit(draftLink(surface));
+
+		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: true });
+		expect(window.location.search).toBe('?rovoChatPathway=chat&other=keep');
+	});
+
+	// Each gate is read only when the ones before it are on.
+	it.each([
+		[[], 'rovo_chat_campaign_new_params'],
+		[['rovo_chat_campaign_new_params'], 'rovo_chat_strict_boolean_url_params'],
+		[
+			['rovo_chat_campaign_new_params', 'rovo_chat_strict_boolean_url_params'],
+			'rovo_chat_params_single_decode',
+		],
+	])('opens in the default surface with %j on and %s off', (on, off) => {
+		enableLifecycle();
+		on.forEach((gate) => passGate(gate));
+		failGate(off);
+		visit(draftLink('mini-modal'));
+
+		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: true });
+		expect(window.location.search).not.toContain('rovoChatSurface');
+	});
+
+	it('gives no surface to a link that does not open Chat', () => {
+		enableLifecycle();
+		visit('rovoChatPathway=chat&rovoChatPrompt=hello&rovoChatSurface=mini-modal');
+
+		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: undefined });
+	});
+
+	it('gives the surface for a link that only opens a conversation, which the opener falls back to', () => {
+		enableLifecycle();
+		passNewLinkOptionGates();
+		visit(
+			'rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatConversationId=c1&rovoChatSurface=mini-modal',
+		);
+
+		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({
+			open: undefined,
+			surface: 'mini-modal',
+		});
+		expect(window.location.search).toBe(
+			'?rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatConversationId=c1',
+		);
+		// A remount reads the address again and opens in the host's default.
+		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: undefined });
+	});
+
+	it('takes the surface out of the address for a link with only an open trigger', () => {
+		enableLifecycle();
+		passNewLinkOptionGates();
+		visit('rovoChatTriggerOpen=true&rovoChatSurface=sidebar&other=keep');
+
+		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({
+			open: undefined,
+			surface: 'sidebar',
+		});
+		expect(window.location.search).toBe('?rovoChatTriggerOpen=true&other=keep');
+	});
+
+	it('leaves the surface out of takeLinkOpen', () => {
+		enableLifecycle();
+		visit(draftLink('mini-modal'));
+
+		expect(takeLinkOpen(getRovoParams())).toBe(true);
 	});
 });

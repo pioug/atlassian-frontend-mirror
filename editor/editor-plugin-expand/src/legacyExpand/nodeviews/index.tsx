@@ -63,7 +63,7 @@ const toDOM = (
 ): DOMOutputSpec => [
 	'div',
 	{
-		// prettier-ignore
+		// oxfmt-ignore
 		'class': buildExpandClassName(
       node.type.name,
         __livePage
@@ -77,7 +77,7 @@ const toDOM = (
 	[
 		'div',
 		{
-			// prettier-ignore
+			// oxfmt-ignore
 			'class': expandClassNames.titleContainer,
 			contenteditable: 'false',
 			// Element gains access to focus events.
@@ -85,18 +85,18 @@ const toDOM = (
 			// on interacting with our controls.
 			tabindex: '-1',
 		},
-		// prettier-ignore
+		// oxfmt-ignore
 		['div', { 'class': expandClassNames.icon, style: `display: flex; width: ${token('space.300')}; height: ${token('space.300')}` }],
 		[
 			'div',
 			{
-				// prettier-ignore
+				// oxfmt-ignore
 				'class': expandClassNames.inputContainer,
 			},
 			[
 				'input',
 				{
-					// prettier-ignore
+					// oxfmt-ignore
 					'class': expandClassNames.titleInput,
 					'aria-label':
 						(intl && intl.formatMessage(expandMessages.expandArialabel)) ||
@@ -114,7 +114,7 @@ const toDOM = (
 	[
 		'section',
 		{
-			// prettier-ignore
+			// oxfmt-ignore
 			class: `${expandClassNames.content} ${(__livePage ? !node.attrs.__expanded : node.attrs.__expanded) ? '' : expandClassNames.contentCollapsed}`,
 			contenteditable:
 				contentEditable !== undefined ? (contentEditable ? 'true' : 'false') : undefined,

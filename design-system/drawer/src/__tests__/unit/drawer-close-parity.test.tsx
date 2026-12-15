@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
@@ -73,6 +74,40 @@ function TriggeredDrawer({
 				{children}
 			</Drawer>
 		</>
+	);
+}
+
+function ContentAfterClose({ onMount }: { onMount: jest.Mock }) {
+	useEffect(() => {
+		onMount();
+	}, [onMount]);
+	return <div data-testid="after-close-content" />;
+}
+
+// Changes its content in `onCloseComplete`. `flushSync` stands for a store that renders its
+// change at once, so the change renders before the drawer unmounts.
+function ResettingDrawer({
+	isOpen,
+	onReset,
+	onMount,
+}: {
+	isOpen: boolean;
+	onReset: jest.Mock;
+	onMount: jest.Mock;
+}) {
+	const [isReset, setIsReset] = useState(false);
+	return (
+		<Drawer
+			testId="drawer"
+			label="drawer"
+			isOpen={isOpen}
+			onCloseComplete={() => {
+				flushSync(() => setIsReset(true));
+				onReset();
+			}}
+		>
+			{isReset ? <ContentAfterClose onMount={onMount} /> : <Content id="drawer" />}
+		</Drawer>
 	);
 }
 
@@ -235,6 +270,43 @@ describe.each([false, true])('Drawer onClose parity (platform-dst-top-layer=%s)'
 			expect(screen.queryByTestId('drawer-button')).not.toBeInTheDocument();
 		},
 	);
+
+	it('should keep its content during the exit when the consumer changes it with the close', async () => {
+		const onMount = jest.fn();
+		const { rerender } = render(
+			<Drawer testId="drawer" label="drawer" isOpen>
+				<Content id="drawer" />
+			</Drawer>,
+		);
+		flushTasks();
+		rerender(
+			<Drawer testId="drawer" label="drawer" isOpen={false}>
+				<ContentAfterClose onMount={onMount} />
+			</Drawer>,
+		);
+		flushTasks();
+		expect(screen.getByTestId('drawer-content')).toBeInTheDocument();
+		expect(screen.queryByTestId('after-close-content')).not.toBeInTheDocument();
+
+		await finishExit();
+		expect(screen.queryByTestId('drawer-content')).not.toBeInTheDocument();
+		expect(onMount).toHaveBeenCalledTimes(0);
+	});
+
+	it('should not mount content that the consumer changes in onCloseComplete', async () => {
+		const onReset = jest.fn();
+		const onMount = jest.fn();
+		const { rerender } = render(<ResettingDrawer isOpen onReset={onReset} onMount={onMount} />);
+		flushTasks();
+		rerender(<ResettingDrawer isOpen={false} onReset={onReset} onMount={onMount} />);
+		flushTasks();
+		expect(screen.getByTestId('drawer-content')).toBeInTheDocument();
+
+		await finishExit();
+		expect(onReset).toHaveBeenCalledTimes(1);
+		expect(screen.queryByTestId('drawer-content')).not.toBeInTheDocument();
+		expect(onMount).toHaveBeenCalledTimes(0);
+	});
 
 	it('should not call onClose for clicks inside the drawer content', () => {
 		const onClose = jest.fn();

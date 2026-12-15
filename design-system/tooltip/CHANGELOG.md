@@ -1,5 +1,12 @@
 # @atlaskit/tooltip
 
+## 24.4.9
+
+### Patch Changes
+
+- [`b3705fd8ac29f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b3705fd8ac29f) -
+  Fixed a tooltip on an SVG trigger with the top layer on.
+
 ## 24.4.8
 
 ### Patch Changes

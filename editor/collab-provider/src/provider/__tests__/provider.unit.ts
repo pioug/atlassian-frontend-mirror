@@ -1,4 +1,4 @@
-jest.useFakeTimers({ legacyFakeTimers: true });
+jest.useFakeTimers({ doNotFake: ['nextTick', 'performance'] });
 
 jest.mock('@atlaskit/prosemirror-collab', () => ({
 	sendableSteps: (state: any) => state.collab,
@@ -45,8 +45,9 @@ jest.mock('lodash/throttle', () => jest.fn((fn) => fn));
 
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import type { UserPermitType } from '@atlaskit/editor-common/collab';
-import { Node } from '@atlaskit/editor-prosemirror/model';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
+import { Node, Slice } from '@atlaskit/editor-prosemirror/model';
+import { EditorState } from '@atlaskit/editor-prosemirror/state';
+import { ReplaceStep } from '@atlaskit/editor-prosemirror/transform';
 import { nextTick } from '@atlaskit/editor-test-helpers/next-tick';
 // eslint-disable-next-line import/default
 import ProseMirrorCollab from '@atlaskit/prosemirror-collab';
@@ -56,6 +57,7 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 
 import type { Provider } from '../';
 import { MAX_STEP_REJECTED_ERROR } from '../';
+import { nextProviderEvent } from '../../__tests__/_next-provider-event';
 import AnalyticsHelper from '../../analytics/analytics-helper';
 import { Api } from '../../api/api';
 import { NullApi } from '../../api/null-api';
@@ -71,6 +73,7 @@ import { ACK_MAX_TRY, CatchupEventReason } from '../../helpers/const';
 import * as Utilities from '../../helpers/utils';
 import * as Telepointer from '../../participants/telepointers-helper';
 import { createSocketIOCollabProvider } from '../../socket-io-provider';
+import type { InitialDraft } from '../../types';
 import { CommitStepService } from '../commit-step';
 
 const testProviderConfig = {
@@ -78,9 +81,29 @@ const testProviderConfig = {
 	documentAri: 'ari:cloud:confluence:ABC:page/testpage',
 };
 
+const initialDraftDocument: InitialDraft['document'] = {
+	type: 'doc',
+	version: 1,
+	content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Test document' }] }],
+};
+
+const earlyInitDocument: InitialDraft['document'] = {
+	type: 'doc',
+	version: 1,
+	content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Early init document' }] }],
+};
+
+function getDocumentService(provider: Provider): DocumentService {
+	const service = provider['documentService'];
+	if (!(service instanceof DocumentService)) {
+		throw new Error('Expected an editing provider with a document service');
+	}
+	return service;
+}
+
 const testProviderConfigWithDraft = {
 	initialDraft: {
-		document: 'test-document' as any,
+		document: initialDraftDocument,
 		version: 1,
 		metadata: { title: 'random-title' },
 	},
@@ -142,7 +165,15 @@ describe('Provider', () => {
 
 	beforeEach(() => {
 		const analyticsHelper = new AnalyticsHelper(testProviderConfig.documentAri);
-		channel = new Channel({} as any, analyticsHelper);
+		channel = new Channel(
+			{
+				...testProviderConfig,
+				createSocket: () => {
+					throw new Error('Unexpected socket connection in the channel mock');
+				},
+			},
+			analyticsHelper,
+		);
 	});
 
 	afterEach(jest.clearAllMocks);
@@ -202,34 +233,30 @@ describe('Provider', () => {
 				...testProviderConfigWithDraft,
 			});
 			const sendStepsFromCurrentStateSpy = jest.spyOn(
-				// @ts-ignore
-				provider.documentService as any,
+				getDocumentService(provider),
 				'sendStepsFromCurrentState',
 			);
 			provider.on('init', (data) => {
 				expect(data).toEqual({
-					doc: 'test-document',
+					doc: initialDraftDocument,
 					version: 1,
 					metadata: { title: 'random-title' },
 				});
 			});
 			provider.setup({ getState: () => editorState });
 			channel.emit('connected', { sid, initialized: true });
-			expect((provider as any).isProviderInitialized).toEqual(true);
-			expect((provider as any).isBuffered).toEqual(true);
+			expect(provider['isProviderInitialized']).toEqual(true);
+			expect(provider['isBuffered']).toEqual(true);
 			expect(sendStepsFromCurrentStateSpy).toHaveBeenCalledTimes(1);
 		});
 
-		it('Should start document setup and channel connection', (done) => {
+		it('Should start document setup and channel connection', () => {
 			expect.assertions(3);
 			const provider = createSocketIOCollabProvider(testProviderConfigWithDraft);
 			const mockEditorState = jest.fn(() => editorState);
-			const documentSetupSpy = jest.spyOn(
-				// @ts-ignore
-				provider.documentService as any,
-				'setup',
-			);
-			const initializeChannelSpy = jest.spyOn(provider as any, 'initializeChannel');
+			const documentSetupSpy = jest.spyOn(getDocumentService(provider), 'setup');
+			const initializeChannelSpy = jest.fn(provider['initializeChannel']);
+			provider['initializeChannel'] = initializeChannelSpy;
 			provider.setup({ getState: mockEditorState });
 			expect(documentSetupSpy).toHaveBeenCalledTimes(1);
 			expect(documentSetupSpy).toHaveBeenCalledWith({
@@ -238,7 +265,6 @@ describe('Provider', () => {
 				onSyncUpError: undefined,
 			});
 			expect(initializeChannelSpy).toHaveBeenCalledTimes(1);
-			done();
 		});
 		it('Should fire analytics events on initialization and buffering', async () => {
 			expect.assertions(3);
@@ -247,7 +273,7 @@ describe('Provider', () => {
 			const sendActionEventSpy = jest.spyOn(AnalyticsHelper.prototype, 'sendActionEvent');
 			provider.on('init', (data) => {
 				expect(data).toEqual({
-					doc: 'test-document',
+					doc: initialDraftDocument,
 					version: 1,
 					metadata: { title: 'random-title' },
 				});
@@ -293,7 +319,8 @@ describe('Provider', () => {
 
 		it('Should call initializeChannel once', () => {
 			const provider = createSocketIOCollabProvider(testProviderPresenceConfig);
-			const initializeChannelSpy = jest.spyOn(provider as any, 'initializeChannel');
+			const initializeChannelSpy = jest.fn(provider['initializeChannel']);
+			provider['initializeChannel'] = initializeChannelSpy;
 			provider.setupForPresenceOnly(clientId);
 			// make sure initializeChannel is called
 			expect(initializeChannelSpy).toHaveBeenCalledTimes(1);
@@ -320,7 +347,8 @@ describe('Provider', () => {
 	describe('initialisation', () => {
 		it('Should call initializeChannel once', () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			const initializeChannelSpy = jest.spyOn(provider as any, 'initializeChannel');
+			const initializeChannelSpy = jest.fn(provider['initializeChannel']);
+			provider['initializeChannel'] = initializeChannelSpy;
 			provider.initialize(() => editorState);
 			// make sure initializeChannel is called
 			expect(initializeChannelSpy).toHaveBeenCalledTimes(1);
@@ -331,8 +359,8 @@ describe('Provider', () => {
 
 		it('Should start the participant inactive remover when the channel is connected', () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			// @ts-ignore - Spy on private member for test
-			const participantsService = provider.participantsService;
+
+			const participantsService = provider['participantsService'];
 			jest.spyOn(participantsService, 'startInactiveRemover');
 
 			provider.initialize(() => editorState);
@@ -347,8 +375,8 @@ describe('Provider', () => {
 					getUsers: jest.fn(),
 				},
 			});
-			// @ts-ignore - Spy on private member for test
-			const participantsService = provider.participantsService;
+
+			const participantsService = provider['participantsService'];
 			jest.spyOn(participantsService, 'initializeFirstBatchFetchUsers');
 
 			provider.initialize(() => editorState);
@@ -391,8 +419,8 @@ describe('Provider', () => {
 					...testProviderConfig,
 					batchProps,
 				});
-				// @ts-ignore - Spy on private member for test
-				const participantsService = provider.participantsService;
+
+				const participantsService = provider['participantsService'];
 				jest.spyOn(participantsService, 'enrichParticipants');
 
 				provider.initialize(() => editorState);
@@ -408,8 +436,8 @@ describe('Provider', () => {
 			const provider = createSocketIOCollabProvider({
 				...testProviderConfig,
 			});
-			// @ts-ignore - Spy on private member for test
-			const participantsService = provider.participantsService;
+
+			const participantsService = provider['participantsService'];
 			jest.spyOn(participantsService, 'enrichParticipants');
 
 			provider.initialize(() => editorState);
@@ -420,13 +448,14 @@ describe('Provider', () => {
 			}
 		});
 
-		it("Should emit 'connecting' when the connection is being established", (done) => {
+		it("Should emit 'connecting' when the connection is being established", async () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			provider.on('connecting', ({ initial }) => {
-				expect(initial).toBe(true);
-				done();
-			});
+			const emitted = nextProviderEvent(provider, 'connecting');
+
 			provider.initialize(() => editorState);
+
+			const { initial } = await emitted;
+			expect(initial).toBe(true);
 		});
 		it("Should emit 'connected' when the connection is successfully established", async () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
@@ -467,7 +496,7 @@ describe('Provider', () => {
 		it("Should emit 'init' with the initial draft data from the provider config", async () => {
 			const testProviderConfigWithDraft = {
 				initialDraft: {
-					document: 'test-document' as any,
+					document: initialDraftDocument,
 					version: 1,
 					metadata: { title: 'random-title' },
 				},
@@ -477,7 +506,7 @@ describe('Provider', () => {
 			const provider = createSocketIOCollabProvider(testProviderConfigWithDraft);
 			provider.on('init', (data) => {
 				expect(data).toEqual({
-					doc: 'test-document',
+					doc: initialDraftDocument,
 					version: 1,
 					metadata: { title: 'random-title' },
 				});
@@ -515,7 +544,7 @@ describe('Provider', () => {
 		it('Should return the cached init payload from initialDraft (early init)', async () => {
 			const testProviderConfigWithDraft = {
 				initialDraft: {
-					document: 'early-init-doc' as any,
+					document: earlyInitDocument,
 					version: 3,
 					metadata: { title: 'early-init-title' },
 				},
@@ -526,7 +555,7 @@ describe('Provider', () => {
 			channel.emit('connected', { sid: 'sid-123', initialized: true });
 
 			expect(provider.getInitPayload()).toEqual({
-				doc: 'early-init-doc',
+				doc: earlyInitDocument,
 				version: 3,
 				metadata: { title: 'early-init-title' },
 				caller: 'connectedHandler',
@@ -729,17 +758,10 @@ describe('Provider', () => {
 	});
 
 	describe('Emit errors to consumers', () => {
-		it('Should emit failed_to_save dynamo errors to consumer', (done) => {
+		it('Should emit failed_to_save dynamo errors to consumer', async () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			provider.on('error', (error) => {
-				expect(error).toEqual({
-					code: 'FAIL_TO_SAVE',
-					message: 'Collab service is not able to save changes',
-					recoverable: false,
-					status: 500,
-				});
-				done();
-			});
+			const emitted = nextProviderEvent(provider, 'error');
+
 			const failedOnDynamo: InternalError = {
 				data: {
 					status: 500,
@@ -750,20 +772,19 @@ describe('Provider', () => {
 			};
 			provider.initialize(() => editorState);
 			channel.emit('error', failedOnDynamo);
+
+			expect(await emitted).toEqual({
+				code: 'FAIL_TO_SAVE',
+				message: 'Collab service is not able to save changes',
+				recoverable: false,
+				status: 500,
+			});
 		});
 
-		it('Should emit no permission errors to consumer', (done) => {
+		it('Should emit no permission errors to consumer', async () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			provider.on('error', (error) => {
-				expect(error).toEqual({
-					code: 'NO_PERMISSION_ERROR',
-					message:
-						'User does not have permissions to access this document or document is not found',
-					recoverable: true,
-					status: 403,
-				});
-				done();
-			});
+			const emitted = nextProviderEvent(provider, 'error');
+
 			const noPermissionError: InternalError = {
 				data: {
 					status: 403,
@@ -777,21 +798,20 @@ describe('Provider', () => {
 			};
 			provider.initialize(() => editorState);
 			channel.emit('error', noPermissionError);
+
+			expect(await emitted).toEqual({
+				code: 'NO_PERMISSION_ERROR',
+				message: 'User does not have permissions to access this document or document is not found',
+				recoverable: true,
+				status: 403,
+			});
 		});
 
-		it('Should emit catchupv2 failed errors to consumer', (done) => {
+		it('Should emit catchupv2 failed errors to consumer', async () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
 
-			provider.on('error', (error) => {
-				expect(error).toEqual({
-					code: 'INTERNAL_SERVICE_ERROR',
-					message: 'Collab Provider experienced an unrecoverable error',
-					reason: 'CATCHUP_FAILED',
-					recoverable: true,
-					status: 500,
-				});
-				done();
-			});
+			const emitted = nextProviderEvent(provider, 'error');
+
 			const catchupError: InternalError = {
 				data: {
 					status: 500,
@@ -801,24 +821,32 @@ describe('Provider', () => {
 			};
 			provider.initialize(() => editorState);
 			channel.emit('error', catchupError);
+
+			expect(await emitted).toEqual({
+				code: 'INTERNAL_SERVICE_ERROR',
+				message: 'Collab Provider experienced an unrecoverable error',
+				reason: 'CATCHUP_FAILED',
+				recoverable: true,
+				status: 500,
+			});
 		});
 
-		it('Should emit 404 errors to consumer', (done) => {
+		it('Should emit 404 errors to consumer', async () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			provider.on('error', (error) => {
-				expect(error).toEqual({
-					code: 'DOCUMENT_NOT_FOUND',
-					message: 'The requested document is not found',
-					recoverable: true,
-					status: 404,
-				});
-				done();
-			});
+			const emitted = nextProviderEvent(provider, 'error');
+
 			provider.initialize(() => editorState);
 			channel.emit('error', {
 				data: {
 					code: 'DOCUMENT_NOT_FOUND',
 				},
+			});
+
+			expect(await emitted).toEqual({
+				code: 'DOCUMENT_NOT_FOUND',
+				message: 'The requested document is not found',
+				recoverable: true,
+				status: 404,
 			});
 		});
 	});
@@ -842,11 +870,7 @@ describe('Provider', () => {
 		});
 		it('Should be triggered when reconnecting after being disconnected for more than 3s', async () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			const throttledCatchupv2Spy = jest.spyOn(
-				// @ts-ignore
-				provider.documentService as any,
-				'throttledCatchupv2',
-			);
+			const throttledCatchupv2Spy = jest.spyOn(getDocumentService(provider), 'throttledCatchupv2');
 			provider.initialize(() => editorState);
 
 			jest.spyOn(Date, 'now').mockReturnValueOnce(Date.now() - 3 * 1000); // Time travel 3s to the past
@@ -873,16 +897,8 @@ describe('Provider', () => {
 		it('Should be triggered when initial draft is present and is reconnecting after being disconnected for more than 3s', async () => {
 			// ensure that if initial draft exists, any reconnections do not attempt to re-update document/metadata with initial draft
 			const provider = createSocketIOCollabProvider(testProviderConfigWithDraft);
-			const throttledCatchupv2Spy = jest.spyOn(
-				// @ts-ignore
-				provider.documentService as any,
-				'throttledCatchupv2',
-			);
-			const updateDocumentSpy = jest.spyOn(
-				//@ts-ignore
-				provider.documentService as any,
-				'updateDocument',
-			);
+			const throttledCatchupv2Spy = jest.spyOn(getDocumentService(provider), 'throttledCatchupv2');
+			const updateDocumentSpy = jest.spyOn(getDocumentService(provider), 'updateDocument');
 			provider.initialize(() => editorState);
 
 			jest.spyOn(Date, 'now').mockReturnValueOnce(Date.now() - 3 * 1000); // Time travel 3s to the past
@@ -898,7 +914,7 @@ describe('Provider', () => {
 			expect(updateDocumentSpy).toHaveBeenCalledTimes(1);
 			expect(updateDocumentSpy).toHaveBeenCalledWith({
 				caller: 'Provider.setup',
-				doc: 'test-document',
+				doc: initialDraftDocument,
 				metadata: { title: 'random-title' },
 				version: 1,
 			});
@@ -914,11 +930,7 @@ describe('Provider', () => {
 		});
 		it('Should be triggered when confirmed steps from other participants were received from NCS that are further in the future than the local steps (aka some changes got lost before reaching us)', async () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			const throttledCatchupv2Spy = jest.spyOn(
-				// @ts-ignore
-				provider.documentService as any,
-				'throttledCatchupv2',
-			);
+			const throttledCatchupv2Spy = jest.spyOn(getDocumentService(provider), 'throttledCatchupv2');
 			provider.initialize(() => editorState);
 
 			channel.emit('steps:added', {
@@ -942,11 +954,7 @@ describe('Provider', () => {
 
 		it('Should be triggered after 15 rejected steps and reset the rejected steps counter', async () => {
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			const throttledCatchupv2Spy = jest.spyOn(
-				// @ts-ignore
-				provider.documentService as any,
-				'throttledCatchupv2',
-			);
+			const throttledCatchupv2Spy = jest.spyOn(getDocumentService(provider), 'throttledCatchupv2');
 
 			const initializationComplete = new Promise<void>((resolve) => {
 				provider.initialize(() => {
@@ -1003,16 +1011,12 @@ describe('Provider', () => {
 			});
 		});
 		it('Should reset the rejected step counter when catchup throws an error', async () => {
-			const catchupv2Mock = (catchupv2 as jest.Mock).mockImplementation(() => {
+			const catchupv2Mock = jest.mocked(catchupv2).mockImplementation(() => {
 				throw new Error('catchupv2 error');
 			});
 
 			const provider = createSocketIOCollabProvider(testProviderConfig);
-			const throttledCatchupv2Spy = jest.spyOn(
-				// @ts-ignore
-				provider.documentService as any,
-				'throttledCatchupv2',
-			);
+			const throttledCatchupv2Spy = jest.spyOn(getDocumentService(provider), 'throttledCatchupv2');
 
 			provider.initialize(() => editorState);
 			for (let i = 1; i <= MAX_STEP_REJECTED_ERROR; i++) {
@@ -1069,8 +1073,7 @@ describe('Provider', () => {
 			failGate('platform_move_presence_agents');
 			const provider = createSocketIOCollabProvider(testProviderConfig);
 			const sendAIProviderChangedSpy = jest.spyOn(
-				// @ts-ignore Accessing the service to verify the provider boundary.
-				provider.participantsService,
+				provider['participantsService'],
 				'sendAIProviderChanged',
 			);
 
@@ -1087,8 +1090,7 @@ describe('Provider', () => {
 			mockExpDisabled('agentic_presence_facepile_master_exp');
 			const provider = createSocketIOCollabProvider(testProviderConfig);
 			const sendAIProviderChangedSpy = jest.spyOn(
-				// @ts-ignore Accessing the service to verify the provider boundary.
-				provider.participantsService,
+				provider['participantsService'],
 				'sendAIProviderChanged',
 			);
 
@@ -1106,8 +1108,7 @@ describe('Provider', () => {
 			passGate('platform_move_presence_agents');
 			const provider = createSocketIOCollabProvider(testProviderConfig);
 			const sendAIProviderChangedSpy = jest.spyOn(
-				// @ts-ignore Accessing the service to verify the provider boundary.
-				provider.participantsService,
+				provider['participantsService'],
 				'sendAIProviderChanged',
 			);
 
@@ -1138,8 +1139,8 @@ describe('Provider', () => {
 			provider.setTitle("What's in a good title?");
 
 			sendStepsFromCurrentStateSpy = jest
-				// @ts-ignore
-				.spyOn(provider.documentService as any, 'sendStepsFromCurrentState')
+
+				.spyOn(getDocumentService(provider), 'sendStepsFromCurrentState')
 				.mockImplementation(() => {});
 
 			jest.spyOn(Utilities, 'sleep').mockResolvedValue(() => undefined);
@@ -1370,19 +1371,15 @@ describe('Provider', () => {
 		});
 
 		it('Can sync up: Should return if it can sync up', async () => {
-			const mockedSteps = [{ type: 'fakeStep' }];
+			const mockedSteps = [new ReplaceStep(0, 0, Slice.empty)];
 			jest
-				// @ts-ignore
-				.spyOn(provider.documentService as any, 'getUnconfirmedSteps')
+
+				.spyOn(getDocumentService(provider), 'getUnconfirmedSteps')
 				.mockImplementationOnce(() => mockedSteps)
 				.mockImplementationOnce(() => []);
 			jest
-				.spyOn(
-					// @ts-ignore
-					provider.documentService as any,
-					'getUnconfirmedStepsOrigins',
-				)
-				.mockImplementationOnce(() => [1])
+				.spyOn(getDocumentService(provider), 'getUnconfirmedStepsOrigins')
+				.mockImplementationOnce(() => [EditorState.create({ schema: defaultSchema }).tr])
 				.mockImplementationOnce(() => undefined);
 			provider.initialize(() => editorState);
 
@@ -1434,10 +1431,12 @@ describe('Provider', () => {
 				},
 			}));
 
-			jest
-				// @ts-ignore
-				.spyOn(provider.documentService as any, 'fetchReconcile')
-				.mockImplementationOnce(() => {
+			getDocumentService(provider)['fetchReconcile'] = jest
+				.fn<
+					ReturnType<DocumentService['fetchReconcile']>,
+					Parameters<DocumentService['fetchReconcile']>
+				>()
+				.mockImplementationOnce(async () => {
 					return {
 						document: JSON.stringify(editorState.doc),
 						version: 2,
@@ -1460,9 +1459,11 @@ describe('Provider', () => {
 
 		it('Cannot sync up: Should call onSyncUpError if reconcile fails', async () => {
 			const onSyncUpErrorMock = jest.fn();
-			jest
-				// @ts-ignore
-				.spyOn(provider.documentService as any, 'fetchReconcile')
+			getDocumentService(provider)['fetchReconcile'] = jest
+				.fn<
+					ReturnType<DocumentService['fetchReconcile']>,
+					Parameters<DocumentService['fetchReconcile']>
+				>()
 				.mockImplementationOnce(() => {
 					throw new Error();
 				});
@@ -1490,7 +1491,7 @@ describe('Provider', () => {
 		it('getUnconfirmedSteps: Should return current unconfirmed steps', () => {
 			provider.initialize(() => editorState);
 			const documentServiceGetUnconfirmedStepsSpy = jest.spyOn(
-				(provider as any).documentService,
+				getDocumentService(provider),
 				'getUnconfirmedSteps',
 			);
 			expect(provider.getUnconfirmedSteps()).toEqual([]);
@@ -1507,7 +1508,7 @@ describe('Provider', () => {
 				},
 			}));
 			const getCurrentPmVersionSpy = jest.spyOn(
-				(provider as any).documentService,
+				getDocumentService(provider),
 				'getCurrentPmVersion',
 			);
 			expect(provider.getCurrentPmVersion()).toEqual(8);
@@ -1515,7 +1516,7 @@ describe('Provider', () => {
 		});
 
 		it('setMetadata: Should set and get latest metadata', () => {
-			const setMetadataSpy = jest.spyOn((provider as any).metadataService, 'setMetadata');
+			const setMetadataSpy = jest.spyOn(provider['metadataService'], 'setMetadata');
 			const sampleMetadata = { title: 'hello', editorWidth: '300' };
 			provider.setMetadata(sampleMetadata);
 			expect(provider.getMetadata()).toEqual(sampleMetadata);
@@ -1524,7 +1525,7 @@ describe('Provider', () => {
 
 		it('getIsNamespaceLocked: Should get namespace lock status', () => {
 			const getIsNamespaceLockedSpy = jest.spyOn(
-				(provider as any).namespaceService,
+				provider['namespaceService'],
 				'getIsNamespaceLocked',
 			);
 			provider.getIsNamespaceLocked();
@@ -1537,8 +1538,9 @@ describe('Provider', () => {
 		});
 
 		it('onErrorHandled: Should handle and send error event', () => {
-			const onErrorHandledSpy = jest.spyOn(provider as any, 'onErrorHandled');
-			(provider as any).onErrorHandled({
+			const onErrorHandledSpy = jest.fn(provider['onErrorHandled']);
+			provider['onErrorHandled'] = onErrorHandledSpy;
+			provider['onErrorHandled']({
 				message: 'Test error',
 				data: {
 					code: INTERNAL_ERROR_CODE.OUT_OF_SYNC_CLIENT_DATA_LOSS_EVENT,
@@ -1557,9 +1559,9 @@ describe('Provider', () => {
 			const provider = createSocketIOCollabProvider({
 				...testProviderConfig,
 			});
-			const setMetadataSpy = jest.spyOn((provider as any).metadataService, 'setMetadata');
+			const setMetadataSpy = jest.spyOn(provider['metadataService'], 'setMetadata');
 			const getIsNamespaceLockedSpy = jest.spyOn(
-				(provider as any).namespaceService,
+				provider['namespaceService'],
 				'getIsNamespaceLocked',
 			);
 			provider.initialize(() => editorState);
@@ -1576,7 +1578,7 @@ describe('Provider', () => {
 				});
 			});
 			channel.emit('permission', permissionResponse);
-			provider.send(null, null, {} as any);
+			provider.send(null, null, EditorState.create({ schema: defaultSchema }));
 			provider.setMetadata({});
 			provider.setTitle('title');
 			expect(setMetadataSpy).toHaveBeenCalledTimes(0);
@@ -1596,16 +1598,16 @@ describe('Provider', () => {
 			);
 			expect(() => {
 				commitStepServiceMock.commitStepQueue({
-					// @ts-ignore
-					channel: {
-						broadcast: jest.fn().mockImplementation(() => {
-							throw new Error('Test');
-						}),
-					},
-					steps: [],
-					stepOrigins: [],
-					emit: jest.fn(),
+					__livePage: false,
+					clientId,
+					collabMode: 'edit',
+					hasRecovered: false,
 					lockSteps: jest.fn(),
+					onStepsAdded: jest.fn(),
+					stepOrigins: [],
+					steps: [],
+					userId: 'test-user',
+					version: 0,
 				});
 			}).not.toThrow();
 		});

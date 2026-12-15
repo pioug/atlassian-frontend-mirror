@@ -2,7 +2,7 @@ import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import type { Mark } from '@atlaskit/editor-prosemirror/model';
 
 import { applyMarks } from '../../apply-marks';
-import { markSerializers } from '../../mark-serializers';
+import { markSerializers } from '../../entry-points/mark-serializers';
 import alignment from '../../marks/alignment';
 import backgroundColor from '../../marks/background-color';
 import code from '../../marks/code';

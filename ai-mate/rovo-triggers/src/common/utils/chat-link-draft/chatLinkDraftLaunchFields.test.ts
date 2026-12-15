@@ -21,7 +21,7 @@ const PAGE = '/wiki/home?existing=keep';
 const BUTTON_URL =
 	'/wiki/home?rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatPrompt=Summarize+my+open+work' +
 	'&rovoChatAgentId=agent-1&rovoChatConversationId=conversation-1&rovoChatInitiator=campaign-button' +
-	'&rovoChatRovoJourneyId=journey-1';
+	'&rovoChatRovoJourneyId=journey-1&rovoChatSurface=mini-modal';
 
 // A direct link honors these and the helper does not carry them.
 const NOT_CARRIED_BY_HELPER = {
@@ -86,6 +86,7 @@ describe('launch fields of a Button URL', () => {
 			conversationId: 'conversation-1',
 			agentId: 'agent-1',
 			rovoJourneyId: 'journey-1',
+			surface: 'mini-modal',
 		});
 		expect(fromHelper).toEqual({ ...fromLink, ...NOT_CARRIED_BY_HELPER });
 		expect(Object.keys({ ...fromHelper })).toEqual(Object.keys({ ...fromLink }));
@@ -102,5 +103,12 @@ describe('launch fields of a Button URL', () => {
 			...fromHelper,
 			triggerOpen: true,
 		});
+	});
+
+	it('drop a surface a link cannot ask for', () => {
+		const url = BUTTON_URL.replace('mini-modal', 'large-modal');
+
+		expect(takeFieldsFromAddress(url)?.surface).toBeUndefined();
+		expect(takeFieldsFromHelper(url)?.surface).toBeUndefined();
 	});
 });

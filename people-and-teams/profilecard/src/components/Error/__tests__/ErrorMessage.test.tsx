@@ -7,10 +7,6 @@ import ErrorMessage from '../ErrorMessage';
 
 const mockFireAnalytics = jest.fn();
 
-jest.mock('../../../util/performance', () => ({
-	getPageTime: jest.fn().mockImplementation(() => 1000),
-}));
-
 Object.defineProperty(performance, 'now', {
 	writable: true,
 	value: jest.fn().mockReturnValue(1000),

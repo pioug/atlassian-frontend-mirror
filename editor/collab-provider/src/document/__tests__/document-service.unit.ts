@@ -24,10 +24,10 @@ jest.mock('@atlaskit/prosemirror-collab', () => {
 import { createMockService } from './document-service.mock';
 
 import { defaultSchema, getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';
-import type { CollabInitPayload } from '@atlaskit/editor-common/collab';
+import type { CollabInitPayload, ReplaceStepPM } from '@atlaskit/editor-common/collab';
 import { JSONTransformer } from '@atlaskit/editor-json-transformer/JSONTransformer-2';
 import type { JSONDocNode } from '@atlaskit/editor-json-transformer/types';
-import { Transaction } from '@atlaskit/editor-prosemirror/state';
+import { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { ReplaceStep } from '@atlaskit/editor-prosemirror/transform';
 import { Step as ProseMirrorStep } from '@atlaskit/editor-prosemirror/transform-override';
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
@@ -43,6 +43,38 @@ import { catchupv2 } from '../catchupv2';
 import type { DocumentService } from '../document-service';
 
 const proseMirrorStep = ProseMirrorStep.fromJSON(getSchemaBasedOnStage('stage0'), step);
+const editorState = EditorState.create({ schema: defaultSchema });
+
+type MockCollabState = { version?: number } | undefined;
+function mockCollabState(state: MockCollabState) {
+	const mock = jest.mocked(getCollabState);
+	if (!state) {
+		mock.mockReturnValue(undefined);
+	} else if (state.version === undefined) {
+		// @ts-expect-error Verify the missing-version handling for malformed collaboration state.
+		mock.mockReturnValue({ unconfirmed: [] });
+	} else {
+		mock.mockReturnValue({ version: state.version, unconfirmed: [] });
+	}
+}
+
+function mockSendableSteps(
+	steps: readonly ProseMirrorStep[],
+	origins: readonly Transaction[] = [],
+) {
+	jest.mocked(sendableSteps).mockReturnValue({ version: 1, clientID: 'client', steps, origins });
+}
+
+function remoteStep(clientId: string, userId: string): ReplaceStepPM {
+	return {
+		stepType: 'replace',
+		clientId,
+		userId,
+		from: 0,
+		to: 0,
+		slice: { content: [], openStart: 0, openEnd: 0 },
+	};
+}
 
 describe('document-service', () => {
 	afterEach(() => jest.clearAllMocks());
@@ -55,7 +87,7 @@ describe('document-service', () => {
 			let service: DocumentService;
 			let analyticsMock: AnalyticsHelper;
 			beforeEach(() => {
-				jest.useFakeTimers({ legacyFakeTimers: true });
+				jest.useFakeTimers({ doNotFake: ['performance'] });
 				const mocks = createMockService();
 				analyticsMock = mocks.analyticsHelperMock;
 				service = mocks.service;
@@ -64,7 +96,7 @@ describe('document-service', () => {
 				jest.spyOn(service, 'sendStepsFromCurrentState');
 			});
 
-			afterAll(() => {
+			afterEach(() => {
 				jest.useRealTimers();
 			});
 
@@ -74,36 +106,32 @@ describe('document-service', () => {
 				expectErrorAnalytics = false,
 				errorAnalyticsParams,
 			}: {
-				collabState: any; // You can replace 'any' with a more specific type if known
+				collabState: MockCollabState;
 				errorAnalyticsParams: any;
 				expectedVersion: number;
 				expectErrorAnalytics: boolean;
 			}) => {
 				expect.assertions(expectErrorAnalytics ? 5 : 3);
 
-				(service.getUnconfirmedSteps as jest.Mock).mockReturnValue(['mockStep']);
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue(['mockStep']);
+				jest.mocked(service.getUnconfirmedSteps).mockReturnValue([proseMirrorStep]);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([editorState.tr]);
 				service.setup({
 					getState: jest.fn(),
 					onSyncUpError: jest.fn(),
 					clientId: 'test',
 				});
 
-				(getCollabState as jest.Mock).mockReturnValue(collabState);
+				mockCollabState(collabState);
 				const commitPromise = service.commitUnconfirmedSteps('publish');
 				const expectThrowPromise = expect(commitPromise).rejects.toThrow(
 					"Can't sync up with Collab Service",
 				);
 
-				for (let i = 0; i <= ACK_MAX_TRY; i++) {
-					await Promise.resolve();
-					jest.runAllTimers();
-				}
+				await jest.advanceTimersByTimeAsync(500 * (ACK_MAX_TRY + 1));
 
 				await expectThrowPromise;
 				expect(service.sendStepsFromCurrentState).toHaveBeenCalledTimes(61);
-				// @ts-ignore
-				expect(service.onSyncUpError).toHaveBeenCalledWith({
+				expect(service['onSyncUpError']).toHaveBeenCalledWith({
 					clientId: 'test',
 					lengthOfUnconfirmedSteps: 1,
 					maxRetries: 60,
@@ -120,7 +148,7 @@ describe('document-service', () => {
 			};
 
 			it('Does nothing if there are no steps to be saved', async () => {
-				(service.getUnconfirmedSteps as jest.Mock).mockReturnValue([]);
+				jest.mocked(service.getUnconfirmedSteps).mockReturnValue([]);
 
 				await service.commitUnconfirmedSteps('publish');
 				expect(service.getUnconfirmedSteps).toHaveBeenCalledTimes(1);
@@ -129,13 +157,13 @@ describe('document-service', () => {
 			});
 
 			it('Calls sendStepsFromCurrentState if there are some steps to save', async () => {
-				(service.getUnconfirmedSteps as jest.Mock).mockReturnValue(['mockStep']);
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue(['mockStep']);
+				jest.mocked(service.getUnconfirmedSteps).mockReturnValue([proseMirrorStep]);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([editorState.tr]);
 				const commitPromise = service.commitUnconfirmedSteps('publish');
 				await Promise.resolve(); // Force commitUnconfirmedSteps to start executing until the first sleep
 				// Mock all steps being committed
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue([]);
-				jest.runAllTimers();
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([]);
+				await jest.advanceTimersByTimeAsync(500);
 				await commitPromise;
 				expect(service.sendStepsFromCurrentState).toHaveBeenCalledTimes(1);
 
@@ -143,16 +171,12 @@ describe('document-service', () => {
 			});
 
 			it('Keeps calling sendStepsFromCurrentState if the steps to save have not been saved yet', async () => {
-				(service.getUnconfirmedSteps as jest.Mock).mockReturnValue(['mockStep']);
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue(['mockStep']);
+				jest.mocked(service.getUnconfirmedSteps).mockReturnValue([proseMirrorStep]);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([editorState.tr]);
 				const commitPromise = service.commitUnconfirmedSteps('publish');
-				await Promise.resolve(); // Force commitUnconfirmedSteps to start executing until the first sleep
-				jest.runAllTimers();
-				await Promise.resolve();
-				jest.runAllTimers();
-				await Promise.resolve();
-				jest.runAllTimers();
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue([]);
+				await jest.advanceTimersByTimeAsync(1000);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([]);
+				await jest.advanceTimersByTimeAsync(500);
 				await commitPromise;
 				expect(service.sendStepsFromCurrentState).toHaveBeenCalledTimes(3);
 				expect(analyticsMock.sendActionEvent).toHaveBeenCalledTimes(1);
@@ -167,19 +191,15 @@ describe('document-service', () => {
 			});
 
 			it('Keeps track of transaction to see if it has been comitted', async () => {
-				(service.getUnconfirmedSteps as jest.Mock).mockReturnValue(['mockStep']);
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue(['mockStep']);
+				jest.mocked(service.getUnconfirmedSteps).mockReturnValue([proseMirrorStep]);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([editorState.tr]);
 				const commitPromise = service.commitUnconfirmedSteps('publish');
-				await Promise.resolve(); // Force commitUnconfirmedSteps to start executing until the first sleep
-				jest.runAllTimers();
-				await Promise.resolve();
-				jest.runAllTimers();
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue([
-					'newMockStep', // The step has now been committed
+				await jest.advanceTimersByTimeAsync(500);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([
+					editorState.tr, // The step has now been committed
 				]);
-				await Promise.resolve();
-				jest.runAllTimers();
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue([]);
+				await jest.advanceTimersByTimeAsync(500);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([]);
 				await commitPromise;
 				expect(service.sendStepsFromCurrentState).toHaveBeenCalledTimes(2);
 				expect(analyticsMock.sendActionEvent).toHaveBeenCalledWith(
@@ -193,13 +213,13 @@ describe('document-service', () => {
 			});
 
 			it('Stops trying to commit steps when there are no more steps to save', async () => {
-				(service.getUnconfirmedSteps as jest.Mock).mockReturnValue(['mockStep']);
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue(['mockStep']);
+				jest.mocked(service.getUnconfirmedSteps).mockReturnValue([proseMirrorStep]);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([editorState.tr]);
 				const commitPromise = service.commitUnconfirmedSteps('publish');
 				await Promise.resolve(); // Force commitUnconfirmedSteps to start executing until the first sleep
-				jest.runAllTimers();
-				(service.getUnconfirmedSteps as jest.Mock).mockReturnValue([]);
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue([]);
+				jest.mocked(service.getUnconfirmedSteps).mockReturnValue([]);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([]);
+				await jest.advanceTimersByTimeAsync(500);
 				await commitPromise;
 				expect(service.sendStepsFromCurrentState).toHaveBeenCalledTimes(1);
 				expect(analyticsMock.sendActionEvent).toHaveBeenCalledWith(
@@ -214,19 +234,16 @@ describe('document-service', () => {
 
 			it('Throws an error when it retries too many times to save steps', async () => {
 				expect.assertions(7);
-				(service.getUnconfirmedSteps as jest.Mock).mockReturnValue([proseMirrorStep]);
-				(service.getUnconfirmedStepsOrigins as jest.Mock).mockReturnValue(['mockStep']);
-				(service.sendStepsFromCurrentState as jest.Mock).mockImplementation(() => {});
+				jest.mocked(service.getUnconfirmedSteps).mockReturnValue([proseMirrorStep]);
+				jest.mocked(service.getUnconfirmedStepsOrigins).mockReturnValue([editorState.tr]);
+				jest.mocked(service.sendStepsFromCurrentState).mockImplementation(() => {});
 				const commitPromise = service.commitUnconfirmedSteps('publish');
 				// Call done when the commitPromise throws
 				const expectThrowPromise = expect(commitPromise).rejects.toThrow(
 					"Can't sync up with Collab Service",
 				);
 
-				for (let i = 0; i <= ACK_MAX_TRY; i++) {
-					await Promise.resolve(); // Force commitUnconfirmedSteps to start executing until the first sleep
-					jest.runAllTimers();
-				}
+				await jest.advanceTimersByTimeAsync(500 * (ACK_MAX_TRY + 1));
 				await expectThrowPromise;
 				expect(service.sendStepsFromCurrentState).toHaveBeenCalledTimes(61);
 				expect(analyticsMock.sendActionEvent).toHaveBeenCalledTimes(1);
@@ -293,8 +310,12 @@ describe('document-service', () => {
 		});
 
 		describe('getFinalAcknowledgedState', () => {
+			afterEach(() => {
+				jest.useRealTimers();
+			});
+
 			beforeEach(() => {
-				jest.useFakeTimers({ legacyFakeTimers: true });
+				jest.useFakeTimers({ doNotFake: ['performance'] });
 			});
 
 			it('Returns current document state after trying to commit all steps', async () => {
@@ -302,11 +323,16 @@ describe('document-service', () => {
 				const analyticsMock = mocks.analyticsHelperMock;
 				const service = mocks.service;
 				jest.spyOn(service, 'commitUnconfirmedSteps');
-				jest.spyOn(service, 'getCurrentState').mockResolvedValue('mockState' as any);
-				(service.commitUnconfirmedSteps as jest.Mock).mockResolvedValue(undefined);
+				const currentState = {
+					title: null,
+					stepVersion: 1,
+					content: { version: 1, type: 'doc', content: [] },
+				} satisfies Awaited<ReturnType<DocumentService['getCurrentState']>>;
+				jest.spyOn(service, 'getCurrentState').mockResolvedValue(currentState);
+				jest.mocked(service.commitUnconfirmedSteps).mockResolvedValue(undefined);
 				const result = await service.getFinalAcknowledgedState('publish');
 				expect(service.commitUnconfirmedSteps).toHaveBeenCalledTimes(1);
-				expect(result).toEqual('mockState');
+				expect(result).toEqual(currentState);
 				expect(analyticsMock.sendActionEvent).toHaveBeenCalledTimes(1);
 				expect(analyticsMock.sendActionEvent).toHaveBeenCalledWith('publishPage', 'SUCCESS', {
 					latency: undefined,
@@ -406,19 +432,18 @@ describe('document-service', () => {
 
 		it('applyLocalSteps calls the provider emit callback', () => {
 			const { service, providerEmitCallbackMock } = createMockService();
-			// @ts-ignore - Testing private function
-			service.applyLocalSteps('testData');
+			service['applyLocalSteps']([proseMirrorStep]);
 			expect(providerEmitCallbackMock).toHaveBeenCalledWith('local-steps', {
-				steps: 'testData',
+				steps: [proseMirrorStep],
 			});
 		});
 
 		describe('getUnconfirmedSteps', () => {
 			it('Errors when no state is found', () => {
 				const { service, analyticsHelperMock } = createMockService();
-				// @ts-ignore
 				service.setup({
 					getState: jest.fn(),
+					clientId: undefined,
 				});
 				service.getUnconfirmedSteps();
 				expect(analyticsHelperMock.sendErrorEvent).toHaveBeenCalledTimes(1);
@@ -431,24 +456,24 @@ describe('document-service', () => {
 
 			it('Returns unconfirmed steps from state', () => {
 				const { service, analyticsHelperMock } = createMockService();
-				// @ts-ignore
 				service.setup({
-					getState: jest.fn().mockReturnValue('mockState'),
+					getState: jest.fn().mockReturnValue(editorState),
+					clientId: undefined,
 				});
-				(sendableSteps as jest.Mock).mockReturnValue({ steps: 'mockSteps' });
+				mockSendableSteps([proseMirrorStep]);
 				const res = service.getUnconfirmedSteps();
 				expect(analyticsHelperMock.sendErrorEvent).not.toHaveBeenCalled();
-				expect(sendableSteps).toHaveBeenCalledWith('mockState');
-				expect(res).toEqual('mockSteps');
+				expect(sendableSteps).toHaveBeenCalledWith(editorState);
+				expect(res).toEqual([proseMirrorStep]);
 			});
 		});
 
 		describe('getUnconfirmedStepsOrigins', () => {
 			it('Errors when no state is found', () => {
 				const { service, analyticsHelperMock } = createMockService();
-				// @ts-ignore
 				service.setup({
 					getState: jest.fn(),
+					clientId: undefined,
 				});
 				service.getUnconfirmedStepsOrigins();
 				expect(analyticsHelperMock.sendErrorEvent).toHaveBeenCalledTimes(1);
@@ -461,15 +486,16 @@ describe('document-service', () => {
 
 			it('Returns unconfirmed steps original transactions from state', () => {
 				const { service, analyticsHelperMock } = createMockService();
-				// @ts-ignore
 				service.setup({
-					getState: jest.fn().mockReturnValue('mockState'),
+					getState: jest.fn().mockReturnValue(editorState),
+					clientId: undefined,
 				});
-				(sendableSteps as jest.Mock).mockReturnValue({ origins: 'mockTr' });
+				const origin = editorState.tr;
+				mockSendableSteps([], [origin]);
 				const res = service.getUnconfirmedStepsOrigins();
 				expect(analyticsHelperMock.sendErrorEvent).not.toHaveBeenCalled();
-				expect(sendableSteps).toHaveBeenCalledWith('mockState');
-				expect(res).toEqual('mockTr');
+				expect(sendableSteps).toHaveBeenCalledWith(editorState);
+				expect(res).toEqual([origin]);
 			});
 		});
 
@@ -479,8 +505,7 @@ describe('document-service', () => {
 			});
 			it('Does nothing if there is no steps to process', () => {
 				const { service, providerEmitCallbackMock, analyticsHelperMock } = createMockService();
-				// @ts-ignore
-				service.processSteps({ steps: [], version: 1 });
+				service['processSteps']({ steps: [], version: 1 });
 				expect(providerEmitCallbackMock).not.toHaveBeenCalled();
 				expect(analyticsHelperMock.sendErrorEvent).not.toHaveBeenCalled();
 			});
@@ -488,16 +513,14 @@ describe('document-service', () => {
 			it('Processes a new step originating from the current client', () => {
 				const { service, providerEmitCallbackMock } = createMockService();
 				const THIS_CLIENT = 'THIS_CLIENT';
-				// @ts-ignore
-				service.clientId = THIS_CLIENT;
-				// @ts-ignore - Testing private method
-				service.processSteps({
-					steps: [{ clientId: THIS_CLIENT, userId: 'test' }],
+				service['clientId'] = THIS_CLIENT;
+				service['processSteps']({
+					steps: [remoteStep(THIS_CLIENT, 'test')],
 					version: 1,
-				} as StepsPayload);
+				});
 				expect(providerEmitCallbackMock).toHaveBeenCalledTimes(1);
 				expect(providerEmitCallbackMock).toHaveBeenCalledWith('data', {
-					json: [{ clientId: THIS_CLIENT, userId: 'test' }],
+					json: [remoteStep(THIS_CLIENT, 'test')],
 					version: 1,
 
 					userIds: [THIS_CLIENT], // TODO: ED-26957 - Should this userId be a client id (Socket-io id) or a user-userID?
@@ -506,49 +529,44 @@ describe('document-service', () => {
 
 			it('Emits telepointers on a new step ', () => {
 				const { service, participantsServiceMock } = createMockService();
-				const steps = [{ clientId: 'client', userId: 'test' }];
-				// @ts-ignore - Testing private method
-				service.processSteps({
+				const steps = [remoteStep('client', 'test')];
+				service['processSteps']({
 					steps,
 					version: 1,
-				} as StepsPayload);
+				});
 				expect(participantsServiceMock.emitTelepointersFromSteps).toHaveBeenCalledWith(steps);
 			});
 
-			it('If no steps originate from (i.e. no confirmations on steps we added), try to save our steps again', () => {
-				jest.useFakeTimers({ legacyFakeTimers: true });
+			it('If no steps originate from (i.e. no confirmations on steps we added), try to save our steps again', async () => {
+				jest.useFakeTimers();
+				jest.spyOn(global, 'setTimeout');
 				const { service } = createMockService();
 				jest.spyOn(service, 'sendStepsFromCurrentState');
 				const THIS_CLIENT = 'THIS_CLIENT';
-				// @ts-ignore
-				service.clientId = THIS_CLIENT;
-				// @ts-ignore - Testing private method
-				service.processSteps({
-					steps: [{ clientId: 'Other Client', userId: 'test' }],
+				service['clientId'] = THIS_CLIENT;
+				service['processSteps']({
+					steps: [remoteStep('Other Client', 'test')],
 					version: 1,
-				} as StepsPayload);
+				});
 				expect(setTimeout).toHaveBeenCalledTimes(1);
 				expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), 100);
 				expect(service.sendStepsFromCurrentState).not.toHaveBeenCalled(); // Make sure the function is called in the timeout
-				jest.runAllTimers();
+				await jest.advanceTimersByTimeAsync(100);
 				expect(service.sendStepsFromCurrentState).toHaveBeenCalledTimes(1);
 			});
 
 			it('Log if error processing when no steps originate from clientId but there are steps from same userId', () => {
 				const { service, providerEmitCallbackMock, analyticsHelperMock } = createMockService();
-				// @ts-ignore
-				jest.spyOn(service, 'getUserId').mockReturnValue('testUser');
-				// @ts-ignore
-				service.clientId = 'clientId1';
+				service['getUserId'] = jest.fn(() => 'testUser');
+				service['clientId'] = 'clientId1';
 				const mockError = new Error('MyMockError');
 				providerEmitCallbackMock.mockImplementation(() => {
 					throw mockError;
 				});
-				// @ts-ignore - Testing private method
-				service.processSteps({
-					steps: [{ clientId: 'clientId2', userId: 'testUser' }],
+				service['processSteps']({
+					steps: [remoteStep('clientId2', 'testUser')],
 					version: 1,
-				} as StepsPayload);
+				});
 				expect(analyticsHelperMock.sendErrorEvent).toHaveBeenCalledWith(
 					mockError,
 					'Error while processing steps with new clientId',
@@ -566,11 +584,10 @@ describe('document-service', () => {
 					throw mockError;
 				});
 				// processSteps shouldn't throw
-				// @ts-ignore - private function
-				service.processSteps({
-					steps: [{ clientId: 'Other Client', userId: 'test' }],
+				service['processSteps']({
+					steps: [remoteStep('Other Client', 'test')],
 					version: 1,
-				} as StepsPayload);
+				});
 				expect(analyticsHelperMock.sendErrorEvent).toHaveBeenCalledTimes(1);
 				expect(analyticsHelperMock.sendErrorEvent).toHaveBeenCalledWith(
 					mockError,
@@ -582,7 +599,7 @@ describe('document-service', () => {
 
 		describe('getCurrentState', () => {
 			const transformer = new JSONTransformer();
-			const mockDocument = {
+			const mockDocument: JSONDocNode = {
 				type: 'doc',
 				version: 1,
 				content: [
@@ -600,7 +617,7 @@ describe('document-service', () => {
 						],
 					},
 				],
-			} as JSONDocNode;
+			};
 			const mockPMDocument = transformer.parse(mockDocument);
 			// Parsing joins adjacent text nodes that have the same marks.
 			const encodedDocument = {
@@ -615,11 +632,11 @@ describe('document-service', () => {
 
 			it('Encodes current document and returns the current state', async () => {
 				const { service, analyticsHelperMock } = createMockService();
-				// @ts-ignore
 				service.setup({
-					getState: jest.fn().mockReturnValue({ doc: mockPMDocument }),
+					getState: jest.fn().mockReturnValue(EditorState.create({ doc: mockPMDocument })),
+					clientId: undefined,
 				});
-				(getCollabState as jest.Mock).mockReturnValue({ version: 1 });
+				mockCollabState({ version: 1 });
 
 				const state = await service.getCurrentState();
 				expect(state).toEqual({
@@ -644,17 +661,17 @@ describe('document-service', () => {
 				errorEvents,
 			}: {
 				actionEventCalls: number;
-				collabState: any;
+				collabState: MockCollabState;
 				errorEvents: Array<[Error, string]>;
 				expectedState: any;
 				state: any;
 			}) => {
 				const { service, analyticsHelperMock } = createMockService();
-				// @ts-ignore
 				service.setup({
 					getState: jest.fn().mockReturnValue(state),
+					clientId: undefined,
 				});
-				(getCollabState as jest.Mock).mockReturnValue(collabState);
+				mockCollabState(collabState);
 				if (expectedState instanceof Error) {
 					await expect(service.getCurrentState()).rejects.toThrow();
 				} else {
@@ -682,7 +699,7 @@ describe('document-service', () => {
 
 			it('Log error event when missing collab state and using version 0 instead', async () => {
 				await runGetCurrentStateTest({
-					state: { doc: mockPMDocument },
+					state: EditorState.create({ doc: mockPMDocument }),
 					collabState: undefined,
 					expectedState: {
 						content: encodedDocument,
@@ -700,7 +717,7 @@ describe('document-service', () => {
 
 			it('Log error event when collab state missing version 0 and using version 0 instead', async () => {
 				await runGetCurrentStateTest({
-					state: { doc: mockPMDocument },
+					state: EditorState.create({ doc: mockPMDocument }),
 					collabState: {},
 					expectedState: {
 						content: encodedDocument,
@@ -719,60 +736,54 @@ describe('document-service', () => {
 
 		describe('processQueue', () => {
 			let service: DocumentService;
-			let processStepsSpy: jest.SpyInstance;
+			let processStepsSpy: jest.Mock<void, [StepsPayload]>;
 			let getCurrentPmVersionMock: jest.Mock;
 
 			beforeEach(() => {
 				const mocks = createMockService();
 				service = mocks.service;
-				// @ts-ignore - processSteps is private function
-				processStepsSpy = jest.spyOn(service, 'processSteps');
+				processStepsSpy = jest.fn(service['processSteps'].bind(service));
+				service['processSteps'] = processStepsSpy;
 				getCurrentPmVersionMock = jest.fn();
 				service.getCurrentPmVersion = getCurrentPmVersionMock;
 			});
 
 			it('Does nothing when the queue is paused', () => {
-				// @ts-ignore - Force the queue to be paused
-				service.pauseQueue = true;
-				// @ts-ignore - fake items to be processed, to help see if processSteps really did nothing because the queue is paused
-				service.queue = [
-					{ steps: [{ fakeStep: true }], version: 2 },
-					{ steps: [{ fakeStep: true }], version: 3 },
-					{ steps: [{ fakeStep: true }], version: 4 },
-				] as any;
+				const stepQueue = service['stepQueue'];
+				stepQueue.pauseQueue();
+				stepQueue.queueSteps({ steps: [remoteStep('client', 'test')], version: 2 });
 				getCurrentPmVersionMock.mockReturnValue(1);
-				// @ts-ignore - testing private function
-				service.processQueue();
+				service['processQueue']();
 				expect(processStepsSpy).not.toHaveBeenCalled();
 			});
 
 			it('Does nothing when the queue is empty', () => {
 				getCurrentPmVersionMock.mockReturnValue(1);
-				// @ts-expect-error - testing private function
-				service.processQueue();
+				service['processQueue']();
 				expect(processStepsSpy).not.toHaveBeenCalled();
 			});
 
 			it('catchupv2 : Processes all the steps in the queue after catchupv2', async () => {
 				const mocks = createMockService();
 				service = mocks.service;
-				// @ts-ignore - processSteps is private function
-				processStepsSpy = jest.spyOn(service, 'processSteps');
+				processStepsSpy = jest.fn(service['processSteps'].bind(service));
+				service['processSteps'] = processStepsSpy;
 				getCurrentPmVersionMock = jest.fn();
 				service.getCurrentPmVersion = getCurrentPmVersionMock;
 
 				// Mock catchupv2 updating the document version to the first step
 				let version = 0;
 				getCurrentPmVersionMock.mockImplementation(() => version);
-				(catchupv2 as jest.Mock).mockImplementation(async () => {
+				jest.mocked(catchupv2).mockImplementation(async () => {
 					version = 1;
+					return false;
 				});
 				jest.spyOn(service, 'throttledCatchupv2'); // So we can be sure our test is calling catchupv2
 
 				const step1: StepsPayload = {
-					steps: [{ userId: '1', clientId: '2' }],
+					steps: [remoteStep('2', '1')],
 					version: 2,
-				} as StepsPayload;
+				};
 
 				// Load some steps that will be added to the queue (missing step 1)
 				service.onStepsAdded(step1);
@@ -790,11 +801,11 @@ describe('document-service', () => {
 		describe('getCurrentPmVersion', () => {
 			const setupService = (
 				state: any,
-				collabState: any,
+				collabState: MockCollabState,
 			): { analyticsHelperMock: any; service: any } => {
 				const { service, analyticsHelperMock } = createMockService();
 				service.setup({ getState: jest.fn().mockReturnValue(state), clientId: 'id' });
-				(getCollabState as jest.Mock).mockReturnValue(collabState);
+				mockCollabState(collabState);
 				return { service, analyticsHelperMock };
 			};
 
@@ -821,7 +832,7 @@ describe('document-service', () => {
 			});
 
 			it('Logs error and returns version as 0 when no collab state is setup', () => {
-				const { service, analyticsHelperMock } = setupService('mockState', undefined);
+				const { service, analyticsHelperMock } = setupService(editorState, undefined);
 				expect(service.getCurrentPmVersion()).toEqual(0);
 				expectErrorLoggingAndVersion(
 					analyticsHelperMock,
@@ -831,7 +842,7 @@ describe('document-service', () => {
 			});
 
 			it('Logs error and returns version as 0 when collab state missing version info', () => {
-				const { service, analyticsHelperMock } = setupService('mockState', {});
+				const { service, analyticsHelperMock } = setupService(editorState, {});
 				expect(service.getCurrentPmVersion()).toEqual(0);
 				expectErrorLoggingAndVersion(
 					analyticsHelperMock,
@@ -843,15 +854,15 @@ describe('document-service', () => {
 			it('Returns the latest version from the state', () => {
 				const { service, analyticsHelperMock } = createMockService();
 				service.setup({
-					getState: jest.fn().mockReturnValue('mockState'),
+					getState: jest.fn().mockReturnValue(editorState),
 					clientId: 'id',
 				});
-				(getCollabState as jest.Mock).mockReturnValue({ version: 1 });
+				mockCollabState({ version: 1 });
 				const returnValue = service.getCurrentPmVersion();
 				expect(returnValue).toEqual(1);
 				expect(analyticsHelperMock.sendErrorEvent).toHaveBeenCalledTimes(0);
 				expect(getCollabState).toHaveBeenCalledTimes(1);
-				expect(getCollabState).toHaveBeenCalledWith('mockState');
+				expect(getCollabState).toHaveBeenCalledWith(editorState);
 			});
 		});
 
@@ -867,12 +878,12 @@ describe('document-service', () => {
 			it('Calls send steps with the state', () => {
 				const { service } = createMockService();
 				service.setup({
-					getState: jest.fn().mockReturnValue('state'),
+					getState: jest.fn().mockReturnValue(editorState),
 					clientId: 'id',
 				});
 				jest.spyOn(service, 'send').mockImplementation();
 				service.sendStepsFromCurrentState();
-				expect(service.send).toHaveBeenCalledWith(null, null, 'state', undefined, undefined);
+				expect(service.send).toHaveBeenCalledWith(null, null, editorState, undefined, undefined);
 			});
 		});
 
@@ -884,7 +895,7 @@ describe('document-service', () => {
 				errorMessage,
 				errorContext,
 			}: {
-				collabState: any;
+				collabState: MockCollabState;
 				errorContext?: string;
 				errorMessage?: string;
 				expectedVersion: number;
@@ -892,30 +903,21 @@ describe('document-service', () => {
 			}) => {
 				const { service, analyticsHelperMock, participantsServiceMock, commitStepServiceMock } =
 					createMockService();
-				(sendableSteps as jest.Mock).mockReturnValue({
-					steps: ['step'],
-					origins: [],
+				mockSendableSteps([proseMirrorStep]);
+				mockCollabState(collabState);
+				jest.mocked(participantsServiceMock.getCollabMode).mockReturnValue('single');
+				const transaction = editorState.tr.setMeta('rebasedData', {
+					unconfirmedSteps: [],
+					remoteSteps: [],
+					stepsAfterRebase: [],
+					versionBefore: 1,
 				});
-				(getCollabState as jest.Mock).mockReturnValue(collabState);
-				(participantsServiceMock.getCollabMode as jest.Mock).mockReturnValue('single');
-				service.send(
-					//@ts-expect-error Expects type 'Transaction' but we don't export it from editor-prosemirror
-					{
-						getMeta: (metaName: string) => ({
-							unconfirmedSteps: [],
-							remoteSteps: [],
-							stepsAfterRebase: [],
-							versionBefore: 1,
-						}),
-					},
-					null,
-					'state' as any,
-				);
-				expect(sendableSteps).toHaveBeenCalledWith('state');
+				service.send(transaction, null, editorState);
+				expect(sendableSteps).toHaveBeenCalledWith(editorState);
 				expect(commitStepServiceMock.commitStepQueue).toHaveBeenCalledWith({
 					userId: undefined,
 					clientId: undefined,
-					steps: ['step'],
+					steps: [proseMirrorStep],
 					stepOrigins: [],
 					version: expectedVersion,
 					onStepsAdded: service.onStepsAdded,
@@ -942,17 +944,17 @@ describe('document-service', () => {
 
 			it('Does nothing when there is no unconfirmedStepsData', () => {
 				const { service, commitStepServiceMock } = createMockService();
-				(sendableSteps as jest.Mock).mockReturnValue(undefined);
-				service.send(null, null, 'state' as any);
-				expect(sendableSteps).toHaveBeenCalledWith('state');
+				jest.mocked(sendableSteps).mockReturnValue(null);
+				service.send(null, null, editorState);
+				expect(sendableSteps).toHaveBeenCalledWith(editorState);
 				expect(commitStepServiceMock.commitStepQueue).not.toHaveBeenCalled();
 			});
 
 			it('Does nothing when there the sendable steps is an empty array', () => {
 				const { service, commitStepServiceMock } = createMockService();
-				(sendableSteps as jest.Mock).mockReturnValue({ steps: [] });
-				service.send(null, null, 'state' as any);
-				expect(sendableSteps).toHaveBeenCalledWith('state');
+				mockSendableSteps([]);
+				service.send(null, null, editorState);
+				expect(sendableSteps).toHaveBeenCalledWith(editorState);
 				expect(commitStepServiceMock.commitStepQueue).not.toHaveBeenCalled();
 			});
 
@@ -986,9 +988,9 @@ describe('document-service', () => {
 
 			it('Pass collabMode to commitStepQueue', () => {
 				const { service, participantsServiceMock, commitStepServiceMock } = createMockService();
-				(sendableSteps as jest.Mock).mockReturnValue({ steps: ['step'], origins: [] });
-				(participantsServiceMock.getCollabMode as jest.Mock).mockReturnValue('single');
-				service.send(null, null, 'state' as any);
+				mockSendableSteps([proseMirrorStep]);
+				jest.mocked(participantsServiceMock.getCollabMode).mockReturnValue('single');
+				service.send(null, null, editorState);
 				expect(commitStepServiceMock.commitStepQueue).toHaveBeenCalledWith(
 					expect.objectContaining({
 						collabMode: 'single',
@@ -1010,9 +1012,9 @@ describe('document-service', () => {
 						steps: [mockStep],
 						origins: [mockTr],
 					};
-					(sendableSteps as jest.Mock).mockReturnValue(unconfirmedStepsData);
+					mockSendableSteps(unconfirmedStepsData.steps, unconfirmedStepsData.origins);
 
-					service.send(null, null, {} as any);
+					service.send(null, null, editorState);
 
 					expect(commitStepServiceMock.commitStepQueue).not.toHaveBeenCalled();
 
@@ -1024,7 +1026,7 @@ describe('document-service', () => {
 					jest.advanceTimersByTime(1000);
 					expect(mockTr.getMeta('isOffline')).toBe(false);
 
-					service.send(null, null, {} as any);
+					service.send(null, null, editorState);
 
 					// Verify that the steps are now committed
 					expect(commitStepServiceMock.commitStepQueue).toHaveBeenCalled();
@@ -1047,10 +1049,10 @@ describe('document-service', () => {
 						steps: [mockStep],
 						origins: [mockTr],
 					};
-					(sendableSteps as jest.Mock).mockReturnValue(unconfirmedStepsData);
+					mockSendableSteps(unconfirmedStepsData.steps, unconfirmedStepsData.origins);
 
 					// First send - should start the timer since we're online
-					service.send(null, null, {} as any);
+					service.send(null, null, editorState);
 
 					// Go back offline, timer will reach 6s, not do anything and reset.
 					getConnected.mockReturnValue(false);
@@ -1062,7 +1064,7 @@ describe('document-service', () => {
 					// Come back online, call send again which will start a new timer.
 					getConnected.mockReturnValue(true);
 
-					service.send(null, null, {} as any);
+					service.send(null, null, editorState);
 
 					jest.advanceTimersByTime(6000);
 
@@ -1090,9 +1092,9 @@ describe('document-service', () => {
 						steps: [new ReplaceStep(1, 1, node.slice(0, node.content.size))],
 						origins: [mockOfflineTr, mockNormalTr],
 					};
-					(sendableSteps as jest.Mock).mockReturnValue(unconfirmedStepsData);
+					mockSendableSteps(unconfirmedStepsData.steps, unconfirmedStepsData.origins);
 
-					service.send(null, null, {} as any);
+					service.send(null, null, editorState);
 
 					// After 6 seconds, only offline transaction should be changed
 					jest.advanceTimersByTime(6000);
@@ -1111,12 +1113,13 @@ describe('document-service', () => {
 				jest.useRealTimers();
 			});
 
-			it('Try to re-send steps on step commit errors', () => {
-				jest.useFakeTimers({ legacyFakeTimers: true });
+			it('Try to re-send steps on step commit errors', async () => {
+				jest.useFakeTimers();
+				jest.spyOn(global, 'setTimeout');
 				const { service } = createMockService();
 				jest.spyOn(service, 'sendStepsFromCurrentState');
 				service.onStepRejectedError();
-				jest.runAllTimers();
+				await jest.advanceTimersByTimeAsync(1000);
 				expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), 1000);
 				expect(service.sendStepsFromCurrentState).toHaveBeenCalled();
 			});
@@ -1138,21 +1141,21 @@ describe('document-service', () => {
 			beforeEach(() => {
 				jest.clearAllMocks();
 			});
-			const updateDocumentData = {
+			const updateDocumentData: CollabInitPayload = {
 				doc: emptyDoc,
 				metadata: undefined,
 				version: 1,
 				reserveCursor: true,
-			} as unknown as CollabInitPayload;
+			};
 
 			it('Calls provider emit callback without errors', () => {
 				const { service, providerEmitCallbackMock, analyticsHelperMock } = createMockService();
 
 				service.setup({
-					getState: jest.fn().mockReturnValue('mockState'),
+					getState: jest.fn().mockReturnValue(editorState),
 					clientId: 'unused',
 				});
-				(getCollabState as jest.Mock).mockReturnValue({ version: 1 });
+				mockCollabState({ version: 1 });
 
 				service.updateDocument(updateDocumentData);
 				expect(providerEmitCallbackMock).toHaveBeenCalledTimes(1);
@@ -1180,7 +1183,7 @@ describe('document-service', () => {
 					getState: jest.fn().mockReturnValue({ schema }),
 					clientId: 'unused',
 				});
-				(getCollabState as jest.Mock).mockReturnValue({ version: 1 });
+				mockCollabState({ version: 1 });
 
 				service.updateDocument({
 					...{ ...updateDocumentData, version: 2 },
@@ -1210,7 +1213,7 @@ describe('document-service', () => {
 					getState: jest.fn().mockReturnValue({ schema }),
 					clientId: 'unused',
 				});
-				(getCollabState as jest.Mock).mockReturnValue({ version: 3 });
+				mockCollabState({ version: 3 });
 
 				service.updateDocument({
 					...{ ...updateDocumentData, version: 2 },
@@ -1229,7 +1232,7 @@ describe('document-service', () => {
 					getState: jest.fn().mockReturnValue({ schema }),
 					clientId: 'unused',
 				});
-				(getCollabState as jest.Mock).mockReturnValue({ version: 1 });
+				mockCollabState({ version: 1 });
 
 				expect(() =>
 					service.updateDocument({
@@ -1266,10 +1269,10 @@ describe('document-service', () => {
 	it('does not commit for merging if not ready to commit', () => {
 		const { service, participantsServiceMock, commitStepServiceMock } = createMockService();
 
-		(participantsServiceMock.getCollabMode as jest.Mock).mockReturnValue('single');
-		(commitStepServiceMock.getReadyToCommitStatus as jest.Mock).mockReturnValue(false);
-		(sendableSteps as jest.Mock).mockReturnValue({ steps: ['step1'], origins: ['step'] });
-		service.send(null, null, 'state' as any);
+		jest.mocked(participantsServiceMock.getCollabMode).mockReturnValue('single');
+		jest.mocked(commitStepServiceMock.getReadyToCommitStatus).mockReturnValue(false);
+		mockSendableSteps([proseMirrorStep], [editorState.tr]);
+		service.send(null, null, editorState);
 
 		expect(commitStepServiceMock.commitStepQueue).not.toHaveBeenCalled();
 	});
@@ -1277,10 +1280,10 @@ describe('document-service', () => {
 	it('commits step if ready to commit', () => {
 		const { service, participantsServiceMock, commitStepServiceMock } = createMockService();
 
-		(participantsServiceMock.getCollabMode as jest.Mock).mockReturnValue('single');
-		(commitStepServiceMock.getReadyToCommitStatus as jest.Mock).mockReturnValue(true);
-		(sendableSteps as jest.Mock).mockReturnValue({ steps: ['step1'], origins: ['step'] });
-		service.send(null, null, 'state' as any);
+		jest.mocked(participantsServiceMock.getCollabMode).mockReturnValue('single');
+		jest.mocked(commitStepServiceMock.getReadyToCommitStatus).mockReturnValue(true);
+		mockSendableSteps([proseMirrorStep], [editorState.tr]);
+		service.send(null, null, editorState);
 
 		expect(commitStepServiceMock.commitStepQueue).toHaveBeenCalled();
 	});
@@ -1288,8 +1291,8 @@ describe('document-service', () => {
 	it('locks the step to prevent merge if ready to commit', () => {
 		const { service, participantsServiceMock, commitStepServiceMock } = createMockService();
 
-		(participantsServiceMock.getCollabMode as jest.Mock).mockReturnValue('single');
-		(commitStepServiceMock.getReadyToCommitStatus as jest.Mock).mockReturnValue(true);
+		jest.mocked(participantsServiceMock.getCollabMode).mockReturnValue('single');
+		jest.mocked(commitStepServiceMock.getReadyToCommitStatus).mockReturnValue(true);
 
 		const createDoc = doc(p('Hello Old or New World'));
 		const node = createDoc(defaultSchema);
@@ -1297,8 +1300,8 @@ describe('document-service', () => {
 		const mockTr = new Transaction(node);
 		jest.spyOn(mockTr, 'setMeta');
 
-		(sendableSteps as jest.Mock).mockReturnValue({ steps: [mockStep], origins: [mockTr] });
-		service.send(null, null, 'state' as any);
+		mockSendableSteps([mockStep], [mockTr]);
+		service.send(null, null, editorState);
 
 		expect(mockTr.setMeta).toHaveBeenCalledWith('mergeIsLocked', true);
 		expect(commitStepServiceMock.commitStepQueue).toHaveBeenCalled();

@@ -1,5 +1,21 @@
 # @atlaskit/editor-cq-transformer
 
+## 45.0.2
+
+### Patch Changes
+
+- [`0c932d5f50ea5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0c932d5f50ea5) -
+  Use the DOMParser constructor type and the existing whitespace adapter signature.
+- Updated dependencies
+
+## 45.0.1
+
+### Patch Changes
+
+- [`eed2dc6c6f40d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/eed2dc6c6f40d) -
+  Add the `u` flag to regular expressions. No behaviour change.
+- Updated dependencies
+
 ## 45.0.0
 
 ### Patch Changes

@@ -204,6 +204,46 @@ export const TextSchema: z.ZodObject<{
 		),
 });
 
+/** Non-interactive ADS status label. Appearance describes meaning, not the label text. */
+export const LozengeSchema: z.ZodObject<{
+	appearance: z.ZodOptional<
+		z.ZodEnum<['neutral', 'information', 'success', 'warning', 'danger', 'discovery']>
+	>;
+	text: z.ZodString;
+}> = z.object({
+	text: z.string().min(1).max(100).describe('A short status label, ideally one or two words.'),
+	appearance: z
+		.enum(['neutral', 'information', 'success', 'warning', 'danger', 'discovery'])
+		.optional()
+		.describe('ADS semantic appearance. Defaults to neutral; information is blue.'),
+});
+
+/** Non-interactive container with a bounded subset of ADS background, padding and radius tokens. */
+export const BoxSchema: z.ZodObject<{
+	backgroundColor: z.ZodOptional<
+		z.ZodEnum<['elevation.surface', 'color.background.neutral', 'color.background.information']>
+	>;
+	borderRadius: z.ZodOptional<z.ZodEnum<['radius.small', 'radius.medium']>>;
+	children: z.ZodArray<z.ZodString>;
+	padding: z.ZodOptional<
+		z.ZodEnum<['space.0', 'space.050', 'space.100', 'space.150', 'space.200']>
+	>;
+}> = z.object({
+	children: z.array(z.string()).describe('Child component IDs to render inside the container.'),
+	backgroundColor: z
+		.enum(['elevation.surface', 'color.background.neutral', 'color.background.information'])
+		.optional()
+		.describe('ADS background token. Omit for a transparent container.'),
+	padding: z
+		.enum(['space.0', 'space.050', 'space.100', 'space.150', 'space.200'])
+		.optional()
+		.describe('ADS token for equal padding on all sides. Omit for no padding.'),
+	borderRadius: z
+		.enum(['radius.small', 'radius.medium'])
+		.optional()
+		.describe('ADS corner radius token. Omit for square corners.'),
+});
+
 /**
  * v0.9 ADS `Row` schema (DSP-25084).
  *

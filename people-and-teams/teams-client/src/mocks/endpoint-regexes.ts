@@ -1,7 +1,6 @@
 // URL matchers shared by the split mock-endpoint modules. These were file-private in
 // `endpoints.ts` before the Volt split; they live here so that splitting the endpoint helpers into
 // their own modules does not make them part of the published `./endpoints` surface.
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 export const mockMeRegex: any = /\/gateway\/api\/me/;
 

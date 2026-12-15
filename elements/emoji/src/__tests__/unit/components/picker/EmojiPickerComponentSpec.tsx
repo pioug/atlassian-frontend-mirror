@@ -59,6 +59,7 @@ describe('EmojiPickerComponent', () => {
 		expect(dialog).toContainElement(search);
 		await expect(container).toBeAccessible();
 
+		// The assertion checks whether this DOM event was canceled.
 		expect(fireEvent.keyDown(search, { key: 'Enter' })).toBe(false);
 		expect(fireEvent.keyDown(search, { key: 'a' })).toBe(true);
 		expect(onParentKeyDown).not.toHaveBeenCalled();

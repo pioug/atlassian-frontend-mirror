@@ -110,6 +110,8 @@ type AIResultActionedAEP = TrackAEP<
 			aiActionedType?: string;
 			aiGroupId: string | undefined;
 			aiResultAction: string;
+			callerAgent?: string;
+			creationExperience?: string;
 			editSource?: 'rovo-mcp';
 			promptType?: string;
 			refinementCount?: number;

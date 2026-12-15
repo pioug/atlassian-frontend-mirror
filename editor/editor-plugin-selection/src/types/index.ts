@@ -49,11 +49,9 @@ export type EditorSelectionAPI = {
 
 export interface SelectionPluginOptions extends LongPressSelectionPluginOptions {
 	/**
-	 * There is expected to be temporary divergence between Live Page editor expand behaviour and the standard expand behaviour.
+	 * This was introduced during the temporary divergence between the live page's single player expand and the classic page's legacy expand.
 	 *
-	 * This is expected to be removed in Q4 as Editor and Live Page teams align on a singular behaviour.
-	 *
-	 * It is only supported for use by Confluence.
+	 * It is only supported for use by Confluence, and retained for compatibility with existing Confluence presets.
 	 *
 	 * @default false
 	 */

@@ -30,6 +30,8 @@ interface Props {
 	extensionHandlers?: ExtensionHandlers;
 	extensionKey: string;
 	extensionNode?: PMNode;
+	/** Notified with the rendered host wrapper. Forge body handoffs do not attach it. */
+	extensionRef?: (element: HTMLElement | null) => void;
 	extensionType: string;
 	extensionViewportSizes?: ExtensionViewportSize[];
 	fireAnalyticsEvent?: (event: AnalyticsEventPayload) => void;
@@ -93,6 +95,7 @@ const BodiedExtensionContent = (props: React.PropsWithChildren<Props>): React.JS
 		localId,
 		shouldDisplayExtensionAsInline,
 		fireAnalyticsEvent,
+		extensionRef,
 	} = props;
 	const preserveUntilReadyInstances = useContext(ForgeBodiedExtensionHandoffContext);
 	const presetOptions = props.scheduleExtensionHeightRemoval
@@ -176,6 +179,7 @@ const BodiedExtensionContent = (props: React.PropsWithChildren<Props>): React.JS
 											layout,
 											{
 												...presetOptions,
+												handleRef: extensionRef,
 												isTopLevel: path.length < 1,
 												marks: props.marks,
 												rendererAppearance: props.rendererAppearance,
@@ -201,6 +205,7 @@ const BodiedExtensionContent = (props: React.PropsWithChildren<Props>): React.JS
 									layout,
 									{
 										...presetOptions,
+										handleRef: extensionRef,
 										isTopLevel: path.length < 1,
 										marks: props.marks,
 										rendererAppearance: props.rendererAppearance,

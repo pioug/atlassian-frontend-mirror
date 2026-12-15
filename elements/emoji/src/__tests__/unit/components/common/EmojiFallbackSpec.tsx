@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { EmojiFallback } from '../../../../components/common/EmojiFallback';
@@ -37,7 +37,8 @@ describe('EmojiFallback', () => {
 		await expect(container).toBeAccessible();
 	});
 
-	it('preserves selection and hover styling on the interactive emoji', () => {
+	it('preserves selection and hover styling on the interactive emoji', async () => {
+		const user = userEvent.setup();
 		const onSelected = jest.fn();
 		renderWithIntl(
 			<EmojiFallback
@@ -55,7 +56,7 @@ describe('EmojiFallback', () => {
 			'emoji-common-selected',
 			'emoji-common-select-on-hover',
 		);
-		fireEvent.mouseDown(wrapper);
+		await user.pointer({ target: wrapper, keys: '[MouseLeft>]' });
 		expect(onSelected).toHaveBeenCalledWith(
 			expect.objectContaining({ id: 'team-wave', shortName: ':team-wave:' }),
 			emoji,

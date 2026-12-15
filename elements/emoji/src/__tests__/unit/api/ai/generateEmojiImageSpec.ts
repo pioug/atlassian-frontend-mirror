@@ -1,11 +1,13 @@
 import { generateEmojiImage } from '../../../../api/ai/generateEmojiImage';
 
-const okResponse = (body: unknown): Response =>
-	({
-		ok: true,
-		status: 200,
-		json: async () => body,
-	}) as unknown as Response;
+const okResponse = (body: unknown): Response => new Response(JSON.stringify(body));
+
+function getRequestBody(init: RequestInit | undefined): unknown {
+	if (typeof init?.body !== 'string') {
+		throw new Error('Expected a JSON string in the request body');
+	}
+	return JSON.parse(init.body);
+}
 
 describe('generateEmojiImage', () => {
 	let fetchSpy: jest.SpiedFunction<typeof fetch>;
@@ -33,24 +35,29 @@ describe('generateEmojiImage', () => {
 		expect(result).toEqual({ imageData: 'BASE64DATA', mediaFileId: 'file-123' });
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
 
-		const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+		const [url, init] = fetchSpy.mock.calls[0];
 		expect(url).toContain('/ai-feature/confluence-header-image-generation');
-		expect(init.method).toBe('POST');
+		expect(init?.method).toBe('POST');
 		// required convo-ai headers
-		const headers = init.headers as Record<string, string>;
-		expect(headers['X-Experience-Id']).toBe('confluence-ai-first-creation');
-		expect(headers['X-Product']).toBe('confluence');
+		const headers = new Headers(init?.headers);
+		expect(headers.get('X-Experience-Id')).toBe('confluence-ai-first-creation');
+		expect(headers.get('X-Product')).toBe('confluence');
 
-		const body = JSON.parse(init.body as string);
-		expect(body.ai_feature_input.contentId).toBe('content-1');
-		expect(body.ai_feature_input.useRawPrompt).toBe(false);
-		expect(body.ai_feature_input.theme).toBe('emoji');
-		expect(body.ai_feature_input.aspectRatio).toBe('1:1');
-		expect(body.ai_feature_input.adfContent).toBe('a cat wearing a hard hat');
+		expect(getRequestBody(init)).toEqual(
+			expect.objectContaining({
+				ai_feature_input: {
+					contentId: 'content-1',
+					useRawPrompt: false,
+					theme: 'emoji',
+					aspectRatio: '1:1',
+					adfContent: 'a cat wearing a hard hat',
+				},
+			}),
+		);
 	});
 
 	it('throws when the response is not ok', async () => {
-		fetchSpy.mockResolvedValue({ ok: false, status: 500, json: async () => ({}) } as Response);
+		fetchSpy.mockResolvedValue(new Response('{}', { status: 500 }));
 
 		await expect(generateEmojiImage({ contentId: 'c', prompt: 'rocket' })).rejects.toThrow('500');
 	});
@@ -88,12 +95,10 @@ describe('generateEmojiImage', () => {
 
 		await generateEmojiImage({ contentId: 'content-1', prompt: 'rocket' });
 
-		const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+		const [url, init] = fetchSpy.mock.calls[0];
 		expect(url).toBe('/gateway/api/assist/api/ai/v2/ai-feature/confluence-header-image-generation');
-		expect((init.headers as Record<string, string>)['content-type']).toBe(
-			'application/json;charset=UTF-8',
-		);
-		expect(JSON.parse(init.body as string)).toEqual({
+		expect(new Headers(init?.headers).get('content-type')).toBe('application/json;charset=UTF-8');
+		expect(getRequestBody(init)).toEqual({
 			ai_feature_input: {
 				adfContent: 'rocket',
 				contentId: 'content-1',
@@ -109,8 +114,10 @@ describe('generateEmojiImage', () => {
 
 		await generateEmojiImage({ contentId: 'c', prompt: '\n\t a  happy   dog \n' });
 
-		const [, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
-		expect(JSON.parse(init.body as string).ai_feature_input.adfContent).toBe('a  happy   dog');
+		const [, init] = fetchSpy.mock.calls[0];
+		expect(getRequestBody(init)).toMatchObject({
+			ai_feature_input: { adfContent: 'a  happy   dog' },
+		});
 	});
 
 	it('returns an undefined mediaFileId when the backend only returns image data', async () => {
@@ -122,8 +129,9 @@ describe('generateEmojiImage', () => {
 	});
 
 	it('does not read the body of a failed response', async () => {
-		const json = jest.fn(async () => ({ ai_feature_output: { imageData: 'BASE64DATA' } }));
-		fetchSpy.mockResolvedValue({ ok: false, status: 429, json } as unknown as Response);
+		const response = new Response('{}', { status: 429 });
+		const json = jest.spyOn(response, 'json');
+		fetchSpy.mockResolvedValue(response);
 
 		await expect(generateEmojiImage({ contentId: 'c', prompt: 'rocket' })).rejects.toThrow(
 			'Emoji image generation failed with status 429',
@@ -142,13 +150,9 @@ describe('generateEmojiImage', () => {
 
 	it('rejects when the response body cannot be parsed', async () => {
 		const parseError = new SyntaxError('Unexpected token < in JSON');
-		fetchSpy.mockResolvedValue({
-			ok: true,
-			status: 200,
-			json: async () => {
-				throw parseError;
-			},
-		} as unknown as Response);
+		const response = new Response('<');
+		jest.spyOn(response, 'json').mockRejectedValue(parseError);
+		fetchSpy.mockResolvedValue(response);
 
 		await expect(generateEmojiImage({ contentId: 'c', prompt: 'rocket' })).rejects.toBe(parseError);
 	});

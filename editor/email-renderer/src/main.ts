@@ -5,9 +5,9 @@ import property from 'lodash/property';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import type { Fragment, Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model';
 
+import { nodeSerializers } from './entry-points/node-serializers';
 import { escapeHtmlString } from './escape-html-string';
 import type { MetaDataContext, EmailSerializerOpts } from './interfaces';
-import { nodeSerializers } from './node-serializers';
 import type { SerializeFragmentWithAttachmentsResult, SerializerWithImages } from './serializer';
 import { processImages } from './static';
 import styles from './styles';
@@ -108,7 +108,7 @@ const stubImages = (content: SerializeFragmentWithAttachmentsResult, isMockEnabl
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				result: content.result!.replace(
 					// Ignored via go/ees005
-					// eslint-disable-next-line require-unicode-regexp
+					// eslint-disable-next-line require-unicode-regexp -- with the u flag, /i would also match U+017F and U+212A for "s" and \w
 					/src="cid:[\w-]*"/gi,
 					'src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="',
 				),

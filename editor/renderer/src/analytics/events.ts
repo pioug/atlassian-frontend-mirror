@@ -32,6 +32,21 @@ export enum MODE {
 	EDITOR = 'editor',
 }
 
+/** Limit Mermaid diagnostics to categories that cannot contain document content. */
+export type MermaidErrorReason =
+	| 'empty'
+	| 'too_large'
+	| 'invalid_syntax'
+	| 'chunk_load_failed'
+	| 'render_failed';
+
+type MermaidRenderErrorAEP = OperationalAEP<
+	ACTION.ERRORED,
+	ACTION_SUBJECT.RENDERER,
+	ACTION_SUBJECT_ID.CODE_BLOCK,
+	{ language: 'mermaid'; platform: PLATFORM.WEB; reason: MermaidErrorReason }
+>;
+
 type RendererStartAEP = AEP<
 	ACTION.STARTED,
 	ACTION_SUBJECT.RENDERER,
@@ -433,6 +448,7 @@ export type AnalyticsEventPayload<_T = void> =
 	| RendererSelectAllCaughtAEP
 	| RendererSelectAllEscapedAEP
 	| CodeBlockCopyAEP
+	| MermaidRenderErrorAEP
 	| CodeBlockWrapAEP
 	| HeadingAnchorLinkButtonAEP
 	| HoverLabelAEP

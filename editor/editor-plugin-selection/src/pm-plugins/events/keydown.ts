@@ -1,8 +1,7 @@
-import { expandedState, getNextNodeExpandPos } from '@atlaskit/editor-common/expand';
+import { getNextNodeExpandPos, isExpandCollapsed } from '@atlaskit/editor-common/expand';
 import type { Node as PMNode, ResolvedPos } from '@atlaskit/editor-prosemirror/model';
 import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 /*
  * The way expand was built, no browser recognize selection on it.
@@ -15,23 +14,8 @@ import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
  * when a collapsed expand is the next node in the common depth.
  * If that is true, we create a new TextSelection and stop the event bubble
  */
-const isCollapsedExpand = (
-	node: PMNode | null | undefined,
-	{ __livePage }: { __livePage: boolean },
-): boolean => {
-	let currentExpandedState;
-	if (__livePage && expValEquals('platform_editor_single_player_expand', 'isEnabled', true)) {
-		currentExpandedState = node ? !expandedState.get(node) : undefined;
-	} else if (__livePage) {
-		currentExpandedState = node?.attrs.__expanded;
-	} else {
-		currentExpandedState = !node?.attrs.__expanded;
-	}
-
-	return Boolean(
-		node && ['expand', 'nestedExpand'].includes(node.type.name) && currentExpandedState,
-	);
-};
+const isCollapsedExpand = (node: PMNode): boolean =>
+	['expand', 'nestedExpand'].includes(node.type.name) && isExpandCollapsed(node);
 
 /**
  * ED-18072 - Cannot shift + arrow past bodied extension if it is not empty
@@ -52,18 +36,14 @@ const isTable = (node: PMNode | null | undefined): boolean => {
 	return Boolean(node && ['table'].includes(node.type.name));
 };
 
-const isProblematicNode = (
-	node: PMNode | null | undefined,
-	{ __livePage }: { __livePage: boolean },
-): boolean => {
-	return isCollapsedExpand(node, { __livePage }) || isBodiedExtension(node) || isTable(node);
+const isProblematicNode = (node: PMNode): boolean => {
+	return isCollapsedExpand(node) || isBodiedExtension(node) || isTable(node);
 };
 
 const findFixedProblematicNodePosition = (
 	doc: PMNode,
 	$head: ResolvedPos,
 	direction: 'down' | 'up',
-	{ __livePage }: { __livePage: boolean },
 ): ResolvedPos | null => {
 	if ($head.pos === 0 || $head.depth === 0) {
 		return null;
@@ -74,7 +54,7 @@ const findFixedProblematicNodePosition = (
 		const $posResolved = $head.doc.resolve(pos);
 		const maybeProblematicNode = $posResolved.nodeBefore;
 
-		if (maybeProblematicNode && isProblematicNode(maybeProblematicNode, { __livePage })) {
+		if (maybeProblematicNode && isProblematicNode(maybeProblematicNode)) {
 			const nodeSize = maybeProblematicNode.nodeSize;
 			const nodeStartPosition = pos - nodeSize;
 
@@ -92,11 +72,7 @@ const findFixedProblematicNodePosition = (
 		const pos = $head.after();
 		const maybeProblematicNode = doc.nodeAt(pos);
 
-		if (
-			maybeProblematicNode &&
-			isProblematicNode(maybeProblematicNode, { __livePage }) &&
-			$head.pos + 1 === pos
-		) {
+		if (maybeProblematicNode && isProblematicNode(maybeProblematicNode) && $head.pos + 1 === pos) {
 			const nodeSize = maybeProblematicNode.nodeSize;
 			const nodePosition = pos + nodeSize;
 			const startPosNode = Math.max(nodePosition, 0);
@@ -160,84 +136,74 @@ const isNavigatingVerticallyWhenCursorIsInsideInlineNode = (
 	return isNavigatingInlineNodeDownward;
 };
 
-export function createOnKeydown({
-	__livePage = false,
-}: {
-	__livePage?: boolean;
-}): (view: EditorView, event: Event) => boolean {
-	function onKeydown(view: EditorView, event: Event): boolean {
-		/*
-		 * This workaround is needed for some specific situations.
-		 * - expand collapse
-		 * - bodied extension
-		 */
-		if (!(event instanceof KeyboardEvent)) {
-			return false;
-		}
-
-		// Override the default behaviour to make sure that the selection always extends to
-		// the start of the document and not just the first inline position.
-		if (event.shiftKey && event.metaKey && event.key === 'ArrowUp') {
-			const selection = TextSelection.create(view.state.doc, view.state.selection.$anchor.pos, 0);
-			view.dispatch(view.state.tr.setSelection(selection));
-
-			event.preventDefault();
-			return true;
-		}
-
-		if (isSelectionLineShortcutWhenCursorIsInsideInlineNode(view, event)) {
-			return true;
-		}
-
-		if (isNavigatingVerticallyWhenCursorIsInsideInlineNode(view, event)) {
-			return true;
-		}
-
-		if (!event.shiftKey || event.ctrlKey || event.metaKey) {
-			return false;
-		}
-
-		if (!['ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
-			return false;
-		}
-
-		const {
-			doc,
-			selection: { $head, $anchor },
-		} = view.state;
-
-		if (
-			(event.key === 'ArrowRight' && $head.nodeAfter) ||
-			(event.key === 'ArrowLeft' && $head.nodeBefore)
-		) {
-			return false;
-		}
-
-		const direction = ['ArrowLeft', 'ArrowUp', 'Home'].includes(event.key) ? 'up' : 'down';
-		const $fixedProblematicNodePosition = findFixedProblematicNodePosition(doc, $head, direction, {
-			__livePage,
-		});
-
-		if ($fixedProblematicNodePosition) {
-			// an offset is used here so that left arrow selects the first character before the node (consistent with arrow right)
-			const headOffset = event.key === 'ArrowLeft' ? -1 : 0;
-			const head = $fixedProblematicNodePosition.pos + headOffset;
-
-			const forcedTextSelection = TextSelection.create(view.state.doc, $anchor.pos, head);
-
-			const tr = view.state.tr;
-
-			tr.setSelection(forcedTextSelection);
-
-			view.dispatch(tr);
-
-			event.preventDefault();
-
-			return true;
-		}
-
+export function onKeydown(view: EditorView, event: Event): boolean {
+	/*
+	 * This workaround is needed for some specific situations.
+	 * - expand collapse
+	 * - bodied extension
+	 */
+	if (!(event instanceof KeyboardEvent)) {
 		return false;
 	}
 
-	return onKeydown;
+	// Override the default behaviour to make sure that the selection always extends to
+	// the start of the document and not just the first inline position.
+	if (event.shiftKey && event.metaKey && event.key === 'ArrowUp') {
+		const selection = TextSelection.create(view.state.doc, view.state.selection.$anchor.pos, 0);
+		view.dispatch(view.state.tr.setSelection(selection));
+
+		event.preventDefault();
+		return true;
+	}
+
+	if (isSelectionLineShortcutWhenCursorIsInsideInlineNode(view, event)) {
+		return true;
+	}
+
+	if (isNavigatingVerticallyWhenCursorIsInsideInlineNode(view, event)) {
+		return true;
+	}
+
+	if (!event.shiftKey || event.ctrlKey || event.metaKey) {
+		return false;
+	}
+
+	if (!['ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
+		return false;
+	}
+
+	const {
+		doc,
+		selection: { $head, $anchor },
+	} = view.state;
+
+	if (
+		(event.key === 'ArrowRight' && $head.nodeAfter) ||
+		(event.key === 'ArrowLeft' && $head.nodeBefore)
+	) {
+		return false;
+	}
+
+	const direction = ['ArrowLeft', 'ArrowUp', 'Home'].includes(event.key) ? 'up' : 'down';
+	const $fixedProblematicNodePosition = findFixedProblematicNodePosition(doc, $head, direction);
+
+	if ($fixedProblematicNodePosition) {
+		// an offset is used here so that left arrow selects the first character before the node (consistent with arrow right)
+		const headOffset = event.key === 'ArrowLeft' ? -1 : 0;
+		const head = $fixedProblematicNodePosition.pos + headOffset;
+
+		const forcedTextSelection = TextSelection.create(view.state.doc, $anchor.pos, head);
+
+		const tr = view.state.tr;
+
+		tr.setSelection(forcedTextSelection);
+
+		view.dispatch(tr);
+
+		event.preventDefault();
+
+		return true;
+	}
+
+	return false;
 }

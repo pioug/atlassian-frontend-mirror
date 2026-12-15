@@ -1,5 +1,12 @@
 # @atlaskit/custom-steps
 
+## 1.1.3
+
+### Patch Changes
+
+- [`15e4a80fe6eb2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/15e4a80fe6eb2) -
+  Use the iterator and nullable node types when applying table column steps.
+
 ## 1.1.2
 
 ### Patch Changes

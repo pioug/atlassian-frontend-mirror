@@ -4,7 +4,17 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { PureComponent, type ReactNode, type UIEvent } from 'react';
+import {
+	forwardRef,
+	type ForwardRefExoticComponent,
+	memo,
+	type MemoExoticComponent,
+	type ReactNode,
+	type RefAttributes,
+	type UIEvent,
+	useImperativeHandle,
+	useRef,
+} from 'react';
 
 import { css, jsx } from '@compiled/react';
 
@@ -31,51 +41,64 @@ export interface Props {
 	onScroll?: OnScroll;
 }
 
-export default class Scrollable extends PureComponent<Props, {}> {
-	private scrollableDiv: HTMLElement | null = null;
+/**
+ * The imperative API available through a ref to `Scrollable`. Declared with the same name as the
+ * component so `Scrollable` keeps working as the ref type, as it did when this was a class.
+ */
+interface Scrollable {
+	reveal: (child: HTMLElement, forceToTop?: boolean) => void;
+	scrollToBottom: () => void;
+}
 
-	// API
-	reveal = (child: HTMLElement, forceToTop?: boolean): void => {
-		if (child && this.scrollableDiv) {
-			// Not using Element.scrollIntoView as it scrolls even to top/bottom of view even if
-			// already visible
-			const scrollableRect = this.scrollableDiv.getBoundingClientRect();
-			const elementRect = child.getBoundingClientRect();
-			if (forceToTop || elementRect.top < scrollableRect.top) {
-				this.scrollableDiv.scrollTop += elementRect.top - scrollableRect.top;
-			} else if (elementRect.bottom > scrollableRect.bottom) {
-				this.scrollableDiv.scrollTop += elementRect.bottom - scrollableRect.bottom;
+const Scrollable: MemoExoticComponent<
+	ForwardRefExoticComponent<Props & RefAttributes<Scrollable>>
+> = memo(
+	forwardRef<Scrollable, Props>(function Scrollable(
+		{ children, className, maxHeight, onScroll },
+		ref,
+	): JSX.Element {
+		const scrollableDiv = useRef<HTMLDivElement | null>(null);
+
+		// API
+		useImperativeHandle(
+			ref,
+			() => ({
+				reveal: (child: HTMLElement, forceToTop?: boolean): void => {
+					if (child && scrollableDiv.current) {
+						// Not using Element.scrollIntoView as it scrolls even to top/bottom of view even if
+						// already visible
+						const scrollableRect = scrollableDiv.current.getBoundingClientRect();
+						const elementRect = child.getBoundingClientRect();
+						if (forceToTop || elementRect.top < scrollableRect.top) {
+							scrollableDiv.current.scrollTop += elementRect.top - scrollableRect.top;
+						} else if (elementRect.bottom > scrollableRect.bottom) {
+							scrollableDiv.current.scrollTop += elementRect.bottom - scrollableRect.bottom;
+						}
+					}
+				},
+				scrollToBottom: (): void => {
+					if (scrollableDiv.current) {
+						scrollableDiv.current.scrollTop = scrollableDiv.current.scrollHeight;
+					}
+				},
+			}),
+			[],
+		);
+
+		const handleScroll = (event: UIEvent<HTMLDivElement>) => {
+			const sampleOffset = 10;
+			let firstElement;
+			if (scrollableDiv.current) {
+				const scrollableRect = scrollableDiv.current.getBoundingClientRect();
+				firstElement = document.elementFromPoint(
+					scrollableRect.left + sampleOffset,
+					scrollableRect.top + sampleOffset,
+				);
 			}
-		}
-	};
-
-	scrollToBottom = (): void => {
-		if (this.scrollableDiv) {
-			this.scrollableDiv.scrollTop = this.scrollableDiv.scrollHeight;
-		}
-	};
-
-	private handleScroll = (event: UIEvent<HTMLDivElement>) => {
-		const sampleOffset = 10;
-		let firstElement;
-		if (this.scrollableDiv) {
-			const scrollableRect = this.scrollableDiv.getBoundingClientRect();
-			firstElement = document.elementFromPoint(
-				scrollableRect.left + sampleOffset,
-				scrollableRect.top + sampleOffset,
-			);
-		}
-		if (this.props.onScroll && firstElement) {
-			this.props.onScroll(firstElement, event);
-		}
-	};
-
-	private handleRef = (ref: HTMLElement | null) => {
-		this.scrollableDiv = ref;
-	};
-
-	render(): JSX.Element {
-		const { children, className, maxHeight } = this.props;
+			if (onScroll && firstElement) {
+				onScroll(firstElement, event);
+			}
+		};
 
 		const style = maxHeight ? { maxHeight } : {};
 
@@ -84,13 +107,15 @@ export default class Scrollable extends PureComponent<Props, {}> {
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 				className={`emoji-scrollable ${className}`}
 				css={emojiScrollable}
-				onScroll={this.handleScroll}
-				ref={this.handleRef}
+				onScroll={handleScroll}
+				ref={scrollableDiv}
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 				style={style}
 			>
 				{children}
 			</div>
 		);
-	}
-}
+	}),
+);
+
+export default Scrollable;

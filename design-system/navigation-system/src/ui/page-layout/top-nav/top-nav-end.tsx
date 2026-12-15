@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React, { useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 
 // Compiled supports the inherited container-layout widths outside @atlaskit/css's bounded values.
 import { cssMap, cx, jsx, keyframes } from '@compiled/react';
@@ -19,6 +19,7 @@ import { token } from '@atlaskit/tokens';
 import { List } from '../../../components/list';
 import { HasCustomThemeContext } from '../../top-nav-items/themed/has-custom-theme-context';
 import { IconButton } from '../../top-nav-items/themed/icon-button';
+import { ChatPhaseContext } from '../chat-panel-layout-context';
 import { openLayerObserverTopNavEndNamespace } from '../constants';
 import { useTopNavBreakpoints } from './use-top-nav-breakpoints';
 import { useTopNavEndFocus } from './use-top-nav-end-focus';
@@ -26,6 +27,10 @@ import { useTopNavEndFocus } from './use-top-nav-end-focus';
 // TopNavEnd hugs the navigation's end, so it moves by the chat track when chat opens or closes,
 // less the width of an action that hides while chat is open (`--n_tnHiddenW`): the others take
 // over its space. Slide it there with the chat panel's timing; the navigation resizes at once.
+// This is a transform, like the panel's own slide, so it keeps the panel's pace on the compositor
+// even while the main thread is busy mounting the panel. A layout animation would not.
+// The width is measured when the chat phase starts (see below), never on load.
+const hiddenActionWidthVar = '--n_tnHiddenW';
 const followChatEnter = keyframes({
 	from: { transform: 'translateX(calc(var(--n_chatTrack, 0px) - var(--n_tnHiddenW, 0px)))' },
 	to: { transform: 'translateX(0)' },
@@ -199,6 +204,33 @@ export function TopNavEnd({
 }): JSX.Element {
 	const breakpoints = useTopNavBreakpoints();
 	const hasContainerBreakpoints = breakpoints != null;
+	const navRef = useRef<HTMLElement>(null);
+	const chatPhase = useContext(ChatPhaseContext);
+	const isMotionEnabled = fg('platform-dst-motion-uplift-panel');
+
+	useLayoutEffect(() => {
+		const nav = navRef.current;
+		if (!isMotionEnabled || chatPhase === undefined || !nav) {
+			return;
+		}
+		// The chat phase starts after a user action, once the layout has already taken its end state.
+		// The action that changes its slot then is the one whose state has just flipped, so it is
+		// `hidden` as chat enters and `shown` as it exits. It keeps its natural width past the
+		// collapsed slot during the phase (see Root), so the width can be read from its button.
+		// Measuring here, not when the action mounts, keeps this out of page load and hydration.
+		const flipped = chatPhase === 'entering' ? 'hidden' : 'shown';
+		const button = nav.querySelector<HTMLElement>(
+			`[data-layout-top-nav-action="${flipped}"] > span > *`,
+		);
+		const width = button?.getBoundingClientRect().width ?? 0;
+		if (!width) {
+			return;
+		}
+		nav.style.setProperty(hiddenActionWidthVar, `${width}px`);
+		return () => {
+			nav.style.removeProperty(hiddenActionWidthVar);
+		};
+	}, [chatPhase, isMotionEnabled]);
 	const hasPersistentItems = fg('platform-dst-chat-panel-layout') && persistentItems != null;
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 	// Always setting to `false` for the initial render (will flip in an effect for mobile)
@@ -294,6 +326,7 @@ export function TopNavEnd({
 
 	const content = (
 		<nav
+			ref={navRef}
 			aria-label={label}
 			css={[
 				containerStyles.root,

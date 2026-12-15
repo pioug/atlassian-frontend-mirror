@@ -2,9 +2,8 @@ import React from 'react';
 
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { type Stub, replaceRaf } from 'raf-stub';
+import { replaceRaf } from 'raf-stub';
 
-import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { Popper } from '@atlaskit/popper/main';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
@@ -24,7 +23,14 @@ import { RENDER_TRIGGER_BUTTON_TESTID, RENDER_LIST_ITEM_WRAPPER_TESTID } from '.
 
 // override requestAnimationFrame letting us execute it when we need
 replaceRaf();
-const requestAnimationFrame = window.requestAnimationFrame as unknown as Stub;
+function advanceAnimationFrame(): void {
+	const frame = window.requestAnimationFrame;
+	if ('step' in frame && typeof frame.step === 'function') {
+		frame.step();
+		return;
+	}
+	throw new Error('Expected the requestAnimationFrame test stub');
+}
 
 // TODO: fix warnings of this test
 // the focus involve requestAnimationFrame, better to be stubbed
@@ -45,7 +51,7 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 	) => {
 		return (
 			<ReactionPicker
-				emojiProvider={getTestEmojiResource() as Promise<EmojiProvider>}
+				emojiProvider={getTestEmojiResource()}
 				onSelection={onSelection}
 				allowAllEmojis
 				pickerQuickReactionEmojiIds={DefaultReactions}
@@ -143,7 +149,7 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 		const triggerPickerButton = await screen.getByTestId(RENDER_TRIGGER_BUTTON_TESTID);
 		expect(triggerPickerButton).toBeInTheDocument();
 		await user.click(triggerPickerButton);
-		requestAnimationFrame.step();
+		advanceAnimationFrame();
 
 		const selectorButtons = await screen.findAllByTestId(RENDER_BUTTON_TESTID);
 		expect(selectorButtons).toBeDefined();
@@ -153,7 +159,7 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 		await waitFor(() => {
 			expect(onSelectionSpy).toHaveBeenCalled();
 		});
-		requestAnimationFrame.step();
+		advanceAnimationFrame();
 		expect(screen.queryByTestId(RENDER_REACTIONPICKERPANEL_TESTID)).not.toBeInTheDocument();
 		expect(triggerPickerButton).toHaveFocus();
 	});
@@ -175,7 +181,7 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 		const triggerPickerButton = await screen.getByTestId(RENDER_TRIGGER_BUTTON_TESTID);
 		expect(triggerPickerButton).toBeInTheDocument();
 		await user.click(triggerPickerButton);
-		requestAnimationFrame.step();
+		advanceAnimationFrame();
 		const selectorButtons = await screen.findAllByTestId(RENDER_BUTTON_TESTID);
 		expect(selectorButtons).toBeDefined();
 		const firstEmoji = selectorButtons[0];
@@ -183,7 +189,7 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 
 		// esc to close the popup
 		await user.keyboard('{Esc}');
-		requestAnimationFrame.step();
+		advanceAnimationFrame();
 		expect(mockOnCancel).toHaveBeenCalled();
 		expect(screen.queryByTestId(RENDER_REACTIONPICKERPANEL_TESTID)).not.toBeInTheDocument();
 		// should focus on trigger button when esc
@@ -196,7 +202,7 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 		const triggerPickerButton = await screen.getByTestId(RENDER_TRIGGER_BUTTON_TESTID);
 		expect(triggerPickerButton).toBeInTheDocument();
 		await user.click(triggerPickerButton);
-		requestAnimationFrame.step();
+		advanceAnimationFrame();
 
 		// should show default reaction emojis
 		const selectorButtons = await screen.findAllByTestId(RENDER_BUTTON_TESTID);
@@ -323,7 +329,7 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 			const hoverDelay = 50;
 			renderWithIntl(
 				<ReactionPicker
-					emojiProvider={getTestEmojiResource() as Promise<EmojiProvider>}
+					emojiProvider={getTestEmojiResource()}
 					onSelection={jest.fn()}
 					pickerQuickReactionEmojiIds={DefaultReactions}
 					hoverableReactionPicker

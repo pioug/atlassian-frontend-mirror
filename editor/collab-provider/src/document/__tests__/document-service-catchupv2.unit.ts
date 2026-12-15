@@ -2,7 +2,9 @@ import { createMockService } from './document-service.mock';
 
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
+import { CatchupEventReason } from '../../helpers/const';
 import { catchupv2 } from '../catchupv2';
+import type { DocumentService } from '../document-service';
 
 jest.mock('../catchupv2', () => {
 	return {
@@ -18,6 +20,12 @@ jest.mock('@atlaskit/platform-feature-flags/fg', () => ({
 	...jest.requireActual('@atlaskit/platform-feature-flags/fg'),
 	fg: jest.fn(),
 }));
+
+function spyOnProcessQueue(service: DocumentService) {
+	const processQueue = jest.fn(service['processQueue'].bind(service));
+	service['processQueue'] = processQueue;
+	return processQueue;
+}
 
 describe('catchupv2 trigged in document service', () => {
 	afterEach(() => jest.clearAllMocks());
@@ -43,8 +51,7 @@ describe('catchupv2 trigged in document service', () => {
 	it('catchupv2 is noop when namespace is locked', async () => {
 		const { service, isNameSpaceLockedMock } = createMockService();
 		isNameSpaceLockedMock.mockReturnValue(true);
-		// @ts-ignore - testing private function
-		await service.catchupv2();
+		await service['catchupv2']();
 		expect(isNameSpaceLockedMock).toHaveBeenCalledTimes(1);
 		expect(catchupv2).not.toHaveBeenCalled();
 	});
@@ -52,15 +59,13 @@ describe('catchupv2 trigged in document service', () => {
 	it('Calls catchupv2 when process queue is not paused', async () => {
 		const { service, analyticsHelperMock, fetchCatchupv2Mock, stepQueue } = createMockService();
 
-		// @ts-expect-error - spy on private
-		jest.spyOn(service, 'processQueue');
+		const processQueue = spyOnProcessQueue(service);
 		jest.spyOn(service, 'sendStepsFromCurrentState');
 		await service.throttledCatchupv2();
 		expect(catchupv2).toHaveBeenCalledWith({
 			getCurrentPmVersion: service.getCurrentPmVersion,
 			fetchCatchupv2: fetchCatchupv2Mock,
-			// @ts-ignore
-			updateMetadata: service.metadataService.updateMetadata,
+			updateMetadata: service['metadataService'].updateMetadata,
 			analyticsHelper: analyticsHelperMock,
 			onStepsAdded: service.onStepsAdded,
 			catchUpOutofSync: false,
@@ -75,26 +80,22 @@ describe('catchupv2 trigged in document service', () => {
 		// After execution, the queue must be unpaused
 		expect(stepQueue.isPaused()).toEqual(false);
 
-		// @ts-expect-error - checking if private method is called
-		expect(service.processQueue).toHaveBeenCalled();
+		expect(processQueue).toHaveBeenCalled();
 		expect(service.sendStepsFromCurrentState).toHaveBeenCalled();
 	});
 
 	it('Resets stepRejectCounter after catchupv2', async () => {
 		const { service } = createMockService();
-		// @ts-expect-error - Setting private variables
-		service.stepRejectCounter = 10;
+		service['stepRejectCounter'] = 10;
 		await service.throttledCatchupv2();
 		expect(catchupv2).toHaveBeenCalled();
-		// @ts-expect-error - Checking private variables
-		expect(service.stepRejectCounter).toEqual(0);
+		expect(service['stepRejectCounter']).toEqual(0);
 	});
 
 	it('Handles catchupv2 throwing an exception', async () => {
 		const { service, analyticsHelperMock, stepQueue } = createMockService();
-		(catchupv2 as jest.Mock).mockRejectedValueOnce('Err');
-		// @ts-expect-error
-		jest.spyOn(service, 'processQueue');
+		jest.mocked(catchupv2).mockRejectedValueOnce('Err');
+		const processQueue = spyOnProcessQueue(service);
 		jest.spyOn(service, 'sendStepsFromCurrentState');
 
 		await service.throttledCatchupv2();
@@ -104,49 +105,46 @@ describe('catchupv2 trigged in document service', () => {
 
 		// The service must continue processing even if catchup throws an exception
 		expect(stepQueue.isPaused()).toEqual(false);
-		// @ts-expect-error
-		expect(service.processQueue).toHaveBeenCalled();
+		expect(processQueue).toHaveBeenCalled();
 		expect(service.sendStepsFromCurrentState).toHaveBeenCalled();
 	});
 
 	it('Logs action event with reconnection reason and metadata when catching up after reconnection', async () => {
 		const { service, analyticsHelperMock, stepQueue } = createMockService();
-		(catchupv2 as jest.Mock).mockRejectedValueOnce('Err');
-		// @ts-expect-error
-		jest.spyOn(service, 'processQueue');
+		jest.mocked(catchupv2).mockRejectedValueOnce('Err');
+		const processQueue = spyOnProcessQueue(service);
 		jest.spyOn(service, 'sendStepsFromCurrentState');
 
 		const reconnectionMetadata = {
+			offlineReplaceStepsLength: undefined,
+			offlineStepsLength: undefined,
 			unconfirmedStepsLength: 5,
 			disconnectionPeriodSeconds: 60,
 		};
 
-		// @ts-ignore - testing private function
-		await service.catchupv2('RECONNECTED', reconnectionMetadata);
+		await service['catchupv2'](CatchupEventReason.RECONNECTED, reconnectionMetadata);
 		expect(analyticsHelperMock.sendActionEvent).toHaveBeenCalledWith('catchup', 'FAILURE', {
 			latency: 0,
-			reason: 'RECONNECTED',
+			reason: CatchupEventReason.RECONNECTED,
 			unconfirmedStepsLength: 5,
 			disconnectionPeriodSeconds: 60,
 		});
 
 		// The service must continue processing even if catchup throws an exception
 		expect(stepQueue.isPaused()).toEqual(false);
-		// @ts-expect-error
-		expect(service.processQueue).toHaveBeenCalled();
+		expect(processQueue).toHaveBeenCalled();
 		expect(service.sendStepsFromCurrentState).toHaveBeenCalled();
 	});
 
 	describe('Feature flag: platform_collab_provider_skip_client_side_errors', () => {
 		it('Skips analytics event when feature flag is enabled and error is TypeError; Failed to fetch', async () => {
 			const { service, analyticsHelperMock, stepQueue } = createMockService();
-			(fg as jest.Mock).mockReturnValue(true); // Feature flag enabled
+			jest.mocked(fg).mockReturnValue(true); // Feature flag enabled
 
 			const fetchError = new Error('TypeError; Failed to fetch');
-			(catchupv2 as jest.Mock).mockRejectedValueOnce(fetchError);
+			jest.mocked(catchupv2).mockRejectedValueOnce(fetchError);
 
-			// @ts-expect-error
-			jest.spyOn(service, 'processQueue');
+			const processQueue = spyOnProcessQueue(service);
 			jest.spyOn(service, 'sendStepsFromCurrentState');
 
 			await service.throttledCatchupv2();
@@ -156,20 +154,18 @@ describe('catchupv2 trigged in document service', () => {
 
 			// The service must continue processing even if catchup throws an exception
 			expect(stepQueue.isPaused()).toEqual(false);
-			// @ts-expect-error
-			expect(service.processQueue).toHaveBeenCalled();
+			expect(processQueue).toHaveBeenCalled();
 			expect(service.sendStepsFromCurrentState).toHaveBeenCalled();
 		});
 
 		it('Sends analytics event when feature flag is enabled and error is NOT TypeError; Failed to fetch', async () => {
 			const { service, analyticsHelperMock, stepQueue } = createMockService();
-			(fg as jest.Mock).mockReturnValue(true); // Feature flag enabled
+			jest.mocked(fg).mockReturnValue(true); // Feature flag enabled
 
 			const otherError = new Error('Some other error');
-			(catchupv2 as jest.Mock).mockRejectedValueOnce(otherError);
+			jest.mocked(catchupv2).mockRejectedValueOnce(otherError);
 
-			// @ts-expect-error
-			jest.spyOn(service, 'processQueue');
+			const processQueue = spyOnProcessQueue(service);
 			jest.spyOn(service, 'sendStepsFromCurrentState');
 
 			await service.throttledCatchupv2();
@@ -181,8 +177,7 @@ describe('catchupv2 trigged in document service', () => {
 
 			// The service must continue processing even if catchup throws an exception
 			expect(stepQueue.isPaused()).toEqual(false);
-			// @ts-expect-error
-			expect(service.processQueue).toHaveBeenCalled();
+			expect(processQueue).toHaveBeenCalled();
 			expect(service.sendStepsFromCurrentState).toHaveBeenCalled();
 		});
 	});

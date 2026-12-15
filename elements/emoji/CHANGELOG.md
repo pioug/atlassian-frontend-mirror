@@ -1,5 +1,51 @@
 # @atlaskit/emoji
 
+## 73.15.0
+
+### Minor Changes
+
+- [`e9acaccc8c980`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e9acaccc8c980) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- [`441925aace455`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/441925aace455) -
+  Use checked property access for emoji media representations, browser capabilities, and cached
+  tokens.
+- [`7e9fc7eb94e02`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7e9fc7eb94e02) -
+  Use typed picker category groups and row tracking, and type the picker element ref as mutable.
+- Updated dependencies
+
+## 73.14.4
+
+### Patch Changes
+
+- [`b92453c70adca`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b92453c70adca) -
+  Move the tone preview button's static `overflow: hidden` inline style into its static styles. No
+  visual change.
+- [`392df24f8feae`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/392df24f8feae) -
+  Convert the internal `EmojiDeletePreview` component from a class to a function component. No
+  behaviour change.
+- [`e8655350ef344`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e8655350ef344) -
+  Convert the internal `EmojiPickerTabPanel` component from a class to a function component. No
+  behaviour change.
+- [`e2c75cdc22fba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e2c75cdc22fba) -
+  Convert the internal `Scrollable` component from a class to a function component. Its imperative
+  `reveal` and `scrollToBottom` ref API is unchanged. No behaviour change.
+- [`49801f58028d5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/49801f58028d5) -
+  Convert `EmojiTypeAheadList` from a class to a function component. The `ref` still exposes
+  `selectNext`, `selectPrevious` and `chooseCurrentSelection`. No behaviour change.
+- Updated dependencies
+
+## 73.14.3
+
+### Patch Changes
+
+- [`df256b1b64aa4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/df256b1b64aa4) -
+  Use checked properties for emoji representations, productivity colours and hidden metadata.
+- Updated dependencies
+
 ## 73.14.2
 
 ### Patch Changes

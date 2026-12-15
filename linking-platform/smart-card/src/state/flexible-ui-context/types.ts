@@ -360,6 +360,11 @@ export type RovoChatActionData = {
 };
 
 export type RemixActionData = {
+	/**
+	 * Pass the card element to the host Remix flow. Decided at extraction so a click never calls
+	 * the host again.
+	 */
+	anchorToCard?: boolean;
 	invokeAction: Omit<InvokeClientActionProps, 'actionFn' | 'prompt'>;
 	url: string;
 };

@@ -23,6 +23,7 @@ const usesLegacyRouterPredicate = {
 	searchQuery: true,
 	spaceId: false,
 	initiator: false,
+	surface: false,
 } satisfies Record<ValidParam, boolean>;
 
 export const ROVO_VALID_PARAMS = Object.keys(usesLegacyRouterPredicate) as ValidParam[];

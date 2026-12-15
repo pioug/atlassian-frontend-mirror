@@ -6,6 +6,8 @@ import pkgDir from 'pkg-dir';
 import { buildNew as buildIconsNew } from '@af/icon-build-process/build';
 import { createDeprecatedIconDocs } from '@af/icon-build-process/create-deprecated-icon-docs';
 import { createIconDocsNew } from '@af/icon-build-process/create-icon-docs';
+import { createIconLoaders } from '@af/icon-build-process/create-icon-loaders';
+import { createIconNames } from '@af/icon-build-process/create-icon-names';
 import { createVRTest } from '@af/icon-build-process/create-vr-test';
 import type { NewIconBuildConfig } from '@af/icon-build-process/types';
 
@@ -47,6 +49,18 @@ async function main() {
 		const deprecatedDocs = createDeprecatedIconDocs(icons, '@atlaskit/icon-lab', coreIconMetadata);
 
 		fs.outputFile(path.resolve(root, 'src/deprecated-core.tsx'), deprecatedDocs);
+
+		const iconLoaders = createIconLoaders(icons, '@atlaskit/icon-lab', coreIconMetadata, {
+			typePrefix: 'Lab',
+			chunkNamePrefix: '@atlaskit-internal_icon-lab-core',
+			propsTypeSource: '@atlaskit/icon/types',
+		});
+
+		fs.outputFile(path.resolve(root, 'src/entry-points/core-icon-loaders.tsx'), iconLoaders);
+
+		const iconNames = createIconNames(icons, coreIconMetadata, { typePrefix: 'Lab' });
+
+		fs.outputFile(path.resolve(root, 'src/entry-points/core-icon-names.tsx'), iconNames);
 
 		// Generate VR tests
 		const [vrExampleCore, vrTestCore] = createVRTest(coreIconMetadata, '../../../..', 50, true);

@@ -12,7 +12,6 @@ import memoizeOne from 'memoize-one';
 
 import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
@@ -352,18 +351,11 @@ const Extension = (props: Props & OverflowShadowProps) => {
 		}),
 	);
 
-	const memoizedWidthState = React.useMemo(
-		() => ({ width: width ?? 0, lineLength }),
-		[width, lineLength],
-	);
-	const widthState = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedWidthState
-		: { width: width ?? 0, lineLength };
-
 	// Ignored via go/ees005
 	return (
 		<ExtensionWithPluginState
-			widthState={widthState}
+			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+			widthState={{ width: width ?? 0, lineLength }}
 			// eslint-disable-next-line react/jsx-props-no-spreading
 			{...props}
 		/>

@@ -2,9 +2,7 @@ import type { Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model'
 
 import type { AddCellArgs, Builder, CellType, Table, TableCell, TableRow } from '../../interfaces';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const TABLE_HEADER_REGEX = /\|\|/;
+const TABLE_HEADER_REGEX = /\|\|/u;
 
 /**
  * Return the cell type based on the delimeter

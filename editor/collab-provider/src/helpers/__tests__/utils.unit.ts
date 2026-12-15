@@ -11,9 +11,7 @@ import { isGoogleCloudPlatform } from '@atlaskit/atlassian-context/cloud-provide
 import type { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import { ReplaceStep } from '@atlaskit/editor-prosemirror/transform';
 import { Step as ProseMirrorStep } from '@atlaskit/editor-prosemirror/transform-override';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorState } from '@atlaskit/editor-test-helpers/create-editor-state';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 import { collab as collabPlugin, sendableSteps } from '@atlaskit/prosemirror-collab';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';

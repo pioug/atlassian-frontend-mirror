@@ -9,6 +9,8 @@ import { screen } from '@atlassian/testing-library/screen';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { EndItem } from '../../../top-nav-items/end-item';
+import { Button as TopNavButton } from '../../../top-nav-items/themed/button';
+import { ChatPhaseContext } from '../../chat-panel-layout-context';
 import { TopNavElementContext } from '../../top-nav/top-nav-element-context';
 import { TopNavEnd } from '../../top-nav/top-nav-end';
 
@@ -252,6 +254,92 @@ describe('TopNavEnd', () => {
 			await userEvent.click(button);
 
 			expect(button).toHaveAttribute('aria-expanded', 'true');
+		});
+	});
+
+	describe('following the chat panel', () => {
+		const hiddenWidthVar = '--n_tnHiddenW';
+		let rectSpy: jest.SpyInstance;
+
+		beforeEach(() => {
+			// jsdom has no layout. The action's button is 108px wide, and nothing else has a width.
+			rectSpy = jest
+				.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+				.mockImplementation(function (this: HTMLElement) {
+					const width = this.matches('[data-layout-top-nav-action] > span > *') ? 108 : 0;
+					return { width, height: 0, top: 0, left: 0, right: width, bottom: 0 } as DOMRect;
+				});
+		});
+
+		afterEach(() => {
+			rectSpy.mockRestore();
+		});
+
+		const renderWithAction = (isHidden: boolean, phase?: 'entering' | 'exiting') => {
+			return (
+				<ChatPhaseContext.Provider value={phase}>
+					<TopNavEnd label="Actions">
+						<TopNavButton isHidden={isHidden}>Ask Rovo</TopNavButton>
+					</TopNavEnd>
+				</ChatPhaseContext.Provider>
+			);
+		};
+
+		it('should write nothing to the navigation when it mounts with no chat phase', () => {
+			passGate('platform-dst-motion-uplift-panel');
+			render(renderWithAction(true));
+
+			const style = screen.getByRole('navigation', { name: 'Actions' }).getAttribute('style');
+			expect(style).toBeNull();
+			expect(rectSpy).not.toHaveBeenCalled();
+		});
+
+		it('should measure the hidden action when chat enters, and clear it when the phase ends', () => {
+			passGate('platform-dst-motion-uplift-panel');
+			const { rerender } = render(renderWithAction(false));
+			const nav = screen.getByRole('navigation', { name: 'Actions' });
+
+			rerender(renderWithAction(true, 'entering'));
+			expect(nav.style.getPropertyValue(hiddenWidthVar)).toBe('108px');
+
+			rerender(renderWithAction(true));
+			expect(nav.style.getPropertyValue(hiddenWidthVar)).toBe('');
+		});
+
+		it('should measure the action that reappears when chat exits', () => {
+			passGate('platform-dst-motion-uplift-panel');
+			const { rerender } = render(renderWithAction(true));
+			const nav = screen.getByRole('navigation', { name: 'Actions' });
+
+			rerender(renderWithAction(false, 'exiting'));
+			expect(nav.style.getPropertyValue(hiddenWidthVar)).toBe('108px');
+		});
+
+		it.each([
+			['entering', false],
+			['exiting', true],
+		] as const)(
+			'should not subtract an action whose slot did not change as chat %s',
+			(phase, isHidden) => {
+				passGate('platform-dst-motion-uplift-panel');
+				render(renderWithAction(isHidden, phase));
+
+				expect(
+					screen
+						.getByRole('navigation', { name: 'Actions' })
+						.style.getPropertyValue(hiddenWidthVar),
+				).toBe('');
+			},
+		);
+
+		it('should not measure when the motion gate is off', () => {
+			failGate('platform-dst-motion-uplift-panel');
+			render(renderWithAction(true, 'entering'));
+
+			expect(rectSpy).not.toHaveBeenCalled();
+			expect(
+				screen.getByRole('navigation', { name: 'Actions' }).style.getPropertyValue(hiddenWidthVar),
+			).toBe('');
 		});
 	});
 });

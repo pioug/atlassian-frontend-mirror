@@ -3,8 +3,9 @@
 import React, { Component } from 'react';
 
 import { render, screen, act } from '@testing-library/react';
+import * as sinon from 'sinon';
 
-import type { EmojiProvider } from '../../../../api/EmojiResource';
+import { EmojiResource, type EmojiProvider } from '../../../../api/EmojiResource';
 import LoadingEmojiComponent, {
 	type Props,
 	type State as LoadingState,
@@ -40,7 +41,7 @@ describe('<LoadingEmojiComponent />', () => {
 
 	describe('#render', () => {
 		it('returns to loading when the replacement provider rejects', async () => {
-			const provider = Promise.resolve({} as EmojiProvider);
+			const provider = Promise.resolve(sinon.createStubInstance(EmojiResource));
 			const { container, rerender } = render(<TestLoadingComponent emojiProvider={provider} />);
 			await act(async () => {
 				await provider;
@@ -65,7 +66,7 @@ describe('<LoadingEmojiComponent />', () => {
 		});
 
 		it('renders once the provider Promise resolves', async () => {
-			const providerPromise = Promise.resolve({} as EmojiProvider);
+			const providerPromise = Promise.resolve(sinon.createStubInstance(EmojiResource));
 			render(<TestLoadingComponent emojiProvider={providerPromise} />);
 
 			expect(await screen.findByText('Loaded')).toBeInTheDocument();
@@ -73,7 +74,7 @@ describe('<LoadingEmojiComponent />', () => {
 		});
 
 		it('calls asyncLoadComponent on initial load', async () => {
-			const providerPromise = Promise.resolve({} as EmojiProvider);
+			const providerPromise = Promise.resolve(sinon.createStubInstance(EmojiResource));
 			render(<TestLoadingComponent emojiProvider={providerPromise} />);
 
 			await screen.findByText('Loaded');
@@ -82,7 +83,7 @@ describe('<LoadingEmojiComponent />', () => {
 		});
 
 		it('only calls asyncLoadComponent on the first render', async () => {
-			const providerPromise = Promise.resolve({} as EmojiProvider);
+			const providerPromise = Promise.resolve(sinon.createStubInstance(EmojiResource));
 			const { rerender } = render(<TestLoadingComponent emojiProvider={providerPromise} />);
 
 			await screen.findByText('Loaded');

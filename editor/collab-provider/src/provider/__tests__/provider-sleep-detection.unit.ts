@@ -6,11 +6,31 @@ import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disab
 
 import AnalyticsHelper from '../../analytics/analytics-helper';
 import { Channel } from '../../channel';
+import { DocumentService } from '../../document/document-service';
 import { CatchupEventReason } from '../../helpers/const';
 import { createSocketIOCollabProvider } from '../../socket-io-provider';
 import { getMaxGapSince } from '../sleep-detector';
 
 replaceRaf();
+
+function advanceAnimationFrame(): void {
+	const frame = requestAnimationFrame;
+	if ('step' in frame && typeof frame.step === 'function') {
+		frame.step();
+		return;
+	}
+	throw new Error('Expected the requestAnimationFrame test stub');
+}
+
+function getDocumentService(
+	provider: ReturnType<typeof createSocketIOCollabProvider>,
+): DocumentService {
+	const service = provider['documentService'];
+	if (!(service instanceof DocumentService)) {
+		throw new Error('Expected an editing provider with a document service');
+	}
+	return service;
+}
 
 jest.mock('lodash/throttle', () => jest.fn((fn) => fn));
 
@@ -89,11 +109,19 @@ describe('sleep detection on reconnect', () => {
 	let catchup: jest.Mock;
 
 	beforeEach(() => {
-		channel = new Channel({} as any, new AnalyticsHelper(testProviderConfig.documentAri));
+		channel = new Channel(
+			{
+				...testProviderConfig,
+				createSocket: () => {
+					throw new Error('Unexpected socket connection in the channel mock');
+				},
+			},
+			new AnalyticsHelper(testProviderConfig.documentAri),
+		);
 		provider = createSocketIOCollabProvider(testProviderConfig);
 		provider.initialize(() => editorState);
 		catchup = jest.fn();
-		(provider as any).documentService.throttledCatchupv2 = catchup;
+		jest.spyOn(getDocumentService(provider), 'throttledCatchupv2').mockImplementation(catchup);
 	});
 
 	afterEach(() => {
@@ -103,7 +131,7 @@ describe('sleep detection on reconnect', () => {
 	});
 
 	const reportSleepDuration = (duration: number) => {
-		(getMaxGapSince as jest.Mock).mockReturnValue(duration);
+		jest.mocked(getMaxGapSince).mockReturnValue(duration);
 	};
 
 	const disconnectFor = (duration: number) => {
@@ -113,7 +141,7 @@ describe('sleep detection on reconnect', () => {
 
 	const reconnect = (initialized = true) => {
 		channel.emit('connected', { sid: 'pweq3Q7NOPY4y88QAGyr', initialized });
-		(requestAnimationFrame as any).step();
+		advanceAnimationFrame();
 	};
 
 	it('catches up when a suspension is detected but the disconnect looks brief', () => {
@@ -161,7 +189,7 @@ describe('sleep detection on reconnect', () => {
 		disconnectFor(300);
 		reconnect();
 
-		const lastWatermark = (getMaxGapSince as jest.Mock).mock.calls.at(-1)?.[0];
+		const lastWatermark = jest.mocked(getMaxGapSince).mock.calls.at(-1)?.[0];
 		expect(lastWatermark).toBeGreaterThanOrEqual(watermarkAfterReconnect);
 	});
 

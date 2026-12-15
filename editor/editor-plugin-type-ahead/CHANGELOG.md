@@ -1,5 +1,25 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 39.2.0
+
+### Minor Changes
+
+- [`acc7ce516e67e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/acc7ce516e67e) -
+  Typeahead items can provide `panel` metadata to keep the query editable while a panel is open.
+  Handlers can use `onItemPanelOpen` to observe when it opens. In the
+  `inline_invite_from_mentions_v2` experiment, mention providers can supply `InlineInvitePanel` so
+  people can edit the recipient before sending an invite and see the result anchored to the mention.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.1.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.1.1
 
 ### Patch Changes

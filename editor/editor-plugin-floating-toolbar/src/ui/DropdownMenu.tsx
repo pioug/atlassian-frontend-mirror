@@ -203,6 +203,7 @@ export const NewDropdownMenuItems = ({
 					appearance={item.appearance}
 					elemBefore={item.icon}
 					elemAfter={item.elemAfter}
+					shortcut={item.shortcut}
 					isDisabled={item.disabled}
 					isSelected={item.selected}
 					shouldHideSelectionIndicator={!showSelected}

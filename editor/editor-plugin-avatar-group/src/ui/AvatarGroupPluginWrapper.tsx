@@ -4,8 +4,7 @@
  */
 import { useEffect } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { css, jsx } from '@emotion/react';
+import { css, jsx } from '@compiled/react';
 import { useIntl } from 'react-intl';
 
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
@@ -26,7 +25,8 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import type { AvatarGroupPlugin } from '../index';
 import AvatarsWithPluginState from './avatars-with-plugin-state';
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
+// @compiled/react rather than @atlaskit/css: the nested `& > div` selector below is not allowed
+// by the strict @atlaskit/css types.
 const toolbarButtonWrapper = css({
 	display: 'flex',
 	justifyContent: 'flex-end',
@@ -38,8 +38,7 @@ const toolbarButtonWrapper = css({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
-const toolbarButtonWrapperFullWidth = css(toolbarButtonWrapper, {
+const toolbarButtonWrapperFullWidth = css({
 	flexGrow: 1,
 });
 
@@ -54,7 +53,7 @@ const AvatarGroupPluginWrapper = (props: {
 	eventDispatcher: EventDispatcher<any>;
 	featureFlags: FeatureFlags;
 	takeFullWidth: boolean;
-}): jsx.JSX.Element => {
+}): JSX.Element => {
 	const { dispatchAnalyticsEvent, featureFlags } = props;
 	const intl = useIntl();
 
@@ -75,7 +74,7 @@ const AvatarGroupPluginWrapper = (props: {
 		<div
 			aria-label={intl.formatMessage(avatarGroupMessages.editors)}
 			data-testid={'avatar-group-in-plugin'}
-			css={props.takeFullWidth ? toolbarButtonWrapperFullWidth : toolbarButtonWrapper}
+			css={[toolbarButtonWrapper, props.takeFullWidth && toolbarButtonWrapperFullWidth]}
 		>
 			<AvatarsWithPluginState
 				editorView={props.editorView}

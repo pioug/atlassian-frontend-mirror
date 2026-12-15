@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';
 import { token } from '@atlaskit/tokens';
@@ -64,129 +64,82 @@ const context: MetaDataContext = {
 
 const defaultSchema = getSchemaBasedOnStage('stage0');
 
-// Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components
-export default class RendererDemo extends React.Component<DemoRendererProps, DemoRendererState> {
-	emailSerializer: EmailSerializer = new EmailSerializer(defaultSchema, {
-		isImageStubEnabled: true,
-		isInlineCSSEnabled: true,
-	});
-	emailRef?: HTMLIFrameElement;
-	inputBox?: HTMLTextAreaElement | null;
-	emailTextareaRef?: any;
+/**
+ * Text area holding an ADF document with the serialised e-mail HTML rendered below it.
+ */
+export default function RendererDemo({
+	document: documentProp,
+	serializer,
+}: DemoRendererProps): React.JSX.Element {
+	const [emailSerializer] = useState(
+		() =>
+			new EmailSerializer(defaultSchema, {
+				isImageStubEnabled: true,
+				isInlineCSSEnabled: true,
+			}),
+	);
+	const emailRef = useRef<HTMLIFrameElement | undefined>(undefined);
+	const inputBox = useRef<HTMLTextAreaElement | null>(null);
+	const emailTextareaRef = useRef<any>(undefined);
 
-	constructor(props: DemoRendererProps) {
-		super(props);
+	const [input, setInput] = useState<DemoRendererState['input']>(() =>
+		JSON.stringify(!!documentProp ? documentProp : storyDataDocument, null, 2),
+	);
 
-		const doc = !!this.props.document ? this.props.document : storyDataDocument;
+	// The iframe ref callback and the effect below serialise the input of the latest render, as
+	// `this.state.input` was.
+	const latestInput = useRef(input);
+	latestInput.current = input;
 
-		this.state = {
-			input: JSON.stringify(doc, null, 2),
-		};
-	}
-
-	private onEmailRef = (ref: HTMLIFrameElement | null) => {
-		this.emailRef = ref || undefined;
-
-		if (ref && ref.contentDocument) {
-			// reset padding/margin for empty iframe with about:src URL
-			ref.contentDocument.body.style.padding = '0';
-			ref.contentDocument.body.style.margin = '0';
-
-			this.onComponentRendered();
-		}
-	};
-
-	componentDidMount(): void {
-		this.onComponentRendered();
-	}
-
-	componentDidUpdate(): void {
-		this.onComponentRendered();
-	}
-
-	render(): React.JSX.Element {
-		return (
-			<div
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				style={{ padding: token('space.250') }}
-			>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<fieldset style={{ marginBottom: token('space.250') }}>
-					<legend>Input</legend>
-					{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
-					<textarea
-						id="renderer-value-input"
-						style={{
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							boxSizing: 'border-box',
-							border: `${token('border.width')} solid lightgray`,
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							fontFamily: 'monospace',
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							fontSize: 16,
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							padding: token('space.150'),
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							width: '100%',
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							height: 320,
-						}}
-						ref={(ref) => {
-							this.inputBox = ref;
-						}}
-						onChange={this.onDocumentChange}
-						value={this.state.input}
-					/>
-					<span>
-						<button onClick={this.copyHTMLToClipboard}>Copy HTML to clipboard</button>
-						{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
-						<textarea
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							style={{ width: '0px', height: '0px' }}
-							ref={(ref) => {
-								this.emailTextareaRef = ref;
-							}}
-						/>
-					</span>
-				</fieldset>
-				{this.renderEmail()}
-			</div>
-		);
-	}
-
-	private onComponentRendered() {
+	const onComponentRendered = useCallback(() => {
 		try {
-			const doc = JSON.parse(this.state.input);
+			const doc = JSON.parse(latestInput.current);
 			const node = defaultSchema.nodeFromJSON(doc);
-			const { result: html } = this.emailSerializer.serializeFragmentWithImages(
-				node.content,
-				context,
-			);
+			const { result: html } = emailSerializer.serializeFragmentWithImages(node.content, context);
 
-			if (this.emailRef && this.emailRef.contentDocument && html) {
-				this.emailRef.contentDocument.body.innerHTML = html;
-				this.emailTextareaRef.value = html;
+			if (emailRef.current && emailRef.current.contentDocument && html) {
+				emailRef.current.contentDocument.body.innerHTML = html;
+				emailTextareaRef.current.value = html;
 			}
 		} catch (ex) {
 			console.error(ex);
 			// pass
 		}
-	}
+	}, [emailSerializer]);
 
-	private renderEmail() {
-		if (this.props.serializer !== 'email') {
+	const onEmailRef = useCallback(
+		(ref: HTMLIFrameElement | null) => {
+			emailRef.current = ref || undefined;
+
+			if (ref && ref.contentDocument) {
+				// reset padding/margin for empty iframe with about:src URL
+				ref.contentDocument.body.style.padding = '0';
+				ref.contentDocument.body.style.margin = '0';
+
+				onComponentRendered();
+			}
+		},
+		[onComponentRendered],
+	);
+
+	// After every render, as `componentDidMount` and `componentDidUpdate` did.
+	useEffect(() => {
+		onComponentRendered();
+	});
+
+	const renderEmail = () => {
+		if (serializer !== 'email') {
 			return null;
 		}
 
 		try {
-			JSON.parse(this.state.input);
+			JSON.parse(input);
 
 			return (
 				<div>
 					<h1>E-mail HTML</h1>
 					<iframe
-						ref={this.onEmailRef}
+						ref={onEmailRef}
 						frameBorder="0"
 						src="about:blank"
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
@@ -199,19 +152,63 @@ export default class RendererDemo extends React.Component<DemoRendererProps, Dem
 			console.error(ex instanceof Error ? ex.stack : ex);
 			return null;
 		}
-	}
+	};
 
-	private copyHTMLToClipboard = () => {
-		if (!this.emailTextareaRef) {
+	const copyHTMLToClipboard = () => {
+		if (!emailTextareaRef.current) {
 			return;
 		}
-		this.emailTextareaRef.select();
+		emailTextareaRef.current.select();
 		document.execCommand('copy');
 	};
 
-	private onDocumentChange = () => {
-		if (this.inputBox) {
-			this.setState({ input: this.inputBox.value });
+	const onDocumentChange = () => {
+		if (inputBox.current) {
+			setInput(inputBox.current.value);
 		}
 	};
+
+	return (
+		<div
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+			style={{ padding: token('space.250') }}
+		>
+			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
+			<fieldset style={{ marginBottom: token('space.250') }}>
+				<legend>Input</legend>
+				{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
+				<textarea
+					id="renderer-value-input"
+					style={{
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						boxSizing: 'border-box',
+						border: `${token('border.width')} solid lightgray`,
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						fontFamily: 'monospace',
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						fontSize: 16,
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						padding: token('space.150'),
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						width: '100%',
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						height: 320,
+					}}
+					ref={inputBox}
+					onChange={onDocumentChange}
+					value={input}
+				/>
+				<span>
+					<button onClick={copyHTMLToClipboard}>Copy HTML to clipboard</button>
+					{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
+					<textarea
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						style={{ width: '0px', height: '0px' }}
+						ref={emailTextareaRef}
+					/>
+				</span>
+			</fieldset>
+			{renderEmail()}
+		</div>
+	);
 }

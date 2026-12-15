@@ -112,8 +112,7 @@ function transformHeading(heading: PMNode, schema: Schema): PMNode {
 
 		if (n.type.name === 'text') {
 			if (n.text && heading.attrs.level === 1) {
-				// @ts-ignore assigning to readonly prop to transform text
-				n.text = n.text.toUpperCase();
+				n = schema.text(n.text.toUpperCase(), n.marks);
 			}
 			if (heading.attrs.level <= 4 && !hasAnyOfMarks(n, ['strong', 'code'])) {
 				n = n.mark([...n.marks, strong]);

@@ -79,12 +79,16 @@ const participantsServiceConstructor = (deps: {
 	);
 
 describe('removeInactiveParticipants', () => {
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+
 	it('Should not throw when filterInactive throws an error', () => {
 		const participantsService = participantsServiceConstructor({});
-		jest.useFakeTimers({ legacyFakeTimers: true });
+		jest.useFakeTimers();
+		jest.spyOn(global, 'setTimeout');
 		expect(setTimeout).not.toHaveBeenCalled();
-		// @ts-ignore
-		participantsService.filterInactive = jest.fn().mockImplementation(() => {
+		participantsService['filterInactive'] = jest.fn().mockImplementation(() => {
 			throw new Error('Mock Error');
 		});
 		participantsService.startInactiveRemover(undefined);
@@ -417,14 +421,13 @@ describe('onParticipantLeft', () => {
 			emit,
 		});
 
-		// @ts-expect-error expect type error
-		const emitPresenceSpy = jest.spyOn(participantsService, 'emitPresence');
+		const emitPresenceSpy = jest.fn(participantsService['emitPresence']);
+		participantsService['emitPresence'] = emitPresenceSpy;
 
 		participantsService.onParticipantLeft(payload);
 
 		it('should remove participant', () => {
-			// @ts-expect-error accessing private property
-			expect(participantsService.participantsState.getParticipants()).toEqual([]);
+			expect(participantsService.getParticipants()).toEqual([]);
 		});
 
 		it('should call emitPresence', () => {
@@ -469,16 +472,14 @@ describe('onParticipantLeft', () => {
 			emit,
 		});
 
-		// @ts-expect-error expect type error
-		const emitPresenceSpy = jest.spyOn(participantsService, 'emitPresence');
+		const emitPresenceSpy = jest.fn(participantsService['emitPresence']);
+		participantsService['emitPresence'] = emitPresenceSpy;
 
 		participantsService.onParticipantLeft(payload);
 
 		it('should remove participant', () => {
-			// @ts-expect-error accessing private property
-			expect(participantsService.participantsState.getParticipants()).toEqual([]);
-			// @ts-expect-error accessing private property
-			expect(participantsService.participantsState.getAIProviderParticipants()).toEqual([]);
+			expect(participantsService.getParticipants()).toEqual([]);
+			expect(participantsService.getAIProviderParticipants()).toEqual([]);
 		});
 
 		it('should call emitPresence', () => {
@@ -523,16 +524,14 @@ describe('onParticipantLeft', () => {
 			emit,
 		});
 
-		// @ts-expect-error expect type error
-		const emitPresenceSpy = jest.spyOn(participantsService, 'emitPresence');
+		const emitPresenceSpy = jest.fn(participantsService['emitPresence']);
+		participantsService['emitPresence'] = emitPresenceSpy;
 
 		participantsService.onParticipantLeft(agentPayload);
 
 		it('should remove participant', () => {
-			// @ts-expect-error accessing private property
-			expect(participantsService.participantsState.getParticipants()).toEqual([activeUser]);
-			// @ts-expect-error accessing private property
-			expect(participantsService.participantsState.getAIProviderParticipants()).toEqual([]);
+			expect(participantsService.getParticipants()).toEqual([activeUser]);
+			expect(participantsService.getAIProviderParticipants()).toEqual([]);
 		});
 
 		it('should call emitPresence', () => {
@@ -631,7 +630,8 @@ describe('batchFetchUsers', () => {
 	it('Should clear timers', async () => {
 		const participantsService = participantsServiceConstructor({});
 		//once for inactiveTimer and once for batch timer
-		jest.useFakeTimers({ legacyFakeTimers: true });
+		jest.useFakeTimers();
+		jest.spyOn(global, 'clearTimeout');
 
 		participantsService.clearTimers();
 		expect(clearTimeout).toHaveBeenCalledTimes(2);
@@ -639,12 +639,10 @@ describe('batchFetchUsers', () => {
 
 	it('Should do nothing with no batchProps', async () => {
 		const participantsService = participantsServiceConstructor({});
-		// @ts-ignore private variable
-		expect(participantsService.currentlyPollingFetchUsers).toBeTruthy();
+		expect(participantsService['currentlyPollingFetchUsers']).toBeTruthy();
 		await participantsService.batchFetchUsers();
 
-		// @ts-ignore private variable
-		expect(participantsService.currentlyPollingFetchUsers).toBeTruthy();
+		expect(participantsService['currentlyPollingFetchUsers']).toBeTruthy();
 		expect(mockGetUsers).not.toHaveBeenCalled();
 	});
 
@@ -653,16 +651,14 @@ describe('batchFetchUsers', () => {
 			batchProps: defaultBatchProps,
 		});
 
-		jest.useFakeTimers({ legacyFakeTimers: true });
+		jest.useFakeTimers();
+		jest.spyOn(global, 'clearTimeout');
 
-		// @ts-ignore private variable
-		expect(participantsService.hasBatchFetchError).toEqual(false);
-		// @ts-ignore private variable
-		participantsService.hasBatchFetchError = true;
+		expect(participantsService['hasBatchFetchError']).toEqual(false);
+		participantsService['hasBatchFetchError'] = true;
 		await participantsService.batchFetchUsers();
 
-		// @ts-ignore private variable
-		expect(participantsService.hasBatchFetchError).toEqual(true);
+		expect(participantsService['hasBatchFetchError']).toEqual(true);
 		expect(mockGetUsers).not.toHaveBeenCalled();
 
 		expect(clearTimeout).toHaveBeenCalledTimes(1);
@@ -687,27 +683,23 @@ describe('batchFetchUsers', () => {
 			// 500 is DEFAULT_FETCH_USERS_INTERVAL
 			const timeout = customDelay === 'default' ? 500 : (customDelay as number);
 
-			// @ts-ignore private variable
-			expect(participantsService.currentlyPollingFetchUsers).toBeTruthy();
+			expect(participantsService['currentlyPollingFetchUsers']).toBeTruthy();
 
-			jest.useFakeTimers({ legacyFakeTimers: true });
+			jest.useFakeTimers();
+			jest.spyOn(global, 'setTimeout');
 			expect(setTimeout).not.toHaveBeenCalled();
 			const delay = participantsService.initializeFirstBatchFetchUsers();
 
 			expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), timeout);
 
-			jest.advanceTimersByTime(200);
-			// @ts-ignore private variable
-			expect(participantsService.currentlyPollingFetchUsers).toBeTruthy();
+			await jest.advanceTimersByTimeAsync(200);
+			expect(participantsService['currentlyPollingFetchUsers']).toBeTruthy();
 
-			jest.advanceTimersByTime(timeout + 100);
+			await jest.advanceTimersByTimeAsync(timeout + 100);
 			await delay;
 
 			expect(mockGetUsers).toHaveBeenCalled();
-			// don't want to await batchFetchUsers in service, so wait for promises resovled
-			await new Promise(process.nextTick);
-			// @ts-ignore private variable
-			expect(participantsService.currentlyPollingFetchUsers).toBeFalsy();
+			expect(participantsService['currentlyPollingFetchUsers']).toBeFalsy();
 		},
 	);
 
@@ -731,15 +723,15 @@ describe('batchFetchUsers', () => {
 			},
 		});
 
-		jest.useFakeTimers({ legacyFakeTimers: true });
+		jest.useFakeTimers();
+		jest.spyOn(global, 'setTimeout');
 		expect(setTimeout).not.toHaveBeenCalled();
 
 		const error = new Error('Mock Error');
 		await participantsService.batchFetchUsers();
 
 		expect(mockOnError).toHaveBeenCalledWith(error);
-		// @ts-ignore private variable
-		expect(participantsService.hasBatchFetchError).toEqual(true);
+		expect(participantsService['hasBatchFetchError']).toEqual(true);
 
 		expect(sendErrorEventSpy).toHaveBeenCalledWith(error, 'Failed while fetching participants');
 	});
@@ -754,7 +746,8 @@ describe('batchFetchUsers', () => {
 				debounceTime: 35,
 			},
 		});
-		jest.useFakeTimers({ legacyFakeTimers: true });
+		jest.useFakeTimers();
+		jest.spyOn(global, 'setTimeout');
 		expect(setTimeout).not.toHaveBeenCalled();
 
 		await participantsService.batchFetchUsers();
@@ -770,7 +763,8 @@ describe('batchFetchUsers', () => {
 			participantsState,
 			batchProps: defaultBatchProps,
 		});
-		jest.useFakeTimers({ legacyFakeTimers: true });
+		jest.useFakeTimers();
+		jest.spyOn(global, 'setTimeout');
 		expect(setTimeout).not.toHaveBeenCalled();
 
 		await participantsService.batchFetchUsers();
@@ -793,7 +787,8 @@ describe('batchFetchUsers', () => {
 				participantsLimit: 1,
 			},
 		});
-		jest.useFakeTimers({ legacyFakeTimers: true });
+		jest.useFakeTimers();
+		jest.spyOn(global, 'setTimeout');
 		expect(setTimeout).not.toHaveBeenCalled();
 
 		await participantsService.batchFetchUsers();

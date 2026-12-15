@@ -1,8 +1,6 @@
 import type { TokenParser } from './';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const MULTI_DASH_REGEX = /^-{4,}(\s|$)/;
+const MULTI_DASH_REGEX = /^-{4,}(\s|$)/u;
 
 export const quadrupleDashSymbol: TokenParser = ({ input, position }) => {
 	// This won't be a ruler because ruler has been checked at leadingKeywordMapping

@@ -374,9 +374,7 @@ export default function encode(node: PMNode, schema: Schema): string {
 		const plainTextBody = doc.createElementNS(AC_XMLNS, 'ac:plain-text-body');
 		const fragment = doc.createDocumentFragment();
 		(node.textContent || '')
-			// Ignored via go/ees005
-			// eslint-disable-next-line require-unicode-regexp
-			.split(/]]>/g)
+			.split(/\]\]>/gu)
 			.map((value, index, array) => {
 				const isFirst = index === 0;
 				const isLast = index === array.length - 1;

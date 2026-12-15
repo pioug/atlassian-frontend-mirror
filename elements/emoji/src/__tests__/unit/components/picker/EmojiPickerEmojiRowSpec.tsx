@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import EmojiPickerEmojiRow from '../../../../components/picker/EmojiPickerEmojiRow';
@@ -39,7 +39,8 @@ describe('EmojiPickerEmojiRow', () => {
 		await expect(container).toBeAccessible();
 	});
 
-	it('renders list items and updates the roving tab stop on focus', () => {
+	it('renders list items and updates the roving tab stop on focus', async () => {
+		const user = userEvent.setup();
 		const onFocus = jest.fn();
 		const onSelected = jest.fn();
 		renderWithIntl(
@@ -61,7 +62,7 @@ describe('EmojiPickerEmojiRow', () => {
 		expect(waveButton).toHaveAttribute('tabindex', '-1');
 		expect(smileButton).toHaveAttribute('tabindex', '0');
 
-		fireEvent.focus(waveButton);
+		act(() => waveButton.focus());
 		expect(waveButton).toHaveAttribute('tabindex', '0');
 		expect(smileButton).toHaveAttribute('tabindex', '-1');
 		expect(onFocus).toHaveBeenCalledWith(
@@ -70,7 +71,7 @@ describe('EmojiPickerEmojiRow', () => {
 			expect.anything(),
 		);
 
-		fireEvent.keyDown(waveButton, { key: 'Enter' });
+		await user.keyboard('{Enter}');
 		expect(onSelected).toHaveBeenCalledWith(
 			expect.objectContaining({ id: 'team-wave' }),
 			teamWaveEmoji,
@@ -78,7 +79,8 @@ describe('EmojiPickerEmojiRow', () => {
 		);
 	});
 
-	it('clears the hover preview when the pointer leaves an emoji', () => {
+	it('clears the hover preview when the pointer leaves an emoji', async () => {
+		const user = userEvent.setup();
 		const onMouseLeave = jest.fn();
 		renderWithIntl(
 			<EmojiPickerEmojiRow
@@ -91,7 +93,8 @@ describe('EmojiPickerEmojiRow', () => {
 		);
 		const items = screen.getAllByRole('listitem');
 
-		fireEvent.mouseLeave(within(items[0]).getByRole('button'));
+		await user.hover(within(items[0]).getByRole('button'));
+		await user.unhover(within(items[0]).getByRole('button'));
 		expect(onMouseLeave).toHaveBeenCalledTimes(1);
 	});
 });

@@ -62,7 +62,5 @@ export default function (node: Node): string {
 		marker.parentNode.replaceChild(node, marker);
 	}
 
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	return result.replace(/\s\/>/g, '/>'); // Remove unnecessary white-space added by IE
+	return result.replace(/\s\/>/gu, '/>'); // Remove unnecessary white-space added by IE
 }

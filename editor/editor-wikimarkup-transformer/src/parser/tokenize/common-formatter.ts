@@ -8,9 +8,7 @@ import { parseMacroKeyword } from './keyword';
 import { linkFormat } from './links/link-format';
 import { parseNewlineOnly } from './whitespace';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const ALPHANUMERIC_OR_NON_ASCII_REGEX = /[a-zA-Z0-9]|[^\u0000-\u007F]/;
+const ALPHANUMERIC_OR_NON_ASCII_REGEX = /[a-zA-Z0-9]|[^\u0000-\u007F]/u;
 
 export interface FormatterOption {
 	// The closing symbol

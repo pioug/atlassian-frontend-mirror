@@ -1,5 +1,31 @@
 # @atlaskit/rovo-triggers
 
+## 14.5.0
+
+### Minor Changes
+
+- [`88740bd9892ec`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/88740bd9892ec) -
+  Rovo Chat opened from a link now opens in the panel the link asks for with `rovoChatSurface`
+  (`sidebar` or `mini-modal`). It needs `rovo_chat_campaign_new_params`,
+  `rovo_chat_strict_boolean_url_params`, `rovo_chat_params_single_decode` and
+  `rovo_chat_url_param_fixes` to all be on. `@atlaskit/rovo-triggers` adds `surface` to the Chat
+  link params and `takeLinkOpenWithSurface` to `@atlaskit/rovo-triggers/link-launch`, and writes the
+  requested surface into the link `openChatLinkDraft` falls back to. `ChatOpenerSubscriber` takes
+  `isMiniModalAvailable` so a link that asks for the mini-modal waits for it to register. Where a
+  host leaves it out, that link opens in the sidebar. `takeLinkOpenWithSurface` takes `'hold'`,
+  which keeps that open in the launch until a later call takes it, so cancelling the launch drops
+  it, or `'unsupported'`, which opens and records it as a sidebar open. The `rovoChatLink handled`
+  event records `surfaceUnavailable` for that fallback and `unknownValue` for a surface it ignored.
+  `@atlaskit/rovo-triggers/link-launch` adds `getLinkHostRouteKey`, and
+  `@atlassian/conversation-assistant/controllers/chat-opener-subscriber/chat-link-open-source`
+  exports `CHAT_LINK_OPEN_SOURCE`, the source hosts receive for these opens.
+  `@atlaskit/rovo-triggers/chat-link-draft/source` exports `CHAT_LINK_DRAFT_SOURCE`, the source of
+  an `openChatLinkDraft` open.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 14.4.0
 
 ### Minor Changes

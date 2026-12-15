@@ -1,5 +1,20 @@
 # @atlaskit/adf-schema
 
+## 57.8.0
+
+### Minor Changes
+
+- [`0ce257e1a1f30`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0ce257e1a1f30) -
+  Repair malformed table cell `colwidth` values when documents load, when Rovo sets them, and when
+  cells render, behind the `platform_editor_fix_invalid_colwidth` experiment. Adds
+  `@atlaskit/adf-schema/normalize-colwidth` and `@atlaskit/adf-schema/has-invalid-colwidth`.
+
+## 57.7.86
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 57.7.85
 
 ### Patch Changes

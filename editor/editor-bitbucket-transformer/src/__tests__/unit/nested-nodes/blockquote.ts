@@ -51,7 +51,7 @@ describe('Serializer: List inside block-quote', () => {
 	});
 
 	describe('ordered list', () => {
-		it('should support codeblock inside an orderedlist within a quote', () => {
+		it('should start a quoted ordered list at zero', () => {
 			expect(
 				markdownSerializer.serialize(
 					doc(blockquote(ol({ order: 0 })(li(p('item 1')), li(p('item 2')))))(defaultSchema),
@@ -87,9 +87,7 @@ describe('Serializer: List inside block-quote', () => {
 				),
 			).toEqual("> 1. ![](image.jpg){: data-layout='center' }\n> \n");
 		});
-		// Ignored via go/ees005
-		// eslint-disable-next-line jest/no-identical-title
-		it('should support codeblock inside an orderedlist within a quote', () => {
+		it('should serialize a code block inside a quoted ordered list', () => {
 			expect(
 				markdownSerializer.serialize(
 					doc(blockquote(ol({ order: 1 })(li(code_block()('foo')))))(defaultSchema),

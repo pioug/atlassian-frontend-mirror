@@ -29,6 +29,7 @@ import CopyIcon from '@atlaskit/icon/core/copy';
 import CustomizeIcon from '@atlaskit/icon/core/customize';
 import DeleteIcon from '@atlaskit/icon/core/delete';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import {
@@ -189,6 +190,7 @@ const getToolbarItems = (
 				},
 				{
 					title: formatMessage(commonMessages.delete),
+					appearance: fg('platform-dst-new-menu') ? 'danger' : undefined,
 					icon: <DeleteIcon label="" />,
 					onClick: removeHorizontalRule(editorAnalyticsAPI),
 					...hoverDecorationProps(),

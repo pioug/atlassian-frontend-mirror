@@ -1,12 +1,6 @@
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const ONLY_WHITESPACE_REGEX = /^\s*$/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const LEADING_WHITESPACE_REGEX = /^\s*/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const TRAILING_WHITESPACE_REGEX = /\s*$/;
+const ONLY_WHITESPACE_REGEX = /^\s*$/u;
+const LEADING_WHITESPACE_REGEX = /^\s*/u;
+const TRAILING_WHITESPACE_REGEX = /\s*$/u;
 
 /**
  * For text that has leading and ending space. We don't want to

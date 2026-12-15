@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/icon",
-	"version": "38.3.1",
+	"version": "38.5.0",
 	"description": "An icon is a symbol representing a command, device, directory, or common action.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -139,6 +139,8 @@
 			"types": "./core/*.d.ts",
 			"default": "./core/*.js"
 		},
+		"./core-icon-loaders": "./src/entry-points/core-icon-loaders.tsx",
+		"./core-icon-names": "./src/entry-points/core-icon-names.tsx",
 		"./deprecated-core": "./src/deprecated-core.tsx",
 		"./deprecated-map": "./src/deprecated-core.tsx",
 		"./icon-tile": "./src/components/icon-tile/index.tsx",

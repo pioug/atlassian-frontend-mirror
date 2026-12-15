@@ -1,5 +1,24 @@
 # @atlaskit/email-renderer
 
+## 10.3.2
+
+### Patch Changes
+
+- [`7b8bdf22cc4d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7b8bdf22cc4d6) -
+  Infer the supported embedded icon names when rendering email media attachments.
+
+## 10.3.1
+
+### Patch Changes
+
+- [`eed2dc6c6f40d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/eed2dc6c6f40d) -
+  Add the `u` flag to regular expressions. No behaviour change.
+- [`f0e0399273df8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f0e0399273df8) -
+  Define the node serializer registry directly in its public entry point.
+- [`35672d221a062`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/35672d221a062) -
+  Define the mark serializer registry directly in its public entry point.
+- Updated dependencies
+
 ## 10.3.0
 
 ### Minor Changes

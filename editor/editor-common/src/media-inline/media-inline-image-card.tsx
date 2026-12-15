@@ -117,11 +117,6 @@ export const MediaInlineImageCardInternal = ({
 		}
 	}, [identifier, mediaClient]);
 
-	const memoizedRenderError = useCallback(
-		() => <InlineImageCardErrorView message={formatMessage(messages.unableToLoadContent)} />,
-		[formatMessage],
-	);
-
 	const content = (dimensions: Dimensions) => {
 		if (!mediaClient) {
 			return <InlineImageCardLoadingView />;
@@ -169,14 +164,10 @@ export const MediaInlineImageCardInternal = ({
 				<InlineImageCard
 					dimensions={dimensions}
 					identifier={identifier}
-					renderError={
-						isExperimentEnabled('platform_editor_perf_lint_cleanup')
-							? memoizedRenderError
-							: // eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- intentional fallback for experiment off path
-								() => (
-									<InlineImageCardErrorView message={formatMessage(messages.unableToLoadContent)} />
-								)
-					}
+					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props
+					renderError={() => (
+						<InlineImageCardErrorView message={formatMessage(messages.unableToLoadContent)} />
+					)}
 					alt={alt}
 					ssr={ssr?.mode}
 					isLazy={isLazy}
@@ -253,19 +244,13 @@ export const MediaInlineImageCardInternal = ({
 		setMediaViewerVisible(false);
 	}, [setMediaViewerVisible]);
 
-	const memoizedMediaViewerItems = useMemo(() => [identifier], [identifier]);
-
 	const mediaViewer = useMemo(() => {
 		if (isMediaViewerVisible && mediaClient?.mediaClientConfig) {
 			return ReactDOM.createPortal(
 				<MediaViewer
 					collectionName={identifier.collectionName || ''}
-					items={
-						isExperimentEnabled('platform_editor_perf_lint_cleanup')
-							? memoizedMediaViewerItems
-							: // eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- intentional fallback for experiment off path
-								[identifier]
-					}
+					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props
+					items={[identifier]}
 					mediaClientConfig={mediaClient?.mediaClientConfig}
 					selectedItem={identifier}
 					onClose={onMediaInlinePreviewClose}
@@ -280,7 +265,6 @@ export const MediaInlineImageCardInternal = ({
 		isMediaViewerVisible,
 		mediaClient?.mediaClientConfig,
 		onMediaInlinePreviewClose,
-		memoizedMediaViewerItems,
 		enabledMediaViewerExtensions,
 	]);
 

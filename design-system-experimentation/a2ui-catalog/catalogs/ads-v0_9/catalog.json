@@ -6,6 +6,63 @@
 	"catalogId": "com.atlassian.ads/v0_9",
 	"instructions": "Send A2UI v0.9 messages, each with \"version\": \"v0.9\". Start with createSurface using this catalogId, then send updateComponents with a flat list of components. Each component needs a unique id and a component name from this catalog; reference children by id. Exactly one component must have the id \"root\". Use data bindings ({ \"path\": \"/json/pointer\" }) for values the user can change, and send updateDataModel to set initial values.",
 	"components": {
+		"Box": {
+			"allOf": [
+				{ "$ref": "#/$defs/ComponentCommon" },
+				{
+					"properties": {
+						"component": { "const": "Box" },
+						"children": {
+							"type": "array",
+							"items": { "type": "string" },
+							"description": "Child component IDs to render inside the container."
+						},
+						"backgroundColor": {
+							"type": "string",
+							"enum": [
+								"elevation.surface",
+								"color.background.neutral",
+								"color.background.information"
+							],
+							"description": "ADS background token. Omit for a transparent container."
+						},
+						"padding": {
+							"type": "string",
+							"enum": ["space.0", "space.050", "space.100", "space.150", "space.200"],
+							"description": "ADS token for equal padding on all sides. Omit for no padding."
+						},
+						"borderRadius": {
+							"type": "string",
+							"enum": ["radius.small", "radius.medium"],
+							"description": "ADS corner radius token. Omit for square corners."
+						}
+					},
+					"required": ["component", "children"]
+				}
+			]
+		},
+		"Lozenge": {
+			"allOf": [
+				{ "$ref": "#/$defs/ComponentCommon" },
+				{
+					"properties": {
+						"component": { "const": "Lozenge" },
+						"text": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 100,
+							"description": "A short status label, ideally one or two words."
+						},
+						"appearance": {
+							"type": "string",
+							"enum": ["neutral", "information", "success", "warning", "danger", "discovery"],
+							"description": "ADS semantic appearance. Defaults to neutral; information is blue."
+						}
+					},
+					"required": ["component", "text"]
+				}
+			]
+		},
 		"Button": {
 			"allOf": [
 				{ "$ref": "#/$defs/ComponentCommon" },

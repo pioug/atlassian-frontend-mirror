@@ -129,3 +129,19 @@ describe('AgentAvatar ADS Avatar opt-in', () => {
 		await expect(container).toBeAccessible();
 	});
 });
+
+describe('AgentAvatar image dragging', () => {
+	it('is not natively draggable when platform-dst-avatar-image-not-draggable is on', () => {
+		passGate('platform-dst-avatar-image-not-draggable');
+		renderAgentAvatar({ size: 'small' });
+
+		expect(screen.getByRole('img', { name: 'Agent' })).toHaveAttribute('draggable', 'false');
+	});
+
+	it('keeps the browser default when platform-dst-avatar-image-not-draggable is off', () => {
+		failGate('platform-dst-avatar-image-not-draggable');
+		renderAgentAvatar({ size: 'small' });
+
+		expect(screen.getByRole('img', { name: 'Agent' })).not.toHaveAttribute('draggable');
+	});
+});

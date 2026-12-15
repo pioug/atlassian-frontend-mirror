@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/tmp-editor-deprecated-standalone",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"license": "Apache-2.0",
 	"description": "Deprecated, temporary home of the legacy Editor component and the default and universal presets, moved out of @atlaskit/editor-core",
 	"publishConfig": {
@@ -49,6 +49,7 @@
 		"@atlassian/feature-flags-test-utils": "workspace:^",
 		"@atlassian/workbench": "workspace:^",
 		"@testing-library/react": "root:*",
+		"jscodeshift": "root:*",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0",
 		"react-intl": "root:*"

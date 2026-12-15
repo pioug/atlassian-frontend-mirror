@@ -90,6 +90,7 @@ export interface DropdownOptionT<T extends object> {
 	onMouseOut?: T;
 	onMouseOver?: T;
 	selected?: boolean;
+	shortcut?: string[];
 	testId?: string;
 	title: string;
 	tooltip?: string;

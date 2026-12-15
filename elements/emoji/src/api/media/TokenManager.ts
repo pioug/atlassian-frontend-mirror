@@ -50,7 +50,7 @@ export default class TokenManager {
 	}
 
 	getToken(type: TokenType, forceRefresh?: boolean): Promise<MediaApiToken> {
-		let tokenDetail: TokenDetail = this.tokens.get(type) as TokenDetail;
+		let tokenDetail = this.tokens.get(type);
 		if (!tokenDetail) {
 			tokenDetail = {};
 			this.tokens.set(type, tokenDetail);

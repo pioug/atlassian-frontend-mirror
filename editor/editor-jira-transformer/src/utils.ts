@@ -14,9 +14,7 @@ import type { Mark, Node as PMNode, Schema, NodeType } from '@atlaskit/editor-pr
 
 import { mapImageToEmoji } from './emojiHelper';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const WHITESPACE_ONLY_REGEX = /^\s*$/;
+const WHITESPACE_ONLY_REGEX = /^\s*$/u;
 
 /**
  * Ensure that each node in the fragment is a block, wrapping
@@ -319,9 +317,7 @@ export function convert(
 						const language =
 							node.className === 'preformatted panel' ? 'plain' : pre.className.split('-')[1];
 
-						// Ignored via go/ees005
-						// eslint-disable-next-line require-unicode-regexp
-						const textContent = (pre.textContent || '').replace(/\r\n/g, '\n');
+						const textContent = (pre.textContent || '').replace(/\r\n/gu, '\n');
 						// Ignored via go/ees005
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						return schema.nodes.codeBlock!.createChecked(

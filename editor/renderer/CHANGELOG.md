@@ -1,5 +1,53 @@
 # @atlaskit/renderer
 
+## 162.7.0
+
+### Minor Changes
+
+- [`559d203838eb3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/559d203838eb3) -
+  Add an optional `extensionRef` to `BodiedExtension`, matching `Extension`, so hosts can observe
+  the rendered wrapper of a bodied macro. Forge body handoffs do not attach it.
+- [`e9acaccc8c980`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e9acaccc8c980) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 162.6.1
+
+### Patch Changes
+
+- [`0ce257e1a1f30`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0ce257e1a1f30) -
+  Repair malformed table cell `colwidth` values when documents load, when Rovo sets them, and when
+  cells render, behind the `platform_editor_fix_invalid_colwidth` experiment. Adds
+  `@atlaskit/adf-schema/normalize-colwidth` and `@atlaskit/adf-schema/has-invalid-colwidth`.
+- Updated dependencies
+
+## 162.6.0
+
+### Minor Changes
+
+- [`3e3bcc6e1bbd0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3e3bcc6e1bbd0) -
+  Add `MermaidCodeBlock` to `@atlaskit/renderer/mermaid`. Consumers can opt in to display Mermaid
+  code blocks as diagrams and let readers switch between the diagram and its source. The block
+  preserves the caller's `className` and reports render failures by category without sending diagram
+  text or error messages. Changing the theme does not repeat a failure report for unchanged source.
+
+### Patch Changes
+
+- [`c4a47133e2953`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c4a47133e2953) -
+  [ux] Size full-width datasource cards to their printable parent during PDF export. This change is
+  behind the `platform_lp_fit_datasource_pdf_columns` feature gate.
+- [`611571ae82f6a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/611571ae82f6a) -
+  Add the platform_editor_table_q4_inp_fix feature gate. With the gate on, the active-cell highlight
+  is rendered as a decoupled floating sibling overlay outside `<table>` instead of mutating
+  `<td>`/`<th>` pseudo-elements, the rounded-corner edge attributes are no longer refreshed across
+  the whole table on every keystroke in a border cell, and the renderer computes table cell edge
+  attributes during serialization instead of walking and cloning every row on every render.
+- Updated dependencies
+
 ## 162.5.2
 
 ### Patch Changes

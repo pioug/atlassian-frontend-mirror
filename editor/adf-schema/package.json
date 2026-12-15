@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/adf-schema",
-	"version": "57.7.85",
+	"version": "57.8.0",
 	"description": "Shared package that contains the ADF-schema (json) and ProseMirror node/mark specs",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -302,6 +302,8 @@
 		"./extended-panel-root-only-stage0": "./src/schema/nodes/extended-panel-root-only-stage0.ts",
 		"./extended-panel-with-local-id": "./src/schema/nodes/extended-panel-with-local-id.ts",
 		"./get-dark-mode-lch-color": "./src/utils/get-dark-mode-lch-color.ts",
+		"./has-invalid-colwidth": "./src/utils/has-invalid-colwidth.ts",
+		"./normalize-colwidth": "./src/utils/normalize-colwidth.ts",
 		"./get-dom-attrs": "./src/schema/nodes/get-dom-attrs.ts",
 		"./get-emoji-ac-name": "./src/utils/confluence/getEmojiAcName.ts",
 		"./get-link-match": "./src/utils/get-link-match.ts",

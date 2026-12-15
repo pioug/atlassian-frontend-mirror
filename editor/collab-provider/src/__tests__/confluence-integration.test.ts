@@ -12,23 +12,45 @@ jest.mock('@atlaskit/feature-gate-js-client/feature-gates', () => {
 	};
 });
 
-import { mockIo } from './jest_mocks/socket.io-client.mock';
-
-import SocketIOClient from 'socket.io-client';
-
+import './jest_mocks/socket.io-client.mock';
+import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import type { AnalyticsWebClient } from '@atlaskit/analytics-listeners/types';
 import type { CollabTelepointerPayload } from '@atlaskit/editor-common/collab';
-import type { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
+import { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { createEditorState } from '@atlaskit/editor-test-helpers/create-editor-state';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { collab } from '@atlaskit/prosemirror-collab';
 
+import { DocumentService } from '../document/document-service';
 import type { Provider } from '../provider';
 import { createSocketIOCollabProvider } from '../socket-io-provider';
 import type { Config, PresencePayload } from '../types';
+import { nextProviderEvent } from './_next-provider-event';
+
+function getSocket(provider: Provider) {
+	const socket = provider['channel'].getSocket();
+	if (!socket) {
+		throw new Error('The provider did not create a socket');
+	}
+	return socket;
+}
+
+function getDocumentService(provider: Provider): DocumentService {
+	const service = provider['documentService'];
+	if (!(service instanceof DocumentService)) {
+		throw new Error('The provider was expected to have a document service');
+	}
+	return service;
+}
+
+function getAnalyticsHelper(provider: Provider) {
+	const analyticsHelper = provider['analyticsHelper'];
+	if (!analyticsHelper) {
+		throw new Error('The provider did not initialize analytics');
+	}
+	return analyticsHelper;
+}
 
 describe('Collab Provider Integration Tests - Confluence', () => {
 	let provider: Provider;
@@ -61,10 +83,10 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 	};
 
 	// Create fake EditorState with Collab Plugin
-	const editorState = createEditorState(
-		doc(p('lol')),
-		collab({ clientID: 3771180701 }) as SafePlugin, // Just trust me
-	);
+	const editorState = EditorState.create({
+		doc: doc(p('lol'))(defaultSchema),
+		plugins: [collab({ clientID: 3771180701 })],
+	});
 	const getStateMock = jest.fn().mockReturnValue(editorState);
 
 	beforeEach(() => {
@@ -73,10 +95,6 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 
 		presenceOnlyProvider = createSocketIOCollabProvider(providerWithPresenceOnlyConfig);
 		presenceOnlyProvider.on('error', () => {});
-
-		// Mock out the Socket IO client
-		// @ts-expect-error this is some weird mocking type stuff
-		jest.spyOn(SocketIOClient, 'io').mockImplementationOnce(mockIo.io);
 	});
 
 	afterEach(() => {
@@ -86,116 +104,108 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 	});
 
 	describe('event listeners', () => {
-		it('should emit a connecting event when the collab provider is trying to connect', (done) => {
-			provider.on('connecting', (payload) => {
-				expect(payload).toEqual({
-					initial: true,
-				});
-
-				done();
-			});
+		it('should emit a connecting event when the collab provider is trying to connect', async () => {
+			const emitted = nextProviderEvent(provider, 'connecting');
 
 			provider.initialize(getStateMock);
+
+			expect(await emitted).toEqual({
+				initial: true,
+			});
 		});
 
-		it('should emit an init event when the collab provider is initialised', (done) => {
-			provider.on('init', (payload) => {
-				expect(payload).toEqual({
-					doc: {
-						content: [
-							{
-								content: [
-									{
-										text: 'lol',
-										type: 'text',
-									},
-								],
-								type: 'paragraph',
-							},
-						],
-						type: 'doc',
-					},
-					metadata: {
-						expire: 1680844522,
-						title: 'Notes',
-					},
-					version: 3,
-				});
-				done();
-			});
+		it('should emit an init event when the collab provider is initialised', async () => {
+			const emitted = nextProviderEvent(provider, 'init');
 
 			provider.initialize(getStateMock);
 			// Socket IO connects automatically but the mock doesn't
-			// @ts-expect-error mocking Socket IO client behaviour
-			provider.channel.getSocket().connect();
-		});
+			getSocket(provider).connect();
 
-		it('should emit data event when the editor document data updates', (done) => {
-			provider.on('data', (payload) => {
-				expect(payload).toEqual({
-					json: [
+			expect(await emitted).toEqual({
+				doc: {
+					content: [
 						{
-							stepType: 'replace',
-							from: 160,
-							to: 160,
-							slice: { content: [{ type: 'text', text: 'l' }] },
-							clientId: 71949442,
-							userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
-							createdAt: 1680680084434,
-						},
-						{
-							stepType: 'replace',
-							from: 161,
-							to: 161,
-							slice: { content: [{ type: 'text', text: 'o' }] },
-							clientId: 71949442,
-							userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
-							createdAt: 1680680084434,
-						},
-						{
-							stepType: 'replace',
-							from: 162,
-							to: 162,
-							slice: { content: [{ type: 'text', text: 'l' }] },
-							clientId: 71949442,
-							userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
-							createdAt: 1680680084434,
+							content: [
+								{
+									text: 'lol',
+									type: 'text',
+								},
+							],
+							type: 'paragraph',
 						},
 					],
-					version: 3,
-					userIds: [71949442, 71949442, 71949442],
-				});
-				done();
+					type: 'doc',
+				},
+				metadata: {
+					expire: 1680844522,
+					title: 'Notes',
+				},
+				version: 3,
 			});
+		});
+
+		it('should emit data event when the editor document data updates', async () => {
+			const emitted = nextProviderEvent(provider, 'data');
 
 			provider.initialize(getStateMock);
 			// Socket IO connects automatically but the mock doesn't
-			// @ts-expect-error mocking Socket IO client behaviour
-			provider.channel.getSocket().connect();
+			getSocket(provider).connect();
+
+			expect(await emitted).toEqual({
+				json: [
+					{
+						stepType: 'replace',
+						from: 160,
+						to: 160,
+						slice: { content: [{ type: 'text', text: 'l' }] },
+						clientId: 71949442,
+						userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
+						createdAt: 1680680084434,
+					},
+					{
+						stepType: 'replace',
+						from: 161,
+						to: 161,
+						slice: { content: [{ type: 'text', text: 'o' }] },
+						clientId: 71949442,
+						userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
+						createdAt: 1680680084434,
+					},
+					{
+						stepType: 'replace',
+						from: 162,
+						to: 162,
+						slice: { content: [{ type: 'text', text: 'l' }] },
+						clientId: 71949442,
+						userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
+						createdAt: 1680680084434,
+					},
+				],
+				version: 3,
+				userIds: [71949442, 71949442, 71949442],
+			});
 		});
 
 		describe('metadata', () => {
-			it('should emit a metadata:changed event when the metadata changes', (done) => {
-				provider.on('metadata:changed', (payload) => {
-					expect(payload).toEqual({
-						expire: 1680844522, // TODO: ED-26957 - Get rid of this in the back-end before sending to FE
-						title: 'Notes',
-					});
-					done();
-				});
+			it('should emit a metadata:changed event when the metadata changes', async () => {
+				const emitted = nextProviderEvent(provider, 'metadata:changed');
 
 				provider.initialize(getStateMock);
 				// Socket IO connects automatically but the mock doesn't
-				// @ts-expect-error mocking Socket IO client behaviour
-				provider.channel.getSocket().connect();
+				getSocket(provider).connect();
+
+				expect(await emitted).toEqual({
+					expire: 1680844522, // TODO: ED-26957 - Get rid of this in the back-end before sending to FE
+					title: 'Notes',
+				});
 			});
 
 			it('should be able to set and get metadata', () => {
 				provider.initialize(getStateMock);
-				const socketEmitSpy = jest.spyOn((provider as any).channel.getSocket(), 'emit');
+				const socketEmitSpy = jest.spyOn(getSocket(provider), 'emit');
 				// Socket IO connects automatically but the mock doesn't
-				// @ts-expect-error mocking Socket IO client behaviour
-				provider.channel.getSocket().connect();
+
+				getSocket(provider).connect();
 
 				// The backend responds with metadata:changed
 				socketEmitSpy.mockClear();
@@ -210,94 +220,87 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			});
 		});
 
-		it('should emit a connected event when connection is established', (done) => {
-			provider.on('connected', (payload) => {
-				expect(payload).toEqual({
-					sid: 'mock-socket.io-client',
-					initial: true,
-				});
-				done();
-			});
+		it('should emit a connected event when connection is established', async () => {
+			const emitted = nextProviderEvent(provider, 'connected');
 
 			provider.initialize(getStateMock);
 			// Socket IO connects automatically but the mock doesn't
-			// @ts-expect-error mocking Socket IO client behaviour
-			provider.channel.getSocket().connect();
+			getSocket(provider).connect();
+
+			expect(await emitted).toEqual({
+				sid: 'mock-socket.io-client',
+				initial: true,
+			});
 		});
 
-		it('should emit a disconnected event when connection is lost', (done) => {
-			provider.on('disconnected', (payload) => {
-				expect(payload).toEqual({
-					reason: 'SOCKET_CLOSED',
-					sid: 'mock-socket.io-client',
-				});
-				done();
-			});
+		it('should emit a disconnected event when connection is lost', async () => {
+			const emitted = nextProviderEvent(provider, 'disconnected');
 
 			provider.initialize(getStateMock);
 			// Socket IO connects automatically but the mock doesn't
-			// @ts-expect-error mocking Socket IO client behaviour
-			provider.channel.getSocket().connect();
+
+			getSocket(provider).connect();
 
 			// Disconnect event, triggered by SocketIO
-			// @ts-expect-error mocking Socket IO client behaviour
-			provider.channel.getSocket().emit('disconnect', 'transport close');
+			getSocket(provider).emit('disconnect', 'transport close');
+
+			expect(await emitted).toEqual({
+				reason: 'SOCKET_CLOSED',
+				sid: 'mock-socket.io-client',
+			});
 		});
 
-		it('should emit a presence event when a new member joins the editing session', (done) => {
-			provider.on('presence', (payload) => {
-				expect(payload).toEqual({
-					joined: [
-						{
-							name: '',
-							avatar: '',
-							sessionId: 'NX5-eFC6rmgE7Y3PAH1D',
-							lastActive: 1680759407071,
-							userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
-							clientId: 3274991230,
-							email: '',
-							permit: {
-								isPermittedToEdit: true,
-								isPermittedToView: true,
-								isPermittedToComment: true,
-							},
-							isHydrated: true,
+		it('should emit a presence event when a new member joins the editing session', async () => {
+			const emitted = nextProviderEvent(provider, 'presence');
+
+			provider.initialize(getStateMock);
+			// Socket IO connects automatically but the mock doesn't
+			getSocket(provider).connect();
+
+			expect(await emitted).toEqual({
+				joined: [
+					{
+						name: '',
+						avatar: '',
+						sessionId: 'NX5-eFC6rmgE7Y3PAH1D',
+						lastActive: 1680759407071,
+						userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
+						clientId: 3274991230,
+						email: '',
+						permit: {
+							isPermittedToEdit: true,
+							isPermittedToView: true,
+							isPermittedToComment: true,
 						},
-					],
-				});
-				done();
+						isHydrated: true,
+					},
+				],
 			});
-
-			provider.initialize(getStateMock);
-			// Socket IO connects automatically but the mock doesn't
-			// @ts-expect-error mocking Socket IO client behaviour
-			provider.channel.getSocket().connect();
 		});
 
-		it('should emit an error event when an error occurred in the collab provider', (done) => {
-			provider.on('error', (payload) => {
-				expect(payload).toEqual({
-					code: 'DOCUMENT_NOT_FOUND',
-					message: 'The requested document is not found',
-					recoverable: true,
-					status: 404,
-				});
-				done();
-			});
+		it('should emit an error event when an error occurred in the collab provider', async () => {
+			const emitted = nextProviderEvent(provider, 'error');
 
 			provider.initialize(getStateMock);
 			// Socket IO connects automatically but the mock doesn't
-			// @ts-expect-error mocking Socket IO client behaviour
-			provider.channel.getSocket().connect();
+
+			getSocket(provider).connect();
 
 			// Something went wrong!
-			// @ts-expect-error mocking errors without breaking all tests
-			provider.channel.getSocket().emit('error', {
+
+			getSocket(provider).emit('error', {
 				message: 'The requested document is not found',
 				data: {
 					code: 'DOCUMENT_NOT_FOUND',
 					status: 404,
 				},
+			});
+
+			expect(await emitted).toEqual({
+				code: 'DOCUMENT_NOT_FOUND',
+				message: 'The requested document is not found',
+				recoverable: true,
+				status: 404,
 			});
 		});
 	});
@@ -322,8 +325,8 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 					isPermittedToView: true,
 				},
 			};
-			// @ts-ignore accessing private method for testing purposes
-			await provider.participantsService.onParticipantUpdated(fakePresencePayload);
+
+			await provider['participantsService'].onParticipantUpdated(fakePresencePayload);
 			expect(getUserMock).toHaveBeenCalledTimes(1);
 			expect(getUserMock).toHaveBeenCalledWith(fakePresencePayload.userId);
 		});
@@ -332,8 +335,8 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			provider.initialize(getStateMock);
 			expect(permissionTokenRefreshMock).toHaveBeenCalledTimes(1);
 			// Socket IO connects automatically but the mock doesn't
-			// @ts-expect-error mocking Socket IO client behaviour
-			provider.channel.getSocket().connect();
+
+			getSocket(provider).connect();
 			expect(permissionTokenRefreshMock).toHaveBeenCalledTimes(2);
 		});
 	});
@@ -360,16 +363,12 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 
 		it('should throw an error if there is a problem when calling getCurrentState()', async () => {
 			provider.initialize(getStateMock);
-			// @ts-ignore accessing private property for testing purposes
-			provider.documentService.getState = jest.fn().mockImplementation(() => {
+
+			getDocumentService(provider)['getState'] = jest.fn().mockImplementation(() => {
 				throw new Error('fake error');
 			});
 			expect(provider).toHaveProperty('analyticsHelper');
-			const analyticsHelperSpy = jest.spyOn(
-				// @ts-ignore accessing private method for testing purposes
-				provider.analyticsHelper,
-				'sendErrorEvent',
-			);
+			const analyticsHelperSpy = jest.spyOn(getAnalyticsHelper(provider), 'sendErrorEvent');
 			await expect(provider.getCurrentState()).rejects.toThrow('fake error');
 
 			expect(analyticsHelperSpy).toHaveBeenCalledTimes(2);
@@ -400,16 +399,12 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 
 		it('should throw an error if there is a problem when calling getFinalAcknowledgedState()', async () => {
 			provider.initialize(getStateMock);
-			// @ts-ignore accessing private property for testing purposes
-			provider.documentService.getCurrentState = jest.fn().mockImplementation(() => {
+
+			provider['documentService'].getCurrentState = jest.fn().mockImplementation(() => {
 				throw new Error('fake error');
 			});
 			expect(provider).toHaveProperty('analyticsHelper');
-			const analyticsHelperSpy = jest.spyOn(
-				// @ts-ignore accessing private method for testing purposes
-				provider.analyticsHelper,
-				'sendErrorEvent',
-			);
+			const analyticsHelperSpy = jest.spyOn(getAnalyticsHelper(provider), 'sendErrorEvent');
 			await expect(provider.getFinalAcknowledgedState('publish')).rejects.toThrow('fake error');
 
 			expect(analyticsHelperSpy).toHaveBeenCalledTimes(2);
@@ -438,15 +433,15 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			await provider.setMetadata({ title: 'abc' });
 			const currentDocumentState = await provider.getCurrentState();
 			expect(currentDocumentState.title).toEqual('abc');
-			// @ts-ignore accessing private property for testing purposes
-			expect(provider.metadataService.getTitle()).toEqual('abc');
+
+			expect(provider['metadataService'].getTitle()).toEqual('abc');
 		});
 
 		it('should be able to set arbitrary metadata using setMetadata', async () => {
 			provider.initialize(getStateMock);
 			await provider.setMetadata({ foo: 'bar' });
-			// @ts-ignore accessing private property for testing purposes
-			expect(provider.metadataService.metadata.foo).toEqual('bar');
+
+			expect(provider['metadataService']['metadata'].foo).toEqual('bar');
 		});
 
 		it('should send a message (sendMessage)', () => {
@@ -461,16 +456,18 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 				},
 				sessionId: 'abc',
 			};
-			// @ts-ignore accessing private property for testing purposes
-			const broadcastSpy = jest.spyOn(provider.channel, 'broadcast');
+
+			const broadcastSpy = jest.spyOn(provider['channel'], 'broadcast');
 			provider.sendMessage(telepointerData);
 			expect(broadcastSpy).toHaveBeenCalledTimes(1);
 		});
 
 		it('broadcasts a celebration only from a connected editor and requests a peer-only delivery', () => {
 			provider.initialize(getStateMock);
-			const socket = mockIo.io.mock.results[0].value;
-			socket.timeout = jest.fn().mockReturnThis();
+			const socket = Object.assign(getSocket(provider), {
+				connected: false,
+				timeout: jest.fn().mockReturnThis(),
+			});
 			provider.sendEditorCelebration('holiday-car');
 			expect(socket.timeout).not.toHaveBeenCalled();
 
@@ -485,7 +482,7 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 
 		it('forwards celebrations from the sending socket session and ignores stale or unknown effects', () => {
 			provider.initialize(getStateMock);
-			const socket = mockIo.io.mock.results[0].value;
+			const socket = getSocket(provider);
 			const onCelebration = jest.fn();
 			provider.on('editor:celebration', onCelebration);
 			for (const [sender, effect] of [
@@ -507,9 +504,10 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			(mode) => {
 				const observer = mode === 'presence-only' ? presenceOnlyProvider : provider;
 				observer.initialize(getStateMock);
-				const socket = mockIo.io.mock.results[0].value;
-				socket.connected = true;
-				socket.timeout = jest.fn().mockReturnThis();
+				const socket = Object.assign(getSocket(observer), {
+					connected: true,
+					timeout: jest.fn().mockReturnThis(),
+				});
 				if (mode === 'view-only') {
 					socket.emit('permission', { isPermittedToEdit: false, isPermittedToView: true });
 				}
@@ -536,16 +534,12 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 				sessionId: 'abc',
 			};
 			const fakeError = new Error('fake broadcast error');
-			// @ts-ignore accessing private property for testing purposes
-			jest.spyOn(provider.channel, 'broadcast').mockImplementation(() => {
+
+			jest.spyOn(provider['channel'], 'broadcast').mockImplementation(() => {
 				throw fakeError;
 			});
 			expect(provider).toHaveProperty('analyticsHelper');
-			const analyticsHelperSpy = jest.spyOn(
-				// @ts-ignore accessing private method for testing purposes
-				provider.analyticsHelper,
-				'sendErrorEvent',
-			);
+			const analyticsHelperSpy = jest.spyOn(getAnalyticsHelper(provider), 'sendErrorEvent');
 			provider.sendMessage(telepointerData); // does nothing
 			expect(analyticsHelperSpy).toHaveBeenCalledTimes(1);
 			expect(analyticsHelperSpy).toHaveBeenCalledWith(
@@ -561,11 +555,7 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 		});
 
 		it('should still report error via sendErrorEvent for observability', () => {
-			const analyticsHelperSpy = jest.spyOn(
-				// @ts-ignore accessing private method for testing purposes
-				provider.analyticsHelper,
-				'sendErrorEvent',
-			);
+			const analyticsHelperSpy = jest.spyOn(getAnalyticsHelper(provider), 'sendErrorEvent');
 			provider.setMetadata({ title: 'abc' });
 			expect(analyticsHelperSpy).toHaveBeenCalledWith(
 				expect.objectContaining({
@@ -580,8 +570,8 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			provider.setup({ getState: getStateMock });
 			await provider.setMetadata({ title: 'abc' });
 			const currentDocumentState = await provider.getCurrentState();
-			// @ts-ignore accessing private property for testing purposes
-			expect(provider.metadataService.getTitle()).toEqual('abc');
+
+			expect(provider['metadataService'].getTitle()).toEqual('abc');
 			expect(currentDocumentState).toEqual({
 				content: {
 					type: 'doc',
@@ -604,8 +594,8 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			provider.initialize(getStateMock);
 			await provider.setMetadata({ title: 'abc' });
 			const currentDocumentState = await provider.getCurrentState();
-			// @ts-ignore accessing private property for testing purposes
-			expect(provider.metadataService.getTitle()).toEqual('abc');
+
+			expect(provider['metadataService'].getTitle()).toEqual('abc');
 			expect(currentDocumentState).toEqual({
 				content: {
 					type: 'doc',
@@ -625,11 +615,7 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			const badEditorState = createEditorState(doc(p('lol'))); // missing collab plugin
 			const badGetStateMock = jest.fn().mockReturnValue(badEditorState);
 			expect(provider).toHaveProperty('analyticsHelper');
-			const analyticsHelperSpy = jest.spyOn(
-				// @ts-ignore accessing private method for testing purposes
-				provider.analyticsHelper,
-				'sendErrorEvent',
-			);
+			const analyticsHelperSpy = jest.spyOn(getAnalyticsHelper(provider), 'sendErrorEvent');
 			expect(() => {
 				provider.initialize(badGetStateMock);
 			}).toThrow(
@@ -648,11 +634,7 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			const badEditorState = createEditorState(doc(p('lol'))); // missing collab plugin
 			const badGetStateMock = jest.fn().mockReturnValue(badEditorState);
 			expect(provider).toHaveProperty('analyticsHelper');
-			const analyticsHelperSpy = jest.spyOn(
-				// @ts-ignore accessing private method for testing purposes
-				provider.analyticsHelper,
-				'sendErrorEvent',
-			);
+			const analyticsHelperSpy = jest.spyOn(getAnalyticsHelper(provider), 'sendErrorEvent');
 			expect(() => {
 				provider.setup({ getState: badGetStateMock });
 			}).toThrow(
@@ -674,15 +656,15 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			await provider.setTitle(inputTitle);
 			const currentDocumentState = await provider.getCurrentState();
 			expect(currentDocumentState.title).toEqual(inputTitle);
-			// @ts-ignore accessing private property for testing purposes
-			expect(provider.metadataService.getTitle()).toEqual(inputTitle);
+
+			expect(provider['metadataService'].getTitle()).toEqual(inputTitle);
 		});
 
 		it('should set the editor with when calling setEditorWidth', async () => {
 			provider.initialize(getStateMock);
 			await provider.setEditorWidth('3', true);
-			// @ts-ignore accessing private property for testing purposes
-			expect(provider.metadataService.metadata.editorWidth).toEqual('3');
+
+			expect(provider['metadataService']['metadata'].editorWidth).toEqual('3');
 		});
 
 		it('should be unable to use the provider after calling .unsubscribeAll()', async () => {
@@ -691,10 +673,10 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 		});
 
 		it('should return the current unconfirmed steps', () => {
-			const editorState = createEditorState(
-				doc(p('lol')),
-				collab({ clientID: 3771180701 }) as SafePlugin,
-			);
+			const editorState = EditorState.create({
+				doc: doc(p('lol'))(defaultSchema),
+				plugins: [collab({ clientID: 3771180701 })],
+			});
 
 			const getStateMock = jest.fn().mockReturnValue(editorState);
 			provider.initialize(getStateMock);
@@ -710,28 +692,33 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 		});
 
 		it('should lock and auto unlock namespace after waiting time', async () => {
-			provider.initialize(getStateMock);
+			jest.useFakeTimers();
+			try {
+				provider.initialize(getStateMock);
 
-			// Initially, the namespace should be unlocked
-			expect(provider.getIsNamespaceLocked()).toBe(false);
+				// Initially, the namespace should be unlocked
+				expect(provider.getIsNamespaceLocked()).toBe(false);
 
-			const namespaceService = (provider as any).namespaceService;
+				const namespaceService = provider['namespaceService'];
 
-			// Simulate a namespace lock event
-			await namespaceService.onNamespaceStatusChanged({
-				isLocked: true,
-				waitTimeInMs: 1000,
-				timestamp: Date.now(),
-			});
+				// Simulate a namespace lock event
+				await namespaceService.onNamespaceStatusChanged({
+					isLocked: true,
+					waitTimeInMs: 1000,
+					timestamp: Date.now(),
+				});
 
-			// After the event, the namespace should be locked
-			expect(provider.getIsNamespaceLocked()).toBe(true);
+				// After the event, the namespace should be locked
+				expect(provider.getIsNamespaceLocked()).toBe(true);
 
-			// Wait for the lock expiration
-			await new Promise((resolve) => setTimeout(resolve, 1000));
+				// Wait for the lock expiration
+				await jest.advanceTimersByTimeAsync(1000);
 
-			// After the wait time, the namespace should be unlocked
-			expect(provider.getIsNamespaceLocked()).toBe(false);
+				// After the wait time, the namespace should be unlocked
+				expect(provider.getIsNamespaceLocked()).toBe(false);
+			} finally {
+				jest.useRealTimers();
+			}
 		});
 
 		it('should lock and unlock namespace when emit status event', async () => {
@@ -740,7 +727,7 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 			// Initially, the namespace should be unlocked
 			expect(provider.getIsNamespaceLocked()).toBe(false);
 
-			const namespaceService = (provider as any).namespaceService;
+			const namespaceService = provider['namespaceService'];
 
 			// Simulate a namespace lock event
 			await namespaceService.onNamespaceStatusChanged({
@@ -778,15 +765,18 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 		});
 
 		it('should setup event listener and trigger auto disconnect if presence only', () => {
-			(FeatureGates.getExperimentValue as jest.Mock).mockReturnValue(1);
+			jest.mocked(FeatureGates.getExperimentValue).mockReturnValue(1);
 			Object.defineProperty(document, 'hidden', {
 				configurable: true,
 				get: () => true,
 			});
-			// @ts-ignore accessing private method for testing purposes
-			const autoDisconnectSpy = jest.spyOn(provider.channel, 'autoDisconnect');
-			// @ts-ignore accessing private method for testing purposes
-			const autoDisconnectPresenceSpy = jest.spyOn(presenceOnlyProvider.channel, 'autoDisconnect');
+
+			const autoDisconnectSpy = jest.spyOn(provider['channel'], 'autoDisconnect');
+
+			const autoDisconnectPresenceSpy = jest.spyOn(
+				presenceOnlyProvider['channel'],
+				'autoDisconnect',
+			);
 
 			provider.initialize(getStateMock);
 			presenceOnlyProvider.initialize(getStateMock);
@@ -798,8 +788,9 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 		});
 
 		it('should cleanup event listener on provider destroy', () => {
-			// @ts-ignore accessing private method for testing purposes
-			const unbindVisibilityListenerSpy = jest.spyOn(provider.channel, 'unbindVisibilityListener');
+			const channel = provider['channel'];
+			const unbindVisibilityListenerSpy = jest.fn(channel['unbindVisibilityListener']);
+			channel['unbindVisibilityListener'] = unbindVisibilityListenerSpy;
 
 			provider.initialize(getStateMock);
 			provider.destroy();

@@ -1,5 +1,23 @@
 # @atlaskit/smart-card
 
+## 46.31.5
+
+### Patch Changes
+
+- [`b73a98e2558a2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b73a98e2558a2) -
+  Catch fatal errors rethrown by `register()` when a hover card resolves an unregistered link, so
+  unsupported URLs no longer cause unhandled promise rejections.
+- Updated dependencies
+
+## 46.31.4
+
+### Patch Changes
+
+- [`c53323096165c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c53323096165c) -
+  Let the host product supply its own Remix flow for the Smart Link appearances it declares. Behind
+  `platform_sl_3p_auth_visualize_killswitch` and `platform_sl_3p_auth_visualize_exp`.
+- Updated dependencies
+
 ## 46.31.3
 
 ### Patch Changes

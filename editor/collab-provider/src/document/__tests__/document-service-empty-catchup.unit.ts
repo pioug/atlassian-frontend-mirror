@@ -21,10 +21,11 @@ describe('reconnecting with no remote catch-up steps', () => {
 		service.setup({ getState: () => state, clientId: 'client' });
 		fetchCatchupv2Mock.mockResolvedValue({ metadata: { title: 'Updated while offline' } });
 
-		// @ts-expect-error - exercise the real reconnection catch-up entry point
-		await service.catchupv2(CatchupEventReason.RECONNECTED, {
+		await service['catchupv2'](CatchupEventReason.RECONNECTED, {
 			unconfirmedStepsLength: 0,
 			disconnectionPeriodSeconds: 60,
+			offlineReplaceStepsLength: undefined,
+			offlineStepsLength: undefined,
 		});
 
 		expect(fetchCatchupv2Mock).toHaveBeenCalledTimes(1);

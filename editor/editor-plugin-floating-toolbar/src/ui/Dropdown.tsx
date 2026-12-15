@@ -24,6 +24,7 @@ import { DropdownContainer as UiDropdown } from '@atlaskit/editor-common/ui-menu
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
@@ -97,6 +98,31 @@ export interface Props {
 	tooltip?: string;
 }
 
+/** Keeps menu options mounted while the menu closes. */
+function RetainLastOpenChildren({
+	isOpen,
+	children,
+}: {
+	isOpen: boolean;
+	children: React.ReactElement;
+}) {
+	const lastOpen = React.useRef<React.ReactElement | null>(null);
+
+	React.useLayoutEffect(() => {
+		if (isOpen) {
+			lastOpen.current = children;
+		}
+	}, [isOpen, children]);
+
+	return isOpen ? children : lastOpen.current;
+}
+
+const RetainWhileClosing = componentWithFG(
+	'platform-dst-top-layer',
+	RetainLastOpenChildren,
+	({ children }: { children: React.ReactElement }) => children,
+);
+
 export interface State {
 	isOpen: boolean;
 	isOpenedByKeyboard: boolean;
@@ -159,21 +185,23 @@ export default class Dropdown extends Component<Props, State> {
 					returnFocusRef={this.props.editorView ? this.adsReturnFocus : undefined}
 					trigger={this.renderADSTrigger}
 				>
-					<div
-						id={dropdownListId}
-						data-role="droplistContent"
-						ref={this.setADSMenuContent}
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- The menu width is supplied by the toolbar item at runtime.
-						style={minWidth === undefined ? undefined : { minWidth }}
-					>
-						{menuOptions && this.renderNewMenuOptions(menuOptions)}
-						{footer && (
-							<React.Fragment>
-								<Divider />
-								{footer}
-							</React.Fragment>
-						)}
-					</div>
+					<RetainWhileClosing isOpen={isOpen}>
+						<div
+							id={dropdownListId}
+							data-role="droplistContent"
+							ref={this.setADSMenuContent}
+							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- The menu width is supplied by the toolbar item at runtime.
+							style={minWidth === undefined ? undefined : { minWidth }}
+						>
+							{menuOptions && this.renderNewMenuOptions(menuOptions)}
+							{footer && (
+								<React.Fragment>
+									<Divider />
+									{footer}
+								</React.Fragment>
+							)}
+						</div>
+					</RetainWhileClosing>
 				</ADSDropdownMenu>
 			);
 		}

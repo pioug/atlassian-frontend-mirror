@@ -47,8 +47,6 @@ interface InternalProps {
 	providerFactory: ProviderFactory;
 }
 
-const DEFAULT_VALUE_PROP_TO_IGNORE: Array<keyof EditorNextProps> = ['defaultValue'];
-
 /**
  * EditorInternalComponent is used to capture the common component
  * from the `render` method of `Editor` and share it with `EditorNext`.
@@ -80,11 +78,6 @@ export const EditorInternal: MemoExoticComponent<(props: InternalProps) => JSX.E
 
 		const [portalProviderAPI, PortalRenderer] = usePortalProvider();
 		const [nodeViewPortalProviderAPI, NodeViewPortalRenderer] = usePortalProvider();
-		const propsToIgnore: Array<keyof EditorNextProps> = isExperimentEnabled(
-			'platform_editor_perf_lint_cleanup',
-		)
-			? DEFAULT_VALUE_PROP_TO_IGNORE
-			: ['defaultValue'];
 
 		const baseFontSize = getBaseFontSize(props.appearance, props.contentMode);
 		const fontSize = editorFontSize({ theme: { baseFontSize } });
@@ -97,7 +90,8 @@ export const EditorInternal: MemoExoticComponent<(props: InternalProps) => JSX.E
 						action={ACTION.RE_RENDERED}
 						actionSubject={ACTION_SUBJECT.EDITOR}
 						handleAnalyticsEvent={handleAnalyticsEvent}
-						propsToIgnore={propsToIgnore}
+						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+						propsToIgnore={['defaultValue']}
 						useShallow={false}
 					/>
 				)}

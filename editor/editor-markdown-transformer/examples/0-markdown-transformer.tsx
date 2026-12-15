@@ -5,7 +5,7 @@
  */
 /* eslint-enable jsdoc/check-tag-names */
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { jsx, css } from '@compiled/react';
 
@@ -49,46 +49,47 @@ const container = css({
 type Props = { actions: any };
 type State = { source: string };
 
-// Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components
-class Example extends React.PureComponent<Props, State> {
-	state: State = { source: exampleMarkdown };
+function Example({ actions }: Props) {
+	const [state, setState] = useState<State>({ source: exampleMarkdown });
 
-	componentDidMount() {
+	// Read at call time by the mount timeout, as `this.props` / `this.state` were.
+	const latest = useRef({ actions, source: state.source });
+	latest.current = { actions, source: state.source };
+
+	useEffect(() => {
 		window.setTimeout(() => {
-			this.props.actions.replaceDocument(this.state.source);
+			latest.current.actions.replaceDocument(latest.current.source);
 		});
-	}
+	}, []);
 
-	handleUpdateToSource = (e: React.FormEvent<HTMLDivElement>) => {
+	const handleUpdateToSource = (e: React.FormEvent<HTMLDivElement>) => {
 		const value = e.currentTarget.innerText;
-		this.setState({ source: value }, () => this.props.actions.replaceDocument(value));
+		setState((prevState) => ({ ...prevState, source: value }));
+		actions.replaceDocument(value);
 	};
 
-	render() {
-		return (
-			<div css={container}>
-				<div
-					id="source"
-					contentEditable={true}
-					data-placeholder="Enter Markdown to convert"
-					onInput={this.handleUpdateToSource}
-				>
-					{exampleMarkdown}
-				</div>
-				<Editor
-					appearance="comment"
-					allowRule={true}
-					allowTables={true}
-					media={{
-						allowMediaSingle: true,
-					}}
-					contentTransformerProvider={(schema) => new MarkdownTransformer(schema)}
-					taskDecisionProvider={Promise.resolve(getMockTaskDecisionResource())}
-				/>
+	return (
+		<div css={container}>
+			<div
+				id="source"
+				contentEditable={true}
+				data-placeholder="Enter Markdown to convert"
+				onInput={handleUpdateToSource}
+			>
+				{exampleMarkdown}
 			</div>
-		);
-	}
+			<Editor
+				appearance="comment"
+				allowRule={true}
+				allowTables={true}
+				media={{
+					allowMediaSingle: true,
+				}}
+				contentTransformerProvider={(schema) => new MarkdownTransformer(schema)}
+				taskDecisionProvider={Promise.resolve(getMockTaskDecisionResource())}
+			/>
+		</div>
+	);
 }
 
 export default (): JSX.Element => (

@@ -45,7 +45,8 @@ describe('EmojiRadioButton', () => {
 		await expect(container).toBeAccessible();
 	});
 
-	it('handles click and supported selection keys and ignores unrelated keys', () => {
+	it('handles click and supported selection keys and ignores unrelated keys', async () => {
+		const user = userEvent.setup();
 		const onSelected = jest.fn();
 		renderWithIntl(
 			<EmojiRadioButton
@@ -56,7 +57,8 @@ describe('EmojiRadioButton', () => {
 		);
 		const radio = screen.getByRole('radio', { name: 'Dark skin tone' });
 
-		fireEvent.click(radio);
+		await user.click(radio);
+		// The assertion checks whether this DOM event was canceled.
 		expect(fireEvent.keyDown(radio, { key: 'Enter' })).toBe(false);
 		expect(fireEvent.keyDown(radio, { key: ' ' })).toBe(false);
 		expect(fireEvent.keyDown(radio, { key: 'Escape' })).toBe(true);

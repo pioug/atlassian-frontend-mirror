@@ -7,7 +7,6 @@ async function requireSentryLib(): Promise<SentryClient | undefined> {
 	try {
 		return import(/* webpackChunkName: "teams-client_sentry" */ '@sentry/browser');
 	} catch (error) {
-		// eslint-disable-next-line no-console
 		console.warn('Ignoring rejected promise when loading sentry resource.', error);
 		return undefined;
 	}

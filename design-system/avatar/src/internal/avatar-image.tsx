@@ -9,6 +9,7 @@ import { cssMap, jsx } from '@compiled/react';
 import AiAgentIcon from '@atlaskit/icon/core/ai-agent';
 import PersonIcon from '@atlaskit/icon/core/person';
 import ReleaseIcon from '@atlaskit/icon/core/release';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import type { AppearanceType, SizeType } from '../types';
@@ -212,6 +213,8 @@ const AvatarImage: FC<AvatarImageProps> = ({
 			loading={imgLoading}
 			src={src}
 			alt={alt}
+			// Avatars are decorative identity images, so a native image drag is never intended.
+			draggable={fg('platform-dst-avatar-image-not-draggable') ? false : undefined}
 			data-testid={testId && `${testId}--image`}
 			css={[
 				styles.image,

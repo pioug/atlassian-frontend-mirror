@@ -22,7 +22,6 @@ import {
 } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { Decoration, DecorationSet } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { LayoutPluginOptions } from '../types';
@@ -118,29 +117,27 @@ const EMPTY_LAYOUT_COLUMN_NODE_SIZE = 4;
 const getNodeDecorations = (pos: number, node: Node) => {
 	const decorations = [Decoration.node(pos, pos + node.nodeSize, { class: 'selected' })];
 
-	if (isExperimentEnabled('platform_editor_improve_inp_batch_2')) {
-		node.forEach((column, columnOffset) => {
-			if (
-				column.type.name !== 'layoutColumn' ||
-				column.childCount !== 1 ||
-				column.nodeSize > EMPTY_LAYOUT_COLUMN_NODE_SIZE
-			) {
-				return;
-			}
+	node.forEach((column, columnOffset) => {
+		if (
+			column.type.name !== 'layoutColumn' ||
+			column.childCount !== 1 ||
+			column.nodeSize > EMPTY_LAYOUT_COLUMN_NODE_SIZE
+		) {
+			return;
+		}
 
-			const paragraph = column.firstChild;
-			if (!paragraph || paragraph.marks.length > 0 || !isEmptyParagraph(paragraph)) {
-				return;
-			}
+		const paragraph = column.firstChild;
+		if (!paragraph || paragraph.marks.length > 0 || !isEmptyParagraph(paragraph)) {
+			return;
+		}
 
-			const paragraphPos = pos + columnOffset + 2;
-			decorations.push(
-				Decoration.node(paragraphPos, paragraphPos + paragraph.nodeSize, {
-					class: EMPTY_LAYOUT_COLUMN_CLASS,
-				}),
-			);
-		});
-	}
+		const paragraphPos = pos + columnOffset + 2;
+		decorations.push(
+			Decoration.node(paragraphPos, paragraphPos + paragraph.nodeSize, {
+				class: EMPTY_LAYOUT_COLUMN_CLASS,
+			}),
+		);
+	});
 
 	return decorations;
 };

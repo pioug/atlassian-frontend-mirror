@@ -159,6 +159,7 @@ describe.skip('<CachingEmoji />', () => {
 				const result = await createEmojiContextWrapperRenderer(emojiContextValue, mediaEmoji);
 				const image = await result.findByAltText('Media example');
 
+				// The browser emits image load and error events independently of user input.
 				fireEvent(image as Element, new Event('load'));
 
 				expect(startSpy).toHaveBeenCalled();

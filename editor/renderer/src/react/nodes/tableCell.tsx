@@ -5,6 +5,8 @@ import { useIntl } from 'react-intl';
 import type { IntlShape } from 'react-intl';
 
 import { getDarkModeLCHColor } from '@atlaskit/adf-schema/get-dark-mode-lch-color';
+import { hasInvalidColwidth } from '@atlaskit/adf-schema/has-invalid-colwidth';
+import { normalizeColwidth } from '@atlaskit/adf-schema/normalize-colwidth';
 import {
 	tableBackgroundColorNameByHex,
 	type CellAttributes,
@@ -13,6 +15,7 @@ import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/anal
 import SortingIcon from '@atlaskit/editor-common/table/SortingIcon';
 import { SortOrder } from '@atlaskit/editor-common/types';
 import { hexToEditorBackgroundPaletteRawValue } from '@atlaskit/editor-palette/background';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 import { useThemeObserver } from '@atlaskit/tokens/use-theme-observer';
@@ -86,8 +89,17 @@ type DataAttributes = {
 	'data-valign'?: CellAttributes['valign'];
 };
 
+// A non-array colwidth can reach stored documents, because the editor doesn't check attribute
+// values. The repair matches the one the editor stores.
+const getColwidth = (colwidth: number[] | undefined, colspan = 1): number[] | null | undefined => {
+	if (hasInvalidColwidth(colwidth) && isExperimentEnabled('platform_editor_fix_invalid_colwidth')) {
+		return normalizeColwidth(colwidth, colspan);
+	}
+	return colwidth;
+};
+
 const getDataAttributes = (
-	colwidth?: number[],
+	colwidth?: number[] | null,
 	background?: string,
 	cellEdgeProps?: TableCellEdgeProps,
 	valign?: CellAttributes['valign'],
@@ -267,7 +279,7 @@ const getWithCellProps = (WrapperComponent: React.ElementType) => {
 				// Ignored via go/ees005
 				// eslint-disable-next-line react/jsx-props-no-spreading
 				{...getDataAttributes(
-					colwidth,
+					getColwidth(colwidth, colspan),
 					background,
 					{
 						reachesTop,

@@ -69,29 +69,31 @@ describe('Button that hides', () => {
 			</div>,
 		);
 
-	beforeEach(() => {
-		jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(106);
-	});
-
-	afterEach(() => {
-		jest.restoreAllMocks();
-	});
-
-	it('should publish its width on the top navigation until it unmounts', () => {
+	// A `style` attribute added to the top navigation after hydration counts as a visual change
+	// for TTVC (HOT-309393). The action must not measure itself or write to the top navigation.
+	it('should not write styles to the top navigation when panel motion is on', () => {
 		passGate('platform-dst-motion-uplift-panel');
+		const offsetWidth = jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get');
 		const { rerender } = renderInTopNav();
 
 		const topNav = screen.getByTestId('top-nav');
-		expect(topNav.style.getPropertyValue('--n_tnHiddenW')).toBe('106px');
+		expect(topNav).not.toHaveAttribute('style');
 
-		rerender(<div data-layout-slot data-testid="top-nav" />);
-		expect(topNav.style.getPropertyValue('--n_tnHiddenW')).toBe('');
+		rerender(
+			<div data-layout-slot data-testid="top-nav">
+				<Button isHidden>Ask Rovo</Button>
+			</div>,
+		);
+		expect(topNav).not.toHaveAttribute('style');
+		expect(offsetWidth).not.toHaveBeenCalled();
+
+		offsetWidth.mockRestore();
 	});
 
-	it('should not publish its width when panel motion is off', () => {
+	it('should not write styles to the top navigation when panel motion is off', () => {
 		failGate('platform-dst-motion-uplift-panel');
 		renderInTopNav();
 
-		expect(screen.getByTestId('top-nav').style.getPropertyValue('--n_tnHiddenW')).toBe('');
+		expect(screen.getByTestId('top-nav')).not.toHaveAttribute('style');
 	});
 });

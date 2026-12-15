@@ -183,8 +183,12 @@ describe('<ResourcedEmoji />', () => {
 			failGate('platform_emoji_adaptive_image_size');
 			failGate('platform_emoji_descriptive_image_labels');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
+			let resolveMetadata!: (emoji: EmojiDescription) => void;
+			const pendingMetadata = new Promise<EmojiDescription>((resolve) => {
+				resolveMetadata = resolve;
+			});
 			const provider = {
-				fetchByEmojiId: jest.fn().mockResolvedValue(metadata),
+				fetchByEmojiId: jest.fn().mockReturnValue(pendingMetadata),
 			} as unknown as EmojiProvider;
 			renderWithIntl(
 				<ResourcedEmoji
@@ -196,6 +200,10 @@ describe('<ResourcedEmoji />', () => {
 			);
 			await waitFor(() => expect(provider.fetchByEmojiId).toHaveBeenCalled());
 			expect(screen.getByAltText(metadata.shortName)).toHaveAttribute('src', imageURL);
+
+			await act(async () => resolveMetadata(metadata));
+
+			expect(screen.getByAltText(metadata.shortName)).toHaveAttribute('src', imageURL);
 		});
 
 		it('falls back to the catalogue image if the small image fails to load', async () => {
@@ -203,6 +211,7 @@ describe('<ResourcedEmoji />', () => {
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const { image } = await renderAdaptiveEmoji(16);
 			expect(image).toHaveAttribute('src', imageURL);
+			// The browser emits image load and error events independently of user input.
 			fireEvent.error(image);
 			await waitFor(() =>
 				expect(screen.getByAltText(metadata.name!)).toHaveAttribute('src', catalogueURL),
@@ -769,40 +778,45 @@ describe('<ResourcedEmoji />', () => {
 		});
 
 		it('and mark success for UFO experience of rendered emoji event when emoji is loaded after in viewport', async () => {
-			const timeBeforeInView = 500;
-			mockAllIsIntersecting(false);
-			const experience = ufoExperiences['emoji-rendered'].getInstance(
-				mediaEmoji.id || mediaEmoji.shortName,
-			);
-			const startSpy = jest.spyOn(experience, 'start');
-			const successSpy = jest.spyOn(experience, 'success');
-			renderWithIntl(
-				<ResourcedEmoji
-					emojiProvider={getEmojiResourcePromise() as Promise<EmojiProvider>}
-					emojiId={{ shortName: mediaEmoji.id, id: mediaEmoji.id }}
-				/>,
-			);
+			jest.useFakeTimers();
+			try {
+				const timeBeforeInView = 500;
+				mockAllIsIntersecting(false);
+				const experience = ufoExperiences['emoji-rendered'].getInstance(
+					mediaEmoji.id || mediaEmoji.shortName,
+				);
+				const startSpy = jest.spyOn(experience, 'start');
+				const successSpy = jest.spyOn(experience, 'success');
+				renderWithIntl(
+					<ResourcedEmoji
+						emojiProvider={getEmojiResourcePromise() as Promise<EmojiProvider>}
+						emojiId={{ shortName: mediaEmoji.id, id: mediaEmoji.id }}
+					/>,
+				);
 
-			const emoji = await screen.findByAltText('Media example');
-			// mimic user waited some time and then scroll to get emoji in viewport
-			await new Promise((r) => setTimeout(r, timeBeforeInView));
-			mockAllIsIntersecting(true);
-			// emoji in view port and load image
-			fireEvent.load(emoji);
-			const onLoadEndTime = experience.metrics.marks.find(
-				(mark) => mark.name === UfoEmojiTimings.ONLOAD_END,
-			);
-			const onLoadStartTime = experience.metrics.marks.find(
-				(mark) => mark.name === UfoEmojiTimings.ONLOAD_START,
-			);
-			expect(startSpy).toHaveBeenCalledTimes(1);
-			expect(successSpy).toHaveBeenCalledTimes(1);
-			expect(onLoadEndTime).toBeDefined();
-			expect(onLoadStartTime).toBeDefined();
-			expect(onLoadEndTime!.time - onLoadStartTime!.time).toBeLessThan(timeBeforeInView);
-			expect(
-				experience.metrics.marks.find((mark) => mark.name === UfoEmojiTimings.ONLOAD_END),
-			).toBeTruthy();
+				const emoji = await screen.findByAltText('Media example');
+				// mimic user waited some time and then scroll to get emoji in viewport
+				await act(() => jest.advanceTimersByTimeAsync(timeBeforeInView));
+				mockAllIsIntersecting(true);
+				// emoji in view port and load image
+				fireEvent.load(emoji);
+				const onLoadEndTime = experience.metrics.marks.find(
+					(mark) => mark.name === UfoEmojiTimings.ONLOAD_END,
+				);
+				const onLoadStartTime = experience.metrics.marks.find(
+					(mark) => mark.name === UfoEmojiTimings.ONLOAD_START,
+				);
+				expect(startSpy).toHaveBeenCalledTimes(1);
+				expect(successSpy).toHaveBeenCalledTimes(1);
+				expect(onLoadEndTime).toBeDefined();
+				expect(onLoadStartTime).toBeDefined();
+				expect(onLoadEndTime!.time - onLoadStartTime!.time).toBeLessThan(timeBeforeInView);
+				expect(
+					experience.metrics.marks.find((mark) => mark.name === UfoEmojiTimings.ONLOAD_END),
+				).toBeTruthy();
+			} finally {
+				jest.useRealTimers();
+			}
 		});
 
 		it('and mark failure for UFO experience of rendered emoji event when emoji is on error', async () => {
@@ -870,25 +884,30 @@ describe('<ResourcedEmoji />', () => {
 
 	describe('should trigger passed in callback props', () => {
 		it('and call onEmojiLoadSuccess if it is defined on a successful load', async () => {
-			const mockOnEmojiLoadSuccess = jest.fn();
-			const timeBeforeInView = 500;
-			mockAllIsIntersecting(false);
-			renderWithIntl(
-				<ResourcedEmoji
-					emojiProvider={getEmojiResourcePromise() as Promise<EmojiProvider>}
-					emojiId={{ shortName: mediaEmoji.id, id: mediaEmoji.id }}
-					onEmojiLoadSuccess={mockOnEmojiLoadSuccess}
-				/>,
-			);
+			jest.useFakeTimers();
+			try {
+				const mockOnEmojiLoadSuccess = jest.fn();
+				const timeBeforeInView = 500;
+				mockAllIsIntersecting(false);
+				renderWithIntl(
+					<ResourcedEmoji
+						emojiProvider={getEmojiResourcePromise() as Promise<EmojiProvider>}
+						emojiId={{ shortName: mediaEmoji.id, id: mediaEmoji.id }}
+						onEmojiLoadSuccess={mockOnEmojiLoadSuccess}
+					/>,
+				);
 
-			const emoji = await screen.findByAltText('Media example');
-			// mimic user waited some time and then scroll to get emoji in viewport
-			await new Promise((r) => setTimeout(r, timeBeforeInView));
-			mockAllIsIntersecting(true);
-			// emoji in view port and load image
-			fireEvent.load(emoji);
+				const emoji = await screen.findByAltText('Media example');
+				// mimic user waited some time and then scroll to get emoji in viewport
+				await act(() => jest.advanceTimersByTimeAsync(timeBeforeInView));
+				mockAllIsIntersecting(true);
+				// emoji in view port and load image
+				fireEvent.load(emoji);
 
-			expect(mockOnEmojiLoadSuccess).toHaveBeenCalled();
+				expect(mockOnEmojiLoadSuccess).toHaveBeenCalled();
+			} finally {
+				jest.useRealTimers();
+			}
 		});
 
 		it('and call onEmojiLoadFail if it is defined when emoji fails to load', async () => {

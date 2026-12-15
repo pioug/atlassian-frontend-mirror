@@ -1,5 +1,32 @@
 # @atlaskit/editor-core
 
+## 250.6.0
+
+### Minor Changes
+
+- [`e9acaccc8c980`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e9acaccc8c980) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 250.5.3
+
+### Patch Changes
+
+- [`26ce715461308`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/26ce715461308) -
+  Retire platform_editor_perf_lint_cleanup and restore its control behaviour, removing the
+  experimental memoization and stable-prop scaffolding.
+- Updated dependencies
+
+## 250.5.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 250.5.1
 
 ### Patch Changes

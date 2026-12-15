@@ -1,6 +1,7 @@
 /* eslint-disable @atlaskit/volt-strict-mode/no-re-exports -- subpath entry point; re-exporting the implementation module is its purpose */
 
 export {
+	BoxApi,
 	ButtonApi,
 	CardApi,
 	CardBodyApi,
@@ -21,6 +22,7 @@ export {
 	FormFooterApi,
 	FormHeaderApi,
 	FormSectionApi,
+	LozengeApi,
 	ModalApi,
 	MultipleChoiceApi,
 	RowApi,

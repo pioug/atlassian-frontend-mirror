@@ -12,9 +12,7 @@ import type { Token, TokenParser } from './';
  * [XX-999] from the ones which should be blue links in the ADF to WikiMarkup
  * convertion.
  */
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-export const INLINE_CARD_FROM_TEXT_STAMP: RegExp = /(#icft=)([A-Z][A-Z]+-[0-9]+)/;
+export const INLINE_CARD_FROM_TEXT_STAMP: RegExp = /(#icft=)([A-Z][A-Z]+-[0-9]+)/u;
 
 export interface Issue {
 	key: string;
@@ -80,9 +78,7 @@ export const buildInlineCard = (schema: Schema, issue: Issue): PMNode[] => {
 const withInlineCardFromTextStamp = (issue: Issue): string =>
 	INLINE_CARD_FROM_TEXT_STAMP.test(issue.url) ? issue.url : `${issue.url}#icft=${issue.key}`;
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const ALLOWED_CHARS_REGEX = /\s|\(|\)|!|\.|\,|\/|\:/;
+const ALLOWED_CHARS_REGEX = /\s|\(|\)|!|\.|,|\/|:/u;
 const isNotAllowedChars = (char: string): boolean => !ALLOWED_CHARS_REGEX.test(char);
 
 export const buildIssueKeyRegex = (inlineCardConversion?: ConversionMap): RegExp | undefined => {
@@ -96,6 +92,6 @@ export const buildIssueKeyRegex = (inlineCardConversion?: ConversionMap): RegExp
 		return undefined;
 	}
 	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
+	// eslint-disable-next-line require-unicode-regexp -- the pattern is built from caller-supplied keys, and the u flag rejects syntax that legacy mode accepts
 	return new RegExp(`^(${pattern})`);
 };

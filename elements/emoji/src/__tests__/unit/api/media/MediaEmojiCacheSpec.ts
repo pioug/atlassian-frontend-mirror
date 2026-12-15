@@ -632,8 +632,6 @@ describe('BrowserCacheStrategy', () => {
 		let fakeImage: FakeImage;
 		let imageSpy: jest.SpyInstance;
 
-		const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
-
 		beforeEach(() => {
 			fakeImage = new FakeImage();
 			imageSpy = jest
@@ -651,7 +649,7 @@ describe('BrowserCacheStrategy', () => {
 			const { loader, loadMediaImage } = createLoader();
 
 			const supported = BrowserCacheStrategy.supported(mediaPath, loader);
-			await flushPromises();
+			await waitFor(() => expect(fakeImage.listeners.has('load')).toBe(true));
 			fakeImage.listeners.get('load')!();
 
 			await expect(supported).resolves.toBe(true);
@@ -663,7 +661,7 @@ describe('BrowserCacheStrategy', () => {
 			const { loader } = createLoader();
 
 			const supported = BrowserCacheStrategy.supported(mediaPath, loader);
-			await flushPromises();
+			await waitFor(() => expect(fakeImage.listeners.has('error')).toBe(true));
 			fakeImage.listeners.get('error')!();
 
 			await expect(supported).resolves.toBe(false);
@@ -680,11 +678,11 @@ describe('BrowserCacheStrategy', () => {
 			);
 
 			const supported = BrowserCacheStrategy.supported(mediaPath, loader);
-			await flushPromises();
+			await waitFor(() => expect(loadMediaImage).toHaveBeenCalledWith(mediaPath));
 			expect(imageSpy).not.toHaveBeenCalled();
 
 			resolveLoad('data:;base64,');
-			await flushPromises();
+			await waitFor(() => expect(fakeImage.listeners.has('load')).toBe(true));
 			expect(imageSpy).toHaveBeenCalledTimes(1);
 			fakeImage.listeners.get('load')!();
 			await expect(supported).resolves.toBe(true);

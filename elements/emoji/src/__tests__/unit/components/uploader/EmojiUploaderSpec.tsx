@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { axe, toHaveNoViolations } from 'jest-axe';
+import { act, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 // These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
@@ -37,9 +37,6 @@ const sampleEmoji = {
 	width: 30,
 	height: 30,
 };
-
-// Add matcher provided by 'jest-axe'
-expect.extend(toHaveNoViolations);
 
 export function setupUploader(props?: Props, onEvent?: () => void): void {
 	const uploaderProps: Props = {
@@ -99,10 +96,10 @@ describe('<EmojiUploader />', () => {
 		expect(emoji.getAttribute('src')).toBe(pngDataURL);
 	};
 
-	const typeEmojiName = async () => {
+	const typeEmojiName = async (user: ReturnType<typeof userEvent.setup>) => {
 		const emojiNameInput = await screen.findByTestId(uploadEmojiNameInputTestId);
 		expect(emojiNameInput).toBeInTheDocument();
-		helperTestingLibrary.typeEmojiName(sampleEmoji.shortName);
+		await helperTestingLibrary.typeEmojiName(user, sampleEmoji.shortName);
 	};
 
 	describe('display', () => {
@@ -183,17 +180,24 @@ describe('<EmojiUploader />', () => {
 		});
 
 		it('is called when Escape is pressed in the name field', async () => {
+			const user = userEvent.setup();
 			const input = await screen.findByTestId(uploadEmojiNameInputTestId);
-			fireEvent.keyDown(input, { key: 'Escape' });
+			act(() => input.focus());
+			await user.keyboard('{Escape}');
 
 			expect(onUploadCancelled).toHaveBeenCalledTimes(1);
 		});
 
 		it('is not called when an emoji is uploaded', async () => {
+			const user = userEvent.setup();
 			const provider = await emojiProvider;
-			await typeEmojiName();
-			await helperTestingLibrary.chooseFile(createPngFile());
-			(await screen.findByRole('button', { name: messages.addEmojiLabel.defaultMessage })).click();
+			await typeEmojiName(user);
+			await helperTestingLibrary.chooseFile(user, createPngFile());
+			const addEmojiButton = screen.getByRole('button', {
+				name: messages.addEmojiLabel.defaultMessage,
+			});
+			await waitFor(() => expect(addEmojiButton).toBeEnabled());
+			addEmojiButton.click();
 
 			await waitFor(() => expect(provider.getUploads()).toHaveLength(1));
 			expect(onUploadCancelled).not.toHaveBeenCalled();
@@ -229,15 +233,16 @@ describe('<EmojiUploader />', () => {
 		});
 
 		it('Main upload flow', async () => {
+			const user = userEvent.setup();
 			const provider = await emojiProvider;
 
-			await typeEmojiName();
+			await typeEmojiName(user);
 
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 			const addEmojiButton = await screen.findByRole('button', {
 				name: messages.addEmojiLabel.defaultMessage,
 			});
-			uploadPreviewShown();
+			await waitFor(uploadPreviewShown);
 			addEmojiButton.click();
 
 			await waitFor(() => expect(provider.getUploads().length).toBeGreaterThan(0));
@@ -275,30 +280,32 @@ describe('<EmojiUploader />', () => {
 		});
 
 		it('Upload failure with invalid file', async () => {
+			const user = userEvent.setup();
 			jest
 				.spyOn(ImageUtil, 'parseImage')
 				.mockImplementation(() => Promise.reject(new Error('file error')));
 
 			await emojiProvider;
 
-			await typeEmojiName();
+			await typeEmojiName(user);
 
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			const errorMessage = await screen.findByTestId('emoji-error-message');
 			expect(errorMessage.textContent).toContain(messages.emojiInvalidImage.defaultMessage);
 		});
 
 		it('should show error if file too big', async () => {
+			const user = userEvent.setup();
 			jest.spyOn(ImageUtil, 'hasFileExceededSize').mockImplementation(() => true);
 
 			await emojiProvider;
 
 			const emojiNameInput = await screen.findByTestId(uploadEmojiNameInputTestId);
 			expect(emojiNameInput).toBeInTheDocument();
-			helperTestingLibrary.typeEmojiName(sampleEmoji.shortName);
+			await helperTestingLibrary.typeEmojiName(user, sampleEmoji.shortName);
 
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			expect(await screen.findByTestId('upload-emoji-component')).toBeInTheDocument();
 
@@ -307,15 +314,16 @@ describe('<EmojiUploader />', () => {
 		});
 
 		it('should go back when cancel clicked', async () => {
-			await typeEmojiName();
+			const user = userEvent.setup();
+			await typeEmojiName(user);
 
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			expect(
 				await screen.findByRole('button', { name: messages.addEmojiLabel.defaultMessage }),
 			).toBeInTheDocument();
 
-			uploadPreviewShown();
+			await waitFor(uploadPreviewShown);
 
 			const cancelLink = await screen.findByTestId(cancelEmojiUploadPickerTestId);
 			cancelLink.click();
@@ -339,31 +347,30 @@ describe('<EmojiUploader />', () => {
 		});
 
 		it('retry on upload error', async () => {
-			// Silence error being internally logged by `uploadEmoji` on failure
-			// eslint-disable-next-line no-console
-			console.error = jest.fn();
-			const spy = jest
-				.spyOn(MockEmojiResource.prototype, 'uploadCustomEmoji')
-				.mockImplementation(() => Promise.reject(new Error('upload error')));
-
+			const user = userEvent.setup();
 			const provider = await emojiProvider;
-			await typeEmojiName();
+			await typeEmojiName(user);
 
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 			const addEmojiButton = await screen.findByRole('button', {
 				name: messages.addEmojiLabel.defaultMessage,
 			});
+			await waitFor(() => expect(addEmojiButton).toBeEnabled());
 
-			// Try adding
-			addEmojiButton.click();
-
-			expect((await screen.findByTestId('emoji-error-message')).textContent).toContain(
-				messages.emojiUploadFailed.defaultMessage,
-			);
-			expect(spy).toHaveBeenCalledTimes(1);
-
-			// Reset mocking to make upload successful
-			spy.mockRestore();
+			const upload = jest
+				.spyOn(MockEmojiResource.prototype, 'uploadCustomEmoji')
+				.mockRejectedValueOnce(new Error('upload error'));
+			const logError = jest.spyOn(console, 'error').mockImplementation();
+			try {
+				addEmojiButton.click();
+				expect((await screen.findByTestId('emoji-error-message')).textContent).toContain(
+					messages.emojiUploadFailed.defaultMessage,
+				);
+				expect(upload).toHaveBeenCalledTimes(1);
+			} finally {
+				upload.mockRestore();
+				logError.mockRestore();
+			}
 
 			// Successfully upload this time
 			addEmojiButton.click();
@@ -436,29 +443,29 @@ describe('<EmojiUploader />', () => {
 
 			expect(uploadEmojiComponent).toBeInTheDocument();
 
-			const results = await axe(container);
-			expect(results).toHaveNoViolations();
+			await expect(container).toBeAccessible();
 		});
 
 		it('emoji upload preview should have no accessibility violations', async () => {
+			const user = userEvent.setup();
 			const { container } = renderWithIntl(<EmojiUploader emojiProvider={emojiProvider} />);
 
 			const emojiNameInput = await screen.findByTestId(uploadEmojiNameInputTestId);
 			expect(emojiNameInput).toBeInTheDocument();
 
 			// type name
-			helperTestingLibrary.typeEmojiName(':cheese burger:');
+			await helperTestingLibrary.typeEmojiName(user, ':cheese burger:');
 
 			// choose file
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
-			expect(helperTestingLibrary.getUploadPreview()).toBeInTheDocument();
+			await waitFor(() => expect(helperTestingLibrary.getUploadPreview()).toBeInTheDocument());
 
-			const results = await axe(container);
-			expect(results).toHaveNoViolations();
+			await expect(container).toBeAccessible();
 		});
 
 		it('emoji upload preview error should have no accessibility violations', async () => {
+			const user = userEvent.setup();
 			jest.spyOn(ImageUtil, 'hasFileExceededSize').mockImplementation(() => true);
 
 			const { container } = renderWithIntl(<EmojiUploader emojiProvider={emojiProvider} />);
@@ -467,17 +474,16 @@ describe('<EmojiUploader />', () => {
 			expect(emojiNameInput).toBeInTheDocument();
 
 			// type name
-			helperTestingLibrary.typeEmojiName(':cheese burger:');
+			await helperTestingLibrary.typeEmojiName(user, ':cheese burger:');
 
 			// choose file
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			await waitFor(() => {
 				expect(helperTestingLibrary.getEmojiErrorMessage()).toBeInTheDocument();
 			});
 
-			const results = await axe(container);
-			expect(results).toHaveNoViolations();
+			await expect(container).toBeAccessible();
 		});
 	});
 });

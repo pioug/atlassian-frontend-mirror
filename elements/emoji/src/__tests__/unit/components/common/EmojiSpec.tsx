@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils';
 import { IntlProvider } from 'react-intl';
 
@@ -35,6 +36,7 @@ describe('<Emoji />', () => {
 		);
 		const button = result.getByRole('button');
 
+		// The assertion checks whether this DOM event was canceled.
 		expect(fireEvent.keyDown(button, { key: 'ArrowLeft' })).toBe(true);
 		expect(onSelected).not.toHaveBeenCalled();
 		expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(false);
@@ -142,6 +144,7 @@ describe('<Emoji />', () => {
 			});
 
 			it('should render an ADS tooltip (no native title) when showTooltip is set', async () => {
+				const user = userEvent.setup();
 				const result = renderWithIntl(<Emoji emoji={imageEmoji} showTooltip={true} />);
 				const imageWrapper = result.getByTestId(`image-emoji-${imageEmoji.shortName}`);
 
@@ -149,13 +152,13 @@ describe('<Emoji />', () => {
 				expect(imageWrapper).not.toHaveAttribute('title');
 
 				// The ADS Tooltip only renders its content once the trigger is hovered/focused.
-				fireEvent.mouseOver(imageWrapper);
-				fireEvent.focus(imageWrapper);
+				await user.hover(imageWrapper);
 
 				expect(await result.findByText(':grimacing:')).toBeInTheDocument();
 			});
 
 			it('should fall back to the emoji name for tooltip content when shortName is missing', async () => {
+				const user = userEvent.setup();
 				const emojiWithoutShortName = {
 					...imageEmoji,
 					shortName: '',
@@ -164,8 +167,7 @@ describe('<Emoji />', () => {
 				const result = renderWithIntl(<Emoji emoji={emojiWithoutShortName} showTooltip={true} />);
 
 				const imageWrapper = result.getByTestId(`image-emoji-${emojiWithoutShortName.shortName}`);
-				fireEvent.mouseOver(imageWrapper);
-				fireEvent.focus(imageWrapper);
+				await user.hover(imageWrapper);
 
 				expect(await result.findByText('grimacing face')).toBeInTheDocument();
 			});
@@ -220,6 +222,7 @@ describe('<Emoji />', () => {
 			);
 			const image = result.getByAltText(imageEmoji.name);
 			if (image) {
+				// The browser emits image load and error events independently of user input.
 				fireEvent.load(image);
 			}
 			expect(onLoadSuccess).toHaveBeenCalled();

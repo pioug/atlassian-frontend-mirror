@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { fireEvent, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { ToneSelectorInternal } from '../../../../components/common/ToneSelectorInternal';
 import { renderWithIntl } from '../../_testing-library';
@@ -11,7 +12,8 @@ jest.mock('../../../../components/common/ToneSelector', () => ({
 }));
 
 describe('ToneSelectorInternal', () => {
-	it('focuses the selected skin tone and wraps right from the last radio to the first', () => {
+	it('focuses the selected skin tone and wraps right from the last radio to the first', async () => {
+		const user = userEvent.setup();
 		const base = { ...teamWaveEmoji, name: 'raised hand' };
 		const shade = {
 			...base,
@@ -35,10 +37,12 @@ describe('ToneSelectorInternal', () => {
 		expect(baseRadio).toBeChecked();
 		expect(baseRadio).toHaveFocus();
 
-		fireEvent.keyDown(baseRadio, { key: 'ArrowRight' });
+		act(() => baseRadio.focus());
+		await user.keyboard('{ArrowRight}');
 		expect(lightRadio).toHaveFocus();
 		expect(onToneSelected).not.toHaveBeenCalled();
-		fireEvent.keyDown(lightRadio, { key: 'Enter' });
+		act(() => lightRadio.focus());
+		await user.keyboard('{Enter}');
 		expect(onToneSelected).toHaveBeenCalledWith(1);
 	});
 });

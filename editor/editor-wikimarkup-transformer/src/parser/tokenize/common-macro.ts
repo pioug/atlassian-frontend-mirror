@@ -25,11 +25,12 @@ export interface MacroOption {
 export function commonMacro(input: string, schema: Schema, opt: MacroOption): Token {
 	/**
 	 * Forging the opening regex, the result would look something like
-	 * /^\{(quote)(?::([^\{\n\}]*))?\}/i
+	 * /^\{(quote)(?::([^{\n}]*))?\}/iu
+	 *
+	 * The i and u flags together also let "k" and "s" match U+212A and U+017F. No macro keyword
+	 * contains either letter, so the keyword still only matches ASCII.
 	 */
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	const opening = new RegExp(`^\{(${opt.keyword})(?::([^\{\n\}]*))?\}`, 'i');
+	const opening = new RegExp(`^\\{(${opt.keyword})(?::([^{\\n}]*))?\\}`, 'iu');
 	const matchOpening = input.match(opening);
 
 	if (!matchOpening) {
@@ -51,9 +52,7 @@ export function commonMacro(input: string, schema: Schema, opt: MacroOption): To
 	 * Forging the closing regex, the result would look something like
 	 * /\{quote\}/
 	 */
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	const closing = new RegExp(`\{${name}\}`);
+	const closing = new RegExp(`\\{${name}\\}`, 'u');
 	const matchClosing = closing.exec(input.substring(openingLength));
 
 	let rawContent = '';

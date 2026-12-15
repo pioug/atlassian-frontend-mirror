@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createIntl } from 'react-intl';
 
@@ -34,7 +34,8 @@ describe('AddOwnEmoji', () => {
 		await expect(container).toBeAccessible();
 	});
 
-	it('opens the upload panel without bubbling or default behavior', () => {
+	it('opens the upload panel without bubbling or default behavior', async () => {
+		const user = userEvent.setup();
 		const onOpenUpload = jest.fn();
 		const onAncestorClick = jest.fn();
 		renderWithIntl(
@@ -43,10 +44,14 @@ describe('AddOwnEmoji', () => {
 			</div>,
 		);
 
-		const didNotPreventDefault = fireEvent.click(screen.getByRole('button', { name: 'Add emoji' }));
+		const button = screen.getByRole('button', { name: 'Add emoji' });
+		const click = new Promise<MouseEvent>((resolve) => {
+			button.addEventListener('click', resolve, { once: true });
+		});
+		await user.click(button);
 
 		expect(onOpenUpload).toHaveBeenCalledTimes(1);
-		expect(didNotPreventDefault).toBe(false);
+		expect((await click).defaultPrevented).toBe(true);
 		expect(onAncestorClick).toHaveBeenCalledTimes(0);
 	});
 });

@@ -10,11 +10,13 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 import { findCellClosestToPos } from '@atlaskit/editor-tables/utils';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { PluginInjectionAPI } from '../../types';
 import { TableCssClassName as ClassName } from '../../types';
 import { ACTIVE_CURSOR_CELL_ATTR } from './constants';
+import { ActiveCellHighlightOverlayView } from './overlay-view';
 
 interface ActiveCellHighlightState {
 	/** Position of the currently highlighted cell, or -1 if none */
@@ -119,7 +121,10 @@ const hasHadInteraction = (api: PluginInjectionAPI | undefined): boolean => {
 const createStateField = (api: PluginInjectionAPI | undefined): ActiveCellHighlightStateField => ({
 	init: (_config, state) => {
 		const interacted = hasHadInteraction(api);
-		if (isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')) {
+		if (
+			fg('platform_editor_table_q4_inp_fix') ||
+			isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
+		) {
 			return {
 				cellPos: interacted ? getActiveCellPos(state) : -1,
 				decorationSet: DecorationSet.empty,
@@ -151,7 +156,10 @@ const createStateField = (api: PluginInjectionAPI | undefined): ActiveCellHighli
 
 		const nextCellPos = getActiveCellPos(newState);
 
-		if (isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')) {
+		if (
+			fg('platform_editor_table_q4_inp_fix') ||
+			isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
+		) {
 			if (nextCellPos === prev.cellPos && !isFirstInteraction) {
 				return prev;
 			}
@@ -225,8 +233,13 @@ export const createPlugin = (api?: PluginInjectionAPI): SafePlugin<ActiveCellHig
 			decorations: (state) =>
 				activeCellHighlightPluginKey.getState(state)?.decorationSet ?? DecorationSet.empty,
 		},
-		view: isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
-			? (view) => new ActiveCellHighlightView(view)
-			: undefined,
+		view: fg('platform_editor_table_q4_inp_fix')
+			? (view) =>
+					new ActiveCellHighlightOverlayView(view, (state) =>
+						activeCellHighlightPluginKey.getState(state),
+					)
+			: isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
+				? (view) => new ActiveCellHighlightView(view)
+				: undefined,
 	});
 };

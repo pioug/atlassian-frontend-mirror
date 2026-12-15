@@ -42,7 +42,6 @@ export interface SentryInstallConfig {
 	/**
 	 * @deprecated use `initialScope` instead
 	 */
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	tags?: SentryTags;
 	initialScope?: {
 		tags?: SentryTags;

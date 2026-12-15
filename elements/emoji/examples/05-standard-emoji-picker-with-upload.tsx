@@ -2,12 +2,8 @@ import React, { useMemo, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-// These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { getEmojiResourceWithStandardAndAtlassianEmojis } from '@atlaskit/util-data-test/get-emoji-resource-standard-atlassian';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { loggedUser } from '@atlaskit/util-data-test/logged-user';
 
 import { onSelection } from '../example-helpers/on-selection';

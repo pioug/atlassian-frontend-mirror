@@ -1,5 +1,25 @@
 # @atlaskit/editor-wikimarkup-transformer
 
+## 12.2.6
+
+### Patch Changes
+
+- [`3976edb58df86`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3976edb58df86) -
+  Use ProseMirror text constructors for citation and heading transformations.
+
+## 12.2.5
+
+### Patch Changes
+
+- [`5a63ca0cef911`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5a63ca0cef911) -
+  Add the `u` flag to the keyword tokenizer's regular expressions. No behaviour change.
+- [`fc97033035fe2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fc97033035fe2) -
+  Add the `u` flag to the regular expressions in the encoder, the parser builders and the parser
+  utils. No behaviour change.
+- [`ec3c33fbcda44`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ec3c33fbcda44) -
+  Add the `u` flag to the remaining tokenizer regular expressions. No behaviour change.
+- Updated dependencies
+
 ## 12.2.4
 
 ### Patch Changes

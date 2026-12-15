@@ -1,5 +1,4 @@
-import React from 'react';
-import { PureComponent } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 
 import Heading from '@atlaskit/heading/heading';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
@@ -60,45 +59,41 @@ export interface LocalStorageViewProps {
 	emojiQueue: Array<string>;
 }
 
-export class LocalStorageView extends PureComponent<LocalStorageViewProps, any> {
-	constructor(props: LocalStorageViewProps) {
-		super(props);
-	}
-
-	render(): React.JSX.Element {
-		let renderedQueue;
-		if (this.props.emojiQueue.length === 0) {
-			renderedQueue = <Text>None</Text>;
-		} else {
-			renderedQueue = (
-				<span>
-					{this.props.emojiQueue.map((id, index) => {
-						return (
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							<span key={index} style={{ marginRight: '3px' }}>
-								<ResourcedEmoji
-									emojiId={{ id: id, shortName: 'unknown' }}
-									emojiProvider={Promise.resolve(this.props.emojiProvider)}
-									showTooltip={false}
-								/>
-								<span>({id})</span>
-							</span>
-						);
-					})}
-				</span>
-			);
-		}
-
-		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={{ paddingTop: '10px', paddingBottom: '10px' }}>
-				<Heading size="small">Emoji Queue (from localStorage)</Heading>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<pre style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>{renderedQueue}</pre>
-			</div>
+export const LocalStorageView: React.MemoExoticComponent<
+	(props: LocalStorageViewProps) => React.JSX.Element
+> = memo(function LocalStorageView({ emojiProvider, emojiQueue }: LocalStorageViewProps) {
+	let renderedQueue;
+	if (emojiQueue.length === 0) {
+		renderedQueue = <Text>None</Text>;
+	} else {
+		renderedQueue = (
+			<span>
+				{emojiQueue.map((id, index) => {
+					return (
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						<span key={index} style={{ marginRight: '3px' }}>
+							<ResourcedEmoji
+								emojiId={{ id: id, shortName: 'unknown' }}
+								emojiProvider={Promise.resolve(emojiProvider)}
+								showTooltip={false}
+							/>
+							<span>({id})</span>
+						</span>
+					);
+				})}
+			</span>
 		);
 	}
-}
+
+	return (
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+		<div style={{ paddingTop: '10px', paddingBottom: '10px' }}>
+			<Heading size="small">Emoji Queue (from localStorage)</Heading>
+			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
+			<pre style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>{renderedQueue}</pre>
+		</div>
+	);
+});
 
 export interface UsagingShowingProps {
 	emojiResource: any;
@@ -109,90 +104,88 @@ export interface UsageShowingState {
 	emojiQueue: Array<string>;
 }
 
+export interface UsageShowAndClearProps extends UsagingShowingProps {
+	/**
+	 * Renders the emoji component to wrap. Pass `onSelection` to it so the usage lists refresh
+	 * after an emoji is picked.
+	 */
+	renderWrappedComponent: (onSelection: () => void) => JSX.Element;
+}
+
+function getEmojiQueue(): Array<string> {
+	if (typeof window === 'undefined') {
+		return [];
+	}
+	const json = window.localStorage.getItem(`${localStoragePrefix}.lastUsed`);
+	if (json) {
+		try {
+			return JSON.parse(json);
+		} catch (e) {
+			// swallow any parse exception
+		}
+	}
+
+	return [];
+}
+
 /**
- * Extend this class if you want to wrap an emoji component such that emoji usage is displayed after it.
+ * Wraps an emoji component such that emoji usage is displayed after it.
  */
-export abstract class UsageShowAndClearComponent extends PureComponent<
-	UsagingShowingProps,
-	UsageShowingState
-> {
-	constructor(props: UsagingShowingProps) {
-		super(props);
-		this.state = {
-			emojiList: [],
-			emojiQueue: this.getEmojiQueue(),
-		};
-	}
+export function UsageShowAndClearComponent({
+	emojiResource,
+	renderWrappedComponent,
+}: UsageShowAndClearProps): React.JSX.Element {
+	const [state, setState] = useState<UsageShowingState>(() => ({
+		emojiList: [],
+		emojiQueue: getEmojiQueue(),
+	}));
 
-	componentDidMount(): void {
-		this.refreshFrequentlyUsedList();
-	}
+	const refreshFrequentlyUsedList = useCallback((): void => {
+		emojiResource.getFrequentlyUsed().then((emojiList: EmojiDescription[]): void => {
+			setState({
+				emojiList,
+				emojiQueue: getEmojiQueue(),
+			});
+		});
+	}, [emojiResource]);
 
-	onSelection = (): void => {
+	// Only on mount, as `componentDidMount` did.
+	const latestRefresh = useRef(refreshFrequentlyUsedList);
+	latestRefresh.current = refreshFrequentlyUsedList;
+	useEffect(() => {
+		latestRefresh.current();
+	}, []);
+
+	const onSelection = useCallback((): void => {
 		if (typeof window === 'undefined') {
 			return;
 		}
 		// give the tracker a chance to write to the queue and local storage before updating state
 		window.setTimeout(() => {
-			this.refreshFrequentlyUsedList();
+			refreshFrequentlyUsedList();
 		});
-	};
+	}, [refreshFrequentlyUsedList]);
 
-	clearUsageData = (): void => {
-		const { emojiResource } = this.props;
+	const clearUsageData = (): void => {
 		emojiResource.clearFrequentlyUsed();
-		this.refreshFrequentlyUsedList();
+		refreshFrequentlyUsedList();
 	};
 
-	protected refreshFrequentlyUsedList(): void {
-		this.props.emojiResource.getFrequentlyUsed().then(this.onRefreshedFrequentlyUsedList);
-	}
+	const { emojiList, emojiQueue } = state;
 
-	protected onRefreshedFrequentlyUsedList = (emojiList: EmojiDescription[]): void => {
-		this.setState({
-			emojiList,
-			emojiQueue: this.getEmojiQueue(),
-		});
-	};
-
-	protected abstract getWrappedComponent(): JSX.Element;
-
-	getEmojiQueue(): Array<string> {
-		if (typeof window === 'undefined') {
-			return [];
-		}
-		const json = window.localStorage.getItem(`${localStoragePrefix}.lastUsed`);
-		if (json) {
-			try {
-				return JSON.parse(json);
-			} catch (e) {
-				// swallow any parse exception
-			}
-		}
-
-		return [];
-	}
-
-	render(): React.JSX.Element {
-		const { emojiResource } = this.props;
-		const { emojiList, emojiQueue } = this.state;
-
-		const wrappedComponent = this.getWrappedComponent();
-
-		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={{ padding: '10px' }}>
-				{wrappedComponent}
-				<div>
-					<Pressable onClick={this.clearUsageData}>Clear All Usage</Pressable>
-				</div>
-				<EmojiUsageList
-					emojiProvider={emojiResource as EmojiProvider}
-					emojiList={emojiList}
-					emojiQueue={emojiQueue}
-				/>
-				<LocalStorageView emojiProvider={emojiResource as EmojiProvider} emojiQueue={emojiQueue} />
+	return (
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+		<div style={{ padding: '10px' }}>
+			{renderWrappedComponent(onSelection)}
+			<div>
+				<Pressable onClick={clearUsageData}>Clear All Usage</Pressable>
 			</div>
-		);
-	}
+			<EmojiUsageList
+				emojiProvider={emojiResource as EmojiProvider}
+				emojiList={emojiList}
+				emojiQueue={emojiQueue}
+			/>
+			<LocalStorageView emojiProvider={emojiResource as EmojiProvider} emojiQueue={emojiQueue} />
+		</div>
+	);
 }

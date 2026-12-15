@@ -17,7 +17,6 @@ import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSha
 import type { ContextPanelPlugin } from '@atlaskit/editor-plugins/context-panel';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorContextPanelWidth } from '@atlaskit/editor-shared-styles/constants';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { ContextPanelContent, ContextPanelWrapper } from './ContextPanelWrappers';
 
@@ -60,10 +59,6 @@ class SwappableContentAreaInner extends React.PureComponent<SwappableContentArea
 	private unsetPluginContent() {
 		this.setState({ currentPluginContent: undefined });
 	}
-
-	private handleTransitionExited = () => {
-		this.unsetPluginContent();
-	};
 
 	/**
 	 * Returns focus to the editor when the panel starts closing, so keyboard users
@@ -109,12 +104,15 @@ class SwappableContentAreaInner extends React.PureComponent<SwappableContentArea
 			return;
 		}
 
-		const onExited = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-			? this.handleTransitionExited
-			: () => this.unsetPluginContent();
-
 		return (
-			<Transition timeout={0} in={!!pluginContent} mountOnEnter unmountOnExit onExited={onExited}>
+			<Transition
+				timeout={0}
+				in={!!pluginContent}
+				mountOnEnter
+				unmountOnExit
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				onExited={() => this.unsetPluginContent()}
+			>
 				{currentPluginContent}
 			</Transition>
 		);

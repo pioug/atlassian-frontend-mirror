@@ -124,7 +124,6 @@ export class DirectoryClient extends BaseGraphQlClient {
 		teamId: string,
 		membershipStatus: string[] = ['FULL_MEMBER'],
 	): Promise<TeamMembership[]> {
-		// eslint-disable-next-line no-console
 		console.warn('Directory queryTeamMemberships is deprecated, use AGG instead');
 		const teamMembershipsQuery = buildTeamMembershipQuery(teamId, membershipStatus);
 

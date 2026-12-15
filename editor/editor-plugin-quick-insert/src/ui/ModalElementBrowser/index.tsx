@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { isOfflineMode } from '@atlaskit/editor-common/connectivity/isOfflineMode';
@@ -70,6 +70,8 @@ const Modal = ({
 			editorView.focus();
 		}
 	}, [editorView]);
+
+	const editorFocusTarget = useMemo(() => ({ current: editorView.dom }), [editorView]);
 
 	const isOpen = quickInsertState.isElementBrowserOpen || false;
 	const wasOpen = useRef(false);
@@ -147,7 +149,7 @@ const Modal = ({
 			emptyStateHandler={quickInsertState.emptyStateHandler}
 			onClose={onClose}
 			onCloseComplete={onCloseComplete}
-			shouldReturnFocus={false}
+			shouldReturnFocus={fg('platform-dst-top-layer') ? false : editorFocusTarget}
 		/>
 	);
 };

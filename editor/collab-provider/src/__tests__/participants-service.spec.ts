@@ -1,9 +1,8 @@
 import './jest_mocks/socket.io-client.mock';
+import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import type { AnalyticsWebClient } from '@atlaskit/analytics-listeners/types';
-import type { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
-import { createEditorState } from '@atlaskit/editor-test-helpers/create-editor-state';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
+import type { CollabEventTelepointerData } from '@atlaskit/editor-common/collab';
+import { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 import { collab } from '@atlaskit/prosemirror-collab';
 
@@ -12,6 +11,7 @@ import type { ParticipantsService } from '../participants/participants-service';
 import type { Provider } from '../provider';
 import { createSocketIOCollabProvider } from '../socket-io-provider';
 import type { Config } from '../types';
+import { nextProviderEvent } from './_next-provider-event';
 
 describe('participantsService integration tests', () => {
 	let provider: Provider;
@@ -19,7 +19,17 @@ describe('participantsService integration tests', () => {
 	let channel: Channel;
 	const documentAri = 'ari:cloud:confluence:a436116f-02ce-4520-8fbb-7301462a1674:page/1731046230';
 	const collabProviderUrl = 'http://localhost/ccollab'; // Not important but preparing this for a good E2E test
-	const getUserMock = jest.fn().mockReturnValue('test-user');
+	const getUserMock = jest
+		.fn<ReturnType<NonNullable<Config['getUser']>>, Parameters<NonNullable<Config['getUser']>>>()
+		.mockImplementation((userId) =>
+			Promise.resolve({
+				avatar: '',
+				email: '',
+				isGuest: undefined,
+				name: '',
+				userId,
+			}),
+		);
 	const analyticsWebClientMock: AnalyticsWebClient = {
 		sendUIEvent: jest.fn(),
 		sendOperationalEvent: jest.fn(),
@@ -27,7 +37,6 @@ describe('participantsService integration tests', () => {
 		sendScreenEvent: jest.fn(),
 	};
 	const permissionTokenRefreshMock = jest.fn(() => Promise.resolve('permission-token'));
-	let channelBroadcastSpy: jest.SpyInstance;
 
 	const providerConfig: Omit<Config, 'createSocket'> = {
 		documentAri,
@@ -42,24 +51,18 @@ describe('participantsService integration tests', () => {
 	};
 
 	// Create fake EditorState with Collab Plugin
-	const editorState = createEditorState(
-		doc(p('lol')),
-		collab({ clientID: 3771180701 }) as SafePlugin,
-	);
+	const editorState = EditorState.create({
+		doc: doc(p('lol'))(defaultSchema),
+		plugins: [collab({ clientID: 3771180701 })],
+	});
 	const getStateMock = jest.fn().mockReturnValue(editorState);
 
 	beforeEach(() => {
 		provider = createSocketIOCollabProvider(providerConfig);
 		// provider.on('error', () => {}); // Noop error handler so the mock throwing errors doesn't cause issues
-		// @ts-expect-error access private variable
-		participantsService = provider.participantsService;
-		// @ts-expect-error access private variable
-		channel = provider.channel;
-		channelBroadcastSpy = jest.spyOn(
-			participantsService,
-			// @ts-expect-error
-			'channelBroadcast',
-		);
+
+		participantsService = provider['participantsService'];
+		channel = provider['channel'];
 	});
 
 	afterEach(() => {
@@ -73,28 +76,22 @@ describe('participantsService integration tests', () => {
 			channel.getSocket()!.connect();
 			// clear socket io usages of below functions calls before testing
 			jest.clearAllMocks();
-			// @ts-expect-error access private variable
-			participantsService.channelBroadcast('test:type', {
-				whoIsAwesome: 'zarif',
-			});
-			expect(channelBroadcastSpy).toHaveBeenCalledTimes(1);
+
+			const participant = { clientId: 1, sessionId: 'session', userId: 'test-user' };
+			participantsService['channelBroadcast']('participant:left', participant);
 			expect(channel.getSocket()!.emit).toHaveBeenCalledTimes(1);
 			expect(channel.getSocket()!.emit).toHaveBeenCalledWith(
 				'broadcast',
 				{
-					type: 'test:type',
-					whoIsAwesome: 'zarif',
+					type: 'participant:left',
+					...participant,
 				},
 				undefined, //no callbacks passed
 			);
 		});
 
 		it('getPresenceData should return provider data correclty', () => {
-			// @ts-expect-error access private variable
-			expect(participantsService.getPresenceData()).toEqual(
-				// @ts-expect-error access private variable
-				provider.getPresenceData(),
-			);
+			expect(participantsService['getPresenceData']()).toEqual(provider['getPresenceData']());
 		});
 
 		it('sendPresence should call channel.socket.emit with local provider data', () => {
@@ -103,41 +100,47 @@ describe('participantsService integration tests', () => {
 			// clear socket io usages of below functions calls before testing
 			jest.clearAllMocks();
 
-			// @ts-expect-error access private variable
-			participantsService.sendPresence();
-			expect(channelBroadcastSpy).toHaveBeenCalledTimes(1);
+			participantsService['sendPresence']();
 			expect(channel.getSocket()!.emit).toHaveBeenCalledTimes(1);
 			expect(channel.getSocket()!.emit).toHaveBeenCalledWith(
 				'broadcast',
 				{
 					type: 'participant:updated',
-					// @ts-expect-error
-					...provider.getPresenceData(),
+
+					...provider['getPresenceData'](),
 				},
 				undefined, //no callbacks passed
 			);
 		});
 
 		it('setUserId updates userId in Provider', () => {
-			// @ts-expect-error access private variable
-			participantsService.setUserId('new-user-id');
-			// @ts-expect-error access private variable
-			expect(provider.userId).toEqual('new-user-id');
+			participantsService['setUserId']('new-user-id');
+
+			expect(provider['userId']).toEqual('new-user-id');
 		});
 
-		it('emit correctly emits data on provider', (done) => {
-			provider.on('telepointer', (data) => {
-				expect(data).toEqual({ data: 'test' });
-				done();
-			});
+		it('emit correctly emits data on provider', async () => {
+			const telepointer: CollabEventTelepointerData = {
+				type: 'telepointer',
+				sessionId: 'session',
+				selection: { type: 'textSelection', anchor: 1, head: 2 },
+			};
+			const emitted = nextProviderEvent(provider, 'telepointer');
 
-			// @ts-expect-error
-			participantsService.emit('telepointer', { data: 'test' });
+			participantsService['emit']('telepointer', telepointer);
+
+			expect(await emitted).toEqual(telepointer);
 		});
 
 		it('getUser returns correct user', () => {
-			// @ts-expect-error
-			expect(participantsService.getUser()).toEqual('test-user');
+			const getUser = participantsService['getUser'];
+			if (!getUser) {
+				throw new Error('The participants service was not configured with a user lookup');
+			}
+			return expect(getUser('test-user')).resolves.toMatchObject({
+				name: '',
+				userId: 'test-user',
+			});
 		});
 	});
 
@@ -163,8 +166,8 @@ describe('participantsService integration tests', () => {
 				'broadcast',
 				{
 					type: 'participant:updated',
-					// @ts-expect-error private
-					...provider.getPresenceData(),
+
+					...provider['getPresenceData'](),
 				},
 				undefined,
 			);
@@ -186,8 +189,9 @@ describe('participantsService integration tests', () => {
 			// mimic joining of another participant, this test ensures that participant
 			// is added to our local state
 			expect(
-				// @ts-expect-error private variable
-				participantsService.participantsState.getBySessionId('NX5-eFC6rmgE7Y3PAH1D'),
+				participantsService
+					.getParticipants()
+					.find(({ sessionId }) => sessionId === 'NX5-eFC6rmgE7Y3PAH1D'),
 			).toEqual({
 				// this is sent from our mock socket io client
 				avatar: '',

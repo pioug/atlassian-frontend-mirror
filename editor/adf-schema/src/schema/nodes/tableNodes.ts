@@ -1,6 +1,7 @@
 /* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports -- exports reassign shared mutable module local(s) [testGlobalTheme]; splitting would fork the singleton and is forbidden by TS2632 */
 
 import type { NodeSpec, Node as PmNode, Attrs } from '@atlaskit/editor-prosemirror/model';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import {
 	table as tableFactory,
@@ -63,10 +64,12 @@ import {
 	YellowBold,
 } from '../../utils/colors';
 import { getDarkModeLCHColor } from '../../utils/get-dark-mode-lch-color';
+import { hasInvalidColwidth } from '../../utils/has-invalid-colwidth';
 import { hexToEditorBackgroundPaletteRawValue } from '../../utils/hex-to-editor-background-palette-raw-value';
 import { hexToRgba } from '../../utils/hex-to-rgba';
 import { isHex } from '../../utils/is-hex';
 import { isRgb } from '../../utils/is-rgb';
+import { normalizeColwidth } from '../../utils/normalize-colwidth';
 import { rgbToHex } from '../../utils/rgb-to-hex';
 import { uuid } from '../../utils/uuid';
 import type { NodeSpecOptions } from '../createPMSpecFactory';
@@ -228,8 +231,14 @@ export const getCellDomAttrs = (node: PmNode): CellDomAttrs => {
 		attrs.rowspan = node.attrs.rowspan;
 	}
 
-	if (node.attrs.colwidth) {
-		attrs['data-colwidth'] = node.attrs.colwidth.join(',');
+	let { colwidth } = node.attrs;
+	// A non-array colwidth can reach the document, because ProseMirror doesn't check attribute values.
+	// The repair matches the one the table plugin stores.
+	if (hasInvalidColwidth(colwidth) && isExperimentEnabled('platform_editor_fix_invalid_colwidth')) {
+		colwidth = normalizeColwidth(colwidth, node.attrs.colspan);
+	}
+	if (colwidth) {
+		attrs['data-colwidth'] = colwidth.join(',');
 	}
 	if (node.attrs.background) {
 		const { background } = node.attrs;

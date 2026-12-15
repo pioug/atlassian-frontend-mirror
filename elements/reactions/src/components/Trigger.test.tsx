@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, fireEvent, render } from '@testing-library/react';
+import { screen, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createIntl, IntlProvider, RawIntlProvider } from 'react-intl';
 
@@ -43,17 +43,19 @@ describe('@atlaskit/reactions/components/Trigger', () => {
 	});
 
 	it('should not render tooltip when showAddReactionText is true', async () => {
+		const user = userEvent.setup();
 		renderWithIntl(<Trigger tooltipContent="" showAddReactionText />);
 		const trigger = await screen.findByTestId('render-trigger-button');
-		fireEvent.mouseEnter(trigger);
+		await user.hover(trigger);
 		await screen.findByTestId('render-trigger-button');
 		expect(screen.queryByTestId('render-tooltip-trigger')).not.toBeInTheDocument();
 	});
 
 	it('should render tooltip with correct content when showAddReactionText is false', async () => {
+		const user = userEvent.setup();
 		renderWithIntl(<Trigger tooltipContent="test tooltip" />);
 		const trigger = await screen.findByTestId('render-trigger-button');
-		fireEvent.mouseEnter(trigger);
+		await user.hover(trigger);
 		const tooltip = await screen.findByTestId('render-tooltip-trigger');
 		expect(tooltip).toHaveTextContent('test tooltip');
 	});
@@ -89,17 +91,19 @@ describe('@atlaskit/reactions/components/Trigger', () => {
 	});
 
 	it('should call "onClick" when clicked', async () => {
+		const user = userEvent.setup();
 		const mockOnClick = jest.fn();
 		renderWithIntl(<Trigger tooltipContent="" onClick={mockOnClick} />);
 		const button = await screen.findByLabelText('Add a reaction');
-		fireEvent.click(button);
+		await user.click(button);
 		expect(mockOnClick).toHaveBeenCalled();
 	});
 
 	it('should disable button', async () => {
+		const user = userEvent.setup();
 		const mockOnClick = jest.fn();
 		renderWithIntl(<Trigger tooltipContent="" disabled onClick={mockOnClick} />);
-		fireEvent.click(await screen.findByLabelText('Add a reaction'));
+		await user.click(await screen.findByLabelText('Add a reaction'));
 		expect(mockOnClick).not.toHaveBeenCalled();
 	});
 
@@ -325,7 +329,7 @@ describe('@atlaskit/reactions/components/Trigger', () => {
 			</IntlProvider>,
 		);
 
-		fireEvent.mouseEnter(await screen.findByRole('button', { name: 'Add a reaction' }));
+		await userEvent.setup().hover(await screen.findByRole('button', { name: 'Add a reaction' }));
 
 		expect(await screen.findByTestId('render-tooltip-trigger')).toHaveTextContent('Add reaction');
 		expect(

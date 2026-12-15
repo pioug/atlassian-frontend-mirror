@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import ProductivityColorSelector from '../../../../components/common/ProductivityColorSelector';
 import { teamWaveEmoji } from '../_component-test-data';
@@ -21,6 +22,7 @@ describe('ProductivityColorSelector', () => {
 	});
 
 	it('lists available colours, focuses the selected colour and wraps arrow-key navigation', async () => {
+		const user = userEvent.setup();
 		const onColorSelected = jest.fn();
 		render(
 			<ProductivityColorSelector
@@ -40,15 +42,19 @@ describe('ProductivityColorSelector', () => {
 		expect(blue).toHaveFocus();
 		expect(red).not.toBeChecked();
 
-		fireEvent.keyDown(blue, { key: 'ArrowUp' });
+		act(() => blue.focus());
+		await user.keyboard('{ArrowUp}');
 		expect(red).toHaveFocus();
-		fireEvent.keyDown(red, { key: 'ArrowRight' });
+		act(() => red.focus());
+		await user.keyboard('{ArrowRight}');
 		expect(blue).toHaveFocus();
-		fireEvent.keyDown(blue, { key: 'ArrowLeft' });
+		act(() => blue.focus());
+		await user.keyboard('{ArrowLeft}');
 		expect(red).toHaveFocus();
 		expect(onColorSelected).not.toHaveBeenCalled();
 
-		fireEvent.keyDown(red, { key: ' ' });
+		act(() => red.focus());
+		await user.keyboard(' ');
 		expect(onColorSelected).toHaveBeenCalledWith('red');
 		await expect(screen.getByRole('group')).toBeAccessible();
 	});
@@ -66,6 +72,7 @@ describe('ProductivityColorSelector', () => {
 			</div>,
 		);
 
+		// The assertion checks whether this DOM event was canceled.
 		expect(fireEvent.pointerDown(screen.getByRole('radio', { name: /red/i }))).toBe(false);
 		expect(onColorSelected).toHaveBeenCalledTimes(1);
 		expect(onColorSelected).toHaveBeenCalledWith('red');

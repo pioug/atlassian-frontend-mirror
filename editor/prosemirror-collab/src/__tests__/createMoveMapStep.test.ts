@@ -1,5 +1,5 @@
 import { Schema, Slice } from '@atlaskit/editor-prosemirror/model';
-import { ReplaceStep, Transform } from '@atlaskit/editor-prosemirror/transform';
+import { ReplaceAroundStep, ReplaceStep, Transform } from '@atlaskit/editor-prosemirror/transform';
 
 import { createMoveMapStep } from '../movedContent'; // Adjust path to your file
 
@@ -12,9 +12,8 @@ const schema = new Schema({
 	marks: {},
 });
 const createDoc = (content: string) => {
-	const paragraph = schema.nodes.paragraph.createAndFill({}, schema.text(content));
-	// @ts-expect-error
-	return schema.nodes.doc.createAndFill({}, [paragraph])!;
+	const paragraph = schema.nodes.paragraph.createChecked({}, schema.text(content));
+	return schema.nodes.doc.createChecked({}, [paragraph]);
 };
 
 const createReplaceStep = (from: number, to: number, slice: Slice) => {
@@ -25,9 +24,9 @@ const createReplaceStep = (from: number, to: number, slice: Slice) => {
 describe('createMoveMapStep', () => {
 	it('returns undefined if previousStep is not a ReplaceStep', () => {
 		const transform = new Transform(createDoc('Hello world'));
-		const previousStep = {};
+		const previousStep = new ReplaceAroundStep(0, 5, 0, 5, Slice.empty, 0);
 		const mappedStep = createReplaceStep(0, 5, createDoc('Hello').slice(0, 5));
-		const result = createMoveMapStep(mappedStep, previousStep as any, transform, 0);
+		const result = createMoveMapStep(mappedStep, previousStep, transform, 0);
 		expect(result).toBeUndefined();
 	});
 	it('returns undefined if mapped step is null', () => {

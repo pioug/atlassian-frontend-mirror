@@ -4,7 +4,6 @@
  */
 import {
 	type SyntheticEvent,
-	type MutableRefObject,
 	useCallback,
 	useEffect,
 	useMemo,
@@ -311,10 +310,10 @@ const EmojiPickerComponent = ({
 	const lastNonSearchCategory = useRef<CategoryId | null>(activeCategory);
 	const previousEmojiProvider = useRef(emojiProvider);
 	const isProgrammaticScroll = useRef(false);
-	const pickerRef = useRef<HTMLDivElement>(null);
+	const pickerRef = useRef<HTMLDivElement | null>(null);
 	const setPickerRef = useCallback(
 		(el: HTMLDivElement | null) => {
-			(pickerRef as MutableRefObject<HTMLDivElement | null>).current = el;
+			pickerRef.current = el;
 			onPickerRef?.(el);
 		},
 		[onPickerRef],

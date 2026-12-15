@@ -829,6 +829,118 @@ describe('Tooltip top-layer rendering', () => {
 		// Still exactly one tooltip popover
 		expect(screen.getAllByTestId('tooltip--popover')).toHaveLength(1);
 	});
+
+	it('should render the popover host of an SVG trigger in its nearest HTML ancestor', async () => {
+		const user = createUser();
+
+		render(
+			<div data-testid="chart">
+				<svg data-testid="svg">
+					<Tooltip testId="tooltip" content="hello world" tag="g">
+						<circle data-testid="trigger" r={4} />
+					</Tooltip>
+				</svg>
+			</div>,
+		);
+
+		await user.hover(screen.getByTestId('trigger'));
+		await runAllTimers();
+
+		const popover = screen.getByTestId('tooltip--popover');
+		expect(popover).toBeInstanceOf(HTMLElement);
+		expect(screen.getByTestId('chart')).toContainElement(popover);
+		expect(screen.getByTestId('svg')).not.toContainElement(popover);
+		expect(popover).toHaveAttribute('data-popover-open');
+	});
+
+	it('should render the popover host of a render-prop SVG trigger in its nearest HTML ancestor', async () => {
+		const user = createUser();
+
+		render(
+			<div data-testid="chart">
+				<svg data-testid="svg">
+					<Tooltip testId="tooltip" content="hello world">
+						{(triggerProps) =>
+							React.createElement('circle', { ...triggerProps, r: 4, 'data-testid': 'trigger' })
+						}
+					</Tooltip>
+				</svg>
+			</div>,
+		);
+
+		await user.hover(screen.getByTestId('trigger'));
+		await runAllTimers();
+
+		const popover = screen.getByTestId('tooltip--popover');
+		expect(popover).toBeInstanceOf(HTMLElement);
+		expect(screen.getByTestId('chart')).toContainElement(popover);
+		expect(screen.getByTestId('svg')).not.toContainElement(popover);
+		expect(popover).toHaveAttribute('data-popover-open');
+	});
+
+	async function showSvgTriggerTooltip() {
+		const user = createUser();
+		const view = render(
+			<div>
+				<svg>
+					<Tooltip testId="tooltip" content="hello world" tag="g">
+						<circle data-testid="trigger" r={4} />
+					</Tooltip>
+				</svg>
+			</div>,
+		);
+		const appendChild = jest.spyOn(document.body, 'appendChild');
+
+		await user.hover(screen.getByTestId('trigger'));
+		await runAllTimers();
+
+		const box =
+			appendChild.mock.calls
+				.map(([node]) => node)
+				.find(
+					(node): node is HTMLElement =>
+						node instanceof HTMLElement && node.getAttribute('aria-hidden') === 'true',
+				) ?? null;
+		appendChild.mockRestore();
+		expect(document.body).toContainElement(box);
+		return { user, view, box };
+	}
+
+	it('should remove the anchor box of an SVG trigger after the tooltip hides', async () => {
+		const { user, box } = await showSvgTriggerTooltip();
+
+		await user.unhover(screen.getByTestId('trigger'));
+		await runAllTimers();
+		await runAllTimers();
+
+		expect(screen.queryByTestId('tooltip--popover')).not.toBeInTheDocument();
+		expect(document.body).not.toContainElement(box);
+	});
+
+	it('should remove the anchor box of an SVG trigger that unmounts while open', async () => {
+		const { view, box } = await showSvgTriggerTooltip();
+
+		view.unmount();
+
+		expect(document.body).not.toContainElement(box);
+	});
+
+	it('should keep the popover host next to an outermost svg trigger', async () => {
+		const user = createUser();
+
+		render(
+			<Tooltip testId="tooltip" content="hello world">
+				<svg data-testid="trigger" />
+			</Tooltip>,
+		);
+
+		await user.hover(screen.getByTestId('trigger'));
+		await runAllTimers();
+
+		const popover = screen.getByTestId('tooltip--popover');
+		expect(popover).toBeInstanceOf(HTMLElement);
+		expect(screen.getByTestId('tooltip--container')).not.toContainElement(popover);
+	});
 });
 
 describe('Tooltip legacy role', () => {

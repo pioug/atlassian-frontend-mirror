@@ -158,7 +158,8 @@ export class MarkdownTransformer {
 		options: MarkdownTransformerOptions = {},
 	) {
 		// Enable markdown plugins based on schema
-		(['nodes', 'marks'] as (keyof SchemaMapping)[]).forEach((key) => {
+		const schemaMappingKeys: (keyof SchemaMapping)[] = ['nodes', 'marks'];
+		schemaMappingKeys.forEach((key) => {
 			for (const idx in pmSchemaToMdMapping[key]) {
 				if (schema[key][idx]) {
 					tokenizer.enable(pmSchemaToMdMapping[key][idx]);

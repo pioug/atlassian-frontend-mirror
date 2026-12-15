@@ -1,5 +1,20 @@
 # @atlaskit/rovo-agent-components
 
+## 10.23.0
+
+### Minor Changes
+
+- [`66d1045d9a9d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/66d1045d9a9d6) -
+  Update i18n NPM package versions for ai-mate,ai,ai-opt-in,insights-ai-platform (Group 2)
+
+## 10.22.3
+
+### Patch Changes
+
+- [`c10f9bce895ed`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c10f9bce895ed) -
+  Avatar images are no longer natively draggable, behind `platform-dst-avatar-image-not-draggable`.
+- Updated dependencies
+
 ## 10.22.2
 
 ### Patch Changes

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 
 import type { AnalyticsEventPayload } from '@atlaskit/editor-common/analytics/types/events';
 import type { EditorToolbarContextType } from '@atlaskit/editor-common/toolbar/context';
@@ -19,17 +19,10 @@ import { ToolbarButtonGroup } from '@atlaskit/editor-toolbar/toolbar-button-grou
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
 import { ToolbarSection } from '@atlaskit/editor-toolbar/toolbar-section';
 import type { ToolbarUIContextType } from '@atlaskit/editor-toolbar/ui-context';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { MarkdownModePlugin } from '../../types/markdown-mode';
 import type { ToolbarProps } from './toolbar-types';
 import { ToolbarInner } from './ToolbarInner';
-
-const TOOLBAR_FALLBACKS = {
-	group: ToolbarButtonGroup,
-	section: ToolbarSection,
-	menuSection: ToolbarDropdownItemSection,
-};
 
 /**
  * *Warning:* When the new toolbar is enabled this component is replaced with `<ToolbarNext />`.
@@ -110,22 +103,6 @@ export const ToolbarNext = ({
 		usePluginState(editorAPI);
 	// remove offline check when patch6Enabled is cleaned up
 	const isOffline = isOfflineMode(connectivityStateMode);
-	const memoizedFireAnalyticsEvent = useCallback(
-		(payload: unknown) => {
-			editorAPI?.analytics?.actions.fireAnalyticsEvent(payload as AnalyticsEventPayload);
-		},
-		[editorAPI],
-	);
-	const fireAnalyticsEvent = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedFireAnalyticsEvent
-		: (payload: unknown) => memoizedFireAnalyticsEvent(payload);
-	const fallbacks = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? TOOLBAR_FALLBACKS
-		: {
-				group: ToolbarButtonGroup,
-				section: ToolbarSection,
-				menuSection: ToolbarDropdownItemSection,
-			};
 
 	return (
 		<EditorToolbarProvider
@@ -142,9 +119,21 @@ export const ToolbarNext = ({
 				popupsMountPoint={popupsMountPoint}
 				popupsBoundariesElement={popupsBoundariesElement}
 				popupsScrollableElement={popupsScrollableElement}
-				fireAnalyticsEvent={fireAnalyticsEvent}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				fireAnalyticsEvent={(payload: unknown) => {
+					editorAPI?.analytics?.actions.fireAnalyticsEvent(payload as AnalyticsEventPayload);
+				}}
 			>
-				<ToolbarModelRenderer toolbar={toolbar} components={components} fallbacks={fallbacks} />
+				<ToolbarModelRenderer
+					toolbar={toolbar}
+					components={components}
+					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+					fallbacks={{
+						group: ToolbarButtonGroup,
+						section: ToolbarSection,
+						menuSection: ToolbarDropdownItemSection,
+					}}
+				/>
 			</EditorToolbarUIProvider>
 		</EditorToolbarProvider>
 	);

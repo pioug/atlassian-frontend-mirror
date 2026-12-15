@@ -129,6 +129,7 @@ type MountProps = { [T in keyof RendererProps]?: RendererProps[T] } & {
 	allowNestedTables?: boolean;
 	enableClickToEdit?: boolean;
 	mockInlineComments?: boolean;
+	shouldControlDataExport?: boolean;
 	showSidebar?: boolean;
 	withRendererActions?: boolean;
 };
@@ -152,12 +153,12 @@ function renderRenderer({
 	props: MountProps;
 	setMode?: (mode: boolean) => void;
 }) {
-	const { allowNestedTables, showSidebar, ...reactProps } = props;
+	const { allowNestedTables, shouldControlDataExport, showSidebar, ...reactProps } = props;
 	const rendererRef = props.innerRef ?? React.createRef<HTMLDivElement>();
 	return (
 		<IntlProvider locale="en">
 			<AnalyticsListeners client={(window as any).__analytics}>
-				<SmartCardProvider client={cardClient}>
+				<SmartCardProvider client={cardClient} shouldControlDataExport={shouldControlDataExport}>
 					<ValidationContextProvider
 						value={allowNestedTables !== undefined ? { allowNestedTables } : null}
 					>

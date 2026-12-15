@@ -1,5 +1,5 @@
 /* eslint-disable */
-/* prettier-ignore */
+/* oxfmt-ignore */
 
 import React, { Component } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';

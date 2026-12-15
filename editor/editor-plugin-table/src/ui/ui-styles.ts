@@ -307,6 +307,7 @@ export const columnControlsLineMarker = (): SerializedStyles => css`
 	}
 `;
 
+// Clean up with platform_editor_remove_table_delete_button_css
 export const DeleteButton = (): SerializedStyles => css`
 	.${ClassName.CONTROLS_DELETE_BUTTON_WRAP}, .${ClassName.CONTROLS_DELETE_BUTTON} {
 		height: ${tableDeleteButtonSize}px;

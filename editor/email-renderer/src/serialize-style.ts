@@ -7,8 +7,8 @@ export const serializeStyle = (style: Style): string => {
 		}
 
 		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp, @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
-		const value = String(style[key]).replace(/"/g, "'");
+		// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
+		const value = String(style[key]).replace(/"/gu, "'");
 		return (memo += `${key}: ${value};`);
 	}, '');
 };

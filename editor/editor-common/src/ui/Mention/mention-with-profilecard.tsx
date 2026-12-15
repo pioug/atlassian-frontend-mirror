@@ -156,9 +156,7 @@ export default function MentionWithProfileCard({
 		return (
 			<AgentProfileCardTrigger
 				agentId={id}
-				agentIdType={
-					isExperimentEnabled('platform_editor_comment_mention_card_fixes') ? 'identity' : undefined
-				}
+				agentIdType="identity"
 				cloudId={cloudId}
 				resourceClient={resourceClient}
 				trigger="click"

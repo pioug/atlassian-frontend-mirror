@@ -1,5 +1,31 @@
 # @atlaskit/reactions
 
+## 37.12.0
+
+### Minor Changes
+
+- [`e9acaccc8c980`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e9acaccc8c980) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- [`8645ed465bf1d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8645ed465bf1d) -
+  Use checked types for reaction replacements and list indexes in the memory store.
+- Updated dependencies
+
+## 37.11.4
+
+### Patch Changes
+
+- [`43ad6d70276f5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/43ad6d70276f5) -
+  Convert the deprecated `ReactionConsumer` from a class to a function component. Props and
+  behaviour are unchanged.
+- [`08f7e072cb381`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/08f7e072cb381) -
+  Apply the reaction particle effect's per-particle offset and delay as static styles on each
+  particle instead of `:nth-child` selectors. No visual change.
+- Updated dependencies
+
 ## 37.11.3
 
 ### Patch Changes

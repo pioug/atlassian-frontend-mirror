@@ -1,6 +1,6 @@
 import type { TableRect } from '@atlaskit/editor-tables/table-map';
 
-import type { CellStep, ColumnInfo } from '../types';
+import type { ColumnInfo } from '../types';
 
 /**
  * Try to find the right column based on the cell steps in column info..
@@ -49,7 +49,7 @@ export function findColumn(columnInfo: ColumnInfo, rect: TableRect): number | nu
 		for (let col = start; col <= end; col++) {
 			const i = row * rect.map.width + col;
 			const cell = rect.map.map[i];
-			const cellInfo = (next.value as CellStep).from - rect.tableStart;
+			const cellInfo = next.value.from - rect.tableStart;
 
 			// When cell is found update range with the new values
 			if (cell === cellInfo) {

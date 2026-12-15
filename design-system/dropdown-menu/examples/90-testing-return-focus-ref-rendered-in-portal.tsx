@@ -11,13 +11,7 @@ export default function TestExample(): React.JSX.Element {
 
 	return (
 		<Inline space="space.300">
-			<DropdownMenu
-				trigger="Actions"
-				testId="dropdown"
-				// eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent
-				shouldRenderToParent={false}
-				returnFocusRef={ref}
-			>
+			<DropdownMenu trigger="Actions" testId="dropdown" shouldRenderToParent returnFocusRef={ref}>
 				<DropdownItemGroup>
 					<DropdownItem>Move</DropdownItem>
 					<DropdownItem>Clone</DropdownItem>

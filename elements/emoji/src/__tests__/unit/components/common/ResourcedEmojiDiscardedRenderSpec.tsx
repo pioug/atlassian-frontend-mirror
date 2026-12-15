@@ -1,8 +1,9 @@
 import React, { Suspense } from 'react';
 
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
+import * as sinon from 'sinon';
 
-import type { EmojiProvider } from '../../../../api/EmojiResource';
+import { EmojiResource } from '../../../../api/EmojiResource';
 import ResourcedEmoji from '../../../../components/common/ResourcedEmoji';
 import { grinEmoji } from '../../_test-data';
 import { renderWithIntl } from '../../_testing-library';
@@ -16,16 +17,15 @@ const SuspendWhen = ({ suspend }: { suspend: boolean }): null => {
 	return null;
 };
 
-// Everything in the provider chain resolves on microtasks, so yielding one macrotask drains it.
-const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-
 /**
  * Mounts an emoji, then re-renders its parent in a pass that suspends. React discards that pass,
  * so nothing from it should reach the emoji provider.
  */
 const mountThenDiscardARender = async () => {
 	const fetchByEmojiId = jest.fn(() => Promise.resolve(grinEmoji));
-	const emojiProvider = Promise.resolve({ fetchByEmojiId } as unknown as EmojiProvider);
+	const emojiProvider = Promise.resolve(
+		Object.assign(sinon.createStubInstance(EmojiResource), { fetchByEmojiId }),
+	);
 	const Page = ({ suspend }: { suspend: boolean }) => (
 		<Suspense fallback={<span>suspended</span>}>
 			<ResourcedEmoji
@@ -47,10 +47,15 @@ const mountThenDiscardARender = async () => {
 
 describe('<ResourcedEmoji /> in a render that never commits', () => {
 	it('does not fetch from a discarded render', async () => {
-		const fetchByEmojiId = await mountThenDiscardARender();
-		expect(fetchByEmojiId).toHaveBeenCalledTimes(1);
+		jest.useFakeTimers();
+		try {
+			const fetchByEmojiId = await mountThenDiscardARender();
+			expect(fetchByEmojiId).toHaveBeenCalledTimes(1);
 
-		await settle();
-		expect(fetchByEmojiId).toHaveBeenCalledTimes(1);
+			await act(() => jest.advanceTimersByTimeAsync(0));
+			expect(fetchByEmojiId).toHaveBeenCalledTimes(1);
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 });

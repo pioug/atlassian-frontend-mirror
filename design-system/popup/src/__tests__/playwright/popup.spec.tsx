@@ -2,7 +2,7 @@ import invariant from 'tiny-invariant';
 
 import { expect, test } from '@af/integration-testing';
 
-// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), legacy Popup puts its
+// TODO(top-layer): in production, legacy Popup puts its
 // focus trap on the motion container, which cannot take focus. So a popup with no initial focus ref
 // does not focus itself on open, and the first Tab lands on the popup surface. The tests marked
 // "legacy initial focus" check the behaviour we want and are `fixme` until the top layer fixes it.

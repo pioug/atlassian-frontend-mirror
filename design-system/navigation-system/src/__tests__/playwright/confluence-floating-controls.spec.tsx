@@ -591,7 +591,8 @@ for (const direction of ['ltr', 'rtl'] as const) {
 				},
 				{ direction, opening },
 			);
-			// The navigation's end group covers a fixed share of the chat panel's remaining travel.
+			// The navigation's end group covers a fixed share of the chat panel's remaining travel: the
+			// chat track, less the hidden action's slot, which closes at once.
 			const share = (frame: { chatEdge: number; endEdge: number }) =>
 				(frame.endEdge - rest.endEdge) / (frame.chatEdge - rest.chatEdge);
 			expect(share(frames[0])).toBeGreaterThan(0);
@@ -664,7 +665,9 @@ for (const direction of ['ltr', 'rtl'] as const) {
 	});
 }
 
-test('top-nav Ask Rovo rides behind the chat panel as it hides and shows', async ({ page }) => {
+test('top-nav Ask Rovo rides behind the chat panel as its slot closes and reopens', async ({
+	page,
+}) => {
 	// Opening 400px chat crosses the threshold where regular nav actions move into overflow.
 	await page.setViewportSize({ width: 1100, height: 1000 });
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -675,61 +678,85 @@ test('top-nav Ask Rovo rides behind the chat panel as it hides and shows', async
 		{ featureFlag: `platform-dst-motion-uplift-panel,${topLayerGates}` },
 	);
 	const button = page.getByTestId('mock-nav-rovo');
+	// The fade keyframes come from the motion theme, which loads after the page does.
+	await page.waitForFunction(() =>
+		[...document.styleSheets].some((sheet) =>
+			[...sheet.cssRules].some(
+				(rule) => rule instanceof CSSKeyframesRule && rule.name === 'FadeOut100to0',
+			),
+		),
+	);
 	const fullWidth = (await button.boundingBox())!.width;
 	for (const [opening, trigger] of [
 		[true, button],
 		[false, page.getByRole('button', { name: 'Close Rovo' })],
 	] as const) {
-		const frames = await trigger.evaluate(async (trigger) => {
+		const { frames, chatWidth } = await trigger.evaluate(async (trigger) => {
 			const button = document.querySelector<HTMLElement>('[data-testid="mock-nav-rovo"]')!;
 			const wrapper = button.closest<HTMLElement>('[data-layout-top-nav-action]')!;
-			const icon = button.querySelector('svg')!;
 			const header = button.closest('header')!;
+			const navEnd = header.querySelector<HTMLElement>('nav[aria-label="Actions"]')!;
 			(trigger as HTMLElement).click();
 			await Promise.resolve();
+			// Opening mounts the chat panel on the click, so look it up afterwards.
+			const chatWidth = document
+				.querySelector('[data-testid="confluence-mock-chat"]')!
+				.getBoundingClientRect().width;
 			const animations = document.getAnimations();
 			const frames = [0, 20, 60, 140].map((time) => {
 				for (const animation of animations) {
 					animation.pause();
 					animation.currentTime = time;
 				}
-				const bounds = button.getBoundingClientRect();
 				return {
 					inert: wrapper.inert,
-					buttonStart: bounds.left,
-					buttonEnd: bounds.right,
-					iconInset: icon.getBoundingClientRect().left - bounds.left,
-					buttonPadding: parseFloat(getComputedStyle(button).paddingInlineStart),
+					slotWidth: wrapper.getBoundingClientRect().width,
 					opacity: Number(getComputedStyle(wrapper).opacity),
-					chatStart: document
-						.querySelector('[data-testid="confluence-mock-chat"]')!
-						.getBoundingClientRect().left,
-					navEnd: header.getBoundingClientRect().right,
+					buttonWidth: button.getBoundingClientRect().width,
+					// The width is measured on the actions group when the phase starts. The top
+					// navigation itself is never written to.
+					navStyle: header.getAttribute('style'),
+					hiddenWidth: navEnd.style.getPropertyValue('--n_tnHiddenW'),
+					// The group slides by transform, like the panel, so it keeps the panel's pace.
+					slides: navEnd.getAnimations().length,
+					// `matrix(a, b, c, d, tx, ty)`, or `none` at rest.
+					offset: Number(getComputedStyle(navEnd).transform.split(',')[4] ?? 0),
 					triggerConnected: button.isConnected,
 				};
 			});
 			for (const animation of animations) {
 				animation.finish();
 			}
-			return frames;
+			return { frames, chatWidth };
 		});
 		for (const frame of frames) {
 			expect(frame.triggerConnected).toBe(true);
 			expect(frame.inert).toBe(opening);
-			// The action keeps its size and stays painted, so only the panel hides it.
-			expect(frame.buttonEnd - frame.buttonStart).toBeCloseTo(fullWidth, 0);
-			expect(frame.iconInset).toBeCloseTo(frame.buttonPadding, 1);
-			expect(frame.opacity).toBe(1);
+			expect(frame.navStyle).toBeNull();
+			expect(parseFloat(frame.hiddenWidth)).toBeCloseTo(fullWidth, 0);
+			expect(frame.slides).toBe(1);
+			// The slot changes at once. The action keeps its natural size and paints past it.
+			expect(frame.slotWidth).toBeCloseTo(opening ? 0 : fullWidth, 0);
+			expect(frame.buttonWidth).toBeCloseTo(fullWidth, 0);
 		}
-		expect(frames[1].buttonStart > frames[3].buttonStart).toBe(opening);
-		// Opening ends with the action behind the panel. Closing ends with it inside the navigation.
-		const last = frames[3];
-		expect(last.buttonStart > last.chatStart - 1).toBe(opening);
-		expect(last.buttonEnd <= last.navEnd).toBe(!opening);
+		const [first, , , last] = frames;
+		// The group starts where the actions were, which is the chat track less the action's slot,
+		// and settles at rest. Opening comes in from the end, closing goes back out to it.
+		expect(first.offset).toBeCloseTo(opening ? chatWidth - fullWidth : fullWidth - chatWidth, 0);
+		for (const [index, frame] of frames.slice(1).entries()) {
+			expect(Math.abs(frame.offset) < Math.abs(frames[index].offset)).toBe(true);
+		}
+		expect(Math.abs(last.offset)).toBeLessThan(Math.abs(first.offset) / 2);
+		// The action fades with the panel: out as it enters, in as it leaves.
+		expect(first.opacity).toBe(opening ? 1 : 0);
+		for (const [index, frame] of frames.slice(1).entries()) {
+			expect(frame.opacity < frames[index].opacity).toBe(opening);
+		}
 		await expect(button).toBeVisible({ visible: !opening });
 	}
 	await expect(button).toBeFocused();
 	await expect(button).toHaveAccessibleName('Ask Rovo');
+	await expect.poll(async () => (await button.boundingBox())!.width).toBeCloseTo(fullWidth, 0);
 });
 
 for (const direction of ['ltr', 'rtl'] as const) {

@@ -1,9 +1,5 @@
 import { Schema, Slice } from '@atlaskit/editor-prosemirror/model';
-import {
-	ReplaceStep,
-	ReplaceAroundStep,
-	type Transform,
-} from '@atlaskit/editor-prosemirror/transform';
+import { ReplaceStep, ReplaceAroundStep, Transform } from '@atlaskit/editor-prosemirror/transform';
 import type { Step } from '@atlaskit/editor-prosemirror/transform-override';
 
 import type { Rebaseable } from '../index';
@@ -14,9 +10,8 @@ const createRebaseableStep = (
 	origin: Pick<Transform, 'docs' | 'steps'>,
 ): Rebaseable => ({
 	step,
-	origin: origin as Transform,
-	// @ts-expect-error
-	inverted: origin.docs.length > 0 ? step.invert(origin.docs[origin.docs.length - 1]) : undefined,
+	origin: Object.assign(new Transform(origin.docs[0] ?? createDoc('')), origin),
+	inverted: origin.docs.length > 0 ? step.invert(origin.docs[origin.docs.length - 1]) : step,
 });
 
 const schema = new Schema({
@@ -29,9 +24,11 @@ const schema = new Schema({
 });
 
 const createDoc = (content: string) => {
-	const paragraph = schema.nodes.paragraph.createAndFill({}, schema.text(content));
-	// @ts-expect-error
-	return schema.nodes.doc.createAndFill({}, [paragraph])!;
+	const paragraph = schema.nodes.paragraph.createChecked(
+		{},
+		content ? schema.text(content) : undefined,
+	);
+	return schema.nodes.doc.createChecked({}, [paragraph]);
 };
 
 const createReplaceStep = (from: number, to: number, slice: Slice) => {

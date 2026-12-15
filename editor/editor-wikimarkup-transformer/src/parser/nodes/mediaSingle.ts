@@ -3,9 +3,7 @@ import type { Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model'
 import type { Context } from '../../interfaces';
 import { LINK_TEXT_REGEXP } from '../tokenize/link-text';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const WRAPPING_QUOTES_REGEX = /^"(.+)"$/;
+const WRAPPING_QUOTES_REGEX = /^"(.+)"$/u;
 
 const defaultWidth = 200;
 const defaultHeight = 183;

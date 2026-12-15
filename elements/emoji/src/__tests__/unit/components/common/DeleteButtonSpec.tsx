@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import DeleteButton, {
 	RENDER_EMOJI_DELETE_BUTTON_TESTID,
@@ -8,6 +9,7 @@ import DeleteButton, {
 
 describe('DeleteButton', () => {
 	it('provides the emoji delete control for the parent to reveal and forwards activation', async () => {
+		const user = userEvent.setup();
 		const onClick = jest.fn();
 		render(<DeleteButton onClick={onClick} />);
 		const wrapper = screen.getByTestId(RENDER_EMOJI_DELETE_BUTTON_TESTID);
@@ -16,7 +18,7 @@ describe('DeleteButton', () => {
 		expect(wrapper).toHaveClass('emoji-common-deleteButton');
 		expect(button).toHaveAttribute('tabindex', '-1');
 		expect(within(button).getByLabelText('delete-emoji')).toBeInTheDocument();
-		fireEvent.click(button);
+		await user.click(button);
 		expect(onClick).toHaveBeenCalledTimes(1);
 		await expect(wrapper).toBeAccessible();
 	});

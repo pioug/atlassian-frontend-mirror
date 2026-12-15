@@ -28,6 +28,7 @@ import DeleteIcon from '@atlaskit/icon/core/delete';
 import EditIcon from '@atlaskit/icon/core/edit';
 import LinkBrokenIcon from '@atlaskit/icon/core/link-broken';
 import MegaphoneIcon from '@atlaskit/icon/core/megaphone';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import {
 	copySyncedBlockReferenceToClipboard,
@@ -223,6 +224,7 @@ export const getToolbarConfig = (
 						title: formatMessage(commonMessages.delete),
 						onClick: removeSyncedBlock(api),
 						icon: <DeleteIcon label="" />,
+						appearance: fg('platform-dst-new-menu') ? 'danger' : undefined,
 						testId: isBodiedSyncBlock
 							? SYNCED_BLOCK_BUTTON_TEST_ID.syncedBlockToolbarSourceDelete
 							: SYNCED_BLOCK_BUTTON_TEST_ID.syncedBlockToolbarReferenceDelete,

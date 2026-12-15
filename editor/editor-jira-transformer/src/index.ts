@@ -13,9 +13,7 @@ import fixDoc from './fix-doc';
 import parseHtml from './parse-html';
 import { bfsOrder, convert, ensureBlocks } from './utils';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const FRAGMENT_HREF_REGEX = /^#/;
+const FRAGMENT_HREF_REGEX = /^#/u;
 
 export type CustomEncoder = (userId: string) => string;
 
@@ -62,24 +60,12 @@ export class JIRATransformer implements Transformer<string> {
 		}
 
 		// Normalise to XHTML style self closing tags.
-		return (
-			html
-				// Ignored via go/ees005
-				// eslint-disable-next-line require-unicode-regexp
-				.replace(/<br><\/br>/g, '<br />')
-				// Ignored via go/ees005
-				// eslint-disable-next-line require-unicode-regexp
-				.replace(/<br>/g, '<br />')
-				// Ignored via go/ees005
-				// eslint-disable-next-line require-unicode-regexp
-				.replace(/<hr><\/hr>/g, '<hr />')
-				// Ignored via go/ees005
-				// eslint-disable-next-line require-unicode-regexp
-				.replace(/<hr>/g, '<hr />')
-				// Ignored via go/ees005
-				// eslint-disable-next-line require-unicode-regexp
-				.replace(/&amp;/g, '&')
-		);
+		return html
+			.replace(/<br><\/br>/gu, '<br />')
+			.replace(/<br>/gu, '<br />')
+			.replace(/<hr><\/hr>/gu, '<hr />')
+			.replace(/<hr>/gu, '<hr />')
+			.replace(/&amp;/gu, '&');
 	}
 
 	parse(html: string): PMNode {
@@ -97,12 +83,12 @@ export class JIRATransformer implements Transformer<string> {
 
 		// Process through nodes in reverse (so deepest child elements are first).
 		for (let i = nodes.length - 1; i >= 0; i--) {
-			const node = nodes[i] as Element;
+			const node = nodes[i];
 			// for tables we take tbody content, because tbody is not in schema so the whole bfs thing wouldn't work
 			const targetNode =
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				node.tagName && node.tagName.toUpperCase() === 'TABLE' ? node.firstChild! : node;
+				node instanceof Element && node.tagName.toUpperCase() === 'TABLE' ? node.firstChild! : node;
 			const content = this.getContent(targetNode, convertedNodes);
 			const candidate = convert(content, node, this.schema);
 			if (typeof candidate !== 'undefined') {
@@ -229,9 +215,7 @@ export class JIRATransformer implements Transformer<string> {
 			return this.encodeTable(node);
 		}
 
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		throw new Error(`Unexpected node '${(node as any).type.name}' for HTML encoding`);
+		throw new Error(`Unexpected node '${node.type.name}' for HTML encoding`);
 	}
 
 	private makeDocument() {
@@ -253,14 +237,10 @@ export class JIRATransformer implements Transformer<string> {
 
 	private encodeHeading(node: PMNode) {
 		function anchorNameEncode(name: string) {
-			// Ignored via go/ees005
-			// eslint-disable-next-line require-unicode-regexp
-			const noSpaces = name.replace(/ /g, '');
+			const noSpaces = name.replace(/ /gu, '');
 			const uriEncoded = encodeURIComponent(noSpaces);
 			const specialsEncoded = uriEncoded.replace(
-				// Ignored via go/ees005
-				// eslint-disable-next-line require-unicode-regexp
-				/[!'()*]/g,
+				/[!'()*]/gu,
 				(c) => '%' + c.charCodeAt(0).toString(16),
 			);
 			return specialsEncoded;
@@ -285,7 +265,7 @@ export class JIRATransformer implements Transformer<string> {
 	private encodeText(node: PMNode) {
 		if (node.text) {
 			const root = this.doc.createDocumentFragment();
-			let elem = root as Node;
+			let elem: Node = root;
 			const { code, em, link, typeAheadQuery, strike, strong, subsup, underline, textColor } =
 				this.schema.marks;
 
@@ -405,7 +385,7 @@ export class JIRATransformer implements Transformer<string> {
 					elem.appendChild(list);
 				} else if (childNode.type.name === 'paragraph' && !hasBlocks) {
 					// Strip the paragraph node from the list item.
-					elem.appendChild(this.encodeFragment((childNode as PMNode).content));
+					elem.appendChild(this.encodeFragment(childNode.content));
 				} else {
 					if (childNode.isBlock) {
 						hasBlocks = true;

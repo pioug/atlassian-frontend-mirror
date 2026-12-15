@@ -166,9 +166,14 @@ const selectedCellBorderStyles = (): SerializedStyles => css`
 		}
 
 		> td.${ClassName.TABLE_CELL}.${ClassName.SELECTED_CELL}:not(.${ClassName.HOVERED_CELL_IN_DANGER})::after,
-		> th.${ClassName.TABLE_HEADER_CELL}.${ClassName.SELECTED_CELL}:not(.${ClassName.HOVERED_CELL_IN_DANGER})::after,
+		> th.${ClassName.TABLE_HEADER_CELL}.${ClassName.SELECTED_CELL}:not(.${ClassName.HOVERED_CELL_IN_DANGER})::after${
+			expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
+			fg('platform_editor_table_q4_inp_fix')
+				? ''
+				: `,
 		> td.${ClassName.TABLE_CELL}${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}::after,
-		> th.${ClassName.TABLE_HEADER_CELL}${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}::after {
+		> th.${ClassName.TABLE_HEADER_CELL}${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}::after`
+		} {
 			border-color: ${token('color.border.selected')};
 		}
 	}
@@ -432,7 +437,7 @@ const baseTableStylesWithoutSharedStyle = (props: {
 	${dragCornerControlButton()}
 
 	/* Delete button */
-	${DeleteButton()}
+	${isExperimentEnabled('platform_editor_remove_table_delete_button_css') ? '' : DeleteButton()}
 	/* Ends Delete button */
 
 	/* sticky styles */

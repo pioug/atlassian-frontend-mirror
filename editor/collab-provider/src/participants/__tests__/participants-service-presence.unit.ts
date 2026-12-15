@@ -137,9 +137,7 @@ describe('participants-service-presence', () => {
 
 		it('should send analytics on error', () => {
 			const fakeError = new Error('batman');
-			// @ts-expect-error don't care about type issues for a mock
-			const sendPresenceSpy = jest.spyOn(participantsService, 'sendPresence') as jest.Mock;
-			sendPresenceSpy.mockImplementationOnce(() => {
+			participantsService['sendPresence'] = jest.fn(() => {
 				throw fakeError;
 			});
 			participantsService.onPresenceJoined(payload);
@@ -155,8 +153,7 @@ describe('participants-service-presence', () => {
 				mockExpEnabled('agentic_presence_facepile_master_exp');
 				failGate('platform_move_presence_agents');
 				jest.spyOn(window, 'setTimeout');
-				// @ts-expect-error private function
-				participantsService.sendPresence();
+				participantsService['sendPresence']();
 			});
 
 			it('should get Presence data from provider', () => {
@@ -183,8 +180,7 @@ describe('participants-service-presence', () => {
 			});
 
 			it('should set timeout', () => {
-				// @ts-expect-error private variable
-				expect(participantsService.presenceUpdateTimeout).toBeDefined();
+				expect(participantsService['presenceUpdateTimeout']).toBeDefined();
 				expect(window.setTimeout).toHaveBeenCalledTimes(1);
 				expect(window.setTimeout).toHaveBeenCalledWith(expect.any(Function), 150000);
 			});
@@ -204,8 +200,7 @@ describe('participants-service-presence', () => {
 				mockExpEnabled('agentic_presence_facepile_master_exp');
 				passGate('platform_move_presence_agents');
 				jest.spyOn(window, 'setTimeout');
-				// @ts-expect-error private function
-				participantsService.sendPresence();
+				participantsService['sendPresence']();
 			});
 
 			it('should broadcast the user presence but not the AI provider presence', () => {
@@ -219,8 +214,7 @@ describe('participants-service-presence', () => {
 			});
 
 			it('should still re-arm the presence heartbeat', () => {
-				// @ts-expect-error private variable
-				expect(participantsService.presenceUpdateTimeout).toBeDefined();
+				expect(participantsService['presenceUpdateTimeout']).toBeDefined();
 				expect(window.setTimeout).toHaveBeenCalledWith(expect.any(Function), 150000);
 			});
 		});
@@ -231,8 +225,7 @@ describe('participants-service-presence', () => {
 				broadcast.mockImplementation(() => {
 					throw error;
 				});
-				// @ts-expect-error private function
-				participantsService.sendPresence();
+				participantsService['sendPresence']();
 			});
 
 			it('should catch error and send analytics', () => {

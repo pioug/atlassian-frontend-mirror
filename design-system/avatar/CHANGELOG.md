@@ -1,5 +1,22 @@
 # @atlaskit/avatar
 
+## 31.0.9
+
+### Patch Changes
+
+- [`c10f9bce895ed`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c10f9bce895ed) -
+  Avatar images are no longer natively draggable, behind `platform-dst-avatar-image-not-draggable`.
+
+## 31.0.8
+
+### Patch Changes
+
+- [`c18f0ddc68883`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c18f0ddc68883) -
+  Cleanup `feature_gate` `platform-dst-motion-uplift`. Avatar hover motion, AvatarGroup enter and
+  exit animations, Flag group animations, Lozenge icon and resizing motion, and ExitingPersistence
+  exit-then-enter handling are now always on. Forge Custom UI iframes still receive the flag.
+- Updated dependencies
+
 ## 31.0.7
 
 ### Patch Changes

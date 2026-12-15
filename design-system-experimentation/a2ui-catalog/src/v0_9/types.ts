@@ -3,6 +3,7 @@
 import type { z } from 'zod';
 
 import type {
+	BoxSchema,
 	ButtonSchema,
 	CardBodySchema,
 	CardContentSchema,
@@ -23,6 +24,7 @@ import type {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	LozengeSchema,
 	ModalSchema,
 	MultipleChoiceSchema,
 	RowSchema,
@@ -31,6 +33,8 @@ import type {
 	TextSchema,
 } from './schemas';
 
+export type A2UIv09BoxProps = z.infer<typeof BoxSchema>;
+export type A2UIv09LozengeProps = z.infer<typeof LozengeSchema>;
 export type A2UIv09ButtonProps = z.infer<typeof ButtonSchema>;
 export type A2UIv09TextProps = z.infer<typeof TextSchema>;
 export type A2UIv09RowProps = z.infer<typeof RowSchema>;
@@ -66,6 +70,8 @@ export type A2UIv09SystemMessageProps = z.infer<typeof SystemMessageSchema>;
 
 /** Discriminated union of all v0.9 component instances. */
 export type A2UIv09ComponentInstance =
+	| { component: { Box: A2UIv09BoxProps }; id: string }
+	| { component: { Lozenge: A2UIv09LozengeProps }; id: string }
 	| { component: { Button: A2UIv09ButtonProps }; id: string }
 	| { component: { Text: A2UIv09TextProps }; id: string }
 	| { component: { Row: A2UIv09RowProps }; id: string }
@@ -94,6 +100,8 @@ export type A2UIv09ComponentInstance =
 	| { component: { SystemMessage: A2UIv09SystemMessageProps }; id: string };
 
 export type A2UIv09ComponentName =
+	| 'Box'
+	| 'Lozenge'
 	| 'Button'
 	| 'Text'
 	| 'Row'

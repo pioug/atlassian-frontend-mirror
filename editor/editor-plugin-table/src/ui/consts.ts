@@ -63,7 +63,6 @@ export const tableScrollbarOffset = 15;
 export const tableMarginFullWidthMode = 2;
 export const tableInsertColumnButtonSize = 20;
 export const tableDeleteButtonSize = 16;
-export const tableDeleteButtonOffset = 6;
 export const tableToolbarSize: 11 = akEditorTableToolbarSize;
 export const tableControlsSpacing: number = tableMarginTop + tablePadding - tableCellBorderWidth;
 export const tableInsertColumnButtonOffset = 3;

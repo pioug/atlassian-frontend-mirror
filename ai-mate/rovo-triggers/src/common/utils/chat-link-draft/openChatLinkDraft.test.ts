@@ -120,6 +120,7 @@ describe('openChatLinkDraft', () => {
 			rovoChatTriggerOpen: 'true',
 			rovoChatPathway: 'chat',
 			rovoChatPrompt: 'Summarize%20my%20week',
+			rovoChatSurface: 'mini-modal',
 		});
 	});
 
@@ -234,7 +235,7 @@ describe('openChatLinkDraft', () => {
 			['a surface', '/wiki/home?rovoChatPathway=chat&rovoChatSurface=mini-modal'],
 			['a campaign', '/wiki/home?rovoChatCampaign=rovo-ipm-2026-11'],
 			['an unknown key', '/wiki/home?rovoChatUnknown=1'],
-		])('loads the link over %s, which Chat does not read and never clears', (_, pageUrl) => {
+		])('loads the link over %s, which is not Chat state', (_, pageUrl) => {
 			window.history.replaceState(null, '', pageUrl);
 
 			expect(openChatLinkDraft({ prompt: 'Summarize my week' })).toBe('navigated');

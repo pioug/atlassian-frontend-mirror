@@ -3,9 +3,7 @@ import { TokenType } from './';
 import type { Token, TokenParser } from './';
 
 // h1. HEADING
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const HEADING_REGEXP = /^h([1-6])\.(.*)/;
+const HEADING_REGEXP = /^h([1-6])\.(.*)/u;
 
 export const heading: TokenParser = ({ input, position, schema, context }) => {
 	/**

@@ -26,9 +26,7 @@ const rawContentProcessor = (
 	const { codeBlock } = schema.nodes;
 
 	const parsedAttrs = parseAttrs(rawAttrs);
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	const trimedContent = rawContent.replace(/^\s+|\s+$/g, '');
+	const trimedContent = rawContent.replace(/^\s+|\s+$/gu, '');
 	const textNode = trimedContent.length ? schema.text(trimedContent) : undefined;
 
 	if (parsedAttrs.title) {

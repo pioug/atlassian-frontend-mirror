@@ -19,14 +19,19 @@ import {
 	reportLinkLaunchOutcome,
 	toLinkLaunchSurface,
 } from './link-launch-outcome';
-import type { RovoChatParams } from './types';
+import type { RovoChatLinkSurface, RovoChatParams } from './types';
 
 /** A surface Chat read from a launch, or `default` when it read none. */
 export type LinkLaunchSurface = 'sidebar' | 'mini-modal' | 'default';
 
-/** Why Chat did not finish a launch it took, or `none` when it did. The catalog describes each. */
+/**
+ * Why Chat did not finish a launch it took as the link asked, or `none` when it did. The catalog
+ * describes each. The two surface reasons are for a launch Chat finished in another surface.
+ */
 export type LinkLaunchFallbackReason =
 	| 'none'
+	| 'surfaceUnavailable'
+	| 'unknownValue'
 	| 'unsentContent'
 	| 'userEdited'
 	| 'prefillFailed'
@@ -77,15 +82,36 @@ export type HelperLinkLaunchInput = Partial<
 
 const WAIT_FOR_COMPOSER_MS = 30_000;
 
+/** What the opener does for a link in the address. */
+export type LinkOpen = {
+	/** As `takeLinkOpen` returns it. */
+	open: boolean | undefined;
+	/** The surface to ask the host for when Chat opens. Undefined leaves the host's default. */
+	surface?: RovoChatLinkSurface;
+	/** The open is still pending in the launch. Take it again once the host has its mini-modal. */
+	held?: true;
+};
+
+/** How a link that asks for the mini-modal is taken: kept until the host has one, or opened in the sidebar. */
+type LinkMiniModalHandling = 'hold' | 'unsupported';
+
 type Landing = {
 	cloudId?: string;
 	conversationId?: string;
 	open: boolean;
+	/** The surface a link in the address asked for. The helper's opener reads its own. */
+	surface?: RovoChatLinkSurface;
+	/** The link named a surface Chat does not know, so it was ignored. */
+	unknownSurface?: boolean;
 	hydrate?: RovoChatParams;
 	/** Staged by the in-product message helper, not read from the address. */
 	fromHelper?: boolean;
 	/** The approved wording of the launch's draft, when it may open without the review banner. */
 	approvedPrompt?: string;
+	/** The opener is holding the open until the host has its mini-modal. */
+	openHeld?: boolean;
+	/** What the editor reported for the draft while the open was held. Recorded with the open. */
+	heldDraft?: { inserted: boolean; reviewBannerHidden: boolean };
 };
 
 // Canceling pending actions must not re-arm their input while it is still in the URL.
@@ -114,7 +140,10 @@ let claimedDraft: AbortSignal | undefined;
 let legacyLaunchKey: string | undefined;
 
 /** Why a caller cancels a launch. `none` is reserved for a launch Chat finished. */
-type LinkLaunchCancelReason = Exclude<LinkLaunchFallbackReason, 'none'>;
+type LinkLaunchCancelReason = Exclude<
+	LinkLaunchFallbackReason,
+	'none' | 'surfaceUnavailable' | 'unknownValue'
+>;
 
 /**
  * The approved wording of a launch's draft, or undefined when the draft keeps its review banner.
@@ -198,6 +227,11 @@ function getHostRoute() {
 	};
 }
 
+/** Identifies the host page a link landed on. Chat's own parameters do not change it. */
+export function getLinkHostRouteKey(): string {
+	return getHostRoute().key;
+}
+
 function cancelIfHostRouteChanged(): void {
 	if (!hostRoute) return;
 	const next = getHostRoute();
@@ -241,7 +275,7 @@ export function cancelLinkLaunch(reason: LinkLaunchCancelReason = 'cancelled'): 
 	hydratedApprovedPrompt = undefined;
 	claimedDraft = undefined;
 	const recorded = launchRecord !== undefined;
-	settleLaunch(reason);
+	settleLaunch(reason, landing?.heldDraft?.inserted, landing?.heldDraft?.reviewBannerHidden);
 	if (!landing && !draft) {
 		if (recorded) {
 			stopWaiting();
@@ -308,6 +342,8 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 		cloudId,
 		conversationId,
 		open: Boolean(triggerOpen),
+		surface: hydration.surface,
+		unknownSurface: params.surface !== undefined && !hydration.surface,
 		hydrate: hydration,
 		// Read before the cleanup below, while the address still has every key the link carried.
 		approvedPrompt: readApprovedPrompt(
@@ -329,6 +365,7 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 		// Hydration owns cleanup of a linked conversation's trigger. The session card also reads it.
 		...(!conversationId && { triggerOpen: undefined }),
 		initiator: undefined,
+		surface: undefined,
 	};
 	if (paramsToClear) {
 		Object.assign(paramsToClear, consumed);
@@ -348,6 +385,7 @@ const getLaunchKey = (params: RovoChatParams): string =>
 		params.conversationId,
 		params.agentId,
 		params.cloudId,
+		params.surface,
 	]);
 
 // The page's navigation entry once a launch has been recorded from it. The browser returns the
@@ -369,7 +407,7 @@ function getPageLoadLaunchQuery(params: RovoChatParams, take = false): URLSearch
 		const url = new URL(entry.name);
 		// The path is not compared: hosts rewrite it before Chat reads the launch. The cost: when
 		// Chat never takes the page-load link, a later in-app launch with the same pathway, prompt,
-		// trigger, conversation, agent and site matches this entry and inherits its origin and
+		// trigger, conversation, agent, site and surface matches this entry and inherits its origin and
 		// navigation-start timing. Such a launch on another route is most likely the arrival itself,
 		// carried over by a redirect that kept the query.
 		if (getLaunchKey(getRovoParams(url.href)) !== getLaunchKey(params)) {
@@ -399,21 +437,18 @@ export function readLinkLaunchAttribution(
 	return readLinkAttribution(getPageLoadLaunchQuery(params));
 }
 
-// What a link asked for, read from the params Chat took it from. Chat opened from a URL passes
-// no surface, so a requested surface is not applied.
+// What a link asked for, read from the params Chat took it from. The applied surface is set once
+// Chat opens with it.
 function getLinkRecordFields(
 	params: RovoChatParams,
 	legacyHandling: boolean,
 	attribution: Pick<LinkLaunchRecord, 'originId' | 'campaignId'>,
 ): Omit<LinkLaunchRecord, 'startedAt'> {
-	// The reader keeps every `rovoChat` param. Chat does not act on this one, so it is not in the
-	// params type.
-	const surface: unknown = Reflect.get(params, 'surface');
 	return {
 		entry: 'link',
 		requestedDraft: Boolean(params.prompt) && params.prompt !== DROPPED_PARAM_VALUE,
 		requestedOpen: Boolean(params.triggerOpen),
-		requestedSurface: toLinkLaunchSurface(surface),
+		requestedSurface: toLinkLaunchSurface(params.surface),
 		appliedOpen: legacyHandling && Boolean(params.triggerOpen),
 		appliedSurface: 'default',
 		legacyHandling,
@@ -515,24 +550,98 @@ export function hasPendingLinkHydration(source: 'address' | 'helper'): boolean {
 	return source === 'address' && draft !== undefined && !draft.fromHelper;
 }
 
-/** Both the opener and hydration can mount first. Each takes only its own action. */
-export function takeLinkOpen(params: RovoChatParams): boolean | undefined {
+// A requested surface is one of the new link options. They stay inactive unless the link reader
+// has strict booleans and tolerant decoding. The caller has checked the URL cleanup gate, which
+// one-time launch handling is behind. The gates are read only for a link that asks for a surface,
+// so other opens do not log an exposure for them.
+const areNewLinkOptionsOn = (): boolean =>
+	fg('rovo_chat_campaign_new_params') &&
+	fg('rovo_chat_strict_boolean_url_params') &&
+	fg('rovo_chat_params_single_decode');
+
+function toAppliedSurface(
+	surface: RovoChatLinkSurface | undefined,
+	miniModal?: LinkMiniModalHandling,
+): RovoChatLinkSurface | undefined {
+	if (!surface || !areNewLinkOptionsOn()) {
+		return undefined;
+	}
+	return surface === 'mini-modal' && miniModal === 'unsupported' ? 'sidebar' : surface;
+}
+
+function takeOpen(
+	params: RovoChatParams,
+	withSurface: boolean,
+	miniModal?: LinkMiniModalHandling,
+): LinkOpen {
 	if (!params.triggerOpen && !landing) {
 		releaseLinkInputAfterCleanup(params);
-		return undefined;
+		return { open: undefined };
 	}
 	capture(params);
 	if (!landing) {
-		return consumedInputKey === undefined ? undefined : false;
+		if (consumedInputKey !== undefined) {
+			return { open: false };
+		}
+		// A link that only opens a conversation is not a launch. The opener falls back to its
+		// initial trigger, and the surface applies to that open. capture() cleans up only after a
+		// launch, so the surface is taken out of the address here, once the rollout that reads it
+		// is on.
+		if (withSurface && params.surface !== undefined && areNewLinkOptionsOn()) {
+			updatePageRovoParams({ surface: undefined }, { historyMode: 'replace' });
+		}
+		const surface = withSurface
+			? toAppliedSurface(buildLinkLaunchFields(params, 'url').surface, miniModal)
+			: undefined;
+		return { open: undefined, ...(surface && { surface }) };
 	}
 	const open = landing.open;
+	const surface = open && withSurface ? toAppliedSurface(landing.surface, miniModal) : undefined;
+	if (miniModal === 'hold' && surface === 'mini-modal') {
+		landing.openHeld = true;
+		return { open: false, held: true };
+	}
+	const { heldDraft } = landing;
 	landing.open = false;
 	if (open && launchRecord) {
 		launchRecord.appliedOpen = true;
 		launchRecord.openedAt = now();
+		if (surface) {
+			launchRecord.appliedSurface = surface;
+			if (surface !== landing.surface) {
+				launchRecord.surfaceFallback = 'surfaceUnavailable';
+			}
+		} else if (withSurface && landing.unknownSurface && areNewLinkOptionsOn()) {
+			launchRecord.surfaceFallback = 'unknownValue';
+		}
 	}
 	finishLandingAction();
-	return open;
+	if (heldDraft) {
+		settleDraft(heldDraft.inserted, heldDraft.reviewBannerHidden);
+	}
+	return { open, ...(surface && { surface }) };
+}
+
+/** Both the opener and hydration can mount first. Each takes only its own action. */
+export function takeLinkOpen(params: RovoChatParams): boolean | undefined {
+	return takeOpen(params, false).open;
+}
+
+/**
+ * `takeLinkOpen`, with the surface the link asked Chat to open in. The surface is set only when
+ * the opener should pass it to the host: Chat is opening, the value is one a link can ask for, and
+ * the rollout for new link options is on.
+ *
+ * With `miniModal` set to `'hold'`, a launch that asks for the mini-modal keeps its open and
+ * returns `held`. The open stays part of the launch, so cancelling the launch drops it, and it is
+ * recorded when a later call takes it. With `'unsupported'`, for a page that has no mini-modal, a
+ * link that asks for it is opened and recorded as a sidebar open.
+ */
+export function takeLinkOpenWithSurface(
+	params: RovoChatParams,
+	miniModal?: LinkMiniModalHandling,
+): LinkOpen {
+	return takeOpen(params, true, miniModal);
 }
 
 export function takeLinkHydration(
@@ -646,6 +755,18 @@ export function finishLinkDraft(
 	if (!launchRecord) {
 		return;
 	}
+	// The outcome waits for an open the opener is holding, so it records that open too.
+	if (landing?.openHeld) {
+		landing.heldDraft = { inserted, reviewBannerHidden };
+		if (inserted) {
+			launchRecord.draftShownAt = now();
+		}
+		return;
+	}
+	settleDraft(inserted, reviewBannerHidden);
+}
+
+function settleDraft(inserted: boolean, reviewBannerHidden: boolean): void {
 	settleLaunch(inserted ? 'none' : 'prefillFailed', inserted, reviewBannerHidden);
 	if (!landing && !draft) {
 		stopWaiting();

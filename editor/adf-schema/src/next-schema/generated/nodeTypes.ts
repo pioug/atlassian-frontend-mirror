@@ -1814,8 +1814,7 @@ export interface MediaSingleWidthTypeDefinition {
   type: 'mediaSingle';
   content: Array<MediaDefinition | UnsupportedBlockDefinition>;
   attrs:
-    | MediaSingleWidthTypeNodeAttributes0
-    | MediaSingleWidthTypeNodeAttributes1;
+    MediaSingleWidthTypeNodeAttributes0 | MediaSingleWidthTypeNodeAttributes1;
 }
 
 export type MediaSingleWidthTypeNode = PMNode & MediaSingleWidthTypeDefinition;
@@ -2069,13 +2068,7 @@ export interface PanelDefinition {
   marks: Array<UnsupportedMarkMark | UnsupportedNodeAttributeMark>;
   attrs: {
     panelType:
-      | 'info'
-      | 'note'
-      | 'tip'
-      | 'warning'
-      | 'error'
-      | 'success'
-      | 'custom';
+      'info' | 'note' | 'tip' | 'warning' | 'error' | 'success' | 'custom';
     panelIcon?: string;
     panelIconId?: string;
     panelIconText?: string;
@@ -2132,13 +2125,7 @@ export interface PanelC1RootOnlyStage0Definition {
   >;
   attrs: {
     panelType:
-      | 'info'
-      | 'note'
-      | 'tip'
-      | 'warning'
-      | 'error'
-      | 'success'
-      | 'custom';
+      'info' | 'note' | 'tip' | 'warning' | 'error' | 'success' | 'custom';
     panelIcon?: string;
     panelIconId?: string;
     panelIconText?: string;
@@ -2193,13 +2180,7 @@ export interface PanelC1Stage0Definition {
   marks: Array<UnsupportedMarkMark | UnsupportedNodeAttributeMark>;
   attrs: {
     panelType:
-      | 'info'
-      | 'note'
-      | 'tip'
-      | 'warning'
-      | 'error'
-      | 'success'
-      | 'custom';
+      'info' | 'note' | 'tip' | 'warning' | 'error' | 'success' | 'custom';
     panelIcon?: string;
     panelIconId?: string;
     panelIconText?: string;
@@ -2255,13 +2236,7 @@ export interface PanelRootOnlyStage0Definition {
   >;
   attrs: {
     panelType:
-      | 'info'
-      | 'note'
-      | 'tip'
-      | 'warning'
-      | 'error'
-      | 'success'
-      | 'custom';
+      'info' | 'note' | 'tip' | 'warning' | 'error' | 'success' | 'custom';
     panelIcon?: string;
     panelIconId?: string;
     panelIconText?: string;

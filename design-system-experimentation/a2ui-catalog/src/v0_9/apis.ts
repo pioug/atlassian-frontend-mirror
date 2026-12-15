@@ -26,6 +26,7 @@ import type { ComponentApi } from '@a2ui/web_core/v0_9';
 import type { ZodTypeAny } from 'zod';
 
 import {
+	BoxSchema,
 	ButtonSchema,
 	CardBodySchema,
 	CardContentSchema,
@@ -46,6 +47,7 @@ import {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	LozengeSchema,
 	ModalSchema,
 	MultipleChoiceSchema,
 	RowSchema,
@@ -68,6 +70,8 @@ const apiOf = <S extends ZodTypeAny>(name: A2UIv09ComponentName, schema: S): Com
 
 // ── primitives ───────────────────────────────────────────────────────
 export const ButtonApi: ComponentApi<typeof ButtonSchema> = apiOf('Button', ButtonSchema);
+export const LozengeApi: ComponentApi<typeof LozengeSchema> = apiOf('Lozenge', LozengeSchema);
+export const BoxApi: ComponentApi<typeof BoxSchema> = apiOf('Box', BoxSchema);
 export const TextApi: ComponentApi<typeof TextSchema> = apiOf('Text', TextSchema);
 export const SystemMessageApi: ComponentApi<typeof SystemMessageSchema> = apiOf(
 	'SystemMessage',

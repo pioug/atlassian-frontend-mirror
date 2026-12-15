@@ -1,5 +1,12 @@
 # @atlaskit/editor-bitbucket-transformer
 
+## 10.2.5
+
+### Patch Changes
+
+- [`b59075925f919`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b59075925f919) -
+  Add the `u` flag to the transformers' regular expressions. No behaviour change.
+
 ## 10.2.4
 
 ### Patch Changes

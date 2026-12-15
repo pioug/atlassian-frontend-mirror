@@ -11,6 +11,7 @@ import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import { hasParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
 import { DEFAULT_EMBED_CARD_WIDTH } from '@atlaskit/editor-shared-styles/constants';
+import { getShortcutKeys } from '@atlaskit/editor-toolbar/toolbar-keyboard-shortcut-hint';
 import AlignImageCenterIcon from '@atlaskit/icon/core/align-image-center';
 import AlignImageLeftIcon from '@atlaskit/icon/core/align-image-left';
 import AlignImageRightIcon from '@atlaskit/icon/core/align-image-right';
@@ -21,6 +22,8 @@ import ContentWidthWide from '@atlaskit/icon/core/content-width-wide';
 import ContentWrapLeftIcon from '@atlaskit/icon/core/content-wrap-left';
 import ContentWrapRightIcon from '@atlaskit/icon/core/content-wrap-right';
 import FullWidthIcon from '@atlaskit/icon/core/expand-horizontal';
+import type { IconSpacing } from '@atlaskit/icon/types';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { EditorAnalyticsAPI } from '../../analytics';
 import { ACTION, ACTION_SUBJECT, ACTION_SUBJECT_ID, EVENT_TYPE } from '../../analytics';
@@ -34,7 +37,6 @@ import type {
 	EditorContainerWidth,
 	FloatingToolbarItem,
 	FloatingToolbarSeparator,
-	Icon,
 	NextEditorPlugin,
 	PluginDependenciesAPI,
 } from '../../types';
@@ -48,7 +50,7 @@ type WidthPluginType = NextEditorPlugin<'width', { sharedState: EditorContainerW
 type WidthPluginDependencyApi = PluginDependenciesAPI<WidthPluginType> | undefined;
 
 export type LayoutIcon = {
-	icon: Icon;
+	icon: React.ComponentType<React.PropsWithChildren<{ label: string; spacing?: IconSpacing }>>;
 	id?: string;
 	keyboardShortcut?: Keymap;
 	value: MediaSingleLayout;
@@ -96,19 +98,25 @@ const alignmentIconsControls: LayoutIcon[] = [
 	{
 		id: 'editor.media.alignLeft',
 		value: 'align-start',
-		icon: () => <AlignTextLeftIcon color="currentColor" spacing="spacious" label="" />,
+		icon: ({ spacing = 'spacious' }) => (
+			<AlignTextLeftIcon color="currentColor" spacing={spacing} label="" />
+		),
 		keyboardShortcut: alignLeft,
 	},
 	{
 		id: 'editor.media.alignCenter',
 		value: 'center',
-		icon: () => <AlignTextCenterIcon color="currentColor" spacing="spacious" label="" />,
+		icon: ({ spacing = 'spacious' }) => (
+			<AlignTextCenterIcon color="currentColor" spacing={spacing} label="" />
+		),
 		keyboardShortcut: alignCenter,
 	},
 	{
 		id: 'editor.media.alignRight',
 		value: 'align-end',
-		icon: () => <AlignTextRightIcon color="currentColor" spacing="spacious" label="" />,
+		icon: ({ spacing = 'spacious' }) => (
+			<AlignTextRightIcon color="currentColor" spacing={spacing} label="" />
+		),
 		keyboardShortcut: alignRight,
 	},
 ];
@@ -118,10 +126,10 @@ export const wrappingIcons: LayoutIcon[] = [
 	{
 		id: 'editor.media.wrapLeft',
 		value: 'wrap-left',
-		icon: () => (
+		icon: ({ spacing = 'spacious' }) => (
 			<ContentWrapLeftIcon
 				color="currentColor"
-				spacing="spacious"
+				spacing={spacing}
 				label="media-toolbar-wrap-left-icon"
 			/>
 		),
@@ -129,10 +137,10 @@ export const wrappingIcons: LayoutIcon[] = [
 	{
 		id: 'editor.media.wrapRight',
 		value: 'wrap-right',
-		icon: () => (
+		icon: ({ spacing = 'spacious' }) => (
 			<ContentWrapRightIcon
 				color="currentColor"
-				spacing="spacious"
+				spacing={spacing}
 				label="media-toolbar-wrap-right-icon"
 			/>
 		),
@@ -302,12 +310,16 @@ const mapIconsToDropdownOptions = ({
 	analyticsApi,
 	isChangingLayoutDisabled,
 	allowPixelResizing,
-}: MapIconToDropdownOptionsProps): DropdownOptions<Command> =>
-	icons.map((layoutOption: LayoutIcon) => {
+}: MapIconToDropdownOptionsProps): DropdownOptions<Command> => {
+	const { mediaSingle, embedCard } = nodeType.schema.nodes;
+	const useNewMenu =
+		fg('platform-dst-new-menu') && (nodeType === mediaSingle || nodeType === embedCard);
+	return icons.map((layoutOption) => {
 		const { id, value } = layoutOption;
+		const shortcutLabel = tooltip(layoutOption.keyboardShortcut);
 		return {
 			id: id,
-			icon: <layoutOption.icon label="" />,
+			icon: <layoutOption.icon label="" spacing={useNewMenu ? 'none' : undefined} />,
 			title: intl.formatMessage(layoutToMessages[value]),
 			selected: getToolbarLayout(layout, allowPixelResizing) === value,
 			onClick: makeAlign(
@@ -317,12 +329,14 @@ const mapIconsToDropdownOptions = ({
 				analyticsApi,
 				allowPixelResizing,
 			),
-			...(layoutOption.keyboardShortcut && {
-				elemAfter: <Shortcut>{tooltip(layoutOption.keyboardShortcut)}</Shortcut>,
-			}),
+			...(layoutOption.keyboardShortcut &&
+				(useNewMenu
+					? { shortcut: getShortcutKeys(shortcutLabel) }
+					: { elemAfter: <Shortcut>{shortcutLabel}</Shortcut> })),
 			...(isChangingLayoutDisabled && { disabled: value !== 'center' }),
 		};
 	});
+};
 
 const shouldHideLayoutToolbar = (
 	selection: NodeSelection,

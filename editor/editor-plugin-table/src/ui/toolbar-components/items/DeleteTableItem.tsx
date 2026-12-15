@@ -7,6 +7,7 @@ import { useEditorToolbar } from '@atlaskit/editor-common/toolbar/context';
 import { isReferencedSource } from '@atlaskit/editor-common/utils/referentiality';
 import { ToolbarDropdownItem } from '@atlaskit/editor-toolbar/toolbar-dropdown-item';
 import DeleteIcon from '@atlaskit/icon/core/delete';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { clearHoverSelection } from '../../../pm-plugins/commands';
 import { deleteTableEditorCommand } from '../../../pm-plugins/commands/commands-with-analytics';
@@ -37,6 +38,7 @@ export const DeleteTableItem = ({
 	return (
 		<ToolbarDropdownItem
 			elemBefore={<DeleteIcon label="" />}
+			appearance={fg('platform-dst-new-menu') ? 'danger' : undefined}
 			// eslint-disable-next-line react/jsx-props-no-spreading -- hover handlers
 			{...hoverProps(editorView, true)}
 			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- only mounted while the menu is open

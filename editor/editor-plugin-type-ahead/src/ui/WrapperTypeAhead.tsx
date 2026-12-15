@@ -12,6 +12,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import { fireTypeAheadClosedAnalyticsEvent } from '../pm-plugins/analytics';
+import { canOpenItemPanel } from '../pm-plugins/commands/item-panel';
 import { updateQuery } from '../pm-plugins/commands/update-query';
 import { updateSelectedIndex } from '../pm-plugins/commands/update-selected-index';
 import type { CloseSelectionOptions } from '../pm-plugins/constants';
@@ -34,6 +35,7 @@ type DeferredInsert = { mode: SelectItemMode; timeoutId: ReturnType<typeof setTi
 
 type WrapperProps = {
 	anchorElement: HTMLElement;
+	queryElementRef?: React.RefObject<HTMLSpanElement>;
 	api: ExtractInjectionAPI<TypeAheadPlugin> | undefined;
 	editorView: EditorView;
 	getDecorationPosition: () => number | undefined;
@@ -52,6 +54,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		triggerHandler,
 		editorView,
 		anchorElement,
+		queryElementRef,
 		shouldFocusCursorInsideQuery,
 		popupsMountPoint,
 		popupsBoundariesElement,
@@ -67,6 +70,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		triggerHandler,
 		editorView,
 		anchorElement,
+		queryElementRef,
 		shouldFocusCursorInsideQuery,
 		popupsMountPoint,
 		popupsBoundariesElement,
@@ -81,9 +85,18 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		const openElementBrowserModal = triggerHandler?.openElementBrowserModal;
 		const showMoreOptionsButton = !!triggerHandler?.getMoreOptionsButtonConfig;
 
+		const { activePanel } = useSharedPluginStateWithSelector(api, ['typeAhead'], (states) => ({
+			activePanel: states.typeAheadState?.activePanel,
+		}));
 		const intl = useIntl();
 		const [closed, setClosed] = useState(false);
 		const [query, setQuery] = useState<string>(reopenQuery || '');
+		const panelDraft = activePanel?.panel?.draft ?? activePanel?.panel?.query;
+		useLayoutEffect(() => {
+			if (panelDraft !== undefined) {
+				setQuery(panelDraft);
+			}
+		}, [activePanel, panelDraft]);
 		const queryRef = useRef(query);
 		const editorViewRef = useRef(editorView);
 		const mentionQueryOptions = useMemo(() => ({ api }), [api]);
@@ -99,7 +112,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 			showMoreOptionsButton,
 			api,
 			intl,
-			!registeredMenuKey,
+			!registeredMenuKey && !activePanel,
 			isMentionPickerExperimentEnabled,
 		);
 		const { isLoading } = useSharedPluginStateWithSelector(
@@ -216,6 +229,14 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 				if (safeSelectedIndex === -1) {
 					return;
 				}
+				const selected = items[selectedIndex];
+				const selectionQuery = selected?.panel
+					? (queryElementRef?.current?.textContent ?? queryRef.current)
+					: queryRef.current;
+				if (canOpenItemPanel(selected, selectionQuery)) {
+					onItemInsert({ mode, index: selectedIndex, query: selectionQuery });
+					return;
+				}
 				fireTypeAheadClosedAnalyticsEvent(
 					api,
 					ACTION.INSERTED,
@@ -229,7 +250,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 					onItemInsert({
 						mode,
 						index: selectedIndex,
-						query: queryRef.current,
+						query: selected?.panel ? selectionQuery : queryRef.current,
 					});
 				});
 			},
@@ -238,13 +259,14 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 				api,
 				editorView.state,
 				onItemInsert,
+				queryElementRef,
 				isMentionPickerExperimentEnabled,
 				cancelDeferredInsert,
 			],
 		);
 
-		// Cancel a deferred insert when the query changes, the picker closes or it unmounts.
-		useEffect(() => cancelDeferredInsert, [query, closed, cancelDeferredInsert]);
+		// Cancel deferred row selection when the query changes, a panel opens or the picker closes.
+		useEffect(() => cancelDeferredInsert, [query, closed, activePanel, cancelDeferredInsert]);
 
 		useEffect(() => {
 			const deferredMode = deferredInsertRef.current?.mode;
@@ -298,7 +320,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		useOnForceSelect({
 			triggerHandler,
 			items,
-			query,
+			query: activePanel ? '' : query,
 			editorView,
 			closePopup,
 		});
@@ -335,6 +357,8 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 
 		return (
 			<InputQuery
+				queryElementRef={queryElementRef}
+				activePanel={activePanel}
 				triggerQueryPrefix={triggerHandler?.trigger}
 				onQueryChange={setQuery}
 				onItemSelect={insertSelectedItem}
@@ -344,7 +368,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 				cancel={cancel}
 				forceFocus={shouldFocusCursorInsideQuery}
 				onUndoRedo={onUndoRedo}
-				reopenQuery={reopenQuery}
+				reopenQuery={panelDraft ?? reopenQuery}
 				editorView={editorView}
 				items={items}
 				isLoading={isMentionPickerExperimentEnabled && Boolean(isLoading)}

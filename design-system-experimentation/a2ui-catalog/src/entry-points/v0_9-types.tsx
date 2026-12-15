@@ -1,4 +1,5 @@
 export type {
+	A2UIv09BoxProps,
 	A2UIv09ButtonProps,
 	A2UIv09CardBodyProps,
 	A2UIv09CardContentProps,
@@ -21,6 +22,7 @@ export type {
 	A2UIv09FormHeaderProps,
 	A2UIv09FormProps,
 	A2UIv09FormSectionProps,
+	A2UIv09LozengeProps,
 	A2UIv09ModalProps,
 	A2UIv09MultipleChoiceProps,
 	A2UIv09RowProps,

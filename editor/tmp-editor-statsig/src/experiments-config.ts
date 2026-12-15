@@ -157,13 +157,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-03-06
-	platform_editor_single_player_expand: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-03-31
 	platform_editor_dnd_accessibility_fixes_expand: {
 		defaultValue: boolean;
@@ -362,14 +355,6 @@ export const editorExperimentsConfig: {
 		productKeys: {
 			confluence: 'platform_editor_emoji_hover_show_tooltip',
 			jira: 'platform_editor_emoji_hover_show_tooltip',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-03-06
-	platform_editor_single_player_expand: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_single_player_expand',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

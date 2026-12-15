@@ -166,13 +166,19 @@ export interface LinkProviderCustomHoverPlugin {
 }
 
 export interface LinkProviderRemixPlugin {
+	/** Whether the product supplies a Remix flow for this card presentation. */
+	supportsAppearance?: (appearance: string | undefined) => boolean;
 	/**
 	 * Whether Remix is available for the current user.
 	 */
 	isAvailable: () => boolean;
 	/**
-	 * Opens Remix for a link. `anchorElement` is the element the user clicked, which Remix
-	 * positions its options next to.
+	 * Opens Remix for a link. Remix positions its options next to `anchorElement`, which depends
+	 * on the card appearance:
+	 * - inline: the Remix button inside the inline link.
+	 * - block: the card container, even when Remix was chosen from an overflow menu, because that
+	 *   menu can be portalled outside the card. Only passed when the host handles block cards.
+	 * - embed: the Remix button in the card footer.
 	 */
 	open: (options: { anchorElement?: HTMLElement; url: string }) => void;
 }

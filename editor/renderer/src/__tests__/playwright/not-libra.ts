@@ -131,6 +131,7 @@ type MountRendererOptions = {
 	allowNestedTables?: boolean;
 	enableClickToEdit?: boolean;
 	mockInlineComments?: boolean;
+	shouldControlDataExport?: boolean;
 	showSidebar?: boolean;
 	withRendererActions?: boolean;
 };

@@ -1,5 +1,5 @@
 import { HELPER_LINK_PATHWAY } from './helperLinkPathway';
-import type { RovoChatParams } from './types';
+import type { RovoChatLinkSurface, RovoChatParams } from './types';
 
 export type LinkLaunchEntry = 'url' | 'helper';
 
@@ -11,18 +11,25 @@ type LinkLaunchFieldKey =
 	| 'initiator'
 	| 'conversationId'
 	| 'agentId'
-	| 'rovoJourneyId';
+	| 'rovoJourneyId'
+	| 'surface';
 
 // Every key is required and may be undefined, so a key the builder leaves out does not compile.
 export type LinkLaunchFields = {
-	[K in LinkLaunchFieldKey]: RovoChatParams[K];
+	[K in LinkLaunchFieldKey]: K extends 'surface'
+		? RovoChatLinkSurface | undefined
+		: RovoChatParams[K];
 };
 
 // The launch fields the helper carries. It clears the rest, which a direct link honors. To carry
 // another, add it here and have readChatLinkDraftInput keep it from the helper's input.
-const HELPER_CARRIED_FIELDS = ['prompt'] as const;
+const HELPER_CARRIED_FIELDS = ['prompt', 'surface'] as const;
 
 export type HelperCarriedLinkLaunchField = (typeof HELPER_CARRIED_FIELDS)[number];
+
+// The address can hold any text. An unknown surface is ignored, and Chat opens in its default.
+const toLinkSurface = (surface: unknown): RovoChatLinkSurface | undefined =>
+	surface === 'sidebar' || surface === 'mini-modal' ? surface : undefined;
 
 /**
  * The launch fields for a link in the address and for the helper. The fallback link writes the
@@ -41,6 +48,7 @@ export const buildLinkLaunchFields = (
 		conversationId: params.conversationId,
 		agentId: params.agentId,
 		rovoJourneyId: params.rovoJourneyId,
+		surface: toLinkSurface(params.surface),
 	};
 	if (entry === 'helper') {
 		const carried: readonly LinkLaunchFieldKey[] = HELPER_CARRIED_FIELDS;

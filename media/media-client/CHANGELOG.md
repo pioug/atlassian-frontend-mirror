@@ -1,5 +1,11 @@
 # @atlaskit/media-client
 
+## 39.4.46
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.4.45
 
 ### Patch Changes

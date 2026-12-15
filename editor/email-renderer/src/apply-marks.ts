@@ -1,7 +1,7 @@
 import type { Mark } from '@atlaskit/editor-prosemirror/model';
 
+import { markSerializers } from './entry-points/mark-serializers';
 import type { MetaDataContext } from './interfaces';
-import { markSerializers } from './mark-serializers';
 
 export const applyMarks = (
 	marks: readonly Mark[],

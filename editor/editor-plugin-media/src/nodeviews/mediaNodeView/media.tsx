@@ -352,11 +352,7 @@ export class MediaNode extends Component<MediaNodeProps, MediaNodeState> {
 				state.selection.to > propPos ? state.selection.to : propPos + 2,
 			);
 		} else {
-			if (
-				isExperimentEnabled('platform_editor_improve_inp_batch_2') &&
-				state.selection instanceof NodeSelection &&
-				state.selection.from === propPos - 1
-			) {
+			if (state.selection instanceof NodeSelection && state.selection.from === propPos - 1) {
 				// This mediaSingle is already selected: ProseMirror selects the media node from the
 				// DOM selection when the click moves it, and the media plugin's appendTransaction
 				// moves that selection to the parent mediaSingle in the same dispatch.

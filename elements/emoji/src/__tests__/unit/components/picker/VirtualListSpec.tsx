@@ -137,6 +137,7 @@ describe('VirtualList', () => {
 		});
 
 		onRowsRendered.mockClear();
+		// JSDOM requires an explicit scroll event after the viewport offset changes.
 		fireEvent.scroll(screen.getByTestId(virtualListScrollContainerTestId), {
 			target: { scrollTop: 1000 },
 		});

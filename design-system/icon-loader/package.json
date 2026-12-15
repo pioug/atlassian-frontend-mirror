@@ -1,0 +1,96 @@
+{
+	"name": "@atlaskit/icon-loader",
+	"version": "0.2.0",
+	"description": "Load @atlaskit/icon and @atlaskit/icon-lab icons from runtime names.",
+	"author": "Atlassian Pty Ltd",
+	"license": "Apache-2.0",
+	"publishConfig": {
+		"registry": "https://registry.npmjs.org/"
+	},
+	"atlassian": {
+		"team": "Design System Team",
+		"releaseModel": "continuous",
+		"docsPageStructure": "tabs"
+	},
+	"repository": "https://bitbucket.org/atlassian/atlassian-frontend-mirror",
+	"atlaskit:src": "src/types.tsx",
+	"main": "dist/cjs/types.js",
+	"module": "dist/esm/types.js",
+	"module:es2019": "dist/es2019/types.js",
+	"types": "dist/types/types.d.ts",
+	"sideEffects": [
+		"**/*.compiled.css"
+	],
+	"scripts": {
+		"generate:rll-registry": "node ./build/generate-rll-registry.cjs",
+		"check:rll-registry": "node ./build/generate-rll-registry.cjs --check"
+	},
+	"exports": {
+		"./get-icon": "./src/entry-points/get-icon.tsx",
+		"./icon-skeleton": "./src/entry-points/icon-skeleton.tsx",
+		"./loadable-core-icon": "./src/entry-points/loadable-core-icon.tsx",
+		"./loadable-icon": "./src/entry-points/loadable-icon.tsx",
+		"./types": "./src/entry-points/types.tsx"
+	},
+	"dependencies": {
+		"@atlaskit/css": "workspace:^",
+		"@atlaskit/icon": "workspace:^",
+		"@atlaskit/icon-lab": "workspace:^",
+		"@atlaskit/skeleton": "workspace:^",
+		"@atlaskit/tokens": "workspace:^",
+		"@babel/runtime": "root:*",
+		"react-loosely-lazy": "root:*"
+	},
+	"peerDependencies": {
+		"react": "^18.2.0 || ^19.0.0"
+	},
+	"devDependencies": {
+		"@af/accessibility-testing": "workspace:^",
+		"@af/visual-regression": "workspace:^",
+		"@atlaskit/form": "workspace:^",
+		"@atlaskit/primitives": "workspace:^",
+		"@atlaskit/select": "workspace:^",
+		"@atlassian/ssr-tests": "workspace:^",
+		"@atlassian/structured-docs-types": "workspace:^",
+		"@atlassian/testing-library": "workspace:^",
+		"@testing-library/react": "root:*",
+		"react": "^19.0.0",
+		"react-dom": "root:*"
+	},
+	"techstack": {
+		"@atlassian/frontend": {
+			"code-structure": [
+				"tangerine-next"
+			],
+			"import-structure": [
+				"atlassian-conventions"
+			],
+			"circular-dependencies": [
+				"file-and-folder-level"
+			]
+		},
+		"@repo/internal": {
+			"design-system": "v1",
+			"ui-components": "lite-mode",
+			"design-tokens": [
+				"color",
+				"spacing"
+			],
+			"deprecation": [
+				"no-deprecated-imports"
+			],
+			"styling": [
+				"static",
+				"compiled"
+			],
+			"imports": [
+				"import-no-extraneous-disable-for-examples-and-docs"
+			]
+		}
+	},
+	"keywords": [
+		"atlaskit",
+		"ui"
+	],
+	"homepage": "https://atlaskit.atlassian.com/packages/design-system/icon-loader"
+}

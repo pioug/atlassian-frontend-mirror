@@ -84,6 +84,7 @@ describe('Popup', () => {
 			left: '108px',
 		});
 
+		// Window resize is a browser event.
 		fireEvent.resize(window);
 		getRect.mockReturnValue(rect(300, window.innerHeight - 60, 40, 20));
 		act(() => jest.advanceTimersByTime(29));

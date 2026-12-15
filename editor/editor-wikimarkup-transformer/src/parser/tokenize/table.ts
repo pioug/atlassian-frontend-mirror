@@ -19,12 +19,8 @@ import { parseNewlineOnly } from './whitespace';
   2. Escape |
   3. Table of table
 */
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const CELL_REGEXP = /^([ \t]*)([|]+)([ \t]*)/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const EMPTY_LINE_REGEXP = /^[ \t]*\r?\n/;
+const CELL_REGEXP = /^([ \t]*)([|]+)([ \t]*)/u;
+const EMPTY_LINE_REGEXP = /^[ \t]*\r?\n/u;
 
 const processState = {
 	END_TABLE: 2,

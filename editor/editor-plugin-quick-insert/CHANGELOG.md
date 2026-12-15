@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-quick-insert
 
+## 38.0.1
+
+### Patch Changes
+
+- [`37c715ad8f015`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/37c715ad8f015) -
+  Preserve search text and focus when item providers update in the legacy Element Browser (the
+  control path for platform_editor_slash_command). Restore editor focus on Escape after the legacy
+  dialog releases its focus lock.
+- Updated dependencies
+
 ## 38.0.0
 
 ### Patch Changes

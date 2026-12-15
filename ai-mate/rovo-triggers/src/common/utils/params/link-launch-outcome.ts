@@ -13,6 +13,10 @@ export type LinkLaunchRecord = Omit<
 	startedAt: number;
 	/** When Chat opened for the launch, on the same clock. */
 	openedAt?: number;
+	/** When the draft went in, for a launch that was settled later than that. */
+	draftShownAt?: number;
+	/** Chat opened the launch, but not in the surface the link named. */
+	surfaceFallback?: Extract<LinkLaunchFallbackReason, 'surfaceUnavailable' | 'unknownValue'>;
 };
 
 /** Recorded for an attribution value that is present but not usable. */
@@ -145,7 +149,7 @@ export const reportLinkLaunchOutcome = (
 			return;
 		}
 		const shown = appliedDraft || fallbackReason === 'none';
-		const shownAt = shown ? now() : record.openedAt;
+		const shownAt = shown ? (record.draftShownAt ?? now()) : record.openedAt;
 		const timeToOpenMs = record.legacyHandling
 			? 0
 			: shownAt === undefined
@@ -162,7 +166,9 @@ export const reportLinkLaunchOutcome = (
 			reviewBannerHidden: appliedDraft && reviewBannerHidden,
 			appliedOpen: record.appliedOpen,
 			appliedSurface: record.appliedSurface,
-			fallbackReason,
+			// A reason the draft was not applied comes first. The surfaces record the fallback too.
+			fallbackReason:
+				fallbackReason === 'none' ? (record.surfaceFallback ?? 'none') : fallbackReason,
 			...(timeToOpenMs !== undefined && { timeToOpenMs }),
 			legacyHandling: record.legacyHandling,
 			...(record.originId !== undefined && { originId: record.originId }),

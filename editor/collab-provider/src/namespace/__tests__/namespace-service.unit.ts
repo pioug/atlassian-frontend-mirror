@@ -16,10 +16,15 @@ describe('onNamespaceStatusChanged', () => {
 		});
 
 		it('should set isNamespaceLocked to false after waitTimeInMs', async () => {
-			await namespaceService.onNamespaceStatusChanged(data);
-			expect(namespaceService.getIsNamespaceLocked()).toBe(true);
-			await new Promise((resolve) => setTimeout(resolve, 1000));
-			expect(namespaceService.getIsNamespaceLocked()).toBe(false);
+			jest.useFakeTimers();
+			try {
+				await namespaceService.onNamespaceStatusChanged(data);
+				expect(namespaceService.getIsNamespaceLocked()).toBe(true);
+				await jest.advanceTimersByTimeAsync(1000);
+				expect(namespaceService.getIsNamespaceLocked()).toBe(false);
+			} finally {
+				jest.useRealTimers();
+			}
 		});
 	});
 

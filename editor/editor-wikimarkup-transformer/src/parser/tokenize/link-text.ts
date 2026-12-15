@@ -6,7 +6,7 @@ import type { Token, TokenParser } from './';
 // the regex should exclude the period and exclamation mark as the last character
 export const LINK_TEXT_REGEXP: RegExp =
 	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
+	// eslint-disable-next-line require-unicode-regexp -- with the u flag, /i would also match U+017F and U+212A for "s", "k" and \w
 	/^((?:(?:https?|ftps?):\/\/)|irc:\/\/|mailto:)([\w?!~^\/\\#$%&'()*+,\-.\/:;<=@]*[\w~^\/\\#$%&'()*+,\-\/:;<=@])/i;
 
 export const linkText: TokenParser = ({ input, position, schema }) => {
@@ -64,9 +64,7 @@ function fallback(input: string, position: number): Token {
 	};
 }
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const BAD_END_CHARS_REGEX = /[.,>)\];}"\'!]*$/;
+const BAD_END_CHARS_REGEX = /[.,>)\];}"'!]*$/u;
 
 // removes bad characters from the end of regex match
 function trimBadEndChar(input: string[]): string[] {

@@ -10,6 +10,7 @@
 		"position.vr.ap.tsx",
 		"position-mouse.vr.ap.tsx",
 		"render-props.tsx",
+		"testing-svg-trigger.tsx",
 		"testing-top-layer-pointer-dismiss.tsx",
 	],
 	"exampleDependencies": [],

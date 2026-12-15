@@ -12,6 +12,7 @@ import {
 } from '@atlaskit/editor-shared-styles/constants';
 import { akEditorTableContainerBg } from '@atlaskit/editor-shared-styles/consts';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
@@ -24,6 +25,11 @@ import {
 	tableCellSelectedColor,
 } from './consts';
 import { getTableZIndexes } from './sticky-header-z-index';
+
+const activeCursorCellIsEntry = (): string =>
+	fg('platform_editor_table_q4_inp_fix')
+		? ''
+		: `, ${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}`;
 
 const roundedTableCellCornerStyles = (): SerializedStyles => css`
 	.${ClassName.TABLE_NODE_WRAPPER} > table {
@@ -140,6 +146,7 @@ const roundedTableCellCornerInteractionOverlayStyles = (): SerializedStyles => c
 const roundedTableInteractionOverlayStyles = (): SerializedStyles => css`
 	.${ClassName.TABLE_NODE_WRAPPER} > table {
 		${
+			!fg('platform_editor_table_q4_inp_fix') &&
 			isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
 				? `
 		/* Match interaction states at rest: a cell border-colour change relayouts the table. */
@@ -154,6 +161,10 @@ const roundedTableInteractionOverlayStyles = (): SerializedStyles => css`
 				: ''
 		}
 
+		${
+			fg('platform_editor_table_q4_inp_fix')
+				? ''
+				: `
 		/* Active-cell highlight base properties (replaces activeCellHighlightStyles).
 		   width/height: auto overrides the base cell ::after which uses width: 100%; height: 100%,
 		   so that left/right/top/bottom determine the size instead. */
@@ -171,6 +182,7 @@ const roundedTableInteractionOverlayStyles = (): SerializedStyles => css`
 			height: auto;
 			z-index: ${akEditorSmallZIndex};
 			pointer-events: none;
+		}`
 		}
 
 		/* Normalize selected/hover/danger overlays to the same box model as active-cell.
@@ -193,12 +205,12 @@ const roundedTableInteractionOverlayStyles = (): SerializedStyles => css`
 		> tbody
 		> tr
 		> td:is(
-		.${ClassName.SELECTED_CELL}, .${ClassName.HOVERED_CELL}, ${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}
+		.${ClassName.SELECTED_CELL}, .${ClassName.HOVERED_CELL}${activeCursorCellIsEntry()}
 		),
 		> tbody
 		> tr
 		> th:is(
-		.${ClassName.SELECTED_CELL}, .${ClassName.HOVERED_CELL}, ${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}
+		.${ClassName.SELECTED_CELL}, .${ClassName.HOVERED_CELL}${activeCursorCellIsEntry()}
 		) {
 			&[data-reaches-top] {
 				border-top-color: transparent;
@@ -586,8 +598,7 @@ const roundedTableStickyHeaderOverlayStyles = (): SerializedStyles => css`
 	> tr.${ClassName.NATIVE_STICKY}.${ClassName.NATIVE_STICKY_ACTIVE}
 	> th.${ClassName.TABLE_HEADER_CELL}[data-reaches-top]:is(
 	.${ClassName.SELECTED_CELL},
-	.${ClassName.HOVERED_CELL},
-	${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}
+	.${ClassName.HOVERED_CELL}${activeCursorCellIsEntry()}
 	)::after,
 	.${ClassName.TABLE_NODE_WRAPPER}
 	> table
@@ -595,8 +606,7 @@ const roundedTableStickyHeaderOverlayStyles = (): SerializedStyles => css`
 	> tr.${ClassName.NATIVE_STICKY}.${ClassName.NATIVE_STICKY_ACTIVE}
 	> td.${ClassName.TABLE_CELL}[data-reaches-top]:is(
 	.${ClassName.SELECTED_CELL},
-	.${ClassName.HOVERED_CELL},
-	${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}
+	.${ClassName.HOVERED_CELL}${activeCursorCellIsEntry()}
 	)::after {
 		border-top-color: ${tableBorderSelectedColor};
 	}
@@ -775,6 +785,58 @@ const roundedTableStickyHeaderShadowStyles = (): SerializedStyles => css`
 	`}
 `;
 
+const activeCellOverlayStyles = (): SerializedStyles => css`
+	.${ClassName.TABLE_NODE_WRAPPER} > .${ClassName.ACTIVE_CELL_OVERLAY} {
+		position: absolute;
+		top: 0;
+		left: 0;
+		box-sizing: border-box;
+		border: 1px solid ${token('color.border.selected')};
+		box-shadow: ${token('elevation.shadow.raised')};
+		pointer-events: none;
+		z-index: ${akEditorSmallZIndex};
+		contain: layout style paint;
+
+		&[data-corner-tl] {
+			border-top-left-radius: ${token('radius.xlarge')};
+		}
+
+		&[data-corner-tr] {
+			border-top-right-radius: ${token('radius.xlarge')};
+		}
+
+		&[data-corner-bl] {
+			border-bottom-left-radius: ${token('radius.xlarge')};
+		}
+
+		&[data-corner-br] {
+			border-bottom-right-radius: ${token('radius.xlarge')};
+		}
+
+		&[data-sticky='true'] {
+			z-index: ${getTableZIndexes().aboveHeader};
+		}
+	}
+
+	.${ClassName.TABLE_CONTAINER}.${ClassName.HOVERED_DELETE_BUTTON}
+	> .${ClassName.TABLE_NODE_WRAPPER}
+	> .${ClassName.ACTIVE_CELL_OVERLAY} {
+		display: none;
+	}
+
+	.${ClassName.TABLE_CONTAINER}[data-number-column='true']
+	> .${ClassName.TABLE_NODE_WRAPPER}
+	> .${ClassName.ACTIVE_CELL_OVERLAY} {
+		&[data-corner-tl] {
+			border-top-left-radius: 0;
+		}
+
+		&[data-corner-bl] {
+			border-bottom-left-radius: 0;
+		}
+	}
+`;
+
 export const roundedTableOverrides = (): SerializedStyles => css`
 	${
 		// Base corner radius is emitted from the SSR-rendered EditorContentContainer
@@ -782,6 +844,7 @@ export const roundedTableOverrides = (): SerializedStyles => css`
 		roundedTableCellCornerInteractionOverlayStyles()
 	}
 	${roundedTableInteractionOverlayStyles()}
+	${fg('platform_editor_table_q4_inp_fix') ? activeCellOverlayStyles() : ''}
 	${roundedTableSelectedNodeStyles()}
 	${roundedTableNumberedColumnStyles()}
 	${roundedTableStickyHeaderCellCornerStyles()}

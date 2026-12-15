@@ -1,4 +1,13 @@
-import React, { type MouseEvent, PureComponent } from 'react';
+import React, {
+	forwardRef,
+	memo,
+	type MouseEvent,
+	useImperativeHandle,
+	useLayoutEffect,
+	useReducer,
+	useRef,
+	useState,
+} from 'react';
 
 import type { EmojiDescription, EmojiId, OnEmojiEvent } from '../../types';
 import { actualMouseMove } from '../../util/actual-mouse-move';
@@ -48,191 +57,214 @@ interface ItemReferences {
 	[index: string]: HTMLElement;
 }
 
-export default class EmojiTypeAheadList extends PureComponent<Props, State> {
-	private lastMousePosition?: Position;
-	private scrollable?: Scrollable | null;
-	private items!: ItemReferences;
+const noop: OnEmojiEvent = (): void => {};
 
-	static defaultProps = {
-		onEmojiSelected: (): void => {},
-	};
-
-	constructor(props: Props) {
-		super(props);
-
-		this.state = {
-			selectedKey: getKeyByIndex(props.emojis, 0),
-			selectedIndex: 0,
-		};
+function chooseEmoji(selectedEmoji: EmojiDescription, onEmojiSelected?: OnEmojiEvent) {
+	debug('ak-typeahead-list.chooseCurrentSelection', selectedEmoji);
+	if (onEmojiSelected) {
+		onEmojiSelected(toEmojiId(selectedEmoji), selectedEmoji);
 	}
+}
 
-	componentDidUpdate(prevProps: Props): void {
-		const { emojis } = this.props;
-		const { selectedIndex, selectedKey } = this.state;
-		if (emojis && emojis[selectedIndex]) {
-			const selectedEmoji = emojis[selectedIndex];
-			this.revealItem(selectedEmoji.id || selectedEmoji.shortName);
-		}
+/**
+ * Imperative API exposed through `ref`. Declared with the same name as the component so that
+ * `EmojiTypeAheadList` keeps working as a ref type, as it did when the component was a class.
+ */
+interface EmojiTypeAheadList {
+	chooseCurrentSelection: () => void;
+	selectNext: () => void;
+	selectPrevious: () => void;
+}
 
-		if (prevProps !== this.props) {
-			// adjust selection
-			if (!selectedKey) {
-				// go with default of selecting first item
-				return;
-			}
-			for (let i = 0; i < emojis.length; i++) {
-				if (selectedKey === emojis[i].id) {
-					this.setState({
-						selectedIndex: i,
-					});
-					return;
+const EmojiTypeAheadList: React.MemoExoticComponent<
+	React.ForwardRefExoticComponent<Props & React.RefAttributes<EmojiTypeAheadList>>
+> = memo(
+	forwardRef<EmojiTypeAheadList, Props>(function EmojiTypeAheadList(
+		{ emojis, loading, onEmojiSelected = noop },
+		ref,
+	) {
+		const [selectedIndex, setSelectedIndex] = useState(0);
+		const [selectedKey, setSelectedKey] = useState(() => getKeyByIndex(emojis, 0));
+
+		const lastMousePosition = useRef<Position | undefined>(undefined);
+		const scrollable = useRef<Scrollable | null>(null);
+		const items = useRef<ItemReferences>({});
+
+		// Handlers are called from outside render (ref API, DOM events), so they read the props and
+		// state of the latest render, as `this.props` / `this.state` did.
+		const latest = useRef({ emojis, onEmojiSelected, selectedIndex });
+		latest.current = { emojis, onEmojiSelected, selectedIndex };
+
+		const selectIndex = (index: number) => {
+			setSelectedIndex(index);
+			setSelectedKey(getKeyByIndex(latest.current.emojis, index));
+		};
+
+		const findIndexByEmojiId = (emojiId: EmojiId): number | undefined => {
+			const current = latest.current.emojis;
+			for (let i = 0; i < current.length; i++) {
+				const emoji = current[i];
+				if (emoji.id === emojiId.id) {
+					return i;
 				}
 			}
-			// existing selection not in results, pick first
-			this.selectIndexNewEmoji(0, emojis);
-		}
-	}
+			for (let i = 0; i < current.length; i++) {
+				const emoji = current[i];
+				if (emoji.shortName === emojiId.shortName) {
+					return i;
+				}
+			}
+			return undefined;
+		};
 
-	// API
-	selectNext = (): void => {
-		const newIndex = wrapIndex(this.props.emojis, this.state.selectedIndex + 1);
-		this.selectIndex(newIndex);
-	};
-
-	selectPrevious = (): void => {
-		const newIndex = wrapIndex(this.props.emojis, this.state.selectedIndex - 1);
-		this.selectIndex(newIndex);
-	};
-
-	chooseCurrentSelection = (): void => {
-		const { emojis, onEmojiSelected } = this.props;
-		const { selectedIndex } = this.state;
-		const selectedEmoji = emojis[selectedIndex];
-		debug('ak-typeahead-list.chooseCurrentSelection', selectedEmoji);
-		if (onEmojiSelected) {
-			onEmojiSelected(toEmojiId(selectedEmoji), selectedEmoji);
-		}
-	};
-
-	// Internal
-	private revealItem(key: string) {
-		const item = this.items[key];
-
-		if (item && this.scrollable) {
-			this.scrollable.reveal(item);
-		}
-	}
-
-	private selectIndexNewEmoji(index: number, emojis: EmojiDescription[]) {
-		this.setState({
-			selectedIndex: index,
-			selectedKey: getKeyByIndex(emojis, index),
-		});
-	}
-
-	private selectIndex(index: number, callback?: () => any) {
-		const { emojis } = this.props;
-		this.setState(
-			{
-				selectedIndex: index,
-				selectedKey: getKeyByIndex(emojis, index),
-			},
-			callback,
+		// API. The handlers only touch `latest` and the state setters, so one handle serves every
+		// render.
+		useImperativeHandle(
+			ref,
+			() => ({
+				selectNext: (): void => {
+					const current = latest.current;
+					const index = wrapIndex(current.emojis, current.selectedIndex + 1);
+					setSelectedIndex(index);
+					setSelectedKey(getKeyByIndex(current.emojis, index));
+				},
+				selectPrevious: (): void => {
+					const current = latest.current;
+					const index = wrapIndex(current.emojis, current.selectedIndex - 1);
+					setSelectedIndex(index);
+					setSelectedKey(getKeyByIndex(current.emojis, index));
+				},
+				chooseCurrentSelection: (): void => {
+					const current = latest.current;
+					chooseEmoji(current.emojis[current.selectedIndex], current.onEmojiSelected);
+				},
+			}),
+			[],
 		);
-	}
 
-	private selectByEmojiId(emojiId: EmojiId, callback?: () => any) {
-		const { emojis } = this.props;
-		for (let i = 0; i < emojis.length; i++) {
-			const emoji = emojis[i];
-			if (emoji.id === emojiId.id) {
-				this.selectIndex(i, callback);
+		// Set by a click, and run once the selection it made has been committed, as the `setState`
+		// callback did.
+		const chooseAfterUpdate = useRef(false);
+		const [, forceUpdate] = useReducer((count: number) => count + 1, 0);
+
+		// Runs in the commit of every update (not on mount), as `componentDidUpdate` did.
+		const prevProps = useRef<Props | undefined>(undefined);
+		useLayoutEffect(() => {
+			const prev = prevProps.current;
+			prevProps.current = { emojis, loading, onEmojiSelected };
+			if (!prev) {
 				return;
 			}
-		}
-		for (let i = 0; i < emojis.length; i++) {
-			const emoji = emojis[i];
-			if (emoji.shortName === emojiId.shortName) {
-				this.selectIndex(i, callback);
-				return;
+
+			revealAndAdjustSelection(prev);
+
+			if (chooseAfterUpdate.current) {
+				chooseAfterUpdate.current = false;
+				chooseEmoji(emojis[selectedIndex], onEmojiSelected);
 			}
-		}
-	}
-
-	private selectIndexOnHover = (
-		emojiId: EmojiId,
-		_emoji: EmojiDescription | undefined,
-		event?: React.SyntheticEvent<any>,
-	) => {
-		// TODO: fix this
-		if (!event) {
-			return;
-		}
-		const mousePosition = mouseLocation(event as MouseEvent<any>);
-		if (actualMouseMove(this.lastMousePosition, mousePosition)) {
-			this.selectByEmojiId(emojiId);
-		}
-		this.lastMousePosition = mousePosition;
-	};
-
-	private itemSelected = (emojiId: EmojiId) => {
-		this.selectByEmojiId(emojiId, () => {
-			this.chooseCurrentSelection();
 		});
-	};
 
-	private renderItems(emojis: EmojiDescription[]) {
-		if (emojis && emojis.length) {
-			this.items = {};
+		const revealAndAdjustSelection = (prev: Props) => {
+			if (emojis && emojis[selectedIndex]) {
+				const selectedEmoji = emojis[selectedIndex];
+				const item = items.current[selectedEmoji.id || selectedEmoji.shortName];
+				if (item && scrollable.current) {
+					scrollable.current.reveal(item);
+				}
+			}
 
-			return (
-				<div>
-					{emojis.map((emoji, idx) => {
-						const key = getKey(emoji);
-						const item = (
-							<EmojiItem
-								emoji={emoji}
-								key={key}
-								selected={this.isSelectedEmoji(emoji, idx)}
-								onMouseMove={this.selectIndexOnHover}
-								onSelection={this.itemSelected}
-								ref={(ref) => {
-									if (ref) {
-										this.items[key] = ref;
-									} else {
-										delete this.items[key];
-									}
-								}}
-							/>
-						);
-						return item;
-					})}
-				</div>
-			);
-		}
-		return null;
-	}
+			if (
+				prev.emojis !== emojis ||
+				prev.loading !== loading ||
+				prev.onEmojiSelected !== onEmojiSelected
+			) {
+				// adjust selection
+				if (!selectedKey) {
+					// go with default of selecting first item
+					return;
+				}
+				for (let i = 0; i < emojis.length; i++) {
+					if (selectedKey === emojis[i].id) {
+						setSelectedIndex(i);
+						return;
+					}
+				}
+				// existing selection not in results, pick first
+				setSelectedIndex(0);
+				setSelectedKey(getKeyByIndex(emojis, 0));
+			}
+		};
 
-	private isSelectedEmoji(emoji: EmojiDescription, index: number): boolean {
-		const { selectedKey } = this.state;
-		return selectedKey ? selectedKey === emoji.id : index === 0;
-	}
+		const selectIndexOnHover = (
+			emojiId: EmojiId,
+			_emoji: EmojiDescription | undefined,
+			event?: React.SyntheticEvent<any>,
+		) => {
+			// TODO: fix this
+			if (!event) {
+				return;
+			}
+			const mousePosition = mouseLocation(event as MouseEvent<any>);
+			if (actualMouseMove(lastMousePosition.current, mousePosition)) {
+				const index = findIndexByEmojiId(emojiId);
+				if (index !== undefined) {
+					selectIndex(index);
+				}
+			}
+			lastMousePosition.current = mousePosition;
+		};
 
-	render(): React.JSX.Element {
-		const { emojis, loading } = this.props;
+		const itemSelected = (emojiId: EmojiId) => {
+			const index = findIndexByEmojiId(emojiId);
+			if (index !== undefined) {
+				chooseAfterUpdate.current = true;
+				selectIndex(index);
+				// `setState` always re-rendered the class, even when the selection did not change.
+				forceUpdate();
+			}
+		};
+
+		const renderItems = () => {
+			if (emojis && emojis.length) {
+				return (
+					<div>
+						{emojis.map((emoji, idx) => {
+							const key = getKey(emoji);
+							const item = (
+								<EmojiItem
+									emoji={emoji}
+									key={key}
+									selected={selectedKey ? selectedKey === emoji.id : idx === 0}
+									onMouseMove={selectIndexOnHover}
+									onSelection={itemSelected}
+									ref={(element) => {
+										if (element) {
+											items.current[key] = element;
+										} else {
+											delete items.current[key];
+										}
+									}}
+								/>
+							);
+							return item;
+						})}
+					</div>
+				);
+			}
+			return null;
+		};
+
 		const hasEmoji = emojis && emojis.length > 0;
-		const listBody = loading ? <EmojiTypeAheadSpinner /> : this.renderItems(emojis);
+		const listBody = loading ? <EmojiTypeAheadSpinner /> : renderItems();
 
 		return (
 			<EmojiTypeAheadListContainer hasEmoji={hasEmoji} loading={loading}>
-				<Scrollable ref={this.handleScrollableRef} maxHeight={`${emojiTypeAheadMaxHeight}px`}>
+				<Scrollable ref={scrollable} maxHeight={`${emojiTypeAheadMaxHeight}px`}>
 					{listBody}
 				</Scrollable>
 			</EmojiTypeAheadListContainer>
 		);
-	}
+	}),
+);
 
-	private handleScrollableRef = (ref: Scrollable | null) => {
-		this.scrollable = ref;
-	};
-}
+export default EmojiTypeAheadList;

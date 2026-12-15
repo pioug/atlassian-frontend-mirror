@@ -8,7 +8,10 @@ import { getDefinitionId } from '../../../state/getDefinitionId';
 import { getExtensionKey } from '../../../state/getExtensionKey';
 import { getResourceType } from '../../../state/getResourceType';
 import { canShowAction } from '../../../utils/actions/can-show-action';
-import { isRemixActionEnabled } from '../../../utils/is-remix-action-enabled';
+import {
+	isRemixActionEnabled,
+	isRemixAppearanceSupported,
+} from '../../../utils/is-remix-action-enabled';
 import { type InternalCardActionOptions as CardActionOptions } from '../../../view/Card/types';
 import type { FlexibleCardProps } from '../../../view/FlexibleCard/types';
 
@@ -45,8 +48,15 @@ const extractRemixAction = ({
 	if (!isRemixActionEnabled({ extensionKey, remix, response })) {
 		return;
 	}
+	// Ask the host only once the link is eligible and the rollout is on.
+	if (!isRemixAppearanceSupported(remix, appearance)) {
+		return;
+	}
 
 	return {
+		// A Block card's overflow menu can be portalled outside the card, so a host flow is
+		// positioned against the card itself.
+		anchorToCard: appearance === 'block' && remix?.supportsAppearance !== undefined,
 		invokeAction: {
 			actionSubjectId: 'remix',
 			actionType: InternalActionName.RemixAction,

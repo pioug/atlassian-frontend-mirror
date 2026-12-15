@@ -37,9 +37,11 @@ export function rebaseSteps(
 
 		mapFrom--;
 		if (mapped && !transform.maybeStep(mapped).failed) {
-			// Open ticket for setMirror https://github.com/ProseMirror/prosemirror/issues/869
-			// @ts-expect-error
-			transform.mapping.setMirror(mapFrom, transform.steps.length - 1);
+			const mapping = transform.mapping;
+			if (!('setMirror' in mapping) || typeof mapping.setMirror !== 'function') {
+				throw new TypeError('The ProseMirror mapping does not support mirror indexes');
+			}
+			mapping.setMirror(mapFrom, transform.steps.length - 1);
 			result.push(
 				new Rebaseable(
 					mapped,
@@ -92,6 +94,21 @@ function unconfirmedFrom(transform: ProseMirrorTransform) {
 }
 
 const collabKey = new PluginKey<CollabState>('collab');
+
+function getClientId(state: EditorState): number | string {
+	const spec = collabKey.get(state)?.spec;
+	if (
+		spec &&
+		'config' in spec &&
+		typeof spec.config === 'object' &&
+		spec.config !== null &&
+		'clientID' in spec.config &&
+		(typeof spec.config.clientID === 'string' || typeof spec.config.clientID === 'number')
+	) {
+		return spec.config.clientID;
+	}
+	throw new TypeError('The collaboration plugin is missing a client ID');
+}
 
 type CollabConfig = {
 	/// This client's ID, used to distinguish its changes from those of
@@ -248,9 +265,7 @@ export function receiveTransaction(
 	// remote steps.
 	const collabState = collabKey.getState(state);
 	const version = (collabState?.version || 0) + steps.length;
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion,  @typescript-eslint/no-explicit-any
-	const ourID: string | number = (collabKey.get(state)!.spec as any).config.clientID;
+	const ourID = getClientId(state);
 
 	// Find out which prefix of the steps originated with us
 	let ours = 0;
@@ -329,9 +344,7 @@ export function sendableSteps(state: EditorState): {
 	return {
 		version: collabState.version,
 		steps: collabState.unconfirmed.map((s) => s.step),
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-explicit-any
-		clientID: (collabKey.get(state)!.spec as any).config.clientID,
+		clientID: getClientId(state),
 		get origins() {
 			return (
 				// Ignored via go/ees005

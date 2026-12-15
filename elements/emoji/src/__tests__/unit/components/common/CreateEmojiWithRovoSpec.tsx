@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as sinon from 'sinon';
 
@@ -46,9 +46,10 @@ describe('CreateEmojiWithRovo', () => {
 		return { onEmojiGenerated, fireAnalytics, ...result };
 	};
 
-	const typePrompt = (value: string) => {
+	const typePrompt = async (user: ReturnType<typeof userEvent.setup>, value: string) => {
 		const input = screen.getByTestId(createEmojiWithRovoPromptTestId) as HTMLInputElement;
-		fireEvent.change(input, { target: { value } });
+		await user.clear(input);
+		await user.type(input, value);
 		return input;
 	};
 
@@ -63,25 +64,46 @@ describe('CreateEmojiWithRovo', () => {
 		expect(screen.getByTestId(createEmojiWithRovoGenerateTestId)).toBeInTheDocument();
 	});
 
-	it('disables the generate button when the prompt is empty and enables it once text is entered', () => {
+	it('supports keyboard generation through the named prompt and action', async () => {
+		mockGenerateEmojiImage.mockResolvedValue({ imageData: 'BASE64DATA' });
+		const user = userEvent.setup();
+		const { container, onEmojiGenerated } = renderComponent();
+		const prompt = screen.getByRole('textbox', { name: 'Describe the emoji you want to generate' });
+		const generate = screen.getByRole('button', { name: 'Generate' });
+
+		expect(generate).toBeDisabled();
+		await expect(container).toBeAccessible();
+		await user.tab();
+		expect(prompt).toHaveFocus();
+		await user.keyboard('a cat');
+		await user.tab();
+		expect(generate).toHaveFocus();
+		await user.keyboard('{Enter}');
+		await waitFor(() => expect(onEmojiGenerated).toHaveBeenCalledTimes(1));
+		await expect(container).toBeAccessible();
+	});
+
+	it('disables the generate button when the prompt is empty and enables it once text is entered', async () => {
+		const user = userEvent.setup();
 		renderComponent();
 		const generateButton = screen.getByTestId(createEmojiWithRovoGenerateTestId);
 		expect(generateButton).toBeDisabled();
 
-		typePrompt('a cat wearing a hard hat');
+		await typePrompt(user, 'a cat wearing a hard hat');
 		expect(generateButton).toBeEnabled();
 	});
 
 	it('keeps a whitespace-only prompt disabled and trims a valid prompt on submit', async () => {
+		const user = userEvent.setup();
 		mockGenerateEmojiImage.mockResolvedValue({ imageData: 'BASE64DATA' });
 		const { onEmojiGenerated } = renderComponent();
 		const generateButton = screen.getByTestId(createEmojiWithRovoGenerateTestId);
-		typePrompt('   ');
+		await typePrompt(user, '   ');
 		expect(generateButton).toBeDisabled();
 		expect(mockGenerateEmojiImage).not.toHaveBeenCalled();
 
-		typePrompt('  cat in space  ');
-		fireEvent.click(generateButton);
+		await typePrompt(user, '  cat in space  ');
+		await user.click(generateButton);
 
 		expect(mockGenerateEmojiImage).toHaveBeenCalledWith({ contentId, prompt: 'cat in space' });
 		await waitFor(() =>
@@ -100,14 +122,15 @@ describe('CreateEmojiWithRovo', () => {
 				finishGeneration = resolve;
 			}),
 		);
-		const { onEmojiGenerated } = renderComponent();
+		const { container, onEmojiGenerated } = renderComponent();
 
-		const prompt = typePrompt('happy dog');
+		const prompt = await typePrompt(user, 'happy dog');
 		const generate = screen.getByTestId(createEmojiWithRovoGenerateTestId);
 		await user.click(generate);
 
 		expect(prompt).toBeDisabled();
 		expect(generate).toBeDisabled();
+		await expect(container).toBeAccessible();
 		await user.click(generate);
 		expect(mockGenerateEmojiImage).toHaveBeenCalledTimes(1);
 		expect(onEmojiGenerated).not.toHaveBeenCalled();
@@ -122,11 +145,12 @@ describe('CreateEmojiWithRovo', () => {
 	});
 
 	it('wires the generated image and slugified name into onEmojiGenerated', async () => {
+		const user = userEvent.setup();
 		mockGenerateEmojiImage.mockResolvedValue({ imageData: 'BASE64DATA' });
 		const { onEmojiGenerated } = renderComponent();
 
-		typePrompt('a cat wearing a hard hat');
-		fireEvent.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
+		await typePrompt(user, 'a cat wearing a hard hat');
+		await user.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
 
 		await waitFor(() => expect(onEmojiGenerated).toHaveBeenCalledTimes(1));
 		expect(mockGenerateEmojiImage).toHaveBeenCalledWith({
@@ -140,11 +164,12 @@ describe('CreateEmojiWithRovo', () => {
 	});
 
 	it('fires started and completed analytics on a successful generation', async () => {
+		const user = userEvent.setup();
 		mockGenerateEmojiImage.mockResolvedValue({ imageData: 'BASE64DATA' });
 		const { fireAnalytics } = renderComponent();
 
-		typePrompt('happy dog');
-		fireEvent.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
+		await typePrompt(user, 'happy dog');
+		await user.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
 
 		await waitFor(() => {
 			const actions = fireAnalytics.mock.calls.map(([event]) => event.action);
@@ -154,24 +179,27 @@ describe('CreateEmojiWithRovo', () => {
 	});
 
 	it('shows an inline error and fires failed analytics when generation fails', async () => {
+		const user = userEvent.setup();
 		mockGenerateEmojiImage.mockRejectedValue(new Error('boom'));
-		const { fireAnalytics, onEmojiGenerated } = renderComponent();
+		const { container, fireAnalytics, onEmojiGenerated } = renderComponent();
 
-		typePrompt('broken prompt');
-		fireEvent.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
+		await typePrompt(user, 'broken prompt');
+		await user.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
 
 		await waitFor(() =>
 			expect(fireAnalytics.mock.calls.map(([event]) => event.action)).toContain('failed'),
 		);
 		expect(onEmojiGenerated).not.toHaveBeenCalled();
+		await expect(container).toBeAccessible();
 	});
 
 	it('records a generic generation failure when the rejection has no Error message', async () => {
+		const user = userEvent.setup();
 		mockGenerateEmojiImage.mockRejectedValueOnce('unavailable');
 		const { fireAnalytics, onEmojiGenerated } = renderComponent();
 
-		typePrompt('happy dog');
-		fireEvent.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
+		await typePrompt(user, 'happy dog');
+		await user.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
 
 		await waitFor(() =>
 			expect(fireAnalytics).toHaveBeenCalledWith(
@@ -185,27 +213,29 @@ describe('CreateEmojiWithRovo', () => {
 	});
 
 	it('clears the error state when the user edits the prompt again', async () => {
+		const user = userEvent.setup();
 		mockGenerateEmojiImage.mockRejectedValueOnce(new Error('boom'));
 		renderComponent();
 
-		typePrompt('broken prompt');
-		fireEvent.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
+		await typePrompt(user, 'broken prompt');
+		await user.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
 
 		// Error surfaces after the failed generation.
 		await waitFor(() => expect(mockGenerateEmojiImage).toHaveBeenCalled());
 
 		// Editing the prompt should clear the error state (allowing a retry).
 		mockGenerateEmojiImage.mockResolvedValueOnce({ imageData: 'OK' });
-		typePrompt('a fixed prompt');
+		await typePrompt(user, 'a fixed prompt');
 		expect(screen.getByTestId(createEmojiWithRovoGenerateTestId)).toBeEnabled();
 	});
 
 	it('does not throw when fireAnalytics is not provided', async () => {
+		const user = userEvent.setup();
 		mockGenerateEmojiImage.mockResolvedValue({ imageData: 'BASE64DATA' });
 		const { onEmojiGenerated } = renderComponent({ fireAnalytics: undefined });
 
-		typePrompt('no analytics');
-		fireEvent.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
+		await typePrompt(user, 'no analytics');
+		await user.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
 
 		await waitFor(() => expect(onEmojiGenerated).toHaveBeenCalled());
 	});
@@ -223,23 +253,25 @@ describe('CreateEmojiWithRovo', () => {
 		expect(mockGenerateEmojiImage).not.toHaveBeenCalled();
 	});
 
-	it('keeps the generation controls available when the advisory credit callback throws', () => {
+	it('keeps the generation controls available when the advisory credit callback throws', async () => {
+		const user = userEvent.setup();
 		renderComponent({
 			getAICreditStatus: () => {
 				throw new Error('unavailable');
 			},
 		});
-		typePrompt('happy dog');
+		await typePrompt(user, 'happy dog');
 		expect(screen.getByTestId(createEmojiWithRovoGenerateTestId)).toBeEnabled();
 	});
-	it('prevents generation if credits deplete after the form was rendered', () => {
+	it('prevents generation if credits deplete after the form was rendered', async () => {
+		const user = userEvent.setup();
 		let status: EmojiAICreditStatus = { isBlocked: false };
 		const { fireAnalytics, onEmojiGenerated } = renderComponent({
 			getAICreditStatus: () => status,
 		});
-		typePrompt('happy dog');
+		await typePrompt(user, 'happy dog');
 		status = { isBlocked: true, renderCustomContent: () => <span>Out of credits</span> };
-		fireEvent.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
+		await user.click(screen.getByTestId(createEmojiWithRovoGenerateTestId));
 		expect(mockGenerateEmojiImage).not.toHaveBeenCalled();
 		expect(onEmojiGenerated).not.toHaveBeenCalled();
 		expect(fireAnalytics).not.toHaveBeenCalled();

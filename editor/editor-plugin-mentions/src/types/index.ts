@@ -4,10 +4,36 @@ import type { MentionNodeDataProvider } from '@atlaskit/editor-common/mention';
 import type { ProfilecardProvider } from '@atlaskit/editor-common/provider-factory/profile-card-provider';
 import type { TypeAheadHandler } from '@atlaskit/editor-common/types/type-ahead';
 import type { DecorationSet } from '@atlaskit/editor-prosemirror/view';
-import type { MentionDescription, MentionProvider } from '@atlaskit/mention/types';
+import type {
+	InlineInvitePopupResult,
+	MentionDescription,
+	MentionProvider,
+} from '@atlaskit/mention/types';
 
 export const MENTION_PROVIDER_REJECTED = 'REJECTED';
 export const MENTION_PROVIDER_UNDEFINED = 'UNDEFINED';
+
+export type InvitePanelKeyboardActions = {
+	getTabStop: (edge: 'first' | 'last') => HTMLElement | null;
+	submit: () => void;
+};
+
+/**
+ * Editor renders this host panel while the mention query is editable and through submission.
+ */
+export type InlineInvitePickerPanelProps = {
+	/** Forward this ref to the editable form so the mention query can submit and move focus. */
+	keyboardActionsRef: React.RefObject<InvitePanelKeyboardActions>;
+	/** Editable recipient address. It may be incomplete while the user is typing. */
+	email?: string;
+	onInviteComplete: (result: InlineInvitePopupResult) => void;
+	/** Returning false on submission cancels a stale picker action. */
+	onSubmittingChange?: (submitting: boolean) => boolean | void;
+};
+
+export type MentionProviderWithInlineInvitePanel = MentionProvider & {
+	InlineInvitePanel?: React.ComponentType<InlineInvitePickerPanelProps>;
+};
 
 export interface TeamInfoAttrAnalytics {
 	includesYou: boolean;

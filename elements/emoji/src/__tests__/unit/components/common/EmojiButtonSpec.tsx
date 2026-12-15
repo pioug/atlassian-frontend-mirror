@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { act, fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 
@@ -22,6 +23,7 @@ describe('<EmojiButton />', () => {
 
 	describe('as sprite', () => {
 		it('should call onClick on click', async () => {
+			const user = userEvent.setup();
 			const mockOnClickSpy = jest.fn();
 			renderEmojiRadioButton({
 				emoji: spriteEmoji,
@@ -29,15 +31,14 @@ describe('<EmojiButton />', () => {
 			});
 			const btn = await screen.findByRole('radio');
 			expect(btn).toBeInTheDocument();
-			act(() => {
-				fireEvent.click(btn);
-			});
+			await user.click(btn);
 			expect(mockOnClickSpy).toHaveBeenCalled();
 		});
 	});
 
 	describe('as image', () => {
 		it('should call onClick on click', async () => {
+			const user = userEvent.setup();
 			const mockOnClickSpy = jest.fn();
 			renderEmojiRadioButton({
 				emoji: imageEmoji,
@@ -45,9 +46,7 @@ describe('<EmojiButton />', () => {
 			});
 			const btn = await screen.findByRole('radio');
 			expect(btn).toBeInTheDocument();
-			act(() => {
-				fireEvent.click(btn);
-			});
+			await user.click(btn);
 			expect(mockOnClickSpy).toHaveBeenCalled();
 		});
 	});

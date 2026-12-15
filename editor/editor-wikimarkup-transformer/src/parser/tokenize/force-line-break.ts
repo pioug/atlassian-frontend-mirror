@@ -5,9 +5,7 @@ import type { Token, TokenParser } from './';
  * private static final Pattern FORCE_NEWLINE = Pattern.compile("(?<!\\\\)\\\\{2}(?!\\S*\\\\)");
  */
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const FORCE_LINE_BREAK_REGEX = /^\\{2}(?!\S*\\)/;
+const FORCE_LINE_BREAK_REGEX = /^\\{2}(?!\S*\\)/u;
 
 export const forceLineBreak: TokenParser = ({ input, position, schema }) => {
 	if (position > 0) {

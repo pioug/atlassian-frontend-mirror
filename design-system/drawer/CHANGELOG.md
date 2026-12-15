@@ -1,5 +1,12 @@
 # @atlaskit/drawer
 
+## 14.3.16
+
+### Patch Changes
+
+- [`873c058a75060`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/873c058a75060) -
+  With `platform-dst-top-layer` on, `Drawer` keeps its content as it was while it closes.
+
 ## 14.3.15
 
 ### Patch Changes

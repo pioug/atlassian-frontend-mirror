@@ -19,7 +19,9 @@ import {
 	SMART_LINK_APPEARANCE,
 } from '@atlaskit/editor-smart-link-draggable';
 import { DatasourceTableViewWithWrappers as DatasourceTableView } from '@atlaskit/link-datasource/datasource-table-view-with-wrappers';
+import { useSmartCardContext } from '@atlaskit/link-provider/use-smart-card-context';
 import type { DatasourceAdfView } from '@atlaskit/linking-common/types';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Card } from '@atlaskit/smart-card/card/lazy';
 import { CardSSR } from '@atlaskit/smart-card/ssr';
 import { token } from '@atlaskit/tokens';
@@ -36,6 +38,10 @@ import InlineCard from './inlineCard';
 const datasourceCenterWrapperStyles = css({
 	marginTop: token('space.150'),
 	marginBottom: token('space.150'),
+});
+
+const fullWidthPdfCardStyles = css({
+	boxSizing: 'border-box',
 });
 
 const datasourceContainerStyleWithMarginTop = css({
@@ -68,6 +74,7 @@ export default function BlockCard(props: {
 }): jsx.JSX.Element {
 	const { url, data, eventHandlers, smartLinks, isNodeNested, localId, onSetLinkTarget } = props;
 	const portal = usePortal(props);
+	const cardContext = useSmartCardContext();
 	const { actionOptions } = smartLinks || {};
 
 	// Card/CardSSR's onClick — (e, { destinationUrl?, url? })
@@ -128,6 +135,11 @@ export default function BlockCard(props: {
 			const wrappedColumnKeys = columns?.filter((c) => c.isWrapped).map((c) => c.key);
 
 			const { datasource, layout } = props;
+			const isFullWidthPdfExport =
+				layout === 'full-width' &&
+				cardContext.value?.shouldControlDataExport &&
+				fg('platform_lp_fit_datasource_pdf_columns');
+			const fillContainer = isNodeNested || isFullWidthPdfExport;
 
 			return (
 				<AnalyticsContext data={analyticsData}>
@@ -145,16 +157,17 @@ export default function BlockCard(props: {
 								const useCenterWrapper = !isNodeNested;
 								const datasourceDiv = (
 									<div
-										css={
+										css={[
 											useCenterWrapper
 												? datasourceContainerStyleNoVerticalMargin
-												: datasourceContainerStyleWithMarginTop
-										}
+												: datasourceContainerStyleWithMarginTop,
+											isFullWidthPdfExport && fullWidthPdfCardStyles,
+										]}
 										data-testid="renderer-datasource-table"
 										data-local-id={localId}
 										style={{
 											// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-											width: isNodeNested ? '100%' : calcBreakoutWidth(layout, width),
+											width: fillContainer ? '100%' : calcBreakoutWidth(layout, width),
 										}}
 									>
 										<DatasourceTableView

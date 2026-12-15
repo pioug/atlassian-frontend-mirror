@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React, { useCallback, useMemo } from 'react';
+import React from 'react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { css, jsx } from '@emotion/react';
@@ -110,7 +110,6 @@ type Props = WithAnalyticsEventsProps & {
 };
 
 const ColorPaletteWithReactViewListeners = withReactEditorViewOuterListeners(ColorPalette);
-const COLOR_PICKER_POPUP_OFFSET: [number, number] = [0, 10];
 
 const ColorPickerButton = (props: Props) => {
 	const buttonRef = React.useRef<HTMLButtonElement>(null);
@@ -119,65 +118,13 @@ const ColorPickerButton = (props: Props) => {
 	const [isOpenedByKeyboard, setIsOpenedByKeyboard] = React.useState(false);
 	const { formatMessage } = useIntl();
 
-	const memoizedHandleClose = useCallback(() => setIsPopupOpen(false), [setIsPopupOpen]);
-	const handleClose = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedHandleClose
-		: () => setIsPopupOpen(false);
-
-	const memoizedTogglePopup = useCallback(() => {
-		setIsPopupOpen((prevIsOpen) => {
-			if (!prevIsOpen) {
-				setIsOpenedByKeyboard(false);
-				setIsPopupPositioned(false);
-			}
-			return !prevIsOpen;
-		});
-	}, []);
-	const togglePopup = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedTogglePopup
-		: () => {
-				setIsPopupOpen(!isPopupOpen);
-				if (!isPopupOpen) {
-					setIsOpenedByKeyboard(false);
-					setIsPopupPositioned(false);
-				}
-			};
-
-	const memoizedOnKeyDown = useCallback(
-		(event: React.KeyboardEvent) => {
-			if (event.key === 'Enter' || event.key === ' ') {
-				event.preventDefault();
-				memoizedTogglePopup();
-				setIsOpenedByKeyboard(true);
-			}
-		},
-		[memoizedTogglePopup],
-	);
-	const onKeyDown = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedOnKeyDown
-		: (event: React.KeyboardEvent) => {
-				if (event.key === 'Enter' || event.key === ' ') {
-					event.preventDefault();
-					togglePopup();
-					setIsOpenedByKeyboard(true);
-				}
-			};
-
-	const memoizedPaletteOptions = useMemo(
-		() => ({
-			palette: props.colorPalette,
-			hexToPaletteColor: props.hexToPaletteColor,
-			paletteColorTooltipMessages: props.paletteColorTooltipMessages,
-		}),
-		[props.colorPalette, props.hexToPaletteColor, props.paletteColorTooltipMessages],
-	);
-	const paletteOptions = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedPaletteOptions
-		: {
-				palette: props.colorPalette,
-				hexToPaletteColor: props.hexToPaletteColor,
-				paletteColorTooltipMessages: props.paletteColorTooltipMessages,
-			};
+	const togglePopup = () => {
+		setIsPopupOpen(!isPopupOpen);
+		if (!isPopupOpen) {
+			setIsOpenedByKeyboard(false);
+			setIsPopupPositioned(false);
+		}
+	};
 
 	React.useEffect(() => {
 		if (props.setDisableParentScroll) {
@@ -260,11 +207,8 @@ const ColorPickerButton = (props: Props) => {
 				target={buttonRef.current}
 				fitHeight={350}
 				fitWidth={350}
-				offset={
-					isExperimentEnabled('platform_editor_perf_lint_cleanup')
-						? COLOR_PICKER_POPUP_OFFSET
-						: [0, 10]
-				}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				offset={[0, 10]}
 				alignX={props.alignX}
 				mountTo={props.setDisableParentScroll ? props.mountPoint : undefined}
 				absoluteOffset={props.absoluteOffset}
@@ -281,7 +225,8 @@ const ColorPickerButton = (props: Props) => {
 						selectedRowIndex={selectedRowIndex}
 						selectedColumnIndex={selectedColumnIndex}
 						closeOnTab={true}
-						handleClose={handleClose}
+						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+						handleClose={() => setIsPopupOpen(false)}
 						isOpenedByKeyboard={isOpenedByKeyboard}
 						isPopupPositioned={isPopupPositioned}
 						ignoreEscapeKey={props.returnEscToButton}
@@ -297,7 +242,12 @@ const ColorPickerButton = (props: Props) => {
 							onClick={onColorSelected}
 							handleClickOutside={togglePopup}
 							handleEscapeKeydown={handleEsc}
-							paletteOptions={paletteOptions}
+							// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+							paletteOptions={{
+								palette: props.colorPalette,
+								hexToPaletteColor: props.hexToPaletteColor,
+								paletteColorTooltipMessages: props.paletteColorTooltipMessages,
+							}}
 						/>
 					</ArrowKeyNavigationProvider>
 				</div>
@@ -344,7 +294,14 @@ const ColorPickerButton = (props: Props) => {
 						aria-expanded={props.isAriaExpanded ? isPopupOpen : undefined}
 						spacing="default"
 						onClick={togglePopup}
-						onKeyDown={onKeyDown}
+						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+						onKeyDown={(event: React.KeyboardEvent) => {
+							if (event.key === 'Enter' || event.key === ' ') {
+								event.preventDefault();
+								togglePopup();
+								setIsOpenedByKeyboard(true);
+							}
+						}}
 						data-selected-color={props.currentColor}
 						isSelected={isPopupOpen}
 					>

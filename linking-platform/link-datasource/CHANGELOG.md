@@ -1,5 +1,15 @@
 # @atlaskit/link-datasource
 
+## 8.4.1
+
+### Patch Changes
+
+- [`7c6c2e2222af4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7c6c2e2222af4) -
+  Read `document.body` for the Assets modal select portal target when the select renders instead of
+  at module evaluation, so a pre-evaluated (snapshot) module graph without `document` can load these
+  modules.
+- Updated dependencies
+
 ## 8.4.0
 
 ### Minor Changes

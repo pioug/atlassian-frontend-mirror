@@ -214,9 +214,9 @@ function getFocusableElements(rootNode: HTMLElement | null): Array<HTMLElement> 
 	if (!rootNode) {
 		return [];
 	}
-	const focusableModalElements =
-		(rootNode.querySelectorAll('button[role=radio]:not([disabled])') as NodeListOf<HTMLElement>) ||
-		[];
+	const focusableModalElements = rootNode.querySelectorAll<HTMLElement>(
+		'button:is([role=radio], [role=menuitemradio]):not([disabled])',
+	);
 
 	return Array.from(focusableModalElements);
 }

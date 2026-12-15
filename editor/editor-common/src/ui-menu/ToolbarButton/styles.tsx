@@ -4,11 +4,6 @@ import React from 'react';
 
 import Button from '@atlaskit/button/standard-button';
 import type { ButtonProps } from '@atlaskit/button/standard-button';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-
-const toolbarButtonStyle = {
-	alignItems: 'center',
-};
 
 const _default_1: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLElement>> =
 	React.forwardRef<HTMLElement, ButtonProps>((props, ref) => {
@@ -21,14 +16,8 @@ const _default_1: React.ForwardRefExoticComponent<ButtonProps & React.RefAttribu
 				// Ignored via go/ees007
 				// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
 				// TODO: (from codemod) Buttons with "component", "css" or "style" prop can't be automatically migrated with codemods. Please migrate it manually.
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-				style={
-					isExperimentEnabled('platform_editor_perf_lint_cleanup')
-						? toolbarButtonStyle
-						: {
-								alignItems: 'center',
-							}
-				}
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+				style={{ alignItems: 'center' }}
 			/>
 		);
 	});

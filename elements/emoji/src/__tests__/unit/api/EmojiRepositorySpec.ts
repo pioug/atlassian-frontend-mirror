@@ -510,42 +510,37 @@ describe('EmojiRepository', () => {
 			});
 		});
 
-		it('returns frequently used before others except for an exact shortname match', (done) => {
+		it('returns frequently used before others except for an exact shortname match', async () => {
 			const greenHeart = emojiRepository.findByShortName(':green_heart:');
 			const heart = emojiRepository.findByShortName(':heart:');
 
 			if (!greenHeart || !heart) {
-				fail('The emoji needed for this test were not found in the EmojiRepository');
-				done();
-			} else {
-				const result: EmojiDescription[] = emojiRepository.search(':hear').emojis;
-				let heartIndex = result.indexOf(heart);
-				let greenHeartIndex = result.indexOf(greenHeart);
-
-				expect(heartIndex).not.toEqual(-1);
-				expect(greenHeartIndex).not.toEqual(-1);
-				expect(heartIndex < greenHeartIndex).toEqual(true);
-
-				emojiRepository.used(greenHeart);
-
-				// usage is recorded asynchronously so give it a chance to happen by running the asserts with window.setTimeout
-				window.setTimeout(() => {
-					const nextResult: EmojiDescription[] = emojiRepository.search(':hear').emojis;
-					heartIndex = nextResult.indexOf(heart);
-					greenHeartIndex = nextResult.indexOf(greenHeart);
-
-					expect(heartIndex).not.toEqual(-1);
-					expect(greenHeartIndex).not.toEqual(-1);
-					expect(greenHeartIndex < heartIndex).toEqual(true);
-
-					// exact matching shortname should come above usage
-					const exactMatchResult: EmojiDescription[] = emojiRepository.search(':heart:').emojis;
-					expect(exactMatchResult.indexOf(heart) < exactMatchResult.indexOf(greenHeart)).toEqual(
-						true,
-					);
-					done();
-				});
+				throw new Error('The emoji needed for this test were not found in the EmojiRepository');
 			}
+			const result: EmojiDescription[] = emojiRepository.search(':hear').emojis;
+			let heartIndex = result.indexOf(heart);
+			let greenHeartIndex = result.indexOf(greenHeart);
+
+			expect(heartIndex).not.toEqual(-1);
+			expect(greenHeartIndex).not.toEqual(-1);
+			expect(heartIndex < greenHeartIndex).toEqual(true);
+
+			emojiRepository.used(greenHeart);
+
+			await pWaitFor(() => containsEmojiId(emojiRepository.getFrequentlyUsed(), greenHeart), {
+				timeout: 1000,
+			});
+			const nextResult: EmojiDescription[] = emojiRepository.search(':hear').emojis;
+			heartIndex = nextResult.indexOf(heart);
+			greenHeartIndex = nextResult.indexOf(greenHeart);
+
+			expect(heartIndex).not.toEqual(-1);
+			expect(greenHeartIndex).not.toEqual(-1);
+			expect(greenHeartIndex < heartIndex).toEqual(true);
+
+			// exact matching shortname should come above usage
+			const exactMatchResult: EmojiDescription[] = emojiRepository.search(':heart:').emojis;
+			expect(exactMatchResult.indexOf(heart) < exactMatchResult.indexOf(greenHeart)).toEqual(true);
 		});
 
 		it('returns exact matches first', () => {
@@ -906,22 +901,19 @@ describe('EmojiRepository', () => {
 			]);
 		});
 
-		it('should return FREQUENT as a category if there is emoji use tracked', (done) => {
+		it('should return FREQUENT as a category if there is emoji use tracked', async () => {
 			const repository = new EmojiRepository(standardEmojis);
 			const heart = repository.findByShortName(':heart:');
 
 			if (!heart) {
-				fail('The emoji needed for this test were not found in the EmojiRepository');
-				done();
-			} else {
-				repository.used(heart);
-
-				// usage is recorded asynchronously so give it a chance to happen by running the asserts with window.setTimeout
-				window.setTimeout(() => {
-					expect(repository.getDynamicCategoryList()).toEqual(['FREQUENT']);
-					done();
-				});
+				throw new Error('The emoji needed for this test were not found in the EmojiRepository');
 			}
+			repository.used(heart);
+
+			await pWaitFor(() => repository.getDynamicCategoryList().includes('FREQUENT'), {
+				timeout: 1000,
+			});
+			expect(repository.getDynamicCategoryList()).toEqual(['FREQUENT']);
 		});
 	});
 
@@ -936,17 +928,16 @@ describe('EmojiRepository', () => {
 	});
 
 	describe('getFrequentlyUsed', () => {
-		it('should return frequently used with the correct skin tone', (done) => {
+		it('should return frequently used with the correct skin tone', async () => {
 			const emojiRepository = newEmojiRepository();
 			emojiRepository.used(thumbsupEmoji);
 
-			// usage is recorded asynchronously so give it a chance to happen by running the asserts with window.setTimeout
-			window.setTimeout(() => {
-				let emoji = emojiRepository.getFrequentlyUsed({ skinTone: 4 });
-				expect(emoji).toHaveLength(1);
-				expect(emoji[0].shortName).toEqual(`${thumbsupEmoji.shortName}:skin-tone-5:`);
-				done();
+			await pWaitFor(() => containsEmojiId(emojiRepository.getFrequentlyUsed(), thumbsupEmoji), {
+				timeout: 1000,
 			});
+			const emoji = emojiRepository.getFrequentlyUsed({ skinTone: 4 });
+			expect(emoji).toHaveLength(1);
+			expect(emoji[0].shortName).toEqual(`${thumbsupEmoji.shortName}:skin-tone-5:`);
 		});
 
 		it('should return a limited number of frequently used', async () => {
@@ -965,17 +956,15 @@ describe('EmojiRepository', () => {
 			expect(emoji).toHaveLength(2);
 		});
 
-		it('should return frequent emoji on find operations with original category', (done) => {
+		it('should return frequent emoji on find operations with original category', async () => {
 			const emojiRepository = newEmojiRepository();
 			emojiRepository.used(thumbsupEmoji);
 
-			// usage is recorded asynchronously so give it a chance to happen by running the asserts with window.setTimeout
-			window.setTimeout(() => {
-				const thumbsUp = emojiRepository.findByShortName(':thumbsup:');
-				expect(thumbsUp!.category).toEqual('PEOPLE');
-
-				done();
+			await pWaitFor(() => containsEmojiId(emojiRepository.getFrequentlyUsed(), thumbsupEmoji), {
+				timeout: 1000,
 			});
+			const thumbsUp = emojiRepository.findByShortName(':thumbsup:');
+			expect(thumbsUp!.category).toEqual('PEOPLE');
 		});
 	});
 
@@ -1428,7 +1417,7 @@ describe('EmojiRepository', () => {
 				const repository = new EmojiRepository([alpha, bravo], tracker);
 
 				repository.used(bravo);
-				await new Promise((resolve) => window.setTimeout(resolve, 0));
+				await pWaitFor(() => recordUsage.mock.calls.length > 0, { timeout: 1000 });
 
 				expect(recordUsage).toHaveBeenCalledWith(bravo);
 				expect(repository.getDynamicCategoryList()).toEqual([frequentCategory]);

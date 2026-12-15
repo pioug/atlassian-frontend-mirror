@@ -1,5 +1,20 @@
 # @atlassian/navigation-system
 
+## 12.2.7
+
+### Patch Changes
+
+- [`f56098437e208`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f56098437e208) -
+  Stop measuring the top navigation's hideable action when it mounts and writing its width as an
+  inline style on the top navigation. That style was added after hydration and counted as a visual
+  change for TTVC. The width is now read only when a chat panel starts to enter or exit, which
+  follows a user action, and set on the actions group alone for the length of the motion. The group
+  slides with a transform, like the chat panel, and the action's slot closes and reopens at once, so
+  the other actions keep the panel's pace and glide into place. The action keeps its width and fades
+  with the panel as it travels behind it. Changes are behind the `platform-dst-motion-uplift-panel`
+  feature gate.
+- Updated dependencies
+
 ## 12.2.6
 
 ### Patch Changes

@@ -123,8 +123,10 @@ export const FixedButton = ({
 				// Ignored via go/ees005
 				// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 				tableWrapper.removeEventListener('scroll', handleScroll);
+				handleScroll.cancel();
 				fixedButtonRefCurrent.style.transform = '';
 				observer.unobserve(observerTargetRefCurrent);
+				observer.disconnect?.();
 			};
 		}
 	}, [

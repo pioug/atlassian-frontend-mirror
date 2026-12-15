@@ -825,7 +825,7 @@ describe('platform_dst_nav4_skip_link_a11y_1 is on with skip link a11y improveme
 			expect(navigate).toHaveBeenCalledTimes(1);
 			// flushSync(closePopup) inside SkipLinksPopup means the popup is closed by the time the
 			// consumer's `navigate` is called.
-			// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), the legacy dialog
+			// TODO(top-layer): in production, the legacy dialog
 			// is still mounted during its exit animation when `navigate` runs. The top layer should fix
 			// this.
 			expect(triggerExpandedWhenNavigateRan).toBe('false');

@@ -21,7 +21,11 @@ const getIconElement = (() => {
 			icon = template.content.firstElementChild ?? document.createElement('span');
 		}
 
-		return icon.cloneNode(true) as Element;
+		const clone = icon.cloneNode(true);
+		if (!(clone instanceof Element)) {
+			throw new TypeError('Expected a cloned unsupported-content icon element');
+		}
+		return clone;
 	};
 })();
 

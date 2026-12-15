@@ -11,6 +11,7 @@
 import type { ComponentApi } from '@a2ui/web_core/v0_9';
 
 import {
+	BoxApi,
 	ButtonApi,
 	CardApi,
 	CardBodyApi,
@@ -30,6 +31,7 @@ import {
 	FormFooterApi,
 	FormHeaderApi,
 	FormSectionApi,
+	LozengeApi,
 	ModalApi,
 	MultipleChoiceApi,
 	RowApi,
@@ -39,6 +41,8 @@ import {
 } from './apis';
 
 export const ADS_CATALOG_COMPONENT_APIS: ReadonlyArray<ComponentApi> = [
+	BoxApi,
+	LozengeApi,
 	ButtonApi,
 	TextApi,
 	RowApi,

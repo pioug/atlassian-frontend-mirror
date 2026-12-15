@@ -139,7 +139,7 @@ test.describe('Nested keyboard navigation', () => {
 	const getContentTestId = (level: number) => `nested-${level}--content`;
 	const getItemTestId = (level: number, id: number) => `nested-item${id}-${level}`;
 
-	// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), the legacy menu stays
+	// TODO(top-layer): in production, the legacy menu stays
 	// mounted for its exit animation. Its focus trap is still active when the menu moves focus on
 	// close, so it blurs the new focus target. The top layer should fix this.
 	test.fixme('Verify that navigation works correctly', async ({ page }) => {
@@ -351,7 +351,7 @@ test.describe('returnFocusRef', () => {
 			await expect(page.locator(`#${focusedElementId}`)).toBeFocused();
 		});
 
-		// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), the legacy menu stays
+		// TODO(top-layer): in production, the legacy menu stays
 		// mounted for its exit animation. Its focus trap is still active when the menu moves focus on
 		// close, so it blurs the new focus target. The top layer should fix this.
 		test.fixme('Dropdown menu should close when dropdown item is selected (with keyboard), and focus on the element specified by returnFocusRef', async ({
@@ -366,7 +366,7 @@ test.describe('returnFocusRef', () => {
 			await expect(page.locator(`#${focusedElementId}`)).toBeFocused();
 		});
 
-		// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), the legacy menu stays
+		// TODO(top-layer): in production, the legacy menu stays
 		// mounted for its exit animation. Its focus trap is still active when the menu moves focus on
 		// close, so it blurs the new focus target. The top layer should fix this.
 		test.fixme('Dropdown menu should close when dropdown item selected (with mouse) and focus on the element specified by returnFocusRef', async ({

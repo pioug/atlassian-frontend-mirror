@@ -397,6 +397,7 @@ export enum TableDecorations {
 }
 
 export const TableCssClassName: {
+	ACTIVE_CELL_OVERLAY: string;
 	ACTIVE_CURSOR_CELL: string;
 	/** Classic controls */
 	COLUMN_CONTROLS: string;
@@ -667,6 +668,7 @@ export const TableCssClassName: {
 	NATIVE_STICKY_ACTIVE: `${tablePrefixSelector}-row-native-sticky-active`,
 	NO_OVERFLOW: `${tablePrefixSelector}-no-overflow`,
 
+	ACTIVE_CELL_OVERLAY: `${tablePrefixSelector}-active-cell-overlay`,
 	ACTIVE_CURSOR_CELL: `${tablePrefixSelector}-active-cursor-cell`,
 };
 

@@ -206,7 +206,7 @@ that we play nicely with the timing of React's built-in `autoFocus` behaviour. `
 - So the layer shows before React runs its own `autoFocus` code on `children`, and the React
   `autoFocus` prop on JSX in `children` works.
 
-<!-- prettier-ignore -->
+<!-- oxfmt-ignore -->
 ```tsx
 <div popover>              // 5. host layout effect: initial focus
   <FirstSibling />         // 1. showPopover()

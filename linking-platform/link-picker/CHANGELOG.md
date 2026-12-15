@@ -1,5 +1,14 @@
 # @atlaskit/link-picker
 
+## 6.29.1
+
+### Patch Changes
+
+- [`c7f06bd5aa594`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c7f06bd5aa594) -
+  Disconnect the `MutationObserver` on unmount in `ScrollingTabList` and safely initialize `tabs` so
+  cleanup cannot leak observers or throw when no tablist is present.
+- Updated dependencies
+
 ## 6.29.0
 
 ### Minor Changes

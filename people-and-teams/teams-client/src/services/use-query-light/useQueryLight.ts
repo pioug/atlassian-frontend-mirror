@@ -150,7 +150,7 @@ export const useQueryLight = <TParams, TResult>(
 		} else {
 			setLoading(false);
 		}
-	}, [options.skip, variablesRef.current]); // eslint-disable-line react-hooks/exhaustive-deps
+	}, [options.skip, variablesRef.current]);
 
 	return {
 		loading,

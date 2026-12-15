@@ -139,6 +139,7 @@ describe('<CategorySelector />', () => {
 
 	it('does not activate a category through a disabled tab', async () => {
 		passGate('platform_ally_emoji_fixes_various');
+		const user = userEvent.setup();
 		const onCategorySelected = jest.fn();
 		const { container } = setupComponentWithTabPanel({
 			disableCategories: true,
@@ -147,13 +148,15 @@ describe('<CategorySelector />', () => {
 
 		const people = screen.getByRole('tab', { name: 'People' });
 		expect(people).toBeDisabled();
-		fireEvent.click(people);
+		await user.click(people);
+		// A disabled tab cannot receive a keyboard event through normal focus navigation.
 		fireEvent.keyDown(people, { key: 'Enter' });
 		expect(onCategorySelected).not.toHaveBeenCalled();
 		await expect(container).toBeAccessible();
 	});
 
 	it('onCategorySelected called which clicking a category', async () => {
+		const user = userEvent.setup();
 		let selectedCategoryId;
 		await setupComponent({
 			dynamicCategories: ['CUSTOM', 'FREQUENT'],
@@ -163,7 +166,7 @@ describe('<CategorySelector />', () => {
 		});
 		const categoryButtons = await screen.getAllByRole('tab');
 		const button = categoryButtons[defaultCategories.length + 1];
-		fireEvent.click(button);
+		await user.click(button);
 		expect(selectedCategoryId).toEqual('CUSTOM');
 	});
 
@@ -193,6 +196,7 @@ describe('<CategorySelector />', () => {
 	});
 
 	it('navigate categories via arrow keys', async () => {
+		const user = userEvent.setup();
 		await setupComponent({
 			dynamicCategories: ['CUSTOM', 'FREQUENT'],
 		});
@@ -208,44 +212,32 @@ describe('<CategorySelector />', () => {
 		expect(categoryButtons[0]).toHaveFocus();
 
 		// press key left on first category, should move focus to last category
-		act(() => {
-			fireEvent.keyDown(categoryButtons[0], { key: 'ArrowLeft' });
-		});
+		await user.keyboard('{ArrowLeft}');
 		expect(customCategoryButton).toHaveFocus();
 		expectTabIndexFromList(categoryButtons, lastCategoryIndex);
 
 		// press key right on last category, should move focus to first category
-		act(() => {
-			fireEvent.keyDown(customCategoryButton, { key: 'ArrowRight' });
-		});
+		await user.keyboard('{ArrowRight}');
 		expect(categoryButtons[0]).toHaveFocus();
 		expectTabIndexFromList(categoryButtons, 0);
 
 		// press key right on first category, should move focus to next one on the right hand side
-		act(() => {
-			fireEvent.keyDown(categoryButtons[0], { key: 'ArrowRight' });
-		});
+		await user.keyboard('{ArrowRight}');
 		expect(categoryButtons[1]).toHaveFocus();
 		expectTabIndexFromList(categoryButtons, 1);
 
 		// press key left on 2nd category, should move focus to next one on the left hand side
-		act(() => {
-			fireEvent.keyDown(categoryButtons[1], { key: 'ArrowLeft' });
-		});
+		await user.keyboard('{ArrowLeft}');
 		expect(categoryButtons[0]).toHaveFocus();
 		expectTabIndexFromList(categoryButtons, 0);
 
 		// press key end should move focus to last category
-		act(() => {
-			fireEvent.keyDown(categoryButtons[0], { key: 'End' });
-		});
+		await user.keyboard('{End}');
 		expect(customCategoryButton).toHaveFocus();
 		expectTabIndexFromList(categoryButtons, lastCategoryIndex);
 
 		// press key home should move focus to first category
-		act(() => {
-			fireEvent.keyDown(customCategoryButton, { key: 'Home' });
-		});
+		await user.keyboard('{Home}');
 		expect(categoryButtons[0]).toHaveFocus();
 		expectTabIndexFromList(categoryButtons, 0);
 	});
@@ -292,6 +284,7 @@ describe('<CategorySelector />', () => {
 	});
 
 	it('only sets initial focus once', async () => {
+		const user = userEvent.setup();
 		const initialCategoryId = defaultCategories[0];
 		const laterCategoryId = defaultCategories[2];
 		const { rerender } = await setupComponentWithTabPanel({
@@ -303,7 +296,7 @@ describe('<CategorySelector />', () => {
 			expect(categoryButtons[0]).toHaveFocus();
 		});
 
-		fireEvent.keyDown(categoryButtons[0], { key: 'ArrowRight' });
+		await user.keyboard('{ArrowRight}');
 		expect(categoryButtons[1]).toHaveFocus();
 
 		rerender(

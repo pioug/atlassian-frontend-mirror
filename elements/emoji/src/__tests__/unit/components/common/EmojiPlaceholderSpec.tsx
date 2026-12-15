@@ -1,26 +1,23 @@
 import React from 'react';
 
-import { axe, toHaveNoViolations } from 'jest-axe';
-
 import EmojiPlaceholder from '../../../../components/common/EmojiPlaceholder';
 import { renderWithIntl } from '../../_testing-library';
 
-// Add matcher provided by 'jest-axe'
-expect.extend(toHaveNoViolations);
-
 describe('<EmojiPlaceholder />', () => {
-	it('shows the short name as a tooltip only when requested', () => {
+	it('shows the short name as a tooltip only when requested', async () => {
 		const shortName = ':wave:';
-		const { getByRole, rerender } = renderWithIntl(
+		const { container, getByRole, rerender } = renderWithIntl(
 			<EmojiPlaceholder shortName={shortName} showTooltip />,
 		);
 		const placeholder = getByRole('status', { name: shortName });
 		expect(placeholder).toHaveAttribute('title', shortName);
+		await expect(container).toBeAccessible();
 
 		rerender(<EmojiPlaceholder shortName={shortName} />);
 
 		expect(placeholder).toHaveAttribute('title', '');
 		expect(placeholder).toHaveAccessibleName(shortName);
+		await expect(container).toBeAccessible();
 	});
 
 	it('renders with the dense emoji minimum size', async () => {
@@ -31,18 +28,6 @@ describe('<EmojiPlaceholder />', () => {
 
 		const span = await wrapper.findByLabelText(shortName);
 		expect(span).toHaveStyle({ minWidth: '16.25px', minHeight: '16.25px' });
-	});
-
-	describe('accessibility', () => {
-		it.skip('should not have any accessibility violations', async () => {
-			const shortName = ':rage:';
-			const { container } = await renderWithIntl(
-				<EmojiPlaceholder shortName={shortName} showTooltip={false} size={48} />,
-			);
-			const results = await axe(container);
-
-			expect(results).toHaveNoViolations();
-		});
 	});
 
 	describe('is loading', () => {
@@ -56,6 +41,7 @@ describe('<EmojiPlaceholder />', () => {
 
 			span = await wrapper.findByLabelText(shortName);
 			expect(span).toHaveAttribute('aria-busy', 'true');
+			await expect(wrapper.container).toBeAccessible();
 
 			wrapper.rerender(
 				<EmojiPlaceholder shortName={shortName} showTooltip={false} loading={false} />,
@@ -63,11 +49,13 @@ describe('<EmojiPlaceholder />', () => {
 
 			span = await wrapper.findByLabelText(shortName);
 			expect(span).toHaveAttribute('aria-busy', 'false');
+			await expect(wrapper.container).toBeAccessible();
 
 			wrapper.rerender(<EmojiPlaceholder shortName={shortName} showTooltip={false} />);
 
 			span = await wrapper.findByLabelText(shortName);
 			expect(span).toHaveAttribute('aria-busy', 'false');
+			await expect(wrapper.container).toBeAccessible();
 		});
 	});
 });

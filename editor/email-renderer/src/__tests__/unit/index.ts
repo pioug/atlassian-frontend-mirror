@@ -277,11 +277,8 @@ describe('Renderer - EmailSerializer', () => {
 		expect(result).toContain('cid:');
 	});
 
-	// Ignored via go/ees005
-	// eslint-disable-next-line jest/no-identical-title
-	it('should render media inline correctly', () => {
+	it('should render an image for media with a caption', () => {
 		const { result } = render(caption);
-		expect(result).toContain('<img');
 		expect(result).toContain('<img');
 	});
 

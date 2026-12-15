@@ -8,10 +8,9 @@
  * @jsx jsx
  */
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766
-import { css, jsx } from '@emotion/react';
+import { css, jsx } from '@compiled/react';
 
 import Editor from '@atlaskit/editor-core/editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
@@ -33,8 +32,14 @@ const container = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'#source, #output': {
 		border: `${token('border.width.selected')} solid`,
-		margin: token('space.100'),
-		padding: token('space.100'),
+		marginTop: token('space.100'),
+		marginRight: token('space.100'),
+		marginBottom: token('space.100'),
+		marginLeft: token('space.100'),
+		paddingTop: token('space.100'),
+		paddingRight: token('space.100'),
+		paddingBottom: token('space.100'),
+		paddingLeft: token('space.100'),
 		whiteSpace: 'pre-wrap',
 		'&:focus': {
 			outline: 'none',
@@ -56,68 +61,69 @@ type State = { output: string; source: string };
 
 const smartCardClient = new ConfluenceCardClient('staging');
 
-// Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components
-class TransformerPanels extends React.PureComponent<Props, State> {
-	state: State = { source: exampleBitbucketHTML, output: '' };
-	private cardProviderPromise = Promise.resolve(new ConfluenceCardProvider('prod'));
+function TransformerPanels({ actions }: Props) {
+	const [state, setState] = useState<State>({ source: exampleBitbucketHTML, output: '' });
+	const [cardProviderPromise] = useState(() => Promise.resolve(new ConfluenceCardProvider('prod')));
 
-	componentDidMount() {
+	// Read at call time by the mount timeout, as `this.props` / `this.state` were.
+	const latest = useRef({ actions, source: state.source });
+	latest.current = { actions, source: state.source };
+
+	useEffect(() => {
 		window.setTimeout(() => {
-			this.props.actions.replaceDocument(this.state.source);
+			latest.current.actions.replaceDocument(latest.current.source);
 		});
-	}
+	}, []);
 
-	handleUpdateToSource = (e: React.FormEvent<HTMLDivElement>) => {
+	const handleUpdateToSource = (e: React.FormEvent<HTMLDivElement>) => {
 		const value = e.currentTarget.innerText;
-		this.setState({ source: value }, () => this.props.actions.replaceDocument(value));
+		setState((prevState) => ({ ...prevState, source: value }));
+		actions.replaceDocument(value);
 	};
 
-	handleChangeInTheEditor = async () => {
-		const value = await this.props.actions.getValue();
-		this.setState({ output: value });
+	const handleChangeInTheEditor = async () => {
+		const value = await actions.getValue();
+		setState((prevState) => ({ ...prevState, output: value }));
 	};
 
-	render() {
-		return (
-			<div css={container}>
-				<div
-					id="source"
-					contentEditable={true}
-					data-placeholder="Enter HTML to convert"
-					onInput={this.handleUpdateToSource}
-				>
-					{exampleBitbucketHTML}
-				</div>
-				<SmartCardProvider client={smartCardClient}>
-					<div id="editor">
-						<Editor
-							appearance="comment"
-							allowRule={true}
-							mentionProvider={Promise.resolve(mentionResourceProvider)}
-							allowTables={{ isHeaderRowRequired: true }}
-							legacyImageUploadProvider={Promise.resolve(imageUploadHandler)}
-							contentTransformerProvider={(schema) => new BitbucketTransformer(schema)}
-							taskDecisionProvider={Promise.resolve(getMockTaskDecisionResource())}
-							onChange={this.handleChangeInTheEditor}
-							smartLinks={{
-								provider: this.cardProviderPromise,
-							}}
-						/>
-					</div>
-				</SmartCardProvider>
-				<div
-					id="output"
-					data-placeholder="This is an empty document (or something has gone really wrong)"
-				>
-					{this.state.output}
-				</div>
+	return (
+		<div css={container}>
+			<div
+				id="source"
+				contentEditable={true}
+				data-placeholder="Enter HTML to convert"
+				onInput={handleUpdateToSource}
+			>
+				{exampleBitbucketHTML}
 			</div>
-		);
-	}
+			<SmartCardProvider client={smartCardClient}>
+				<div id="editor">
+					<Editor
+						appearance="comment"
+						allowRule={true}
+						mentionProvider={Promise.resolve(mentionResourceProvider)}
+						allowTables={{ isHeaderRowRequired: true }}
+						legacyImageUploadProvider={Promise.resolve(imageUploadHandler)}
+						contentTransformerProvider={(schema) => new BitbucketTransformer(schema)}
+						taskDecisionProvider={Promise.resolve(getMockTaskDecisionResource())}
+						onChange={handleChangeInTheEditor}
+						smartLinks={{
+							provider: cardProviderPromise,
+						}}
+					/>
+				</div>
+			</SmartCardProvider>
+			<div
+				id="output"
+				data-placeholder="This is an empty document (or something has gone really wrong)"
+			>
+				{state.output}
+			</div>
+		</div>
+	);
 }
 
-export default (): jsx.JSX.Element => (
+export default (): React.JSX.Element => (
 	<EditorContext>
 		<WithEditorActions render={(actions) => <TransformerPanels actions={actions} />} />
 	</EditorContext>

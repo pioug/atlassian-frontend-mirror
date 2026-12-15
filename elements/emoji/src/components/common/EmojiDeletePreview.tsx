@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { Component, type ComponentType, type FC, type MouseEvent } from 'react';
+import { type ComponentType, type FC, type MouseEvent, useLayoutEffect, useState } from 'react';
 
 import { css, jsx } from '@compiled/react';
 // eslint-disable-next-line @atlaskit/design-system/no-third-party-focus-traps -- existing usage from before this rule was added
@@ -114,121 +114,114 @@ export interface State {
 	loading: boolean;
 }
 
-class EmojiDeletePreview extends Component<Props & WrappedComponentProps, State> {
-	constructor(props: Props & WrappedComponentProps) {
-		super(props);
-		this.state = {
-			loading: false,
-			error: false,
-		};
-	}
+const stopClickPropagationForRefreshEmojiPicker = (event?: MouseEvent<HTMLElement>) => {
+	event?.stopPropagation();
+};
 
-	componentDidUpdate(prevProps: Props) {
-		if (prevProps.emoji.id !== this.props.emoji.id) {
-			this.setState({ error: false });
-		}
-	}
+const EmojiDeletePreview = ({
+	emoji,
+	intl,
+	onCloseDelete,
+	onDeleteEmoji,
+}: Props & WrappedComponentProps): JSX.Element => {
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState(false);
 
-	private stopClickPropagationForRefreshEmojiPicker = (event?: MouseEvent<HTMLElement>) => {
-		event?.stopPropagation();
-	};
+	// componentDidUpdate: clear the error when a different emoji is shown
+	// A layout effect, so the error is cleared in the same commit as `componentDidUpdate` did.
+	useLayoutEffect(() => {
+		setError(false);
+	}, [emoji.id]);
 
-	private onSubmit = (event?: MouseEvent<HTMLElement>) => {
-		this.stopClickPropagationForRefreshEmojiPicker(event);
-		const { emoji, onDeleteEmoji, onCloseDelete } = this.props;
-		if (!this.state.loading) {
-			this.setState({ loading: true });
+	const onSubmit = (event?: MouseEvent<HTMLElement>) => {
+		stopClickPropagationForRefreshEmojiPicker(event);
+		if (!loading) {
+			setLoading(true);
 			onDeleteEmoji(emoji).then((success) => {
 				if (success) {
 					onCloseDelete();
 					return;
 				}
-				this.setState({
-					loading: false,
-					error: true,
-				});
+				setLoading(false);
+				setError(true);
 			});
 		}
 	};
 
-	private onCancel = (event?: MouseEvent<HTMLElement>) => {
-		this.stopClickPropagationForRefreshEmojiPicker(event);
-		this.props.onCloseDelete();
+	const onCancel = (event?: MouseEvent<HTMLElement>) => {
+		stopClickPropagationForRefreshEmojiPicker(event);
+		onCloseDelete();
 	};
 
-	render() {
-		const { emoji, intl } = this.props;
-		const { loading, error } = this.state;
-		const { formatMessage } = intl;
-		const isSearchOnTop =
-			fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command');
+	const { formatMessage } = intl;
+	const isSearchOnTop =
+		fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command');
 
-		return (
-			<FocusLock
-				// The focus lock wrapper fills the panel so the preview can grow
-				css={isSearchOnTop && deleteFocusLockFill}
-				noFocusGuards
-				focusOptions={fg('platform_ally_emoji_fixes_various') ? { preventScroll: true } : undefined}
+	return (
+		<FocusLock
+			// The focus lock wrapper fills the panel so the preview can grow
+			css={isSearchOnTop && deleteFocusLockFill}
+			noFocusGuards
+			focusOptions={fg('platform_ally_emoji_fixes_various') ? { preventScroll: true } : undefined}
+		>
+			<div
+				css={[deletePreviewNew, isSearchOnTop && deletePreviewFill]}
+				data-testid={emojiDeletePreviewTestId}
 			>
-				<div
-					css={[deletePreviewNew, isSearchOnTop && deletePreviewFill]}
-					data-testid={emojiDeletePreviewTestId}
-				>
-					<div css={deleteTextSection}>
-						<Box paddingBlockEnd="space.100">
-							<Heading size="small" as={fg('platform_ally_emoji_fixes_various') ? 'h2' : undefined}>
-								<FormattedMessage {...messages.deleteEmojiTitle} />
-							</Heading>
-						</Box>
-						{fg('platform_ally_emoji_fixes_various') ? (
-							<div css={deleteDescriptionText}>
-								<Text color="color.text.subtle" size="small" maxLines={2}>
-									<FormattedMessage
-										{...messages.deleteEmojiDescription}
-										values={{ emojiShortName: emoji.shortName }}
-									/>
-								</Text>
-							</div>
-						) : (
-							<Text color="color.text.subtle" size="small">
+				<div css={deleteTextSection}>
+					<Box paddingBlockEnd="space.100">
+						<Heading size="small" as={fg('platform_ally_emoji_fixes_various') ? 'h2' : undefined}>
+							<FormattedMessage {...messages.deleteEmojiTitle} />
+						</Heading>
+					</Box>
+					{fg('platform_ally_emoji_fixes_various') ? (
+						<div css={deleteDescriptionText}>
+							<Text color="color.text.subtle" size="small" maxLines={2}>
 								<FormattedMessage
 									{...messages.deleteEmojiDescription}
 									values={{ emojiShortName: emoji.shortName }}
 								/>
 							</Text>
-						)}
-					</div>
-					<div css={emojiPreviewLargeBox}>
-						<CachingEmoji emoji={emoji} />
-					</div>
-					<div css={deleteButtonGroup}>
-						{error && !loading ? (
-							<EmojiErrorMessage
-								message={formatMessage(messages.deleteEmojiFailed)}
-								errorStyle="delete"
-								tooltip
+						</div>
+					) : (
+						<Text color="color.text.subtle" size="small">
+							<FormattedMessage
+								{...messages.deleteEmojiDescription}
+								values={{ emojiShortName: emoji.shortName }}
 							/>
-						) : null}
-						<VisuallyHidden id={deleteEmojiLabelId}>
-							{formatMessage(messages.deleteEmojiLabel)}
-						</VisuallyHidden>
-						<AkButton appearance="subtle" onClick={this.onCancel}>
-							<FormattedMessage {...messages.cancelLabel} />
-						</AkButton>
-						<RetryableButton
-							label={formatMessage(messages.deleteEmojiLabel)}
-							onSubmit={this.onSubmit}
-							appearance="danger"
-							loading={loading}
-							error={error}
-							ariaLabelledBy={`${emojiErrorScreenreaderTestId} ${deleteEmojiLabelId}`}
-						/>
-					</div>
+						</Text>
+					)}
 				</div>
-			</FocusLock>
-		);
-	}
-}
+				<div css={emojiPreviewLargeBox}>
+					<CachingEmoji emoji={emoji} />
+				</div>
+				<div css={deleteButtonGroup}>
+					{error && !loading ? (
+						<EmojiErrorMessage
+							message={formatMessage(messages.deleteEmojiFailed)}
+							errorStyle="delete"
+							tooltip
+						/>
+					) : null}
+					<VisuallyHidden id={deleteEmojiLabelId}>
+						{formatMessage(messages.deleteEmojiLabel)}
+					</VisuallyHidden>
+					<AkButton appearance="subtle" onClick={onCancel}>
+						<FormattedMessage {...messages.cancelLabel} />
+					</AkButton>
+					<RetryableButton
+						label={formatMessage(messages.deleteEmojiLabel)}
+						onSubmit={onSubmit}
+						appearance="danger"
+						loading={loading}
+						error={error}
+						ariaLabelledBy={`${emojiErrorScreenreaderTestId} ${deleteEmojiLabelId}`}
+					/>
+				</div>
+			</div>
+		</FocusLock>
+	);
+};
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-types
 const _default_1: FC<WithIntlProps<Props & WrappedComponentProps>> & {

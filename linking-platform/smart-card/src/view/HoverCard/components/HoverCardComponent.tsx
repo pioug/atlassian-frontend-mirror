@@ -207,7 +207,9 @@ export const HoverCardComponent = ({
 			resolveTimeOutId.current = setTimeout(() => {
 				if (linkState.status === 'pending') {
 					// Link hasn't been registered yet. Register and resolve link.
-					register();
+					// register() rethrows fatal errors (e.g. unsupported URLs) after the link
+					// falls back to a blue link; catch them so they do not become unhandled rejections.
+					register().catch(noop);
 				} else {
 					// Link has been already been partially resolved. Load metadata.
 					loadMetadata();

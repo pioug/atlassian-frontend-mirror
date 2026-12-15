@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/rovo-agent-components",
-	"version": "10.22.2",
+	"version": "10.23.0",
 	"description": "This package host public components related to rovo agents, the components here are needed for other public atlaskit packages",
 	"repository": "https://bitbucket.org/atlassian/atlassian-frontend-monorepo",
 	"atlassian": {
@@ -114,6 +114,9 @@
 		"react-intl": "^5.25.1 || ^6.0.0 || ^7.0.0"
 	},
 	"platform-feature-flags": {
+		"platform-dst-avatar-image-not-draggable": {
+			"type": "boolean"
+		},
 		"rovo_chat_bugfix_agent_avatar_squish": {
 			"type": "boolean"
 		},

@@ -1,6 +1,6 @@
 import { skipAutoA11y } from '@atlassian/a11y-playwright-testing/skip-decorator';
 
-import { adf } from './datasource.spec.ts-fixtures';
+import { adf, createDatasourceAdf } from './datasource.spec.ts-fixtures';
 import { rendererTestCase as test, expect } from './not-libra';
 
 test.use({ exampleName: 'testing' as keyof typeof import('../../../examples/99-testing.tsx') });
@@ -35,5 +35,55 @@ test.describe('datasource', () => {
 		await expect(locator).toBeVisible();
 
 		await expect(renderer.page).toBeAccessible({ violationCount: 1 });
+	});
+});
+
+test.describe('datasource PDF export', () => {
+	const printableWidth = 1000;
+	const savedColumnWidth = 240;
+
+	test.use({
+		adf: createDatasourceAdf({ layout: 'full-width', columnWidth: savedColumnWidth }),
+		platformFeatureFlags: { platform_lp_fit_datasource_pdf_columns: true },
+		rendererMountOptions: { shouldControlDataExport: true },
+		rendererProps: { appearance: 'full-width' },
+		viewport: { width: printableWidth, height: 1000 },
+	});
+
+	test('shows the final saved column when all four columns fit on the printed page', async ({
+		renderer,
+	}) => {
+		// The datasource accessibility test above covers the same table.
+		skipAutoA11y();
+		const { page } = renderer;
+		await page.emulateMedia({ media: 'print' });
+		await page.addStyleTag({ content: `#renderer-container { width: ${printableWidth}px; }` });
+		await renderer.waitForRendererStable();
+
+		const printableArea = page.locator('.ak-renderer-wrapper.is-full-width .ak-renderer-document');
+		const card = printableArea.locator('[data-testid="renderer-datasource-table"]');
+		const table = card.locator('table');
+		const headers = table.locator('thead th');
+		const lastHeader = headers.last();
+		await expect(headers).toHaveCount(4);
+		await expect(lastHeader).toContainText('Labels');
+		await expect(lastHeader).toBeVisible();
+
+		const [areaBounds, cardBounds, tableBounds, headerBounds] = await Promise.all(
+			[printableArea, card, table, lastHeader].map((locator) =>
+				locator.evaluate((element) => {
+					const { width, right } = element.getBoundingClientRect();
+					return { width, right };
+				}),
+			),
+		);
+		expect(areaBounds.width).toBe(printableWidth);
+		// The saved widths total 960px, so every column fits without shrinking.
+		expect(tableBounds.width).toBeGreaterThanOrEqual(4 * savedColumnWidth - 1);
+		expect(tableBounds.width).toBeLessThanOrEqual(areaBounds.width + 1);
+		expect(cardBounds.width).toBeLessThanOrEqual(areaBounds.width + 1);
+		expect(headerBounds.right).toBeLessThanOrEqual(
+			Math.min(cardBounds.right, areaBounds.right) + 1,
+		);
 	});
 });

@@ -1,5 +1,4 @@
-import React from 'react';
-import { PureComponent } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
@@ -24,81 +23,60 @@ interface FilteredState {
 	unfilteredEmojis: EmojiDescription[];
 }
 
-class ResourcedFilteredEmojiList extends PureComponent<FilteredProps, FilteredState> {
-	constructor(props: FilteredProps) {
-		super(props);
-		this.state = {
-			unfilteredEmojis: [],
-			emojis: [],
-		};
-	}
+const ResourcedFilteredEmojiList = memo(function ResourcedFilteredEmojiList({
+	emojiProvider,
+	fitToHeight,
+}: FilteredProps) {
+	const [state, setState] = useState<FilteredState>({
+		unfilteredEmojis: [],
+		emojis: [],
+	});
 
-	componentDidUpdate(prevProps: FilteredProps) {
-		if (this.props !== prevProps) {
-			if (this.props.emojiProvider !== prevProps.emojiProvider) {
-				if (prevProps.emojiProvider) {
-					prevProps.emojiProvider.then((provider) => {
-						provider.unsubscribe(this.onProviderChange);
-					});
-				}
-				if (this.props.emojiProvider) {
-					this.props.emojiProvider.then((provider: EmojiProvider) => {
-						provider.subscribe(this.onProviderChange);
-						provider.filter('');
-					});
-				}
-			}
-		}
-	}
+	const [onProviderChange] = useState<OnEmojiProviderChange>(() => ({
+		result: (result: EmojiSearchResult) => {
+			setState({
+				unfilteredEmojis: result.emojis,
+				emojis: result.emojis.filter(customFilter),
+			});
+		},
+	}));
 
-	componentDidMount() {
-		if (this.props.emojiProvider) {
-			this.props.emojiProvider.then((provider) => {
-				provider.subscribe(this.onProviderChange);
+	// Subscribes on mount and whenever the provider changes; the cleanup unsubscribes from the
+	// previous provider first, in the order the class lifecycle methods did.
+	useEffect(() => {
+		if (emojiProvider) {
+			emojiProvider.then((provider: EmojiProvider) => {
+				provider.subscribe(onProviderChange);
 				provider.filter('');
 			});
 		}
-	}
 
-	componentWillUnmount() {
-		if (this.props.emojiProvider) {
-			this.props.emojiProvider.then((provider) => {
-				provider.unsubscribe(this.onProviderChange);
-			});
-		}
-	}
+		return () => {
+			if (emojiProvider) {
+				emojiProvider.then((provider) => {
+					provider.unsubscribe(onProviderChange);
+				});
+			}
+		};
+	}, [emojiProvider, onProviderChange]);
 
-	private onSearchResult = (result: EmojiSearchResult) => {
-		this.setState({
-			unfilteredEmojis: result.emojis,
-			emojis: result.emojis.filter(customFilter),
-		});
-	};
+	const { emojis } = state;
 
-	private onProviderChange: OnEmojiProviderChange = {
-		result: this.onSearchResult,
-	};
-
-	render() {
-		const { emojis } = this.state;
-		const { emojiProvider, fitToHeight } = this.props;
-
-		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<p style={{ padding: '10px', lineHeight: '24px' }}>
-				{emojis.map((emoji) => (
-					<ResourcedEmoji
-						key={emoji.id || `${emoji.shortName}-${emoji.category}`}
-						emojiProvider={emojiProvider}
-						emojiId={toEmojiId(emoji)}
-						fitToHeight={fitToHeight}
-						showTooltip={true}
-					/>
-				))}
-			</p>
-		);
-	}
-}
+	return (
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+		<p style={{ padding: '10px', lineHeight: '24px' }}>
+			{emojis.map((emoji) => (
+				<ResourcedEmoji
+					key={emoji.id || `${emoji.shortName}-${emoji.category}`}
+					emojiProvider={emojiProvider}
+					emojiId={toEmojiId(emoji)}
+					fitToHeight={fitToHeight}
+					showTooltip={true}
+				/>
+			))}
+		</p>
+	);
+});
 
 export default function Example(): React.JSX.Element {
 	const emojiProvider = getRealEmojiProvider();

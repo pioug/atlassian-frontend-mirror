@@ -3,7 +3,6 @@ import React from 'react';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 
 import { renderWithIntl, mockReactDomWarningGlobal } from '../../__tests__/_testing-library';
@@ -26,12 +25,12 @@ describe('@atlaskit/reactions/containers/ConnectedReactionsView', () => {
 	const ari = 'ari';
 	const reactionKey = `${containerAri}|${ari}`;
 
-	const actions: Actions = {
+	const actions = {
 		getReactions: jest.fn(),
 		toggleReaction: jest.fn(),
 		addReaction: jest.fn(),
 		getDetailedReaction: jest.fn(),
-	};
+	} satisfies Actions;
 
 	const store: StorePropInput = new Promise((resolve) =>
 		resolve({
@@ -46,7 +45,9 @@ describe('@atlaskit/reactions/containers/ConnectedReactionsView', () => {
 		}),
 	);
 
-	beforeEach(() => Object.keys(actions).forEach((key) => (actions as any)[key].mockClear()));
+	beforeEach(() => {
+		Object.values(actions).forEach((action) => action.mockClear());
+	});
 
 	describe('mapStateToPropsHelper', () => {
 		it('should map empty state to notLoaded', () => {
@@ -278,7 +279,7 @@ describe('@atlaskit/reactions/containers/ConnectedReactionsView', () => {
 				store={store}
 				containerAri={containerAri}
 				ari={ari}
-				emojiProvider={getTestEmojiResource() as Promise<EmojiProvider>}
+				emojiProvider={getTestEmojiResource()}
 			/>,
 		);
 		const _store = await Promise.resolve(store);

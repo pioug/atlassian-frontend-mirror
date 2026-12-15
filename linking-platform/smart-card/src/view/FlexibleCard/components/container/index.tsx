@@ -249,6 +249,7 @@ const Container = ({
 
 	const container = (
 		<div
+			ref={cardContext?.containerRef}
 			css={[
 				baseStyleCommon,
 				gapStyleMap[size],

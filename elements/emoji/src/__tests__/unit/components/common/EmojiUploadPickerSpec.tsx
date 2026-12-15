@@ -60,7 +60,8 @@ describe('EmojiUploadPicker', () => {
 		expect(screen.getByTestId(uploadEmojiNameInputTestId)).toHaveValue('Lunch_Time');
 	});
 
-	it('rejects unsupported files and clears the preview error when the chooser is emptied', () => {
+	it('rejects unsupported files and clears the preview error when the chooser is emptied', async () => {
+		const user = userEvent.setup({ applyAccept: false });
 		const onUploadEmoji = jest.fn();
 		const onUploadPreviewErrorChange = jest.fn();
 		renderWithIntl(
@@ -73,17 +74,17 @@ describe('EmojiUploadPicker', () => {
 		);
 		const input = screen.getByTestId(fileUploadInputTestId);
 
-		fireEvent.change(input, {
-			target: { files: [new File(['text'], 'notes.txt', { type: 'text/plain' })] },
-		});
+		await user.upload(input, new File(['text'], 'notes.txt', { type: 'text/plain' }));
 		expect(onUploadPreviewErrorChange).toHaveBeenLastCalledWith(true);
 		expect(onUploadEmoji).not.toHaveBeenCalled();
 
+		// The empty native change event simulates a file chooser cancellation.
 		fireEvent.change(input, { target: { files: [] } });
 		expect(onUploadPreviewErrorChange).toHaveBeenLastCalledWith(false);
 	});
 
 	it('submits the previewed file, disables controls while uploading and retries after an error', async () => {
+		const user = userEvent.setup();
 		jest.spyOn(imageUtil, 'parseImage').mockResolvedValue(new Image());
 		jest.spyOn(imageUtil, 'getNaturalImageSize').mockResolvedValue({ width: 32, height: 24 });
 		const onUploadEmoji = jest.fn();
@@ -97,10 +98,10 @@ describe('EmojiUploadPicker', () => {
 
 		expect(screen.getByRole('button', { name: 'Add emoji' })).toBeDisabled();
 		await expect(container).toBeAccessible();
-		fireEvent.change(screen.getByTestId(fileUploadInputTestId), { target: { files: [file] } });
+		await user.upload(screen.getByTestId(fileUploadInputTestId), [file]);
 		await waitFor(() => expect(screen.getByRole('button', { name: 'Add emoji' })).toBeEnabled());
 		await expect(container).toBeAccessible();
-		fireEvent.click(screen.getByRole('button', { name: 'Add emoji' }));
+		await user.click(screen.getByRole('button', { name: 'Add emoji' }));
 
 		await waitFor(() =>
 			expect(onUploadEmoji).toHaveBeenCalledWith(
@@ -125,7 +126,7 @@ describe('EmojiUploadPicker', () => {
 		await expect(container).toBeAccessible();
 		expect(screen.getByRole('button', { name: 'Add emoji' })).toBeEnabled();
 		expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
-		fireEvent.click(screen.getByRole('button', { name: 'Add emoji' }));
+		await user.click(screen.getByRole('button', { name: 'Add emoji' }));
 
 		await waitFor(() =>
 			expect(onUploadEmoji).toHaveBeenNthCalledWith(
@@ -138,6 +139,7 @@ describe('EmojiUploadPicker', () => {
 	});
 
 	it('submits a preview with fallback dimensions when measuring the image fails', async () => {
+		const user = userEvent.setup();
 		jest.spyOn(imageUtil, 'parseImage').mockResolvedValue(new Image());
 		jest.spyOn(imageUtil, 'getNaturalImageSize').mockRejectedValue(new Error('Could not measure'));
 		const onUploadEmoji = jest.fn();
@@ -150,9 +152,9 @@ describe('EmojiUploadPicker', () => {
 		);
 		const file = createPngFile();
 
-		fireEvent.change(screen.getByTestId(fileUploadInputTestId), { target: { files: [file] } });
+		await user.upload(screen.getByTestId(fileUploadInputTestId), [file]);
 		await screen.findByAltText('Party');
-		fireEvent.click(screen.getByRole('button', { name: 'Add emoji' }));
+		await user.click(screen.getByRole('button', { name: 'Add emoji' }));
 
 		await waitFor(() =>
 			expect(onUploadEmoji).toHaveBeenCalledWith(
@@ -164,6 +166,7 @@ describe('EmojiUploadPicker', () => {
 	});
 
 	it('returns to file selection after the upload success callback runs', async () => {
+		const user = userEvent.setup();
 		jest.spyOn(imageUtil, 'parseImage').mockResolvedValue(new Image());
 		jest.spyOn(imageUtil, 'getNaturalImageSize').mockResolvedValue({ width: 32, height: 24 });
 		const onUploadEmoji = jest.fn();
@@ -175,11 +178,9 @@ describe('EmojiUploadPicker', () => {
 			/>,
 		);
 
-		fireEvent.change(screen.getByTestId(fileUploadInputTestId), {
-			target: { files: [createPngFile()] },
-		});
+		await user.upload(screen.getByTestId(fileUploadInputTestId), [createPngFile()]);
 		await screen.findByAltText('Party');
-		fireEvent.click(screen.getByRole('button', { name: 'Add emoji' }));
+		await user.click(screen.getByRole('button', { name: 'Add emoji' }));
 		await waitFor(() => expect(onUploadEmoji).toHaveBeenCalledTimes(1));
 
 		const [, , onSuccess] = onUploadEmoji.mock.calls[0];
@@ -237,6 +238,7 @@ describe('EmojiUploadPicker', () => {
 		const cancel = screen.getByRole('button', { name: 'Cancel' });
 		cancel.focus();
 
+		// The assertion checks whether this DOM event was canceled.
 		expect(fireEvent.click(cancel)).toBe(false);
 		expect(onUploadCancelled).toHaveBeenCalledTimes(1);
 		expect(onParentClick).not.toHaveBeenCalled();

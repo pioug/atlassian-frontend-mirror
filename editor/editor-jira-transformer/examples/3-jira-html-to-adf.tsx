@@ -3,10 +3,9 @@
  * @jsx jsx
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { css, jsx } from '@emotion/react';
+import { css, jsx } from '@compiled/react';
 
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import { JSONTransformer } from '@atlaskit/editor-json-transformer/JSONTransformer-2';
@@ -18,8 +17,14 @@ const container = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'#source, #output': {
 		boxSizing: 'border-box',
-		margin: token('space.100'),
-		padding: token('space.100'),
+		marginTop: token('space.100'),
+		marginRight: token('space.100'),
+		marginBottom: token('space.100'),
+		marginLeft: token('space.100'),
+		paddingTop: token('space.100'),
+		paddingRight: token('space.100'),
+		paddingBottom: token('space.100'),
+		paddingLeft: token('space.100'),
 		whiteSpace: 'pre-wrap',
 		width: '100%',
 		'&:focus': {
@@ -49,24 +54,20 @@ export interface State {
 	source: string;
 }
 
-// Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components
-class Example extends React.PureComponent<{}, State> {
-	state: State = { source: '' };
+function Example() {
+	const [source, setSource] = useState<State['source']>('');
 
-	handleChange = (evt: React.FormEvent<HTMLTextAreaElement>) => {
-		this.setState({ source: evt.currentTarget.value });
+	const handleChange = (evt: React.FormEvent<HTMLTextAreaElement>) => {
+		setSource(evt.currentTarget.value);
 	};
 
-	render() {
-		return (
-			<div css={container}>
-				{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
-				<textarea id="source" onChange={this.handleChange} />
-				<pre id="output">{JSON.stringify(getADF(this.state.source), null, 2)}</pre>
-			</div>
-		);
-	}
+	return (
+		<div css={container}>
+			{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
+			<textarea id="source" onChange={handleChange} />
+			<pre id="output">{JSON.stringify(getADF(source), null, 2)}</pre>
+		</div>
+	);
 }
 
-export default (): jsx.JSX.Element => <Example />;
+export default (): React.JSX.Element => <Example />;

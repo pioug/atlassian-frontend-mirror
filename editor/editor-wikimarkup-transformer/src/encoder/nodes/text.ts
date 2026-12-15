@@ -57,23 +57,17 @@ const isEscapeNeeded = (node: PMNode, parent?: PMNode) => {
  * ADFEXP-131: Improved logic for escaping metacharacters "[" and "!"
  */
 function escapingWikiFormatter(text: string) {
+	// The macro keyword sources are reused under the u flag below, so each of them has to escape
+	// its literal braces.
 	const pattern = [
 		MENTION_ESCAPE_PATTERN,
 		// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 		...macroKeywordTokenMap.map((macro) => `(${macro.regex.source.replace('^', '')})`),
 	].join('|');
-	return (
-		text
-			// Ignored via go/ees005
-			// eslint-disable-next-line require-unicode-regexp
-			.replace(new RegExp(pattern, 'g'), '\\$&')
-			// Ignored via go/ees005
-			// eslint-disable-next-line require-unicode-regexp
-			.replace(new RegExp(MEDIA_ESCAPE_PATTERN, 'g'), '\\$1\\$2') // Extra step required for media as currently both ends need to be escaped e.q. !filename.txt!
-			// Ignored via go/ees005
-			// eslint-disable-next-line require-unicode-regexp
-			.replace(new RegExp(MEDIA_GROUP_ESCAPE_PATTERN, 'g'), '\\$1\\$2')
-	);
+	return text
+		.replace(new RegExp(pattern, 'gu'), '\\$&')
+		.replace(new RegExp(MEDIA_ESCAPE_PATTERN, 'gu'), '\\$1\\$2') // Extra step required for media as currently both ends need to be escaped e.q. !filename.txt!
+		.replace(new RegExp(MEDIA_GROUP_ESCAPE_PATTERN, 'gu'), '\\$1\\$2');
 }
 
 export const text: NodeEncoder = (node: PMNode, { parent }: NodeEncoderOpts = {}): string => {

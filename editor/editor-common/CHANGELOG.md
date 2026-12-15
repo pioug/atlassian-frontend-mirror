@@ -1,5 +1,80 @@
 # @atlaskit/editor-common
 
+## 142.13.0
+
+### Minor Changes
+
+- [`b0970cb34e5e8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b0970cb34e5e8) -
+  Updated dropdown menus to use the ADS dropdown menu behind `platform-dst-new-menu`. Use the danger
+  appearance for "Delete" items in the Code block, Layout, Native embed, Panel, Divider, Synced
+  block, and composable table View more menus behind `platform-dst-new-menu`.
+
+  Use radio menu items for image border color swatches in the ADS dropdown menu, open border
+  submenus with Right Arrow, and restore focus to the trigger after selecting a border option.
+
+  Use smaller icons and ADS shortcut hints in the embed card alignment menu behind
+  `platform-dst-new-menu`.
+
+### Patch Changes
+
+- [`1378665ac86ac`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1378665ac86ac) -
+  Clean up experiment platform_editor_comment_mention_card_fixes: agent mention profile cards now
+  always look up agents by identity.
+- Updated dependencies
+
+## 142.12.0
+
+### Minor Changes
+
+- [`e9acaccc8c980`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e9acaccc8c980) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+- [`acc7ce516e67e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/acc7ce516e67e) -
+  Typeahead items can provide `panel` metadata to keep the query editable while a panel is open.
+  Handlers can use `onItemPanelOpen` to observe when it opens. In the
+  `inline_invite_from_mentions_v2` experiment, mention providers can supply `InlineInvitePanel` so
+  people can edit the recipient before sending an invite and see the result anchored to the mention.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.11.0
+
+### Minor Changes
+
+- [`61cb74eba5577`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/61cb74eba5577) -
+  Dismiss a Confluence inline comment prompt when its answer appears in the Rovo sidebar under
+  platform_editor_ai_streaming_ux_experience_m1.
+
+### Patch Changes
+
+- [`28d06b84fd3a0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/28d06b84fd3a0) -
+  Fix editor portals not appearing when React Compiler is enabled by
+  confluence_enable_react-compiler-runtime-platform.
+- [`26ce715461308`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/26ce715461308) -
+  Retire platform_editor_perf_lint_cleanup and restore its control behaviour, removing the
+  experimental memoization and stable-prop scaffolding.
+- Updated dependencies
+
+## 142.10.0
+
+### Minor Changes
+
+- [`696412257d1f0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/696412257d1f0) -
+  Report `callerAgent` and `creationExperience` on `aiResult actioned` for automatically retained
+  and manually accepted streamed Confluence page edits behind `cwr_ai_result_attribution`. The
+  editor's `endSession` actions accept optional `resultAttribution` from the completed edit.
+  Automatic retention keeps the original request's `creationExperience` and fills a missing, empty,
+  or `unknown` value from the completed action.
+
+### Patch Changes
+
+- [`c8161b22ebe12`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c8161b22ebe12) -
+  Clean up the `platform_editor_improve_inp_batch_2` experiment, keeping the shipped INP
+  improvements permanently enabled.
+- Updated dependencies
+
 ## 142.9.1
 
 ### Patch Changes

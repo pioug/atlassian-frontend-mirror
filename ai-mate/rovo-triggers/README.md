@@ -209,11 +209,14 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
   returns `'opened'`.
 - Of two launches Chat takes before it has inserted the first prompt, only the later prompt
   appears. Both calls return `'opened'`.
-- When the page loads the link, Chat opens in the host's default surface, and the link does not
-  carry the requested `surface`. It applies only when Chat takes the launch in place, until Chat
-  opened from a URL reads it (TREX-2844). What a Chat that is already open does with it is up to
-  the host: Confluence keeps the current surface, and Jira uses the requested one when its
-  current mode and layout allow it.
+- The link the page loads carries the requested `surface` as `rovoChatSurface`, and Chat opens
+  in it as it does when it takes the launch in place. A Chat that is already open stays as it
+  is, and the host can still open another surface: Jira opens the mini-modal when an issue view
+  covers the sidebar (for a link in the address, only with the `agent-session-card` experiment
+  on), and a host without the mini-modal opens the sidebar. On the page that
+  loads the link, the surface needs `rovo_chat_campaign_new_params`,
+  `rovo_chat_strict_boolean_url_params`, `rovo_chat_params_single_decode` and
+  `rovo_chat_url_param_fixes`. Without them Chat opens in the host's default surface.
 - A claim is final. If a subscriber throws after the launch was claimed, the call still returns
   `'opened'` and the page does not load the link; the claimer owns delivery and recovery. If a
   subscriber throws and nothing claimed the launch, the page loads the link as usual. Either way
@@ -221,12 +224,12 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
 - Input that is not a chat link with a prompt returns `'rejected'` and does nothing. On
   `'rejected'` a caller can do what it did before the helper, such as loading its button URL.
 - The page is not loaded again when its own address already carries Chat state: any `rovoChat`
-  param Chat reads from a URL, other than the cloud ID and a plain `rovoChatPathway=chat`, or a
-  `rovoPendingChatId`. That covers Home's Chat page in a Space, the Library or a conversation, and
+  param Chat reads from a URL, other than the cloud ID, `rovoChatSurface` and a plain
+  `rovoChatPathway=chat`, or a `rovoPendingChatId`. That covers Home's Chat page in a Space, the Library or a conversation, and
   a page with an earlier link Chat has not consumed yet, also once Chat has taken that link out
   of the address but not shown its prompt. A key Chat does not read, such as
-  `rovoChatSurface`, does not count, because Chat never removes it. Loading the link there would replace that state, so if nothing on the page claims the
-  launch the call returns `'blocked'` and does nothing. On `'blocked'` a caller should do nothing
+  `rovoChatCampaign`, does not count, because Chat never removes it. Loading the link there
+  would replace that state, so if nothing on the page claims the launch the call returns `'blocked'` and does nothing. On `'blocked'` a caller should do nothing
   either: loading its own link would discard the same state.
 - The helper is behind the `rovo_chat_campaign_new_params` gate and also needs
   `rovo_chat_url_param_fixes` and `rovo_chat_params_single_decode`, so that Chat keeps the page's

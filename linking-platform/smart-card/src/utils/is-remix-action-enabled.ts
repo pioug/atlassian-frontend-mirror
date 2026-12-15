@@ -41,6 +41,21 @@ const isRemixAvailable = (remix?: LinkProviderRemixPlugin): boolean => {
 };
 
 /**
+ * Whether the host offers Remix on this card presentation. A host that does not say supports
+ * every presentation; one that throws supports none, so extraction never fails on its account.
+ */
+export const isRemixAppearanceSupported = (
+	remix: LinkProviderRemixPlugin | undefined,
+	appearance: string | undefined,
+): boolean => {
+	try {
+		return remix?.supportsAppearance?.(appearance) !== false;
+	} catch {
+		return false;
+	}
+};
+
+/**
  * Whether a resolved link is eligible for Remix, independently of experiment assignment.
  */
 export const isRemixActionEnabled = ({

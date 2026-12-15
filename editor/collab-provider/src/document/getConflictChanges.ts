@@ -14,7 +14,7 @@ interface Options {
 }
 
 const simplifySteps = (steps: ProseMirrorStep[]): ProseMirrorStep[] => {
-	return steps.reduce((acc, step) => {
+	return steps.reduce<ProseMirrorStep[]>((acc, step) => {
 		const lastStep = acc[acc.length - 1];
 		if (lastStep) {
 			const mergedStep = lastStep.merge(step);
@@ -24,7 +24,7 @@ const simplifySteps = (steps: ProseMirrorStep[]): ProseMirrorStep[] => {
 			}
 		}
 		return acc.concat(step);
-	}, [] as ProseMirrorStep[]);
+	}, []);
 };
 
 function findContentChanges(doc: PMNode, steps: ProseMirrorStep[]): ChangeSet {

@@ -11,7 +11,7 @@ import { Rebaseable } from '@atlaskit/prosemirror-collab';
  * @example
  */
 export function filterAnalyticsSteps(steps: Rebaseable[]): Rebaseable[] {
-	const filteredSteps = steps.reduce((acc, rebaseable) => {
+	const filteredSteps = steps.reduce<Rebaseable[]>((acc, rebaseable) => {
 		if (
 			!(rebaseable.step instanceof AnalyticsStep) &&
 			!(
@@ -22,6 +22,6 @@ export function filterAnalyticsSteps(steps: Rebaseable[]): Rebaseable[] {
 			acc.push(new Rebaseable(rebaseable.step, rebaseable.inverted, rebaseable.origin));
 		}
 		return acc;
-	}, [] as Rebaseable[]);
+	}, []);
 	return filteredSteps;
 }

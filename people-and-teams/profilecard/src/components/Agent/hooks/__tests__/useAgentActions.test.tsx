@@ -9,22 +9,6 @@ import { useAgentUrlActions } from '../useAgentUrlActions';
 const mockFireEvent = jest.fn();
 jest.mock('@atlaskit/rovo-triggers/post-message-to-pubsub');
 jest.mock('@atlaskit/teams-app-config/utils/teams-app-navigation/navigate-to-teams-app');
-jest.mock('../../../../util/AnalyticsEventPayload');
-jest.mock('../../../../util/GenericAttributes');
-jest.mock('../../../../util/actionClicked');
-jest.mock('../../../../util/agentRequestAnalytics');
-jest.mock('../../../../util/analytics');
-jest.mock('../../../../util/cardTriggered');
-jest.mock('../../../../util/createEvent');
-jest.mock('../../../../util/errorRetryClicked');
-jest.mock('../../../../util/getActionSubject');
-jest.mock('../../../../util/moreActionsClicked');
-jest.mock('../../../../util/moreMembersClicked');
-jest.mock('../../../../util/profileCardRendered');
-jest.mock('../../../../util/reportingLinesClicked');
-jest.mock('../../../../util/teamAvatarClicked');
-jest.mock('../../../../util/teamRequestAnalytics');
-jest.mock('../../../../util/userRequestAnalytics');
 jest.mock('../../../../util/url');
 
 jest.mock('@atlaskit/teams-app-internal-analytics/use-analytics-events', () => ({

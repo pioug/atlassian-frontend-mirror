@@ -13,9 +13,7 @@ import { Slice } from '@atlaskit/editor-prosemirror/model';
 import { Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { ReplaceStep } from '@atlaskit/editor-prosemirror/transform';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorState } from '@atlaskit/editor-test-helpers/create-editor-state';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 
@@ -45,7 +43,7 @@ const config = {
 	url: 'http://localhost:4999',
 	documentAri: 'ari:cloud:confluence:ABC:page/def',
 };
-const provider = createSocketIOCollabProvider(config);
+let provider: ReturnType<typeof createSocketIOCollabProvider>;
 const fakeStep = new ReplaceStep(1, 1, Slice.empty);
 
 const emitMock = jest.fn();
@@ -131,24 +129,35 @@ const createTestHelpers = (
 skipAutoA11yFile();
 
 describe('commitStepQueue', () => {
-	const {
-		commitStepService,
-		presetCommitStepQueue,
-		broadcastSpy,
-		onStepsAddedSpy,
-		errorEventSpy,
-		actionEventSpy,
-		onErrorHandledSpy,
-	} = createTestHelpers();
+	type Helpers = ReturnType<typeof createTestHelpers>;
+	let commitStepService: Helpers['commitStepService'];
+	let presetCommitStepQueue: Helpers['presetCommitStepQueue'];
+	let broadcastSpy: Helpers['broadcastSpy'];
+	let onStepsAddedSpy: Helpers['onStepsAddedSpy'];
+	let errorEventSpy: Helpers['errorEventSpy'];
+	let actionEventSpy: Helpers['actionEventSpy'];
+	let onErrorHandledSpy: Helpers['onErrorHandledSpy'];
 
-	beforeEach(() => {
-		jest.useFakeTimers({ legacyFakeTimers: true });
+	beforeEach(async () => {
+		jest.useFakeTimers({ doNotFake: ['performance'] });
 		jest.spyOn(global, 'setTimeout');
+		provider = createSocketIOCollabProvider(config);
+		({
+			commitStepService,
+			presetCommitStepQueue,
+			broadcastSpy,
+			onStepsAddedSpy,
+			errorEventSpy,
+			actionEventSpy,
+			onErrorHandledSpy,
+		} = createTestHelpers());
 		provider.initialize(() => editorState);
-		jest.runOnlyPendingTimers(); // running pending timers will set `readyToCommit` flag to true
+		await jest.runOnlyPendingTimersAsync(); // running pending timers will set `readyToCommit` flag to true
 		errorEventSpy.mockReset();
 	});
 	afterEach(() => {
+		provider.destroy();
+		jest.mocked(global.setTimeout).mockRestore();
 		jest.useRealTimers();
 		jest.clearAllMocks();
 	});
@@ -411,7 +420,7 @@ describe('commitStepQueue', () => {
 			);
 		};
 
-		it('locks steps from merging', () => {
+		it('locks steps from merging', async () => {
 			broadcastMockImplementation({ type: 'SUCCESS', version: 2 });
 
 			const lockStepsMock = jest.fn();
@@ -419,13 +428,13 @@ describe('commitStepQueue', () => {
 				lockSteps: lockStepsMock,
 			});
 			// lockSteps is called after a delay after the broadcast callback
-			jest.advanceTimersByTime(680); // default delay when no backpressure delay is sent
+			await jest.advanceTimersByTimeAsync(680); // default delay when no backpressure delay is sent
 			expect(lockStepsMock).toHaveBeenCalled();
 		});
 
 		describe('on successful response', () => {
-			beforeEach(() => {
-				jest.runOnlyPendingTimers();
+			beforeEach(async () => {
+				await jest.runOnlyPendingTimersAsync();
 				broadcastMockImplementation({ type: 'SUCCESS', version: 2 });
 				jest.spyOn(global.Math, 'random').mockReturnValue(0.069);
 
@@ -459,7 +468,7 @@ describe('commitStepQueue', () => {
 				expect(onStepsAddedSpy).toHaveBeenCalledWith(steps);
 
 				expect(commitStepService.getReadyToCommitStatus()).toBe(false);
-				jest.advanceTimersByTime(RESET_READYTOCOMMIT_INTERVAL_MS);
+				await jest.advanceTimersByTimeAsync(RESET_READYTOCOMMIT_INTERVAL_MS);
 				expect(commitStepService.getReadyToCommitStatus()).toBe(true);
 				presetCommitStepQueue([fakeStep], 1, 'user1', 'client1');
 				expect(onStepsAddedSpy).toHaveBeenCalledTimes(2);
@@ -484,43 +493,43 @@ describe('commitStepQueue', () => {
 		});
 
 		describe('backpressure delay handling', () => {
-			it(`Resets readyToCommit flag after ${RESET_READYTOCOMMIT_INTERVAL_MS}`, () => {
+			it(`Resets readyToCommit flag after ${RESET_READYTOCOMMIT_INTERVAL_MS}`, async () => {
 				const lockStepsMock = jest.fn();
 				presetCommitStepQueue([fakeStep], 1, 'user1', 'client1', { lockSteps: lockStepsMock });
 				expect(commitStepService.getReadyToCommitStatus()).toBe(false);
-				jest.advanceTimersByTime(RESET_READYTOCOMMIT_INTERVAL_MS);
+				await jest.advanceTimersByTimeAsync(RESET_READYTOCOMMIT_INTERVAL_MS);
 				expect(lockStepsMock).toHaveBeenCalledTimes(1);
 				expect(commitStepService.getReadyToCommitStatus()).toBe(true);
 			});
 
-			it('should honour back pressure delay sent from BE ack', () => {
-				jest.runOnlyPendingTimers();
+			it('should honour back pressure delay sent from BE ack', async () => {
+				await jest.runOnlyPendingTimersAsync();
 				broadcastMockImplementation({ type: 'SUCCESS', version: 2, delay: 500 });
 				const lockStepsMock = jest.fn();
 				presetCommitStepQueue([fakeStep], 1, 'user1', 'client1', { lockSteps: lockStepsMock });
 				expect(commitStepService.getReadyToCommitStatus()).toBe(false);
-				jest.advanceTimersByTime(260);
+				await jest.advanceTimersByTimeAsync(260);
 				expect(commitStepService.getReadyToCommitStatus()).toBe(false);
-				jest.advanceTimersByTime(260);
+				await jest.advanceTimersByTimeAsync(260);
 				expect(lockStepsMock).toHaveBeenCalledTimes(1);
 				expect(commitStepService.getReadyToCommitStatus()).toBe(true);
 			});
 
-			it('should wait 680ms when no backpressure delay is sent', () => {
-				jest.runOnlyPendingTimers();
+			it('should wait 680ms when no backpressure delay is sent', async () => {
+				await jest.runOnlyPendingTimersAsync();
 				broadcastMockImplementation({ type: 'SUCCESS', version: 2 });
 				const lockStepsMock = jest.fn();
 				presetCommitStepQueue([fakeStep], 1, 'user1', 'client1', { lockSteps: lockStepsMock });
 				expect(commitStepService.getReadyToCommitStatus()).toBe(false);
-				jest.advanceTimersByTime(600);
+				await jest.advanceTimersByTimeAsync(600);
 				expect(commitStepService.getReadyToCommitStatus()).toBe(false);
-				jest.advanceTimersByTime(100);
+				await jest.advanceTimersByTimeAsync(100);
 				expect(lockStepsMock).toHaveBeenCalledTimes(1);
 				expect(commitStepService.getReadyToCommitStatus()).toBe(true);
 			});
 
-			it('skips backpressure delay on publish', () => {
-				jest.runOnlyPendingTimers();
+			it('skips backpressure delay on publish', async () => {
+				await jest.runOnlyPendingTimersAsync();
 				broadcastMockImplementation({ type: 'SUCCESS', version: 2, delay: 500 });
 				presetCommitStepQueue([fakeStep], 1, 'user1', 'client1');
 				expect(commitStepService.getReadyToCommitStatus()).toBe(false);
@@ -625,9 +634,7 @@ describe('commitStepQueue', () => {
 						);
 					});
 
-					// Ignored via go/ees005
-					// eslint-disable-next-line jest/no-identical-title
-					it('when head version update failed', () => {
+					it('when the version number already exists', () => {
 						broadcastMockErrorWithCode('VERSION_NUMBER_ALREADY_EXISTS');
 						presetCommitStepQueue([fakeStep], 1, 'user1', 'client1');
 

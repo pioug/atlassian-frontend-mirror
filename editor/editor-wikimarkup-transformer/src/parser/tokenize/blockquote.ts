@@ -2,9 +2,7 @@ import type { Token, TokenParser } from './';
 import { rawContentProcessor } from './quote-macro';
 
 // bq. foobarbaz
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const BLOCKQUOTE_REGEXP = /^bq\.(.*)/;
+const BLOCKQUOTE_REGEXP = /^bq\.(.*)/u;
 
 export const blockquote: TokenParser = ({ input, position, schema, context }) => {
 	const match = input.substring(position).match(BLOCKQUOTE_REGEXP);

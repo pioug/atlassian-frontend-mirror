@@ -7,7 +7,7 @@ const loadPriorityIcons = () =>
 		/* webpackChunkName: "@atlaskit-internal_priority-icons" */ '../common/ui/icons/priority-icons'
 	);
 
-// prettier-ignore
+// oxfmt-ignore
 export const getLazyIcons = (): Partial<
 	Record<
 		IconType,

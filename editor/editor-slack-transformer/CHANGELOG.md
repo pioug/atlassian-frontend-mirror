@@ -1,5 +1,12 @@
 # @atlaskit/editor-slack-transformer
 
+## 5.2.2
+
+### Patch Changes
+
+- [`eed2dc6c6f40d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/eed2dc6c6f40d) -
+  Add the `u` flag to regular expressions. No behaviour change.
+
 ## 5.2.1
 
 ### Patch Changes

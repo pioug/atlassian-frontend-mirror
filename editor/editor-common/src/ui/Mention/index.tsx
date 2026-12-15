@@ -2,8 +2,6 @@
 
 import React, { PureComponent } from 'react';
 
-import memoizeOne from 'memoize-one';
-
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { isMentionAvatarEnabled } from '../../mention-avatar';
@@ -22,8 +20,6 @@ import {
 } from './mention-with-providers';
 
 type ProviderName = 'mentionProvider' | 'profilecardProvider';
-
-const MENTION_PROVIDERS: ProviderName[] = ['mentionProvider', 'profilecardProvider'];
 
 export interface MentionProps {
 	accessLevel?: string;
@@ -58,7 +54,7 @@ export default class Mention extends PureComponent<MentionProps, object> {
 		}
 	}
 
-	private renderWithProvider = (providers: Providers, props: MentionProps = this.props) => {
+	private renderWithProvider = (providers: Providers) => {
 		const {
 			accessLevel,
 			eventHandlers,
@@ -69,7 +65,7 @@ export default class Mention extends PureComponent<MentionProps, object> {
 			isDisabled,
 			disabledTooltip,
 			mentionNodeDataProvider,
-		} = props;
+		} = this.props;
 		const { mentionProvider, profilecardProvider } = providers;
 		const hasProvider = Boolean(mentionNodeDataProvider);
 		const canReportMissingProvider = !hasProvider;
@@ -125,25 +121,12 @@ export default class Mention extends PureComponent<MentionProps, object> {
 		);
 	};
 
-	// WithProviders is pure, so its callback must change when mention props change.
-	private getRenderWithProvider = memoizeOne(
-		(props: MentionProps) => (providers: Providers) => this.renderWithProvider(providers, props),
-	);
-
 	render(): React.JSX.Element {
-		const isPerfLintCleanupEnabled = isExperimentEnabled('platform_editor_perf_lint_cleanup');
-		const providers = isPerfLintCleanupEnabled
-			? MENTION_PROVIDERS
-			: (['mentionProvider', 'profilecardProvider'] satisfies ProviderName[]);
 		return (
 			<WithProviders
-				providers={providers}
+				providers={['mentionProvider', 'profilecardProvider'] satisfies ProviderName[]}
 				providerFactory={this.providerFactory}
-				renderNode={
-					isPerfLintCleanupEnabled
-						? this.getRenderWithProvider(this.props)
-						: this.renderWithProvider
-				}
+				renderNode={this.renderWithProvider}
 			/>
 		);
 	}

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/emoji",
-	"version": "73.14.2",
+	"version": "73.15.0",
 	"description": "Fabric emoji React components",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -91,7 +91,6 @@
 		"@atlassian/ufo": "workspace:^",
 		"@atlassian/ufo-experimental": "workspace:^",
 		"@atlassian/workbench": "workspace:*",
-		"@emotion/jest": "root:*",
 		"@testing-library/dom": "root:*",
 		"@testing-library/jest-dom": "root:*",
 		"@testing-library/react": "root:*",

@@ -33,23 +33,6 @@ const reactionParticleStyle = css({
 	animation: 'reaction-particle-fade ease-in-out, reaction-particle-float ease',
 	animationDuration: '700ms',
 
-	// Override position and delay for each particle
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	'&:nth-child(2)': {
-		left: -5,
-		animationDelay: '0.15s',
-	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	'&:nth-child(3)': {
-		left: 8,
-		animationDelay: '0.3s',
-	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	'&:nth-child(4)': {
-		left: -1,
-		animationDelay: '0.45s',
-	},
-
 	// NOTE: We're using this instead of `keyframes()` because this scenario is broken, refer to https://bitbucket.org/atlassian/atlassian-frontend-monorepo/pull-requests/148201
 	/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors -- Using because distributed keyframes is broken */
 	'@keyframes reaction-particle-fade': {
@@ -77,6 +60,22 @@ const reactionParticleStyle = css({
 	/* eslint-enable @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors */
 });
 
+// Override position and delay for each particle after the first
+const secondParticleStyle = css({
+	left: -5,
+	animationDelay: '0.15s',
+});
+
+const thirdParticleStyle = css({
+	left: 8,
+	animationDelay: '0.3s',
+});
+
+const fourthParticleStyle = css({
+	left: -1,
+	animationDelay: '0.45s',
+});
+
 export const PARTICLE_COUNT = 4;
 
 interface ReactionParticleEffectProps {
@@ -102,7 +101,15 @@ export const ReactionParticleEffect = ({
 	<div css={containerStyle} aria-hidden>
 		{[...Array(PARTICLE_COUNT)].map((_, index) => {
 			return (
-				<div key={index} css={reactionParticleStyle}>
+				<div
+					key={index}
+					css={[
+						reactionParticleStyle,
+						index === 1 && secondParticleStyle,
+						index === 2 && thirdParticleStyle,
+						index === 3 && fourthParticleStyle,
+					]}
+				>
 					<ResourcedEmoji
 						emojiProvider={emojiProvider}
 						emojiId={emojiId}

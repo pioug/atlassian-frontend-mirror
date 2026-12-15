@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-expand
 
+## 39.0.6
+
+### Patch Changes
+
+- [`761ebb5f6ea75`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/761ebb5f6ea75) -
+  [FFCLEANUP-123565] remove `platform_editor_single_player_expand` from the experiment registry. the
+  editor now always uses single-player expands and preserves their open or closed state during
+  resizing.
+- Updated dependencies
+
 ## 39.0.5
 
 ### Patch Changes

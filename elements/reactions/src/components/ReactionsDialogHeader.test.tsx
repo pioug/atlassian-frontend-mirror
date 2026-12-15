@@ -1,9 +1,11 @@
 import React from 'react';
 
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { EmojiProvider } from '@atlaskit/emoji/types';
+import { grinEmoji } from '@atlaskit/util-data-test/emoji-samples';
+import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 
 import { renderWithIntl } from '../__tests__/_testing-library';
 import { ReactionsDialogHeader } from './ReactionsDialogHeader';
@@ -47,7 +49,13 @@ const reaction = {
 const renderHeader = (
 	overrides: Partial<React.ComponentProps<typeof ReactionsDialogHeader>> = {},
 ) => {
-	const findByEmojiId = jest.fn().mockResolvedValue({ name: 'thumbs up' });
+	const findByEmojiId = jest
+		.fn<ReturnType<EmojiProvider['findByEmojiId']>, Parameters<EmojiProvider['findByEmojiId']>>()
+		.mockResolvedValue({ ...grinEmoji(), name: 'thumbs up' });
+	const fixtureProvider: Promise<EmojiProvider> = getTestEmojiResource();
+	const emojiProvider = fixtureProvider.then((provider) =>
+		Object.assign(provider, { findByEmojiId }),
+	);
 	const handleNextPage = jest.fn();
 	const handlePreviousPage = jest.fn();
 
@@ -55,7 +63,7 @@ const renderHeader = (
 		<ReactionsDialogHeader
 			currentPage={1}
 			currentReactions={[reaction]}
-			emojiProvider={Promise.resolve({ findByEmojiId } as unknown as EmojiProvider)}
+			emojiProvider={emojiProvider}
 			handleNextPage={handleNextPage}
 			handlePreviousPage={handlePreviousPage}
 			maxPages={1}
@@ -108,13 +116,13 @@ it('looks up the name on focus and reuses the cached name on hover', async () =>
 	const tab = within(screen.getByRole('group', { name: 'Reaction tabs' })).getByRole('button');
 	expect(findByEmojiId).not.toHaveBeenCalled();
 
-	await act(async () => {
-		fireEvent.focus(tab);
-	});
-	expect(findByEmojiId).toHaveBeenCalledWith({ id: '1f44d', shortName: '' });
+	const user = userEvent.setup();
+	await user.tab();
+	expect(tab).toHaveFocus();
+	await waitFor(() => expect(findByEmojiId).toHaveBeenCalledWith({ id: '1f44d', shortName: '' }));
 	expect(findByEmojiId).toHaveBeenCalledTimes(1);
 
-	await userEvent.setup().hover(within(tab).getByText('1f44d'));
+	await user.hover(within(tab).getByText('1f44d'));
 	expect(await screen.findByRole('tooltip')).toHaveTextContent('Thumbs Up');
 	expect(findByEmojiId).toHaveBeenCalledTimes(1);
 });

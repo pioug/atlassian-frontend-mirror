@@ -61,8 +61,7 @@ describe('Jira round trip / image', () => {
 			const WIKI_NOTATION = `[!attachedpicture.jpg|align=right!|http://confluence.atlassian.com]`;
 
 			// Ignored via go/ees007
-			// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-			// @TODO Linkable images not supported, confirm with JIRA
+			// Known limitation: Linkable images not supported, confirm with JIRA
 			checkParseEncodeRoundTrips(
 				WIKI_NOTATION,
 				defaultSchema,
@@ -81,8 +80,7 @@ describe('Jira round trip / image', () => {
 			const WIKI_NOTATION = `[!attachedpicture.jpg|align=right!|http://confluence.atlassian.com|link to confluence]`;
 
 			// Ignored via go/ees007
-			// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-			// @TODO Linkable images not supported, confirm with JIRA
+			// Known limitation: Linkable images not supported, confirm with JIRA
 			checkParseEncodeRoundTrips(
 				WIKI_NOTATION,
 				defaultSchema,

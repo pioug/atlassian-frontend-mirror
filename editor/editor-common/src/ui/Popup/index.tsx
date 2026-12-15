@@ -192,8 +192,7 @@ export default class Popup extends React.Component<Props, State> {
 				previousPosition.right === position.right &&
 				previousPosition.bottom === position.bottom &&
 				previousPosition.left === position.left &&
-				this.state.validPosition === validPosition &&
-				isExperimentEnabled('platform_editor_improve_inp_batch_2')
+				this.state.validPosition === validPosition
 			) {
 				return;
 			}

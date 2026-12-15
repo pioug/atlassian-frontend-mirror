@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-confluence-transformer",
-	"version": "45.0.0",
+	"version": "45.0.2",
 	"description": "Editor Confluence Transformer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -58,7 +58,7 @@
 		"@atlaskit/util-data-test": "workspace:^",
 		"@atlassian/structured-docs-types": "workspace:^",
 		"@atlassian/workbench": "workspace:*",
-		"@emotion/react": "root:*",
+		"@compiled/react": "root:*",
 		"pretty-data": "root:*",
 		"react": "^19.2.0"
 	}

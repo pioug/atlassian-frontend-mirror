@@ -149,10 +149,8 @@ const atomicAppearanceStyles = cssMap({
 
 const atomicInlinePaddingStyles = cssMap({
 	bordered: {
-		// eslint-disable-next-line @atlaskit/design-system/use-tokens-space -- Preserve padding inside the existing 1px border.
-		paddingInlineStart: '7px',
-		// eslint-disable-next-line @atlaskit/design-system/use-tokens-space -- Preserve padding inside the existing 1px border.
-		paddingInlineEnd: '7px',
+		paddingInlineStart: `calc(${token('space.100')} - ${token('border.width')})`,
+		paddingInlineEnd: `calc(${token('space.100')} - ${token('border.width')})`,
 	},
 	borderless: {
 		paddingInlineStart: token('space.075'),

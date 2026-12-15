@@ -2,8 +2,7 @@
 
 import type { SentryTags } from './types';
 
-export // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Context = any & {
+export type Context = any & {
 	/**
 	 * Any tags to be added to the event.
 	 */

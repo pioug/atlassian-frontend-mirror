@@ -275,6 +275,50 @@ const documentation: StructuredContentSource = {
 			keywords: ['animated icon', 'whiteboard', 'canvas', 'draw', 'motion'],
 		},
 	],
+	utilities: [
+		{
+			kind: 'function',
+			name: 'getIconLoader',
+			description:
+				'Returns a function that dynamically imports the core icon for a canonical kebab-case name, or null when the name is unknown. Deprecated icons can still be loaded until they are deleted.',
+			status: 'early-access',
+			import: {
+				name: 'getIconLoader',
+				package: '@atlaskit/icon/core-icon-loaders',
+				type: 'named',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			signature: 'getIconLoader(name: string): CoreIconImporter | null',
+			usageGuidelines: [
+				'Use only when the icon is known at runtime; use the static per-icon entry points when it is known at build time.',
+				'Pass canonical kebab-case names (the CoreIconName type) and handle the null result for unknown names.',
+				'To render an icon by name, prefer LoadableIcon from @atlaskit/icon-loader.',
+			],
+			keywords: ['icon', 'loader', 'dynamic', 'lazy', 'runtime'],
+			categories: ['images-and-icons'],
+		},
+		{
+			kind: 'constant',
+			name: 'coreIconNames',
+			description:
+				'The canonical kebab-case names of the non-deprecated core icons that getIconLoader can resolve, for validating or listing names at runtime.',
+			status: 'early-access',
+			import: {
+				name: 'coreIconNames',
+				package: '@atlaskit/icon/core-icon-names',
+				type: 'named',
+				packagePath: __dirname,
+				packageJson: require('./package.json'),
+			},
+			type: 'readonly [CoreIconName, ...CoreIconName[]]',
+			usageGuidelines: [
+				'Import only where the names are needed as values, such as a schema enum. To load an icon, use getIconLoader, which does not include this list.',
+			],
+			keywords: ['icon', 'names', 'registry'],
+			categories: ['images-and-icons'],
+		},
+	],
 };
 
 export default documentation;

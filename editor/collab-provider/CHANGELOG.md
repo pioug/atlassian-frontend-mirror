@@ -1,5 +1,20 @@
 # @atlaskit/collab-provider
 
+## 47.1.2
+
+### Patch Changes
+
+- [`795c264f881fa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/795c264f881fa) -
+  Use browser types for idle callbacks and performance capability checks in collaboration analytics.
+- [`ee3f078bd72a4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ee3f078bd72a4) -
+  Pass the collaboration channel and provider event names directly to the event emitter.
+- [`20ff94c0fd215`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/20ff94c0fd215) -
+  Carry the fetch response and transform accumulator types through document recovery.
+- [`04f9f5e49bb3c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/04f9f5e49bb3c) -
+  Use typed collaboration step attributes and preserve diagnostics for unknown acknowledgement
+  types.
+- Updated dependencies
+
 ## 47.1.1
 
 ### Patch Changes

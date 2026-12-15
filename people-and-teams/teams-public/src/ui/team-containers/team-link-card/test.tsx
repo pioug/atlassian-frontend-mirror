@@ -32,13 +32,6 @@ jest.mock('../../../common/utils/get-domain-from-link-uri', () => ({
 	}),
 }));
 
-jest.mock('@atlaskit/feature-gate-js-client', () => ({
-	...jest.requireActual('@atlaskit/feature-gate-js-client'),
-	initializeCalled: jest.fn().mockReturnValue(true),
-	getExperimentValue: jest.fn(),
-	initializeCompleted: jest.fn(),
-}));
-
 // This file exposes one or more accessibility violations. Testing is currently skipped but violations need to
 // be fixed in a timely manner or result in escalation. Once all violations have been fixed, you can remove
 // the next line and associated import. For more information, see go/afm-a11y-tooling:jest

@@ -1,5 +1,50 @@
 # @atlaskit/icon-lab
 
+## 7.16.0
+
+### Minor Changes
+
+- [`844027bad1655`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/844027bad1655) -
+  Adds a `core-icon-loaders` entry point that maps each icon name to a lazy loader for use at
+  runtime, including by `@atlaskit/icon-loader`. Deprecated icons can still be loaded until they are
+  deleted. Use the static per-icon entry points when the icon is known at build time.
+
+  Also adds a `core-icon-names` entry point that exports `labIconNames`, the non-deprecated names as
+  a runtime list, for validating or listing names. It is separate so that `getIconLoader` consumers
+  don't bundle the list.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 7.15.0
+
+### Minor Changes
+
+- [`001999c6d3a68`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/001999c6d3a68) -
+  This release adds icons in `@atlaskit/icon-lab`.
+
+  ### Added:
+
+  **`@atlaskit/icon-lab/core`**
+
+  - `certificate`
+  - `inventory`
+  - `software`
+
+- [`88cbe0c79d5d0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/88cbe0c79d5d0) -
+  This release updates icons in `@atlaskit/icon-lab`.
+
+  ### Updated:
+
+  **`@atlaskit/icon-lab/core`**
+
+  - `pull-quote`
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 7.14.0
 
 ### Minor Changes

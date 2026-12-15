@@ -1,5 +1,13 @@
 # @atlaskit/link-provider
 
+## 6.11.0
+
+### Minor Changes
+
+- [`c53323096165c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c53323096165c) -
+  Let the host product supply its own Remix flow for the Smart Link appearances it declares. Behind
+  `platform_sl_3p_auth_visualize_killswitch` and `platform_sl_3p_auth_visualize_exp`.
+
 ## 6.10.0
 
 ### Minor Changes

@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
 import type { EmojiProvider } from '@atlaskit/emoji/types';
@@ -147,9 +148,10 @@ describe('ReactionSummaryButton', () => {
 	});
 
 	it('should call onClick callback when clicked', async () => {
+		const user = userEvent.setup();
 		renderComponent();
 		const button = screen.getByTestId(RENDER_SUMMARY_BUTTON_TESTID);
-		fireEvent.click(button);
+		await user.click(button);
 		expect(mockOnClick).toHaveBeenCalled();
 	});
 

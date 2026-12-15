@@ -105,7 +105,7 @@ describe(`${packageName}/schema layout-section node`, () => {
 	describe('when there is multiple unsupportedBlock after some layoutColumn', () => {
 		it('should not throw an invalid content exception', () => {
 			const documentRaw = doc(
-				// prettier-ignore
+				// oxfmt-ignore
 				layoutSection(
           layoutColumn({ width: 33 })(
             p(''),
@@ -130,7 +130,7 @@ describe(`${packageName}/schema layout-section node`, () => {
 	describe('when there is only one unsupportedBlock inside a layoutSection', () => {
 		it('should not throw an invalid content exception', () => {
 			const documentRaw = doc(
-				// prettier-ignore
+				// oxfmt-ignore
 				layoutSection(
           unsupportedBlock({})(),
         ),
@@ -145,7 +145,7 @@ describe(`${packageName}/schema layout-section node`, () => {
 	describe('when there is only one layoutColumn inside a layoutSection', () => {
 		it('should throw an invalid content exception', () => {
 			const documentRaw = doc(
-				// prettier-ignore
+				// oxfmt-ignore
 				layoutSection(
           layoutColumn({ width: 100 })(
             p(''),

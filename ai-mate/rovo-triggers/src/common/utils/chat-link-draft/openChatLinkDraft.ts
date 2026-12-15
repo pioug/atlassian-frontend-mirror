@@ -11,6 +11,7 @@ import { hasPendingLinkHydration } from '../params/link-launch';
 import { CAMPAIGN_PARAM } from '../params/link-launch-outcome';
 import type { ValidParam } from '../params/types';
 import { ATL_ORIGIN_PARAM } from './atlOriginParam';
+import { CHAT_LINK_DRAFT_SOURCE } from './chatLinkDraftSource';
 import { getChatLinkDraftLaunchFields } from './getChatLinkDraftLaunchFields';
 import { navigateToUrl } from './navigateToUrl';
 import { type ChatLinkDraftFields, readChatLinkDraftInput } from './readChatLinkDraftInput';
@@ -29,12 +30,10 @@ import { type ChatLinkDraftFields, readChatLinkDraftInput } from './readChatLink
  */
 export type ChatLinkDraftResult = 'opened' | 'navigated' | 'blocked' | 'rejected';
 
-// The event has a source of its own, not `ai-mate` or `input-prompt-box`, because Jira ignores a
-// requested surface for those two.
-const CHAT_LINK_DRAFT_SOURCE = 'chat-link-draft';
 const CLOUD_ID_NAME: ValidParam = 'cloudId';
 const CLOUD_ID_PARAM = addPrefix(CLOUD_ID_NAME);
 const PATHWAY_NAME: ValidParam = 'pathway';
+const SURFACE_NAME: ValidParam = 'surface';
 // Home keeps a chat it has not started yet under this key, beside the Chat params.
 const PENDING_CHAT_ID_PARAM = 'rovoPendingChatId';
 
@@ -42,8 +41,8 @@ const isChatParamName = (name: string): name is ValidParam =>
 	(ROVO_VALID_PARAMS as readonly string[]).includes(name);
 
 // Whether the page's own address already carries Chat state: a param Chat reads other than the
-// site, or a pending chat. Home's Chat page keeps its view there (a Space, the Library, a
-// conversation), and a launch Chat has not consumed yet sits there too. The link below would
+// site and the surface, or a pending chat. Home's Chat page keeps its view there (a Space, the
+// Library, a conversation), and a launch Chat has not consumed yet sits there too. The link below would
 // replace that state with this launch's, so such a page is not loaded again. Each host's rules for
 // what the state means are not repeated here: any of it, with any value, counts. The one exception
 // is the plain chat pathway, which the link writes itself and Home leaves in the address of an
@@ -56,7 +55,13 @@ const hasChatStateInAddress = (): boolean =>
 			return true;
 		}
 		const name = getRovoParamName(key);
-		if (name === undefined || !isChatParamName(name) || name === CLOUD_ID_NAME) {
+		// A surface says where Chat opens, not what it shows, so one left behind is not state.
+		if (
+			name === undefined ||
+			!isChatParamName(name) ||
+			name === CLOUD_ID_NAME ||
+			name === SURFACE_NAME
+		) {
 			return false;
 		}
 		return !(name === PATHWAY_NAME && value === HELPER_LINK_PATHWAY);
@@ -103,8 +108,6 @@ const getLinkUrl = (fields: ChatLinkDraftFields): string => {
 	if (campaignId !== undefined) {
 		launchParts.push([CAMPAIGN_PARAM, campaignId]);
 	}
-	// The requested surface is left out. Chat opened from a URL does not read it yet, so it would
-	// change nothing and stay behind in the address bar.
 	return `${origin}${pathname}?${[...pageParts, ...launchParts.map(toQueryPart)].join('&')}${hash}`;
 };
 

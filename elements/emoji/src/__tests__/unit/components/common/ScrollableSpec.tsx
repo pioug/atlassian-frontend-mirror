@@ -66,6 +66,7 @@ describe('Scrollable', () => {
 
 		try {
 			ref.current!.scrollToBottom();
+			// JSDOM requires an explicit scroll event after the viewport offset changes.
 			fireEvent.scroll(viewport);
 			fireEvent.scroll(viewport);
 

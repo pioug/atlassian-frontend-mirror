@@ -1,6 +1,6 @@
 // See Sentry accepted options in here https://docs.sentry.io/error-reporting/configuration/?platform=javascript
 
-import type { Severity, SeverityLevel } from '@sentry/types'; // eslint-disable-line import/no-extraneous-dependencies
+import type { Severity, SeverityLevel } from '@sentry/types';
 
 import type { Context } from './Context';
 import { decorateScope } from './decorateScope';

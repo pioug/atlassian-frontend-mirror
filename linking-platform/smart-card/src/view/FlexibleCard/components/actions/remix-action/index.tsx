@@ -7,7 +7,7 @@ import { usePlugins } from '@atlaskit/link-provider/use-plugins';
 
 import { InternalActionName } from '../../../../../constants';
 import { messages } from '../../../../../messages';
-import { useFlexibleUiContext } from '../../../../../state/flexible-ui-context/useFlexibleUiContext';
+import { useFlexibleCardContext } from '../../../../../state/flexible-ui-context/useFlexibleCardContext';
 import useInvokeClientAction from '../../../../../state/hooks/use-invoke-client-action';
 import Action from '../action';
 import type { LinkActionProps } from '../types';
@@ -17,11 +17,11 @@ const RemixAction = ({
 	...props
 }: LinkActionProps): React.JSX.Element | null => {
 	const intl = useIntl();
-	const context = useFlexibleUiContext();
+	const context = useFlexibleCardContext();
 	const { remix } = usePlugins();
 	const invoke = useInvokeClientAction({});
 
-	const data = context?.actions?.[InternalActionName.RemixAction];
+	const data = context?.data?.actions?.[InternalActionName.RemixAction];
 	const actionMessage = intl.formatMessage(messages.rovo_prompt_button_remix);
 
 	const isRemixVisible = Boolean(data && remix);
@@ -29,13 +29,14 @@ const RemixAction = ({
 	const onClick = useCallback(() => {
 		if (data?.invokeAction && remix) {
 			const { url } = data;
+			const anchorElement = data.anchorToCard ? context?.containerRef?.current : undefined;
 			invoke({
 				...data.invokeAction,
-				actionFn: async () => remix.open({ url }),
+				actionFn: async () => remix.open({ url, ...(anchorElement && { anchorElement }) }),
 			});
 			onClickCallback?.();
 		}
-	}, [data, invoke, onClickCallback, remix]);
+	}, [context?.containerRef, data, invoke, onClickCallback, remix]);
 
 	return isRemixVisible ? (
 		<Action

@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-alignment
 
+## 39.0.1
+
+### Patch Changes
+
+- [`c8161b22ebe12`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c8161b22ebe12) -
+  Clean up the `platform_editor_improve_inp_batch_2` experiment, keeping the shipped INP
+  improvements permanently enabled.
+- Updated dependencies
+
 ## 39.0.0
 
 ### Patch Changes

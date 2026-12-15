@@ -12,10 +12,7 @@ jest.mock('../../util/performance', () => ({
 }));
 
 jest.mock('../AGGQuery');
-jest.mock('../HeaderProcessor');
-jest.mock('../Query');
 jest.mock('../buildHeaders');
-jest.mock('../directoryGraphqlQuery');
 jest.mock('../graphQLQuery');
 jest.mock('../id');
 (AGGQuery as jest.Mock).mockImplementation(() =>

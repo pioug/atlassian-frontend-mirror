@@ -31,6 +31,8 @@ interface Props {
 	ariaLabel?: string;
 	className?: string;
 	cols?: number;
+	/** Render swatches as radio menu items inside a menu or menu group. */
+	isMenuPalette?: boolean;
 	onClick: (value: string, label: string) => void;
 	onKeyDown?: (value: string, label: string, event: React.KeyboardEvent) => void;
 	/**
@@ -98,6 +100,7 @@ const ColorPalette = (props: Props & WrappedComponentProps) => {
 		intl: { formatMessage },
 		paletteOptions,
 		ariaLabel,
+		isMenuPalette,
 	} = props;
 	const { palette, hexToPaletteColor, paletteColorTooltipMessages } = paletteOptions;
 
@@ -109,7 +112,9 @@ const ColorPalette = (props: Props & WrappedComponentProps) => {
 		return getColorsPerRowFromPalette(palette, cols);
 	}, [palette, cols]);
 
-	const isRadioGroup = isExperimentEnabled('platform_editor_lovability_colors_a11y_fixes');
+	const hasWrappingRadioGroup =
+		!isMenuPalette && isExperimentEnabled('platform_editor_lovability_colors_a11y_fixes');
+	const isRowRadioGroup = !isMenuPalette && !hasWrappingRadioGroup;
 
 	const colorPaletteRows = (
 		<React.Fragment>
@@ -120,9 +125,9 @@ const ColorPalette = (props: Props & WrappedComponentProps) => {
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 					className={className}
 					key={`row-first-color-${row[0].value}`}
-					role={isRadioGroup ? undefined : 'radiogroup'}
-					aria-label={isRadioGroup ? undefined : ariaLabel}
-					data-color-palette-row={isRadioGroup ? true : undefined}
+					role={isRowRadioGroup ? 'radiogroup' : undefined}
+					aria-label={isRowRadioGroup ? ariaLabel : undefined}
+					data-color-palette-row={isRowRadioGroup ? undefined : true}
 				>
 					{row.map(({ value, label, border, message, decorator }) => {
 						if (paletteColorTooltipMessages) {
@@ -141,6 +146,7 @@ const ColorPalette = (props: Props & WrappedComponentProps) => {
 								label={message ? formatMessage(message) : label}
 								onClick={onClick}
 								onKeyDown={onKeyDown}
+								role={isMenuPalette ? 'menuitemradio' : undefined}
 								isSelected={value === selectedColor}
 								checkMarkColor={
 									isDividerExperimentEnabled ? getCheckMarkColor(value, useIconToken) : undefined
@@ -155,7 +161,7 @@ const ColorPalette = (props: Props & WrappedComponentProps) => {
 		</React.Fragment>
 	);
 
-	if (isRadioGroup) {
+	if (hasWrappingRadioGroup) {
 		return (
 			<div role="radiogroup" aria-label={ariaLabel}>
 				{colorPaletteRows}

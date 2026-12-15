@@ -1,6 +1,7 @@
 import React, { createRef } from 'react';
 
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import EmojiTypeAheadList from '../../../../components/typeahead/EmojiTypeAheadList';
 import { renderWithIntl } from '../../_testing-library';
@@ -75,7 +76,8 @@ describe('EmojiTypeAheadList', () => {
 		);
 	});
 
-	it('keeps the current selection when a mouse event repeats the last pointer position', () => {
+	it('keeps the current selection when a mouse event repeats the last pointer position', async () => {
+		const user = userEvent.setup();
 		const ref = createRef<EmojiTypeAheadList>();
 		const onEmojiSelected = jest.fn();
 		renderWithIntl(
@@ -88,8 +90,8 @@ describe('EmojiTypeAheadList', () => {
 
 		const wave = screen.getByText('Team wave');
 		const smile = screen.getByText('Team smile');
-		fireEvent.mouseMove(wave, { clientX: 20, clientY: 20 });
-		fireEvent.mouseMove(smile, { clientX: 20, clientY: 20 });
+		await user.pointer({ target: wave, coords: { x: 20, y: 20 } });
+		await user.pointer({ target: smile, coords: { x: 20, y: 20 } });
 		ref.current!.chooseCurrentSelection();
 
 		expect(onEmojiSelected).toHaveBeenLastCalledWith(
@@ -97,7 +99,7 @@ describe('EmojiTypeAheadList', () => {
 			teamWaveEmoji,
 		);
 
-		fireEvent.mouseMove(smile, { clientX: 21, clientY: 20 });
+		await user.pointer({ target: smile, coords: { x: 21, y: 21 } });
 		ref.current!.chooseCurrentSelection();
 
 		expect(onEmojiSelected).toHaveBeenLastCalledWith(

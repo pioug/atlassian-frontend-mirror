@@ -8,8 +8,6 @@ import type { EmojiId, OptionalEmojiDescription } from '@atlaskit/emoji/types';
 // to manage layering in application code rather than copying this z-index override.
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
-// These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
 
 import { lorem } from '../example-helpers';

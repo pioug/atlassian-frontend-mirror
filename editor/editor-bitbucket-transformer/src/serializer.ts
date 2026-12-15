@@ -1,5 +1,3 @@
-/* eslint-disable require-unicode-regexp */
-
 import {
 	MarkdownSerializer as PMMarkdownSerializer,
 	MarkdownSerializerState as PMMarkdownSerializerState,
@@ -11,24 +9,12 @@ import type { Mark, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import tableNodes from './tableSerializer';
 import { escapeMarkdown, stringRepeat, escapeHtmlAttribute } from './util';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const AT_BLANK_REGEX = /(^|\n)$/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const FLUSH_CLOSE_TRIM_REGEX = /\s+$/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const EXPEL_WHITESPACE_REGEX = /^(\s*)(.*?)(\s*)$/m;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const BACKTICK_START_REGEX = /^`/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const BACKTICK_END_REGEX = /`$/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const FOUR_SPACES_START_REGEX = /^\s{4}/;
+const AT_BLANK_REGEX = /(^|\n)$/u;
+const FLUSH_CLOSE_TRIM_REGEX = /\s+$/u;
+const EXPEL_WHITESPACE_REGEX = /^(\s*)(.*?)(\s*)$/mu;
+const BACKTICK_START_REGEX = /^`/u;
+const BACKTICK_END_REGEX = /`$/u;
+const FOUR_SPACES_START_REGEX = /^\s{4}/u;
 
 /**
  * Look for series of backticks in a string, find length of the longest one, then
@@ -37,7 +23,7 @@ const FOUR_SPACES_START_REGEX = /^\s{4}/;
  */
 export const generateOuterBacktickChain: (text: string, minLength?: number) => string = (() => {
 	function getMaxLength(text: string): number {
-		const matches = text.match(/`+/g);
+		const matches = text.match(/`+/gu);
 		if (matches) {
 			return matches.reduce((prev, val) => (val.length > prev.length ? val : prev), '').length;
 		}

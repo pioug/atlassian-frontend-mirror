@@ -118,7 +118,7 @@ export class UnsupportedInlineNodeViewVanilla implements NodeView {
 					unsupportedContentMessages.unsupportedContentTooltip,
 				);
 				this.tooltip = new VanillaTooltip(
-					icon as unknown as HTMLButtonElement,
+					icon,
 					tooltipText,
 					nextTooltipId(),
 					TOOLTIP_CLASS_NAMES,

@@ -40,7 +40,7 @@ export class Date extends React.Component<Props> {
 		if (this.props.children) {
 			if (typeof this.props.children === 'function') {
 				return (
-					// prettier-ignore
+					// oxfmt-ignore
 					// eslint-disable-next-line @typescript-eslint/no-restricted-types
 					(this.props.children as React.FunctionComponent<Props>)(this.props)
 				);

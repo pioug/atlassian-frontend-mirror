@@ -1,4 +1,6 @@
-export const adf: {
+export const createDatasourceAdf = (
+	options: { columnWidth?: number; layout?: 'full-width' } = {},
+): {
 	type: string;
 	version: number;
 	content: (
@@ -17,7 +19,6 @@ export const adf: {
 		| {
 				type: string;
 				attrs: {
-					url: string;
 					datasource: {
 						id: string;
 						parameters: {
@@ -29,16 +30,19 @@ export const adf: {
 							properties: {
 								columns: {
 									key: string;
+									width?: number;
 								}[];
 							};
 						}[];
 					};
+					layout?: 'full-width';
 					level?: undefined;
+					url: string;
 				};
 				content?: undefined;
 		  }
 	)[];
-} = {
+} => ({
 	type: 'doc',
 	version: 1,
 	content: [
@@ -58,6 +62,7 @@ export const adf: {
 			type: 'blockCard',
 			attrs: {
 				url: 'https://product-fabric.atlassian.net/issues/?jql=created%20%3E%3D%20-30d%20order%20by%20created%20DESC',
+				...(options.layout && { layout: options.layout }),
 				datasource: {
 					id: 'some-datasource-id',
 					parameters: {
@@ -68,12 +73,9 @@ export const adf: {
 						{
 							type: 'table',
 							properties: {
-								columns: [
-									{ key: 'summary' },
-									{ key: 'assignee' },
-									{ key: 'priority' },
-									{ key: 'labels' },
-								],
+								columns: ['summary', 'assignee', 'priority', 'labels'].map((key) =>
+									options.columnWidth === undefined ? { key } : { key, width: options.columnWidth },
+								),
 							},
 						},
 					],
@@ -81,4 +83,6 @@ export const adf: {
 			},
 		},
 	],
-};
+});
+
+export const adf: ReturnType<typeof createDatasourceAdf> = createDatasourceAdf();

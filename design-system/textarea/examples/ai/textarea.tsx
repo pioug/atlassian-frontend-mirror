@@ -1,13 +1,25 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 import Textarea from '@atlaskit/textarea/text-area';
 
-const Examples = (): React.JSX.Element => (
-	<>
-		{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-		<Textarea placeholder="Enter your text..." />
-		{/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-		<Textarea placeholder="Required field" isRequired resize="auto" name="comments" />
-	</>
-);
+const Examples = (): React.JSX.Element => {
+	const id = useId();
+
+	return (
+		<>
+			<label htmlFor={`${id}-text`}>Text</label>
+			<Textarea id={`${id}-text`} aria-describedby={`${id}-text-help`} />
+			<p id={`${id}-text-help`}>Enter your text...</p>
+			<label htmlFor={`${id}-comments`}>Comments</label>
+			<Textarea
+				id={`${id}-comments`}
+				aria-describedby={`${id}-comments-help`}
+				isRequired
+				resize="auto"
+				name="comments"
+			/>
+			<p id={`${id}-comments-help`}>Required field</p>
+		</>
+	);
+};
 export default Examples;

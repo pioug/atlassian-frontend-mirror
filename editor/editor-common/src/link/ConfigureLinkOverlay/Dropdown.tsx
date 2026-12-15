@@ -8,12 +8,11 @@ import type { WithContextProps } from '@atlaskit/analytics-next/withAnalyticsCon
 import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
 import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
-import type { CustomTriggerProps, OnOpenChangeArgs } from '@atlaskit/dropdown-menu/types';
+import type { OnOpenChangeArgs } from '@atlaskit/dropdown-menu/types';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import PreferencesIcon from '@atlaskit/icon/core/customize';
 import LinkExternalIcon from '@atlaskit/icon/core/link-external';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { cardMessages as messages } from '../../messages';
 import { StyledButton } from './StyledButton';
@@ -84,44 +83,23 @@ const Dropdown = ({
 		focusEditor();
 	}, [fireActionClickEvent, focusEditor, onConfigureClickCallback]);
 
-	const memoizedTrigger = useCallback(
-		({ onClick, triggerRef, ...props }: CustomTriggerProps<HTMLButtonElement>) => (
-			<StyledButton
-				innerRef={triggerRef}
-				// Ignored via go/ees005
-				// eslint-disable-next-line react/jsx-props-no-spreading
-				{...props}
-				iconBefore={<ChevronDownIcon label={configureLinkLabel} size="small" />}
-				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- intentional: onClick closes over per-render trigger prop
-				onClick={(e) => {
-					onClick?.(e);
-					fireLinkClickEvent();
-				}}
-			/>
-		),
-		[configureLinkLabel, fireLinkClickEvent],
-	);
-
 	return (
 		<DropdownMenu<HTMLButtonElement>
-			trigger={
-				isExperimentEnabled('platform_editor_perf_lint_cleanup')
-					? memoizedTrigger
-					: ({ onClick, triggerRef, ...props }) => (
-							<StyledButton
-								innerRef={triggerRef}
-								// Ignored via go/ees005
-								// eslint-disable-next-line react/jsx-props-no-spreading
-								{...props}
-								iconBefore={<ChevronDownIcon label={configureLinkLabel} size="small" />}
-								// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- intentional fallback for experiment off path
-								onClick={(e) => {
-									onClick?.(e);
-									fireLinkClickEvent();
-								}}
-							/>
-						)
-			}
+			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+			trigger={({ onClick, triggerRef, ...props }) => (
+				<StyledButton
+					innerRef={triggerRef}
+					// Ignored via go/ees005
+					// eslint-disable-next-line react/jsx-props-no-spreading
+					{...props}
+					iconBefore={<ChevronDownIcon label={configureLinkLabel} size="small" />}
+					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- onClick closes over per-render trigger props
+					onClick={(e) => {
+						onClick?.(e);
+						fireLinkClickEvent();
+					}}
+				/>
+			)}
 			testId={`${testId}-dropdown`}
 			onOpenChange={onOpenChange}
 		>

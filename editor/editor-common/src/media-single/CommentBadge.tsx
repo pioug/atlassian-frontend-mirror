@@ -100,28 +100,6 @@ export const CommentBadge: ForwardRefExoticComponent<
 			}
 		}, [status]);
 
-		const memoizedBadgeStyle = useMemo(
-			() => ({
-				height: badgeDimensions,
-				width: badgeDimensions,
-				background: colourToken,
-				display: 'flex',
-				justifyContent: 'center',
-				alignItems: 'center',
-			}),
-			[badgeDimensions, colourToken],
-		);
-		const badgeStyle = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-			? memoizedBadgeStyle
-			: {
-					height: badgeDimensions,
-					width: badgeDimensions,
-					background: colourToken,
-					display: 'flex',
-					justifyContent: 'center',
-					alignItems: 'center',
-				};
-
 		return (
 			<div
 				ref={ref}
@@ -141,8 +119,20 @@ export const CommentBadge: ForwardRefExoticComponent<
 				<Tooltip position="top" content={title}>
 					{/* TODO: (from codemod) CustomThemeButton will be deprecated. Please consider migrating to Pressable or Anchor Primitives with custom styles. */}
 					<CustomThemeButton
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						style={badgeStyle}
+						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+						style={{
+							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+							height: badgeDimensions,
+							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+							width: badgeDimensions,
+							background: colourToken,
+							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+							display: 'flex',
+							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+							justifyContent: 'center',
+							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+							alignItems: 'center',
+						}}
 						onClick={onClick}
 						onMouseEnter={onMouseEnter}
 						onMouseLeave={onMouseLeave}

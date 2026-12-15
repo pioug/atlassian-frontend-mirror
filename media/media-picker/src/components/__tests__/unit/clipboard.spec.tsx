@@ -445,4 +445,22 @@ describe('Clipboard', () => {
 		render(<Clipboard mediaClient={mediaClient} config={config} />);
 		await expect(document.body).toBeAccessible();
 	});
+
+	it('(Legacy mechanism) should remove the document paste listener when the last instance unmounts', () => {
+		const removeSpy = jest.spyOn(document, 'removeEventListener');
+
+		const first = render(<Clipboard mediaClient={mediaClient} config={legacyConfig} />);
+		const second = render(<Clipboard mediaClient={mediaClient} config={legacyConfig} />);
+
+		expect(documentPasteHandlers).toHaveLength(1);
+		const registeredHandler = lastDocumentPasteHandler();
+
+		// Unmounting the first instance leaves the second active, so listener remains
+		first.unmount();
+		expect(removeSpy).not.toHaveBeenCalledWith('paste', registeredHandler);
+
+		// Unmounting the last instance removes the document paste listener
+		second.unmount();
+		expect(removeSpy).toHaveBeenCalledWith('paste', registeredHandler);
+	});
 });

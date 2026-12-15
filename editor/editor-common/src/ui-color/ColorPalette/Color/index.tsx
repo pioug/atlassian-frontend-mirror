@@ -25,6 +25,7 @@ export interface Props {
 	label: string;
 	onClick: (value: string, label: string) => void;
 	onKeyDown?: (value: string, label: string, event: React.KeyboardEvent) => void;
+	role?: 'radio' | 'menuitemradio';
 	tabIndex?: number;
 	value: string;
 }
@@ -36,6 +37,7 @@ const Color = (props: Props): jsx.JSX.Element => {
 		value,
 		label,
 		isSelected,
+		role = 'radio',
 		borderColor,
 		checkMarkColor,
 		/**
@@ -77,7 +79,7 @@ const Color = (props: Props): jsx.JSX.Element => {
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 					css={buttonStyle}
 					aria-label={label}
-					role="radio"
+					role={role}
 					aria-checked={isSelected}
 					onClick={onClick}
 					onKeyDown={onKeyDown}

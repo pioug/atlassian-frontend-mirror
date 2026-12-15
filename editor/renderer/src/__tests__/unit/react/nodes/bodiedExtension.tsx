@@ -107,6 +107,80 @@ describe('Renderer - React/Nodes/BodiedExtension', () => {
 		);
 	});
 
+	it.each([
+		['fallback', 'default', false],
+		['app result', 'react', false],
+		['suppressed initial fallback', 'default', true],
+	])(
+		'notifies the host ref for %s content and detaches on unmount',
+		(_name, extensionKey, suppressInitialFallback) => {
+			const extensionRef = jest.fn();
+			const macro = (
+				<BodiedExtension
+					providers={providerFactory}
+					serializer={serializer}
+					extensionHandlers={extensionHandlers}
+					rendererContext={rendererContext}
+					extensionType="com.atlassian.fabric"
+					extensionKey={extensionKey}
+					localId="c145e554-f571-4208-a0f1-2170e1987722"
+					startPos={1}
+					suppressInitialFallback={suppressInitialFallback}
+					extensionRef={extensionRef}
+				>
+					<p>This is the default content of the extension</p>
+				</BodiedExtension>
+			);
+			const view = render(macro);
+			const element = screen.getByTestId('extension--wrapper');
+			expect(extensionRef).toHaveBeenLastCalledWith(element);
+			extensionRef.mockClear();
+			view.rerender(macro);
+			expect(extensionRef).not.toHaveBeenCalled();
+			view.unmount();
+			expect(extensionRef).toHaveBeenLastCalledWith(null);
+		},
+	);
+
+	it('keeps the host ref on the same wrapper through temporary minimum-height removal', () => {
+		const extensionRef = jest.fn();
+		let remove = () => {};
+		const scheduleExtensionHeightRemoval = jest.fn((_node, nextRemove) => {
+			remove = nextRemove;
+			return undefined;
+		});
+		render(
+			<BodiedExtension
+				providers={providerFactory}
+				serializer={serializer}
+				extensionHandlers={extensionHandlers}
+				rendererContext={rendererContext}
+				extensionType="com.atlassian.fabric"
+				extensionKey="default"
+				extensionNode={getSchemaBasedOnStage('stage0').nodeFromJSON({
+					type: 'bodiedExtension',
+					attrs: { extensionType: 'com.atlassian.fabric', extensionKey: 'default' },
+					content: [{ type: 'paragraph' }],
+				})}
+				localId="c145e554-f571-4208-a0f1-2170e1987722"
+				startPos={1}
+				nodePresetMinHeight="300"
+				scheduleExtensionHeightRemoval={scheduleExtensionHeightRemoval}
+				extensionRef={extensionRef}
+			>
+				<p>This is the default content of the extension</p>
+			</BodiedExtension>,
+		);
+		const element = screen.getByTestId('extension--wrapper');
+		expect(element.style.minHeight).toBe('300px');
+		expect(extensionRef).toHaveBeenLastCalledWith(element);
+		extensionRef.mockClear();
+		act(() => remove());
+		expect(screen.getByTestId('extension--wrapper')).toBe(element);
+		expect(element.style.minHeight).toBe('');
+		expect(extensionRef).not.toHaveBeenCalled();
+	});
+
 	it('should be able to render React.Element from extensionHandler', () => {
 		const { container } = render(
 			<BodiedExtension

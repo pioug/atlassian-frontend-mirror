@@ -1,5 +1,14 @@
 # @atlaskit/form
 
+## 18.3.8
+
+### Patch Changes
+
+- [`342b4552a18a5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/342b4552a18a5) -
+  Removed the `platform_dst_form_field_layout_registration` feature gate and the code behind it. The
+  gate was never launched, so `Field` behaves as it did before.
+- Updated dependencies
+
 ## 18.3.7
 
 ### Patch Changes

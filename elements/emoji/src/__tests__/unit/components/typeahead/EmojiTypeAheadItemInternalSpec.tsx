@@ -20,6 +20,7 @@ describe('EmojiTypeAheadItemInternal', () => {
 		const item = screen.getByText('Team wave');
 		await expect(container).toBeAccessible();
 
+		// The assertion checks whether this DOM event was canceled.
 		expect(fireEvent.mouseDown(item, { button: 0, metaKey: true })).toBe(true);
 		expect(onSelection).not.toHaveBeenCalled();
 		expect(fireEvent.mouseDown(item, { button: 0 })).toBe(false);

@@ -20,6 +20,7 @@ import {
 	subscribeToLinkLaunchOutcomes,
 	takeLinkHydration,
 	takeLinkOpen,
+	takeLinkOpenWithSurface,
 } from './link-launch';
 import * as outcomeModule from './link-launch-outcome';
 import { type LinkLaunchRecord, toCampaignId, toOriginId } from './link-launch-outcome';
@@ -123,6 +124,252 @@ describe('rovoChatLink handled outcomes', () => {
 	});
 
 	describe('from a link', () => {
+		it('records the surface Chat opened with for the link', () => {
+			enableHelper();
+			window.history.replaceState(
+				null,
+				'',
+				'/wiki/home?rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatSurface=mini-modal',
+			);
+
+			expect(takeLinkOpenWithSurface(getRovoParams()).surface).toBe('mini-modal');
+			takeLinkHydration(getRovoParams(), true);
+
+			expect(outcomes).toEqual([
+				expect.objectContaining({
+					entry: 'link',
+					requestedSurface: 'mini-modal',
+					appliedOpen: true,
+					appliedSurface: 'mini-modal',
+				}),
+			]);
+		});
+
+		it('records a sidebar open for a mini-modal link on a page that has no mini-modal', () => {
+			enableHelper();
+			window.history.replaceState(
+				null,
+				'',
+				'/wiki/home?rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatSurface=mini-modal',
+			);
+
+			expect(takeLinkOpenWithSurface(getRovoParams(), 'unsupported')).toEqual({
+				open: true,
+				surface: 'sidebar',
+			});
+			takeLinkHydration(getRovoParams(), true);
+
+			expect(outcomes).toEqual([
+				expect.objectContaining({
+					requestedSurface: 'mini-modal',
+					appliedOpen: true,
+					appliedSurface: 'sidebar',
+					fallbackReason: 'surfaceUnavailable',
+					timeToOpenMs: expect.any(Number),
+				}),
+			]);
+		});
+
+		it('records an unknown surface that Chat ignored', () => {
+			enableHelper();
+			window.history.replaceState(
+				null,
+				'',
+				'/wiki/home?rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatSurface=fullscreen',
+			);
+
+			expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: true });
+			takeLinkHydration(getRovoParams(), true);
+
+			expect(outcomes).toEqual([
+				expect.objectContaining({
+					requestedSurface: 'default',
+					appliedOpen: true,
+					appliedSurface: 'default',
+					fallbackReason: 'unknownValue',
+				}),
+			]);
+		});
+
+		it('records why the draft was dropped ahead of a surface fallback', () => {
+			enableHelper();
+			window.history.replaceState(
+				null,
+				'',
+				'/wiki/home?rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatPrompt=Hi&rovoChatSurface=mini-modal',
+			);
+
+			takeLinkOpenWithSurface(getRovoParams(), 'unsupported');
+			cancelLinkLaunch('navigatedAway');
+
+			expect(outcomes).toEqual([
+				expect.objectContaining({ appliedSurface: 'sidebar', fallbackReason: 'navigatedAway' }),
+			]);
+		});
+
+		describe('held for the mini-modal', () => {
+			const HELD_LINK =
+				'/wiki/home?rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatSurface=mini-modal';
+
+			it('records the open when a later call takes it', () => {
+				enableHelper();
+				window.history.replaceState(null, '', HELD_LINK);
+
+				expect(takeLinkOpenWithSurface(getRovoParams(), 'hold')).toEqual({
+					open: false,
+					held: true,
+				});
+				takeLinkHydration(getRovoParams(), true);
+				expect(outcomes).toEqual([]);
+
+				expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({
+					open: true,
+					surface: 'mini-modal',
+				});
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						appliedOpen: true,
+						appliedSurface: 'mini-modal',
+						fallbackReason: 'none',
+					}),
+				]);
+			});
+
+			it('records the sidebar fallback when the wait runs out', () => {
+				enableHelper();
+				window.history.replaceState(null, '', HELD_LINK);
+
+				expect(takeLinkOpenWithSurface(getRovoParams(), 'hold')).toEqual({
+					open: false,
+					held: true,
+				});
+				takeLinkHydration(getRovoParams(), true);
+				expect(outcomes).toEqual([]);
+
+				expect(takeLinkOpenWithSurface(getRovoParams(), 'unsupported')).toEqual({
+					open: true,
+					surface: 'sidebar',
+				});
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						requestedSurface: 'mini-modal',
+						appliedOpen: true,
+						appliedSurface: 'sidebar',
+						fallbackReason: 'surfaceUnavailable',
+					}),
+				]);
+			});
+
+			it('has no open left once the launch is cancelled', () => {
+				enableHelper();
+				window.history.replaceState(null, '', HELD_LINK);
+				takeLinkOpenWithSurface(getRovoParams(), 'hold');
+
+				cancelLinkLaunch('navigatedAway');
+
+				expect(takeLinkOpenWithSurface(getRovoParams()).open).toBeFalsy();
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						appliedOpen: false,
+						appliedSurface: 'default',
+						fallbackReason: 'navigatedAway',
+					}),
+				]);
+			});
+
+			describe('with a draft inserted while the open is held', () => {
+				beforeEach(() => {
+					enableHelper();
+					window.history.replaceState(null, '', `${HELD_LINK}&rovoChatPrompt=Hi`);
+					takeLinkOpenWithSurface(getRovoParams(), 'hold');
+					takeLinkHydration(getRovoParams(), true);
+					const signal = beginLinkDraft(CONVERSATION_ID);
+					jest.advanceTimersByTime(400);
+					insertDraft(signal);
+					jest.advanceTimersByTime(1000);
+				});
+
+				it('records the draft and the open once the open is taken', () => {
+					expect(outcomes).toEqual([]);
+
+					takeLinkOpenWithSurface(getRovoParams());
+
+					expect(outcomes).toEqual([
+						expect.objectContaining({
+							appliedDraft: true,
+							appliedOpen: true,
+							appliedSurface: 'mini-modal',
+							fallbackReason: 'none',
+							timeToOpenMs: 400,
+						}),
+					]);
+				});
+
+				it('records the draft without an open when the launch is cancelled', () => {
+					cancelLinkLaunch('navigatedAway');
+
+					expect(outcomes).toEqual([
+						expect.objectContaining({
+							appliedDraft: true,
+							appliedOpen: false,
+							appliedSurface: 'default',
+							fallbackReason: 'navigatedAway',
+							timeToOpenMs: 400,
+						}),
+					]);
+				});
+			});
+
+			it('records a draft that failed while the open was held once the open is taken', () => {
+				enableHelper();
+				window.history.replaceState(null, '', `${HELD_LINK}&rovoChatPrompt=Hi`);
+				takeLinkOpenWithSurface(getRovoParams(), 'hold');
+				takeLinkHydration(getRovoParams(), true);
+				insertDraft(beginLinkDraft(CONVERSATION_ID), false);
+				expect(outcomes).toEqual([]);
+
+				takeLinkOpenWithSurface(getRovoParams());
+
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						appliedDraft: false,
+						appliedOpen: true,
+						fallbackReason: 'prefillFailed',
+					}),
+				]);
+			});
+
+			it('does not hold a link that asks for the sidebar', () => {
+				enableHelper();
+				window.history.replaceState(null, '', HELD_LINK.replace('mini-modal', 'sidebar'));
+
+				expect(takeLinkOpenWithSurface(getRovoParams(), 'hold')).toEqual({
+					open: true,
+					surface: 'sidebar',
+				});
+			});
+		});
+
+		it('records the default surface while the new link options are off', () => {
+			enableLinkHandling();
+			window.history.replaceState(
+				null,
+				'',
+				'/wiki/home?rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatSurface=mini-modal',
+			);
+
+			expect(takeLinkOpenWithSurface(getRovoParams()).surface).toBeUndefined();
+			takeLinkHydration(getRovoParams(), true);
+
+			expect(outcomes).toEqual([
+				expect.objectContaining({
+					requestedSurface: 'mini-modal',
+					appliedOpen: true,
+					appliedSurface: 'default',
+				}),
+			]);
+		});
+
 		it('records one outcome per handled launch, with both join keys', () => {
 			enableLinkHandling();
 			// The link path never reads the new params gate, which is off unless a test forces it.
@@ -915,6 +1162,18 @@ describe('join keys origin tracing removed before Chat read the launch', () => {
 		expect(outcomes).toHaveLength(1);
 		expect(outcomes[0]).not.toHaveProperty('originId');
 		expect(outcomes[0]).not.toHaveProperty('campaignId');
+	});
+
+	it('gives a later launch that differs only in its surface none of them', () => {
+		enableLinkHandling();
+		loadPageWith(`http://localhost${LINK}&rovoChatSurface=mini-modal&atlOrigin=${ATL_ORIGIN}`);
+		// Chat never took the page-load link. The app later opens the same link for the sidebar.
+		window.history.replaceState(null, '', `${LINK}&rovoChatSurface=sidebar`);
+
+		handleLink();
+
+		expect(outcomes).toHaveLength(1);
+		expect(outcomes[0]).not.toHaveProperty('originId');
 	});
 
 	it('reads them for the page-load launch after the host rewrote the path', () => {

@@ -19,14 +19,15 @@ const documentation: StructuredContentSource = {
 				packageJson,
 			},
 			usageGuidelines: [
-				'Use MediaImage to display a single image from the Atlassian Media Service.',
-				'Handles image fetching and authentication automatically.',
-				'Provides an error boundary to handle loading failures gracefully.',
+				'Pass the file identifier and your host’s authenticated mediaClientConfig. MediaImage reuses the Media client when the host already provides one.',
+				'Use the children callback to render a loading state, an error fallback, or an image with data.src and alt text that describes the image.',
+				'Keep the children callback pure. The error boundary prepares the fallback before an error occurs.',
 			],
 			examples: [
 				{
 					name: 'Basic',
-					description: 'Basic usage of MediaImage to display an image.',
+					description:
+						'Uses a seeded Media client to preview loading, failure, and image rendering when the file or dimensions change.',
 					source: `${packagePath}/examples/0-basic.tsx`,
 				},
 			],

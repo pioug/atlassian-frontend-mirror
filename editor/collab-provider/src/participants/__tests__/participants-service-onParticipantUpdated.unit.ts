@@ -297,8 +297,7 @@ describe('onParticipantUpdated updateParticipantLazy', () => {
 			userId: 'agent:123',
 		};
 
-		// @ts-ignore private variable, ensure we pass conditional to verify we don't actually invoke batch fetch users
-		participantsService.currentlyPollingFetchUsers = false;
+		participantsService['currentlyPollingFetchUsers'] = false;
 		await participantsService.onParticipantUpdated(aiPayload);
 		expect(emit).toHaveBeenCalledWith('presence', {
 			joined: [
@@ -327,8 +326,7 @@ describe('onParticipantUpdated updateParticipantLazy', () => {
 					},
 				});
 
-				// @ts-ignore private variable
-				participantsService.currentlyPollingFetchUsers = isCurrentlyPollingFetchUsers;
+				participantsService['currentlyPollingFetchUsers'] = isCurrentlyPollingFetchUsers;
 				const spyBatchFetchUsers = jest.spyOn(participantsService, 'batchFetchUsers');
 
 				await participantsService.onParticipantUpdated(payload);
@@ -357,8 +355,7 @@ describe('onParticipantUpdated updateParticipantLazy', () => {
 					batchProps: defaultBatchProps,
 				});
 
-				// @ts-ignore private variable
-				participantsService.currentlyPollingFetchUsers = isCurrentlyPollingFetchUsers;
+				participantsService['currentlyPollingFetchUsers'] = isCurrentlyPollingFetchUsers;
 				const spyBatchFetchUsers = jest.spyOn(participantsService, 'batchFetchUsers');
 
 				await participantsService.onParticipantUpdated(payload);
@@ -391,8 +388,7 @@ describe('onParticipantUpdated updateParticipantLazy', () => {
 					batchProps: defaultBatchProps,
 				});
 
-				// @ts-ignore private variable
-				participantsService.currentlyPollingFetchUsers = isCurrentlyPollingFetchUsers;
+				participantsService['currentlyPollingFetchUsers'] = isCurrentlyPollingFetchUsers;
 				const spyBatchFetchUsers = jest.spyOn(participantsService, 'batchFetchUsers');
 
 				await participantsService.onParticipantUpdated({
@@ -422,8 +418,7 @@ describe('onParticipantUpdated updateParticipantLazy', () => {
 					batchProps: defaultBatchProps,
 				});
 
-				// @ts-ignore private variable
-				participantsService.currentlyPollingFetchUsers = isCurrentlyPollingFetchUsers;
+				participantsService['currentlyPollingFetchUsers'] = isCurrentlyPollingFetchUsers;
 				const spyBatchFetchUsers = jest.spyOn(participantsService, 'batchFetchUsers');
 
 				await participantsService.onParticipantUpdated({
@@ -455,8 +450,7 @@ describe('onParticipantUpdated updateParticipantLazy', () => {
 					batchProps: defaultBatchProps,
 				});
 
-				// @ts-ignore private variable
-				participantsService.currentlyPollingFetchUsers = isCurrentlyPollingFetchUsers;
+				participantsService['currentlyPollingFetchUsers'] = isCurrentlyPollingFetchUsers;
 				const spyBatchFetchUsers = jest.spyOn(participantsService, 'batchFetchUsers');
 
 				await participantsService.onParticipantUpdated({

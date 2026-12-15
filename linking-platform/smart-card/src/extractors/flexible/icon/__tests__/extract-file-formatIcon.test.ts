@@ -3,7 +3,7 @@ import extractFileFormatIcon from '../extract-file-formatIcon';
 
 describe('extractFileFormatIcon', () => {
 	describe('semantic labels on descriptor', () => {
-		// prettier-ignore
+		// oxfmt-ignore
 		it.each([
     ['folder', 'folder', IconType.Folder, 'folder'],
     ['document', 'text/plain', IconType.Document, 'document'],

@@ -30,10 +30,10 @@ import * as Performance from '../../analytics/performance';
 import { Channel } from '../../channel';
 import Network from '../../connectivity/network';
 import { NotConnectedError, NotInitializedError } from '../../errors/custom-errors';
-import type { InternalError } from '../../errors/internal-errors';
 import { getProduct, getSubProduct } from '../../helpers/utils';
 import { createSocketIOSocket } from '../../socket-io-provider';
 import type {
+	ChannelEvent,
 	Config,
 	InitPayload,
 	PresencePayload,
@@ -44,12 +44,37 @@ import type {
 	AuthCallback,
 } from '../../types';
 
+function getSocket(channel: Channel): NonNullable<ReturnType<Channel['getSocket']>> {
+	const socket = channel.getSocket();
+	if (!socket) {
+		throw new Error('Expected the channel to have a socket');
+	}
+	return socket;
+}
+
+function getSocketEvent(channel: Channel, name: string): unknown {
+	const socket = getSocket(channel);
+	if ('events' in socket && socket.events instanceof Map) {
+		return socket.events.get(name);
+	}
+	throw new Error('Expected the socket mock to expose its event handlers');
+}
+
+function getAuthCallback(
+	socket: ReturnType<Channel['getSocket']>,
+): jest.Mock<void, [InitAndAuthData]> {
+	if (socket && '_authCb' in socket && jest.isMockFunction(socket._authCb)) {
+		return socket._authCb;
+	}
+	throw new Error('Expected the socket mock to expose its auth callback');
+}
+
 const expectValidChannel = (channel: Channel): void => {
 	expect(channel).toBeDefined();
 	expect(channel.getSocket()).toBe(null);
 	channel.connect();
 	expect(channel.getSocket()).toBeDefined();
-	const eventHandler = (channel.getSocket() as any).events.get('connect');
+	const eventHandler = getSocketEvent(channel, 'connect');
 	expect(eventHandler).toBeDefined();
 };
 
@@ -100,10 +125,23 @@ const getChannel = (config: Config = testChannelConfig): Channel => {
 	return channel;
 };
 
+function nextChannelEvent<K extends keyof ChannelEvent>(
+	channel: Channel,
+	event: K,
+): Promise<ChannelEvent[K]> {
+	return new Promise((resolve) => {
+		const listener = (payload: ChannelEvent[K]) => {
+			channel.off(event, listener);
+			resolve(payload);
+		};
+		channel.on(event, listener);
+	});
+}
+
 const getExpectValidEventHandler =
 	(channel: Channel) =>
 	(expectedEventName: string): void => {
-		const eventHandler = (channel.getSocket() as any).events.get(expectedEventName);
+		const eventHandler = getSocketEvent(channel, expectedEventName);
 
 		// Try/catch here to print the expectedEventName with reason in
 		// the error, otherwise when tests fail, it is hard to know why
@@ -140,7 +178,7 @@ describe('Channel unit tests', () => {
 				mockExpEnabled(experiment);
 				const channel = getChannel({ ...testChannelConfig, permissionTokenRefresh });
 				const socket = channel.getSocket()!;
-				const callback = (socket as unknown as { _authCb: jest.Mock })._authCb;
+				const callback = getAuthCallback(socket);
 				await Promise.resolve();
 				expect(callback.mock.lastCall?.[0].connectionAttempt).toBe('first');
 				expect(callback.mock.lastCall?.[0].tokenOutcome).toBe(outcome);
@@ -178,7 +216,7 @@ describe('Channel unit tests', () => {
 		it('omits telemetry for the control group', () => {
 			mockExpDisabled(experiment);
 			const socket = getChannel().getSocket()!;
-			expect((socket as unknown as { _authCb: jest.Mock })._authCb.mock.lastCall?.[0]).toEqual({
+			expect(getAuthCallback(socket).mock.lastCall?.[0]).toEqual({
 				initialized: false,
 				need404: undefined,
 			});
@@ -194,8 +232,7 @@ describe('Channel unit tests', () => {
 			},
 		});
 
-		// @ts-ignore private method for test
-		const headers = await channel.commonHeaders();
+		const headers = await channel['commonHeaders']();
 
 		expect(headers).toEqual({
 			'x-product': 'Quirk',
@@ -209,8 +246,7 @@ describe('Channel unit tests', () => {
 			permissionTokenRefresh: jest.fn().mockResolvedValue('token'),
 		});
 
-		// @ts-ignore private method for test
-		const headers = await channel.commonHeaders();
+		const headers = await channel['commonHeaders']();
 
 		expect(headers).toEqual({
 			'x-token': 'token',
@@ -226,15 +262,13 @@ describe('Channel unit tests', () => {
 		allExpectedEventNames.forEach(expectValidEventHandler);
 	});
 
-	it('should return analytics upon successful initial document load', (done) => {
+	it('should return analytics upon successful initial document load', async () => {
 		expect.assertions(2 + GET_CHANNEL_ASSERTION_COUNT);
 		const channel = getChannel();
 
 		const sendActionEventSpy = jest.spyOn(AnalyticsHelper.prototype, 'sendActionEvent');
 
-		channel.on('init', (_data: any) => {
-			done();
-		});
+		const initialized = nextChannelEvent(channel, 'init');
 
 		channel.getSocket()!.emit('data', {
 			type: 'initial',
@@ -245,7 +279,8 @@ describe('Channel unit tests', () => {
 			metadata: {
 				title: 'a-title',
 			},
-		} as InitPayload & { type: 'initial' });
+		} satisfies InitPayload & { requiredPageRecovery?: boolean; type: 'initial' });
+		await initialized;
 		expect(sendActionEventSpy).toHaveBeenCalledTimes(1);
 		expect(sendActionEventSpy).toHaveBeenCalledWith('documentInit', 'SUCCESS', {
 			hasTitle: true,
@@ -254,24 +289,19 @@ describe('Channel unit tests', () => {
 		});
 	});
 
-	it('should create connected channel as expected', (done) => {
+	it('should create connected channel as expected', async () => {
 		const channel = getChannel();
 
-		channel.on('connected', (data: any) => {
-			try {
-				expect(data).toEqual({
-					sid: channel.getSocket()!.id,
-					initialized: false,
-				});
-				expect(channel.getConnected()).toBe(true);
-				done();
-			} catch (err) {
-				done(err);
-			}
-		});
+		const connected = nextChannelEvent(channel, 'connected');
 
 		expect(channel.getConnected()).toBe(false);
 		channel.getSocket()!.emit('connect');
+
+		expect(await connected).toEqual({
+			sid: channel.getSocket()!.id,
+			initialized: false,
+		});
+		expect(channel.getConnected()).toBe(true);
 	});
 
 	describe('connect event after disconnect', () => {
@@ -357,7 +387,7 @@ describe('Channel unit tests', () => {
 		});
 	});
 
-	it('should create connected channel with "need404" flag', (done) => {
+	it('should create connected channel with "need404" flag', async () => {
 		let authData: any;
 
 		// Overriding createSocket to properly spy on auth callback's callback
@@ -386,25 +416,20 @@ describe('Channel unit tests', () => {
 			createSocket: customCreateSocket,
 		});
 
-		channel.on('connected', async (data: any) => {
-			try {
-				expect(data).toEqual({
-					sid: channel.getSocket()!.id,
-					initialized: false,
-				});
-				expect(channel.getConnected()).toBe(true);
-				expect(authData).toEqual(expect.any(Function));
-				done();
-			} catch (err) {
-				done(err);
-			}
-		});
+		const connected = nextChannelEvent(channel, 'connected');
 
 		expect(channel.getConnected()).toBe(false);
 		channel.getSocket()!.emit('connect');
+
+		expect(await connected).toEqual({
+			sid: channel.getSocket()!.id,
+			initialized: false,
+		});
+		expect(channel.getConnected()).toBe(true);
+		expect(authData).toEqual(expect.any(Function));
 	});
 
-	it('should connect and initialize channel when initialized flag is passed', (done) => {
+	it('should connect and initialize channel when initialized flag is passed', async () => {
 		let authData: any;
 		// Overriding createSocket to properly spy on auth callback's callback
 		const customCreateSocket = (
@@ -430,21 +455,17 @@ describe('Channel unit tests', () => {
 			need404: true,
 			createSocket: customCreateSocket,
 		});
-		channel.on('connected', async (data: any) => {
-			try {
-				expect(data).toEqual({
-					sid: channel.getSocket()!.id,
-					initialized: true,
-				});
-				expect(channel.getConnected()).toBe(true);
-				expect(authData).toEqual(expect.any(Function));
-				done();
-			} catch (err) {
-				done(err);
-			}
-		});
+		const connected = nextChannelEvent(channel, 'connected');
+
 		channel.connect(true);
 		channel.getSocket()!.emit('connect');
+
+		expect(await connected).toEqual({
+			sid: channel.getSocket()!.id,
+			initialized: true,
+		});
+		expect(channel.getConnected()).toBe(true);
+		expect(authData).toEqual(expect.any(Function));
 	});
 
 	it('should handle connect_error when no data in error', () => {
@@ -470,8 +491,8 @@ describe('Channel unit tests', () => {
 				},
 			});
 		});
-		// @ts-ignore private method for test
-		channel.onConnectError(error);
+
+		channel['onConnectError'](error);
 
 		expect(measureStopSpy).toHaveBeenCalledTimes(1);
 		expect(measureStopSpy).toHaveBeenCalledWith('socketConnect', expect.any(AnalyticsHelper));
@@ -484,35 +505,28 @@ describe('Channel unit tests', () => {
 		expect(sendErrorEventSpy).toHaveBeenCalledWith(error, 'Error while establishing connection');
 	});
 
-	it('should connect and disconnect', (done) => {
+	it('should connect and disconnect', async () => {
 		expect.assertions(5 + GET_CHANNEL_ASSERTION_COUNT);
 
 		const channel = getChannel();
-
-		channel.on('connected', (data: any) => {
-			expect(data).toEqual({
-				sid: channel.getSocket()!.id,
-				initialized: expect.any(Boolean),
-			});
-			expect(channel.getConnected()).toBe(true);
-
-			// Now disconnect
-			channel.getSocket()!.emit('disconnect', 'transport error');
-		});
-
-		channel.on('disconnect', (data: any) => {
-			expect(data).toEqual({
-				reason: 'transport error',
-			});
-			expect(channel.getConnected()).toBe(false);
-			done();
-		});
-
+		const connected = nextChannelEvent(channel, 'connected');
 		expect(channel.getConnected()).toBe(false);
 		channel.getSocket()!.emit('connect');
+
+		expect(await connected).toEqual({
+			sid: channel.getSocket()!.id,
+			initialized: expect.any(Boolean),
+		});
+		expect(channel.getConnected()).toBe(true);
+
+		const disconnected = nextChannelEvent(channel, 'disconnect');
+		channel.getSocket()!.emit('disconnect', 'transport error');
+
+		expect(await disconnected).toEqual({ reason: 'transport error' });
+		expect(channel.getConnected()).toBe(false);
 	});
 
-	it('should emit an error if we catch an error during reconnecting', (done) => {
+	it('should emit an error if we catch an error during reconnecting', async () => {
 		expect.assertions(3 + GET_CHANNEL_ASSERTION_COUNT);
 		const channel = getChannel();
 		const sendErrorEventSpy = jest.spyOn(AnalyticsHelper.prototype, 'sendErrorEvent');
@@ -525,46 +539,28 @@ describe('Channel unit tests', () => {
 			throw new Error('Have you ever been so far as decided to use even want more like');
 		});
 
-		channel.on('error', (error) => {
-			expect(error).toEqual({
-				data: {
-					code: 'RECONNECTION_ERROR',
-					status: 500,
-				},
-				message: 'Caught error during reconnection',
-			});
-			expect(sendErrorEventSpy).toHaveBeenCalledTimes(1);
-			expect(sendErrorEventSpy).toHaveBeenCalledWith(
-				connectError,
-				'Error while reconnecting the channel',
-			);
-			done();
-		});
+		const reportedError = nextChannelEvent(channel, 'error');
 
 		channel.getSocket()!.emit('disconnect', 'io server disconnect');
+
+		expect(await reportedError).toEqual({
+			data: {
+				code: 'RECONNECTION_ERROR',
+				status: 500,
+			},
+			message: 'Caught error during reconnection',
+		});
+		expect(sendErrorEventSpy).toHaveBeenCalledTimes(1);
+		expect(sendErrorEventSpy).toHaveBeenCalledWith(
+			connectError,
+			'Error while reconnecting the channel',
+		);
 	});
 
-	it('should handle receiving initial data', (done) => {
+	it('should handle receiving initial data', async () => {
 		const channel = getChannel();
 
-		channel.on('init', (data: any) => {
-			try {
-				expect(data).toEqual({
-					// Ignored via go/ees005
-					// eslint-disable-next-line require-unicode-regexp
-					doc: expect.stringMatching(/.*/),
-					version: expect.any(Number),
-					userId: '123',
-					metadata: {
-						title: 'a-title',
-					},
-				} as InitPayload);
-				expect(channel.getInitialized()).toBe(true);
-				done();
-			} catch (err) {
-				done(err);
-			}
-		});
+		const initialized = nextChannelEvent(channel, 'init');
 
 		expect(channel.getInitialized()).toBe(false);
 		channel.getSocket()!.emit('data', {
@@ -575,7 +571,17 @@ describe('Channel unit tests', () => {
 			metadata: {
 				title: 'a-title',
 			},
-		} as InitPayload & { type: 'initial' });
+		} satisfies InitPayload & { requiredPageRecovery?: boolean; type: 'initial' });
+
+		expect(await initialized).toEqual({
+			doc: expect.stringMatching(/.*/u),
+			version: expect.any(Number),
+			userId: '123',
+			metadata: {
+				title: 'a-title',
+			},
+		});
+		expect(channel.getInitialized()).toBe(true);
 	});
 
 	it('forwards recovery requests from NCS', () => {
@@ -593,43 +599,39 @@ describe('Channel unit tests', () => {
 		expect(onStepsAdded).not.toHaveBeenCalled();
 	});
 
-	it('should handle receiving steps:added from server', (done) => {
+	it('should handle receiving steps:added from server', async () => {
 		const channel = getChannel();
 
-		channel.on('steps:added', (data: StepsPayload) => {
-			try {
-				expect(data).toEqual({
-					steps: expect.any(Array),
-					version: expect.any(Number),
-				});
-				done();
-			} catch (err) {
-				done(err);
-			}
-		});
+		const stepsAdded = nextChannelEvent(channel, 'steps:added');
+
 		channel.getSocket()!.emit('steps:added', {
 			version: 121423674845,
 			steps: [],
-		} as StepsPayload);
+		} satisfies StepsPayload);
+
+		expect(await stepsAdded).toEqual({
+			steps: expect.any(Array),
+			version: expect.any(Number),
+		});
 	});
 
 	it('should keep the invocationId of every step when receiving steps:added from server', () => {
 		const channel = getChannel();
-		const buildStep = (extra: Partial<StepJson> = {}): StepJson =>
-			({
-				stepType: 'replace',
-				clientId: 'client-1',
-				userId: 'ari:cloud:identity::user/123',
-				from: 7,
-				to: 7,
-				...extra,
-			}) as unknown as StepJson;
+		const buildStep = (invocationId?: string): StepJson => ({
+			stepType: 'replace',
+			clientId: 'client-1',
+			userId: 'ari:cloud:identity::user/123',
+			from: 7,
+			to: 7,
+			slice: { content: [], openStart: 0, openEnd: 0 },
+			...(invocationId === undefined ? {} : { invocationId }),
+		});
 
 		// One batch may carry several invocations alongside steps that have no invocationId.
 		const steps = [
-			buildStep({ invocationId: '01K3M8R7Y9X2Q4W6E8T0V1N3P5' }),
-			buildStep({ invocationId: '01K3M8R7Y9X2Q4W6E8T0V1N3P5' }),
-			buildStep({ invocationId: '01K3M8R7Y9X2Q4W6E8T0V1N3P6' }),
+			buildStep('01K3M8R7Y9X2Q4W6E8T0V1N3P5'),
+			buildStep('01K3M8R7Y9X2Q4W6E8T0V1N3P5'),
+			buildStep('01K3M8R7Y9X2Q4W6E8T0V1N3P6'),
 			buildStep(),
 		];
 
@@ -640,7 +642,7 @@ describe('Channel unit tests', () => {
 		channel.on('steps:added', (data: StepsPayload) => {
 			received.push(data);
 		});
-		channel.getSocket()!.emit('steps:added', { version: 42, steps } as StepsPayload);
+		channel.getSocket()!.emit('steps:added', { version: 42, steps } satisfies StepsPayload);
 		channel.disconnect();
 
 		expect(received).toHaveLength(1);
@@ -653,22 +655,10 @@ describe('Channel unit tests', () => {
 		expect(received[0].steps).toEqual(steps);
 	});
 
-	it('should handle receiving participant:telepointer from server', (done) => {
+	it('should handle receiving participant:telepointer from server', async () => {
 		const channel = getChannel();
 
-		channel.on('participant:telepointer', (data: any) => {
-			try {
-				expect(data).toEqual({
-					type: 'textSelection',
-					anchor: 3,
-					head: 3,
-					timestamp: 456734573473564,
-				} as CollabSendableSelection & { timestamp: number });
-				done();
-			} catch (err) {
-				done(err);
-			}
-		});
+		const telepointer = nextChannelEvent(channel, 'participant:telepointer');
 
 		channel.getSocket()!.emit('participant:telepointer', {
 			sessionId: 'abc',
@@ -680,43 +670,48 @@ describe('Channel unit tests', () => {
 				anchor: 3,
 				head: 3,
 			},
-		} as PresencePayload);
+		} satisfies PresencePayload);
+
+		expect(await telepointer).toEqual({
+			type: 'textSelection',
+			anchor: 3,
+			head: 3,
+			timestamp: 456734573473564,
+		} satisfies CollabSendableSelection & { timestamp: number });
 	});
 
 	describe('should emit errors to the provider', () => {
 		describe('step rejection', () => {
-			it('when a more recent change was already stored when the step arrived at NCS', (done) => {
+			it('when a more recent change was already stored when the step arrived at NCS', async () => {
 				const channel = getChannel();
 
-				channel.on('error', (error: InternalError) => {
-					expect(error).toEqual({
-						code: 'HEAD_VERSION_UPDATE_FAILED',
-						meta: 'The version number does not match the current head version.',
-						message: 'Version number does not match current head version.',
-					});
-					done();
-				});
+				const reportedError = nextChannelEvent(channel, 'error');
 
 				channel.getSocket()?.emit('error', {
 					code: 'HEAD_VERSION_UPDATE_FAILED',
 					meta: 'The version number does not match the current head version.',
 					message: 'Version number does not match current head version.',
 				});
+
+				expect(await reportedError).toEqual({
+					code: 'HEAD_VERSION_UPDATE_FAILED',
+					meta: 'The version number does not match the current head version.',
+					message: 'Version number does not match current head version.',
+				});
 			});
 
-			it('when a conflict happened when storing a step in the store', (done) => {
+			it('when a conflict happened when storing a step in the store', async () => {
 				const channel = getChannel();
 
-				channel.on('error', (error: InternalError) => {
-					expect(error).toEqual({
-						code: 'VERSION_NUMBER_ALREADY_EXISTS',
-						meta: 'Incoming version number already exists. Therefore, new Prosmirror steps will be rejected.',
-						message: 'Version already exists',
-					});
-					done();
-				});
+				const reportedError = nextChannelEvent(channel, 'error');
 
 				channel.getSocket()?.emit('error', {
+					code: 'VERSION_NUMBER_ALREADY_EXISTS',
+					meta: 'Incoming version number already exists. Therefore, new Prosmirror steps will be rejected.',
+					message: 'Version already exists',
+				});
+
+				expect(await reportedError).toEqual({
 					code: 'VERSION_NUMBER_ALREADY_EXISTS',
 					meta: 'Incoming version number already exists. Therefore, new Prosmirror steps will be rejected.',
 					message: 'Version already exists',
@@ -725,95 +720,90 @@ describe('Channel unit tests', () => {
 		});
 	});
 
-	it('should handle receiving presence:joined from server', (done) => {
+	it('should handle receiving presence:joined from server', async () => {
 		const channel = getChannel();
 
-		channel.on('presence:joined', (data: PresencePayload) => {
-			expect(data).toEqual({
-				sessionId: 'NX5-eFC6rmgE7Y3PAH1D',
-				timestamp: 1680759407925,
-			} as PresencePayload);
-			done();
-		});
+		const joined = nextChannelEvent(channel, 'presence:joined');
 
 		// Socket IO connects automatically but the mock doesn't
-		// @ts-expect-error mocking Socket IO client behaviour
-		channel.getSocket().connect();
+
+		getSocket(channel).connect();
+
+		expect(await joined).toEqual({
+			sessionId: 'NX5-eFC6rmgE7Y3PAH1D',
+			timestamp: 1680759407925,
+		} satisfies Pick<PresencePayload, 'sessionId' | 'timestamp'>);
 	});
 
-	it('should handle receiving participant:left from server', (done) => {
+	it('should handle receiving participant:left from server', async () => {
 		const channel = getChannel();
 
-		channel.on('participant:left', (data: any) => {
-			expect(data).toEqual({
-				sessionId: 'abc',
-				userId: 'cbfb',
-				clientId: 'fbfbfb',
-				timestamp: 234562345623653,
-			} as PresencePayload);
-			done();
-		});
+		const left = nextChannelEvent(channel, 'participant:left');
 
 		channel.getSocket()!.emit('participant:left', {
 			sessionId: 'abc',
 			userId: 'cbfb',
 			clientId: 'fbfbfb',
 			timestamp: 234562345623653,
-		} as PresencePayload);
+		} satisfies PresencePayload);
+
+		expect(await left).toEqual({
+			sessionId: 'abc',
+			userId: 'cbfb',
+			clientId: 'fbfbfb',
+			timestamp: 234562345623653,
+		} satisfies PresencePayload);
 	});
 
-	it('should handle receiving participant:updated from server', (done) => {
+	it('should handle receiving participant:updated from server', async () => {
 		const channel = getChannel();
 
-		channel.on('participant:updated', (data) => {
-			expect(data).toEqual({
-				clientId: 3274991230,
-				sessionId: 'NX5-eFC6rmgE7Y3PAH1D',
-				timestamp: 1680759407071,
-				userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
-				permit: {
-					isPermittedToEdit: true,
-					isPermittedToView: true,
-					isPermittedToComment: true,
-				},
-			});
-			done();
-		});
+		const updated = nextChannelEvent(channel, 'participant:updated');
 
 		// Socket IO connects automatically but the mock doesn't
-		// @ts-expect-error mocking Socket IO client behaviour
-		channel.getSocket().connect();
+
+		getSocket(channel).connect();
+
+		expect(await updated).toEqual({
+			clientId: 3274991230,
+			sessionId: 'NX5-eFC6rmgE7Y3PAH1D',
+			timestamp: 1680759407071,
+			userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
+			permit: {
+				isPermittedToEdit: true,
+				isPermittedToView: true,
+				isPermittedToComment: true,
+			},
+		});
 	});
 
-	it('should handle receiving metadata:changed from server', (done) => {
+	it('should handle receiving metadata:changed from server', async () => {
 		const channel = getChannel();
 
-		channel.on('metadata:changed', (data: Metadata) => {
-			expect(data).toEqual({ title: 'a new title', editorWidth: 'abc' });
-			done();
-		});
+		const metadataChanged = nextChannelEvent(channel, 'metadata:changed');
 
 		channel.getSocket()!.emit('metadata:changed', { title: 'a new title', editorWidth: 'abc' });
+
+		expect(await metadataChanged).toEqual({ title: 'a new title', editorWidth: 'abc' });
 	});
 
-	it('should handle receiving width:changed from server', (done) => {
+	it('should handle receiving width:changed from server', async () => {
 		const channel = getChannel();
 
-		channel.on('metadata:changed', (data: any) => {
-			expect(data).toEqual({
-				editorWidth: 'My tremendous page width!',
-			} as any);
-			done();
-		});
+		const metadataChanged = nextChannelEvent(channel, 'metadata:changed');
 
 		channel.getSocket()!.emit('metadata:changed', {
 			editorWidth: 'My tremendous page width!',
-		} as any);
+		} satisfies Metadata);
+
+		expect(await metadataChanged).toEqual({
+			editorWidth: 'My tremendous page width!',
+		} satisfies Metadata);
 	});
 
-	it('should handle receiving restore event from server', (done) => {
+	it('should handle receiving restore event from server', async () => {
 		const channel = getChannel();
-		(channel as any).initialized = true;
+		channel['initialized'] = true;
 		const mockRestoreData = {
 			doc: {
 				content: [
@@ -834,14 +824,14 @@ describe('Channel unit tests', () => {
 			metadata: { expire: 1680844522, title: 'Notes' },
 		};
 
-		channel.on('restore', (data: any) => {
-			expect(data).toEqual(mockRestoreData);
-			done();
-		});
+		const restored = nextChannelEvent(channel, 'restore');
+
 		channel.getSocket()!.emit('data', {
 			type: 'initial',
 			...mockRestoreData,
-		} as any);
+		} satisfies InitPayload & { type: 'initial' });
+
+		expect(await restored).toEqual(mockRestoreData);
 	});
 
 	it('should send x-token when making catchupv2 call if tokenRefresh exist', async () => {
@@ -1012,49 +1002,48 @@ describe('Channel unit tests', () => {
 			expect(permissionTokenRefresh).toHaveBeenCalledTimes(1);
 			// wait for permissionTokenRefresh promise to resolve to set the token in channel
 			await new Promise(process.nextTick);
-			expect((channel.getSocket() as any)?._authCb).toHaveBeenCalledWith({
+			expect(getAuthCallback(channel.getSocket())).toHaveBeenCalledWith({
 				initialized: false,
 				need404: undefined,
 				token: 'token',
 			});
 		});
 
-		it('Handles errors thrown from permissionTokenRefresh', (done) => {
-			channel.on('error', (e) => {
-				try {
-					expect(e).toEqual({
-						data: {
-							code: 'TOKEN_PERMISSION_ERROR',
-							meta: {
-								originalError: {
-									data: {
-										meta: {
-											reason: 'test',
-										},
+		it('Handles errors thrown from permissionTokenRefresh', async () => {
+			const reportedError = nextChannelEvent(channel, 'error');
+			try {
+				// Ensure no token is  cached
+				channel.getSocket()!.emit('permission:invalidateToken', { reason: 'test' });
+				expect(channel.getToken()).toBeUndefined();
+				permissionTokenRefresh.mockClear();
+				permissionTokenRefresh.mockRejectedValue({
+					data: { meta: { reason: 'test' } },
+				});
+
+				// Force a reconnect
+				channel.getSocket()?.close();
+				channel.getSocket()?.connect();
+
+				expect(await reportedError).toEqual({
+					data: {
+						code: 'TOKEN_PERMISSION_ERROR',
+						meta: {
+							originalError: {
+								data: {
+									meta: {
+										reason: 'test',
 									},
 								},
-								reason: 'test',
 							},
-							status: 403,
+							reason: 'test',
 						},
-						message: 'Insufficient editing permissions',
-					});
-				} catch (e) {
-					done(e);
-				}
-				done();
-			});
-			// Ensure no token is  cached
-			channel.getSocket()!.emit('permission:invalidateToken', { reason: 'test' });
-			expect(channel.getToken()).toBeUndefined();
-			permissionTokenRefresh.mockClear();
-			permissionTokenRefresh.mockRejectedValue({
-				data: { meta: { reason: 'test' } },
-			});
-
-			// Force a reconnect
-			channel.getSocket()?.close();
-			channel.getSocket()?.connect();
+						status: 403,
+					},
+					message: 'Insufficient editing permissions',
+				});
+			} finally {
+				channel.disconnect();
+			}
 		}, 2000);
 
 		it('Gets new token on fetchCatchupv2 and passes it as x-token header if token not cached', async () => {
@@ -1101,15 +1090,15 @@ describe('Channel unit tests', () => {
 			await new Promise(process.nextTick);
 
 			// verify authCb is initially called with false and clear mocks.
-			expect((channel.getSocket() as any)?._authCb).toHaveBeenCalledTimes(1);
-			expect((channel.getSocket() as any)?._authCb).toHaveBeenCalledWith({
+			expect(getAuthCallback(channel.getSocket())).toHaveBeenCalledTimes(1);
+			expect(getAuthCallback(channel.getSocket())).toHaveBeenCalledWith({
 				initialized: false, // Not initialized in the beginning
 				need404: true,
 				token: 'token',
 			});
-			(channel.getSocket() as any)?._authCb.mockClear();
+			getAuthCallback(channel.getSocket()).mockClear();
 
-			// send initial data, should set channel.initialized to true
+			// send initial data, should set channel['initialized'] to true
 			channel.getSocket()!.emit('data', {
 				type: 'initial',
 				doc: '',
@@ -1118,7 +1107,7 @@ describe('Channel unit tests', () => {
 				metadata: {
 					title: 'a-title',
 				},
-			} as InitPayload & { type: 'initial' });
+			} satisfies InitPayload & { requiredPageRecovery?: boolean; type: 'initial' });
 
 			expect(channel.getInitialized()).toEqual(true);
 
@@ -1127,8 +1116,8 @@ describe('Channel unit tests', () => {
 			channel.getSocket()?.connect();
 			// wait for permissionTokenRefresh promise to resolve to set the token in channel
 			await new Promise(process.nextTick);
-			expect((channel.getSocket() as any)?._authCb).toHaveBeenCalledTimes(1);
-			expect((channel.getSocket() as any)?._authCb).toHaveBeenCalledWith({
+			expect(getAuthCallback(channel.getSocket())).toHaveBeenCalledTimes(1);
+			expect(getAuthCallback(channel.getSocket())).toHaveBeenCalledWith({
 				initialized: true, // This variable is now true after initial doc is sent.
 				need404: true,
 				token: 'token',
@@ -1139,52 +1128,42 @@ describe('Channel unit tests', () => {
 		});
 	});
 
-	it('should handle receiving namespace lock status event from server', (done) => {
+	it('should handle receiving namespace lock status event from server', async () => {
 		const channel = getChannel();
 
-		channel.on('status', (data: NamespaceStatus) => {
-			try {
-				expect(data).toEqual({
-					isLocked: true,
-					waitTimeInMs: 10000,
-					documentAri: 'mocked-documentARI',
-					timestamp: 234562345623653,
-				} as NamespaceStatus);
-				done();
-			} catch (err) {
-				done(err);
-			}
-		});
+		const namespaceStatus = nextChannelEvent(channel, 'status');
 
 		channel.getSocket()!.emit('status', {
 			isLocked: true,
 			waitTimeInMs: 10000,
 			documentAri: 'mocked-documentARI',
 			timestamp: 234562345623653,
-		} as NamespaceStatus);
+		} satisfies NamespaceStatus & { documentAri: string });
+
+		expect(await namespaceStatus).toEqual({
+			isLocked: true,
+			waitTimeInMs: 10000,
+			documentAri: 'mocked-documentARI',
+			timestamp: 234562345623653,
+		} satisfies NamespaceStatus & { documentAri: string });
 	});
 
-	it('should handle receiving namespace unlock status event from server', (done) => {
+	it('should handle receiving namespace unlock status event from server', async () => {
 		const channel = getChannel();
 
-		channel.on('status', (data: NamespaceStatus) => {
-			try {
-				expect(data).toEqual({
-					isLocked: false,
-					documentAri: 'mocked-documentARI',
-					timestamp: 234562345623653,
-				} as NamespaceStatus);
-				done();
-			} catch (err) {
-				done(err);
-			}
-		});
+		const namespaceStatus = nextChannelEvent(channel, 'status');
 
 		channel.getSocket()!.emit('status', {
 			isLocked: false,
 			documentAri: 'mocked-documentARI',
 			timestamp: 234562345623653,
-		} as NamespaceStatus);
+		} satisfies NamespaceStatus & { documentAri: string });
+
+		expect(await namespaceStatus).toEqual({
+			isLocked: false,
+			documentAri: 'mocked-documentARI',
+			timestamp: 234562345623653,
+		} satisfies NamespaceStatus & { documentAri: string });
 	});
 
 	describe('Product information headers', () => {
@@ -1290,32 +1269,27 @@ describe('Channel unit tests', () => {
 		});
 	});
 
-	it('should emit documentNotFound error when the catch-up request returns 404', (done) => {
+	it('should emit documentNotFound error when the catch-up request returns 404', async () => {
 		jest.spyOn(utils, 'requestService').mockRejectedValue({
 			code: 404,
 			reason: 'Page has been deleted for recovery',
 		});
 		const channel = getChannel();
-		channel.on('error', (error) => {
-			try {
-				expect(error).toEqual({
-					data: { status: 404, code: 'DOCUMENT_NOT_FOUND' },
-					message: 'The requested document is not found',
-				});
-				done();
-			} catch (err) {
-				done(err);
-			}
+		const reportedError = nextChannelEvent(channel, 'error');
+
+		const data = await channel.fetchCatchupv2(1, 'some-random-prosemirror-client-Id', undefined);
+		expect(data).toEqual({});
+
+		expect(await reportedError).toEqual({
+			data: { status: 404, code: 'DOCUMENT_NOT_FOUND' },
+			message: 'The requested document is not found',
 		});
-		channel
-			.fetchCatchupv2(1, 'some-random-prosemirror-client-Id', undefined)
-			.then((data) => expect(data).toEqual({}));
 	});
 
 	it('Should emit metadata events', () => {
 		const channel = getChannel();
-		// @ts-ignore
-		const emitSpy = (channel.socket.emit = jest.fn());
+
+		const emitSpy = (getSocket(channel).emit = jest.fn());
 		channel.sendMetadata({ test: 'test' });
 		expect(emitSpy).toHaveBeenCalledWith('metadata', { test: 'test' });
 	});
@@ -1334,8 +1308,8 @@ describe('Channel unit tests', () => {
 	it('Should emit broadcast events', () => {
 		expect.assertions(1 + GET_CHANNEL_ASSERTION_COUNT);
 		const channel = getChannel();
-		// @ts-ignore
-		const emitSpy = jest.spyOn(channel.socket, 'emit');
+
+		const emitSpy = jest.spyOn(getSocket(channel), 'emit');
 		channel.on('connected', () => {
 			channel.broadcast('participant:left', {
 				sessionId: 'sessionId',
@@ -1344,7 +1318,6 @@ describe('Channel unit tests', () => {
 			});
 			// Just check the last emit
 			expect(emitSpy).toHaveBeenNthCalledWith(
-				// @ts-ignore UTEST-1630
 				emitSpy.mock.calls.length,
 				'broadcast',
 				{
@@ -1382,8 +1355,8 @@ describe('Channel unit tests', () => {
 				...testChannelConfig,
 				throwOnNotConnected: true,
 			});
-			// @ts-ignore
-			channel.connected = false;
+
+			channel['connected'] = false;
 			expect(() => channel.sendMetadata({ test: 'test' })).toThrow(expect.any(NotConnectedError));
 		});
 
@@ -1392,42 +1365,48 @@ describe('Channel unit tests', () => {
 				...testChannelConfig,
 				throwOnNotConnected: true,
 			});
-			// @ts-ignore
-			channel.connected = false;
+
+			channel['connected'] = false;
 			expect(() => channel.broadcast('status', { waitTimeInMs: 2, isLocked: true })).toThrow(
 				expect.any(NotConnectedError),
 			);
 		});
 
-		it('should emit an error if reconnection issues are detected due to network issues', (done) => {
+		it('should emit an error if reconnection issues are detected due to network issues', async () => {
 			const sendErrorEventSpy = jest.spyOn(AnalyticsHelper.prototype, 'sendErrorEvent');
 			const reconnectError = new Error('xhr poll error');
 			const channel = getChannel();
-			channel.on('error', (error) => {
-				expect(error).toEqual({
-					data: {
-						code: 'RECONNECTION_NETWORK_ISSUE',
-					},
-					message:
-						'Reconnection failed 8 times when browser was offline, likely there was a network issue',
-				});
-				expect(sendErrorEventSpy).toHaveBeenCalledTimes(1);
-				expect(sendErrorEventSpy).toHaveBeenCalledWith(
-					reconnectError,
-					'Likely network issue while reconnecting the channel',
-				);
-				// Go back online
-				window.dispatchEvent(new Event('online'));
-				done();
-			});
+			const reportedError = nextChannelEvent(channel, 'error');
 
 			// Go offline
 			window.dispatchEvent(new Event('offline'));
-			// Ignored via go/ees005
-			// eslint-disable-next-line no-var
-			for (var i = 0; i < 8; i++) {
-				(channel.getSocket()!.io as any).emit('reconnect_error', reconnectError);
+			try {
+				// Ignored via go/ees005
+				// eslint-disable-next-line no-var
+				for (var i = 0; i < 8; i++) {
+					const manager = getSocket(channel).io;
+					if (!manager || !('emit' in manager) || typeof manager.emit !== 'function') {
+						throw new Error('Expected the socket mock to expose its manager emitter');
+					}
+					// The test transport emits received events directly on its manager mock.
+					Reflect.apply(manager.emit, manager, ['reconnect_error', reconnectError]);
+				}
+			} finally {
+				window.dispatchEvent(new Event('online'));
 			}
+
+			expect(await reportedError).toEqual({
+				data: {
+					code: 'RECONNECTION_NETWORK_ISSUE',
+				},
+				message:
+					'Reconnection failed 8 times when browser was offline, likely there was a network issue',
+			});
+			expect(sendErrorEventSpy).toHaveBeenCalledTimes(1);
+			expect(sendErrorEventSpy).toHaveBeenCalledWith(
+				reconnectError,
+				'Likely network issue while reconnecting the channel',
+			);
 		});
 
 		describe('Reconnection logic', () => {
@@ -1438,13 +1417,13 @@ describe('Channel unit tests', () => {
 					fakeAnalyticsWebClient,
 				);
 				const channel = new Channel(testChannelConfig, analyticsHelper);
-				// @ts-ignore private method
-				expect(channel.network).toBeNull();
+
+				expect(channel['network']).toBeNull();
 				channel.connect();
-				// @ts-ignore private method
-				expect(channel.network).toBeInstanceOf(Network);
-				// @ts-ignore private method
-				expect(channel.network.onlineCallback).toEqual(channel.onOnlineHandler);
+
+				expect(channel['network']).toBeInstanceOf(Network);
+
+				expect(channel['network']?.onlineCallback).toEqual(channel['onOnlineHandler']);
 			});
 
 			it('Should attempt to immediately reconnect when the browser online event is triggered', () => {
@@ -1456,41 +1435,38 @@ describe('Channel unit tests', () => {
 
 			it('Should destroy the network utility when the channel disconnects', () => {
 				const channel = getChannel();
-				// @ts-ignore
-				const destroyMock = jest.spyOn(channel.network, 'destroy');
+
+				const network = channel['network'];
+				if (!network) {
+					throw new Error('Expected the channel to have a network helper');
+				}
+				const destroyMock = jest.spyOn(network, 'destroy');
 				window.dispatchEvent(new Event('online'));
 				expect(channel.getSocket()?.close).toHaveBeenCalled();
 				expect(channel.getSocket()?.connect).toHaveBeenCalled();
 				channel.disconnect();
 				expect(destroyMock).toHaveBeenCalled();
-				// @ts-ignore
-				expect(channel.network).toBeNull();
+
+				expect(channel['network']).toBeNull();
 			});
 		});
 	});
 
 	describe('Auto-disconnect on visibilitychange for Presence', () => {
-		let originalHidden: PropertyDescriptor | undefined;
+		let hidden: jest.SpiedGetter<boolean>;
 
 		beforeEach(() => {
-			jest.useFakeTimers({ legacyFakeTimers: true });
-			originalHidden = Object.getOwnPropertyDescriptor(document, 'hidden');
+			jest.useFakeTimers();
+			hidden = jest.spyOn(Document.prototype, 'hidden', 'get').mockReturnValue(true);
 		});
 
 		afterEach(() => {
-			if (originalHidden) {
-				Object.defineProperty(document, 'hidden', originalHidden);
-			}
-			jest.runOnlyPendingTimers();
+			hidden.mockRestore();
+			jest.clearAllTimers();
 			jest.useRealTimers();
 		});
 
-		it('Should close websocket connection after 60 second delay when tab backgrounded', () => {
-			Object.defineProperty(document, 'hidden', {
-				configurable: true,
-				get: () => true,
-			});
-
+		it('Should close websocket connection after 60 second delay when tab backgrounded', async () => {
 			const channel = getChannel(testPresenceChannelConfig);
 			jest.spyOn(channel, 'autoDisconnect');
 
@@ -1500,31 +1476,23 @@ describe('Channel unit tests', () => {
 			window.document.dispatchEvent(new Event('visibilitychange'));
 
 			expect(channel.autoDisconnect).toHaveBeenCalled();
-			jest.advanceTimersByTime(60 * 1000);
+			await jest.advanceTimersByTimeAsync(60 * 1000);
 
 			expect(channel.getSocket()?.connect).toHaveBeenCalledTimes(0);
 			expect(channel.getSocket()?.close).toHaveBeenCalledTimes(1);
 		});
 
-		it('Should reconnect after visibilitychange', () => {
-			Object.defineProperty(document, 'hidden', {
-				configurable: true,
-				get: () => true,
-			});
-
+		it('Should reconnect after visibilitychange', async () => {
 			const channel = getChannel(testPresenceChannelConfig);
 			jest.spyOn(channel, 'autoDisconnect');
 
 			channel.getSocket()!.emit('connect');
 			window.document.dispatchEvent(new Event('visibilitychange'));
 
-			jest.advanceTimersByTime(60 * 1000);
+			await jest.advanceTimersByTimeAsync(60 * 1000);
 			expect(channel.getSocket()?.close).toHaveBeenCalledTimes(1);
 
-			Object.defineProperty(document, 'hidden', {
-				configurable: true,
-				get: () => false,
-			});
+			hidden.mockReturnValue(false);
 			window.document.dispatchEvent(new Event('visibilitychange'));
 
 			expect(channel.getSocket()?.connect).toHaveBeenCalledTimes(1);

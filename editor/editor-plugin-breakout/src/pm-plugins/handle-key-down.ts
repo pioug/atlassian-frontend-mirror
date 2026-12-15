@@ -83,14 +83,7 @@ export const handleKeyDown =
 					const newWidth = getKeyboardResizeWidth(breakoutMark.attrs.width, step, api);
 
 					if (newWidth !== breakoutMark.attrs.width) {
-						const isEditMode = api?.editorViewMode?.sharedState.currentState()?.mode === 'edit';
-
-						setBreakoutWidth(
-							newWidth,
-							breakoutMark.attrs.mode,
-							pos,
-							isEditMode,
-						)(view.state, view.dispatch);
+						setBreakoutWidth(newWidth, breakoutMark.attrs.mode, pos)(view.state, view.dispatch);
 						view.focus();
 					}
 

@@ -149,6 +149,7 @@ const CONVERSATION_CONTEXT_PARAMS: readonly ValidParam[] = [
 	'triggerOpen',
 	'agentId',
 	'rovoJourneyId',
+	'surface',
 ];
 
 // An opener can supply any of these for the new conversation. Unspecified inputs belong to the old launch.

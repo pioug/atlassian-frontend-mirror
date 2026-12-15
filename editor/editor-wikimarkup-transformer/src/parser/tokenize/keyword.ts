@@ -9,51 +9,37 @@ interface KeywordToken {
 export const macroKeywordTokenMap: KeywordToken[] = [
 	{
 		type: TokenType.ADF_MACRO,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^{adf/i,
+		regex: /^\{adf/iu,
 	},
 	{
 		type: TokenType.ANCHOR_MACRO,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^{anchor/i,
+		regex: /^\{anchor/iu,
 	},
 	{
 		type: TokenType.CODE_MACRO,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^{code/i,
+		regex: /^\{code/iu,
 	},
 	{
 		type: TokenType.QUOTE_MACRO,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^{quote/i,
+		regex: /^\{quote/iu,
 	},
 	{
 		type: TokenType.NOFORMAT_MACRO,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^{noformat/i,
+		regex: /^\{noformat/iu,
 	},
 	{
 		type: TokenType.PANEL_MACRO,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^{panel/i,
+		regex: /^\{panel/iu,
 	},
 	{
 		type: TokenType.COLOR_MACRO,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^{color/,
+		regex: /^\{color/u,
 	},
 	{
 		type: TokenType.LOREM_MACRO,
 		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^{loremipsum/i,
+		// eslint-disable-next-line require-unicode-regexp -- with the u flag, /i would also match U+017F (long s) for the "s"
+		regex: /^\{loremipsum/i,
 	},
 ];
 
@@ -141,46 +127,32 @@ export function parseOtherKeyword(input: string): { type: TokenType } | null {
 const leadingKeywordTokenMap: KeywordToken[] = [
 	{
 		type: TokenType.QUOTE,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^bq\./,
+		regex: /^bq\./u,
 	},
 	{
 		type: TokenType.HEADING,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^h[1-6]\./,
+		regex: /^h[1-6]\./u,
 	},
 	{
 		type: TokenType.RULER,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^-{4,5}(\s|$)/,
+		regex: /^-{4,5}(\s|$)/u,
 	},
 	{
 		type: TokenType.TRIPLE_DASH_SYMBOL,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^-{3}\s/,
+		regex: /^-{3}\s/u,
 	},
 	{
 		type: TokenType.DOUBLE_DASH_SYMBOL,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^-{2}\s/,
+		regex: /^-{2}\s/u,
 	},
 	{
 		// Lists are limited to max 20 levels of depth
 		type: TokenType.LIST,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: new RegExp(`^([*#]{1,${MAX_LIST_DEPTH}}|-) `),
+		regex: new RegExp(`^([*#]{1,${MAX_LIST_DEPTH}}|-) `, 'u'),
 	},
 	{
 		type: TokenType.TABLE,
-		// Ignored via go/ees005
-		// eslint-disable-next-line require-unicode-regexp
-		regex: /^\|{1,2}/,
+		regex: /^\|{1,2}/u,
 	},
 ];
 

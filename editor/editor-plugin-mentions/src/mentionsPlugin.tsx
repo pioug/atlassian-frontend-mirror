@@ -170,7 +170,15 @@ const mentionsPlugin: MentionsPlugin = ({ config: options, api }) => {
 			return plugins;
 		},
 
-		contentComponent({ editorView, providerFactory }) {
+		contentComponent({
+			editorView,
+			providerFactory,
+			wrapperElement,
+			containerElement,
+			popupsMountPoint,
+			popupsBoundariesElement,
+			popupsScrollableElement,
+		}) {
 			if (!editorView) {
 				return null;
 			}
@@ -184,7 +192,7 @@ const mentionsPlugin: MentionsPlugin = ({ config: options, api }) => {
 					renderNode={({ mentionProvider }) => {
 						const toolbar = <Component mentionProvider={mentionProvider} api={api} />;
 						// This rollout is Jira-only. Other hosts need provider wiring and validation before enabling it.
-						if (!mentionProvider || !fg('inline_invite_from_mentions_v2_kill_switch')) {
+						if (!fg('inline_invite_from_mentions_v2_kill_switch') || !mentionProvider) {
 							return toolbar;
 						}
 
@@ -192,6 +200,9 @@ const mentionsPlugin: MentionsPlugin = ({ config: options, api }) => {
 							<>
 								{toolbar}
 								<InlineInvitePopupContainer
+									popupsMountPoint={popupsMountPoint || wrapperElement || undefined}
+									popupsBoundariesElement={popupsBoundariesElement}
+									popupsScrollableElement={popupsScrollableElement || containerElement || undefined}
 									mentionProvider={mentionProvider}
 									editorView={editorView}
 									api={api}

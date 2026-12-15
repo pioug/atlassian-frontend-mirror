@@ -1,13 +1,19 @@
 import React from 'react';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import * as sinon from 'sinon';
 
+import { EmojiResource } from '../../../../api/EmojiResource';
 import { ResourcedEmojiComponent } from '../../../../components/common/ResourcedEmojiComponent';
 import type { EmojiDescription, EmojiProvider } from '../../../../types';
 import { renderWithIntl } from '../../_testing-library';
 import { teamWaveEmoji } from '../_component-test-data';
 
 const emojiId = { id: teamWaveEmoji.id, shortName: teamWaveEmoji.shortName, fallback: '👋' };
+
+function createProvider(fetchByEmojiId: EmojiProvider['fetchByEmojiId']): EmojiProvider {
+	return Object.assign(sinon.createStubInstance(EmojiResource), { fetchByEmojiId });
+}
 
 describe('ResourcedEmojiComponent', () => {
 	it('renders a busy placeholder while resolving and reports the image load outcome', async () => {
@@ -16,7 +22,7 @@ describe('ResourcedEmojiComponent', () => {
 			resolveEmoji = resolve;
 		});
 		const fetchByEmojiId = jest.fn().mockReturnValue(pendingEmoji);
-		const provider = { fetchByEmojiId } as unknown as EmojiProvider;
+		const provider = createProvider(fetchByEmojiId);
 		const onEmojiLoadSuccess = jest.fn();
 		const onEmojiLoadFail = jest.fn();
 
@@ -41,6 +47,7 @@ describe('ResourcedEmojiComponent', () => {
 		expect(image).toHaveAttribute('src', '/wave.png');
 		await expect(container).toBeAccessible();
 
+		// The browser emits image load and error events independently of user input.
 		fireEvent.load(image);
 		expect(onEmojiLoadSuccess).toHaveBeenCalledWith('team-wave');
 		fireEvent.error(image);
@@ -53,7 +60,7 @@ describe('ResourcedEmojiComponent', () => {
 		[() => Promise.resolve(undefined), 'failed to find'],
 		[() => Promise.reject(new Error('Service unavailable')), 'failed to load'],
 	] as const)('uses the caller fallback when lookup reports %s', async (lookup, reason) => {
-		const provider = { fetchByEmojiId: lookup } as unknown as EmojiProvider;
+		const provider = createProvider(lookup);
 		const onEmojiLoadFail = jest.fn();
 		const { container } = renderWithIntl(
 			<ResourcedEmojiComponent
@@ -73,7 +80,7 @@ describe('ResourcedEmojiComponent', () => {
 	it('uses the specified provider lookup order for a synchronous emoji result', async () => {
 		const lookupOrder = ['site', 'standard'];
 		const fetchByEmojiId = jest.fn().mockReturnValue(teamWaveEmoji);
-		const provider = { fetchByEmojiId } as unknown as EmojiProvider;
+		const provider = createProvider(fetchByEmojiId);
 		renderWithIntl(
 			<ResourcedEmojiComponent
 				emojiId={emojiId}

@@ -10,7 +10,7 @@ describe('wiki formatting attributes', () => {
 	});
 });
 
-describe('ADF round trip / monospace', () => {
+describe('Monospace round trips', () => {
 	describe('ADF => WikiMarkup => ADF - Monospace', () => {
 		test('should convert monospace node with attachment link', () => {
 			adf2wiki(doc(p(codeMark('[^link.txt]')))(defaultSchema));
@@ -24,9 +24,7 @@ describe('ADF round trip / monospace', () => {
 			adf2wiki(doc(p(codeMark('_formatting_')))(defaultSchema));
 		});
 
-		// Ignored via go/ees005
-		// eslint-disable-next-line jest/no-identical-title
-		test('should convert monospace node with italic', () => {
+		test('should convert monospace node with underline', () => {
 			adf2wiki(doc(p(codeMark('+formatting+')))(defaultSchema));
 		});
 
@@ -37,35 +35,27 @@ describe('ADF round trip / monospace', () => {
 		test('should convert monospace node with bullet list', () => {
 			adf2wiki(doc(p(codeMark('* abc')))(defaultSchema));
 		});
+	});
 
-		// Ignored via go/ees005
-		// eslint-disable-next-line jest/no-identical-title
-		test('should convert monospace node with attachment link', () => {
+	describe('WikiMarkup => ADF => WikiMarkup - Monospace', () => {
+		test('preserves attachment link syntax as inline code text', () => {
 			wiki2adf('{{[^link.txt]}}');
 		});
 
-		// Ignored via go/ees005
-		// eslint-disable-next-line jest/no-identical-title
-		test('should convert monospace node with bold', () => {
+		test('preserves bold delimiters as inline code text', () => {
 			wiki2adf('{{*formatting*}}');
 		});
 
-		// Ignored via go/ees005
-		// eslint-disable-next-line jest/no-identical-title
-		test('should convert monospace node with italic', () => {
+		test('preserves italic delimiters as inline code text', () => {
 			wiki2adf('{{_formatting_}}');
 		});
-		test('should convert monospace node with underline', () => {
+		test('preserves underline delimiters as inline code text', () => {
 			wiki2adf('{{+formatting+}}');
 		});
-		// Ignored via go/ees005
-		// eslint-disable-next-line jest/no-identical-title
-		test('should convert monospace node with ruler', () => {
+		test('preserves horizontal rule syntax as inline code text', () => {
 			wiki2adf('{{-----}}');
 		});
-		// Ignored via go/ees005
-		// eslint-disable-next-line jest/no-identical-title
-		test('should convert monospace node with bullet list', () => {
+		test('preserves bullet list syntax as inline code text', () => {
 			wiki2adf('{{* abc}}');
 		});
 	});

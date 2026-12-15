@@ -1,3 +1,4 @@
+import type { RegisteredMenuInteraction } from '@atlaskit/editor-common/registered-menu';
 import type { SelectItemMode } from '@atlaskit/editor-common/type-ahead';
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type {
@@ -31,6 +32,15 @@ type InsertTypeAheadItemProps = {
 	triggerHandler: TypeAheadHandler;
 };
 
+export type SubmitPanelItemProps = {
+	/** The active panel instance supplied in shared state. */
+	panel: TypeAheadItem;
+	/** The item to insert using the current handler. */
+	item: TypeAheadItem;
+	/** Exact textbox value for which the panel was submitted. */
+	query: string;
+};
+
 type CloseTypeAheadProps = {
 	attachCommand?: Command;
 	insertCurrentQueryAsRawText: boolean;
@@ -45,6 +55,16 @@ export type TypeAheadPlugin = NextEditorPlugin<
 	{
 		actions: {
 			close: (props: CloseTypeAheadProps) => boolean;
+			/** Return to results for the current draft if this panel is still open. */
+			closeItemPanel?: (panel: TypeAheadItem) => boolean;
+			/** Handle keys in the query and optionally notify the panel when its query anchor is removed. */
+			registerPanelInteraction?: (
+				panel: TypeAheadItem,
+				onKeyDown: RegisteredMenuInteraction['onKeyDown'],
+				onAnchorDestroy?: () => void,
+			) => () => void;
+			/** Insert the submitted item if the panel and live draft still match. */
+			submitPanelItem?: (props: SubmitPanelItemProps) => boolean;
 			findHandlerByTrigger: (trigger: string) => TypeAheadHandler | null;
 			insert: (props: InsertTypeAheadItemProps) => boolean;
 			isAllowed: (editorState: EditorState) => boolean;

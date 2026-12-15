@@ -27,6 +27,7 @@ import {
 	akEditorFullWidthLayoutWidth,
 	akEditorMaxWidthLayoutWidth,
 } from '@atlaskit/editor-shared-styles/constants';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
@@ -179,6 +180,7 @@ export type TableProps = SharedTableProps & {
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	children: React.ReactElement<any> | Array<React.ReactElement<any>>;
+	hasPrecomputedCellEdges?: boolean;
 	isPresentational?: boolean;
 	rendererAppearance?: RendererAppearance;
 	stickyHeaders?: StickyHeaderConfig;
@@ -1164,6 +1166,7 @@ export class TableProcessorWithContainerStyles extends React.Component<
 			columnWidths,
 			disableTableOverflowShadow,
 			handleRef,
+			hasPrecomputedCellEdges,
 			isinsideMultiBodiedExtension,
 			isInsideOfBlockNode,
 			isInsideOfNestedRenderer,
@@ -1186,11 +1189,12 @@ export class TableProcessorWithContainerStyles extends React.Component<
 			return null;
 		}
 		const childrenArray = React.Children.toArray(children);
-		const childrenWithTableEdgeProps = expValEquals(
-			'platform_editor_table_q4_loveability',
-			'isEnabled',
-			true,
-		)
+		const shouldWalkCellEdges =
+			expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
+			(!fg('platform_editor_table_q4_inp_fix') ||
+				!hasPrecomputedCellEdges ||
+				Boolean(isNumberColumnEnabled) !== Boolean(tableNode?.attrs.isNumberColumnEnabled));
+		const childrenWithTableEdgeProps = shouldWalkCellEdges
 			? addTableCellEdgePropsThroughWrappers(
 					childrenArray as React.ReactElement[],
 					tableNode,

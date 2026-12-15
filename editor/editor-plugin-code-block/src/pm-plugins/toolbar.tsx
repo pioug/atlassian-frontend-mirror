@@ -293,6 +293,7 @@ export const getToolbarConfig = (
 		const overflowMenuOptions: FloatingToolbarOverflowDropdownOptions<Command> = [
 			{
 				title: formatMessage(commonMessages.delete),
+				appearance: fg('platform-dst-new-menu') ? 'danger' : undefined,
 				icon: DeleteIcon({ label: '' }),
 				onMouseEnter: hoverDecoration?.(nodeType, true),
 				onMouseLeave: hoverDecoration?.(nodeType, false),

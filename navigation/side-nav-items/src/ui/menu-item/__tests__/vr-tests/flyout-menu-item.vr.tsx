@@ -75,7 +75,7 @@ snapshot(FlyoutMenuItemSlotsManyDefaultOpen, {
 	],
 	drawsOutsideBounds: true,
 });
-// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), compositional
+// TODO(top-layer): in production, compositional
 // `PopupContent` does not pass `zIndex` to the motion container, so on mobile the `UNSAFE_modal-
 // below-sm` blanket paints over the flyout. The top layer should fix this.
 snapshot.skip(FlyoutMenuItemSlotsManyDefaultOpen, {

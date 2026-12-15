@@ -10,34 +10,43 @@ import { userEvent } from '@atlassian/testing-library/user-event';
 import mockContext from '../../../../../../__fixtures__/flexible-ui-data-context';
 import { InternalActionName, SmartLinkStatus } from '../../../../../../constants';
 import { FlexibleCardContext } from '../../../../../../state/flexible-ui-context';
-import type { FlexibleUiDataContext } from '../../../../../../state/flexible-ui-context/types';
+import type {
+	FlexibleUiDataContext,
+	RemixActionData,
+} from '../../../../../../state/flexible-ui-context/types';
 import * as useInvokeClientAction from '../../../../../../state/hooks/use-invoke-client-action';
 import RemixAction from '../index';
 
 const mockOpenRemix = jest.fn();
+const mockSupportsAppearance = jest.fn(() => true);
 jest.mock('@atlaskit/link-provider/use-plugins', () => ({
-	usePlugins: () => ({ remix: { isAvailable: () => true, open: mockOpenRemix } }),
+	usePlugins: () => ({
+		remix: {
+			isAvailable: () => true,
+			open: mockOpenRemix,
+			supportsAppearance: mockSupportsAppearance,
+		},
+	}),
 }));
 
 const remixUrl = 'https://docs.google.com/spreadsheets/d/remix';
-const data: FlexibleUiDataContext = {
-	...mockContext,
-	actions: {
-		...mockContext.actions,
-		[InternalActionName.RemixAction]: {
-			invokeAction: {
-				actionSubjectId: 'remix',
-				actionType: InternalActionName.RemixAction,
-				definitionId: 'd1',
-				display: 'block',
-				extensionKey: 'google-object-provider',
-				id: 'uid',
-				resourceType: 'r1',
-			},
-			url: remixUrl,
-		},
+const remixAction: RemixActionData = {
+	invokeAction: {
+		actionSubjectId: 'remix',
+		actionType: InternalActionName.RemixAction,
+		definitionId: 'd1',
+		display: 'block',
+		extensionKey: 'google-object-provider',
+		id: 'uid',
+		resourceType: 'r1',
 	},
+	url: remixUrl,
 };
+const withRemixAction = (action: RemixActionData): FlexibleUiDataContext => ({
+	...mockContext,
+	actions: { ...mockContext.actions, [InternalActionName.RemixAction]: action },
+});
+const data = withRemixAction(remixAction);
 
 const setup = (props?: Partial<React.ComponentProps<typeof RemixAction>>) =>
 	render(
@@ -68,6 +77,7 @@ describe('RemixAction', () => {
 		await userEvent.setup().click(screen.getByRole('button', { name: 'Remix' }));
 
 		expect(mockOpenRemix).toHaveBeenCalledWith({ url: remixUrl });
+		expect(mockSupportsAppearance).not.toHaveBeenCalled();
 		expect(onClick).toHaveBeenCalledTimes(1);
 		expect(invoke).toHaveBeenCalledWith({
 			actionFn: expect.any(Function),
@@ -80,6 +90,33 @@ describe('RemixAction', () => {
 			resourceType: 'r1',
 		});
 		expect(invoke.mock.calls[0][0]).not.toHaveProperty('prompt');
+	});
+
+	it('passes the Block card element to the host even when the action is outside the card', async () => {
+		const invoke = jest.fn(({ actionFn }) => actionFn());
+		jest.spyOn(useInvokeClientAction, 'default').mockReturnValue(invoke);
+		const containerRef = React.createRef<HTMLDivElement>();
+		const anchoredData = withRemixAction({ ...remixAction, anchorToCard: true });
+		render(
+			<FlexibleCardContext.Provider
+				value={{ data: anchoredData, status: SmartLinkStatus.Resolved, containerRef }}
+			>
+				<div ref={containerRef} data-testid="block-card" />
+				<IntlProvider locale="en">
+					<div role="menu">
+						<RemixAction as="dropdown-item" />
+					</div>
+				</IntlProvider>
+			</FlexibleCardContext.Provider>,
+		);
+
+		await userEvent.setup().click(screen.getByText('Remix'));
+
+		expect(mockOpenRemix).toHaveBeenCalledWith({
+			anchorElement: screen.getByTestId('block-card'),
+			url: remixUrl,
+		});
+		expect(mockSupportsAppearance).not.toHaveBeenCalled();
 	});
 
 	it('does not render without Remix action data', () => {

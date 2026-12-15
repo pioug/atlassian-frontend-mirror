@@ -19,9 +19,7 @@ export interface MdState {
 }
 
 function createRule() {
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	const regx = /!\[([^\]]*)\]\(([^)]*?)\s*(?:"([^")]*)"\s*)?\)/g;
+	const regx = /!\[([^\]]*)\]\(([^)]*?)\s*(?:"([^")]*)"\s*)?\)/gu;
 	const validParentTokens = ['th_open', 'td_open', 'list_item_open', 'blockquote_open'];
 
 	/**

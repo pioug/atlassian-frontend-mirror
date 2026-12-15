@@ -8,12 +8,14 @@ import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/stat
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { closeHistory } from '@atlaskit/prosemirror-history/closeHistory';
 
+import type { SubmitPanelItemProps } from '../../typeAheadPluginType';
 import { ACTIONS } from '../actions';
 import { pluginKey } from '../key';
 import { StatsModifier } from '../stats-modifier';
 import { getPluginState } from '../utils';
 import { closeTypeAhead } from './close-type-ahead';
 import { insertBlockNode, insertInlineNodeOrFragment } from './insert-utils';
+import { canOpenItemPanel, setItemPanel } from './item-panel';
 
 const validateNode = ({
 	schema,
@@ -156,104 +158,6 @@ type Props = {
 	query: string;
 	sourceListItem: Array<TypeAheadItem>;
 };
-export const insertTypeAheadItem =
-	(view: EditorView) =>
-	({ item, handler, mode, query, sourceListItem }: Props): void => {
-		const pluginState = getPluginState(view.state);
-		if (!pluginState) {
-			return;
-		}
-
-		const stats = (pluginState.stats || new StatsModifier()).serialize();
-		const meta = {
-			mode,
-			query,
-			stats,
-			sourceListItem,
-		};
-
-		const { tr } = view.state;
-
-		const trigger = handler.trigger;
-		let text = `${trigger}${query}`;
-		if (mode === SelectItemMode.SPACE) {
-			text = text.trim().concat(' ');
-		}
-
-		// We want to always persist selectedIndex as -1 upon selecting an item from typeahead
-		// in order to retain exist focus behaviour when undoing
-		const selectedIndex = -1;
-		const wasInsertedBySpace = mode === SelectItemMode.SPACE;
-		const {
-			selection: { from: textStartPosition },
-		} = tr;
-
-		const insertItem = (newEditorSate: EditorState): Transaction | false => {
-			const insertCallback = createInsertCallback({
-				editorState: newEditorSate,
-				query,
-				mode,
-				handler,
-				wasInsertedBySpace,
-				selectedIndex,
-				textInserted: text,
-				textStartPosition,
-			});
-
-			let wasInsertCallbackCalled = false;
-			// Some wierd plugins doesn't call the insert item callback
-			// For example, the link quick insert item
-			// For those cases we need to make sure we are closing the typeahead
-			const proxyHandler: ProxyHandler<typeof insertCallback> = {
-				apply: function (target, _thisContext, argumentsList) {
-					wasInsertCallbackCalled = true;
-					return target(...argumentsList);
-				},
-			};
-			const insertCallbackProxy = new Proxy(insertCallback, proxyHandler);
-			const nextTr = handler.selectItem(newEditorSate, item, insertCallbackProxy, meta);
-
-			if (!wasInsertCallbackCalled && nextTr) {
-				closeHistory(nextTr);
-
-				// In some cases we need to re-open the typeahead
-				// e.g.: addign mentions from the quick insert
-				//
-				// Today, the QuickInsert API doesn't have a tool
-				// to help on this. So the code below will close the typeahead
-				// only if there is no previous metadata about typeahead in the
-				// next transaction
-				if (!nextTr.getMeta(pluginKey)) {
-					closeTypeAhead(nextTr);
-				}
-			}
-
-			return nextTr;
-		};
-
-		const position = {
-			start: tr.selection.from,
-			end: tr.selection.from + text.length,
-		};
-
-		tr.setMeta(pluginKey, {
-			action: ACTIONS.INSERT_RAW_QUERY,
-			params: createDeleteRawTextCallback({
-				wasInsertedBySpace,
-				selectedIndex,
-				insertItem,
-				position,
-				query,
-				trigger,
-			}),
-		});
-		tr.insertText(text);
-		closeHistory(tr);
-
-		view.dispatch(tr);
-		view.focus();
-	};
-
 type ExecuteSelectionProps = Omit<Props, 'item'> & {
 	selectItem: (
 		state: EditorState,
@@ -269,10 +173,10 @@ type ExecuteSelectionProps = Omit<Props, 'item'> & {
 
 const executeTypeAheadSelection =
 	(view: EditorView) =>
-	({ selectItem, handler, mode, query, sourceListItem }: ExecuteSelectionProps): void => {
+	({ selectItem, handler, mode, query, sourceListItem }: ExecuteSelectionProps): boolean => {
 		const pluginState = getPluginState(view.state);
 		if (!pluginState) {
-			return;
+			return false;
 		}
 
 		const stats = (pluginState.stats || new StatsModifier()).serialize();
@@ -295,6 +199,8 @@ const executeTypeAheadSelection =
 			selection: { from: textStartPosition },
 		} = tr;
 
+		// ProseMirror runs the insert callback in an appended transaction during dispatch.
+		let insertedContent = false;
 		const insertItem = (newEditorState: EditorState): Transaction | false => {
 			const insertCallback = createInsertCallback({
 				editorState: newEditorState,
@@ -322,6 +228,9 @@ const executeTypeAheadSelection =
 				}
 			}
 
+			insertedContent = Boolean(
+				wasInsertCallbackCalled && nextTr && !newEditorState.doc.eq(nextTr.doc),
+			);
 			return nextTr || false;
 		};
 
@@ -343,9 +252,70 @@ const executeTypeAheadSelection =
 		tr.insertText(text);
 		closeHistory(tr);
 
+		const originalDoc = view.state.doc;
 		view.dispatch(tr);
 		view.focus();
+		return insertedContent && !view.state.doc.eq(originalDoc);
 	};
+
+const insertSelectedItem = (view: EditorView, { item, handler, ...selection }: Props): boolean =>
+	executeTypeAheadSelection(view)({
+		...selection,
+		handler,
+		selectItem: (state, insert, meta) => handler.selectItem(state, item, insert, meta),
+	});
+
+export const insertTypeAheadItem =
+	(view: EditorView) =>
+	(props: Props): void => {
+		const { item, handler, mode, sourceListItem } = props;
+		const state = view.state;
+		const pluginState = getPluginState(state);
+		if (!pluginState) {
+			return;
+		}
+		// A click can reach the previous row before the query update reaches plugin state.
+		const query = (item.panel && pluginState.panelRefs?.query.current?.textContent) ?? props.query;
+		if (mode !== SelectItemMode.SPACE && canOpenItemPanel(item, query)) {
+			if (!pluginState.activePanel) {
+				setItemPanel(view, item);
+				if (getPluginState(view.state)?.activePanel) {
+					handler.onItemPanelOpen?.(state, item, {
+						mode,
+						query,
+						sourceListItem,
+						stats: (pluginState.stats || new StatsModifier()).serialize(),
+					});
+				}
+			}
+			return;
+		}
+
+		insertSelectedItem(view, { ...props, query });
+	};
+
+export const submitPanelItem = (
+	view: EditorView,
+	{ panel, item, query }: SubmitPanelItemProps,
+): boolean => {
+	const state = getPluginState(view.state);
+	if (
+		state?.activePanel !== panel ||
+		!state.triggerHandler ||
+		state.query !== query ||
+		state.panelRefs?.query.current?.textContent !== query ||
+		!canOpenItemPanel(panel)
+	) {
+		return false;
+	}
+	return insertSelectedItem(view, {
+		item,
+		handler: state.triggerHandler,
+		query,
+		mode: SelectItemMode.SELECTED,
+		sourceListItem: state.items,
+	});
+};
 
 export const performTypeAheadSelection =
 	(view: EditorView) =>

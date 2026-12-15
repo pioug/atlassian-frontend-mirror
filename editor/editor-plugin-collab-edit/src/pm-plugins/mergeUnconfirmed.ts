@@ -26,7 +26,7 @@ export function mergeUnconfirmedSteps(
 	steps: Rebaseable[],
 	api: ExtractInjectionAPI<CollabEditPlugin> | undefined,
 ): Rebaseable[] {
-	const mergedSteps = steps.reduce((acc, rebaseable) => {
+	const mergedSteps = steps.reduce<Rebaseable[]>((acc, rebaseable) => {
 		const lastStep = acc[acc.length - 1];
 
 		const isOffline = isOfflineMode(api?.connectivity?.sharedState.currentState()?.mode);
@@ -64,6 +64,6 @@ export function mergeUnconfirmedSteps(
 			),
 		);
 		return acc;
-	}, [] as Rebaseable[]);
+	}, []);
 	return mergedSteps;
 }

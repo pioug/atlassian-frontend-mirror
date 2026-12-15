@@ -1,5 +1,13 @@
 # @atlaskit/rovo-agent-analytics
 
+## 6.10.2
+
+### Patch Changes
+
+- [`10df5ea10a8d0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/10df5ea10a8d0) -
+  Include the canonical Agent Studio `agentAri` alongside the existing `agentId` in shared Browse
+  Agents interaction events.
+
 ## 6.10.1
 
 ### Patch Changes

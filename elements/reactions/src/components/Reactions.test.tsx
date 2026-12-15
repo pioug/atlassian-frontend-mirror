@@ -1233,6 +1233,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 	});
 
 	it('requests details for the specific hovered or keyboard-focused reaction', async () => {
+		const user = userEvent.setup();
 		const getReactionDetails = jest.fn();
 		renderReactions({
 			getReactionDetails,
@@ -1240,8 +1241,8 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 		const [first, second] = await screen.findAllByTestId('render_reaction_wrapper');
 
-		fireEvent.mouseEnter(first);
-		fireEvent.focus(second);
+		await user.hover(first);
+		act(() => second.focus());
 
 		expect(getReactionDetails.mock.calls).toEqual([[reactions[0].emojiId], [reactions[1].emojiId]]);
 	});

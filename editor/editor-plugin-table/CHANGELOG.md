@@ -1,5 +1,47 @@
 # @atlaskit/editor-plugin-table
 
+## 50.0.13
+
+### Patch Changes
+
+- [`b0970cb34e5e8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b0970cb34e5e8) -
+  Updated dropdown menus to use the ADS dropdown menu behind `platform-dst-new-menu`. Use the danger
+  appearance for "Delete" items in the Code block, Layout, Native embed, Panel, Divider, Synced
+  block, and composable table View more menus behind `platform-dst-new-menu`.
+
+  Use radio menu items for image border color swatches in the ADS dropdown menu, open border
+  submenus with Right Arrow, and restore focus to the trigger after selecting a border option.
+
+  Use smaller icons and ADS shortcut hints in the embed card alignment menu behind
+  `platform-dst-new-menu`.
+
+- Updated dependencies
+
+## 50.0.12
+
+### Patch Changes
+
+- [`0ce257e1a1f30`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0ce257e1a1f30) -
+  Repair malformed table cell `colwidth` values when documents load, when Rovo sets them, and when
+  cells render, behind the `platform_editor_fix_invalid_colwidth` experiment. Adds
+  `@atlaskit/adf-schema/normalize-colwidth` and `@atlaskit/adf-schema/has-invalid-colwidth`.
+- [`42aad1fe118e1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/42aad1fe118e1) -
+  Remove the unused floating row and column delete buttons and their internal helpers. Omit the
+  legacy button styles behind `platform_editor_remove_table_delete_button_css`.
+- Updated dependencies
+
+## 50.0.11
+
+### Patch Changes
+
+- [`611571ae82f6a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/611571ae82f6a) -
+  Add the platform_editor_table_q4_inp_fix feature gate. With the gate on, the active-cell highlight
+  is rendered as a decoupled floating sibling overlay outside `<table>` instead of mutating
+  `<td>`/`<th>` pseudo-elements, the rounded-corner edge attributes are no longer refreshed across
+  the whole table on every keystroke in a border cell, and the renderer computes table cell edge
+  attributes during serialization instead of walking and cloning every row on every render.
+- Updated dependencies
+
 ## 50.0.10
 
 ### Patch Changes

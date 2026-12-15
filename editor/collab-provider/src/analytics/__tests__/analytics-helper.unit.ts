@@ -1,5 +1,4 @@
 import type { AnalyticsWebClient } from '@atlaskit/analytics-listeners/types';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { nextTick } from '@atlaskit/editor-test-helpers/next-tick';
 
 import { CustomError } from '../../errors/custom-errors';

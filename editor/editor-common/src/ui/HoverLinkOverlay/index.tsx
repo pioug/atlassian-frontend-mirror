@@ -5,7 +5,7 @@
  * @jsx jsx
  */
 
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- jsx required at runtime for @jsxRuntime classic
 import { css, jsx } from '@emotion/react'; // eslint-disable-line @atlaskit/ui-styling-standard/use-compiled
@@ -156,111 +156,54 @@ const HoverLinkOverlay = ({
 	const hiddenTextRef = useRef<HTMLDivElement>(null);
 	const [showLabel, setShowLabel] = useState(true);
 	const [isHovered, setHovered] = useState(false);
-	const openTextWidthRef = useRef<number | null>(null);
-	const shouldDeferMeasurement = isExperimentEnabled('platform_editor_improve_inp_batch_2');
 
-	const regularPadding = DYNAMIC_PADDING_BLOCK;
-	const memoizedHoverLinkStyles = useMemo(
-		() => ({
-			paddingBlock: compactPadding ? '1px' : regularPadding,
-		}),
-		[compactPadding, regularPadding],
-	);
-	const hoverLinkStyles = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedHoverLinkStyles
-		: {
-				paddingBlock: compactPadding ? '1px' : DYNAMIC_PADDING_BLOCK,
-			};
+	const hoverLinkStyles = {
+		paddingBlock: compactPadding ? '1px' : DYNAMIC_PADDING_BLOCK,
+	};
 
 	useLayoutEffect(() => {
 		if (!isVisible || !isHovered) {
 			return;
 		}
 
-		if (shouldDeferMeasurement) {
-			const container = containerRef.current;
-			const button = hoverLinkButtonRef.current;
-			const hiddenText = hiddenTextRef.current;
-			if (!container || !button || !hiddenText) {
-				return;
-			}
-
-			const observer = new ResizeObserver(() => {
-				// One measurement per hover; hiding the label must not trigger another one.
-				observer.disconnect();
-
-				const cardWidth = container.offsetWidth;
-				const openButtonWidth = button.offsetWidth;
-				// Get the hidden text width
-				const openTextWidth = hiddenText.offsetWidth || DEFAULT_OPEN_TEXT_WIDTH;
-
-				if (!cardWidth || !openButtonWidth) {
-					return;
-				}
-
-				let canShowLabel =
-					cardWidth - openTextWidth > MIN_AVAILABLE_SPACE_WITH_LABEL_OVERLAY + ICON_WIDTH;
-
-				// When a smart link wraps to multiple lines in a constrained container (e.g. table cell),
-				// the hover button can overflow beyond the container bounds. We detect this by comparing
-				// the button's right edge to the container's right edge, and hide the label if it overflows.
-				const containerRight = container.getBoundingClientRect().right;
-				const buttonRight = button.getBoundingClientRect().right;
-
-				if (buttonRight > containerRight) {
-					canShowLabel = false;
-				}
-
-				setShowLabel(canShowLabel);
-			});
-			observer.observe(button);
-			return () => observer.disconnect();
-		}
-
-		const cardWidth = containerRef.current?.offsetWidth;
-		const openButtonWidth = hoverLinkButtonRef.current?.offsetWidth;
-		// Get the hidden text width
-		if (!openTextWidthRef.current) {
-			const hiddenText = hiddenTextRef.current;
-			if (hiddenText) {
-				// Measure the width of the hidden text
-				// Temporarily make the element visible to measure its width
-				hiddenText.style.visibility = 'hidden';
-				hiddenText.style.display = 'inline';
-
-				openTextWidthRef.current = hiddenText.offsetWidth;
-
-				// Reset the hiddenText's display property
-				hiddenText.style.display = 'none';
-				hiddenText.style.visibility = 'inherit';
-			} else {
-				openTextWidthRef.current = DEFAULT_OPEN_TEXT_WIDTH;
-			}
-		}
-
-		if (!cardWidth || !openButtonWidth) {
+		const container = containerRef.current;
+		const button = hoverLinkButtonRef.current;
+		const hiddenText = hiddenTextRef.current;
+		if (!container || !button || !hiddenText) {
 			return;
 		}
 
-		const openTextWidth = openTextWidthRef.current || DEFAULT_OPEN_TEXT_WIDTH;
+		const observer = new ResizeObserver(() => {
+			// One measurement per hover; hiding the label must not trigger another one.
+			observer.disconnect();
 
-		let canShowLabel =
-			cardWidth - openTextWidth > MIN_AVAILABLE_SPACE_WITH_LABEL_OVERLAY + ICON_WIDTH;
+			const cardWidth = container.offsetWidth;
+			const openButtonWidth = button.offsetWidth;
+			// Get the hidden text width
+			const openTextWidth = hiddenText.offsetWidth || DEFAULT_OPEN_TEXT_WIDTH;
 
-		// When a smart link wraps to multiple lines in a constrained container (e.g. table cell),
-		// the hover button can overflow beyond the container bounds. We detect this by comparing
-		// the button's right edge to the container's right edge, and hide the label if it overflows.
-		if (containerRef.current && hoverLinkButtonRef.current) {
-			const containerRight = containerRef.current.getBoundingClientRect().right;
-			const buttonRight = hoverLinkButtonRef.current.getBoundingClientRect().right;
+			if (!cardWidth || !openButtonWidth) {
+				return;
+			}
+
+			let canShowLabel =
+				cardWidth - openTextWidth > MIN_AVAILABLE_SPACE_WITH_LABEL_OVERLAY + ICON_WIDTH;
+
+			// When a smart link wraps to multiple lines in a constrained container (e.g. table cell),
+			// the hover button can overflow beyond the container bounds. We detect this by comparing
+			// the button's right edge to the container's right edge, and hide the label if it overflows.
+			const containerRight = container.getBoundingClientRect().right;
+			const buttonRight = button.getBoundingClientRect().right;
 
 			if (buttonRight > containerRight) {
 				canShowLabel = false;
 			}
-		}
 
-		setShowLabel(canShowLabel);
-	}, [isVisible, isHovered, shouldDeferMeasurement]);
+			setShowLabel(canShowLabel);
+		});
+		observer.observe(button);
+		return () => observer.disconnect();
+	}, [isVisible, isHovered]);
 
 	const handleOverlayChange = (isHovered: boolean) => {
 		setHovered(isHovered);
@@ -322,9 +265,9 @@ const HoverLinkOverlay = ({
 			onBlur={() => {}}
 		>
 			{children}
-			{(!shouldDeferMeasurement || isHovered) && (
+			{isHovered && (
 				<span css={hiddenTextStyle} aria-hidden="true">
-					<Text ref={hiddenTextRef} size="small" maxLines={shouldDeferMeasurement ? undefined : 1}>
+					<Text ref={hiddenTextRef} size="small">
 						{label}
 					</Text>
 				</span>

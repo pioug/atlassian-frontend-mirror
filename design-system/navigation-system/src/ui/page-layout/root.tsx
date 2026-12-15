@@ -4,7 +4,7 @@
  */
 import React, { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 
-import { cssMap, jsx, keyframes } from '@compiled/react';
+import { cssMap, jsx } from '@compiled/react';
 
 import type { StrictXCSSProp } from '@atlaskit/css';
 import { OpenLayerObserver } from '@atlaskit/layering/open-layer-observer';
@@ -13,7 +13,11 @@ import { token } from '@atlaskit/tokens';
 
 import { SkipLinksProvider } from '../../context/skip-links/skip-links-provider';
 import { TopNavStartProvider } from '../../context/top-nav-start/top-nav-start-context-provider';
-import { type ChatPanelLayout, ChatPanelLayoutContext } from './chat-panel-layout-context';
+import {
+	type ChatPanelLayout,
+	ChatPanelLayoutContext,
+	ChatPhaseContext,
+} from './chat-panel-layout-context';
 import type { chatPanelLiveWidthVar, mainMinimumWidthVar } from './constants';
 import { DangerouslyHoistSlotSizes } from './hoist-slot-sizes-context';
 import { LayoutAreaSizingProvider } from './layout-area-sizing-provider';
@@ -27,24 +31,11 @@ export const gridRootId = 'unsafe-design-system-page-layout-root';
 export const gridRootFitId: string = `${gridRootId}-fit`;
 export const gridRootChatFitId: string = `${gridRootId}-chat-fit`;
 
-// The hidden action rides with TopNavEnd, which stops at the navigation's end padding. Carry it
-// across that padding during the slide so it finishes wholly behind the chat panel.
-const tuckHiddenAction = keyframes({
-	from: { transform: 'translateX(0)' },
-	to: { transform: `translateX(${token('space.150')})` },
-});
-const tuckHiddenActionRtl = keyframes({
-	from: { transform: 'translateX(0)' },
-	to: { transform: `translateX(calc(-1 * ${token('space.150')}))` },
-});
-const untuckHiddenAction = keyframes({
-	from: { transform: `translateX(${token('space.150')})` },
-	to: { transform: 'translateX(0)' },
-});
-const untuckHiddenActionRtl = keyframes({
-	from: { transform: `translateX(calc(-1 * ${token('space.150')}))` },
-	to: { transform: 'translateX(0)' },
-});
+// An action that hides while a chat panel is open beside the top nav gives up its slot at once.
+// TopNavEnd slides the other actions into that space on the compositor, with the chat panel's own
+// timing (see TopNavEnd), so the slot itself is never animated through layout. The action keeps
+// its natural width and stays painted past the closed slot, travelling with the slide beside the
+// panel. It fades on the panel's curve, so it is gone when the panel settles and does not linger.
 
 const styles = cssMap({
 	chatLayout: {
@@ -187,61 +178,51 @@ const styles = cssMap({
 	// `overflow: clip` clips content without creating a scroll container, preserving sticky positioning.
 	panelUplift: {
 		overflow: 'clip',
-		// A chat panel beside the top nav covers the hidden action as it slides in. The action's slot
-		// closes at once, so nothing shifts later, while the action itself stays painted just past
-		// the navigation's end and rides along with TopNavEnd while the panel is entering. On
-		// exit the slot reopens at once beneath the panel. ChatPanel reports its mode before the
-		// first frame, and the mode stays through its exit. Match the mode here, not the panel with
-		// `:has()`: that made every insertion under Root restyle the whole layout.
+		// A chat panel beside the top nav takes the hidden action's space as it slides in. ChatPanel
+		// reports its mode before the first frame, and the mode stays through its exit. Match the
+		// mode here, not the panel with `:has()`: that made every insertion under Root restyle the
+		// whole layout. The action's own transitions are off in this mode: they would start before
+		// the mode is known, out of step with TopNavEnd's slide.
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&[data-layout-chat-mode] > header': {
 			'--n_topNavActionShow': 'none',
 			'--n_topNavActionHide': 'none',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'&[data-layout-chat-mode]:not([data-layout-chat-mode="exiting"]) > header [data-layout-top-nav-action="hidden"] > span':
-			{
-				// The closed slot normally clips the action. Let it show past the slot instead; it stays
-				// in flow, so the slot keeps its height and the action does not move vertically.
-				overflow: 'visible',
-			},
 		'@media (prefers-reduced-motion: no-preference)': {
-			// Keep the hidden action painted for exactly as long as the panel is entering. The
-			// navigation returns above the panel when that phase ends, so the action must be gone in
-			// the same style update, not on a timer of its own. With reduced motion nothing slides
-			// and the navigation stays above the panel, so the action is removed at once.
+			// Keyed on the chat phase, like TopNavEnd's slide, so both start in the same style update.
+			// With reduced motion nothing slides, and the action hides or shows at once.
+			// The action stays painted while the panel enters. The navigation returns above the panel
+			// when that phase ends, so the fade holds its end value until then, and the action's own
+			// hidden state takes over in the same style update, not on a timer of its own.
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'&[data-layout-chat-phase="entering"] > header [data-layout-top-nav-action="hidden"]': {
+			'&[data-layout-chat-phase="entering"] > header [data-layout-top-nav-action]': {
 				opacity: 1,
 				visibility: 'visible',
+				animationName: token('motion.keyframe.fade.out'),
+				animationDuration: token('motion.duration.medium'),
+				animationTimingFunction: token('motion.easing.out.expo'),
+				animationFillMode: 'forwards',
+			},
+			// The exit starts with the action already shown, so it only has to fade in.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'&[data-layout-chat-phase="exiting"] > header [data-layout-top-nav-action]': {
+				animationName: token('motion.keyframe.fade.in'),
+				animationDuration: token('motion.duration.medium'),
+				animationTimingFunction: token('motion.easing.out.quart'),
+				animationFillMode: 'backwards',
+			},
+			// While the panel moves, the action keeps its natural width and paints past its collapsed
+			// slot instead of being clipped to it or squeezed. TopNavEnd measures that width.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+			'&[data-layout-chat-phase] > header [data-layout-top-nav-action] > span': {
+				overflow: 'visible',
 			},
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'&[data-layout-chat-phase="entering"] > header [data-layout-top-nav-action="hidden"] > span':
-				{
-					animation: `${tuckHiddenAction} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')} forwards`,
-				},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'[dir="rtl"] &[data-layout-chat-phase="entering"] > header [data-layout-top-nav-action="hidden"] > span':
-				{
-					animationName: tuckHiddenActionRtl,
-				},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'&[data-layout-chat-phase="exiting"] > header [data-layout-top-nav-action="shown"] > span': {
-				animation: `${untuckHiddenAction} ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+			'&[data-layout-chat-phase] > header [data-layout-top-nav-action] > span > *': {
+				// A minimum is needed because the button limits its own width to its container.
+				minWidth: 'max-content',
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'[dir="rtl"] &[data-layout-chat-phase="exiting"] > header [data-layout-top-nav-action="shown"] > span':
-				{
-					animationName: untuckHiddenActionRtl,
-				},
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'&[data-layout-chat-mode]:not([data-layout-chat-mode="exiting"]) > header [data-layout-top-nav-action="hidden"] > span > *':
-			{
-				// Inside a closed slot the button would shrink to its padding. Hold the width it had;
-				// a minimum is needed because the button limits its own width to its container.
-				minWidth: 'var(--n_tnHiddenW, 0px)',
-			},
 	},
 });
 
@@ -448,7 +429,9 @@ This message will not be displayed in production.
 													data-testid={testId}
 												>
 													<ChatPanelLayoutContext.Provider value={chatPanelContext}>
-														{children}
+														<ChatPhaseContext.Provider value={chatLayout?.phase}>
+															{children}
+														</ChatPhaseContext.Provider>
 													</ChatPanelLayoutContext.Provider>
 												</div>
 											</WidthContainer>

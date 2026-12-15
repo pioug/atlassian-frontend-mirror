@@ -104,7 +104,6 @@ class Example extends Component<ExampleProps, ExampleState> {
 							}
 
 							if (error) {
-								console.error(error);
 								return <div>Error :(</div>;
 							}
 

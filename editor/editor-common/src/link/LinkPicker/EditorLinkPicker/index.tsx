@@ -6,18 +6,15 @@ import FocusLock from 'react-focus-lock';
 import AnalyticsContext from '@atlaskit/analytics-next/AnalyticsContext';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { LazyLinkPicker } from '@atlaskit/link-picker/lazy';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { Command, EditorAppearance } from '../../../types';
 import { getAnalyticsEditorAppearance } from '../../../utils';
 import { useEscapeClickaway } from './useEscapeClickaway';
 
-const PREVENT_SCROLL = { preventScroll: true };
-
 /**
  * Returns a type that matches T but where keys (K) are now optional
  */
-type OptionalKeys<T extends Object, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+type OptionalKeys<T extends object, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
 export interface EditorLinkPickerProps extends OptionalKeys<
 	React.ComponentProps<typeof LazyLinkPicker>,
@@ -90,19 +87,15 @@ export const EditorLinkPicker = ({
 		[invokeMethod, analyticsEditorAppearance],
 	);
 
-	const returnFocus = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? PREVENT_SCROLL
-		: // eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- intentional fallback for experiment off path
-			{ preventScroll: true };
-	const focusOptions = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? PREVENT_SCROLL
-		: // eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- intentional fallback for experiment off path
-			{ preventScroll: true };
-
 	return (
 		<div ref={ref}>
 			<AnalyticsContext data={analyticsData}>
-				<FocusLock returnFocus={returnFocus} focusOptions={focusOptions}>
+				<FocusLock
+					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+					returnFocus={{ preventScroll: true }}
+					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+					focusOptions={{ preventScroll: true }}
+				>
 					<LazyLinkPicker
 						// Ignored via go/ees005
 						// eslint-disable-next-line react/jsx-props-no-spreading

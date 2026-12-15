@@ -4,10 +4,8 @@ import type { Selection, Transaction } from '@atlaskit/editor-prosemirror/state'
 import { safeInsert } from '@atlaskit/editor-prosemirror/utils';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { findTable, isRowSelected } from '@atlaskit/editor-tables/utils';
-import { getSelectionRect } from '@atlaskit/editor-tables/utils/get-selection-rect';
 
 import { TableCssClassName as ClassName } from '../../types';
-import { tableDeleteButtonSize } from '../../ui/consts';
 
 export interface RowParams {
 	endIndex: number;
@@ -76,38 +74,6 @@ export const getRenderedRowNumberLabels = (
 	}
 
 	return rowNumberLabels;
-};
-
-export const getRowDeleteButtonParams = (
-	rowsHeights: Array<number | undefined>,
-	selection: Selection,
-	offsetTop = 0,
-): { indexes: number[]; top: number } | null => {
-	const rect = getSelectionRect(selection);
-	if (!rect) {
-		return null;
-	}
-	let height = 0;
-	let offset = offsetTop;
-	// find the rows before the selection
-	for (let i = 0; i < rect.top; i++) {
-		const rowHeight = rowsHeights[i];
-		if (rowHeight) {
-			offset += rowHeight - 1;
-		}
-	}
-	// these are the selected rows widths
-	const indexes: number[] = [];
-	for (let i = rect.top; i < rect.bottom; i++) {
-		const rowHeight = rowsHeights[i];
-		if (rowHeight) {
-			height += rowHeight - 1;
-			indexes.push(i);
-		}
-	}
-
-	const top = offset + height / 2 - tableDeleteButtonSize / 2;
-	return { top, indexes };
 };
 
 export const getRowsParams = (rowsHeights: Array<number | undefined>): RowParams[] => {

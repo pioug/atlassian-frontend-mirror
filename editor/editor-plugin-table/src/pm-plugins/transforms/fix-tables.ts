@@ -1,3 +1,5 @@
+import { hasInvalidColwidth } from '@atlaskit/adf-schema/has-invalid-colwidth';
+import { normalizeColwidth } from '@atlaskit/adf-schema/normalize-colwidth';
 import { tableCellMinWidth } from '@atlaskit/editor-common/styles/table';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
@@ -6,6 +8,7 @@ import {
 	akEditorDefaultLayoutWidth,
 	akEditorWideLayoutWidth,
 } from '@atlaskit/editor-shared-styles/constants';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { ReportInvalidNodeAttrs } from '../../types';
 import { calculateColumnWidth, getCellsRefsInColumn } from '../table-resizing/utils/column-state';
@@ -39,6 +42,138 @@ const validateTableCellNodeAttrs = (
 	return;
 };
 
+// Includes nested tables: only called when a table already needs a fix, so normal edits do not
+// walk nested block content.
+const containsInvalidColwidth = (table: PMNode): boolean => {
+	let found = false;
+	table.descendants((child) => {
+		if (found || child.isTextblock) {
+			return false;
+		}
+		const isCell = child.type.name === 'tableCell' || child.type.name === 'tableHeader';
+		if (isCell && hasInvalidColwidth(child.attrs.colwidth)) {
+			found = true;
+		}
+	});
+	return found;
+};
+
+type CellMarkupUpdate = {
+	attrs: PMNode['attrs'];
+	marks: PMNode['marks'];
+	pos: number;
+	type: PMNode['type'];
+};
+
+const fixTableColumnWidths = (
+	node: PMNode,
+	basePos: number,
+	tr: Transaction,
+	reportInvalidTableCellSpanAttrs: ReportInvalidNodeAttrs | undefined,
+	isColwidthFixEnabled: () => boolean,
+): { hasProblems: boolean; hasRepairedInvalidColwidth: boolean } => {
+	let hasRepairedInvalidColwidth = false;
+	const cellUpdates: CellMarkupUpdate[] = [];
+	let rowOffset = basePos + 1;
+
+	for (let rowIndex = 0; rowIndex < node.childCount; rowIndex++) {
+		const row = node.child(rowIndex);
+		let cellOffset = rowOffset + 1;
+
+		for (let colIndex = 0; colIndex < row.childCount; colIndex++) {
+			const cell = row.child(colIndex);
+			const { colspan, rowspan } = cell.attrs;
+			let { colwidth } = cell.attrs;
+			let isFixed = false;
+
+			if (reportInvalidTableCellSpanAttrs) {
+				validateTableCellNodeAttrs(
+					{ colspan, rowspan, tableLocalId: node.attrs.localId },
+					reportInvalidTableCellSpanAttrs,
+				);
+			}
+
+			// Must run before the length check: it would trim the string "200" to "2".
+			// Read the experiment only once a cell actually has an invalid colwidth.
+			if (hasInvalidColwidth(colwidth) && isColwidthFixEnabled()) {
+				colwidth = normalizeColwidth(colwidth, colspan);
+				isFixed = true;
+				hasRepairedInvalidColwidth = true;
+				reportInvalidTableCellSpanAttrs?.({
+					nodeType: cell.type.name,
+					attribute: 'colwidth',
+					reason: 'not an array of numbers',
+					tableLocalId: node.attrs.localId,
+					// A model can write a string colspan; never send its text to analytics.
+					spanValue: Number.isInteger(colspan) ? colspan : 0,
+				});
+			}
+
+			if (colwidth && colwidth.length > colspan) {
+				colwidth = colwidth.slice(0, colspan);
+				isFixed = true;
+			}
+
+			if (isFixed) {
+				cellUpdates.push({
+					pos: cellOffset,
+					type: cell.type,
+					attrs: {
+						...cell.attrs,
+						colwidth,
+					},
+					marks: cell.marks,
+				});
+			}
+
+			cellOffset += cell.nodeSize;
+		}
+
+		rowOffset += row.nodeSize;
+	}
+
+	if (cellUpdates.length === 0) {
+		return { hasProblems: false, hasRepairedInvalidColwidth: false };
+	}
+
+	// Patch in place when this table repaired an invalid colwidth, or when it contains a nested
+	// table with an invalid colwidth so nested positions stay valid for the rest of the pass.
+	// Replacing the table would make fixing a nested table corrupt the document.
+	const shouldPatchInPlace =
+		hasRepairedInvalidColwidth || (containsInvalidColwidth(node) && isColwidthFixEnabled());
+
+	if (shouldPatchInPlace) {
+		for (const { pos, type, attrs, marks } of cellUpdates) {
+			tr.setNodeMarkup(pos, type, attrs, marks);
+		}
+	} else {
+		const updatesByPos = new Map(cellUpdates.map((update) => [update.pos, update]));
+		const rows: PMNode[] = [];
+		let rowPos = basePos + 1;
+
+		for (let rowIndex = 0; rowIndex < node.childCount; rowIndex++) {
+			const row = node.child(rowIndex);
+			const cells: PMNode[] = [];
+			let cellPos = rowPos + 1;
+
+			for (let colIndex = 0; colIndex < row.childCount; colIndex++) {
+				const cell = row.child(colIndex);
+				const update = updatesByPos.get(cellPos);
+				cells.push(update ? cell.type.createChecked(update.attrs, cell.content, cell.marks) : cell);
+				cellPos += cell.nodeSize;
+			}
+
+			rows.push(row.type.createChecked(row.attrs, cells, row.marks));
+			rowPos += row.nodeSize;
+		}
+
+		const newTable = node.type.createChecked(node.attrs, rows, node.marks);
+		tr.replaceWith(basePos, basePos + node.nodeSize, newTable);
+	}
+
+	return { hasProblems: true, hasRepairedInvalidColwidth: shouldPatchInPlace };
+};
+
 // We attempt to patch the document when we have extra, unneeded, column widths
 // Take this node for example:
 //
@@ -51,39 +186,23 @@ export const removeExtraneousColumnWidths = (
 	basePos: number,
 	tr: Transaction,
 	reportInvalidTableCellSpanAttrs?: ReportInvalidNodeAttrs,
-): boolean => {
-	let hasProblems = false;
+	shouldRepairColwidth = false,
+): boolean =>
+	fixTableColumnWidths(
+		node,
+		basePos,
+		tr,
+		reportInvalidTableCellSpanAttrs,
+		() => shouldRepairColwidth,
+	).hasProblems;
 
-	tr = replaceCells(tr, node, basePos, (cell) => {
-		const { colwidth, colspan, rowspan } = cell.attrs;
-
-		if (reportInvalidTableCellSpanAttrs) {
-			validateTableCellNodeAttrs(
-				{ colspan, rowspan, tableLocalId: node.attrs.localId },
-				reportInvalidTableCellSpanAttrs,
-			);
-		}
-
-		if (colwidth && colwidth.length > colspan) {
-			hasProblems = true;
-			return cell.type.createChecked(
-				{
-					...cell.attrs,
-					colwidth: colwidth.slice(0, colspan),
-				},
-				cell.content,
-				cell.marks,
-			);
-		}
-
-		return cell;
-	});
-
-	if (hasProblems) {
-		return true;
-	}
-
-	return false;
+// Reads the experiment at most once per fixTables call, which runs on every document change.
+const createIsColwidthFixEnabled = (): (() => boolean) => {
+	let isEnabled: boolean | undefined;
+	return () => {
+		isEnabled ??= isExperimentEnabled('platform_editor_fix_invalid_colwidth');
+		return isEnabled;
+	};
 };
 
 export const fixTables = (
@@ -91,19 +210,26 @@ export const fixTables = (
 	reportInvalidTableCellSpanAttrs?: ReportInvalidNodeAttrs,
 ): Transaction | undefined => {
 	let hasProblems = false;
+	// A later table without problems resets `hasProblems`, which would drop a fix to a table with an
+	// invalid colwidth.
+	let hasFixedInvalidColwidthTable = false;
+	const isColwidthFixEnabled = createIsColwidthFixEnabled();
 	tr.doc.descendants((node, pos) => {
 		if (node.type.name === 'table') {
 			// in the unlikely event of having to fix multiple tables at the same time
-			hasProblems = removeExtraneousColumnWidths(
+			const result = fixTableColumnWidths(
 				node,
 				tr.mapping.map(pos),
 				tr,
 				reportInvalidTableCellSpanAttrs,
+				isColwidthFixEnabled,
 			);
+			hasProblems = result.hasProblems;
+			hasFixedInvalidColwidthTable ||= result.hasRepairedInvalidColwidth;
 		}
 	});
 
-	if (hasProblems) {
+	if (hasProblems || hasFixedInvalidColwidthTable) {
 		return tr;
 	}
 };

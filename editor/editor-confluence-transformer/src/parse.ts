@@ -40,9 +40,7 @@ import {
 	calcPixelsFromCSSValue,
 } from './utils';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const WORD_CHARS_END_REGEX = /\w+$/;
+const WORD_CHARS_END_REGEX = /\w+$/u;
 
 const supportedSingleMediaLayouts = ['center', 'wrap-left', 'wrap-right', 'wide', 'full-width'];
 

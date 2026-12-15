@@ -1,6 +1,6 @@
 import console from 'console';
 
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
@@ -160,6 +160,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('Upload main flow interaction', async () => {
+			const user = userEvent.setup();
 			onEvent = jest.fn();
 			const emojiProvider = getEmojiResourcePromise({
 				uploadSupported: true,
@@ -188,10 +189,10 @@ describe('<UploadingEmojiPicker />', () => {
 			});
 
 			// type name
-			helperTestingLibrary.typeEmojiName(':cheese burger:');
+			await helperTestingLibrary.typeEmojiName(user, ':cheese burger:');
 
 			// choose file
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			// check upload preview is shown
 			await waitFor(() => {
@@ -292,6 +293,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('Upload failure with invalid file', async () => {
+			const user = userEvent.setup();
 			jest
 				.spyOn(ImageUtil, 'parseImage')
 				.mockImplementation(() => Promise.reject(new Error('file error')));
@@ -316,10 +318,10 @@ describe('<UploadingEmojiPicker />', () => {
 			});
 
 			// type name
-			helperTestingLibrary.typeEmojiName(':cheese burger:');
+			await helperTestingLibrary.typeEmojiName(user, ':cheese burger:');
 
 			// choose file
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			await waitFor(() => {
 				expect(helperTestingLibrary.getEmojiErrorMessage()).toBeInTheDocument();
@@ -333,6 +335,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('Upload failure with file too big', async () => {
+			const user = userEvent.setup();
 			jest.spyOn(ImageUtil, 'hasFileExceededSize').mockImplementation(() => true);
 
 			await helper.setupPicker({
@@ -355,10 +358,10 @@ describe('<UploadingEmojiPicker />', () => {
 			});
 
 			// type name
-			helperTestingLibrary.typeEmojiName(':cheese burger:');
+			await helperTestingLibrary.typeEmojiName(user, ':cheese burger:');
 
 			// choose file
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			await waitFor(() => {
 				expect(helperTestingLibrary.getEmojiErrorMessage()).toBeInTheDocument();
@@ -386,6 +389,7 @@ describe('<UploadingEmojiPicker />', () => {
 		);
 
 		it('shows unsupported file type error in refresh upload flow', async () => {
+			const user = userEvent.setup({ applyAccept: false });
 			await helper.setupPicker({
 				emojiProvider,
 				hideToneSelector: true,
@@ -410,14 +414,10 @@ describe('<UploadingEmojiPicker />', () => {
 				expect(screen.getAllByTestId(uploadEmojiNameInputTestId).length).toBeGreaterThan(0);
 			});
 
-			fireEvent.change(screen.getAllByTestId(uploadEmojiNameInputTestId)[0], {
-				target: { value: ':cheese burger:' },
-			});
+			await user.type(screen.getAllByTestId(uploadEmojiNameInputTestId)[0], ':cheese burger:');
 
-			fireEvent.click(screen.getAllByTestId(chooseFileButtonTestId)[0]);
-			fireEvent.change(screen.getAllByTestId(fileUploadInputTestId)[0], {
-				target: { files: [createSvgFile()] },
-			});
+			await user.click(screen.getAllByTestId(chooseFileButtonTestId)[0]);
+			await user.upload(screen.getAllByTestId(fileUploadInputTestId)[0], [createSvgFile()]);
 
 			await waitFor(() => {
 				expect(
@@ -457,6 +457,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('defaults empty emoji name to file name in refresh upload flow', async () => {
+			const user = userEvent.setup();
 			await helper.setupPicker({
 				emojiProvider,
 				hideToneSelector: true,
@@ -481,7 +482,7 @@ describe('<UploadingEmojiPicker />', () => {
 				expect(screen.getByTestId(uploadEmojiNameInputTestId)).toHaveValue('');
 			});
 
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			await waitFor(() => {
 				expect(screen.getByTestId(uploadEmojiNameInputTestId)).toHaveValue('playasateam');
@@ -503,6 +504,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('Upload after searching', async () => {
+			const user = userEvent.setup();
 			await helper.setupPicker({
 				emojiProvider,
 				hideToneSelector: true,
@@ -534,7 +536,7 @@ describe('<UploadingEmojiPicker />', () => {
 			expect(screen.getByDisplayValue('cheese_burger')).toBeInTheDocument();
 
 			// choose file
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			// check upload preview is shown
 			await waitFor(() => {
@@ -579,6 +581,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('Upload cancel interaction', async () => {
+			const user = userEvent.setup();
 			onEvent = jest.fn();
 			await helper.setupPicker(
 				{
@@ -604,10 +607,10 @@ describe('<UploadingEmojiPicker />', () => {
 			});
 
 			// type name
-			helperTestingLibrary.typeEmojiName(':cheese burger:');
+			await helperTestingLibrary.typeEmojiName(user, ':cheese burger:');
 
 			// choose file
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 
 			// check upload preview is shown
 			await waitFor(() => {
@@ -617,7 +620,7 @@ describe('<UploadingEmojiPicker />', () => {
 			expect(helperTestingLibrary.getUploadPreview()).toHaveAttribute('alt', 'cheese_burger');
 
 			// cancel upload
-			helperTestingLibrary.cancelUpload();
+			await helperTestingLibrary.cancelUpload(user);
 
 			// wait for emoji picker footer to appear and upload preview to disappear
 			await waitFor(() => {
@@ -719,6 +722,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('Upload error interaction', async () => {
+			const user = userEvent.setup();
 			const spy = jest
 				.spyOn(MockEmojiResource.prototype, 'uploadCustomEmoji')
 				.mockImplementation(() => Promise.reject(new Error('upload error')));
@@ -747,16 +751,16 @@ describe('<UploadingEmojiPicker />', () => {
 			});
 
 			// type name
-			helperTestingLibrary.typeEmojiName(':cheese burger:');
+			await helperTestingLibrary.typeEmojiName(user, ':cheese burger:');
 
 			// choose file
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 			await waitFor(() => {
 				expect(helperTestingLibrary.getUploadPreview()).toBeInTheDocument();
 			});
 
 			// trigger upload
-			helperTestingLibrary.uploadNewEmoji();
+			await helperTestingLibrary.uploadNewEmoji(user);
 
 			await waitFor(() => {
 				expect(helperTestingLibrary.getEmojiErrorMessage()).toBeInTheDocument();
@@ -770,7 +774,7 @@ describe('<UploadingEmojiPicker />', () => {
 
 			expect(helperTestingLibrary.getUploadEmojiButton()).toBeInTheDocument();
 
-			helperTestingLibrary.cancelUpload();
+			await helperTestingLibrary.cancelUpload(user);
 			await waitFor(async () => {
 				expect(await helperTestingLibrary.getAddCustomEmojiButton()).toBeInTheDocument();
 			});
@@ -823,6 +827,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('rejects a duplicate short name before calling the upload provider', async () => {
+			const user = userEvent.setup();
 			const duplicateProvider = getEmojiResourcePromiseFromRepository(
 				new EmojiRepository([siteEmojiFoo]),
 				{ uploadSupported: true },
@@ -839,11 +844,11 @@ describe('<UploadingEmojiPicker />', () => {
 				onEvent,
 			);
 			await userEvent.click(await helperTestingLibrary.getAddCustomEmojiButton());
-			helperTestingLibrary.typeEmojiName(siteEmojiFoo.shortName.toUpperCase());
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.typeEmojiName(user, siteEmojiFoo.shortName.toUpperCase());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 			await waitFor(() => expect(helperTestingLibrary.getUploadPreview()).toBeInTheDocument());
 
-			helperTestingLibrary.uploadNewEmoji();
+			await helperTestingLibrary.uploadNewEmoji(user);
 
 			expect(
 				await screen.findByText(messages.emojiDuplicateName.defaultMessage),
@@ -855,6 +860,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('Retry on upload error', async () => {
+			const user = userEvent.setup();
 			const spy = jest
 				.spyOn(MockEmojiResource.prototype, 'uploadCustomEmoji')
 				.mockImplementation(() => Promise.reject(new Error('upload error')));
@@ -883,16 +889,16 @@ describe('<UploadingEmojiPicker />', () => {
 			});
 
 			// type name
-			helperTestingLibrary.typeEmojiName(':cheese burger:');
+			await helperTestingLibrary.typeEmojiName(user, ':cheese burger:');
 
 			// choose file
-			await helperTestingLibrary.chooseFile(createPngFile());
+			await helperTestingLibrary.chooseFile(user, createPngFile());
 			await waitFor(() => {
 				expect(helperTestingLibrary.getUploadPreview()).toBeInTheDocument();
 			});
 
 			// trigger upload
-			helperTestingLibrary.uploadNewEmoji();
+			await helperTestingLibrary.uploadNewEmoji(user);
 
 			await waitFor(() => {
 				expect(helperTestingLibrary.getEmojiErrorMessage()).toBeInTheDocument();
@@ -909,7 +915,7 @@ describe('<UploadingEmojiPicker />', () => {
 			// remove mock to make upload successful
 			spy.mockRestore();
 
-			helperTestingLibrary.uploadNewEmoji();
+			await helperTestingLibrary.uploadNewEmoji(user);
 
 			// wait for upload
 			await waitFor(() => {
@@ -974,15 +980,13 @@ describe('<UploadingEmojiPicker />', () => {
 		const getEmojiDeletePreview = () => screen.getByTestId(emojiDeletePreviewTestId);
 
 		// Click delete button on user emoji in picker
-		const openDeletePrompt = async () => {
+		const openDeletePrompt = async (user: ReturnType<typeof userEvent.setup>) => {
 			await waitFor(() => {
 				expect(helperTestingLibrary.getVirtualList()).toBeInTheDocument();
 			});
 
-			await waitFor(async () => {
-				const deleteButton = await screen.findByTestId('emoji-delete-button');
-				fireEvent.click(deleteButton);
-			});
+			const deleteButton = await screen.findByTestId('emoji-delete-button');
+			await user.click(within(deleteButton).getByLabelText(constants.deleteEmojiLabel));
 
 			await waitFor(() => {
 				expect(getEmojiDeletePreview()).toBeInTheDocument();
@@ -997,25 +1001,27 @@ describe('<UploadingEmojiPicker />', () => {
 			await userEvent.click(removeButton);
 		};
 
-		const clickCancelDelete = async () => {
+		const clickCancelDelete = async (user = userEvent.setup()) => {
 			const cancelDeleteButton = within(getEmojiDeletePreview()).getByRole('button', {
 				name: 'Cancel',
 			});
-			await userEvent.click(cancelDeleteButton);
+			await user.click(cancelDeleteButton);
 		};
 
 		it('shows the emoji delete preview when the delete button is clicked', async () => {
+			const user = userEvent.setup();
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 		});
 
 		it.each([
 			{ setGate: passGate, level: 2 },
 			{ setGate: failGate, level: 4 },
 		])('renders the remove emoji heading at the correct level', async ({ setGate, level }) => {
+			const user = userEvent.setup();
 			setGate('platform_ally_emoji_fixes_various');
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 
 			expect(
 				within(getEmojiDeletePreview()).getByRole('heading', { name: 'Remove emoji', level }),
@@ -1023,18 +1029,20 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('calls #deleteSiteEmoji with the emoji to delete when button is clicked', async () => {
+			const user = userEvent.setup();
 			const spy = jest.spyOn(MockEmojiResource.prototype, 'deleteSiteEmoji');
 
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 			clickRemove();
 			// Delete called with user custom emoji
 			await waitFor(() => expect(spy).toHaveBeenCalledWith(siteEmojiFoo));
 		});
 
 		it('fires analytics for confirmed deletion path', async () => {
+			const user = userEvent.setup();
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 			expect(onEvent).toHaveBeenLastCalledWith(
 				expect.objectContaining({
 					payload: deleteBeginEvent({ emojiId: siteEmojiFoo.id }),
@@ -1064,8 +1072,9 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('fires analytics for deletion cancel', async () => {
+			const user = userEvent.setup();
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 			clickCancelDelete();
 			await waitFor(() =>
 				expect(onEvent).toHaveBeenLastCalledWith(
@@ -1078,8 +1087,9 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('closes the delete preview onCancel', async () => {
+			const user = userEvent.setup();
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 			clickCancelDelete();
 			await waitFor(() => {
 				expect(queryEmojiDeletePreview()).not.toBeInTheDocument();
@@ -1091,9 +1101,10 @@ describe('<UploadingEmojiPicker />', () => {
 			screen.getByTestId('emoji-delete-button').closest('[data-focus-index]');
 
 		it('restores focus to the emoji after cancel when the gate is enabled', async () => {
+			const user = userEvent.setup();
 			passGate('platform_ally_emoji_fixes_various');
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 			await clickCancelDelete();
 			await waitFor(() => {
 				expect(queryEmojiDeletePreview()).not.toBeInTheDocument();
@@ -1104,12 +1115,13 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('restores focus when a failed deletion is cancelled', async () => {
+			const user = userEvent.setup();
 			passGate('platform_ally_emoji_fixes_various');
 			const provider = await emojiProvider;
 			const deleteSiteEmoji = jest.spyOn(provider, 'deleteSiteEmoji').mockResolvedValueOnce(false);
 
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 			await clickRemove();
 			expect(await within(getEmojiDeletePreview()).findByText('Retry')).toBeInTheDocument();
 			expect(deleteSiteEmoji).toHaveBeenCalledWith(siteEmojiFoo);
@@ -1122,19 +1134,26 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('does not restore focus to the emoji after cancel when the gate is disabled', async () => {
-			failGate('platform_ally_emoji_fixes_various');
-			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
-			await clickCancelDelete();
-			await waitFor(() => {
-				expect(queryEmojiDeletePreview()).not.toBeInTheDocument();
-			});
-			// allow the virtual list scroll timeout to elapse
-			await new Promise((resolve) => setTimeout(resolve, 150));
-			expect(getDeletableEmoji()).not.toHaveFocus();
+			jest.useFakeTimers();
+			try {
+				const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+				failGate('platform_ally_emoji_fixes_various');
+				await helper.setupPicker({ emojiProvider }, undefined, onEvent);
+				await openDeletePrompt(user);
+				await clickCancelDelete(user);
+				await waitFor(() => {
+					expect(queryEmojiDeletePreview()).not.toBeInTheDocument();
+				});
+				// allow the virtual list scroll timeout to elapse
+				await act(() => jest.advanceTimersByTimeAsync(150));
+				expect(getDeletableEmoji()).not.toHaveFocus();
+			} finally {
+				jest.useRealTimers();
+			}
 		});
 
 		it('cannot find deleted emoji from provider', async () => {
+			const user = userEvent.setup();
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
 
 			const provider = await emojiProvider;
@@ -1145,7 +1164,7 @@ describe('<UploadingEmojiPicker />', () => {
 
 			expect(await provider.findById('foo')).toEqual(siteEmojiFoo);
 
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 
 			clickRemove();
 
@@ -1157,8 +1176,9 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('deleting user emoji removes from both sections', async () => {
+			const user = userEvent.setup();
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 			clickRemove();
 
 			await waitFor(() => {
@@ -1174,6 +1194,7 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('removes Your Uploads if the only user emoji was deleted', async () => {
+			const user = userEvent.setup();
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
 
 			await waitFor(async () => {
@@ -1182,7 +1203,7 @@ describe('<UploadingEmojiPicker />', () => {
 			// show 'Your uploads'
 			await screen.findByText('Your uploads');
 
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 			clickRemove();
 
 			await waitFor(() => {
@@ -1194,13 +1215,14 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('does not remove emoji from list on failure', async () => {
+			const user = userEvent.setup();
 			const spy = jest
 				.spyOn(MockEmojiResource.prototype, 'deleteSiteEmoji')
 				.mockImplementation(() => Promise.resolve(false));
 
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
 
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 
 			clickRemove();
 
@@ -1219,13 +1241,14 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('displays a retry button if call to #deleteSiteEmoji fails', async () => {
+			const user = userEvent.setup();
 			const spy = jest
 				.spyOn(MockEmojiResource.prototype, 'deleteSiteEmoji')
 				.mockImplementation(() => Promise.resolve(false));
 
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
 
-			await await openDeletePrompt();
+			await await openDeletePrompt(user);
 			clickRemove();
 
 			await waitFor(() => {
@@ -1237,13 +1260,14 @@ describe('<UploadingEmojiPicker />', () => {
 		});
 
 		it('calls #deleteSiteEmoji again on retry', async () => {
+			const user = userEvent.setup();
 			const spy = jest
 				.spyOn(MockEmojiResource.prototype, 'deleteSiteEmoji')
 				.mockImplementation(() => Promise.resolve(false));
 
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
 
-			await openDeletePrompt();
+			await openDeletePrompt(user);
 			clickRemove();
 
 			await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
@@ -1283,13 +1307,12 @@ describe('<UploadingEmojiPicker />', () => {
 				});
 			});
 
-			const openDeletePrompt = async () => {
+			const openDeletePrompt = async (user: ReturnType<typeof userEvent.setup>) => {
 				await waitFor(() => {
 					expect(helperTestingLibrary.getVirtualList()).toBeInTheDocument();
 				});
-				await waitFor(async () => {
-					fireEvent.click(await screen.findByTestId('emoji-delete-button'));
-				});
+				const deleteButton = await screen.findByTestId('emoji-delete-button');
+				await user.click(within(deleteButton).getByLabelText(constants.deleteEmojiLabel));
 				await waitFor(() => {
 					expect(screen.getByTestId(emojiDeletePreviewTestId)).toBeInTheDocument();
 				});
@@ -1304,9 +1327,10 @@ describe('<UploadingEmojiPicker />', () => {
 			};
 
 			it('shows the delete preview without tabs', async () => {
+				const user = userEvent.setup();
 				await helper.setupPicker({ emojiProvider: deleteProvider });
 				expect(screen.getByRole('tablist')).toBeInTheDocument();
-				await openDeletePrompt();
+				await openDeletePrompt(user);
 
 				expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
 				expect(screen.queryAllByRole('tab')).toHaveLength(0);
@@ -1314,9 +1338,10 @@ describe('<UploadingEmojiPicker />', () => {
 			});
 
 			it('restores tabs, search and focus to the emoji after cancelling delete', async () => {
+				const user = userEvent.setup();
 				passGate('platform_ally_emoji_fixes_various');
 				await helper.setupPicker({ emojiProvider: deleteProvider });
-				await openDeletePrompt();
+				await openDeletePrompt(user);
 				await clickCancelDelete();
 
 				await waitFor(() => {
@@ -1332,32 +1357,39 @@ describe('<UploadingEmojiPicker />', () => {
 			});
 
 			it('closes the preview, restores tabs and search and does not restore emoji focus after a successful delete', async () => {
-				passGate('platform_ally_emoji_fixes_various');
-				await helper.setupPicker({ emojiProvider: deleteProvider });
-				await openDeletePrompt();
-				const deleteButton = screen.getByTestId('emoji-delete-button');
-				const deletedEmoji = deleteButton.closest('[data-focus-index]');
+				jest.useFakeTimers();
+				try {
+					const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+					passGate('platform_ally_emoji_fixes_various');
+					await helper.setupPicker({ emojiProvider: deleteProvider });
+					await openDeletePrompt(user);
+					const deleteButton = screen.getByTestId('emoji-delete-button');
+					const deletedEmoji = deleteButton.closest('[data-focus-index]');
 
-				await userEvent.click(
-					within(screen.getByTestId(emojiDeletePreviewTestId)).getByRole('button', {
-						name: 'Remove',
-					}),
-				);
+					await user.click(
+						within(screen.getByTestId(emojiDeletePreviewTestId)).getByRole('button', {
+							name: 'Remove',
+						}),
+					);
 
-				await waitFor(() => {
-					expect(screen.queryByTestId(emojiDeletePreviewTestId)).not.toBeInTheDocument();
-				});
-				expect(screen.getByRole('tablist')).toBeInTheDocument();
-				expect(screen.getByRole('searchbox')).toBeInTheDocument();
-				// allow the virtual list scroll timeout to elapse
-				await new Promise((resolve) => setTimeout(resolve, 150));
-				expect(deletedEmoji).not.toBeInTheDocument();
-				expect(screen.queryByTestId('emoji-delete-button')).not.toBeInTheDocument();
-				expect(document.activeElement?.closest('[data-focus-index]')).toBeNull();
+					await waitFor(() => {
+						expect(screen.queryByTestId(emojiDeletePreviewTestId)).not.toBeInTheDocument();
+					});
+					expect(screen.getByRole('tablist')).toBeInTheDocument();
+					expect(screen.getByRole('searchbox')).toBeInTheDocument();
+					// allow the virtual list scroll timeout to elapse
+					await act(() => jest.advanceTimersByTimeAsync(150));
+					expect(deletedEmoji).not.toBeInTheDocument();
+					expect(screen.queryByTestId('emoji-delete-button')).not.toBeInTheDocument();
+					expect(document.activeElement?.closest('[data-focus-index]')).toBeNull();
+				} finally {
+					jest.useRealTimers();
+				}
 			});
 		});
 		describe('upload', () => {
 			it('shows the upload panel without tabs and restores tabs and search on cancel', async () => {
+				const user = userEvent.setup();
 				await helper.setupPicker({ emojiProvider, hideToneSelector: true });
 				await screen.findByRole('searchbox');
 				expect(screen.getByRole('tablist')).toBeInTheDocument();
@@ -1375,7 +1407,7 @@ describe('<UploadingEmojiPicker />', () => {
 				// toHaveCompiledCss and toBeVisible cannot be used; compare class names instead
 				const hiddenClassName = getTabPanel().className;
 
-				helperTestingLibrary.cancelUpload();
+				await helperTestingLibrary.cancelUpload(user);
 
 				await waitFor(() => {
 					expect(screen.queryByTestId(uploadEmojiNameInputTestId)).not.toBeInTheDocument();

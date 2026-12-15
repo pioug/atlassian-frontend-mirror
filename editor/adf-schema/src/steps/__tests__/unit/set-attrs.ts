@@ -6,7 +6,7 @@ import { SetAttrsStep } from '../../set-attrs';
 
 describe('SetAttrs Step', () => {
 	const originalDocument = doc(
-		// prettier-ignore
+		// oxfmt-ignore
 		panel({ type: 'info' })(
       p('lol'),
     ),
@@ -46,7 +46,7 @@ describe('SetAttrs Step', () => {
 			const result = step.apply(transformer.doc);
 
 			expect(result.doc!.toJSON()).toEqual(
-				// prettier-ignore
+				// oxfmt-ignore
 				doc(
 
           p('X'),

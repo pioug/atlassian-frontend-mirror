@@ -36,8 +36,7 @@ describe('Jira round trip / link', () => {
 			const WIKI_NOTATION = `[http://www.my{color:red}host{color}.com]`;
 
 			// Ignored via go/ees007
-			// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-			// @TODO ADF doesn't support coloured links, confirm with JIRA
+			// Known limitation: ADF doesn't support coloured links, confirm with JIRA
 			checkParseEncodeRoundTrips(
 				WIKI_NOTATION,
 				defaultSchema,
@@ -50,8 +49,7 @@ describe('Jira round trip / link', () => {
 			const WIKI_NOTATION = `[{color:red}Text{color}|http://www.myhost.com]`;
 
 			// Ignored via go/ees007
-			// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-			// @TODO ADF doesn't support coloured links, confirm with JIRA
+			// Known limitation: ADF doesn't support coloured links, confirm with JIRA
 			checkParseEncodeRoundTrips(
 				WIKI_NOTATION,
 				defaultSchema,
@@ -64,8 +62,7 @@ describe('Jira round trip / link', () => {
 			const WIKI_NOTATION = `[Text|http://www.myhost.com|{color:red}Tooltip{color}]`;
 
 			// Ignored via go/ees007
-			// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-			// @TODO ADF doesn't support coloured links, confirm with JIRA
+			// Known limitation: ADF doesn't support coloured links, confirm with JIRA
 			checkParseEncodeRoundTrips(
 				WIKI_NOTATION,
 				defaultSchema,
@@ -128,8 +125,7 @@ describe('Jira round trip / link', () => {
 			const WIKI_NOTATION = `[!http://example.com/?insection!|http://www.myhost.com]`;
 
 			// Ignored via go/ees007
-			// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-			// @TODO ADF doesn't support custom linkable images, confirm with JIRA
+			// Known limitation: ADF doesn't support custom linkable images, confirm with JIRA
 			checkParseEncodeRoundTrips(
 				WIKI_NOTATION,
 				defaultSchema,

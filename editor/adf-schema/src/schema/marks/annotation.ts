@@ -84,7 +84,7 @@ export const annotation: MarkSpec = annotationFactory({
 			{
 				// Prettier will remove the quotes around class. This would cause some browsers
 				// to not add this attribute properly, as its a reserved word.
-				// prettier-ignore
+				// oxfmt-ignore
 				'class': 'fabric-editor-annotation',
 				...buildDataAttributes({
 					id: node.attrs.id as AnnotationId,

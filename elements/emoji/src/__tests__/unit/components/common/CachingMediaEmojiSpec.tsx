@@ -1,10 +1,11 @@
 import React from 'react';
 
 import { screen } from '@testing-library/react';
+import * as sinon from 'sinon';
 
+import { EmojiResource } from '../../../../api/EmojiResource';
 import { CachingMediaEmoji } from '../../../../components/common/CachingMediaEmoji';
 import { EmojiCommonProvider } from '../../../../context/EmojiCommonProvider';
-import type { EmojiProvider } from '../../../../types';
 import { mediaEmoji } from '../../_test-data';
 import { renderWithIntl } from '../../_testing-library';
 import { teamWaveEmoji } from '../_component-test-data';
@@ -16,7 +17,9 @@ describe('CachingMediaEmoji', () => {
 			resolveEmoji = resolve;
 		});
 		const getMediaEmojiDescriptionURLWithInlineToken = jest.fn().mockReturnValue(pendingEmoji);
-		const provider = { getMediaEmojiDescriptionURLWithInlineToken } as unknown as EmojiProvider;
+		const provider = Object.assign(sinon.createStubInstance(EmojiResource), {
+			getMediaEmojiDescriptionURLWithInlineToken,
+		});
 		const { container } = renderWithIntl(
 			<EmojiCommonProvider emojiProvider={provider}>
 				<CachingMediaEmoji emoji={mediaEmoji} showTooltip />

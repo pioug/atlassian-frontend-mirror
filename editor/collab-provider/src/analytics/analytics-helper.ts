@@ -78,9 +78,7 @@ const triggerAnalyticsEvent = (
 	if (analyticsEvent.eventAction === EVENT_ACTION.ERROR) {
 		payload.nonPrivacySafeAttributes = analyticsEvent.nonPrivacySafeAttributes;
 		try {
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const requestIdleCallbackFunction = (window as any).requestIdleCallback;
+			const requestIdleCallbackFunction = window.requestIdleCallback;
 			const runItLater =
 				typeof requestIdleCallbackFunction === 'function'
 					? requestIdleCallbackFunction
@@ -95,9 +93,7 @@ const triggerAnalyticsEvent = (
 		// Let the browser figure out
 		// when it should send those events
 		try {
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const requestIdleCallbackFunction = (window as any).requestIdleCallback;
+			const requestIdleCallbackFunction = window.requestIdleCallback;
 			const runItLater =
 				typeof requestIdleCallbackFunction === 'function'
 					? requestIdleCallbackFunction

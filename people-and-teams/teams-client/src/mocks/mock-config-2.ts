@@ -1,4 +1,4 @@
-import type FakerType from 'faker'; // eslint-disable-line import/no-extraneous-dependencies
+import type FakerType from 'faker';
 import type fetchMockType from 'fetch-mock/cjs/client';
 
 import type { MockTeamMembershipConfig } from './mock-team-membership-config';

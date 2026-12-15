@@ -3,11 +3,10 @@
  * @jsx jsx
  */
 
-import { Component, createRef } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 
-/* eslint-disable @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports */
-import { css, jsx } from '@emotion/react';
-import type { SerializedStyles } from '@emotion/react';
+/* eslint-disable @typescript-eslint/consistent-type-imports */
+import { css, jsx } from '@compiled/react';
 import { pd } from 'pretty-data';
 
 // eslint-disable-next-line  no-restricted-imports -- Legacy package outside of AFM lacks entry points
@@ -45,30 +44,47 @@ import {
 	DATE,
 } from '../example-helpers/cxhtml-test-data';
 import { ConfluenceTransformer } from '../src';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
-export const content: SerializedStyles = css({
-	padding: `0 ${token('space.250')}`,
+const content = css({
+	paddingTop: 0,
+	paddingRight: token('space.250'),
+	paddingBottom: 0,
+	paddingLeft: token('space.250'),
 	height: '100%',
 	background: '#fff',
 	boxSizing: 'border-box',
 });
 
-const clickableSpan: SerializedStyles = css({
+const clickableSpan = css({
 	cursor: 'pointer',
 });
 
-const fieldsetStyle: SerializedStyles = css({
+const fieldsetStyle = css({
 	marginTop: token('space.250'),
 	marginBottom: token('space.250'),
 });
 
-const textareaStyle: SerializedStyles = css({
+const textareaStyle = css({
 	boxSizing: 'border-box',
 	border: `${token('border.width')} solid lightgray`,
 	fontFamily: 'monospace',
-	padding: token('space.150'),
+	paddingTop: token('space.150'),
+	paddingRight: token('space.150'),
+	paddingBottom: token('space.150'),
+	paddingLeft: token('space.150'),
 	width: '100%',
-	height: 100,
+	height: '100px',
+});
+
+const preStyle = css({
+	whiteSpace: 'pre-wrap',
+	wordBreak: 'break-all',
+});
+
+const spinnerContainerStyle = css({
+	paddingTop: token('space.250'),
+	paddingRight: token('space.250'),
+	paddingBottom: token('space.250'),
+	paddingLeft: token('space.250'),
 });
 
 const SaveAndCancelButtons = (props: any) => (
@@ -175,96 +191,87 @@ const ComposableEditorWrapper = (props: EditorProps) => {
 	);
 };
 
-// Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components
-class Example extends Component<ExampleProps, ExampleState> {
-	state = {
-		input: '',
-		output: '',
-	};
+// The class only re-rendered when its own state changed. `memo` gives the same result here because
+// the wrapper passes a stable `onChange`.
+const Example = memo(function Example({ onChange }: ExampleProps) {
+	const [input, setInput] = useState<ExampleState['input']>('');
 
-	inputRef = createRef<HTMLTextAreaElement>();
+	const inputRef = useRef<HTMLTextAreaElement>(null);
 
-	shouldComponentUpdate(_nextProps: ExampleProps, nextState: ExampleState) {
-		return nextState.input !== this.state.input || nextState.output !== this.state.output;
-	}
+	const handleImportClick = () => setInput(inputRef.current?.value ?? '');
+	const handleInsertCodeClick = () => setInput(CODE_MACRO);
+	const handleInsertJiraIssueClick = () => setInput(JIRA_ISSUE);
+	const handleInsertJiraIssuesListClick = () => setInput(JIRA_ISSUES_LIST);
+	const handleInsertPanelClick = () => setInput(PANEL_MACRO);
+	const handleInsertInlineExtensionClick = () => setInput(INLINE_EXTENSION);
+	const handleInsertExtensionClick = () => setInput(EXTENSION);
+	const handleInsertBodiedExtensionClick = () => setInput(BODIED_EXTENSION);
+	const handleInsertNestedMacroClick = () => setInput(BODIED_NESTED_EXTENSION);
+	const handleInsertDateClick = () => setInput(DATE);
 
-	render() {
-		return (
-			<div>
-				<fieldset css={fieldsetStyle}>
-					<legend>Input</legend>
-					{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
-					<textarea css={textareaStyle} ref={this.inputRef} />
-					<button onClick={this.handleImportClick}>Import</button>
-					<button onClick={this.handleInsertCodeClick}>Code</button>
-					<button onClick={this.handleInsertPanelClick}>Panel</button>
-					<button onClick={this.handleInsertJiraIssueClick}>JIRA Issue</button>
-					<button onClick={this.handleInsertJiraIssuesListClick}>JIRA Issues List</button>
-					<button onClick={this.handleInsertInlineExtensionClick}>Inline Extension</button>
-					<button onClick={this.handleInsertExtensionClick}>Extension</button>
-					<button onClick={this.handleInsertBodiedExtensionClick}>Bodied Extension</button>
-					<button onClick={this.handleInsertNestedMacroClick}>Nested Extensions</button>
-					<button onClick={this.handleInsertDateClick}>Date</button>
-				</fieldset>
-				<div css={content}>
-					<EditorContext>
-						<WithEditorActions
-							render={(actions) => (
-								<ComposableEditorWrapper
-									appearance="full-page"
-									allowTextColor={true}
-									allowTables={{
-										allowColumnResizing: true,
-										allowMergeCells: true,
-										allowBackgroundColor: true,
-										allowNumberColumn: true,
-									}}
-									allowPanel={true}
-									allowExtension={true}
-									allowConfluenceInlineComment={true}
-									allowDate={true}
-									emojiProvider={providers.emojiProvider}
-									mentionProvider={providers.mentionProvider}
-									activityProvider={providers.activityProvider}
-									macroProvider={providers.macroProvider}
-									taskDecisionProvider={providers.taskDecisionProvider}
-									contextIdentifierProvider={providers.contextIdentifierProvider}
-									media={{ provider: mediaProvider, allowMediaSingle: true }}
-									contentTransformerProvider={(schema) => new ConfluenceTransformer(schema)}
-									placeholder="Write something..."
-									shouldFocus={false}
-									onChange={() => this.props.onChange(actions)}
-									defaultValue={this.state.input}
-									key={this.state.input}
-									contentComponents={
-										<TitleInput innerRef={(ref?: HTMLElement) => ref && ref.focus()} />
-									}
-									primaryToolbarComponents={
-										<WithEditorActions
-											render={(actions) => <SaveAndCancelButtons editorActions={actions} />}
-										/>
-									}
-								/>
-							)}
-						/>
-					</EditorContext>
-				</div>
+	return (
+		<div>
+			<fieldset css={fieldsetStyle}>
+				<legend>Input</legend>
+				{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
+				<textarea css={textareaStyle} ref={inputRef} />
+				<button onClick={handleImportClick}>Import</button>
+				<button onClick={handleInsertCodeClick}>Code</button>
+				<button onClick={handleInsertPanelClick}>Panel</button>
+				<button onClick={handleInsertJiraIssueClick}>JIRA Issue</button>
+				<button onClick={handleInsertJiraIssuesListClick}>JIRA Issues List</button>
+				<button onClick={handleInsertInlineExtensionClick}>Inline Extension</button>
+				<button onClick={handleInsertExtensionClick}>Extension</button>
+				<button onClick={handleInsertBodiedExtensionClick}>Bodied Extension</button>
+				<button onClick={handleInsertNestedMacroClick}>Nested Extensions</button>
+				<button onClick={handleInsertDateClick}>Date</button>
+			</fieldset>
+			<div css={content}>
+				<EditorContext>
+					<WithEditorActions
+						render={(actions) => (
+							<ComposableEditorWrapper
+								appearance="full-page"
+								allowTextColor={true}
+								allowTables={{
+									allowColumnResizing: true,
+									allowMergeCells: true,
+									allowBackgroundColor: true,
+									allowNumberColumn: true,
+								}}
+								allowPanel={true}
+								allowExtension={true}
+								allowConfluenceInlineComment={true}
+								allowDate={true}
+								emojiProvider={providers.emojiProvider}
+								mentionProvider={providers.mentionProvider}
+								activityProvider={providers.activityProvider}
+								macroProvider={providers.macroProvider}
+								taskDecisionProvider={providers.taskDecisionProvider}
+								contextIdentifierProvider={providers.contextIdentifierProvider}
+								media={{ provider: mediaProvider, allowMediaSingle: true }}
+								contentTransformerProvider={(schema) => new ConfluenceTransformer(schema)}
+								placeholder="Write something..."
+								shouldFocus={false}
+								onChange={() => onChange(actions)}
+								defaultValue={input}
+								key={input}
+								contentComponents={
+									<TitleInput innerRef={(ref?: HTMLElement) => ref && ref.focus()} />
+								}
+								primaryToolbarComponents={
+									<WithEditorActions
+										render={(actions) => <SaveAndCancelButtons editorActions={actions} />}
+									/>
+								}
+							/>
+						)}
+					/>
+				</EditorContext>
 			</div>
-		);
-	}
-
-	private handleImportClick = () => this.setState({ input: this.inputRef.current?.value ?? '' });
-	private handleInsertCodeClick = () => this.setState({ input: CODE_MACRO });
-	private handleInsertJiraIssueClick = () => this.setState({ input: JIRA_ISSUE });
-	private handleInsertJiraIssuesListClick = () => this.setState({ input: JIRA_ISSUES_LIST });
-	private handleInsertPanelClick = () => this.setState({ input: PANEL_MACRO });
-	private handleInsertInlineExtensionClick = () => this.setState({ input: INLINE_EXTENSION });
-	private handleInsertExtensionClick = () => this.setState({ input: EXTENSION });
-	private handleInsertBodiedExtensionClick = () => this.setState({ input: BODIED_EXTENSION });
-	private handleInsertNestedMacroClick = () => this.setState({ input: BODIED_NESTED_EXTENSION });
-	private handleInsertDateClick = () => this.setState({ input: DATE });
-}
+		</div>
+	);
+});
 
 export type ExampleWrapperProps = {};
 export type ExampleWrapperState = {
@@ -274,30 +281,18 @@ export type ExampleWrapperState = {
 	story?: any;
 };
 
-// Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components
-export default class ExampleWrapper extends Component<ExampleWrapperProps, ExampleWrapperState> {
-	state: ExampleWrapperState = {
+/**
+ * Confluence editor with the CXHTML it encodes to shown below.
+ */
+export default function ExampleWrapper(_props: ExampleWrapperProps): JSX.Element {
+	const [state, setState] = useState<ExampleWrapperState>({
 		cxhtml: '',
 		prettify: true,
 		isMediaReady: true,
-	};
-
-	fieldsetStyle: SerializedStyles = css({
-		marginTop: token('space.250'),
 	});
 
-	preStyle: SerializedStyles = css({
-		whiteSpace: 'pre-wrap',
-		wordBreak: 'break-all',
-	});
-
-	spinnerContainerStyle: SerializedStyles = css({
-		padding: token('space.250'),
-	});
-
-	handleChange = (editorActions: EditorActions): void => {
-		this.setState({ isMediaReady: false });
+	const handleChange = useCallback((editorActions: EditorActions): void => {
+		setState((prevState) => ({ ...prevState, isMediaReady: false }));
 
 		// eslint-disable-next-line no-console
 		console.log('Change');
@@ -305,48 +300,47 @@ export default class ExampleWrapper extends Component<ExampleWrapperProps, Examp
 		editorActions.getValue().then((value) => {
 			// eslint-disable-next-line no-console
 			console.log('Value has been resolved', value);
-			this.setState({
+			setState((prevState) => ({
+				...prevState,
 				isMediaReady: true,
 				cxhtml: value,
-			});
+			}));
 		});
+	}, []);
+
+	const togglePrettify = (): void => {
+		setState((prevState) => ({ ...prevState, prettify: !prevState.prettify }));
 	};
 
-	togglePrettify = (): void => {
-		this.setState({ prettify: !this.state.prettify });
-	};
+	const xml = state.prettify ? pd.xml(state.cxhtml || '') : state.cxhtml || '';
 
-	render(): jsx.JSX.Element {
-		const xml = this.state.prettify ? pd.xml(this.state.cxhtml || '') : this.state.cxhtml || '';
-
-		return (
-			<div>
-				<Example onChange={this.handleChange} />
-				<fieldset css={fieldsetStyle}>
-					<legend>
-						CXHTML output ({/* eslint-disable-next-line @atlaskit/design-system/no-html-checkbox */}
-						<input type="checkbox" checked={this.state.prettify} onChange={this.togglePrettify} />
-						<span
-							onClick={this.togglePrettify}
-							onKeyDown={this.togglePrettify}
-							css={clickableSpan}
-							role="button"
-							tabIndex={0}
-						>
-							{' '}
-							prettify
-						</span>
-						)
-					</legend>
-					{this.state.isMediaReady ? (
-						<pre css={this.preStyle}>{xml}</pre>
-					) : (
-						<div css={this.spinnerContainerStyle}>
-							<Spinner size="large" />
-						</div>
-					)}
-				</fieldset>
-			</div>
-		);
-	}
+	return (
+		<div>
+			<Example onChange={handleChange} />
+			<fieldset css={fieldsetStyle}>
+				<legend>
+					CXHTML output ({/* eslint-disable-next-line @atlaskit/design-system/no-html-checkbox */}
+					<input type="checkbox" checked={state.prettify} onChange={togglePrettify} />
+					<span
+						onClick={togglePrettify}
+						onKeyDown={togglePrettify}
+						css={clickableSpan}
+						role="button"
+						tabIndex={0}
+					>
+						{' '}
+						prettify
+					</span>
+					)
+				</legend>
+				{state.isMediaReady ? (
+					<pre css={preStyle}>{xml}</pre>
+				) : (
+					<div css={spinnerContainerStyle}>
+						<Spinner size="large" />
+					</div>
+				)}
+			</fieldset>
+		</div>
+	);
 }

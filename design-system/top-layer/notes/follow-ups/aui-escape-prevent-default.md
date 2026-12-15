@@ -11,8 +11,8 @@ This can prevent modern dialogs and popovers from closing because their handlers
 ## Initial patch
 
 Jira's low-priority setup and Confluence's background initialization task call
-`installAuiTopLayerInterop` from `@atlaskit/top-layer/install-aui-top-layer-interop`, behind
-`platform-dst-top-layer-legacy-interop-1`.
+`installAuiTopLayerInterop` from `@atlaskit/top-layer/install-aui-top-layer-interop` to initialize
+the interop handler permanently.
 
 The patch skips AUI's Escape callback only when its layer manager returns `null` for the top layer.
 It preserves AUI's existing behavior while any AUI layer is open, including when a modern layer is
@@ -33,8 +33,8 @@ Reassess these workarounds in `jira/src/packages/admin-pages/admin-agent-config-
   before the legacy handler runs. The candidate for removal is this Escape workaround, not the popup
   component.
 - `jira/src/packages/platform/flag-app/src/FlagKeyboardDismissListener.tsx` is not rendered when
-  `platform-dst-top-layer` and `platform-dst-top-layer-legacy-interop-1` are both on: ADS
-  `FlagGroup` then dismisses flags on Escape. Remove it when both gates are cleaned up.
+  `platform-dst-top-layer` is on: ADS `FlagGroup` then dismisses flags on Escape. Remove it when
+  that gate is cleaned up.
 
 Before removing either workaround, verify that Escape closes only the child menu or popup, restores
 focus correctly, and leaves the containing modal open. Check supported top-layer and interop gate

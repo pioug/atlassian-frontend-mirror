@@ -211,7 +211,15 @@ describe('UploadingEmojiResource', () => {
 		});
 
 		describe('timeout', () => {
-			it('times out request taking over timeout limit', () => {
+			beforeEach(() => {
+				jest.useFakeTimers();
+			});
+
+			afterEach(() => {
+				jest.useRealTimers();
+			});
+
+			it('times out request taking over timeout limit', async () => {
 				const siteEmojiResource = sinon.createStubInstance(SiteEmojiResource) as any;
 				const hasUploadTokenStub = siteEmojiResource.hasUploadToken;
 				hasUploadTokenStub.returns(Promise.resolve(true));
@@ -228,17 +236,13 @@ describe('UploadingEmojiResource', () => {
 
 				const emojiResource = new TestUploadingEmojiResource(siteEmojiResource);
 				emojiResource.fetchEmojiProvider();
-				return emojiResource
-					.uploadCustomEmoji(upload, false, timeout)
-					.then(() => {
-						expect('Should not succeed').toEqual('but it did');
-					})
-					.catch((err) => {
-						expect(err.message).toEqual('uploadCustomEmoji timed out');
-					});
+				const request = emojiResource.uploadCustomEmoji(upload, false, timeout);
+				const result = expect(request).rejects.toThrow('uploadCustomEmoji timed out');
+				await jest.advanceTimersByTimeAsync(timeout);
+				await result;
 			});
 
-			it('does not time out if under limit', () => {
+			it('does not time out if under limit', async () => {
 				const siteEmojiResource = sinon.createStubInstance(SiteEmojiResource) as any;
 				const hasUploadTokenStub = siteEmojiResource.hasUploadToken;
 				hasUploadTokenStub.returns(Promise.resolve(true));
@@ -255,17 +259,13 @@ describe('UploadingEmojiResource', () => {
 
 				const emojiResource = new TestUploadingEmojiResource(siteEmojiResource);
 				emojiResource.fetchEmojiProvider();
-				return emojiResource
-					.uploadCustomEmoji(upload, false, timeout)
-					.then((emoji) => {
-						expect(emoji).toEqual(mediaEmoji);
-					})
-					.catch(() => {
-						expect('Should not error').toEqual('but it did');
-					});
+				const request = emojiResource.uploadCustomEmoji(upload, false, timeout);
+				const result = expect(request).resolves.toEqual(mediaEmoji);
+				await jest.advanceTimersByTimeAsync(timeout / 2);
+				await result;
 			});
 
-			test('uploadCustomEmoji succeeds with 30s timeout when upload completes within the timeout', () => {
+			test('uploadCustomEmoji succeeds with 30s timeout when upload completes within the timeout', async () => {
 				const siteEmojiResource = sinon.createStubInstance(SiteEmojiResource) as any;
 				const hasUploadTokenStub = siteEmojiResource.hasUploadToken;
 				hasUploadTokenStub.returns(Promise.resolve(true));
@@ -281,14 +281,10 @@ describe('UploadingEmojiResource', () => {
 
 				const emojiResource = new TestUploadingEmojiResource(siteEmojiResource);
 				emojiResource.fetchEmojiProvider();
-				return emojiResource
-					.uploadCustomEmoji(upload, false)
-					.then((emoji) => {
-						expect(emoji).toEqual(mediaEmoji);
-					})
-					.catch(() => {
-						expect('Should not error').toEqual('but it did');
-					});
+				const request = emojiResource.uploadCustomEmoji(upload, false);
+				const result = expect(request).resolves.toEqual(mediaEmoji);
+				await jest.advanceTimersByTimeAsync(24_000);
+				await result;
 			});
 		});
 	});

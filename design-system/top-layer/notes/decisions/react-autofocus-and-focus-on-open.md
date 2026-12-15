@@ -92,7 +92,7 @@ The timing in one commit, when a layer mounts open:
   `FirstSibling` finds the host by its `id` (see "Finding the host" below), binds the host's
   `beforetoggle` and `toggle` listeners (`beforetoggle` fires during the show), and shows the layer.
 
-  <!-- prettier-ignore -->
+  <!-- oxfmt-ignore -->
   ```tsx
   <div popover>              // 5. host layout effect: initial focus
     <FirstSibling />         // 1. showPopover()

@@ -1,6 +1,6 @@
-import React, { type FC, type ReactNode, useCallback, useEffect, useRef } from 'react';
+import React, { type FC, type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { bind, type UnbindFn } from 'bind-event-listener';
+import { bind } from 'bind-event-listener';
 
 import { type FocusableElement } from '../../types';
 import handleFocus from '../utiles/handle-focus';
@@ -14,27 +14,20 @@ const FocusManager: FC<{ children: ReactNode }> = ({ children }) => {
 		}
 	}, []);
 
-	// set focus and intentionally rebinding listener and clean up listener on each render
 	useEffect(() => {
-		bind(window, {
+		return bind(window, {
 			type: 'keydown',
 			listener: handleFocus(menuItemRefs.current),
 		});
-
-		const unbind: UnbindFn = () => {
-			bind(window, {
-				type: 'keydown',
-				listener: handleFocus(menuItemRefs.current),
-			});
-		};
-
-		return unbind;
 	}, []);
 
-	const contextValue = {
-		menuItemRefs: menuItemRefs.current,
-		registerRef,
-	};
+	const contextValue = useMemo(
+		() => ({
+			menuItemRefs: menuItemRefs.current,
+			registerRef,
+		}),
+		[registerRef],
+	);
 
 	return (
 		<FocusManagerContext.Provider value={contextValue}>{children}</FocusManagerContext.Provider>

@@ -1,6 +1,5 @@
 import React from 'react';
 
-import { matchers } from '@emotion/jest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -20,8 +19,6 @@ import { toneSelectorTestId } from '../../../../components/common/ToneSelector';
 import type { EmojiDescriptionWithVariations } from '../../../../types';
 import { generateSkinVariation, imageEmoji } from '../../_test-data';
 import { renderWithIntl } from '../../_testing-library';
-
-expect.extend(matchers);
 
 const baseToneEmoji = {
 	...imageEmoji,
@@ -106,6 +103,7 @@ describe('<EmojiActions />', () => {
 		});
 
 		it('should focus on the tone being selected or default tone', async () => {
+			const user = userEvent.setup();
 			await renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 
 			// Open Skin Tone UI
@@ -128,7 +126,7 @@ describe('<EmojiActions />', () => {
 			const toneSelectorToneOption2 = within(toneSelector).getByLabelText(
 				changeEmojiLabel(toneEmoji.skinVariations![1]),
 			);
-			fireEvent.click(toneSelectorToneOption2);
+			await user.click(toneSelectorToneOption2);
 
 			// Automatically close tone ui
 			expect(
@@ -162,6 +160,7 @@ describe('<EmojiActions />', () => {
 		});
 
 		it('should be able to select a different tone', async () => {
+			const user = userEvent.setup();
 			await renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 
 			// Open Skin Tone UI
@@ -175,7 +174,7 @@ describe('<EmojiActions />', () => {
 			const toneSelectorToneOption = await screen.findByLabelText(
 				changeEmojiLabel(toneEmoji.skinVariations![1]),
 			);
-			fireEvent.click(toneSelectorToneOption);
+			await user.click(toneSelectorToneOption);
 
 			// Automatically close tone ui
 			expect(
@@ -188,6 +187,7 @@ describe('<EmojiActions />', () => {
 		});
 
 		it('should be able to select the same tone', async () => {
+			const user = userEvent.setup();
 			await renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 
 			for (var x = 0; x < 1; x++) {
@@ -201,7 +201,7 @@ describe('<EmojiActions />', () => {
 				const toneSelectorToneOption = await screen.findByLabelText(
 					changeEmojiLabel(toneEmoji.skinVariations![1]),
 				);
-				fireEvent.click(toneSelectorToneOption);
+				await user.click(toneSelectorToneOption);
 
 				// Automatically close tone ui
 				expect(
@@ -214,6 +214,7 @@ describe('<EmojiActions />', () => {
 		});
 
 		it('should focus on tone preview button after selector is closed', async () => {
+			const user = userEvent.setup();
 			await renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 
 			// Open Skin Tone UI
@@ -227,7 +228,7 @@ describe('<EmojiActions />', () => {
 				changeEmojiLabel(toneEmoji.skinVariations![1]),
 			);
 
-			fireEvent.click(toneSelectorToneOption);
+			await user.click(toneSelectorToneOption);
 
 			// Automatically close tone ui
 			const closedButton = await screen.findByLabelText('Choose your skin tone', { exact: false });
@@ -239,6 +240,7 @@ describe('<EmojiActions />', () => {
 		});
 
 		it('should stop selecting tone on mouse leave', async () => {
+			const user = userEvent.setup();
 			await renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 
 			// Open tone
@@ -250,7 +252,8 @@ describe('<EmojiActions />', () => {
 			expect(toneSelector).toBeInTheDocument();
 
 			// Move the mouse out of the ui
-			fireEvent.mouseLeave(toneSelector);
+			await user.hover(toneSelector);
+			await user.unhover(toneSelector);
 
 			// Validate the tone ui is closed
 			expect(screen.queryByTestId(toneSelectorTestId)).not.toBeVisible();
@@ -511,6 +514,7 @@ describe('<EmojiActions />', () => {
 				const productivityColorPopupAnchor =
 					productivityColorPopupPosition.parentElement as HTMLElement;
 
+				// JSDOM requires an explicit scroll event after the viewport offset changes.
 				fireEvent.scroll(window);
 				fireEvent.scroll(emojiActions);
 
@@ -703,6 +707,7 @@ describe('<EmojiActions />', () => {
 			});
 
 			it('should not bubble productivity colour selector surface clicks to document dismiss handlers', async () => {
+				const user = userEvent.setup();
 				const handleProductivityColorSelected = jest.fn();
 				const handleDocumentPointerDown = jest.fn();
 				const handleDocumentMouseDown = jest.fn();
@@ -751,9 +756,8 @@ describe('<EmojiActions />', () => {
 					handleDocumentPointerDown.mockClear();
 					handleDocumentMouseDown.mockClear();
 					handleDocumentClick.mockClear();
-					fireEvent.pointerDown(productivityColorPopup);
-					fireEvent.mouseDown(productivityColorPopup);
-					fireEvent.click(productivityColorPopup);
+					await user.pointer({ target: productivityColorPopup, keys: '[MouseLeft>]' });
+					await user.click(productivityColorPopup);
 
 					expect(handleProductivityColorSelected).not.toHaveBeenCalled();
 					expect(handleDocumentPointerDown).not.toHaveBeenCalled();
@@ -1058,6 +1062,7 @@ describe('<EmojiActions />', () => {
 				act(() => screen.getByRole('button', { name: 'Outside' }).focus());
 				expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
 			} else {
+				// This case simulates focus leaving the document with no related target.
 				fireEvent.blur(screen.getByRole('radio', { checked: true }), { relatedTarget: null });
 			}
 
@@ -1131,6 +1136,7 @@ describe('<EmojiActions />', () => {
 		});
 
 		it('should stop selecting tone and show EmojiPickerListSearch on mouse leave', async () => {
+			const user = userEvent.setup();
 			await renderWithIntl(<EmojiActions {...props} toneEmoji={toneEmoji} />);
 
 			// Open tone
@@ -1142,7 +1148,8 @@ describe('<EmojiActions />', () => {
 			expect(toneSelector).toBeInTheDocument();
 
 			// Move the mouse out of the ui
-			fireEvent.mouseLeave(toneSelector);
+			await user.hover(toneSelector);
+			await user.unhover(toneSelector);
 
 			// Validate the tone ui is closed
 			expect(await screen.queryByTestId(toneSelectorTestId)).not.toBeVisible();

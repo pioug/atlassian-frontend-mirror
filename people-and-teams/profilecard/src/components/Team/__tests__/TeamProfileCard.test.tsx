@@ -50,16 +50,6 @@ jest.mock('@atlaskit/atlassian-context/is-fedramp', () => ({
 	isFedRamp: jest.fn(() => false),
 }));
 
-jest.mock('@atlaskit/feature-gate-js-client', () => ({
-	...jest.requireActual('@atlaskit/feature-gate-js-client'),
-	initialize: jest.fn(),
-	initializeCalled: jest.fn(),
-	initializeFromValues: jest.fn(),
-	getExperimentValue: jest.fn(),
-	checkGate: jest.fn(),
-	initializeCompleted: () => true,
-}));
-
 const TeamProfileCardTestWrapper = (props = {}) => {
 	const { fireEvent } = useAnalyticsEvents();
 

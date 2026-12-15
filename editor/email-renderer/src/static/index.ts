@@ -10,7 +10,7 @@ const pfcsPrefix = CS_CONTENT_PREFIX;
 const base64Prefix = 'data:image/png;base64,';
 const embeddedImageContentType = 'image/png';
 // Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
+// eslint-disable-next-line require-unicode-regexp -- with the u flag, /i would also match U+017F and U+212A for "s" and \w
 const cidMatcher = new RegExp(`src="${cidPrefix}${pfcsPrefix}-([\\w]*)-([\\w-]*)"`, 'gi');
 
 export const createContentId = (imageName: icons.IconString, isCidPrefixed: boolean = true) =>

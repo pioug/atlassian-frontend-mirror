@@ -11,7 +11,6 @@ import { css, jsx } from '@emotion/react';
 import { bind } from 'bind-event-listener';
 
 import { akEditorMenuZIndex } from '@atlaskit/editor-shared-styles/constants';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 
 import { withReactEditorViewOuterListeners as withOuterListeners } from '../../ui-react';
@@ -22,7 +21,6 @@ import tableSelectorPopup, {
 } from './table-selector';
 
 const TABLE_SELECTOR_PADDING_TOP = 8;
-const POPUP_OFFSET: [number, number] = [0, 3];
 const TABLE_SELECTOR_PADDING_SIDE = 10;
 
 const DEFAULT_TABLE_SELECTOR_ROWS = 5;
@@ -310,14 +308,11 @@ export const TableSelectorPopup = (props: TableSelectorPopupProps): jsx.JSX.Elem
 		return unbind;
 	}, [handleMouseMove, props.allowOutsideSelection, tablePopupRef]);
 
-	const offset = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? POPUP_OFFSET
-		: ([0, 3] satisfies [number, number]);
-
 	return (
 		<Popup
 			target={props.target}
-			offset={offset}
+			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+			offset={[0, 3]}
 			mountTo={props.popupsMountPoint}
 			boundariesElement={props.popupsBoundariesElement}
 			scrollableElement={props.popupsScrollableElement}

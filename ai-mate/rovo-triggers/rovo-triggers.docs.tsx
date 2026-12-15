@@ -19,6 +19,11 @@ const documentation: StructuredContentSource = {
 			name: 'Subscriber',
 			description: 'Subscribes a renderless React component to one Rovo trigger topic.',
 			status: 'general-availability',
+			verification: {
+				verified: true,
+				notes:
+					'Use Subscriber to handle Rovo trigger events from JSX, such as a listener component mounted at a product or Studio boundary. In a function component where a hook fits, call useSubscribe from @atlaskit/rovo-triggers instead, and use usePublish to send events.',
+			},
 			import: { name: 'Subscriber', package: packageName, type: 'named', packagePath, packageJson },
 			usageGuidelines: [
 				'Render when a component-style subscription is preferable to calling useSubscribe directly.',
@@ -28,7 +33,7 @@ const documentation: StructuredContentSource = {
 					name: 'Subscribe a chat host to Rovo events',
 					description:
 						'Mounts a renderless subscription at the product boundary that owns event handling.',
-					source: `${packagePath}/examples/ai/subscriber.tsx`,
+					source: `${packagePath}/examples/subscriber.tsx`,
 				},
 			],
 			keywords: ['rovo', 'trigger', 'subscriber', 'pubsub'],
@@ -321,6 +326,64 @@ const documentation: StructuredContentSource = {
 				'Open Chat on true. False suppresses a repeated open. Only undefined allows the opener to fall back to its initial trigger.',
 			],
 			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'takeLinkOpenWithSurface',
+			description:
+				'Consumes the request to open Chat once, as takeLinkOpen does, and returns the surface the link asked for.',
+			status: 'general-availability',
+			import: {
+				name: 'takeLinkOpenWithSurface',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Read open as the result of takeLinkOpen. When surface is set, open Chat in it with a source of its own, so the host can keep a Chat that is already open. The surface is set only for sidebar or mini-modal and only while the new link option gates are on.',
+				"Pass 'hold' while the host has no mini-modal yet. A launch that asks for it returns held and keeps its open, which a later call takes.",
+				"Pass 'unsupported' on a page that has no mini-modal. A link that asks for it is opened and recorded as a sidebar open.",
+			],
+			keywords: ['rovo', 'chat', 'url', 'surface'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'CHAT_LINK_DRAFT_SOURCE',
+			description: 'The source of the open that openChatLinkDraft asks for.',
+			status: 'general-availability',
+			import: {
+				name: 'CHAT_LINK_DRAFT_SOURCE',
+				package: `${packageName}/chat-link-draft/source`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'constant',
+			usageGuidelines: [
+				'Compare the source a host open handler receives with this constant, and keep a Chat that is already open when they match.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'draft'],
+			categories: ['rovo', 'utilities'],
+		},
+		{
+			name: 'getLinkHostRouteKey',
+			description:
+				"Returns a key for the host page a link landed on: its path, hash and the query parameters that are not Chat's.",
+			status: 'general-availability',
+			import: {
+				name: 'getLinkHostRouteKey',
+				package: `${packageName}/link-launch`,
+				type: 'named',
+				packagePath,
+				packageJson,
+			},
+			kind: 'function',
+			usageGuidelines: [
+				'Compare the key from when a link was read with the key now, to tell whether the user has left the page the link was for. A launch already cancels itself on that change.',
+			],
+			keywords: ['rovo', 'chat', 'url', 'route'],
 			categories: ['rovo', 'utilities'],
 		},
 		{
@@ -823,10 +886,10 @@ const documentation: StructuredContentSource = {
 				"'opened': something on the page claimed the launch during the call. A claim is final, also when a subscriber threw after it was made. It does not confirm that the draft is on screen.",
 				"'navigated': nothing claimed the launch, so the helper started loading the same link on the current site. It does not confirm that the page opens Chat.",
 				"'blocked': nothing claimed the launch and the page's address already carries Chat state, as on Home's Chat page in a Space or the Library, or a link the page was opened with is still waiting for Chat. Nothing happens, and the caller should not load a link of its own, which would discard that state.",
-				'Chat state is a rovoChat param Chat reads from a URL, other than the cloud ID and a plain rovoChatPathway=chat, or rovoPendingChatId. A key Chat does not read, such as rovoChatSurface, does not count.',
+				'Chat state is a rovoChat param Chat reads from a URL, other than the cloud ID, rovoChatSurface and a plain rovoChatPathway=chat, or rovoPendingChatId. A key Chat does not read, such as rovoChatCampaign, does not count.',
 				"'rejected': the input is not a chat link with a usable prompt, or any of the rovo_chat_campaign_new_params, rovo_chat_url_param_fixes and rovo_chat_params_single_decode gates is off. Nothing happens, and the caller can do what it did before the helper.",
 				"The prompt is read as a link's prompt is, so it can be a serialized Atlassian Document Format document as well as plain text.",
-				"When the page loads the link, Chat opens in the host's default surface and the link does not carry the requested surface. It applies only when Chat takes the launch in place. What a Chat that is already open does with it is up to the host: Confluence keeps the current surface, and Jira uses the requested one when its current mode and layout allow it.",
+				"The link the page loads carries the requested surface as rovoChatSurface, and Chat opens in it as it does when it takes the launch in place. A Chat that is already open stays as it is, and the host can still open another surface. Without the new link option gates on that page, Chat opens in the host's default surface.",
 				"Chat keeps text and attachments the user already has unsent in a new chat, as far as they are saved to the new chat's draft: it opens as it is and drops the prompt. Of two launches taken before the first prompt is inserted, only the later prompt appears. These calls still return 'opened'.",
 				'Pass only copy the message is configured with. When the page loads the link, the prompt is part of the request URL, where request logs can keep it, so never pass text the user typed or text taken from the page.',
 				'Do not publish the chat-link-draft event yourself. It is not replayed to late subscribers and the postMessage bridge drops it.',

@@ -19,6 +19,8 @@ export type RemainingRequired<T, P extends Partial<T>> = Required<Omit<T, keyof 
 export type BaseAgentAnalyticsAttributes = {
 	touchPoint?: string;
 	agentId?: string;
+	/** Canonical Agent Studio resource ID, when available. */
+	agentAri?: string;
 };
 
 export type BrowseCardAnalyticsContext = {

@@ -4,16 +4,23 @@
  */
 import React, { Fragment, type PropsWithChildren } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import { css, jsx } from '@compiled/react';
 
 import type { InviteToEditComponentProps } from '@atlaskit/editor-common/collab';
 import ToolbarButton from '@atlaskit/editor-common/ui-menu/ToolbarButton';
 import AddIcon from '@atlaskit/icon/core/add';
+import { token } from '@atlaskit/tokens';
 
-import { inviteTeamWrapperStyles } from './styles';
+// @compiled/react rather than @atlaskit/css: the strict @atlaskit/css types do not accept a
+// space token for minWidth.
+const inviteTeamWrapperStyles = css({
+	backgroundColor: token('color.background.neutral'),
+	borderRadius: token('radius.full'),
+	minWidth: token('space.400'),
+	marginLeft: token('space.negative.050'),
+});
 
-const ID = (props: PropsWithChildren<Object>) => <Fragment>{props.children}</Fragment>;
+const ID = (props: PropsWithChildren<object>) => <Fragment>{props.children}</Fragment>;
 
 type InviteToEditButtonProps = PropsWithChildren<{
 	Component?: React.ComponentType<React.PropsWithChildren<InviteToEditComponentProps>>;
@@ -22,7 +29,7 @@ type InviteToEditButtonProps = PropsWithChildren<{
 	title: string;
 }>;
 
-export const InviteToEditButton = (props: InviteToEditButtonProps): jsx.JSX.Element | null => {
+export const InviteToEditButton = (props: InviteToEditButtonProps): JSX.Element | null => {
 	const { Component, onClick, selected, title } = props;
 
 	const iconBefore = React.useMemo(() => <AddIcon label={title} />, [title]);
@@ -34,7 +41,6 @@ export const InviteToEditButton = (props: InviteToEditButtonProps): jsx.JSX.Elem
 	const Wrapper = Component ? Component : ID;
 
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 		<div css={inviteTeamWrapperStyles}>
 			<Wrapper>
 				<ToolbarButton

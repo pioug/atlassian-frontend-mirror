@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
@@ -12,8 +12,9 @@ import { renderWithIntl } from '../../_testing-library';
 describe('EmojiPickerListSearch', () => {
 	afterEach(() => jest.useRealTimers());
 
-	it('focuses the search box and announces the count after a debounced change', () => {
+	it('focuses the search box and announces the count after a debounced change', async () => {
 		jest.useFakeTimers();
+		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 		const onChange = jest.fn();
 		function Search() {
 			const [query, setQuery] = useState('');
@@ -37,15 +38,15 @@ describe('EmojiPickerListSearch', () => {
 		expect(input).toHaveFocus();
 		expect(status).toBeEmptyDOMElement();
 
-		fireEvent.change(input, { target: { value: 'w' } });
-		fireEvent.change(input, { target: { value: 'wave' } });
+		await user.type(input, 'w');
+		await user.type(input, 'ave');
 		act(() => jest.advanceTimersByTime(EMOJI_SEARCH_DEBOUNCE - 1));
 		expect(onChange).not.toHaveBeenCalled();
 		act(() => jest.advanceTimersByTime(1));
 		expect(onChange.mock.calls).toEqual([['wave']]);
 		expect(status).toHaveTextContent('Found 2 emojis');
 
-		fireEvent.change(input, { target: { value: '' } });
+		await user.clear(input);
 		act(() => jest.advanceTimersByTime(EMOJI_SEARCH_DEBOUNCE));
 		expect(status).toHaveTextContent('Seeing all emojis');
 	});

@@ -1,5 +1,14 @@
 # @atlassian/a2ui-catalog
 
+## 2.10.0
+
+### Minor Changes
+
+- [`9b50cc8f48d65`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9b50cc8f48d65) -
+  Add Box with bounded ADS styling tokens and semantic Lozenge support to the ADS A2UI catalog. Both
+  form-validation cohorts can render these components; deploy the renderer before producers emit
+  them.
+
 ## 2.9.1
 
 ### Patch Changes

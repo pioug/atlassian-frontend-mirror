@@ -3,7 +3,6 @@ import { withExponentialBackoff } from './with-exponential-backoff';
 
 // Mirrors the (non-exported) argument type of `withExponentialBackoff`, so that
 // `fetchWithExponentialBackoff` keeps the signature it had before debarrelling.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ToTryFunctionArgs = any[];
 
 export const EXPONENTIAL_BACKOFF_RETRY_POLICY = {

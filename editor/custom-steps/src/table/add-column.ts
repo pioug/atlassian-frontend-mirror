@@ -19,7 +19,6 @@ import {
 	getMapFromCellStep,
 	invertCellStep,
 } from './utils/cell-step';
-import type { Cell } from './utils/cells-at-column';
 import { cellsAtColumn } from './utils/cells-at-column';
 import { findColumn } from './utils/find-column';
 import { getTableRectFromDoc } from './utils/get-table-rect-from-doc';
@@ -338,7 +337,7 @@ export class AddColumnStep<_S extends Schema = any> extends Step {
 		const iter = cellsAtColumn(tableRect, column);
 		let next = iter.next();
 		while (!next.done) {
-			const cell: Cell = next.value as Cell;
+			const cell = next.value;
 			cells.push(createCellStep(cell, column, isDelete));
 
 			let skipRows = 0;
@@ -360,7 +359,7 @@ export class AddColumnStep<_S extends Schema = any> extends Step {
 		let next = iter.next();
 		// Iterate for all the cells in the current document
 		while (!next.done) {
-			const cell: Cell = next.value as Cell;
+			const cell = next.value;
 
 			const previousCellStep = this.columnInfo.get(cell.from);
 

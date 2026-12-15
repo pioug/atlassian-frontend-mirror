@@ -5,9 +5,7 @@ import { parseContentLink } from './link-parser';
 import { resolveLink } from './link-resolver';
 
 // [http://www.example.com] and [Example|http://www.example.com]
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const LINK_FORMAT_REGEXP = /^\[([^\[\]\n]+)]/;
+const LINK_FORMAT_REGEXP = /^\[([^\[\]\n]+)\]/u;
 
 export const linkFormat: TokenParser = ({ input, position, schema, context }) => {
 	const match = input.substring(position).match(LINK_FORMAT_REGEXP);

@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { act, fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { type Props as PickerProps } from '../../../../components/common/EmojiUploadPicker';
 import EmojiUploadComponent from '../../../../components/uploader/EmojiUploadComponent';
@@ -61,6 +62,7 @@ describe('EmojiUploadComponent', () => {
 	});
 
 	it('prepares the provider on mount and before upload, relays success and aborts telemetry on unmount', async () => {
+		const user = userEvent.setup();
 		const { provider, prepareForUpload, uploadCustomEmoji } = createProvider();
 		const onUploaderRef = jest.fn();
 		const abort = jest.spyOn(ufoExperiences['emoji-uploaded'], 'abort').mockImplementation();
@@ -70,7 +72,7 @@ describe('EmojiUploadComponent', () => {
 		expect(prepareForUpload).toHaveBeenCalledTimes(1);
 		expect(onUploaderRef).toHaveBeenCalledWith(expect.any(HTMLDivElement));
 
-		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Upload' })));
+		await user.click(screen.getByRole('button', { name: 'Upload' }));
 
 		expect(prepareForUpload).toHaveBeenCalledTimes(2);
 		expect(uploadCustomEmoji).toHaveBeenCalledWith(mockUpload, false);
@@ -83,16 +85,17 @@ describe('EmojiUploadComponent', () => {
 	});
 
 	it('shows preparation failure and clears it when a later upload succeeds', async () => {
+		const user = userEvent.setup();
 		const { provider, prepareForUpload, uploadCustomEmoji } = createProvider();
 		renderWithIntl(<EmojiUploadComponent emojiProvider={provider} />);
 		prepareForUpload.mockRejectedValueOnce(new Error('Token unavailable'));
 
-		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Upload' })));
+		await user.click(screen.getByRole('button', { name: 'Upload' }));
 
 		expect(screen.getByText('Upload failed')).toBeInTheDocument();
 		expect(uploadCustomEmoji).not.toHaveBeenCalled();
 
-		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Upload' })));
+		await user.click(screen.getByRole('button', { name: 'Upload' }));
 		expect(screen.queryByText('Upload failed')).toBeNull();
 		expect(mockOnSuccess).toHaveBeenCalledTimes(1);
 	});

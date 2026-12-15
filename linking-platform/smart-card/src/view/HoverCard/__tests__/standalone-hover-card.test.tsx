@@ -435,6 +435,8 @@ describe('standalone hover card', () => {
 
 		beforeEach(() => {
 			registerSpy.mockReset();
+			// register() is async and returns a promise, which the hover card attaches a catch to.
+			registerSpy.mockResolvedValue(undefined);
 			loadMetadataSpy = jest.fn();
 
 			const mockedActions = {
@@ -650,6 +652,34 @@ describe('standalone hover card', () => {
 				});
 
 				expect(registerSpy).toHaveBeenCalledTimes(1);
+			});
+
+			it('should catch a fatal register rejection', async () => {
+				let catchSpy: jest.SpyInstance | undefined;
+				registerSpy.mockImplementation(() => {
+					const rejection = Promise.reject(
+						Object.assign(new Error('URL not supported'), {
+							name: 'APIError',
+							kind: 'fatal',
+							type: 'ResolveUnsupportedError',
+						}),
+					);
+					catchSpy = jest.spyOn(rejection, 'catch');
+					return rejection;
+				});
+
+				const { event } = await standaloneSetUp({
+					userEventOptions: userEventOptionsWithAdvanceTimers,
+				});
+
+				const triggerArea = await screen.findByTestId('hover-card-trigger-wrapper');
+				await event.hover(triggerArea);
+				act(() => {
+					jest.advanceTimersByTime(100);
+				});
+
+				expect(registerSpy).toHaveBeenCalledTimes(1);
+				expect(catchSpy).toHaveBeenCalledTimes(1);
 			});
 		});
 	});

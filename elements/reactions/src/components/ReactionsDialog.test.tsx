@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, screen, within, act } from '@testing-library/react';
+import { screen, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { flushPromises } from '@atlaskit/editor-test-helpers/e2e-helpers';
@@ -212,6 +212,7 @@ it('shows the agent and person names in the reaction dialog', async () => {
 });
 
 it('should fire handleSelectReaction when a reaction is selected', async () => {
+	const user = userEvent.setup();
 	const spy = jest.fn();
 	await renderReactionsDialog({
 		selectedEmojiId: '1f6bf',
@@ -223,9 +224,7 @@ it('should fire handleSelectReaction when a reaction is selected', async () => {
 
 	const elements = queryAllByRole('tab');
 
-	await act(async () => {
-		await fireEvent.click(elements[1]);
-	});
+	await user.click(elements[1]);
 
 	expect(spy).toHaveBeenCalled();
 });

@@ -2,7 +2,14 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { useCallback, useState, type ComponentType, type FC } from 'react';
+import {
+	useCallback,
+	useMemo,
+	useState,
+	type ComponentProps,
+	type ComponentType,
+	type FC,
+} from 'react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { css, jsx } from '@emotion/react';
@@ -34,7 +41,7 @@ export interface Props {
 	onClose: () => void;
 	onCloseComplete: () => void;
 	onInsertItem: (item: QuickInsertItem) => void;
-	shouldReturnFocus?: boolean;
+	shouldReturnFocus?: ComponentProps<typeof Modal>['shouldReturnFocus'];
 }
 
 const actionsStyles = css({
@@ -106,7 +113,8 @@ const ModalElementBrowser = (props: Props & WrappedComponentProps) => {
 		[onInsertItem, selectedItem, helpUrl, intl],
 	);
 
-	const RenderBody = useCallback(
+	// Keep the browser mounted when quick-insert providers update. Remounting loses the active search and item focus.
+	const body = useMemo(
 		() => (
 			<div css={wrapperStyles}>
 				<ElementBrowser
@@ -154,7 +162,7 @@ const ModalElementBrowser = (props: Props & WrappedComponentProps) => {
 						<div css={modalCloseButtonStyles}>
 							<CloseButton onClick={props.onClose} />
 						</div>
-						<RenderBody />
+						{body}
 						<RenderFooter />
 					</Modal>
 				)}

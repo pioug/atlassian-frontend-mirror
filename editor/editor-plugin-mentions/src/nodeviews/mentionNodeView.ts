@@ -35,6 +35,7 @@ import { token } from '@atlaskit/tokens';
 
 import type { MentionsPlugin } from '../mentionsPluginType';
 import type { MentionPluginOptions } from '../types';
+import { notifyMentionAnchorDestroyed, pendingInviteId } from '../ui/pending-invite-mention';
 import { type MentionAvatarController, mentionAvatarRenderer } from './mentionAvatarRenderer';
 import { profileCardRenderer } from './profileCardRenderer';
 
@@ -459,6 +460,10 @@ export class MentionNodeView implements NodeView {
 	private getDisabledState(
 		mentionProvider: MentionProvider | undefined,
 	): MentionDisabledState | undefined {
+		const { id, localId } = this.node.attrs;
+		if (localId && id === pendingInviteId(localId)) {
+			return { disabled: true };
+		}
 		const input: MentionDisabledStateInput = {
 			id: this.node.attrs.id,
 			userType: this.node.attrs.userType,
@@ -683,6 +688,7 @@ export class MentionNodeView implements NodeView {
 	}
 
 	destroy(): void {
+		notifyMentionAnchorDestroyed(this.dom);
 		this.isDestroyed = true;
 		// Surface the destruction to the provider before tearing down so the
 		// chat layer can react (e.g. drop the agent id from `selectedAgentIds`).

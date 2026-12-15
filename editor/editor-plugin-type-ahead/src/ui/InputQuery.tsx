@@ -13,6 +13,7 @@ import type { TypeAheadItem } from '@atlaskit/editor-common/types/type-ahead';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
+import { setItemPanel } from '../pm-plugins/commands/item-panel';
 import {
 	CloseSelectionOptions,
 	TYPE_AHEAD_DECORATION_ELEMENT_ID,
@@ -94,7 +95,21 @@ export const scheduleFocusAfterAttachment = (
 	};
 };
 
+const placeCaretAtQueryEnd = (input: HTMLElement): void => {
+	const text = input.lastChild;
+	const selection = input.ownerDocument.getSelection();
+	if (selection && text instanceof Text) {
+		const range = input.ownerDocument.createRange();
+		range.setStart(text, text.length);
+		range.collapse(true);
+		selection.removeAllRanges();
+		selection.addRange(range);
+	}
+};
+
 type InputQueryProps = {
+	queryElementRef?: React.RefObject<HTMLSpanElement>;
+	activePanel?: TypeAheadItem;
 	activeDescendantId?: string;
 	cancel: (props: {
 		addPrefixTrigger: boolean;
@@ -129,6 +144,8 @@ type InputQueryProps = {
 
 export const InputQuery: React.MemoExoticComponent<
 	({
+		activePanel,
+		queryElementRef,
 		activeDescendantId,
 		triggerQueryPrefix,
 		cancel,
@@ -152,6 +169,8 @@ export const InputQuery: React.MemoExoticComponent<
 	}: InputQueryProps) => React.JSX.Element
 > = React.memo(
 	({
+		activePanel,
+		queryElementRef,
 		activeDescendantId,
 		triggerQueryPrefix,
 		cancel,
@@ -179,8 +198,13 @@ export const InputQuery: React.MemoExoticComponent<
 			: activeDescendantId;
 		const resolvedListId = menuInteraction?.listId ?? listId ?? TYPE_AHEAD_DECORATION_ELEMENT_ID;
 		const ref = useRef<HTMLSpanElement>(document.createElement('span'));
+		React.useImperativeHandle(queryElementRef, () => ref.current);
 		const inputRef = useRef<HTMLInputElement | null>(null);
 		const [query, setQuery] = useState<string | null>(null);
+		const [seededPanel, setSeededPanel] = useState<TypeAheadItem | 'closed'>();
+		const openingPanel = !!activePanel && activePanel !== seededPanel;
+		// Commit a new text child for each open, even when the previous draft was identical.
+		const queryText = openingPanel ? '' : query;
 		const [hasQuery, setHasQuery] = useState(false);
 		const isComposingRef = useRef(false);
 		const cleanedInputContent = useCallback(() => {
@@ -191,6 +215,23 @@ export const InputQuery: React.MemoExoticComponent<
 		const updateQueryPresence = useCallback(() => {
 			setHasQuery(isComposingRef.current || cleanedInputContent().length > 0);
 		}, [cleanedInputContent]);
+		const onQueryInput = useCallback(() => {
+			const edited = cleanedInputContent();
+			const current = getPluginState(editorView.state)?.activePanel;
+			if (
+				current?.panel &&
+				edited !== (current.panel.draft ?? current.panel.query) &&
+				!current.panel.keepOpen?.(edited)
+			) {
+				setItemPanel(editorView, undefined, edited);
+			}
+			if (mentionQuery) {
+				updateQueryPresence();
+			}
+			if (current || mentionQuery) {
+				onQueryChange(edited);
+			}
+		}, [cleanedInputContent, editorView, mentionQuery, onQueryChange, updateQueryPresence]);
 
 		const onKeyUp = useCallback(
 			(_event: React.KeyboardEvent<HTMLSpanElement>) => {
@@ -337,37 +378,55 @@ export const InputQuery: React.MemoExoticComponent<
 
 			const keyDown = (event: KeyboardEvent) => {
 				const isComposing = event.isComposing || event.which === 229 || event.keyCode === 229;
-				if (menuInteraction && isComposing) {
+				const state = getPluginState(editorView.state);
+				if ((state?.activePanel || menuInteraction) && isComposing) {
 					return;
 				}
+				if (state?.activePanel) {
+					if (state.panelRefs?.onKeyDown.current?.(event)) {
+						event.stopPropagation();
+						event.preventDefault();
+						return;
+					}
+					// A panel has no list items for Enter or Tab to select.
+					if (event.key === 'Enter' || event.key === 'Tab') {
+						return;
+					}
+				} else if (menuInteraction) {
+					if (event.key === 'Tab') {
+						event.shiftKey ? menuInteraction.selectPrevious() : menuInteraction.selectNext();
+						event.stopPropagation();
+						event.preventDefault();
+						return;
+					}
 
-				if (menuInteraction && event.key === 'Tab') {
-					event.shiftKey ? menuInteraction.selectPrevious() : menuInteraction.selectNext();
-					event.stopPropagation();
-					event.preventDefault();
-					return;
-				}
-
-				if (menuInteraction?.onKeyDown(event)) {
-					event.stopPropagation();
-					event.preventDefault();
-					return;
+					if (menuInteraction.onKeyDown(event)) {
+						event.stopPropagation();
+						event.preventDefault();
+						return;
+					}
 				}
 
 				const key = keyNameNormalized(event);
-				if (
-					['ArrowLeft', 'ArrowRight'].includes(key) &&
-					document.getSelection &&
-					document.getSelection()
-				) {
-					const q = ref.current?.textContent || '';
+				const verticalPanelArrow = state?.activePanel && (key === 'ArrowUp' || key === 'ArrowDown');
+				if (key === 'ArrowLeft' || key === 'ArrowRight' || verticalPanelArrow) {
 					const sel = document.getSelection();
-
-					const isMovingRight = sel && 'ArrowRight' === key && sel.anchorOffset === q.length;
-					const isMovingLeft =
-						sel && 'ArrowLeft' === key && (sel.anchorOffset === 0 || event.metaKey);
-
-					if (!isMovingRight && !isMovingLeft) {
+					let anchorOffset = sel?.anchorOffset;
+					if (seededPanel !== undefined && sel?.anchorNode && element.contains(sel.anchorNode)) {
+						// Returning focus from a panel control can put the caret on the span itself.
+						// Its DOM offset counts child nodes. Measure text up to the caret instead.
+						const beforeCaret = element.ownerDocument.createRange();
+						beforeCaret.selectNodeContents(element);
+						beforeCaret.setEnd(sel.anchorNode, sel.anchorOffset);
+						anchorOffset = beforeCaret.toString().length;
+					}
+					const movingBefore =
+						key === 'ArrowUp' ||
+						(key === 'ArrowLeft' && sel && (anchorOffset === 0 || event.metaKey));
+					const movingAfter =
+						key === 'ArrowDown' ||
+						(key === 'ArrowRight' && sel && anchorOffset === element.textContent?.length);
+					if (!movingBefore && !movingAfter) {
 						return;
 					}
 
@@ -375,9 +434,9 @@ export const InputQuery: React.MemoExoticComponent<
 						forceFocusOnEditor: true,
 						addPrefixTrigger: !removePrefixTriggerOnCancel,
 						text: cleanedInputContent(),
-						setSelectionAt: isMovingRight
-							? CloseSelectionOptions.AFTER_TEXT_INSERTED
-							: CloseSelectionOptions.BEFORE_TEXT_INSERTED,
+						setSelectionAt: movingBefore
+							? CloseSelectionOptions.BEFORE_TEXT_INSERTED
+							: CloseSelectionOptions.AFTER_TEXT_INSERTED,
 					});
 
 					event.preventDefault();
@@ -403,12 +462,19 @@ export const InputQuery: React.MemoExoticComponent<
 							range.deleteContents();
 							range.insertNode(document.createTextNode(plainText));
 							range.collapse(false);
+							if (!mentionQuery) {
+								onQueryInput();
+							}
 						}
 					}
 				}
 			};
 
 			const onFocusOut = (event: FocusEvent) => {
+				// The plugin that owns the panel handles focus moving between the query, panel and editor.
+				if (getPluginState(editorView.state)?.activePanel) {
+					return;
+				}
 				const { relatedTarget } = event;
 				// Given the user is changing focus, keep the popup open when the target belongs to its menu.
 				const isInsideMenu = menuInteraction
@@ -453,6 +519,9 @@ export const InputQuery: React.MemoExoticComponent<
 			};
 
 			const beforeinput = (e: InputEvent) => {
+				if (getPluginState(editorView.state)?.activePanel) {
+					return;
+				}
 				setInFocus(false);
 				const { target } = e;
 				if (e.isComposing || !(target instanceof HTMLElement)) {
@@ -466,7 +535,7 @@ export const InputQuery: React.MemoExoticComponent<
 					return;
 				}
 
-				if (e.data != null && inputRef.current === null) {
+				if (e.data != null && inputRef.current === null && seededPanel === undefined) {
 					setQuery('');
 
 					// We need to change the content on Safari
@@ -555,32 +624,28 @@ export const InputQuery: React.MemoExoticComponent<
 			onQueryFocus,
 			cancel,
 			checkKeyEvent,
+			seededPanel,
+			editorView,
 			editorView.state,
+			mentionQuery,
+			onQueryInput,
 			shouldKeepOpenOnRegisteredMenu,
 			menuInteraction,
 		]);
 
+		const shouldFocusPicker = forceFocus && !activePanel && seededPanel === undefined;
 		useLayoutEffect(() => {
 			const hasReopenQuery = typeof reopenQuery === 'string' && reopenQuery.trim().length > 0;
-			if (ref.current && forceFocus) {
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				setQuery(hasReopenQuery ? reopenQuery! : null);
+			if (ref.current && shouldFocusPicker) {
+				setQuery(hasReopenQuery ? reopenQuery : null);
 				setHasQuery(hasReopenQuery);
 
 				const focusQuery = () => {
-					if (!ref?.current) {
+					if (!ref.current) {
 						return;
 					}
-
-					const sel = window.getSelection();
-					if (sel && hasReopenQuery && ref.current.lastChild instanceof Text) {
-						const lastChild = ref.current.lastChild;
-						const range = document.createRange();
-						range.setStart(ref.current.lastChild, lastChild.length);
-						range.collapse(true);
-						sel.removeAllRanges();
-						sel.addRange(range);
+					if (hasReopenQuery) {
+						placeCaretAtQueryEnd(ref.current);
 					}
 
 					ref.current.focus();
@@ -589,33 +654,46 @@ export const InputQuery: React.MemoExoticComponent<
 
 				return scheduleFocusAfterAttachment(ref, focusQuery);
 			}
-		}, [forceFocus, reopenQuery]);
+		}, [shouldFocusPicker, reopenQuery]);
+
+		const draftToSeed = openingPanel ? (reopenQuery ?? '') : undefined;
+		useLayoutEffect(() => {
+			if (!activePanel) {
+				// Returning to results keeps the browser's live text and selection.
+				if (seededPanel !== undefined && seededPanel !== 'closed') {
+					setSeededPanel('closed');
+				}
+				return;
+			}
+			if (draftToSeed !== undefined) {
+				setQuery(draftToSeed);
+				setHasQuery(Boolean(draftToSeed.trim()));
+				setSeededPanel(activePanel);
+				return;
+			}
+			return scheduleFocusAfterAttachment(ref, () => {
+				const input = ref.current;
+				if (input) {
+					input.focus();
+					placeCaretAtQueryEnd(input);
+					setInFocus(true);
+				}
+			});
+		}, [activePanel, seededPanel, draftToSeed]);
 
 		const assistiveHintID = TYPE_AHEAD_DECORATION_ELEMENT_ID + '__assistiveHint';
 		const intl = useIntl();
 
+		const panelId = activePanel
+			? `${getPluginState(editorView.state)?.decorationElement?.id}-panel`
+			: undefined;
 		const queryElement = (
 			<QuerySpanWrapper
 				contentEditable={true}
 				ref={ref}
 				onKeyUp={onKeyUp}
-				onInput={
-					mentionQuery
-						? () => {
-								updateQueryPresence();
-								onQueryChange(cleanedInputContent());
-							}
-						: undefined
-				}
-				onPaste={
-					mentionQuery
-						? () =>
-								queueMicrotask(() => {
-									updateQueryPresence();
-									onQueryChange(cleanedInputContent());
-								})
-						: undefined
-				}
+				onInput={activePanel || mentionQuery ? onQueryInput : undefined}
+				onPaste={mentionQuery ? () => queueMicrotask(onQueryInput) : undefined}
 				onCompositionStart={
 					mentionQuery
 						? () => {
@@ -633,20 +711,20 @@ export const InputQuery: React.MemoExoticComponent<
 						: undefined
 				}
 				role="combobox"
-				aria-activedescendant={resolvedActiveDescendantId}
-				aria-controls={resolvedListId}
-				aria-autocomplete="list"
-				aria-expanded={menuInteraction?.expanded ?? resolvedOptionCount !== 0}
-				aria-haspopup={menuInteraction ? 'listbox' : undefined}
-				aria-label={menuInteraction?.label}
-				aria-labelledby={menuInteraction ? undefined : assistiveHintID}
+				aria-activedescendant={activePanel ? undefined : resolvedActiveDescendantId}
+				aria-controls={panelId ?? resolvedListId}
+				aria-autocomplete={activePanel ? 'none' : 'list'}
+				aria-expanded={!!activePanel || (menuInteraction?.expanded ?? resolvedOptionCount !== 0)}
+				aria-haspopup={activePanel ? 'dialog' : menuInteraction ? 'listbox' : undefined}
+				aria-label={activePanel ? undefined : menuInteraction?.label}
+				aria-labelledby={activePanel ? panelId : menuInteraction ? undefined : assistiveHintID}
 				suppressContentEditableWarning
 				data-query-prefix={triggerQueryPrefix}
 				data-place-holder={intl.formatMessage(
 					typeAheadListMessages.quickInsertInputPlaceholderLabel,
 				)}
 			>
-				{query === null ? (
+				{queryText === null ? (
 					<input
 						ref={inputRef}
 						type="text"
@@ -657,7 +735,7 @@ export const InputQuery: React.MemoExoticComponent<
 						}
 					/>
 				) : (
-					query
+					queryText
 				)}
 			</QuerySpanWrapper>
 		);
@@ -686,7 +764,7 @@ export const InputQuery: React.MemoExoticComponent<
 				</span>
 
 				<AssistiveText
-					assistiveText={resolvedOptionCount === 0 ? emptyListAssistiveText : ''}
+					assistiveText={!activePanel && resolvedOptionCount === 0 ? emptyListAssistiveText : ''}
 					isInFocus={resolvedOptionCount === 0 || isInFocus}
 					id={TYPE_AHEAD_DECORATION_ELEMENT_ID}
 				/>

@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React, { type PropsWithChildren, PureComponent } from 'react';
+import React, { memo, type PropsWithChildren } from 'react';
 
 import { css, jsx } from '@compiled/react';
 import { injectIntl, type WithIntlProps, type WrappedComponentProps } from 'react-intl';
@@ -28,10 +28,6 @@ const hiddenEmojiPickerList = css({
 	visibility: 'hidden',
 });
 
-/**
- * TODO: have to use class component here as unit test is relying on ref.root. Will refactor this whole file + EmojiPickerList to functional component in future
- * ticket: COLLAB-2317
- */
 interface EmojiPickerTabPanelProps extends WrappedComponentProps {
 	children?: React.ReactNode;
 	/**
@@ -43,34 +39,30 @@ interface EmojiPickerTabPanelProps extends WrappedComponentProps {
 	 */
 	showSearchResults: boolean;
 }
-class EmojiPickerTabPanelInternal extends PureComponent<
-	PropsWithChildren<EmojiPickerTabPanelProps>
-> {
-	private rootRef = React.createRef<HTMLDivElement>();
-	render() {
-		const {
-			intl: { formatMessage },
-			children,
-			isHidden,
-			showSearchResults,
-		} = this.props;
-		return (
-			<div
-				ref={this.rootRef}
-				css={[emojiPickerList, isHidden && hiddenEmojiPickerList]}
-				data-testid={RENDER_EMOJI_PICKER_LIST_TESTID}
-				id={RENDER_EMOJI_PICKER_LIST_TESTID}
-				role="tabpanel"
-				aria-label={formatMessage(messages.emojiPickerListPanel)}
-			>
-				<VisuallyHidden id="emoji-picker-table-description">
-					{formatMessage(messages.emojiPickerGrid, { showSearchResults })}
-				</VisuallyHidden>
-				{children}
-			</div>
-		);
-	}
-}
+
+const EmojiPickerTabPanelInternal = memo(function EmojiPickerTabPanelInternal({
+	intl: { formatMessage },
+	children,
+	isHidden,
+	showSearchResults,
+}: PropsWithChildren<EmojiPickerTabPanelProps>) {
+	return (
+		<div
+			css={[emojiPickerList, isHidden && hiddenEmojiPickerList]}
+			data-testid={RENDER_EMOJI_PICKER_LIST_TESTID}
+			id={RENDER_EMOJI_PICKER_LIST_TESTID}
+			role="tabpanel"
+			aria-label={formatMessage(messages.emojiPickerListPanel)}
+		>
+			<VisuallyHidden id="emoji-picker-table-description">
+				{formatMessage(messages.emojiPickerGrid, { showSearchResults })}
+			</VisuallyHidden>
+			{children}
+		</div>
+	);
+});
+// `injectIntl` names its wrapper after this, and a `memo` component has no name of its own.
+EmojiPickerTabPanelInternal.displayName = 'EmojiPickerTabPanelInternal';
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-types
 const _default_1: React.FC<WithIntlProps<React.PropsWithChildren<EmojiPickerTabPanelProps>>> & {

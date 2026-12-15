@@ -2,10 +2,9 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React from 'react';
+import React, { useState } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic
-import { css, jsx } from '@emotion/react';
+import { css, jsx } from '@compiled/react';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
@@ -29,8 +28,14 @@ const container = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'#source, #output': {
 		boxSizing: 'border-box',
-		margin: token('space.100'),
-		padding: token('space.100'),
+		marginTop: token('space.100'),
+		marginRight: token('space.100'),
+		marginBottom: token('space.100'),
+		marginLeft: token('space.100'),
+		paddingTop: token('space.100'),
+		paddingRight: token('space.100'),
+		paddingBottom: token('space.100'),
+		paddingLeft: token('space.100'),
 		whiteSpace: 'pre-wrap',
 		width: '100%',
 		'&:focus': {
@@ -118,36 +123,32 @@ export interface State {
 	source: string;
 }
 
-// Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components
-class Example extends React.PureComponent<{}, State> {
-	state: State = { source: '' };
+function Example() {
+	const [source, setSource] = useState<State['source']>('');
 
-	handleChange = (evt: React.FormEvent<HTMLTextAreaElement>) => {
-		this.setState({ source: evt.currentTarget.value });
+	const handleChange = (evt: React.FormEvent<HTMLTextAreaElement>) => {
+		setSource(evt.currentTarget.value);
 	};
 
-	render() {
-		// @ts-ignore
-		const doc = this.state.source ? getADF(this.state.source) : ('' as DocNode);
-		return (
-			<div css={container}>
-				{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
-				<textarea id="source" onChange={this.handleChange} />
-				<div id="output">
-					<ReactRenderer
-						document={doc}
-						dataProviders={providerFactory}
-						schema={defaultSchema}
-						media={{
-							allowLinking: true,
-						}}
-					/>
-				</div>
-				<pre id="output">{JSON.stringify(doc, null, 2)}</pre>
+	// @ts-ignore
+	const doc = source ? getADF(source) : ('' as DocNode);
+	return (
+		<div css={container}>
+			{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
+			<textarea id="source" onChange={handleChange} />
+			<div id="output">
+				<ReactRenderer
+					document={doc}
+					dataProviders={providerFactory}
+					schema={defaultSchema}
+					media={{
+						allowLinking: true,
+					}}
+				/>
 			</div>
-		);
-	}
+			<pre id="output">{JSON.stringify(doc, null, 2)}</pre>
+		</div>
+	);
 }
 
-export default (): jsx.JSX.Element => <Example />;
+export default (): React.JSX.Element => <Example />;

@@ -1,5 +1,20 @@
 # @atlaskit/editor-markdown-transformer
 
+## 6.4.2
+
+### Patch Changes
+
+- [`d71c3d88fc288`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d71c3d88fc288) -
+  Check Markdown tokenizer mapping keys against the schema mapping type.
+
+## 6.4.1
+
+### Patch Changes
+
+- [`eed2dc6c6f40d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/eed2dc6c6f40d) -
+  Add the `u` flag to regular expressions. No behaviour change.
+- Updated dependencies
+
 ## 6.4.0
 
 ### Minor Changes

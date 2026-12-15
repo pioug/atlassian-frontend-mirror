@@ -33,6 +33,8 @@ import { DefaultRoleContext } from './internal/default-role-context';
 import { register } from './internal/drag-manager';
 import { getAnchorPoint } from './internal/get-anchor-point';
 import { getVirtualElementFromMousePos } from './internal/get-virtual-element-from-mouse-pos';
+import { useSvgTriggerHost } from './internal/svg-trigger-host';
+import { SvgTriggerPortal } from './internal/svg-trigger-portal';
 import { type API, type Entry, show, type Source } from './internal/tooltip-manager';
 import useUniqueId from './internal/use-unique-id';
 import TooltipContainer from './tooltip-container';
@@ -907,13 +909,15 @@ function TopLayerTooltipPopup({
 
 	const isMousePosition = position === 'mouse' || position === 'mouse-x' || position === 'mouse-y';
 	const isMouseStrategyActive = isMousePosition && Boolean(mousePos);
+	// A trigger inside an `<svg>` cannot host or anchor the popover, so both move to HTML.
+	const triggerHost = useSvgTriggerHost({ targetRef, isEnabled: !isMouseStrategyActive });
 
 	// One object so the two calls cannot drift on `placement` or `isOpen`.
 	const sharedPositioning = { popoverRef, placement, isOpen };
 
 	useAnchoredPopover({
 		...sharedPositioning,
-		anchorRef: targetRef,
+		anchorRef: triggerHost.anchorRef,
 		isEnabled: !isMouseStrategyActive,
 	});
 
@@ -938,40 +942,42 @@ function TopLayerTooltipPopup({
 	});
 
 	return (
-		<Popover
-			ref={hostRef}
-			role="tooltip"
-			mode="hint"
-			isOpen={isOpen}
-			onClose={onClose}
-			onExitFinish={onExitFinish}
-			testId={testId ? `${testId}--popover` : undefined}
-			shouldAnimate
-			enteringAnimationXcss={isMouseStrategyActive && tooltipMouseAnimationStyles.enter}
-			exitingAnimationXcss={isMouseStrategyActive && tooltipMouseAnimationStyles.exit}
-			placement={placement}
-		>
-			{/* role="tooltip" sits on the Popover host, as Popover's role contract expects. Through
-			    context, `TooltipPrimitive` defaults to role="presentation" here, so custom `component`
-			    wrappers that don't forward `role` don't add a second tooltip role. The host mirrors
-			    `data-placement` so role-based queries still see the placement. */}
-			<DefaultRoleContext.Provider value="presentation">
-				<Container
-					ref={containerRef}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- top-layer spike
-					className="Tooltip"
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- top-layer spike
-					style={ignoreTooltipPointerEvents ? { pointerEvents: 'none' as const } : undefined}
-					truncate={truncate}
-					placement={tooltipPosition}
-					testId={testId}
-					onMouseOut={onMouseOut}
-					onMouseOver={onMouseOverTooltip}
-					shortcut={shortcut}
-				>
-					{typeof content === 'function' ? content({ update: noop }) : content}
-				</Container>
-			</DefaultRoleContext.Provider>
-		</Popover>
+		<SvgTriggerPortal host={triggerHost}>
+			<Popover
+				ref={hostRef}
+				role="tooltip"
+				mode="hint"
+				isOpen={isOpen}
+				onClose={onClose}
+				onExitFinish={onExitFinish}
+				testId={testId ? `${testId}--popover` : undefined}
+				shouldAnimate
+				enteringAnimationXcss={isMouseStrategyActive && tooltipMouseAnimationStyles.enter}
+				exitingAnimationXcss={isMouseStrategyActive && tooltipMouseAnimationStyles.exit}
+				placement={placement}
+			>
+				{/* role="tooltip" sits on the Popover host, as Popover's role contract expects. Through
+				    context, `TooltipPrimitive` defaults to role="presentation" here, so custom `component`
+				    wrappers that don't forward `role` don't add a second tooltip role. The host mirrors
+				    `data-placement` so role-based queries still see the placement. */}
+				<DefaultRoleContext.Provider value="presentation">
+					<Container
+						ref={containerRef}
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- top-layer spike
+						className="Tooltip"
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- top-layer spike
+						style={ignoreTooltipPointerEvents ? { pointerEvents: 'none' as const } : undefined}
+						truncate={truncate}
+						placement={tooltipPosition}
+						testId={testId}
+						onMouseOut={onMouseOut}
+						onMouseOver={onMouseOverTooltip}
+						shortcut={shortcut}
+					>
+						{typeof content === 'function' ? content({ update: noop }) : content}
+					</Container>
+				</DefaultRoleContext.Provider>
+			</Popover>
+		</SvgTriggerPortal>
 	);
 }

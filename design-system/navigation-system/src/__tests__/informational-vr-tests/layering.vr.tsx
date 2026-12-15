@@ -58,7 +58,7 @@ snapshotInformational(ScrollableNoPanelVR, {
 	},
 });
 
-// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), legacy Popup puts its
+// TODO(top-layer): in production, legacy Popup puts its
 // focus trap on the motion container, which cannot take focus, so focus ends up on a different
 // element when the popup opens and this snapshot shows a different focus state. The top layer
 // should fix this.
@@ -70,7 +70,7 @@ snapshotInformational.skip(LayersInMainShouldForceOpenLayers, {
 	},
 });
 
-// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), legacy Popup puts its
+// TODO(top-layer): in production, legacy Popup puts its
 // focus trap on the motion container, which cannot take focus, so focus ends up on a different
 // element when the popup opens and this snapshot shows a different focus state. The top layer
 // should fix this.
@@ -85,7 +85,7 @@ snapshotInformational.skip(LayersInMainShouldForceOpenLayers, {
 	},
 });
 
-// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), legacy Popup puts its
+// TODO(top-layer): in production, legacy Popup puts its
 // focus trap on the motion container, which cannot take focus, so focus ends up on a different
 // element when the popup opens and this snapshot shows a different focus state. The top layer
 // should fix this.
@@ -103,7 +103,7 @@ snapshotInformational.skip(ScrollableVR, {
 /**
  * Testing that the flyout menu item popup overlays over the Panel layout area
  */
-// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), legacy Popup puts its
+// TODO(top-layer): in production, legacy Popup puts its
 // focus trap on the motion container, which cannot take focus, so focus ends up on a different
 // element when the popup opens and this snapshot shows a different focus state. The top layer
 // should fix this.
@@ -138,7 +138,7 @@ snapshotInformational(ScrollableNoPanelVR, {
 	},
 });
 
-// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), compositional
+// TODO(top-layer): in production, compositional
 // `PopupContent` does not pass `zIndex` to the motion container, so on mobile the `UNSAFE_modal-
 // below-sm` blanket paints over the flyout. The top layer should fix this.
 snapshotInformational.skip(ScrollableVR, {

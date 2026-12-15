@@ -1,8 +1,7 @@
-import React, { forwardRef, useRef } from 'react';
+import React, { forwardRef } from 'react';
 
 import AkButton from '@atlaskit/button/default/button';
 import { cssMap, cx } from '@atlaskit/css';
-import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
@@ -22,12 +21,11 @@ type AdditionalButtonProps = {
 	/**
 	 * Collapse the action while keeping its button mounted, for example while its panel is open.
 	 * Pass a boolean throughout the button’s lifetime to preserve its focus and ref across toggles.
+	 * Toggle it together with the chat panel, in the same update that opens or closes it. The top
+	 * navigation measures and animates the action that changes state as the panel enters or exits.
 	 */
 	isHidden?: boolean;
 };
-
-// Width of the action that hides while a chat panel is open, published on the top navigation.
-const hiddenActionWidthVar = '--n_tnHiddenW';
 
 const styles = cssMap({
 	visibility: { display: 'inline-grid', gridTemplateColumns: '1fr auto', opacity: 1 },
@@ -74,31 +72,6 @@ export const Button: React.ForwardRefExoticComponent<
 > = forwardRef<HTMLButtonElement, ThemedButtonProps & AdditionalButtonProps>(
 	({ isHidden, ...props }, ref) => {
 		const hasCustomTheme = useHasCustomTheme();
-		const slotRef = useRef<HTMLSpanElement>(null);
-		// TopNavEnd slides with a chat panel that opens beside the navigation, and stops short by this
-		// action's width so the action finishes behind the panel. CSS cannot read that width.
-		useLayoutEffect(() => {
-			const slot = slotRef.current;
-			const topNav = slot?.closest<HTMLElement>('[data-layout-slot]');
-			if (!slot || !topNav || isHidden === undefined || !fg('platform-dst-motion-uplift-panel')) {
-				return;
-			}
-			// A hidden slot has no width of its own; its content keeps the action's size.
-			const measured = isHidden ? slot.firstElementChild : slot;
-			const width = measured instanceof HTMLElement ? measured.offsetWidth : 0;
-			if (width > 0) {
-				topNav.style.setProperty(hiddenActionWidthVar, `${width}px`);
-			}
-		}, [isHidden]);
-		const isHideable = isHidden !== undefined;
-		// The width outlives a change of `isHidden`, because a hidden action is sized from it.
-		// Clear it once there is no hideable action left to measure.
-		useLayoutEffect(() => {
-			const topNav = slotRef.current?.closest<HTMLElement>('[data-layout-slot]');
-			return () => {
-				topNav?.style.removeProperty(hiddenActionWidthVar);
-			};
-		}, [isHideable]);
 		if (isHidden === undefined) {
 			const Component = hasCustomTheme ? ThemedButton : AkButton;
 			return <Component ref={ref} {...props} />;
@@ -110,7 +83,6 @@ export const Button: React.ForwardRefExoticComponent<
 		return (
 			<Box
 				as="span"
-				ref={slotRef}
 				data-layout-top-nav-action={isHidden ? 'hidden' : 'shown'}
 				xcss={cx(
 					styles.visibility,

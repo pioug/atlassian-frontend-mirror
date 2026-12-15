@@ -17,20 +17,6 @@ jest.mock('@atlaskit/teams-client/client', () => ({
 	},
 }));
 
-jest.mock('@atlaskit/teams-app-internal-analytics/use-analytics-events', () => ({
-	...jest.requireActual('@atlaskit/teams-app-internal-analytics/use-analytics-events'),
-	useAnalyticsEvents: jest.fn().mockImplementation(() => ({
-		fireEvent,
-	})),
-}));
-
-jest.mock('@atlaskit/analytics-next/useAnalyticsEvents', () => ({
-	...jest.requireActual('@atlaskit/analytics-next/useAnalyticsEvents'),
-	useAnalyticsEvents: jest.fn().mockImplementation(() => ({
-		createAnalyticsEvent: jest.fn(),
-	})),
-}));
-
 const fetchTeamContainersSuccessEvent = {
 	action: 'succeeded',
 	actionSubject: 'fetchTeamContainers',

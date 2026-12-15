@@ -1,18 +1,41 @@
 import { replaceRaf } from 'raf-stub';
 
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
-import { Node } from '@atlaskit/editor-prosemirror/model';
+import type { StepJson } from '@atlaskit/editor-common/collab';
+import { Node, Slice } from '@atlaskit/editor-prosemirror/model';
+import { ReplaceStep } from '@atlaskit/editor-prosemirror/transform';
 import { Step as ProseMirrorStep } from '@atlaskit/editor-prosemirror/transform-override';
 
 import AnalyticsHelper from '../../analytics/analytics-helper';
 import { Channel } from '../../channel';
 import { catchupv2 } from '../../document/catchupv2';
+import { DocumentService } from '../../document/document-service';
 import * as getConflictChanges from '../../document/getConflictChanges';
 import { CatchupEventReason } from '../../helpers/const';
 import { createSocketIOCollabProvider } from '../../socket-io-provider';
+import type { InitialDraft } from '../../types';
 import { getMaxGapSince } from '../sleep-detector';
 
 replaceRaf();
+
+function advanceAnimationFrame(): void {
+	const frame = requestAnimationFrame;
+	if ('step' in frame && typeof frame.step === 'function') {
+		frame.step();
+		return;
+	}
+	throw new Error('Expected the requestAnimationFrame test stub');
+}
+
+function getDocumentService(
+	provider: ReturnType<typeof createSocketIOCollabProvider>,
+): DocumentService {
+	const service = provider['documentService'];
+	if (!(service instanceof DocumentService)) {
+		throw new Error('Expected an editing provider with a document service');
+	}
+	return service;
+}
 
 jest.mock('lodash/throttle', () => jest.fn((fn) => fn));
 
@@ -58,7 +81,7 @@ jest.mock('../../channel', () => {
 jest.mock('../../document/catchupv2', () => {
 	return {
 		catchupv2: jest.fn().mockImplementation(({ onCatchupComplete }) => {
-			onCatchupComplete();
+			onCatchupComplete?.();
 			return Promise.resolve();
 		}),
 	};
@@ -69,6 +92,16 @@ const testProviderConfig = {
 	documentAri: 'ari:cloud:confluence:ABC:page/testpage',
 };
 const clientId = 'some-random-prosemirror-client-Id';
+
+const makeRemoteSteps = (): StepJson[] =>
+	[1, 2, 3].map((position) => ({
+		stepType: 'replace',
+		from: position,
+		to: position,
+		slice: { content: [], openStart: 0, openEnd: 0 },
+		clientId: 'remote-client',
+		userId: 'remote-user',
+	}));
 
 const editorState: any = {
 	plugins: [
@@ -117,7 +150,15 @@ describe('reconnection analytics', () => {
 
 	beforeEach(() => {
 		const analyticsHelper = new AnalyticsHelper(testProviderConfig.documentAri);
-		channel = new Channel({} as any, analyticsHelper);
+		channel = new Channel(
+			{
+				...testProviderConfig,
+				createSocket: () => {
+					throw new Error('Unexpected socket connection in the channel mock');
+				},
+			},
+			analyticsHelper,
+		);
 	});
 
 	afterEach(jest.clearAllMocks);
@@ -145,7 +186,7 @@ describe('reconnection analytics', () => {
 			initialized: true,
 		});
 
-		(requestAnimationFrame as any).step();
+		advanceAnimationFrame();
 		expect(catchupv2).not.toHaveBeenCalledWith(CatchupEventReason.RECONNECTED);
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledTimes(0);
 		provider.destroy();
@@ -174,7 +215,7 @@ describe('reconnection analytics', () => {
 			initialized: true,
 		});
 
-		(requestAnimationFrame as any).step();
+		advanceAnimationFrame();
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledTimes(1);
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledWith({
 			action: 'providerReconnection',
@@ -222,7 +263,7 @@ describe('reconnection analytics', () => {
 			initialized: true,
 		});
 
-		(requestAnimationFrame as any).step();
+		advanceAnimationFrame();
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledTimes(1);
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledWith({
 			action: 'providerReconnection',
@@ -260,10 +301,10 @@ describe('reconnection analytics', () => {
 		});
 		provider.initialize(() => editorState);
 
-		const mockedSteps = [{ type: 'fakeStep' }, { type: 'fakeStep' }];
+		const mockedSteps = [new ReplaceStep(1, 1, Slice.empty), new ReplaceStep(2, 2, Slice.empty)];
 		jest
-			// @ts-ignore
-			.spyOn(provider.documentService as any, 'getUnconfirmedSteps')
+
+			.spyOn(getDocumentService(provider), 'getUnconfirmedSteps')
 			.mockImplementationOnce(() => mockedSteps);
 
 		jest.spyOn(Date, 'now').mockReturnValueOnce(Date.now() - 3 * 1000); // Time travel 3s to the past
@@ -276,7 +317,7 @@ describe('reconnection analytics', () => {
 			initialized: true,
 		});
 
-		(requestAnimationFrame as any).step();
+		advanceAnimationFrame();
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledTimes(1);
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledWith({
 			action: 'providerReconnection',
@@ -313,9 +354,9 @@ describe('reconnection analytics', () => {
 			analyticsClient: fakeAnalyticsWebClient,
 		});
 
-		(catchupv2 as jest.Mock).mockImplementation(({ onCatchupComplete }) => {
-			onCatchupComplete([{ step: 'remoteStep' }, { step: 'remoteStep' }, { step: 'remoteStep' }]);
-			return Promise.resolve();
+		jest.mocked(catchupv2).mockImplementation(async ({ onCatchupComplete }) => {
+			onCatchupComplete?.(makeRemoteSteps());
+			return false;
 		});
 		provider.initialize(() => editorState);
 
@@ -329,7 +370,7 @@ describe('reconnection analytics', () => {
 			initialized: true,
 		});
 
-		(requestAnimationFrame as any).step();
+		advanceAnimationFrame();
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledTimes(1);
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledWith({
 			action: 'providerReconnection',
@@ -356,9 +397,9 @@ describe('reconnection analytics', () => {
 
 	it('Should trigger reconnecting analytics when a suspension is detected and the disconnect looks brief', async () => {
 		// Reset catchupv2 mock to return empty steps for this test
-		(catchupv2 as jest.Mock).mockImplementation(({ onCatchupComplete }) => {
-			onCatchupComplete([]);
-			return Promise.resolve();
+		jest.mocked(catchupv2).mockImplementation(async ({ onCatchupComplete }) => {
+			onCatchupComplete?.([]);
+			return false;
 		});
 
 		const fakeAnalyticsWebClient = {
@@ -372,7 +413,7 @@ describe('reconnection analytics', () => {
 			analyticsClient: fakeAnalyticsWebClient,
 		});
 		provider.initialize(() => editorState);
-		(getMaxGapSince as jest.Mock).mockReturnValue(600 * 1000);
+		jest.mocked(getMaxGapSince).mockReturnValue(600 * 1000);
 
 		jest.spyOn(Date, 'now').mockReturnValueOnce(Date.now() - 2 * 1000);
 		channel.emit('disconnect', {
@@ -384,7 +425,7 @@ describe('reconnection analytics', () => {
 			initialized: true,
 		});
 
-		(requestAnimationFrame as any).step();
+		advanceAnimationFrame();
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledTimes(1);
 		expect(fakeAnalyticsWebClient.sendOperationalEvent).toHaveBeenCalledWith({
 			action: 'providerReconnection',
@@ -478,23 +519,27 @@ describe('reconnection analytics', () => {
 				sendTrackEvent: jest.fn(),
 				sendUIEvent: jest.fn(),
 			};
-			const remoteSteps = [{ step: 'remoteStep' }, { step: 'remoteStep' }, { step: 'remoteStep' }];
-			// @ts-expect-error
+			const remoteSteps = makeRemoteSteps();
+
 			jest.spyOn(getConflictChanges, 'getConflictChanges').mockImplementation(() => ({
-				inserted: [{ from: 1, to: 2 }],
+				inserted: [{ from: 1, to: 2, local: Slice.empty, remote: Slice.empty }],
 				deleted: [],
 			}));
-			// @ts-expect-error
-			jest.spyOn(ProseMirrorStep, 'fromJSON').mockImplementation(() => remoteSteps);
+
+			jest
+				.spyOn(ProseMirrorStep, 'fromJSON')
+				.mockImplementation(() => new ReplaceStep(1, 1, Slice.empty));
 			const provider = createSocketIOCollabProvider({
 				...testProviderConfig,
 				analyticsClient: fakeAnalyticsWebClient,
 			});
-			// @ts-expect-error
-			const emitterCallback = jest.spyOn(provider.documentService as any, 'providerEmitCallback');
-			(catchupv2 as jest.Mock).mockImplementation(({ onCatchupComplete }) => {
-				onCatchupComplete(remoteSteps);
-				return Promise.resolve();
+
+			const documentService = getDocumentService(provider);
+			const emitterCallback = jest.fn(documentService['providerEmitCallback']);
+			documentService['providerEmitCallback'] = emitterCallback;
+			jest.mocked(catchupv2).mockImplementation(async ({ onCatchupComplete }) => {
+				onCatchupComplete?.(remoteSteps);
+				return false;
 			});
 			provider.initialize(() => editorState);
 
@@ -508,7 +553,7 @@ describe('reconnection analytics', () => {
 				initialized: true,
 			});
 
-			(requestAnimationFrame as any).step();
+			advanceAnimationFrame();
 
 			expect(emitterCallback).toHaveBeenCalledWith('data:conflict', {
 				offlineDoc: expect.any(Object),
@@ -530,11 +575,13 @@ describe('reconnection analytics', () => {
 				...testProviderConfig,
 				analyticsClient: fakeAnalyticsWebClient,
 			});
-			// @ts-expect-error
-			const emitterCallback = jest.spyOn(provider.documentService as any, 'providerEmitCallback');
-			(catchupv2 as jest.Mock).mockImplementation(({ onCatchupComplete }) => {
-				onCatchupComplete([]);
-				return Promise.resolve();
+
+			const documentService = getDocumentService(provider);
+			const emitterCallback = jest.fn(documentService['providerEmitCallback']);
+			documentService['providerEmitCallback'] = emitterCallback;
+			jest.mocked(catchupv2).mockImplementation(async ({ onCatchupComplete }) => {
+				onCatchupComplete?.([]);
+				return false;
 			});
 			provider.initialize(() => editorState);
 
@@ -548,7 +595,7 @@ describe('reconnection analytics', () => {
 				initialized: true,
 			});
 
-			(requestAnimationFrame as any).step();
+			advanceAnimationFrame();
 
 			expect(emitterCallback).not.toHaveBeenCalledWith('data:conflict', {
 				offlineDoc: expect.any(Object),
@@ -576,17 +623,19 @@ describe('reconnection analytics', () => {
 
 		provider.on('connected', emitterCallback);
 
-		(provider as any).channel = channel;
-		(provider as any).analyticsHelper = analyticsHelper;
-		(provider as any).documentService.throttledCatchupv2 = throttledCatchupv2Spy;
+		provider['channel'] = channel;
+		provider['analyticsHelper'] = analyticsHelper;
+		jest
+			.spyOn(getDocumentService(provider), 'throttledCatchupv2')
+			.mockImplementation(throttledCatchupv2Spy);
 
-		const initialDraft = {
-			document: { type: 'doc', content: [] },
+		const initialDraft: InitialDraft = {
+			document: { type: 'doc', version: 1, content: [] },
 			version: 1,
 			metadata: { relevance: 'STALE', title: 'Test' },
 		};
 
-		(provider as any).initialDraft = initialDraft;
+		provider['initialDraft'] = initialDraft;
 
 		channel.emit('connected', {
 			sid: 'test-sid',

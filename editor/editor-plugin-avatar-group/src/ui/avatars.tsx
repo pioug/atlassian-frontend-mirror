@@ -5,8 +5,7 @@
 import type { ReactNode } from 'react';
 import React from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
-import { jsx } from '@emotion/react';
+import { css, jsx } from '@compiled/react';
 import { useIntl } from 'react-intl';
 
 import type AnalyticsEvent from '@atlaskit/analytics-next/AnalyticsEvent';
@@ -22,11 +21,33 @@ import { Selection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
+import { token } from '@atlaskit/tokens';
 
 import type { AvatarGroupPlugin } from '../avatarGroupPluginType';
 import { fetchUserNames } from '../services/fetch-user-names';
-import { avatarContainerStyles } from './styles';
 import toAvatar from './to-avatar';
+
+// @compiled/react rather than @atlaskit/css: the nested selectors below reach into AvatarGroup
+// and the invite-to-edit button, which the strict @atlaskit/css types do not allow.
+const avatarContainerStyles = css({
+	marginRight: token('space.100'),
+	display: 'flex',
+	alignItems: 'center',
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+	'&& > ul': {
+		listStyleType: 'none',
+	},
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+	'div:last-child button.invite-to-edit': {
+		borderRadius: token('radius.full'),
+		height: '32px',
+		width: '32px',
+		paddingTop: token('space.025'),
+		paddingRight: token('space.025'),
+		paddingBottom: token('space.025'),
+		paddingLeft: token('space.025'),
+	},
+});
 
 interface AvatarsProps {
 	children: ReactNode;
@@ -97,8 +118,8 @@ const getMissingActingUserIdsKey = (
 	return missingActingUserIdsKey;
 };
 
-export const Avatars: React.MemoExoticComponent<(props: AvatarsProps) => jsx.JSX.Element | null> =
-	React.memo((props: AvatarsProps): jsx.JSX.Element | null => {
+export const Avatars: React.MemoExoticComponent<(props: AvatarsProps) => React.JSX.Element | null> =
+	React.memo((props: AvatarsProps): React.JSX.Element | null => {
 		const { sessionId, featureFlags, editorAPI } = props;
 		const intl = useIntl();
 		const [userNamesById, setUserNamesById] = React.useState<Record<string, string>>({});
@@ -157,7 +178,6 @@ export const Avatars: React.MemoExoticComponent<(props: AvatarsProps) => jsx.JSX
 		}
 
 		return (
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 			<div css={avatarContainerStyles}>
 				<AvatarGroup
 					appearance="stack"

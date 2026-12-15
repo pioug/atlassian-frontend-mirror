@@ -5,6 +5,7 @@ describe('DocumentService onNamespaceStatusChanged', () => {
 	let provider: any;
 
 	beforeEach(() => {
+		jest.useFakeTimers();
 		const testConfig: any = {
 			url: 'localhost',
 			documentAri: 'ari:cloud:confluence:ABC:page/test',
@@ -13,7 +14,11 @@ describe('DocumentService onNamespaceStatusChanged', () => {
 		provider.documentService.clientId = '123456';
 	});
 
-	afterEach(() => jest.clearAllMocks());
+	afterEach(() => {
+		provider.destroy();
+		jest.clearAllMocks();
+		jest.useRealTimers();
+	});
 
 	describe('Lock/Unlock namespace', () => {
 		it('Should lock and auto unlock namespace after waiting time', async () => {
@@ -31,7 +36,7 @@ describe('DocumentService onNamespaceStatusChanged', () => {
 			expect(provider.documentService.getIsNamespaceLocked()).toBe(true);
 
 			// Wait for the lock to expire
-			await new Promise((resolve) => setTimeout(resolve, 1000));
+			await jest.advanceTimersByTimeAsync(1000);
 
 			expect(provider.documentService.getIsNamespaceLocked()).toBe(false);
 		});

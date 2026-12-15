@@ -1,5 +1,18 @@
 # @atlaskit/editor-plugin-avatar-group
 
+## 39.0.1
+
+### Patch Changes
+
+- [`45440c94e6c75`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/45440c94e6c75) -
+  Migrate the collab avatar badge styles from Emotion to Compiled. No visual or behaviour change.
+- [`f4d9ee1935c2c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f4d9ee1935c2c) -
+  Migrate the avatar group container styles from Emotion to Compiled. No visual or behaviour change.
+- [`875e17c659baa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/875e17c659baa) -
+  Migrate the invite-to-edit button and avatar group toolbar wrapper styles from Emotion to
+  Compiled. The package no longer depends on `@emotion/react`. No visual or behaviour change.
+- Updated dependencies
+
 ## 39.0.0
 
 ### Patch Changes

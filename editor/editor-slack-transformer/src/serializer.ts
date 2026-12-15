@@ -13,18 +13,10 @@ import {
 } from './list-utils';
 import { escapeMarkdown } from './util';
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const AT_BLANK_REGEX = /(^|\n)$/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const FLUSH_CLOSE_TRIM_REGEX = /\s+$/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const TRAILING_WS_REGEX = /[^\S\n]+$/;
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const NESTED_LIST_TRAILING_WS_REGEX = /\n[ \t]+\n$/;
+const AT_BLANK_REGEX = /(^|\n)$/u;
+const FLUSH_CLOSE_TRIM_REGEX = /\s+$/u;
+const TRAILING_WS_REGEX = /[^\S\n]+$/u;
+const NESTED_LIST_TRAILING_WS_REGEX = /\n[ \t]+\n$/u;
 
 /* eslint-disable @typescript-eslint/method-signature-style -- ProseMirror serializer `nodes` map uses method signatures in type + implementation */
 export class MarkdownSerializerState extends PMMarkdownSerializerState {

@@ -1,5 +1,18 @@
 # @atlaskit/editor-plugin-selection
 
+## 38.0.7
+
+### Patch Changes
+
+- [`761ebb5f6ea75`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/761ebb5f6ea75) -
+  [FFCLEANUP-123565] remove `platform_editor_single_player_expand` from the experiment registry. the
+  editor now always uses single-player expands and preserves their open or closed state during
+  resizing.
+- [`c8161b22ebe12`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c8161b22ebe12) -
+  Clean up the `platform_editor_improve_inp_batch_2` experiment, keeping the shipped INP
+  improvements permanently enabled.
+- Updated dependencies
+
 ## 38.0.6
 
 ### Patch Changes

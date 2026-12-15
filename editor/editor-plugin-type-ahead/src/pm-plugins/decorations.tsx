@@ -20,6 +20,7 @@ import { token } from '@atlaskit/tokens';
 import type { TypeAheadPlugin } from '../typeAheadPluginType';
 import type {
 	CreateTypeAheadDecorations,
+	ItemPanelRefs,
 	PopupMountPointReference,
 	RemoveTypeAheadDecorations,
 } from '../types';
@@ -67,6 +68,7 @@ export const factoryDecorations = ({
 
 		const typeaheadComponent = document.createElement('mark');
 		const stats = new StatsModifier();
+		const panelRefs: ItemPanelRefs = { query: React.createRef(), onKeyDown: { current: null } };
 
 		let shouldFocusCursorInsideQuery = true;
 		const deco = Decoration.widget(
@@ -136,6 +138,7 @@ export const factoryDecorations = ({
 								triggerHandler={triggerHandler}
 								editorView={editorView}
 								anchorElement={typeaheadComponent}
+								queryElementRef={panelRefs.query}
 								inputMethod={inputMethod}
 								getDecorationPosition={getDecorationPosition}
 								shouldFocusCursorInsideQuery={shouldFocusCursorInsideQuery}
@@ -178,6 +181,7 @@ export const factoryDecorations = ({
 		return {
 			decorationSet: DecorationSet.create(tr.doc, [deco]),
 			decorationElement: typeaheadComponent,
+			panelRefs,
 			stats,
 		};
 	};

@@ -156,8 +156,7 @@ describe.skip('WikiMarkup Transformer', () => {
 	});
 
 	// Ignored via go/ees007
-	// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-	// @TODO This converts to the default bullet list styles - confirm with JIRA
+	// Known limitation: This converts to the default bullet list styles - confirm with JIRA
 	describe('dash list', () => {
 		const WIKI_NOTATION = `- aaa
 - bbb
@@ -402,9 +401,7 @@ describe.skip('WikiMarkup Transformer', () => {
 		);
 	});
 
-	// Ignored via go/ees005
-	// eslint-disable-next-line jest/no-identical-title
-	describe('split lists', () => {
+	describe('multiline bullet item followed by a nested list', () => {
 		const WIKI_NOTATION = ` first item
 * second item
 second item, second part
@@ -547,9 +544,7 @@ and the third section
 		);
 	});
 
-	// Ignored via go/ees005
-	// eslint-disable-next-line jest/no-identical-title
-	describe('list with long item', () => {
+	describe('list with indented continuation text before a heading', () => {
 		const WIKI_NOTATION = `* item1
 * item2
   still item2

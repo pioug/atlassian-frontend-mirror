@@ -62,6 +62,7 @@ describe('EmojiPickerNoResults', () => {
 			</div>,
 		);
 
+		// The assertion checks whether this DOM event was canceled.
 		expect(fireEvent.click(screen.getByRole('button', { name: 'Add custom emoji' }))).toBe(false);
 		expect(onOpenUpload).toHaveBeenCalledTimes(1);
 		expect(onClick).toHaveBeenCalledTimes(0);

@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { screen, fireEvent } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import type { EmojiId, EmojiProvider, OnEmojiEvent } from '@atlaskit/emoji/types';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
@@ -70,6 +71,7 @@ describe('@atlaskit/reactions/components/selector', () => {
 	});
 
 	it('should call "onSelection" on selection', async () => {
+		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 		const onSelection = jest.fn();
 		renderWithIntl(renderSelector(onSelection));
 
@@ -81,7 +83,7 @@ describe('@atlaskit/reactions/components/selector', () => {
 		);
 
 		expect(firstButton).toBeInTheDocument();
-		fireEvent.click(firstButton);
+		await user.click(firstButton);
 
 		jest.advanceTimersByTime(500); // Skip the animation
 
@@ -89,13 +91,14 @@ describe('@atlaskit/reactions/components/selector', () => {
 	});
 
 	it('should call "onMoreClick" when more button is clicked', async () => {
+		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 		const onSelection = jest.fn();
 		const onMoreClick = jest.fn();
 
 		renderWithIntl(renderSelector(onSelection, true, onMoreClick));
 		const button = await screen.findByTestId(RENDER_SHOWMORE_TESTID);
 		expect(button).toBeInTheDocument();
-		fireEvent.click(button);
+		await user.click(button);
 
 		expect(onMoreClick.mock.calls).toHaveLength(1);
 	});
@@ -115,7 +118,8 @@ describe('@atlaskit/reactions/components/selector', () => {
 		expect(Array.from(list?.children ?? []).every((item) => item.tagName === 'LI')).toBe(true);
 	});
 
-	it('uses the supplied quick reactions in the supplied order and preserves their identity on selection', () => {
+	it('uses the supplied quick reactions in the supplied order and preserves their identity on selection', async () => {
+		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 		const onSelection = jest.fn();
 		const emojis = [TeamojiDefaultReactions[1], TeamojiDefaultReactions[0]];
 		renderWithIntl(renderSelector(onSelection, false, jest.fn(), false, emojis));
@@ -125,7 +129,7 @@ describe('@atlaskit/reactions/components/selector', () => {
 		expect(buttons[0]).toHaveAccessibleName(`React with ${emojis[0].shortName} emoji`);
 		expect(buttons[1]).toHaveAccessibleName(`React with ${emojis[1].shortName} emoji`);
 
-		fireEvent.click(buttons[0]);
+		await user.click(buttons[0]);
 
 		expect(onSelection).toHaveBeenCalledWith(emojis[0], undefined, expect.anything());
 	});

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
@@ -134,6 +134,7 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 	});
 
 	it('should render tooltip', async () => {
+		const user = userEvent.setup();
 		renderReactionTooltip({});
 
 		const item = await screen.findByTestId(RENDER_CONTENT_TESTID);
@@ -144,10 +145,7 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		);
 		expect(tooltipContainer).toBeInTheDocument();
 		// hover over the tooltip
-		act(() => {
-			fireEvent.mouseOver(item);
-			jest.runAllTimers();
-		});
+		await user.hover(item);
 
 		const usersListWrapper = await screen.findByRole('tooltip');
 		expect(usersListWrapper).toBeInTheDocument();

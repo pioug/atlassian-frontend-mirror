@@ -944,3 +944,138 @@ describe('Custom avatar component', () => {
 		expect(overflowAvatar).toHaveAttribute('data-custom-avatar', 'true');
 	});
 });
+
+describe('window keydown listener cleanup', () => {
+	it('should remove window keydown listeners on blur, open, close, and unmount without leaking', async () => {
+		failGate('platform-dst-top-layer');
+		const user = userEvent.setup();
+		const activeKeydownListeners = new Set<EventListenerOrEventListenerObject>();
+		const origAdd = window.addEventListener.bind(window);
+		const origRemove = window.removeEventListener.bind(window);
+
+		const addSpy = jest
+			.spyOn(window, 'addEventListener')
+			.mockImplementation((type, listener, options) => {
+				if (type === 'keydown' && listener) {
+					activeKeydownListeners.add(listener);
+				}
+				return origAdd(type, listener, options);
+			});
+		const removeSpy = jest
+			.spyOn(window, 'removeEventListener')
+			.mockImplementation((type, listener, options) => {
+				if (type === 'keydown' && listener) {
+					activeKeydownListeners.delete(listener);
+				}
+				return origRemove(type, listener, options);
+			});
+
+		try {
+			const { unmount, rerender } = render(
+				<AvatarGroup
+					testId="test"
+					data={generateData({ avatarCount: 8, onClick: __noop })}
+					maxCount={4}
+					// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides
+					overrides={{
+						MoreIndicator: {
+							render: (Component, props) => {
+								const { onFocus, onBlur, ...rest } = props as typeof props & {
+									onFocus?: React.FocusEventHandler<HTMLElement>;
+									onBlur?: React.FocusEventHandler<HTMLElement>;
+								};
+								return (
+									<Component {...rest} buttonProps={{ ...rest.buttonProps, onFocus, onBlur }} />
+								);
+							},
+						},
+					}}
+				/>,
+			);
+
+			const trigger = screen.getByTestId('test--overflow-menu--trigger');
+
+			// Focusing trigger binds openOnKeyDown on window
+			act(() => {
+				trigger.focus();
+			});
+			expect(activeKeydownListeners.size).toBe(1);
+
+			// Blurring trigger unbinds openOnKeyDown cleanly (previously called bind() again)
+			act(() => {
+				trigger.blur();
+			});
+			expect(activeKeydownListeners.size).toBe(0);
+
+			// Clicking trigger opens overflow menu & mounts FocusManager (binding window keydown)
+			await user.click(trigger);
+			expect(activeKeydownListeners.size).toBeGreaterThan(0);
+
+			// Unmounting while open removes all window keydown listeners (FocusManager + Popup)
+			rerender(<div />);
+			unmount();
+			expect(activeKeydownListeners.size).toBe(0);
+		} finally {
+			addSpy.mockRestore();
+			removeSpy.mockRestore();
+		}
+	});
+
+	it('should preserve overflow menu arrow-key navigation under React.StrictMode and clean up on unmount', async () => {
+		failGate('platform-dst-top-layer');
+		const user = userEvent.setup();
+		const activeKeydownListeners = new Set<EventListenerOrEventListenerObject>();
+		const originalAdd = window.addEventListener.bind(window);
+		const originalRemove = window.removeEventListener.bind(window);
+		const addSpy = jest
+			.spyOn(window, 'addEventListener')
+			.mockImplementation((type, listener, opts) => {
+				if (type === 'keydown' && listener) {
+					activeKeydownListeners.add(listener);
+				}
+				return originalAdd(type, listener, opts);
+			});
+		const removeSpy = jest
+			.spyOn(window, 'removeEventListener')
+			.mockImplementation((type, listener, opts) => {
+				if (type === 'keydown' && listener) {
+					activeKeydownListeners.delete(listener);
+				}
+				return originalRemove(type, listener, opts);
+			});
+
+		try {
+			const { unmount } = render(
+				<React.StrictMode>
+					<AvatarGroup
+						testId="strict"
+						data={generateData({ avatarCount: 6, onClick: __noop })}
+						maxCount={3}
+						shouldPopupRenderToParent
+					/>
+				</React.StrictMode>,
+			);
+
+			const trigger = screen.getByTestId('strict--overflow-menu--trigger');
+			await user.click(trigger);
+			expect(activeKeydownListeners.size).toBeGreaterThan(0);
+
+			const firstItem = screen.getByTestId('strict--avatar-group-item-2');
+			const secondItem = screen.getByTestId('strict--avatar-group-item-3');
+
+			act(() => {
+				firstItem.focus();
+			});
+			expect(firstItem).toHaveFocus();
+
+			await user.keyboard('{ArrowDown}');
+			expect(secondItem).toHaveFocus();
+
+			unmount();
+			expect(activeKeydownListeners.size).toBe(0);
+		} finally {
+			addSpy.mockRestore();
+			removeSpy.mockRestore();
+		}
+	});
+});

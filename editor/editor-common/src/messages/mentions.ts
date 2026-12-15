@@ -1,6 +1,11 @@
 import { defineMessages } from 'react-intl';
 
 export const mentionMessages: {
+	invitePanelLabel: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
 	inviteItemTitle: {
 		defaultMessage: string;
 		description: string;
@@ -62,6 +67,11 @@ export const mentionMessages: {
 		id: string;
 	};
 } = defineMessages({
+	invitePanelLabel: {
+		id: 'fabric.editor.mentions.invitePanelLabel',
+		defaultMessage: 'Invite a teammate',
+		description: 'Accessible name of the inline invitation panel in the mention picker.',
+	},
 	inviteItemTitle: {
 		id: 'fabric.editor.inviteItem.title',
 		defaultMessage:

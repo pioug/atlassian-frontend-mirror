@@ -1,5 +1,14 @@
 # @atlaskit/motion
 
+## 10.0.6
+
+### Patch Changes
+
+- [`c18f0ddc68883`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c18f0ddc68883) -
+  Cleanup `feature_gate` `platform-dst-motion-uplift`. Avatar hover motion, AvatarGroup enter and
+  exit animations, Flag group animations, Lozenge icon and resizing motion, and ExitingPersistence
+  exit-then-enter handling are now always on. Forge Custom UI iframes still receive the flag.
+
 ## 10.0.5
 
 ### Patch Changes

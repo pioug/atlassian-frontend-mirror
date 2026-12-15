@@ -189,7 +189,7 @@ describe('dropdown menu keyboard navigation', () => {
 			expect(firstMenuItem).toHaveFocus();
 		});
 
-		// TODO(top-layer): with `platform-dst-motion-uplift-popup` on (production), legacy Popup puts
+		// TODO(top-layer): in production, legacy Popup puts
 		// its focus trap on the motion container, which cannot take focus, so a mouse open leaves focus
 		// on the trigger. The top layer focuses the first item instead (see the test above).
 		it.skip('should focus the content wrapper when clicked with a mouse (legacy)', () => {

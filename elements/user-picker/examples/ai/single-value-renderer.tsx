@@ -24,7 +24,7 @@ export default function SingleValueRendererExample(): React.JSX.Element {
 			<label htmlFor="team-owner">Team owner</label>
 			<Select<Option, boolean>
 				inputId="team-owner"
-				aria-label="Team owner"
+				label="Team owner"
 				options={selectOptions}
 				value={value}
 				onChange={(nextValue) => setValue(nextValue && 'data' in nextValue ? nextValue : null)}

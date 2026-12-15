@@ -19,7 +19,6 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { Selection } from '@atlaskit/editor-prosemirror/state';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { AlignmentPlugin, InputMethod } from '../alignmentPluginType';
 import type { AlignmentState } from '../pm-plugins/types';
@@ -60,11 +59,7 @@ export const isAlignable =
 			nodes: { paragraph, heading },
 			marks: { alignment },
 		} = state.schema;
-		if (
-			!dispatch &&
-			state.selection instanceof CellSelection &&
-			isExperimentEnabled('platform_editor_improve_inp_batch_2')
-		) {
+		if (!dispatch && state.selection instanceof CellSelection) {
 			if (!align) {
 				return false;
 			}

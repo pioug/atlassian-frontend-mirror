@@ -174,6 +174,7 @@ describe('File Chooser', () => {
 			expect(dropzone).toHaveAttribute('data-dragging', 'true');
 		});
 
+		// Native file drags carry DataTransfer data from outside the page.
 		fireEvent(
 			window,
 			Object.assign(new Event('dragleave'), { dataTransfer, relatedTarget: dropzone }),

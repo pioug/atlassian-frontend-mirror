@@ -1,12 +1,8 @@
 import { maphElem } from '@atlaskit/editor-common/utils/dom';
-import type { Selection } from '@atlaskit/editor-prosemirror/state';
 import { findDomRefAtPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { findTable } from '@atlaskit/editor-tables/utils';
-import { getSelectionRect } from '@atlaskit/editor-tables/utils/get-selection-rect';
-
-import { tableDeleteButtonSize } from '../../ui/consts';
 
 interface CellWidthInfo {
 	colspan: number;
@@ -110,37 +106,6 @@ export const getColumnsWidthsWithMergedCells = (view: EditorView): Array<number 
 	}
 
 	return widths;
-};
-
-export const getColumnDeleteButtonParams = (
-	columnsWidths: Array<number | undefined>,
-	selection: Selection,
-): { indexes: number[]; left: number } | null => {
-	const rect = getSelectionRect(selection);
-	if (!rect) {
-		return null;
-	}
-	let width = 0;
-	let offset = 0;
-	// find the columns before the selection
-	for (let i = 0; i < rect.left; i++) {
-		const colWidth = columnsWidths[i];
-		if (colWidth) {
-			offset += colWidth - 1;
-		}
-	}
-	// these are the selected columns widths
-	const indexes: number[] = [];
-	for (let i = rect.left; i < rect.right; i++) {
-		const colWidth = columnsWidths[i];
-		if (colWidth) {
-			width += colWidth;
-			indexes.push(i);
-		}
-	}
-
-	const left = offset + width / 2 - tableDeleteButtonSize / 2;
-	return { left, indexes };
 };
 
 // give a row colspan and a colwidths

@@ -29,6 +29,7 @@ const emojiButton = css({
 	padding: 0,
 	position: 'relative',
 	display: 'inline-block',
+	overflow: 'hidden',
 
 	/* Firefox */
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
@@ -115,8 +116,6 @@ export const TonePreviewButton: ForwardRefExoticComponent<
 			aria-expanded={ariaExpanded}
 			aria-controls={ariaControls}
 			tabIndex={fg('platform_ally_emoji_fixes_various') ? 0 : undefined}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			style={{ overflow: 'hidden' }}
 			data-testid={tonePreviewTestId}
 			type="button"
 		>

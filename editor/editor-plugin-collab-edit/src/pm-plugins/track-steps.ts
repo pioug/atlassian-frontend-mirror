@@ -97,11 +97,8 @@ export const sanitizeStep = (step: Step): SanitizedStep => {
 export const groupSteps = (sanitizedSteps: SanitizedStep[]): Record<string, number> => {
 	const grouped = groupBy(sanitizedSteps, (e) => Object.values(e).join('_'));
 
-	return Object.entries(grouped).reduce(
-		(acc, [key, value]) => {
-			acc[key] = Array.isArray(value) ? value.length : 0;
-			return acc;
-		},
-		{} as Record<string, number>,
-	);
+	return Object.entries(grouped).reduce<Record<string, number>>((acc, [key, value]) => {
+		acc[key] = Array.isArray(value) ? value.length : 0;
+		return acc;
+	}, {});
 };

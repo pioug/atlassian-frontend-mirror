@@ -118,7 +118,6 @@ export class TeamsClient {
 	 * @deprecated use setBaseUrl instead
 	 */
 	setDirectoryBaseUrl(baseUrl: string): void {
-		// eslint-disable-next-line no-console
 		console.warn('setDirectoryBaseUrl is deprecated, use setBaseUrl instead');
 		return this._directoryClient.setBaseUrl(baseUrl);
 	}

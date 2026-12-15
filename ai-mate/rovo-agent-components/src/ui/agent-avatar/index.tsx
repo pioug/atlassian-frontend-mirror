@@ -154,7 +154,13 @@ export const AgentAvatar = ({
 			<div css={stylesCompiled.innerShape}>
 				<Box xcss={styles.avatarContentContainer}>
 					{imgUrl ? (
-						<Box as="img" xcss={styles.image} src={imgUrl} alt={avatarName} />
+						<Box
+							as="img"
+							xcss={styles.image}
+							src={imgUrl}
+							alt={avatarName}
+							draggable={fg('platform-dst-avatar-image-not-draggable') ? false : undefined}
+						/>
 					) : (
 						generatedAvatar
 					)}

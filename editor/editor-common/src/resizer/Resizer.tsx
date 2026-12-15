@@ -15,7 +15,6 @@ import type { HandleComponent, ResizeDirection } from 're-resizable';
 import { Resizable } from 're-resizable';
 import { useIntl } from 'react-intl';
 
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { Box } from '@atlaskit/primitives/box';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
@@ -321,65 +320,21 @@ const ResizerNext: ForwardRefRenderFunction<forwardRefType, PropsWithChildren<Re
 		pointerEvents: 'auto',
 		justifyContent: handlePositioning === 'adjacent' ? 'center' : undefined,
 	};
-	const memoizedBaseHorizontalHandleStyles = useMemo(
-		() => ({
-			width: handleWidth,
-			zIndex: resizerHandleZIndex,
-			pointerEvents: 'auto',
-			alignItems: handlePositioning === 'adjacent' ? 'center' : undefined,
-		}),
-		[handleWidth, handlePositioning],
-	);
-	const memoizedBaseBottomHandleStyles = useMemo(
-		() => ({
-			height: handleWidth,
-			zIndex: resizerHandleZIndex,
-			pointerEvents: 'auto',
-			justifyContent: handlePositioning === 'adjacent' ? 'center' : undefined,
-		}),
-		[handleWidth, handlePositioning],
-	);
-
 	const offset =
 		handlePositioning === 'adjacent' ? `calc(${handleWidth} * -1)` : `calc(${handleWidth} * -0.5)`;
 
-	const memoizedNextHandleStyles = useMemo(
-		() =>
-			supportedHandles.reduce<HandleStyles>(
-				(result, position) => ({
-					...result,
-					[position]: {
-						...(position === 'bottom'
-							? memoizedBaseBottomHandleStyles
-							: memoizedBaseHorizontalHandleStyles),
-						[position]: offset,
-						...handleStyles?.[position],
-					},
-				}),
-				{},
-			),
-		[
-			memoizedBaseBottomHandleStyles,
-			memoizedBaseHorizontalHandleStyles,
-			offset,
-			handleStyles,
-			supportedHandles,
-		],
+	// eslint-disable-next-line @atlassian/perf-linting/no-expensive-computations-in-render
+	const nextHandleStyles = supportedHandles.reduce<HandleStyles>(
+		(result, position) => ({
+			...result,
+			[position]: {
+				...(position === 'bottom' ? baseBottomHandleStyles : baseHorizontalHandleStyles),
+				[position]: offset,
+				...handleStyles?.[position],
+			},
+		}),
+		{},
 	);
-	const nextHandleStyles = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? memoizedNextHandleStyles
-		: // eslint-disable-next-line @atlassian/perf-linting/no-expensive-computations-in-render -- intentional fallback for experiment off path
-			supportedHandles.reduce<HandleStyles>(
-				(result, position) => ({
-					...result,
-					[position]: {
-						...(position === 'bottom' ? baseBottomHandleStyles : baseHorizontalHandleStyles),
-						[position]: offset,
-						...handleStyles?.[position],
-					},
-				}),
-				{},
-			);
 
 	const resizerClassName = classnames(className, resizerItemClassName, {
 		'is-resizing': isResizing,
@@ -467,19 +422,12 @@ const ResizerNext: ForwardRefRenderFunction<forwardRefType, PropsWithChildren<Re
 	}, [snap, snapGap]);
 
 	const resolvedHeight = isDatabasesV2Enabled ? (height ?? 'auto') : 'auto';
-	const resizerAutoSize = useMemo(
-		() => ({ width: width ?? 'auto', height: resolvedHeight }),
-		[resolvedHeight, width],
-	);
-	const resizerSize = isExperimentEnabled('platform_editor_perf_lint_cleanup')
-		? resizerAutoSize
-		: // eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- intentional fallback for experiment off path
-			{ width: width ?? 'auto', height: resolvedHeight };
 
 	return (
 		<Resizable
 			ref={resizable}
-			size={resizerSize}
+			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+			size={{ width: width ?? 'auto', height: resolvedHeight }}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 			className={resizerClassName}
 			handleClasses={handles}

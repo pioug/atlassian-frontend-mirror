@@ -2,7 +2,6 @@ import { AnalyticsStep } from '@atlaskit/adf-schema/steps/analytics';
 import type { Node } from '@atlaskit/editor-prosemirror/model';
 import { Fragment, Slice } from '@atlaskit/editor-prosemirror/model';
 import { Transform } from '@atlaskit/editor-prosemirror/transform';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	blockquote,
 	code,
@@ -14,7 +13,6 @@ import {
 	strong,
 	ul,
 } from '@atlaskit/editor-test-helpers/doc-builder';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { defaultSchema as schema } from '@atlaskit/editor-test-helpers/schema';
 
 import { rebaseSteps } from '../index';

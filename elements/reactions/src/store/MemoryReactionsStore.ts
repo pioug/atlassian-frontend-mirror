@@ -300,11 +300,7 @@ export class MemoryReactionsStore implements Store {
 				const updatedReaction = callback(reaction, onSuccess, onFailure);
 				if (updatedReaction && !(updatedReaction instanceof Function)) {
 					return readyState(
-						reactionsState.reactions.map(
-							updateByEmojiId(emojiId, updatedReaction) as (
-								reaction: ReactionSummary,
-							) => ReactionSummary,
-						),
+						reactionsState.reactions.map(updateByEmojiId(emojiId, updatedReaction)),
 					);
 				}
 				return;
@@ -467,6 +463,7 @@ export class MemoryReactionsStore implements Store {
 						});
 					}
 
+					// Keep the legacy error-state shape, which has reactions instead of a message.
 					const reactionsState = arisArr.reduce(
 						(acc, ari) =>
 							({

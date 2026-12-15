@@ -150,3 +150,54 @@ export const inlineCommentMessages: {
 			'Ending marker to indicate that text was highlighted with an inline comment by a screen reader.',
 	},
 });
+
+export const mermaidCodeBlockMessages: Record<
+	| 'mermaidDiagramAlt'
+	| 'mermaidDiagramLabel'
+	| 'mermaidDiagramTitledAlt'
+	| 'mermaidRenderError'
+	| 'mermaidViewDiagram'
+	| 'mermaidViewModeGroupLabel'
+	| 'mermaidViewSource',
+	MessageDescriptor
+> = defineMessages({
+	mermaidDiagramLabel: {
+		id: 'renderer.mermaidDiagramLabel',
+		defaultMessage: 'Mermaid',
+		description: 'Label displayed in the header of a rendered Mermaid diagram code block.',
+	},
+	mermaidViewDiagram: {
+		id: 'renderer.mermaidViewDiagram',
+		defaultMessage: 'Diagram',
+		description: 'Button label to switch a Mermaid code block to rendered diagram view.',
+	},
+	mermaidViewSource: {
+		id: 'renderer.mermaidViewSource',
+		defaultMessage: 'Source',
+		description: 'Button label to switch a Mermaid code block to raw source code view.',
+	},
+	mermaidViewModeGroupLabel: {
+		id: 'renderer.mermaidViewModeGroupLabel',
+		defaultMessage: 'Mermaid display mode',
+		description:
+			'Accessible label for the button group that switches between Mermaid diagram and source views.',
+	},
+	mermaidDiagramAlt: {
+		id: 'renderer.mermaidDiagramAlt',
+		defaultMessage: 'Mermaid diagram. Switch to Source view to read the diagram text.',
+		description:
+			'Accessible alternative text for a rendered Mermaid diagram image when no accTitle is present in the diagram source.',
+	},
+	mermaidDiagramTitledAlt: {
+		id: 'renderer.mermaidDiagramTitledAlt',
+		defaultMessage: '{title}. Mermaid diagram. Switch to Source view to read the diagram text.',
+		description:
+			'Accessible alternative text for a rendered Mermaid diagram image that defines an accTitle directive.',
+	},
+	mermaidRenderError: {
+		id: 'renderer.mermaidRenderError',
+		defaultMessage: 'Unable to render Mermaid diagram. Showing source code.',
+		description:
+			'Status message displayed above the fallback code block when Mermaid syntax cannot be rendered.',
+	},
+});

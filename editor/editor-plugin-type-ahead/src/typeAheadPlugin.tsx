@@ -15,6 +15,7 @@ import {
 	EVENT_TYPE,
 	INPUT_METHOD,
 } from '@atlaskit/editor-common/analytics/types/enums';
+import type { RegisteredMenuInteraction } from '@atlaskit/editor-common/registered-menu';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import { SelectItemMode, TypeAheadAvailableNodes } from '@atlaskit/editor-common/type-ahead';
 import type { Command } from '@atlaskit/editor-common/types/command';
@@ -25,7 +26,8 @@ import { DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { closeTypeAhead } from './pm-plugins/commands/close-type-ahead';
-import { insertTypeAheadItem } from './pm-plugins/commands/insert-type-ahead-item';
+import { insertTypeAheadItem, submitPanelItem } from './pm-plugins/commands/insert-type-ahead-item';
+import { setItemPanel } from './pm-plugins/commands/item-panel';
 import { openTypeAheadAtCursor } from './pm-plugins/commands/open-typeahead-at-cursor';
 import { updateSectionTitle } from './pm-plugins/commands/update-section-title';
 import { inputRulePlugin } from './pm-plugins/input-rules';
@@ -41,7 +43,7 @@ import {
 	isTypeAheadAllowed,
 	isTypeAheadOpen,
 } from './pm-plugins/utils';
-import type { TypeAheadPlugin } from './typeAheadPluginType';
+import type { SubmitPanelItemProps, TypeAheadPlugin } from './typeAheadPluginType';
 import type { OpenTypeAheadProps, PopupMountPointReference, TypeAheadHandler } from './types';
 import { ContentComponent } from './ui/ContentComponent';
 
@@ -170,6 +172,51 @@ const createCloseTypeAhead =
 		return true;
 	};
 
+const createCloseItemPanel =
+	(editorViewRef: EditorViewRef) =>
+	(panel: TypeAheadItem): boolean => {
+		const view = editorViewRef.current;
+		const state = view && getPluginState(view.state);
+		if (!view || state?.activePanel !== panel) {
+			return false;
+		}
+		setItemPanel(view, undefined, state.panelRefs?.query.current?.textContent ?? state.query);
+		return true;
+	};
+
+const createRegisterPanelInteraction =
+	(editorViewRef: EditorViewRef) =>
+	(
+		panel: TypeAheadItem,
+		onKeyDown: RegisteredMenuInteraction['onKeyDown'],
+		onAnchorDestroy?: () => void,
+	): (() => void) => {
+		const view = editorViewRef.current;
+		const state = view && getPluginState(view.state);
+		if (!view || state?.activePanel !== panel || !state.panelRefs) {
+			return () => {};
+		}
+		const refs = state.panelRefs;
+		const registration = refs.onKeyDown;
+		const handleKeyDown = (event: KeyboardEvent) =>
+			getPluginState(view.state)?.activePanel === panel && onKeyDown(event);
+		registration.current = handleKeyDown;
+		refs.onAnchorDestroy = onAnchorDestroy;
+		return () => {
+			if (registration.current === handleKeyDown) {
+				registration.current = null;
+				refs.onAnchorDestroy = undefined;
+			}
+		};
+	};
+
+const createSubmitPanelItem =
+	(editorViewRef: EditorViewRef) =>
+	(props: SubmitPanelItemProps): boolean => {
+		const view = editorViewRef.current;
+		return !!view && submitPanelItem(view, props);
+	};
+
 /**
  *
  * Revamped typeahead using decorations instead of the `typeAheadQuery` mark
@@ -254,6 +301,8 @@ export const typeAheadPlugin: TypeAheadPlugin = ({ api }) => {
 			const state = getPluginState(editorState);
 
 			return {
+				activePanel: state?.activePanel,
+				...(state?.activePanel && { panelQueryElement: state.panelRefs?.query.current }),
 				query: getTypeAheadQuery(editorState) || '',
 				currentHandler: getTypeAheadHandler(editorState),
 				isOpen,
@@ -277,6 +326,9 @@ export const typeAheadPlugin: TypeAheadPlugin = ({ api }) => {
 			findHandlerByTrigger: createFindHandlerByTrigger(editorViewRef),
 			insert: createInsertTypeAheadItem(editorViewRef),
 			close: createCloseTypeAhead(editorViewRef),
+			closeItemPanel: createCloseItemPanel(editorViewRef),
+			registerPanelInteraction: createRegisterPanelInteraction(editorViewRef),
+			submitPanelItem: createSubmitPanelItem(editorViewRef),
 			updateSectionTitle: createUpdateSectionTitle(editorViewRef),
 		},
 

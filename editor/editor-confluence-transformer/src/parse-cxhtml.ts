@@ -4,9 +4,7 @@ import { getNodeName } from './utils';
 
 export default function (xhtml: string): Document {
 	const nsHtml = `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ac="${AC_XMLNS}" xmlns:ri="${RI_XMLNS}" xmlns:fab="${FAB_XMLNS}"><body>${xhtml}</body></html>`;
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const parser: DOMParser = new (window as any).DOMParser();
+	const parser = new window.DOMParser();
 	const tree = parser.parseFromString(nsHtml, 'application/xhtml+xml');
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion

@@ -32,7 +32,7 @@
 		"test": "(cd ../../.. && afm run test -- 'packages/connect/simple-xdm')",
 		"test:watch": "(cd ../../.. && afm run test -- 'packages/connect/simple-xdm' --watch)",
 		"typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit --project ./tsconfig.json",
-		"format:prettier": "(cd ../../.. && prettier --write --no-editorconfig 'packages/connect/simple-xdm/**/*.{js,ts,tsx,md,mdx}')",
+		"format:prettier": "afm format .",
 		"eslint:fix": "(cd ../../.. && eslint --fix 'packages/connect/simple-xdm/**/*.{ts,tsx}')",
 		"lint:fix": "afm run eslint:fix && afm run format:prettier"
 	},

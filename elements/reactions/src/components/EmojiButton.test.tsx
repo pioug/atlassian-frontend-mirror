@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { toEmojiId } from '@atlaskit/emoji';
 import type { EmojiDescription, EmojiProvider, OnEmojiEvent } from '@atlaskit/emoji/types';
@@ -47,9 +48,10 @@ describe('@atlaskit/reactions/components/EmojiButton', () => {
 	});
 
 	it('should call "onClick" when clicked', async () => {
+		const user = userEvent.setup();
 		const onClick = jest.fn();
 		const renderer = await renderButton(onClick);
-		fireEvent.click(renderer.getByTestId(RENDER_BUTTON_TESTID));
+		await user.click(renderer.getByTestId(RENDER_BUTTON_TESTID));
 		expect(onClick).toHaveBeenCalled();
 		expect(onClick).toHaveBeenCalledTimes(1);
 	});
@@ -60,13 +62,16 @@ describe('@atlaskit/reactions/components/EmojiButton', () => {
 		expect(screen.getByRole('button', { name: 'React with :smiley: emoji' })).toBeInTheDocument();
 	});
 
-	it.each([{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }])(
-		'ignores modified clicks (%j)',
-		async (modifiers) => {
+	it.each(['Control', 'Meta', 'Shift', 'Alt'])(
+		'ignores clicks while %s is pressed',
+		async (key) => {
+			const user = userEvent.setup();
 			const onClick = jest.fn();
 			await renderButton(onClick);
 
-			fireEvent.click(screen.getByRole('button'), modifiers);
+			await user.keyboard(`{${key}>}`);
+			await user.click(screen.getByRole('button'));
+			await user.keyboard(`{/${key}}`);
 
 			expect(onClick).not.toHaveBeenCalled();
 		},

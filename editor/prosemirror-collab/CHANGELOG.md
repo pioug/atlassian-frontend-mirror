@@ -1,5 +1,12 @@
 # @atlaskit/prosemirror-collab
 
+## 1.1.84
+
+### Patch Changes
+
+- [`dba0c09229acb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dba0c09229acb) -
+  Check the ProseMirror collaboration configuration and mirror mapping before using them.
+
 ## 1.1.83
 
 ### Patch Changes

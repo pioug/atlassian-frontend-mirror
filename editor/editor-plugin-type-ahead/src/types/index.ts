@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 import type { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
+import type { RegisteredMenuInteraction } from '@atlaskit/editor-common/registered-menu';
 import type { SelectItemMode } from '@atlaskit/editor-common/type-ahead';
 import type {
 	TypeAheadSectionTitleDisplay,
@@ -54,7 +55,16 @@ export type TypeAheadSectionTitleUpdateState = Pick<
 	'sectionTitleDisplay' | 'title'
 >;
 
+// The query decoration and the popup render in separate React roots.
+export type ItemPanelRefs = {
+	onAnchorDestroy?: () => void;
+	query: RefObject<HTMLSpanElement>;
+	onKeyDown: { current: RegisteredMenuInteraction['onKeyDown'] | null };
+};
+
 export type TypeAheadPluginState = {
+	panelRefs?: ItemPanelRefs;
+	activePanel?: TypeAheadItem;
 	decorationElement: HTMLElement | null;
 	decorationSet: DecorationSet;
 	errorInfo: TypeAheadErrorInfo;
@@ -129,6 +139,7 @@ export type CreateTypeAheadDecorations = (
 	decorationElement: HTMLElement | null;
 	decorationSet: DecorationSet;
 	stats: TypeAheadStatsSerializable | null;
+	panelRefs?: ItemPanelRefs;
 };
 
 export type RemoveTypeAheadDecorations = (decorationSet?: DecorationSet) => boolean;
@@ -149,6 +160,9 @@ export type TypeAheadPluginOptions = {
 };
 
 export interface TypeAheadPluginSharedState {
+	/** The editable textbox for the active panel. */
+	panelQueryElement?: HTMLElement | null;
+	activePanel?: TypeAheadItem;
 	currentHandler?: TypeAheadHandler;
 	decorationElement: HTMLElement | null;
 	decorationSet: DecorationSet;

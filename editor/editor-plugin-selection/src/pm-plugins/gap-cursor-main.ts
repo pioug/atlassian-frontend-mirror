@@ -12,7 +12,6 @@ import { findPositionOfNodeBefore } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { Decoration, DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { SelectionPluginOptions } from '../types';
 import { selectionPluginKey } from '../types';
@@ -123,11 +122,9 @@ const createGapCursorPlugin = (
 			},
 			handleClick(view: EditorView, nodePos: number, event: MouseEvent) {
 				const target = event.target instanceof HTMLElement ? event.target : null;
-				// Check the experiment first so the control group runs isIgnoredClick once, after
-				// posAtCoords, exactly as before. Only this path passes { view, nodePos }, which also
-				// ignores clicks that can never place a gap cursor (text, inline content, atom nodes).
-				const checkIgnoredClickFirst = isExperimentEnabled('platform_editor_improve_inp_batch_2');
-				if (checkIgnoredClickFirst && target && isIgnoredClick(target, { view, nodePos })) {
+				// Passing { view, nodePos } also ignores clicks that can never place a gap cursor
+				// (text, inline content, atom nodes).
+				if (target && isIgnoredClick(target, { view, nodePos })) {
 					return false;
 				}
 
@@ -137,7 +134,7 @@ const createGapCursorPlugin = (
 					left: event.clientX,
 					top: event.clientY,
 				});
-				if (!posAtCoords || (!checkIgnoredClickFirst && isIgnoredClick(target))) {
+				if (!posAtCoords) {
 					return false;
 				}
 

@@ -1,5 +1,19 @@
 # @atlaskit/task-decision
 
+## 21.22.0
+
+### Minor Changes
+
+- [`e9acaccc8c980`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e9acaccc8c980) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+## 21.21.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 21.21.2
 
 ### Patch Changes

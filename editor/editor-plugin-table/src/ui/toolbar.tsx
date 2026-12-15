@@ -56,6 +56,7 @@ import DeleteIcon from '@atlaskit/icon/core/delete';
 import ShrinkHorizontalIcon from '@atlaskit/icon/core/shrink-horizontal';
 import TableColumnsDistributeIcon from '@atlaskit/icon/core/table-columns-distribute';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import {
 	clearHoverSelection,
@@ -776,6 +777,7 @@ export const getToolbarConfig =
 							},
 							{
 								title: intl.formatMessage(commonMessages.delete),
+								appearance: fg('platform-dst-new-menu') ? 'danger' : undefined,
 								onClick: deleteTableWithAnalytics(editorAnalyticsAPI),
 								icon: <DeleteIcon label={intl.formatMessage(commonMessages.delete)} />,
 								...hoverTableProps(true),

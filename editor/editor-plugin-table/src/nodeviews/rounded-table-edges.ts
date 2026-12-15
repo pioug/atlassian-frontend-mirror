@@ -1,5 +1,7 @@
 import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 type RoundedTableCellEdgeState = {
 	reachesBottom: boolean;
 	reachesLeft: boolean;
@@ -159,6 +161,33 @@ const tableEdgeSignaturesDiffer = (prev: PmNode[] | undefined, next: PmNode[]): 
 };
 
 /**
+ * True when the signature change is a content edit inside a single border cell: the number of
+ * border cells is unchanged, exactly one was replaced, and the replacement keeps that cell's
+ * type and attrs (colspan / rowspan).
+ *
+ * Typing gives the edited cell a new node, but it cannot change which cells reach an edge.
+ * Inserting, deleting, merging, splitting or reordering cells changes the count, the markup,
+ * or more than one entry, so those still refresh.
+ */
+const isSingleCellContentEdit = (prev: PmNode[] | undefined, next: PmNode[]): boolean => {
+	if (!prev || prev.length !== next.length) {
+		return false;
+	}
+
+	let changedIndex = -1;
+	for (let i = 0; i < prev.length; i++) {
+		if (prev[i] !== next[i]) {
+			if (changedIndex !== -1) {
+				return false;
+			}
+			changedIndex = i;
+		}
+	}
+
+	return changedIndex !== -1 && prev[changedIndex].sameMarkup(next[changedIndex]);
+};
+
+/**
  * Keeps a table's rounded-corner edge attributes in sync as its shape changes.
  *
  * Each TableCell node view refreshes its own edge attrs when its cell attrs change. However,
@@ -188,6 +217,22 @@ export class RoundedTableEdges {
 	 * changes it schedules a refresh of the edge attrs on the next animation frame.
 	 */
 	handleUpdate(node: PmNode): void {
+		if (fg('platform_editor_table_q4_inp_fix')) {
+			const prevSignature = this.prevSignature;
+			const nextSignature = getPerimeterTableEdgeSignature(node);
+			this.prevSignature = nextSignature;
+
+			// Typing in a border cell must not refresh: the refresh walks every cell in the table,
+			// and it would run on each keystroke.
+			if (
+				tableEdgeSignaturesDiffer(prevSignature, nextSignature) &&
+				!isSingleCellContentEdit(prevSignature, nextSignature)
+			) {
+				this.scheduleRefresh(node);
+			}
+			return;
+		}
+
 		const nextSignature = getPerimeterTableEdgeSignature(node);
 		const edgesChanged = tableEdgeSignaturesDiffer(this.prevSignature, nextSignature);
 		this.prevSignature = nextSignature;

@@ -32,9 +32,7 @@ export const styles: string = `
 `;
 
 export default function codeBlock({ text }: NodeSerializerOpts): string {
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	const sanitizedText = (text || '').replace(/\n/g, '<br/>');
+	const sanitizedText = (text || '').replace(/\n/gu, '<br/>');
 
 	const pre = createTag('pre', { class: `${className}-pre` }, sanitizedText);
 

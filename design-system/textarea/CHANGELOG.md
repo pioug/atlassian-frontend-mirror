@@ -1,5 +1,13 @@
 # @atlaskit/textarea
 
+## 11.0.2
+
+### Patch Changes
+
+- [`b361ddf466aa4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b361ddf466aa4) -
+  Replace bordered textarea padding with spacing and border token arithmetic, and remove empty
+  placeholders from the standard and subtle appearance examples.
+
 ## 11.0.1
 
 ### Patch Changes

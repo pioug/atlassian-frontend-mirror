@@ -831,6 +831,7 @@ export const floatingToolbar = (
 				},
 				{
 					title: intl?.formatMessage(commonMessages.delete),
+					appearance: fg('platform-dst-new-menu') ? 'danger' : undefined,
 					onClick:
 						parentMediaGroupNode?.node.type === mediaGroup
 							? handleRemoveMediaGroupWithAnalytics(pluginInjectionApi?.analytics?.actions)

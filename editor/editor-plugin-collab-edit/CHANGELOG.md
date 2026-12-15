@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-collab-edit
 
+## 40.0.1
+
+### Patch Changes
+
+- [`4748e3c54101d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4748e3c54101d) -
+  Use typed accumulators for filtering, merging, and measuring collaboration steps.
+- Updated dependencies
+
 ## 40.0.0
 
 ### Patch Changes

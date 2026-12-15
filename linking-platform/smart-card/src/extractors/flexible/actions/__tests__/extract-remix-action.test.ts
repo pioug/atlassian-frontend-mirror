@@ -38,6 +38,37 @@ const enableRemixExperiment = () => {
 };
 
 describe('extractRemixAction', () => {
+	it('omits actions for card presentations the host cannot handle', () => {
+		enableRemixExperiment();
+
+		expect(
+			extractRemixAction({
+				actionOptions,
+				appearance: 'inline',
+				remix: { ...createRemix(), supportsAppearance: () => false },
+				response,
+			}),
+		).toBeUndefined();
+		expect(wasExperimentExposed(EXPERIMENT)).toBe(false);
+	});
+
+	it('omits the action instead of failing when the host presentation check throws', () => {
+		enableRemixExperiment();
+		const supportsAppearance = jest.fn(() => {
+			throw new Error('host failure');
+		});
+
+		expect(
+			extractRemixAction({
+				actionOptions,
+				appearance: 'block',
+				remix: { ...createRemix(), supportsAppearance },
+				response,
+			}),
+		).toBeUndefined();
+		expect(supportsAppearance).toHaveBeenCalledWith('block');
+	});
+
 	it('extracts an opted-in Remix action for supported Google Sheets links', () => {
 		enableRemixExperiment();
 		const action = extractRemixAction({
@@ -50,6 +81,7 @@ describe('extractRemixAction', () => {
 		});
 
 		expect(action).toEqual({
+			anchorToCard: false,
 			invokeAction: {
 				actionSubjectId: 'remix',
 				actionType: InternalActionName.RemixAction,
@@ -63,6 +95,27 @@ describe('extractRemixAction', () => {
 		});
 		expect(wasExperimentExposed(EXPERIMENT)).toBe(false);
 	});
+
+	it.each([
+		{ appearance: 'block' as const, anchorToCard: true },
+		{ appearance: 'embed' as const, anchorToCard: false },
+	])(
+		'records anchorToCard $anchorToCard for a host-supported $appearance card',
+		({ appearance, anchorToCard }) => {
+			enableRemixExperiment();
+			const supportsAppearance = jest.fn(() => true);
+
+			const action = extractRemixAction({
+				actionOptions,
+				appearance,
+				remix: { ...createRemix(), supportsAppearance },
+				response,
+			});
+
+			expect(action?.anchorToCard).toBe(anchorToCard);
+			expect(supportsAppearance).toHaveBeenCalledTimes(1);
+		},
+	);
 
 	it('falls back to the original URL when the response has no canonical URL', () => {
 		enableRemixExperiment();

@@ -1,6 +1,5 @@
 import MarkdownIt from 'markdown-it';
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	doc,
 	blockquote,

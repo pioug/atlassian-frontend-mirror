@@ -20,6 +20,7 @@ describe('ImageEmoji', () => {
 		const image = screen.getByAltText('Team wave');
 		expect(image).toHaveAttribute('src', '/wave.png');
 		await expect(container).toBeAccessible();
+		// The browser emits image load and error events independently of user input.
 		fireEvent.load(image);
 		expect(onLoadSuccess).toHaveBeenCalledWith(expect.objectContaining({ id: 'team-wave' }));
 		fireEvent.error(image);
@@ -47,7 +48,8 @@ describe('ImageEmoji', () => {
 		await expect(container).toBeAccessible();
 	});
 
-	it('allows tooltip hover events when focus moves from another control to a deletable emoji', () => {
+	it('allows tooltip hover events when focus moves from another control to a deletable emoji', async () => {
+		const user = userEvent.setup();
 		failGate('platform_ally_emoji_fixes_various');
 		const onMouseOver = jest.fn();
 		renderWithIntl(
@@ -62,12 +64,13 @@ describe('ImageEmoji', () => {
 		act(() => otherControl.focus());
 		expect(otherControl).toHaveFocus();
 
-		fireEvent.mouseOver(image);
+		await user.hover(image);
 		expect(onMouseOver).not.toHaveBeenCalled();
 
 		act(() => emoji.focus());
 		expect(emoji).toHaveFocus();
-		fireEvent.mouseOver(image);
+		await user.unhover(image);
+		await user.hover(image);
 
 		expect(onMouseOver).toHaveBeenCalledTimes(1);
 	});

@@ -5,14 +5,9 @@ import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
-import { updateExpandedStateNew } from '../pm-plugins/utils/single-player-expand';
+import { updateExpandedState } from '../pm-plugins/utils/single-player-expand';
 
-export function setBreakoutWidth(
-	width: number,
-	mode: BreakoutMode,
-	pos: number,
-	isLivePage?: boolean,
-): Command {
+export function setBreakoutWidth(width: number, mode: BreakoutMode, pos: number): Command {
 	return (state, dispatch) => {
 		const node = state.doc.nodeAt(pos);
 		if (!node) {
@@ -30,7 +25,7 @@ export function setBreakoutWidth(
 		}
 
 		if (node.type === state.schema.nodes.expand) {
-			updateExpandedStateNew({ tr, node, pos, isLivePage });
+			updateExpandedState({ tr, node, pos });
 		} else if (node.type === state.schema.nodes.codeBlock) {
 			const newNode = tr.doc.nodeAt(pos);
 			const oldNode = node;

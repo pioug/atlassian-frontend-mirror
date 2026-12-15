@@ -1,14 +1,12 @@
-/* eslint-disable require-unicode-regexp */
+const ESCAPE_MARKDOWN_SPECIAL_CHARS_REGEX = /^[#-&(-*]/u;
 
-const ESCAPE_MARKDOWN_SPECIAL_CHARS_REGEX = /^[#-&(-*]/;
+const ESCAPE_MARKDOWN_ORDERED_LIST_REGEX = /^(\d+)\./u;
 
-const ESCAPE_MARKDOWN_ORDERED_LIST_REGEX = /^(\d+)\./;
+const TRAILING_NEWLINE_REGEX = /\n$/u;
 
-const TRAILING_NEWLINE_REGEX = /\n$/;
+const AT_MENTION_TITLE_REGEX = /^@(.*?)$/u;
 
-const AT_MENTION_TITLE_REGEX = /^@(.*?)$/;
-
-const EMOJI_SRC_ID_REGEX = /([^\/]+)\.[^\/]+$/;
+const EMOJI_SRC_ID_REGEX = /([^\/]+)\.[^\/]+$/u;
 // File has been copied to packages/editor/editor-plugin-ai/src/provider/prosemirror-transformer/utils/utils.ts
 // If changes are made to this file, please make the same update in the linked file.
 
@@ -30,9 +28,7 @@ export function stringRepeat(text: string, length: number): string {
  */
 export function escapeMarkdown(str: string, startOfLine?: boolean, insideTable?: boolean): string {
 	let strToEscape = str || '';
-	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
-	strToEscape = strToEscape.replace(/[`*\\+_()\[\]{}]/g, '\\$&');
+	strToEscape = strToEscape.replace(/[`*\\+_()\[\]{}]/gu, '\\$&');
 	if (startOfLine) {
 		strToEscape = strToEscape
 			.replace(ESCAPE_MARKDOWN_SPECIAL_CHARS_REGEX, '\\$&') // Don't escape ' character
@@ -40,7 +36,7 @@ export function escapeMarkdown(str: string, startOfLine?: boolean, insideTable?:
 	}
 	if (insideTable) {
 		// Ignored via go/ees005
-		strToEscape = strToEscape.replace(/[|]/g, '\\$&');
+		strToEscape = strToEscape.replace(/[|]/gu, '\\$&');
 	}
 	return strToEscape;
 }
@@ -55,24 +51,24 @@ export function escapeHtmlAttribute(text: string): string {
 	return (
 		text
 			// HTML/meta
-			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;')
-			.replace(/"/g, '&quot;')
-			.replace(/'/g, '&#39;')
+			.replace(/&/gu, '&amp;')
+			.replace(/</gu, '&lt;')
+			.replace(/>/gu, '&gt;')
+			.replace(/"/gu, '&quot;')
+			.replace(/'/gu, '&#39;')
 			// Markdown punctuation that risks interpretation by backend attr_list / python-markdown
-			.replace(/\*/g, '&#42;')
-			.replace(/_/g, '&#95;')
-			.replace(/`/g, '&#96;')
-			.replace(/~/g, '&#126;')
-			.replace(/\|/g, '&#124;')
-			.replace(/\{/g, '&#123;')
-			.replace(/\}/g, '&#125;')
-			.replace(/\[/g, '&#91;')
-			.replace(/\]/g, '&#93;')
-			.replace(/\(/g, '&#40;')
-			.replace(/\)/g, '&#41;')
-			.replace(/!/g, '&#33;')
+			.replace(/\*/gu, '&#42;')
+			.replace(/_/gu, '&#95;')
+			.replace(/`/gu, '&#96;')
+			.replace(/~/gu, '&#126;')
+			.replace(/\|/gu, '&#124;')
+			.replace(/\{/gu, '&#123;')
+			.replace(/\}/gu, '&#125;')
+			.replace(/\[/gu, '&#91;')
+			.replace(/\]/gu, '&#93;')
+			.replace(/\(/gu, '&#40;')
+			.replace(/\)/gu, '&#41;')
+			.replace(/!/gu, '&#33;')
 	);
 }
 
@@ -86,25 +82,25 @@ export function unescapeHtmlAttribute(text: string): string {
 	return (
 		text
 			// HTML/meta
-			.replace(/&gt;/g, '>')
-			.replace(/&lt;/g, '<')
-			.replace(/&quot;/g, '"')
-			.replace(/&#39;/g, "'")
+			.replace(/&gt;/gu, '>')
+			.replace(/&lt;/gu, '<')
+			.replace(/&quot;/gu, '"')
+			.replace(/&#39;/gu, "'")
 			// Markdown punctuation we may have entity-encoded
-			.replace(/&#42;/g, '*')
-			.replace(/&#95;/g, '_')
-			.replace(/&#96;/g, '`')
-			.replace(/&#126;/g, '~')
-			.replace(/&#124;/g, '|')
-			.replace(/&#123;/g, '{')
-			.replace(/&#125;/g, '}')
-			.replace(/&#91;/g, '[')
-			.replace(/&#93;/g, ']')
-			.replace(/&#40;/g, '(')
-			.replace(/&#41;/g, ')')
-			.replace(/&#33;/g, '!')
+			.replace(/&#42;/gu, '*')
+			.replace(/&#95;/gu, '_')
+			.replace(/&#96;/gu, '`')
+			.replace(/&#126;/gu, '~')
+			.replace(/&#124;/gu, '|')
+			.replace(/&#123;/gu, '{')
+			.replace(/&#125;/gu, '}')
+			.replace(/&#91;/gu, '[')
+			.replace(/&#93;/gu, ']')
+			.replace(/&#40;/gu, '(')
+			.replace(/&#41;/gu, ')')
+			.replace(/&#33;/gu, '!')
 			// Ampersand must be last
-			.replace(/&amp;/g, '&')
+			.replace(/&amp;/gu, '&')
 	);
 }
 
@@ -115,10 +111,10 @@ export function unescapeHtmlAttribute(text: string): string {
  */
 // Pre-compiled regex patterns for performance - compiled once, used many times
 const MARKDOWN_PATTERNS = {
-	bold: /\*\*([^*]+)\*\*/g,
-	italic: /_([^_]+)_/g,
-	strikethrough: /~~([^~]+)~~/g,
-	code: /`([^`]+)`/g,
+	bold: /\*\*([^*]+)\*\*/gu,
+	italic: /_([^_]+)_/gu,
+	strikethrough: /~~([^~]+)~~/gu,
+	code: /`([^`]+)`/gu,
 } as const;
 
 /**
@@ -134,9 +130,7 @@ export function parseMarkdownFormatting(text: string): string {
 		.replace(MARKDOWN_PATTERNS.code, '<code>$1</code>');
 }
 
-// Ignored via go/ees005
-// eslint-disable-next-line require-unicode-regexp
-const SPECIAL_CHARACTERS = /\u200c|↵/g;
+const SPECIAL_CHARACTERS = /\u200c|↵/gu;
 function removeSpecialCharacters(node: Node) {
 	if (node.nodeType === 3 && node.textContent) {
 		// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
@@ -465,11 +459,11 @@ export function transformHtml(
 				// Escape HTML entities first to prevent XSS
 				// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 				parsedContent = parsedContent
-					.replace(/&/g, '&amp;')
-					.replace(/</g, '&lt;')
-					.replace(/>/g, '&gt;')
-					.replace(/"/g, '&quot;')
-					.replace(/'/g, '&#39;');
+					.replace(/&/gu, '&amp;')
+					.replace(/</gu, '&lt;')
+					.replace(/>/gu, '&gt;')
+					.replace(/"/gu, '&quot;')
+					.replace(/'/gu, '&#39;');
 
 				// Parse different marks that may exist in markdown using pre-compiled patterns
 				parsedContent = parseMarkdownFormatting(parsedContent);

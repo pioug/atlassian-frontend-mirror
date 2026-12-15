@@ -1,11 +1,4 @@
-/**
- * @jsxRuntime classic
- * @jsx jsx
- */
-import React from 'react';
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic
-import { jsx } from '@emotion/react';
+import React, { useState } from 'react';
 
 // eslint-disable-next-line no-restricted-imports -- Legacy package outside of AFM lacks entry points
 import { MockActivityResource } from '@atlaskit/activity/dist/es5/support';
@@ -14,7 +7,6 @@ import { token } from '@atlaskit/tokens';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
 
 import { WikiMarkupTransformer } from '../src';
-import { content } from './styles';
 
 const rejectedPromise = Promise.reject(new Error('Simulated provider rejection'));
 // Ignored via go/ees005
@@ -70,50 +62,42 @@ export interface RenderEditorProps {
 	onChange: (editorView: any) => void;
 }
 
+/**
+ * Renders the editor passed in through `renderEditor` with the encoded output below it.
+ */
 // Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components, @typescript-eslint/no-explicit-any
-export default class ToolsDrawer extends React.Component<any, State> {
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	constructor(props: any) {
-		super(props);
-
-		this.state = {
-			reloadEditor: false,
-			editorEnabled: true,
-			mentionProvider: 'resolved',
-			activityProvider: 'resolved',
-			document: '',
-		};
-	}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default function ToolsDrawer(props: any): React.JSX.Element {
+	const [state, setState] = useState<State>({
+		reloadEditor: false,
+		editorEnabled: true,
+		mentionProvider: 'resolved',
+		activityProvider: 'resolved',
+		document: '',
+	});
 
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	private onChange = (editorView: any) => {
+	const onChange = (editorView: any) => {
 		const { schema, doc } = editorView.state;
 		const document = new WikiMarkupTransformer(schema).encode(doc);
-		this.setState({
-			document,
-		});
+		setState((prevState) => ({ ...prevState, document }));
 	};
 
-	render(): jsx.JSX.Element {
-		const { mentionProvider, activityProvider, document, reloadEditor, editorEnabled } = this.state;
-		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
-			<div css={content}>
-				<div style={{ padding: `${token('space.075')} 0` }}>Editor</div>
-				{reloadEditor
-					? ''
-					: this.props.renderEditor({
-							disabled: !editorEnabled,
-							mentionProvider: providers.mentionProvider[mentionProvider],
-							activityProvider: providers.activityProvider[activityProvider],
-							onChange: this.onChange,
-						})}
-				<legend>Output:</legend>
-				<pre>{document}</pre>
-			</div>
-		);
-	}
+	const { mentionProvider, activityProvider, document, reloadEditor, editorEnabled } = state;
+	return (
+		<div>
+			<div style={{ padding: `${token('space.075')} 0` }}>Editor</div>
+			{reloadEditor
+				? ''
+				: props.renderEditor({
+						disabled: !editorEnabled,
+						mentionProvider: providers.mentionProvider[mentionProvider],
+						activityProvider: providers.activityProvider[activityProvider],
+						onChange,
+					})}
+			<legend>Output:</legend>
+			<pre>{document}</pre>
+		</div>
+	);
 }

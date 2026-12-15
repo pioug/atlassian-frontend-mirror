@@ -4,8 +4,6 @@ import { IntlProvider } from 'react-intl';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
-// These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { getEmojiResourceUsageClear } from '@atlaskit/util-data-test/get-emoji-resource-usage-clear';
 
 import { lorem } from '../example-helpers';
@@ -137,22 +135,20 @@ export const EmojiTextInput = (
 	);
 };
 
-class UsageShowingEmojiTypeAheadTextInput extends UsageShowAndClearComponent {
-	constructor(props: UsagingShowingProps) {
-		super(props);
-	}
-
-	getWrappedComponent() {
-		const { emojiResource } = this.props;
-		return (
-			<EmojiTextInput
-				label="Emoji search"
-				onSelection={this.onSelection}
-				emojiProvider={Promise.resolve(emojiResource as EmojiProvider)}
-				position="above"
-			/>
-		);
-	}
+function UsageShowingEmojiTypeAheadTextInput({ emojiResource }: UsagingShowingProps) {
+	return (
+		<UsageShowAndClearComponent
+			emojiResource={emojiResource}
+			renderWrappedComponent={(onSelection) => (
+				<EmojiTextInput
+					label="Emoji search"
+					onSelection={onSelection}
+					emojiProvider={Promise.resolve(emojiResource as EmojiProvider)}
+					position="above"
+				/>
+			)}
+		/>
+	);
 }
 
 export default function Example(): React.JSX.Element {

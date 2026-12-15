@@ -356,7 +356,7 @@ describe('Socket io provider', () => {
 		});
 	});
 
-	it('attach `auth` tokenRefresh if tokenRefresh function exist', (done) => {
+	it('attach `auth` tokenRefresh if tokenRefresh function exist', async () => {
 		const mockToken = 'a-token-for-embedded-confluence';
 		const permissionTokenRefresh = async () => mockToken;
 		const socket = createSocketIOSocket(url, (cb: (data: InitAndAuthData) => void) => {
@@ -366,10 +366,10 @@ describe('Socket io provider', () => {
 		});
 		expect((socket as any).io.engine.opts.path).toEqual('/ccollab/socket.io/');
 		expect((socket as any).io.opts.auth).toBeDefined();
-		(socket as any).io.opts.auth((token: string) => {
-			expect(token).toEqual({ token: mockToken, initialized: false });
-			done();
+		const authData = await new Promise<InitAndAuthData>((resolve) => {
+			(socket as any).io.opts.auth(resolve);
 		});
+		expect(authData).toEqual({ token: mockToken, initialized: false });
 	});
 
 	describe('Product Information headers', () => {
@@ -378,9 +378,7 @@ describe('Socket io provider', () => {
 			expect(socket?.io?.opts.extraHeaders).toHaveProperty('x-client-platform', 'web');
 		});
 
-		// Ignored via go/ees005
-		// eslint-disable-next-line jest/no-identical-title
-		it('should set the product header on the socket.io client', () => {
+		it('should default the subproduct header to none when only a product is supplied', () => {
 			const socket = createSocketIOSocket(url, undefined, {
 				product: 'confluence',
 			});

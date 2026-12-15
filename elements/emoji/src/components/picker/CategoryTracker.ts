@@ -1,14 +1,14 @@
-import type { CategoryId } from './categories';
+import type { CategoryGroupKey } from './categories';
 
 /**
- * Mapping between CategoryId and row
+ * Mapping between CategoryGroupKey and row
  *
  * Tracks which category is visible based on
  * scrollTop, and virtual rows.
  */
 export default class CategoryTracker {
-	private categoryToRow!: Map<CategoryId, number>;
-	private rowToCategory!: Map<number, CategoryId>;
+	private categoryToRow!: Map<CategoryGroupKey, number>;
+	private rowToCategory!: Map<number, CategoryGroupKey>;
 
 	constructor() {
 		this.reset();
@@ -19,18 +19,18 @@ export default class CategoryTracker {
 		this.rowToCategory = new Map();
 	}
 
-	add(category: CategoryId, row: number): void {
+	add(category: CategoryGroupKey, row: number): void {
 		if (!this.categoryToRow.has(category)) {
 			this.categoryToRow.set(category, row);
 			this.rowToCategory.set(row, category);
 		}
 	}
 
-	getRow(category: CategoryId): number | undefined {
+	getRow(category: CategoryGroupKey): number | undefined {
 		return this.categoryToRow.get(category);
 	}
 
-	getFirstCategory(): CategoryId | undefined {
+	getFirstCategory(): CategoryGroupKey | undefined {
 		return this.rowToCategory.get(0);
 	}
 }

@@ -5,7 +5,6 @@ import type { NodeSerializerOpts, MediaMetaDataContextItem } from '../interfaces
 import { getIconFromMediaType } from '../media-util';
 import { serializeStyle } from '../serialize-style';
 import { createContentId } from '../static';
-import type { IconString } from '../static/icons';
 import {
 	createClassName,
 	MEDIA_PREVIEW_IMAGE_WIDTH,
@@ -109,18 +108,11 @@ const lozengeStyles = `
 `;
 
 const renderLozenge = (metadata?: MediaMetaDataContextItem) => {
-	let iconType;
-	let text;
-	if (metadata) {
-		text = metadata.name || 'Attached file';
-		iconType = getIconFromMediaType(metadata.mediaType);
-	} else {
-		iconType = 'genericAttachment';
-		text = 'Attached file';
-	}
+	const iconType = metadata ? getIconFromMediaType(metadata.mediaType) : 'genericAttachment';
+	const text = metadata?.name || 'Attached file';
 	const icon = createTag('img', {
 		class: `${className}-lozenge-icon`,
-		src: createContentId(iconType as IconString),
+		src: createContentId(iconType),
 		width: `${ICON_DIMENSION}`,
 		height: `${ICON_DIMENSION}`,
 	});
@@ -181,7 +173,7 @@ const renderPreview = (node: NodeSerializerOpts, metadata: MediaMetaDataContextI
 	const iconType = getIconFromMediaType(metadata.mediaType);
 	const icon = createTag('img', {
 		class: `${className}-lozenge-icon`,
-		src: createContentId(iconType as IconString),
+		src: createContentId(iconType),
 		width: `${ICON_DIMENSION}`,
 		height: `${ICON_DIMENSION}`,
 	});

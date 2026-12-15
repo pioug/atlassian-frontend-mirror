@@ -11,7 +11,7 @@ export type BrowseAgentsEventPayload =
 			actionSubject: 'button';
 			actionSubjectId: 'browseAgentsOpenNewChatOption';
 			action: 'clicked';
-			attributes: { agentId: string } & BrowseCardAnalyticsContext;
+			attributes: { agentId: string; agentAri: string } & BrowseCardAnalyticsContext;
 	  }
 	| {
 			eventType: 'ui';
@@ -54,6 +54,7 @@ export type BrowseAgentsEventPayload =
 			action: 'clicked';
 			attributes: {
 				agentId: string;
+				agentAri: string;
 				category: string;
 				source: 'agentCard';
 				interactionSource: string;
@@ -87,6 +88,7 @@ export type BrowseAgentsEventPayload =
 			action: 'clicked';
 			attributes: {
 				agentId: string;
+				agentAri: string;
 				interactionSource: string;
 				category: string;
 			} & BrowseCardAnalyticsContext;

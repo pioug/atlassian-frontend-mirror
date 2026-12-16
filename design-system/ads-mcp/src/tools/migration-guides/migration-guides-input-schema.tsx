@@ -1,5 +1,3 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import { z } from 'zod';
 
 import { getAvailableMigrationIds } from './get-available-migration-ids';
@@ -26,12 +24,8 @@ export const migrationGuidesInputSchema: z.ZodObject<
 > = z.object({
 	migration: z
 		.enum(migrationIds as [string])
-		.describe(
-			'Migration id from the registry. Must match the guide you want (see tool description list).',
-		),
+		.describe('Choose the ID of the guide you want from this enum.'),
 	description: z
 		.enum(migrationDescriptions as [string])
-		.describe(
-			'Human-readable migration label that pairs with `migration` in the schema—choose the entry that matches the selected id.',
-		),
+		.describe('Choose the enum entry whose quoted ID matches `migration`.'),
 });

@@ -21,6 +21,7 @@ export interface BaseRovoChatParams {
 	agentId: string;
 	conversationId: string;
 	prompt: string;
+	skill?: string;
 	cloudId: string;
 	triggerOpen: boolean;
 	initiator: string;

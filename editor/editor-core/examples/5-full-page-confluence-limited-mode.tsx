@@ -293,7 +293,6 @@ const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(r
  */
 const settle = async () => {
 	for (let i = 0; i < SETTLE_FRAMES; i++) {
-		// eslint-disable-next-line no-await-in-loop -- frames must be awaited one at a time
 		await nextFrame();
 	}
 	await new Promise<void>((resolve) => {
@@ -340,13 +339,11 @@ const measureTyping = async (
 	const samples: number[] = [];
 	for (let run = 0; run < RUNS; run++) {
 		moveSelection(view, position);
-		// eslint-disable-next-line no-await-in-loop -- runs are sequential
 		await nextFrame();
 		for (let i = 0; i < ITERATIONS; i++) {
 			if (shouldStop()) {
 				return null;
 			}
-			// eslint-disable-next-line no-await-in-loop -- keystrokes must be measured sequentially
 			const dt = await measureKeystroke(view);
 			if (i >= WARMUP) {
 				samples.push(dt);
@@ -849,7 +846,6 @@ const ExampleEditorComponent = (): JSX.Element => {
 		const result: { end?: Measurement; start?: Measurement } = {};
 		for (const position of POSITIONS) {
 			setProgress(`Testing current page @ ${position}…`);
-			// eslint-disable-next-line no-await-in-loop -- positions run sequentially
 			const measurement = await measureTyping(view, position, () => stopRequestedRef.current);
 			if (!measurement) {
 				break;
@@ -922,9 +918,7 @@ const ExampleEditorComponent = (): JSX.Element => {
 			if (stopped) {
 				break;
 			}
-			// eslint-disable-next-line no-await-in-loop -- passes are sequential (each remounts the editor)
 			await ensureEditor(enabled);
-			// eslint-disable-next-line no-await-in-loop -- let the freshly mounted editor settle
 			await settle();
 
 			for (const fixture of FIXTURES) {
@@ -942,7 +936,6 @@ const ExampleEditorComponent = (): JSX.Element => {
 					setProgress(
 						`${done}/${total} · LM ${enabled ? 'on' : 'off'} · ${fixture.label} @ ${position}`,
 					);
-					// eslint-disable-next-line no-await-in-loop -- fixtures run sequentially to avoid interference
 					const measurement = await measureFixture(fixture, position);
 					const view = editorActionsRef.current?._privateGetEditorView();
 					if (!measurement || !view) {

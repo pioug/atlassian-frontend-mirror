@@ -1,9 +1,6 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
-import { z } from 'zod';
 
-import { zodToJsonSchema } from '../../helpers/zod-to-json-schema';
+import { emptyToolInputSchema } from '../../helpers/empty-tool-input-schema';
 
 export const listGetAllIconsTool: Tool = {
 	name: 'ads_get_all_icons',
@@ -20,5 +17,5 @@ No parameters.`,
 		idempotentHint: true,
 		openWorldHint: true,
 	},
-	inputSchema: zodToJsonSchema(z.object({})),
+	inputSchema: emptyToolInputSchema,
 };

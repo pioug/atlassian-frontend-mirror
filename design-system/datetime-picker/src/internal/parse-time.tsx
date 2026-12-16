@@ -138,6 +138,7 @@ function parseLocalizedTime(
 		return null;
 	}
 
+	// @ts-expect-error - FUN-1770 TS2488: noUncheckedIndexedAccess diagnostics at this line
 	const [[period, marker]] = markers;
 	const numericTime = normalizedTime.replace(new RegExp(escapeRegExp(marker), 'u'), '').trim();
 	const match = numericTime.match(/^(\d{1,2})(?:[:.](\d{2}))?(?:[:.](\d{2}))?$/);

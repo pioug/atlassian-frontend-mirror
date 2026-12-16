@@ -193,7 +193,7 @@ export const EditorToolbar: React.MemoExoticComponent<
 	);
 });
 
-// eslint-disable-next-line @typescript-eslint/no-restricted-types, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @typescript-eslint/no-restricted-types
 export const FullPageToolbar: React.FC<
 	WithIntlProps<FullPageToolbarProps & WrappedComponentProps>
 > & {

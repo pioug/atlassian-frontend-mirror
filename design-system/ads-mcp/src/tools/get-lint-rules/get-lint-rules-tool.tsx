@@ -1,5 +1,3 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import Fuse from 'fuse.js';
 import type { z } from 'zod';
@@ -40,7 +38,8 @@ export const getLintRulesTool = async (
 
 		const payload =
 			exactNameMatches.length === 1
-				? exactNameMatches[0].content
+				? // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
+					exactNameMatches[0].content
 				: exactNameMatches.map((rule: LintRuleStructuredContent) => rule.content);
 		return {
 			content: [
@@ -97,7 +96,8 @@ export const getLintRulesTool = async (
 	const matchedRules = uniqueResults.map((result) => result.item as LintRuleStructuredContent);
 	const payload =
 		matchedRules.length === 1
-			? matchedRules[0].content
+			? // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
+				matchedRules[0].content
 			: matchedRules.map((rule: LintRuleStructuredContent) => rule.content);
 
 	return {

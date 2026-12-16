@@ -50,7 +50,6 @@ function getMiddleOutCollapseOrder(itemCount: number): number[] {
 	return collapseOrder;
 }
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default function useOverflowCollapse(itemCount: number): {
 	collapsedIndices: Set<number>;
 	naturalWidthsReady: boolean;
@@ -65,7 +64,6 @@ export default function useOverflowCollapse(itemCount: number): {
 	const [collapsedIndices, setCollapsedIndices] = useState<Set<number>>(new Set());
 
 	// Intentionally runs after each render until refs have committed and natural widths are measured.
-	// eslint-disable-next-line react-hooks/exhaustive-deps
 	useLayoutEffect(() => {
 		if (naturalWidthsReady.current) {
 			return;

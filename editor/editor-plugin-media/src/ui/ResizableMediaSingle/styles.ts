@@ -11,7 +11,6 @@ export const resizableMediaMigrationNotificationStyle: SerializedStyles = css({
 	position: 'absolute',
 	top: SPACE_FROM_EDGE,
 	right: `calc(${token('space.150')} + ${SPACE_FROM_EDGE})`,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	backgroundColor: token('color.background.warning.bold'),
 	borderRadius: token('radius.full', '50%'),
 	width: `${NOTIFICATION_SIZE}px`,

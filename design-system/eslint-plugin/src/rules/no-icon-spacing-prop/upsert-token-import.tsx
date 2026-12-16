@@ -26,15 +26,18 @@ export function upsertTokenImport(
 
 	if (tokenImports.length > 0) {
 		const decl = tokenImports[0];
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		if (Import.containsNamedSpecifier(decl, 'token')) {
 			return undefined;
 		}
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const specifiers = decl.specifiers
 			.filter((s) => s.type === 'ImportSpecifier')
 			.map((s) => s.local.name);
 		specifiers.push('token');
 		specifiers.sort();
 		return fixer.replaceText(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			decl,
 			`import { ${specifiers.join(', ')} } from '${TOKEN_IMPORT_MODULE}';`,
 		);

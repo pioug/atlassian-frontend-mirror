@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-media
 
+## 41.2.1
+
+### Patch Changes
+
+- [`53b182d344e6a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/53b182d344e6a) -
+  [ux] Use the top layer for Editor panel and extension colour pickers and media and native embed
+  border pickers behind `platform-dst-top-layer`.
+- Updated dependencies
+
 ## 41.2.0
 
 ### Minor Changes

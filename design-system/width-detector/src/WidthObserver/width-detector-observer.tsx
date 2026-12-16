@@ -23,6 +23,7 @@ export const WidthDetectorObserver: React.MemoExoticComponent<
 				return;
 			}
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const { width } = entries[0].contentRect;
 
 			setWidth(Math.round(width));

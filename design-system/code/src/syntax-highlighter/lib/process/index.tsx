@@ -53,6 +53,7 @@ export default function processLines({
 	const tree = flattenCodeTree(codeTree);
 
 	while (index < tree.length) {
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		const testNode: RefractorNode = tree[index];
 		if (testNode.type === 'text') {
 			index++;
@@ -62,7 +63,9 @@ export default function processLines({
 		const node = testNode as AST.Element;
 		const firstChildNode = node.children[0];
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		if (firstChildNode.type === 'text') {
+			// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 			const { value } = firstChildNode;
 			const newLines = getNewLines(value);
 

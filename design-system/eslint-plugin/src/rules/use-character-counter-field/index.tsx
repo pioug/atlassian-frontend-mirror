@@ -15,6 +15,7 @@ export const messageInsideForm =
 export const messageOutsideForm =
 	'When using `maxLength` or `minLength` props with Textfield/Textarea, use `CharacterCounter` from `@atlaskit/form` alongside your input for real-time character count feedback. This ensures accessibility through screen reader announcements and visual feedback. Read more about [standalone character counter](https://atlassian.design/components/form/examples#standalone-charactercounter)';
 
+// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 export const ruleName: string = __dirname.split('/').slice(-1)[0];
 
 /**
@@ -162,5 +163,4 @@ const rule: Rule.RuleModule = createLintRule({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default rule;

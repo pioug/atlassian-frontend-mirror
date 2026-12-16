@@ -1,4 +1,4 @@
-/* eslint-disable require-unicode-regexp,prefer-regex-literals */
+/* eslint-disable require-unicode-regexp */
 
 import DataLoader from 'dataloader';
 

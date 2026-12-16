@@ -10,7 +10,6 @@ const testIdMonth = `${testId}--month`;
 const testIdWeek = `${testId}--week`;
 const testIdSelectedDay = `${testId}--selected-day`;
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Calendar should not submit form', () => {
 	const onSubmit = jest.fn();
 
@@ -32,8 +31,11 @@ describe('Calendar should not submit form', () => {
 
 		// WeekDayGrid > role="gridcell" > button
 		const weekContainer = weekContainers[0];
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const gridcell = within(weekContainer).getAllByRole('gridcell')[0];
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const dayButton = within(gridcell).getAllByRole('button')[0];
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		await user.click(dayButton);
 
 		expect(onSubmit).toHaveBeenCalledTimes(0);
@@ -54,6 +56,7 @@ describe('Calendar should not submit form', () => {
 		expect(() => screen.getByTestId(testIdSelectedDay)).toThrow();
 
 		// this is 'a day'
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		fireEvent.keyDown(within(monthContainer).getAllByRole('button')[0], {
 			key: 'Enter',
 			code: 13,

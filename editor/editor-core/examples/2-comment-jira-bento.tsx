@@ -195,7 +195,6 @@ export class CommentEditorJiraBento extends React.Component<Props, State> {
 								UNSTABLE_allowTableResizing
 								eventHandlers={{
 									onUnhandledClick: (e) => {
-										// eslint-disable-next-line no-console
 										console.log('onUnhandledClick called');
 										this.setState({ isEditingMode: true, isExpanded: true });
 									},
@@ -290,7 +289,6 @@ const ComposableEditorWrapper = ({
 	);
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default function CommentExample(props?: Props): React.JSX.Element {
 	return (
 		<CommentEditorJiraBento

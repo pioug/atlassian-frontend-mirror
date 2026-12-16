@@ -129,7 +129,6 @@ export function collab(config: CollabConfig = {}): Plugin {
 	const conf: Required<Omit<CollabConfig, 'transformUnconfirmed'>> = {
 		version: config.version || 0,
 		clientID:
-			// eslint-disable-next-line eqeqeq
 			// generate a temporary id as clientId when it is null or undefined
 			// prefix temp-pc- indicates prosemirror-collab
 			// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead

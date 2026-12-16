@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
-
 import type { SyntheticEvent } from 'react';
 import React from 'react';
 
@@ -138,7 +136,6 @@ const InsertButtonForDragAndDrop = ({
 								}
 							: {
 									height: getInsertLineHeight(tableRef, hasStickyHeaders) - 8,
-									// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 									top: '-3px',
 								}
 					}

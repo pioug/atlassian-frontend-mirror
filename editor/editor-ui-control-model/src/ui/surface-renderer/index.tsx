@@ -30,7 +30,6 @@ export const SurfaceRenderer = ({
 }: SurfaceRendererProps): React.JSX.Element | null => {
 	const { root, childrenMap, topLevelChildren } = useMemo(() => {
 		return resolveSurface(components, surface);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [components, surface.key, surface.type]);
 
 	if (!root) {

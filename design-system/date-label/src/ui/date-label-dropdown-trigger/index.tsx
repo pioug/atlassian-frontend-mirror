@@ -236,7 +236,6 @@ export default function DateLabelDropdownTrigger({
 
 	return (
 		<button
-			// eslint-disable-next-line @atlaskit/design-system/use-pressable-motion -- interactive motion remains behind the labels rollout gate
 			css={[
 				containerStyles.base,
 				isSpacious && containerStyles.spacious,

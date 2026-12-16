@@ -68,7 +68,6 @@ function Component({
 }) {
 	const mentionProviderMemo = useMemo(() => {
 		return mentionProvider;
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 	const intl = useIntl();
 	useEffect(() => {

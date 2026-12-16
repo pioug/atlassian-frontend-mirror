@@ -19,16 +19,8 @@ const rankingStyles = css({
 	boxSizing: 'border-box',
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const RankableTableBodyCell: FC<RankableTableBodyCellProps> = ({
 	isRanking,
 	innerRef,
 	...props
-}) => (
-	<TableBodyCell
-		css={isRanking && rankingStyles}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-		{...props}
-		innerRef={innerRef}
-	/>
-);
+}) => <TableBodyCell css={isRanking && rankingStyles} {...props} innerRef={innerRef} />;

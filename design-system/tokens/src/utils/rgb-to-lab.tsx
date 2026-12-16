@@ -1,6 +1,9 @@
 export function rgbToLab(rgb: number[]): [number, number, number] {
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	let r = rgb[0] / 255,
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		g = rgb[1] / 255,
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		b = rgb[2] / 255,
 		x,
 		y,

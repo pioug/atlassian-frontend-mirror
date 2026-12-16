@@ -61,7 +61,7 @@ export const VirtualizedListWrapperEmotion: ForwardRefExoticComponent<
 			rowRenderer={rowRenderer}
 			width={width}
 			ref={ref}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
+			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 			css={[listBase, moreElementsInQuickInsertViewEnabled && list]}
 		/>
 	),

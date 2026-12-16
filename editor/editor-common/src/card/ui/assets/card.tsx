@@ -14,7 +14,6 @@ const IconCardGlyph = ({
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"
 			aria-label={ariaLabel}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- style prop passed through from parent component
 			style={style}
 		>
 			<path

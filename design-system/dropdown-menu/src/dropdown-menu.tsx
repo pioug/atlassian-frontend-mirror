@@ -12,7 +12,6 @@ import { useLayering } from '@atlaskit/layering/use-layering';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Popup } from '@atlaskit/popup/popup';
 import type { DialogContentProps, TriggerProps } from '@atlaskit/popup/types';
-// eslint-disable-next-line @atlaskit/design-system/no-deprecated-imports, @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 
 import DropdownMenuTopLayer from './dropdown-menu-top-layer';
@@ -48,6 +47,7 @@ const getFallbackPlacements = (placement: Placement): Placement[] | undefined =>
 	}
 	// Top and bottom placements need to flip to the right/left to ensure
 	// long lists don't extend off the screen
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	if (placementPieces.length === 2 && ['start', 'end'].includes(placementPieces[1])) {
 		const crossAxis = placementPieces[1] as crossAxes;
 		return [
@@ -442,6 +442,5 @@ export const DropdownMenu = <T extends HTMLElement = any>(
 	}
 
 	// Forward full public props to the legacy Popper/Popup implementation unchanged.
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- wrapper delegates entire DropdownMenuProps API
 	return <DropdownMenuLegacy {...props} />;
 };

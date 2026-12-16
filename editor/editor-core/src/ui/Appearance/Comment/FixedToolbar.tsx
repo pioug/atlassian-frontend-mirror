@@ -30,7 +30,7 @@ const fixedToolbarCompiledStyles = cssMap({
 				marginLeft: 0,
 			},
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.block-type-btn': {
 			paddingLeft: 0,
 		},
@@ -91,7 +91,6 @@ type FixedToolbarProps = {
 };
 
 export const FixedToolbar = (props: FixedToolbarProps): React.JSX.Element => (
-	// eslint-disable-next-line @atlaskit/design-system/prefer-primitives
 	<div
 		css={[
 			fixedToolbarCompiledStyles.mainToolbarWrapper,

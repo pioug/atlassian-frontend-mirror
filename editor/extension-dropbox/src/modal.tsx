@@ -48,7 +48,6 @@ const bottomShadow = css({
 
 // eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 const spacingDivStyle = { width: '28px' };
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 const headingStyle = xcss({ marginTop: 'space.100' });
 
 const Header = () => {

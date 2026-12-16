@@ -15,6 +15,7 @@ const actionMap: { [key: string]: Action } = {
  */
 const getNextFocusableElement = (refs: FocusableElement[], currentFocusedIdx: number) => {
 	while (currentFocusedIdx + 1 < refs.length) {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const isDisabled = refs[currentFocusedIdx + 1].getAttribute('disabled') !== null;
 
 		if (!isDisabled) {
@@ -34,6 +35,7 @@ const getNextFocusableElement = (refs: FocusableElement[], currentFocusedIdx: nu
  */
 const getPrevFocusableElement = (refs: FocusableElement[], currentFocusedIdx: number) => {
 	while (currentFocusedIdx > 0) {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const isDisabled = refs[currentFocusedIdx - 1].getAttribute('disabled') !== null;
 
 		if (!isDisabled) {

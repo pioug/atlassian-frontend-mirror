@@ -5,7 +5,6 @@ import type { AnalyticsClient } from '@atlassiansox/analytics-node-client';
 import { configPath } from './config-path';
 import { staffId } from './staff-id';
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- this uses require because not all node versions this package supports use the same import assertions/attributes
 const pkgJson = require('@atlaskit/ads-mcp/package.json');
 
 const version = pkgJson.version || '0.0.0-unknown';
@@ -61,7 +60,6 @@ interface OperationalEventOptions {
  * Wraps the analytics client and handles errors gracefully
  * If analytics client is not available, this function is a no-op
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function sendOperationalEvent({
 	action,
 	actionSubject,

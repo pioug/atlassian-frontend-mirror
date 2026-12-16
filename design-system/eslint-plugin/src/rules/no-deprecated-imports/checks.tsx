@@ -102,12 +102,14 @@ export const createChecks = (context: Rule.RuleContext): ReturnObject => {
 				handler.createImportError({
 					node,
 					importSource,
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					config,
 				});
 			} else {
 				handler.createExportError({
 					node,
 					importSource,
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					config,
 				});
 			}
@@ -115,6 +117,7 @@ export const createChecks = (context: Rule.RuleContext): ReturnObject => {
 			// Default behaviour
 			// The message will only exist if the import is completely banned,
 			// eg a deprecated package
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			if ('message' in config) {
 				context.report({
 					node,
@@ -128,6 +131,7 @@ export const createChecks = (context: Rule.RuleContext): ReturnObject => {
 
 			// if there are specific named exports that are banned,
 			// iterate through and check if they're being imported
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			if ('importSpecifiers' in config) {
 				config.importSpecifiers?.forEach((restrictedImport: ConfigImportSpecifier) => {
 					if (importNames.has(restrictedImport.importName)) {

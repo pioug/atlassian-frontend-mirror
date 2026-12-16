@@ -5,7 +5,6 @@ import { render, screen } from '@testing-library/react';
 import variants from '../../../utils/variants';
 
 Object.values(variants).forEach(({ name, Component, elementType }) => {
-	// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 	describe(name, () => {
 		it('should apply a provided `type` prop', () => {
 			render(

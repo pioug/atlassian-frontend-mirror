@@ -188,7 +188,6 @@ export const createSlowLaneClient = (config: SlowLaneClientConfig): SlowLaneClie
 				hasVector: storedContextVector !== null,
 				hasLmLogits: storedLmLogits !== null,
 			});
-			// eslint-disable-next-line no-unused-vars
 		} catch (e) {
 			storedContextInput = null;
 			storedContextVector = null;

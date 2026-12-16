@@ -33,7 +33,6 @@ import type CodeBlockComponent from './codeBlock/codeBlock';
 import type { Props as CodeBlockNodeProps } from './codeBlock/codeBlock';
 import type WindowedCodeBlockComponent from './codeBlock/windowedCodeBlock';
 // Ignored via go/ees005
-// eslint-disable-next-line import/no-named-as-default
 import type DateComponent from './date';
 import type { Props as DateNodeProps } from './date';
 import type DecisionItemComponent from './decisionItem';

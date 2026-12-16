@@ -3,9 +3,7 @@ import type { RefsNode } from '@atlaskit/editor-common/types/doc-builder';
 import type { Schema } from '@atlaskit/editor-prosemirror/model';
 import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	caption,
 	doc,
@@ -14,7 +12,6 @@ import {
 	p,
 	panel,
 } from '@atlaskit/editor-test-helpers/doc-builder';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { sendKeyToPm } from '@atlaskit/editor-test-helpers/send-key-to-pm';
 
 const createEditorTestingLibrary = createEditorFactory();

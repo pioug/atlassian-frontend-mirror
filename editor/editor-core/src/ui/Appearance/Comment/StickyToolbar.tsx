@@ -32,7 +32,7 @@ const stickyToolbarCompiledStyles = cssMap({
 				marginLeft: 0,
 			},
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.block-type-btn': {
 			paddingLeft: 0,
 		},
@@ -120,7 +120,6 @@ export const StickyToolbar = (props: StickyToolbarProps): React.JSX.Element => {
 	const wrapperStyle = useMemo(() => ({ top: `${top}px` }), [top]);
 
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/prefer-primitives
 		<div
 			css={[
 				stickyToolbarCompiledStyles.mainToolbarWrapper,
@@ -134,7 +133,7 @@ export const StickyToolbar = (props: StickyToolbarProps): React.JSX.Element => {
 				props.isEditorModernisationEnabled &&
 					stickyToolbarCompiledStyles.editorModernisationToolbar,
 			]}
-			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/enforce-style-prop -- top is computed dynamically from externalToolbarRef height / offsetTop and cannot be a static css value
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- top is computed dynamically from externalToolbarRef height / offsetTop and cannot be a static css value
 			style={wrapperStyle}
 			data-testid="ak-editor-main-toolbar"
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766

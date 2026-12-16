@@ -3,14 +3,7 @@
  * @jsx jsx
  */
 
-import {
-	type ReactNode,
-	type SyntheticEvent,
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-} from 'react';
+import { type ReactNode, type SyntheticEvent, useCallback, useEffect, useRef } from 'react';
 
 import { cssMap, cx, jsx, keyframes } from '@compiled/react';
 import { bind } from 'bind-event-listener';
@@ -134,31 +127,6 @@ function getAccessibleName({
 }
 
 /**
- * Renders the `children` from the last render with `isOpen={true}`.
- *
- * `Dialog` keeps the drawer mounted for the exit animation, and `isOpen` is `false` for that time.
- * A consumer can close the drawer and change its content in one update (for example, reset a
- * wizard to its first step). Without this, the new content would mount, and run its effects, in a
- * drawer that slides away. The same is true for a change in `onCloseComplete`, which runs just
- * before the drawer unmounts.
- */
-function ChildrenFromLastOpen({
-	isOpen,
-	children,
-}: {
-	isOpen: boolean;
-	children: ReactNode;
-}): ReactNode {
-	const [lastOpenChildren, setLastOpenChildren] = useState(children);
-
-	if (isOpen && !Object.is(lastOpenChildren, children)) {
-		setLastOpenChildren(children);
-	}
-
-	return isOpen ? children : lastOpenChildren;
-}
-
-/**
  * **DrawerTopLayer**
  *
  * Top-layer (`platform-dst-top-layer`) implementation of `Drawer`. Renders a
@@ -169,9 +137,9 @@ function ChildrenFromLastOpen({
  * The `Dialog` primitive owns the entry and exit animation lifecycle (it keeps
  * the host element mounted through the exit transition, then fires
  * `onExitFinish`), so no `ExitingPersistence` wrapper is needed: the drawer
- * renders `<Dialog isOpen={isOpen}>` directly. `ChildrenFromLastOpen` keeps the
- * content as it was through the exit. `useDrawerStack` tracks stack depth so
- * only the foreground drawer shows a `::backdrop`.
+ * renders `<Dialog isOpen={isOpen}>` directly. `Dialog` keeps the content as it
+ * was through the exit. `useDrawerStack` tracks stack depth so only the
+ * foreground drawer shows a `::backdrop`.
  *
  * `isFocusLockEnabled` is intentionally unsupported: a native modal `<dialog>`
  * always traps focus, so `isFocusLockEnabled={false}` is a no-op under this gate.
@@ -326,9 +294,7 @@ export function DrawerTopLayer({
 			<div ref={setContentEl} css={styles.surface}>
 				<EnsureIsInsideDrawerContext.Provider value={true}>
 					<OnCloseContext.Provider value={handleBackButtonClose}>
-						<MotionPresenceBoundary>
-							<ChildrenFromLastOpen isOpen={isOpen}>{children}</ChildrenFromLastOpen>
-						</MotionPresenceBoundary>
+						<MotionPresenceBoundary>{children}</MotionPresenceBoundary>
 					</OnCloseContext.Provider>
 				</EnsureIsInsideDrawerContext.Provider>
 			</div>

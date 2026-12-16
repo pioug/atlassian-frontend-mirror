@@ -14,7 +14,6 @@ export const getStartOfCurrentLine = (
 ): {
 	pos: number;
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	text: string;
 } => {
 	const { $from } = state.selection;
@@ -37,7 +36,6 @@ export const getEndOfCurrentLine = (
 ): {
 	pos: number;
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	text: string;
 } => {
 	const { $to } = state.selection;

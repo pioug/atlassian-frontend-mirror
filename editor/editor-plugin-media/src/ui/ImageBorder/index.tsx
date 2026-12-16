@@ -23,6 +23,7 @@ import type { CustomTriggerProps, OnOpenChangeArgs } from '@atlaskit/dropdown-me
 import { imageBorderMessages as messages } from '@atlaskit/editor-common/media/imageBorder';
 import Popup from '@atlaskit/editor-common/Popup';
 import { DropdownMenuSharedCssClassName } from '@atlaskit/editor-common/styles/dropdown-menu';
+import TopLayerBorderPicker from '@atlaskit/editor-common/TopLayerBorderPicker';
 import ColorPalette from '@atlaskit/editor-common/ui-color/ColorPalette';
 import borderColorPalette from '@atlaskit/editor-common/ui-color/ColorPalette/borderColorPalette';
 import { borderPaletteTooltipMessages } from '@atlaskit/editor-common/ui-color/ColorPalette/paletteMessagesTokenModeNames';
@@ -38,6 +39,7 @@ import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import StrokeWeightLargeIcon from '@atlaskit/icon/core/stroke-weight-large';
 import StrokeWeightMediumIcon from '@atlaskit/icon/core/stroke-weight-medium';
 import StrokeWeightSmallIcon from '@atlaskit/icon/core/stroke-weight-small';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
@@ -758,9 +760,33 @@ const LegacyImageBorder = (props: ImageBorderProps): jsx.JSX.Element => {
 	);
 };
 
+function TopLayerImageBorder({ intl, borderMark, setBorder, toggleBorder }: ImageBorderProps) {
+	const setBorderColor = (color: string) => setBorder({ color });
+	const setBorderSize = (size: number) => setBorder({ size });
+	return (
+		<TopLayerBorderPicker
+			intl={intl}
+			borderColor={borderMark?.color}
+			borderSize={borderMark?.size}
+			setBorderColor={setBorderColor}
+			setBorderSize={setBorderSize}
+			toggleBorder={toggleBorder}
+			testIdPrefix="image-border"
+			colorLabel={intl.formatMessage(messages.borderColorRadioGroupAriaLabel)}
+			sizeLabel={intl.formatMessage(messages.borderSizeRadioGroupAriaLabel)}
+		/>
+	);
+}
+
+const ImageBorderWithTopLayer: React.ComponentType<ImageBorderProps> = componentWithFG(
+	'platform-dst-top-layer',
+	TopLayerImageBorder,
+	LegacyImageBorder,
+);
+
 const ImageBorder = (props: ImageBorderProps): jsx.JSX.Element => {
 	const { borderMark, intl, setBorder, toggleBorder } = props;
-	const Border = fg('platform-dst-new-menu') ? ImageBorderWithADSDropdown : LegacyImageBorder;
+	const Border = fg('platform-dst-new-menu') ? ImageBorderWithADSDropdown : ImageBorderWithTopLayer;
 	return (
 		<Border borderMark={borderMark} intl={intl} setBorder={setBorder} toggleBorder={toggleBorder} />
 	);

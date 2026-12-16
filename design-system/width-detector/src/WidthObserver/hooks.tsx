@@ -32,6 +32,7 @@ export function useInView(options: IntersectionObserverInit = {}): Response {
 				(entries: IntersectionObserverEntry[]) => {
 					if (entries && entries.length) {
 						const intersection = entries[0];
+						// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 						const { isIntersecting, intersectionRatio } = intersection;
 
 						if (intersectionRatio >= 0) {

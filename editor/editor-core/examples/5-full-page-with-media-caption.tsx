@@ -6,7 +6,7 @@ import adf from '../example-helpers/templates/media-with-caption.adf.json';
 import { default as FullPageExample } from './5-full-page';
 
 // Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components, react/prefer-stateless-function
+// eslint-disable-next-line @repo/internal/react/no-class-components
 export default class ExampleEditor extends React.Component {
 	render(): React.JSX.Element {
 		const mediaOptions: MediaOptions = {

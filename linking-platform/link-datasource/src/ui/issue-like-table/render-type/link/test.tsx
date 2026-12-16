@@ -5,19 +5,9 @@ import { IntlProvider } from 'react-intl';
 
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { mockSimpleIntersectionObserver } from '@atlaskit/link-test-helpers/intersection-observer';
-import { useSmartLinkDestinationUrl } from '@atlaskit/smart-card/hook/use-smart-link-destination-url';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import SmartLinkCustomClient from '../../../../../examples-helpers/smartLinkCustomClient';
 import Link, { LINK_TYPE_TEST_ID } from './index';
-
-jest.mock('@atlaskit/smart-card/hook/use-smart-link-destination-url', () => ({
-	useSmartLinkDestinationUrl: jest.fn((url: string) => url),
-}));
-
-const mockUseSmartLinkDestinationUrl = useSmartLinkDestinationUrl as jest.MockedFunction<
-	typeof useSmartLinkDestinationUrl
->;
 
 mockSimpleIntersectionObserver(); // required to mock smart link internals
 describe('Link Type', () => {
@@ -143,50 +133,13 @@ describe('Link Type', () => {
 		expect(anchor).toBeInTheDocument();
 	});
 
-	describe('cross-product (XPC) URL wrapping', () => {
-		beforeEach(() => {
-			mockUseSmartLinkDestinationUrl.mockImplementation((url: string) => `${url}?xpis=session-123`);
-		});
+	it('uses the raw URL as the anchor href', async () => {
+		const url = 'https://www.atlassian.com/';
+		const { queryByRole } = setup({ url, text: 'Atlassian Website' });
 
-		it('opens the wrapped URL in a new tab when the smart link is clicked', async () => {
-			passGate('electric_issue_like_table_xpc_url_wrapping');
-			const url = 'https://product-fabric.atlassian.net/browse/EDM-5941';
-			const { queryByTestId, findByText } = setup({ url });
+		const anchor = queryByRole('link');
 
-			await findByText('EDM-5941: Implement mapping between data type and visual component');
-
-			const card = queryByTestId(`${LINK_TYPE_TEST_ID}-resolved-view`);
-			fireEvent.click(card!);
-
-			expect(mockUseSmartLinkDestinationUrl).toHaveBeenCalledWith(url);
-			expect(window.open).toHaveBeenCalledWith(
-				`${url}?xpis=session-123`,
-				'_blank',
-				'noopener, noreferrer',
-			);
-		});
-
-		it('renders the fallback anchor with the wrapped href when text is provided', async () => {
-			passGate('electric_issue_like_table_xpc_url_wrapping');
-			const url = 'https://www.atlassian.com/';
-			const { queryByRole } = setup({ url, text: 'Atlassian Website' });
-
-			const anchor = queryByRole('link');
-
-			expect(mockUseSmartLinkDestinationUrl).toHaveBeenCalledWith(url);
-			expect(anchor).toHaveAttribute('href', `${url}?xpis=session-123`);
-		});
-
-		it('does not wrap the URL when the electric gate is off', async () => {
-			failGate('electric_issue_like_table_xpc_url_wrapping');
-			const url = 'https://www.atlassian.com/';
-			const { queryByRole } = setup({ url, text: 'Atlassian Website' });
-
-			const anchor = queryByRole('link');
-
-			// The gate short-circuits to the raw url regardless of the hook's return.
-			expect(anchor).toHaveAttribute('href', url);
-		});
+		expect(anchor).toHaveAttribute('href', url);
 	});
 
 	it('should capture and report a11y violations', async () => {

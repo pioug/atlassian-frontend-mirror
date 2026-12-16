@@ -1,3 +1,4 @@
+import { isSingleColumnLayoutAllowed } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-allowed';
 import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { logException } from '@atlaskit/editor-common/monitoring/error';
@@ -74,10 +75,10 @@ const moveToExistingLayout = (
 	selectMovedNode?: boolean,
 ) => {
 	const isSameLayout = isInSameLayout($originalFrom, $originalTo);
-	const maxColumns = getMaxLayoutColumn(
+	const allowAdvancedLayouts =
 		api?.blockControls?.sharedState.currentState()?.allowAdvancedLayouts ??
-			resolveAdvancedLayouts(),
-	);
+		resolveAdvancedLayouts();
+	const maxColumns = getMaxLayoutColumn(allowAdvancedLayouts);
 
 	const sourceContentEndPos: number = from + sourceContent.size;
 	const attributes = getMultiSelectAnalyticsAttributes(tr, from, sourceContentEndPos);
@@ -106,7 +107,12 @@ const moveToExistingLayout = (
 			hasSelectedMultipleNodes,
 		);
 	} else if (toLayout.childCount < maxColumns) {
-		removeFromSource(tr, tr.doc.resolve(from), sourceContentEndPos);
+		removeFromSource(
+			tr,
+			tr.doc.resolve(from),
+			sourceContentEndPos,
+			isSingleColumnLayoutAllowed(allowAdvancedLayouts),
+		);
 		insertToDestinationNoWidthUpdate(tr, tr.mapping.map(to), sourceContent);
 
 		attachMoveNodeAnalytics(
@@ -379,7 +385,15 @@ export const moveToLayout =
 				const attributes = getMultiSelectAnalyticsAttributes(tr, $sourceFrom.pos, sourceTo);
 				const { nodeTypes: sourceNodeTypes, hasSelectedMultipleNodes } = attributes;
 
-				tr = removeFromSource(tr, $sourceFrom, sourceTo);
+				tr = removeFromSource(
+					tr,
+					$sourceFrom,
+					sourceTo,
+					isSingleColumnLayoutAllowed(
+						api.blockControls?.sharedState.currentState()?.allowAdvancedLayouts ??
+							resolveAdvancedLayouts(),
+					),
+				);
 				const mappedTo = tr.mapping.map(to);
 
 				tr.delete(mappedTo, mappedTo + toNodeWithoutBreakout.nodeSize).insert(mappedTo, newLayout);

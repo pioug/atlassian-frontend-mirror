@@ -3,7 +3,6 @@ import React from 'react';
 import { cssMap } from '@compiled/react';
 
 import type { Link } from '@atlaskit/linking-types/datasource';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 
 import { useDatasourceItem } from '../../../state';
@@ -15,7 +14,6 @@ import { getIssueLinkData } from './get-issue-link-data';
 import { getLinkedCellContent } from './get-linked-cell-content';
 import { InlineEdit } from './inline-edit';
 import { isIssueTypeColumnFn } from './is-issue-type-column-fn';
-import { LinkedCellContentWrapped } from './linked-cell-content-wrapped';
 import { ReadOnlyCell } from './read-only-cell';
 import type { TableCellContentProps } from './table-cell-content-props';
 import { toDatasourceTypeWithValues } from './to-datasource-type-with-values';
@@ -74,17 +72,9 @@ const InlineEditableCell = ({
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 				style={{ minHeight: 'calc(40px - 2px * 2)' }}
 			>
-				{!isEditable && isIssueTypeColumnFn(columnKey) && issueLinkData ? (
-					fg('electric_issue_like_table_xpc_url_wrapping') ? (
-						<LinkedCellContentWrapped issueLinkData={issueLinkData}>
-							{renderItem(values)}
-						</LinkedCellContentWrapped>
-					) : (
-						getLinkedCellContent({ children: renderItem(values), issueLinkData })
-					)
-				) : (
-					renderItem(values)
-				)}
+				{!isEditable && isIssueTypeColumnFn(columnKey) && issueLinkData
+					? getLinkedCellContent({ children: renderItem(values), issueLinkData })
+					: renderItem(values)}
 			</Box>
 		</TooltipWrapper>
 	);

@@ -1,4 +1,4 @@
-import React, { forwardRef, type Ref } from 'react';
+import React from 'react';
 
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
@@ -11,39 +11,26 @@ type MyRouterLinkConfig = {
 	customProp?: string;
 };
 
-const MyRouterLinkComponent: React.ForwardRefExoticComponent<
-	React.PropsWithoutRef<RouterLinkComponentProps<MyRouterLinkConfig>> &
-		React.RefAttributes<HTMLAnchorElement>
-> = forwardRef(
-	(
-		{ href, children, ...rest }: RouterLinkComponentProps<MyRouterLinkConfig>,
-		ref: Ref<HTMLAnchorElement>,
-	) => {
-		// A simple link by passing a string as the `href` prop
-		if (typeof href === 'string') {
-			return (
-				// eslint-disable-next-line @atlaskit/design-system/no-html-anchor
-				<a ref={ref} data-test-link-type="simple" href={href} {...rest}>
-					{children}
-				</a>
-			);
-		}
+const MyRouterLinkComponent = React.forwardRef<
+	HTMLAnchorElement,
+	RouterLinkComponentProps<MyRouterLinkConfig>
+>(({ href, children, ...rest }, ref) => {
+	const resolvedHref = typeof href === 'string' ? href : href.to;
+	const linkType = typeof href === 'string' ? 'simple' : 'advanced';
+	const customAttribute = typeof href === 'string' ? undefined : href.customProp;
 
-		// A configured link by passing an object as the `href` prop
-		return (
-			// eslint-disable-next-line @atlaskit/design-system/no-html-anchor
-			<a
-				ref={ref}
-				data-test-link-type="advanced"
-				data-custom-attribute={href.customProp}
-				href={href.to}
-				{...rest}
-			>
-				{children}
-			</a>
-		);
-	},
-);
+	return (
+		<div
+			ref={ref as React.Ref<HTMLDivElement>}
+			data-test-link-type={linkType}
+			data-custom-attribute={customAttribute}
+			data-href={resolvedHref}
+			{...rest}
+		>
+			{children}
+		</div>
+	);
+});
 
 const testId = 'my-link';
 

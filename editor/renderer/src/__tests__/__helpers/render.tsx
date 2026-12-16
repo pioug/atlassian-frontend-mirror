@@ -7,7 +7,6 @@ import { IntlProvider } from 'react-intl';
 import type { GasPurePayload, GasPureScreenEventPayload } from '@atlaskit/analytics-gas-types';
 import FabricAnalyticsListeners from '@atlaskit/analytics-listeners/FabricAnalyticsListeners';
 import type { AnalyticsWebClient } from '@atlaskit/analytics-listeners/types';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { analyticsClient } from '@atlaskit/editor-test-helpers/analytics-client-mock';
 import { render } from '@atlassian/testing-library/testing-library/react';
 

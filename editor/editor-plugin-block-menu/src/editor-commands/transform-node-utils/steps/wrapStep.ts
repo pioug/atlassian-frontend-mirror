@@ -47,7 +47,9 @@ export const wrapStep: TransformStep = (nodes, context) => {
 	if (isExperimentEnabled('platform_editor_lovability_resize_extensions')) {
 		breakoutResizableNodesList = getBreakoutResizableNodes();
 		// rule is NOT a supported transform source/target
-		breakoutResizableNodesList = breakoutResizableNodesList.filter((node) => node !== 'rule');
+		breakoutResizableNodesList = breakoutResizableNodesList.filter(
+			(node) => node !== 'rule' && node !== 'bodiedRule',
+		);
 	} else {
 		breakoutResizableNodesList = expValEquals(
 			'platform_editor_lovability_resize_dividers_panels',

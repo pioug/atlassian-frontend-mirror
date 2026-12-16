@@ -122,6 +122,7 @@ const PopupPlacementExample = (): JSX.Element => {
 					isOpen={isOpen}
 					testId="popup"
 					onClose={() => setIsOpen(false)}
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					content={() => <PopupContent setPosition={setPlacement} placement={placement} />}
 					trigger={(triggerProps) => (
 						<Button

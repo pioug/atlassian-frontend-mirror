@@ -119,6 +119,7 @@ describe('createLineGenerator', () => {
 
 		expect(functionOutput).toHaveLength(3);
 		expect(functionOutput[0]).toEqual(lineNumberNode);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(functionOutput[0].properties['data-ds--line-number']).toEqual(1);
 		expect(functionOutput[1]).toEqual(textTestNode);
 		expect(functionOutput[2]).toEqual(elementTestNode);

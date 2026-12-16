@@ -16,11 +16,9 @@ const triggerText = 'Options';
 const testId = 'testId';
 
 const createDropdown = (props?: DropdownMenuProps) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 	<DropdownMenu trigger={triggerText} testId={testId} {...props} />
 );
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('dropdown menu', () => {
 	const items = ['Move', 'Clone', 'Delete'];
 
@@ -113,6 +111,7 @@ describe('dropdown menu', () => {
 
 			// A full pointer click focuses the trigger, as in a browser. The menu returns focus to it.
 			await userEvent.click(trigger);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await userEvent.click(screen.getAllByRole('menuitem', { name: 'Clone' })[0]);
 
 			await waitFor(() => expect(trigger).toHaveFocus());
@@ -141,6 +140,7 @@ describe('dropdown menu', () => {
 				clientY: 1,
 				detail: 1,
 			});
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.click(screen.getAllByRole('menuitem', { name: 'Clone' })[0]);
 
 			expect(trigger).toHaveFocus();

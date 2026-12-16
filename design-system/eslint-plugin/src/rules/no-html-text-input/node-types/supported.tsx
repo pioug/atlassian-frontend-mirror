@@ -48,6 +48,7 @@ export function isSupportedForLint(
 	}
 
 	// Only check native HTML elements, not components
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	if (elName[0] !== elName[0].toLowerCase()) {
 		return false;
 	}

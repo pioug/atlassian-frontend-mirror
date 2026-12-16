@@ -37,11 +37,13 @@ describe('createChildren', () => {
 		createChildrenFunction([textTestNode, textTestNode1]);
 
 		expect(createElementSpy).toHaveBeenCalledTimes(2);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(createElementSpy.mock.calls[0][0]).toEqual({
 			node: textTestNode,
 			codeBidiWarningConfig,
 			key: 'code-segment-1-0',
 		});
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(createElementSpy.mock.calls[1][0]).toEqual({
 			node: textTestNode1,
 			codeBidiWarningConfig,

@@ -18,7 +18,6 @@ export type EditorUGCTokens = {
 /**
  * These styles are duplicated in packages/editor/editor-plugin-block-type/src/pm-plugins/ui/ToolbarBlockType/HeadingButton.tsx
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const editorUGCTokensRefreshed: EditorUGCTokens = {
 	'editor.font.heading.h1':
 		'normal 600 1.71429em/1.16667 "Atlassian Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif',

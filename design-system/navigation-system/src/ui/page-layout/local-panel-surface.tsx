@@ -285,6 +285,7 @@ export function LocalPanelSurface({
 		};
 		publishWidth(panel.getBoundingClientRect().width);
 		const observer = new ResizeObserver(([entry]) => {
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			publishWidth(entry.borderBoxSize?.[0]?.inlineSize ?? panel.getBoundingClientRect().width);
 		});
 		observer.observe(panel, { box: 'border-box' });
@@ -315,6 +316,7 @@ export function LocalPanelSurface({
 		if (managedMode.current) {
 			return managedMode.current;
 		}
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		return ref.current && getComputedStyle(ref.current).gridArea.split('/')[0].trim() === 'panel'
 			? 'inline'
 			: 'overlay';

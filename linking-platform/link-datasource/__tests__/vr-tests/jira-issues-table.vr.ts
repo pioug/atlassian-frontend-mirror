@@ -13,9 +13,6 @@ snapshot(JiraIssuesTable, {
 			jiraIssueId: 'NONE-123',
 		},
 	],
-	featureFlags: {
-		electric_issue_like_table_xpc_url_wrapping: [true, false],
-	},
 });
 
 snapshot(JiraIssuesTableDaterange, {

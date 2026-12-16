@@ -21,7 +21,6 @@ export type DraftTarget = {
 	source?: Exclude<RangeType, null>;
 };
 
-// oxlint-disable-next-line eslint/no-redeclare
 interface AnnotationRangeStateContext {
 	/** Which surface the user engaged, tracked explicitly so a transient hover cannot win. */
 	draftIntentSource: RangeType;
@@ -56,7 +55,6 @@ interface AnnotationRangeStateContext {
 	 */
 	type: RangeType;
 }
-// oxlint-disable-next-line eslint/no-redeclare
 interface AnnotationRangeDispatchContext {
 	clearHoverDraft: () => void;
 	clearHoverRange: () => void;

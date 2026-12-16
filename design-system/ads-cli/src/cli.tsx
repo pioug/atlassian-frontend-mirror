@@ -43,23 +43,9 @@ import { ExitCode, type ExitCodeValue } from './types';
  * runnable surface.
  */
 const buildHelpText = (invocation: string): string => {
-	// Width of the usage "gutter"; descriptions align to this column. Usages longer than the
-	// gutter wrap onto their own line with the description indented beneath, so a long usage
-	// (e.g. `docs`, which lists every topic) never produces a single 130-column line.
-	const gutter = 56;
+	const width = Math.max(...commands.map((command) => command.name.length));
 	const commandLines = commands
-		.map((command) => {
-			if (command.usage.length <= gutter) {
-				return `  ${command.usage.padEnd(gutter)} ${command.description}`;
-			}
-			// Long usage: print it on its own line(s), then the description indented beneath so the
-			// two stay visually associated instead of the description drifting far to the right.
-			const usageLines = command.usage
-				.split('  |  ')
-				.map((part, index) => (index === 0 ? `  ${part}` : `      | ${part}`))
-				.join('\n');
-			return `${usageLines}\n      ${command.description}`;
-		})
+		.map((command) => `  ${command.name.padEnd(width)}  ${command.description}`)
 		.join('\n');
 	const globalFlagLines = globalFlags
 		.map((flag) => {
@@ -104,17 +90,35 @@ const buildHelpText = (invocation: string): string => {
 	return [
 		CLI_DESCRIPTION,
 		'',
-		'Usage',
-		`  $ ${invocation} <command> [options]`,
+		`Usage: ${invocation} <command> [options]`,
 		'',
-		'Commands',
+		'Commands:',
 		commandLines,
 		'',
-		'Global options',
+		'Options:',
 		globalFlagLines,
 		'',
-		'Examples',
+		`Run ${invocation} <command> --help for command options and examples.`,
+		'',
+		'Examples:',
 		exampleLines,
+	].join('\n');
+};
+
+const buildCommandHelp = (definition: CommandDefinition, invocation: string): string => {
+	const usage = definition.usage.split(/\s+\|\s+/).map((form) => `Usage: ${invocation} ${form}`);
+	return [
+		definition.description,
+		'',
+		...usage,
+		'',
+		'Options:',
+		...[...globalFlags, ...definition.flags].map(
+			(flag) => `  --${flag.name}${flag.alias ? `, -${flag.alias}` : ''}  ${flag.description}`,
+		),
+		...(definition.examples.length
+			? ['', 'Examples:', ...definition.examples.map((example) => `  ${invocation} ${example}`)]
+			: []),
 	].join('\n');
 };
 
@@ -411,6 +415,12 @@ const runBatchChild = async ({
 			code: 'USAGE_ERROR',
 			message: 'Nested batch requests are not supported.',
 		});
+	} else if (parsed.command === 'help') {
+		response = createErrorEnvelope({
+			command: parsed.command,
+			code: 'USAGE_ERROR',
+			message: 'Request help directly instead of including it in a batch.',
+		});
 	} else if (getCommand(parsed.command)?.action) {
 		response = createErrorEnvelope({
 			command: parsed.command,
@@ -623,7 +633,7 @@ export const run = async (
 	writer: Writer = defaultWriter,
 	{ invocation = CLI_BIN_NAME }: RunOptions = {},
 ): Promise<ExitCodeValue> => {
-	const { command, positionals, flags } = parseArgs(argv);
+	const { command, positionals, flags, flagTokens } = parseArgs(argv);
 	const json = flags.json === true;
 
 	// `--version` / `-v` takes precedence and short-circuits.
@@ -632,25 +642,43 @@ export const run = async (
 		return ExitCode.Ok;
 	}
 
-	// `--help` / `-h`, or no command at all, prints help. No command is a usage error so
-	// scripts can detect a missing invocation via the exit code.
-	if (flags.help === true || command === undefined) {
-		writer.out(buildHelpText(invocation));
-		return command === undefined && flags.help !== true ? ExitCode.UsageError : ExitCode.Ok;
+	const requestedCommand = command === 'help' ? positionals[0] : command;
+	const definition = requestedCommand ? getCommand(requestedCommand) : undefined;
+	const wantsHelp = flags.help === true || command === 'help';
+	if (wantsHelp && (definition || !requestedCommand)) {
+		writer.out(definition ? buildCommandHelp(definition, invocation) : buildHelpText(invocation));
+		return ExitCode.Ok;
 	}
 
-	const definition = getCommand(command);
-	if (!definition) {
-		const message = `Unknown command "${command}".`;
+	// Batch owns its variadic syntax and validates each child through this entry point.
+	const supportedFlags = [...globalFlags, ...(definition?.flags ?? [])];
+	const unknownFlag =
+		command !== 'batch' && (!command || definition)
+			? [...flagTokens].find(([name]) => !supportedFlags.some((flag) => flag.name === name))?.[1]
+			: undefined;
+	if (unknownFlag !== undefined || (requestedCommand && !definition)) {
+		const message =
+			unknownFlag !== undefined
+				? `Unknown option "${unknownFlag}".`
+				: `Unknown command "${requestedCommand}".`;
 		if (json) {
 			writeJsonEnvelope({
-				envelope: createErrorEnvelope({ command, code: 'USAGE_ERROR', message }),
+				envelope: createErrorEnvelope({
+					command: requestedCommand ?? CLI_BIN_NAME,
+					code: 'USAGE_ERROR',
+					message,
+				}),
 				writer,
 			});
 		} else {
 			writeHumanError({ message, writer });
 			writer.err(`Run \`${invocation} --help\` to see available commands.`);
 		}
+		return ExitCode.UsageError;
+	}
+
+	if (!definition) {
+		writer.out(buildHelpText(invocation));
 		return ExitCode.UsageError;
 	}
 

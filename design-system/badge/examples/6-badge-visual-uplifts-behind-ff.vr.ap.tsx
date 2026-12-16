@@ -1,5 +1,4 @@
 /* eslint-disable @atlaskit/ui-styling-standard/enforce-style-prop */
-/* eslint-disable @atlaskit/platform/use-entrypoints-in-examples */
 /**
  * @jsxRuntime classic
  * @jsx jsx

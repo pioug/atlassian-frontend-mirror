@@ -60,6 +60,7 @@ const tokenizeShorthand = (value: string): string[] => {
 		} else if (ch === ')') {
 			depth--;
 			current += ch;
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		} else if (/\s/.test(ch) && depth === 0) {
 			if (current.length > 0) {
 				tokens.push(current);
@@ -254,6 +255,7 @@ const executeExpandTransitionRule = (
 		const lineText = sourceCode.lines[nodeStart.line - 1] ?? '';
 		const leadingWhitespace = lineText.match(/^(\s*)/);
 		if (leadingWhitespace) {
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			indent = leadingWhitespace[1];
 		}
 	}

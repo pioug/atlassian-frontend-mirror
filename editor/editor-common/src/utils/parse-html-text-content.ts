@@ -205,4 +205,3 @@ export const parseHTMLTextContent = (html: string): DocNode => {
 		content: blocks.length > 0 ? blocks : [createParagraph()],
 	};
 };
-// eslint-disable-next-line @atlaskit/editor/no-re-export

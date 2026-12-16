@@ -16,12 +16,15 @@ import { useId } from '@atlaskit/ds-lib/use-id';
 import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 
 import { applyAnchorPositioning } from './anchor-positioning/apply-anchor-positioning';
+import { getOutermostSvg } from './anchor-positioning/get-outermost-svg';
+import { createSvgAnchorBox } from './anchor-positioning/svg-anchor-box';
 import {
 	getAnchoredPopoverSizeDeclarations,
 	type TAnchorSizeValues,
 	type TPopoverAxisSize,
 	type TPopoverWritingMode,
 } from './anchored-popover-size';
+import { combine } from './combine';
 import { isOverlapPlacement } from './is-overlap-placement';
 import { applyJavaScriptFallbackPositioning } from './javascript-fallback/apply-javascript-fallback-positioning';
 import {
@@ -345,8 +348,7 @@ export function useAnchoredPopover({
 		});
 
 		if (isUsingCssAnchorPositioning) {
-			return applyAnchorPositioning({
-				anchor,
+			const positioning = {
 				popover,
 				placement: stablePlacement,
 				sizeStyles,
@@ -354,7 +356,26 @@ export function useAnchoredPopover({
 					size: stablePlacement.axis === 'block' ? inlineSize : blockSize,
 				}),
 				fallbackAnchorName,
+			};
+
+			const svg = getOutermostSvg({ element: anchor });
+			// Not inside an `<svg>`: the anchor is its own CSS anchor.
+			if (svg === null) {
+				return applyAnchorPositioning({ ...positioning, anchor });
+			}
+
+			// CSS cannot resolve an anchor inside an `<svg>`, so the popover anchors to a
+			// hidden box over the anchor. See `createSvgAnchorBox`.
+			const svgAnchorBox = createSvgAnchorBox({
+				anchor,
+				svg,
+				popover,
+				svgAnchorName: `${fallbackAnchorName}-svg`,
 			});
+			return combine(
+				applyAnchorPositioning({ ...positioning, anchor: svgAnchorBox.element }),
+				svgAnchorBox.cleanup,
+			);
 		}
 
 		return applyJavaScriptFallbackPositioning({

@@ -719,80 +719,47 @@ describe('UploadService', () => {
 				return { fileStateObservable, fileUploadErrorCallback };
 			};
 
-			describe('platform_media_filereader_error_surfacing is on surfaces the underlying DOMException name', () => {
-				beforeEach(() => {
-					passGate('platform_media_filereader_error_surfacing');
-				});
+			it('surfaces the name from a FileReader ProgressEvent-like object', async () => {
+				const { fileStateObservable, fileUploadErrorCallback } = setupNonError();
 
-				it('surfaces the name from a FileReader ProgressEvent-like object', async () => {
-					const { fileStateObservable, fileUploadErrorCallback } = setupNonError();
+				const progressEventLike = {
+					isTrusted: true,
+					target: { error: new DOMException('not found', 'NotFoundError') },
+				};
+				fileStateObservable.error(progressEventLike as any);
 
-					const progressEventLike = {
-						isTrusted: true,
-						target: { error: new DOMException('not found', 'NotFoundError') },
-					};
-					fileStateObservable.error(progressEventLike as any);
-
-					await waitFor(() => {
-						expect(fileUploadErrorCallback).toHaveBeenCalledWith({
+				await waitFor(() => {
+					expect(fileUploadErrorCallback).toHaveBeenCalledWith({
+						fileId: 'uuid1',
+						error: {
 							fileId: 'uuid1',
-							error: {
-								fileId: 'uuid1',
-								name: 'upload_fail',
-								description: 'NotFoundError',
-								rawError: expect.objectContaining({
-									name: 'NotFoundError',
-									message: 'NotFoundError',
-								}),
-							},
-							traceContext: expect.any(Object),
-						});
-					});
-				});
-
-				it('falls back to "unknown" when no DOMException can be extracted', async () => {
-					const { fileStateObservable, fileUploadErrorCallback } = setupNonError();
-
-					fileStateObservable.error({ isTrusted: true } as any);
-
-					await waitFor(() => {
-						expect(fileUploadErrorCallback).toHaveBeenCalledWith({
-							fileId: 'uuid1',
-							error: {
-								fileId: 'uuid1',
-								name: 'upload_fail',
-								description: 'unknown',
-								rawError: undefined,
-							},
-							traceContext: expect.any(Object),
-						});
+							name: 'upload_fail',
+							description: 'NotFoundError',
+							rawError: expect.objectContaining({
+								name: 'NotFoundError',
+								message: 'NotFoundError',
+							}),
+						},
+						traceContext: expect.any(Object),
 					});
 				});
 			});
 
-			describe('platform_media_filereader_error_surfacing is off passes the raw event through (legacy behaviour)', () => {
-				it('leaves rawError undefined and passes the raw event as description', async () => {
-					failGate('platform_media_filereader_error_surfacing');
+			it('falls back to "unknown" when no DOMException can be extracted', async () => {
+				const { fileStateObservable, fileUploadErrorCallback } = setupNonError();
 
-					const { fileStateObservable, fileUploadErrorCallback } = setupNonError();
+				fileStateObservable.error({ isTrusted: true } as any);
 
-					const progressEventLike = {
-						isTrusted: true,
-						target: { error: new DOMException('cannot read', 'NotReadableError') },
-					};
-					fileStateObservable.error(progressEventLike as any);
-
-					await waitFor(() => {
-						expect(fileUploadErrorCallback).toHaveBeenCalledWith({
+				await waitFor(() => {
+					expect(fileUploadErrorCallback).toHaveBeenCalledWith({
+						fileId: 'uuid1',
+						error: {
 							fileId: 'uuid1',
-							error: {
-								fileId: 'uuid1',
-								name: 'upload_fail',
-								description: progressEventLike,
-								rawError: undefined,
-							},
-							traceContext: expect.any(Object),
-						});
+							name: 'upload_fail',
+							description: 'unknown',
+							rawError: undefined,
+						},
+						traceContext: expect.any(Object),
 					});
 				});
 			});

@@ -65,6 +65,7 @@ const filterIcons = (icons: IconsList, query: string) => {
 	return Object.keys(icons)
 		.map((index) => icons[index])
 		.filter((icon) =>
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			[...icon.keywords]
 				.map((keyword) => (regex.test(keyword) ? 1 : 0))
 				.reduce((allMatches: number, match: number) => allMatches + match, 0),
@@ -82,11 +83,13 @@ const IconAllExample = (): JSX.Element => {
 		localIconPromise.then((icons) => {
 			// Filter icons object into two categories
 			setSinglePurposeLabIcons(
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				Object.fromEntries(
 					Object.entries(icons).filter(([_, icon]) => icon.categorization === 'single-purpose'),
 				),
 			);
 			setMultiPurposeLabIcons(
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				Object.fromEntries(
 					Object.entries(icons).filter(([_, icon]) => icon.categorization !== 'single-purpose'),
 				),
@@ -105,6 +108,7 @@ const IconAllExample = (): JSX.Element => {
 		if (!allIcons) {
 			return <div>Loading Icons...</div>;
 		}
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		const icons: IconExplorerCellProps[] = filterIcons(allIcons, query);
 		return icons.length ? (
 			<div css={iconExplorerGridStyles}>

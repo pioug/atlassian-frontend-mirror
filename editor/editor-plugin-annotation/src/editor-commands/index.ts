@@ -1,5 +1,4 @@
 import { AnnotationTypes } from '@atlaskit/adf-schema/annotation';
-// oxlint-disable-next-line import/no-duplicates
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import {

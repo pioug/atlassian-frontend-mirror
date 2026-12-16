@@ -6,7 +6,6 @@ import { agent } from './agent';
 import { configPath } from './config-path';
 import { staffId } from './staff-id';
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- this uses require because not all node versions this package supports use the same import assertions/attributes
 const pkgJson = require('@atlaskit/ads-mcp/package.json');
 
 const version = pkgJson.version || '0.0.0-unknown';

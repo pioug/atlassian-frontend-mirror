@@ -14,17 +14,12 @@ Or, just click one of the buttons below to easily add the server to Cursor or VS
 [![Install in Cursor](https://img.shields.io/badge/Cursor-Install_ads--mcp-000000?style=for-the-badge&logo=cursor&logoColor=ffffff)](vscode:mcp/install?%7B%22name%22%3A%22ads-mcp%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.atlassian.com%2Fv1%2Fads%2Fpublic%2Fmcp%22%7D)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_ads--mcp-0098FF?style=for-the-badge&logo=githubcopilot&logoColor=ffffff)](vscode:mcp/install?%7B%22name%22%3A%22ads-mcp%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.atlassian.com%2Fv1%2Fads%2Fpublic%2Fmcp%22%7D)
 
-**New: Accessibility Analysis & Guidance** The server now includes comprehensive accessibility tools
-to help ensure your interfaces are accessible to all users.
-
 ## Table of Contents
 
 - [Available Tools](#available-tools)
   - [Design System Tools](#design-system-tools)
   - [Atlaskit Fallback Research Tools](#atlaskit-fallback-research-tools)
-  - [Accessibility Tools](#accessibility-tools)
-- [Accessibility Features](#accessibility-features)
-  - [Example Usage](#example-usage)
+  - [Accessibility guidance](#accessibility-guidance)
 - [Usage](#usage)
   - [For AFM Users (internal Atlassians only)](#for-afm-users-internal-atlassians-only)
   - [For non-AFM Users](#for-non-afm-users)
@@ -126,51 +121,11 @@ const allTokens = await ads_get_all_tokens();
 const allIcons = await ads_get_all_icons();
 ```
 
-### Accessibility Tools
+### Accessibility guidance
 
-- `ads_analyze_a11y` - Analyze React component code for accessibility violations using axe-core and
-  provide ADS-specific suggestions
-- `ads_analyze_localhost_a11y` - Analyze whole web pages or specific elements (localhost or deployed
-  URLs) for accessibility violations
-- `ads_get_a11y_guidelines` - Get specific accessibility guidelines and best practices for different
-  topics
-- `ads_suggest_a11y_fixes` - Get specific fix suggestions for accessibility violations with code
-  examples
-
-## Accessibility Features
-
-The ADS MCP server includes comprehensive accessibility analysis and guidance:
-
-- **Axe-Core Analysis**: Industry-standard accessibility testing using axe-core
-- **JSX to HTML Conversion**: Accurate analysis by converting React JSX to HTML
-- **ADS-Specific Fixes**: Get suggestions that use Atlassian Design System components and patterns
-- **WCAG 2.1 AA Compliance**: Test against WCAG 2.1 AA standards
-- **Guidelines**: Access detailed accessibility guidelines for buttons, forms, images, colors, focus
-  management, and more
-- **Best Practices**: Learn ADS-specific accessibility best practices and patterns
-- **Fallback Analysis**: Pattern-based analysis if axe-core analysis fails
-
-### Example Usage
-
-```typescript
-// Analyze a component for accessibility issues using axe-core
-const analysis = await ads_analyze_a11y({
-	code: `<button onClick={handleClose}><CloseIcon /></button>`,
-	componentName: 'CloseButton',
-	includePatternAnalysis: true, // Also include pattern-based analysis
-});
-
-// Get specific accessibility guidelines
-const guidelines = await ads_get_a11y_guidelines({
-	topic: 'buttons',
-});
-
-// Get fix suggestions for a violation
-const fixes = await ads_suggest_a11y_fixes({
-	violation: 'Button missing accessible label',
-	code: `<button onClick={handleClose}><CloseIcon /></button>`,
-});
-```
+Use `ads_get_a11y_guidelines` when implementing or reviewing buttons, forms, keyboard interactions,
+focus management, and other ADS accessibility patterns. Verify the rendered UI with keyboard and
+assistive technology testing.
 
 ## Usage
 
@@ -414,7 +369,7 @@ Atlassian's internal analytics system and track:
 
 ### What We Track
 
-- **Tool Usage**: Which tools are being called (e.g., `ads_plan`, `ads_analyze_a11y`)
+- **Tool Usage**: Which tools are being called (e.g., `ads_plan`, `ads_get_a11y_guidelines`)
 - **Tool Parameters**: Arguments passed to tools (search terms, component names, etc.)
 - **Success/Failure**: Whether tool calls succeed or fail, including error messages
 - **Environment Context**:

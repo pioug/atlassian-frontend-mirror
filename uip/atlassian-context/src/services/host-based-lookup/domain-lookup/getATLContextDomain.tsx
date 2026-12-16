@@ -30,6 +30,7 @@ export function getATLContextDomain(
 	// @ts-ignore - This is causing ts errors when this package is being enrolled into jira local consumption so temporarily ts ignoring this line for now
 	const data = globalThis.ATL_CONTEXT_DOMAIN;
 	if (data) {
+		// @ts-expect-error TS2322: The runtime guard above is unchanged; this indexed value remains intentionally unchecked.
 		return data[domain];
 	}
 

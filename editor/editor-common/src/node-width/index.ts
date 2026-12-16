@@ -21,11 +21,8 @@ const NESTED_DND_GUTTER_OFFSET = 8;
 const NESTED_DND_MARGIN_OFFSET = 12;
 
 export const layoutToWidth: {
-	// eslint-disable-next-line @atlaskit/editor/no-re-export
 	default: number;
-	// eslint-disable-next-line @atlaskit/editor/no-re-export
 	'full-width': number;
-	// eslint-disable-next-line @atlaskit/editor/no-re-export
 	wide: number;
 } = {
 	// eslint-disable-next-line @atlaskit/editor/no-re-export
@@ -40,7 +37,6 @@ export const layoutToWidth: {
  * Calculates width of parent node of a nested node (inside layouts, extension)
  * If current node selection is not nested will return undefined
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const getParentNodeWidth = (
 	pos: number | undefined,
 	state: EditorState,

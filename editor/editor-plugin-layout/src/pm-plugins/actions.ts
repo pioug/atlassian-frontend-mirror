@@ -1,4 +1,5 @@
 import type { Valign } from '@atlaskit/adf-schema/valign';
+import { isSingleColumnLayoutEnabled } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled';
 import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import {
@@ -22,7 +23,6 @@ import type { EditorState, Selection, Transaction } from '@atlaskit/editor-prose
 import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { Mapping, StepMap } from '@atlaskit/editor-prosemirror/transform';
 import { safeInsert } from '@atlaskit/editor-prosemirror/utils';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { LayoutPlugin } from '../layoutPluginType';
 import type { Change, PresetLayout } from '../types';
@@ -210,12 +210,17 @@ function addColumn(schema: Schema, pos: number) {
 	};
 }
 
-function removeLastColumnInLayout(column: Node, columnPos: number, insideRightEdgePos: number) {
+function removeLastColumnInLayout(
+	column: Node,
+	columnPos: number,
+	insideRightEdgePos: number,
+	isSingleColumnEnabled: boolean,
+) {
 	return (tr: Transaction) => {
 		// check if the column only contains a paragraph with a placeholder text
 		// if so, remove the whole column, otherwise just remove the paragraph
 		if (isEmptyDocument(column)) {
-			const fromPos = editorExperiment('single_column_layouts', true) ? columnPos : columnPos - 1;
+			const fromPos = isSingleColumnEnabled ? columnPos : columnPos - 1;
 
 			tr.replaceRange(tr.mapping.map(fromPos), tr.mapping.map(insideRightEdgePos), Slice.empty);
 		} else {
@@ -232,12 +237,23 @@ const increaseColumns = (schema: Schema, pos: number, newColumnsNumber = 1) => {
 	};
 };
 
-const decreaseColumns = (node: Node, insideRightEdgePos: number, columnsNumberToRemove = 1) => {
+const decreaseColumns = (
+	node: Node,
+	insideRightEdgePos: number,
+	isSingleColumnEnabled: boolean,
+	columnsNumberToRemove = 1,
+) => {
 	return (tr: Transaction) => {
 		let endPos = insideRightEdgePos;
 		let lastColumn = node.content.lastChild;
 		for (let i = 0; i < columnsNumberToRemove; i++) {
-			lastColumn && removeLastColumnInLayout(lastColumn, endPos - lastColumn.nodeSize, endPos)(tr);
+			lastColumn &&
+				removeLastColumnInLayout(
+					lastColumn,
+					endPos - lastColumn.nodeSize,
+					endPos,
+					isSingleColumnEnabled,
+				)(tr);
 			endPos -= lastColumn?.nodeSize || 0;
 			lastColumn = node.content.child(node.childCount - i - 2);
 		}
@@ -258,7 +274,12 @@ function forceColumnStructure(
 	if (columnChange > 0) {
 		increaseColumns(state.schema, insideRightEdgeOfLayoutSection, columnChange)(tr);
 	} else if (columnChange < 0) {
-		decreaseColumns(node, insideRightEdgeOfLayoutSection, -columnChange)(tr);
+		decreaseColumns(
+			node,
+			insideRightEdgeOfLayoutSection,
+			isSingleColumnLayoutEnabled(state),
+			-columnChange,
+		)(tr);
 	}
 	return tr;
 }

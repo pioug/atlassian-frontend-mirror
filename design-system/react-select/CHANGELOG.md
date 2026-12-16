@@ -1,5 +1,20 @@
 # @atlaskit/react-select
 
+## 4.13.9
+
+### Patch Changes
+
+- Updated dependencies
+
+## 4.13.8
+
+### Patch Changes
+
+- [`59fae1693a927`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/59fae1693a927) -
+  Behind `platform_dst_select_listbox_name`, the menu listbox gets the same accessible name as its
+  combobox (`aria-label`/`label`, `aria-labelledby`/`labelId`), so screen readers announce what the
+  options are for.
+
 ## 4.13.7
 
 ### Patch Changes

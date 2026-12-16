@@ -9,7 +9,6 @@ import type {
 	FloatingToolbarButton,
 	FloatingToolbarItem,
 } from '@atlaskit/editor-common/types/floating-toolbar';
-// oxlint-disable-next-line import/no-duplicates
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import PinIcon from '@atlaskit/icon/core/pin';
 import PinFilledIcon from '@atlaskit/icon/core/pin-filled';

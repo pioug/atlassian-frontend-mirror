@@ -7,7 +7,6 @@ import Button from '../../../old-button/button';
 const types: React.ElementType[] = ['button', 'a', 'span'];
 
 types.forEach((tag: React.ElementType) => {
-	// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 	describe(`has overlay [type: <${tag}>]`, () => {
 		it('should set data-has-overlay to true if there is an overlay', () => {
 			const { rerender } = render(
@@ -130,7 +129,9 @@ types.forEach((tag: React.ElementType) => {
 				expect(firstEventAllowed).toBe(binding.eventName === 'mousedown' ? false : true);
 
 				// now disabling button
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				buttonHandler[binding.reactEventName].mockClear();
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				parentHandler[binding.reactEventName].mockClear();
 				rerender(
 					<div {...parentHandler}>

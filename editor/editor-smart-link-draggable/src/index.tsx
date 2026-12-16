@@ -62,7 +62,6 @@ export function isSmartLinkNodeType(nodeType: string): boolean {
 
 export interface SmartLinkDraggableProps {
 	appearance: SMART_LINK_APPEARANCE;
-	isChangeboardTarget?: boolean;
 	/** Which context the smart link is being dragged from */
 	source: SMART_LINK_DRAG_TYPES;
 	title?: string;
@@ -172,7 +171,6 @@ function SmartLinkDraggableInner({
 	title: propTitle,
 	appearance,
 	source,
-	isChangeboardTarget = false,
 	children,
 }: PropsWithChildren<SmartLinkDraggableProps>) {
 	const ref = useRef<HTMLElement>(null);
@@ -316,14 +314,7 @@ function SmartLinkDraggableInner({
 	if (appearance === SMART_LINK_APPEARANCE.INLINE) {
 		return (
 			<React.Fragment>
-				<span
-					ref={ref}
-					css={draggableInlineStyles}
-					data-testid="smart-link-draggable-inline"
-					data-spotlight-target={
-						isChangeboardTarget ? 'smart-link-draggable-changeboard' : undefined
-					}
-				>
+				<span ref={ref} css={draggableInlineStyles} data-testid="smart-link-draggable-inline">
 					{children}
 				</span>
 				{preview}
@@ -351,7 +342,6 @@ export function SmartLinkDraggable({
 	title,
 	appearance,
 	source,
-	isChangeboardTarget,
 	children,
 }: PropsWithChildren<SmartLinkDraggableProps>): JSX.Element {
 	if (!url || !isSafeUrl(url)) {
@@ -359,13 +349,7 @@ export function SmartLinkDraggable({
 	}
 
 	return (
-		<SmartLinkDraggableInner
-			url={url}
-			title={title}
-			appearance={appearance}
-			source={source}
-			isChangeboardTarget={isChangeboardTarget}
-		>
+		<SmartLinkDraggableInner url={url} title={title} appearance={appearance} source={source}>
 			{children}
 		</SmartLinkDraggableInner>
 	);

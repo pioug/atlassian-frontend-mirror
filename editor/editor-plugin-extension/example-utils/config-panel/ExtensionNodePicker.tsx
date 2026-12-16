@@ -16,7 +16,6 @@ import type {
 import type { Parameters } from '@atlaskit/editor-common/extensions/extension-parameters';
 import type { ExtensionProvider } from '@atlaskit/editor-common/extensions/extension-provider';
 import { resolveImport } from '@atlaskit/editor-common/extensions/manifest-helpers';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import ButtonItem from '@atlaskit/menu/button-item';
 import HeadingItem from '@atlaskit/menu/heading-item';
 import MenuGroup from '@atlaskit/menu/menu-group';
@@ -74,7 +73,6 @@ export default function ExtensionNodePicker({
 	const [hasSelection, setHasSelection] = useState<boolean>(false);
 
 	// AFP-2511 TODO: Fix automatic suppressions below
-	// eslint-disable-next-line react-hooks/exhaustive-deps
 	const [extensions] = useStateFromPromise(extensionProvider.getExtensions, [extensionProvider]);
 
 	return (

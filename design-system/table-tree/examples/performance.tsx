@@ -120,6 +120,7 @@ export default class extends PureComponent {
 	} = {
 		childCount: childCountPerItem,
 		totalCount: childCountPerItem,
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		selectedChildCountOption: childCountOptions[3],
 		items: tableTreeDataHelper.updateItems(getItemsData(undefined, 100)),
 	};

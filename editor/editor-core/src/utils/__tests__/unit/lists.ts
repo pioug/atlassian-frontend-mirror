@@ -11,12 +11,10 @@ import { panelPlugin } from '@atlaskit/editor-plugins/panel';
 import { pastePlugin } from '@atlaskit/editor-plugins/paste';
 import { typeAheadPlugin } from '@atlaskit/editor-plugins/type-ahead';
 import type { LightEditorPlugin } from '@atlaskit/editor-test-helpers/create-prosemirror-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	createProsemirrorEditorFactory,
 	Preset,
 } from '@atlaskit/editor-test-helpers/create-prosemirror-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, li, ol, p } from '@atlaskit/editor-test-helpers/doc-builder';
 
 describe('doesSelectionWhichStartsOrEndsInListContainEntireList', () => {

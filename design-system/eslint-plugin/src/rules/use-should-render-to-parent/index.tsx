@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
 import type { Rule } from 'eslint';
 import { isNodeOfType } from 'eslint-codemod-utils';
 
@@ -67,7 +66,9 @@ const rule: Rule.RuleModule = createLintRule({
 				);
 				const namedImports = node.specifiers.filter((spec) => spec.type === 'ImportSpecifier');
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				if (defaultImport.length && defaultImport[0].local && supportedImport.allowsDefaultImport) {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					componentLocalNames.add(defaultImport[0].local.name);
 				}
 

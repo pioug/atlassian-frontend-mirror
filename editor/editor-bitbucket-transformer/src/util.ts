@@ -133,11 +133,9 @@ export function parseMarkdownFormatting(text: string): string {
 const SPECIAL_CHARACTERS = /\u200c|↵/gu;
 function removeSpecialCharacters(node: Node) {
 	if (node.nodeType === 3 && node.textContent) {
-		// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 		node.textContent = node.textContent.replace(SPECIAL_CHARACTERS, '');
 	}
 
-	// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 	Array.from(node.childNodes).forEach((child) => removeSpecialCharacters(child));
 }
 

@@ -26,9 +26,11 @@ function curveFamily<T extends Record<string, { value: SpacingPaletteToken }>>(
 	const result = Object.fromEntries(
 		entries.map(([name, token], index) => {
 			const size = sizes[index];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			const position = maximum === minimum ? 0 : (size - minimum) / (maximum - minimum);
 			const influence = `${input('uniformity')} + (1 - ${input('uniformity')}) * pow(${position}, ${input('curve')})`;
 			const property = `--ds-dynamic-space-${family}-${name}-unrounded`;
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			const value = `max(${previous}, ${size / 16}rem * pow(${input('scale')}, ${influence}))`;
 			customProperties.push({ property, value, resolvedValue: value });
 			previous = `var(${property})`;

@@ -162,7 +162,6 @@ function getFileExportNames(fileName: string) {
 			if (exportClause && ts.isNamedExports(exportClause)) {
 				exportClause.elements.forEach((exportedElement) => {
 					// Ignored via go/ees005
-					// eslint-disable-next-line import/no-commonjs
 					exports.push(exportedElement.name.text);
 				});
 			}
@@ -173,7 +172,6 @@ function getFileExportNames(fileName: string) {
 		) {
 			if (node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)) {
 				// Ignored via go/ees005
-				// eslint-disable-next-line import/no-commonjs
 				exports.push(node.name.text);
 			}
 		} else if (ts.isVariableStatement(node)) {
@@ -181,7 +179,6 @@ function getFileExportNames(fileName: string) {
 				node.declarationList.declarations.forEach((declaration) => {
 					if (ts.isIdentifier(declaration.name)) {
 						// Ignored via go/ees005
-						// eslint-disable-next-line import/no-commonjs
 						exports.push(declaration.name.text);
 					}
 				});
@@ -192,13 +189,11 @@ function getFileExportNames(fileName: string) {
 				node.name
 			) {
 				// Ignored via go/ees005
-				// eslint-disable-next-line import/no-commonjs
 				exports.push(node.name.text);
 			}
 		} else if (ts.isExportAssignment(node)) {
 			if (ts.isIdentifier(node.expression)) {
 				// Ignored via go/ees005
-				// eslint-disable-next-line import/no-commonjs
 				exports.push(node.expression.text);
 			}
 		}

@@ -30,7 +30,7 @@ const productLogoStyles = css({
 	// Ensure anything passed into
 	// productHome is aligned correctly
 	display: 'flex',
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	[`@media (max-width: ${PRODUCT_HOME_BREAKPOINT - 0.1}px)`]: {
 		display: 'none',
 	},
@@ -44,7 +44,7 @@ const productIconStyles = css({
 	// Ensure anything passed into
 	// productHome is aligned correctly
 	display: 'flex',
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	[`@media (min-width: ${PRODUCT_HOME_BREAKPOINT}px)`]: {
 		display: 'none',
 	},
@@ -59,7 +59,6 @@ const productHomeButtonStyles = css({
 	borderRadius: token('radius.small', '3px'),
 	color: 'inherit',
 	cursor: 'pointer',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 	'&::-moz-focus-inner': {
 		border: 0,
 	},
@@ -83,15 +82,15 @@ const productHomeButtonStyles = css({
 		outline: `${token('border.width.focused')} solid ${token('color.border.focused')}`,
 	},
 
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 	'div&': {
 		pointerEvents: 'none',
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	[`@media (max-width: ${PRODUCT_HOME_BREAKPOINT - 0.1}px)`]: {
 		margin: `0 ${token('space.100')}`,
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	[`@media (min-width: ${PRODUCT_HOME_BREAKPOINT}px)`]: {
 		margin: `0 ${token('space.200')}`,
 	},
@@ -162,7 +161,6 @@ const CustomProductHome = (props: CustomProductHomeProps): React.JSX.Element => 
 				data-testid={testId && `${testId}-container`}
 				// Currently all props are mapped, but leaving in case people are
 				// passing non-explicit props
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 				{...rest}
 			>
 				{logoUrl && (

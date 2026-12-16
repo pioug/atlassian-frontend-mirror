@@ -50,7 +50,6 @@ jest.mock('memoize-one', () => {
 		},
 	};
 });
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 
 const lastMediaProps = () => mockMedia.mock.lastCall?.[0];

@@ -1,5 +1,7 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
+import { InvalidResponseError } from '../../common/utils/error/InvalidResponseError';
+import { isUserARI } from '../../common/utils/is-user-ari';
 import { toTeamARI } from '../../common/utils/to-team-ari';
 import { toUserId } from '../../common/utils/to-user-id';
 import { type TeamAgentAssociation } from '../../types/association';
@@ -62,6 +64,7 @@ export class AGGClient extends BaseGraphQlClient {
 		teamId: string,
 		membershipState: MembershipState[] = ['FULL_MEMBER'],
 		pageInfo: AGGPageInfoVariables = { first: 100 },
+		{ validateResponse = false }: { validateResponse?: boolean } = {},
 	): Promise<ResultWithPageInfo<TeamMembership>> {
 		// teamV2 requires a non-null site ID; Legion uses "None" for org-scoped access.
 		const siteId = fg('ptc_team_memberships_no_site_context')
@@ -84,8 +87,27 @@ export class AGGClient extends BaseGraphQlClient {
 			},
 			{
 				operationName: 'TeamMembership',
+				...(validateResponse && { throwRequestErrors: true }),
 			},
 		);
+		if (validateResponse) {
+			const members = response?.team?.teamV2?.members;
+			if (!Array.isArray(members?.edges)) {
+				throw new InvalidResponseError('members.edges');
+			}
+			if (typeof members.pageInfo?.hasNextPage !== 'boolean') {
+				throw new InvalidResponseError('members.pageInfo.hasNextPage');
+			}
+			for (const edge of members.edges) {
+				const member = edge?.node?.member;
+				if (typeof member?.id !== 'string' || !isUserARI(member.id)) {
+					throw new InvalidResponseError('members.edges[].node.member.id');
+				}
+				if (typeof member.accountStatus !== 'string') {
+					throw new InvalidResponseError('members.edges[].node.member.accountStatus');
+				}
+			}
+		}
 		return {
 			edges: response.team.teamV2.members.edges.map<TeamMembership>(({ node }) => ({
 				membershipId: {

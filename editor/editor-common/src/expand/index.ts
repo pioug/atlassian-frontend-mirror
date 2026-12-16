@@ -10,11 +10,9 @@ export const expandedState: WeakMap<PmNode, boolean> = new WeakMap<PmNode, boole
 
 // EDITOR-7926: lives here (not editor-plugin-expand) so plugins can drive expand open/close without
 // depending on the expand plugin, which would be a circular reference.
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const TOGGLE_EXPAND_RANGE_META_KEY = 'toggleExpandRange';
 
 /** Opens/closes all expand/nestedExpand nodes in a range via the shared expand meta signal. */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const toggleExpandRange =
 	(from?: number, to?: number, open: boolean = true): EditorCommand =>
 	({ tr }) => {

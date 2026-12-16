@@ -50,7 +50,7 @@ const itemIconStyles = css({
 	display: 'flex',
 	justifyContent: 'center',
 	alignItems: 'center',
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	div: {
 		width: iconWidth,
 		height: iconWidth,
@@ -79,7 +79,7 @@ const centeredItemTitleStyles = css({
 const itemTextStyles = css({
 	maxWidth: '100%',
 	whiteSpace: 'initial',
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	itemSummary: {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		fontSize: relativeFontSizeToBase16(11.67),

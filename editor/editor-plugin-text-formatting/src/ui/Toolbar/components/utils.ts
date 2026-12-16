@@ -25,7 +25,6 @@ import {
 } from '@atlaskit/editor-common/toolbar/keys';
 import { TEXT_FORMATTING_MENU_SECTION_RANK } from '@atlaskit/editor-common/toolbar/rank';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
-// oxlint-disable-next-line import/no-duplicates
 import type { TextFormattingState } from '@atlaskit/editor-common/types/text-formatting';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { ToolbarComponentTypes } from '@atlaskit/editor-toolbar-model/types';

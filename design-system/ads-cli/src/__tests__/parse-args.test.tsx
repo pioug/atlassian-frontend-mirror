@@ -37,8 +37,8 @@ describe('parseArgs', () => {
 		expect(result.positionals).toEqual(['search', 'button', 'token', 'space.200']);
 	});
 
-	it('supports the --flag=value form', () => {
-		const result = parseArgs(['search', 'avatar', '--limit=3']);
+	it.each(['--limit=3', '-l=3'])('supports the inline value in %s', (flag) => {
+		const result = parseArgs(['search', 'avatar', flag]);
 		expect(result.flags.limit).toBe('3');
 	});
 

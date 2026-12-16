@@ -71,7 +71,7 @@ export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.
 
 	const getIconComponentName = (name: string) => {
 		return name
-			.split(/\W/)
+			.split(/\W/) /* @ts-expect-error TS2532 */
 			.map((part) => `${part[0].toUpperCase()}${part.slice(1)}`)
 			.join('')
 			.concat('Icon');
@@ -132,8 +132,10 @@ export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.
 		for (const [importSource, error] of Object.entries(importErrors)) {
 			if (importSource.includes('/migration/')) {
 				const [_location, _, _migration, name] = importSource.split('/').slice(1);
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				const [deprecatedIconName, legacyIconName] = name.split('--');
 
+				// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 				const replacement = coreIconMetadata[deprecatedIconName]?.replacement;
 				if (replacement && error.data?.unfixable === 'false') {
 					const newIconName = getIconComponentName(replacement.name);
@@ -156,6 +158,7 @@ export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.
 					metadata = coreIconLabMetadata;
 				}
 
+				// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 				const replacement = metadata?.[name]?.replacement;
 				if (replacement) {
 					const newIconName = getIconComponentName(replacement.name);

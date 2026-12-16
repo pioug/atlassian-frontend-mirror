@@ -45,6 +45,7 @@ describe('analytics', () => {
 			);
 
 			expect(onAnalyticsEvent).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(onAnalyticsEvent.mock.calls[0][0].payload).toEqual({
 				source: 'topNav',
 				action: 'viewedOnLoad',
@@ -123,6 +124,7 @@ describe('analytics', () => {
 			await user.hover(screen.getByRole('button', { name: 'Collapse sidebar' }));
 
 			expect(onAnalyticsEvent).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(onAnalyticsEvent.mock.calls[0][0].payload).toEqual({
 				source: 'topNav',
 				action: 'hovered',
@@ -141,6 +143,7 @@ describe('analytics', () => {
 			await user.hover(screen.getByRole('button', { name: 'Expand sidebar' }));
 
 			expect(onAnalyticsEvent).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(onAnalyticsEvent.mock.calls[0][0].payload).toEqual({
 				source: 'topNav',
 				action: 'hovered',
@@ -208,6 +211,7 @@ describe('analytics', () => {
 			await user.click(screen.getByRole('button', { name: 'Expand sidebar' }));
 
 			expect(onAnalyticsEvent).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(onAnalyticsEvent.mock.calls[0][0].payload).toEqual({
 				source: 'topNav',
 				action: 'expanded',
@@ -248,6 +252,7 @@ describe('analytics', () => {
 			await user.click(screen.getByRole('link', { name: 'Sidebar' }));
 
 			expect(onAnalyticsEvent).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(onAnalyticsEvent.mock.calls[0][0].payload).toEqual({
 				source: 'topNav',
 				action: 'expanded',
@@ -296,6 +301,7 @@ describe('analytics', () => {
 				await user.keyboard('{Control>}[[');
 
 				expect(onAnalyticsEvent).toHaveBeenCalledTimes(1);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(onAnalyticsEvent.mock.calls[0][0].payload).toEqual({
 					source: 'topNav',
 					action: 'expanded',
@@ -335,6 +341,7 @@ describe('analytics', () => {
 			await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
 
 			expect(onAnalyticsEvent).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(onAnalyticsEvent.mock.calls[0][0].payload).toEqual({
 				source: 'topNav',
 				action: 'collapsed',
@@ -382,6 +389,7 @@ describe('analytics', () => {
 				await user.keyboard('{Control>}[[');
 
 				expect(onAnalyticsEvent).toHaveBeenCalledTimes(1);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(onAnalyticsEvent.mock.calls[0][0].payload).toEqual({
 					source: 'topNav',
 					action: 'collapsed',
@@ -428,6 +436,7 @@ describe('analytics', () => {
 				await user.dblClick(screen.getByTestId('panel-splitter'));
 
 				expect(onAnalyticsEvent).toHaveBeenCalledTimes(1);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(onAnalyticsEvent.mock.calls[0][0].payload).toEqual({
 					source: 'topNav',
 					action: 'collapsed',

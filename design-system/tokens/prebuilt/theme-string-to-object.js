@@ -30,15 +30,19 @@ var themeStringToObject = exports.themeStringToObject = function themeStringToOb
     var _ref2 = (0, _slicedToArray2.default)(_ref, 2),
       kind = _ref2[0],
       id = _ref2[1];
+    // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
     if (kind === 'colorMode' && (0, _isColorMode.isColorMode)(id)) {
       themeObject[kind] = id;
     }
+
+    // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
     if ((0, _isThemeKind.isThemeKind)(kind) && (0, _isThemeIds.isThemeIds)(id)) {
       // @ts-expect-error FIXME - this is a valid ts error
       themeObject[kind] = id;
     }
     if (kind === customThemeOptions) {
       try {
+        // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
         themeObject[customThemeOptions] = JSON.parse(id);
       } catch (_unused) {
         new Error('Invalid custom theme string');

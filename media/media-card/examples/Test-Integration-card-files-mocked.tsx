@@ -53,7 +53,8 @@ mediaMock.enable();
 const mediaClientConfig: MediaClientConfig = {
 	authProvider: () =>
 		Promise.resolve({
-			clientId: '',
+			// A non-empty clientId is required: `resolveAuth` rejects an empty one with `emptyClientId`.
+			clientId: 'mock-client-id',
 			token: '',
 			baseUrl: defaultBaseUrl,
 		}),

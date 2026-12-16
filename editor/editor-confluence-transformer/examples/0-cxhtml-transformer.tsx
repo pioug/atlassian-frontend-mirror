@@ -5,11 +5,9 @@
 
 import { memo, useCallback, useRef, useState } from 'react';
 
-/* eslint-disable @typescript-eslint/consistent-type-imports */
 import { css, jsx } from '@compiled/react';
 import { pd } from 'pretty-data';
 
-// eslint-disable-next-line  no-restricted-imports -- Legacy package outside of AFM lacks entry points
 import { MockActivityResource } from '@atlaskit/activity/dist/es5/support';
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
@@ -92,10 +90,7 @@ const SaveAndCancelButtons = (props: any) => (
 		<Button
 			appearance="primary"
 			onClick={() =>
-				props.editorActions
-					.getValue()
-					// eslint-disable-next-line no-console
-					.then((value: Node) => console.log(value.toJSON()))
+				props.editorActions.getValue().then((value: Node) => console.log(value.toJSON()))
 			}
 		>
 			Publish
@@ -294,11 +289,9 @@ export default function ExampleWrapper(_props: ExampleWrapperProps): JSX.Element
 	const handleChange = useCallback((editorActions: EditorActions): void => {
 		setState((prevState) => ({ ...prevState, isMediaReady: false }));
 
-		// eslint-disable-next-line no-console
 		console.log('Change');
 
 		editorActions.getValue().then((value) => {
-			// eslint-disable-next-line no-console
 			console.log('Value has been resolved', value);
 			setState((prevState) => ({
 				...prevState,

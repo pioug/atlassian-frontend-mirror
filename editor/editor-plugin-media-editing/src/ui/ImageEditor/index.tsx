@@ -127,7 +127,6 @@ export const ImageEditor = ({
 	return (
 		<ModalTransition>
 			{isOpen && (
-				// eslint-disable-next-line @atlaskit/design-system/no-modal-label
 				<Modal
 					onClose={isSaving ? () => {} : onClose}
 					height={800}

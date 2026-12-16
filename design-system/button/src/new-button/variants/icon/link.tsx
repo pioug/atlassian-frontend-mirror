@@ -419,7 +419,6 @@ const LinkIconButtonBase = <RouterLinkConfig extends Record<string, any> = never
 
 	return (
 		<Anchor
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...saferRest}
 			// aria-label={preventedAriaLabel}
 			aria-labelledby={ariaLabelledBy}

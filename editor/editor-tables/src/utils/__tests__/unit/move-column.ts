@@ -3,7 +3,6 @@ import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 import type { MoveOptions } from '@atlaskit/editor-tables/types';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { p, tr as row, td, th } from '@atlaskit/editor-test-helpers/doc-builder';
 
 import {

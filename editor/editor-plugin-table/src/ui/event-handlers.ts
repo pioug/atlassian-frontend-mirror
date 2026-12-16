@@ -23,6 +23,7 @@ import { cellAround, findCellRectClosestToPos, findTable } from '@atlaskit/edito
 import { getSelectionRect } from '@atlaskit/editor-tables/utils/get-selection-rect';
 import { removeTable } from '@atlaskit/editor-tables/utils/remove-table';
 import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import {
@@ -160,7 +161,13 @@ export const handleClick = (view: EditorView, event: Event): boolean => {
 		return selectColumn(startIndex, event.shiftKey)(state, dispatch);
 	}
 
-	const matchfn = element.matches ? element.matches : element.msMatchesSelector;
+	// The msMatchesSelector fallback is IE-only. It is skipped when
+	// platform_editor_remove_ie11_table_guards is on, as IE is no longer a supported browser.
+	const matchfn =
+		element.matches ||
+		(isExperimentEnabled('platform_editor_remove_ie11_table_guards')
+			? undefined
+			: element.msMatchesSelector);
 
 	// check if the table cell with an image is clicked and its not the image itself
 	if (
@@ -429,7 +436,6 @@ const handleMouseMoveDebounce = (nodeViewPortalProviderAPI: PortalProviderAPI) =
 
 		// Spanned cells need mouse-position-based hover indexes; normal cells already report them.
 		if (isTableMenuUpdatesEnabled) {
-			// eslint-disable-next-line @atlaskit/editor/no-as-casting
 			const tableCell = isElementInTableCell(element) as HTMLTableCellElement | null;
 			if (tableCell && (tableCell.rowSpan > 1 || tableCell.colSpan > 1)) {
 				const dragDropState = getDragDropPluginState(view.state);

@@ -10,7 +10,6 @@ import React, { Fragment, memo, useCallback, useEffect, useMemo, useState } from
 import { css, jsx } from '@emotion/react';
 import type { SerializedStyles } from '@emotion/react';
 import { useIntl } from 'react-intl';
-// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { Grid, List } from 'react-virtualized';
 import type { Size } from 'react-virtualized/dist/commonjs/AutoSizer';
 import { AutoSizer } from 'react-virtualized/dist/commonjs/AutoSizer';
@@ -50,16 +49,14 @@ import { getColumnCount } from './getColumnCount';
 import { getScrollbarWidth } from './utils';
 
 export const ICON_HEIGHT = 40;
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const ICON_WIDTH = 40;
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/volt-strict-mode/no-multiple-exports -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const itemIcon: SerializedStyles = css({
 	width: `${ICON_WIDTH}px`,
 	height: `${ICON_HEIGHT}px`,
 	overflow: 'hidden',
 	border: `${token('border.width')} solid ${token('color.border')}`,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	borderRadius: token('radius.small', '3px'),
 	boxSizing: 'border-box',
 	display: 'flex',
@@ -285,7 +282,6 @@ const ElementListSingleColumn = (props: ElementListSingleColumnProps) => {
 				return (
 					<CellMeasurer key={key} cache={cache} parent={parent} columnIndex={0} rowIndex={index}>
 						<div
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 							style={style}
 							key={key}
 							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766 -- Ignored via go/DSP-18766
@@ -327,7 +323,7 @@ const ElementListSingleColumn = (props: ElementListSingleColumnProps) => {
 						</div>
 					</CellMeasurer>
 				);
-			}, // eslint-disable-next-line react-hooks/exhaustive-deps
+			},
 		[
 			cache,
 			items,
@@ -429,7 +425,6 @@ const ElementListMultipleColumns = (props: ElementListMultipleColumnsProps) => {
 						parent={parent}
 					>
 						<div
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 							style={style}
 							key={key}
 							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766 -- Ignored via go/DSP-18766
@@ -471,7 +466,7 @@ const ElementListMultipleColumns = (props: ElementListMultipleColumnsProps) => {
 						</div>
 					</CellMeasurer>
 				);
-			}, // eslint-disable-next-line react-hooks/exhaustive-deps
+			},
 		[
 			cache,
 			items,
@@ -529,7 +524,6 @@ const MemoizedElementItem = memo(ElementItem);
 MemoizedElementItem.displayName = 'MemoizedElementItem';
 
 /** Render an insert item, optionally wrapped by its interaction policy. */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function ElementItem({
 	inlineMode,
 	selected,
@@ -713,7 +707,6 @@ const elementItemsWrapper = css({
 	padding: token('space.025'),
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'.ReactVirtualized__Grid': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/no-unsafe-design-token-usage -- Ignored via go/DSP-18766
 		borderRadius: token('radius.small', '3px'),
 		outline: 'none',
 		'&:focus': {

@@ -1,6 +1,6 @@
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
-import type { ChatLinkDraftPayload } from '../../../types';
+import type { ChatLinkDraftInput, ChatLinkDraftPayload } from '../../../types';
 import { getRovoParams } from '../params/index';
 import {
 	cancelLinkLaunch,
@@ -35,7 +35,6 @@ const NOT_CARRIED_BY_HELPER = {
 const passGates = (): void =>
 	[
 		'rovo_chat_campaign_new_params',
-		'rovo_chat_strict_boolean_url_params',
 		'rovo_chat_params_single_decode',
 		'rovo_chat_url_param_fixes',
 	].forEach((gate) => passGate(gate));
@@ -52,18 +51,70 @@ const takeFieldsFromAddress = (address: string): RovoChatParams | undefined => {
 	return fields;
 };
 
-const takeFieldsFromHelper = (url: string): RovoChatParams | undefined => {
+const takeFieldsFromHelper = (input: ChatLinkDraftInput): RovoChatParams | undefined => {
 	window.history.replaceState(null, '', PAGE);
 	const payload = {
 		type: 'chat-link-draft',
 		source: 'chat-link-draft',
-		data: { input: { url }, claim: () => true },
+		data: { input, claim: () => true },
 	} as ChatLinkDraftPayload;
 	acceptChatLinkDraft(payload, { isChatAvailable: true, hasUnsentContent: false });
 	const fields = takeLinkHydration(getRovoParams(), true);
 	reset();
 	return fields;
 };
+
+describe('named skill launches', () => {
+	afterEach(reset);
+
+	it.each(['browse', 'test-skill'])(
+		'carries %s through a direct link, both helper forms and fallback',
+		(skill) => {
+			passGates();
+			const url =
+				PAGE +
+				'&rovoChatPathway=chat&rovoChatPrompt=%2Fdemo+draft&rovoChatSurface=mini-modal&rovoChatSkill=' +
+				skill;
+			const input = { prompt: '/demo draft', skill, surface: 'mini-modal' } as const;
+			expect(takeFieldsFromAddress(url)).toMatchObject(input);
+			expect(takeFieldsFromHelper({ url })).toMatchObject(input);
+			expect(takeFieldsFromHelper(input)).toMatchObject(input);
+			navigateToUrlMock.mockReset();
+			expect(openChatLinkDraft(input)).toBe('navigated');
+			const fallback = new URL(navigateToUrlMock.mock.calls[0][0]);
+			expect(takeFieldsFromAddress(fallback.pathname + fallback.search)).toMatchObject(input);
+		},
+	);
+
+	it('clears an invalid skill with the prompt without applying it', () => {
+		passGate('rovo_chat_campaign_new_params');
+		passGate('rovo_chat_url_param_fixes');
+		window.history.replaceState(
+			null,
+			'',
+			PAGE + '&rovoChatPathway=chat&rovoChatPrompt=keep&rovoChatSkill=my_skill',
+		);
+		const fields = takeLinkHydration(getRovoParams(), true);
+		expect(fields?.prompt).toBe('keep');
+		expect(fields?.skill).toBeUndefined();
+		expect(getRovoParams().skill).toBeUndefined();
+		expect(window.location.search).toContain('existing=keep');
+	});
+
+	it('leaves the old prompt path alone with the rollout off', () => {
+		failGate('rovo_chat_campaign_new_params');
+		passGate('rovo_chat_url_param_fixes');
+		window.history.replaceState(
+			null,
+			'',
+			PAGE + '&rovoChatPathway=chat&rovoChatPrompt=%2Fdemo&rovoChatSkill=browse',
+		);
+		const fields = takeLinkHydration(getRovoParams(), true);
+		expect(fields?.prompt).toBe('/demo');
+		expect(fields?.skill).toBeUndefined();
+		expect(getRovoParams().skill).toBe('browse');
+	});
+});
 
 describe('launch fields of a Button URL', () => {
 	beforeEach(() => {
@@ -75,7 +126,7 @@ describe('launch fields of a Button URL', () => {
 
 	it('are the same from a direct link and from the helper, apart from the fields the helper drops', () => {
 		const fromLink = takeFieldsFromAddress(BUTTON_URL);
-		const fromHelper = takeFieldsFromHelper(BUTTON_URL);
+		const fromHelper = takeFieldsFromHelper({ url: BUTTON_URL });
 
 		expect(fromLink).toEqual({
 			triggerOpen: true,
@@ -93,7 +144,7 @@ describe('launch fields of a Button URL', () => {
 	});
 
 	it('are reproduced by the fallback link, which also opens Chat', () => {
-		const fromHelper = takeFieldsFromHelper(BUTTON_URL);
+		const fromHelper = takeFieldsFromHelper({ url: BUTTON_URL });
 
 		window.history.replaceState(null, '', PAGE);
 		expect(openChatLinkDraft({ url: BUTTON_URL })).toBe('navigated');
@@ -109,6 +160,6 @@ describe('launch fields of a Button URL', () => {
 		const url = BUTTON_URL.replace('mini-modal', 'large-modal');
 
 		expect(takeFieldsFromAddress(url)?.surface).toBeUndefined();
-		expect(takeFieldsFromHelper(url)?.surface).toBeUndefined();
+		expect(takeFieldsFromHelper({ url })?.surface).toBeUndefined();
 	});
 });

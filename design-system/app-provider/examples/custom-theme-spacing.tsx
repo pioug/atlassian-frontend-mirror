@@ -90,6 +90,7 @@ function getSpacingValues(
 ): Record<SpacingName, number> {
 	const tokens = spacingTokens[kind];
 	const smallest = tokens[0].size;
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const largest = tokens[tokens.length - 1].size;
 	const values = {} as Record<SpacingName, number>;
 	let previous = 0;
@@ -250,6 +251,7 @@ function SpacingResponseChart({
 	const tokens = spacingTokens[kind];
 	const labels = spacingLabels[kind];
 	const smallest = tokens[0].size;
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const largest = tokens[tokens.length - 1].size;
 	const [width, setWidth] = useState(320);
 	const [hoveredPoint, setHoveredPoint] = useState<SpacingName | null>(null);
@@ -261,6 +263,7 @@ function SpacingResponseChart({
 		if (!container) {
 			return;
 		}
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
 		observer.observe(container);
 		return () => observer.disconnect();

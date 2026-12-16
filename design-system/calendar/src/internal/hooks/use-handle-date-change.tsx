@@ -34,7 +34,6 @@ const getPrevMonth = (monthValue: number, yearValue: number) => {
 	return { month, year };
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default function useHandleDateChange({
 	day: [dayValue, setDayValue],
 	month: [monthValue, setMonthValue],

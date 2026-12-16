@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import { ReactEditorViewContext } from '../../ui-react';
 import { ColorPaletteArrowKeyNavigationProvider } from './ColorPaletteArrowKeyNavigationProvider';
 import { MenuArrowKeyNavigationProvider } from './MenuArrowKeyNavigationProvider';
@@ -15,7 +17,7 @@ export const ArrowKeyNavigationProvider = (
 		return (
 			<ReactEditorViewContext.Consumer>
 				{({ popupsMountPoint, editorView, editorRef }) =>
-					editorRef && (
+					(editorRef || (props.listenOnPalette && fg('platform-dst-top-layer'))) && (
 						<ColorPaletteArrowKeyNavigationProvider
 							selectedRowIndex={props.selectedRowIndex}
 							selectedColumnIndex={props.selectedColumnIndex}

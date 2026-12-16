@@ -171,7 +171,6 @@ export const FullPageEditor = (props: ComponentProps): React.JSX.Element => {
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 					className="akEditor"
 					ref={wrapperElementRef}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					style={
 						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props
 						{

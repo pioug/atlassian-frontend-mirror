@@ -135,7 +135,6 @@ export const TableComponentWithSharedState = ({
 	try {
 		currentTablePos = getPos ? getPos() : undefined;
 	} catch (e) {
-		// eslint-disable-line no-unused-vars
 		currentTablePos = undefined;
 	}
 

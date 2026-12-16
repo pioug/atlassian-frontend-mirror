@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/editor/no-re-export */
-
 import type React from 'react';
 
 import UnsupportedBlock from '@atlaskit/editor-common/UnsupportedBlock';

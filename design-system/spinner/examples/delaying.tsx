@@ -151,6 +151,7 @@ const contentDelayOptions: Option[] = [
 	{ value: '500', label: 'Content load time: long (500ms)' },
 	{ value: '2000', label: 'Content load time: super long (2000ms)' },
 ];
+// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 const defaultContentDelay: Option = contentDelayOptions[1];
 
 const spinnerDelayOptions: Option[] = [
@@ -159,6 +160,7 @@ const spinnerDelayOptions: Option[] = [
 	{ value: '500', label: 'Spinner delay: medium (500ms)' },
 	{ value: '1000', label: 'Spinner delay: long (1000ms)' },
 ];
+// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 const defaultSpinnerDelay: Option = spinnerDelayOptions[0];
 
 function Example() {

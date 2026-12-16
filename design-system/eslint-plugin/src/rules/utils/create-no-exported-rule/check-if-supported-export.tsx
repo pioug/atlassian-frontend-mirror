@@ -89,8 +89,11 @@ const matches = (defs: Node[], refs: Node[]) => {
 			// const barRef = fooDef.notFound
 			return (
 				def.key.type === 'Identifier' &&
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				ref.type === 'MemberExpression' &&
+				// @ts-expect-error - FUN-1770 TS18048/TS2339: noUncheckedIndexedAccess diagnostics at this line
 				ref.property.type === 'Identifier' &&
+				// @ts-expect-error - FUN-1770 TS18048/TS2339: noUncheckedIndexedAccess diagnostics at this line
 				ref.property.name === def.key.name
 			);
 		}

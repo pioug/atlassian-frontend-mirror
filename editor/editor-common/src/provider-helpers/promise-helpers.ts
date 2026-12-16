@@ -49,5 +49,3 @@ export const waitForAllPromises = <T>(
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const getOnlyFulfilled = <T>(results: (FulfiledResult<T> | RejectedResult)[]): T[] =>
 	results.filter(isFullfilled).map((result) => result.value);
-// eslint-disable-next-line @atlaskit/editor/no-re-export
-// eslint-disable-next-line @atlaskit/editor/no-re-export

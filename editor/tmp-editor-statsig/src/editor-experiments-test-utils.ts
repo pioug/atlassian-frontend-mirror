@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/editor/no-re-export */
 // Entry file in package.json
 
 import { editorExperimentsConfig } from './experiments-config';
@@ -43,7 +42,6 @@ type DescribeBody = Parameters<typeof describe>[1];
  * })
  * ```
  */
-// oxlint-disable-next-line eslint/no-redeclare
 function eeTest<ExperimentName extends keyof EditorExperimentsConfig>(
 	experimentName: ExperimentName,
 	cases: EditorExperimentsConfig[ExperimentName]['defaultValue'] extends string

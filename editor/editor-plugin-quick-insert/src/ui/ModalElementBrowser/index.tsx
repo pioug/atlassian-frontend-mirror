@@ -61,7 +61,6 @@ const Modal = ({
 				return isOffline && item.isDisabledOffline ? { ...item, isDisabled: true } : item;
 			}) ?? [],
 		// See: https://stash.atlassian.com/projects/ATLASSIAN/repos/atlassian-frontend-monorepo/pull-requests/157796/overview?commentId=8559952
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[getSuggestions, quickInsertState.lazyDefaultItems, quickInsertState.providedItems, isOffline],
 	);
 

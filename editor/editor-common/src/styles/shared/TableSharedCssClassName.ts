@@ -6,13 +6,10 @@ import {
 } from '@atlaskit/adf-schema/tableNodes';
 
 export const TableSharedCssClassName: {
-	// eslint-disable-next-line @atlaskit/editor/no-re-export
 	readonly TABLE_CELL_NODEVIEW_CONTENT_DOM: 'pm-table-cell-nodeview-content-dom';
-	// eslint-disable-next-line @atlaskit/editor/no-re-export
 	readonly TABLE_CELL_WRAPPER: 'pm-table-cell-content-wrap';
 	readonly TABLE_COLUMN_CONTROLS_DECORATIONS: 'pm-table-column-controls-decoration';
 	readonly TABLE_CONTAINER: 'pm-table-container';
-	// eslint-disable-next-line @atlaskit/editor/no-re-export
 	readonly TABLE_HEADER_CELL_WRAPPER: 'pm-table-header-content-wrap';
 	readonly TABLE_LEFT_BORDER: 'pm-table-left-border';
 	readonly TABLE_NATIVE_STICKY: 'pm-table-row-native-sticky';
@@ -45,11 +42,8 @@ export const TableSharedCssClassName: {
 	TABLE_STICKY_SCROLLBAR_SENTINEL_TOP: `${tablePrefixSelector}-sticky-scrollbar-sentinel-top`,
 	TABLE_STICKY_SCROLLBAR_SENTINEL_BOTTOM: `${tablePrefixSelector}-sticky-scrollbar-sentinel-bottom`,
 	TABLE_STICKY: `${tablePrefixSelector}-sticky`,
-	// eslint-disable-next-line @atlaskit/editor/no-re-export
 	TABLE_CELL_NODEVIEW_CONTENT_DOM: tableCellContentDomSelector,
-	// eslint-disable-next-line @atlaskit/editor/no-re-export
 	TABLE_CELL_WRAPPER: tableCellSelector,
-	// eslint-disable-next-line @atlaskit/editor/no-re-export
 	TABLE_HEADER_CELL_WRAPPER: tableHeaderSelector,
 	TABLE_ROW_CONTROLS_WRAPPER: `${tablePrefixSelector}-row-controls-wrapper`,
 	TABLE_COLUMN_CONTROLS_DECORATIONS: `${tablePrefixSelector}-column-controls-decoration`,

@@ -79,7 +79,6 @@ export function countMatches(searchString: string, query: string): number {
 	}
 	// Escape characters that would trigger as syntax in a regex query before converting to the query
 	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
 	// Ignored via go/ees005
 	// eslint-disable-next-line require-unicode-regexp
 	const reg = new RegExp(query.replace(/(?=[.\\+*?[^\]$(){}\|])/g, '\\'), 'g');

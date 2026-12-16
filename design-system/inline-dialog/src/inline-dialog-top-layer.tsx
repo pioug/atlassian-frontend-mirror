@@ -134,6 +134,11 @@ function TriggerWrapper({
 	);
 }
 
+// A component, so that the `content` function does not run while the dialog is closed or closing.
+function InlineDialogContent({ content }: Pick<InlineDialogProps, 'content'>): ReactNode {
+	return typeof content === 'function' ? content() : content;
+}
+
 /**
  * Top-layer implementation of InlineDialog.
  *
@@ -260,7 +265,7 @@ const InlineDialogTopLayer: FC<InlineDialogProps> = memo(function InlineDialogTo
 					onClick={onContentClick}
 					onFocus={onContentFocus}
 				>
-					{typeof content === 'function' ? content() : content}
+					<InlineDialogContent content={content} />
 				</div>
 			</Popover>
 		</Fragment>

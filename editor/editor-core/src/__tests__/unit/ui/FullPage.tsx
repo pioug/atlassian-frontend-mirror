@@ -3,11 +3,8 @@ import React from 'react';
 import { fireEvent, screen } from '@testing-library/react';
 
 import type { DocBuilder } from '@atlaskit/editor-common/types/doc-builder';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, extension, p } from '@atlaskit/editor-test-helpers/doc-builder';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 
 import { FullPageEditor as FullPage } from '../../../ui/Appearance/FullPage/FullPage';

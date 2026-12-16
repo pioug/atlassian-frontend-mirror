@@ -53,8 +53,10 @@ const Values = ({ onUpdate }: { onUpdate: () => void }) => {
 	return (
 		<Box xcss={contentStyles.root} aria-live="assertive" aria-atomic="true">
 			<Stack space="space.100">
+				{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 				<Heading size="large">{data[textIndex].title}</Heading>
 				<Box as="blockquote">
+					{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 					<Text>{data[textIndex].description}</Text>
 				</Box>
 			</Stack>

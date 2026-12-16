@@ -4,7 +4,6 @@ type Props = {
 	options: TrackChangesPluginOptions | undefined;
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export function trackChangesPluginOptions({
 	options,
 }: Props): TrackChangesPluginOptions | undefined {

@@ -16,7 +16,6 @@
  * broken out to be it's own function.
  */
 
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { lastDayOfMonth } from 'date-fns';
 
 import { padToTwo } from './pad-two';
@@ -27,8 +26,11 @@ export const getParsedISO: (di: { iso: string }) => string = (di: { iso: string 
 
 	let newIso = iso;
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const parsedDate = parseInt(date, 10);
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const parsedMonth = parseInt(month, 10);
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const parsedYear = parseInt(year, 10);
 
 	const lastDayInMonth = lastDayOfMonth(

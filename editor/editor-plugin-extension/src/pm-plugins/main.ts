@@ -31,6 +31,7 @@ import {
 } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 
 import { clearEditingContext, updateState } from '../editor-commands/commands';
 import type {
@@ -39,6 +40,7 @@ import type {
 	ExtensionState,
 } from '../extensionPluginType';
 import { buildExtensionBlockTransforms } from './block-transforms';
+import { findableExtensionFrame } from './findable-extension-frame';
 import { createPluginState, getPluginState } from './plugin-factory';
 import { pluginKey } from './plugin-key';
 import { updateEditButton } from './update-edit-button';
@@ -368,6 +370,10 @@ export const createPlugin = (
 				},
 			},
 			nodeViews: {
+				// The Native Tabs editor records exposure when it opts its frames into Find.
+				...(UNSAFE_expValNoExposure('confluence_native_tabs_browser_find', 'isEnabled', false) && {
+					extensionFrame: findableExtensionFrame,
+				}),
 				// WARNING: referentiality-plugin also creates these nodeviews
 				extension: ExtensionNodeView(
 					portalProviderAPI,

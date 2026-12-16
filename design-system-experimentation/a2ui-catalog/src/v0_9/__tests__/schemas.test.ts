@@ -24,6 +24,7 @@ import {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	ImageSchema,
 	ModalSchema,
 	RowSchema,
 	SystemMessageSchema,
@@ -589,6 +590,58 @@ describe('v0.9 ADS catalog schemas', () => {
 		it('rejects a missing text and an unknown appearance', () => {
 			expect(() => SystemMessageSchema.parse({})).toThrow();
 			expect(() => SystemMessageSchema.parse({ text: 'Done', appearance: 'error' })).toThrow();
+		});
+	});
+	describe('ImageSchema', () => {
+		it('keeps url, description and every variant', () => {
+			for (const variant of [
+				'icon',
+				'avatar',
+				'smallFeature',
+				'mediumFeature',
+				'largeFeature',
+				'header',
+			] as const) {
+				expect(
+					ImageSchema.parse({ url: 'https://example.com/a.png', description: 'Logo', variant }),
+				).toEqual({ url: 'https://example.com/a.png', description: 'Logo', variant });
+			}
+		});
+
+		it('accepts a url alone, leaving description and variant unset', () => {
+			expect(ImageSchema.parse({ url: 'https://example.com/a.png' })).toEqual({
+				url: 'https://example.com/a.png',
+			});
+		});
+
+		it('accepts `{ path }` bindings for url and description', () => {
+			const image = {
+				url: { path: '/target/iconUrl' },
+				description: { path: '/target/name' },
+				variant: 'icon',
+			};
+			expect(ImageSchema.parse(image)).toEqual(image);
+		});
+
+		it('rejects a non-string description and a malformed binding', () => {
+			expect(() =>
+				ImageSchema.parse({ url: 'https://example.com/a.png', description: 42 }),
+			).toThrow();
+			expect(() => ImageSchema.parse({ url: { path: 42 } })).toThrow();
+		});
+
+		it('rejects a missing or non-string url and an unknown variant', () => {
+			expect(() => ImageSchema.parse({})).toThrow();
+			expect(() => ImageSchema.parse({ url: 42 })).toThrow();
+			expect(() =>
+				ImageSchema.parse({ url: 'https://example.com/a.png', variant: 'thumbnail' }),
+			).toThrow();
+		});
+
+		it('drops the unsupported spec `fit` prop', () => {
+			expect(ImageSchema.parse({ url: 'https://example.com/a.png', fit: 'cover' })).toEqual({
+				url: 'https://example.com/a.png',
+			});
 		});
 	});
 });

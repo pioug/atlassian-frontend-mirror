@@ -23,7 +23,6 @@ const data = RANDOM_USERS.map((d, i) => ({
 }));
 
 const CustomAvatar = (props: AvatarProps) => {
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 	return <Avatar {...props} borderColor={token('color.border.focused')} />;
 };
 

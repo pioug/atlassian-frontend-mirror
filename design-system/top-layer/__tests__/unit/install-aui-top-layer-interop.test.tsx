@@ -237,6 +237,7 @@ it('leaves an unrelated Escape handler unchanged', () => {
 
 it('does not change a delegated registration', () => {
 	const { registration, handlers, original } = installFakeAui();
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	handlers[0].selector = '.legacy-control';
 	initialize();
 	expect(registration.handler).toBe(original);

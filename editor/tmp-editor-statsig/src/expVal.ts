@@ -69,7 +69,6 @@ export function expValInternal<
 		? experimentName
 		: experimentKey;
 
-	// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 	const experimentValue = FeatureGates.getExperimentValue(
 		resolvedExperimentKey,
 		experimentParam,

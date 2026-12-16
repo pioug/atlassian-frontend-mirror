@@ -72,7 +72,6 @@ async function pickFromDropbox(appKey: string, canMountinIframe: boolean) {
 				cancel: reject,
 			});
 		});
-		// eslint-disable-next-line no-unused-vars
 	} catch (e) {
 		if (root) {
 			root.unmount();

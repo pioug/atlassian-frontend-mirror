@@ -119,6 +119,7 @@ function replaceXcssWithCssMap(
 		})
 		.forEach((path) => {
 			const args = path.node.arguments;
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			if (args.length === 1 && args[0].type === 'ObjectExpression') {
 				// get the parent variable declaration
 				// e.g. const buttonStyles = xcss({ color: 'red' });
@@ -209,8 +210,10 @@ function replaceXcssWithCssMap(
 	// Check for inline xcss usage as well for first usage
 	if (
 		inlineXcssUsages.length > 0 &&
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		(!firstUsagePath || inlineXcssUsages[0].path.node.loc?.start)
 	) {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		firstUsagePath = inlineXcssUsages[0].path;
 	}
 
@@ -225,6 +228,7 @@ function replaceXcssWithCssMap(
 		.forEach((path) => {
 			const args = path.node.arguments;
 			// only process xcss calls that have a single object argument
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			if (args.length === 1 && args[0].type === 'ObjectExpression') {
 				// get the parent variable declaration that contains this xcss call
 				// e.g. const buttonStyles = xcss({...})
@@ -265,6 +269,7 @@ function replaceXcssWithCssMap(
 
 	inlineXcssUsages.forEach(({ path, keyName, jsxAttribute, variableName }) => {
 		const args = path.node.arguments;
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		if (args.length === 1 && args[0].type === 'ObjectExpression') {
 			// Create separate cssMap declaration for each inline xcss
 			const cssMapObject = j.objectProperty(
@@ -437,6 +442,7 @@ function replaceXcssWithCssMap(
 								parentElement.attributes.push(
 									j.jsxAttribute(
 										j.jsxIdentifier('backgroundColor'),
+										// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 										j.stringLiteral(backgroundColorValues[0]),
 									),
 								);

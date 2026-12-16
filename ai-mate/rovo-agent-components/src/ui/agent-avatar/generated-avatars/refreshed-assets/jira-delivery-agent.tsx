@@ -24,7 +24,7 @@ export default function RefreshedJiraDeliveryAgentAvatar({
 		>
 			<rect width="52" height="52" fill={primaryColor} />
 			<path
-				d="M38 14.0198L14 22.2321L23.0852 26.775L28.2501 21.6118L30.371 23.7335L25.2068 28.8961L29.7499 37.9821L38 14.0198Z"
+				d="M36.5 15.5L12.5 23.7123L21.5852 28.2552L26.7501 23.092L28.871 25.2137L23.7068 30.3763L28.2499 39.4623L36.5 15.5Z"
 				fill={iconColor}
 			/>
 		</svg>

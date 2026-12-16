@@ -2,6 +2,7 @@ import React, { type RefObject, useRef } from 'react';
 
 import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
+import invariant from 'tiny-invariant';
 
 import { screen } from '@atlassian/testing-library/screen';
 import { act, render } from '@atlassian/testing-library/testing-library/react';
@@ -505,6 +506,228 @@ describe('useAnchoredPopover', () => {
 			expect(popover.style.getPropertyValue('opacity')).toBe('0');
 			expect(popover.style.getPropertyValue('top')).toBe('11px');
 			expect(popover.style.getPropertyValue('left')).toBe('22px');
+		});
+	});
+
+	describe('an anchor inside an svg', () => {
+		// jsdom has no layout, and the hidden box needs the rects of the svg and the anchor.
+		function giveLayout({ element }: { element: Element }): void {
+			jest.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+				x: 0,
+				y: 0,
+				top: 0,
+				left: 0,
+				right: 100,
+				bottom: 100,
+				width: 100,
+				height: 100,
+				toJSON: () => ({}),
+			});
+		}
+
+		// jsdom does not open popovers, so the events of a real open and close are dispatched.
+		function dispatchToggle({
+			popover,
+			type,
+			newState,
+		}: {
+			popover: HTMLElement;
+			type: 'beforetoggle' | 'toggle';
+			newState: 'open' | 'closed';
+		}): void {
+			popover.dispatchEvent(Object.assign(new Event(type), { newState }));
+		}
+
+		function openPopover(): { svg: HTMLElement; popover: HTMLElement } {
+			const svg = screen.getByTestId('svg');
+			const popover = screen.getByTestId('popover');
+			giveLayout({ element: svg });
+			dispatchToggle({ popover, type: 'beforetoggle', newState: 'open' });
+			return { svg, popover };
+		}
+
+		function getHiddenBoxes(): Element[] {
+			return Array.from(document.querySelectorAll('[aria-hidden="true"]'));
+		}
+
+		function AnchorInForeignObject({
+			placement = {},
+			onSvg,
+		}: {
+			placement?: Parameters<typeof useAnchoredPopover>[0]['placement'];
+			onSvg?: (svg: SVGSVGElement | null) => void;
+		}) {
+			const anchorRef = useRef<HTMLButtonElement | null>(null);
+			const popoverRef = useRef<HTMLDivElement | null>(null);
+
+			useAnchoredPopover({ anchorRef, popoverRef, placement, isOpen: true });
+
+			return (
+				<svg data-testid="svg" ref={onSvg}>
+					<foreignObject>
+						<button ref={anchorRef} data-testid="trigger">
+							trigger
+						</button>
+						<div ref={popoverRef} data-testid="popover">
+							popover
+						</div>
+					</foreignObject>
+				</svg>
+			);
+		}
+
+		it('anchors to a hidden box beside the svg, because CSS cannot resolve the anchor', () => {
+			render(<AnchorInForeignObject />);
+			const { svg, popover } = openPopover();
+
+			const box = svg.nextElementSibling;
+			invariant(box instanceof HTMLElement, 'the hidden box should be the next sibling of the svg');
+			expect(box).toHaveAttribute('aria-hidden', 'true');
+
+			const svgAnchorName = svg.style.getPropertyValue('anchor-name');
+			const boxAnchorName = box.style.getPropertyValue('anchor-name');
+			expect(svgAnchorName).not.toBe('');
+			expect(boxAnchorName).not.toBe('');
+			expect(boxAnchorName).not.toBe(svgAnchorName);
+			expect(box.style.getPropertyValue('position-anchor')).toBe(svgAnchorName);
+			expect(popover.style.getPropertyValue('position-anchor')).toBe(boxAnchorName);
+			expect(screen.getByTestId('trigger').style.getPropertyValue('anchor-name')).toBe('');
+		});
+
+		it('has the box in the document only while the popover is open', () => {
+			const { unmount } = render(<AnchorInForeignObject />);
+			expect(getHiddenBoxes()).toHaveLength(0);
+
+			const { popover } = openPopover();
+			expect(getHiddenBoxes()).toHaveLength(1);
+
+			dispatchToggle({ popover, type: 'toggle', newState: 'closed' });
+			expect(getHiddenBoxes()).toHaveLength(0);
+
+			// Shown again with no render in between, as when a parent layer shows it again.
+			dispatchToggle({ popover, type: 'beforetoggle', newState: 'open' });
+			expect(getHiddenBoxes()).toHaveLength(1);
+
+			unmount();
+			expect(getHiddenBoxes()).toHaveLength(0);
+		});
+
+		it('keeps one box when the hook runs again', () => {
+			const { rerender } = render(<AnchorInForeignObject />);
+			openPopover();
+
+			rerender(<AnchorInForeignObject placement={{ axis: 'inline', edge: 'end' }} />);
+			openPopover();
+
+			expect(getHiddenBoxes()).toHaveLength(1);
+		});
+
+		it('anchors the box to an anchor-name the svg already has', () => {
+			render(
+				<AnchorInForeignObject
+					onSvg={(svg) => svg?.style.setProperty('anchor-name', '--from-consumer')}
+				/>,
+			);
+			const { svg } = openPopover();
+
+			const box = svg.nextElementSibling;
+			invariant(box instanceof HTMLElement, 'the hidden box should be the next sibling of the svg');
+			expect(svg.style.getPropertyValue('anchor-name')).toBe('--from-consumer');
+			expect(box.style.getPropertyValue('position-anchor')).toBe('--from-consumer');
+		});
+
+		it('puts the box beside the outermost svg', () => {
+			function AnchorInNestedSvg() {
+				const anchorRef = useRef<HTMLButtonElement | null>(null);
+				const popoverRef = useRef<HTMLDivElement | null>(null);
+
+				useAnchoredPopover({ anchorRef, popoverRef, placement: {}, isOpen: true });
+
+				return (
+					<svg data-testid="svg">
+						<svg data-testid="inner-svg">
+							<foreignObject>
+								<button ref={anchorRef} data-testid="trigger">
+									trigger
+								</button>
+								<div ref={popoverRef} data-testid="popover">
+									popover
+								</div>
+							</foreignObject>
+						</svg>
+					</svg>
+				);
+			}
+
+			render(<AnchorInNestedSvg />);
+			const { svg } = openPopover();
+
+			expect(svg.nextElementSibling).toHaveAttribute('aria-hidden', 'true');
+			expect(screen.getByTestId('inner-svg').nextElementSibling).toBeNull();
+			expect(screen.getByTestId('inner-svg').style.getPropertyValue('anchor-name')).toBe('');
+		});
+
+		it('does not change an anchor that is not inside an svg', () => {
+			function AnchorInHtml() {
+				const anchorRef = useRef<HTMLButtonElement | null>(null);
+				const popoverRef = useRef<HTMLDivElement | null>(null);
+
+				useAnchoredPopover({ anchorRef, popoverRef, placement: {}, isOpen: true });
+
+				return (
+					<>
+						<button ref={anchorRef} data-testid="trigger">
+							trigger
+						</button>
+						<div ref={popoverRef} data-testid="popover">
+							popover
+						</div>
+					</>
+				);
+			}
+
+			render(<AnchorInHtml />);
+			const popover = screen.getByTestId('popover');
+			dispatchToggle({ popover, type: 'beforetoggle', newState: 'open' });
+
+			const trigger = screen.getByTestId('trigger');
+			expect(trigger.style.getPropertyValue('anchor-name')).not.toBe('');
+			expect(popover.style.getPropertyValue('position-anchor')).toBe(
+				trigger.style.getPropertyValue('anchor-name'),
+			);
+			expect(getHiddenBoxes()).toHaveLength(0);
+		});
+
+		it('makes no box for an anchor that only contains an svg', () => {
+			function AnchorWithIcon() {
+				const anchorRef = useRef<HTMLButtonElement | null>(null);
+				const popoverRef = useRef<HTMLDivElement | null>(null);
+
+				useAnchoredPopover({ anchorRef, popoverRef, placement: {}, isOpen: true });
+
+				return (
+					<>
+						<button ref={anchorRef} data-testid="trigger">
+							<svg data-testid="svg" />
+						</button>
+						<div ref={popoverRef} data-testid="popover">
+							popover
+						</div>
+					</>
+				);
+			}
+
+			render(<AnchorWithIcon />);
+			const { svg, popover } = openPopover();
+
+			const trigger = screen.getByTestId('trigger');
+			expect(trigger.style.getPropertyValue('anchor-name')).not.toBe('');
+			expect(popover.style.getPropertyValue('position-anchor')).toBe(
+				trigger.style.getPropertyValue('anchor-name'),
+			);
+			expect(svg.style.getPropertyValue('anchor-name')).toBe('');
+			expect(svg.nextElementSibling).toBeNull();
+			expect(getHiddenBoxes()).toHaveLength(0);
 		});
 	});
 

@@ -29,5 +29,6 @@ function xyzFromArgb(argb: number): number[] {
  */
 export function lstarFromArgb(argb: number): number {
 	const y = xyzFromArgb(argb)[1];
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	return 116.0 * labF(y / 100.0) - 16.0;
 }

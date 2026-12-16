@@ -670,7 +670,6 @@ describe('Client with Feature Flag Platform values', () => {
 
 		test.each([
 			[{ statsig: 'OK', ffp: 'UNAVAILABLE' }],
-			[{ statsig: 'UNAVAILABLE', ffp: 'OK' }],
 			[{ statsig: 'DISABLED', ffp: 'DISABLED' }],
 		] as const)('resolves and reports degraded values when the status is %j', async (status) => {
 			await initializeWith({ status });
@@ -692,6 +691,25 @@ describe('Client with Feature Flag Platform values', () => {
 				},
 			]);
 			expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('degraded'));
+		});
+
+		test('rejects and reports degraded values when Statsig is unavailable', async () => {
+			await expect(
+				initializeWith({ ffp: FFP_VALUES, status: { statsig: 'UNAVAILABLE', ffp: 'OK' } }),
+			).rejects.toThrow('Statsig values are unavailable');
+			await analyticsWebClient;
+			await Promise.resolve();
+
+			expect(client.initializeCompleted()).toBe(false);
+			expect(degradedEvents()).toEqual([
+				expect.objectContaining({
+					attributes: expect.objectContaining({
+						trigger: 'initialize',
+						statsigStatus: 'UNAVAILABLE',
+						ffpStatus: 'OK',
+					}),
+				}),
+			]);
 		});
 
 		test.each([

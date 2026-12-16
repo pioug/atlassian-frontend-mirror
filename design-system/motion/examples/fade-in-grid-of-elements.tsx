@@ -98,7 +98,8 @@ export default (): JSX.Element => {
 											css={liStyles}
 										>
 											<Block appearance={state.size}>
-												{/* eslint-disable-next-line @repo/internal/react/no-clone-element */}
+												{/* eslint-disable-next-line @repo/internal/react/no-clone-element --
+@ts-expect-error TS2769 */}
 												{cloneElement(logos[index % logos.length], {
 													size: state.numOfChildren > 9 ? 'small' : 'xlarge',
 												})}

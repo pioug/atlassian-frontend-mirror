@@ -24,7 +24,9 @@ afterEach(() => releasePointer(document.body));
 it('should remove interaction start event listeners when there are no more registrations', () => {
 	const [iframe] = getElements('iframe');
 	const [element] = getElements('div');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
+	// @ts-expect-error - FUN-1770 TS2322/TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const cleanup = combine(appendToBody(iframe, element), draggable({ element }));
 	clearMocks();
 
@@ -63,7 +65,9 @@ it('should remove interaction start event listeners when there are no more regis
 it('should remove interaction end event listeners when the interaction ends', () => {
 	const [iframe] = getElements('iframe');
 	const [element] = getElements('div');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
+	// @ts-expect-error - FUN-1770 TS2322/TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const cleanup = combine(appendToBody(iframe, element), draggable({ element }));
 	clearMocks();
 
@@ -75,6 +79,7 @@ it('should remove interaction end event listeners when the interaction ends', ()
 	clearMocks();
 
 	// cause the fix to be applied.
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	depressPointer(element);
 
 	expect(iframe).toHaveStyle('pointer-events: none');
@@ -85,6 +90,7 @@ it('should remove interaction end event listeners when the interaction ends', ()
 	clearMocks();
 
 	// release the fix
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	releasePointer(element);
 
 	// fix no longer applied
@@ -101,7 +107,9 @@ it('should remove interaction end event listeners when the interaction ends', ()
 it('should remove interaction start and end event listeners when last registration is removed during an interaction', () => {
 	const [iframe] = getElements('iframe');
 	const [element] = getElements('div');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
+	// @ts-expect-error - FUN-1770 TS2322/TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const cleanup = combine(appendToBody(iframe, element), draggable({ element }));
 	clearMocks();
 
@@ -113,6 +121,7 @@ it('should remove interaction start and end event listeners when last registrati
 	clearMocks();
 
 	// cause the fix to be applied.
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	depressPointer(element);
 
 	expect(iframe).toHaveStyle('pointer-events: none');
@@ -135,6 +144,7 @@ it('should remove interaction start and end event listeners when last registrati
 	clearMocks();
 
 	// release the fix
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	releasePointer(element);
 
 	expect(iframe).not.toHaveStyle('pointer-events: none');

@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-date
 
+## 40.0.8
+
+### Patch Changes
+
+- [`7476595158309`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7476595158309) -
+  Add `TopLayerPopupWithLightDismiss` and use it to keep the date and status pickers usable inside
+  editor dialogs when `platform-dst-top-layer` is enabled.
+- Updated dependencies
+
 ## 40.0.7
 
 ### Patch Changes

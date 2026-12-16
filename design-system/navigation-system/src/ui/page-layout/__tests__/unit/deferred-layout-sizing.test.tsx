@@ -412,6 +412,7 @@ async function checkControlledResize(targetWidths: number[], acceptedWidth?: num
 				<button type="button" onClick={() => sizing.startResize('inline')}>
 					Start resize
 				</button>
+				{/* @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics */}
 				<button type="button" onClick={() => sizing.resize('inline', targetWidth)}>
 					Resize
 				</button>
@@ -419,7 +420,9 @@ async function checkControlledResize(targetWidths: number[], acceptedWidth?: num
 					type="button"
 					onClick={() =>
 						flushSync(() => {
+							/* @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics */
 							sizing.completeResize('inline', targetWidth);
+							/* @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics */
 							setWidth(acceptedWidth ?? targetWidth);
 						})
 					}

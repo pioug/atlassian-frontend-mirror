@@ -44,7 +44,6 @@ export default function Link(props: MarkProps<LinkProps>): React.JSX.Element {
 		try {
 			actualTarget = onSetLinkTarget(href) ?? actualTarget;
 		} catch (error) {
-			// eslint-disable-line no-unused-vars
 			// If URL parsing fails, use the original target
 		}
 	}

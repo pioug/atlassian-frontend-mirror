@@ -16,6 +16,7 @@ describe('generateTheme', () => {
 			Object.keys(theme).forEach((component) => {
 				it(`should match theme object for "${component}"`, () => {
 					const componentTheme = theme[component as Component];
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					const expectedComponent = expectedThemes[i].mode[component as Component];
 					expect(Object.keys(componentTheme).sort()).toEqual(Object.keys(expectedComponent).sort());
 					expect(componentTheme).toEqual(expectedComponent);

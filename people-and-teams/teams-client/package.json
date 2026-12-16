@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/teams-client",
-	"version": "6.4.1",
+	"version": "6.5.0",
 	"description": "A client to retrieve team related data",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -43,6 +43,7 @@
 		"./has-permission-for-action": "./src/common/utils/permissions/has-permission-for-action.ts",
 		"./http-error": "./src/common/utils/error/HttpError.ts",
 		"./initialise-sentry": "./src/services/sentry/utils/initialise-sentry.ts",
+		"./invalid-response-error": "./src/common/utils/error/InvalidResponseError.ts",
 		"./is-auth-error": "./src/common/utils/error/isAuthError.ts",
 		"./is-error-status-code": "./src/common/utils/error/isErrorStatusCode.ts",
 		"./is-invited": "./src/common/utils/is-invited.ts",

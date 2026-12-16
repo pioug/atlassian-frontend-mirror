@@ -40,14 +40,20 @@ const isMediaObject = (node: Rule.Node, context: Rule.RuleContext) => {
 
 			// Make sure it's coming from the primitives packages and isn't a bootleg media query or worse: nested styles
 			if (
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				isNodeOfType(definition.node, 'ImportSpecifier') &&
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				definition.node.parent &&
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				isNodeOfType(definition.node.parent, 'ImportDeclaration') &&
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				allowedResponsiveImports.includes(definition.node.parent.source.value as string)
 			) {
 				// This should match the name of the media object exported from packages/design-system/primitives/src/responsive/media-helper.tsx
 				return (
+					// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 					definition.node.imported.type === 'Identifier' &&
+					// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 					definition.node.imported.name === 'media'
 				);
 			}
@@ -105,6 +111,7 @@ const isAllowedNestedSelector = (rawSelector: string): boolean => {
 
 	const selectors = parseSelector(rawSelector);
 
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	if (selectors[0].startsWith('@')) {
 		// Bail early as it's an at selector. Width queries are handled by `isWidthMediaQuery`.
 		return true;

@@ -1,4 +1,3 @@
-// eslint-disable-next-line
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import CardClient from '@atlaskit/link-provider/client';
 

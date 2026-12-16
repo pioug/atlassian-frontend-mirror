@@ -1,5 +1,13 @@
 # @atlaskit/media-picker
 
+## 73.3.1
+
+### Patch Changes
+
+- [`6740654a7cd5a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6740654a7cd5a) -
+  FG cleanup - platform_media_filereader_error_surfacing
+- Updated dependencies
+
 ## 73.3.0
 
 ### Minor Changes

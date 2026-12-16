@@ -53,6 +53,7 @@ describe('usePreloadMedia', () => {
 		expect(imageSpy).toHaveBeenCalledTimes(1);
 
 		// Get the created image
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const imageElement = imageSpy.mock.results[0].value as HTMLImageElement;
 		expect(imageElement.src).toContain('image.gif');
 

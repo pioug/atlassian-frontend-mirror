@@ -15,7 +15,6 @@ export enum LAYOUT_TYPE {
 	FIVE_COLS_EQUAL = 'fiveColumnsEqual',
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export enum SMART_LINK_TYPE {
 	INLINE_CARD = 'inline',
 	BLOCK_CARD = 'block',

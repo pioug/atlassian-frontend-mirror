@@ -1,5 +1,4 @@
 // Disable no-re-export rule for entry point files
-/* eslint-disable @atlaskit/editor/no-re-export */
 
 import { sortByOrder } from '@atlaskit/editor-common/legacy-rank-plugins';
 import { EditorPresetBuilder } from '@atlaskit/editor-common/preset/builder';

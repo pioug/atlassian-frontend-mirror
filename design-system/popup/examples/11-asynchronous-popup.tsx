@@ -197,6 +197,7 @@ export default (): JSX.Element => {
 					<PopupContent
 						isLoading={!isLoaded}
 						setPosition={setPosition}
+						// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 						position={position}
 						updateButtonWidth={updateButtonWidth}
 						buttonWidth={buttonWidth}

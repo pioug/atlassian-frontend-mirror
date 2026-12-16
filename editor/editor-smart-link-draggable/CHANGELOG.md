@@ -1,5 +1,14 @@
 # @atlaskit/editor-smart-link-draggable
 
+## 2.0.0
+
+### Major Changes
+
+- [`77ecb3e1a8c73`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/77ecb3e1a8c73) -
+  Remove editor tracking and the DOM target for the retired draggable Smart Link spotlight. Stop
+  passing `isChangeboardTarget` to `SmartLinkDraggable` and remove any reads of
+  `CardPluginState.resolvedInlineSmartLinks`. Dragging Smart Links requires no replacement prop.
+
 ## 1.2.10
 
 ### Patch Changes

@@ -9,7 +9,7 @@ import type { CustomGlyphProps, GlyphProps } from '@atlaskit/icon/types';
 const iconStyles = css({
 	display: 'inline-block',
 	flexShrink: 0,
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'> svg': {
 		pointerEvents: 'none',
 	},

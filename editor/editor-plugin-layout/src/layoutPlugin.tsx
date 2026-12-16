@@ -6,6 +6,7 @@ import {
 } from '@atlaskit/adf-schema/layout-section';
 import { layoutColumn, layoutColumnWithLocalId } from '@atlaskit/adf-schema/nodes/layout-column';
 import { createAdvancedLayoutsPlugin } from '@atlaskit/editor-common/advanced-layouts/create-advanced-layouts-plugin';
+import { isSingleColumnLayoutEnabled } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled';
 import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import {
 	ACTION,
@@ -77,10 +78,14 @@ const LAYOUT_SECTION_NODE_NAME = 'layoutSection';
  * the first paragraph of the first column of a layout section.
  * This function is only intended to be used after inserting a new layout section.
  * @param tr - transaction
+ * @param isSingleColumnEnabled - whether single column layouts are on for this editor
  * @returns - transaction with the selection set to the first paragraph of the first column
  */
-export const selectIntoLayoutSection = (tr: Transaction): Transaction => {
-	if (!editorExperiment('single_column_layouts', true)) {
+export const selectIntoLayoutSection = (
+	tr: Transaction,
+	isSingleColumnEnabled: boolean,
+): Transaction => {
+	if (!isSingleColumnEnabled) {
 		return tr;
 	}
 
@@ -201,7 +206,7 @@ export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 				const { pos, allowBreakout, addSidebarLayouts, allowSingleColumnLayout, isResizing } =
 					layoutState;
 
-				const shouldHideToolbar = isResizing && editorExperiment('single_column_layouts', true);
+				const shouldHideToolbar = isResizing && isSingleColumnLayoutEnabled(state);
 
 				if (pos !== null && !shouldHideToolbar) {
 					return buildToolbar(
@@ -291,7 +296,7 @@ export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 							action(insert, state) {
 								const tr = insert(createMultiColumnLayoutSection(state, columnCount));
 								withInsertLayoutAnalytics(tr, columnCount);
-								selectIntoLayoutSection(tr);
+								selectIntoLayoutSection(tr, isSingleColumnLayoutEnabled(state));
 								return tr;
 							},
 						});
@@ -309,7 +314,7 @@ export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 											const tr = insert(createMultiColumnLayoutSection(state, 1));
 											withInsertLayoutAnalytics(tr, 1);
 
-											selectIntoLayoutSection(tr);
+											selectIntoLayoutSection(tr, isSingleColumnLayoutEnabled(state));
 											return tr;
 										},
 									},

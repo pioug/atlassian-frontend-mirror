@@ -48,7 +48,6 @@ export function Example(): React.JSX.Element {
 						<Link
 							href="https://pug.jira-dev.com"
 							// Ignored via go/ees005
-							// eslint-disable-next-line react/jsx-no-target-blank
 							target="_blank"
 							rel="noreferrer"
 						>
@@ -86,5 +85,4 @@ export function Example(): React.JSX.Element {
 	);
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default Example;

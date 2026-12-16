@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-collab-edit
 
+## 40.0.2
+
+### Patch Changes
+
+- [`d889b933771c9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d889b933771c9) -
+  With `platform_editor_agent_be_review_undo_exp` on, a received batch that mixes a collaborator's
+  step with a locally requested backend agent edit is no longer recorded in undo history, so undo no
+  longer removes the collaborator's step.
+- Updated dependencies
+
 ## 40.0.1
 
 ### Patch Changes

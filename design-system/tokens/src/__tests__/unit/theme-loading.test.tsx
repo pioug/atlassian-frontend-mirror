@@ -7,6 +7,7 @@ import { loadAndAppendThemeCss } from '../../utils/theme-loading';
 describe('loadAndAppendThemeCss', () => {
 	beforeEach(() => {
 		// Clear the DOM after each test
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		document.getElementsByTagName('html')[0].innerHTML = '';
 	});
 

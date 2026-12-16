@@ -1,5 +1,4 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 import { token } from '@atlaskit/tokens';
 
 import type { EditorTheme, ParticipantColor } from './types';

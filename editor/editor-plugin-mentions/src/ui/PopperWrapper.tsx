@@ -4,7 +4,6 @@ import type { PropsWithChildren } from 'react';
 import { Popper as ReactPopper } from '@atlaskit/popper/main';
 import type { PopperChildrenProps, Placement } from '@atlaskit/popper/main';
 import Portal from '@atlaskit/portal/portal';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 
 import { useFocusTrap } from './useFocusTrap';
@@ -173,7 +172,6 @@ const PopupInner = React.forwardRef<
 					setPopupDiv(node);
 				}
 			}}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			style={style}
 		>
 			<RepositionOnUpdate update={update}>{children}</RepositionOnUpdate>

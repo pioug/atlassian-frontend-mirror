@@ -202,7 +202,7 @@ const contentContainerStylesNotExpandedBrowserFind = css({
 const clearNextSiblingMarginTopStyle = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'& + *': {
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 		marginTop: '0 !important',
 	},
 });
@@ -233,7 +233,6 @@ const TitleContainer = (props: StyleProps & React.ButtonHTMLAttributes<HTMLButto
 	const { expanded } = props;
 
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/no-html-button
 		<button
 			type="button"
 			css={[titleContainerStyles, expanded && titleContainerStylesExpanded]}

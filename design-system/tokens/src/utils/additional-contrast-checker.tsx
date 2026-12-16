@@ -36,12 +36,14 @@ export const additionalContrastChecker = ({
 		const foregroundColor = brandTokens.includes(foreground)
 			? typeof foregroundTokenValue === 'string'
 				? foregroundTokenValue
-				: themeRamp[foregroundTokenValue]
+				: // @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
+					themeRamp[foregroundTokenValue]
 			: getColorFromTokenRaw(foreground, mode);
 		const backgroundColor = brandTokens.includes(background)
 			? typeof backgroundTokenValue === 'string'
 				? backgroundTokenValue
-				: themeRamp[backgroundTokenValue]
+				: // @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
+					themeRamp[backgroundTokenValue]
 			: getColorFromTokenRaw(background, mode);
 		const contrast = getContrastRatio(foregroundColor as string, backgroundColor as string);
 		if (contrast <= desiredContrast) {

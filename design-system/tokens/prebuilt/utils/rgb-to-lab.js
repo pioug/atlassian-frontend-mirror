@@ -5,8 +5,11 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.rgbToLab = rgbToLab;
 function rgbToLab(rgb) {
+  // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
   var r = rgb[0] / 255,
+    // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
     g = rgb[1] / 255,
+    // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
     b = rgb[2] / 255,
     x,
     y,

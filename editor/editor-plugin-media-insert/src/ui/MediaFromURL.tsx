@@ -199,10 +199,8 @@ export function MediaFromURL({
 						occurrenceKey: uploadableFileUpfrontIds.occurrenceKey,
 						fileMimeType: mimeType,
 					},
-					// eslint-disable-next-line no-unused-vars
 				});
 			} catch (e) {
-				// eslint-disable-line no-unused-vars
 				if (typeof e === 'string' && e === 'Could not download remote file') {
 					// TODO: ED-26962 - Make sure this gets good unit test coverage with the actual media plugin.
 					// This hard coded error message could be changed at any
@@ -341,7 +339,6 @@ export function MediaFromURL({
 		>
 			{({ formProps }) => (
 				// Ignored via go/ees005
-				// eslint-disable-next-line react/jsx-props-no-spreading
 				<Box xcss={FormStyles}>
 					<Stack space="space.150" grow="fill">
 						<Field

@@ -184,7 +184,6 @@ export const extractListFromParagraph = (
 			nodeType === orderedList
 				? {
 						// Ignored via go/ees005
-						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						// Ignored via go/ees005
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion, @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 						order: parseInt(firstNonHardBreakNode!.text!.split('.')[0]),

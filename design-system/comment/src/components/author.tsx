@@ -55,5 +55,4 @@ const Author: FC<AuthorProps> = ({
 
 Author.displayName = 'CommentAuthor';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Author;

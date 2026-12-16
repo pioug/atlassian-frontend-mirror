@@ -41,7 +41,6 @@ const rule = ESLintUtils.RuleCreator.withoutDocs<[], 'enforceCommonPeerDependenc
 						});
 					}
 				} catch (e) {
-					// eslint-disable-line no-unused-vars
 					// Not valid JSON, ignore
 				}
 			},

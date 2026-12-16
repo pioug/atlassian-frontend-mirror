@@ -24,6 +24,7 @@ const gapSuffix = '.gap';
 const negativeSuffix = '.negative';
 const positiveSpaceTokens: SpacingToken[] = tokens
 	.filter((token) => token.name.startsWith(spacingTokenPrefix))
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	.filter((token) => /^\d+$/.test(token.name.split('.')[1]))
 	.map((t) => ({
 		attributes: t.attributes,

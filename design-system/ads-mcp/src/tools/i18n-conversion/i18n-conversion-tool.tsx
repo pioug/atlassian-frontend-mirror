@@ -1,5 +1,3 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import type { z } from 'zod';
 
 import { i18nConversionGuide } from '@atlaskit/ads-ai-tooling-content/i18n-conversion-guide';

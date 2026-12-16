@@ -98,12 +98,10 @@ export function findTraversalPath(roots: Node[]): Node[] {
 
 	let elem: Element | undefined;
 	// Ignored via go/ees005
-	// eslint-disable-next-line no-unmodified-loop-condition, no-cond-assign
 	while ((elem = inqueue.shift() as Element)) {
 		outqueue.push(elem);
 		let children;
 		// Ignored via go/ees005
-		// eslint-disable-next-line no-cond-assign
 		if (isNodeSupportedContent(elem) && (children = childrenOfNode(elem))) {
 			let childIndex;
 			for (childIndex = 0; childIndex < children.length; childIndex++) {
@@ -348,7 +346,6 @@ export function parseMacro(node: Element): Macro {
 }
 
 // Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getExtensionMacroParams = (
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	params: Record<string, any>,

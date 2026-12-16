@@ -76,7 +76,6 @@ export default function Breakout(props: MarkProps<BreakoutMarkAttrs>): jsx.JSX.E
 					'data-has-width': !!props.width,
 					'data-width': props.width,
 				})}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 				style={{
 					width,
 				}}

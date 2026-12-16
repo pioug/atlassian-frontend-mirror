@@ -15,7 +15,6 @@ import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { CardErrorBoundary } from '../../../../react/nodes/fallback';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Renderer - React/Nodes/Fallback', () => {
 	const FakeExplodingComponent = () => {
 		useEffect(() => {

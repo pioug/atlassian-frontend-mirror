@@ -1,6 +1,4 @@
-// eslint-disable-next-line import/order
 import type { Dispatch } from '@atlaskit/editor-common/event-dispatcher';
-// eslint-disable-next-line import/order
 import type { Command } from '@atlaskit/editor-common/types/command';
 import { pluginFactory } from '@atlaskit/editor-common/utils/plugin-state-factory';
 import type {
@@ -12,7 +10,6 @@ import type {
 
 import type { ColumnResizingPluginAction, ColumnResizingPluginState } from '../../types';
 import { pluginKey } from './plugin-key';
-// eslint-disable-next-line import/order
 import reducer from './reducer';
 
 function mapping(

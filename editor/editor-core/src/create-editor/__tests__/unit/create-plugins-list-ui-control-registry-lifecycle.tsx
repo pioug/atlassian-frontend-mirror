@@ -14,7 +14,6 @@ import type { UiControlRegistryPlugin } from '@atlaskit/editor-plugins/ui-contro
 import { uiControlRegistryPlugin } from '@atlaskit/editor-plugins/ui-control-registry';
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import { createDefaultPreset } from '../../../presets/default';
 import type { EditorProps } from '../../../types/editor-props';
@@ -75,7 +74,6 @@ describe('createPluginsList ui control registry lifecycle', () => {
 	});
 
 	it('keeps the injected registry available through initial setup and preset reconfiguration', async () => {
-		mockExpEnabled('platform_editor_ui_control_registry');
 		mockExpDisabled('platform_editor_slash_command');
 		let registryProbe = () => false;
 		const setRegistryProbe = (probe: () => boolean) => {
@@ -98,7 +96,6 @@ describe('createPluginsList ui control registry lifecycle', () => {
 	});
 
 	it('adds the injected registry to custom presets during SSR setup', async () => {
-		mockExpEnabled('platform_editor_ui_control_registry');
 		jest.spyOn(isSSRModule, 'isSSR').mockReturnValue(true);
 		let registryProbe = () => false;
 		const preset = createCustomPresetWithRegistryConsumer((probe) => {
@@ -111,21 +108,12 @@ describe('createPluginsList ui control registry lifecycle', () => {
 		expect(registryProbe()).toBe(true);
 	});
 
-	it.each([true, false])(
-		'builds one default registry with core ownership set to %s',
-		(coreOwnershipEnabled) => {
-			if (coreOwnershipEnabled) {
-				mockExpEnabled('platform_editor_ui_control_registry');
-				mockExpDisabled('platform_editor_slash_command');
-			} else {
-				mockExpDisabled('platform_editor_ui_control_registry');
-				mockExpEnabled('platform_editor_slash_command');
-			}
-			const preset = createDefaultPreset({});
-			const plugins = createPluginsList(preset, {}, createPluginInjectionAPI());
+	it('builds one default registry owned by core', () => {
+		mockExpDisabled('platform_editor_slash_command');
+		const preset = createDefaultPreset({});
+		const plugins = createPluginsList(preset, {}, createPluginInjectionAPI());
 
-			expect(preset.has(uiControlRegistryPlugin)).toBe(!coreOwnershipEnabled);
-			expect(plugins.filter(({ name }) => name === 'uiControlRegistry')).toHaveLength(1);
-		},
-	);
+		expect(preset.has(uiControlRegistryPlugin)).toBe(false);
+		expect(plugins.filter(({ name }) => name === 'uiControlRegistry')).toHaveLength(1);
+	});
 });

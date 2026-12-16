@@ -34,7 +34,11 @@ import { receiveTransaction, sendableSteps } from '@atlaskit/prosemirror-collab'
 
 import type { PrivateCollabEditOptions } from '../types';
 import { getAgentEditShimmerNotShownPayload } from './analytics';
-import { getAgentEditRequester, isAgentStepWithInvocation } from './main/agent-edit-requester';
+import {
+	getAgentEditRequester,
+	isAgentStepWithInvocation,
+	isStepFromAgentEdit,
+} from './main/agent-edit-requester';
 import { getAgentInvocationReviewBatches } from './main/agent-invocation-review-batches';
 import { getAgentEditSegments } from './main/agent-review-segments';
 import { getAgentEditChromeRanges } from './main/agent-shimmer-ranges';
@@ -95,6 +99,22 @@ export const applyRemoteData = (
 	}
 };
 
+// The leading run of steps in a receive that the local client authored: its own unconfirmed
+// steps coming back as an acknowledgement. Must be read before the receive is applied.
+const getAcknowledgedStepCount = (
+	state: EditorView['state'],
+	userIds: (number | string)[] | undefined,
+): number => {
+	const localClientId = sendableSteps(state)?.clientID;
+	let count = 0;
+	if (localClientId != null && userIds) {
+		while (userIds[count] != null && String(userIds[count]) === String(localClientId)) {
+			count++;
+		}
+	}
+	return count;
+};
+
 export const applyRemoteSteps = (
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -140,6 +160,14 @@ export const applyRemoteSteps = (
 			// user-level check. The experiment is read only here so plain edits don't log exposures.
 			shouldRecordAgentEditInHistory =
 				getAgentInvocationRegistration(view.state, invocationId) !== undefined;
+			// A single flag covers the whole receive, so a step from anyone else in the batch
+			// (after our own acknowledged steps) keeps the whole batch map-only.
+			if (shouldRecordAgentEditInHistory) {
+				const acknowledgedSteps = getAcknowledgedStepCount(state, userIds);
+				shouldRecordAgentEditInHistory = json
+					.slice(acknowledgedSteps)
+					.every((step) => isStepFromAgentEdit(step, agentEditRequester));
+			}
 		}
 		tr.setMeta('addToHistory', shouldRecordAgentEditInHistory);
 		tr.setMeta('isRemote', true);
@@ -155,16 +183,7 @@ export const applyRemoteSteps = (
 			// Read the client ID before applying the acknowledgement, while the local steps
 			// are still unconfirmed. receiveTransaction removes this same local prefix.
 			// Exclude it from visuals too: the originating FE stream already owns its UI.
-			const localClientId = sendableSteps(state)?.clientID;
-			let acknowledgedSteps = 0;
-			if (localClientId != null) {
-				while (
-					userIds[acknowledgedSteps] != null &&
-					String(userIds[acknowledgedSteps]) === String(localClientId)
-				) {
-					acknowledgedSteps++;
-				}
-			}
+			const acknowledgedSteps = getAcknowledgedStepCount(state, userIds);
 			// Keep both remote inputs aligned after removing the acknowledged prefix.
 			// Unified chrome accounts for local rollback steps in the applied transaction;
 			// the full batch still participates in collaboration, presence and attribution.

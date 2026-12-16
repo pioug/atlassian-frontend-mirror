@@ -110,7 +110,9 @@ export function getMaxSizeModifiers({ viewportPadding }: { viewportPadding: numb
 						viewportPadding;
 				}
 
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				state.styles.popper.maxWidth = `${maxWidth}px`;
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				state.styles.popper.maxHeight = `${maxHeight}px`;
 			},
 		},

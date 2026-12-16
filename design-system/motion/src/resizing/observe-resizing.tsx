@@ -72,7 +72,9 @@ export function observeResizing(
 		const box = entry.borderBoxSize[0];
 		// Observer sizes use logical axes; animation keyframes use physical width and height.
 		const next = {
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			width: vertical ? box.blockSize : box.inlineSize,
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			height: vertical ? box.inlineSize : box.blockSize,
 		};
 		if (running?.effect.target) {

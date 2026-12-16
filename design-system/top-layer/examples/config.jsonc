@@ -79,6 +79,7 @@
 		"182-testing-dialog-focus-return-timing.tsx",
 		"183-testing-dialog-scroll-lock-nested.tsx",
 		"184-testing-dialog-cancelled-tab.tsx",
+		"185-testing-popover-anchor-in-svg.tsx",
 		// The VR examples in the 80-89 band are imported by their spec rather than
 		// visited by URL, and the others are unregistered. The ones listed here are
 		// the ones recent changes added: a missing entry cannot fail anything, it
@@ -91,6 +92,7 @@
 		"89-vr-popover-host-specificity.vr.ap.tsx",
 		"89-vr-dialog-host-specificity.vr.ap.tsx",
 		"89-vr-layer-show-order.vr.ap.tsx",
+		"89-vr-popover-anchor-in-svg.vr.ap.tsx",
 		"overlap-inline-editor.tsx",
 		"overlap-inline-editor-fallback.vr.ap.tsx",
 		"overlap-inline-editor.vr.ap.tsx",

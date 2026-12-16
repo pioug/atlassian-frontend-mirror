@@ -22,6 +22,7 @@ export {
 	FormFooterApi,
 	FormHeaderApi,
 	FormSectionApi,
+	ImageApi,
 	LozengeApi,
 	ModalApi,
 	MultipleChoiceApi,

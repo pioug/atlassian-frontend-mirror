@@ -26,8 +26,11 @@ export function parseHex(color: string): RGB | null {
 	if (color.length <= 5) {
 		// Hex code is shorthand - RGB channels are one digit
 		channels = {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			r: color[1].repeat(2),
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			g: color[2].repeat(2),
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			b: color[3].repeat(2),
 		};
 	} else {

@@ -7,7 +7,6 @@ export const lineHeight = '24px';
 export const fontWeight = '400';
 
 export const commonStyle: {
-	// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 	'font-family': string;
 	'font-size': string;
 	'font-weight': number;

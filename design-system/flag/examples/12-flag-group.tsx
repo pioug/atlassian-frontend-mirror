@@ -49,6 +49,7 @@ const getRandomDescription = () => {
 const getFlagData = (index: number): flagData => {
 	return {
 		created: Date.now(),
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		description: getRandomDescription(),
 		icon: getRandomIcon(),
 		id: index,

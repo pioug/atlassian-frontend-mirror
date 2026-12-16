@@ -72,10 +72,12 @@ export function cleanMeta(meta: string[]): string[] {
 		)
 		.reduce((accum: string[], val: string) => {
 			if (val in ADDITIONAL_META) {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				accum.push(val, ADDITIONAL_META[val]);
 			} else {
 				accum.push(val);
 			}
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			accum.push(val in REPLACEMENTS ? REPLACEMENTS[val] : val);
 
 			return accum;

@@ -1,5 +1,6 @@
 import { Children, type ReactNode } from 'react';
 
+// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 export const getActions: (children: ReactNode) => {
 	PrimaryAction:
 		| string

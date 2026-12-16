@@ -126,11 +126,6 @@ export type CardPluginState = {
 	pastedInlineLinkShown?: boolean;
 	provider: CardProvider | null;
 	requests: Request[];
-	resolvedInlineSmartLinks?: Array<{
-		pos: number;
-		source: CardReplacementInputMethod;
-		url: string;
-	}>;
 	resolvedToolbarAttributesByUrl: Record<string, ToolbarResolvedAttributes>;
 	selectedInlineLinkPosition?: number;
 	showDatasourceModal: boolean;

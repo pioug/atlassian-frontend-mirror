@@ -140,6 +140,7 @@ describe('fuse-multi-term', () => {
 			// All collapse to one key; best score wins (0.3 from b term hit for n2? actually same key merges — last best)
 			// a: n1 score 0.5, b: n2 score 0.3, combined: n1 0.9, n2 0.1 → same key "same" — min score 0.1 from combined n2
 			expect(out).toHaveLength(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(out[0].name).toBe('n2');
 		});
 
@@ -169,6 +170,7 @@ describe('fuse-multi-term', () => {
 			});
 
 			expect(out).toHaveLength(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(out[0].componentName).toBe('AddIcon');
 		});
 	});

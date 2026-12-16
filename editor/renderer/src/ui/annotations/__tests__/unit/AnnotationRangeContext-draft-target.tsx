@@ -20,7 +20,6 @@ describe('Annotations: AnnotationRangeProvider draft targets', () => {
 		});
 
 	const target = (source: DraftTarget['source']): DraftTarget => ({
-		// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage -- test range
 		range: document.createRange(),
 		documentPosition: { from: 1, to: 5 },
 		isAnnotationAllowed: true,

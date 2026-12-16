@@ -1,11 +1,16 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { getApprovedLinkDraftPrompt } from '../approved-link-drafts/getApprovedLinkDraftPrompt';
-import type { LinkDraftInput } from '../approved-link-drafts/readLinkDraftContent';
+import {
+	readLinkDraftContent,
+	type LinkDraftInput,
+} from '../approved-link-drafts/readLinkDraftContent';
 import { ATL_ORIGIN_PARAM } from '../chat-link-draft/atlOriginParam';
 import { readChatLinkDraftInput } from '../chat-link-draft/readChatLinkDraftInput';
 import {
 	buildLinkLaunchFields,
+	isLinkSkillEnabled,
+	readLinkSkill,
 	type HelperCarriedLinkLaunchField,
 	type LinkLaunchFields,
 } from './buildLinkLaunchFields';
@@ -24,6 +29,8 @@ import type { RovoChatLinkSurface, RovoChatParams } from './types';
 /** A surface Chat read from a launch, or `default` when it read none. */
 export type LinkLaunchSurface = 'sidebar' | 'mini-modal' | 'default';
 
+export type LinkSkillFallback = 'skill-unavailable' | 'skill-timeout';
+
 /**
  * Why Chat did not finish a launch it took as the link asked, or `none` when it did. The catalog
  * describes each. The two surface reasons are for a launch Chat finished in another surface.
@@ -35,6 +42,7 @@ export type LinkLaunchFallbackReason =
 	| 'unsentContent'
 	| 'userEdited'
 	| 'prefillFailed'
+	| LinkSkillFallback
 	| 'expired'
 	| 'conversationChanged'
 	| 'chatClosed'
@@ -81,6 +89,9 @@ export type HelperLinkLaunchInput = Partial<
 > & { prompt: string };
 
 const WAIT_FOR_COMPOSER_MS = 30_000;
+// Start once at hydration so remounting the editor never restarts the catalog wait.
+const SKILL_TIMEOUT_MS = 5_000;
+type DraftSkill = { slug: string; deadline: number };
 
 /** What the opener does for a link in the address. */
 export type LinkOpen = {
@@ -94,6 +105,12 @@ export type LinkOpen = {
 
 /** How a link that asks for the mini-modal is taken: kept until the host has one, or opened in the sidebar. */
 type LinkMiniModalHandling = 'hold' | 'unsupported';
+
+type DraftResult = {
+	inserted: boolean;
+	reviewBannerHidden: boolean;
+	skillFallback?: LinkSkillFallback;
+};
 
 type Landing = {
 	cloudId?: string;
@@ -111,7 +128,7 @@ type Landing = {
 	/** The opener is holding the open until the host has its mini-modal. */
 	openHeld?: boolean;
 	/** What the editor reported for the draft while the open was held. Recorded with the open. */
-	heldDraft?: { inserted: boolean; reviewBannerHidden: boolean };
+	heldDraft?: DraftResult;
 };
 
 // Canceling pending actions must not re-arm their input while it is still in the URL.
@@ -121,6 +138,7 @@ let draft:
 	| {
 			conversationId: string;
 			controller: AbortController;
+			skill?: DraftSkill;
 			fromHelper: boolean;
 			approvedPrompt?: string;
 	  }
@@ -156,6 +174,7 @@ type LinkLaunchCancelReason = Exclude<
 function readApprovedPrompt(
 	source: LinkDraftInput,
 	prompt: string | undefined,
+	skill: string | undefined,
 ): string | undefined {
 	try {
 		// The prompt the launch inserts must be the one the original input carries.
@@ -167,15 +186,12 @@ function readApprovedPrompt(
 			return undefined;
 		}
 		const approvedPrompt = getApprovedLinkDraftPrompt(source, prompt);
-		if (approvedPrompt === undefined) {
+		if (approvedPrompt === undefined || readLinkDraftContent(source)?.rovoChatSkill !== skill) {
 			return undefined;
 		}
 		// The gates are read only for a draft on the approved list, so other launches do not log an
 		// exposure for them. The link fixes the new link behavior depends on come with it.
 		if (!fg('rovo_chat_campaign_new_params')) {
-			return undefined;
-		}
-		if (!fg('rovo_chat_strict_boolean_url_params')) {
 			return undefined;
 		}
 		if (!fg('rovo_chat_params_single_decode')) {
@@ -304,7 +320,11 @@ export function isLinkLaunchInput(params: RovoChatParams): boolean {
 	// A promptless link to an existing conversation leaves its open trigger for the agent session card.
 	return (
 		params.pathway === 'chat' &&
-		Boolean(params.prompt || (params.triggerOpen && !params.conversationId))
+		Boolean(
+			params.prompt ||
+			readLinkSkill(params.skill) ||
+			(params.triggerOpen && !params.conversationId),
+		)
 	);
 }
 
@@ -349,6 +369,7 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 		approvedPrompt: readApprovedPrompt(
 			{ entry: 'url', query: new URLSearchParams(window.location.search) },
 			hydration.prompt,
+			hydration.skill,
 		),
 	};
 	// Read before the cleanup below, while the address still has everything the link carried.
@@ -360,6 +381,8 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 	};
 	waitForConsumer();
 	const consumed = {
+		// Consume even an invalid slug with its launch, but leave it alone during rollback.
+		...(params.skill !== undefined && isLinkSkillEnabled() && { skill: undefined }),
 		prompt: undefined,
 		insertPrompt: undefined,
 		// Hydration owns cleanup of a linked conversation's trigger. The session card also reads it.
@@ -380,6 +403,7 @@ const getLaunchKey = (params: RovoChatParams): string =>
 	JSON.stringify([
 		params.pathway,
 		params.prompt,
+		readLinkSkill(params.skill),
 		params.insertPrompt,
 		Boolean(params.triggerOpen),
 		params.conversationId,
@@ -446,7 +470,9 @@ function getLinkRecordFields(
 ): Omit<LinkLaunchRecord, 'startedAt'> {
 	return {
 		entry: 'link',
-		requestedDraft: Boolean(params.prompt) && params.prompt !== DROPPED_PARAM_VALUE,
+		requestedDraft:
+			(Boolean(params.prompt) && params.prompt !== DROPPED_PARAM_VALUE) ||
+			Boolean(readLinkSkill(params.skill)),
 		requestedOpen: Boolean(params.triggerOpen),
 		requestedSurface: toLinkLaunchSurface(params.surface),
 		appliedOpen: legacyHandling && Boolean(params.triggerOpen),
@@ -529,7 +555,7 @@ export function beginLinkLaunchFromPrompt(
 		fromHelper: true,
 		// The draft goes to a new conversation, whatever the page's address names.
 		hydrate: fields,
-		approvedPrompt: readApprovedPrompt({ entry: 'helper', input }, fields.prompt),
+		approvedPrompt: readApprovedPrompt({ entry: 'helper', input }, fields.prompt, fields.skill),
 	};
 	launchRecord = record;
 	waitForConsumer();
@@ -545,19 +571,15 @@ export function hasPendingLinkHydration(source: 'address' | 'helper'): boolean {
 	if (landing?.hydrate) {
 		return source === 'helper'
 			? Boolean(landing.fromHelper)
-			: !landing.fromHelper && Boolean(landing.hydrate.prompt);
+			: !landing.fromHelper && Boolean(landing.hydrate.prompt || landing.hydrate.skill);
 	}
 	return source === 'address' && draft !== undefined && !draft.fromHelper;
 }
 
-// A requested surface is one of the new link options. They stay inactive unless the link reader
-// has strict booleans and tolerant decoding. The caller has checked the URL cleanup gate, which
-// one-time launch handling is behind. The gates are read only for a link that asks for a surface,
-// so other opens do not log an exposure for them.
+// The caller has already checked the URL cleanup gate. Only check the remaining gates
+// for links that request a supported surface so other opens do not log exposures.
 const areNewLinkOptionsOn = (): boolean =>
-	fg('rovo_chat_campaign_new_params') &&
-	fg('rovo_chat_strict_boolean_url_params') &&
-	fg('rovo_chat_params_single_decode');
+	fg('rovo_chat_campaign_new_params') && fg('rovo_chat_params_single_decode');
 
 function toAppliedSurface(
 	surface: RovoChatLinkSurface | undefined,
@@ -617,7 +639,7 @@ function takeOpen(
 	}
 	finishLandingAction();
 	if (heldDraft) {
-		settleDraft(heldDraft.inserted, heldDraft.reviewBannerHidden);
+		settleDraft(heldDraft);
 	}
 	return { open, ...(surface && { surface }) };
 }
@@ -693,13 +715,14 @@ export function cancelPendingLinkDraft(
 	}
 }
 
-export function beginLinkDraft(conversationId: string): AbortSignal {
+export function beginLinkDraft(conversationId: string, skill?: string): AbortSignal {
 	cancelIfHostRouteChanged();
 	draft?.controller.abort();
 	const controller = new AbortController();
 	draft = {
 		conversationId,
 		controller,
+		skill: skill ? { slug: skill, deadline: Date.now() + SKILL_TIMEOUT_MS } : undefined,
 		fromHelper: hydratedFromHelper,
 		approvedPrompt: hydratedApprovedPrompt,
 	};
@@ -707,6 +730,10 @@ export function beginLinkDraft(conversationId: string): AbortSignal {
 	hydratedApprovedPrompt = undefined;
 	waitForConsumer();
 	return controller.signal;
+}
+
+export function getLinkDraftSkill(signal: AbortSignal): DraftSkill | undefined {
+	return draft?.controller.signal === signal ? draft.skill : undefined;
 }
 
 /**
@@ -747,6 +774,7 @@ export function finishLinkDraft(
 	signal: AbortSignal,
 	inserted: boolean,
 	reviewBannerHidden = false,
+	skillFallback?: LinkSkillFallback,
 ): void {
 	if (claimedDraft !== signal) {
 		return;
@@ -755,19 +783,24 @@ export function finishLinkDraft(
 	if (!launchRecord) {
 		return;
 	}
+	const result = { inserted, reviewBannerHidden, skillFallback };
 	// The outcome waits for an open the opener is holding, so it records that open too.
 	if (landing?.openHeld) {
-		landing.heldDraft = { inserted, reviewBannerHidden };
+		landing.heldDraft = result;
 		if (inserted) {
 			launchRecord.draftShownAt = now();
 		}
 		return;
 	}
-	settleDraft(inserted, reviewBannerHidden);
+	settleDraft(result);
 }
 
-function settleDraft(inserted: boolean, reviewBannerHidden: boolean): void {
-	settleLaunch(inserted ? 'none' : 'prefillFailed', inserted, reviewBannerHidden);
+function settleDraft({ inserted, reviewBannerHidden, skillFallback }: DraftResult): void {
+	settleLaunch(
+		skillFallback ?? (inserted ? 'none' : 'prefillFailed'),
+		inserted,
+		reviewBannerHidden,
+	);
 	if (!landing && !draft) {
 		stopWaiting();
 	}

@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-rule
 
+## 38.0.3
+
+### Patch Changes
+
+- [`bdfa014f2b690`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bdfa014f2b690) -
+  [ux] [EDITOR-10205] support breakout resizing for bodied rules and preserve their width when
+  converting rules to bodiedRules behind `platform_editor_lovability_dividers_m2`.
+- Updated dependencies
+
 ## 38.0.2
 
 ### Patch Changes

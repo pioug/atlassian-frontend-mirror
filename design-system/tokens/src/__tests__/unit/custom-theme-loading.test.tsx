@@ -11,7 +11,9 @@ const hashedId = hash(JSON.stringify(UNSAFE_themeOptions));
 describe('UNSAFE_loadCustomThemeStyles', () => {
 	beforeEach(() => {
 		// Clear the DOM after each test
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		document.getElementsByTagName('html')[0].innerHTML = '';
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		document.getElementsByTagName('html')[0].removeAttribute(CUSTOM_THEME_ATTRIBUTE);
 		document.querySelectorAll('style').forEach((el) => el.parentNode?.removeChild(el));
 	});
@@ -101,6 +103,7 @@ describe('UNSAFE_loadCustomThemeStyles', () => {
 describe('loadAndAppendCustomThemeCss', () => {
 	beforeEach(() => {
 		// Clear the DOM after each test
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		document.getElementsByTagName('html')[0].innerHTML = '';
 		document.querySelectorAll('style').forEach((el) => el.parentNode?.removeChild(el));
 	});

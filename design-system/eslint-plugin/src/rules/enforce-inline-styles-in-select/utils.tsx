@@ -121,8 +121,11 @@ function checkSpreadElement(node: Rule.Node, spreadElement: any, context: Rule.R
 
 		if (variable && variable.defs.length > 0) {
 			const def = variable.defs[0];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			if (isNodeOfType(def.node, 'VariableDeclarator') && def.node.init) {
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				if (isNodeOfType(def.node.init, 'ObjectExpression')) {
+					// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 					checkForPseudoClasses(node, def.node.init, context);
 				}
 			}
@@ -261,7 +264,9 @@ export function checkStylesObject(
 
 		if (variable && variable.defs.length > 0) {
 			const def = variable.defs[0];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			if (isNodeOfType(def.node, 'VariableDeclarator') && def.node.init) {
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				checkStylesObject(node, def.node.init, context);
 			}
 		}

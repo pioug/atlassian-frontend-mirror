@@ -12,14 +12,12 @@ export const highlightStyle: HighlightStyle = HighlightStyle.define([
 		tag: tags.heading,
 		textDecoration: 'underline',
 		// Custom syntax styling to match existing styling
-		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 		fontWeight: token('font.weight.bold'),
 	},
 	{ tag: tags.emphasis, fontStyle: 'italic' },
 	{
 		tag: tags.strong,
 		// Custom syntax styling to match existing styling
-		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 		fontWeight: token('font.weight.bold'),
 	},
 	{ tag: tags.strikethrough, textDecoration: 'line-through' },
@@ -27,7 +25,6 @@ export const highlightStyle: HighlightStyle = HighlightStyle.define([
 		tag: tags.keyword,
 		color: token('color.text.accent.blue'),
 		// Custom syntax styling to match existing styling
-		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 		fontWeight: token('font.weight.bold'),
 	},
 	{

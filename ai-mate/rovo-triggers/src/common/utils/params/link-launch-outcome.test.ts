@@ -47,7 +47,6 @@ const enableLinkHandling = (): void => {
 const enableHelper = (): void => {
 	enableLinkHandling();
 	passGate('rovo_chat_campaign_new_params');
-	passGate('rovo_chat_strict_boolean_url_params');
 	passGate('rovo_chat_params_single_decode');
 };
 
@@ -260,6 +259,32 @@ describe('rovoChatLink handled outcomes', () => {
 				]);
 			});
 
+			it('keeps the skill timeout when the held mini-modal falls back to the sidebar', () => {
+				enableHelper();
+				window.history.replaceState(
+					null,
+					'',
+					HELD_LINK + '&rovoChatPrompt=Hi&rovoChatSkill=test-skill',
+				);
+				takeLinkOpenWithSurface(getRovoParams(), 'hold');
+				const hydration = takeLinkHydration(getRovoParams(), true);
+				const signal = beginLinkDraft(CONVERSATION_ID, hydration?.skill);
+				expect(claimLinkDraft(signal, CONVERSATION_ID)).toBe(true);
+				finishLinkDraft(signal, true, false, 'skill-timeout');
+				expect(outcomes).toEqual([]);
+
+				takeLinkOpenWithSurface(getRovoParams(), 'unsupported');
+
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						appliedDraft: true,
+						requestedSurface: 'mini-modal',
+						appliedSurface: 'sidebar',
+						fallbackReason: 'skill-timeout',
+					}),
+				]);
+			});
+
 			it('has no open left once the launch is cancelled', () => {
 				enableHelper();
 				window.history.replaceState(null, '', HELD_LINK);
@@ -366,6 +391,23 @@ describe('rovoChatLink handled outcomes', () => {
 					requestedSurface: 'mini-modal',
 					appliedOpen: true,
 					appliedSurface: 'default',
+				}),
+			]);
+		});
+
+		it('reports a missing skill without claiming that an empty draft was applied', () => {
+			enableLinkHandling();
+			passGate('rovo_chat_campaign_new_params');
+			window.history.replaceState(null, '', '/chat?rovoChatPathway=chat&rovoChatSkill=missing');
+			const hydration = takeLinkHydration(getRovoParams(), true);
+			const signal = beginLinkDraft(CONVERSATION_ID, hydration?.skill);
+			expect(claimLinkDraft(signal, CONVERSATION_ID)).toBe(true);
+			finishLinkDraft(signal, false, false, 'skill-unavailable');
+			expect(outcomes).toEqual([
+				expect.objectContaining({
+					requestedDraft: true,
+					appliedDraft: false,
+					fallbackReason: 'skill-unavailable',
 				}),
 			]);
 		});
@@ -883,6 +925,17 @@ describe('rovoChatLink handled outcomes', () => {
 	});
 
 	describe('rollout and rollback', () => {
+		it('does not count a skill-only draft as applied during rollback', () => {
+			passGate('rovo_chat_campaign_attribution');
+			passGate('rovo_chat_campaign_new_params');
+			failGate('rovo_chat_url_param_fixes');
+			const params = { pathway: 'chat' as const, triggerOpen: true, skill: 'demo' };
+			reportLegacyLinkLaunch(params, readLinkLaunchAttribution(params));
+			expect(outcomes).toEqual([
+				expect.objectContaining({ requestedDraft: false, appliedDraft: false }),
+			]);
+		});
+
 		it('records a link once with the URL cleanup gate off, as legacy handling', () => {
 			passGate('rovo_chat_campaign_attribution');
 			// Hydration reports a link this way only when it has read the URL cleanup gate as off.

@@ -29,15 +29,18 @@ export function upsertFlexImport(
 	const compiledImports = findExactImports(FLEX_IMPORT_MODULE);
 	if (compiledImports.length > 0) {
 		const decl = compiledImports[0];
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		if (Import.containsNamedSpecifier(decl, 'Flex')) {
 			return undefined;
 		}
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const specifiers = decl.specifiers
 			.filter((s) => s.type === 'ImportSpecifier')
 			.map((s) => s.local.name);
 		specifiers.push('Flex');
 		specifiers.sort();
 		return fixer.replaceText(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			decl,
 			`import { ${specifiers.join(', ')} } from '${FLEX_IMPORT_MODULE}';`,
 		);
@@ -46,6 +49,7 @@ export function upsertFlexImport(
 	const nonCompiledImports = findExactImports(FLEX_IMPORT_MODULE_NON_COMPILED);
 	if (nonCompiledImports.length > 0) {
 		const decl = nonCompiledImports[0];
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const specifiers = decl.specifiers
 			.filter((s) => s.type === 'ImportSpecifier')
 			.map((s) => s.local.name);
@@ -54,6 +58,7 @@ export function upsertFlexImport(
 		}
 		specifiers.sort();
 		return fixer.replaceText(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			decl,
 			`import { ${specifiers.join(', ')} } from '${FLEX_IMPORT_MODULE}';`,
 		);

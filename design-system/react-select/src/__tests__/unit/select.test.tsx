@@ -2409,6 +2409,62 @@ describe('accessible description for the listbox', () => {
 	});
 });
 
+// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
+describe('accessible name for the listbox', () => {
+	describe('when platform_dst_select_listbox_name is ON', () => {
+		beforeEach(() => {
+			passGate('platform_dst_select_listbox_name');
+		});
+
+		it('names the listbox with aria-label, like the combobox', () => {
+			render(<Select {...BASIC_PROPS} aria-label="Start time" menuIsOpen />);
+			const listbox = screen.getByTestId(`${testId}-select--listbox`);
+			expect(listbox).toHaveAttribute('aria-label', 'Start time');
+			expect(screen.getByRole('listbox', { name: 'Start time' })).toBe(listbox);
+		});
+
+		it('falls back to the label prop', () => {
+			render(<Select {...BASIC_PROPS} label="Finish time" menuIsOpen />);
+			expect(screen.getByTestId(`${testId}-select--listbox`)).toHaveAttribute(
+				'aria-label',
+				'Finish time',
+			);
+		});
+
+		it('names the listbox with aria-labelledby when a label element is given', () => {
+			render(
+				<>
+					<span id="time-label">Start time</span>
+					<Select {...BASIC_PROPS} labelId="time-label" menuIsOpen />
+				</>,
+			);
+			const listbox = screen.getByTestId(`${testId}-select--listbox`);
+			expect(listbox).toHaveAttribute('aria-labelledby', 'time-label');
+			expect(screen.getByRole('listbox', { name: 'Start time' })).toBe(listbox);
+		});
+
+		it('adds no name attributes when the select has no label', () => {
+			render(<Select {...BASIC_PROPS} menuIsOpen />);
+			const listbox = screen.getByTestId(`${testId}-select--listbox`);
+			expect(listbox).not.toHaveAttribute('aria-label');
+			expect(listbox).not.toHaveAttribute('aria-labelledby');
+		});
+	});
+
+	describe('when platform_dst_select_listbox_name is OFF', () => {
+		beforeEach(() => {
+			failGate('platform_dst_select_listbox_name');
+		});
+
+		it('leaves the listbox unnamed', () => {
+			render(<Select {...BASIC_PROPS} aria-label="Start time" labelId="time-label" menuIsOpen />);
+			const listbox = screen.getByTestId(`${testId}-select--listbox`);
+			expect(listbox).not.toHaveAttribute('aria-label');
+			expect(listbox).not.toHaveAttribute('aria-labelledby');
+		});
+	});
+});
+
 cases(
 	'accessibility > passes through isRequired (aria-required) prop',
 	({ props = { ...BASIC_PROPS, isRequired: true } }) => {

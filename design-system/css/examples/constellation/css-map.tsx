@@ -44,6 +44,7 @@ export default function CssMapExample({ isDisabled }: { isDisabled?: boolean }):
 	return (
 		<Stack space="space.200" alignInline="start">
 			<Button onClick={cycleAppearance}>Change appearance</Button>
+			{/* @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics */}
 			<div css={[styles.root, styles[appearances[appearanceIndex]], isDisabled && styles.disabled]}>
 				{appearances[appearanceIndex]}
 			</div>

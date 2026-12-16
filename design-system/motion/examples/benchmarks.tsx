@@ -73,6 +73,7 @@ const styles = cssMap({
 
 export default function MotionBenchmarksExample(): JSX.Element {
 	const [selectedIndex, setSelectedIndex] = useState(0);
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics
 	const SelectedBenchmark = benchmarks[selectedIndex].Component;
 
 	return (
@@ -80,6 +81,7 @@ export default function MotionBenchmarksExample(): JSX.Element {
 			<div css={styles.controls}>
 				<Stack space="space.100">
 					<Text weight="semibold">Benchmark</Text>
+					{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 					<DropdownMenu shouldRenderToParent trigger={benchmarks[selectedIndex].label}>
 						<DropdownItemGroup>
 							{benchmarks.map((benchmark, index) => (

@@ -1,5 +1,14 @@
 # @atlaskit/media-filmstrip
 
+## 53.1.0
+
+### Minor Changes
+
+- [`a162448600967`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a162448600967) -
+  Removed the `platform_media_filmstrip_arrow_type_fix` feature gate. Both filmstrip arrows now
+  always use `type="button"` to prevent them from submitting an enclosing form. The package no
+  longer depends on `@atlaskit/platform-feature-flags`.
+
 ## 53.0.2
 
 ### Patch Changes

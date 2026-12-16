@@ -152,7 +152,6 @@ const InviteItem = ({
 		<div
 			role="button"
 			tabIndex={0}
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 			css={[mentionItemStyle, selected && mentionItemSelectedStyle]}
 			onMouseDown={onSelected}
 			onKeyDown={onSelected}
@@ -160,16 +159,13 @@ const InviteItem = ({
 			onFocus={onItemFocus}
 			data-id={INVITE_ITEM_DESCRIPTION.id}
 		>
-			{/* eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 			<div css={rowStyle}>
-				{/* eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 				<span css={avatarStyle}>
 					<AddIcon
 						label={intl.formatMessage(messages.mentionsAddLabel)}
 						color={token('color.icon.subtle')}
 					/>
 				</span>
-				{/* eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 				<div css={nameSectionStyle} data-testid="name-section">
 					<FormattedMessage
 						// Ignored via go/ees005
@@ -179,7 +175,6 @@ const InviteItem = ({
 						values={{
 							userRole: userRole || 'basic',
 							productName: (
-								// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 								<span css={capitalizedStyle} data-testid="capitalized-message">
 									{productName}
 								</span>

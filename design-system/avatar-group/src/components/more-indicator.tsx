@@ -219,7 +219,6 @@ const MoreIndicator: React.ForwardRefExoticComponent<
 
 				onClick(event, analyticsEvent);
 			},
-			// eslint-disable-next-line react-hooks/exhaustive-deps
 			[buttonProps.onClick, onClick],
 		);
 
@@ -257,5 +256,4 @@ const MoreIndicator: React.ForwardRefExoticComponent<
 
 MoreIndicator.displayName = 'MoreIndicator';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default MoreIndicator;

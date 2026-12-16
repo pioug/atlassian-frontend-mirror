@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-mentions
 
+## 43.1.1
+
+### Patch Changes
+
+- [`b5c234f366b89`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b5c234f366b89) -
+  Hide the editable invite option until the mention search contains a non-whitespace character. When
+  an editable mention invite opens for a name without a suggested email domain, append `@` so the
+  user can enter the domain.
+- Updated dependencies
+
 ## 43.1.0
 
 ### Minor Changes

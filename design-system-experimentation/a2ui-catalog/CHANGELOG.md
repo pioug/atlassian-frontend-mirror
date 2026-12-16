@@ -1,5 +1,23 @@
 # @atlassian/a2ui-catalog
 
+## 2.12.0
+
+### Minor Changes
+
+- [`c4bcd6800d0ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c4bcd6800d0ba) -
+  Add `Image` (`url`, `description`, `variant`) to the ADS v0.9 catalog, following the A2UI basic
+  catalog. `url` and `description` accept a literal string or a `{ path }` data binding. `icon` and
+  `avatar` render at 16px beside text in a `Row`, and `avatar` is round. The renderer registers
+  `ImageAdapter` behind `platform_labs_a2ui_image`; a non-http(s) URL or an image that fails to load
+  renders nothing.
+
+## 2.11.0
+
+### Minor Changes
+
+- [`5a45613270fe1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5a45613270fe1) -
+  Update forge catalog components
+
 ## 2.10.0
 
 ### Minor Changes

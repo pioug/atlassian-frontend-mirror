@@ -36,6 +36,7 @@ export const hrefHasInvalidValue: (
 			// If the variable can't be found in the parent scope, do not throw as
 			// invalid because we can't know what the value actually is.
 			if (variable) {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const defNode = variable.defs[0].node;
 				// Should be accepted as a valid `href` for
 				// * imported variables

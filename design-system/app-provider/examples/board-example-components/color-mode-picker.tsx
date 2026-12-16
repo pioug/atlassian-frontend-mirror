@@ -20,7 +20,6 @@ import colorModeAutoUrl from '../assets/color-mode-auto.svg';
 import colorModeDarkUrl from '../assets/color-mode-dark.svg';
 import colorModeLightUrl from '../assets/color-mode-light.svg';
 
-// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 const optionStyles = css({
 	display: 'flex',
 	position: 'relative',
@@ -28,25 +27,6 @@ const optionStyles = css({
 	gap: token('space.075'),
 	flexDirection: 'column',
 	cursor: 'pointer',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- visually hides the ADS Radio under a card-style label
-	'& > label': {
-		position: 'absolute',
-		zIndex: 1,
-		inset: 0,
-		cursor: 'pointer',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- visually hides the ADS Radio under a card-style label
-		'& input[type="radio"]': {
-			width: '0px',
-			height: '0px',
-			position: 'absolute',
-			opacity: 0,
-			pointerEvents: 'none',
-		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- visually hides the ADS Radio under a card-style label
-		'& > span': {
-			display: 'none',
-		},
-	},
 });
 
 const pickerStyles = cssMap({

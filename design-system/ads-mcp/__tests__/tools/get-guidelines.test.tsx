@@ -37,6 +37,7 @@ describe('ads_get_guidelines tool with fictional Markdown', () => {
 		async (query) => {
 			expect(await getGuidelinesTool(query)).toEqual(
 				textResponse(
+					// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 					[almanac.content, harbor.content, orchard.content, almanac.content].join('\n\n'),
 				),
 			);
@@ -45,30 +46,35 @@ describe('ads_get_guidelines tool with fictional Markdown', () => {
 
 	it('matches a keyword that does not occur in the Markdown and preserves the entire document', async () => {
 		expect(await getGuidelinesTool({ terms: ['astronomy'] })).toEqual(
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			textResponse(almanac.content),
 		);
 	});
 
 	it('matches document content independently of keywords and normalizes the query', async () => {
 		expect(await getGuidelinesTool({ terms: [' STARLIGHT '] })).toEqual(
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			textResponse(almanac.content),
 		);
 	});
 
 	it('defaults to one result when a keyword matches three different documents', async () => {
 		expect(await getGuidelinesTool({ terms: ['sharedbeacon'] })).toEqual(
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			textResponse(almanac.content),
 		);
 	});
 
 	it('honors an explicit limit with multiple matching documents', async () => {
 		expect(await getGuidelinesTool({ terms: ['sharedbeacon'], limit: 2 })).toEqual(
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			textResponse([almanac.content, harbor.content].join('\n\n')),
 		);
 	});
 
 	it('applies the limit per term rather than truncating the combined response', async () => {
 		expect(await getGuidelinesTool({ terms: ['astronomy', 'nautical'], limit: 1 })).toEqual(
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			textResponse([almanac.content, harbor.content].join('\n\n')),
 		);
 	});
@@ -76,6 +82,7 @@ describe('ads_get_guidelines tool with fictional Markdown', () => {
 	it('deduplicates repeated matches and separate records with identical Markdown', async () => {
 		expect(
 			await getGuidelinesTool({ terms: ['astronomy', 'copper', 'duplicateledger', 'nautical'] }),
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		).toEqual(textResponse([almanac.content, harbor.content].join('\n\n')));
 	});
 

@@ -136,9 +136,6 @@ function Editor(): React.JSX.Element {
 		editorAppearance: 'full-page',
 		overridedFullPagePresetProps: {
 			providers,
-			enabledOptionalPlugins: {
-				uiControlRegistry: true,
-			},
 		},
 	});
 

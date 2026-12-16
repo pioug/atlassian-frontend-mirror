@@ -18,10 +18,17 @@ import type { LinkProviderHoverResource } from '@atlaskit/link-provider/types';
 import { usePlugins } from '@atlaskit/link-provider/use-plugins';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
+import { useAnalyticsEvents } from '../../../common/analytics/generated/use-analytics-events';
+import { CardDisplay } from '../../../constants';
+import { succeedUfoExperience } from '../../../state/analytics/succeedUfoExperience';
+import { getExtensionKey } from '../../../state/getExtensionKey';
+
 const InsideCustomHover = createContext(false);
 
 type Props = {
 	children: ReactNode;
+	loading?: ReactNode;
+	id?: string;
 	contentRef?: RefObject<HTMLDivElement>;
 	onDismiss: () => void;
 	onInteraction?: (interacting: boolean) => void;
@@ -43,6 +50,8 @@ const StandardHoverFallback = ({
 
 const CustomHoverSession = ({
 	children,
+	loading,
+	id,
 	contentRef,
 	onDismiss,
 	onInteraction,
@@ -51,10 +60,12 @@ const CustomHoverSession = ({
 	shouldFocus,
 }: Props) => {
 	const { customHover } = usePlugins();
+	const { fireEvent } = useAnalyticsEvents();
 	const isNested = useContext(InsideCustomHover);
 	const [unavailable, setUnavailable] = useState(false);
 	const ownRef = useRef<HTMLDivElement>(null);
 	const hasFocused = useRef(false);
+	const hasReportedReady = useRef(false);
 	const mountedFallbacks = useRef(0);
 	const ref = contentRef ?? ownRef;
 	// Suspense and renderer-supplied fallbacks must opt out before focus effects run.
@@ -73,6 +84,9 @@ const CustomHoverSession = ({
 	const fallback = (
 		<StandardHoverFallback onMount={onFallbackMount}>{children}</StandardHoverFallback>
 	);
+	const loadingView = (
+		<StandardHoverFallback onMount={onFallbackMount}>{loading ?? children}</StandardHoverFallback>
+	);
 	const Renderer = useMemo(() => {
 		if (isNested) {
 			return undefined;
@@ -90,6 +104,20 @@ const CustomHoverSession = ({
 		}
 		setUnavailable(true);
 	}, [ref]);
+	const onReady = useCallback(() => {
+		if (unavailable || mountedFallbacks.current > 0 || hasReportedReady.current) {
+			return;
+		}
+		hasReportedReady.current = true;
+		succeedUfoExperience('smart-link-rendered', id || 'NULL', {
+			extensionKey: getExtensionKey(resource.response),
+			display: CardDisplay.HoverCardPreview,
+		});
+		succeedUfoExperience('smart-link-authenticated', id || 'NULL', {
+			display: CardDisplay.HoverCardPreview,
+		});
+		fireEvent('ui.smartLink.renderSuccess', { display: CardDisplay.HoverCardPreview });
+	}, [fireEvent, id, resource.response, unavailable]);
 
 	useEffect(() => {
 		const element = ref.current;
@@ -133,9 +161,11 @@ const CustomHoverSession = ({
 					fallback
 				) : (
 					<InsideCustomHover.Provider value={true}>
-						<Suspense fallback={fallback}>
+						<Suspense fallback={loadingView}>
 							<Renderer
+								onReady={onReady}
 								fallback={fallback}
+								loading={loadingView}
 								onDismiss={onDismiss}
 								onLayoutChange={onLayoutChange}
 								onUnavailable={onUnavailable}

@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/consistent-css-prop-usage */
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
 /**
  * @jsxRuntime classic
  * @jsx jsx

@@ -13,7 +13,6 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import type { MediaSSR } from '../../types/mediaOptions';
 
 const getMediaClientConfigForRenderer = (provider: EditorMediaProvider): MediaClientConfig => {
-	// eslint-disable-next-line @atlaskit/platform/no-preconditioning
 	return provider.viewAndUploadMediaClientConfig && fg('platform_media_video_captions')
 		? provider.viewAndUploadMediaClientConfig
 		: provider.viewMediaClientConfig;
@@ -71,7 +70,6 @@ export const EditorMediaClientProvider = ({
 	//   schedules it — useLayoutEffect's guarantee is equally irrelevant here.
 	useEffect(() => {
 		if (ssr?.config) {
-			// eslint-disable-next-line @atlassian/perf-linting/no-chain-state-updates
 			setMediaClientConfig(ssr.config);
 		} else if (mediaProvider) {
 			let cancelled = false;

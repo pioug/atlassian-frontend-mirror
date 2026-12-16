@@ -3,7 +3,6 @@ import React from 'react';
 import { token } from '@atlaskit/tokens';
 import { useThemeObserver } from '@atlaskit/tokens/use-theme-observer';
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage -- Figma specifies this fixed illustration color, which has no semantic token equivalent across themes.
 const arrowFill = '#8C8F97';
 
 export const SyncedLocationsEmptyStateIllustration = (): React.JSX.Element => {

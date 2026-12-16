@@ -36,12 +36,9 @@ test.describe('DialogScrollLock', () => {
 		await page.keyboard.press('Escape');
 		await expect(page.getByTestId('dialog-body')).toBeHidden();
 
-		// Body should be scrollable again after dialog closes.
-		// `DialogScrollLock` releases the lock synchronously on the dialog's
-		// `close` event, so the value is observable immediately after the
-		// dialog is hidden.
-		const overflowAfter = await page.evaluate(() => document.body.style.overflow);
-		expect(overflowAfter).not.toBe('hidden');
+		// Body should be scrollable again after dialog closes. The lock is released when the
+		// exit of the dialog ends, which can be just after the dialog is hidden.
+		await expect.poll(() => getBodyOverflow({ page })).not.toBe('hidden');
 	});
 
 	test('should restore original overflow value on close', async ({ page }) => {
@@ -72,8 +69,7 @@ test.describe('DialogScrollLock', () => {
 		await expect(page.getByTestId('dialog-body')).toBeHidden();
 
 		// Should restore original 'scroll' value, not empty string.
-		const overflowAfter = await page.evaluate(() => document.body.style.overflow);
-		expect(overflowAfter).toBe('scroll');
+		await expect.poll(() => getBodyOverflow({ page })).toBe('scroll');
 	});
 });
 

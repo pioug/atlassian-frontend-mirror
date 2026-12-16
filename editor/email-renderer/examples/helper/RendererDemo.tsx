@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';

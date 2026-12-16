@@ -17,6 +17,7 @@ const FocusRowExample = (): React.JSX.Element => {
 	const [autoFocusDone, setAutoFocusDone] = useState(false);
 	const firstRowRef = useRef<HTMLTableRowElement>(null);
 
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	rowsWithTabIndex[0].ref = firstRowRef;
 
 	useEffect(() => {

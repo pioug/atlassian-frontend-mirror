@@ -299,6 +299,7 @@ export default function plugin():
 								const binding = path.scope.bindings[getAliasedImportName(specifier.node)];
 
 								// if no longer used, remove
+								// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 								if (!binding.referenced) {
 									specifier.remove();
 								}
@@ -339,6 +340,7 @@ function getDefaultFallback(tokenName: keyof typeof lightValues): string {
 		return motionValues[tokenName];
 	}
 
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	return lightValues[tokenName];
 }
 

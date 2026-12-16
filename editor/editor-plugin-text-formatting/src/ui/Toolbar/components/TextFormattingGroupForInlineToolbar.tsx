@@ -3,6 +3,7 @@ import React from 'react';
 import {
 	TEXT_FORMATTING_GROUP_INLINE,
 	TEXT_FORMATTING_HERO_BUTTON,
+	TEXT_FORMATTING_HERO_BUTTON_INLINE,
 	TEXT_SECTION,
 	TEXT_FORMATTING_GROUP,
 } from '@atlaskit/editor-common/toolbar/keys';
@@ -10,6 +11,7 @@ import { TEXT_SECTION_RANK, TEXT_FORMAT_GROUP_RANK } from '@atlaskit/editor-comm
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { RegisterComponent } from '@atlaskit/editor-toolbar-model/types';
 import { ToolbarButtonGroup } from '@atlaskit/editor-toolbar/toolbar-button-group';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { TextFormattingPlugin } from '../../../textFormattingPluginType';
 import { FormatOptions } from '../types';
@@ -35,7 +37,11 @@ export const textFormattingGroupForInlineToolbar = (
 	},
 	{
 		type: TEXT_FORMATTING_HERO_BUTTON.type,
-		key: TEXT_FORMATTING_HERO_BUTTON.key,
+		// The primary toolbar registers a different button with this key. The shared registry keeps
+		// one component for each type and key (EDITOR-10005).
+		key: isExperimentEnabled('platform_editor_ui_control_registry_migration')
+			? TEXT_FORMATTING_HERO_BUTTON_INLINE.key
+			: TEXT_FORMATTING_HERO_BUTTON.key,
 		parents: [
 			{
 				type: TEXT_FORMATTING_GROUP_INLINE.type,

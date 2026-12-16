@@ -33,6 +33,7 @@ function resolvePaletteValue(group: Record<string, { value: any }>, value: any) 
 		return value;
 	}
 
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	return group[value].value;
 }
 

@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import type { Rule } from 'eslint';
 import { isNodeOfType } from 'eslint-codemod-utils';
 
@@ -43,6 +41,7 @@ export const WrappedTokenValue = {
 				node.parent.value.arguments.length >= 1
 			) {
 				const firstArg = node.parent.value.arguments[0];
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				if (isNodeOfType(firstArg, 'Literal') && typeof firstArg.value === 'string') {
 					wrappedTokenFix = fixer.replaceText(node.parent.value, `'${firstArg.value}'`);
 				}

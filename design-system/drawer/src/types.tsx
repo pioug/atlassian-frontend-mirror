@@ -38,6 +38,7 @@ export interface BaseProps {
 	onOpenComplete?: (node: HTMLElement | null) => void;
 	/**
 	 * A callback function that will be called when the drawer has finished its close transition.
+	 * Until then, the drawer shows its content as it was when it was last open.
 	 */
 	onCloseComplete?: (node: HTMLElement | null) => void;
 }

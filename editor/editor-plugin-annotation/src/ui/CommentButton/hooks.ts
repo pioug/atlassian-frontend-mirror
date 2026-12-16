@@ -49,6 +49,5 @@ export const useCommentButtonMount = ({
 			annotationSelectionType,
 		});
 		// for now trying to replicate current onMount logic
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 };

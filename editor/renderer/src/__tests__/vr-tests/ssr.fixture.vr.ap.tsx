@@ -30,7 +30,6 @@ import { resizedImagedoc } from '../__fixtures__/ssr-resized-image.adf';
 import { resizedMedia, mediaInTable } from '../__fixtures__/ssr-resized-media.adf';
 import { smartCardAdf, smartCardAtlassianProjectAdf } from '../__fixtures__/ssr-smart-card.adf';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const RendererWrapper = ({
 	adf,
 	rendererProps,

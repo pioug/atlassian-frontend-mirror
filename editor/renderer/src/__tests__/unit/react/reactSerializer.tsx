@@ -2,7 +2,6 @@ import React from 'react';
 
 import { getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 import { screen } from '@atlassian/testing-library/screen';
 
@@ -103,7 +102,6 @@ describe('ReactSerializer', () => {
 				// The date should inherit parentIsIncompleteTask=true from it's parent
 				expect(dateCall).toBeDefined();
 				if (dateCall) {
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					const callArgs = dateCall as unknown as [
 						any,
 						{ parentInfo?: { parentIsIncompleteTask?: boolean } },

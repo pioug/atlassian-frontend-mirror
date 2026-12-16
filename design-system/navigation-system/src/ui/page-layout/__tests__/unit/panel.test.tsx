@@ -67,6 +67,7 @@ describe('resize bounds', () => {
 
 			expect(PanelSplitterProvider).toHaveBeenCalledTimes(1);
 
+			// @ts-expect-error - FUN-1770 TS2488: noUncheckedIndexedAccess diagnostics at this line
 			const [{ getResizeBounds }] = PanelSplitterProvider.mock.calls[0];
 
 			expect(getResizeBounds()).toHaveProperty('min', expectedResizeMinWidth);
@@ -76,6 +77,7 @@ describe('resize bounds', () => {
 	it('should default the resize max width to half the viewport width when `maxWidth` is not provided', () => {
 		render(<Panel>panel</Panel>);
 
+		// @ts-expect-error - FUN-1770 TS2488: noUncheckedIndexedAccess diagnostics at this line
 		const [{ getResizeBounds }] = PanelSplitterProvider.mock.calls[0];
 
 		// jsdom defaults window.innerWidth to 1024, and the side nav is not mounted (0px).
@@ -85,6 +87,7 @@ describe('resize bounds', () => {
 	it('should use the provided `maxWidth` as the resize max width', () => {
 		render(<Panel maxWidth="70vw">panel</Panel>);
 
+		// @ts-expect-error - FUN-1770 TS2488: noUncheckedIndexedAccess diagnostics at this line
 		const [{ getResizeBounds }] = PanelSplitterProvider.mock.calls[0];
 
 		expect(getResizeBounds()).toHaveProperty('max', '70vw');

@@ -24,21 +24,17 @@ export function compose<
 				FN extends [any, Func<infer A, any>]
 				? (a: A) => ReturnType<F1>
 				: // Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					// Ignored via go/ees005
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					FN extends [any, any, Func<infer A, any>]
 					? (a: A) => ReturnType<F1>
 					: // Ignored via go/ees005
-						// eslint-disable-next-line @typescript-eslint/no-explicit-any
 						// Ignored via go/ees005
 						// eslint-disable-next-line @typescript-eslint/no-explicit-any
 						FN extends [any, any, any, Func<infer A, any>]
 						? (a: A) => ReturnType<F1>
 						: // Ignored via go/ees005
-							// eslint-disable-next-line @typescript-eslint/no-explicit-any
 							// Ignored via go/ees005
-							// eslint-disable-next-line @typescript-eslint/no-explicit-any
 							// Ignored via go/ees005
 							// eslint-disable-next-line @typescript-eslint/no-explicit-any
 							FN extends [any, any, any, any, Func<infer A, any>]

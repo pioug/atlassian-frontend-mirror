@@ -355,6 +355,8 @@ describe('EmbedModal', () => {
 	describe('when Escape is pressed', () => {
 		// Simulates a layered component underneath the modal (e.g. a drawer) that closes on Escape
 		// through a `window` keydown listener, like `@atlaskit/layering`'s `useCloseOnEscapePress`.
+		// Legacy-only where a test pins `platform-dst-top-layer` off: on the top layer, `window`
+		// listeners also see Escape. The first test below covers the top layer.
 		let underlyingLayerOnEscape: jest.Mock;
 		const handleUnderlyingLayerKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
@@ -394,6 +396,7 @@ describe('EmbedModal', () => {
 		});
 
 		it('closes only the modal and not the layer underneath when platform_sl_embed_modal_escape_isolation is enabled', async () => {
+			failGate('platform-dst-top-layer');
 			passGate('platform_sl_embed_modal_escape_isolation');
 			const onClose = jest.fn();
 			renderEmbedModal({ onClose });
@@ -407,6 +410,7 @@ describe('EmbedModal', () => {
 		});
 
 		it('lets Escape reach the layer underneath once the modal has closed when platform_sl_embed_modal_escape_isolation is enabled', async () => {
+			failGate('platform-dst-top-layer');
 			passGate('platform_sl_embed_modal_escape_isolation');
 			renderEmbedModal();
 			await screen.findByTestId(testId);
@@ -453,6 +457,7 @@ describe('EmbedModal', () => {
 			});
 
 			it('handles Escape again once the modal dialog on top has closed when platform_sl_embed_modal_escape_isolation is enabled', async () => {
+				failGate('platform-dst-top-layer');
 				passGate('platform_sl_embed_modal_escape_isolation');
 				const onClose = jest.fn();
 				renderEmbedModal({ onClose, invokeViewAction });
@@ -498,6 +503,7 @@ describe('EmbedModal', () => {
 			});
 
 			it('lets the layer on top handle Escape when platform_sl_embed_modal_escape_isolation is enabled', async () => {
+				failGate('platform-dst-top-layer');
 				passGate('platform_sl_embed_modal_escape_isolation');
 				const onClose = jest.fn();
 				renderEmbedModal({ onClose });
@@ -525,6 +531,7 @@ describe('EmbedModal', () => {
 		});
 
 		it('closes only the modal when focus falls back to the body after being in the modal when platform_sl_embed_modal_escape_isolation is enabled', async () => {
+			failGate('platform-dst-top-layer');
 			passGate('platform_sl_embed_modal_escape_isolation');
 			const onClose = jest.fn();
 			renderEmbedModal({ onClose, invokeViewAction });

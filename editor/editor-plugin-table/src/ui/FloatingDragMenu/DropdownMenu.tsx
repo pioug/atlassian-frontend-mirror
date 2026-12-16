@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/prefer-primitives */
-
 import React, { useCallback, useState } from 'react';
 
 import DropList from '@atlaskit/editor-common/DropList';

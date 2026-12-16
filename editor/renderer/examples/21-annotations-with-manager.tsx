@@ -375,7 +375,6 @@ const ExampleAnnotationsWithManagerRenderer = React.memo(
 );
 ExampleAnnotationsWithManagerRenderer.displayName = 'ExampleAnnotationsWithManagerRenderer';
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 function ExampleAnnotationsWithManager(): JSX.Element {
 	const [adf, setAdf] = useState<JSONDocNode>(exampleDocumentWithComments);
 

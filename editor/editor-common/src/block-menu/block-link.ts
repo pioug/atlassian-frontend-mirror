@@ -16,7 +16,6 @@ export const DEFAULT_BLOCK_LINK_HASH_PREFIX = 'block-';
  * @param prefix - The prefix to look for (default is 'block-').
  * @returns True if the hash matches the block link pattern, false otherwise.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const isBlockLinkHash = (
 	hash: string,
 	prefix: string = DEFAULT_BLOCK_LINK_HASH_PREFIX,

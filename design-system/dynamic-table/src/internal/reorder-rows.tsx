@@ -18,6 +18,7 @@ export const reorderRows = (
 
 	const reordered = rows.slice();
 	const [removed] = reordered.splice(fromIndex, 1);
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	reordered.splice(toIndex, 0, removed);
 
 	return reordered;

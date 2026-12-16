@@ -25,7 +25,7 @@ const PATHWAY_KEY = 'rovoChatPathway';
 const CHAT_KEY_PREFIX = ROVO_PARAM_PREFIX.toLowerCase();
 
 // The fields a typed helper call may carry. The origin and the campaign are tracking only.
-const PERMITTED_HELPER_FIELDS = ['prompt', 'surface', 'campaign', 'atlOrigin'];
+const PERMITTED_HELPER_FIELDS = ['prompt', 'skill', 'surface', 'campaign', 'atlOrigin'];
 
 // Every Chat key must be spelled exactly, appear once and have a role. Nothing else Chat reads
 // from a link is allowed: a conversation, an agent, attached context or a key Chat does not know.
@@ -63,15 +63,17 @@ const readHelperInput = (input: unknown): ApprovedLinkDraftLink | undefined => {
 		const url = parseChatLinkDraftUrl(input.url);
 		return url ? readQuery(url.searchParams) : undefined;
 	}
-	const { prompt, surface }: { prompt?: unknown; surface?: unknown } = input;
+	const { prompt, skill, surface }: { prompt?: unknown; skill?: unknown; surface?: unknown } =
+		input;
 	if (
 		typeof prompt !== 'string' ||
+		(skill !== undefined && typeof skill !== 'string') ||
 		!Object.keys(input).every((key) => PERMITTED_HELPER_FIELDS.includes(key)) ||
 		(surface !== undefined && toLinkLaunchSurface(surface) === 'default')
 	) {
 		return undefined;
 	}
-	return { rovoChatPrompt: prompt };
+	return { rovoChatPrompt: prompt, ...(skill !== undefined && { rovoChatSkill: skill }) };
 };
 
 /**

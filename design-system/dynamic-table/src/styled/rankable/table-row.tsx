@@ -35,7 +35,6 @@ const draggableStyles = css({
 	},
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const RankableTableBodyRow: import('react').ForwardRefExoticComponent<
 	HTMLAttributes<HTMLTableRowElement> &
 		ITableRowProps & {

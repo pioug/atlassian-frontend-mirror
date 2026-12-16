@@ -1,5 +1,48 @@
 # @atlaskit/rovo-triggers
 
+## 14.8.0
+
+### Minor Changes
+
+- [`e92b7b8eafc3a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e92b7b8eafc3a) -
+  When rr-knowledge-tab-improvements is enabled, report successfully finalized Confluence content
+  IDs and their destination separately from attempted IDs in content finalization notifications,
+  including the resumed-conversation path under platform_aifc_finalized_destination_v2.
+
+## 14.7.0
+
+### Minor Changes
+
+- [`b24d1fdd39471`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b24d1fdd39471) -
+  Open floating Rovo Chat when the built-in agent is selected in Jira full issue view, and reopen
+  the same conversation in the sidebar from its session card. Chat and skill starters send prompts
+  into that conversation.
+
+  Use the `@atlassian/rovo-conversation-actions/action-item` entry point for launcher rows with
+  disabled-state support. Work-item launches preserve agent version and space and wait for the bound
+  session before sending a host prompt. The work-item conversation lookup accepts an optional
+  rejection callback.
+
+  The identity lookup supports retrying an empty account ID on a later selection.
+
+## 14.6.0
+
+### Minor Changes
+
+- [`e17529eec169b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e17529eec169b) -
+  Support rovoChatSkill and the optional skill field in openChatLinkDraft behind
+  rovo_chat_campaign_new_params.
+
+### Patch Changes
+
+- [`7a1290bb645b7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7a1290bb645b7) -
+  `getRovoParams()` now returns booleans for `triggerOpen`, `stagingAreaOpen` and
+  `promptLibraryOpen` in every host, including those that previously received raw strings. Only the
+  exact decoded string `true` becomes `true`. Other supplied values become `false`, and omitted
+  fields stay unset.
+
+  This removes the `rovo_chat_strict_boolean_url_params` gate.
+
 ## 14.5.0
 
 ### Minor Changes

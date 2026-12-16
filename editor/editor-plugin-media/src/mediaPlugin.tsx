@@ -134,7 +134,6 @@ const MediaViewerFunctionalComponent = ({
 			const mediaNodes = extractMediaNodes(editorView.state.doc);
 			return createMediaIdentifierArray(mediaNodes);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- only update mediaItems once when media viewer is visible
 	}, [isMediaViewerVisible]);
 
 	// Viewer does not have required attributes to render the media viewer

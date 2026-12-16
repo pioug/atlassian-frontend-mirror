@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/prefer-primitives */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -334,9 +333,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 				isDisabled={item.isDisabled}
 				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Captures the current cell menu item
 				onClick={() => this.onMenuItemActivated({ item })}
-				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Captures the current cell menu item
 				onMouseEnter={hasDeletePreview ? () => this.handleItemMouseEnter({ item }) : undefined}
-				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Captures the current cell menu item
 				onMouseLeave={hasDeletePreview ? () => this.handleItemMouseLeave({ item }) : undefined}
 			>
 				{item.content}
@@ -432,11 +429,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 			const selectedRowIndex = selectedRowAndColumnFromPalette.selectedRowIndex;
 			const selectedColumnIndex = selectedRowAndColumnFromPalette.selectedColumnIndex;
 			const preview = useNewDropdownItems ? (
-				<span
-					css={colorSwatchStyle}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Display the cell's selected color
-					style={{ background }}
-				/>
+				<span css={colorSwatchStyle} style={{ background }} />
 			) : (
 				<div
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
@@ -598,7 +591,6 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 			value: { name: 'insert_column' },
 			...this.getShortcutItemProps(addColumnAfter),
 			elemBefore: (
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 				<Box xcss={elementBeforeIconStyles}>
 					<TableColumnAddRightIcon
 						color="currentColor"

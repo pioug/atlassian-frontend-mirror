@@ -117,7 +117,6 @@ const scorePatterns = (code: string, patterns: Array<[RegExp, number]>): number 
 const looksLikeHtmlTagPair = (code: string): boolean => {
 	const openTags = new Set<string>();
 	// Ignored via go/ees019
-	// eslint-disable-next-line e18e/prefer-static-regex
 	const tagPattern = /<\/?([a-z][a-z0-9-]*)\b[^<>]{0,500}>/gi;
 	let match: RegExpExecArray | null;
 

@@ -7,9 +7,7 @@ import {
 import { dedupe } from '@atlaskit/editor-common/utils/dedupe';
 import { closestElement } from '@atlaskit/editor-common/utils/dom';
 import type { Node, Schema } from '@atlaskit/editor-prosemirror/model';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	blockquote,
 	code_block,

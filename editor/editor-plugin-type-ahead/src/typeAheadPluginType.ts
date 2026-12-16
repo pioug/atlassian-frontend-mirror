@@ -44,6 +44,10 @@ export type SubmitPanelItemProps = {
 type CloseTypeAheadProps = {
 	attachCommand?: Command;
 	insertCurrentQueryAsRawText: boolean;
+	/**
+	 * The editor is focused after closing unless this is false.
+	 */
+	shouldFocus?: boolean;
 };
 
 /**

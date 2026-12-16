@@ -24,7 +24,6 @@ const createProps = () => ({
 	testId: 'dynamictable',
 });
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('RankableBody', () => {
 	beforeEach(() => {
 		HTMLElement.prototype.scrollIntoView = jest.fn();
@@ -141,6 +140,7 @@ describe('RankableBody', () => {
 			sourceIndex: 2,
 			destinationIndex: 0,
 			afterKey: undefined,
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			beforeKey: rowsWithKeys[0].key,
 		});
 	});
@@ -149,7 +149,9 @@ describe('RankableBody', () => {
 		testOnRankEnd({
 			sourceIndex: 0,
 			destinationIndex: 2,
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			afterKey: rowsWithKeys[2].key,
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			beforeKey: rowsWithKeys[3].key,
 		});
 	});
@@ -158,7 +160,9 @@ describe('RankableBody', () => {
 		testOnRankEnd({
 			sourceIndex: 3,
 			destinationIndex: 1,
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			afterKey: rowsWithKeys[0].key,
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			beforeKey: rowsWithKeys[1].key,
 		});
 	});
@@ -168,6 +172,7 @@ describe('RankableBody', () => {
 		testOnRankEnd({
 			sourceIndex: 1,
 			destinationIndex: lastIndex,
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			afterKey: rowsWithKeys[lastIndex].key,
 			beforeKey: undefined,
 		});

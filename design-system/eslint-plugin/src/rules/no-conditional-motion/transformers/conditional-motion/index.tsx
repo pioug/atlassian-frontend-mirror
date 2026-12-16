@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import type { Rule } from 'eslint';
 import { isNodeOfType, type JSXIdentifier } from 'eslint-codemod-utils';
 

@@ -15,14 +15,18 @@ import withAnalyticsEvents from '@atlaskit/analytics-next/withAnalyticsEvents';
 import { getDocument } from '@atlaskit/browser-apis';
 import { messages } from '@atlaskit/editor-common/messages/status';
 import Popup from '@atlaskit/editor-common/Popup';
+import TopLayerPopupWithLightDismiss, {
+	type PopupCloseHandler,
+} from '@atlaskit/editor-common/TopLayerPopupWithLightDismiss';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { OutsideClickTargetRefContext } from '@atlaskit/editor-common/ui-react';
-import withOuterListeners from '@atlaskit/editor-common/ui-react/with-react-editor-view-outer-listeners';
+import withReactEditorViewOuterListeners from '@atlaskit/editor-common/ui-react/with-react-editor-view-outer-listeners';
 import { UserIntentPopupWrapper } from '@atlaskit/editor-common/UserIntentPopupWrapper';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Status } from '@atlaskit/status/status';
 import type { ColorType as Color } from '@atlaskit/status/status-picker';
@@ -35,7 +39,12 @@ import type { ClosingPayload, StatusType } from '../types';
 import { DEFAULT_STATUS } from '../utils/createStatusNode';
 import { analyticsState, createStatusAnalyticsAndFire } from './analytics';
 import type { SuggestedStatus } from './getSuggestedStatuses';
-const PopupWithListeners = withOuterListeners(Popup);
+
+const PopupWithListeners = componentWithFG(
+	'platform-dst-top-layer',
+	TopLayerPopupWithLightDismiss,
+	withReactEditorViewOuterListeners(Popup),
+);
 
 export enum InputMethod {
 	blur = 'blur',
@@ -86,7 +95,7 @@ const pickerContainerStyles = css({
 	':focus': {
 		outline: 'none',
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	input: {
 		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 		textTransform: 'uppercase',
@@ -279,12 +288,20 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 		this.props.onEnter(this.state);
 	};
 
+	private handleClose: PopupCloseHandler = ({ reason }) => {
+		this.inputMethod = reason === 'escape' ? InputMethod.escKey : InputMethod.blur;
+		this.props.closeStatusPicker();
+	};
+
 	private handleTabPress = (event: React.KeyboardEvent) => {
+		// The dialog moves focus during capture. Use the original Tab target to avoid skipping a group.
+		const activeElement = fg('platform-dst-top-layer')
+			? event.target
+			: getDocument()?.activeElement;
 		if (!UNSAFE_expValNoExposure('platform_editor_status_popup_suggestions', 'isEnabled', false)) {
 			/* original tab-navigation behaviour: cycle between color buttons and the input field */
 			const colorButtons = event.currentTarget.querySelectorAll('button');
 			const inputField = event.currentTarget.querySelector<HTMLInputElement>('input');
-			const activeElement = getDocument()?.activeElement;
 			const isInputFocussed = activeElement === inputField;
 			const isButtonFocussed = Array.from(colorButtons).some((buttonElement) => {
 				return activeElement === buttonElement;
@@ -319,7 +336,6 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 			'button[data-suggested-status-button]',
 		);
 		const inputField = event.currentTarget.querySelector<HTMLInputElement>('input');
-		const activeElement = getDocument()?.activeElement;
 		const isInputFocussed = activeElement === inputField;
 		const isButtonFocussed = Array.from(colorButtons).some((buttonElement) => {
 			return activeElement === buttonElement;
@@ -449,7 +465,7 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 					]}
 					role="none"
 					ref={this.setRef(setOutsideClickTargetRef)}
-					onClick={this.handlePopupClick}
+					onClick={fg('platform-dst-top-layer') ? undefined : this.handlePopupClick}
 					onKeyDown={this.onKeyDown}
 				>
 					{pickerContent}
@@ -468,12 +484,14 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 		return (
 			target && (
 				<PopupWithListeners
+					role="dialog"
 					ariaLabel={intl.formatMessage(messages.statusEditorLabel)}
 					target={target}
 					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 					offset={[0, 8]}
 					handleClickOutside={this.handleClickOutside}
 					handleEscapeKeydown={this.handleEscapeKeydown}
+					onClose={this.handleClose}
 					zIndex={akEditorFloatingDialogZIndex}
 					fitHeight={
 						isExperimentEnabled('platform_editor_status_popup_suggestions')
@@ -600,9 +618,7 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 		suggestedStatusButtons[nextIndex]?.focus();
 	}
 
-	// cancel bubbling to fix clickOutside logic:
-	// popup re-renders its content before the click event bubbles up to the document
-	// therefore click target element would be different from the popup content
+	// The legacy document listener can mistake a re-rendered popup for an outside click.
 	private handlePopupClick = (event: React.MouseEvent<HTMLElement>) =>
 		event.nativeEvent.stopImmediatePropagation();
 }

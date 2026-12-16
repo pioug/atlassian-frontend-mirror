@@ -45,7 +45,9 @@ const invalidPairs: {
 // Iterate over each pairing of token types
 groupPairings.forEach((pairing) => {
 	// Iterate over the first type of token
+	// @ts-expect-error - FUN-1770 TS2538/TS7006: noUncheckedIndexedAccess diagnostics
 	groupedTokens[pairing[0]].forEach((foreground) => {
+		// @ts-expect-error - FUN-1770 TS2538/TS7006: noUncheckedIndexedAccess diagnostics
 		groupedTokens[pairing[1]].forEach((background) => {
 			if (
 				!generatedPairs.find(

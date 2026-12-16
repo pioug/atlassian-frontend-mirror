@@ -548,7 +548,6 @@ function DesktopBrowser({
 			)}
 			<div css={mainContent} role="none" onKeyDown={onKeyDown} data-testid="main-content">
 				{showSearch && (
-					// eslint-disable-next-line
 					<div css={searchContainer}>
 						<ElementSearch
 							onSearch={onSearch}

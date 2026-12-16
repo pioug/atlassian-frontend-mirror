@@ -4,6 +4,7 @@ import coreIconLabMetadata from '@atlaskit/icon-lab/metadata';
 
 type composedMetadata = (typeof coreIconLabMetadata)[string] & { component: any };
 
+// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 const coreIcons: Promise<{
 	[index: string]: composedMetadata;
 }> = Promise.all(

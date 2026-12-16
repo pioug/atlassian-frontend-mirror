@@ -88,7 +88,6 @@ const AvatarGroupItem: React.ForwardRefExoticComponent<
 				tabIndex={tabIndex}
 				data-testid={testId}
 				role={role}
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 				{...props}
 			>
 				{children}
@@ -185,5 +184,4 @@ const AvatarGroupItem: React.ForwardRefExoticComponent<
 	);
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default AvatarGroupItem;

@@ -26,9 +26,10 @@ let applied: TApplied | null = null;
 
 type TDialogScrollLockProps = {
 	/**
-	 * Whether the parent dialog is open. The scroll lock applies while `true`, and is released as
-	 * soon as this becomes `false`, whenever (or whether) React unmounts this component. Pass the
-	 * same `isOpen` value that you pass to the parent `Dialog`.
+	 * Whether the lock applies. The page is locked while this is `true`. The lock is released when
+	 * this becomes `false`, or when React unmounts this component.
+	 *
+	 * Inside a `Dialog`, pass the same `isOpen` value that you pass to the `Dialog`.
 	 */
 	isOpen: boolean;
 };
@@ -43,10 +44,11 @@ type TDialogScrollLockProps = {
  * does **not** prevent scroll events from reaching the document body. This component fills that
  * gap: it sets `overflow: hidden` on `document.body` while `isOpen` is `true`.
  *
- * `isOpen` drives the lock, not mount and unmount, so the lock is released in the same commit that
- * sets `isOpen` to `false`. Unmount alone was racy: `Dialog` unmounts its children only after the
- * `close` or `toggle` event of the host element. That can be after a consumer or a test sees the
- * dialog as hidden, so `overflow: hidden` stayed on for a short time.
+ * Inside a `Dialog`, the page stays locked for as long as the dialog is on the screen, its exit
+ * animation included. `Dialog` keeps its children from the last open render while it closes, so
+ * the lock still has `isOpen={true}` then. The lock is released when the exit ends and `Dialog`
+ * unmounts its children. That can be just after a test sees the dialog as hidden, so a test waits
+ * for the release.
  *
  * More than one `DialogScrollLock` can be active at the same time (for example, a modal that opens
  * a second modal). The page stays locked until the last of them is released, in any order. Then

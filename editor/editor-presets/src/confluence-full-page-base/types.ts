@@ -102,7 +102,6 @@ import type { ToolbarPlugin } from '@atlaskit/editor-plugin-toolbar/toolbar-plug
 import type { TrackChangesPlugin } from '@atlaskit/editor-plugin-track-changes/track-changes-plugin-type';
 import type { TypeAheadPlugin } from '@atlaskit/editor-plugin-type-ahead/type-ahead-plugin-type';
 import type { UfoPlugin } from '@atlaskit/editor-plugin-ufo/ufo-plugin-type';
-import type { UiControlRegistryPlugin } from '@atlaskit/editor-plugin-ui-control-registry/ui-control-registry-plugin-type';
 import type { UndoRedoPlugin } from '@atlaskit/editor-plugin-undo-redo/undo-redo-plugin-type';
 import type { UnsupportedContentPlugin } from '@atlaskit/editor-plugin-unsupported-content/unsupported-content-plugin-type';
 import type { UserIntentPlugin } from '@atlaskit/editor-plugin-user-intent/user-intent-plugin-type';
@@ -246,7 +245,6 @@ export type ConfluenceFullPageBasePluginsReversed = [
 	EditorViewModeEffectsPlugin,
 	EditorViewModePlugin,
 	LoomPlugin | undefined,
-	UiControlRegistryPlugin | undefined,
 	PasteOptionsToolbarPlugin,
 	FragmentPlugin,
 	BorderPlugin,
@@ -427,7 +425,6 @@ export interface AllPublicPluginOptions {
 	trackChanges: OptionsFromPluginOptionsBuilder<typeof trackChangesPluginOptions>;
 	typeAhead: OptionsFromPluginOptionsBuilder<typeof typeAheadPluginOptions>;
 	ufo: never;
-	uiControlRegistry: never;
 	undoRedo: never;
 	unsupportedContent: never;
 	userIntent: never;

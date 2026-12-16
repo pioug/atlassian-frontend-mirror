@@ -1,5 +1,12 @@
 # @atlaskit/link-analytics
 
+## 13.0.5
+
+### Patch Changes
+
+- [`a4d83b2deb4de`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a4d83b2deb4de) -
+  Make the rolled-out page size of 100 the default for Assets datasources.
+
 ## 13.0.4
 
 ### Patch Changes

@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * @jsxRuntime classic
  * @jsx jsx

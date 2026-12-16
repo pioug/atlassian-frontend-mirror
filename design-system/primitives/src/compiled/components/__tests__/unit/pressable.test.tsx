@@ -71,26 +71,32 @@ describe('Pressable', () => {
 
 		await userEvent.setup().click(button);
 
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const timestamp = onNativeClick.mock.results[0].value;
 		expect(tracePress).toHaveBeenNthCalledWith(1, 'opening-popup', timestamp, { pending: true });
 		expect(confirmPendingPress).toHaveBeenNthCalledWith(1, undefined, timestamp);
 		expect(tracePress).toHaveBeenCalledTimes(1);
 		expect(tracePress.mock.invocationCallOrder[0]).toBeLessThan(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			onClickCapture.mock.invocationCallOrder[0],
 		);
 		expect(onClickCapture.mock.invocationCallOrder[0]).toBeLessThan(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			onNativeClick.mock.invocationCallOrder[0],
 		);
 		expect(confirmPendingPress.mock.invocationCallOrder[0]).toBeGreaterThan(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			onNativeClick.mock.invocationCallOrder[0],
 		);
 		expect(confirmPendingPress.mock.invocationCallOrder[0]).toBeLessThan(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			onClick.mock.invocationCallOrder[0],
 		);
 
 		await userEvent.setup().click(button);
 		unbind();
 
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const dismissTimestamp = onNativeClick.mock.results[1].value;
 		expect(tracePress).toHaveBeenNthCalledWith(2, undefined, dismissTimestamp, { pending: true });
 		expect(confirmPendingPress).toHaveBeenNthCalledWith(2, 'opening-popup', dismissTimestamp);
@@ -138,13 +144,17 @@ describe('Pressable', () => {
 			expect(onClickCapture).toHaveBeenCalledTimes(1);
 			expect(onClick).toHaveBeenCalledTimes(1);
 			expect(tracePress).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(tracePress).toHaveBeenCalledWith(interactionName, onNativeClick.mock.results[0].value);
 			expect(confirmPendingPress).not.toHaveBeenCalled();
 			const nativeOrder = onNativeClick.mock.invocationCallOrder[0];
 			const traceOrder = tracePress.mock.invocationCallOrder[0];
 			const captureOrder = onClickCapture.mock.invocationCallOrder[0];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			expect(captureOrder).toBeLessThan(nativeOrder);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			expect(traceOrder).toBeGreaterThan(nativeOrder);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			expect(onClick.mock.invocationCallOrder[0]).toBeGreaterThan(traceOrder);
 		},
 	);

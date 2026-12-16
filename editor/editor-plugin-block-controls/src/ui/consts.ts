@@ -50,7 +50,10 @@ export const dragHandleGap = (nodeType: string, parentNodeType?: string): number
 	}
 
 	let breakoutResizableNodesList: string[] = [];
-	if (isExperimentEnabled('platform_editor_lovability_resize_extensions')) {
+	if (
+		isExperimentEnabled('platform_editor_lovability_resize_extensions') ||
+		(nodeType === 'bodiedRule' && isExperimentEnabled('platform_editor_lovability_dividers_m2'))
+	) {
 		breakoutResizableNodesList = getBreakoutResizableNodes();
 	} else {
 		breakoutResizableNodesList = expValEqualsNoExposure(
@@ -83,7 +86,10 @@ export const dragHandleGap = (nodeType: string, parentNodeType?: string): number
 // use for returning gap only for root level elements
 export const rootElementGap = (nodeType: string): number => {
 	let breakoutResizableNodesList: string[] = [];
-	if (isExperimentEnabled('platform_editor_lovability_resize_extensions')) {
+	if (
+		isExperimentEnabled('platform_editor_lovability_resize_extensions') ||
+		(nodeType === 'bodiedRule' && isExperimentEnabled('platform_editor_lovability_dividers_m2'))
+	) {
 		breakoutResizableNodesList = getBreakoutResizableNodes();
 	} else {
 		breakoutResizableNodesList = expValEqualsNoExposure(

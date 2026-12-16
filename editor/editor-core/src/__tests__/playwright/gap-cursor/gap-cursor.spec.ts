@@ -7,7 +7,6 @@ import {
 import { EditorFloatingToolbarModel } from '@af/editor-libra/page-models/editor-floating-toolbar-model';
 import { EditorGapCursorModel } from '@af/editor-libra/page-models/editor-gap-cursor-model';
 import { EditorNodeContainerModel } from '@af/editor-libra/page-models/editor-node-container-model';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 
 import {

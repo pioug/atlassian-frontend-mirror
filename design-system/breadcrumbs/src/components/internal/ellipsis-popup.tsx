@@ -30,7 +30,6 @@ const groupWrapperStyles = css({
 	maxWidth: '480px',
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default function EllipsisPopup({
 	collapsedItems,
 	label,

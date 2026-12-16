@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/order
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { Decoration } from '@atlaskit/editor-prosemirror/view';
@@ -19,7 +18,6 @@ import { DragAndDropActionType } from './actions';
 import { DropTargetType } from './consts';
 import { createCommand, getPluginState } from './plugin-factory';
 import { pluginKey } from './plugin-key';
-// eslint-disable-next-line import/order
 import type { TriggerType } from './types';
 
 // TODO: ED-26961 - This command is a placeholder example. Please replace this if required.

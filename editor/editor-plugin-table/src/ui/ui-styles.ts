@@ -89,7 +89,6 @@ const Button = (cssString?: string) => css`
 `;
 
 // Explicit pixel values required here to ensure classic row controls align correctly
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 export const HeaderButton = (cssString?: string): SerializedStyles => css`
 	.${ClassName.CONTROLS_BUTTON} {
 		background: ${tableHeaderCellBackgroundColor};
@@ -213,7 +212,6 @@ export const dragInsertButtonWrapper = (): SerializedStyles => css`
 `;
 
 // Explicit pixel values required here to ensure corner button aligns correctly
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 export const dragCornerControlButton = (): SerializedStyles => css`
 	.${ClassName.DRAG_CORNER_BUTTON} {
 		width: 15px;
@@ -607,7 +605,6 @@ export const hoveredWarningCell: SerializedStyles = css`
 `;
 
 // Explicit pixel values required here to ensure correct positioning and sizes of column resize handle
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 const resizeLineStyles = () => {
 	return css`
 		th.${ClassName.WITH_DRAG_RESIZE_LINE}::before, td.${ClassName.WITH_DRAG_RESIZE_LINE}::before {
@@ -768,13 +765,11 @@ const insertLineDedicatedColor = css({
 });
 
 const insertLineInactiveColor = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	backgroundColor: token('color.background.accent.gray.subtler'),
 });
 
 // Explicit pixel values required here to ensure correct positioning of line that is show on row
 // or column drag
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 export const insertLine = (): SerializedStyles => {
 	const activeInsertLineColor = fg('platform-dst-dnd-token-migration')
 		? insertLineDedicatedColor

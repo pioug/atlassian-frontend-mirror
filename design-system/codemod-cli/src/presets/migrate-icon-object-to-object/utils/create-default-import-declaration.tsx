@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/fs/filename-pattern-match */
-
 export function createDefaultImportDeclaration(
 	j: any,
 	componentName: string,

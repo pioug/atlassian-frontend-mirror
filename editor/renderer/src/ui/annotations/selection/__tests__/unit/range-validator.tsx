@@ -6,7 +6,6 @@ import { act, render } from '@atlassian/testing-library/testing-library/react';
 import type RendererActions from '../../../../../actions/index';
 import { RendererContext } from '../../../../RendererActionsContext';
 // @ts-ignore
-// eslint-disable-next-line import/default
 import MounterMock from '../../mounter';
 import { SelectionRangeValidator } from '../../range-validator';
 
@@ -19,7 +18,6 @@ describe('Annotations: SelectionRangeValidator', () => {
 		container = document.createElement('div');
 		document.body.appendChild(container);
 		if (process.env.IS_REACT_18 === 'true') {
-			// eslint-disable-next-line import/dynamic-import-chunkname -- react-dom/client only available in react 18
 			const { createRoot } = await import('react-dom/client');
 			root = createRoot(container!);
 		}

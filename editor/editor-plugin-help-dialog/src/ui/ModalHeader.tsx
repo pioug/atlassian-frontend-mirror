@@ -24,7 +24,7 @@ import { header, toolbarButton } from './styles';
 const toolbarFocusStyles: SerializedStyles = css({
 	// In Firefox/Safari, when user clicks (as suppose to press Enter) on the help quick insert item, focus ring may not be present
 	// Hence we manually force it
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'button:focus:not(:focus-visible)': {
 		outline: `${token('border.width.focused')} solid ${token('color.border.focused')}`,
 		outlineOffset: token('space.025'),

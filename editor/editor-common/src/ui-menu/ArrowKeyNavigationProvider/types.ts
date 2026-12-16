@@ -15,7 +15,7 @@ export type ColorPaletteArrowKeyNavigationOptions = {
 	children?: React.ReactNode;
 	isOpenedByKeyboard: boolean;
 	isPopupPositioned: boolean;
-	/** Listen inside the palette portal behind platform-dst-new-menu. */
+	/** Handle keydown events on the palette itself. */
 	listenOnPalette?: boolean;
 	selectedColumnIndex: number;
 	selectedRowIndex: number;
@@ -24,7 +24,7 @@ export type ColorPaletteArrowKeyNavigationOptions = {
 
 export type ColorPaletteArrowKeyNavigationProps = ColorPaletteArrowKeyNavigationOptions & {
 	closeOnTab?: boolean;
-	editorRef: React.RefObject<HTMLDivElement>;
+	editorRef?: React.RefObject<HTMLDivElement>;
 	handleClose?: SimpleEventHandler<KeyboardEvent>;
 	ignoreEscapeKey?: boolean | false;
 	popupsMountPoint?: HTMLElement | undefined;

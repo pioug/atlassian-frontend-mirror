@@ -3,6 +3,7 @@ import { reorderRows } from '../../../internal/reorder-rows';
 import { type RankEnd, type RowType } from '../../../types';
 import { rowsWithKeys } from './_data';
 
+// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 const getKey = (rowIndex: number) => rowsWithKeys[rowIndex].key || '';
 
 const rankEnd = (sourceIndex: number, afterIndex: number): RankEnd => {

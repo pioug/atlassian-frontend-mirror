@@ -203,7 +203,6 @@ export const ExtensionsPlaceholder = (props: Props): React.JSX.Element | null =>
 			}
 		}
 		// leaving dependencies array empty so that this effect runs just once on component mount
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	const nodeAdf = React.useMemo(() => nodeToJSON(node), [node]);

@@ -170,6 +170,7 @@ const TokenSelect = ({
 			/>
 			<Stack space="space.025" grow="fill">
 				<Select<{ label: string; value: string }>
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					options={baseTokenNameOptionsWithCustom}
 					value={currentBaseTokenValue}
 					onChange={(e) => {

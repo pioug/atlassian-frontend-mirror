@@ -1,4 +1,3 @@
-// oxlint-disable-next-line import/no-duplicates
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import type { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import type { EditorCommand } from '@atlaskit/editor-common/types/editor-command';

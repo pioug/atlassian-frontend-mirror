@@ -116,6 +116,7 @@ describe('getCodeTree', () => {
 					},
 				},
 				highlight: jest.fn(() => {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					observedInsideDuringHighlight.push(markdownCodeToken[1].inside);
 					throw new Error('markdown highlight failed');
 				}),
@@ -127,7 +128,9 @@ describe('getCodeTree', () => {
 			expect(observedInsideDuringHighlight).toHaveLength(1);
 			expect(observedInsideDuringHighlight[0]).not.toBe(originalInside);
 			expect(observedInsideDuringHighlight[0]).toEqual({ other: true });
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(markdownCodeToken[1].inside).toBe(originalInside);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(markdownCodeToken[1].inside?.['code-block']).toBe(codeBlockGrammar);
 		});
 	});

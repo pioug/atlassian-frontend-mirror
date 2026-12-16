@@ -19,7 +19,6 @@ import { token } from '@atlaskit/tokens';
 import type { NavThemingMode } from './types';
 import { calculateAccessibleForegroundColor, setColorLightnessByHct } from './utils/color-utils';
 
-// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 const optionStyles = css({
 	display: 'flex',
 	position: 'relative',

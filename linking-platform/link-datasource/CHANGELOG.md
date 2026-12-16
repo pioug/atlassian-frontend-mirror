@@ -1,5 +1,34 @@
 # @atlaskit/link-datasource
 
+## 8.5.1
+
+### Patch Changes
+
+- [`a4d83b2deb4de`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a4d83b2deb4de) -
+  Make the rolled-out page size of 100 the default for Assets datasources.
+- Updated dependencies
+
+## 8.5.0
+
+### Minor Changes
+
+- [`3bb3e1b9980f3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3bb3e1b9980f3) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 8.4.2
+
+### Patch Changes
+
+- [`a038d19319913`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a038d19319913) -
+  Cleanup `feature_gate` `electric_issue_like_table_xpc_url_wrapping`. Issue-like table links and
+  the Jira issues modal JQL link keep using raw, unwrapped URLs; the cross-product (XPC) URL
+  wrapping path has been removed.
+- Updated dependencies
+
 ## 8.4.1
 
 ### Patch Changes

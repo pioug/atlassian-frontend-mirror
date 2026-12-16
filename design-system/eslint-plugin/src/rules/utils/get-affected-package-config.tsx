@@ -20,6 +20,7 @@ export const getAffectedPackageConfig = (
 
 	return {
 		packageName,
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		importNames: affectedPackages[packageName],
 	};
 };

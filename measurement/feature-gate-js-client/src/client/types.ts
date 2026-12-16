@@ -236,6 +236,15 @@ export interface FrontendExperimentsResult extends InitializeValues {
 	 * provider is disabled.
 	 */
 	disabledProviders?: ReadonlyArray<EvalFlagsProvider>;
+	/**
+	 * Providers the Feature Flag Service reported as `UNAVAILABLE` and whose values these therefore
+	 * lack. A provider whose last `OK` values were put back in their place is not listed. With either
+	 * provider listed, a user update fails as for a failed fetch and changes neither provider.
+	 * Otherwise, the client keeps the values it already has for an unavailable Statsig (initialization
+	 * fails), and applies an unavailable FFP without values. Absent means no provider is
+	 * unavailable.
+	 */
+	unavailableProviders?: ReadonlyArray<EvalFlagsProvider>;
 }
 
 /** A flag provider behind the Feature Flag Service. */

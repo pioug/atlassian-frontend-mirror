@@ -53,6 +53,7 @@ const isMonospace = (paletteKey: string) => /Mono/.test(paletteKey);
  * Converts a palette pixel value to rem, matching the `pixel/rem` transform.
  */
 const toRem = (group: PaletteGroup, paletteKey: string) => {
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const value = group[paletteKey].value;
 	return typeof value === 'number' ? `${value / 16}rem` : value;
 };
@@ -60,7 +61,8 @@ const toRem = (group: PaletteGroup, paletteKey: string) => {
 const dynamicFontFamily = (paletteKey: string) =>
 	isMonospace(paletteKey)
 		? paletteKey
-		: `var(${FONT_FAMILY_INPUT}, ${(fontFamily as PaletteGroup)[paletteKey].value})`;
+		: // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
+			`var(${FONT_FAMILY_INPUT}, ${(fontFamily as PaletteGroup)[paletteKey].value})`;
 
 /**
  * Multiplies a palette size by the global and heading scales, with independent line-height scales

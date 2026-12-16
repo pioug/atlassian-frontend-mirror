@@ -24,6 +24,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorCustomIconSize } from '@atlaskit/editor-shared-styles/consts';
 import LightbulbIcon from '@atlaskit/icon/core/lightbulb';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { PanelPlugin, PanelPluginOptions } from '../panelPluginType';
 import { panelAttrsToDom } from '../pm-plugins/utils/utils';
@@ -179,6 +180,16 @@ class PanelNodeView {
 	}
 
 	ignoreMutation(mutation: MutationRecord | { target: Node; type: 'selection' }): boolean {
+		// The floating toolbar writes a CSS anchor name to the panel wrapper. Reparsing
+		// that style change replaces the anchor and dismisses the active picker.
+		if (
+			fg('platform-dst-top-layer') &&
+			mutation.type === 'attributes' &&
+			mutation.target === this.dom &&
+			mutation.attributeName === 'style'
+		) {
+			return true;
+		}
 		// ignore mutation if it caused by the icon.
 		if (!this.icon) {
 			return false;

@@ -197,6 +197,7 @@ function resolveVar({
 
 	const end = findClosingParenthesis({ value, openIndex: start + 'var'.length });
 	const [name, ...fallbackParts] = value.slice(start + 'var('.length, end).split(',');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	const definedValue = customProperties[name.trim()];
 	const fallback = fallbackParts.length > 0 ? fallbackParts.join(',').trim() : null;
 	const replacement = definedValue ?? fallback;
@@ -231,10 +232,14 @@ describe('the content-sized flip floor', () => {
 
 		expect(supportsRules).toHaveLength(1);
 		const [rule] = supportsRules;
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(rule.selector).toBe('self');
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		invariant(rule.supports !== null);
 		// The condition is what keeps Safari and Firefox on the plain floor.
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(removeSpaces(rule.supports)).toBe('(min-block-size:calc-size(max-content,size))');
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(removeSpaces(rule.value)).toBe(
 			'calc-size(max-content,min(size,var(--ds-popover-flip-floor-limit)))',
 		);
@@ -258,6 +263,7 @@ describe('the content-sized flip floor', () => {
 		const customProperties = {
 			[FLIP_FLOOR]: inlineFloor,
 			[FLIP_FLOOR_LIMIT]: inlineLimit,
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			[CONTENT_SIZED_FLIP_FLOOR]: rule.value,
 		};
 

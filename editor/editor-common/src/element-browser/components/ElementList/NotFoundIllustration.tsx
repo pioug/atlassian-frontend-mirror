@@ -13,7 +13,6 @@ const imageContainer = css({
 	marginTop: token('space.600'),
 });
 
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 export default function NotFoundIllustration(): JSX.Element {
 	return (
 		<div css={imageContainer}>
@@ -67,4 +66,3 @@ export default function NotFoundIllustration(): JSX.Element {
 		</div>
 	);
 }
-/* eslint-enable @atlaskit/design-system/ensure-design-token-usage */

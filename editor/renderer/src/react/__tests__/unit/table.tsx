@@ -2,7 +2,6 @@
 
 import React from 'react';
 
-// eslint-disable-next-line @atlassian/testing-library/prefer-atlassian-testing-library -- pre-existing usage
 import { render, screen } from '@testing-library/react';
 
 import { passGate, failGate } from '@atlassian/feature-flags-test-utils/mock-gates';

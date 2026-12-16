@@ -9,7 +9,6 @@ const EDGE_USER_AGENT_REGEX = /Edge\/\d/;
 
 type PosAtDOM = (node: Node) => number | null;
 
-// eslint-disable-next-line import/no-anonymous-default-export
 const _default_1: SafePlugin = new SafePlugin({
 	props: {
 		handleClick(view: EditorView, clickPos, event) {

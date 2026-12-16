@@ -74,7 +74,6 @@ async function ruleDocsPath(name: string) {
 	try {
 		const file = await fs.readFile(absolutePath, 'utf-8');
 		return { path: relativePath, file };
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	} catch (_) {
 		throw new Error(`invariant: rule ${name} should have docs at ${absolutePath}`);
 	}

@@ -684,22 +684,39 @@ describe('layer show order', () => {
 	});
 
 	describe('close and reopen', () => {
-		it('shows the layers in order again after they close and reopen', () => {
-			function Tree({ isOpen }: { isOpen: boolean }) {
-				return (
-					<TestDialog label="dialog" isOpen={isOpen}>
-						<TestPopover label="popover" isOpen={isOpen} />
-					</TestDialog>
-				);
-			}
+		function Tree({ isOpen }: { isOpen: boolean }) {
+			return (
+				<TestDialog label="dialog" isOpen={isOpen}>
+					<TestPopover label="popover" isOpen={isOpen} />
+				</TestDialog>
+			);
+		}
+
+		it('shows the layers in order again when they open again after the exit', async () => {
 			const { rerender } = render(<Tree isOpen />);
 			rerender(<Tree isOpen={false} />);
+			await act(async () => {
+				await new Promise((resolve) => setTimeout(resolve, 50));
+			});
 			shown.length = 0;
 
 			rerender(<Tree isOpen />);
 
 			expect(shown).toEqual(['dialog', 'popover']);
 			expect(screen.getByRole('button', { name: 'popover item', hidden: true })).toHaveFocus();
+		});
+
+		// The dialog keeps its content from the last open render while it closes. So the popover
+		// never gets `isOpen={false}`, and it does not show again. This is not a supported pattern
+		// (see the note at the top of this file).
+		it('does not show a popover that shares `isOpen` again when the dialog opens again during its exit', () => {
+			const { rerender } = render(<Tree isOpen />);
+			rerender(<Tree isOpen={false} />);
+			shown.length = 0;
+
+			rerender(<Tree isOpen />);
+
+			expect(shown).toEqual(['dialog']);
 		});
 
 		it('returns focus into the parent when the inner popover closes', async () => {

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/link-analytics",
-	"version": "13.0.4",
+	"version": "13.0.5",
 	"description": "Contains analytics and utils to assist in instrumenting Linking Platform components.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -76,10 +76,6 @@
 		"./use-smart-link-lifecycle-analytics": "./src/use-smart-link-lifecycle-analytics.ts",
 		"./resolved-attributes": "./src/entry-points/resolved-attributes.ts"
 	},
-	"platform-feature-flags": {
-		"astral_assets_default_page_size_100": {
-			"type": "boolean"
-		}
-	},
+	"platform-feature-flags": {},
 	"compassUnitTestMetricSourceId": "ari:cloud:compass:a436116f-02ce-4520-8fbb-7301462a1674:metric-source/c5751cc6-3513-4070-9deb-af31e86aed34/ee279202-f1b9-4a9d-a894-92f79e2a98db"
 }

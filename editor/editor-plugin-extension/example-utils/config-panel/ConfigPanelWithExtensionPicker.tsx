@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -10,7 +9,6 @@ import { useEffect, useState } from 'react';
 import { css, jsx } from '@emotion/react';
 import { IntlProvider } from 'react-intl';
 
-// eslint-disable-next-line import/no-extraneous-dependencies
 import CodeBlock from '@atlaskit/code/code-block';
 import type { ExtensionModule } from '@atlaskit/editor-common/extensions/extension-manifest';
 import type { Parameters } from '@atlaskit/editor-common/extensions/extension-parameters';
@@ -33,7 +31,6 @@ const wrapperStyles = xcss({ margin: 'space.200' });
 
 const exampleWrapperStyles = css({ display: 'flex', flexDirection: 'row' });
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 const column = (width: number | string) =>
 	css({
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
@@ -87,7 +84,6 @@ function ExtensionConfigPanel({
 			// eslint-disable-next-line no-console
 			console.error('Invalid JSON Parameters', e instanceof Error ? e.message : String(e));
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [parametersJson]);
 
 	if (!extension || !node || !item) {

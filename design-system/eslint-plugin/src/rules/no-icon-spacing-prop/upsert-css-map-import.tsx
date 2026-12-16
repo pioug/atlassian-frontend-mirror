@@ -26,12 +26,14 @@ export function upsertCssMapImport(
 
 	if (cssImports.length > 0) {
 		const decl = cssImports[0];
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const hasCssMap = Import.containsNamedSpecifier(decl, 'cssMap');
 
 		if (hasCssMap) {
 			return undefined;
 		}
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const specifiers = decl.specifiers
 			.filter((s) => s.type === 'ImportSpecifier')
 			.map((s) => s.local.name);
@@ -39,6 +41,7 @@ export function upsertCssMapImport(
 		specifiers.sort();
 
 		return fixer.replaceText(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			decl,
 			`import { ${specifiers.join(', ')} } from '${CSS_IMPORT_MODULE}';`,
 		);

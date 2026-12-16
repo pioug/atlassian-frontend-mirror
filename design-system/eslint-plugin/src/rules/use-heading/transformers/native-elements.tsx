@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import type { Rule } from 'eslint';
 import {
 	isNodeOfType,
@@ -82,7 +80,9 @@ export const NativeElements = {
 		if (siblings.length > 1) {
 			// Only report if element is first child element
 			if (
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				siblings[0].range?.[0] !== node.range?.[0] ||
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				siblings[0].range?.[1] !== node.range?.[1]
 			) {
 				return { success: true, autoFixable: false };

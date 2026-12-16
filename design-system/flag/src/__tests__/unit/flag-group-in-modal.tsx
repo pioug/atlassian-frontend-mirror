@@ -215,6 +215,7 @@ describe('FlagGroup with an open modal', () => {
 			expect(flagButtons[0]).toHaveFocus();
 
 			act(() => {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				flagButtons[flagButtons.length - 1].focus();
 			});
 			await user.tab();

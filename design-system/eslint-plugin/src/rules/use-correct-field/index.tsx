@@ -66,9 +66,11 @@ const rule: Rule.RuleModule = createLintRule({
 					// set local to local value
 					if (
 						defaultImport.length &&
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						isNodeOfType(defaultImport[0], 'ImportDefaultSpecifier') &&
 						isNodeOfType(defaultImport[0].local, 'Identifier')
 					) {
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						specialFieldsByImport[matchedSpecialFieldPackage].local = defaultImport[0].local.name;
 					}
 				}
@@ -140,6 +142,7 @@ const rule: Rule.RuleModule = createLintRule({
 							}
 						} else if (
 							isNodeOfType(child, 'BlockStatement') &&
+							// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 							isNodeOfType(child.body[0], 'ExpressionStatement')
 						) {
 							q.push(child.body[0].expression);
@@ -157,8 +160,10 @@ const rule: Rule.RuleModule = createLintRule({
 						for (const importName in specialFieldsByImport) {
 							// if this child is one of the found component names
 							// then break out of the while loop and use the found object
+							// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 							const localName = specialFieldsByImport[importName].local;
 							if (localName === elementName) {
+								// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 								found = specialFieldsByImport[importName].component;
 								break;
 							}

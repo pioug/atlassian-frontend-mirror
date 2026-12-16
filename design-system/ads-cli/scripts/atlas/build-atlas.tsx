@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-extraneous-dependencies -- esbuild is a build-only devDependency; this script is excluded from the published package.
 import { build } from 'esbuild';
 
 import { runScript } from './script-helpers';

@@ -5,6 +5,7 @@ const spacingTokenPrefix = 'space.';
 const negativeSuffix = '.negative';
 const positiveSpaceTokens = tokens
 	.filter((token) => token.name.startsWith(spacingTokenPrefix))
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	.filter((token) => /^\d+$/.test(token.name.split('.')[1]))
 	.map((t) => ({
 		name: t.cleanName, // Need to use cleanName to avoid getting '[default]' in the token names

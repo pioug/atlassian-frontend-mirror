@@ -18,7 +18,6 @@ import type {
 import type { Parameters } from '@atlaskit/editor-common/extensions/extension-parameters';
 import type { ExtensionProvider } from '@atlaskit/editor-common/extensions/extension-provider';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Test helper, as in the sibling extension tests
 import {
 	createFakeExtensionManifest,
 	createFakeExtensionProvider,

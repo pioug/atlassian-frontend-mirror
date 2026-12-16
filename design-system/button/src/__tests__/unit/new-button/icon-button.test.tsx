@@ -8,7 +8,6 @@ import LinkIconButton from '../../../new-button/variants/icon/link';
 import variants from '../../../utils/variants';
 
 [variants.IconButton, variants.LinkIconButton].forEach(({ name, Component }) => {
-	// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 	describe(name, () => {
 		describe('tooltips', () => {
 			beforeEach(() => {

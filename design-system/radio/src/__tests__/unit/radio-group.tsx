@@ -93,6 +93,7 @@ describe('@atlaskit/radio', () => {
 
 			describe('value prop', () => {
 				it('sets the corresponding Radio instance isChecked prop to true', () => {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					render(<RadioGroup value={sampleOptions[0].value} options={sampleOptions} />);
 					sampleOptions.forEach((option, index) => {
 						if (index === 0) {
@@ -103,6 +104,7 @@ describe('@atlaskit/radio', () => {
 					});
 				});
 				it('Ignores internal state values, if a value prop is specified', () => {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					render(<RadioGroup value={sampleOptions[0].value} options={sampleOptions} />);
 
 					sampleOptions.forEach((option, index) => {
@@ -113,6 +115,7 @@ describe('@atlaskit/radio', () => {
 						}
 					});
 
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					const secondRadio = screen.getByDisplayValue(sampleOptions[1].value);
 					fireEvent.click(secondRadio);
 
@@ -126,6 +129,7 @@ describe('@atlaskit/radio', () => {
 				});
 				it('If set to undefined, it will revert to the value set in state', () => {
 					const { rerender } = render(
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						<RadioGroup value={sampleOptions[0].value} options={sampleOptions} />,
 					);
 
@@ -137,6 +141,7 @@ describe('@atlaskit/radio', () => {
 						}
 					});
 
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					const secondRadio = screen.getByDisplayValue(sampleOptions[1].value);
 					fireEvent.click(secondRadio);
 
@@ -190,6 +195,7 @@ describe('@atlaskit/radio', () => {
 
 			describe('defaultValue prop', () => {
 				it('initially sets the corresponding Radio instance isChecked prop to true', () => {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					render(<RadioGroup defaultValue={sampleOptions[0].value} options={sampleOptions} />);
 
 					sampleOptions.forEach((option, index) => {
@@ -201,6 +207,7 @@ describe('@atlaskit/radio', () => {
 					});
 				});
 				it('overrides the checked Radio instance once a subsequent Radio has been triggered', () => {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					render(<RadioGroup defaultValue={sampleOptions[0].value} options={sampleOptions} />);
 
 					sampleOptions.forEach((option, index) => {

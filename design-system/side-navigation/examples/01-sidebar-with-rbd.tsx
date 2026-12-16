@@ -323,6 +323,7 @@ const ADragDropView = ({ items }: any) => {
 	const handleDrop = (sourceIndex: number, destinationIndex: number) => {
 		const updatedItems: CustomDraggable[] = Array.from(draggables);
 		const [movedItem] = updatedItems.splice(sourceIndex, 1);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		updatedItems.splice(destinationIndex, 0, movedItem);
 		setDraggables(updatedItems);
 		announceMovement('Item', sourceIndex, destinationIndex);

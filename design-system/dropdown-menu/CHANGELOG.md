@@ -1,5 +1,13 @@
 # @atlaskit/dropdown-menu
 
+## 22.2.15
+
+### Patch Changes
+
+- [`b236367732213`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b236367732213) -
+  With `platform-dst-top-layer` on, the layer keeps its content as it was while it closes.
+- Updated dependencies
+
 ## 22.2.14
 
 ### Patch Changes

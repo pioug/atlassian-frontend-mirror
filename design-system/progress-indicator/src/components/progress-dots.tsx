@@ -108,7 +108,9 @@ const ProgressDots: FC<ProgressDotsProps> = ({
 				});
 			}
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			if (typeof indicators[index].focus === 'function') {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				indicators[index].focus();
 			}
 		},

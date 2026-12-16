@@ -1,13 +1,10 @@
 import React from 'react';
 
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
 import { LeftArrow, RightArrow } from '../../filmstripView/wrappers';
-
-const GATE = 'platform_media_filmstrip_arrow_type_fix';
 
 describe('Filmstrip arrows rendered inside a form', () => {
 	const setupWithForm = () => {
@@ -28,42 +25,21 @@ describe('Filmstrip arrows rendered inside a form', () => {
 	const getArrowButton = (label: 'left' | 'right') =>
 		screen.getByLabelText(label).closest('button') as HTMLButtonElement;
 
-	describe('when the gate is on', () => {
-		beforeEach(() => passGate(GATE));
+	it.each(['left', 'right'] as const)('should render the %s arrow as type="button"', (label) => {
+		setupWithForm();
 
-		it.each(['left', 'right'] as const)('should render the %s arrow as type="button"', (label) => {
-			setupWithForm();
-
-			expect(getArrowButton(label)).toHaveAttribute('type', 'button');
-		});
-
-		it.each(['left', 'right'] as const)(
-			'should not submit the parent form when the %s arrow is clicked',
-			async (label) => {
-				const { onLeftClick, onRightClick, onFormSubmit } = setupWithForm();
-
-				await userEvent.click(getArrowButton(label));
-
-				expect(label === 'left' ? onLeftClick : onRightClick).toHaveBeenCalledTimes(1);
-				expect(onFormSubmit).not.toHaveBeenCalled();
-			},
-		);
+		expect(getArrowButton(label)).toHaveAttribute('type', 'button');
 	});
 
-	describe('when the gate is off', () => {
-		beforeEach(() => failGate(GATE));
+	it.each(['left', 'right'] as const)(
+		'should not submit the parent form when the %s arrow is clicked',
+		async (label) => {
+			const { onLeftClick, onRightClick, onFormSubmit } = setupWithForm();
 
-		it.each(['left', 'right'] as const)(
-			'should keep the existing behaviour of submitting the parent form when the %s arrow is clicked',
-			async (label) => {
-				const { onFormSubmit } = setupWithForm();
+			await userEvent.click(getArrowButton(label));
 
-				expect(getArrowButton(label)).not.toHaveAttribute('type');
-
-				await userEvent.click(getArrowButton(label));
-
-				expect(onFormSubmit).toHaveBeenCalledTimes(1);
-			},
-		);
-	});
+			expect(label === 'left' ? onLeftClick : onRightClick).toHaveBeenCalledTimes(1);
+			expect(onFormSubmit).not.toHaveBeenCalled();
+		},
+	);
 });

@@ -672,6 +672,7 @@ describe('Migrate relevant selectProps into top-level props on DatePicker/TimePi
 			selectPropsToMoveIntoProps.forEach((formula) => {
 				const { source, newPropName } = formula;
 				const [selectProps, propertyName] = source;
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				const propertyNameInObj = propertyName.includes('-') ? `"${propertyName}"` : propertyName;
 
 				describe(newPropName, () => {
@@ -782,6 +783,7 @@ describe('Migrate relevant selectProps into *PickerProps on DateTimePicker', () 
 	selectPropsToMoveIntoProps.forEach((formula) => {
 		const { source, newPropName } = formula;
 		const [selectProps, propertyName] = source;
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const oldPropertyNameInObj = propertyName.includes('-') ? `"${propertyName}"` : propertyName;
 		const newPropertyNameInObj = `"${newPropName}"`;
 

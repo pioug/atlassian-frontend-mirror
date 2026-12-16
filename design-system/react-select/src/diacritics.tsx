@@ -235,11 +235,14 @@ const diacriticToBase: { [letters: string]: string } = {};
 
 for (let i = 0; i < diacritics.length; i++) {
 	let diacritic = diacritics[i];
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	for (let j = 0; j < diacritic.letters.length; j++) {
+		// @ts-expect-error - FUN-1770 TS18048/TS2538: noUncheckedIndexedAccess diagnostics at this line
 		diacriticToBase[diacritic.letters[j]] = diacritic.base;
 	}
 }
 
 export const stripDiacritics = (str: string): string => {
+	// @ts-expect-error - FUN-1770 TS2769: noUncheckedIndexedAccess diagnostics at this line
 	return str.replace(anyDiacritic, (match) => diacriticToBase[match]);
 };

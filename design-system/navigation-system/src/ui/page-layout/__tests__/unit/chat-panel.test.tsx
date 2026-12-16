@@ -217,6 +217,7 @@ it('should use the default width and resize bounds', () => {
 		'--n_cPnlOverlayW': 'clamp(320px, 320px, min(90vw, 100vw))',
 	});
 
+	// @ts-expect-error - FUN-1770 TS2488: noUncheckedIndexedAccess diagnostics at this line
 	const [{ getResizeBounds }] = PanelSplitterProvider.mock.calls[0];
 	expect(getResizeBounds()).toEqual({ min: '320px', max: '90vw' });
 });
@@ -242,6 +243,7 @@ it('should use provided width values', () => {
 		'--n_cPnlOverlayW': 'clamp(360px, 500px, min(90vw, 80vw))',
 	});
 
+	// @ts-expect-error - FUN-1770 TS2488: noUncheckedIndexedAccess diagnostics at this line
 	const [{ getResizeBounds }] = PanelSplitterProvider.mock.calls[0];
 	expect(getResizeBounds()).toEqual({ min: '360px', max: '80vw' });
 });

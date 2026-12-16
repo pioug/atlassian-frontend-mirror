@@ -34,6 +34,7 @@ const MotionSlideInExample = (): JSX.Element => {
 
 				<Centered css={centeredStyles}>
 					<ExitingPersistence appear>
+						{/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */}
 						<SlideIn enterFrom={forms[fromIndex]} fade={fades[fadeIndex]}>
 							{(props) => (
 								<Block

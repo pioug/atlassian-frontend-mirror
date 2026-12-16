@@ -64,9 +64,13 @@ describe('classifySpecifiers', () => {
 		} as TSESTree.ImportDefaultSpecifier;
 		const [result] = classifySpecifiers(makeDeclaration([def]), barrel);
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.destination).toBe('@atlaskit/flag/flag');
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.warnOnly).toBeUndefined();
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.incomplete).toBeUndefined();
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.kind).toBe('value');
 	});
 
@@ -79,7 +83,9 @@ describe('classifySpecifiers', () => {
 		} as TSESTree.ImportSpecifier;
 		const [result] = classifySpecifiers(makeDeclaration([named]), barrel);
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.destination).toBe('@atlaskit/flag/button');
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.warnOnly).toBe(true);
 	});
 
@@ -92,7 +98,9 @@ describe('classifySpecifiers', () => {
 		} as TSESTree.ImportSpecifier;
 		const [result] = classifySpecifiers(makeDeclaration([named]), barrel, 'voltCompliant');
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.destination).toBe('@atlaskit/flag/spinner');
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.warnOnly).toBe(true);
 	});
 
@@ -105,7 +113,9 @@ describe('classifySpecifiers', () => {
 		} as TSESTree.ImportSpecifier;
 		const [result] = classifySpecifiers(makeDeclaration([named]), barrel, 'consumersMigrated');
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.destination).toBe('@atlaskit/flag/spinner');
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.warnOnly).toBeUndefined();
 	});
 
@@ -116,7 +126,9 @@ describe('classifySpecifiers', () => {
 		} as TSESTree.ImportDefaultSpecifier;
 		const [result] = classifySpecifiers(makeDeclaration([def]), barrel, 'consumersMigrated');
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.destination).toBe('@atlaskit/flag/flag');
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.warnOnly).toBe(true);
 	});
 
@@ -129,8 +141,11 @@ describe('classifySpecifiers', () => {
 		} as TSESTree.ImportSpecifier;
 		const [result] = classifySpecifiers(makeDeclaration([named]), barrel);
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.incomplete).toBe(true);
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.destination).toBeUndefined();
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.kind).toBe('type');
 	});
 
@@ -143,9 +158,13 @@ describe('classifySpecifiers', () => {
 		} as TSESTree.ImportSpecifier;
 		const [result] = classifySpecifiers(makeDeclaration([named]), barrel);
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.destination).toBeUndefined();
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.warnOnly).toBeUndefined();
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.incomplete).toBeUndefined();
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(result.kind).toBe('value');
 	});
 

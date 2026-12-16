@@ -46,7 +46,6 @@ export class TableStickyScrollbar {
 			`.${TableSharedCssClassName.TABLE_STICKY_SCROLLBAR_CONTAINER}`,
 		);
 
-		// eslint-disable-next-line @atlaskit/editor/no-as-casting
 		this.stickyScrollbarContainerElement = scrollbarContainers?.item(
 			scrollbarContainers.length - 1,
 		) as HTMLDivElement;

@@ -64,7 +64,9 @@ describe('Tag analytics', () => {
 		await waitFor(() => {
 			expect(mock).toHaveBeenCalledTimes(2);
 		});
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(mock.mock.calls[0][0].payload).toEqual(expected[0].payload);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(mock.mock.calls[1][0].payload).toEqual(expected[1].payload);
 	});
 });

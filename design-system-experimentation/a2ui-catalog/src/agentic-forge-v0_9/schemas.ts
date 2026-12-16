@@ -4,16 +4,18 @@
  * Zod schemas for the Agentic Forge v0.9 catalog
  * (`com.atlassian.agentic-forge/v0_9/v1`).
  *
- * The catalog has no card frame, heading, or module name. The host owns that frame.
+ * The host owns the card frame. ChoiceList requires a title. DataTable and
+ * TaskTracker titles are optional. No component has a module name.
  *
  * `StatusCard` is a status update: an optional status lozenge and markdown
  * `content`. Every value is a literal. There is no action prop.
  * The host's tool-result envelope (`text`, `ui`, `completed`) stays outside
  * this schema.
  *
- * `ChoiceList` asks for one choice. Each option is a numbered button. `value` (the picked option) and
- * `disabled` accept a `{ path }` binding. `onSelect` fires after the pick is
- * written. Labels and descriptions are literal.
+ * `ChoiceList` asks for one choice. `title` is required.
+ * Each option is a numbered
+ * button. `value` (the picked option) and `disabled` accept a `{ path }` binding.
+ * `onSelect` fires after the pick is written. Labels and descriptions are literal.
  *
  * `ConfirmationPanel` asks for confirmation. `content` is markdown above the
  * buttons. The confirm button fires `onConfirm`. An optional
@@ -21,19 +23,19 @@
  * or a `{ path }` binding.
  *
  * `DataTable` is a table of up to 25 rows, shown five at a time, with one or two
- * columns. Each cell has a `primaryItem` on top and an optional `secondaryItem`
+ * columns. `title` is optional. Each cell has a `primaryItem` on top and an optional `secondaryItem`
  * under it. An item is text, subtext, a status, or a link.
  * Every value is a literal.
  *
- * `TaskTracker` shows one to five steps, each with text, optional subtext, and a
- * status: done, toDo, inProgress, or failed. An optional status line sits under
+ * `TaskTracker` shows one to five steps, each with a label, an optional description, and a
+ * status: done, toDo, inProgress, or failed. `title` is optional. An optional status line sits under
  * the steps. The optional primary and secondary buttons fire `onPrimaryAction`
  * and `onSecondaryAction`. `disabled` is a boolean or a `{ path }` binding.
  *
  * `BarChart`, `LineChart`, `StackBarChart`, and `DonutChart` match the Forge UI Kit
  * chart props.
  * `data` is an array of arrays or an array of objects, and accessors are a
- * column index or a property name. Captions, colors, borders, and menus
+ * column index or a property name. The caption, colors, borders, and menus
  * are literals. There are no actions or `{ path }` bindings.
  */
 
@@ -59,7 +61,7 @@ const OPTION_VALUE_MAX = 100;
 /** Generous on purpose: compiled events use 3 top-level keys. This only stops a runaway payload. */
 const CONTEXT_MAX_PROPERTIES = 50;
 const ROUTING_KEY_MAX = 256;
-const TITLE_MAX = 200;
+const TITLE_MAX = 100;
 const TEXT_MAX = 2000;
 const CHART_DATA_MAX = 1000;
 
@@ -219,18 +221,24 @@ type ChoiceListFields = {
 	disabled: z.ZodOptional<typeof BooleanDynamicValueSchema>;
 	onSelect: z.ZodOptional<z.ZodType>;
 	options: z.ZodArray<typeof ChoiceOptionSchema>;
+	title: z.ZodString;
 	value: z.ZodType;
 };
 
 /**
  * Agentic Forge v0.9 `ChoiceList` schema.
  *
- * Two to five numbered option buttons. Pressing a button writes that option's
- * `value` and fires `onSelect`. The number is the option's position. Unknown
- * keys are rejected.
+ * `title` is required. Two to five numbered option buttons. Pressing a button
+ * writes that option's `value` and fires `onSelect`. The number is the option's
+ * position. Unknown keys are rejected.
  */
 export const ChoiceListSchema: z.ZodObject<ChoiceListFields, 'strict'> = z
 	.object({
+		title: z
+			.string()
+			.min(1)
+			.max(TITLE_MAX)
+			.describe('Title shown above the options. A literal string.'),
 		options: z
 			.array(ChoiceOptionSchema)
 			.min(2)
@@ -411,18 +419,25 @@ const DataTableRowSchema: z.ZodObject<{ cells: z.ZodArray<typeof DataTableCellSc
 type DataTableFields = {
 	columns: z.ZodArray<typeof DataTableColumnSchema>;
 	rows: z.ZodArray<typeof DataTableRowSchema>;
+	title: z.ZodOptional<z.ZodString>;
 };
 
 /**
  * Agentic Forge v0.9 `DataTable` schema.
  *
- * `columns` are the column headers. There are no row headers. Each row has one cell per
- * column. Each cell has a `primaryItem` on top and an optional `secondaryItem` under
- * it. The table shows five rows per page.
+ * `title` is optional. `columns` are the column headers. There are no row headers.
+ * Each row has one cell per column. Each cell has a `primaryItem` on top and an
+ * optional `secondaryItem` under it. The table shows five rows per page.
  * Unknown keys are rejected.
  */
 export const DataTableSchema: z.ZodObject<DataTableFields, 'strict'> = z
 	.object({
+		title: z
+			.string()
+			.min(1)
+			.max(TITLE_MAX)
+			.optional()
+			.describe('Optional title shown above the table. A literal string.'),
 		columns: z
 			.array(DataTableColumnSchema)
 			.min(1)
@@ -444,20 +459,20 @@ const TASK_TRACKER_STEPS_MAX = 5;
 
 const TaskTrackerStepSchema: z.ZodObject<
 	{
+		description: z.ZodOptional<z.ZodString>;
+		label: z.ZodString;
 		status: z.ZodEnum<['done', 'toDo', 'inProgress', 'failed']>;
-		subtext: z.ZodOptional<z.ZodString>;
-		text: z.ZodString;
 	},
 	'strict'
 > = z
 	.object({
-		text: z.string().min(1).max(TITLE_MAX).describe('Step label. A literal string.'),
-		subtext: z
+		label: z.string().min(1).max(TITLE_MAX).describe('Step label. A literal string.'),
+		description: z
 			.string()
 			.min(1)
 			.max(TEXT_MAX)
 			.optional()
-			.describe('Optional secondary line under the step label. A literal string.'),
+			.describe('Optional description under the step label. A literal string.'),
 		status: z
 			.enum(['done', 'toDo', 'inProgress', 'failed'])
 			.describe('Step status. done, toDo, inProgress, or failed.'),
@@ -472,18 +487,25 @@ type TaskTrackerFields = {
 	secondaryActionLabel: z.ZodOptional<z.ZodString>;
 	statusText: z.ZodOptional<z.ZodString>;
 	steps: z.ZodArray<typeof TaskTrackerStepSchema>;
+	title: z.ZodOptional<z.ZodString>;
 };
 
 /**
  * Agentic Forge v0.9 `TaskTracker` schema.
  *
- * `steps` is one to five steps, each with `text`, an optional `subtext`, and a `status`.
- * `statusText` is an optional line under the steps. The primary and secondary
+ * `title` is optional. `steps` is one to five steps, each with `label`, an optional
+ * `description`, and a `status`. `statusText` is an optional line under the steps. The primary and secondary
  * buttons are optional fixed slots: each renders only with both its label and
  * its action. Unknown keys are rejected.
  */
 export const TaskTrackerSchema: z.ZodObject<TaskTrackerFields, 'strict'> = z
 	.object({
+		title: z
+			.string()
+			.min(1)
+			.max(TITLE_MAX)
+			.optional()
+			.describe('Optional title shown above the steps. A literal string.'),
 		steps: z
 			.array(TaskTrackerStepSchema)
 			.min(1)
@@ -545,12 +567,10 @@ const ChartColorPaletteSchema: z.ZodUnion<
 
 type ChartSharedFields = {
 	caption: z.ZodOptional<z.ZodString>;
-	captionSubtitle: z.ZodOptional<z.ZodString>;
 	colorPalette: z.ZodOptional<typeof ChartColorPaletteSchema>;
 	height: z.ZodOptional<z.ZodNumber>;
 	hideMenu: z.ZodOptional<z.ZodBoolean>;
 	showBorder: z.ZodOptional<z.ZodBoolean>;
-	width: z.ZodOptional<z.ZodNumber>;
 };
 
 type CartesianChartFields = ChartSharedFields & {
@@ -583,17 +603,6 @@ const chartSharedShape = {
 		.max(TEXT_MAX)
 		.optional()
 		.describe('Bold line under the plot, for example a team and date range. A literal string.'),
-	captionSubtitle: z
-		.string()
-		.max(TITLE_MAX)
-		.optional()
-		.describe('Secondary line under the caption. A literal string.'),
-	width: z
-		.number()
-		.min(1)
-		.max(2000)
-		.optional()
-		.describe('Plot width in pixels. Omit it for a responsive width.'),
 	height: z
 		.number()
 		.min(1)

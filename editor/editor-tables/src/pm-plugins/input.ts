@@ -153,9 +153,7 @@ function atEndOfCell(view: EditorView, axis: Axis, dir: Direction): number | nul
 		}
 		if (parent.type.spec.tableRole === 'cell' || parent.type.spec.tableRole === 'header_cell') {
 			const cellPos = $head.before(d);
-			const dirStr =
-				// eslint-disable-next-line no-nested-ternary
-				axis === 'vert' ? (dir > 0 ? 'down' : 'up') : dir > 0 ? 'right' : 'left';
+			const dirStr = axis === 'vert' ? (dir > 0 ? 'down' : 'up') : dir > 0 ? 'right' : 'left';
 			return view.endOfTextblock(dirStr) ? cellPos : null;
 		}
 	}

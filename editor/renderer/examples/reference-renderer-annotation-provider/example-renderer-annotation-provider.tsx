@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-html-button */
-
 import React, { useEffect, useState } from 'react';
 
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead

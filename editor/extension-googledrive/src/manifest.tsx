@@ -61,7 +61,6 @@ function createPicker(appKey: string) {
 		access_token: string | undefined;
 		error: undefined;
 		// Ignored via go/ees005
-		// eslint-disable-next-line require-await
 	}) => {
 		try {
 			if (response.error !== undefined) {

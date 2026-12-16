@@ -147,6 +147,7 @@ export default function ViewportEdgeDetectionExample(): React.JSX.Element {
 			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
 			<div style={{ position: 'absolute', ...viewportStyle }}>
 				<Tooltip
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					content={getTooltipContent(position, state.tooltipContent)}
 					position={tooltipPosition}
 					mousePosition={mousePosition}

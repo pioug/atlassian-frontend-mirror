@@ -108,7 +108,6 @@ const FloatingToolbarButton = (
 	useEffect(() => {
 		onMount?.();
 		return () => onUnmount?.();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	const handleOnClick = useCallback(

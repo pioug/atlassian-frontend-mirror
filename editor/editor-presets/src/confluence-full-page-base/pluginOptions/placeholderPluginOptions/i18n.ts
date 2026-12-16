@@ -1,4 +1,3 @@
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { defineMessages } from 'react-intl';
 
 export const i18n: {

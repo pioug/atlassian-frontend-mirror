@@ -1,5 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Pre-existing lint debt surfaced by this mechanical type-import-only PR. */
-
 import React from 'react';
 
 import { injectIntl } from 'react-intl';
@@ -185,7 +183,6 @@ export const SwappableContentArea: React.FC<WithIntlProps<SwappableContentAreaPr
 	WrappedComponent: React.ComponentType<SwappableContentAreaProps>;
 } = injectIntl(SwappableContentAreaInner);
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function ContextPanel(props: Props): React.JSX.Element {
 	const contextPanelContents = useSharedPluginStateWithSelector(
 		props.editorAPI,

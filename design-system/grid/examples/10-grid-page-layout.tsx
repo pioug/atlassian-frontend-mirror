@@ -1,5 +1,10 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import type MediaAboveLg from '@atlaskit/css/at-rules/media-above-lg';
 import type MediaAboveMd from '@atlaskit/css/at-rules/media-above-md';
 import type MediaAboveSm from '@atlaskit/css/at-rules/media-above-sm';
@@ -20,8 +25,19 @@ import { UNSAFE_BREAKPOINTS_CONFIG } from '@atlaskit/primitives/responsive/const
 import Stack from '@atlaskit/primitives/stack';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { token } from '@atlaskit/tokens';
 
 import GridCards from './01-grid-cards.vr.ap';
+
+const styles = cssMap({
+	appNavigation: {
+		paddingBlock: token('space.250'),
+		paddingInline: token('space.250'),
+		borderColor: token('color.border'),
+		borderStyle: 'solid',
+		borderWidth: token('border.width'),
+	},
+});
 
 const dynamicSizedVerticalPaddingStyles = xcss({
 	['@media (min-width: 48rem)' satisfies MediaAboveSm]: {
@@ -62,8 +78,7 @@ export default (): React.JSX.Element => {
 				height={60}
 				isFixed={false}
 			>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<div style={{ padding: 20, border: '1px solid grey' }}>App Navigation</div>
+				<div css={styles.appNavigation}>App Navigation</div>
 			</TopNavigation>
 			<Content testId="content">
 				<LeftSidebarWithoutResize

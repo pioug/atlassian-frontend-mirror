@@ -38,7 +38,7 @@ const leftStyles = css({
 	height: 'inherit',
 	alignItems: 'center',
 	flexGrow: 1,
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'& > *': {
 		flexShrink: 0,
 	},
@@ -48,7 +48,7 @@ const rightStyles = css({
 	display: 'flex',
 	alignItems: 'center',
 	flexShrink: 0,
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'& > *': {
 		flexShrink: 0,
 		marginInlineEnd: token('space.050'),

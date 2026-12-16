@@ -1,6 +1,5 @@
 import { editorTestCase as test } from '@af/editor-libra/editor-test-case';
 import { expect } from '@af/editor-libra/matchers';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	code,
 	doc,

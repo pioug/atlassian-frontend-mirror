@@ -94,6 +94,7 @@ function InnerPagination<T extends React.ReactNode>(
 				setSelectedIndexValue(selectedPageIndex);
 			}
 			if (onChange) {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				onChange(event, pages[selectedPageIndex], analyticsEvent);
 			}
 		},

@@ -11,6 +11,11 @@ two earlier cuts of slice D14: move lost focus while the layer is open, and retu
 opener at the close (see [Rejected](#rejected)). No code change: this note and the tests pin the
 browser behaviour.
 
+**Updated 2026-12-16:** a press that removes the focused element and also closes the layer is no
+longer a loss. `Dialog` and `Popover` keep their content from the last open render while they close
+(see [content-hold-during-exit.md](./content-hold-during-exit.md)), so focus is in the layer at the
+close.
+
 ## Decision
 
 1. **While a layer is open, lost focus stays with the browser.** No layer moves it. The browser
@@ -47,9 +52,10 @@ non-modal `<dialog>`, `auto` and `manual` popovers, and a plain page:
 A consumer that loses focus fixes it in its own code. No layer API is needed:
 
 - **One press removes the focused element and closes the layer** (for example "Cancel" that swaps
-  back to an "Add" button): keep the content as it is until the layer has closed, for example reset
-  that state when the layer opens again. Focus is then in the layer at the close, and the close
-  returns it to the opener.
+  back to an "Add" button): nothing to do when the removal comes through the `children` of the
+  layer. The layer keeps them as they were while it closes, so focus is in the layer at the close,
+  and the close returns it to the opener. A component inside the layer that removes the element from
+  its own state still loses focus: it closes first, or moves focus as for a removal.
 - **A removal while the layer stays open** (for example a deleted row): move focus to a logical
   element, as the APG says: the item after the deleted one, else the one before, else the layer.
 - **A control that disables or hides itself** (for example "Save" while it saves): keep it focusable
@@ -134,9 +140,10 @@ and react-focus-lock and Headless UI do nothing while open.
 ## Tests
 
 `__tests__/playwright/popover-close-after-focus-loss.spec.tsx` (Chromium, Firefox and WebKit): focus
-stays on `<body>` after a removal, a disable, and a press that removes the focused button and
-closes; after the close, Tab goes on from the user's place; Tab and Shift+Tab out of an open
-popover. `Popup`'s `__tests__/playwright/top-layer-focus.spec.tsx`: Tab out of a popup with no role.
+stays on `<body>` after a removal and a disable; a press that removes the focused button and also
+closes returns focus to the trigger; after the close, Tab goes on from the user's place; Tab and
+Shift+Tab out of an open popover. `Popup`'s `__tests__/playwright/top-layer-focus.spec.tsx`: Tab out
+of a popup with no role.
 
 ## Known gaps
 

@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/editor/no-re-export */
 // Entry file in package.json
 
 // Was copied from https://github.com/ProseMirror/prosemirror-tables/blob/master/src/cellselection.js

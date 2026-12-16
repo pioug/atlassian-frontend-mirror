@@ -55,5 +55,4 @@ const CommentTime: FC<CommentTimeProps> = ({
 
 CommentTime.displayName = 'CommentTime';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default CommentTime;

@@ -3,9 +3,7 @@ import type {
 	ExtensionModule,
 	ExtensionModuleNodes,
 } from '@atlaskit/editor-common/extensions/extension-manifest';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { mockFieldResolver } from '@atlaskit/editor-test-helpers/example-helpers/confluence-fields-data-providers';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import {
 	cqlDeserializer,
 	cqlSerializer,

@@ -1223,6 +1223,41 @@
 					"required": ["component", "content"]
 				}
 			]
+		},
+		"Image": {
+			"allOf": [
+				{ "$ref": "#/$defs/ComponentCommon" },
+				{
+					"properties": {
+						"component": { "const": "Image" },
+						"url": {
+							"anyOf": [
+								{ "type": "string" },
+								{
+									"type": "object",
+									"properties": { "path": { "type": "string" } },
+									"required": ["path"],
+									"additionalProperties": false
+								}
+							],
+							"description": "The URL of the image to display: a literal string OR a `{ path }` binding."
+						},
+						"description": {
+							"anyOf": [
+								{ "$ref": "#/components/Image/allOf/1/properties/url/anyOf/0" },
+								{ "$ref": "#/components/Image/allOf/1/properties/url/anyOf/1" }
+							],
+							"description": "Accessible description: a literal string OR a `{ path }` binding. Omit for a decorative image, e.g. an icon beside its name."
+						},
+						"variant": {
+							"type": "string",
+							"enum": ["icon", "avatar", "smallFeature", "mediumFeature", "largeFeature", "header"],
+							"description": "A hint for the image size and style. `icon` and `avatar` render at 16px to sit beside text in a `Row`; `avatar` is round. Defaults to `mediumFeature`."
+						}
+					},
+					"required": ["component", "url"]
+				}
+			]
 		}
 	},
 	"$defs": {

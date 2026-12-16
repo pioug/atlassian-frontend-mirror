@@ -5,7 +5,6 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { WeekDay } from '../../types';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default function useLocale({
 	locale,
 	weekStartDay,

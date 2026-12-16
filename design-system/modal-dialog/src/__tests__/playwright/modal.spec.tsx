@@ -301,6 +301,7 @@ test.describe('Focus', () => {
 
 	test('should return to trigger element in nested modals', async ({ page }) => {
 		const sizes = ['large', 'medium', 'small'];
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const nestedModalLargeTrigger = page.getByTestId(sizes[0]);
 		const nestedModalMediumTrigger = page.getByTestId(`${sizes[0]}-modal-trigger`);
 		const nestedModalSmallTrigger = page.getByTestId(`${sizes[1]}-modal-trigger`);

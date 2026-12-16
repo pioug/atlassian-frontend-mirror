@@ -24,7 +24,6 @@ jest.mock('@atlaskit/select/default', () => ({
 	default: jest.fn(),
 }));
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('DateTimePicker', () => {
 	const testId = 'testId';
 	const today = new Date();
@@ -33,7 +32,6 @@ describe('DateTimePicker', () => {
 	const createDateTimePicker = (props?: DateTimePickerBaseProps) => (
 		<label htmlFor={props?.id || 'datetime'}>
 			Datetime
-			{/* eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props */}
 			<DateTimePicker id={props?.id || 'datetime'} testId={testId} {...props} />
 		</label>
 	);

@@ -59,7 +59,6 @@ const content = css({
 
 const getLocalStorageKey = (collectionName: string) =>
 	`fabric.editor.example.copypaste-${collectionName}`;
-// eslint-disable-next-line no-console
 const analyticsHandler = (actionName: string, props?: {}) => console.log(actionName, props);
 
 const LOCALSTORAGE_defaultTitleKey = 'fabric.editor.example.full-page.title';
@@ -75,7 +74,6 @@ const createSaveAndCancelButtons =
 					}
 
 					props.editorActions.getValue().then((value) => {
-						// eslint-disable-next-line no-console
 						console.log(value);
 						localStorage.setItem(getLocalStorageKey(collectionName), JSON.stringify(value));
 					});

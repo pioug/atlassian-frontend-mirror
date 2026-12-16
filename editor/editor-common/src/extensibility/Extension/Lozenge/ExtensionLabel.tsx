@@ -51,7 +51,6 @@ const labelStyles = css({
 	justifyContent: 'left',
 	position: 'absolute',
 	width: 'max-content',
-	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 	top: '-28px', // When updating this value, make sure to also update the value in EditToggle.tsx, buttonContainerStyles
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'&.show-label': {
@@ -66,7 +65,6 @@ const labelStyles = css({
 	},
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'&.inline': {
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 		top: '-27px',
 	},
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
@@ -143,7 +141,6 @@ type ExtensionLabelProps = {
 	text: string;
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 const ignoreFocusEvent = () => {};
 
 export const ExtensionLabel = ({
@@ -187,9 +184,8 @@ export const ExtensionLabel = ({
 	});
 
 	return (
-		// eslint-disable-next-line @atlassian/a11y/no-static-element-interactions, @atlassian/a11y/click-events-have-key-events, @atlassian/a11y/interactive-element-not-keyboard-focusable
 		<ContainerElement
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlassian/perf-linting/no-unstable-inline-props -- ContainerElement is a 'span' or 'div' tag, not a component
+			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- ContainerElement is a 'span' or 'div' tag, not a component
 			css={[containerStyles, useSpanElements && blockContainerStyles]}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 			className={containerClassNames}

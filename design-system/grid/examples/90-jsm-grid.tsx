@@ -4,6 +4,11 @@
  */
 import { css, jsx } from '@compiled/react';
 
+import { cssMap } from '@atlaskit/css';
+import type MediaAboveLg from '@atlaskit/css/at-rules/media-above-lg';
+import type MediaAboveMd from '@atlaskit/css/at-rules/media-above-md';
+import type MediaAboveSm from '@atlaskit/css/at-rules/media-above-sm';
+import type MediaAboveXs from '@atlaskit/css/at-rules/media-above-xs';
 import Field from '@atlaskit/form/field';
 import Grid from '@atlaskit/grid/grid';
 import { GridItem } from '@atlaskit/grid/grid-item';
@@ -28,22 +33,27 @@ const responsiveWidthSearchStyles = css({
 
 const dynamicSizedVerticalPaddingStyles = css({
 	justifyContent: 'center',
-	paddingBlock: `calc(${token('space.200')} * 2)`,
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
-	'@media (min-width: 30rem)': {
-		paddingBlock: `calc(${token('space.300')} * 2)`,
+	paddingBlock: token('space.400'),
+	['@media (min-width: 30rem)' satisfies MediaAboveXs]: {
+		paddingBlock: token('space.600'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
-	'@media (min-width: 48rem)': {
-		paddingBlock: `calc(${token('space.400')} * 2)`,
+	['@media (min-width: 48rem)' satisfies MediaAboveSm]: {
+		paddingBlock: token('space.800'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
-	'@media (min-width: 64rem)': {
-		paddingBlock: `calc(${token('space.400')} * 2)`,
+	['@media (min-width: 64rem)' satisfies MediaAboveMd]: {
+		paddingBlock: token('space.800'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
-	'@media (min-width: 90rem)': {
-		paddingBlock: `calc(${token('space.500')} * 2)`,
+	['@media (min-width: 90rem)' satisfies MediaAboveLg]: {
+		paddingBlock: token('space.1000'),
+	},
+});
+
+// Dark wash so the inverse logo and heading stay readable, fading into the page.
+const heroStyles = cssMap({
+	root: {
+		backgroundImage: `linear-gradient(180deg, ${token(
+			'color.background.brand.boldest',
+		)} 0%, ${token('elevation.surface')} 78%)`,
 	},
 });
 
@@ -51,15 +61,7 @@ const JSMGrid: () => JSX.Element = () => {
 	const { colorMode: theme } = useThemeObserver();
 	return (
 		<HeadingContextProvider>
-			<Box
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					background:
-						'linear-gradient(180deg, #0C2759 0%, rgba(12, 39, 89, 0) 77.57%), url(./img/jsm.png)',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					backgroundSize: 'cover, 1440px',
-				}}
-			>
+			<Box xcss={heroStyles.root}>
 				{/* Nav */}
 				<Box paddingBlock="space.300" paddingInline="space.400">
 					<JiraServiceManagementLogo appearance={theme === 'dark' ? 'brand' : 'inverse'} />

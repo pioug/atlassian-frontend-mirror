@@ -33,7 +33,6 @@ const createPlugin = (): SafePlugin =>
 						stepAddsOneOf(step, extensionTypes) ||
 						// There are instances where the localId will be reset to null on publish due to extension
 						// not existing in the Storage format (eg. Legacy Content Extensions) or not having a localId
-						// eslint-disable-next-line @atlaskit/platform/no-preconditioning
 						(step instanceof SetAttrsStep &&
 							// @ts-expect-error Bad ProseMirror step types
 							step.attrs?.localId === null),

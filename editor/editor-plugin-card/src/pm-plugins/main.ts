@@ -35,8 +35,6 @@ import { getNewRequests, getPluginState, getPluginStateWithUpdatedPos } from './
 import { isEmbedSupportedAtPosition } from './utils';
 
 const LOCAL_STORAGE_DISCOVERY_KEY_SMART_LINK = 'smart-link-upgrade-pulse';
-// Only the first resolved inline smart link is needed for PO spotlight targeting
-const MAX_RESOLVED_INLINE_SMART_LINKS = 1;
 
 export const createPlugin =
 	(
@@ -141,24 +139,6 @@ export const createPlugin =
 					}
 
 					let newState = reducer(pluginStateWithUpdatedPos, meta);
-					// Track the first resolved inline smart link for PO spotlight DOM targeting
-					if (meta.type === 'RESOLVE' && pluginState?.requests?.length) {
-						const resolvedRequest = pluginState.requests.find((req) => req.url === meta.url);
-						if (resolvedRequest?.appearance === 'inline') {
-							if (
-								(newState.resolvedInlineSmartLinks?.length ?? 0) < MAX_RESOLVED_INLINE_SMART_LINKS
-							) {
-								newState.resolvedInlineSmartLinks = [
-									...(newState.resolvedInlineSmartLinks ?? []),
-									{
-										pos: resolvedRequest.pos,
-										url: resolvedRequest.url,
-										source: resolvedRequest.source,
-									},
-								];
-							}
-						}
-					}
 
 					// Pasted URLs that were converted to inline cards.
 					if (trackPastedInlineLinks && meta.type === 'RESOLVE') {
@@ -234,7 +214,6 @@ export const createPlugin =
 
 						if (isBlockCardSelected) {
 							// Ignored via go/ees005
-							// eslint-disable-next-line @atlaskit/editor/no-as-casting
 							const datasourceTableRef = // Ignored via go/ees005
 								// eslint-disable-next-line @atlaskit/editor/no-as-casting
 								(findDomRefAtPos(selection.from, domAtPos) as HTMLElement)?.querySelector(

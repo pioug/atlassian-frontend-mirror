@@ -1,5 +1,25 @@
 # @atlaskit/editor-plugin-text-formatting
 
+## 39.0.1
+
+### Patch Changes
+
+- [`4d8f37956468f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4d8f37956468f) -
+  EDITOR-10005: Store toolbar components in the shared UI control registry, behind
+  `platform_editor_ui_control_registry_migration`. `registerComponents` and `getComponents` keep
+  their signatures. `registerComponents` is now deprecated: after the experiment ships, register
+  with the `uiControlRegistry` plugin. The local registry stays as the fallback when the shared
+  registry is not available.
+
+  With the experiment on, the insert button is registered one time, with each breakpoint group as a
+  parent, and the inline text formatting hero button has its own key, because the shared registry
+  keeps one component for each type and key.
+
+  With the experiment on, the shared registry logs a warning in development when it skips a
+  component whose type and key are already registered.
+
+- Updated dependencies
+
 ## 39.0.0
 
 ### Patch Changes

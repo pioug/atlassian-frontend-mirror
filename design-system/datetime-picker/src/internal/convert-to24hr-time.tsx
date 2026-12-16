@@ -34,6 +34,7 @@ function checkHour(hour: string, meridiem: string): string | null {
 		return '00';
 	}
 	if (hour < '12' && meridiem === 'p') {
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		return map24[hour];
 	}
 	return hour;
@@ -55,8 +56,10 @@ type TimeObject = {
 export function convertTo24hrTime(time: string): TimeObject | null {
 	const timeArray = time.toLowerCase().split(/(p|a)/i);
 	const meridiem = timeArray[1];
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const semi24 = formatSemi24(timeArray[0].trim());
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const hour = checkHour(semi24.substring(0, 2), meridiem);
 	const minute = checkMinuteSecond(semi24.substring(2, 4));
 	const seconds = semi24.length === 6 && checkMinuteSecond(semi24.substring(4, 6));

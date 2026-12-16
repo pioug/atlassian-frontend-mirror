@@ -33,7 +33,7 @@ type AwarenessWrapperProps = {
 // editor adds a standard line-height that is bigger than an inline smart link
 // due to that the link has a bit of white space around it, which doesn't look right when there is pulse around it
 const loaderWrapperStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'.loader-wrapper': {
 		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 		lineHeight: 'normal',

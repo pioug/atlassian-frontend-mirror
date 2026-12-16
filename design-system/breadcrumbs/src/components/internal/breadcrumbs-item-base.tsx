@@ -130,12 +130,7 @@ const BreadcrumbsItemBase: import('react').ForwardRefExoticComponent<
 		const step = renderStep();
 
 		return (
-			<li
-				css={itemWrapperStyles}
-				ref={ref}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- required for public xcss passthrough
-				className={xcss}
-			>
+			<li css={itemWrapperStyles} ref={ref} className={xcss}>
 				{shouldShowTooltip ? (
 					<Tooltip content={text} position="bottom" onShow={onTooltipShown}>
 						{renderStep}
@@ -148,5 +143,4 @@ const BreadcrumbsItemBase: import('react').ForwardRefExoticComponent<
 	},
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default BreadcrumbsItemBase;

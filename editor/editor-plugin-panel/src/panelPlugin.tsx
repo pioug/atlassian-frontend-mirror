@@ -256,7 +256,6 @@ const panelPlugin: PanelPlugin = ({
 												// Ignored via go/ees007
 												// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
 												// TODO: https://product-fabric.atlassian.net/browse/DSP-7268
-												// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 												panelColor: '#E6FCFF',
 											},
 											api,

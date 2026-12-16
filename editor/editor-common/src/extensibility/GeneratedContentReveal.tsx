@@ -101,7 +101,7 @@ const clippedStyles = css({
  */
 const collapsedStyles = css({
 	height: 0,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- the overlay is rendered by native-embeds-core, not here
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- the overlay is rendered by native-embeds-core, not here
 	'& [data-testid$="--loading-overlay"]': {
 		display: 'none',
 	},

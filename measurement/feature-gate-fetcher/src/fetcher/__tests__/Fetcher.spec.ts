@@ -546,8 +546,9 @@ describe('Fetcher', () => {
 				customAttributesFromFetch: { plan: 'free' },
 				ffp: undefined,
 				status: { statsig: 'UNAVAILABLE', ffp: 'DISABLED' },
-				// An unavailable provider keeps running, with code defaults; only a disabled one stops.
+				// Only a disabled provider stops; the client decides how to handle an unavailable one.
 				disabledProviders: ['ffp'],
+				unavailableProviders: ['statsig'],
 			});
 		});
 	});

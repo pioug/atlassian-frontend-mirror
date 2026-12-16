@@ -142,6 +142,7 @@ describe('Portal container', () => {
 			'atlaskit-portal',
 		) as unknown as Array<HTMLElement>;
 		expect(elements).toHaveLength(1);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(elements[0].style.getPropertyValue('z-index')).toBe('unset');
 	});
 

@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/no-unsafe-spread-props */
-// eslint-disable-next-line @repo/internal/fs/filename-pattern-match
 import React from 'react';
 
 import Avatar from '@atlaskit/avatar/avatar';

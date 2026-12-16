@@ -91,6 +91,7 @@ export default (): JSX.Element => {
 				<Centered>
 					<div css={relativeContainerStyles}>
 						<ExitingPersistence appear={appear} exitThenEnter={exitThenEnter}>
+							{/* @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics */}
 							<div key={index}>{elements[index](exitThenEnter)}</div>
 						</ExitingPersistence>
 					</div>

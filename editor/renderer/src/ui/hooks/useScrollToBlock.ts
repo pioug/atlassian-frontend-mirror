@@ -256,6 +256,5 @@ export const useScrollToBlock = (
 		// Cleanup function.
 		return cleanup;
 		// Intentionally not including adfDoc in the dependency array to avoid unnecessary re-renders.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [containerRef, waitForStability, cleanupStability, scrollToBlock]);
 };

@@ -52,7 +52,7 @@ const FadeOut = (props: FadeOutProps) => {
 };
 
 // Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components, react/prefer-stateless-function
+// eslint-disable-next-line @repo/internal/react/no-class-components
 export class TruncatedWrapper extends Component<TruncatedWrapperProps, unknown> {
 	constructor(props: TruncatedWrapperProps) {
 		super(props);

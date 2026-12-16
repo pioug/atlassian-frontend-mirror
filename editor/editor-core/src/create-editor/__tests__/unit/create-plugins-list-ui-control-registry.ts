@@ -7,7 +7,6 @@ import type {
 import type { UiControlRegistryPlugin } from '@atlaskit/editor-plugins/ui-control-registry';
 import { uiControlRegistryPlugin } from '@atlaskit/editor-plugins/ui-control-registry';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import createPluginsList from '../../create-plugins-list';
 
@@ -31,7 +30,6 @@ describe('createPluginsList ui control registry', () => {
 		};
 
 	it('adds the core registry before consumers with slash commands off', () => {
-		mockExpEnabled('platform_editor_ui_control_registry');
 		mockExpDisabled('platform_editor_slash_command');
 		const api = createPluginInjectionAPI();
 		const registryAvailableAtInitialization: boolean[] = [];
@@ -56,23 +54,7 @@ describe('createPluginsList ui control registry', () => {
 		expect(resolvedAPI).toBe(api.api());
 	});
 
-	it('keeps custom presets without a registry in control with slash commands on', () => {
-		mockExpDisabled('platform_editor_ui_control_registry');
-		mockExpEnabled('platform_editor_slash_command');
-		const api = createPluginInjectionAPI();
-		const registryAvailableAtInitialization: boolean[] = [];
-		const preset = new EditorPresetBuilder().add(
-			createRegistryConsumer((available) => registryAvailableAtInitialization.push(available)),
-		);
-
-		const plugins = createPluginsList(preset, {}, api);
-
-		expect(plugins.map(({ name }) => name)).toEqual(['registryConsumer']);
-		expect(registryAvailableAtInitialization).toEqual([false]);
-	});
-
 	it('keeps consumer registrations when a legacy preset adds its own registry later', () => {
-		mockExpEnabled('platform_editor_ui_control_registry');
 		const api = createPluginInjectionAPI();
 		const component = { type: 'toolbar', key: 'registry-sentinel' } as const;
 		const consumer: ReturnType<typeof createRegistryConsumer> = ({ api }) => {
@@ -96,34 +78,11 @@ describe('createPluginsList ui control registry', () => {
 		expect(preset.has(legacyRegistry)).toBe(true);
 	});
 
-	it('keeps the explicit registry in preset order when the experiment is disabled', () => {
-		mockExpDisabled('platform_editor_ui_control_registry');
-		const api = createPluginInjectionAPI();
-		const preset = new EditorPresetBuilder()
-			.add(createRegistryConsumer(() => {}))
-			.add(uiControlRegistryPlugin);
-
-		const plugins = createPluginsList(preset, {}, api);
-
-		expect(plugins.map(({ name }) => name)).toEqual(['registryConsumer', 'uiControlRegistry']);
-		expect(api.api().uiControlRegistry).toBeDefined();
-	});
-
-	it('includes the core registry without an injection API when the experiment is enabled', () => {
-		mockExpEnabled('platform_editor_ui_control_registry');
+	it('includes the core registry without an injection API', () => {
 		const preset = new EditorPresetBuilder().add(createRegistryConsumer(() => {}));
 
 		const plugins = createPluginsList(preset, {});
 
 		expect(plugins.map(({ name }) => name)).toEqual(['uiControlRegistry', 'registryConsumer']);
-	});
-
-	it('keeps the preset list without an injection API when the experiment is disabled', () => {
-		mockExpDisabled('platform_editor_ui_control_registry');
-		const preset = new EditorPresetBuilder().add(createRegistryConsumer(() => {}));
-
-		const plugins = createPluginsList(preset, {});
-
-		expect(plugins.map(({ name }) => name)).toEqual(['registryConsumer']);
 	});
 });

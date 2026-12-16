@@ -84,7 +84,6 @@ const CustomHyperlinkDropdown = (
 			const provider = await getProvider();
 			isUrlSupported = (await provider?.findPattern(url)) ?? false;
 		} catch (error) {
-			// eslint-disable-line no-unused-vars
 			isUrlSupported = false;
 		}
 
@@ -96,7 +95,6 @@ const CustomHyperlinkDropdown = (
 	useEffect(() => {
 		resolveUrl(url);
 		// before migrating from a class to a functional component, we were only reacting to changes in the url
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [url, props.cardOptions?.provider, props.editorPluginApi]);
 
 	if (!supportedUrlsMap.get(url)) {

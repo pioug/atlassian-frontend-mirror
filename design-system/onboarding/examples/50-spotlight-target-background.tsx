@@ -80,6 +80,7 @@ export default class SpotlightTargetBackgroundExample extends Component<object, 
 			</Spotlight>,
 		];
 
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		return this.state.active == null ? null : variants[this.state.active];
 	}
 

@@ -36,6 +36,7 @@
 	],
 	"exclude": ["./build/**/*"],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__icon-lab/app",
 		"isolatedDeclarations": true

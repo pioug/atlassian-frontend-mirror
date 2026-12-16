@@ -21,7 +21,6 @@ const containerStyles = css({
 });
 
 // Not exported to consumers
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const BadgeContainer = (props: BadgeProps): React.JSX.Element => {
 	const { id: badgeId, badge: Badge, children, role } = props;
 	return (

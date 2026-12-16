@@ -21,7 +21,7 @@ import { token } from '@atlaskit/tokens';
 import { type HeadingLevel, type TabIndex } from '../../types';
 
 const arrowMotionStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'& button': {
 		transition: token('motion.listitem.hovered'),
 		'&:hover': {
@@ -185,5 +185,4 @@ const Header: React.NamedExoticComponent<HeaderProps> = memo<HeaderProps>(functi
 
 Header.displayName = 'Header';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Header;

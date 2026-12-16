@@ -52,9 +52,7 @@ import type { QuickInsertProvider } from '@atlaskit/editor-common/provider-facto
 import type { EditorAppearance } from '@atlaskit/editor-common/types/editor-appearance';
 import type { QuickInsertOptions } from '@atlaskit/editor-common/types/quick-insert';
 import type { MediaOptions } from '@atlaskit/editor-plugin-media/types';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { analyticsClient } from '@atlaskit/editor-test-helpers/analytics-client-mock';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import sendKeyToPm from '@atlaskit/editor-test-helpers/send-key-to-pm';
 
 import Editor from '../../editor';

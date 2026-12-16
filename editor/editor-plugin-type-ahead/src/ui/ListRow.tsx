@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, forwardRef } from 'react';
 import type { ReactNode, MouseEventHandler } from 'react';
 
-// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import type { ListRowProps } from 'react-virtualized';
 
 type Props = {
@@ -53,7 +52,6 @@ export const ListRow: React.ForwardRefExoticComponent<
 		}, [isScrolling, isVisible, measure, onMeasured]);
 
 		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			<div ref={ref} style={style} data-index={index}>
 				<div
 					ref={childElementRef}

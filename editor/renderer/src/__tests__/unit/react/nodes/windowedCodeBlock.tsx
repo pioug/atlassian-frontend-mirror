@@ -2,9 +2,7 @@ import React, { act } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { MockIntersectionObserver } from '@atlaskit/editor-test-helpers/mock-intersection-observer';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { nextTick as flushLazyModuleFetching } from '@atlaskit/editor-test-helpers/next-tick';
 import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
 import { render as renderToDOM } from '@atlassian/testing-library/testing-library/react';
@@ -42,7 +40,6 @@ const render = async (overrides = {}) => {
 	const container = document.createElement('div');
 	document.body.appendChild(container);
 	if (process.env.IS_REACT_18 === 'true') {
-		// eslint-disable-next-line import/dynamic-import-chunkname -- react-dom/client only available in react 18
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(container!);
 		act(() => {

@@ -240,7 +240,6 @@ export class Branch {
 			let item = new Item(transform.mapping.maps[i], step, selection, undefined, externalMetadata),
 				merged;
 			// To match existing behaviour of prosemirror-history
-			// eslint-disable-next-line no-cond-assign
 			if ((merged = lastItem && lastItem.merge(item))) {
 				item = merged;
 				if (i) {
@@ -319,7 +318,6 @@ export class Branch {
 		this.items.forEach((item, index) => {
 			const pos = mapping.getMirror(--iRebased);
 			// To match existing behaviour of prosemirror-history
-			// eslint-disable-next-line eqeqeq
 			if (pos == null) {
 				return;
 			}
@@ -655,7 +653,6 @@ export class Branch {
 		this.items.forEach((item, index) => {
 			const pos = mapping.getMirror(--iRebased);
 			// To match existing behaviour of prosemirror-history
-			// eslint-disable-next-line eqeqeq
 			if (pos == null) {
 				return;
 			}
@@ -806,7 +803,6 @@ export class Branch {
 						let merged;
 						const last = items.length - 1;
 						// To match existing behaviour of prosemirror-history
-						// eslint-disable-next-line no-cond-assign
 						if ((merged = items.length && items[last].merge(newItem))) {
 							items[last] = merged;
 						} else {

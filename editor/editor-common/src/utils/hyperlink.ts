@@ -24,7 +24,6 @@ export const DONTLINKIFY_REGEXP: RegExp = /^(\$|\{)/;
 /**
  * Linkify content in a slice (eg. after a rich text paste)
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function linkifyContent(schema: Schema): (slice: Slice) => Slice {
 	return (slice: Slice): Slice =>
 		mapSlice(slice, (node, parent) => {
@@ -67,7 +66,7 @@ export function linkifyContent(schema: Schema): (slice: Slice) => Slice {
 		});
 }
 
-// eslint-disable-next-line jsdoc/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function isFromCurrentDomain(url: string): boolean {
 	if (!window || !window.location) {
 		return false;
@@ -104,7 +103,6 @@ export const findFilepaths = (text: string, offset: number = 0): Array<filepathM
 	const matchesList: filepathMatch[] = [];
 	const maxFilepathSize = 260;
 	// Ignored via go/ees005
-	// eslint-disable-next-line no-cond-assign
 	while ((match = localRegExp.exec(text)) !== null) {
 		const start = match.index + offset;
 		let end = localRegExp.lastIndex + offset;
@@ -129,7 +127,7 @@ export const isLinkInMatches = (linkStart: number, matchesList: Array<filepathMa
 	return false;
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function getLinkCreationAnalyticsEvent(
 	inputMethod: InputMethodInsertLink,
 	url: string,

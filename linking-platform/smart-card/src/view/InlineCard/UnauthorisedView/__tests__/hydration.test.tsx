@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { IntlProvider } from 'react-intl';
 import { DiProvider, injectable, runWithDi } from 'react-magnetic-di';
 
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { act } from '@atlassian/testing-library/act';
 import { screen } from '@atlassian/testing-library/screen';
 
@@ -16,11 +17,25 @@ jest.mock('../../../../common/analytics/generated/use-analytics-events', () => (
 	useAnalyticsEvents: () => ({ fireEvent: mockFireEvent }),
 }));
 
-describe('Unauthorised View hydration', () => {
+describe.each([
+	{
+		rollout: 'off',
+		setGate: () => failGate('platform_sl_3p_connect_to_update_all_apps'),
+		labelWithoutSocialProof: 'Connect your Google Drive account',
+		labelWithSocialProof: /^Connect$/,
+	},
+	{
+		rollout: 'on',
+		setGate: () => passGate('platform_sl_3p_connect_to_update_all_apps'),
+		labelWithoutSocialProof: 'Connect Google Drive to update',
+		labelWithSocialProof: /^Connect to update$/,
+	},
+])('Unauthorised View hydration with the rollout $rollout', (cohort) => {
 	it.each([
 		{ cacheState: 'warm', browserMap: { 'google-drive-object-provider': 72 } },
 		{ cacheState: 'cold', browserMap: null },
 	])('hydrates a $cacheState browser cache without recoverable errors', async ({ browserMap }) => {
+		cohort.setGate();
 		const onRecoverableError = jest.fn();
 		const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
 		const container = document.createElement('div');
@@ -41,7 +56,7 @@ describe('Unauthorised View hydration', () => {
 				[injectable(getCachedProviderPctMapAndRefresh, () => null)],
 			);
 			expect(
-				screen.getByRole('button', { name: 'Connect your Google Drive account' }),
+				screen.getByRole('button', { name: cohort.labelWithoutSocialProof }),
 			).toBeInTheDocument();
 			expect(
 				screen.queryByTestId('inline-card-unauthorized-view-social-proof-tag'),
@@ -61,13 +76,15 @@ describe('Unauthorised View hydration', () => {
 				expect(
 					screen.getByTestId('inline-card-unauthorized-view-social-proof-tag'),
 				).toHaveTextContent('72% of your team sees Google Drive previews');
-				expect(screen.getByTestId('button-connect-account')).toHaveTextContent(/^Connect$/);
+				expect(screen.getByTestId('button-connect-account')).toHaveTextContent(
+					cohort.labelWithSocialProof,
+				);
 			} else {
 				expect(
 					screen.queryByTestId('inline-card-unauthorized-view-social-proof-tag'),
 				).not.toBeInTheDocument();
 				expect(
-					screen.getByRole('button', { name: 'Connect your Google Drive account' }),
+					screen.getByRole('button', { name: cohort.labelWithoutSocialProof }),
 				).toBeInTheDocument();
 			}
 			expect(onRecoverableError).not.toHaveBeenCalled();

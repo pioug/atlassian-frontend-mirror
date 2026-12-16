@@ -478,6 +478,8 @@ export type ChatLinkDraftInput =
 	| { url: string }
 	| {
 			prompt: string;
+			/** Exact first-party skill slug, as in rovoChatSkill. */
+			skill?: string;
 			surface?: ChatLinkDraftSurface;
 			/** The campaign ID a link carries as `rovoChatCampaign`. */
 			campaign?: string;
@@ -1296,6 +1298,12 @@ export type ConfluenceContentFinalizedPayload = PayloadCore<
 		 * Content ids are unique across sites, so subscribers match on this alone.
 		 */
 		contentIds: string[];
+		/** Successfully finalized Confluence content and its destination, excluding failed batch items. */
+		finalizedContent?: {
+			siteId: string;
+			spaceKey?: string;
+			successfulContentIds: string[];
+		};
 		/** The conversation that produced the finalized content. */
 		conversationId?: string;
 		/**

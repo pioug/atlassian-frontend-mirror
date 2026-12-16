@@ -177,7 +177,6 @@ class ToolbarBlockType extends React.PureComponent<Props & WrappedComponentProps
 						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 						shouldFocusFirstItem={() => {
 							if (isOpenedByKeyboard) {
-								// eslint-disable-next-line @repo/internal/react/no-set-state-inside-render
 								this.setState({ ...this.state, isOpenedByKeyboard: false });
 							}
 							return isOpenedByKeyboard;

@@ -18,7 +18,6 @@ import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { cardClient } from '@atlaskit/media-integration-test-helpers/card-client';
 import { EmbedHelper } from '@atlaskit/media-integration-test-helpers/embed-helper';
 import type { MentionProvider } from '@atlaskit/mention/types';
-// eslint-disable-next-line no-restricted-imports -- the test harness restores URL experiment overrides inside the loaded entry before mounting the renderer
 import { UNSAFE_overrideExperiment } from '@atlaskit/platform-feature-experiments/dev-override';
 import { setBooleanFeatureFlagResolver } from '@atlaskit/platform-feature-flags/setBooleanFeatureFlagResolver';
 import { Renderer } from '@atlaskit/renderer/default';

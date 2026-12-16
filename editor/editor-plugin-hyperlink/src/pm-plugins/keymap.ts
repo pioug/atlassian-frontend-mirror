@@ -22,6 +22,7 @@ import {
 import { shouldAutoLinkifyMatch } from '@atlaskit/editor-common/utils/should-auto-linkify-tld';
 import { keymap } from '@atlaskit/editor-prosemirror/keymap';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { hideLinkToolbar, showLinkToolbar } from '../editor-commands/commands';
@@ -102,8 +103,16 @@ const mayConvertLastWordToHyperlink: (
 			}
 
 			const hyperlinkedText = match.raw;
-			const start = state.selection.$from.pos - hyperlinkedText.length;
-			const end = state.selection.$from.pos;
+			let start = state.selection.$from.pos - hyperlinkedText.length;
+			let end = state.selection.$from.pos;
+			if (isExperimentEnabled('platform_editor_bughunt_enter_autolink_punct')) {
+				// The match may not end at the cursor: linkify leaves out trailing punctuation
+				// (`www.atlassian.com.`) and wrapping characters (`(www.atlassian.com)`), so place the
+				// link using the match's offsets within the last word.
+				const lastWordStart = state.selection.$from.pos - lastWord.length;
+				start = lastWordStart + match.index;
+				end = lastWordStart + match.lastIndex;
+			}
 			if (state.doc.rangeHasMark(start, end, state.schema.marks.link)) {
 				return false;
 			}
@@ -112,7 +121,10 @@ const mayConvertLastWordToHyperlink: (
 
 			const filepaths = findFilepaths(
 				nodeBefore.text,
-				start - (nodeBefore.text.length - hyperlinkedText.length), // The position referenced by 'start' is relative to the start of the document, findFilepaths deals with index in a node only.
+				// The position referenced by 'start' is relative to the start of the document, findFilepaths deals with index in a node only.
+				isExperimentEnabled('platform_editor_bughunt_enter_autolink_punct')
+					? state.selection.$from.pos - nodeBefore.text.length
+					: start - (nodeBefore.text.length - hyperlinkedText.length),
 			);
 			if (isLinkInMatches(start, filepaths)) {
 				return false;

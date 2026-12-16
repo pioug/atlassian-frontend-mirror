@@ -20,7 +20,6 @@ const firstChildStyles = cssMap({
 	twoLine: {
 		'@media (max-width: 868px)': {
 			flex: '1 1 100%',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			height: 'var(--ak-editor-fullpage-toolbar-height)',
 			justifyContent: 'flex-end',
 			minWidth: 'fit-content',
@@ -38,7 +37,6 @@ const secondChildStyles = cssMap({
 			flex: '1 1 100%',
 			flexGrow: 1,
 			margin: 'auto',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			height: 'var(--ak-editor-fullpage-toolbar-height)',
 			minWidth: 0,
 		},

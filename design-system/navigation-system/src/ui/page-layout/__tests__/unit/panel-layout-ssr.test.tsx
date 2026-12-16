@@ -163,6 +163,7 @@ it.each([false, true])(
 				const styles = layout.parentElement!.querySelectorAll('style');
 				expect(styles).toHaveLength(motion ? 2 : 1);
 				for (const style of styles) {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					const selector = style.textContent!.split('{')[1].trim();
 					// eslint-disable-next-line testing-library/no-node-access -- Verify the emitted CSS selector targets the retained DOM node.
 					expect(Array.from(container.querySelectorAll(selector))).toEqual([layout]);

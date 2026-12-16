@@ -98,14 +98,10 @@ const Layouts = (): jsx.JSX.Element => {
 	const { current: transformer } = React.useRef(new JSONTransformer(schema));
 	const { preset } = usePreset(createPreset);
 
-	const handleChangeInTheEditor = React.useCallback(
-		(editorView: EditorView) => {
-			const output = JSON.stringify(transformer.encode(editorView.state.doc), null, 2);
-			setOutput({ output });
-		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[],
-	);
+	const handleChangeInTheEditor = React.useCallback((editorView: EditorView) => {
+		const output = JSON.stringify(transformer.encode(editorView.state.doc), null, 2);
+		setOutput({ output });
+	}, []);
 
 	return (
 		<div css={container}>

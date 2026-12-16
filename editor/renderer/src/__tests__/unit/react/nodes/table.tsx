@@ -20,7 +20,6 @@ import {
 	akEditorDefaultLayoutWidth,
 	akEditorTableLegacyCellMinWidth as tableCellMinWidth,
 } from '@atlaskit/editor-shared-styles/constants';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 
 import { RendererCssClassName } from '../../../../consts';

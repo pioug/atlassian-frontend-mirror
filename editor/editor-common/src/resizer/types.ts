@@ -1,4 +1,3 @@
-// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import type { ResizeDirection } from 're-resizable';
 
 export type EnabledHandles = { bottom?: boolean; left?: boolean; right?: boolean };

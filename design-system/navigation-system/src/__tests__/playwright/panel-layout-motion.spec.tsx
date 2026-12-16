@@ -35,7 +35,9 @@ for (const coordinated of [false, true]) {
 			const seek = (time: number) =>
 				layout.evaluate(async (el, currentTime) => {
 					const animation = el.getAnimations()[0];
+					// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 					await animation.ready;
+					// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 					animation.currentTime = currentTime;
 				}, time);
 			await seek(59);
@@ -117,10 +119,12 @@ test('the opening content token owns its delay and easing and outlasts the surfa
 	});
 	// The surface has completed, but its content animation must still be attached.
 	await content.evaluate((el) => {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		el.getAnimations()[0].currentTime = 99;
 	});
 	await expect(content).toHaveCSS('opacity', '0');
 	await content.evaluate((el) => {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		el.getAnimations()[0].currentTime = 250;
 	});
 	await expect(content).toHaveCSS('opacity', '1');

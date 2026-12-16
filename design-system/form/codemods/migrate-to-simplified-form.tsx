@@ -122,13 +122,16 @@ const convertToSimpleForm = (j: JSCodeshift, collection: Collection<any>) => {
 		// If expression child is not a function, exit early
 		const childFunction = children[0];
 		if (
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			childFunction.type !== 'JSXExpressionContainer' ||
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			childFunction.expression.type !== 'ArrowFunctionExpression'
 		) {
 			return;
 		}
 
 		// if function child but more than just `formProps`, exit early
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const objectPatternArgs = childFunction.expression.params.filter(
 			(arg) => arg.type === 'ObjectPattern' && 'properties' in arg,
 		);
@@ -137,20 +140,25 @@ const convertToSimpleForm = (j: JSCodeshift, collection: Collection<any>) => {
 			.filter((property) => property.type === 'ObjectProperty');
 		if (
 			args.length !== 1 ||
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			args[0].key.type !== 'Identifier' ||
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			args[0].value.type !== 'Identifier'
 		) {
 			return;
 		}
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		if (args[0].key.name !== 'formProps') {
 			return;
 		}
 
 		// This is the name that is used within, e.g. if something like
 		// `{({ formProps: fooBar }) => ()}` is used, this will be `fooBar`
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const argName = args[0].value.name;
 
 		// get HTML form inside the child function
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const body = childFunction.expression.body;
 		let htmlForm: JSXElement | null = null;
 		const q: any[] = [body];

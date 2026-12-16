@@ -37,5 +37,6 @@ export function parseRgb(color: string): RGB | null {
 		return null;
 	}
 
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	return { r, g, b };
 }

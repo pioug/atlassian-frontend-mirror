@@ -49,13 +49,16 @@ const migrateDataTestIdToTestIdProp = (j: JSCodeshift, collection: Collection<an
 
 		const childFunction = children[0];
 		if (
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			childFunction.type !== 'JSXExpressionContainer' ||
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			childFunction.expression.type !== 'ArrowFunctionExpression'
 		) {
 			return;
 		}
 
 		// Check if function has formProps parameter
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const args = childFunction.expression.params
 			.filter((arg) => arg.type === 'ObjectPattern' && 'properties' in arg)
 			.flatMap((arg) => arg.properties)
@@ -70,6 +73,7 @@ const migrateDataTestIdToTestIdProp = (j: JSCodeshift, collection: Collection<an
 		}
 
 		// Find the HTML form element inside the child function
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const body = childFunction.expression.body;
 		let htmlForm: JSXElement | null = null;
 		const q: any[] = [body];

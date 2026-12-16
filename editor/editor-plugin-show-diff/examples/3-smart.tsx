@@ -1464,7 +1464,6 @@ function buildMergedDocsAndSteps(
 				}
 				const result = mapped.apply(workingDoc);
 				if (result.failed || !result.doc) {
-					// eslint-disable-next-line no-console
 					console.warn(`Skipping step in scenario "${scenario.label}":`, result.failed);
 					continue;
 				}
@@ -1495,7 +1494,6 @@ function buildMergedDocsAndSteps(
 		}
 		const result = step.apply(workingDoc);
 		if (result.failed || !result.doc) {
-			// eslint-disable-next-line no-console
 			console.warn('Skipping scenario step:', result.failed);
 			continue;
 		}
@@ -1564,7 +1562,6 @@ function buildSingleScenarioDocsAndSteps(
 		}
 		const result = mapped.apply(workingDoc);
 		if (result.failed || !result.doc) {
-			// eslint-disable-next-line no-console
 			console.warn(`Skipping step in scenario "${scenario.label}":`, result.failed);
 			return;
 		}

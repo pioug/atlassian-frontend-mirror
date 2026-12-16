@@ -11,7 +11,6 @@ import BackgroundColor from '../../backgroundColor';
 describe('Renderer - React/Marks/BackgroundColor', () => {
 	it('should render a background color mark', async () => {
 		render(
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 			<RendererStyleContainer
 				appearance="full-page"
 				useBlockRenderForCodeBlock={false}

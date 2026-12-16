@@ -187,6 +187,7 @@ const rule: Rule.RuleModule = createLintRule({
 					}
 
 					const count = countMatchingKeyValues(
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						styleEntries.map(([key, value]) => ({ key, value })),
 					);
 

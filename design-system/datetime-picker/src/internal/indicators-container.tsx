@@ -13,7 +13,6 @@ const styles = cssMap({
 	calendarButtonOnlyInclusionStyles: { marginInlineStart: token('space.300') },
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const IndicatorsContainer: ({
 	showClearIndicator,
 	...rest
@@ -33,7 +32,6 @@ export const IndicatorsContainer: ({
 		]}
 	>
 		{/* We're allowing this because this is just a passthrough component. */}
-		{/* eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props */}
 		<components.IndicatorsContainer {...rest} />
 	</div>
 );

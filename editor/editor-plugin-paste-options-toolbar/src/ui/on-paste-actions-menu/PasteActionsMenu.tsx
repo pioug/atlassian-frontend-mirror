@@ -446,7 +446,6 @@ export const PasteActionsMenu = ({
 			});
 		}
 		prevShowToolbarRef.current = shouldRenderToolbar;
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [shouldRenderToolbar, editorAnalyticsAPI]);
 	const useInlinePosition = !hasVisibleAiActions;
 

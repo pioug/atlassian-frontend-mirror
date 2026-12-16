@@ -5,10 +5,15 @@
  * to that element. `anchor-name` is a list and `position-anchor` takes one ident,
  * so the first name is the one to anchor to.
  */
-export function getExistingAnchorName({ element }: { element: HTMLElement }): string | null {
+export function getExistingAnchorName({
+	element,
+}: {
+	element: HTMLElement | SVGElement;
+}): string | null {
 	const anchorNames =
 		element.style.getPropertyValue('anchor-name') ||
 		getComputedStyle(element).getPropertyValue('anchor-name');
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const firstAnchorName = anchorNames.split(',')[0].trim();
 	return firstAnchorName !== '' && firstAnchorName !== 'none' ? firstAnchorName : null;
 }

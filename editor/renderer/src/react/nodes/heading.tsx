@@ -71,7 +71,6 @@ const wrapperStyles = css({
 const collapsibleHeadingWrapperStyles = css({
 	position: 'relative',
 	// Keep the toggle gutter hoverable without including it in the wrapper's block highlight.
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- A transparent pseudo-element preserves the hover area outside the heading's bounds.
 	'&::before': {
 		content: '""',
 		position: 'absolute',

@@ -7,6 +7,9 @@ import { expect, type Page, test } from '@af/integration-testing';
  * continues from there. The keyboard presses the buttons, so every engine focuses them (Safari does
  * not focus a button on a mouse press).
  *
+ * A press that removes the focused element and also closes the popover is not such a loss: the
+ * popover keeps its content from the last open render while it closes.
+ *
  * See notes/decisions/focus-loss-recovery.md
  */
 
@@ -39,7 +42,7 @@ async function expectFocusOnBody(page: Page): Promise<void> {
 }
 
 test.describe('Popover: close after focus was lost from it', () => {
-	test('leaves focus on <body> when the press that removes the focused button also closes it', async ({
+	test('returns focus to the trigger when the press that removes the focused button also closes it', async ({
 		page,
 	}) => {
 		await openPopover(page);
@@ -47,7 +50,7 @@ test.describe('Popover: close after focus was lost from it', () => {
 		await pressButton(page, 'Cancel');
 
 		await expect(page.getByTestId('popover')).toBeHidden();
-		await expectFocusOnBody(page);
+		await expect(page.getByTestId('trigger')).toBeFocused();
 	});
 
 	test('leaves focus on <body> while open and after Escape, when the focused button was removed', async ({

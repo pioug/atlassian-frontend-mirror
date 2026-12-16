@@ -18,7 +18,6 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { DropIndicator } from '@atlaskit/pragmatic-drag-and-drop-react-drop-indicator/box';
 import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
@@ -244,7 +243,6 @@ const HoverZone = ({
 			}
 
 			return css({
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				top: top,
 				bottom: '4px',
 				height: 'unset',
@@ -263,7 +261,6 @@ const HoverZone = ({
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
 			className={`drop-target-hover-zone-${position}`}
 			data-testid={`drop-target-zone-${position}`}
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 			css={[
 				dropZoneStyles,
 				isNestedDropTarget && nestedDropZoneStyle,
@@ -355,7 +352,6 @@ export const DropTarget = (
 				api={api}
 			/>
 			<div
-				// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 				css={[styleDropTarget, isNestedDropTarget && nestedDropIndicatorStyle]}
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 				style={dynamicStyle}

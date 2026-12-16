@@ -351,6 +351,7 @@ export function Panel({
 				panelsByDocument.delete(ownerDocument);
 				ownerDocument.documentElement.style.removeProperty(panelLiveWidthVar);
 			} else if (wasOwner) {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				publishPanelWidth(panels[panels.length - 1]);
 			}
 		};

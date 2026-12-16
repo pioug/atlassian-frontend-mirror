@@ -257,7 +257,9 @@ token('color.background.blanket');
 				if (node.arguments.length < 2 && config.fallbackUsage === 'forced') {
 					let fix: Rule.ReportFixer | undefined;
 
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					if (node.arguments[0].type === 'Literal') {
+						// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 						const { value } = node.arguments[0];
 						const tokenName = value as keyof typeof tokenDefaultValues;
 						const fallbackValue = tokenDefaultValues[tokenName] || null;
@@ -279,7 +281,9 @@ token('color.background.blanket');
 						fix,
 					});
 				} else if (node.arguments.length > 1 && config.fallbackUsage === 'none') {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					if (node.arguments[0].type === 'Literal') {
+						// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 						const { value } = node.arguments[0];
 
 						/**
@@ -292,6 +296,7 @@ token('color.background.blanket');
 
 						context.report({
 							messageId: 'tokenFallbackRestricted',
+							// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 							node: node.arguments[1],
 							fix: (fixer: Rule.RuleFixer) =>
 								fixer.replaceText(
@@ -304,6 +309,7 @@ token('color.background.blanket');
 					} else {
 						context.report({
 							messageId: 'tokenFallbackRestricted',
+							// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 							node: node.arguments[1],
 						});
 					}
@@ -314,6 +320,7 @@ token('color.background.blanket');
 					return;
 				}
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tokenKey = node.arguments[0].value;
 
 				if (!tokenKey) {

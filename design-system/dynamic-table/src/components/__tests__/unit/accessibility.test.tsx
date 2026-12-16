@@ -14,9 +14,9 @@ import { rowsWithKeys } from './_data';
 import rows from './_data-json.json';
 import { headMock1 } from './_head-mock';
 
+// @ts-expect-error - FUN-1770 TS2322/TS2532: noUncheckedIndexedAccess diagnostics at this line
 const cell: RowCellType = rowsWithKeys[0].cells[0];
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Dynamic Table Accessibility', () => {
 	describe('Stateful table', () => {
 		it('default stateful should pass basic aXe audit', async () => {
@@ -58,6 +58,7 @@ describe('Dynamic Table Accessibility', () => {
 			const { container } = render(<StatelessDynamicTable {...props} sortOrder="DESC" />);
 
 			const sortButtons = screen.getAllByRole('button');
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.click(sortButtons[0]);
 
 			await axe(container);

@@ -78,7 +78,7 @@ export const resolveAuth = async (
 	Only client-based auth carries a clientId. Fail fast when it is present but empty, instead of
 	letting the request reach dt-auth and get rejected with `Client id "" is invalid`.
   */
-	if ('clientId' in auth && !auth.clientId && fg('platform_media_validate_client_id')) {
+	if ('clientId' in auth && !auth.clientId) {
 		throw new MediaStoreError('emptyClientId');
 	}
 

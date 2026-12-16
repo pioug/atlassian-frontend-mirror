@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/jql-editor",
-	"version": "8.18.0",
+	"version": "8.19.1",
 	"description": "This package allows consumers to render an advanced JQL editor component to enable autocomplete-assisted authoring and validation of JQL queries.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -245,6 +245,10 @@
 		}
 	},
 	"platform-experiments": {
+		"jql_editor_expand_toggle_accessible_label_exp": {
+			"param": "isEnabled",
+			"defaultValue": false
+		},
 		"jira_filter_by_agent_and_agent_state": {
 			"param": "isEnabled",
 			"defaultValue": false

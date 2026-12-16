@@ -36,10 +36,10 @@ export const useHighlightLines = ({
 							.split('-')
 							.map(Number)
 							// Sort by lowest value first, highest value last.
-							.sort((a, b) => a - b);
+							.sort((a, b) => a - b); /* @ts-expect-error TS18048 */
 						return Array(to + 1)
 							.fill(undefined)
-							.map((_, index) => index)
+							.map((_, index) => index) /* @ts-expect-error TS18048 */
 							.slice(from, to + 1);
 					}
 

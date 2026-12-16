@@ -4,7 +4,6 @@ import React from 'react';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import { toJSON } from '@atlaskit/editor-common/utils/nodes';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { storyContextIdentifierProviderFactory } from '@atlaskit/editor-test-helpers/context-identifier-provider';
 import ReactRenderer from '@atlaskit/renderer/renderer';
 import { token } from '@atlaskit/tokens';
@@ -88,7 +87,6 @@ export default class ToolsDrawer extends React.Component<Props, State> {
 	render(): JSX.Element {
 		const { reloadEditor, jsonDocument } = this.state;
 		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 			<ExampleContent>
 				{reloadEditor
 					? ''

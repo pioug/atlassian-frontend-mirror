@@ -40,6 +40,7 @@ export const getComputedAnimationDurationMs = (
 
 		const duration = durations[index % durations.length];
 		const delay = delays.length > 0 ? delays[index % delays.length] : 0;
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		longestDuration = Math.max(longestDuration, duration + delay);
 	}
 

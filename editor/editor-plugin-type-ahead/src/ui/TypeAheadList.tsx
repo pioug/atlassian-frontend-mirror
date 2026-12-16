@@ -1,19 +1,21 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 
 import type { WithIntlProps, WrappedComponentProps } from 'react-intl';
 import { injectIntl, useIntl } from 'react-intl';
-import { CellMeasurer, CellMeasurerCache } from 'react-virtualized/dist/commonjs/CellMeasurer';
+import { CellMeasurerCache } from 'react-virtualized/dist/commonjs/CellMeasurer';
 import type { List, ListRowRenderer } from 'react-virtualized/dist/commonjs/List';
 
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { AssistiveText } from '@atlaskit/editor-common/AssistiveText';
 import { toolbarInsertBlockMessages as messages } from '@atlaskit/editor-common/messages/insert-block';
+import { ListCellMeasurer } from '@atlaskit/editor-common/registered-menu/list-cell-measurer';
 import { SelectItemMode } from '@atlaskit/editor-common/type-ahead';
 import { typeAheadListMessages } from '@atlaskit/editor-common/type-ahead/messages';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { TypeAheadItem } from '@atlaskit/editor-common/types/type-ahead';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import MenuGroup from '@atlaskit/menu/menu-group';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -181,6 +183,33 @@ const TypeAheadListComponent = React.memo(
 				fixedWidth: true,
 				defaultHeight: LIST_ITEM_ESTIMATED_HEIGHT,
 			}),
+		);
+
+		const isReadOnlyMeasure = isExperimentEnabled('platform_editor_quick_insert_inp');
+		// Read-only measuring fills the cache after the height layout effect below has summed the row
+		// heights. Dummy state, only used to re-run that effect once the measurements are in.
+		const [heightRecalculationKey, forceRecalculateHeights] = useReducer(
+			(count: number) => count + 1,
+			0,
+		);
+		const measuredFrameRef = useRef<number | undefined>(undefined);
+		// Requests in one frame share one update.
+		const onRowMeasured = useCallback(() => {
+			if (measuredFrameRef.current !== undefined) {
+				return;
+			}
+			measuredFrameRef.current = requestAnimationFrame(() => {
+				measuredFrameRef.current = undefined;
+				forceRecalculateHeights();
+			});
+		}, []);
+		useLayoutEffect(
+			() => () => {
+				if (measuredFrameRef.current !== undefined) {
+					cancelAnimationFrame(measuredFrameRef.current);
+				}
+			},
+			[],
 		);
 
 		const listRows = useMemo(
@@ -383,7 +412,15 @@ const TypeAheadListComponent = React.memo(
 				fitHeight,
 			);
 			setHeight(height);
-		}, [listRows, items, cache, fitHeight, hasSections, showMoreOptionsButton]);
+		}, [
+			listRows,
+			items,
+			cache,
+			fitHeight,
+			hasSections,
+			showMoreOptionsButton,
+			heightRecalculationKey,
+		]);
 
 		useLayoutEffect(() => {
 			if (!listContainerRef.current) {
@@ -482,13 +519,23 @@ const TypeAheadListComponent = React.memo(
 			const sectionLozenge = currentRow.type === 'section' ? currentRow.section.lozenge : null;
 
 			return (
-				<CellMeasurer key={key} cache={cache} parent={parent} columnIndex={0} rowIndex={index}>
-					{({ measure }) => (
+				<ListCellMeasurer
+					key={key}
+					cache={cache}
+					parent={parent}
+					columnIndex={0}
+					rowIndex={index}
+					isReadOnly={isReadOnlyMeasure}
+					onMeasured={onRowMeasured}
+				>
+					{({ measure, registerChild }) => (
 						<ListRow
+							ref={isReadOnlyMeasure ? registerChild : undefined}
 							measure={measure}
 							index={index}
+							// An inline height would make the row report that height instead of its content's.
 							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-							style={style}
+							style={isReadOnlyMeasure ? { ...style, height: undefined } : style}
 							isVisible={isVisible}
 							isScrolling={isScrolling}
 							// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
@@ -562,7 +609,7 @@ const TypeAheadListComponent = React.memo(
 							)}
 						</ListRow>
 					)}
-				</CellMeasurer>
+				</ListCellMeasurer>
 			);
 		};
 

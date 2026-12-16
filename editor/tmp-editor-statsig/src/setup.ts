@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/editor/no-re-export */
 // Entry file in package.json
 
 import { testBooleanOverrides, testMultivariateOverrides } from './exp-test-overrides';

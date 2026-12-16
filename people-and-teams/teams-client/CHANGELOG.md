@@ -1,5 +1,15 @@
 # @atlaskit/teams-client
 
+## 6.5.0
+
+### Minor Changes
+
+- [`f5d7213e609d2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f5d7213e609d2) -
+  Add opt-in response validation to team search and membership queries so callers can distinguish
+  malformed responses and request failures from empty results. Expose `InvalidResponseError` with
+  the failing field for callers that need to distinguish validation failures from other syntax
+  errors. Opt-in validation returns failures to the caller without reporting them to Sentry.
+
 ## 6.4.1
 
 ### Patch Changes

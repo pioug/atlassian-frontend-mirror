@@ -36,14 +36,9 @@ export function useAbortableEffect(
 	callback: AbortableEffectWithCancel | AbortableEffect,
 	deps: React.DependencyList,
 ): void {
-	const abortController = useMemo(
-		() => createAbortController(),
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		deps,
-	);
+	const abortController = useMemo(() => createAbortController(), deps);
 	const abort = useCallback(() => abortController.abort(), [abortController]);
 	// AFP-2511 TODO: Fix automatic suppressions below
-	// eslint-disable-next-line react-hooks/exhaustive-deps
 	const fn = useCallback(callback, deps);
 
 	useEffect(() => {
@@ -56,11 +51,5 @@ export function useAbortableEffect(
 
 			abort();
 		};
-	}, [
-		abortController,
-		abort,
-		fn,
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		...deps,
-	]);
+	}, [abortController, abort, fn, ...deps]);
 }

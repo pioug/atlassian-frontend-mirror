@@ -226,6 +226,9 @@ const HoverCardContent = ({
 		children: null,
 	};
 
+	const loadingView = (
+		<HoverCardLoadingView flexibleCardProps={flexibleCardProps} titleBlockProps={titleBlockProps} />
+	);
 	const resolvedView = (
 		<HoverCardResolvedView
 			cardState={cardState}
@@ -238,6 +241,8 @@ const HoverCardContent = ({
 	);
 	const resolvedContent = customResource ? (
 		<CustomHoverCardContent
+			id={id}
+			loading={loadingView}
 			contentRef={customContentRef}
 			onDismiss={onDismiss ?? (() => undefined)}
 			onInteraction={onCustomInteraction}
@@ -263,12 +268,7 @@ const HoverCardContent = ({
 		}
 
 		if (cardState.status === 'resolving' || cardState.metadataStatus === 'pending') {
-			return (
-				<HoverCardLoadingView
-					flexibleCardProps={flexibleCardProps}
-					titleBlockProps={titleBlockProps}
-				/>
-			);
+			return loadingView;
 		}
 
 		if (isUnauthorised) {

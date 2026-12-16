@@ -8,7 +8,6 @@ import { tableHeader as th } from '@atlaskit/adf-utils/table-header';
 import { tableRow as tr } from '@atlaskit/adf-utils/table-row';
 import { TableSharedCssClassName } from '@atlaskit/editor-common/styles';
 import { akEditorDefaultLayoutWidth } from '@atlaskit/editor-shared-styles/constants';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 
 import { ReactSerializer } from '../../../../entry-points/serializer-default';

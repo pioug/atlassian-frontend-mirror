@@ -1,5 +1,14 @@
 # @atlaskit/eslint-plugin-ui-styling-standard
 
+## 3.0.7
+
+### Patch Changes
+
+- [`acde375bba5bb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/acde375bba5bb) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused. Runtime behavior is
+  unchanged.
+- Updated dependencies
+
 ## 3.0.6
 
 ### Patch Changes

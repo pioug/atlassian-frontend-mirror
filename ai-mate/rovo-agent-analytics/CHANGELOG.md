@@ -1,5 +1,12 @@
 # @atlaskit/rovo-agent-analytics
 
+## 6.10.3
+
+### Patch Changes
+
+- [`38a5ac317b7d2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/38a5ac317b7d2) -
+  Document that `agentId` is the agent's UUID and `agentAri` is its ARI
+
 ## 6.10.2
 
 ### Patch Changes

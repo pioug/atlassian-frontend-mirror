@@ -134,7 +134,6 @@ const TableFloatingColumnControls = ({
 			}
 			data-testid="table-floating-column-controls-wrapper"
 			// anchor name is determined dynamically so can't use static styles
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			style={anchorStyles}
 		>
 			<ColumnControls

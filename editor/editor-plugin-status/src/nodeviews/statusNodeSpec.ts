@@ -30,7 +30,6 @@ export const statusToDOM = (node: PMNode): DOMOutputSpec => {
 		style: convertToInlineCss(
 			isAndroidChromium
 				? {
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 						display: 'inline-block !important',
 						verticalAlign: 'middle',
 					}
@@ -49,7 +48,6 @@ export const statusToDOM = (node: PMNode): DOMOutputSpec => {
 	const lozengeTextAttrs = {
 		class: 'lozenge-text',
 		style: convertToInlineCss({
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 			letterSpacing: '0.165px',
 			...(style !== 'mixedCase' && fg('platform-dst-lozenge-tag-badge-visual-uplifts')
 				? {

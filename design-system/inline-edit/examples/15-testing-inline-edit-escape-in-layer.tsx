@@ -55,6 +55,7 @@ function TextInlineEdit({
 }
 
 function SelectInlineEdit({ testId }: { testId: string }): React.JSX.Element {
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const [value, setValue] = useState<ValueType<OptionType>>(options[0]);
 	return (
 		<InlineEdit<ValueType<OptionType>>

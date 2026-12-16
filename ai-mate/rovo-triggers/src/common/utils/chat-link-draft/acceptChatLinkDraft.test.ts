@@ -16,7 +16,6 @@ import { acceptChatLinkDraft } from './acceptChatLinkDraft';
 
 const GATES = [
 	'rovo_chat_campaign_new_params',
-	'rovo_chat_strict_boolean_url_params',
 	'rovo_chat_params_single_decode',
 	'rovo_chat_url_param_fixes',
 ] as const;

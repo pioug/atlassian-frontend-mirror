@@ -98,6 +98,14 @@ type TPopoverBaseProps = {
 	 * The host zeroes that element's `min-inline-size` and `min-block-size` so the
 	 * cap can shrink a non-scrolling child, at zero specificity, so a minimum the
 	 * element sets itself wins. See the host styles in `popover.tsx`.
+	 *
+	 * While the popover closes, it shows the `children` from the last render with
+	 * `isOpen={true}`. So a change made together with `isOpen={false}` does not show in the
+	 * closing popover. To change the content for the close, render the change first, and set
+	 * `isOpen={false}` in a later render.
+	 *
+	 * This keeps props, not subscriptions: content that reads a store or a context itself still
+	 * renders a change.
 	 */
 	children: ReactNode;
 	/**
@@ -193,6 +201,9 @@ type TPopoverBaseProps = {
 	 *
 	 * Use this for external lifecycle coordination, e.g. notifying a manager
 	 * that the hide sequence is finished, or firing an `onCloseComplete` callback.
+	 *
+	 * It runs just before the popover unmounts. While `isOpen` is `false`, a change to `children`
+	 * made here does not show: the popover still shows the `children` from its last open render.
 	 */
 	onExitFinish?: () => void;
 };

@@ -30,7 +30,6 @@ const OurButton = (props: CustomThemeButtonProps) => (
 				spinnerStyles: spinnerStyles,
 			};
 		}}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		{...props}
 	/>
 );

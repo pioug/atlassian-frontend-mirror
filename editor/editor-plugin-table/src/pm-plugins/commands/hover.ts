@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/order
 import type { Command } from '@atlaskit/editor-common/types/command';
 // #region Imports
 import { TableMap } from '@atlaskit/editor-tables/table-map';
@@ -15,7 +14,6 @@ import {
 	createControlsHoverDecoration,
 } from '../utils/decoration';
 import { getMergedCellsPositions } from '../utils/table';
-// eslint-disable-next-line import/order
 import { updatePluginStateDecorations } from '../utils/update-plugin-state-decorations';
 
 const makeArray = (n: number) => Array.from(Array(n).keys());

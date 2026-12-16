@@ -63,11 +63,9 @@ export type TableArrayMapped = {
 };
 
 const stickyContainerStyles: React.CSSProperties = {
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 	height: token('space.250'), // MAX_BROWSER_SCROLLBAR_HEIGHT
 	// Follow editor to hide by default so it does not show empty gap in SSR
 	// https://bitbucket.org/atlassian/atlassian-frontend-monorepo/src/master/platform/packages/editor/editor-plugin-table/src/nodeviews/TableComponent.tsx#957
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 	display: 'block',
 	width: '100%',
 	visibility: 'hidden',
@@ -862,7 +860,6 @@ export class TableContainer extends React.Component<
 					data-testid="table-container"
 					ref={this.setContainerRef}
 					style={style}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 				>
 					{isStickyScrollbarEnabled(this.props.rendererAppearance) && (
 						<div

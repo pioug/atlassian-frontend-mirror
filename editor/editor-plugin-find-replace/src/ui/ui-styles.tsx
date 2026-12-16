@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-nested-styles */
-/* eslint-disable @repo/internal/styles/no-exported-styles */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -77,14 +75,13 @@ export const textFieldWrapper: SerializedStyles = css({
 	flexWrap: 'wrap',
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'#find-text-field, #replace-text-field': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		height: `${36 / fontSize}em`,
 	},
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	label: {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		fontSize: relativeFontSizeToBase16(14),
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/use-tokens-typography -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography -- Ignored via go/DSP-18766
 		lineHeight: '16px',
 	},
 });

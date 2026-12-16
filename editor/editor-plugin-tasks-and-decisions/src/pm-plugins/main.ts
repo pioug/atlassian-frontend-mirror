@@ -58,7 +58,6 @@ function nodesBetweenChanged(
 	tr.doc.nodesBetween(stepRange.from, stepRange.to, f, startPos);
 }
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export function createPlugin(
 	portalProviderAPI: PortalProviderAPI,
 	eventDispatcher: EventDispatcher,

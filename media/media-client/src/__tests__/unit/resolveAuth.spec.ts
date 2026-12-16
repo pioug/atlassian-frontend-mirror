@@ -79,23 +79,17 @@ describe('resolveAuth', () => {
 			baseUrl: 'some-url',
 		};
 
-		describe('platform_media_validate_client_id is on when the gate is enabled', () => {
-			it('should throw emptyClientId error when clientId is empty', async () => {
-				passGate('platform_media_validate_client_id');
-
-				const provider = async () => emptyClientIdAuth;
-				const error = await resolveAuth(provider).catch((e) => e);
-				expect(error).toBeInstanceOf(MediaStoreError);
-				expect((error as MediaStoreError).reason).toBe('emptyClientId');
-			});
-
-			// The guard is scoped to the `clientId` field only, so an asap-based auth (which has no
-			// `clientId`) is never flagged — even when its `asapIssuer` happens to be empty. This
-			// keeps `emptyClientId` an accurate signal rather than a catch-all for any empty identity.
+		it('should throw emptyClientId error when clientId is empty', async () => {
+			const provider = async () => emptyClientIdAuth;
+			const error = await resolveAuth(provider).catch((e) => e);
+			expect(error).toBeInstanceOf(MediaStoreError);
+			expect((error as MediaStoreError).reason).toBe('emptyClientId');
 		});
-		it('should not flag an asap-based auth with an empty asapIssuer as emptyClientId', async () => {
-			passGate('platform_media_validate_client_id');
 
+		// The guard is scoped to the `clientId` field only, so an asap-based auth (which has no
+		// `clientId`) is never flagged — even when its `asapIssuer` happens to be empty. This
+		// keeps `emptyClientId` an accurate signal rather than a catch-all for any empty identity.
+		it('should not flag an asap-based auth with an empty asapIssuer as emptyClientId', async () => {
 			const emptyAsapIssuerAuth = {
 				asapIssuer: '',
 				token,
@@ -109,17 +103,6 @@ describe('resolveAuth', () => {
 			});
 		});
 
-		describe('platform_media_validate_client_id is off when the gate is disabled', () => {
-			it('should not throw for an empty clientId (legacy behaviour)', async () => {
-				failGate('platform_media_validate_client_id');
-
-				const provider = async () => emptyClientIdAuth;
-				expect(await resolveAuth(provider)).toBe(emptyClientIdAuth);
-			});
-		});
-
-		// For a structurally-valid auth the gate is short-circuited (and never evaluated), so the
-		// auth must resolve regardless of the gate value.
 		it('should resolve a valid client-based auth', async () => {
 			const provider = async () => validClientAuth;
 			expect(await resolveAuth(provider)).toBe(validClientAuth);
@@ -153,32 +136,13 @@ describe('MediaStore.touchFiles (upload backend entry point) empty clientId guar
 		requestSpy.mockRestore();
 	});
 
-	describe('platform_media_validate_client_id is on when the gate is on', () => {
-		it('rejects with emptyClientId and never calls the backend', async () => {
-			passGate('platform_media_validate_client_id');
+	it('rejects with emptyClientId and never calls the backend', async () => {
+		const mediaStore = new MediaStore({ authProvider: async () => emptyClientIdAuth });
 
-			const mediaStore = new MediaStore({ authProvider: async () => emptyClientIdAuth });
-
-			await expect(mediaStore.touchFiles({ descriptors: [] })).rejects.toMatchObject({
-				reason: 'emptyClientId',
-			});
-			expect(requestSpy).not.toHaveBeenCalled();
+		await expect(mediaStore.touchFiles({ descriptors: [] })).rejects.toMatchObject({
+			reason: 'emptyClientId',
 		});
-	});
-
-	describe('platform_media_validate_client_id is off when the gate is off', () => {
-		it('does not block the request (legacy behaviour)', async () => {
-			failGate('platform_media_validate_client_id');
-
-			requestSpy.mockResolvedValue({
-				json: async () => ({ data: { created: [] } }),
-				headers: { get: () => null },
-			} as unknown as Response);
-			const mediaStore = new MediaStore({ authProvider: async () => emptyClientIdAuth });
-
-			await mediaStore.touchFiles({ descriptors: [] });
-			expect(requestSpy).toHaveBeenCalledTimes(1);
-		});
+		expect(requestSpy).not.toHaveBeenCalled();
 	});
 });
 

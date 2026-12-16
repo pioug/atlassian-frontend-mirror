@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-floating-toolbar
 
+## 40.0.9
+
+### Patch Changes
+
+- [`53b182d344e6a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/53b182d344e6a) -
+  [ux] Use the top layer for Editor panel and extension colour pickers and media and native embed
+  border pickers behind `platform-dst-top-layer`.
+- Updated dependencies
+
 ## 40.0.8
 
 ### Patch Changes

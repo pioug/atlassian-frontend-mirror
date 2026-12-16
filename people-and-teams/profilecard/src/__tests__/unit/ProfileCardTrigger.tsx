@@ -172,9 +172,10 @@ describe('ProfileCardTrigger', () => {
 			fireEvent.mouseLeave(getByTestId('profilecard-trigger'));
 			jest.runAllTimers();
 		});
-		// The card unmounts after its exit animation.
-		act(() => {
+		// The card unmounts after its exit animation, which ends in a microtask.
+		await act(async () => {
 			jest.runAllTimers();
+			await Promise.resolve();
 		});
 
 		expect(queryByTestId('profilecard')).toBe(null);

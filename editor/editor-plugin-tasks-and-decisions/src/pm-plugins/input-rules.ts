@@ -14,6 +14,7 @@ import type {
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { canInsert } from '@atlaskit/editor-prosemirror/utils';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { leafNodeReplacementCharacter } from '@atlaskit/prosemirror-input-rules/constants';
 import { createPlugin } from '@atlaskit/prosemirror-input-rules/utils';
 
@@ -99,9 +100,19 @@ const addItem =
 		const { hardBreak } = schema.nodes;
 
 		const content = $from.node($from.depth).content;
+		// `offset` is relative to the start of the textblock, while `start` is a document position.
+		// Only a hardBreak before the shortcut should split the node. When the shortcut directly
+		// follows a hardBreak, the match includes it, so `start` is the hardBreak's position.
+		const isHardBreakOffsetFixEnabled = isExperimentEnabled(
+			'platform_editor_bughunt_task_rule_hardbreak',
+		);
+		const textblockStart = $from.start();
 		let shouldBreakNode = false;
 		content.forEach((node, offset) => {
-			if (node.type === hardBreak && offset < start) {
+			const isBeforeShortcut = isHardBreakOffsetFixEnabled
+				? textblockStart + offset <= start
+				: offset < start;
+			if (node.type === hardBreak && isBeforeShortcut) {
 				shouldBreakNode = true;
 			}
 		});

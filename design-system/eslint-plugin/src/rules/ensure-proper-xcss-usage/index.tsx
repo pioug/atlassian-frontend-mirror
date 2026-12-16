@@ -109,6 +109,7 @@ const rule: Rule.RuleModule = createLintRule({
 					// Extract keys from the cssMap object argument
 					if (
 						node.init.arguments.length > 0 &&
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						node.init.arguments[0].type === 'ObjectExpression'
 					) {
 						node.init.arguments[0].properties.forEach((prop) => {

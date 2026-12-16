@@ -9,9 +9,7 @@ import { GapCursorSelection } from '@atlaskit/editor-common/selection/gap-cursor
 import type { DocBuilder } from '@atlaskit/editor-common/types/doc-builder';
 import { closestElement } from '@atlaskit/editor-common/utils/dom';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, p, panel } from '@atlaskit/editor-test-helpers/doc-builder';
 import Modal from '@atlaskit/modal-dialog/modal-dialog';
 import ModalHeader from '@atlaskit/modal-dialog/modal-header';

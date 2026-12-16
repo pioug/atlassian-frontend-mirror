@@ -22,10 +22,12 @@ export const themeStringToObject = (themeState: string): Partial<ThemeState> => 
 		.split(' ')
 		.map((theme) => theme.split(/:(.*)/s))
 		.reduce<Partial<ThemeState>>((themeObject, [kind, id]) => {
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			if (kind === 'colorMode' && isColorMode(id)) {
 				themeObject[kind] = id;
 			}
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			if (isThemeKind(kind) && isThemeIds(id)) {
 				// @ts-expect-error FIXME - this is a valid ts error
 				themeObject[kind] = id;
@@ -33,6 +35,7 @@ export const themeStringToObject = (themeState: string): Partial<ThemeState> => 
 
 			if (kind === customThemeOptions) {
 				try {
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					themeObject[customThemeOptions] = JSON.parse(id);
 				} catch {
 					new Error('Invalid custom theme string');

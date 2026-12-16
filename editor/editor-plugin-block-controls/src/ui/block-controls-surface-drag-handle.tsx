@@ -409,7 +409,6 @@ export const BlockControlsSurfaceDragHandle = ({
 	const tooltipContent = <TooltipContentWithMultipleShortcuts helpDescriptors={helpDescriptors} />;
 	const browser = getBrowserInfo();
 	const button = (
-		// eslint-disable-next-line @atlaskit/design-system/no-html-button -- The editor drag handle has a deliberately narrow, scalable hitbox that ADS IconButton does not provide.
 		<button
 			ref={buttonRef}
 			type="button"

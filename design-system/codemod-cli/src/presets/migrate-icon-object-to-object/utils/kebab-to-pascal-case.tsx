@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/fs/filename-pattern-match */
-
 export function kebabToPascalCase(str: string): string {
 	return str
 		.split('-')

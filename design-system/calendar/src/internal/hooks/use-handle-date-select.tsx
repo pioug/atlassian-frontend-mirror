@@ -11,7 +11,6 @@ const arrowKeys: Record<string, ArrowKeys> = {
 	ArrowUp: 'up',
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default function useHandleDateSelect({
 	day: [dayValue],
 	month: [monthValue],

@@ -28,7 +28,6 @@ import Spinner from '@atlaskit/spinner/spinner';
 import { syncedBlockPluginKey } from '../pm-plugins/main';
 import type { SyncedBlockPlugin } from '../syncedBlockPluginType';
 
-// oxlint-disable-next-line eslint/no-redeclare
 type ModalContent = {
 	confirmButtonLabel: MessageDescriptor;
 	descriptionMultiple: MessageDescriptor;
@@ -219,7 +218,6 @@ export const DeleteConfirmationModal = ({
 		},
 		// fetchReferenceCountRef and activeFlagRef are intentionally omitted — they are refs
 		// and never change identity, ensuring confirmationCallback is never recreated mid-flight
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[api?.core?.actions],
 	);
 

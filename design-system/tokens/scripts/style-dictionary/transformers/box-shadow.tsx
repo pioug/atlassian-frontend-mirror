@@ -40,6 +40,7 @@ const transform = (palette: Record<string, any>): Transform => ({
 		// override the entire value. This reduces the shadow to only the
 		// first value for increased contrast themes.
 		if (options?.increasedContrastTarget) {
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			shadowToken.value = [shadowToken.value[0]];
 		}
 

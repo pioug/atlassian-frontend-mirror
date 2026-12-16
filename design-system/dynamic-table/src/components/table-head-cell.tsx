@@ -257,7 +257,6 @@ const TableHeadCell: FC<TableHeadCellProps> = ({
 			style={inlineStyles}
 			testId={testId && `${testId}--head--cell`}
 			ref={typeof innerRef !== 'string' ? innerRef : null} // string refs must be discarded as LegacyRefs are not compatible with FC forwardRefs
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...rest}
 			isFixedSize={isFixedSize}
 			isSortable={isSortable}
@@ -269,5 +268,4 @@ const TableHeadCell: FC<TableHeadCellProps> = ({
 	);
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default TableHeadCell;

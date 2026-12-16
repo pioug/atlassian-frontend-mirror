@@ -36,7 +36,6 @@ const rowHighlightedBackgroundStyles = css({
 	},
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const TableBodyRow: React.ForwardRefExoticComponent<
 	React.PropsWithoutRef<ITableRowProps> & React.RefAttributes<HTMLTableRowElement>
 > = forwardRef<HTMLTableRowElement, ITableRowProps>(

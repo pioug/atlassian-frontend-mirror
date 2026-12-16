@@ -355,11 +355,9 @@ function applyTransaction(
 			prevRanges,
 			tr.time,
 			// To match existing behaviour of prosemirror-history
-			// eslint-disable-next-line eqeqeq
 			composition == null ? history.prevComposition : composition,
 		);
 		// To match existing behaviour of prosemirror-history
-		// eslint-disable-next-line no-cond-assign
 	} else if ((rebased = tr.getMeta('rebased'))) {
 		// Used by the collab module to tell the history that some of its
 		// content has been rebased.

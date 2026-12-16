@@ -260,5 +260,4 @@ const Date: import('react').MemoExoticComponent<
 
 Date.displayName = 'Date';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Date;

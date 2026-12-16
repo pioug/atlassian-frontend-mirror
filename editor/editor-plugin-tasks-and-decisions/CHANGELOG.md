@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-tasks-and-decisions
 
+## 41.0.8
+
+### Patch Changes
+
+- [`886b8fedba433`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/886b8fedba433) -
+  Fix the `[] `, `[x] ` and `<> ` shortcuts leaving an empty paragraph above the new list when they
+  are typed at the start of a paragraph further down the document that contains a line break, behind
+  the `platform_editor_bughunt_task_rule_hardbreak` experiment.
+- Updated dependencies
+
 ## 41.0.7
 
 ### Patch Changes

@@ -48,7 +48,6 @@ const errorCallbackFor = (
 	};
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const validationErrorHandler = (
 	entity: ADFEntity,
 	error: ValidationError,

@@ -79,6 +79,7 @@ export const createNoTaggedTemplateExpressionRule =
 						if (
 							!quasi.expressions.length &&
 							quasi.quasis.length === 1 &&
+							// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 							!quasi.quasis[0].value.raw.trim()
 						) {
 							// Replace empty tagged template expression with the equivalent object call expression

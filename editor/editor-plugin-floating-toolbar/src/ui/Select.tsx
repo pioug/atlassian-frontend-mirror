@@ -48,9 +48,7 @@ export default function Search(props: Props): React.JSX.Element {
 					controlWrapper && props.setDisableParentScroll
 						? {
 								// since the portal is now outside, we need to position it as before
-								// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 								top: controlWrapper.offsetTop,
-								// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 								left: controlWrapper.offsetLeft,
 								height: controlWrapper.offsetHeight,
 								width,
@@ -62,7 +60,6 @@ export default function Search(props: Props): React.JSX.Element {
 				};
 			},
 		}),
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[width],
 	);
 

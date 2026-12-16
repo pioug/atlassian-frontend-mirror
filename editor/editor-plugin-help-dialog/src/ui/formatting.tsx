@@ -294,7 +294,6 @@ export const formatting: (intl: IntlShape) => Format[] = ({ formatMessage }) => 
 		keymap: () => toggleOrderedList,
 		autoFormatting: () => (
 			<span>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 				<Box as="span" xcss={codeSm}>
 					1.
 				</Box>{' '}
@@ -351,7 +350,6 @@ export const formatting: (intl: IntlShape) => Format[] = ({ formatMessage }) => 
 		keymap: () => insertRule,
 		autoFormatting: () => (
 			<span>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 				<Box as="span" xcss={codeLg}>
 					---
 				</Box>
@@ -413,7 +411,6 @@ export const formatting: (intl: IntlShape) => Format[] = ({ formatMessage }) => 
 		type: 'decisionItem',
 		autoFormatting: () => (
 			<span>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 				<Box as="span" xcss={codeSm}>
 					&lt;&gt;
 				</Box>{' '}
@@ -509,33 +506,27 @@ const otherFormatting: (intl: IntlShape) => Format[] = ({ formatMessage }) => {
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 				<span css={shortcutsArray}>
 					<span>
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={browser.mac ? codeSm : codeMd}>
 							{browser.mac ? '⌘' : 'Ctrl'}
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeMd}>
 							{browser.mac ? 'Opt' : 'Alt'}
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeMd}>
 							Shift
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeSm}>
 							←
 						</Box>
 					</span>
 					<span>
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={browser.mac ? codeSm : codeMd}>
 							{browser.mac ? '⌘' : 'Ctrl'}
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeMd}>
 							{browser.mac ? 'Opt' : 'Alt'}
 						</Box>
@@ -544,7 +535,6 @@ const otherFormatting: (intl: IntlShape) => Format[] = ({ formatMessage }) => {
 							Shift
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeSm}>
 							→
 						</Box>
@@ -559,43 +549,35 @@ const otherFormatting: (intl: IntlShape) => Format[] = ({ formatMessage }) => {
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 				<span css={shortcutsArray}>
 					<span>
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={browser.mac ? codeSm : codeMd}>
 							{browser.mac ? '⌘' : 'Ctrl'}
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeMd}>
 							{browser.mac ? 'Opt' : 'Alt'}
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeMd}>
 							Shift
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeSm}>
 							↑
 						</Box>
 					</span>
 					<span>
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={browser.mac ? codeSm : codeMd}>
 							{browser.mac ? '⌘' : 'Ctrl'}
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeMd}>
 							{browser.mac ? 'Opt' : 'Alt'}
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeMd}>
 							Shift
 						</Box>
 						{' + '}
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<Box as="span" xcss={codeSm}>
 							↓
 						</Box>
@@ -611,33 +593,27 @@ const otherFormatting: (intl: IntlShape) => Format[] = ({ formatMessage }) => {
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 					<span css={shortcutsArray}>
 						<span>
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={browser.mac ? codeSm : codeMd}>
 								{browser.mac ? '⌘' : 'Ctrl'}
 							</Box>
 							{' + '}
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={codeMd}>
 								{browser.mac ? 'Opt' : 'Alt'}
 							</Box>
 							{' + '}
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={codeSm}>
 								=
 							</Box>
 						</span>
 						<span>
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={browser.mac ? codeSm : codeMd}>
 								{browser.mac ? '⌘' : 'Ctrl'}
 							</Box>
 							{' + '}
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={codeMd}>
 								{browser.mac ? 'Opt' : 'Alt'}
 							</Box>
 							{' + '}
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={codeSm}>
 								-
 							</Box>
@@ -669,7 +645,6 @@ const otherFormatting: (intl: IntlShape) => Format[] = ({ formatMessage }) => {
 								{browser.mac ? '⌘' : 'Ctrl'}
 							</Box>
 							{' + '}
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={codeMd}>
 								{browser.mac ? 'Opt' : 'Alt'}
 							</Box>
@@ -690,22 +665,18 @@ const otherFormatting: (intl: IntlShape) => Format[] = ({ formatMessage }) => {
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 					<span css={shortcutsArray}>
 						<span>
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={browser.mac ? codeSm : codeMd}>
 								{browser.mac ? '⌘' : 'Ctrl'}
 							</Box>
 							{' + '}
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={codeMd}>
 								{browser.mac ? 'Opt' : 'Alt'}
 							</Box>
 							{' + '}
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={codeMd}>
 								Shift
 							</Box>
 							{' + '}
-							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 							<Box as="span" xcss={codeSm}>
 								C
 							</Box>

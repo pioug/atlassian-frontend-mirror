@@ -24,6 +24,7 @@ export default (): React.JSX.Element => (
 			inputId="indicators-dropdown"
 			closeMenuOnSelect={false}
 			components={{ DropdownIndicator }}
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			defaultValue={[cities[4], cities[5]]}
 			isMulti
 			options={cities}

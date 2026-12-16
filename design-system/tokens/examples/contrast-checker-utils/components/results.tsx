@@ -85,6 +85,7 @@ const ResultsAccordion = ({
 
 	const filteredResultsList = useMemo(() => {
 		return resultList.filter((pairing) => {
+			// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 			const { foreground, middleLayer, background } = resultsCustom.fullResults[pairing];
 			return (
 				foreground.includes(filterValue) ||
@@ -96,6 +97,7 @@ const ResultsAccordion = ({
 
 	const PairingCard = ({ index, style }: { index: number; style: any }) => {
 		const pairing = filteredResultsList[index];
+		// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 		const { foreground, middleLayer, background } = resultsBaseTheme.fullResults[pairing];
 		return (
 			<ContrastCard
@@ -113,11 +115,13 @@ const ResultsAccordion = ({
 				backgroundValue={
 					rawTokensCustom.find((token) => token.cleanName === background)?.value as string
 				}
+				// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 				contrastBase={resultsBaseTheme.fullResults[pairing].contrast.toPrecision(4)}
 				baseThemeType={baseThemeType}
 				contrastCustom={
 					customTheme.length
-						? resultsCustom?.fullResults[pairing].contrast.toPrecision(4)
+						? // @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
+							resultsCustom?.fullResults[pairing].contrast.toPrecision(4)
 						: undefined
 				}
 			/>
@@ -125,6 +129,7 @@ const ResultsAccordion = ({
 	};
 
 	function getItemSize(index: number) {
+		// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 		return resultsBaseTheme.fullResults[filteredResultsList[index]].middleLayer
 			? TRANSPARENT_RESULT_HEIGHT
 			: STANDARD_RESULT_HEIGHT;
@@ -234,10 +239,14 @@ export function getCustomTheme(
 		const index = customTheme.findIndex((t) => t?.name === token?.cleanName);
 		if (index !== -1) {
 			// If a base token has been chosen, update metadata
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			if (Object.keys(baseTokens).includes(customTheme[index].value)) {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				token.original.value = customTheme[index].value;
+				// @ts-expect-error - FUN-1770 TS2322/TS2532: noUncheckedIndexedAccess diagnostics at this line
 				token.value = baseTokens[customTheme[index].value as string];
 			} else {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				token.value = customTheme[index].value;
 			}
 		}
@@ -314,32 +323,38 @@ const Results = ({
 			}
 			const combinationBase = resultsBaseTheme.fullResults[combination];
 			const combinationCustom = (resultsCustom as typeof resultsBaseTheme).fullResults[combination];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			if (combinationCustom.contrast > combinationBase.contrast) {
 				betterContrast.push(combination);
 			}
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			if (combinationCustom.contrast < combinationBase.contrast) {
 				worseContrast.push(combination);
 			}
 			if (
 				combinationBase.meetsRequiredContrast === 'FAIL' &&
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				combinationCustom.meetsRequiredContrast === 'PASS'
 			) {
 				solvedViolations.push(combination);
 			}
 			if (
 				combinationBase.meetsRequiredContrast === 'PASS' &&
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				combinationCustom.meetsRequiredContrast === 'FAIL'
 			) {
 				newViolations.push(combination);
 			}
 			if (
 				combinationBase.meetsRequiredContrast === 'FAIL' &&
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				combinationCustom.meetsRequiredContrast === 'FAIL'
 			) {
 				bothViolations.push(combination);
 			}
 			if (
 				combinationBase.meetsRequiredContrast === 'PASS' &&
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				combinationCustom.meetsRequiredContrast === 'PASS'
 			) {
 				bothPassing.push(combination);

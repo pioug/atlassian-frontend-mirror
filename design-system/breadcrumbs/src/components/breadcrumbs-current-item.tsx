@@ -47,7 +47,7 @@ const unboundedStyles = unboundedCssMap({
 		height: '1.5rem',
 		paddingBlock: token('space.025'),
 		borderRadius: token('radius.small'),
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'&:hover [data-breadcrumbs-copy-link]': {
 			opacity: '1',
 		},
@@ -72,7 +72,6 @@ const unboundedStyles = unboundedCssMap({
 	copyButtonWrapper: {
 		display: 'inline-flex',
 		opacity: '0',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&:focus-within': {
 			opacity: '1',
 		},
@@ -358,5 +357,4 @@ const BreadcrumbsCurrentItem: import('react').MemoExoticComponent<
 	},
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default BreadcrumbsCurrentItem;

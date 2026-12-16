@@ -1,5 +1,3 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import { z } from 'zod';
 
 import { searchTermsSchema, type SearchTermsSchema } from '../../helpers/search-terms-schema';

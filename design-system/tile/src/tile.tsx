@@ -367,6 +367,7 @@ export default function Tile(props: TileProps): JSX.Element {
 				}
 
 				// Warn when the image is not retina-compatible (natural size < 2x tile size)
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				const requiredPx = tilePx * 2;
 				if (naturalWidth < requiredPx || naturalHeight < requiredPx) {
 					// eslint-disable-next-line no-console

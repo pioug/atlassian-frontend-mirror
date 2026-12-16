@@ -17,6 +17,7 @@ import withAnalyticsEvents, {
 import Button from '@atlaskit/button/default/button';
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { Box } from '@atlaskit/primitives/box';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
@@ -25,6 +26,7 @@ import { Inline } from '@atlaskit/primitives/inline';
 import { xcss } from '@atlaskit/primitives/xcss/xcss';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
+import { useManualLightDismiss } from '@atlaskit/top-layer/use-manual-light-dismiss';
 
 import type { ColorPickerAEP } from '../../analytics';
 import {
@@ -42,7 +44,7 @@ import {
 	getSelectedRowAndColumnFromPalette,
 } from '../../ui-color';
 import { withReactEditorViewOuterListeners } from '../../ui-react';
-import { default as Popup } from '../../ui/Popup';
+import Popup from '../../ui/Popup/TopLayerPopup';
 import type { Position as PopupPosition } from '../../ui/Popup/utils';
 import { ArrowKeyNavigationProvider } from '../ArrowKeyNavigationProvider';
 import { ArrowKeyNavigationType } from '../ArrowKeyNavigationProvider/types';
@@ -70,7 +72,6 @@ const colorPickerButtonStyle = css({
 
 // Control the size of color picker buttons and preview
 // TODO: DSP-4134 - Color picking UI
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 // eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 const colorPickerWrapper = () =>
 	css({
@@ -79,7 +80,6 @@ const colorPickerWrapper = () =>
 		boxShadow: token('elevation.shadow.overlay'),
 		padding: `${token('space.100')} 0px`,
 	});
-/* eslint-enable @atlaskit/design-system/ensure-design-token-usage */
 
 type Props = WithAnalyticsEventsProps & {
 	absoluteOffset?: PopupPosition;
@@ -113,10 +113,18 @@ const ColorPaletteWithReactViewListeners = withReactEditorViewOuterListeners(Col
 
 const ColorPickerButton = (props: Props) => {
 	const buttonRef = React.useRef<HTMLButtonElement>(null);
+	const popoverRef = React.useRef<HTMLDivElement>(null);
 	const [isPopupOpen, setIsPopupOpen] = React.useState(false);
 	const [isPopupPositioned, setIsPopupPositioned] = React.useState(false);
 	const [isOpenedByKeyboard, setIsOpenedByKeyboard] = React.useState(false);
 	const { formatMessage } = useIntl();
+
+	const handleClose = React.useCallback(() => setIsPopupOpen(false), []);
+	useManualLightDismiss({
+		isOpen: isPopupOpen && fg('platform-dst-top-layer'),
+		popoverRef,
+		onClose: handleClose,
+	});
 
 	const togglePopup = () => {
 		setIsPopupOpen(!isPopupOpen);
@@ -130,7 +138,6 @@ const ColorPickerButton = (props: Props) => {
 		if (props.setDisableParentScroll) {
 			props.setDisableParentScroll(isPopupOpen);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isPopupOpen]);
 
 	const focusButton = () => {
@@ -183,7 +190,7 @@ const ColorPickerButton = (props: Props) => {
 				const newPalette = colorPalette.find((colorPalette) => colorPalette.value === color);
 				newPalette && onChange(newPalette);
 			}
-			if (!skipFocusButtonAfterPick) {
+			if (!skipFocusButtonAfterPick && !fg('platform-dst-top-layer')) {
 				focusButton();
 			}
 		},
@@ -191,10 +198,13 @@ const ColorPickerButton = (props: Props) => {
 	);
 
 	const renderPopup = () => {
-		if (!isPopupOpen || !buttonRef.current) {
+		if (!buttonRef.current || (!isPopupOpen && !fg('platform-dst-top-layer'))) {
 			return;
 		}
 
+		const Palette = fg('platform-dst-top-layer')
+			? ColorPalette
+			: ColorPaletteWithReactViewListeners;
 		const selectedColor = props.currentColor || null;
 		const { selectedRowIndex, selectedColumnIndex } = getSelectedRowAndColumnFromPalette(
 			props.colorPalette,
@@ -204,6 +214,9 @@ const ColorPickerButton = (props: Props) => {
 
 		return (
 			<Popup
+				isOpen={isPopupOpen}
+				popoverRef={popoverRef}
+				role="dialog"
 				target={buttonRef.current}
 				fitHeight={350}
 				fitWidth={350}
@@ -225,13 +238,13 @@ const ColorPickerButton = (props: Props) => {
 						selectedRowIndex={selectedRowIndex}
 						selectedColumnIndex={selectedColumnIndex}
 						closeOnTab={true}
-						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
-						handleClose={() => setIsPopupOpen(false)}
+						handleClose={handleClose}
 						isOpenedByKeyboard={isOpenedByKeyboard}
-						isPopupPositioned={isPopupPositioned}
-						ignoreEscapeKey={props.returnEscToButton}
+						listenOnPalette={fg('platform-dst-top-layer')}
+						isPopupPositioned={isPopupPositioned || fg('platform-dst-top-layer')}
+						ignoreEscapeKey={props.returnEscToButton || fg('platform-dst-top-layer')}
 					>
-						<ColorPaletteWithReactViewListeners
+						<Palette
 							ariaLabel={
 								isExperimentEnabled('platform_editor_lovability_colors_a11y_fixes')
 									? props.title
@@ -291,7 +304,9 @@ const ColorPickerButton = (props: Props) => {
 						appearance={'subtle'}
 						ref={buttonRef}
 						aria-label={title}
-						aria-expanded={props.isAriaExpanded ? isPopupOpen : undefined}
+						aria-expanded={
+							props.isAriaExpanded || fg('platform-dst-top-layer') ? isPopupOpen : undefined
+						}
 						spacing="default"
 						onClick={togglePopup}
 						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017

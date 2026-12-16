@@ -19,7 +19,7 @@ const searchInputContainerStyles = css({
 	// eslint-disable-next-line @atlaskit/design-system/no-physical-properties
 	marginLeft: token('space.250'),
 	position: 'relative',
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	[`@media (max-width: ${CREATE_BREAKPOINT - 1}px)`]: {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 		display: 'none !important',
@@ -36,7 +36,7 @@ const searchInputSkeletonStyles = css({
 });
 
 const searchIconStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	[`@media (min-width: ${CREATE_BREAKPOINT}px)`]: {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 		display: 'none !important',
@@ -44,7 +44,6 @@ const searchIconStyles = css({
 });
 
 // Not exported to consumers, only used in NavigationSkeleton
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const SearchSkeleton = (): React.JSX.Element => {
 	const theme = useTheme();
 

@@ -43,6 +43,7 @@ describe('generated CSS', () => {
 				const customProperties = cssFile
 					.split('\n')
 					.filter(Boolean)
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					.map((line) => line.split(':')[0].trim());
 				customProperties.forEach((customPropertyName) => {
 					if (valueMap[customPropertyName]) {

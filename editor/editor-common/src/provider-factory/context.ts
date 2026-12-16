@@ -8,7 +8,6 @@ const ProviderFactoryContext = React.createContext<ProviderFactory>(new Provider
 export const ProviderFactoryProvider: React.Provider<ProviderFactory> =
 	ProviderFactoryContext.Provider;
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const useProviderFactory = (): ProviderFactory => React.useContext(ProviderFactoryContext);
 
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports

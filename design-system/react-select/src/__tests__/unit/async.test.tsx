@@ -37,6 +37,7 @@ cases(
 			props: {
 				defaultOptions: true,
 				loadOptions: (_inputValue: string, callBack: (options: readonly Option[]) => void) =>
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					callBack([OPTIONS[0]]),
 			},
 			expectOptionLength: 1,
@@ -161,9 +162,11 @@ test('in case of callbacks display the most recently-requested loaded options (i
 	});
 	expect(screen.queryByTestId(`${testId}-select--option-0`)).not.toBeInTheDocument();
 	act(() => {
+		// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 		callbacks[1]([{ value: 'bar', label: 'bar' }]);
 	});
 	act(() => {
+		// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 		callbacks[0]([{ value: 'foo', label: 'foo' }]);
 	});
 

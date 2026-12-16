@@ -83,6 +83,7 @@ const rule: Rule.RuleModule = createLintRule({
 					cssProperties.forEach((style) => {
 						const prop = style.split(':')[0];
 
+						// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 						if (prop.includes('margin')) {
 							context.report({
 								node,

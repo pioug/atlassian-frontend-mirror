@@ -18,7 +18,6 @@ export const sortingIconMessages: {
 	};
 	invalidLabel: {
 		id: string;
-		// eslint-disable-next-line @atlassian/i18n/no-multiple-whitespaces
 		defaultMessage: string;
 		description: string;
 	};

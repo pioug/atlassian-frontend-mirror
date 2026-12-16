@@ -77,11 +77,17 @@ test('flat tree', async () => {
 
 	const [firstRow, secondRow, thirdRow] = rows.map((row) => within(row).getAllByRole('gridcell'));
 
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(firstRow[0]).toHaveTextContent('Chapter One');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(firstRow[1]).toHaveTextContent('10');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(secondRow[0]).toHaveTextContent('Chapter Two');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(secondRow[1]).toHaveTextContent('20');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(thirdRow[0]).toHaveTextContent('Chapter Three');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(thirdRow[1]).toHaveTextContent('30');
 });
 
@@ -120,9 +126,11 @@ test('chevron next to items with children', async () => {
 	);
 
 	const [firstRow, secondRow] = screen.getAllByRole('row');
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const firstRowExpandChevron = within(firstRow).queryByRole('button', {
 		name: /expand/i,
 	});
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const secondRowExpandChevron = within(secondRow).queryByRole('button', {
 		name: /expand/i,
 	});
@@ -200,6 +208,7 @@ describe('expanding and collapsing', () => {
 		const collapseButtons = screen.getAllByRole('button', {
 			name: /collapse/i,
 		});
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		await user.click(collapseButtons[0]);
 
 		rowContent = screen.getAllByRole('gridcell');
@@ -235,6 +244,7 @@ describe('expanding and collapsing', () => {
 			expect(rowContent[1]).toHaveTextContent('Chapter 2');
 			expect(rowContent[2]).toHaveTextContent('Chapter 3');
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await user.click(rows[1]);
 			rowContent = screen.getAllByRole('gridcell');
 			expect(rowContent[0]).toHaveTextContent('Chapter 1');
@@ -270,6 +280,7 @@ describe('expanding and collapsing', () => {
 			expect(rowContent[1]).toHaveTextContent('Chapter 2');
 			expect(rowContent[2]).toHaveTextContent('Chapter 3');
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await user.click(rows[1]);
 			rowContent = screen.getAllByRole('gridcell');
 			expect(rowContent[0]).toHaveTextContent('Chapter 1');
@@ -277,6 +288,7 @@ describe('expanding and collapsing', () => {
 			expect(rowContent[2]).toHaveTextContent('Chapter 2.1');
 			expect(rowContent[3]).toHaveTextContent('Chapter 3');
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await user.click(rows[1]);
 			rowContent = screen.getAllByRole('gridcell');
 			expect(rowContent[0]).toHaveTextContent('Chapter 1');
@@ -318,6 +330,7 @@ describe('expanding and collapsing', () => {
 			expect(rowContent[2]).toHaveTextContent('Chapter 3');
 
 			// Should not expand because text is selected
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await user.click(rows[1]);
 			rowContent = screen.getAllByRole('gridcell');
 			expect(rowContent[0]).toHaveTextContent('Chapter 1');
@@ -514,6 +527,7 @@ describe('expanding and collapsing', () => {
 			<TableTree>
 				<Rows
 					// Only include child that has nested children
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					items={[nestedData[1]]}
 					render={({ title, page, id, numbering, children }: any) => (
 						<Row itemId={id} items={children} hasChildren={children?.length}>
@@ -648,6 +662,7 @@ test('with isExpanded=true property', async () => {
 	expect(rowContent[3]).toHaveTextContent('Chapter 2.1.1');
 	expect(rowContent[4]).toHaveTextContent('Chapter 3');
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const secondRowExpandButton = within(rowContent[1]).getByRole('button', {
 		name: /collapse/i,
 	});
@@ -706,6 +721,7 @@ test('with isExpanded=false property', async () => {
 	expect(rowContent[1]).toHaveTextContent('Chapter 2');
 	expect(rowContent[2]).toHaveTextContent('Chapter 3');
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	let secondRowExpandButton = within(rowContent[1]).getByRole('button', {
 		name: /expand/i,
 	});
@@ -770,6 +786,7 @@ test('headers and column widths', async () => {
 
 	expect(rows).toHaveLength(2);
 
+	// @ts-expect-error - FUN-1770 TS2345/TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const secondRowExpandButton = within(rowContent[1][0]).getByRole('button', {
 		name: /expand/i,
 	});
@@ -783,10 +800,16 @@ test('headers and column widths', async () => {
 	const [firstRow, secondRow, thirdRow] = rows.map((row) => within(row).getAllByRole('gridcell'));
 
 	expect(rows).toHaveLength(3);
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(firstRow[0]).toHaveStyle({ width: '300px' });
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(firstRow[1]).toHaveStyle({ width: '100px' });
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(secondRow[0]).toHaveStyle({ width: '300px' });
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(secondRow[1]).toHaveStyle({ width: '100px' });
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(thirdRow[0]).toHaveStyle({ width: '300px' });
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	expect(thirdRow[1]).toHaveStyle({ width: '100px' });
 });

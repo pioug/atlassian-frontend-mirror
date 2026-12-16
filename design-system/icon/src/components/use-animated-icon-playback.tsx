@@ -279,7 +279,9 @@ export function useAnimatedIconPlayback<K extends string, P extends string>(
 				complete();
 				return;
 			}
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			setState((state) => toPhases(state, boundary.phases));
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			timeoutRef.current = setTimeout(() => runBoundary(index + 1), next.time - boundary.time);
 		},
 		[schedule, complete],
@@ -352,6 +354,7 @@ export function useAnimatedIconPlayback<K extends string, P extends string>(
 			cancel();
 			return;
 		}
+		// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 		const { final } = schedule[indexRef.current];
 		const keys = Object.keys(tracks) as K[];
 		const skipped = keys.filter((key) => final[key]);
@@ -391,6 +394,7 @@ export function useAnimatedIconPlayback<K extends string, P extends string>(
 			const isPastInterruptible =
 				interruptibleUntilMs !== undefined &&
 				timeoutRef.current !== undefined &&
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				schedule[indexRef.current].time >= interruptibleUntilMs;
 			if (isPastInterruptible) {
 				return;

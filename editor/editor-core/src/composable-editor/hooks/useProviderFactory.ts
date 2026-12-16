@@ -152,7 +152,6 @@ export default function useProviderFactory(
 		return () => {
 			// Disable this next line because it is not a React node
 			// so we can safely call destroy on the ref.
-			// eslint-disable-next-line react-hooks/exhaustive-deps
 			providerFactory.current.destroy();
 		};
 	}, []);

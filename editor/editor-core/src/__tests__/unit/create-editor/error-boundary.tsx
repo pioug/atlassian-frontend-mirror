@@ -9,13 +9,9 @@ import { render, waitFor } from '@testing-library/react';
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/analytics/types/enums';
 import { featureFlagsPlugin } from '@atlaskit/editor-plugins/feature-flags';
-/* eslint-disable-next-line import/no-extraneous-dependencies -- Removed from package.json to fix  circular dependencies */
 import { storyContextIdentifierProviderFactory } from '@atlaskit/editor-test-helpers/context-identifier-provider';
-/* eslint-disable-next-line import/no-extraneous-dependencies -- Removed from package.json to fix  circular dependencies */
 import createAnalyticsEventMock from '@atlaskit/editor-test-helpers/create-analytics-event-mock';
-/* eslint-disable-next-line import/no-extraneous-dependencies -- Removed from package.json to fix  circular dependencies */
 import type { LightEditorPlugin } from '@atlaskit/editor-test-helpers/create-prosemirror-editor';
-/* eslint-disable-next-line import/no-extraneous-dependencies -- Removed from package.json to fix  circular dependencies */
 import {
 	createProsemirrorEditorFactory,
 	Preset,

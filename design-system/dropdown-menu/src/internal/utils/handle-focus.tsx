@@ -22,6 +22,7 @@ const getNextFocusableElement = (refs: FocusableElementRef[], currentFocusedIdx:
 		} else {
 			currentFocusedIdx++;
 		}
+		// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 		const { current: element } = refs[currentFocusedIdx];
 		const isValid = !!element && !element.hasAttribute('disabled');
 		if (isValid) {
@@ -45,6 +46,7 @@ const getPrevFocusableElement = (refs: FocusableElementRef[], currentFocusedIdx:
 		} else {
 			currentFocusedIdx--;
 		}
+		// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 		const { current: element } = refs[currentFocusedIdx];
 		const isValid = !!element && !element.hasAttribute('disabled');
 		if (isValid) {

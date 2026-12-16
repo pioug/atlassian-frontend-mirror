@@ -42,7 +42,6 @@ it.each([false, true])(
 );
 
 Object.values(variants).forEach(({ name, Component }) => {
-	// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 	describe(`${name} press-tracing`, () => {
 		afterEach(() => {
 			jest.resetAllMocks();

@@ -142,7 +142,6 @@ const MediaBorder = ({
 			data-size={borderWidth}
 			css={borderStyle}
 			style={{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 				borderRadius,
 				boxShadow: `0 0 0 ${borderWidth}px ${paletteColorValue}`,
 			}}

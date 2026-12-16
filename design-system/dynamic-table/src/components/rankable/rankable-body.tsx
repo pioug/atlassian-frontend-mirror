@@ -32,8 +32,10 @@ const computeRankDestination = (
 		const { index } = destination;
 
 		const keyIndex = index < sourceIndex ? index - 1 : index;
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const afterKey = keyIndex !== -1 ? pageRows[keyIndex].key : undefined;
 		const beforeIndex = keyIndex === -1 ? 0 : keyIndex + 1;
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const beforeKey = beforeIndex < pageRows.length ? pageRows[beforeIndex].key : undefined;
 
 		return {

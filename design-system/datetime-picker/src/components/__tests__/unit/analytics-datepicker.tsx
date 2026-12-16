@@ -17,7 +17,6 @@ const getAllDays = () => {
 	return allDays;
 };
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('DatePicker', () => {
 	it('should fire an analytics event', async () => {
 		const onEvent = jest.fn();
@@ -35,6 +34,7 @@ describe('DatePicker', () => {
 		const selectedIndex = days.findIndex((day) => day === selectedDay);
 		const nextDay = days[selectedIndex + 1];
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		await user.click(nextDay);
 
 		const expected = new UIAnalyticsEvent({
@@ -81,6 +81,7 @@ describe('DatePicker', () => {
 		const selectedIndex = days.findIndex((day) => day === selectedDay);
 		const nextDay = days[selectedIndex + 1];
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		await user.click(nextDay);
 
 		const expected = new UIAnalyticsEvent({

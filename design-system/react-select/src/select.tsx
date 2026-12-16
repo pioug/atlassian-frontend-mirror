@@ -1123,9 +1123,11 @@ export default class Select<
 			const focusableOptions = this.buildFocusableOptions();
 			const optionIndex =
 				props.shouldFocusOptionOnOpen !== false
-					? focusableOptions.indexOf(this.state.selectValue[0])
+					? // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
+						focusableOptions.indexOf(this.state.selectValue[0])
 					: -1;
 			this.state.focusableOptionsWithIds = focusableOptionsWithIds;
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics
 			this.state.focusedOption = focusableOptions[optionIndex];
 			this.state.focusedOptionId = getFocusedOptionId(
 				focusableOptionsWithIds,
@@ -1502,6 +1504,7 @@ export default class Select<
 		let openAtIndex = focusOption === 'first' ? 0 : focusableOptions.length - 1;
 
 		if (!this.props.isMulti) {
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
 			const selectedIndex = focusableOptions.indexOf(selectValue[0]);
 			if (selectedIndex > -1) {
 				openAtIndex = selectedIndex;
@@ -1519,6 +1522,7 @@ export default class Select<
 			{
 				inputIsHiddenAfterUpdate: false,
 				focusedValue: null,
+				// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics
 				focusedOption: focusedOption,
 				focusedOptionId: focusedOption ? this.getFocusedOptionId(focusedOption) : null,
 			},
@@ -1620,6 +1624,7 @@ export default class Select<
 		}
 		this.setState({
 			inputIsHidden: nextFocus !== -1,
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics
 			focusedValue: selectValue[nextFocus],
 			focusedValueId: `${this.getElementId('selected-value')}-${nextFocus}-remove`,
 			focusedOption: null,
@@ -1660,9 +1665,11 @@ export default class Select<
 		}
 		this.scrollToFocusedOptionOnUpdate = true;
 		this.setState({
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics
 			focusedOption: options[nextFocus],
 			focusedValue: null,
 			focusedValueId: null,
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
 			focusedOptionId: this.getFocusedOptionId(options[nextFocus]),
 		});
 	}
@@ -1747,6 +1754,7 @@ export default class Select<
 		const newValueArray = selectValue.slice(0, selectValue.length - 1);
 		const newValue = valueTernary(isMulti, newValueArray, newValueArray[0] || null);
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
 		this.onChange(newValue, {
 			action: 'pop-value',
 			removedValue: lastSelectedValue,
@@ -2706,6 +2714,7 @@ export default class Select<
 					...(isDisabled && { 'aria-hidden': true }),
 				}}
 			>
+				{/* @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics */}
 				{this.formatOptionLabel(singleValue, 'value')}
 			</SingleValue>
 		);
@@ -3000,6 +3009,13 @@ export default class Select<
 										...(this.props['UNSAFE_is_experimental_generic'] && {
 											'aria-labelledby': this.inputRef?.id || this.getElementId('input'),
 										}),
+										// Name the listbox the same way as its combobox, so assistive tech can
+										// announce what the options are for (A11Y-30480).
+										...(!this.props['UNSAFE_is_experimental_generic'] &&
+											fg('platform_dst_select_listbox_name') && {
+												'aria-label': this.props['aria-label'] || this.props.label,
+												'aria-labelledby': this.props['aria-labelledby'] || this.props.labelId,
+											}),
 										// On the listbox variant the menu is the listbox itself, so point it at the
 										// active option for assistive tech (A11Y-44075).
 										...(this.props['UNSAFE_is_experimental_listbox'] && {

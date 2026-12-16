@@ -50,6 +50,7 @@ export function processCssNode(
 	}
 	return cssProperties.map((cssProperty, index): [string, string] => [
 		cssProperty,
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		unalteredCssProperties[index],
 	]);
 }

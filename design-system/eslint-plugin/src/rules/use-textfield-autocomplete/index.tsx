@@ -20,6 +20,7 @@ const TYPE_TO_AUTOCOMPLETE: Record<string, string> = {
 	url: 'url',
 };
 
+// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 export const ruleName: string = __dirname.split('/').slice(-1)[0];
 
 const rule: Rule.RuleModule = createLintRule({
@@ -112,6 +113,7 @@ const rule: Rule.RuleModule = createLintRule({
 							return JSXElementHelper.addAttribute(
 								node,
 								AUTOCOMPLETE_PROP,
+								// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 								expectedAutocomplete,
 								fixer,
 							);
@@ -134,6 +136,7 @@ const rule: Rule.RuleModule = createLintRule({
 								return JSXElementHelper.addAttribute(
 									node,
 									AUTOCOMPLETE_PROP,
+									// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 									expectedAutocomplete,
 									fixer,
 								);
@@ -173,5 +176,4 @@ const rule: Rule.RuleModule = createLintRule({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default rule;

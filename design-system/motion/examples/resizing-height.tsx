@@ -106,9 +106,15 @@ export default (): JSX.Element => {
 											style={motion.style}
 											ref={motion.ref}
 										>
-											{logos[index][0]}
+											{
+												// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics
+												logos[index][0]
+											}
 											<Heading as="h3" size="small">
-												{logos[index][1]}
+												{
+													// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics
+													logos[index][1]
+												}
 											</Heading>
 										</div>
 									)}

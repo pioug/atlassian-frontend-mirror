@@ -26,6 +26,7 @@ import { getContrastRatio } from '../../../src/utils/get-contrast-ratio';
 import { isHex } from '../utils/search-params';
 import { type BaseTokens } from '../utils/types';
 
+// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 export const baseTokenNames: string[] = palettesBrandRefreshRaw
 	.filter((base) => base.attributes.category !== 'opacity')
 	.map(({ path }) => path[path.length - 1]);
@@ -35,6 +36,7 @@ export const baseTokens: Record<string, string> = palettesBrandRefreshRaw
 	.reduce(
 		(acc, { path, value }) => ({
 			...acc,
+			// @ts-expect-error - FUN-1770 TS2464: noUncheckedIndexedAccess diagnostics at this line
 			[path[path.length - 1]]: value,
 		}),
 		{},
@@ -71,8 +73,10 @@ const groupedBaseTokens = palettesBrandRefreshRaw
 					? 'alpha'
 					: baseToken.attributes.category;
 			acc[category] = [
+				// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 				...(acc[category] || []),
 				{
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					name: baseToken.path[baseToken.path.length - 1],
 					value: baseToken.value as string,
 				},

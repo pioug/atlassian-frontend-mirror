@@ -56,6 +56,7 @@ describe('Select', () => {
 				props: {
 					defaultOptions: true,
 					loadOptions: (_inputValue: string, callBack: (options: readonly Option[]) => void) =>
+						// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 						callBack([OPTIONS[0]]),
 				},
 				expectOptionLength: 1,

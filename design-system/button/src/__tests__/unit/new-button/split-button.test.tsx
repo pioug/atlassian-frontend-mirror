@@ -8,7 +8,6 @@ import { SplitButton } from '../../../new-button/containers/split-button/split-b
 import Button from '../../../new-button/variants/default/button';
 import IconButton from '../../../new-button/variants/icon/button';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('SplitButton', () => {
 	const primaryActionClickMock = jest.fn();
 	const secondaryActionClickMock = jest.fn();
@@ -30,7 +29,9 @@ describe('SplitButton', () => {
 		);
 
 		const actions = screen.getAllByRole('button');
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		fireEvent.click(actions[0]);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		fireEvent.click(actions[1]);
 
 		expect(primaryActionClickMock).toHaveBeenCalledTimes(1);
@@ -50,7 +51,9 @@ describe('SplitButton', () => {
 		);
 
 		const actions = screen.getAllByRole('button');
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		fireEvent.click(actions[0]);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		fireEvent.click(actions[1]);
 
 		expect(primaryActionClickMock).toHaveBeenCalledTimes(0);

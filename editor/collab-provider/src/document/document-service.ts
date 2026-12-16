@@ -1,4 +1,3 @@
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import type { DebouncedFunc } from 'lodash';
 import throttle from 'lodash/throttle';
 

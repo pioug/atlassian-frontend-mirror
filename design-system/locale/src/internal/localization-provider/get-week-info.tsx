@@ -106,12 +106,15 @@ const getUnicodeKeyword = (locale: Intl.Locale, key: string): string | undefined
 		return undefined;
 	}
 	for (let index = start + 1; index < extensions.length; index++) {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		if (extensions[index].length === 1) {
 			break;
 		}
 		if (extensions[index] === key) {
 			const value: string[] = [];
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			while (extensions[index + 1]?.length > 2) {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				value.push(extensions[++index]);
 			}
 			return value.join('-');

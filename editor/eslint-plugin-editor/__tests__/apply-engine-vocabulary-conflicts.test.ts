@@ -1,7 +1,6 @@
 /** @jest-environment node */
 
 import { rule } from '../rules/apply-engine-vocabulary-conflicts';
-/* eslint-disable */
 import { tsRuleTester } from './utils/_tester';
 
 const filename = 'vocabulary.ts';

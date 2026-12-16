@@ -14,22 +14,26 @@ import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/t
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { messages } from '@atlaskit/editor-common/messages/date';
 import Popup from '@atlaskit/editor-common/Popup';
+import TopLayerPopupWithLightDismiss from '@atlaskit/editor-common/TopLayerPopupWithLightDismiss';
 import { PlainOutsideClickTargetRefContext } from '@atlaskit/editor-common/ui';
 import { timestampToIsoFormat, timestampToUTCDate } from '@atlaskit/editor-common/utils/date';
 import withOuterListeners from '@atlaskit/editor-common/with-outer-listeners';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
 import type { DateType } from '../../types';
-
-const PopupWithListeners = withOuterListeners(Popup);
-
 import DatePickerInput from './date-picker-input';
 import { getDFLocale } from './utils/getDFLocale';
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
+const PopupWithListeners = componentWithFG(
+	'platform-dst-top-layer',
+	TopLayerPopupWithLightDismiss,
+	withOuterListeners(Popup),
+);
+
 const popupContentWrapper = css({
 	paddingTop: token('space.025'),
 	paddingBottom: token('space.025'),
@@ -142,6 +146,7 @@ class DatePicker extends React.Component<Props & WrappedComponentProps, State> {
 				fitWidth={340}
 				handleClickOutside={this.closeDatePickerWithAnalytics}
 				handleEscapeKeydown={this.closeDatePickerWithAnalytics}
+				onClose={this.closeDatePickerWithAnalytics}
 				zIndex={akEditorFloatingDialogZIndex}
 				mountTo={mountTo}
 				boundariesElement={boundariesElement}

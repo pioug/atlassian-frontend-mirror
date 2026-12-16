@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/editor/no-re-export */
 // Entry file in package.json
 
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
@@ -36,7 +35,6 @@ export function unstable_editorExperimentParam<
 		return _paramOverrides[experimentName][paramName];
 	}
 
-	// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 	const experimentValue = FeatureGates.getExperimentValue(
 		experimentName,
 		paramName,

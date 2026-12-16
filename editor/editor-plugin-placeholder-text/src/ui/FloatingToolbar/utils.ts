@@ -13,7 +13,6 @@ export const getOffsetParent = (
 			(editorViewDom.offsetParent as HTMLElement);
 export const getNearestNonTextNode = (node: Node): HTMLElement =>
 	// Ignored via go/ees005
-	// eslint-disable-next-line @atlaskit/editor/no-as-casting
 	// Ignored via go/ees005
 	// eslint-disable-next-line @atlaskit/editor/no-as-casting
 	node.nodeType === Node.TEXT_NODE ? (node.parentNode as HTMLElement) : (node as HTMLElement);

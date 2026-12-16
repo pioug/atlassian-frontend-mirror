@@ -20,12 +20,10 @@ import { selectionPlugin } from '@atlaskit/editor-plugins/selection';
 import { widthPlugin } from '@atlaskit/editor-plugins/width';
 import { inlineCommentProvider } from '@atlaskit/editor-test-helpers/annotation';
 import type { LightEditorPlugin } from '@atlaskit/editor-test-helpers/create-prosemirror-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	createProsemirrorEditorFactory,
 	Preset,
 } from '@atlaskit/editor-test-helpers/create-prosemirror-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	alignment,
 	doc,

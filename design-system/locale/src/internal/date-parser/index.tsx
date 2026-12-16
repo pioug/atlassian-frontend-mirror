@@ -83,6 +83,7 @@ export const createDateParser = (locale: string): DateParser => {
 			day: dateParts[dayPosition],
 		};
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const normalizedDate = normalizeDate(extractedDate, options?.defaultFirstDay);
 
 		if (!isValid(normalizedDate)) {

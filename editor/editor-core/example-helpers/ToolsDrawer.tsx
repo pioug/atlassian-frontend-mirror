@@ -14,13 +14,10 @@ import type { ContextIdentifierProvider } from '@atlaskit/editor-common/provider
 import type { MediaProvider } from '@atlaskit/editor-common/provider-factory/media-provider';
 import { toJSON } from '@atlaskit/editor-common/utils/nodes';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { storyContextIdentifierProviderFactory } from '@atlaskit/editor-test-helpers/context-identifier-provider';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { imageUploadHandler } from '@atlaskit/editor-test-helpers/example-helpers/imageUpload';
 import { MockActivityResource } from '@atlaskit/editor-test-helpers/example-helpers/MockActivityResource';
 import { createEditorMediaMock } from '@atlaskit/editor-test-helpers/media-mock';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
 import UploadingEmojiResource from '@atlaskit/emoji/emoji-resource';
 import type { EmojiProvider } from '@atlaskit/emoji/types';
@@ -269,7 +266,6 @@ export default class ToolsDrawer extends React.Component<Props, State> {
 		this.setState((prevState) => ({ editorEnabled: !prevState.editorEnabled }));
 
 	private toggleMediaMock = () => {
-		// eslint-disable-next-line no-unused-expressions
 		this.state.mediaMockEnabled ? mediaMock.disable() : mediaMock.enable();
 		this.setState((prevState) => ({
 			mediaMockEnabled: !prevState.mediaMockEnabled,
@@ -312,7 +308,6 @@ export default class ToolsDrawer extends React.Component<Props, State> {
 			<AnalyticsListener channel="atlaskit" onEvent={(e) => console.log(e)}>
 				<AnalyticsListener channel="media" onEvent={(e) => console.log(e)}>
 					<AnalyticsListener channel="fabric-elements" onEvent={(e) => console.log(e)}>
-						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 						<ExampleContent>
 							<div style={{ padding: `${token('space.150')} 0` }}>
 								️️️⚠️ Atlassians, for Media integration to work in non-mocked state, make sure you're
@@ -341,7 +336,6 @@ export default class ToolsDrawer extends React.Component<Props, State> {
 							<div className="toolsDrawer">
 								{(Object.keys(providers) as Array<keyof typeof providers>).map((providerKey) => (
 									<div key={providerKey}>
-										{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 										<span css={buttonGroup}>
 											<label>{providerKey}: </label>
 											{Object.keys(providers[providerKey]).map((providerStateName) => (
@@ -369,7 +363,6 @@ export default class ToolsDrawer extends React.Component<Props, State> {
 									</div>
 								))}
 								<div>
-									{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 									<span css={buttonGroup}>
 										<Button onClick={this.toggleDisabled} spacing="compact">
 											{this.state.editorEnabled ? 'Disable editor' : 'Enable editor'}

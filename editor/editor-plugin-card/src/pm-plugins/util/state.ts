@@ -64,11 +64,6 @@ export const getPluginStateWithUpdatedPos = (
 		sourceEvent?: UIAnalyticsEvent | null | undefined;
 		url: string;
 	}[];
-	resolvedInlineSmartLinks?: Array<{
-		pos: number;
-		source: CardReplacementInputMethod;
-		url: string;
-	}>;
 	resolvedToolbarAttributesByUrl: Record<string, ToolbarResolvedAttributes>;
 	selectedInlineLinkPosition?: number;
 	showDatasourceModal: boolean;
@@ -82,10 +77,6 @@ export const getPluginStateWithUpdatedPos = (
 	requests: pluginState.requests.map((request) => ({
 		...request,
 		pos: tr.mapping.map(request.pos),
-	})),
-	resolvedInlineSmartLinks: pluginState.resolvedInlineSmartLinks?.map((card) => ({
-		...card,
-		pos: tr.mapping.map(card.pos),
 	})),
 });
 

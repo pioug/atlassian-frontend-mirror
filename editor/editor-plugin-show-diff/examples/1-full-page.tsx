@@ -359,7 +359,6 @@ function FullPageDiffEditor(): React.JSX.Element {
 					aiStreamingOrchestrator: false,
 					syncedBlock: false,
 					contentFormat: false,
-					uiControlRegistry: true,
 					aiSuggestions: true,
 					collabEdit: false,
 				},

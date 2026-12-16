@@ -25,7 +25,6 @@ import type { DateType } from '../../types';
 import { formatDateType, parseDateType } from './utils/formatParse';
 import { adjustDate, findDateSegmentByPosition, isDatePossiblyValid } from './utils/internal';
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 const dateTextFieldWrapper = css({
 	// TODO: EDF-2517 - should use token here
 	// @ts-expect-error

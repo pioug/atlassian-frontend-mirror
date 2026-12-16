@@ -1,5 +1,21 @@
 # @atlaskit/jql-editor
 
+## 8.19.1
+
+### Patch Changes
+
+- [`11e25f3d439ae`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/11e25f3d439ae) -
+  [ux] Give the JQL editor toggle a localized expand or collapse action name without repeating the
+  same text as a screen reader description. Keep the visible tooltip and expanded state.
+
+## 8.19.0
+
+### Minor Changes
+
+- [`3484cd2c42ef9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3484cd2c42ef9) -
+  Update i18n NPM package versions for jira-ai,jira,jsm,proforma,chroma,capacity-planning,jql
+  (Group 4)
+
 ## 8.18.0
 
 ### Minor Changes

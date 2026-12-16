@@ -71,7 +71,6 @@ type ExtractPluginConfiguration<Plugin> =
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	Plugin extends NextEditorPlugin<any, any>
 		? // Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			Plugin extends (props: { api: any; config: any }) => DefaultEditorPlugin<any, infer Metadata>
@@ -334,7 +333,6 @@ type VerifyPluginDependencies<Plugin, PluginsStack extends AllEditorPresetPlugin
 	ExtractPluginDependencies<Plugin> extends []
 		? // Plugin has no dependencies
 			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			Plugin extends PluginWithConfiguration<any> | NextEditorPlugin<any, any>

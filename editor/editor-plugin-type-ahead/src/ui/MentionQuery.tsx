@@ -4,6 +4,7 @@
  */
 import type { ReactElement, ReactNode } from 'react';
 
+import { css } from '@compiled/react';
 import { defineMessages, useIntl } from 'react-intl';
 
 import { cssMap, jsx } from '@atlaskit/css';
@@ -16,12 +17,27 @@ import { token } from '@atlaskit/tokens';
 import { isItemDisabled } from '../pm-plugins/item-is-disabled';
 import type { TypeAheadPlugin } from '../typeAheadPluginType';
 
+// The pill follows the surrounding font size, including headings. Natural line metrics keep its
+// padding and height consistent with an inline mention. @atlaskit/css does not allow lineHeight.
+const textStyles = css({
+	display: 'flex',
+	alignItems: 'baseline',
+	color: token('color.text.accent.blue'),
+	// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography -- Preserve the inherited font size and natural inline mention metrics rather than fixing a body/heading font.
+	lineHeight: 'normal',
+});
+
 const styles = cssMap({
-	text: {
-		color: token('color.text.accent.blue'),
+	// A zero minimum track constrains the complete pill, including its padding, without overriding it.
+	pill: {
+		display: 'inline-grid',
+		gridTemplateColumns: 'minmax(0, 1fr)',
+		maxWidth: '100%',
+		verticalAlign: 'baseline',
 	},
 	query: {
 		display: 'inline-grid',
+		minWidth: 0,
 		alignItems: 'baseline',
 		maxWidth: '100%',
 		marginInlineStart: token('space.025'),
@@ -40,7 +56,9 @@ const styles = cssMap({
 		color: token('color.text.subtle'),
 		pointerEvents: 'none',
 		userSelect: 'none',
-		overflowWrap: 'anywhere',
+		overflow: 'hidden',
+		textOverflow: 'ellipsis',
+		whiteSpace: 'nowrap',
 		'&::before': {
 			content: 'attr(data-placeholder)',
 		},
@@ -90,26 +108,28 @@ export const MentionQuery = ({
 	const placeholder = previewName || intl.formatMessage(messages.search);
 
 	return (
-		<PrimitiveMention
-			mentionType={MentionType.DEFAULT}
-			isInteractive={false}
-			data-testid="mention-query-pill"
-		>
-			<span css={styles.text}>
-				{prefix}
-				<span css={styles.query}>
-					<span css={styles.layer}>{children}</span>
-					{isEmpty && (
-						<span
-							css={styles.placeholder}
-							aria-hidden="true"
-							contentEditable={false}
-							data-placeholder={placeholder}
-							data-testid="mention-query-placeholder"
-						/>
-					)}
+		<span css={styles.pill}>
+			<PrimitiveMention
+				mentionType={MentionType.DEFAULT}
+				isInteractive={false}
+				data-testid="mention-query-pill"
+			>
+				<span css={textStyles}>
+					{prefix}
+					<span css={styles.query}>
+						<span css={styles.layer}>{children}</span>
+						{isEmpty && (
+							<span
+								css={styles.placeholder}
+								aria-hidden="true"
+								contentEditable={false}
+								data-placeholder={placeholder}
+								data-testid="mention-query-placeholder"
+							/>
+						)}
+					</span>
 				</span>
-			</span>
-		</PrimitiveMention>
+			</PrimitiveMention>
+		</span>
 	);
 };

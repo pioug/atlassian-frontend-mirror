@@ -106,7 +106,6 @@ export const useRegisteredMenu = ({
 
 	// Measured from when the hook first renders a model (after the caller builds it), so for the
 	// first open it stops one commit before the host shows the popup.
-	// eslint-disable-next-line react-hooks/exhaustive-deps -- restart timing for each model
 	const renderStart = useMemo(() => performance.now(), [model]);
 	// `selectableItems` is rebuilt for each model, so this fires once per model.
 	useEffect(() => {

@@ -23,7 +23,6 @@ const createTimePicker = (props: TimePickerBaseProps = {}) => (
 	<TimePicker label="Time" testId={testId} {...props} />
 );
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('TimePicker', () => {
 	const getInput = () => screen.getByRole('combobox');
 	// The Select menu: in the legacy fixed layer, or in the top layer.

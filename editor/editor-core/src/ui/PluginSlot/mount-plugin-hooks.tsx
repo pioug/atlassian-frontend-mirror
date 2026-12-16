@@ -51,7 +51,6 @@ export function MountPluginHooks({
 				const pluginName = usePluginHook.pluginName;
 				return (
 					<MountPluginHook
-						// eslint-disable-next-line react/no-array-index-key
 						key={pluginName ?? index}
 						usePluginHook={usePluginHook}
 						editorView={editorView}

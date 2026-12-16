@@ -445,7 +445,6 @@ const LinkButtonBase = <RouterLinkConfig extends Record<string, any> = never>(
 			componentName="LinkButton"
 			interactionName={interactionName}
 			newWindowLabel={newWindowLabel}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...saferRest}
 			xcss={cx(
 				styles.base,

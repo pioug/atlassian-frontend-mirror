@@ -19,7 +19,6 @@ const DiagonalLineGlyph = (props: ComponentProps<'svg'>) => (
 		viewBox="0 0 24 24"
 		fill="none"
 		xmlns="http://www.w3.org/2000/svg"
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 		style={props.style}
 	>
 		<rect width="24" height="24" fill="white" fillOpacity="0.01" />
@@ -33,7 +32,6 @@ const DiagonalLineGlyph = (props: ComponentProps<'svg'>) => (
 	</svg>
 );
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const EditorDiagonalLineIcon = (): React.JSX.Element => {
 	const { colorMode } = useThemeObserver();
 	const primaryColor =
@@ -46,7 +44,6 @@ export const EditorDiagonalLineIcon = (): React.JSX.Element => {
 	);
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const highlightColorPalette: Array<PaletteColor> = [
 	{
 		value: REMOVE_HIGHLIGHT_COLOR,

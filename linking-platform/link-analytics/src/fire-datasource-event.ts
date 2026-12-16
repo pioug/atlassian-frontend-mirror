@@ -5,7 +5,6 @@ import type {
 	DatasourceDataRequest,
 	DatasourceDataResponse,
 } from '@atlaskit/linking-types/datasource';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { LinkCreatedAttributesType } from './common/utils/analytics/analytics.types';
 import createEventPayload from './common/utils/analytics/create-event-payload';
@@ -36,7 +35,6 @@ export const fireDatasourceEvent = (
 			parameters: details.parameters,
 			// Currently, pageSize doesn't change the values we are interested in
 			pageSize:
-				fg('astral_assets_default_page_size_100') &&
 				details.datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID
 					? ASSETS_DATASOURCE_DATA_PAGE_SIZE
 					: DEFAULT_GET_DATASOURCE_DATA_PAGE_SIZE,

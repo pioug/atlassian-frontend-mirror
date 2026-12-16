@@ -58,6 +58,7 @@ export const fallbackComponentSearchResults: (ComponentSearchResult &
 ];
 
 export const fictionalComponents: ComponentMcpPayload[] = [
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	{
 		...fallbackComponentSearchResults[0],
 		status: 'general-availability',
@@ -67,12 +68,14 @@ export const fictionalComponents: ComponentMcpPayload[] = [
 		contentGuidelines: ['lyriccue'],
 		accessibilityGuidelines: ['tactilecue'],
 	},
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	{
 		...fallbackComponentSearchResults[1],
 		status: 'early-access',
 		category: 'luminary',
 		keywords: ['commonfixture', 'northstar southstar'],
 	},
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	{
 		...fallbackComponentSearchResults[2],
 		status: 'internal',

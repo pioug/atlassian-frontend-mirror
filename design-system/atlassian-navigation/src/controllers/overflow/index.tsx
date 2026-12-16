@@ -9,7 +9,6 @@ import React, {
 	useState,
 } from 'react';
 
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import type { DebouncedFuncLeading } from 'lodash';
 import throttle from 'lodash/throttle';
 
@@ -27,7 +26,6 @@ const updateHashRef = (currentRef: string[], value: string) => {
 	currentRef.length = 3;
 };
 
-// oxlint-disable-next-line eslint/no-redeclare
 interface OverflowContext {
 	/**
 	 * Returns `true` when the navigation item is visible,
@@ -50,7 +48,6 @@ const OverflowContext: React.Context<OverflowContext> = createContext({
 	closeOverflowMenu: noop,
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const OverflowProvider = ({
 	children,
 	isVisible,
@@ -96,7 +93,6 @@ export const useOverflowController = (
 	const hashRef = useRef<string[]>([]);
 
 	// AFP-2511 TODO: Fix automatic suppressions below
-	// eslint-disable-next-line react-hooks/exhaustive-deps
 	const throttleSetWidth = useCallback(throttle(setWidth, THROTTLE_INTERVAL), [setWidth]);
 
 	useEffect(() => {
@@ -174,6 +170,5 @@ export const useOverflowController = (
 };
 
 // Used to extract props for useOverflowStatus();
-// eslint-disable-next-line import/no-anonymous-default-export
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default (_props: OverflowContext): void => {};

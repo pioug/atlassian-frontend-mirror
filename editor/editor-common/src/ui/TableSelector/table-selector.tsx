@@ -17,7 +17,6 @@ import { toolbarInsertBlockMessages as messages } from '../../messages';
 import { OutsideClickTargetRefContext } from '../../ui-react';
 
 export const TABLE_SELECTOR_BUTTON_GAP = 2;
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const TABLE_SELECTOR_BUTTON_SIZE = 17;
 
 const MULTIPLICATION_SYMBOL = '×';
@@ -47,7 +46,6 @@ const buttonStyles = css({
 	width: `${TABLE_SELECTOR_BUTTON_SIZE}px`,
 	border: `${token('border.width')} solid ${token('color.border')}`,
 	backgroundColor: token('color.background.input'),
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	cursor: 'pointer',
 	display: 'block',
@@ -196,5 +194,4 @@ const TableSelectorPopup = ({
 const _default_1: FC<WithIntlProps<TableSelectorPopupProps & WrappedComponentProps>> & {
 	WrappedComponent: ComponentType<TableSelectorPopupProps & WrappedComponentProps>;
 } = injectIntl(TableSelectorPopup);
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default _default_1;

@@ -89,6 +89,7 @@ function fromMapping(value: string, mapping: Record<string, string>): TokenMappi
 		return;
 	}
 	return {
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		tokenName: mapping[value],
 		getReplacementValue: (tokenName) =>
 			Object.keys(mapping).find((key) => mapping[key] === tokenName),

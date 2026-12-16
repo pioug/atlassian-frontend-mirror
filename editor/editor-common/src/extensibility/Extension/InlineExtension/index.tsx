@@ -154,7 +154,7 @@ const InlineExtension = (props: Props): jsx.JSX.Element => {
 				data-testid="inline-extension-wrapper"
 				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- WrapperElement is a 'span' or 'div' tag, not a component
 				css={[
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 					wrapperStyle,
 					inlineWrapperStyles,
 					showMacroInteractionDesignUpdates && !isLivePageViewMode && hoverStyles,
@@ -171,7 +171,7 @@ const InlineExtension = (props: Props): jsx.JSX.Element => {
 				onMouseLeave={() => handleMouseEvent(false)}
 				onBlur={ignoreFocusEvent}
 			>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766  */}
+				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766 */}
 				<WrapperElement css={overlay} className="extension-overlay" />
 				{children ? (
 					children

@@ -15,7 +15,6 @@ const wrapperStyle = css({
 	minWidth: 'auto',
 });
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- This rule thinks this isn't a `css()` call due to the name mapping
 const wrapperStylesUnbounded = cssUnbounded({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'> div, > span': {
@@ -27,7 +26,7 @@ const wrapperStylesUnbounded = cssUnbounded({
 	},
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	button: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&:not([disabled])::after': {
 			border: 'none', // remove blue border when an item has been selected
 		},

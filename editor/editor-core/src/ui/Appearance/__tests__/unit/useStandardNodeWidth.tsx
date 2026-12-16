@@ -1,8 +1,6 @@
 import React from 'react';
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
@@ -13,7 +11,6 @@ import Chromeless from '../../Chromeless';
 import { CommentEditorWithIntl as Comment } from '../../Comment/Comment';
 
 jest.mock('../../../EditorContentContainer/EditorContentContainer', () => {
-	// eslint-disable-next-line @typescript-eslint/no-require-imports
 	const ReactActual = require('react');
 	return {
 		__esModule: true,

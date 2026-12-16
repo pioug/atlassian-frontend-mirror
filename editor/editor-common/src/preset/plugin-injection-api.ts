@@ -55,7 +55,6 @@ function hasActions(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	plugin: ReturnType<NextEditorPlugin<any, any>>,
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): plugin is DefaultEditorPlugin<any, { actions: Record<string, (...args: any) => any> }> {
@@ -69,7 +68,6 @@ function hasCommands(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	plugin: ReturnType<NextEditorPlugin<any, any>>,
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): plugin is DefaultEditorPlugin<any, { commands: Record<string, (...args: any) => any> }> {

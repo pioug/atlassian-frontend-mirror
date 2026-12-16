@@ -14,7 +14,6 @@ import ModalFooter from '@atlaskit/modal-dialog/modal-footer';
 import ModalHeader from '@atlaskit/modal-dialog/modal-header';
 import ModalTitle from '@atlaskit/modal-dialog/modal-title';
 import ModalTransition from '@atlaskit/modal-dialog/modal-transition';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { token } from '@atlaskit/tokens';
 
@@ -25,7 +24,6 @@ import { useColumnPickerRenderedFailedUfoExperience } from '../../../analytics/u
 import { useDataRenderedUfoExperience } from '../../../analytics/ufoExperiences/hooks/useDataRenderedUfoExperience';
 import { startUfoExperience } from '../../../analytics/ufoExperiences/startUfoExperience';
 import { mapSearchMethod } from '../../../analytics/utils';
-import { useDatasourceCrossProductAttribution } from '../../../analytics/xpc/useDatasourceCrossProductAttribution';
 import type { DisplayViewModes, JiraSearchMethod, Site } from '../../../common/types';
 import { RichIconSearch } from '../../../common/ui/rich-icon/search';
 import { fetchMessagesForLocale } from '../../../common/utils/locale/fetch-messages-for-locale';
@@ -140,8 +138,6 @@ const PlainJiraIssuesConfigModal = (props: ConnectedJiraConfigModalProps) => {
 	const { fireEvent } = useDatasourceAnalyticsEvents();
 	const experienceId = useDatasourceExperienceId();
 
-	const { wrapCrossProductUrl } = useDatasourceCrossProductAttribution();
-
 	const { formatMessage } = useIntl();
 
 	const analyticsPayload = useMemo(
@@ -156,12 +152,7 @@ const PlainJiraIssuesConfigModal = (props: ConnectedJiraConfigModalProps) => {
 	// With columns available the table can keep its headers and show the empty state in place of
 	// the rows, instead of replacing the whole table with it.
 	const shouldRenderTableWithNoResults = resolvedWithNoResults && !!columns.length;
-	const jqlUrlUnwrapped =
-		selectedJiraSite && jql && `${selectedJiraSite.url}/issues/?jql=${encodeURI(jql)}`;
-	const jqlUrl =
-		jqlUrlUnwrapped && fg('electric_issue_like_table_xpc_url_wrapping')
-			? wrapCrossProductUrl(jqlUrlUnwrapped)
-			: jqlUrlUnwrapped;
+	const jqlUrl = selectedJiraSite && jql && `${selectedJiraSite.url}/issues/?jql=${encodeURI(jql)}`;
 
 	const shouldShowIssueCount = !!totalCount && totalCount !== 1 && currentViewMode === 'table';
 

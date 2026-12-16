@@ -50,5 +50,4 @@ const WeekHeader: import('react').NamedExoticComponent<WeekHeaderProps> = memo<W
 
 WeekHeader.displayName = 'WeekHeader';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default WeekHeader;

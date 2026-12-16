@@ -27,7 +27,6 @@ const findKeydownListenerCall = (listenerFn: any) =>
 	listenerFn.mock.calls.find((e: any) => e[0] === 'keydown');
 
 const createDrawer = (props: DrawerProps) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 	<Drawer width="wide" label="Default Drawer" testId={testId} {...props}>
 		<DrawerSidebar>
 			<DrawerCloseButton />
@@ -36,7 +35,6 @@ const createDrawer = (props: DrawerProps) => (
 	</Drawer>
 );
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('esc key', () => {
 	beforeEach(() => {
 		jest.spyOn(global.window, 'addEventListener');

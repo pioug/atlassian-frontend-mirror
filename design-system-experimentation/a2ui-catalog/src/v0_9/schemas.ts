@@ -1275,3 +1275,37 @@ export const ModalSchema: z.ZodObject<{
 		),
 	title: StringBindingSchema.optional().describe('Visible and accessible title of the modal.'),
 });
+
+/**
+ * v0.9 ADS `Image` schema.
+ *
+ * **Spec-faithful props** (from v0.9 basic_catalog `ImageApi`): `url`,
+ * `description`, `variant`. `fit` is not supported. `url` and `description`
+ * are `DynamicString`s, as in the spec: a literal string OR a `{ path }`
+ * binding, e.g. a space avatar URL from the surface data model.
+ *
+ * `variant: "icon"` and `"avatar"` render a 16px image, the size of an ADS
+ * icon, so it can sit beside a `Text` in a `Row`; `avatar` is round. Other
+ * variants fill the available width. Omit `description` for a decorative
+ * image, e.g. an entity's icon beside its name.
+ */
+export const ImageSchema: z.ZodObject<{
+	description: z.ZodOptional<z.ZodType>;
+	url: z.ZodType;
+	variant: z.ZodOptional<
+		z.ZodEnum<['icon', 'avatar', 'smallFeature', 'mediumFeature', 'largeFeature', 'header']>
+	>;
+}> = z.object({
+	url: StringBindingSchema.describe(
+		'The URL of the image to display: a literal string OR a `{ path }` binding.',
+	),
+	description: StringBindingSchema.optional().describe(
+		'Accessible description: a literal string OR a `{ path }` binding. Omit for a decorative image, e.g. an icon beside its name.',
+	),
+	variant: z
+		.enum(['icon', 'avatar', 'smallFeature', 'mediumFeature', 'largeFeature', 'header'])
+		.optional()
+		.describe(
+			'A hint for the image size and style. `icon` and `avatar` render at 16px to sit beside text in a `Row`; `avatar` is round. Defaults to `mediumFeature`.',
+		),
+});

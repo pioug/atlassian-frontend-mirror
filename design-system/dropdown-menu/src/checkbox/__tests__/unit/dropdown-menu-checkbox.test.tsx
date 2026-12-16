@@ -7,7 +7,6 @@ import { DropdownMenu } from '../../../dropdown-menu';
 import { DropdownItemCheckbox } from '../../dropdown-item-checkbox';
 import { DropdownItemCheckboxGroup } from '../../dropdown-item-checkbox-group';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('DropdownMenu with checkbox as item', () => {
 	describe('checkbox', () => {
 		it('conveys controlled selection without aria-current', () => {

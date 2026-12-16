@@ -130,6 +130,7 @@ function createRange(code: string): Range {
 		lineStarts.push(match.index + match[0].length);
 	}
 	const offset = (position: { line: number; column: number }) =>
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		lineStarts[position.line - 1] + position.column;
 	return (node) => ({ start: offset(node.loc.start), end: offset(node.loc.end) });
 }
@@ -354,8 +355,11 @@ function collectEdits(
 			// A `@ts-expect-error` above the prop may stop matching an error once it is renamed.
 			const skipForDirective = safeOnly && directiveFor(code, start, end) !== null;
 			// Do not create a duplicate prop: leave it for a human when the target already exists.
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			if (canRewrite && !skipForDirective && !resulting.has(PROPS_TO_REPLACE[name])) {
+				// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 				edits.push({ ...range(attribute.name), text: PROPS_TO_REPLACE[name] });
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				resulting.add(PROPS_TO_REPLACE[name]);
 			}
 			continue;

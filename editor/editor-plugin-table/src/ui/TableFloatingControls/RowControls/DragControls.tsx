@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/prefer-primitives */
-
 import type { MouseEvent } from 'react';
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -268,7 +266,7 @@ export const DragControls = ({
 					height: '100%',
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					position: 'relative',
-					// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					right: '-0.5px',
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 					pointerEvents: 'none',
@@ -360,7 +358,6 @@ export const DragControls = ({
 						`${dropTargetExtendedWidth}px ${dragRowControlsWidth}px ${tableWidth}px`
 					: // eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 						`0px ${dragRowControlsWidth}px 0px`,
-				// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 				left: isDragging
 					? // eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 						`-${dropTargetExtendedWidth + 2}px`

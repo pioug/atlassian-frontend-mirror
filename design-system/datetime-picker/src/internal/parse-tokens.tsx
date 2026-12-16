@@ -85,6 +85,7 @@ export function convertTokens(format: string): string {
 				if (!v2token) {
 					const escapedCaptures = tokenString.match(/^\[(.+)\]$/);
 					if (escapedCaptures) {
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						parsed.escapedTextBuffer.push(escapedCaptures[1]);
 					} else {
 						parsed.escapedTextBuffer.push(tokenString);

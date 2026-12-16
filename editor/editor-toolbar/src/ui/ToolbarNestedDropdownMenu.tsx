@@ -5,18 +5,19 @@
 import {
 	useLayoutEffect,
 	useRef,
+	useState,
 	type KeyboardEvent,
 	type MouseEvent,
 	type ReactNode,
 	type RefObject,
 } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { jsx, cssMap, cx } from '@compiled/react';
 import { mergeRefs } from 'use-callback-ref';
 
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
 import type { OnOpenChangeArgs } from '@atlaskit/dropdown-menu/types';
+import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 
@@ -60,6 +61,38 @@ const PopupVisibilityController = ({
 			popupElement.style.visibility = previousVisibility;
 		};
 	}, [isVisible, popupContentIdRef, triggerElementRef]);
+
+	return null;
+};
+
+// The least room a submenu needs beside its trigger: the minimum width of a ToolbarDropdownItem,
+// plus the gap between the trigger and the submenu and the submenu's own padding.
+const SUBMENU_MIN_SPACE = 225 + 32;
+
+type SubmenuPlacement = 'right-start' | 'bottom-start';
+
+// Opens the submenu below its trigger when the viewport has no room for it on either side of the
+// trigger, such as in a narrow iframe, where it would otherwise be cut off.
+const getSubmenuPlacement = (trigger: HTMLElement): SubmenuPlacement => {
+	const { left, right } = trigger.getBoundingClientRect();
+	const viewportWidth = trigger.ownerDocument.documentElement.clientWidth;
+	const fitsBeside = viewportWidth - right >= SUBMENU_MIN_SPACE || left >= SUBMENU_MIN_SPACE;
+	return fitsBeside ? 'right-start' : 'bottom-start';
+};
+
+// Rendered in the submenu, so it runs each time the submenu opens, before the browser paints it.
+const SubmenuPlacementController = ({
+	onPlacementChange,
+	triggerElementRef,
+}: {
+	onPlacementChange: (placement: SubmenuPlacement) => void;
+	triggerElementRef: RefObject<HTMLButtonElement | null>;
+}): null => {
+	useLayoutEffect(() => {
+		if (triggerElementRef.current) {
+			onPlacementChange(getSubmenuPlacement(triggerElementRef.current));
+		}
+	}, [onPlacementChange, triggerElementRef]);
 
 	return null;
 };
@@ -114,6 +147,12 @@ export const ToolbarNestedDropdownMenu = ({
 	const useNewMenu = fg('platform-dst-new-menu');
 	const popupContentIdRef = useRef<string | undefined>(undefined);
 	const triggerElementRef = useRef<HTMLButtonElement | null>(null);
+	const [placement, setPlacement] = useState<SubmenuPlacement>('right-start');
+	// A submenu that fits its container is laid out inside the parent menu, so it keeps its placement.
+	// The experiment is a rollout switch with no metrics, so it is read without logging an exposure.
+	const canOpenBelow =
+		!shouldFitContainer &&
+		UNSAFE_expValNoExposure('confluence_host_assistant_embed_fast_follows', 'isEnabled', false);
 
 	return (
 		<DropdownMenu<HTMLButtonElement>
@@ -122,7 +161,7 @@ export const ToolbarNestedDropdownMenu = ({
 			onOpenChange={onOpenChange}
 			shouldFitContainer={shouldFitContainer}
 			shouldIgnoreCloseEvent={shouldIgnoreCloseEvent}
-			placement="right-start"
+			placement={canOpenBelow ? placement : 'right-start'}
 			testId={dropdownTestId}
 			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 			trigger={(triggerProps) => {
@@ -142,7 +181,7 @@ export const ToolbarNestedDropdownMenu = ({
 						}}
 						testId={testId}
 						triggerRef={
-							isPopupVisible === undefined
+							isPopupVisible === undefined && !canOpenBelow
 								? triggerProps.triggerRef
 								: mergeRefs([triggerProps.triggerRef, captureTriggerRef])
 						}
@@ -172,6 +211,12 @@ export const ToolbarNestedDropdownMenu = ({
 				data-toolbar-nested-dropdown-menu={useNewMenu ? undefined : true}
 				ref={useNewMenu ? toolbarMenuElements.registerSubmenu : undefined}
 			>
+				{canOpenBelow && (
+					<SubmenuPlacementController
+						onPlacementChange={setPlacement}
+						triggerElementRef={triggerElementRef}
+					/>
+				)}
 				{isPopupVisible !== undefined && (
 					<PopupVisibilityController
 						isVisible={isPopupVisible}

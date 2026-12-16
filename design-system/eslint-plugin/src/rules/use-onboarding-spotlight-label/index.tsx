@@ -48,6 +48,7 @@ const rule: Rule.RuleModule = createLintRule({
 					}
 				});
 				if (buttonGroupIdentifier?.length) {
+					// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 					const { local } = buttonGroupIdentifier[0];
 					contextLocalIdentifier.push(local.name);
 				}
@@ -74,6 +75,7 @@ const rule: Rule.RuleModule = createLintRule({
 					if (componentLabelProps.length === 1) {
 						const prop = componentLabelProps[0];
 
+						// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 						if ('value' in prop && prop.value) {
 							if (
 								(isNodeOfType(prop.value, 'Literal') && !prop.value.value) ||

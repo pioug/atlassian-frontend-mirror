@@ -181,6 +181,7 @@ the real-catalog check live in `src/catalog-json/__tests__/validate-forge-catalo
 | `FormHeader` | `@atlaskit/form` FormHeader |
 | `FormFooter` | `@atlaskit/form` FormFooter |
 | `SystemMessage` | `@atlaskit/primitives` status pill with `@atlaskit/icon` check / cross |
+| `Image` | `@atlaskit/primitives` Box as `<img>`; `icon` / `avatar` variants render 16px inline |
 
 See [`ADS_CATALOG_COMPONENT_APIS`](./src/v0_9/catalog-component-apis.ts) for current ADS catalog membership and
 [the component schemas](./src/v0_9/schemas.ts) for supported props.

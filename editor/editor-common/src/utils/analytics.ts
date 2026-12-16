@@ -20,7 +20,6 @@ export const getAnalyticsEventSeverity = (
 	return SEVERITY.NORMAL;
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const analyticsEventKey = 'EDITOR_ANALYTICS_EVENT';
 
 const EDITOR_BREAKPOINT_WIDTH: {

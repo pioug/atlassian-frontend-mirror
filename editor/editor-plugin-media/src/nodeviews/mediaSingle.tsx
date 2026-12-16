@@ -15,7 +15,6 @@ import {
 	useSharedPluginStateWithSelector,
 } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { SelectedState } from '@atlaskit/editor-common/utils';
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { isNodeSelectedOrInRange } from '@atlaskit/editor-common/utils/nodes';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { Decoration, DecorationSource, EditorView } from '@atlaskit/editor-prosemirror/view';

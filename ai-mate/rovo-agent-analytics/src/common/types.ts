@@ -18,8 +18,9 @@ export type RemainingRequired<T, P extends Partial<T>> = Required<Omit<T, keyof 
 
 export type BaseAgentAnalyticsAttributes = {
 	touchPoint?: string;
+	/** Agent UUID, not the ARI. From an ARI, use `RovoAgentAri.parse(ari).agentId` in a try/catch. */
 	agentId?: string;
-	/** Canonical Agent Studio resource ID, when available. */
+	/** Agent ARI, `ari:cloud:rovo::agent/activation/{activationId}/{agentId}`. */
 	agentAri?: string;
 };
 

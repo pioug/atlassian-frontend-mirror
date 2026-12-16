@@ -92,7 +92,6 @@ const HelpDialog = ({
 	return (
 		<ModalTransition>
 			{isVisible ? (
-				// eslint-disable-next-line @atlaskit/design-system/no-modal-label
 				<AkModalDialog width="large" onClose={closeDialog} testId="help-modal-dialog">
 					<Modal formatting={formatting} />
 				</AkModalDialog>

@@ -30,6 +30,7 @@ describe('ads_i18n_conversion_guide tool', () => {
 			const result = await i18nConversionTool({
 				guide: 'hardcoded-string-to-formatmessage',
 			});
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			parsedResult = JSON.parse(result.content[0].text);
 		});
 
@@ -98,8 +99,11 @@ describe('ads_i18n_conversion_guide tool', () => {
 			});
 
 			expect(result.content).toHaveLength(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result.content[0].type).toBe('text');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(() => JSON.parse(result.content[0].text)).not.toThrow();
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result.content[0].text).toContain('\n'); // Formatted JSON
 		});
 	});

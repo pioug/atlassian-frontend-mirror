@@ -259,5 +259,4 @@ const BreadcrumbsItem: import('react').MemoExoticComponent<
 	},
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default BreadcrumbsItem;

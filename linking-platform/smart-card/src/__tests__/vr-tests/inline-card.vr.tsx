@@ -29,13 +29,16 @@ import InlineCardSelected from '../../../examples/vr-inline-card/vr-inline-card-
 import InlineCardTextWrap from '../../../examples/vr-inline-card/vr-inline-card-text-wrap.vr.ap';
 import InlineCardUnauthorisedDefaultIcon from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-default-icon.vr.ap';
 import InlineCardUnauthorisedNoAuth from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-no-auth.vr.ap';
-import InlineCardUnauthorisedSocialProofColdCache from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-social-proof-cold-cache.vr.ap';
 import InlineCardUnauthorisedSocialProofLoaded from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-social-proof-loaded.vr.ap';
 import InlineCardUnauthorisedSocialProofLowExplore from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-social-proof-low-explore.vr.ap';
 import InlineCardUnauthorisedSocialProofLowNoContext from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-social-proof-low-no-context.vr.ap';
-import InlineCardUnauthorisedSocialProofNarrow from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-social-proof-narrow.vr.ap';
 import InlineCardUnauthorisedSocialProofNoContext from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-social-proof-no-context.vr.ap';
 import InlineCardUnauthorisedTruncate from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-truncate.vr.ap';
+import {
+	AtlasInlineCardWithSocialProof,
+	ConfluenceInlineCardWithSocialProof,
+	JiraInlineCardWithoutSocialProof,
+} from '../../../examples/vr-inline-card/vr-inline-card-unauthorised-web-hosts.vr.ap';
 import InlineCardUnauthorised from '../../../examples/vr-inline-card/vr-inline-card-unauthorised.vr.ap';
 import {
 	InlineCardWordWrapForbidden,
@@ -228,27 +231,18 @@ snapshot(InlineCardUnauthorisedSocialProofLoaded, {
 	mockRequests: mockPersonalizationRequests,
 });
 
-snapshot(InlineCardUnauthorisedSocialProofColdCache, {
-	description: 'inline card unauthorised update CTA treatment without social proof',
-	featureFlags: {
-		platform_sl_3p_preauth_update_cta_fg: true,
-		platform_sl_3p_preauth_update_cta_exp: true,
-	},
+snapshot(JiraInlineCardWithoutSocialProof, {
+	description: 'inline card unauthorised in Jira without social proof',
 	mockRequests: mockPersonalizationRequests,
 });
 
-snapshot(InlineCardUnauthorisedSocialProofNarrow, {
-	description: 'inline card unauthorised with social proof in narrow container',
+snapshot(AtlasInlineCardWithSocialProof, {
+	description: 'inline card unauthorised in Atlas with social proof in narrow container',
 	mockRequests: mockPersonalizationRequests,
 });
 
-snapshot(InlineCardUnauthorisedSocialProofNarrow, {
-	description:
-		'inline card unauthorised update CTA treatment with social proof in narrow container',
-	featureFlags: {
-		platform_sl_3p_preauth_update_cta_fg: true,
-		platform_sl_3p_preauth_update_cta_exp: true,
-	},
+snapshot(ConfluenceInlineCardWithSocialProof, {
+	description: 'inline card unauthorised in Confluence with social proof in narrow container',
 	mockRequests: mockPersonalizationRequests,
 });
 

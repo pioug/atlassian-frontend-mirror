@@ -123,9 +123,11 @@ export const TokenPieChart = (): React.JSX.Element => {
 			{activeIndex !== null && (
 				<g aria-hidden="true">
 					<text x={176} y={168} textAnchor="middle" css={styles.metric}>
+						{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 						{data[activeIndex].value}%
 					</text>
 					<ChartLabel x={176} y={188}>
+						{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 						{data[activeIndex].name}
 					</ChartLabel>
 				</g>

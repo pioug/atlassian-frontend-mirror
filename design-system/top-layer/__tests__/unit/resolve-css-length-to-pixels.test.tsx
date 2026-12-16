@@ -74,6 +74,7 @@ describe('resolveCssLengthToPixels', () => {
 			resolveCssLengthToPixels({ value: '1rem', container });
 
 			expect(appendSpy).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const probe = appendSpy.mock.calls[0][0] as HTMLElement;
 			expect(probe).toHaveAttribute('aria-hidden', 'true');
 			expect(probe).toHaveAttribute('inert');

@@ -103,7 +103,6 @@ export const useQuickInsertSearchAnalytics = ({
 			}
 
 			Promise.resolve().then(() => {
-				// oxlint-disable-next-line react-hooks/exhaustive-deps -- The live effect version distinguishes dependency cleanup from a real unmount.
 				if (effectVersion.current === currentVersion) {
 					flush();
 				}

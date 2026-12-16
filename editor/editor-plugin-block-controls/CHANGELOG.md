@@ -1,5 +1,33 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 39.0.12
+
+### Patch Changes
+
+- [`60842c5c7708d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/60842c5c7708d) -
+  Skip resolving surface viewport positions for elements no longer in the editor DOM, or whose DOM
+  position is outside the document, behind `platform_editor_agentic_inp_batch_1`.
+- Updated dependencies
+
+## 39.0.11
+
+### Patch Changes
+
+- [`bdfa014f2b690`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bdfa014f2b690) -
+  [ux] [EDITOR-10205] support breakout resizing for bodied rules and preserve their width when
+  converting rules to bodiedRules behind `platform_editor_lovability_dividers_m2`.
+- Updated dependencies
+
+## 39.0.10
+
+### Patch Changes
+
+- [`30f79bd669477`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/30f79bd669477) -
+  Single column layout behaviour now also requires advanced layouts, so editors that opt out of
+  advanced layouts keep the standard behaviour whatever the `single_column_layouts` experiment
+  returns for the product. No change when `platform_editor_advanced_layouts_opt_in` is off.
+- Updated dependencies
+
 ## 39.0.9
 
 ### Patch Changes

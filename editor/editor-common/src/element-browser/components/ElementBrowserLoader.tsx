@@ -8,7 +8,6 @@ import React from 'react';
 import { css, jsx } from '@emotion/react';
 import Loadable from 'react-loadable';
 
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import Spinner from '@atlaskit/spinner/spinner';
 

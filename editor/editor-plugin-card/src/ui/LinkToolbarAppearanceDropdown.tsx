@@ -62,7 +62,6 @@ export const getUnavailableMessage = (state: EditorState, intl: IntlShape): stri
 		});
 		return tooltip;
 	} catch (e) {
-		// eslint-disable-line no-unused-vars
 		return intl.formatMessage(messages.displayOptionUnavailableInParentNode, {
 			node: intl.formatMessage(nodeNames.defaultBlockNode),
 		});
@@ -221,7 +220,7 @@ export const LinkAppearanceMenu = ({
 						<DropdownItem
 							key={option.title}
 							elemBefore={option.icon}
-							// eslint-disable-next-line @atlassian/perf-linting/detect-unnecessary-rerenders, @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
+							// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 							onClick={() => option.onClick()}
 							isSelected={option.selected}
 							isDisabled={option.disabled}
@@ -234,7 +233,7 @@ export const LinkAppearanceMenu = ({
 						<ButtonItem
 							key={option.title}
 							iconBefore={option.icon}
-							// eslint-disable-next-line @atlassian/perf-linting/detect-unnecessary-rerenders, @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
+							// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 							onClick={() => option.onClick()}
 							isSelected={option.selected}
 							isDisabled={option.disabled}

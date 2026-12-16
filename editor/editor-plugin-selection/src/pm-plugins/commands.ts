@@ -1,5 +1,3 @@
-/* eslint-disable import/no-extraneous-dependencies */
-
 import { Side } from '@atlaskit/editor-common/selection';
 import { GapCursorSelection } from '@atlaskit/editor-common/selection/gap-cursor/selection';
 import { isIgnored as isIgnoredByGapCursor } from '@atlaskit/editor-common/selection/is-ignored';

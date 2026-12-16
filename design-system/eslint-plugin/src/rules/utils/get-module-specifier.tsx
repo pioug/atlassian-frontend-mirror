@@ -8,6 +8,7 @@ function getStaticString(node: ESTree.Node | null | undefined): string | null {
 		return node.value;
 	}
 	if (node.type === 'TemplateLiteral' && node.expressions.length === 0) {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		return node.quasis[0].value.cooked ?? null;
 	}
 	return null;

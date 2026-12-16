@@ -126,7 +126,6 @@ function Editor() {
 			}
 		};
 		init();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [shouldInit]);
 
 	const { preset, editorApi } = usePreset((builder) =>
@@ -155,7 +154,6 @@ function Editor() {
 	return <ComposableEditor appearance="full-page" preset={preset} />;
 }
 
-// oxlint-disable-next-line eslint/no-redeclare
 interface LoomInitContext {
 	finishedInit: boolean;
 	setFinishedInit: React.Dispatch<React.SetStateAction<boolean>>;

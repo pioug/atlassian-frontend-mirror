@@ -14,7 +14,7 @@ export const expandIconWrapperStyle: SerializedStyles = css({
  * @private
  * @deprecated use `import { ToolbarExpandIcon } from '@atlaskit/editor-common/ui';` instead
  */
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/volt-strict-mode/no-multiple-exports -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const expandIconContainerStyle: SerializedStyles = css({
 	display: 'flex',
 	alignItems: 'center',
@@ -22,7 +22,6 @@ export const expandIconContainerStyle: SerializedStyles = css({
 
 const prefix = 'ak-editor-expand';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const expandClassNames: {
 	content: string;
 	contentCollapsed: string;

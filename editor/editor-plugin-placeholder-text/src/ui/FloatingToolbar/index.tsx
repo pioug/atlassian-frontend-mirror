@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/prefer-primitives */
 /**
  * @jsxRuntime classic
  * @jsx jsx

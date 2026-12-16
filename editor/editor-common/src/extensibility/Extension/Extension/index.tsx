@@ -270,7 +270,6 @@ function ExtensionWithPluginState(props: ExtensionWithPluginStateProps) {
 				onMouseLeave={() => handleMouseEvent(false)}
 				onBlur={() => {}}
 			>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 				<div
 					data-testid="extension-overflow-wrapper"
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
@@ -301,7 +300,6 @@ function ExtensionWithPluginState(props: ExtensionWithPluginStateProps) {
 						{children}
 					</div>
 					{hasBody && (
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 						<div
 							// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 							css={newContentStyles}

@@ -100,6 +100,7 @@ test('Icons enter and exit at opposite track edges alongside the handle', async 
 			'[data-testid="motion-regular--toggle-cross-icon"]',
 		)!.parentElement!;
 		const offset = (style: CSSStyleDeclaration) =>
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			style.transform === 'none' ? 0 : Number.parseFloat(style.transform.split(',')[4]);
 		return {
 			check: offset(getComputedStyle(check)),

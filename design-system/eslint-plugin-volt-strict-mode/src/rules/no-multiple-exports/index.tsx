@@ -449,6 +449,7 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 				for (let i = 1; i < parts.length; i++) {
 					const part = parts[i];
 					context.report({
+						// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 						node: part,
 						messageId: 'no-multiple-exports',
 					});

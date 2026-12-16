@@ -1,5 +1,32 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 39.3.2
+
+### Patch Changes
+
+- [`c8f97c48e4200`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c8f97c48e4200) -
+  Keep mention hover previews on one line in narrow table cells, behind
+  platform_editor_mention_typeahead_placeholder.
+- Updated dependencies
+
+## 39.3.1
+
+### Patch Changes
+
+- [`30432533cf399`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/30432533cf399) -
+  Behind the `platform_editor_quick_insert_inp` experiment, measure quick insert and type-ahead rows
+  without writing `height: auto` to each row first, so opening the menu forces one layout instead of
+  one per row.
+- Updated dependencies
+
+## 39.3.0
+
+### Minor Changes
+
+- [`7cfcc7796bd5b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7cfcc7796bd5b) -
+  Add a shouldFocus option to the type-ahead close action so callers can close the menu without
+  focusing the editor.
+
 ## 39.2.0
 
 ### Minor Changes

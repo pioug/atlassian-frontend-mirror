@@ -1,7 +1,5 @@
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { getDocStructure } from '@atlaskit/editor-common/document-logger';
 import type { DocBuilder } from '@atlaskit/editor-common/types/doc-builder';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	date,
 	doc,
@@ -16,7 +14,6 @@ import {
 	tr,
 	underline,
 } from '@atlaskit/editor-test-helpers/doc-builder';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import schema from '@atlaskit/editor-test-helpers/schema';
 
 const checkDocument = (doc: DocBuilder, expected: any) => {

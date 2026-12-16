@@ -4,6 +4,7 @@ export const convertToMs = (duration: string): number => {
 
 	if (!matches) return 0; // Or return for invalid format
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const value = parseFloat(matches[1]);
 	const unit = matches[2];
 

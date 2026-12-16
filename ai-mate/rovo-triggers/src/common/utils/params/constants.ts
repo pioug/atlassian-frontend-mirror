@@ -12,6 +12,7 @@ const usesLegacyRouterPredicate = {
 	agentId: true,
 	conversationId: true,
 	prompt: true,
+	skill: false,
 	cloudId: true,
 	triggerOpen: true,
 	insertPrompt: true,

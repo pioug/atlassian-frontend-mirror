@@ -24,7 +24,6 @@ const validColor = css({
 
 // eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 const messageStyle = () =>
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	css({
 		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 		fontSize: `${12 / 14}em`,

@@ -1,4 +1,5 @@
 import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
+import { isSingleColumnLayoutEnabled } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled';
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import {
 	ACTION,
@@ -22,7 +23,6 @@ import {
 } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { Decoration, DecorationSet } from '@atlaskit/editor-prosemirror/view';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { LayoutPluginOptions } from '../types';
 import type { ToggleLayoutColumnMenuOptions } from './actions';
@@ -280,7 +280,7 @@ const handleDeleteLayoutColumn: Command = (state, dispatch) => {
 		sel.$from.parent.type.name === 'layoutSection' &&
 		sel.$from.parent.childCount === 2 &&
 		dispatch &&
-		!editorExperiment('single_column_layouts', true)
+		!isSingleColumnLayoutEnabled(state)
 	) {
 		const tr = state.tr;
 		const layoutContentFragment =
@@ -372,7 +372,7 @@ export default (
 					});
 				}
 
-				const isResizing = editorExperiment('single_column_layouts', true)
+				const isResizing = isSingleColumnLayoutEnabled(newState)
 					? (tr.getMeta('is-resizer-resizing') ?? pluginKey.getState(oldState)?.isResizing)
 					: false;
 				nextPluginState = reduceLayoutColumnMenuState(nextPluginState, {
@@ -531,11 +531,11 @@ export default (
 
 			if (changes.length === 1) {
 				const change = changes[0];
-				// When editorExperiment('single_column_layouts', true) is on
+				// When single column layouts are on
 				// delete can create a single column layout
 				// otherwise we replace the single column layout with its content
 				if (
-					!editorExperiment('single_column_layouts', true) &&
+					!isSingleColumnLayoutEnabled(newState) &&
 					change.slice.content.childCount === 1 &&
 					change.slice.content.firstChild?.type.name === 'layoutColumn' &&
 					change.slice.content.firstChild?.attrs.width === EVEN_DISTRIBUTED_COL_WIDTHS[1]

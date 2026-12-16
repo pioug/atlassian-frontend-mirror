@@ -99,6 +99,7 @@ async function flushLoading() {
 
 async function finishLoading(area: 'chat-panel' | 'panel' = 'chat-panel') {
 	await flushLoading();
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const props = mockRuntime.mock.calls[mockRuntime.mock.calls.length - 1][0];
 	await act(async () => {
 		props.onReady?.(runtime);
@@ -285,9 +286,11 @@ it('replays the first pointer resize in order after loading', async () => {
 	expect(runtime.completeResize).toHaveBeenCalledTimes(1);
 	expect(runtime.completeResize).toHaveBeenCalledWith('chat-panel', 'inline', 440);
 	expect((runtime.startResize as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan(
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		(runtime.resize as jest.Mock).mock.invocationCallOrder[0],
 	);
 	expect((runtime.resize as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan(
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		(runtime.completeResize as jest.Mock).mock.invocationCallOrder[0],
 	);
 });

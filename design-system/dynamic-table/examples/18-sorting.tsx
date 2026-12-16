@@ -36,6 +36,7 @@ const rows = [
 	[3, 'a'],
 	[4, 'b'],
 ].map(([number, letter]) => ({
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	key: number.toString(),
 	cells: [
 		{

@@ -8,6 +8,10 @@ hook calls on the same trigger reuse the existing value.
 Every anchor's name has the same shape, `--anchor-{id}`, whether it is a consumer's trigger or the
 synthetic point anchor `useAnchoredPopoverAtPoint` creates.
 
+For a trigger inside an `<svg>` the name does not go on the trigger. It goes on the hidden box the
+popover anchors to, and a second name, `--anchor-{id}-svg`, goes on the outermost `<svg>` and is
+never removed either. See `anchor-inside-svg.md`.
+
 > **Update (2026-08-25).** This used to be two shapes — `--anchor-{id}` and `--anchor-point-{id}`,
 > derived from the same `useId()` — because merging the positioning hooks had put both anchor kinds
 > in ONE hook instance. A shared name was then reachable: `@atlaskit/tooltip` flips element → point

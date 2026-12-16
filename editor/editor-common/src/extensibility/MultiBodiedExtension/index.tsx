@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/prefer-primitives */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -69,7 +68,7 @@ const getEmptyFramePlaceholderStyles = (activeChildIndex: number, placeholderTex
 	}) > p:only-child:has(> .ProseMirror-trailingBreak:only-child)::before`;
 
 	return css({
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		[activeFramePlaceholderSelector]: {
 			color: token('color.text.subtlest'),
 			// JSON.stringify produces a quoted and escaped CSS string.
@@ -489,7 +488,6 @@ const MultiBodiedExtensionWithWidth = ({
 				]}
 				data-testid="multiBodiedExtension--wrapper-editor"
 				data-layout={node.attrs.layout}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 				style={mbeWrapperStyles}
 				onMouseEnter={() => handleMouseEvent(true)}
 				// @atlassian/a11y/mouse-events-have-key-events: hover border is also applied via .ak-editor-selected-node
@@ -516,7 +514,7 @@ const MultiBodiedExtensionWithWidth = ({
 				<div
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 					className={containerClassNames}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Instance-selected existing legacy styles; go/DSP-18766.
+					// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Instance-selected existing legacy styles; go/DSP-18766.
 					css={containerStyles}
 					data-testid="multiBodiedExtension--container"
 					data-multiBodiedExtension-container
@@ -535,7 +533,7 @@ const MultiBodiedExtensionWithWidth = ({
 							<nav
 								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 								className={navigationClassNames}
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Existing shared legacy navigation styles; go/DSP-18766.
+								// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Existing shared legacy navigation styles; go/DSP-18766.
 								css={navigationStyles}
 								data-testid="multiBodiedExtension-navigation"
 							>

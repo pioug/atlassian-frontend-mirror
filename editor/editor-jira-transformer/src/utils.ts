@@ -377,7 +377,6 @@ export function bfsOrder(root: Node): Node[] {
 
 	let elem;
 	// Ignored via go/ees005
-	// eslint-disable-next-line no-cond-assign
 	while ((elem = inqueue.shift())) {
 		outqueue.push(elem);
 		let childIndex;

@@ -25,7 +25,6 @@ const getCSSVariableParts = (variableExpression: string): CSSVariableParts | und
 	};
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function getColorsPerRowFromPalette(
 	palette: PaletteColor[],
 	cols: number = DEFAULT_COLOR_PICKER_COLUMNS,

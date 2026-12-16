@@ -82,10 +82,12 @@ describe.each([
 			await waitFor(() => expect(input).toHaveFocus());
 			expect(screen.getByRole('listbox')).toBeVisible();
 			if (shouldFocusOptionOnOpen) {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[0].id);
 			} else {
 				expect(input).not.toHaveAttribute('aria-activedescendant');
 				await userEvent.keyboard('{arrowdown}');
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[0].id);
 			}
 		},
@@ -113,6 +115,7 @@ describe.each([
 
 		act(() => input.focus());
 		await waitFor(() =>
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[0].id),
 		);
 	});
@@ -143,6 +146,7 @@ describe.each([
 		await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
 		const input = screen.getByRole('combobox', { name: 'Find cities' });
 		await waitFor(() => expect(input).toHaveFocus());
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[0].id);
 	});
 });
@@ -181,6 +185,7 @@ describe('PopupSelect top layer: a popup that is open on its first render', () =
 			const input = await screen.findByRole('combobox', { name: 'Find cities' });
 
 			await waitFor(() =>
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[0].id),
 			);
 		},
@@ -191,6 +196,7 @@ describe('PopupSelect top layer: a popup that is open on its first render', () =
 		const input = await screen.findByRole('combobox', { name: 'Find cities' });
 
 		await waitFor(() =>
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[1].id),
 		);
 	});
@@ -204,6 +210,7 @@ describe('PopupSelect top layer: a popup that is open on its first render', () =
 
 		act(() => input.focus());
 		await user.keyboard('{arrowdown}');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(input).toHaveAttribute('aria-activedescendant', screen.getAllByRole('option')[0].id);
 	});
 });

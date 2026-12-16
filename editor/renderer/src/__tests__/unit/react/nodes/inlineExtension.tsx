@@ -8,7 +8,6 @@ import { getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';
 import combineExtensionProviders from '@atlaskit/editor-common/extensions/combine-extension-providers';
 import type { ExtensionHandlers } from '@atlaskit/editor-common/extensions/extension-handler';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createFakeExtensionProvider } from '@atlaskit/editor-test-helpers/extensions';
 
 import InlineExtension from '../../../../react/nodes/inlineExtension';

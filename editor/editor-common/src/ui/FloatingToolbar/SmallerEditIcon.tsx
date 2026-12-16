@@ -11,7 +11,6 @@ const editIconStyles = css({
 	width: '20px',
 });
 
-/* eslint-disable @atlaskit/design-system/consistent-css-prop-usage */
 export const SmallerEditIcon = (): jsx.JSX.Element => {
 	return (
 		<div css={editIconStyles}>
@@ -19,4 +18,3 @@ export const SmallerEditIcon = (): jsx.JSX.Element => {
 		</div>
 	);
 };
-/* eslint-enable @atlaskit/design-system/consistent-css-prop-usage */

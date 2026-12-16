@@ -162,10 +162,18 @@ Architectural decisions, design rationale, and decision logs.
   at rollout): a layer on a `display: inline` trigger is placed against the trigger's own line box,
   not the box of its children, so it can sit a few pixels from the legacy position. Measured for the
   smart-card hover card (3px higher)
+- **[anchor-inside-svg.md](./decisions/anchor-inside-svg.md)**: Decision: CSS Anchor Positioning
+  does not resolve an anchor inside an `<svg>` (for example in a `<foreignObject>`), so the popover
+  anchors to a hidden box beside the outermost `<svg>`. Stays on the CSS path, not the JavaScript
+  fallback. Why the box is beside the `<svg>`, and what is accepted
 - **[rtl-page-level-only.md](./decisions/rtl-page-level-only.md)**: Decision (the user's): right to
   left is supported at page level only (`dir` on `<html>`). In a `dir="rtl"` subtree of a
   left-to-right page, an anchored popover can sit 5px from its trigger, not 8px. Why, and the
   options not taken
+- **[content-hold-during-exit.md](./decisions/content-hold-during-exit.md)**: Decision (the user's):
+  `Dialog` and `Popover` keep their `children` as they were while they close, so every layer built
+  on them does. Why, what is not held, how to show other content for the close, the known costs and
+  the options not taken
 - **[panel-splitter-tooltip.md](./decisions/panel-splitter-tooltip.md)**: Decision (accepted): with
   the top-layer tooltip, the side nav panel splitter tooltip is not clamped below the top nav. The
   horizontal position does not change

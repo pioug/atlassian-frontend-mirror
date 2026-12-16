@@ -24,6 +24,7 @@ import type {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	ImageSchema,
 	LozengeSchema,
 	ModalSchema,
 	MultipleChoiceSchema,
@@ -67,6 +68,7 @@ export type A2UIv09FormHeaderProps = z.infer<typeof FormHeaderSchema>;
 export type A2UIv09FormFooterProps = z.infer<typeof FormFooterSchema>;
 export type A2UIv09CodeDiffProps = z.infer<typeof CodeDiffSchema>;
 export type A2UIv09SystemMessageProps = z.infer<typeof SystemMessageSchema>;
+export type A2UIv09ImageProps = z.infer<typeof ImageSchema>;
 
 /** Discriminated union of all v0.9 component instances. */
 export type A2UIv09ComponentInstance =
@@ -97,7 +99,8 @@ export type A2UIv09ComponentInstance =
 	| { component: { FormHeader: A2UIv09FormHeaderProps }; id: string }
 	| { component: { FormFooter: A2UIv09FormFooterProps }; id: string }
 	| { component: { CodeDiff: A2UIv09CodeDiffProps }; id: string }
-	| { component: { SystemMessage: A2UIv09SystemMessageProps }; id: string };
+	| { component: { SystemMessage: A2UIv09SystemMessageProps }; id: string }
+	| { component: { Image: A2UIv09ImageProps }; id: string };
 
 export type A2UIv09ComponentName =
 	| 'Box'
@@ -127,4 +130,5 @@ export type A2UIv09ComponentName =
 	| 'FormHeader'
 	| 'FormFooter'
 	| 'CodeDiff'
-	| 'SystemMessage';
+	| 'SystemMessage'
+	| 'Image';

@@ -26,7 +26,6 @@ export enum LookDirection {
 	After = 'after',
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const normaliseNestedLayout = (
 	{ selection, doc }: EditorState | Transaction,
 	node: Node,

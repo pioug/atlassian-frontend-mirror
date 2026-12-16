@@ -88,7 +88,6 @@ export function withCompiledMigration<P extends { className?: string }>(
 		// Experiment OFF — render with Emotion css prop. `jsx` is Emotion's element
 		// factory, so it intercepts the css prop here, converts it to a className, and
 		// passes it through to the component. No wrapper div needed.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- intentional emotion usage for migration
 		return jsx(Comp, { ...props, css: emotionStyles });
 	}
 

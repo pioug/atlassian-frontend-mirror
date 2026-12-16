@@ -16,7 +16,6 @@ import type {
 	DatasourceResponseSchemaProperty,
 	DatasourceTableStatusType,
 } from '@atlaskit/linking-types/datasource';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { useDatasourceAnalyticsEvents } from '../analytics';
 import { useDatasourceActions } from '../state';
@@ -325,21 +324,14 @@ export const useDatasourceTableState = ({
 			} = requestInfo;
 
 			const isFullSchemaLoaded = fullSchema.properties.length > 0;
-			let pageSize: number;
 			/*
 			Note: The Assets backend currently ignores `pageSize` and always returns 100 items, so we request
 			always returns 100 items, so we request 100 explicitly to keep the same behaviour once the backend starts honouring it.
 			*/
-			if (fg('astral_assets_default_page_size_100')) {
-				pageSize =
-					isInPDFRender || datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID
-						? INCREASED_DATASOURCE_DATA_PAGE_SIZE
-						: DEFAULT_GET_DATASOURCE_DATA_PAGE_SIZE;
-			} else {
-				pageSize = isInPDFRender
+			const pageSize =
+				isInPDFRender || datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID
 					? INCREASED_DATASOURCE_DATA_PAGE_SIZE
 					: DEFAULT_GET_DATASOURCE_DATA_PAGE_SIZE;
-			}
 			const requestSelectedSchema =
 				needsSelectedSchema && !isSchemaFromData && shouldRequestFirstPage === true;
 			const pageCursor = shouldRequestFirstPage ? undefined : nextCursor;

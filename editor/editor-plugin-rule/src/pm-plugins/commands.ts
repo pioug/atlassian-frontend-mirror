@@ -34,9 +34,7 @@ export const getSelectedDivider = (state: EditorState): ContentNodeWithPos | und
 };
 
 /**
- * addTextToRule converts the `rule` node to the `bodiedRule` node
- * preserving attributes and marks except breakout, since bodied rules do not support resizing yet,
- * or moves the caret into an existing `bodiedRule`.
+ * addTextToRule converts the `rule` node to the `bodiedRule` node preserving attributes and marks.
  */
 export const addTextToRule =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined): Command =>
@@ -75,7 +73,7 @@ export const addTextToRule =
 				localId: selectedRule.node.attrs.localId || uuid.generate(),
 			},
 			paragraph.create(),
-			selectedRule.node.marks.filter((mark) => mark.type !== state.schema.marks.breakout),
+			selectedRule.node.marks,
 		);
 		if (dispatch) {
 			const tr = state.tr.replaceWith(

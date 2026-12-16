@@ -1,5 +1,30 @@
 # @atlaskit/editor-plugin-table
 
+## 50.0.16
+
+### Patch Changes
+
+- [`abd4b04e3916d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/abd4b04e3916d) -
+  Skip the IE-only msMatchesSelector fallback in table click handling behind the
+  platform_editor_remove_ie11_table_guards experiment. Supported browsers always provide
+  Element.matches.
+- Updated dependencies
+
+## 50.0.15
+
+### Patch Changes
+
+- [`ffb3b6ef7766a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ffb3b6ef7766a) -
+  Keep column-width repairs when a clean table follows, and preserve nested tables and surrounding
+  content during the repair, behind `platform_editor_fix_invalid_colwidth`.
+- Updated dependencies
+
+## 50.0.14
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 50.0.13
 
 ### Patch Changes

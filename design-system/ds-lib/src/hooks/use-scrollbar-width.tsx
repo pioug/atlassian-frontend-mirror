@@ -16,7 +16,6 @@ export default function useScrollbarWidth(): {
 	const [scrollbarWidth, setScrollbarWidth] = useState(0);
 	const elementRef = useRef<HTMLDivElement | null>(null);
 
-	// eslint-disable-next-line react-hooks/exhaustive-deps
 	useEffect(() => {
 		if (!elementRef.current) {
 			return;

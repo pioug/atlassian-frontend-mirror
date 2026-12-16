@@ -474,6 +474,33 @@ export const getToolbarComponents = ({
 			],
 			component: createInsertButtonComponent('xl'),
 		});
+
+		// The shared registry keeps one component for each type and key, so register the insert
+		// button one time, with each breakpoint group as a parent (EDITOR-10005).
+		if (isExperimentEnabled('platform_editor_ui_control_registry_migration')) {
+			const breakpoints = ['sm', 'md', 'lg', 'xl'] as const;
+			// Replace in place, so that components added after this block are kept.
+			components.splice(
+				0,
+				components.length,
+				...components.filter((component) => component.key !== INSERT_BUTTON.key),
+				{
+					type: INSERT_BUTTON.type,
+					key: INSERT_BUTTON.key,
+					parents: (['none', ...breakpoints] as const).map((breakpoint) => ({
+						type: INSERT_GROUP.type,
+						key: `${INSERT_GROUP.key}-${breakpoint}`,
+						rank: INSERT_GROUP_RANK[INSERT_BUTTON.key],
+					})),
+					component: ({ parents }) =>
+						createInsertButtonComponent(
+							breakpoints.find((breakpoint) =>
+								parents.some((parent) => parent.key === `${INSERT_GROUP.key}-${breakpoint}`),
+							) ?? null,
+						)(),
+				},
+			);
+		}
 	}
 
 	return components;

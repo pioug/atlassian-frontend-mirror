@@ -152,11 +152,13 @@ export default (): JSX.Element => {
 		const mappedLightTokens: { [index: string]: string } = {};
 		Object.keys(lightTokens).forEach((name) => {
 			const lightValue = lightTokens[name];
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics
 			mappedLightTokens[name] = typeof lightValue === 'number' ? themeRamp[lightValue] : lightValue;
 		});
 		const mappedDarkTokens: { [index: string]: string } = {};
 		Object.keys(darkTokens).forEach((name) => {
 			const darkValue = darkTokens[name];
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics
 			mappedDarkTokens[name] = typeof darkValue === 'number' ? themeRamp[darkValue] : darkValue;
 		});
 		return getFigmaVariableScript(customTheme, mappedLightTokens, mappedDarkTokens);
@@ -215,6 +217,7 @@ export default (): JSX.Element => {
 			<code
 				style={{
 					backgroundColor: color,
+					/* @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics */
 					color: getContrastRatio('#ffffff', color) >= 4.5 ? 'white' : 'black',
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					borderRadius: token('radius.full'),
@@ -329,7 +332,10 @@ export default (): JSX.Element => {
 							>
 								<Inline space="space.100">
 									{renderTokenColor(value, true)}
-									{renderTokenColor(darkTokens[tokenName])}
+									{
+										// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
+										renderTokenColor(darkTokens[tokenName])
+									}
 									<code>{tokenName}</code>
 								</Inline>
 							</Box>

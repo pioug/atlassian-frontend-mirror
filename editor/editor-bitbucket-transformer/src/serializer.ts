@@ -177,7 +177,6 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 				for (let j = 0; j < active.length; j++) {
 					const other = active[j];
 					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					// Ignored via go/ees005
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					if (!(this.marks[other.type.name as any] as any).mixable) {

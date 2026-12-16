@@ -59,6 +59,7 @@ const styles = cssMap({
 const TokenBarChart = (): React.JSX.Element => {
 	const { activeIndex, getPointProps, getTooltipProps } = useChartInteraction();
 	const activeBar =
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		activeIndex === null ? null : barGeometry(data[activeIndex], activeIndex, data.length);
 	return (
 		<SvgChart

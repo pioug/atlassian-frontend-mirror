@@ -38,13 +38,16 @@ test.each([
 	'%s recovery examples parse and use valid tokens and static styles',
 	(_name, rule, start, end) => {
 		const readme = readFileSync(join(__dirname, '..', rule, 'README.md'), 'utf8');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const section = readme.split(start)[1].split(end)[0];
 		const snippets = Array.from(
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			section.matchAll(/```(?:js|jsx)\n([\s\S]*?)```/g),
 			(match) => match[1],
 		);
 		expect(snippets).toHaveLength(1);
 		for (const snippet of snippets) {
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			expect(linter.verify(snippet, config)).toEqual([]);
 		}
 	},
@@ -75,9 +78,11 @@ test.each(Object.keys(componentRules))(
 	(rule) => {
 		const readme = readFileSync(join(__dirname, '..', rule, 'README.md'), 'utf8');
 		const section = readme.split('### Correct')[1];
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const snippets = Array.from(section.matchAll(/```jsx\n([\s\S]*?)```/g), (match) => match[1]);
 		expect(snippets).toHaveLength(1);
 		for (const snippet of snippets) {
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			expect(componentLinter.verify(snippet, componentConfig)).toEqual([]);
 		}
 	},

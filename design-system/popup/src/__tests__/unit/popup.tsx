@@ -833,6 +833,7 @@ describe('Popup', () => {
 				</div>,
 			);
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await userEvent.click((await screen.findAllByText('Popup content'))[0]);
 
 			expect((await screen.findAllByText('Popup content'))[1]).toBeDefined();

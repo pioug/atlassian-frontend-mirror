@@ -83,6 +83,7 @@ describe('Agentic Forge v0.9 StatusCard schema', () => {
 });
 
 const choiceList = {
+	title: 'Choose a period',
 	options: [
 		{
 			label: 'Last 2 weeks',
@@ -98,8 +99,24 @@ describe('Agentic Forge v0.9 ChoiceList schema', () => {
 	it('parses a bound choice list and keeps the options', () => {
 		const parsed = ChoiceListSchema.parse(choiceList);
 
+		expect(parsed.title).toBe('Choose a period');
 		expect(parsed.options).toEqual(choiceList.options);
 		expect(parsed.value).toEqual({ path: '/period' });
+	});
+
+	it('requires a title', () => {
+		const withoutTitle: Record<string, unknown> = { ...choiceList };
+		delete withoutTitle.title;
+
+		expect(() => ChoiceListSchema.parse(withoutTitle)).toThrow();
+		expect(() => ChoiceListSchema.parse({ ...choiceList, title: '' })).toThrow();
+		expect(() => ChoiceListSchema.parse({ ...choiceList, title: { path: '/title' } })).toThrow();
+	});
+
+	it('rejects a subtitle', () => {
+		expect(() =>
+			ChoiceListSchema.parse({ ...choiceList, subtitle: 'Throughput for the selected range' }),
+		).toThrow();
 	});
 
 	it('accepts a literal string value', () => {
@@ -262,7 +279,10 @@ describe('Agentic Forge v0.9 ConfirmationPanel schema', () => {
 
 	it('rejects an over-long label', () => {
 		expect(() =>
-			ConfirmationPanelSchema.parse({ ...confirmationPanel, confirmLabel: 'x'.repeat(201) }),
+			ConfirmationPanelSchema.parse({ ...confirmationPanel, confirmLabel: 'x'.repeat(100) }),
+		).not.toThrow();
+		expect(() =>
+			ConfirmationPanelSchema.parse({ ...confirmationPanel, confirmLabel: 'x'.repeat(101) }),
 		).toThrow();
 	});
 
@@ -298,6 +318,7 @@ const dataTableRow = {
 };
 
 const dataTable = {
+	title: 'Completed items',
 	columns: [{ header: 'Work item' }, { header: 'Days, Target' }],
 	rows: [dataTableRow],
 };
@@ -306,8 +327,24 @@ describe('Agentic Forge v0.9 DataTable schema', () => {
 	it('parses columns and rows with every item type', () => {
 		const parsed = DataTableSchema.parse(dataTable);
 
+		expect(parsed.title).toBe('Completed items');
 		expect(parsed.columns).toEqual(dataTable.columns);
 		expect(parsed.rows).toEqual(dataTable.rows);
+	});
+
+	it('accepts an optional title', () => {
+		const withoutTitle: Record<string, unknown> = { ...dataTable };
+		delete withoutTitle.title;
+
+		expect(DataTableSchema.parse(withoutTitle).title).toBeUndefined();
+		expect(() => DataTableSchema.parse({ ...dataTable, title: '' })).toThrow();
+		expect(() => DataTableSchema.parse({ ...dataTable, title: { path: '/title' } })).toThrow();
+	});
+
+	it('rejects a subtitle', () => {
+		expect(() =>
+			DataTableSchema.parse({ ...dataTable, subtitle: 'Items finished in the selected range' }),
+		).toThrow();
 	});
 
 	it('accepts a minimum of one and a maximum of two columns', () => {
@@ -369,14 +406,14 @@ describe('Agentic Forge v0.9 DataTable schema', () => {
 
 const taskTracker = {
 	steps: [
-		{ text: 'Read saved view', status: 'done' },
+		{ label: 'Read saved view', status: 'done' },
 		{
-			text: 'Couldn’t load all completed work items',
-			subtext: 'The request timed out after loading 24 of 34 items.',
+			label: 'Couldn’t load all completed work items',
+			description: 'The request timed out after loading 24 of 34 items.',
 			status: 'failed',
 		},
-		{ text: 'Load more items', status: 'inProgress' },
-		{ text: 'Build throughput chart', status: 'toDo' },
+		{ label: 'Load more items', status: 'inProgress' },
+		{ label: 'Build throughput chart', status: 'toDo' },
 	],
 	statusText: 'Status as of 8:24 AM',
 	secondaryActionLabel: 'Use loaded data',
@@ -398,13 +435,23 @@ describe('Agentic Forge v0.9 TaskTracker schema', () => {
 	it('needs only steps', () => {
 		expect(() =>
 			TaskTrackerSchema.parse({
-				steps: [{ text: 'Read saved view', status: 'inProgress' }],
+				steps: [{ label: 'Read saved view', status: 'inProgress' }],
 			}),
 		).not.toThrow();
 	});
 
+	it('accepts an optional title and rejects a subtitle', () => {
+		expect(TaskTrackerSchema.parse(taskTracker).title).toBeUndefined();
+		expect(TaskTrackerSchema.parse({ ...taskTracker, title: 'Loading the saved view' }).title).toBe(
+			'Loading the saved view',
+		);
+		expect(() => TaskTrackerSchema.parse({ ...taskTracker, title: '' })).toThrow();
+		expect(() => TaskTrackerSchema.parse({ ...taskTracker, title: { path: '/title' } })).toThrow();
+		expect(() => TaskTrackerSchema.parse({ ...taskTracker, subtitle: 'Delivery team' })).toThrow();
+	});
+
 	it('accepts one to five steps', () => {
-		const step = { text: 'Step', status: 'toDo' };
+		const step = { label: 'Step', status: 'toDo' };
 		const withSteps = (count: number): unknown => ({
 			...taskTracker,
 			steps: Array.from({ length: count }, () => step),
@@ -416,13 +463,18 @@ describe('Agentic Forge v0.9 TaskTracker schema', () => {
 		expect(() => TaskTrackerSchema.parse(withSteps(6))).toThrow();
 	});
 
-	it('rejects an unknown status, a step without text, and bindings on text', () => {
+	it('rejects an unknown status, a step without a label, and bindings on label or description', () => {
 		const withStep = (step: unknown): unknown => ({ ...taskTracker, steps: [step] });
 
-		expect(() => TaskTrackerSchema.parse(withStep({ text: 'Step', status: 'skipped' }))).toThrow();
+		expect(() => TaskTrackerSchema.parse(withStep({ label: 'Step', status: 'skipped' }))).toThrow();
 		expect(() => TaskTrackerSchema.parse(withStep({ status: 'done' }))).toThrow();
 		expect(() =>
-			TaskTrackerSchema.parse(withStep({ text: { path: '/step' }, status: 'done' })),
+			TaskTrackerSchema.parse(withStep({ label: { path: '/step' }, status: 'done' })),
+		).toThrow();
+		expect(() =>
+			TaskTrackerSchema.parse(
+				withStep({ label: 'Step', description: { path: '/detail' }, status: 'done' }),
+			),
 		).toThrow();
 		expect(() =>
 			TaskTrackerSchema.parse({ ...taskTracker, statusText: { path: '/status' } }),
@@ -446,13 +498,22 @@ describe('Agentic Forge v0.9 chart schemas', () => {
 	it('parses a bar chart with card text and object rows', () => {
 		const parsed = BarChartSchema.parse({
 			caption: 'Delivery team • Oct 12 – Nov 22, 2026',
-			captionSubtitle: 'Items completed by week starting',
 			data: [{ week: 'Oct 12', count: 4 }],
 			xAccessor: 'week',
 			yAccessor: 'count',
 		});
 
+		expect(parsed.caption).toBe('Delivery team • Oct 12 – Nov 22, 2026');
 		expect(parsed.xAccessor).toBe('week');
+		expect(() =>
+			BarChartSchema.parse({
+				caption: 'Delivery team • Oct 12 – Nov 22, 2026',
+				captionSubtitle: 'Items completed by week starting',
+				data: [{ week: 'Oct 12', count: 4 }],
+				xAccessor: 'week',
+				yAccessor: 'count',
+			}),
+		).toThrow();
 	});
 
 	it('parses a line chart from array rows', () => {
@@ -528,6 +589,22 @@ describe('Agentic Forge v0.9 chart schemas', () => {
 				xAccessor: 'week',
 				yAccessor: 'count',
 				accessibility: { label: 'Weekly throughput' },
+			}),
+		).toThrow();
+		expect(
+			BarChartSchema.parse({
+				data: [{ week: 'Oct 12', count: 4 }],
+				xAccessor: 'week',
+				yAccessor: 'count',
+				height: 240,
+			}).height,
+		).toBe(240);
+		expect(() =>
+			BarChartSchema.parse({
+				data: [{ week: 'Oct 12', count: 4 }],
+				xAccessor: 'week',
+				yAccessor: 'count',
+				width: 400,
 			}),
 		).toThrow();
 	});

@@ -204,5 +204,4 @@ export function CoreEditor(props: EditorNextProps & WithAppearanceComponent): Re
 		</FabricEditorAnalyticsContext>
 	);
 }
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default CoreEditor;

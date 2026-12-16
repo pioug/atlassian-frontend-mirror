@@ -156,11 +156,14 @@ var Hct = exports.Hct = /*#__PURE__*/function () {
       var viewedInVc = cam.xyzInViewingConditions(vc);
 
       // 2. Create CAM16 of those XYZ coordinates in default VC.
-      var recastInVc = Cam16.fromXyzInViewingConditions(viewedInVc[0], viewedInVc[1], viewedInVc[2], _viewingConditions.ViewingConditions.make());
+      var recastInVc = Cam16.fromXyzInViewingConditions(
+      // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
+      viewedInVc[0], viewedInVc[1], viewedInVc[2], _viewingConditions.ViewingConditions.make());
 
       // 3. Create HCT from:
       // - CAM16 using default VC with XYZ coordinates in specified VC.
       // - L* converted from Y in XYZ coordinates in specified VC.
+      // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
       var recastHct = Hct.from(recastInVc.hue, recastInVc.chroma, (0, _lstarFromY.lstarFromY)(viewedInVc[1]));
       return recastHct;
     }
@@ -305,8 +308,11 @@ var Cam16 = /*#__PURE__*/function () {
       var gC = (0, _signum.signum)(gA) * (100.0 / viewingConditions.fl) * Math.pow(gCBase, 1.0 / 0.42);
       var bCBase = Math.max(0, 27.13 * Math.abs(bA) / (400.0 - Math.abs(bA)));
       var bC = (0, _signum.signum)(bA) * (100.0 / viewingConditions.fl) * Math.pow(bCBase, 1.0 / 0.42);
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var rF = rC / viewingConditions.rgbD[0];
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var gF = gC / viewingConditions.rgbD[1];
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var bF = bC / viewingConditions.rgbD[2];
       var x = 1.86206786 * rF - 1.01125463 * gF + 0.14918677 * bF;
       var y = 0.38752654 * rF + 0.62144744 * gF - 0.00897398 * bF;
@@ -343,8 +349,11 @@ var Cam16 = /*#__PURE__*/function () {
       var gC = (0, _signum.signum)(gA) * (100.0 / viewingConditions.fl) * Math.pow(gCBase, 1.0 / 0.42);
       var bCBase = Math.max(0, 27.13 * Math.abs(bA) / (400.0 - Math.abs(bA)));
       var bC = (0, _signum.signum)(bA) * (100.0 / viewingConditions.fl) * Math.pow(bCBase, 1.0 / 0.42);
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var rF = rC / viewingConditions.rgbD[0];
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var gF = gC / viewingConditions.rgbD[1];
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var bF = bC / viewingConditions.rgbD[2];
       var x = 1.86206786 * rF - 1.01125463 * gF + 0.14918677 * bF;
       var y = 0.38752654 * rF + 0.62144744 * gF - 0.00897398 * bF;
@@ -378,8 +387,12 @@ var Cam16 = /*#__PURE__*/function () {
       var rC = 0.401288 * x + 0.650173 * y - 0.051461 * z;
       var gC = -0.250268 * x + 1.204414 * y + 0.045854 * z;
       var bC = -0.002079 * x + 0.048952 * y + 0.953127 * z;
+
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var rD = viewingConditions.rgbD[0] * rC;
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var gD = viewingConditions.rgbD[1] * gC;
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var bD = viewingConditions.rgbD[2] * bC;
       var rAF = Math.pow(viewingConditions.fl * Math.abs(rD) / 100.0, 0.42);
       var gAF = Math.pow(viewingConditions.fl * Math.abs(gD) / 100.0, 0.42);
@@ -493,8 +506,11 @@ var Cam16 = /*#__PURE__*/function () {
       var bC = -0.002079 * x + 0.048952 * y + 0.953127 * z;
 
       // Discount illuminant
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var rD = viewingConditions.rgbD[0] * rC;
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var gD = viewingConditions.rgbD[1] * gC;
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       var bD = viewingConditions.rgbD[2] * bC;
 
       // chromatic adaptation
@@ -609,8 +625,11 @@ var HctSolver = /*#__PURE__*/function () {
     key: "hueOf",
     value: function hueOf(linrgb) {
       var scaledDiscount = (0, _matrixMultiply.matrixMultiply)(linrgb, HctSolver.SCALED_DISCOUNT_FROM_LINRGB);
+      // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
       var rA = HctSolver.chromaticAdaptation(scaledDiscount[0]);
+      // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
       var gA = HctSolver.chromaticAdaptation(scaledDiscount[1]);
+      // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
       var bA = HctSolver.chromaticAdaptation(scaledDiscount[2]);
       // redness-greenness
       var a = (11.0 * rA + -12.0 * gA + bA) / 11.0;
@@ -642,7 +661,13 @@ var HctSolver = /*#__PURE__*/function () {
   }, {
     key: "lerpPoint",
     value: function lerpPoint(source, t, target) {
-      return [source[0] + (target[0] - source[0]) * t, source[1] + (target[1] - source[1]) * t, source[2] + (target[2] - source[2]) * t];
+      return [
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
+      source[0] + (target[0] - source[0]) * t,
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
+      source[1] + (target[1] - source[1]) * t,
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
+      source[2] + (target[2] - source[2]) * t];
     }
 
     /**
@@ -659,6 +684,7 @@ var HctSolver = /*#__PURE__*/function () {
   }, {
     key: "setCoordinate",
     value: function setCoordinate(source, coordinate, target, axis) {
+      // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
       var t = HctSolver.intercept(source[axis], coordinate, target[axis]);
       return HctSolver.lerpPoint(source, t, target);
     }
@@ -689,6 +715,7 @@ var HctSolver = /*#__PURE__*/function () {
       if (n < 4) {
         var g = coordA;
         var b = coordB;
+        // @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
         var r = (y - g * kG - b * kB) / kR;
         if (HctSolver.isBounded(r)) {
           return [r, g, b];
@@ -698,6 +725,7 @@ var HctSolver = /*#__PURE__*/function () {
       } else if (n < 8) {
         var _b = coordA;
         var _r = coordB;
+        // @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
         var _g = (y - _r * kR - _b * kB) / kG;
         if (HctSolver.isBounded(_g)) {
           return [_r, _g, _b];
@@ -707,6 +735,7 @@ var HctSolver = /*#__PURE__*/function () {
       } else {
         var _r2 = coordA;
         var _g2 = coordB;
+        // @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
         var _b2 = (y - _r2 * kR - _g2 * kG) / kB;
         if (HctSolver.isBounded(_b2)) {
           return [_r2, _g2, _b2];
@@ -736,6 +765,7 @@ var HctSolver = /*#__PURE__*/function () {
       var uncut = true;
       for (var n = 0; n < 12; n++) {
         var mid = HctSolver.nthVertex(y, n);
+        // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
         if (mid[0] < 0) {
           continue;
         }
@@ -764,6 +794,7 @@ var HctSolver = /*#__PURE__*/function () {
   }, {
     key: "midpoint",
     value: function midpoint(a, b) {
+      // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
       return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
     }
   }, {
@@ -790,17 +821,24 @@ var HctSolver = /*#__PURE__*/function () {
     value: function bisectToLimit(y, targetHue) {
       var segment = HctSolver.bisectToSegment(y, targetHue);
       var left = segment[0];
+      // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
       var leftHue = HctSolver.hueOf(left);
       var right = segment[1];
       for (var axis = 0; axis < 3; axis++) {
+        // @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
         if (left[axis] !== right[axis]) {
           var lPlane = -1;
           var rPlane = 255;
+          // @ts-expect-error - FUN-1770 TS18048/TS2532: noUncheckedIndexedAccess diagnostics at this line
           if (left[axis] < right[axis]) {
+            // @ts-expect-error - FUN-1770 TS18048/TS2345: noUncheckedIndexedAccess diagnostics at this line
             lPlane = HctSolver.criticalPlaneBelow(HctSolver.trueDelinearized(left[axis]));
+            // @ts-expect-error - FUN-1770 TS18048/TS2345: noUncheckedIndexedAccess diagnostics at this line
             rPlane = HctSolver.criticalPlaneAbove(HctSolver.trueDelinearized(right[axis]));
           } else {
+            // @ts-expect-error - FUN-1770 TS18048/TS2345: noUncheckedIndexedAccess diagnostics at this line
             lPlane = HctSolver.criticalPlaneAbove(HctSolver.trueDelinearized(left[axis]));
+            // @ts-expect-error - FUN-1770 TS18048/TS2345: noUncheckedIndexedAccess diagnostics at this line
             rPlane = HctSolver.criticalPlaneBelow(HctSolver.trueDelinearized(right[axis]));
           }
           for (var i = 0; i < 8; i++) {
@@ -809,6 +847,7 @@ var HctSolver = /*#__PURE__*/function () {
             } else {
               var mPlane = Math.floor((lPlane + rPlane) / 2.0);
               var midPlaneCoordinate = HctSolver.CRITICAL_PLANES[mPlane];
+              // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
               var mid = HctSolver.setCoordinate(left, midPlaneCoordinate, right, axis);
               var midHue = HctSolver.hueOf(mid);
               if (HctSolver.areInCyclicOrder(leftHue, targetHue, midHue)) {
@@ -823,6 +862,7 @@ var HctSolver = /*#__PURE__*/function () {
           }
         }
       }
+      // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
       return HctSolver.midpoint(left, right);
     }
   }, {
@@ -878,17 +918,20 @@ var HctSolver = /*#__PURE__*/function () {
         // ===========================================================
         // Operations inlined from Cam16 to avoid repeated calculation
         // ===========================================================
+        // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
         if (linrgb[0] < 0 || linrgb[1] < 0 || linrgb[2] < 0) {
           return 0;
         }
         var kR = HctSolver.Y_FROM_LINRGB[0];
         var kG = HctSolver.Y_FROM_LINRGB[1];
         var kB = HctSolver.Y_FROM_LINRGB[2];
+        // @ts-expect-error - FUN-1770 TS18048/TS2532: noUncheckedIndexedAccess diagnostics at this line
         var fnj = kR * linrgb[0] + kG * linrgb[1] + kB * linrgb[2];
         if (fnj <= 0) {
           return 0;
         }
         if (iterationRound === 4 || Math.abs(fnj - y) < 0.002) {
+          // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
           if (linrgb[0] > 100.01 || linrgb[1] > 100.01 || linrgb[2] > 100.01) {
             return 0;
           }

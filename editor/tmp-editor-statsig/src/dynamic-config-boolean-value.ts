@@ -17,7 +17,6 @@ export function dynamicConfigBooleanValue(configName: string, defaultValue = fal
 
 	try {
 		// Dynamic configs are exposed through the same client surface as experiments.
-		// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 		const config = FeatureGates.getExperiment(configName);
 		const candidate = (config.value as Record<string, unknown>)[BOOLEAN_CONFIG_KEY];
 

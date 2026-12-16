@@ -3,7 +3,6 @@ import React, { useMemo } from 'react';
 import { OverflowContext } from './overflow-context';
 import { type OverflowProviderProps } from './types';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const OverflowProvider = ({
 	children,
 	isVisible,

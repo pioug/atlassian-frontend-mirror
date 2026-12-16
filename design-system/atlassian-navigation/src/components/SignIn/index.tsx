@@ -73,7 +73,6 @@ export const SignIn = (props: SignInProps): React.JSX.Element => {
 				testId={testId}
 				tooltip={tooltip}
 				// These are all explicit, leaving it in just in case
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 				{...rest}
 			/>
 		</div>

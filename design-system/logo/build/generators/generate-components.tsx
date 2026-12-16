@@ -108,6 +108,7 @@ export default function generateComponents(
 				),
 			);
 
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			assets[name] = { ...assets[name], [type]: true };
 		});
 	});
@@ -141,6 +142,7 @@ const getLogoJSX = (
 		.join(' ');
 
 	if (labelMap[productLabel]) {
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		productLabel = labelMap[productLabel];
 	}
 

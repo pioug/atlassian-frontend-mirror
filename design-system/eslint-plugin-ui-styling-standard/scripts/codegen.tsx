@@ -74,7 +74,6 @@ async function ruleDocsPath(name: string) {
 	try {
 		const file = await fs.readFile(absolutePath, 'utf-8');
 		return { path: relativePath, file };
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	} catch (_) {
 		throw new Error(`invariant: rule ${name} should have docs at ${absolutePath}`);
 	}
@@ -97,7 +96,7 @@ async function generatePresetConfig(name: 'all' | 'recommended', rules: FoundRul
 	// // NOTE: Given we have external plugins, we must include them as plugins as well./
 	// const pluginList = [`'${pluginName}'`, ...Array.from(new Set(externalScopes))];
 
-	const externalPlugins = Array.from(new Set([...externalScopes])).map((externalScope) => ({
+	const externalPlugins = Array.from(new Set(externalScopes)).map((externalScope) => ({
 		name: naming.getShorthandName(externalScope, 'eslint-plugin'),
 		specifier: naming.normalizePackageName(externalScope, 'eslint-plugin'),
 		identifier: `${camelCase(naming.getShorthandName(externalScope, 'eslint-plugin'))}Plugin`,
@@ -130,7 +129,7 @@ import type { ESLint } from "eslint";
 
 const config: ESLint.ConfigData = ${JSON.stringify(
 		{
-			plugins: [pluginName, ...Array.from(externalPlugins.map((p) => p.name))],
+			plugins: [pluginName, ...externalPlugins.map((p) => p.name)],
 			rules: ruleConfig,
 		},
 		null,

@@ -1,5 +1,17 @@
 # @atlaskit/media-avatar-picker
 
+## 28.4.0
+
+### Minor Changes
+
+- [`64220598bf687`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/64220598bf687) -
+  ImageNavigator now moves focus to the image cropper after an image is chosen with the "Upload a
+  photo" button, behind the platform_media_a11y_avatar_picker_focus_return feature gate; with the
+  gate off, behaviour is unchanged (focus is dropped to the document body).
+
+  ImageCropper accepts a new optional `cropAreaRef` prop that receives its keyboard-operable crop
+  area element.
+
 ## 28.3.14
 
 ### Patch Changes

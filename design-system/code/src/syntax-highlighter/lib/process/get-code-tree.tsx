@@ -80,7 +80,6 @@ function rehighlightFencedBlocks(
 		// opening ``` line and before the closing ```).
 		const children = node.children.map((child) => {
 			// This is the raw code content
-			// eslint-disable-next-line @repo/internal/react/no-children-properties-access
 			const rawContent = 'value' in child ? child.value : undefined;
 			if (!subLang || !rawContent) {
 				return child;

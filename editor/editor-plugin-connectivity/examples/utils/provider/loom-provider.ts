@@ -7,12 +7,10 @@ type LoomProviderConfig = {
 const createLoomClient = async (loomProviderConfig: LoomProviderConfig): GetClient => {
 	const { publicAppId } = loomProviderConfig;
 
-	// eslint-disable-next-line import/dynamic-import-chunkname
 	const { setup } = await import(
 		/* webpackChunkName: "loadable-loomhq-record-sdk" */ '@loomhq/record-sdk'
 	);
 
-	// eslint-disable-next-line import/dynamic-import-chunkname
 	const { isSupported } = await import(
 		/* webpackChunkName: "loadable-loomhq-record-sdk-is-supported" */ '@loomhq/record-sdk/is-supported'
 	);

@@ -59,22 +59,31 @@ const fakeTokens = (
 describe('sortTokens', () => {
 	it('sorts tokens by root paths using a predefined order', () => {
 		const result = fakeTokens(['elevation.foo', 'opacity.bar', 'color.baz']);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[0].name).toEqual('color.baz');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[1].name).toEqual('elevation.foo');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[2].name).toEqual('opacity.bar');
 	});
 
 	it('sorts tokens by subpaths using a predefined order', () => {
 		const result = fakeTokens(['color.link', 'color.accent.red', 'color.text']);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[0].name).toEqual('color.text');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[1].name).toEqual('color.link');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[2].name).toEqual('color.accent.red');
 	});
 
 	it('sorts tokens by path length', () => {
 		const result = fakeTokens(['foo.bar.baz', 'foo', 'foo.bar']);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[0].name).toEqual('foo');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[1].name).toEqual('foo.bar');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[2].name).toEqual('foo.bar.baz');
 	});
 
@@ -87,11 +96,17 @@ describe('sortTokens', () => {
 			'foo.size.025',
 			'foo.size.0',
 		]);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[0].name).toEqual('foo.size.0');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[1].name).toEqual('foo.size.025');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[2].name).toEqual('foo.size.050');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[3].name).toEqual('foo.size.075');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[4].name).toEqual('foo.size.100');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result[5].name).toEqual('foo.size.1000');
 	});
 
@@ -105,11 +120,17 @@ describe('sortTokens', () => {
 				'foo.brand',
 				'foo.discovery',
 			]);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('foo.brand');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('foo.danger');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('foo.warning');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[3].name).toEqual('foo.success');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[4].name).toEqual('foo.discovery');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[5].name).toEqual('foo.information');
 		});
 
@@ -123,19 +144,29 @@ describe('sortTokens', () => {
 				'ahh.baz',
 				'background.danger.hovered',
 			]);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('ahh.baz');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('background.danger');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('background.danger.hovered');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[3].name).toEqual('background.danger.bold');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[4].name).toEqual('background.danger.bold.hovered');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[5].name).toEqual('background.warning');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[6].name).toEqual('zoo.zar');
 		});
 
 		it('are sorted after non-semantic tokens', () => {
 			const result = fakeTokens(['foo.information', 'foo.bar', 'foo.brand']);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('foo.bar');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('foo.brand');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('foo.information');
 		});
 	});
@@ -156,14 +187,23 @@ describe('sortTokens', () => {
 				],
 				{ group: 'paint' },
 			);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('foo.bar.red');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('foo.bar.orange');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('foo.bar.yellow');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[3].name).toEqual('foo.bar.green');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[4].name).toEqual('foo.bar.teal');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[5].name).toEqual('foo.bar.blue');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[6].name).toEqual('foo.bar.purple');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[7].name).toEqual('foo.bar.magenta');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[8].name).toEqual('foo.bar.gray');
 		});
 
@@ -179,14 +219,19 @@ describe('sortTokens', () => {
 				'foo.bar.red',
 				'foo.bar.purple',
 			]);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).not.toEqual('foo.bar.red');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[8].name).not.toEqual('foo.bar.gray');
 		});
 
 		it('are sorted after non-color tokens', () => {
 			const result = fakeTokens(['foo.bar.red', 'foo.bar.baz', 'foo.bar.blue'], { group: 'paint' });
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('foo.bar.baz');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('foo.bar.red');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('foo.bar.blue');
 		});
 	});
@@ -194,18 +239,27 @@ describe('sortTokens', () => {
 	describe('emphasis tokens', () => {
 		it('are sorted from subtlest to boldest', () => {
 			const result = fakeTokens(['boldest', 'bold', 'subtle', 'subtler', 'bolder', 'subtlest']);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('subtlest');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('subtler');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('subtle');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[3].name).toEqual('bold');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[4].name).toEqual('bolder');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[5].name).toEqual('boldest');
 		});
 
 		it('are sorted after non-emphasis tokens', () => {
 			const result = fakeTokens(['foo.bold', 'foo.bar', 'foo.subtle']);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('foo.bar');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('foo.subtle');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('foo.bold');
 		});
 
@@ -213,7 +267,9 @@ describe('sortTokens', () => {
 			const result = fakeTokens(['boldest', 'bold', 'subtle', 'subtler', 'bolder', 'subtlest'], {
 				group: 'fontWeight',
 			});
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).not.toEqual('subtlest');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[5].name).not.toEqual('boldest');
 		});
 	});
@@ -243,17 +299,29 @@ describe('sortTokens', () => {
 				],
 				{ group: 'palette' },
 			);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('color.palette.Red100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('color.palette.Orange100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('color.palette.Yellow100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[3].name).toEqual('color.palette.Green100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[4].name).toEqual('color.palette.Teal100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[5].name).toEqual('color.palette.Blue100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[6].name).toEqual('color.palette.Purple100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[7].name).toEqual('color.palette.Magenta100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[8].name).toEqual('color.palette.Gray100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[9].name).toEqual('color.palette.Neutral100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[10].name).toEqual('color.palette.DarkNeutral100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[11].name).toEqual('color.palette.Opacity100');
 		});
 
@@ -266,8 +334,11 @@ describe('sortTokens', () => {
 				],
 				{ group: 'palette' },
 			);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('color.palette.Green1');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('color.palette.Green500');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('color.palette.Green1000');
 		});
 
@@ -280,8 +351,11 @@ describe('sortTokens', () => {
 				],
 				{ group: 'palette' },
 			);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('color.palette.Red-1000');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('color.palette.Red-50');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('color.palette.Red100');
 		});
 
@@ -293,7 +367,9 @@ describe('sortTokens', () => {
 				],
 				{ group: 'palette' },
 			);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('color.palette.Blue100');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('color.palette.Blue100A');
 		});
 	});
@@ -304,10 +380,15 @@ describe('sortTokens', () => {
 				['font.medium', 'font.large', 'font.xxlarge', 'font.xxsmall', 'font.small'],
 				{ group: 'typography' },
 			);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('font.xxlarge');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('font.large');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('font.medium');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[3].name).toEqual('font.small');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[4].name).toEqual('font.xxsmall');
 		});
 
@@ -315,8 +396,11 @@ describe('sortTokens', () => {
 			const result = fakeTokens(['font.body', 'font.code', 'font.heading'], {
 				group: 'typography',
 			});
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].name).toEqual('font.heading');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[1].name).toEqual('font.body');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[2].name).toEqual('font.code');
 		});
 	});

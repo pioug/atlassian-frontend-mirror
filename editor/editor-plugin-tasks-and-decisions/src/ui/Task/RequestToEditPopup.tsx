@@ -11,7 +11,6 @@ import { css as cssUnbounded } from '@compiled/react';
 import { useIntl } from 'react-intl';
 
 import { css, cssMap, jsx } from '@atlaskit/css';
-// oxlint-disable-next-line import/no-duplicates
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/analytics/types/enums';

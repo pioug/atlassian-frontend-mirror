@@ -1,5 +1,13 @@
 # @atlaskit/grid
 
+## 1.3.6
+
+### Patch Changes
+
+- [`4e91e7875280d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4e91e7875280d) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 1.3.5
 
 ### Patch Changes

@@ -14,20 +14,26 @@ afterEach(() => releasePointer(document.body));
 it('should apply the fix while there are multiple registrations', () => {
 	const [iframe] = getElements('iframe');
 	const [element] = getElements('div');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	element.textContent = 'Hello';
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	const cleanup = combine(
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		appendToBody(iframe, element),
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		select(element),
 		disableDraggingToCrossOriginIFramesForTextSelection(),
 		disableDraggingToCrossOriginIFramesForTextSelection(),
 		disableDraggingToCrossOriginIFramesForTextSelection(),
 	);
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	depressPointer(element);
 
 	expect(iframe).toHaveStyle('pointer-events: none');
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	releasePointer(element);
 
 	expect(iframe).not.toHaveStyle('pointer-events: none');
@@ -38,16 +44,21 @@ it('should apply the fix while there are multiple registrations', () => {
 it('should remove the fix when there are no more registrations', () => {
 	const [iframe] = getElements('iframe');
 	const [element] = getElements('div');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	element.textContent = 'Hello';
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	const unregister1 = disableDraggingToCrossOriginIFramesForTextSelection();
 	const unregister2 = disableDraggingToCrossOriginIFramesForTextSelection();
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const cleanup = combine(appendToBody(iframe, element), select(element));
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	depressPointer(element);
 
 	expect(iframe).toHaveStyle('pointer-events: none');
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	releasePointer(element);
 
 	expect(iframe).not.toHaveStyle('pointer-events: none');
@@ -55,10 +66,12 @@ it('should remove the fix when there are no more registrations', () => {
 	// Unregistering first - fix should still be applied
 	unregister1();
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	depressPointer(element);
 
 	expect(iframe).toHaveStyle('pointer-events: none');
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	releasePointer(element);
 
 	expect(iframe).not.toHaveStyle('pointer-events: none');
@@ -67,6 +80,7 @@ it('should remove the fix when there are no more registrations', () => {
 
 	unregister2();
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	depressPointer(element);
 
 	expect(iframe).not.toHaveStyle('pointer-events: none');
@@ -77,11 +91,15 @@ it('should remove the fix when there are no more registrations', () => {
 it('should not disable the fix if the cleanup function is called while the pointer is down', () => {
 	const [iframe] = getElements('iframe');
 	const [element] = getElements('div');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	element.textContent = 'Hello';
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	const unregister = disableDraggingToCrossOriginIFramesForTextSelection();
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const cleanup = combine(appendToBody(iframe, element), select(element));
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	depressPointer(element);
 
 	expect(iframe).toHaveStyle('pointer-events: none');
@@ -97,12 +115,16 @@ it('should not disable the fix if the cleanup function is called while the point
 it('should not disable the fix if the cleanup function is called while their is a drag', () => {
 	const [iframe] = getElements('iframe');
 	const [element] = getElements('div');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	element.textContent = 'Hello';
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	let isDragging = false;
 	const unregister = disableDraggingToCrossOriginIFramesForTextSelection();
 	const cleanup = combine(
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		appendToBody(iframe, element),
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		select(element),
 		monitorForTextSelection({
 			onDragStart() {
@@ -114,12 +136,15 @@ it('should not disable the fix if the cleanup function is called while their is 
 		}),
 	);
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	depressPointer(element);
 
 	expect(iframe).toHaveStyle('pointer-events: none');
 
 	// start a drag
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	startTextSelectionDrag({ element });
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	fireEvent.pointerCancel(element);
 
 	// isDragging won't be set until the next frame
@@ -142,6 +167,7 @@ it('should not disable the fix if the cleanup function is called while their is 
 	// fix is still applied
 	expect(iframe).toHaveStyle('pointer-events: none');
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	fireEvent.dragEnd(element);
 
 	expect(isDragging).toBe(false);

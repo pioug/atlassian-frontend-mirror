@@ -112,6 +112,7 @@ const getImportedMediaTypeSources = (context: Rule.RuleContext): Map<string, str
 		if (match) {
 			for (const specifier of statement.specifiers) {
 				if (specifier.type === 'ImportDefaultSpecifier') {
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					importedMediaTypes.set(specifier.local.name, match[1]);
 				}
 			}

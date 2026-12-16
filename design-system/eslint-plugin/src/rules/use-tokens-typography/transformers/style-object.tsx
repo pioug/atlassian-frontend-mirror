@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import type { Rule } from 'eslint';
 import {
 	type ImportDeclaration,
@@ -258,6 +256,7 @@ export const StyleObject: {
 				fontStyleReplacement,
 			};
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			const fix = StyleObject._fix(fixerRefs, context);
 			context.report({
 				node: fontSizeNode,
@@ -347,13 +346,16 @@ export const StyleObject: {
 				}),
 				// Make sure font weight/family/style properties are added AFTER font property to ensure they override corectly
 				fontWeightReplacement
-					? [fixer.insertTextAfter(fontSizeNode, `,\n${fontWeightReplacement}`)]
+					? // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
+						[fixer.insertTextAfter(fontSizeNode, `,\n${fontWeightReplacement}`)]
 					: [],
 				fontFamilyReplacement
-					? [fixer.insertTextAfter(fontSizeNode, `,\n${fontFamilyReplacement}`)]
+					? // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
+						[fixer.insertTextAfter(fontSizeNode, `,\n${fontFamilyReplacement}`)]
 					: [],
 				fontStyleReplacement
-					? [fixer.insertTextAfter(fontSizeNode, `,\n${fontStyleReplacement}`)]
+					? // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
+						[fixer.insertTextAfter(fontSizeNode, `,\n${fontStyleReplacement}`)]
 					: [],
 			);
 		};

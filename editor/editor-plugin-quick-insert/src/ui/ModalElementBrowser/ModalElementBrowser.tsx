@@ -147,7 +147,6 @@ const ModalElementBrowser = (props: Props & WrappedComponentProps) => {
 		<div data-editor-popup={true}>
 			<ModalTransition>
 				{props.isOpen && (
-					// eslint-disable-next-line @atlaskit/design-system/no-modal-label
 					<Modal
 						label={label}
 						testId="element-browser-modal-dialog"

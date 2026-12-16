@@ -7,6 +7,7 @@ export const downloadResultsAsCSV = (customResults?: typeof lightResults.fullRes
 		...Object.values(darkResults.fullResults),
 	];
 
+	// @ts-expect-error - FUN-1770 TS2769: noUncheckedIndexedAccess diagnostics at this line
 	const headings = Object.keys(fullResults[0]);
 
 	const csv: string = fullResults.reduce((accum, pair) => {

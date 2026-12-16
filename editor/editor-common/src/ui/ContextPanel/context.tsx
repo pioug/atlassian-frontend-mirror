@@ -36,7 +36,7 @@ export type ContextPanelProviderState = {
 };
 
 // Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components, @typescript-eslint/no-explicit-any, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @repo/internal/react/no-class-components, @typescript-eslint/no-explicit-any
 export class ContextPanelWidthProvider extends React.Component<any, ContextPanelProviderState> {
 	state = { width: 0, positionedOverEditor: false };
 

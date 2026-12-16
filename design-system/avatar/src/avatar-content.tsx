@@ -229,7 +229,6 @@ const hexagonInnerBorderStyles = unboundCssMap({
 		'--avatar-inner-border-color': token('color.border'),
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- swaps the color by color mode without re-rendering
 		'html[data-color-mode="dark"] &': {
-			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage -- DarkNeutral350A, no semantic token exists
 			'--avatar-inner-border-color': '#E8EDFD2E', // DarkNeutral350A
 		},
 		'&::before': {

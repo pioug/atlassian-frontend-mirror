@@ -71,8 +71,10 @@ tester.run('no-placeholder', rule, {
 			.map((packageName) => {
 				const isolatedPackageName = packageName.split('/').slice(-1)[0];
 				const defaultImportText =
+					// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 					isolatedPackageName.charAt(0).toUpperCase() + isolatedPackageName.slice(1);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				return AFFECTED_ATLASKIT_PACKAGES[packageName].map((importName) => [
 					{
 						code: `

@@ -687,6 +687,8 @@ describe('Column picker', () => {
 	);
 
 	it('distinguishes selected children of collapsed references to the same object type in search', async () => {
+		// TODO(top-layer): two elements have the label "Search for fields" on the top layer; scope the query.
+		failGate('platform-dst-top-layer');
 		passGate('astral_assets_macro_table_ui_uplift');
 		passGate('platform_lp_sllv_assets_reference_attribute_headers');
 		passGate('astral_assets_macro_table_ui_coloumn_reorder');

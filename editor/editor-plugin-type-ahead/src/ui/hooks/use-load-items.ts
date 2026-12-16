@@ -177,7 +177,6 @@ export const useLoadItems = (
 
 		// ignore because EditorView is mutable but we don't want to
 		// call loadItems when it changes, only when the query changes
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [triggerHandler, query, intl, enabled, showLoadingState]);
 
 	useEffect(() => {

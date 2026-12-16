@@ -195,7 +195,6 @@ function getValidProps(propsString: string): EditorProps | null {
 	const regex = /(\w+)(?:=(?:"([^"]*)"|{([^}]+)}))?/g;
 	let match;
 	// Ignored via go/ees005
-	// eslint-disable-next-line no-cond-assign
 	while ((match = regex.exec(propsString)) !== null) {
 		const [_, key, stringValue, objectValue] = match;
 		if (stringValue !== undefined) {

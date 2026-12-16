@@ -112,9 +112,7 @@ function delayUntilIdle(cb: Function) {
 	if (typeof window === 'undefined') {
 		return;
 	}
-	// eslint-disable-next-line compat/compat
 	if (window.requestIdleCallback !== undefined) {
-		// eslint-disable-next-line compat/compat
 		return window.requestIdleCallback(() => cb(), { timeout: 500 });
 	}
 	return window.requestAnimationFrame(() => cb());

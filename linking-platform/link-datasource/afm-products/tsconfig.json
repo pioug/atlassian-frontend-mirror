@@ -26,9 +26,6 @@
 			"path": "../../../editor/adf-schema/afm-products/tsconfig.json"
 		},
 		{
-			"path": "../../../atlassian-analytics-pipeline/analytics-cross-product/afm-products/tsconfig.json"
-		},
-		{
 			"path": "../../../analytics/analytics-next/afm-products/tsconfig.json"
 		},
 		{
@@ -135,9 +132,6 @@
 		},
 		{
 			"path": "../../../platform/feature-flags/afm-products/tsconfig.json"
-		},
-		{
-			"path": "../../../platform/feature-flags-react/afm-products/tsconfig.json"
 		},
 		{
 			"path": "../../../design-system/popup/afm-products/tsconfig.json"

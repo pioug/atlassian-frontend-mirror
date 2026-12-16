@@ -18,6 +18,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { smallImage } from '@atlaskit/media-test-helpers/smallImageURI';
+import * as fileToDataURIModule from '@atlaskit/media-ui/fileToDataURI';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { type Avatar } from '../../avatar-list';
@@ -986,6 +987,81 @@ describe('Avatar Picker Dialog', () => {
 
 				const uploadButton = await screen.findByTestId('upload-button');
 				expect(uploadButton).not.toHaveFocus();
+			});
+		});
+	});
+
+	describe('focus management when uploading an image', () => {
+		const renderAndUploadImage = async () => {
+			render(
+				<AvatarPickerDialog
+					avatars={[someAvatar]}
+					onAvatarPicked={jest.fn()}
+					onImagePicked={jest.fn()}
+					onImagePickedDataURI={jest.fn()}
+					onCancel={jest.fn()}
+				/>,
+			);
+
+			const uploadButton = await screen.findByTestId('upload-button');
+			uploadButton.focus();
+			await userEvent.upload(
+				await screen.findByTestId('image-navigator-input-file'),
+				new File(['dsjklDFljk'], 'nice-photo.png', { type: 'image/png' }),
+			);
+
+			return screen.findByTestId('image-cropper-mask');
+		};
+
+		describe('when the focus return gate is on', () => {
+			beforeEach(() => {
+				passGate('platform_media_a11y_avatar_picker_focus_return');
+			});
+
+			it('moves focus to the image cropper', async () => {
+				const imageCropperMask = await renderAndUploadImage();
+
+				await waitFor(() => expect(imageCropperMask).toHaveFocus());
+			});
+
+			it('keeps focus on a control the user moved to while the image was being read', async () => {
+				let finishReading: (dataURI: string) => void = () => {};
+				jest
+					.spyOn(fileToDataURIModule, 'fileToDataURI')
+					.mockImplementationOnce(() => new Promise((resolve) => (finishReading = resolve)));
+				render(
+					<AvatarPickerDialog
+						avatars={[someAvatar]}
+						onAvatarPicked={jest.fn()}
+						onImagePicked={jest.fn()}
+						onImagePickedDataURI={jest.fn()}
+						onCancel={jest.fn()}
+					/>,
+				);
+
+				(await screen.findByTestId('upload-button')).focus();
+				await userEvent.upload(
+					await screen.findByTestId('image-navigator-input-file'),
+					new File(['dsjklDFljk'], 'nice-photo.png', { type: 'image/png' }),
+				);
+				const cancelButton = screen.getByRole('button', { name: 'Cancel' });
+				cancelButton.focus();
+				finishReading(smallImage);
+
+				expect(await screen.findByTestId('image-cropper-mask')).not.toHaveFocus();
+				expect(cancelButton).toHaveFocus();
+			});
+		});
+
+		describe('when the focus return gate is off', () => {
+			beforeEach(() => {
+				failGate('platform_media_a11y_avatar_picker_focus_return');
+			});
+
+			it('leaves focus off the image cropper', async () => {
+				const imageCropperMask = await renderAndUploadImage();
+
+				expect(imageCropperMask).not.toHaveFocus();
 			});
 		});
 	});

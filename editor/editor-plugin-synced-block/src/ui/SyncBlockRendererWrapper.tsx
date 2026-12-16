@@ -139,7 +139,6 @@ const SyncBlockRendererWrapperComponent = ({
 				suppressContentEditableWarning
 				// Prevent the contentEditable div from being keyboard-focusable.
 				// It is only used to enable text selection, not as an input target.
-				// eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
 				tabIndex={-1}
 				onBeforeInput={preventInput}
 				onPaste={preventInput}

@@ -11,7 +11,6 @@ import MenuGroup from '@atlaskit/menu/menu-group';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { token } from '@atlaskit/tokens';
 
-// oxlint-disable-next-line @atlaskit/platform/use-entrypoints-in-examples
 // eslint-disable-next-line @atlaskit/platform/use-entrypoints-in-examples
 import { DropdownTriggerContext } from '../src/internal/context/dropdown-trigger-context';
 

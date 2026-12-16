@@ -148,11 +148,9 @@ const DrawerBase = ({
  */
 export const Drawer = (props: DrawerProps): React.JSX.Element | null => {
 	if (fg('platform-dst-top-layer')) {
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- internal implementation component takes the same DrawerProps
 		return <DrawerTopLayer {...props} />;
 	}
 
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- internal implementation component takes the same DrawerProps
 	return <DrawerBase {...props} />;
 };
 

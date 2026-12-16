@@ -152,7 +152,6 @@ export const VirtualizedElementBrowserGrid = ({
 			css={styles.frame}
 			ref={frameRef}
 			role="presentation"
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- The virtualizer measures the height at runtime.
 			style={{ height: virtualizer.getTotalSize() }}
 		>
 			{virtualizer.getVirtualItems().map(({ index, start }) => {
@@ -170,7 +169,6 @@ export const VirtualizedElementBrowserGrid = ({
 						key={row.key}
 						ref={virtualizer.measureElement}
 						role="presentation"
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- The virtualizer measures row positions at runtime.
 						style={{ transform: `translateY(${start - scrollMargin}px)` }}
 					>
 						{row.entries.map((item, indexInRow) => (

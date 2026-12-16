@@ -47,6 +47,7 @@ describe('use-element-box', () => {
 
 		jest
 			.spyOn(element, 'getBoundingClientRect')
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			.mockImplementationOnce(() => getBoundingClientRectValues[0]);
 
 		let box = {};
@@ -77,7 +78,9 @@ describe('use-element-box', () => {
 
 		jest
 			.spyOn(element, 'getBoundingClientRect')
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			.mockImplementationOnce(() => getBoundingClientRectValues[0])
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			.mockImplementationOnce(() => getBoundingClientRectValues[1]);
 
 		let box = {};
@@ -117,6 +120,7 @@ describe('use-element-box', () => {
 
 		jest
 			.spyOn(element, 'getBoundingClientRect')
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			.mockImplementation(() => getBoundingClientRectValues[0]);
 
 		const { rerender } = render(
@@ -142,6 +146,7 @@ describe('use-element-box', () => {
 
 		jest
 			.spyOn(elementNext, 'getBoundingClientRect')
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			.mockImplementation(() => getBoundingClientRectValues[1]);
 
 		rerender(

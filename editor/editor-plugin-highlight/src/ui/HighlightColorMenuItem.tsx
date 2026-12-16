@@ -54,7 +54,7 @@ const styles = cssMap({
 	icon: {
 		display: 'inline-block',
 		// @ts-expect-error: Intentional negative margin for icon alignment
-		// eslint-disable-next-line @atlaskit/design-system/use-tokens-space, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 		marginLeft: '-1px',
 	},
 });

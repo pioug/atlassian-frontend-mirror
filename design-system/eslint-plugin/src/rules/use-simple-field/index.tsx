@@ -88,6 +88,7 @@ const rule: Rule.RuleModule = createLintRule({
 
 				const renderPropParams = renderPropExpression.params;
 				// if it is not an object pattern, skip
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				if (!isNodeOfType(renderPropParams[0], 'ObjectPattern')) {
 					return;
 				}

@@ -14,13 +14,9 @@ import { platformRootResolve } from '@af/root-path';
 // We use relative paths to the tokens package source because the subpath exports
 // don't expose internal artifacts.
 const tokensDir = path.resolve(__dirname, '..', '..', 'tokens', 'src', 'artifacts');
-// eslint-disable-next-line import/no-dynamic-require
 const light = require(path.join(tokensDir, 'tokens-raw', 'atlassian-light')).default;
-// eslint-disable-next-line import/no-dynamic-require
 const spacing = require(path.join(tokensDir, 'tokens-raw', 'atlassian-spacing')).default;
-// eslint-disable-next-line import/no-dynamic-require
 const typography = require(path.join(tokensDir, 'tokens-raw', 'atlassian-typography')).default;
-// eslint-disable-next-line import/no-dynamic-require
 const tokenNames = require(path.join(tokensDir, 'token-names')).default;
 
 import styleSheet from '../src';

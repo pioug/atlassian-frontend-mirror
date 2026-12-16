@@ -208,5 +208,6 @@ const appIconLoaders: Readonly<Record<string, LogoImporter>> = {
 };
 
 export function getIconLoader(name: string): LogoImporter | null {
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	return Object.prototype.hasOwnProperty.call(appIconLoaders, name) ? appIconLoaders[name] : null;
 }

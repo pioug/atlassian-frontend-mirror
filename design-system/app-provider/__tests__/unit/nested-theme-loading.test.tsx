@@ -35,7 +35,6 @@ afterEach(() => {
 });
 
 // Exercise the real async loader, rather than the mock in theme-provider.test.tsx.
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('nested theme loading', () => {
 	it.each<[ThemeColorModes, ThemeColorModes]>([
 		['light', 'dark'],

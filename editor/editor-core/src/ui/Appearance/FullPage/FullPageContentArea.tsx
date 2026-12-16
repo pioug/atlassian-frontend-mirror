@@ -42,7 +42,6 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { token } from '@atlaskit/tokens';
 
 // Ignored via go/ees005
-// eslint-disable-next-line import/no-named-as-default
 import type EditorActions from '../../../actions';
 import type { ContentComponents, ReactComponents } from '../../../types/editor-props';
 import { ClickAreaBlock } from '../../Addon/ClickAreaBlock';
@@ -139,7 +138,7 @@ const compiledStyles = cssMap({
 			},
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 			'.fabric-editor-breakout-mark': {
-				// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 				marginLeft: 'unset !important',
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 				transform: 'none !important',
@@ -181,7 +180,6 @@ const compiledStyles = cssMap({
 		'.fabric-editor--full-width-mode': {
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 			'[data-layout-section]': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 				maxWidth: `calc(100% + ${(akLayoutGutterOffset + AK_NESTED_DND_GUTTER_OFFSET) * 2}px)`,
 			},
 		},
@@ -192,7 +190,6 @@ const compiledStyles = cssMap({
 		'.fabric-editor--full-width-mode': {
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 			'.extension-container, .multiBodiedExtension--container': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 				maxWidth: `calc(100% - ${tableMarginFullWidthMode * 2}px)`,
 			},
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
@@ -205,7 +202,6 @@ const compiledStyles = cssMap({
 			},
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 			'[data-layout-section]': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 				maxWidth: `calc(100% + ${akLayoutGutterOffsetStatic * 2}px)`,
 			},
 		},
@@ -221,7 +217,6 @@ const compiledStyles = cssMap({
 		// 600px was from akEditorFullPageNarrowBreakout, have to inline as it'd break compiled css build
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries
 		'@container editor-area (max-width: 600px)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			padding: `0 ${akEditorGutterPaddingReducedStatic}px`,
 		},
 	},
@@ -229,7 +224,7 @@ const compiledStyles = cssMap({
 		display: 'flex',
 		flexDirection: 'row',
 		height: `calc(100% - var(--ak-editor-fullpage-toolbar-height))`,
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'&.ak-editor-content-area-no-toolbar': {
 			// The editor toolbar height is 1px off (from the border) -- so we need to add 1px to the height
 			// to match the toolbar height
@@ -465,7 +460,6 @@ const Content = React.forwardRef<
 	);
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const FullPageContentArea: React.ForwardRefExoticComponent<
 	Omit<
 		WithIntlProps<

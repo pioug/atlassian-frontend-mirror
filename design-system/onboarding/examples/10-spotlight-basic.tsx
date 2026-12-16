@@ -69,6 +69,7 @@ export default class SpotlightBasicExample extends Component<Object, State> {
 			return null;
 		}
 
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		return variants[this.state.active];
 	};
 

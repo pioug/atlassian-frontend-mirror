@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import type { Rule } from 'eslint';
 import { type CallExpression, isNodeOfType, type ObjectExpression } from 'eslint-codemod-utils';
 
@@ -37,10 +35,12 @@ export const FunctionCall = {
 		| undefined {
 		const argument = node.arguments[pos];
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		if (isNodeOfType(argument, 'Literal') && argument.value) {
 			return { type: 'Literal', value: argument.value?.toString() };
 		}
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		if (isNodeOfType(argument, 'ObjectExpression')) {
 			argument;
 			return { type: 'ObjectExpression', value: argument };

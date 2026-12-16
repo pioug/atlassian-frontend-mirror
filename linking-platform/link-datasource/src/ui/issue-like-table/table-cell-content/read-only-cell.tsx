@@ -1,12 +1,9 @@
 import React from 'react';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import { useDatasourceItem } from '../../../state';
 import { getIssueLinkData } from './get-issue-link-data';
 import { getLinkedCellContent } from './get-linked-cell-content';
 import { isIssueTypeColumnFn } from './is-issue-type-column-fn';
-import { LinkedCellContentWrapped } from './linked-cell-content-wrapped';
 import type { TableCellContentProps } from './table-cell-content-props';
 import { toDatasourceTypeWithValues } from './to-datasource-type-with-values';
 import { TooltipWrapper } from './tooltip-wrapper';
@@ -38,20 +35,12 @@ export const ReadOnlyCell = ({
 			datasourceTypeWithValues={datasourceTypeWithValues}
 			wrappedColumnKeys={wrappedColumnKeys}
 		>
-			{isIssueTypeColumn && issueLinkData ? (
-				fg('electric_issue_like_table_xpc_url_wrapping') ? (
-					<LinkedCellContentWrapped issueLinkData={issueLinkData}>
-						{renderItem(datasourceTypeWithValues)}
-					</LinkedCellContentWrapped>
-				) : (
-					getLinkedCellContent({
+			{isIssueTypeColumn && issueLinkData
+				? getLinkedCellContent({
 						children: renderItem(datasourceTypeWithValues),
 						issueLinkData,
 					})
-				)
-			) : (
-				renderItem(datasourceTypeWithValues)
-			)}
+				: renderItem(datasourceTypeWithValues)}
 		</TooltipWrapper>
 	);
 };

@@ -8,7 +8,6 @@ import { isValidTargetNode } from './utils/is-valid-target-node';
 
 export const JSON_ID = 'gapcursor';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export class GapCursorSelection extends Selection {
 	public readonly visible: boolean = false;
 

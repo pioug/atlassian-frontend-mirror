@@ -11,7 +11,6 @@ import type { EventHandlers, MentionEventHandler } from '@atlaskit/editor-common
 import type { MentionNodeDataProvider } from '@atlaskit/editor-common/mention';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import { DOMParser } from '@atlaskit/editor-prosemirror/model';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 import getMockProfileClient from '@atlaskit/profilecard/mock-profile-client';
 import ProfileCardClient from '@atlaskit/profilecard/profile-card-client';

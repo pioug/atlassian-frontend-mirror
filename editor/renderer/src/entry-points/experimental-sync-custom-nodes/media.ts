@@ -1,5 +1,4 @@
 /* eslint-disable @repo/internal/deprecations/deprecation-ticket-required */
-/* eslint-disable @atlaskit/editor/no-re-export */
 // Entry file in package.json
 
 import Media from '../../react/nodes/media';

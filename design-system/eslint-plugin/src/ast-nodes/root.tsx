@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import type { Rule } from 'eslint';
 import {
 	type Directive,
@@ -94,6 +92,7 @@ export const Root: {
 		fixer: Rule.RuleFixer,
 	): Rule.Fix {
 		return fixer.insertTextBefore(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			root[0],
 			`${insertImportDeclaration(data.module, data.specifiers)};\n`,
 		);
@@ -120,6 +119,7 @@ export const Root: {
 		}
 
 		// The import exists so, modify the existing one
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		return Import.insertNamedSpecifiers(importDeclarations[0], specifiers, fixer);
 	},
 
@@ -143,6 +143,7 @@ export const Root: {
 			return undefined;
 		}
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		return fixer.insertTextBefore(root[0], `import ${localName} from '${module}';\n`);
 	},
 };

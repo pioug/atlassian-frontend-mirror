@@ -16,7 +16,6 @@
  * broken out to be it's own function.
  */
 
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import type { LocalizationProvider } from '@atlaskit/locale/localization-provider';
 
 import { placeholderDatetime } from './placeholder-date-time';

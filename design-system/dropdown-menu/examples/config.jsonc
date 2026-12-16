@@ -12,6 +12,7 @@
 		"99-testing-item-focus-return.tsx",
 		"99-testing-placements.vr.ap.tsx",
 		"selection-states.vr.ap.tsx",
+		"vr-dropdown-in-svg.vr.ap.tsx",
 	],
 	"exampleDependencies": [],
 }

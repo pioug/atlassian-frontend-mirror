@@ -147,8 +147,12 @@ export type LinkProviderHoverResource = {
 };
 
 export type LinkProviderCustomHoverProps = {
-	/** Standard content for a preview's own lazy-loading boundary. */
+	/** Standard resolved content to use when custom content is unavailable. */
 	fallback: ReactNode;
+	/** Standard loading view for asynchronous code or data. */
+	loading?: ReactNode;
+	/** Signal that custom content has finished loading and successfully committed. */
+	onReady?: () => void;
 	onDismiss: () => void;
 	/** Reposition the popup after asynchronous content or an expanded section changes its size. */
 	onLayoutChange: () => void;

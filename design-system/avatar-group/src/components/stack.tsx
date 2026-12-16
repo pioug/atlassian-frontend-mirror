@@ -66,5 +66,4 @@ const Stack: FC<{
 	</ul>
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Stack;

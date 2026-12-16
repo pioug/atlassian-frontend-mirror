@@ -26,6 +26,7 @@ const verifyColors = (css: string, color: string) => {
 	// Using the regular expression to match the string
 	const match = css.match(backgroundSuccessRegex);
 	if (match) {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const dsBackgroundSuccessValue = match[1].trim(); // Extracting the value and trimming any whitespace
 		expect(dsBackgroundSuccessValue).toBe(color);
 	} else {

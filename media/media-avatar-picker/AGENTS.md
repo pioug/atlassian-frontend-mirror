@@ -76,6 +76,13 @@ The image cropper mask elements use:
 - `aria-label` - Provides descriptive text for screen readers
 - `onKeyDown` - Handles arrow key navigation for image positioning
 
+### Focus management
+
+`ImageNavigator` swaps the uploader and the cropper in place, which unmounts whichever control had
+focus. Behind `platform_media_a11y_avatar_picker_focus_return` it moves focus to the replacement
+control: the cropper mask after an image is chosen with "Upload a photo", and the "Upload a photo"
+button after the image is removed.
+
 ## Testing
 
 - All accessibility tests pass with zero violations

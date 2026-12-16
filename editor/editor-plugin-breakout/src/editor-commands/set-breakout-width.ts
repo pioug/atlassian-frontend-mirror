@@ -15,7 +15,11 @@ export function setBreakoutWidth(width: number, mode: BreakoutMode, pos: number)
 		}
 
 		let tr: Transaction;
-		if (isExperimentEnabled('platform_editor_lovability_resize_extensions')) {
+		if (
+			isExperimentEnabled('platform_editor_lovability_resize_extensions') ||
+			(node.type === state.schema.nodes.bodiedRule &&
+				isExperimentEnabled('platform_editor_lovability_dividers_m2'))
+		) {
 			const marks = state.schema.marks.breakout.create({ width, mode }).addToSet(node.marks);
 			tr = state.tr.setNodeMarkup(pos, node.type, node.attrs, marks);
 		} else {

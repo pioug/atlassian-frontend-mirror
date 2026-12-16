@@ -33,7 +33,6 @@ export default (): JSX.Element => {
 			css={[isExperimentEnabled('platform_editor_slash_command') && iconWrapperStyles]}
 		>
 			{/* This colour is not ADG - it is the dropbox brand color */}
-			{/* eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage */}
 			<svg viewBox="0 0 24 24" css={svgStyles} aria-label="dropbox-icon" role="img">
 				<path
 					fill="currentcolor"

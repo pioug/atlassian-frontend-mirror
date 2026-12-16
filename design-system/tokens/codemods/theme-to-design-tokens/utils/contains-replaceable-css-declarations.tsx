@@ -5,6 +5,7 @@ export function containsReplaceableCSSDeclarations(input: string): boolean {
 
 	let match;
 	while ((match = cssPattern.exec(input)) !== null) {
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		if (isColorRelatedProperty(match[1])) {
 			return true;
 		}

@@ -23,7 +23,7 @@ const wrapperStyles = css({
 	display: 'flex',
 	flexDirection: 'row',
 
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	h3: {
 		margin: `${token('space.100')} 0`,
 	},

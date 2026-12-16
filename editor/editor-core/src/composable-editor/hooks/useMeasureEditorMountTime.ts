@@ -36,6 +36,6 @@ export default function useMeasureEditorMountTime(
 			clearMeasure(measurements.EDITOR_MOUNTED);
 			clearMeasure(measurements.ON_EDITOR_READY_CALLBACK);
 		};
-	}, []); // eslint-disable-line react-hooks/exhaustive-deps
+	}, []);
 	// Disable Exhaustive Deps here since we only want to stop the measure on mount.
 }

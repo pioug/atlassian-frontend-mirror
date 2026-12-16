@@ -100,14 +100,18 @@ const parseArrowFunctionExpression = (
 	// Don't bother handling type annotations that appear in the parameters of arrow functions.
 	//
 	// This only applies if the ESLint rule is running under @typescript-eslint (not regular eslint), hence the roundabout way we use to check whether parameter.typeAnnotation exists or not.
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 	if ('typeAnnotation' in parameter && parameter.typeAnnotation) {
 		return { valid: false };
 	}
 
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 	if (parameter.type === 'ObjectPattern') {
+		// @ts-expect-error - FUN-1770 TS18048/TS2339/TS7006: noUncheckedIndexedAccess diagnostics
 		if (parameter.properties.some((value) => value.type === 'RestElement')) {
 			return { valid: false };
 		}
+		// @ts-expect-error - FUN-1770 TS18048/TS2339: noUncheckedIndexedAccess diagnostics
 		const properties = parameter.properties as AssignmentProperty[];
 
 		for (const property of properties) {
@@ -137,7 +141,9 @@ const parseArrowFunctionExpression = (
 				),
 			});
 		}
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 	} else if (parameter.type === 'Identifier') {
+		// @ts-expect-error - FUN-1770 TS18048/TS2339: noUncheckedIndexedAccess diagnostics
 		const variable = currentScope.variables.find((varb) => varb.name === parameter.name);
 
 		if (!variable || !variable.references || !variable.references.length) {

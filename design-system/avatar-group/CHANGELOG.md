@@ -1,5 +1,11 @@
 # @atlaskit/avatar-group
 
+## 14.4.20
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 14.4.19
 
 ### Patch Changes

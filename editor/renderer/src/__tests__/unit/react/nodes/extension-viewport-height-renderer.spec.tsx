@@ -7,7 +7,6 @@ import { IntlProvider } from 'react-intl';
 import combineExtensionProviders from '@atlaskit/editor-common/extensions/combine-extension-providers';
 import type { ExtensionProvider } from '@atlaskit/editor-common/extensions/extension-provider';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Existing renderer extension provider test helper.
 import { createFakeExtensionProvider } from '@atlaskit/editor-test-helpers/extensions';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';

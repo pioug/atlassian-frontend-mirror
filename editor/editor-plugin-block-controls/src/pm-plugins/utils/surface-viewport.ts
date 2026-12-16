@@ -1,4 +1,5 @@
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 const NODE_NAME_ATTRIBUTE = 'data-prosemirror-node-name';
 
@@ -25,8 +26,16 @@ export const observeSurfaceViewport = (
 	let destroyed = false;
 
 	const resolvePosition = (element: Element): number | undefined => {
+		const skipDetached = isExperimentEnabled('platform_editor_agentic_inp_batch_1');
+		// Avoids the RangeError from nodeAt, whose message stringifies the whole doc.
+		if (skipDetached && !view.dom.contains(element)) {
+			return undefined;
+		}
 		try {
 			const domPosition = view.posAtDOM(element, 0);
+			if (skipDetached && (domPosition < 0 || domPosition > view.state.doc.content.size)) {
+				return undefined;
+			}
 			const nodeName = element.getAttribute(NODE_NAME_ATTRIBUTE);
 			const directNode = view.state.doc.nodeAt(domPosition);
 			if (

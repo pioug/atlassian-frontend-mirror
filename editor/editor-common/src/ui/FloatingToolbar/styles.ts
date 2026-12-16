@@ -50,7 +50,6 @@ const colorVisualRefresh = {
 };
 
 // Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getButtonStyles = (
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	props: any,
@@ -63,4 +62,3 @@ export const getButtonStyles = (
 	background: getStyles(backgroundVisualRefresh, props),
 	color: getStyles(colorVisualRefresh, props),
 });
-// eslint-disable-next-line @atlaskit/editor/no-re-export

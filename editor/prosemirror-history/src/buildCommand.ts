@@ -1,4 +1,3 @@
-// oxlint-disable-next-line import/no-duplicates
 import type {
 	EditorState,
 	SelectionBookmark,
@@ -210,7 +209,6 @@ function histTransaction(
 	return transaction;
 }
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export function buildCommand(redo: boolean, scroll: boolean): Command {
 	return (state, dispatch) => {
 		const hist = historyKey.getState(state);

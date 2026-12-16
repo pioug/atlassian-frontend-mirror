@@ -28,6 +28,7 @@ export function isSafeKeyframes(keyframes: Scope.Variable): boolean {
 		}
 
 		const argument = callExpression.arguments[0];
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		if (argument.type !== 'ObjectExpression') {
 			return false;
 		}

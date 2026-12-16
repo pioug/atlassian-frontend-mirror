@@ -26,12 +26,10 @@ class TableHead extends React.Component<TableHeadProps, { activeSortButtonId: st
 		};
 	}
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillMount(): void {
 		validateSortKey(this.props.sortKey, this.props.head);
 	}
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: TableHeadProps): void {
 		if (this.props.sortKey !== nextProps.sortKey || this.props.head !== nextProps.head) {
 			validateSortKey(nextProps.sortKey, nextProps.head);
@@ -115,5 +113,4 @@ class TableHead extends React.Component<TableHeadProps, { activeSortButtonId: st
 	}
 }
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default TableHead;

@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-html-button */
-
 import type { MouseEventHandler, FocusEventHandler } from 'react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';

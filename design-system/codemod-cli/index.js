@@ -2,7 +2,7 @@
 /**
  * This is a custom `main` entrypoint that switches between source/dist depending on environment, similar to the /bin entrypoint
  */
-/* eslint-disable global-require,import/no-dynamic-require */
+/* eslint-disable import/no-dynamic-require */
 
 const fs = require('fs');
 const path = require('path');

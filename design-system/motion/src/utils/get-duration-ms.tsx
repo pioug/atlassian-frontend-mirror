@@ -16,10 +16,12 @@ export const getDurationMs = (animation: string): { duration: number; delay: num
 	return animations.reduce(
 		(longest, matches) => {
 			const toMilliseconds = (match: RegExpMatchArray): number => {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				const value = parseFloat(match[1]);
 				return match[2] === 's' ? value * 1000 : value;
 			};
 			const timing = {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				duration: toMilliseconds(matches[0]),
 				delay: matches[1] ? toMilliseconds(matches[1]) : 0,
 			};

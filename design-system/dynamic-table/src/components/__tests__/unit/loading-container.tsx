@@ -6,7 +6,6 @@ import LoadingContainer from '../../loading-container';
 
 const CSS_VAR_CONTENTS_OPACITY = '--contents-opacity';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('LoadingContainer', () => {
 	const testId = 'dynamic--table--test--id';
 	const Contents = () => <div data-testid={`${testId}--contents`}>Contents</div>;

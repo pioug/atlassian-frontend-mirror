@@ -143,7 +143,9 @@ export default (): JSX.Element => {
 							.fill(undefined)
 							.map((_, index) => (
 								<Motion key={index} xcss={styles.item} enteringAnimationXcss={styles.entering}>
+									{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 									{logos[index][0]}
+									{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 									<span>{logos[index][1]}</span>
 								</Motion>
 							))}
@@ -177,7 +179,9 @@ export default (): JSX.Element => {
 							.fill(undefined)
 							.map((_, index) => (
 								<Motion key={index} xcss={styles.item} enteringAnimationXcss={styles.entering}>
+									{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 									{logos[index][0]}
+									{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 									<span>{logos[index][1]}</span>
 								</Motion>
 							))}
@@ -212,7 +216,9 @@ export default (): JSX.Element => {
 								.fill(undefined)
 								.map((_, index) => (
 									<Motion key={index} xcss={styles.item} enteringAnimationXcss={styles.entering}>
+										{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 										{logos[index % logos.length][0]}
+										{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 										<span>{logos[index % logos.length][1]}</span>
 									</Motion>
 								))}

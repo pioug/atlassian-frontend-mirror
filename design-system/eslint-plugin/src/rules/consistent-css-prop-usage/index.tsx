@@ -58,6 +58,7 @@ function isCssCallExpression(
 		return false;
 	}
 
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	return node.arguments.length > 0 && node.arguments[0].type === 'ObjectExpression';
 }
 
@@ -179,6 +180,7 @@ class JSXExpressionLinter {
 			const sourceCode = getSourceCode(this.context);
 			const variable = findVariable({ identifier, sourceCode });
 			// Only allowing values where the parameter definition is the only definition
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			if (variable?.defs.length === 1 && variable?.defs[0].type === 'Parameter') {
 				return;
 			}
@@ -461,6 +463,7 @@ class JSXExpressionLinter {
 
 		if (this.configuration.stylesPlacement === 'bottom') {
 			// The last value is the bottom of the file
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			fixerNodePlacement = programNode.body[programNode.body.length - 1];
 		} else {
 			// Place after the last ImportDeclaration

@@ -41,6 +41,7 @@ describe('AvatarGroup overflow menu in a modal, Tab (top layer)', () => {
 		await user.click(screen.getByTestId('test--overflow-menu--trigger'));
 		const firstItem = within(screen.getByTestId('test--overflow-menu')).getAllByRole('menuitem')[0];
 		act(() => {
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			firstItem.focus();
 		});
 

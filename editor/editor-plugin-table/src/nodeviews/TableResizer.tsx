@@ -113,7 +113,6 @@ const RESIZE_STEP_VALUE = 10;
 const handles = { right: true };
 const handleStyles = {
 	right: {
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 		right: '-14px',
 		marginTop: token('space.150'),
 	},

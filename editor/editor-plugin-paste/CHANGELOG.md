@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-paste
 
+## 39.0.9
+
+### Patch Changes
+
+- [`30f79bd669477`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/30f79bd669477) -
+  Single column layout behaviour now also requires advanced layouts, so editors that opt out of
+  advanced layouts keep the standard behaviour whatever the `single_column_layouts` experiment
+  returns for the product. No change when `platform_editor_advanced_layouts_opt_in` is off.
+- Updated dependencies
+
+## 39.0.8
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.7
 
 ### Patch Changes

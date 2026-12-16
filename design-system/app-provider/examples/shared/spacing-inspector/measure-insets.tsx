@@ -49,7 +49,9 @@ export function measureInsets(root: HTMLElement): InsetBand[] {
 		});
 		const size = sizes[0];
 		if (
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			!(size > 0) ||
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			sizes.some((value) => !Number.isFinite(value) || Math.abs(value - size) > 0.01)
 		) {
 			continue;
@@ -67,6 +69,7 @@ export function measureInsets(root: HTMLElement): InsetBand[] {
 			height: rect.height - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth),
 		};
 		bands.push(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			...insetRectangles(bounds, size).map((band, i) => ({
 				...band,
 				id: `${containerIndex}-${i}`,

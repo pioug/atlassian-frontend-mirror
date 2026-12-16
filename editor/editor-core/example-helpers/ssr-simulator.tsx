@@ -7,22 +7,16 @@ import {
 	testOnlyIgnoreLazyNodeView,
 } from '@atlaskit/editor-common/lazy-node-view';
 import type { EditorAppearance } from '@atlaskit/editor-common/types/editor-appearance';
-// eslint-disable-next-line @atlaskit/editor/warn-no-restricted-imports
 import type { EditorActions } from '@atlaskit/editor-core/actions';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
 import type { EditorProps } from '@atlaskit/editor-core/editor';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { createUniversalPresetInternal } from '@atlaskit/editor-core/preset-universal/universal';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { usePreset } from '@atlaskit/editor-core/use-preset';
 import { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import Heading from '@atlaskit/heading/heading';
 import { setBooleanFeatureFlagResolver } from '@atlaskit/platform-feature-flags/setBooleanFeatureFlagResolver';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
@@ -71,7 +65,6 @@ const EditorWithNodeViewFallback = memo(
 				testOnlyIgnoreLazyNodeView(view);
 
 				// This function runs inside a Docker VM with Chrome only
-				// eslint-disable-next-line compat/compat
 				window.requestIdleCallback(
 					() => {
 						onReady();
@@ -136,7 +129,6 @@ const EditorWithRealNodeView = memo(
 					const meta = tr.getMeta(lazyNodeViewDecorationPluginKey);
 					if (meta) {
 						// This function runs inside a Docker VM with Chrome only
-						// eslint-disable-next-line compat/compat
 						window.requestIdleCallback(
 							() => {
 								onReady();

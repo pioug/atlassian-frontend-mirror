@@ -78,7 +78,6 @@ function ControlledDrawer({
 	);
 }
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Drawer top-layer rendering', () => {
 	beforeAll(() => {
 		// Emulate reduced motion so entry/exit settle synchronously (no

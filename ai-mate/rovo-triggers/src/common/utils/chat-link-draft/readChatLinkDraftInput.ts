@@ -7,6 +7,7 @@ import { parseChatLinkDraftUrl } from './parseChatLinkDraftUrl';
 
 export type ChatLinkDraftFields = {
 	prompt: string;
+	skill?: string;
 	surface?: ChatLinkDraftSurface;
 	// The button URL's or the input's origin, as written. Only its shape has been checked.
 	atlOrigin?: string;
@@ -39,6 +40,7 @@ const canBeEncoded = (prompt: string): boolean => {
 
 const toFields = (
 	prompt: unknown,
+	skill: unknown,
 	surface: unknown,
 	campaignId: string | undefined,
 	atlOrigin: string | undefined,
@@ -53,6 +55,7 @@ const toFields = (
 	}
 	return {
 		prompt,
+		...(typeof skill === 'string' && { skill }),
 		// An unknown surface is ignored, as an unknown link value is, and Chat opens in its default.
 		...(isSurface(surface) && { surface }),
 		...(atlOrigin !== undefined && { atlOrigin }),
@@ -66,15 +69,15 @@ const readUrl = (url: unknown): ChatLinkDraftFields | undefined => {
 		return undefined;
 	}
 	// The reader a direct link goes through, so decoding and repeated keys resolve the same way.
-	const params: { pathway?: unknown; prompt?: unknown; surface?: unknown } = getRovoParams(
-		parsed.href,
-	);
+	const params: { pathway?: unknown; prompt?: unknown; skill?: unknown; surface?: unknown } =
+		getRovoParams(parsed.href);
 	if (params.pathway !== 'chat') {
 		return undefined;
 	}
 	// The join keys are read as a link's are.
 	return toFields(
 		params.prompt,
+		params.skill,
 		params.surface,
 		readCampaignId(parsed.searchParams),
 		toAtlOrigin(parsed.searchParams.get(ATL_ORIGIN_PARAM)),
@@ -95,9 +98,16 @@ export const readChatLinkDraftInput = (input: unknown): ChatLinkDraftFields | un
 	}
 	const {
 		prompt,
+		skill,
 		surface,
 		campaign,
 		atlOrigin,
-	}: { prompt?: unknown; surface?: unknown; campaign?: unknown; atlOrigin?: unknown } = input;
-	return toFields(prompt, surface, toCampaignId(campaign), toAtlOrigin(atlOrigin));
+	}: {
+		prompt?: unknown;
+		skill?: unknown;
+		surface?: unknown;
+		campaign?: unknown;
+		atlOrigin?: unknown;
+	} = input;
+	return toFields(prompt, skill, surface, toCampaignId(campaign), toAtlOrigin(atlOrigin));
 };

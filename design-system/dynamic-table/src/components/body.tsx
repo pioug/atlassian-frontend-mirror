@@ -50,5 +50,4 @@ const Body: React.ForwardRefExoticComponent<
 	}),
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Body;

@@ -9,7 +9,6 @@ export function tableNodeTypes(schema: Schema): TableNodeCache {
 
 	if (!result) {
 		result = {};
-		// eslint-disable-next-line no-param-reassign
 		schema.cached.tableNodeTypes = result;
 		// eslint-disable-next-line guard-for-in
 		for (const name in schema.nodes) {

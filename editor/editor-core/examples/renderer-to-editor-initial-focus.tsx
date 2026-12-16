@@ -296,7 +296,6 @@ export default function RendererToEditorInitialFocus(): JSX.Element {
 				data-testid="scroll-container"
 			>
 				{initialFocus === null ? (
-					// eslint-disable-next-line @atlaskit/design-system/prefer-primitives
 					<div
 						ref={readViewRef}
 						role="button"

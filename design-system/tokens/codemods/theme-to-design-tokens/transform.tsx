@@ -208,6 +208,7 @@ function getTokenFromNode(j: JSCodeshift, path: any, value: string, propertyName
 
 	// Fallback if guided behavior yields nothing
 	if (meta.length === 0) {
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		meta.push(property, ...valueMeta, ...ancestorMeta);
 	}
 
@@ -220,6 +221,7 @@ function getTokenFromNode(j: JSCodeshift, path: any, value: string, propertyName
 		tokenId = results.map((result) => result[1]) as any;
 	}
 
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	return tokenId[0];
 }
 
@@ -369,6 +371,7 @@ export default async function transformer(
 			// A single-quasi (equivalently, no-expression) template literal is
 			// basically just a string literal, possibly multi-line. We handle the
 			// simple `#ababab` case here, and the multi-line case after.
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const text = path.value.quasis[0].value.raw;
 
 			if (replaceStringLiteralIfItConsistsOnlyOfColor(j, path, text)) {

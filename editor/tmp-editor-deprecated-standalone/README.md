@@ -153,8 +153,8 @@ flowchart TD
 - The codemod skips strings that are not module specifiers, such as code samples in docs.
 - `--fail-on-error` makes the codemod exit with an error if a file can't be parsed. Such a file is
   left unchanged.
-- If `afm deps add` fails after it has changed the lockfiles, the script does not undo the lockfile
-  change. Check `yarn.lock` and `yarn.ap.lock` before you commit.
+- If `afm deps add` fails after it has changed the lockfile, the script does not undo the lockfile
+  change. Check `yarn.lock` before you commit.
 
 This package peer-depends on `@atlaskit/editor-core` and `@atlaskit/editor-common`. Keep them on
 the versions released alongside this package; otherwise you can load two copies of every plugin.

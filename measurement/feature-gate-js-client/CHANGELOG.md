@@ -1,5 +1,18 @@
 # @atlaskit/feature-gate-js-client
 
+## 8.2.0
+
+### Minor Changes
+
+- [`6b8f57fdfbdfd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6b8f57fdfbdfd) -
+  Keep cached values when `/api/v1/evalFlags` reports a provider as `UNAVAILABLE`:
+
+  - `updateUser` and `updateUserWithProvider` reject without changing either provider when Statsig
+    or FFP is unavailable.
+  - Provider updates keep the previous Statsig values when Statsig is unavailable.
+  - `initialize` and `initializeWithProvider` apply FFP and reject when Statsig is unavailable.
+  - `FrontendExperimentsResult` gains `unavailableProviders`, set by `toInitializeValues`.
+
 ## 8.1.0
 
 ### Minor Changes

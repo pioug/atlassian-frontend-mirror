@@ -65,6 +65,7 @@ function run({ page, steps }: { page: Page; steps: TStep[] }): Promise<TRun> {
 				frames.push({
 					t: now(),
 					identities: ids,
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					painted: ids.filter((_, index) => isPainted(elements[index])),
 				});
 				if (isSampling) {

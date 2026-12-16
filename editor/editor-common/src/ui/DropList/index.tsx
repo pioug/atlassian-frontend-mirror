@@ -67,7 +67,6 @@ class DropList extends Component<Props> {
 		boxSizing: this.props.shouldFitContainer ? 'border-box' : undefined,
 	});
 
-	/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 	private menuWrapper = () => {
 		return css({
 			color: token('color.text.subtle'),
@@ -80,7 +79,6 @@ class DropList extends Component<Props> {
 			maxHeight: '90vh',
 		});
 	};
-	/* eslint-enable @atlaskit/design-system/ensure-design-token-usage */
 
 	componentDidMount = () => {
 		this.setContentWidth();

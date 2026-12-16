@@ -1,5 +1,26 @@
 # @atlaskit/editor-plugin-card
 
+## 46.0.1
+
+### Patch Changes
+
+- [`a4d83b2deb4de`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a4d83b2deb4de) -
+  Make the rolled-out page size of 100 the default for Assets datasources.
+- Updated dependencies
+
+## 46.0.0
+
+### Major Changes
+
+- [`77ecb3e1a8c73`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/77ecb3e1a8c73) -
+  Remove editor tracking and the DOM target for the retired draggable Smart Link spotlight. Stop
+  passing `isChangeboardTarget` to `SmartLinkDraggable` and remove any reads of
+  `CardPluginState.resolvedInlineSmartLinks`. Dragging Smart Links requires no replacement prop.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 45.1.4
 
 ### Patch Changes

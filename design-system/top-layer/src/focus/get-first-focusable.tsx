@@ -17,5 +17,6 @@ export function getFirstFocusable({
 	filter?: TFocusableFilter;
 }): HTMLElement | null {
 	const items = getFocusables({ container, filter });
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	return items.length > 0 ? items[0] : null;
 }

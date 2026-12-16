@@ -51,6 +51,7 @@ const PopupSelectExample: () => JSX.Element = () => (
 		<div css={[flexStyles, spaceBetweenStyles]}>
 			<PopupSelect
 				{...defaults}
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				value={regions[0].options[0]}
 				target={({ isOpen, ...triggerProps }) => (
 					<Button isSelected={isOpen} {...triggerProps} testId="button-for-testing">

@@ -229,6 +229,7 @@ describe('SingeFetchProvider', () => {
 				clientSdkKey: mockClientSdkKey,
 				ffp: undefined,
 				status: { statsig: 'OK', ffp: 'UNAVAILABLE' },
+				unavailableProviders: ['ffp'],
 			});
 			expect(mockedFetcher.fetchEvalFlags).toHaveBeenCalledTimes(1);
 		});

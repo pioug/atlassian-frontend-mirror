@@ -35,7 +35,6 @@ jest.mock('@atlaskit/spinner/spinner', () => {
 	};
 });
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('@atlaskit/dynamic-table', () => {
 	const testId = 'dynamic--table--test--id';
 	describe('stateless', () => {
@@ -247,12 +246,15 @@ describe('@atlaskit/dynamic-table', () => {
 				fireEvent.keyDown(thead);
 				expect(theadOnKeyDown).toHaveBeenCalled();
 
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				fireEvent.click(sortButton);
 				expect(sortButtonOnClick).toHaveBeenCalledTimes(1);
 
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				fireEvent.click(trList[0]);
 				expect(trOnClick).toHaveBeenCalledTimes(1);
 
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				fireEvent.click(tdList[0]);
 				expect(tdOnClick).toHaveBeenCalledTimes(1);
 			});
@@ -360,6 +362,7 @@ describe('@atlaskit/dynamic-table', () => {
 				render(jsx);
 				const sortButton = screen.getAllByRole('button')[0];
 
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				await userEvent.click(sortButton);
 				expect(onSort).toHaveBeenCalledTimes(1);
 				expect(onSort).toHaveBeenCalledWith(onSortArg, expect.anything());
@@ -369,6 +372,7 @@ describe('@atlaskit/dynamic-table', () => {
 				render(jsx);
 				const sortButton = screen.getAllByRole('button')[0];
 
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				await userEvent.type(sortButton, '{space}');
 
 				expect(onSort).toHaveBeenCalledTimes(1);
@@ -382,6 +386,7 @@ describe('@atlaskit/dynamic-table', () => {
 				// Must be done this way because userEvent fires both a click event and
 				// a keyDown event. By focusing and using the keyboard, we bypass this
 				// unwanted behavior.
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				sortButton.focus();
 				await userEvent.keyboard('{enter}');
 
@@ -425,6 +430,7 @@ describe('@atlaskit/dynamic-table', () => {
 		it('should sort data', () => {
 			render(<DynamicTable head={headMock1} rows={rows} testId={testId} />);
 			const sortButton = screen.getAllByRole('button')[0];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.click(sortButton);
 
 			const firstNameColumn = screen.getAllByTestId(`${testId}--cell-0`);
@@ -442,6 +448,7 @@ describe('@atlaskit/dynamic-table', () => {
 			render(<DynamicTable head={headNumeric} rows={rowsNumeric} testId={testId} />);
 
 			const sortNumberColumnButton = screen.getAllByRole('button')[1];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.click(sortNumberColumnButton);
 
 			const firstNameColumn = screen.getAllByTestId(`${testId}--cell-0`);
@@ -461,6 +468,7 @@ describe('@atlaskit/dynamic-table', () => {
 			render(<DynamicTable head={headNumeric} rows={rowsNumeric} testId={testId} />);
 
 			const sortNumberColumnButton = screen.getAllByRole('button')[1];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.click(sortNumberColumnButton);
 
 			const arbitraryNumeric = screen.getAllByTestId(`${testId}--cell-1`);
@@ -474,6 +482,7 @@ describe('@atlaskit/dynamic-table', () => {
 			const { rerender } = render(<DynamicTable head={headMock1} rows={rows} testId={testId} />);
 
 			const sortButton = screen.getAllByRole('button')[0];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.click(sortButton);
 
 			const firstNameColumn = screen.getAllByTestId(`${testId}--cell-0`);
@@ -509,6 +518,7 @@ describe('@atlaskit/dynamic-table', () => {
 			const { rerender } = render(<DynamicTable head={headMock1} rows={rows} testId={testId} />);
 
 			const thList = screen.getAllByTestId(`${testId}--head--cell`);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.click(thList[0]);
 
 			const firstNameColumn = screen.getAllByTestId(`${testId}--cell-0`);
@@ -547,6 +557,7 @@ describe('@atlaskit/dynamic-table', () => {
 			);
 
 			const thList = screen.getAllByTestId(`${testId}--head--cell`);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.click(thList[0]);
 
 			const currentPage2 = screen.getByTestId(`${testId}--pagination--current-page-1`);

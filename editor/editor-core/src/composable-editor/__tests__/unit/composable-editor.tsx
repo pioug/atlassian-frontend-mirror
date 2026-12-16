@@ -146,7 +146,6 @@ describe('ComposableEditor', () => {
 });
 
 // Check typing of `ComposableEditor` is as expected
-// eslint-disable-next-line
 function EditorTyping() {
 	// @ts-expect-error no preset prop
 	const test1 = <ComposableEditor />;

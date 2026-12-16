@@ -1,5 +1,3 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import { type z } from 'zod';
 
 import { accessibilityGuidelines } from '@atlaskit/ads-ai-tooling-content/a11y-guidelines';

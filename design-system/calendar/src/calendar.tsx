@@ -213,6 +213,7 @@ const InnerCalendar: React.ForwardRefExoticComponent<
 					<Header
 						// The month number needs to be translated to index in the month
 						// name array e.g. 1 (January) -> 0
+						// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 						monthLongTitle={monthsLong[monthValue - 1]}
 						year={yearValue}
 						nextMonthLabel={nextMonthLabel}

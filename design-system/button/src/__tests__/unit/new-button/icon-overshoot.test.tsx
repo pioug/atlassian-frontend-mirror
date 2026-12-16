@@ -12,7 +12,6 @@ const getOvershoot = (): jest.Mock => jest.fn(() => null);
 const expected = (spaceToken: 'space.100' | 'space.050') =>
 	`calc(${token(spaceToken)} - ${token('border.width')})`;
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('icon overshoot', () => {
 	describe.each([
 		['default', 'space.100'],

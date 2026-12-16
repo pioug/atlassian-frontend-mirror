@@ -9,7 +9,6 @@ import DynamicTable from '../../stateless';
 import rows from './_data-json.json';
 import { headMock1 } from './_head-mock';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('DynamicTable', () => {
 	it('should fire an analytics event onSort', () => {
 		const onEvent = jest.fn();

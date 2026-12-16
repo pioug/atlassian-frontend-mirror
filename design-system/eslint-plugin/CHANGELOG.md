@@ -1,5 +1,13 @@
 # @atlaskit/eslint-plugin-design-system
 
+## 16.22.2
+
+### Patch Changes
+
+- [`acde375bba5bb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/acde375bba5bb) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused. Runtime behavior is
+  unchanged.
+
 ## 16.22.1
 
 ### Patch Changes

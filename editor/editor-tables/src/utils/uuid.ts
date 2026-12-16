@@ -3,7 +3,6 @@
  * a new package
  */
 
-/* eslint-disable no-bitwise */
 export const generateUuid = (): string =>
 	// Ignored via go/ees005
 	// eslint-disable-next-line require-unicode-regexp
@@ -11,7 +10,6 @@ export const generateUuid = (): string =>
 		const r = (Math.random() * 16) | 0;
 		return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
 	});
-/* eslint-enable no-bitwise */
 
 let staticValue: string | false = false;
 

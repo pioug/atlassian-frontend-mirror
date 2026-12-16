@@ -1,5 +1,3 @@
-/* eslint-disable import/order */
-
 // Mock must be imported before ThemeProvider
 import { setMatchMediaPrefersDark } from '../mocks/match-media.mock';
 

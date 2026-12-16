@@ -60,7 +60,6 @@ export const SyncedBlockNodeComponentRenderer = ({
 		return () => {
 			clearTimeout(timeoutId);
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	useEffect(() => {

@@ -9,7 +9,6 @@ import Button from '../../../old-button/button';
 import CustomThemeButton from '../../../old-button/custom-theme-button/custom-theme-button';
 import LoadingButton from '../../../old-button/loading-button';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Button component accessibility', () => {
 	describe('Button', () => {
 		it('should not fail an aXe audit', async () => {

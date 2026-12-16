@@ -1,5 +1,14 @@
 # @atlaskit/editor-toolbar
 
+## 2.14.3
+
+### Patch Changes
+
+- [`b05525928d00e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b05525928d00e) -
+  `ToolbarNestedDropdownMenu` opens its submenu below the trigger when the viewport has no room for
+  it on either side, such as in a narrow iframe, where it was cut off. Behind the
+  `confluence_host_assistant_embed_fast_follows` experiment.
+
 ## 2.14.2
 
 ### Patch Changes

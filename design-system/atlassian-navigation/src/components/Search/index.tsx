@@ -27,7 +27,7 @@ const searchInputContainerStyles = css({
 	position: 'relative',
 	marginInlineEnd: token('space.100'),
 	marginInlineStart: token('space.250'),
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	[`@media (max-width: ${CREATE_BREAKPOINT - 1}px)`]: {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 		display: 'none !important',
@@ -81,7 +81,7 @@ const searchInputStyles = css({
 });
 
 const searchIconStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	[`@media (min-width: ${CREATE_BREAKPOINT}px)`]: {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 		display: 'none !important',
@@ -198,7 +198,6 @@ export const Search = (props: SearchProps): React.JSX.Element => {
 				testId={testId}
 				tooltip={tooltip}
 				// Made all explicit, this is left just in case
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 				{...rest}
 			/>
 		</Fragment>

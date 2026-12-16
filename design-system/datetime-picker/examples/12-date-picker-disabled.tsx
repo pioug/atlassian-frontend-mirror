@@ -1,6 +1,5 @@
 import React from 'react';
 
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { parseISO } from 'date-fns';
 
 import DatePicker from '@atlaskit/datetime-picker/date-picker';

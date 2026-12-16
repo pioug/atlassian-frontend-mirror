@@ -48,11 +48,17 @@ jest.mock('@atlaskit/tokens/rename-mapping', () => ({
 	],
 }));
 
+// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 const oldTokenName = renameMapping[0].path;
+// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 const newTokenName = renameMapping[0].replacement;
+// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 const experimentalTokenName1 = renameMapping[3].path;
+// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 const experimentalTokenReplacement1 = renameMapping[3].replacement;
+// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 const experimentalTokenName2 = renameMapping[4].path;
+// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 const experimentalTokenReplacement2 = renameMapping[4].replacement;
 
 tester.run('no-unsafe-design-token-usage', rule, {

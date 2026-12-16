@@ -254,13 +254,11 @@ const FloatingContextualButtonInner = React.memo((props: Props & WrappedComponen
 						css={anchorStyles}
 						style={
 							{
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 								top: `calc(${BUTTON_OFFSET}px + anchor(${rowAnchorName} top))`,
 								right: `calc(${BUTTON_OFFSET}px + anchor(${colAnchorName} right))`,
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 								positionAnchor: colAnchorName,
 								// The native sticky header row paints above the default z-index, hiding the button.
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-imported-style-values -- z-index depends on runtime experiments
+								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- z-index depends on runtime experiments
 								zIndex: getTableZIndexes().headerButton,
 							} as CSSProperties
 						} // need to do this because CSSProperties doesn't have positionAnchor property even though it's a valid CSS property

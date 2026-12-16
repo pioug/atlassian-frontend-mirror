@@ -1,5 +1,14 @@
 # @atlaskit/eslint-plugin-volt-strict-mode
 
+## 1.5.8
+
+### Patch Changes
+
+- [`acde375bba5bb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/acde375bba5bb) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused. Runtime behavior is
+  unchanged.
+- Updated dependencies
+
 ## 1.5.7
 
 ### Patch Changes

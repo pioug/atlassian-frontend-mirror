@@ -122,7 +122,6 @@ class RankableTableRow extends React.Component<RankableTableRowProps> {
 	}
 }
 
-// eslint-disable-next-line import/no-anonymous-default-export
 const _default_1: React.ComponentClass<
 	Omit<RankableTableRowProps, 'refWidth' | 'refHeight' | 'innerRef'>,
 	State

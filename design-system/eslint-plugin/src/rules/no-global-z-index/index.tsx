@@ -40,6 +40,7 @@ const getStaticName = (node: ESTree.Node): string | null => {
 		return node.value;
 	}
 	if (node.type === 'TemplateLiteral' && node.expressions.length === 0) {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		return node.quasis[0].value.cooked ?? null;
 	}
 	return null;
@@ -136,6 +137,7 @@ const resolveValues = (
 			if (template.expressions.length > 0) {
 				return [];
 			}
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const parsed = parseCssValue(template.quasis[0].value.cooked ?? '');
 			return parsed ? [{ node, ...parsed }] : [];
 		}
@@ -377,7 +379,9 @@ const rule: Rule.RuleModule = createLintRule({
 						const endsQuasi = matchIndex + match[0].length === text.length;
 
 						// `z-index: ${value}` — the value is the next expression
+						// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 						if (endsQuasi && !isLastQuasi && valueText.trim() === '') {
+							// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 							reportValues(expressions[index]);
 							continue;
 						}
@@ -387,6 +391,7 @@ const rule: Rule.RuleModule = createLintRule({
 							continue;
 						}
 
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						const parsed = parseCssValue(valueText);
 
 						if (parsed && parsed.value > MAX_LOCAL_Z_INDEX) {

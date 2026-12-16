@@ -245,7 +245,9 @@ export const typescriptTokenPairingsFormatter: Format['formatter'] = ({ dictiona
 	// Iterate over each pairing of token types
 	groupPairings.forEach((pairing) => {
 		// Iterate over the first type of token
+		// @ts-expect-error - FUN-1770 TS2538/TS7006: noUncheckedIndexedAccess diagnostics
 		groupedTokens[pairing[0]].forEach((foreground) => {
+			// @ts-expect-error - FUN-1770 TS2538/TS7006: noUncheckedIndexedAccess diagnostics
 			groupedTokens[pairing[1]].forEach((background) => {
 				pairingsToCheck[`${getTokenId(foreground.name)}-${getTokenId(background.name)}`] = [
 					foreground,
@@ -301,13 +303,18 @@ export const typescriptTokenPairingsFormatter: Format['formatter'] = ({ dictiona
 				'inverse',
 				'[default]',
 			];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 			var role = token.path[2] !== 'accent' ? token.path[2] : token.path[3];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 			var emphasis = token.path[2] !== 'accent' ? token.path[3] : token.path[4];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
 			if (validEmphasis.includes(role)) {
 				// role skipped
 				role = 'default';
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 				emphasis = token.path[2];
 			}
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
 			if (validInteractions.includes(role)) {
 				// role and emphasis skipped
 				role = 'default';
@@ -317,14 +324,18 @@ export const typescriptTokenPairingsFormatter: Format['formatter'] = ({ dictiona
 				emphasis = 'default';
 			}
 			return {
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 				name: getTokenId(token.name || ''),
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 				value: token.value,
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 				type: token.path[1],
 				role,
 				emphasis,
 			};
 		});
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
 		const possiblePair = classifyTokenPair(foregroundMetadata, backgroundMetadata);
 
 		// Determine if any transparent tokens are layered in between the pairing
@@ -333,14 +344,18 @@ export const typescriptTokenPairingsFormatter: Format['formatter'] = ({ dictiona
 			// @ts-expect-error - This condition will always return true since this function is always defined. Did you mean to call it instead?
 			// This error was introduced after upgrading to TypeScript 5
 			(backgroundMetadata.type === 'surface' && isInteractiveOverlay) ||
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 			(backgroundMetadata.type === 'background' &&
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 				['default', 'subtlest'].includes(backgroundMetadata.emphasis))
 		) {
 			layeredTokens.push('color.background.neutral.subtle', 'color.background.neutral');
 		}
 
 		if (
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 			backgroundMetadata.type === 'background' &&
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 			['bold', 'bolder', 'boldest'].includes(backgroundMetadata.emphasis)
 		) {
 			layeredTokens.push('color.background.inverse.subtle');
@@ -348,14 +363,18 @@ export const typescriptTokenPairingsFormatter: Format['formatter'] = ({ dictiona
 
 		// Determine if the pairing passes the required contrast threshold
 		// TODO this check is very broad - some text contrasts don't need 4.5:1
+		// @ts-expect-error - FUN-1770 TS18048/TS2345: noUncheckedIndexedAccess diagnostics
 		const needsTextContrast = possiblePair && ['text', 'link'].includes(foregroundMetadata.type);
 
 		if (possiblePair) {
 			// Chart color tokens need a different contrast. 2.4 ratio is required for charts
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 			const isForegroundChartType = foregroundMetadata.type === 'chart';
 			const desiredContrast = needsTextContrast ? 4.5 : isForegroundChartType ? 2.4 : 3;
 			recommendedPairs.push({
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 				foreground: getTokenId(foregroundMetadata.name),
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 				background: getTokenId(backgroundMetadata.name),
 				desiredContrast,
 				...(layeredTokens.length > 0 && { layeredTokens }),

@@ -102,7 +102,6 @@ function ElementSearch({
 			: undefined;
 
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 		<div css={[wrapper, mode === Modes.inline && wrapperInline]}>
 			<Textfield
 				ref={ref}
@@ -183,7 +182,6 @@ const wrapper = css({
 const wrapperInline = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'& > [data-ds--text-field--container]': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		height: `40px`,
 		flex: 'none',
 		overflow: 'revert',

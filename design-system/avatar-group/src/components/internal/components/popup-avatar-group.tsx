@@ -25,6 +25,7 @@ const PopupAvatarGroup = ({
 	const { menuItemRefs } = useContext(FocusManagerContext);
 
 	useEffect(() => {
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		setInitialFocusRef?.(menuItemRefs[0]);
 	}, [menuItemRefs, setInitialFocusRef]);
 
@@ -39,7 +40,6 @@ const PopupAvatarGroup = ({
 			role={role}
 			spacing={spacing}
 			testId={testId}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...rest}
 		>
 			{children}

@@ -9,8 +9,8 @@ import { FormattedMessage } from 'react-intl';
 import { di } from 'react-magnetic-di';
 
 import { cssMap, cx, jsx } from '@atlaskit/css';
+import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import LockLockedIcon from '@atlaskit/icon/core/lock-locked';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
@@ -123,14 +123,18 @@ const socialProofPillStyles = cssMap({
 
 const ConnectButtonLabel = ({
 	context,
-	isUpdateCtaEnabled,
 	showSocialProofPill,
 }: {
 	context?: string;
-	isUpdateCtaEnabled: boolean;
 	showSocialProofPill: boolean;
 }): JSX.Element => {
-	if (isUpdateCtaEnabled) {
+	di(FeatureGates);
+	const targetApp = FeatureGates.getTargetApp?.();
+	if (
+		targetApp === 'jira_web' ||
+		targetApp === 'confluence_web' ||
+		fg('platform_sl_3p_connect_to_update_all_apps')
+	) {
 		return showSocialProofPill || !context?.trim() ? (
 			<FormattedMessage {...messages.connect_inline_to_update} />
 		) : (
@@ -153,13 +157,11 @@ const ConnectButtonLabel = ({
 const UnauthorisedConnectWithSocialProof = ({
 	context,
 	extensionKey,
-	isUpdateCtaEnabled,
 	testId,
 	onConnectClick,
 }: {
 	context?: string;
 	extensionKey?: string;
-	isUpdateCtaEnabled: boolean;
 	onConnectClick: React.MouseEventHandler<HTMLElement>;
 	testId: string;
 }): JSX.Element => {
@@ -240,11 +242,7 @@ const UnauthorisedConnectWithSocialProof = ({
 				testId="button-connect-account"
 				isSlimDesign={showSocialProofPill}
 			>
-				<ConnectButtonLabel
-					context={context}
-					isUpdateCtaEnabled={isUpdateCtaEnabled}
-					showSocialProofPill={showSocialProofPill}
-				/>
+				<ConnectButtonLabel context={context} showSocialProofPill={showSocialProofPill} />
 			</ActionButton>
 		</React.Fragment>
 	);
@@ -280,10 +278,6 @@ export const InlineCardUnauthorizedView = ({
 }: InlineCardUnauthorizedViewProps): JSX.Element => {
 	const frameRef = React.useRef<HTMLSpanElement & null>(null);
 	const connect = useConnectHandler(onAuthorise, launchConnectAuth);
-	const isUpdateCtaEnabled =
-		Boolean(onAuthorise) &&
-		fg('platform_sl_3p_preauth_update_cta_fg') &&
-		isExperimentEnabled('platform_sl_3p_preauth_update_cta_exp');
 
 	const handleConnectAccount = React.useCallback(
 		(event: React.MouseEvent<HTMLElement>) => {
@@ -313,7 +307,6 @@ export const InlineCardUnauthorizedView = ({
 				<UnauthorisedConnectWithSocialProof
 					context={context}
 					extensionKey={extensionKey}
-					isUpdateCtaEnabled={isUpdateCtaEnabled}
 					testId={testId}
 					onConnectClick={handleConnectAccount}
 				/>

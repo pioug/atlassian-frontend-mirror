@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { createRef } from 'react';
 
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { IntlProvider } from 'react-intl';
 
 import { renderWithIntl } from '@atlaskit/media-test-helpers/renderWithIntl';
 import { smallImage } from '@atlaskit/media-test-helpers/smallImageURI';
@@ -124,6 +125,66 @@ describe('Image cropper', () => {
 			expect(removeImageButton).toBeInTheDocument();
 			fireEvent.click(removeImageButton!);
 			expect(onRemoveImageSpy).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe('cropAreaRef', () => {
+		const renderCropper = (props: Partial<ImageCropperProp> = {}) => {
+			const cropAreaRef = createRef<HTMLDivElement>();
+			const allProps: ImageCropperProp = {
+				imageSource,
+				containerSize,
+				top,
+				left,
+				imageWidth,
+				onImageLoaded: jest.fn(),
+				onRemoveImage: jest.fn(),
+				onImageError: jest.fn(),
+				imageOrientation: 1,
+				cropAreaRef,
+				...props,
+			};
+			const result = renderWithIntl(<ImageCropper {...allProps} />);
+			const rerender = (nextProps: Partial<ImageCropperProp>) =>
+				result.rerender(
+					<IntlProvider locale="en">
+						<ImageCropper {...allProps} {...nextProps} />
+					</IntlProvider>,
+				);
+
+			return { ...result, cropAreaRef, rerender };
+		};
+
+		it.each([
+			['rectangular', false],
+			['circular', true],
+		])('points at the focusable crop area of a %s mask', (_shape, isCircularMask) => {
+			const { cropAreaRef } = renderCropper({ isCircularMask });
+			const cropArea = screen.getByTestId('image-cropper-mask');
+
+			expect(cropAreaRef.current).toBe(cropArea);
+			expect(cropArea).toHaveAttribute('tabindex', '0');
+			expect(cropArea).toHaveAttribute('role', 'button');
+
+			cropAreaRef.current?.focus();
+			expect(cropArea).toHaveFocus();
+		});
+
+		it('still points at the crop area after the mask shape changes', () => {
+			const { cropAreaRef, rerender } = renderCropper({ isCircularMask: false });
+
+			rerender({ isCircularMask: true });
+
+			expect(cropAreaRef.current).toBe(screen.getByTestId('image-cropper-mask'));
+		});
+
+		it('is cleared when the cropper unmounts', () => {
+			const { cropAreaRef, unmount } = renderCropper();
+			expect(cropAreaRef.current).not.toBeNull();
+
+			unmount();
+
+			expect(cropAreaRef.current).toBeNull();
 		});
 	});
 

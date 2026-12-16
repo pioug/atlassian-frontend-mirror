@@ -39,7 +39,6 @@ const SyncedBlockRendererComponent = ({
 		return () => {
 			clearTimeout(timeoutId);
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	const { isLoading, providerFactory, reloadData, ssrProviders, syncBlockInstance } =

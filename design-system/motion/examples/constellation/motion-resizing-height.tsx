@@ -133,7 +133,9 @@ const MotionResizeHeightExample = (): JSX.Element => {
 											style={motion.style}
 											css={logoContainerStyles}
 										>
+											{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 											{logos[index][0]}
+											{/* @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics */}
 											<h3 css={headerStyles}>{logos[index][1]}</h3>
 										</div>
 									)}

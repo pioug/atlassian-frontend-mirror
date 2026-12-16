@@ -37,7 +37,6 @@ const createAvatarGroup = (props: AvatarGroupProps, withUniqueIndex = false) => 
 		<AvatarGroup
 			testId="test"
 			maxCount={4}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...props}
 			// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides
 			overrides={{

@@ -226,7 +226,6 @@ const LightWeightCodeBlock: React.ForwardRefExoticComponent<
 				ref={ref}
 				// eslint-disable-next-line react/jsx-props-no-spreading -- one attribute name shared with its reader
 				{...getCodeBlockStartPosAttributes(startPos)}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 				css={[codeBlockSharedStyles, lightWeightCodeBlockStyles]}
 				style={
 					{
@@ -254,7 +253,6 @@ const LightWeightCodeBlock: React.ForwardRefExoticComponent<
 						)}
 						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766 */}
 						<div className={CodeBlockSharedCssClassName.CODEBLOCK_CONTENT}>
-							{/* eslint-disable-next-line @atlaskit/design-system/no-html-code */}
 							<code>{text}</code>
 						</div>
 					</div>

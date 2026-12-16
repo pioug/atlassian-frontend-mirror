@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import type { Rule, Scope } from 'eslint';
 import {
 	type CallExpression,
@@ -331,6 +329,7 @@ function tokenName(node: CallExpression): string | undefined {
 	}
 
 	const first = node.arguments[0];
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	if (!isNodeOfType(first, 'TemplateLiteral')) {
 		return undefined;
 	}

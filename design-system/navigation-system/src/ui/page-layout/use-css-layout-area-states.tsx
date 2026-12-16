@@ -31,6 +31,7 @@ export function useCssLayoutAreaStates(
 				const element = root.querySelector(selectors[area]);
 				if (element) {
 					next[area] =
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						getComputedStyle(element).gridArea.split('/')[0].trim() === area ? 'inline' : 'overlay';
 				}
 			}
@@ -64,6 +65,7 @@ export function useCssLayoutAreaStates(
 						'[data-layout-slot]:not(nav):not(header):not([role="main"]):not([data-layout-chat-panel])',
 					) &&
 					['aside', 'ribbon', 'panel'].includes(
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						getComputedStyle(element).gridArea.split('/')[0].trim(),
 					),
 			);

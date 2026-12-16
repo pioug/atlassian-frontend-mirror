@@ -7,7 +7,6 @@ import { DropdownMenu } from '../../../dropdown-menu';
 import { DropdownItemRadio } from '../../dropdown-item-radio';
 import { DropdownItemRadioGroup } from '../../dropdown-item-radio-group';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('DropdownMenu with RadioGroup and Radio', () => {
 	it('should render defaultSelected item as checked', async () => {
 		render(

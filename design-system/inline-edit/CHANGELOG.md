@@ -1,5 +1,11 @@
 # @atlaskit/inline-edit
 
+## 16.7.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 16.7.2
 
 ### Patch Changes

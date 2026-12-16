@@ -4,7 +4,6 @@ import {
 	ACTION_SUBJECT_ID,
 	EVENT_TYPE,
 } from '@atlaskit/editor-common/analytics/types/enums';
-// oxlint-disable-next-line import/no-duplicates
 import type { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import type { AnalyticsEventPayload } from '@atlaskit/editor-common/analytics/types/events';
 import type { Command } from '@atlaskit/editor-common/types/command';

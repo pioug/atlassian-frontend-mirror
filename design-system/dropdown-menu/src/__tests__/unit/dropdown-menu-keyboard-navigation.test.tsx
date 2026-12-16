@@ -35,7 +35,6 @@ const TIMER_APIS_TO_LEAVE_ALONE = [
 	'setInterval',
 ] as const;
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('dropdown menu keyboard navigation', () => {
 	// requestAnimationFrame is replaced by raf-stub
 	replaceRaf();
@@ -160,6 +159,7 @@ describe('dropdown menu keyboard navigation', () => {
 			);
 
 			openDropdownWithKeydown(screen.getByTestId(`${testId}--trigger`));
+			// @ts-expect-error - FUN-1770 TS2769: noUncheckedIndexedAccess diagnostics at this line
 			expect(screen.getByText(items[0])).toBeInTheDocument();
 
 			stepFrame();
@@ -207,6 +207,7 @@ describe('dropdown menu keyboard navigation', () => {
 
 			openDropdownWithClick(screen.getByTestId(`${testId}--trigger`));
 
+			// @ts-expect-error - FUN-1770 TS2769: noUncheckedIndexedAccess diagnostics at this line
 			expect(screen.getByText(items[0])).toBeInTheDocument();
 			stepFrame();
 
@@ -339,7 +340,9 @@ describe('dropdown menu keyboard navigation', () => {
 
 		// Start from an explicit position rather than relying on deferred initial focus.
 		const lastMenuItem = asyncMenuItems[asyncMenuItems.length - 1];
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		act(() => lastMenuItem.focus());
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		fireEvent.keyDown(lastMenuItem, {
 			key: 'ArrowDown',
 			code: 'ArrowDown',
@@ -593,6 +596,7 @@ describe('dropdown menu keyboard navigation', () => {
 			expect(menuItem).toHaveAccessibleName(items[index]);
 			expect(menuItem).toHaveFocus();
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.keyDown(menuItem, {
 				key: 'ArrowDown',
 				code: 'ArrowDown',
@@ -651,6 +655,7 @@ describe('dropdown menu keyboard navigation', () => {
 			expect(screen.getByTestId(`${testId}--content`)).toBeInTheDocument();
 
 			const firstMenuItem = screen.getAllByRole('menuitem')[0];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			fireEvent.keyDown(firstMenuItem, {
 				key: 'ArrowLeft',
 				code: 'ArrowLeft',

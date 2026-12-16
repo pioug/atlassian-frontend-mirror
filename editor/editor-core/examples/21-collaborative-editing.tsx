@@ -2,7 +2,6 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-/* eslint-disable no-console */
 
 import type { JSX } from 'react';
 import React, { Fragment, useEffect } from 'react';
@@ -79,7 +78,6 @@ export class CustomReplaceStep extends ReplaceStep {
 	}
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const collabCustomStepPlugin: NextEditorPlugin<'collab-malformed-plugin'> = ({ api }) => {
 	return {
 		name: 'collab-malformed-plugin',
@@ -104,7 +102,6 @@ export const collabCustomStepPlugin: NextEditorPlugin<'collab-malformed-plugin'>
 	};
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const getRandomUser = (): string => {
 	return Math.floor(Math.random() * 10000).toString();
 };
@@ -267,7 +264,7 @@ const FullPageComposableEditor = (props: EditorProps & { viewMode: 'view' | 'edi
 	);
 };
 // Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @repo/internal/react/no-class-components
 export default class Example extends React.Component<Props, State> {
 	state: {
 		__livePage: boolean;
@@ -610,7 +607,6 @@ export default class Example extends React.Component<Props, State> {
 					url.searchParams.set('collabUrl', collabUrl);
 					url.searchParams.set('path', path);
 					win.history.pushState({}, '', url.toString());
-					// eslint-disable-next-line no-empty
 				} catch {}
 				this.setState({
 					documentId,

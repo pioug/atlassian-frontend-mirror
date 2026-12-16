@@ -87,7 +87,6 @@ const DefaultLoomMenuItem = ({ api }: { api: ExtractInjectionAPI<LoomPlugin> | u
 };
 
 const MenuItemComponent = React.forwardRef<HTMLElement, Props>(
-	// eslint-disable-next-line no-unused-vars
 	({ disabled, onClick, href, target, rel }, ref) => {
 		const { editorAppearance } = useEditorToolbar();
 		const { formatMessage } = useIntl();

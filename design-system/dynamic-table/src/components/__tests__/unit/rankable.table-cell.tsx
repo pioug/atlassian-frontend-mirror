@@ -7,6 +7,7 @@ import { RankableTableCell } from '../../rankable/rankable-table-cell';
 import { rowsWithKeys } from './_data';
 import { headMock1 } from './_head-mock';
 
+// @ts-expect-error - FUN-1770 TS2322/TS2532: noUncheckedIndexedAccess diagnostics at this line
 const cell: RowCellType = rowsWithKeys[0].cells[0];
 
 const testId = 'dynamic--table--test--id';

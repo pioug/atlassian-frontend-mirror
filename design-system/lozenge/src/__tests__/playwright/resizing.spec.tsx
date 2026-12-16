@@ -54,8 +54,11 @@ for (const testId of ['resizing-lozenge', 'resizing-dropdown']) {
 		const retained = await content.evaluate(async (element) => {
 			const observed = element as ObservedElement;
 			const animation = observed.resizeAnimations[0];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			await animation.ready;
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			const before = animation.currentTime as number;
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			const startTime = animation.startTime;
 			observed.parentElement?.setAttribute('aria-label', 'Updated status');
 			observed.style.color = 'rgb(10, 20, 30)';
@@ -64,8 +67,11 @@ for (const testId of ['resizing-lozenge', 'resizing-dropdown']) {
 			);
 			return {
 				count: observed.resizeAnimations.length,
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				same: observed.getAnimations().includes(animation),
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				sameStart: animation.startTime === startTime,
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				advanced: (animation.currentTime as number) >= before,
 			};
 		});

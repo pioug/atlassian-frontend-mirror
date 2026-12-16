@@ -105,6 +105,12 @@ export const createRegistry = (): {
 						components[index] = component;
 						hasChanged = true;
 					}
+				} else if (
+					process.env.NODE_ENV !== 'production' &&
+					isExperimentEnabled('platform_editor_ui_control_registry_migration')
+				) {
+					// eslint-disable-next-line no-console
+					console.warn(`UI control "${componentKey}" is already registered. Skipped.`);
 				}
 				return false;
 			}

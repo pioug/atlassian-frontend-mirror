@@ -87,10 +87,12 @@ describe('Progress Indicator', () => {
 			const firstButton = buttons[0];
 			const user = userEvent.setup();
 
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			await firstButton.focus();
 			await userEvent.keyboard('{enter}');
 			await waitFor(() => expect(onSelectMock).toHaveBeenCalledTimes(1));
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await user.click(firstButton);
 			await waitFor(() => expect(onSelectMock).toHaveBeenCalledTimes(2));
 			// skip should be removed once DSP-17664 is fixed

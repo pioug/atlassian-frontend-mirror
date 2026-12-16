@@ -15,7 +15,6 @@ import {
 	useState,
 } from 'react';
 
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { isValid, parseISO } from 'date-fns';
 
 import { usePlatformLeafEventHandler } from '@atlaskit/analytics-next/usePlatformLeafEventHandler';
@@ -530,7 +529,6 @@ const DatePicker: React.ForwardRefExoticComponent<
 
 	let clearIndicator = (props: DropdownIndicatorProps<OptionType>) => (
 		<Box xcss={styles.dropdownIndicatorStyles}>
-			{/* eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props */}
 			<Icon {...props} />
 		</Box>
 	);

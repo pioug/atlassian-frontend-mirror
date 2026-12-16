@@ -2,7 +2,6 @@ import React from 'react';
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { format, parseISO } from 'date-fns';
 import cases from 'jest-in-case';
 
@@ -32,7 +31,6 @@ const getAllDays = () => {
 
 // userEvent does not work for inputs or mousedowns sometimes. Unsure of why.
 // Assuming react-select is the issue.
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('DatePicker', () => {
 	const label = 'label';
 	const openCalendarLabel = 'open calendar';
@@ -185,6 +183,7 @@ describe('DatePicker', () => {
 				const selectedIndex = days.findIndex((day) => day === selectedDay);
 				const nextDay = days[selectedIndex + 1];
 
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				await user.click(nextDay);
 
 				expect(onChangeSpy).toHaveBeenCalledWith('2018-06-09', expect.any(Object));
@@ -208,6 +207,7 @@ describe('DatePicker', () => {
 			const selectedIndex = days.findIndex((day) => day === selectedDay);
 			const nextDay = days[selectedIndex + 1];
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await user.click(nextDay);
 
 			expect(onChangeSpy).toHaveBeenCalledWith('2018-06-09', expect.any(Object));
@@ -1143,6 +1143,7 @@ describe('DatePicker', () => {
 			const selectedIndex = days.findIndex((day) => day === selectedDay);
 			const nextDay = days[selectedIndex + 1];
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await user.click(nextDay);
 
 			expect(onChangeSpy.mock.calls[0][0]).toBe('2018-06-09');

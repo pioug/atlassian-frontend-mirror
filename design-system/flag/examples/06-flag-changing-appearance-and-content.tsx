@@ -105,6 +105,7 @@ const getIcon = (key: string) => {
 };
 
 const ConnectionDemo = (): JSX.Element => {
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const [appearance, setAppearance] = useState<AppearanceTypes>(appearanceTypes[0]);
 
 	return (

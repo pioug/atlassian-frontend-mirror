@@ -19,7 +19,7 @@ export function changedDescendants(
 			if (old.child(scan) === child) {
 				j = scan + 1;
 				offset += child.nodeSize;
-				// eslint-disable-next-line no-continue, no-labels
+				// eslint-disable-next-line no-labels
 				continue outer;
 			}
 		}

@@ -1,5 +1,3 @@
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
-
 import { SimpleHasher } from '../../simpleHasher';
 
 describe('SimpleHasher', () => {
@@ -43,33 +41,18 @@ describe('SimpleHasher', () => {
 			(global as any).FileReader = MockFileReader as unknown as typeof FileReader;
 		};
 
-		describe('platform_media_filereader_error_surfacing is on enabled', () => {
-			beforeEach(() => {
-				passGate('platform_media_filereader_error_surfacing');
-			});
-
-			it('rejects with a real Error carrying the DOMException name', () => {
-				mockFailingFileReader(new DOMException('cannot read', 'NotReadableError'));
-				return expect(new SimpleHasher().hash(blob)).rejects.toMatchObject({
-					name: 'NotReadableError',
-					message: 'NotReadableError',
-				});
-			});
-
-			it('falls back to FileReaderError when reader.error is null', () => {
-				mockFailingFileReader(null);
-				return expect(new SimpleHasher().hash(blob)).rejects.toMatchObject({
-					name: 'FileReaderError',
-				});
+		it('rejects with a real Error carrying the DOMException name', () => {
+			mockFailingFileReader(new DOMException('cannot read', 'NotReadableError'));
+			return expect(new SimpleHasher().hash(blob)).rejects.toMatchObject({
+				name: 'NotReadableError',
+				message: 'NotReadableError',
 			});
 		});
 
-		describe('platform_media_filereader_error_surfacing is off disabled', () => {
-			it('rejects with the raw event (legacy behaviour)', () => {
-				failGate('platform_media_filereader_error_surfacing');
-
-				mockFailingFileReader(new DOMException('cannot read', 'NotReadableError'));
-				return expect(new SimpleHasher().hash(blob)).rejects.not.toBeInstanceOf(Error);
+		it('falls back to FileReaderError when reader.error is null', () => {
+			mockFailingFileReader(null);
+			return expect(new SimpleHasher().hash(blob)).rejects.toMatchObject({
+				name: 'FileReaderError',
 			});
 		});
 	});

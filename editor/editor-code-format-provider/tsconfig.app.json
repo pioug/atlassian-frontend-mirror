@@ -10,6 +10,7 @@
 		"./node_modules/**/*"
 	],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__editor-code-format-provider/app",
 		"isolatedDeclarations": true

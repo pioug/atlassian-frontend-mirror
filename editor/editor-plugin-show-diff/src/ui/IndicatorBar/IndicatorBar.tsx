@@ -77,7 +77,6 @@ export function IndicatorBar({
 			css={[barStyles, barAlwaysVisibleStyles]}
 			style={{
 				backgroundColor: getIndicatorColor(colorScheme, isInserted),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 				left: `min(${leftAnchors})`,
 				top: `anchor(--${anchorTop} top)`,
 				bottom: `anchor(--${anchorBottom} bottom)`,

@@ -42,7 +42,12 @@ const documentation: StructuredContentSource = {
 		{
 			name: 'RovoPostMessagePubsubListener',
 			description: 'Relays allowed Rovo postMessage payloads into the package pub/sub channel.',
-			status: 'general-availability',
+			status: 'internal',
+			verification: {
+				verified: false,
+				notes:
+					'Internal part of ChatOpenerSubscriber from @atlassian/conversation-assistant, which mounts it once for the chat host, so mount ChatOpenerSubscriber instead. To send Rovo events from another window, use useRovoPostMessageToPubsub from @atlaskit/rovo-triggers/post-message-to-pubsub.',
+			},
 			import: {
 				name: 'RovoPostMessagePubsubListener',
 				package: packageName,
@@ -92,7 +97,12 @@ const documentation: StructuredContentSource = {
 			name: 'ExtensionContextBridgeHost',
 			description:
 				'Relays eligible product context events from Rovo triggers to an extension transport.',
-			status: 'general-availability',
+			status: 'internal',
+			verification: {
+				verified: false,
+				notes:
+					'Internal part of ChatOpenerSubscriber from @atlassian/conversation-assistant, which mounts it so products can share context with the Rovo browser extension, but only when the host sets extensionContextBridgeEnabled and the rovo-ext_context_bridge_exp experiment is on. Mount ChatOpenerSubscriber instead of this bridge.',
+			},
 			import: {
 				name: 'ExtensionContextBridgeHost',
 				package: `${packageName}/extension-context-bridge/host`,
@@ -227,7 +237,7 @@ const documentation: StructuredContentSource = {
 			},
 			kind: 'function',
 			usageGuidelines: [
-				'Use the draft ID from the launch event. A null result means the session could not be linked.',
+				'Use the draft ID from the launch event. A null result means the session could not be linked. Pass onRejected to distinguish a failed session request from a timeout.',
 			],
 			keywords: ['rovo', 'chat', 'work item'],
 			categories: ['rovo', 'utilities'],
@@ -880,7 +890,7 @@ const documentation: StructuredContentSource = {
 			},
 			kind: 'function',
 			usageGuidelines: [
-				"Chat on the page takes the launch in place when its host has opted in with linkDraftsEnabled on ChatOpenerSubscriber, Rovo is enabled there and the rovo_chat_strict_boolean_url_params gate is on as well as the helper's own gates. The draft then opens in a new conversation with no reload. Otherwise the helper loads the same link and the page reloads, or returns 'blocked' when loading it would replace Chat state.",
+				"Chat on the page takes the launch in place when its host has opted in with linkDraftsEnabled on ChatOpenerSubscriber, Rovo is enabled there and the helper's gates are on. The draft then opens in a new conversation with no reload. Otherwise the helper loads the same link and the page reloads, or returns 'blocked' when loading it would replace Chat state.",
 				"Pass either { url } with the button URL the message is configured with, or { prompt, surface?, campaign?, atlOrigin? } where surface is 'sidebar' or 'mini-modal'. Only the Chat query params and atlOrigin of a URL are read, and the URL itself is never loaded.",
 				'The result reports what the helper did, not what the user sees.',
 				"'opened': something on the page claimed the launch during the call. A claim is final, also when a subscriber threw after it was made. It does not confirm that the draft is on screen.",

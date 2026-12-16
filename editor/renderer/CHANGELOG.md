@@ -1,5 +1,11 @@
 # @atlaskit/renderer
 
+## 162.7.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 162.7.0
 
 ### Minor Changes

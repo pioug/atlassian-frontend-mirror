@@ -60,6 +60,7 @@ describe('search_icons tool', () => {
 			terms: ['navigation'],
 		});
 		expect(result.content).toHaveLength(1);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(JSON.parse(result.content[0].text as string)[0].componentName).toEqual('MenuIcon');
 	});
 
@@ -79,6 +80,7 @@ describe('search_icons tool', () => {
 
 	it('Deduplicates input terms so duplicate search strings do not duplicate the same icon', async () => {
 		const result = await searchIconsTool({ terms: ['AddIcon', 'AddIcon'], limit: 2 });
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const names = JSON.parse(result.content[0].text as string).map(
 			(i: { componentName: string }) => i.componentName,
 		);

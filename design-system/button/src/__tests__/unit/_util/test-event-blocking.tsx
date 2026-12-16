@@ -71,7 +71,9 @@ export default function testEventBlocking<ButtonProps = CommonButtonProps<any>>(
 			expect(parentHandler[eventName]).toHaveBeenCalled();
 
 			// Step 2: With props
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			buttonHandler[eventName].mockClear();
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			parentHandler[eventName].mockClear();
 			rerender(
 				<div {...parentHandler}>

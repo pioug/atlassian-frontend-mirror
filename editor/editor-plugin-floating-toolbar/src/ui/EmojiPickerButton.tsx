@@ -23,7 +23,6 @@ import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 import type { FloatingToolbarPlugin } from '../floatingToolbarPluginType';
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 const emojiPickerButtonWrapperVisualRefresh = css({
 	position: 'relative',
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
@@ -97,7 +96,6 @@ export const EmojiPickerButton: EmojiPickerButtonReturnType = (props) => {
 		if (props.setDisableParentScroll) {
 			props.setDisableParentScroll(isPopupOpen);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isPopupOpen]);
 
 	const togglePopup = useCallback(() => {

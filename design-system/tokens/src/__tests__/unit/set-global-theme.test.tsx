@@ -586,6 +586,7 @@ describe('setGlobalTheme style loading', () => {
 	});
 
 	it('should not load custom theme if provided brand color is invalid', async () => {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		document.getElementsByTagName('html')[0].removeAttribute(CUSTOM_THEME_ATTRIBUTE);
 
 		await setGlobalTheme({
@@ -618,6 +619,7 @@ describe('setGlobalTheme style loading', () => {
 
 	it('should not load custom styles if a theme loader is provided', async () => {
 		const beforeHtmlElement = document.getElementsByTagName('html')[0];
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		beforeHtmlElement.removeAttribute(CUSTOM_THEME_ATTRIBUTE);
 		const themeLoaderMock = jest.fn();
 

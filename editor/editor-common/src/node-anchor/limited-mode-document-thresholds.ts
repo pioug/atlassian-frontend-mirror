@@ -1,7 +1,6 @@
 /** Fixed document thresholds for limited (performance) mode (previously Statsig-driven). */
 export const LIMITED_MODE_DEFAULT_NODE_COUNT_THRESHOLD = 5000;
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const LIMITED_MODE_DEFAULT_DOC_SIZE_THRESHOLD = 30000;
 
 /**
@@ -14,7 +13,6 @@ export const LIMITED_MODE_DEFAULT_DOC_SIZE_THRESHOLD = 30000;
  * it without enabling limited mode for nearly everyone (300 nodes ⇒ 8% of all sessions for 34%
  * recall). Chasing that cohort needs a runtime input-latency trigger, not a bigger document guard.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const LIMITED_MODE_TWEAKED_NODE_COUNT_THRESHOLD = 2438;
 
 /**
@@ -25,10 +23,8 @@ export const LIMITED_MODE_TWEAKED_NODE_COUNT_THRESHOLD = 2438;
  * ~91.8k), so this is set well beyond p99 rather than at the control's 30,000 — which fires around
  * p95 and so degrades a large population of plain long-text pages that type perfectly well.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const LIMITED_MODE_TWEAKED_DOC_SIZE_THRESHOLD = 750000;
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export type LimitedModeThresholds = {
 	docSizeThreshold: number;
 	nodeCountThreshold: number;
@@ -38,7 +34,6 @@ export type LimitedModeThresholds = {
  * The document thresholds currently in force. Only these two numbers determine when limited mode
  * engages — the decision logic itself is identical regardless of threshold values.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const getLimitedModeThresholds = (): LimitedModeThresholds => ({
 	docSizeThreshold: LIMITED_MODE_TWEAKED_DOC_SIZE_THRESHOLD,
 	nodeCountThreshold: LIMITED_MODE_TWEAKED_NODE_COUNT_THRESHOLD,

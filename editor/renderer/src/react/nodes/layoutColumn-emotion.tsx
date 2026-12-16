@@ -20,7 +20,7 @@ import { WidthProvider } from '@atlaskit/editor-common/WidthProvider';
 const clearNextSiblingMarginTopStyle = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'& + *': {
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 		marginTop: '0 !important',
 	},
 });
@@ -58,7 +58,7 @@ const clearNextSiblingBlockMarkMarginTopStyle = css({
 	  + .fabric-editor-block-mark > h5,
 	  + .fabric-editor-block-mark > h6
 	`]: {
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 		marginTop: '0 !important',
 	},
 });
@@ -71,7 +71,6 @@ export const LayoutSectionEmotion = (
 			data-layout-column
 			data-column-width={props.width}
 			data-valign={props.valign}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- flexBasis is dynamic
 			style={{ flexBasis: `${props.width}%` }}
 			css={[
 				// Keep separate: Compiled crashes on ternary/object lookup here.

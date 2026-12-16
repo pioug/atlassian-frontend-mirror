@@ -1,5 +1,13 @@
 # @atlaskit/theme
 
+## 28.2.7
+
+### Patch Changes
+
+- [`a91e8e869e15d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a91e8e869e15d) -
+  Preserve TypeScript compatibility in codemods
+- Updated dependencies
+
 ## 28.2.6
 
 ### Patch Changes

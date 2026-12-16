@@ -14,7 +14,6 @@ import type {
 	DatasourceParameters,
 	DatasourceDataRequest,
 } from '@atlaskit/linking-types/datasource';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 const ASSETS_DATASOURCE_DATA_PAGE_SIZE = 100;
 
@@ -43,7 +42,6 @@ export const useFetchDatasourceDataInfo = ({
 				const datasourceDataRequest: DatasourceDataRequest = {
 					parameters,
 					pageSize:
-						fg('astral_assets_default_page_size_100') &&
 						datasourceId === ASSETS_LIST_OF_LINKS_DATASOURCE_ID
 							? ASSETS_DATASOURCE_DATA_PAGE_SIZE
 							: DEFAULT_GET_DATASOURCE_DATA_PAGE_SIZE,

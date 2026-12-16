@@ -58,11 +58,7 @@ export function usePreset<
 	dependencies: DependencyList = [],
 ): PresetAPI<Preset> {
 	const [editorApi, setAPI] = useState<PresetAPI<Preset>['editorApi'] | undefined>(undefined);
-	const preset = useMemo(
-		() => createPreset(new EditorPresetBuilder()),
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		dependencies,
-	);
+	const preset = useMemo(() => createPreset(new EditorPresetBuilder()), dependencies);
 	useLayoutEffect(() => {
 		return preset.apiResolver.on((api) => {
 			setAPI(api as unknown as PresetAPI<Preset>['editorApi']);

@@ -3,7 +3,6 @@ import useLazyRef from '@atlaskit/ds-lib/use-lazy-ref';
 
 import pad from '../utils/pad';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default function useControlledDateState({
 	day,
 	defaultDay,

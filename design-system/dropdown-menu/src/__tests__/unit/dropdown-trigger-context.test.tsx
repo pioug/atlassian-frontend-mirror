@@ -33,6 +33,7 @@ describe('dropdown trigger context', () => {
 				</DropdownMenu>,
 			);
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(trigger.mock.calls[0][0]).not.toHaveProperty('hasNestedMenu');
 			expect(screen.getByRole('button', { name: 'Options' })).not.toHaveAttribute('hasNestedMenu');
 		});

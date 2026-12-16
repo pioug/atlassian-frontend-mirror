@@ -55,6 +55,7 @@ const _default: () => JSX.Element = () => (
 			inputId="indicators-clear"
 			closeMenuOnSelect={false}
 			components={{ ClearIndicator }}
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			defaultValue={[cities[4], cities[5]]}
 			isMulti
 			options={cities}

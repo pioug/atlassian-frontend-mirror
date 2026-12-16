@@ -1,5 +1,13 @@
 # @atlaskit/css
 
+## 1.1.11
+
+### Patch Changes
+
+- [`a91e8e869e15d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a91e8e869e15d) -
+  Preserve TypeScript compatibility in codemods
+- Updated dependencies
+
 ## 1.1.10
 
 ### Patch Changes

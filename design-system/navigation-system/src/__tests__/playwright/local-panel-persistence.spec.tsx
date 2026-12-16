@@ -137,11 +137,13 @@ for (const { viewport, preferred, chat } of [
 test('local overlay sibling compression does not replace inline preferences', async ({ page }) => {
 	await visit(page, 1600);
 	const panel = page.getByRole('region', { name: 'Preview', exact: true });
+	// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 	await inputs.keyboard(page, panel, 480);
 	await page.getByRole('button', { name: 'Open chat', exact: true }).click();
 	await page.setViewportSize({ width: 1040, height: 900 });
 	await expect(panel).toHaveCSS('grid-area', 'main');
 	await expect.poll(async () => (await panel.boundingBox())?.width).toBe(320);
+	// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 	await inputs.keyboard(page, panel, 360);
 	const nav = page.getByTestId('caller-side-nav');
 	await expect.poll(async () => (await nav.boundingBox())?.width).toBe(248);
@@ -183,10 +185,12 @@ for (const direction of ['ltr', 'rtl']) {
 		await expect.poll(async () => (await panel.boundingBox())?.width).toBe(500);
 		await page.setViewportSize({ width: 1600, height: 900 });
 		await expect.poll(async () => (await panel.boundingBox())?.width).toBe(500);
+		// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 		await inputs.keyboard(page, panel, 480);
 		await page.setViewportSize({ width: 600, height: 900 });
 		await expect(panel).toHaveCSS('grid-area', 'main');
 		await expect.poll(async () => (await panel.boundingBox())?.width).toBe(500);
+		// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 		await inputs.keyboard(page, panel, 360);
 		await page.setViewportSize({ width: 1600, height: 900 });
 		await expect.poll(async () => (await panel.boundingBox())?.width).toBe(480);

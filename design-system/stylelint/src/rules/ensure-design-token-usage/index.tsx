@@ -67,10 +67,12 @@ const ruleBase: RuleBase = (isEnabled = defaultIsEnabled, _secondaryOptions, con
 			valueParser(decl.value).walk((node) => {
 				if (isEnabled.color) {
 					if (isFunction(node) && isVar(node)) {
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						if (isToken(node.nodes[0])) {
 							return false;
 						}
 
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						if (isEnabled.nonTokenCssVariables && !isToken(node.nodes[0])) {
 							/**
 							 * If we find a var, ensure it's a token var
@@ -108,6 +110,7 @@ const ruleBase: RuleBase = (isEnabled = defaultIsEnabled, _secondaryOptions, con
 					if (isSpacingRule(decl.prop)) {
 						if (isFunction(node) && isVar(node)) {
 							// A valid token was used, exit
+							// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 							if (isToken(node.nodes[0])) {
 								return false;
 							}
@@ -170,6 +173,7 @@ const ruleBase: RuleBase = (isEnabled = defaultIsEnabled, _secondaryOptions, con
 					if (isTypographyRule(decl.prop)) {
 						if (isFunction(node) && isVar(node)) {
 							// A valid token was used, exit
+							// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 							if (isToken(node.nodes[0])) {
 								return false;
 							}

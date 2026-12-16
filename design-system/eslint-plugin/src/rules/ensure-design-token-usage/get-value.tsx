@@ -153,24 +153,32 @@ const getValueFromIdentifier = (
 	const definition = variable.defs[0];
 
 	if (
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		isNodeOfType(definition.node, 'ImportSpecifier') &&
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		isNodeOfType(definition.node.parent!, 'ImportDeclaration') &&
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		definition.node.parent.source.value === '@atlassian/jira-common-styles/src/main.tsx'
 	) {
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		return definition.node.imported.type === 'Identifier' &&
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			definition.node.imported.name === 'gridSize'
 			? 8
 			: null;
 	}
 
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	if (!isNodeOfType(definition.node, 'VariableDeclarator')) {
 		return null;
 	}
 
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	if (!definition.node.init) {
 		return null;
 	}
 
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	return getValue(definition.node.init, context);
 };
 

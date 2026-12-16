@@ -200,6 +200,7 @@ const FormBase = <FormValues extends Record<string, any>>(
 			form.pauseValidation();
 			const unsubscribe = form.registerField(name, subscriber, subscription, config);
 
+			// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 			form.mutators.setDefaultValue(name, defaultValue);
 			form.resumeValidation();
 

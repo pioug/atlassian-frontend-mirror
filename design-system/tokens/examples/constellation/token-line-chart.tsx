@@ -41,9 +41,11 @@ const linePath = points
 			return `M ${x},${y}`;
 		}
 		const previous = points[index - 1];
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const middleX = (previous.x + x) / 2;
 		return index === 1
-			? `C ${middleX},${previous.y} ${middleX},${y} ${x},${y}`
+			? // @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
+				`C ${middleX},${previous.y} ${middleX},${y} ${x},${y}`
 			: `S ${middleX},${y} ${x},${y}`;
 	})
 	.join(' ');
@@ -86,7 +88,9 @@ export const TokenLineChart = (): React.JSX.Element => {
 			))}
 			{activeIndex !== null && (
 				<ChartTooltip
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					x={points[activeIndex].x}
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					y={points[activeIndex].y}
 					{...getTooltipProps(activeIndex)}
 				>

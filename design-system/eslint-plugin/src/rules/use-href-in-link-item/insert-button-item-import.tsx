@@ -11,5 +11,6 @@ export const insertButtonItemImport: (
 			? `, ButtonItem as ${uniqueButtonItemName}`
 			: ', ButtonItem';
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	return fixer.insertTextAfter(node.specifiers.slice(-1)[0], insertedImport);
 };

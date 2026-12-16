@@ -14,6 +14,7 @@ export default function ControlledRadioGroup(): React.JSX.Element {
 			onChange={(event: SyntheticEvent<any>) => {
 				console.log('onChange called with value: ', event.currentTarget.value);
 			}}
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			defaultValue={radioValues[2].value}
 			options={radioValues}
 		/>

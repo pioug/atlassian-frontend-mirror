@@ -9,7 +9,6 @@ import BasicInlineCodeExample from '../../../examples/01-inline-code-basic.vr.ap
 import CodeBlockHighlightingExample from '../../../examples/14-code-block-highlighting-long-lines.vr.ap';
 import CodeBlock from '../../code-block';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('CodeBlock Accessibility jest-axe', () => {
 	const props = {
 		shouldShowLineNumbers: true,

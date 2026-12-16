@@ -16,7 +16,8 @@ const getSubpathIndex = (token: TransformedToken) => {
 	const rootPathIndex = getRootPathIndex(token);
 
 	return rootPathIndex !== -1
-		? tokenOrder[rootPathIndex].subpaths.findIndex((path) => path === token.path[1])
+		? // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
+			tokenOrder[rootPathIndex].subpaths.findIndex((path) => path === token.path[1])
 		: -1;
 };
 
@@ -116,11 +117,13 @@ const getPaletteIndex = (token: TransformedToken) =>
 	paletteTokens.findIndex((value) => value === token.attributes?.category);
 
 const getPaletteValue = (token: TransformedToken) => {
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const numberStr = token.path[token.path.length - 1].match(/-*\d+/g)?.[0];
 	return numberStr ? parseInt(numberStr) : null;
 };
 
 const isAlphaPaletteToken = (token: TransformedToken) => {
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	return token.path[token.path.length - 1].search(/A$/g) >= 0;
 };
 
@@ -150,6 +153,9 @@ const sizePaths = [
 	'xsmall',
 	'xxsmall',
 ];
+
+// Sort ascending for radius tokens. Default for typography is descending
+const sizePathsAscending = [...sizePaths].reverse();
 
 const isTypographyGroup = (token: TransformedToken) => {
 	return token.original.attributes?.group === 'typography';
@@ -299,7 +305,9 @@ const sortByPathName = (a: TransformedToken, b: TransformedToken) => {
 		 * 3. color.background.accent.red.bold
 		 * 4. color.background.accent.red.bolder
 		 */
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const aIsEmphasis = isEmphasisToken(a, aPath);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const bIsEmphasis = isEmphasisToken(b, bPath);
 
 		if (aIsEmphasis && !bIsEmphasis && !bIsParent) {
@@ -329,7 +337,9 @@ const sortByPathName = (a: TransformedToken, b: TransformedToken) => {
 		 * 3. color.chart.danger
 		 * 4. color.chart.danger-hovered
 		 */
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const aIsSemantic = isSemanticToken(aPath);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const bIsSemantic = isSemanticToken(bPath);
 
 		if (aIsSemantic && !bIsSemantic && !bIsParent) {
@@ -358,7 +368,9 @@ const sortByPathName = (a: TransformedToken, b: TransformedToken) => {
 		 * 2. color.text.accent.orange
 		 * 3. color.text.accent.yellow
 		 */
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const aIsColor = isColorToken(a, aPath);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const bIsColor = isColorToken(b, bPath);
 
 		if (aIsColor && !bIsColor && !bIsParent) {
@@ -388,7 +400,9 @@ const sortByPathName = (a: TransformedToken, b: TransformedToken) => {
 		 * 3. font.metric
 		 * 4. font.code
 		 */
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const aIsTypography = isTypographyToken(a, aPath);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const bIsTypography = isTypographyToken(b, bPath);
 
 		if (!aIsTypography && bIsTypography) {
@@ -424,14 +438,13 @@ const sortByPathName = (a: TransformedToken, b: TransformedToken) => {
 		 * 2. radius.medium
 		 * 3. radius.xlarge
 		 */
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const aIsSize = isSizeToken(a, aPath);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const bIsSize = isSizeToken(b, bPath);
 
 		const aIsShape = isShapeGroup(a);
 		const bIsShape = isShapeGroup(b);
-
-		// Sort ascending for radius tokens. Default for typography is descending
-		const sizePathsAscending = [...sizePaths].reverse();
 
 		if (!aIsSize && bIsSize) {
 			return 1;
@@ -488,7 +501,9 @@ const sortByPathName = (a: TransformedToken, b: TransformedToken) => {
 		 * 2. font.weight.medium
 		 * 3. font.weight.bold
 		 */
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const aIsFontWeight = isFontWeightToken(a, aPath);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const bIsFontWeight = isFontWeightToken(b, bPath);
 
 		if (!aIsFontWeight && bIsFontWeight) {
@@ -517,7 +532,9 @@ const sortByPathName = (a: TransformedToken, b: TransformedToken) => {
 		 * 2. font.family.brand.body
 		 * 3. font.family.heading
 		 */
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const aIsFontFamily = isFontFamilyToken(a, aPath);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const bIsFontFamily = isFontFamilyToken(b, bPath);
 
 		if (!aIsFontFamily && bIsFontFamily) {
@@ -544,7 +561,9 @@ const sortByPathName = (a: TransformedToken, b: TransformedToken) => {
 		 * 2. space.150
 		 * 3. space.1000
 		 */
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const aInt = parseInt(aPath);
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const bInt = parseInt(bPath);
 		if (Number.isInteger(aInt) && Number.isInteger(bInt)) {
 			if (aInt > bInt) {
@@ -557,8 +576,10 @@ const sortByPathName = (a: TransformedToken, b: TransformedToken) => {
 		/**
 		 * Try sorting by alphabetical order.
 		 */
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		if (aPath > bPath) {
 			return 1;
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		} else if (aPath < bPath) {
 			return -1;
 		}

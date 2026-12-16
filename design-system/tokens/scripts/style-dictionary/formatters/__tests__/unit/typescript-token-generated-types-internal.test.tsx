@@ -7,6 +7,7 @@ import { typescriptFormatter as formatter } from '../../typescript-formatter';
 describe('formatter', () => {
 	beforeEach(() => {
 		(format as jest.Mock).mockImplementation((str: string) =>
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			str.split('{').pop()!.split('}')[0].trim(),
 		);
 	});

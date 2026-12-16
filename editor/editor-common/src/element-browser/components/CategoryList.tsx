@@ -247,7 +247,6 @@ function CategoryListItem({
 }
 
 const buttonWrapper = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	height: `32px`,
 	margin: `${token('space.050')} ${token('space.050')} ${token('space.050')} 0`,
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766

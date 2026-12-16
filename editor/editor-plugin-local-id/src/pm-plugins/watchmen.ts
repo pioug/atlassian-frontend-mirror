@@ -15,6 +15,7 @@ import {
 	ReplaceStep,
 } from '@atlaskit/editor-prosemirror/transform';
 import type { Step } from '@atlaskit/editor-prosemirror/transform-override';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { LocalIdPlugin, LocalIdStatusCode } from '../localIdPluginType';
 
@@ -254,6 +255,7 @@ const handleReplaceStep = (
 	localIdStatus: LocalIdWatchmenState['localIdStatus'],
 	preDoc: PMNode,
 	postDoc: PMNode,
+	ownsMap?: boolean,
 ): { localIdStatus: LocalIdWatchmenState['localIdStatus']; modified: boolean } => {
 	let modified = false;
 
@@ -293,6 +295,20 @@ const handleReplaceStep = (
 				}
 			});
 		});
+
+		if (ownsMap !== undefined) {
+			let nextLocalIdStatus = localIdStatus;
+			for (const [key, value] of changedLocaleIds) {
+				if (localIdStatus.get(key) !== value) {
+					if (!ownsMap && nextLocalIdStatus === localIdStatus) {
+						nextLocalIdStatus = new Map(localIdStatus);
+					}
+					nextLocalIdStatus.set(key, value);
+					modified = true;
+				}
+			}
+			return { localIdStatus: nextLocalIdStatus, modified };
+		}
 
 		if (!!changedLocaleIds.size) {
 			const newlocalIdStatus = new Map(localIdStatus);
@@ -400,6 +416,7 @@ const processTransaction = (
 ): LocalIdWatchmenState => {
 	let localIdStatus = currentState.localIdStatus;
 	let modified = false;
+	const copyOncePerTransaction = isExperimentEnabled('platform_editor_agentic_inp_batch_1');
 
 	// Process each step in the transaction
 	try {
@@ -419,7 +436,14 @@ const processTransaction = (
 			} else if (step instanceof BatchAttrsStep) {
 				result = handleBatchAttrsStep(tr, step, localIdStatus, preDoc);
 			} else if (step instanceof ReplaceStep) {
-				result = handleReplaceStep(tr, step, localIdStatus, preDoc, postDoc);
+				result = handleReplaceStep(
+					tr,
+					step,
+					localIdStatus,
+					preDoc,
+					postDoc,
+					copyOncePerTransaction ? localIdStatus !== currentState.localIdStatus : undefined,
+				);
 			} else if (step instanceof ReplaceAroundStep) {
 				result = handleReplaceAroundStep(tr, step, localIdStatus, preDoc, postDoc);
 			} else {

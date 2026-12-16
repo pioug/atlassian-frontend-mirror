@@ -23,6 +23,7 @@ export function isBlockedAddEventListener(node: CallExpression): boolean {
 	const first = node.arguments[0];
 
 	// only checking literals for this eslint rule
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	if (!isNodeOfType(first, 'Literal')) {
 		return false;
 	}

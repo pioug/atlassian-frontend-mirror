@@ -134,7 +134,6 @@ export const getTableContainerElementWidth = (table: PMNode): number => {
 	return getTableContainerWidth(table);
 };
 
-// eslint-disable-next-line jsdoc/require-example
 /**
  * This function is used to set the max width for table resizer container.
  * @param isCommentEditor Whether the editor is in comment mode.
@@ -155,7 +154,6 @@ export const getTableResizerContainerMaxWidthInCSS = (
 	return isCommentEditor || isChromelessEditor ? '100%' : maxResizerWidthForNonCommentEditor;
 };
 
-// eslint-disable-next-line jsdoc/require-example
 /**
  * This function is used in NodeView for TableResizer to set the max width for table resizer container
  * @param node The ProseMirror node representing the table.
@@ -176,7 +174,6 @@ export const getTableResizerItemWidth = (
 	return tableWidthAttribute;
 };
 
-// eslint-disable-next-line jsdoc/require-example
 /**
  * This function is used to set the CSS width value for the table resizer-item.
  * Because comment and chromeless editors don't have container-type: inline-size set,
@@ -197,7 +194,6 @@ export const getTableResizerItemWidthInCSS = (
 	return tableWidthAttribute ? `${tableWidthAttribute}px` : 'auto';
 };
 
-// eslint-disable-next-line jsdoc/require-example
 /**
  * This function is used to set the table width --ak-editor-table-width CSS property for full page editor.
  * Which is applied to the table resizer container.

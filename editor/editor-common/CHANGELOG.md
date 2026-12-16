@@ -1,5 +1,70 @@
 # @atlaskit/editor-common
 
+## 142.16.1
+
+### Patch Changes
+
+- [`086a96e6c94e7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/086a96e6c94e7) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused. Runtime behavior is
+  unchanged.
+
+## 142.16.0
+
+### Minor Changes
+
+- [`4d8f37956468f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4d8f37956468f) -
+  EDITOR-10005: Add the `ROVO_HERO_BUTTON_VIEW` and `TEXT_FORMATTING_HERO_BUTTON_INLINE` toolbar
+  keys.
+- [`53b182d344e6a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/53b182d344e6a) -
+  [ux] Use the top layer for Editor panel and extension colour pickers and media and native embed
+  border pickers behind `platform-dst-top-layer`.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.15.1
+
+### Patch Changes
+
+- [`bdfa014f2b690`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bdfa014f2b690) -
+  [ux] [EDITOR-10205] support breakout resizing for bodied rules and preserve their width when
+  converting rules to bodiedRules behind `platform_editor_lovability_dividers_m2`.
+- Updated dependencies
+
+## 142.15.0
+
+### Minor Changes
+
+- [`7476595158309`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7476595158309) -
+  Add `TopLayerPopupWithLightDismiss` and use it to keep the date and status pickers usable inside
+  editor dialogs when `platform-dst-top-layer` is enabled.
+- [`0fad7b0c7df7f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0fad7b0c7df7f) -
+  Add `subtreeContains`, a cached check for whether a node or its descendants match a predicate.
+  Skip subtrees without agent-managed blocks in the agent-managed extension document scans, behind
+  `platform_editor_agentic_inp_batch_1`.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.14.0
+
+### Minor Changes
+
+- [`30f79bd669477`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/30f79bd669477) -
+  Single column layout behaviour now also requires advanced layouts, so editors that opt out of
+  advanced layouts keep the standard behaviour whatever the `single_column_layouts` experiment
+  returns for the product. No change when `platform_editor_advanced_layouts_opt_in` is off.
+
+### Patch Changes
+
+- [`30432533cf399`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/30432533cf399) -
+  Behind the `platform_editor_quick_insert_inp` experiment, measure quick insert and type-ahead rows
+  without writing `height: auto` to each row first, so opening the menu forces one layout instead of
+  one per row.
+- Updated dependencies
+
 ## 142.13.0
 
 ### Minor Changes

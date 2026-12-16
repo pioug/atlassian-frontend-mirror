@@ -18,6 +18,7 @@ const completeHexColor = (colors: string[]) => {
 	return `#${hex}`;
 };
 
+// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 const completeTriplet = (colors: string[]) => `#${repeat(colors[1], 6)}`;
 
 const isTriplet = (colors: string[]) => colors[0] === colors[1] && colors[1] === colors[2];

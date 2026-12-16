@@ -84,13 +84,16 @@ export function flexGapRectangles(
 	for (const line of lines) {
 		const items = line.children.sort((a, b) => start(a, axis) - start(b, axis));
 		for (let i = 1; i < items.length; i++) {
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			append(axis, end(items[i - 1], axis), start(items[i], axis), line.low, line.high, mainGap);
 		}
 	}
 	for (let i = 1; i < lines.length; i++) {
 		append(
 			cross,
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			lines[i - 1].high,
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			lines[i].low,
 			Math.min(...children.map((child) => start(child, axis))),
 			Math.max(...children.map((child) => end(child, axis))),

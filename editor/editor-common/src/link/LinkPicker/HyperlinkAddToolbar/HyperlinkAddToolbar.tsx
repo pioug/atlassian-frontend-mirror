@@ -71,7 +71,6 @@ export const visuallyHiddenStyles: SerializedStyles = css({
 	position: 'absolute',
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const RECENT_SEARCH_LIST_SIZE = 5;
 
 const clearTextButtonStyles = xcss({
@@ -182,7 +181,7 @@ const mapSearchProviderResultToLinkSearchItemData = ({
 });
 
 // Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @repo/internal/react/no-class-components
 export class HyperlinkLinkAddToolbar extends PureComponent<Props, State> {
 	/* To prevent double submit */
 	private submitted: boolean = false;
@@ -929,7 +928,7 @@ function limit<T>(items: Array<T>) {
 	return items.slice(0, RECENT_SEARCH_LIST_SIZE);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-restricted-types, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @typescript-eslint/no-restricted-types
 export const HyperlinkLinkAddToolbarWithIntl: React.FC<
 	WithIntlProps<HyperlinkLinkAddToolbarProps>
 > & {

@@ -46,7 +46,6 @@ export function createWidthContext(width: number = 0): WidthConsumerContext {
 	return { width, breakpoint: getBreakpoint(width) };
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const WidthContext: React.Context<WidthConsumerContext> =
 	React.createContext(createWidthContext());
 
@@ -75,7 +74,6 @@ type WidthProviderProps = {
  *
  * @returns {number} The width of the document body or 0 if the document is undefined.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const getBodyWidth: MemoizedFn<() => number> = memoizeOne((): number => {
 	return isSSR() ? 0 : (document.body?.offsetWidth ?? 0);
 });

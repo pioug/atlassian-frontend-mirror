@@ -173,6 +173,7 @@ export class ImageNavigator extends Component<Props & WrappedComponentProps, Sta
 	state: State = defaultState;
 	imageElement?: HTMLImageElement;
 	uploadButtonRef: React.RefObject<HTMLElement> = createRef<HTMLElement>();
+	cropAreaRef: React.RefObject<HTMLDivElement> = createRef<HTMLDivElement>();
 
 	componentDidMount(): void {
 		if (!exenv.canUseDOM) {
@@ -331,11 +332,16 @@ export class ImageNavigator extends Component<Props & WrappedComponentProps, Sta
 
 		this.state.viewport.orientation = imageOrientation;
 
-		this.setState({
-			fileImageSource: fileImageSource as string,
-			imageFile,
-			imageOrientation,
-		});
+		await new Promise<void>((resolve) =>
+			this.setState(
+				{
+					fileImageSource: fileImageSource as string,
+					imageFile,
+					imageOrientation,
+				},
+				resolve,
+			),
+		);
 	}
 
 	// Trick to have a nice <input /> appearance
@@ -356,7 +362,24 @@ export class ImageNavigator extends Component<Props & WrappedComponentProps, Sta
 			if (validationError) {
 				this.props.onImageError(validationError);
 			} else {
-				this.readFile(file);
+				const fileRead = this.readFile(file);
+
+				if (fg('platform_media_a11y_avatar_picker_focus_return')) {
+					// The focused upload button unmounts once the cropper replaces the uploader.
+					// readFile resolves after the cropper commits, so it can be focused directly.
+					fileRead.then(() => {
+						const cropArea = this.cropAreaRef.current;
+						if (!cropArea) {
+							return;
+						}
+						const { activeElement, body } = cropArea.ownerDocument;
+						// Keep focus on any control the user moved to while the file was read.
+						if (activeElement !== body) {
+							return;
+						}
+						cropArea.focus();
+					});
+				}
 			}
 		}
 	};
@@ -508,6 +531,7 @@ export class ImageNavigator extends Component<Props & WrappedComponentProps, Sta
 					onRemoveImage={onRemoveImage}
 					onImageError={onImageError}
 					moveImage={moveImage}
+					cropAreaRef={this.cropAreaRef}
 				/>
 				<div css={sliderContainerStyles}>
 					<Slider value={scale} onChange={this.onScaleChange} />

@@ -6,7 +6,6 @@ import { default as FullPageExample } from './5-full-page';
 
 const loadExampleDocument = () => import('../example-helpers/templates/example.adf.json');
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export default function Example(): React.JSX.Element {
 	const exampleDocument = useExampleDocument(loadExampleDocument);
 

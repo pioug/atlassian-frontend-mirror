@@ -1,5 +1,4 @@
 /* eslint-disable perfectionist/sort-object-types */
-/* eslint-disable @atlaskit/editor/no-re-export */
 // Entry file in package.json
 
 import { createBooleanExperiment } from './create-boolean-experiment';

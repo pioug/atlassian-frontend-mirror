@@ -37,7 +37,9 @@ export default function ReplaceKeyedContentBenchmark(): JSX.Element {
 				</Inline>
 				<BenchmarkSurface>
 					<Stack space="space.050">
+						{/* @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics */}
 						<Text weight="semibold">{project.name}</Text>
+						{/* @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics */}
 						<Text>{project.summary}</Text>
 					</Stack>
 				</BenchmarkSurface>

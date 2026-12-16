@@ -17,7 +17,6 @@ jest.mock('@atlaskit/select/default', () => ({
 	default: jest.fn(),
 }));
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('TimePicker', () => {
 	beforeEach(() => {
 		(Select as unknown as jest.Mock).mockImplementation((props) => {

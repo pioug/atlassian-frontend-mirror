@@ -1,7 +1,4 @@
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
-
 import { doc, p, tr as row, table, td } from '@atlaskit/editor-test-helpers/doc-builder';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { defaultSchema } from '@atlaskit/editor-test-helpers/schema';
 
 import { cCursor, cEmpty, createEditorState } from '../../../__tests__/__helpers/doc-builder';

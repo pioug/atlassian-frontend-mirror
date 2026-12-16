@@ -16,6 +16,7 @@ function createMemberExpressionFromArray(
 	array: string[],
 ): StringableASTNode<MemberExpression | Identifier> {
 	if (array.length === 1) {
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		return identifier(array[0]);
 	}
 	const property = array.pop();

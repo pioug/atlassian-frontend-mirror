@@ -1430,6 +1430,7 @@ describe('Tooltip', () => {
 	it('should have strategy as fixed by default', async () => {
 		// Legacy-only: asserts Popper inline styles the top-layer path never sets.
 		failGate('platform-dst-top-layer-tooltip');
+		failGate('platform-dst-top-layer');
 		const user = createUser();
 		const wrapped = (
 			<Tooltip testId="tooltip" content="hello world" position="mouse" mousePosition="left">
@@ -1466,6 +1467,7 @@ describe('Tooltip', () => {
 	it('should have strategy as absolute for popper', async () => {
 		// Legacy-only: asserts Popper inline styles the top-layer path never sets.
 		failGate('platform-dst-top-layer-tooltip');
+		failGate('platform-dst-top-layer');
 		const user = createUser();
 		const wrapped = (
 			<Tooltip

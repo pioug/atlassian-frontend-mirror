@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/ui-styling-standard/no-unsafe-values */
-/* eslint-disable @atlaskit/ui-styling-standard/no-imported-style-values */
 /**
  * @jsxRuntime classic
  * @jsx jsx

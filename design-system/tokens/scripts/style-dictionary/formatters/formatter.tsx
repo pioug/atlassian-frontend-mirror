@@ -8,6 +8,7 @@ import { getTokenId } from '../../../src/utils/get-token-id';
 
 export const formatter: Format['formatter'] = ({ dictionary }) => {
 	const tokens: Record<string, string> = {};
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const theme = dictionary.allProperties[0].filePath.includes('light') ? 'light' : 'dark';
 	additionalChecks.forEach((pair) => {
 		if (!(pair.foreground in tokens)) {

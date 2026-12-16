@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/react-select",
-	"version": "4.13.7",
+	"version": "4.13.9",
 	"description": "A forked version of react-select to only be used in atlaskit/select",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -115,6 +115,9 @@
 		"platform-dst-motion-uplift-input": {
 			"type": "boolean",
 			"referenceOnly": true
+		},
+		"platform_dst_select_listbox_name": {
+			"type": "boolean"
 		}
 	},
 	"homepage": "https://atlassian.design/components"

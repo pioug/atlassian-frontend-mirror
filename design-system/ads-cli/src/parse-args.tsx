@@ -42,6 +42,10 @@ export type ParsedArgs = {
 	 * Parsed flags. Values may be a string (including number-like strings) or a boolean.
 	 */
 	flags: Record<string, unknown>;
+	/**
+	 * The first spelling used for each flag, without an inline value.
+	 */
+	flagTokens: Map<string, string>;
 };
 
 /**
@@ -65,30 +69,33 @@ const toFlagName = (token: string): string | null => {
  */
 export const parseArgs = (argv: string[]): ParsedArgs => {
 	const flags: Record<string, unknown> = {};
+	const flagTokens = new Map<string, string>();
 	const positionals: string[] = [];
 	let command: string | undefined;
 
 	for (let index = 0; index < argv.length; index++) {
-		const token = argv[index];
-		// @ts-expect-error - TS2345: Indexed access may return undefined.
-		const flagName = toFlagName(token);
+		const token = argv[index]!;
+		const equalsIndex = token.indexOf('=');
+		const spelling = equalsIndex === -1 ? token : token.slice(0, equalsIndex);
+		const flagName = toFlagName(spelling);
 
 		if (flagName === null) {
 			// Positional. The very first positional is the command name.
 			if (command === undefined) {
 				command = token;
 			} else {
-				// @ts-expect-error - TS2345: Indexed access may return undefined.
 				positionals.push(token);
 			}
 			continue;
 		}
 
+		if (!flagTokens.has(flagName)) {
+			flagTokens.set(flagName, spelling);
+		}
+
 		// Support `--flag=value` form.
-		const equalsIndex = flagName.indexOf('=');
 		if (equalsIndex !== -1) {
-			const name = flagName.slice(0, equalsIndex);
-			flags[name] = flagName.slice(equalsIndex + 1);
+			flags[flagName] = token.slice(equalsIndex + 1);
 			continue;
 		}
 
@@ -114,5 +121,5 @@ export const parseArgs = (argv: string[]): ParsedArgs => {
 		flags[flagName] = true;
 	}
 
-	return { command, positionals, flags };
+	return { command, positionals, flags, flagTokens };
 };

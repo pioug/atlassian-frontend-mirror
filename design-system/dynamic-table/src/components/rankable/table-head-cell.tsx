@@ -20,5 +20,4 @@ const RankableTableHeadCell: React.ComponentClass<
 	import('../../hoc/with-dimensions').State
 > = withDimensions<WithDimensionsProps & TableHeadCellProps>(RankableTableHeadCellComponent);
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default RankableTableHeadCell;

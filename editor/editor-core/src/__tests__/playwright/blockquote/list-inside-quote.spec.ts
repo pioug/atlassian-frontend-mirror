@@ -5,7 +5,6 @@ import {
 	EditorUploadMediaModel,
 	FileResourcesAvailable,
 } from '@af/editor-libra/page-models/editor-media-model';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	blockquote,
 	doc,

@@ -38,7 +38,6 @@ import AkEmojiPicker from '@atlaskit/emoji/emoji-picker';
 import type { EmojiId } from '@atlaskit/emoji/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 // Ignored via go/ees005
-// eslint-disable-next-line import/no-namespace
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
@@ -48,7 +47,6 @@ import { BlockInsertMenu } from './block-insert-menu';
 import type { BlockMenuItem } from './create-items';
 import { createItems } from './create-items';
 // Ignored via go/ees005
-// eslint-disable-next-line import/no-named-as-default
 import type { Props, State } from './types';
 
 /**
@@ -582,7 +580,6 @@ export class ToolbarInsertBlock extends React.PureComponent<Props & WrappedCompo
 				</span>
 				{((!this.props.pluginInjectionApi?.primaryToolbar && this.props.showSeparator) ||
 					isFullPageAppearance) && (
-					/* eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage */
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 					<span css={separatorStyles} />
 				)}

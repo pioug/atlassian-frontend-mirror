@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/order
 import type { Command } from '@atlaskit/editor-common/types/command';
 
 import { createCommand } from './plugin-state';

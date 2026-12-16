@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/editor/no-re-export */
 // Entry file in package.json
 
 /* eslint-disable @atlaskit/design-system/no-css-tagged-template-expression */
@@ -295,7 +294,6 @@ const tableBorderStyles = () => {
 	return `border-color: ${tableBorderDeleteColor}`;
 };
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 const tableStickyHeaderColumnControlsDecorationsStyle = () => {
 	return css`
 		.${ClassName.TABLE_STICKY} .${ClassName.COLUMN_CONTROLS_DECORATIONS} {
@@ -1680,7 +1678,7 @@ export const tableStyles = (props: {
 	${fg('platform_editor_table_telepointer_above_cell') ? telepointerAboveCellOverlaysStyles : ''}
 `;
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const tableFullPageEditorStyles: SerializedStyles = css`
 	.ProseMirror .${ClassName.TABLE_NODE_WRAPPER} > table {
 		margin-left: 0;

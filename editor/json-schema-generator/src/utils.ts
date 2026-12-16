@@ -92,7 +92,6 @@ export function isTypeAliasDeclaration(node: Node | Declaration): node is TypeAl
 	return node.kind === SyntaxKind.TypeAliasDeclaration;
 }
 
-/* eslint-disable no-bitwise */
 export function isStringType(type: Type): boolean {
 	return (type.flags & TypeFlags.String) > 0;
 }
@@ -141,7 +140,6 @@ export function isNonPrimitiveType(type: Type): type is LiteralType {
 export function isAnyType(type: Type): type is Type {
 	return (type.flags & TypeFlags.Any) > 0;
 }
-/* eslint-enable no-bitwise */
 
 export function syntaxKindToName(kind: SyntaxKind): string {
 	return SyntaxKind[kind];

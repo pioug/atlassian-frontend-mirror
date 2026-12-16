@@ -12,6 +12,7 @@ import once from '@atlaskit/ds-lib/once';
 import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import { token } from '@atlaskit/tokens';
 
+import { ChildrenFromLastOpen } from '../internal/children-from-last-open';
 import { requestCloseEventName } from '../internal/closable-popover-contract';
 import { isNativeElementOpen } from '../internal/is-native-element-open';
 import { isOverlapPlacement } from '../internal/is-overlap-placement';
@@ -663,7 +664,7 @@ export const Popover: React.ForwardRefExoticComponent<
 		>
 			{/* Before `children`: it shows the layer before any `autoFocus` or layout effect in them. */}
 			{firstSibling}
-			{children}
+			<ChildrenFromLastOpen isOpen={isOpen}>{children}</ChildrenFromLastOpen>
 		</div>
 	);
 });

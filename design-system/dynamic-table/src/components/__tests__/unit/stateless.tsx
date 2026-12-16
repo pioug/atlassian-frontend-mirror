@@ -55,6 +55,7 @@ test('onSort should change to ASC from DESC if table is not rankable', async () 
 	render(<DynamicTable {...props} sortOrder="DESC" />);
 
 	const sortButtons = screen.getAllByRole('button');
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	await userEvent.click(sortButtons[0]);
 
 	const item = { key: 'first_name', content: 'First name', isSortable: true };
@@ -75,6 +76,7 @@ test('onSort should change to none if table is rankable and sort order was DESC'
 	render(<DynamicTable {...props} sortOrder="DESC" isRankable />);
 
 	const sortButtons = screen.getAllByRole('button');
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	await userEvent.click(sortButtons[0]);
 
 	const item = { key: 'first_name', content: 'First name', isSortable: true };
@@ -95,6 +97,7 @@ test('onSort should change to DESC if table is rankable and sort order was ASC',
 	render(<DynamicTable {...props} sortOrder="ASC" isRankable />);
 
 	const sortButtons = screen.getAllByRole('button');
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	await userEvent.click(sortButtons[0]);
 
 	const item = { key: 'first_name', content: 'First name', isSortable: true };
@@ -115,6 +118,7 @@ test('onSort should change to ASC if table is rankable and was sorted using on d
 	render(<DynamicTable {...props} sortOrder="DESC" sortKey="secondSortKey" isRankable />);
 
 	const sortButtons = screen.getAllByRole('button');
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	await userEvent.click(sortButtons[0]);
 
 	const item = { key: 'first_name', content: 'First name', isSortable: true };
@@ -200,7 +204,6 @@ test('pagination should move to last page when selected page is greater than tot
 	expect(screen.getAllByTestId(/^myTable--row-*/)).toHaveLength(1); // we're on the 2nd page
 });
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Sort button', () => {
 	test('sort button for a currently unsorted column should show sort icon on hover', async () => {
 		const props = createProps();

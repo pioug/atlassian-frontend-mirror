@@ -1,4 +1,3 @@
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { format, isValid, parseISO } from 'date-fns';
 
 import { createLocalizationProvider } from '@atlaskit/locale/localization-provider';

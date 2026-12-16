@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/check-tag-names */
 import React, { Fragment, useState, useMemo, useEffect } from 'react';
 import type { ComponentClass, ComponentProps } from 'react';
 
@@ -251,10 +250,7 @@ const InlineCard = (props: InlineCardProps & WithSmartCardStorageProps) => {
 	const MaybeOverlay = cardContext?.value ? OverlayWithCardContext : HoverLinkOverlayNoop;
 
 	if ((ssr || cardState) && url) {
-		if (
-			// eslint-disable-next-line @atlaskit/platform/no-invalid-feature-flag-usage
-			fg('editor_inline_comments_on_inline_nodes')
-		) {
+		if (fg('editor_inline_comments_on_inline_nodes')) {
 			return (
 				<SmartLinkDraggable
 					url={url}

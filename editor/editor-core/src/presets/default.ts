@@ -46,13 +46,11 @@ import type { ToolbarPluginOptions } from '@atlaskit/editor-plugins/toolbar';
 import { toolbarPlugin } from '@atlaskit/editor-plugins/toolbar';
 import type { TypeAheadPluginOptions } from '@atlaskit/editor-plugins/type-ahead';
 import { typeAheadPlugin } from '@atlaskit/editor-plugins/type-ahead';
-import { uiControlRegistryPlugin } from '@atlaskit/editor-plugins/ui-control-registry';
 import { undoRedoPlugin } from '@atlaskit/editor-plugins/undo-redo';
 import { unsupportedContentPlugin } from '@atlaskit/editor-plugins/unsupported-content';
 import { userIntentPlugin } from '@atlaskit/editor-plugins/user-intent';
 import { widthPlugin } from '@atlaskit/editor-plugins/width';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { isFullPage as fullPageCheck } from '../utils/is-full-page';
 import type { DefaultPresetBuilder } from './default-preset-type';
@@ -141,7 +139,6 @@ export function createDefaultPreset(options: DefaultPresetPluginOptions): Defaul
 			Boolean(options.toolbar?.enableNewToolbarExperience),
 		)
 		.add([primaryToolbarPlugin, { contextualFormattingEnabled: isFullPage }])
-		.maybeAdd(uiControlRegistryPlugin, !isExperimentEnabled('platform_editor_ui_control_registry'))
 		.maybeAdd(
 			undoRedoPlugin,
 			Boolean(options.featureFlags?.undoRedoButtons ?? options.allowUndoRedoButtons),

@@ -264,8 +264,7 @@ export const ResourcedEmojiComponent = ({
 			emoji &&
 			(emoji.type === 'STANDARD' || emoji.type === 'ATLASSIAN') &&
 			fitToHeight * Math.max(1, getPixelRatio()) > 32 &&
-			isMdpiImageURL(optimisticImageURL) &&
-			fg('platform_emoji_adaptive_image_size')
+			isMdpiImageURL(optimisticImageURL)
 		) {
 			return emoji;
 		}
@@ -289,7 +288,6 @@ export const ResourcedEmojiComponent = ({
 		}
 
 		if (
-			fg('platform_emoji_adaptive_image_size') &&
 			emoji &&
 			(emoji.type === 'STANDARD' || emoji.type === 'ATLASSIAN') &&
 			emoji.representation &&
@@ -325,7 +323,6 @@ export const ResourcedEmojiComponent = ({
 	const handleOnLoadError = useCallback(
 		(emojiId: EmojiId) => {
 			if (
-				fg('platform_emoji_adaptive_image_size') &&
 				!optimisticImageURL &&
 				optimisticEmojiDescription !== emoji &&
 				optimisticEmojiDescription?.representation &&

@@ -1,5 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- SSR inline script helpers */
-
 import React from 'react';
 
 import { breakoutConsts } from '@atlaskit/editor-common/utils/breakout';
@@ -82,7 +80,6 @@ export const breakoutInlineScriptContext: string = `
  * All required data must be passed in as serializable parameters.
  */
 // Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function applyBreakoutAfterSSR(
 	id: string,
 	breakoutConsts: BreakoutConstsType,

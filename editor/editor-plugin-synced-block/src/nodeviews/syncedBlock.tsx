@@ -277,7 +277,7 @@ export class SyncBlock extends ReactNodeView<SyncBlockNodeViewProps> {
 	destroy(): void {
 		this.unsubscribe?.();
 		if (this.dragStartHandler) {
-			// eslint-disable-next-line @atlaskit/design-system/no-direct-use-of-web-platform-drag-and-drop, @repo/internal/dom-events/no-unsafe-event-listeners
+			// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 			this.dom?.removeEventListener('dragstart', this.dragStartHandler);
 			this.dragStartHandler = undefined;
 		}

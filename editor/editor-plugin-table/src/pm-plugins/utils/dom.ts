@@ -40,7 +40,6 @@ export const getIndexAttributeSourceElement = (target: HTMLElement): HTMLElement
 		return target;
 	}
 	// Ignored via go/ees005
-	// eslint-disable-next-line @atlaskit/editor/no-as-casting
 	const closestWithIndex = target.closest('[data-start-index]') as HTMLElement | null;
 	return closestWithIndex ?? target;
 };

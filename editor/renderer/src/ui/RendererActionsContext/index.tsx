@@ -1,5 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
-
 import React, { useMemo } from 'react';
 import type { PropsWithChildren } from 'react';
 

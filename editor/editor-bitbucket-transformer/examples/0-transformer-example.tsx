@@ -2,7 +2,6 @@
  * See this example in action at
  * https://atlaskit.atlassian.com/examples/editor/editor-bitbucket-transformer/transformer-example
  */
-/* eslint-disable no-console */
 /**
  * @jsxRuntime classic
  * @jsx jsx

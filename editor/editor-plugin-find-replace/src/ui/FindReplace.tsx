@@ -1,5 +1,4 @@
 /* eslint-disable @atlaskit/design-system/consistent-css-prop-usage */
-/* eslint-disable @atlaskit/design-system/prefer-primitives */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -27,7 +26,6 @@ const dropdownWidth = 382;
 // change width as the match counter appears. Pin it to the width the dropdown reserves.
 const findOnlyWidthStyles = css({
 	boxSizing: 'border-box',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	width: `${dropdownWidth}px`,
 	maxWidth: '100%',
 });

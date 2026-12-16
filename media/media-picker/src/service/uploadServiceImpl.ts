@@ -473,12 +473,9 @@ export class UploadServiceImpl implements UploadService {
 		if (error instanceof Error) {
 			description = error.message;
 			rawError = error;
-		} else if (fg('platform_media_filereader_error_surfacing')) {
+		} else {
 			rawError = normalizeUploadError(error);
 			description = rawError?.message ?? (typeof error === 'string' ? error : 'unknown');
-		} else {
-			description = error;
-			rawError = undefined;
 		}
 
 		this.emit('file-upload-error', {

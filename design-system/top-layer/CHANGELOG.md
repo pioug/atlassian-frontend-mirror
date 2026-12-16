@@ -1,5 +1,20 @@
 # @atlaskit/top-layer
 
+## 9.0.0
+
+### Major Changes
+
+- [`b236367732213`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b236367732213) -
+  `Dialog` and `Popover` now keep their `children` as they were while they close. To show other
+  content for the close, render the change first, and set `isOpen={false}` in a later render.
+
+## 8.4.2
+
+### Patch Changes
+
+- [`561c5108d4c33`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/561c5108d4c33) -
+  Anchored popovers now open next to a trigger that is inside an SVG, such as in a `foreignObject`.
+
 ## 8.4.1
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @atlaskit/link-provider
 
+## 6.12.0
+
+### Minor Changes
+
+- [`fbe68b53ea9ff`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fbe68b53ea9ff) -
+  Use consistent Smart Link loading for inferred-project custom hover code and data hydration,
+  retaining the standard preview on failure behind rovo_smartlink_enable_inferred_project_hover.
+  Report hover render success once custom content is ready, announce loading during component
+  download and hydration, and preserve loading content until the error fallback takes over.
+
 ## 6.11.0
 
 ### Minor Changes

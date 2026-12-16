@@ -3,9 +3,7 @@ import { findCutBefore } from '@atlaskit/editor-common/commands';
 import type { Command } from '@atlaskit/editor-common/types/command';
 import { filterCommand as filter } from '@atlaskit/editor-common/utils';
 import { isEmptySelectionAtStart } from '@atlaskit/editor-common/utils/commands';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, li, p, table, td, tr, ul } from '@atlaskit/editor-test-helpers/doc-builder';
 
 const TABLE_LOCAL_ID = 'test-table-local-id';

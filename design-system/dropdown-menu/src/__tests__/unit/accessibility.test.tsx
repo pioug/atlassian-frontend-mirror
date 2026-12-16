@@ -94,7 +94,6 @@ describe.each(gateVariants)('$name', ({ setGate }) => {
 	});
 });
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage -- we have axe() checks above
 describe('top layer menu semantics', () => {
 	beforeEach(() => {
 		passGate(topLayerGate);

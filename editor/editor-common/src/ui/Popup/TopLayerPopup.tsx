@@ -9,17 +9,18 @@ import {
 
 import LegacyPopup, { type Props } from './index';
 
-type TopLayerPopupProps = Omit<Props, 'alignX'> & {
-	alignX?: 'left' | 'center' | 'right';
+type TopLayerPopupProps = Props & {
 	id?: string;
 	isOpen?: boolean;
 	popoverRef?: React.RefObject<HTMLDivElement>;
+	role?: React.ComponentProps<typeof Popover>['role'];
 };
 
 const placementByX = {
 	left: { align: 'start', direction: 'forwards' },
 	center: { align: 'center', direction: 'forwards' },
 	right: { align: 'end', direction: 'backwards' },
+	end: { align: 'end', direction: 'backwards' },
 } as const;
 
 const edgeByY = { top: 'start', start: 'overlap-start', bottom: 'end' } as const;
@@ -83,7 +84,8 @@ function TopLayerPopup(props: TopLayerPopupProps) {
 			mode="manual"
 			ref={popoverRef}
 			isOpen={isOpen}
-			role={undefined}
+			role={props.role}
+			label={props.ariaLabel ?? undefined}
 			testId="popup-wrapper"
 		>
 			<div data-editor-popup>{children}</div>

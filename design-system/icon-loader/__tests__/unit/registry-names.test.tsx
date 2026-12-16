@@ -96,6 +96,7 @@ describe('generated icon registry', () => {
 	});
 
 	it('has a loader and an RLL component for every icon, including deprecated ones', () => {
+		// @ts-expect-error FUN-1770: preserve the existing indexed-access behavior.
 		expect(coreIconMetadata.close.status).toBe('deprecated');
 		for (const name of coreNames) {
 			expect(getCoreIconLoader(name)).toEqual(expect.any(Function));
@@ -111,9 +112,13 @@ describe('generated icon registry', () => {
 		const [coreName] = coreNames;
 		const [labName] = labNames;
 
+		// @ts-expect-error FUN-1770: preserve the existing indexed-access behavior.
 		expect(getLoadableIcon(coreName, 'both')).toBe(getLoadableIcon(coreName, 'core'));
+		// @ts-expect-error FUN-1770: preserve the existing indexed-access behavior.
 		expect(getLoadableIcon(coreName, 'lab')).toBeNull();
+		// @ts-expect-error FUN-1770: preserve the existing indexed-access behavior.
 		expect(getLoadableIcon(labName, 'both')).toBe(getLoadableIcon(labName, 'lab'));
+		// @ts-expect-error FUN-1770: preserve the existing indexed-access behavior.
 		expect(getLoadableIcon(labName, 'core')).toBeNull();
 	});
 

@@ -85,7 +85,6 @@ export const BackgroundColorItem = ({ api }: TableMenuComponentsParams): React.J
 		},
 		[api, editorView],
 	);
-	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 	const colorPreviewStyle = useMemo(() => ({ backgroundColor: selectedColor }), [selectedColor]);
 
 	const isMoreColorsEnabled = expValEquals(

@@ -600,7 +600,7 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 	}
 
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	componentDidUpdate(_: any, prevState: TableState) {
 		if (
 			isExperimentEnabled('platform_editor_table_resize_scaling_perf') &&
@@ -874,7 +874,6 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 		let tablePos: number | undefined;
 		try {
 			tablePos = getPos ? getPos() : undefined;
-			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		} catch (e) {
 			tablePos = undefined;
 		}

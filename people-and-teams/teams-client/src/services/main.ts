@@ -2,15 +2,10 @@ import {
 	TEAMS_CLIENT_EXPERIENCES,
 	type TeamsClientExperienceKeys,
 } from '../common/utils/ufo/constants';
-import {
-	type MembershipState,
-	type TeamMembership,
-	type TeamWithMemberships,
-} from '../types/membership';
+import type { TeamWithMemberships } from '../types/membership';
 import { type TeamWithImageUrls } from '../types/team';
 import { aggClient } from './agg-client';
 import type { TeamContainers } from './agg-client/TeamContainers';
-import { type AGGPageInfoVariables, type ResultWithPageInfo } from './agg-client/types';
 import collaborationGraphClient from './collaborationgraph-client';
 import { directoryClient } from './directory-client';
 import identityClient from './identity-client';
@@ -163,19 +158,11 @@ export class TeamsClient {
 		);
 	}
 
-	/**
-	 * Get user information of members of a team, paginated
-	 * @param {string} teamId
-	 * @returns {Promise}
-	 */
+	/** Fetches one page of team members with optional response validation. */
 	async queryTeamMemberships(
-		teamId: string,
-		membershipState: MembershipState[] = ['FULL_MEMBER'],
-		pageInfo: AGGPageInfoVariables = {
-			first: 100,
-		},
-	): Promise<ResultWithPageInfo<TeamMembership>> {
-		return this._aggClient.queryTeamMemberships(teamId, membershipState, pageInfo);
+		...args: Parameters<typeof aggClient.queryTeamMemberships>
+	): Promise<AwaitedReturn<typeof aggClient.queryTeamMemberships>> {
+		return this._aggClient.queryTeamMemberships(...args);
 	}
 
 	/**

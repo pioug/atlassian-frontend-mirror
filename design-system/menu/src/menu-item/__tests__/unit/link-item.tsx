@@ -200,6 +200,7 @@ describe('<LinkItem />', () => {
 
 		expect(target).toHaveAttribute('draggable', 'false');
 		//  Default was prevented?
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(dragStartEvent.mock.results[0].value).toEqual(true);
 	});
 
@@ -217,6 +218,7 @@ describe('<LinkItem />', () => {
 
 		fireEvent.dragStart(screen.getByTestId('target'));
 
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(dragStartEvent.mock.results[0].value).toEqual(false);
 	});
 

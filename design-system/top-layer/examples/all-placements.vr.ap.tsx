@@ -619,6 +619,7 @@ function findTokenChoice(label: string): TSpaceTokenChoice {
 	if (match) {
 		return match;
 	}
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	return spaceTokenChoices[0];
 }
 
@@ -812,8 +813,10 @@ export default function AllPlacements(): ReactNode {
 							key={`${cell.axis}-${cell.edge}-${cell.align}`}
 							id={cellId(index)}
 							cell={cell}
+							// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 							color={cellColors[index]}
 							offset={offset}
+							// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 							isPopupOpen={popupVisibility[index]}
 							forceFallbackPositioning={forceFallbackPositioning}
 						/>

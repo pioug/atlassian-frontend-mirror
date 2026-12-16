@@ -151,7 +151,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		() => performance.now(),
 		// In case those props changes
 		// we need to recreate the startTime
-		[items, isEmptyQuery, triggerHandler], // eslint-disable-line react-hooks/exhaustive-deps
+		[items, isEmptyQuery, triggerHandler],
 	);
 	useEffect(() => {
 		if (isShowingLoadingSkeleton || !api?.analytics?.actions?.fireAnalyticsEvent) {
@@ -181,7 +181,6 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		// In case the current triggerHandler changes
 		// e.g: Inserting a mention using the quick insert
 		// we need to send the event again
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		triggerHandler,
 		api,
 	]);
@@ -209,7 +208,6 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		// In case the current triggerHandler changes
 		// e.g: Inserting a mention using the quick insert
 		// we need to send the event again
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		triggerHandler,
 	]);
 
@@ -268,7 +266,6 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 
 	useEffect(() => {
 		if (stableGetFitHeightDebounced) {
-			// eslint-disable-next-line @atlassian/perf-linting/no-chain-state-updates -- rAF-batched measurement keeps popup geometry fresh without re-binding listeners
 			stableGetFitHeightDebounced();
 		}
 		// Cancel our own pending frame so this effect does not rely on the layout effect cleanup
@@ -397,11 +394,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 	const openElementBrowserModal = triggerHandler?.openElementBrowserModal;
 
 	const onMoreOptionsClicked = useCallback(() => {
-		if (
-			// eslint-disable-next-line @atlaskit/platform/no-preconditioning
-			openElementBrowserModal &&
-			triggerHandler.id === TypeAheadAvailableNodes.QUICK_INSERT
-		) {
+		if (openElementBrowserModal && triggerHandler.id === TypeAheadAvailableNodes.QUICK_INSERT) {
 			activityStateRef.current = {
 				inputMethod: INPUT_METHOD.MOUSE,
 				closeAction: ACTION.VIEW_MORE,

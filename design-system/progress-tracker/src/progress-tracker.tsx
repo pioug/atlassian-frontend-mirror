@@ -112,14 +112,17 @@ const ProgressTracker: ({
 	}, [items]);
 
 	const progressChanges = items.filter(
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		(stage, index) => stage.percentageComplete !== previousStages[index].percentageComplete,
 	).length;
 
 	const totalStepsForward = items.filter(
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		(stage, index) => stage.percentageComplete > previousStages[index].percentageComplete,
 	).length;
 
 	const totalStepsBack = items.filter(
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		(stage, index) => stage.percentageComplete < previousStages[index].percentageComplete,
 	).length;
 
@@ -132,12 +135,14 @@ const ProgressTracker: ({
 		const transitionEasing = progressChanges > 1 ? 'linear' : 'cubic-bezier(0.15,1,0.3,1)';
 		if (animated) {
 			transitionSpeed = progressChanges > 1 ? 50 : 300;
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			if (stage.percentageComplete < previousStages[index].percentageComplete) {
 				/**
 				 * Load each transition sequentially in reverse.
 				 */
 				transitionDelay = (stepsBack - 1) * transitionSpeed;
 				stepsBack -= 1;
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			} else if (stage.percentageComplete > previousStages[index].percentageComplete) {
 				/**
 				 * Load each transition sequentially.

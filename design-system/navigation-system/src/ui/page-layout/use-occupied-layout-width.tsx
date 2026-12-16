@@ -32,8 +32,10 @@ export function useOccupiedLayoutWidth(layoutRef?: RefObject<HTMLDivElement | nu
 				const area = style.gridArea.split('/').map((part) => part.trim());
 				const slot = area[0];
 				if (
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					['ribbon', 'aside', 'panel'].includes(slot) &&
 					area.every((part) => part === slot) &&
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					mainRow.includes(slot) &&
 					style.display !== 'none' &&
 					style.position !== 'absolute' &&
@@ -57,6 +59,7 @@ export function useOccupiedLayoutWidth(layoutRef?: RefObject<HTMLDivElement | nu
 					child instanceof HTMLElement &&
 					child.hasAttribute('data-layout-slot') &&
 					!child.matches('nav, header, [role="main"], [data-layout-chat-panel]') &&
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					getComputedStyle(child).gridArea.split('/')[0].trim() !== 'banner',
 			);
 			for (const child of occupiedSlots) {

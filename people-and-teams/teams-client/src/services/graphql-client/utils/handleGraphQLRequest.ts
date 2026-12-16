@@ -12,6 +12,12 @@ import {
 } from '../types';
 import { makeGraphQLRequestWithoutRetries } from './makeGraphQLRequestWithoutRetries';
 
+async function getBadRequestMessage(response: Response): Promise<string> {
+	const body = await response.json().catch(() => undefined);
+	const message = Array.isArray(body?.errors) && body.errors[0]?.message;
+	return typeof message === 'string' && message ? message : response.statusText || 'Bad Request';
+}
+
 export async function handleGraphQLRequest<Key extends string, Data = unknown, Variables = unknown>(
 	serviceUrl: string,
 	body: Body<Variables>,
@@ -34,14 +40,13 @@ export async function handleGraphQLRequest<Key extends string, Data = unknown, V
 
 	if (response) {
 		const status = response.status;
-		const statusText = response.statusText;
 		const traceId = response.headers.get('atl-traceid');
 
 		handleResponse(response);
 
-		if (status > 400 && status <= 599) {
+		if ((status > 400 && status <= 599) || (options.throwRequestErrors && status === 400)) {
 			throw new HttpError({
-				message: statusText,
+				message: status === 400 ? await getBadRequestMessage(response) : response.statusText,
 				status,
 				traceId: traceId ?? undefined,
 			});

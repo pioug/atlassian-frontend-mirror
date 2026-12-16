@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
 // Ignored via go/ees005
-// eslint-disable-next-line import/no-namespace
 import { execFileSync } from 'child_process';
 // Ignored via go/ees005
 // eslint-disable-next-line import/no-namespace

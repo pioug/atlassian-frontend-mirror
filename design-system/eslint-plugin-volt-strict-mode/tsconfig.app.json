@@ -36,6 +36,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"lib": ["ES2021.String", "ES2022"],
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__eslint-plugin-volt-strict-mode/app",

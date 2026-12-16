@@ -13,6 +13,7 @@ import mergeRefs from '@atlaskit/ds-lib/merge-refs';
 import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import { token } from '@atlaskit/tokens';
 
+import { ChildrenFromLastOpen } from '../internal/children-from-last-open';
 import { getDeepActiveElement } from '../internal/get-deep-active-element';
 import { isNativeElementOpen } from '../internal/is-native-element-open';
 import { pendingFocusReturns } from '../internal/manual-hide/pending-focus-returns';
@@ -493,7 +494,7 @@ export const Dialog: React.ForwardRefExoticComponent<
 		>
 			{/* Before `children`: it shows the layer before any `autoFocus` or layout effect in them. */}
 			{firstSibling}
-			{children}
+			<ChildrenFromLastOpen isOpen={isOpen}>{children}</ChildrenFromLastOpen>
 		</dialog>
 	);
 });

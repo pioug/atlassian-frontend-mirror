@@ -42,5 +42,6 @@ export default function findToken(meta: string[]): string {
 
 	const candidates = results.map((result) => result[1]);
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	return tokenToVar(candidates[0]);
 }

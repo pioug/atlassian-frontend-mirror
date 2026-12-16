@@ -1,5 +1,20 @@
 # @atlaskit/tooltip
 
+## 24.4.11
+
+### Patch Changes
+
+- Updated dependencies
+
+## 24.4.10
+
+### Patch Changes
+
+- [`561c5108d4c33`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/561c5108d4c33) -
+  Behind `platform-dst-top-layer-tooltip`, a tooltip on a trigger inside an SVG is positioned by
+  `@atlaskit/top-layer`.
+- Updated dependencies
+
 ## 24.4.9
 
 ### Patch Changes

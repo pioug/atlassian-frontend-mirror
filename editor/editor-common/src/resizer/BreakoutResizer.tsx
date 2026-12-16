@@ -12,8 +12,8 @@ import {
 	akEditorGutterPaddingReduced,
 	akEditorFullPageNarrowBreakout,
 } from '@atlaskit/editor-shared-styles/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
+import { isSingleColumnLayoutEnabled } from '../advanced-layouts/is-single-column-layout-enabled';
 import type { EditorAnalyticsAPI } from '../analytics';
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '../analytics';
 import type { BreakoutEventPayload } from '../analytics/types/breakout-events';
@@ -148,7 +148,7 @@ const BreakoutResizer = ({
 
 	const { snaps, currentLayout, guidelines, setCurrentWidth } = useBreakoutGuidelines(
 		getEditorWidth,
-		isResizing && editorExperiment('single_column_layouts', true),
+		isResizing && isSingleColumnLayoutEnabled(editorView.state),
 		dynamicFullWidthGuidelineOffset,
 	);
 
@@ -207,12 +207,12 @@ const BreakoutResizer = ({
 
 	const handleResize = useCallback<HandleResize>(
 		(originalState, delta) => {
-			if (editorExperiment('single_column_layouts', true)) {
+			if (isSingleColumnLayoutEnabled(editorView.state)) {
 				const newWidth = originalState.width + delta.width;
 				setCurrentWidth(newWidth);
 			}
 		},
-		[setCurrentWidth],
+		[editorView, setCurrentWidth],
 	);
 
 	const handleResizeStop = useCallback<HandleResize>(
@@ -231,7 +231,7 @@ const BreakoutResizer = ({
 				if (
 					currentLayout &&
 					['wide', 'full-width'].includes(currentLayout) &&
-					editorExperiment('single_column_layouts', true)
+					isSingleColumnLayoutEnabled(state)
 				) {
 					newTr.setNodeMarkup(pos, node.type, node.attrs, [
 						breakout.create({ mode: currentLayout, width: null }),
@@ -419,7 +419,7 @@ const BreakoutResizer = ({
 			handleAlignmentMethod="sticky"
 			labelComponent={
 				currentLayout &&
-				editorExperiment('single_column_layouts', true) &&
+				isSingleColumnLayoutEnabled(editorView.state) &&
 				['full-width', 'wide'].includes(currentLayout || '') && (
 					<ResizerBreakoutModeLabel layout={currentLayout} />
 				)

@@ -84,7 +84,7 @@ export const Table: React.MemoExoticComponent<
 
 		return (
 			<table
-				// eslint-disable-next-line react/jsx-props-no-spreading, @atlaskit/platform/valid-gate-name
+				// eslint-disable-next-line react/jsx-props-no-spreading
 				{...(fg('platform_renderer_ispresentational') && {
 					role: isPresentational ? 'presentation' : undefined,
 				})}

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fbccbfa9bd9f6b0b14bfa30757043c5c>>
+ * @generated SignedSource<<9de0822cdc41aba4d50cc5a1deee60f0>>
  * @relayHash 9608ff2fc7403705c9b445abd3e91477
  * @lightSyntaxTransform
  * @nogrep
@@ -14,7 +14,7 @@
 
 import type { ConcreteRequest } from 'relay-runtime';
 import type { FragmentRefs } from "relay-runtime";
-export type AgentStudioAgentCreatorType = "CODE_REVIEWER" | "CUSTOMER" | "FORGE" | "GUIDED" | "OOTB" | "REMOTE_A2A" | "ROVO_CHAT" | "ROVO_DEV" | "%future added value";
+export type AgentStudioAgentCreatorType = "CODE_REVIEWER" | "CUSTOMER" | "FORGE" | "GUIDED" | "NOVA_AGENT" | "OOTB" | "REMOTE_A2A" | "ROVO_CHAT" | "ROVO_DEV" | "%future added value";
 export type AgentStudioAgentQueryInput = {
   creatorTypes?: ReadonlyArray<AgentStudioAgentCreatorType> | null;
   includeDraftAgents?: boolean | null;
@@ -32,6 +32,7 @@ export type AgentStudioAgentQueryInput = {
   onlyTemplateAgents?: boolean | null;
   onlyUnpublishedAgents?: boolean | null;
   onlyVerifiedAgents?: boolean | null;
+  surfaceOnly?: string | null;
 };
 export type rovoAgentSelectorInternal_AtlaskitRovoAgentSelectorPaginationQuery$variables = {
   after?: string | null;

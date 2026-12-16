@@ -13,7 +13,6 @@ import { useThemeObserver } from '@atlaskit/tokens/use-theme-observer';
 import { formatValue } from './internal/format-value';
 import type { BadgeNewProps } from './types';
 
-/* eslint-disable @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors */
 // Nested selectors with data attributes are required for theme switching
 const stylesNew = cssMapUnbound({
 	root: {
@@ -98,7 +97,6 @@ const stylesNew = cssMapUnbound({
 		backgroundColor: token('color.background.discovery.subtle'),
 	},
 });
-/* eslint-enable @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors */
 
 const badgeValueWithNegativeNumberSupported = (
 	children?: number | ReactNode,

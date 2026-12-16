@@ -38,7 +38,7 @@ interface EditorPropsWithInitialPluginConfiguration extends EditorProps {
  */
 // The `platform_editor_standalone_use_copy` gate chooses between the copy in this package and the
 // original in `@atlaskit/editor-core`; both are identical.
-// eslint-disable-next-line @repo/internal/react/no-class-components, react/prefer-stateless-function -- Stays a class like the editor-core Editor, so refs and `typeof Editor` keep their types
+// eslint-disable-next-line @repo/internal/react/no-class-components -- Stays a class like the editor-core Editor, so refs and `typeof Editor` keep their types
 export default class Editor extends React.Component<EditorPropsWithInitialPluginConfiguration> {
 	static defaultProps: EditorProps = {
 		appearance: 'comment',

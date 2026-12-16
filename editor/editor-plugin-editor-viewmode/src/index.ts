@@ -1,4 +1,4 @@
-/* eslint-disable @atlaskit/editor/no-re-export, @atlaskit/editor/only-export-plugin */
+/* eslint-disable @atlaskit/editor/no-re-export */
 // Entry file in package.json
 
 export { editorViewModePlugin } from './editorViewmodePlugin';

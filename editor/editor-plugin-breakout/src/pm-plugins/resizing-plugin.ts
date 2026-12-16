@@ -97,6 +97,7 @@ const addBreakoutToResizableNode = ({
 		const { expand } = newState.schema.nodes;
 		const breakoutMark = node.marks.find((mark) => mark.type === breakout);
 		const isExpand = node.type === expand;
+		const isBodiedRule = node.type === newState.schema.nodes.bodiedRule;
 
 		// native embeds own their resize functionality
 		// remove breakout marks added by any resizing normalization
@@ -122,7 +123,10 @@ const addBreakoutToResizableNode = ({
 		if (!breakoutMark) {
 			const width = getInitialBreakoutWidth(node, isFullWidthEnabled, isMaxWidthEnabled);
 
-			if (isExperimentEnabled('platform_editor_lovability_resize_extensions')) {
+			if (
+				isExperimentEnabled('platform_editor_lovability_resize_extensions') ||
+				(isBodiedRule && isExperimentEnabled('platform_editor_lovability_dividers_m2'))
+			) {
 				updatedTr = setBreakoutMark(width);
 			} else {
 				updatedTr = newTr.setNodeMarkup(pos, node.type, node.attrs, [
@@ -145,7 +149,10 @@ const addBreakoutToResizableNode = ({
 					? akEditorFullWidthLayoutWidth
 					: akEditorCalculatedWideLayoutWidth;
 
-			if (isExperimentEnabled('platform_editor_lovability_resize_extensions')) {
+			if (
+				isExperimentEnabled('platform_editor_lovability_resize_extensions') ||
+				(isBodiedRule && isExperimentEnabled('platform_editor_lovability_dividers_m2'))
+			) {
 				updatedTr = setBreakoutMark(width);
 			} else {
 				updatedTr = newTr.setNodeMarkup(pos, node.type, node.attrs, [

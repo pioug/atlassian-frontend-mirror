@@ -66,7 +66,6 @@ export const DropdownItemCheckboxGroup = ({
 				testId={testId}
 				titleId={title ? groupTitleId : undefined}
 				label={label}
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 				{...rest}
 			>
 				{title && <GroupTitle id={groupTitleId} title={title} />}

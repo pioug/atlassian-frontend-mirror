@@ -99,7 +99,6 @@ export const mediaSpecWithFixedToDOM = (): {
 						backgroundImage: `url("${dataUrl}")`,
 						marginLeft: '0',
 						marginRight: 'var(--ak-editor-media-margin-right, 4px)',
-						// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 						borderRadius: token('radius.small', '3px'),
 						outline: 'none',
 						flexBasis: `${defaultImageCardDimensions.width}px`,

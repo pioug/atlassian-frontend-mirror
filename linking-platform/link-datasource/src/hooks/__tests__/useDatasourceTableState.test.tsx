@@ -490,8 +490,7 @@ describe('useDatasourceTableState', () => {
 				);
 			};
 
-			it('should request 100 items for assets when astral_assets_default_page_size_100 is on', async () => {
-				passGate('astral_assets_default_page_size_100');
+			it('should request 100 items for assets', async () => {
 				renderAssetsHook(ASSETS_LIST_OF_LINKS_DATASOURCE_ID);
 
 				await waitFor(() => {
@@ -503,21 +502,7 @@ describe('useDatasourceTableState', () => {
 				});
 			});
 
-			it('should request the default page size for assets when astral_assets_default_page_size_100 is off', async () => {
-				failGate('astral_assets_default_page_size_100');
-				renderAssetsHook(ASSETS_LIST_OF_LINKS_DATASOURCE_ID);
-
-				await waitFor(() => {
-					expect(getDatasourceData).toHaveBeenCalledWith(
-						ASSETS_LIST_OF_LINKS_DATASOURCE_ID,
-						expect.objectContaining({ pageSize: DEFAULT_GET_DATASOURCE_DATA_PAGE_SIZE }),
-						false,
-					);
-				});
-			});
-
-			it('should keep the default page size for non-assets datasources when astral_assets_default_page_size_100 is on', async () => {
-				passGate('astral_assets_default_page_size_100');
+			it('should keep the default page size for non-assets datasources', async () => {
 				renderAssetsHook(mockDatasourceId);
 
 				await waitFor(() => {

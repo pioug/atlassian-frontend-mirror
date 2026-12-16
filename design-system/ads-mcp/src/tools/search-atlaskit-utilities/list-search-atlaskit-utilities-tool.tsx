@@ -1,5 +1,3 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 
 import { zodToJsonSchema } from '../../helpers';
@@ -7,10 +5,7 @@ import { searchAtlaskitUtilitiesInputSchema } from './search-atlaskit-utilities-
 
 export const listSearchAtlaskitUtilitiesTool: Tool = {
 	name: 'atlaskit_search_utilities',
-	description: `Search public \`@atlaskit/*\` utilities (functions, constants, types) outside the Atlassian Design System (ADS) catalog by name, package, category, description, or keywords.
-
-WHEN TO USE:
-Use this for fallback research when you want to find a non-ADS \`@atlaskit/*\` utility but do not know its exact name or package.`,
+	description: `Find public Atlaskit functions, constants, or types outside ADS when you know what a helper should do but lack its import name. Returns matching names, packages, usage guidance, export kinds, and function signatures when available.`,
 	annotations: {
 		title: 'Search Atlaskit utilities',
 		readOnlyHint: true,

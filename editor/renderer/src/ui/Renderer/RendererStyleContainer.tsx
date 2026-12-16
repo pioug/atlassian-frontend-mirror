@@ -127,7 +127,6 @@ const originalBaseFontLineHeight = css({
 });
 
 // styles are copied from ./style.tsx
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/design-system/no-css-tagged-template-expression, @atlaskit/design-system/consistent-css-prop-usage
 const baseStyles = css({
 	// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 	fontSize: 'var(--ak-renderer-base-font-size)',
@@ -382,7 +381,6 @@ const rendererFullPageStylesWithReducedPadding = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 	maxWidth: `${akEditorDefaultLayoutWidth}px`,
 	margin: '0 auto',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 	padding: `0 var(--ak-renderer--full-page-gutter)`,
 
 	[`@media (max-width: ${akEditorFullPageNarrowBreakout}px)`]: {
@@ -455,7 +453,7 @@ const rovoTelepointerStyles = css({
 			height: '15.5px',
 			borderRadius: `0px ${token('space.050')} ${token('space.050')} 0px`,
 			background:
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography, @atlaskit/design-system/ensure-design-token-usage
+				// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 				'linear-gradient(to right, #1868db 0px, #1868db 1.5px, transparent 1.5px) 0 0 / 100% 100% no-repeat, conic-gradient(from 270deg at 50% 50%, #1868db 0deg, #1868db 115deg, #fca700 115deg, #fca700 180deg, #bf63f3 180deg, #bf63f3 310deg, #82b536 310deg, #82b536 359.96deg, #1868db 360deg)',
 		},
 
@@ -472,7 +470,6 @@ const rovoTelepointerStyles = css({
 			zIndex: 1,
 			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 			fontSize: '10px',
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			padding: '0.5px 2.5px',
 			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 			lineHeight: 'initial',
@@ -493,9 +490,8 @@ const blockquoteSharedStyles = css({
 		width: '100%',
 		display: 'inline-block',
 		paddingLeft: token('space.200'),
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 		borderLeft: `${token('border.width.selected')} solid ${token('color.border')}`,
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		margin: `${blockNodesVerticalMargin} 0 0 0`,
 		marginRight: 0,
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
@@ -530,7 +526,6 @@ const blockquoteSharedStyles = css({
 
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 		'> .extensionView-content-wrap:last-child': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			display: 'block',
 		},
 	},
@@ -690,7 +685,7 @@ const ruleSharedStyles = css({
 	'& hr': {
 		border: 'none',
 		backgroundColor: token('color.border'),
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		margin: `${akEditorLineHeight}em 0`,
 		height: '2px',
 		borderRadius: token('radius.full'),
@@ -1010,7 +1005,6 @@ const codeMarkSharedStyles = css({
 		'--ds--code--bg-color': token('color.background.neutral'),
 		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 		fontSize: '0.875em',
-		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 		fontFamily: token('font.family.code'),
 		fontWeight: token('font.weight.regular'),
 		backgroundColor: `var(--ds--code--bg-color,${token('color.background.neutral')})`,
@@ -2100,7 +2094,7 @@ const roundedTableOuterBorderOverlayStyles = css({
 });
 
 const tableContentModeScopedStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	[`.${RendererCssClassName.DOCUMENT} .${TableSharedCssClassName.TABLE_CONTAINER}:has(> table[data-initial-width-mode="content"]),
 	.${RendererCssClassName.DOCUMENT} .${TableSharedCssClassName.TABLE_CONTAINER}:has(> .${TableSharedCssClassName.TABLE_NODE_WRAPPER} > table[data-initial-width-mode="content"]),
 	.${RendererCssClassName.DOCUMENT} .${TableSharedCssClassName.TABLE_CONTAINER}:has(> .${TableSharedCssClassName.TABLE_STICKY_WRAPPER} > table[data-initial-width-mode="content"])`]:
@@ -2186,22 +2180,18 @@ const tableHeadingCellAlignmentStyles = css({
 		.${TableSharedCssClassName.TABLE_NODE_WRAPPER} > table,
 		.${TableSharedCssClassName.TABLE_STICKY_WRAPPER} > table`]: {
 		'> tbody > tr > th, > tbody > tr > td': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			[headingStartingCellSelector('h3')]: {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				paddingBlock: '0.125em',
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			[headingStartingCellSelector('h4')]: {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				paddingBlock: '0.28571em',
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			[headingStartingCellSelector('h5')]: {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				paddingBlock: '0.33333em',
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			[headingStartingCellSelector('h6')]: {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				paddingBlock: '0.36364em',
@@ -2220,7 +2210,6 @@ const tableStylesBackGroundClipForGeckoForTableCellOnly = css({
 	[`.${TableSharedCssClassName.TABLE_CONTAINER} > table,
 		.${TableSharedCssClassName.TABLE_NODE_WRAPPER} > table,
 		.${TableSharedCssClassName.TABLE_STICKY_WRAPPER} > table`]: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'> tbody > tr > th, > tbody > tr > td': {
 			backgroundClip: 'padding-box',
 		},
@@ -3086,7 +3075,6 @@ export const RendererStyleContainer = (props: RendererStyleContainerProps): jsx.
 				backgroundColorStyles,
 				!expValEquals('platform_editor_lovability_text_bg_color', 'isEnabled', true) &&
 					highlightLinksUnsetStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 				textHighlightPaddingStyles,
 				tasksAndDecisionsStyles,
 				headingPanelStyles,
@@ -3096,7 +3084,6 @@ export const RendererStyleContainer = (props: RendererStyleContainerProps): jsx.
 				smartCardStylesAvatarMarginFix,
 				smartCardStylesAvatarListZeroMarginTop,
 				fg('editor_inline_comments_on_inline_nodes') && rendererAnnotationStyles,
-				// eslint-disable-next-line @atlaskit/platform/no-preconditioning
 				fg('editor_inline_comments_on_inline_nodes') && rendererAnnotationStylesCommentHeightFix,
 				baseOtherStyles,
 				expandSsrMarginStyles,

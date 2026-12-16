@@ -318,6 +318,7 @@ describe('Chat link launch from the helper', () => {
 		triggerOpen: undefined,
 		pathway: 'chat',
 		prompt: 'hello',
+		skill: undefined,
 		insertPrompt: undefined,
 		initiator: undefined,
 		conversationId: undefined,
@@ -366,7 +367,6 @@ describe('Chat link launch from the helper', () => {
 describe('Chat link surface', () => {
 	const passNewLinkOptionGates = (): void => {
 		passGate('rovo_chat_campaign_new_params');
-		passGate('rovo_chat_strict_boolean_url_params');
 		passGate('rovo_chat_params_single_decode');
 	};
 	const visit = (query: string): void => {
@@ -416,11 +416,7 @@ describe('Chat link surface', () => {
 	// Each gate is read only when the ones before it are on.
 	it.each([
 		[[], 'rovo_chat_campaign_new_params'],
-		[['rovo_chat_campaign_new_params'], 'rovo_chat_strict_boolean_url_params'],
-		[
-			['rovo_chat_campaign_new_params', 'rovo_chat_strict_boolean_url_params'],
-			'rovo_chat_params_single_decode',
-		],
+		[['rovo_chat_campaign_new_params'], 'rovo_chat_params_single_decode'],
 	])('opens in the default surface with %j on and %s off', (on, off) => {
 		enableLifecycle();
 		on.forEach((gate) => passGate(gate));

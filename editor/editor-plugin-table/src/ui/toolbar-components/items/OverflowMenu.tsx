@@ -41,7 +41,6 @@ export const OverflowMenu = ({
 			// testId is used to return focus to the trigger on Escape.
 			testId="table-overflow-dropdown-trigger"
 			tooltipComponent={<ToolbarTooltip content={label} />}
-			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- re-renders only with the toolbar
 			onClick={onClick}
 		>
 			{children}

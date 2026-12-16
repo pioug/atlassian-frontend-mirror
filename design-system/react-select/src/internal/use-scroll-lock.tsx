@@ -76,6 +76,7 @@ export default function useScrollLock({ isEnabled, accountForScrollbars = true }
 
 			// apply the lock styles and padding if this is the first scroll lock
 			if (accountForScrollbars && activeScrollLocks < 1) {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				const currentPadding = parseInt(originalStyles.current.paddingRight, 10) || 0;
 				const clientWidth = document.body ? document.body.clientWidth : 0;
 				const adjustedPadding = window.innerWidth - clientWidth + currentPadding || 0;
@@ -130,6 +131,7 @@ export default function useScrollLock({ isEnabled, accountForScrollbars = true }
 				STYLE_KEYS.forEach((key) => {
 					const val = originalStyles.current[key];
 					if (targetStyle) {
+						// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 						targetStyle[key] = val;
 					}
 				});

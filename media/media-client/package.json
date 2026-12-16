@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/media-client",
-	"version": "39.4.46",
+	"version": "39.4.47",
 	"description": "Media API Web Client Library",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -165,9 +165,6 @@
 		"platform_media_auth_provider_analytics": {
 			"type": "boolean"
 		},
-		"platform_media_validate_client_id": {
-			"type": "boolean"
-		},
 		"confluence_watermark_admin_ui": {
 			"type": "boolean"
 		},
@@ -176,10 +173,6 @@
 		},
 		"platform_media_upload_expected_size_header": {
 			"type": "boolean"
-		},
-		"platform_media_filereader_error_surfacing": {
-			"type": "boolean",
-			"referenceOnly": true
 		},
 		"platform_media_unique_external_upload_name": {
 			"type": "boolean"

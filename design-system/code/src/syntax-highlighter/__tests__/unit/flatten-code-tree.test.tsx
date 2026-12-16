@@ -40,7 +40,9 @@ describe('flattenCodeTree', () => {
 		const flattenedTree = flattenCodeTree([textTestNode, textTestNode2], 2) as AST.Element[];
 
 		expect(flattenedTree).toHaveLength(2);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(flattenedTree[0].children).toEqual([textTestNode]);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(flattenedTree[1].children).toEqual([textTestNode2]);
 	});
 
@@ -56,6 +58,7 @@ describe('flattenCodeTree', () => {
 				children: [textTestNode],
 			}),
 		);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(flattenedTree[1].children).toEqual([textTestNode2]);
 	});
 
@@ -71,7 +74,9 @@ describe('flattenCodeTree', () => {
 				children: [textTestNode],
 			}),
 		);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(flattenedTree[1].children).toEqual([textTestNode]);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(flattenedTree[2].children).toEqual([textTestNode2]);
 	});
 
@@ -93,9 +98,11 @@ describe('flattenCodeTree', () => {
 		]) as AST.Element[];
 
 		expect(flattenedTree).toHaveLength(3);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(flattenedTree[0].properties.className).toEqual(
 			expect.arrayContaining(['testClassName', 'testClassName2', 'testClassName3']),
 		);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(flattenedTree[1].properties.className).toEqual(
 			expect.arrayContaining(['testClassName', 'testClassName2', 'testClassName3']),
 		);
@@ -126,8 +133,11 @@ describe('flattenCodeTree', () => {
 
 			expect(flattenedTree).toHaveLength(1);
 			// child should NOT inherit 'ancestor-class' — reset by isCodeBlock
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(flattenedTree[0].properties.className).not.toContain('ancestor-class');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(flattenedTree[0].properties.className).toContain('token');
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(flattenedTree[0].properties.className).toContain('plain-text');
 		});
 
@@ -139,6 +149,7 @@ describe('flattenCodeTree', () => {
 
 			expect(flattenedTree).toHaveLength(1);
 			// child SHOULD inherit 'ancestor-class' — isCodeBlock is false
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(flattenedTree[0].properties.className).toContain('ancestor-class');
 		});
 	});

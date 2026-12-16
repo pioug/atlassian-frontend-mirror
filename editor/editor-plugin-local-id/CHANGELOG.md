@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-local-id
 
+## 36.0.1
+
+### Patch Changes
+
+- [`83a3f8a8ea282`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/83a3f8a8ea282) -
+  Copy the local-id watchmen status map at most once per transaction for replace steps, and only
+  when a status changes, behind `platform_editor_agentic_inp_batch_1`.
+- Updated dependencies
+
 ## 36.0.0
 
 ### Patch Changes

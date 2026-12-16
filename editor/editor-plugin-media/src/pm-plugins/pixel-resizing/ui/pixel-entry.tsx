@@ -163,12 +163,12 @@ export const PixelEntryComponent = ({
 };
 
 const pixelEntryWrapperStyles = xcss({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 	width: `${PIXEL_RESIZING_TOOLBAR_WIDTH}px`,
 });
 
 const pixelEntryWrapperViewModeStyles = xcss({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 	width: `${PIXEL_VIEW_MODE_TOOLBAR_WIDTH}px`,
 });
 

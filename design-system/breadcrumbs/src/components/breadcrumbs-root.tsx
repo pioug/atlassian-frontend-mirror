@@ -80,7 +80,6 @@ export interface BreadcrumbsRootProps {
 	 * Inline styles applied to the outer `<nav>` element. Useful for constraining
 	 * width when demonstrating overflow collapse behaviour.
 	 */
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 	style?: React.CSSProperties;
 }
 
@@ -123,7 +122,6 @@ const BreadcrumbsRoot: React.ForwardRefExoticComponent<
 			<nav
 				aria-label={label}
 				css={[navStyles, fg('platform_dst_breadcrumbs-refresh') && navFocusStyles]}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 				style={style}
 				tabIndex={-1}
 				ref={ref}
@@ -139,5 +137,4 @@ const BreadcrumbsRoot: React.ForwardRefExoticComponent<
 	),
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default BreadcrumbsRoot;

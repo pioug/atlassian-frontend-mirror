@@ -36,6 +36,8 @@ function ExampleEditor() {
 	return (
 		<Editor
 			appearance="comment"
+			allowDate
+			allowStatus
 			quickInsert
 			emojiProvider={emojiProvider}
 			mentionProvider={mentionProvider}

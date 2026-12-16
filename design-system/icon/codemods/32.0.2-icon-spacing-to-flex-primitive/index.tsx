@@ -527,6 +527,7 @@ export default function transformer(file: FileInfo, api: API): string {
 			// but could be a re-assigned icon (heuristic: PascalCase identifier not in specifiers)
 			if (name.type === 'JSXIdentifier' && !iconSpecifiers.includes(name.name)) {
 				const n = name.name;
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				return n[0] === n[0].toUpperCase() && n !== 'Flex' && n !== 'Box' && n !== 'Inline';
 			}
 			return false;

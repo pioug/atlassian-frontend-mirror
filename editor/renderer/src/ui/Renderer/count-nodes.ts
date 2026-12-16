@@ -1,5 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
-
 import { reduce } from '@atlaskit/adf-utils/reduce';
 
 // Ignored via go/ees005

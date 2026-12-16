@@ -36,6 +36,7 @@
 	"exclude": [],
 	"compilerOptions": {
 		"composite": true,
+		"noUncheckedIndexedAccess": true,
 		"outDir": "../../../tsDist/@atlaskit__atlassian-context/app",
 		"isolatedDeclarations": true
 	},

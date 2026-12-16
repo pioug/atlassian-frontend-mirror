@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/boolean-prop-naming-convention -- not our types */
-
 import type { DocsParameter, DocsReturns, Status } from '../types';
 
 export type UtilityMcpPayload =

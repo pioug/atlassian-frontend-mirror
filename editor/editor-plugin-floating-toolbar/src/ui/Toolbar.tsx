@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-css-tagged-template-expression -- needs manual remediation */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -33,6 +32,7 @@ import type { Node } from '@atlaskit/editor-prosemirror/model';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import ShowMoreHorizontalIcon from '@atlaskit/icon/core/show-more-horizontal';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import type { FloatingToolbarPlugin } from '../floatingToolbarPluginType';
@@ -70,7 +70,6 @@ export interface Props {
 
 type GroupedItems = (Item | Item[])[];
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export function groupItems(items: Item[]): GroupedItems {
 	const groupItems = items.reduce(
 		(
@@ -511,7 +510,6 @@ const toolbarContainerBase = css({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 const toolbarContainer = (
 	scrollable?: boolean,
 	hasSelect?: boolean,
@@ -553,7 +551,6 @@ const toolbarContainer = (
 				: // eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 					css(
 						{
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 							padding: `${token('space.0')} 4px ${token('space.0')} 4px`,
 						},
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
@@ -567,7 +564,6 @@ const toolbarContainer = (
 		css({ minHeight: token('space.500') }),
 	);
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
 const toolbarOverflow = ({
 	scrollable,
 	scrollDisabled,
@@ -597,7 +593,6 @@ const toolbarOverflow = ({
 							}),
 					{
 						WebkitOverflowScrolling: 'touch',
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 						padding: `${token('space.050')} 0 ${token('space.050')}`,
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 						'> div': {
@@ -619,7 +614,6 @@ const toolbarOverflow = ({
 					},
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 					css({
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 						padding: `${token('space.0')} 4px ${token('space.600')} 4px`,
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 						'> div': {
@@ -784,7 +778,7 @@ class Toolbar extends Component<Props & WrappedComponentProps, State> {
 						data-testid="editor-floating-toolbar"
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 						className={className}
-						onMouseDown={this.captureMouseEvent}
+						onMouseDown={fg('platform-dst-top-layer') ? undefined : this.captureMouseEvent}
 					>
 						<Announcer
 							text={

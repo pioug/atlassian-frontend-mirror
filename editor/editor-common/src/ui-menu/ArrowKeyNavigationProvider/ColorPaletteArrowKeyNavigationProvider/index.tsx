@@ -27,9 +27,11 @@ export const ColorPaletteArrowKeyNavigationProvider = ({
 	const wrapperRef = useRef<HTMLDivElement>(null);
 	const currentSelectedColumnIndex = useRef(selectedColumnIndex === -1 ? 0 : selectedColumnIndex);
 	const currentSelectedRowIndex = useRef(selectedRowIndex === -1 ? 0 : selectedRowIndex);
-	const element = popupsMountPoint ? popupsMountPoint : editorRef.current;
+	const element = popupsMountPoint ?? editorRef?.current ?? null;
 	const [listenerTargetElement] = useState<HTMLElement | null>(element);
-	const usePaletteKeyboardNavigation = listenOnPalette && fg('platform-dst-new-menu');
+
+	const usePaletteKeyboardNavigation =
+		listenOnPalette && (fg('platform-dst-new-menu') || fg('platform-dst-top-layer'));
 
 	const incrementRowIndex = (rowElements: HTMLElement[], columnElements: HTMLElement[]) => {
 		if (currentSelectedRowIndex.current === rowElements.length - 1) {

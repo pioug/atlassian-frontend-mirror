@@ -45,5 +45,4 @@ const Row = ({ row, head, testId, isFixedSize, isHighlighted }: RowProps): React
 	);
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Row;

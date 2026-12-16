@@ -88,10 +88,12 @@ export default (): React.JSX.Element => (
 			<Flag
 				actions={actions}
 				appearance={type as AppearanceTypes}
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				description={appearances[type].description}
 				icon={getIcon(type)}
 				id={type}
 				key={type}
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				title={appearances[type].title}
 				testId={`flag-${type}`}
 			/>

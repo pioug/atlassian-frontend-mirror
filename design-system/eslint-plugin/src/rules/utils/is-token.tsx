@@ -21,6 +21,7 @@ export const isToken: (value: string, tokens: Record<string, string>) => string 
 	const tokenValues = known.entries;
 
 	for (let i = 0; i < tokenValues.length; i++) {
+		// @ts-expect-error - FUN-1770 TS2488: noUncheckedIndexedAccess diagnostics at this line
 		const [tokenKey, tokenValue] = tokenValues[i];
 		if (value.includes(tokenValue)) {
 			return tokenKey;

@@ -222,7 +222,6 @@ export const TableSelectorPopup = (props: TableSelectorPopupProps): jsx.JSX.Elem
 	}, [enableKeyboardMode, setSize]);
 
 	const handleKeyDown = useCallback(
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		(event: React.KeyboardEvent<HTMLButtonElement>) => {
 			if (event.key === 'ArrowDown') {
 				enableKeyboardMode();
@@ -338,5 +337,4 @@ export const TableSelectorPopup = (props: TableSelectorPopupProps): jsx.JSX.Elem
 	);
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default TableSelectorPopup;

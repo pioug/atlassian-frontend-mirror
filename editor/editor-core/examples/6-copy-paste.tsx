@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-/* eslint-disable jsdoc/require-jsdoc, react/jsx-props-no-spreading -- Pre-existing lint debt surfaced by this mechanical type-import-only PR. */
+/* eslint-disable react/jsx-props-no-spreading -- Pre-existing lint debt surfaced by this mechanical type-import-only PR. */
 
 import type { JSX, ReactNode } from 'react';
 import React, { Fragment, useEffect, useState } from 'react';
@@ -94,7 +94,6 @@ const styles = cssMap({
 
 const getLocalStorageKey = (collectionName: string) =>
 	`fabric.editor.example.copypaste-${collectionName}`;
-// eslint-disable-next-line no-console
 const analyticsHandler = (actionName: string, props?: {}) => console.log(actionName, props);
 
 const LOCALSTORAGE_defaultTitleKey = 'fabric.editor.example.full-page.title';
@@ -110,7 +109,6 @@ const createSaveAndCancelButtons =
 					}
 
 					props.editorActions.getValue().then((value) => {
-						// eslint-disable-next-line no-console
 						console.log(value);
 						localStorage.setItem(getLocalStorageKey(collectionName), JSON.stringify(value));
 					});

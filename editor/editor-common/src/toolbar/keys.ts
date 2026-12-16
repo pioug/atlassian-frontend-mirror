@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports */
-
 export const TOOLBARS = {
 	INLINE_TEXT_TOOLBAR: 'inline-text-toolbar',
 	PRIMARY_TOOLBAR: 'primary-toolbar',
@@ -75,6 +73,11 @@ export const HERO_PROMPT_BUTTON = {
 
 export const ROVO_HERO_BUTTON = {
 	key: 'rovo-hero-button',
+	type: 'button',
+} as const;
+
+export const ROVO_HERO_BUTTON_VIEW = {
+	key: 'rovo-hero-button-view',
 	type: 'button',
 } as const;
 
@@ -328,6 +331,11 @@ export const UNDERLINE_BUTTON_GROUP = {
 
 export const TEXT_FORMATTING_HERO_BUTTON = {
 	key: 'text-formatting-hero-button',
+	type: 'button',
+} as const;
+
+export const TEXT_FORMATTING_HERO_BUTTON_INLINE = {
+	key: 'text-formatting-hero-button-inline',
 	type: 'button',
 } as const;
 

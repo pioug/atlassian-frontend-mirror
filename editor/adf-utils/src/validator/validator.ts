@@ -135,7 +135,6 @@ const resolveVariantOverrideContentItems = (
  */
 export function createSpec(nodes?: Array<string>, marks?: Array<string>): CreateSpecReturn {
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	return Object.keys(specs).reduce<CreateSpecReturn>((newSpecs, k) => {
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1240,7 +1239,6 @@ export function validator(
 			const contentValidatorSpec = validatorSpec.props.content;
 			if (prevEntity.content) {
 				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const validateChildNode = (child: ADFEntity | undefined, index: number) => {
 					if (child === undefined) {
 						return child;

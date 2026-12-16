@@ -410,7 +410,6 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 			});
 		},
 		// This is only used for the initial state - afterwards we will have `viewRef` available for use
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[],
 	);
 
@@ -950,7 +949,6 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 
 		return () => {
 			if (scrollElement.current) {
-				// eslint-disable-next-line react-hooks/exhaustive-deps
 				for (const possibleListener of possibleListeners.current) {
 					// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 					scrollElement.current?.removeEventListener(...possibleListener);
@@ -967,7 +965,6 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 				scrollElement.current = document.querySelector('[data-editor-scroll-container]');
 
 				const cleanupListeners = () => {
-					// eslint-disable-next-line react-hooks/exhaustive-deps
 					for (const possibleListener of possibleListeners.current) {
 						// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 						scrollElement.current?.removeEventListener(...possibleListener);
@@ -1297,7 +1294,6 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 		},
 		// `createEditor` changes a little too frequently - we don't want to recreate the editor view in this case
 		// We should follow-up
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[
 			props.editorProps.assistiveLabel,
 			props.editorProps.assistiveDescribedBy,

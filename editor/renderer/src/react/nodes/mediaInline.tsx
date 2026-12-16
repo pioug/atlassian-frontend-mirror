@@ -124,7 +124,6 @@ const RenderMediaInline = ({
 					setFileState(fileState);
 				}
 			} catch (error) {
-				// eslint-disable-line no-unused-vars
 				// do not set state on error
 			}
 		},
@@ -169,7 +168,6 @@ const RenderMediaInline = ({
 	const shouldDisplayToolTip = true;
 	const { id, collection } = clipboardAttrs;
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/prefer-primitives
 		<span
 			// Ignored via go/ees005
 			// eslint-disable-next-line react/jsx-props-no-spreading
@@ -288,7 +286,6 @@ const MediaInline = (props: MediaInlineProps & WrappedComponentProps & MediaInli
 	);
 };
 
-// eslint-disable-next-line @typescript-eslint/no-restricted-types
 const _default_1: FC<WithIntlProps<MediaInlineProps & WrappedComponentProps & MediaInlineAttrs>> & {
 	WrappedComponent: ComponentType<MediaInlineProps & WrappedComponentProps & MediaInlineAttrs>;
 } = injectIntl(MediaInline);

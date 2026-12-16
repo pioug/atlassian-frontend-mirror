@@ -254,6 +254,7 @@ describe.each([false, true])('RovoAgentSelector (creation fix: %s)', (creationFi
 		});
 
 		const options = within(screen.getByRole('listbox')).getAllByRole('option');
+		// @ts-expect-error - TS2345 - The rendered selector provides an option in this test.
 		await userEvent.click(options[0]);
 
 		await waitFor(() => {

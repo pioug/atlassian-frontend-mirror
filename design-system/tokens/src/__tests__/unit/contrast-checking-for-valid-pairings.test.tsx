@@ -15,9 +15,12 @@ const getViolations = (
 	Object.keys(results)
 		.map((key) => {
 			const pair = results[key];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			if (!pair.isInteraction && !pair.middleLayer && pair.meetsRequiredContrast === 'FAIL') {
 				return {
+					// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 					foreground: pair.foreground,
+					// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 					background: pair.background,
 				};
 			}

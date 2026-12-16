@@ -72,7 +72,6 @@ function escapingWikiFormatter(text: string) {
 
 export const text: NodeEncoder = (node: PMNode, { parent }: NodeEncoderOpts = {}): string => {
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	let result = isEscapeNeeded(node, parent) ? escapingWikiFormatter(node.text!) : node.text!;

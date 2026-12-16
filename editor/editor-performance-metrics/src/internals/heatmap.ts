@@ -178,7 +178,6 @@ export function transformHeatmap({
 function createDOMRect(x: number, y: number, width: number, height: number): DOMRectReadOnly {
 	if (typeof DOMRect !== 'undefined') {
 		// DOMRect well supported supported
-		// eslint-disable-next-line compat/compat
 		return new DOMRect(x, y, width, height);
 	} else {
 		// Fallback for environments without DOMRect

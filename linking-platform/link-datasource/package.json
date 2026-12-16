@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/link-datasource",
-	"version": "8.4.1",
+	"version": "8.5.1",
 	"description": "UI Components to support linking platform dataset feature",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -39,7 +39,6 @@
 	"dependencies": {
 		"@atlaskit/adf-schema": "workspace:^",
 		"@atlaskit/afm-i18n-platform-linking-platform-link-datasource": "root:*",
-		"@atlaskit/analytics-cross-product": "workspace:^",
 		"@atlaskit/analytics-next": "workspace:^",
 		"@atlaskit/atlassian-context": "workspace:^",
 		"@atlaskit/avatar": "workspace:^",
@@ -76,7 +75,6 @@
 		"@atlaskit/outbound-auth-flow-client": "workspace:^",
 		"@atlaskit/platform-feature-experiments": "workspace:^",
 		"@atlaskit/platform-feature-flags": "workspace:^",
-		"@atlaskit/platform-feature-flags-react": "workspace:^",
 		"@atlaskit/popup": "workspace:^",
 		"@atlaskit/pragmatic-drag-and-drop": "workspace:^",
 		"@atlaskit/pragmatic-drag-and-drop-hitbox": "workspace:^",
@@ -190,9 +188,6 @@
 		"platform_lp_sllv_assets_default_schema_aql": {
 			"type": "boolean"
 		},
-		"astral_assets_default_page_size_100": {
-			"type": "boolean"
-		},
 		"astral_assets_macro_table_ui_uplift": {
 			"type": "boolean"
 		},
@@ -200,9 +195,6 @@
 			"type": "boolean"
 		},
 		"assets_tempeh_lol_people_user": {
-			"type": "boolean"
-		},
-		"electric_issue_like_table_xpc_url_wrapping": {
 			"type": "boolean"
 		},
 		"platform-dst-top-layer": {

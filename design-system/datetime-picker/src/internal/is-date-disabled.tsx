@@ -16,7 +16,6 @@
  * broken out to be it's own function.
  */
 
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 export const isDateDisabled: (
 	date: string,
 	di: {

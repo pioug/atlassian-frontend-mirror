@@ -18,7 +18,9 @@ describe('animated icon metadata', () => {
 	it.each(iconNames)('%s points at its own entry point and component', async (name) => {
 		const { default: Icon } = await import(`../../animated/${name}`);
 
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(metadata[name].package).toBe(`@atlaskit/icon/animated/${name}`);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(metadata[name].componentName).toBe(Icon.displayName);
 	});
 });

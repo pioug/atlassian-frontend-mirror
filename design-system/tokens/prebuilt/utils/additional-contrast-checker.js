@@ -27,8 +27,12 @@ var additionalContrastChecker = exports.additionalContrastChecker = function add
     var background = mode === 'light' ? backgroundLight : backgroundDark;
     var foregroundTokenValue = customThemeTokenMap[foreground];
     var backgroundTokenValue = customThemeTokenMap[background];
-    var foregroundColor = brandTokens.includes(foreground) ? typeof foregroundTokenValue === 'string' ? foregroundTokenValue : themeRamp[foregroundTokenValue] : getColorFromTokenRaw(foreground, mode);
-    var backgroundColor = brandTokens.includes(background) ? typeof backgroundTokenValue === 'string' ? backgroundTokenValue : themeRamp[backgroundTokenValue] : getColorFromTokenRaw(background, mode);
+    var foregroundColor = brandTokens.includes(foreground) ? typeof foregroundTokenValue === 'string' ? foregroundTokenValue :
+    // @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
+    themeRamp[foregroundTokenValue] : getColorFromTokenRaw(foreground, mode);
+    var backgroundColor = brandTokens.includes(background) ? typeof backgroundTokenValue === 'string' ? backgroundTokenValue :
+    // @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
+    themeRamp[backgroundTokenValue] : getColorFromTokenRaw(background, mode);
     var contrast = (0, _getContrastRatio.getContrastRatio)(foregroundColor, backgroundColor);
     if (contrast <= desiredContrast) {
       updatedTokens.forEach(function (token) {

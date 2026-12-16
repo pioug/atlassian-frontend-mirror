@@ -90,6 +90,7 @@ describe('ads_plan tool', () => {
 		const args = { tokens: 42 } as unknown as Parameters<typeof planTool>[0];
 		const result = await planTool(args);
 		expect(result.content[0]).toMatchObject({ isError: true });
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(JSON.parse(result.content[0].text)).toMatchObject({
 			error: 'Invalid arguments provided',
 			receivedArguments: { tokens: 42 },
@@ -166,6 +167,7 @@ describe('ads_plan tool', () => {
 				components: ['Button'],
 				atlaskitComponents: ['editor-core'],
 			});
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(JSON.parse(result.content[0].text).summary[resultCountIndex]).toEqual(0);
 		},
 	);
@@ -187,6 +189,7 @@ describe('ads_plan tool', () => {
 				components: ['Button'],
 				atlaskitComponents: ['editor-core'],
 			});
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(JSON.parse(result.content[0].text).summary[resultCountIndex]).toEqual(0);
 		},
 	);
@@ -208,6 +211,7 @@ describe('ads_plan tool', () => {
 				components: ['Button'],
 				atlaskitComponents: ['editor-core'],
 			});
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(JSON.parse(result.content[0].text).summary[resultCountIndex]).toEqual(0);
 		},
 	);

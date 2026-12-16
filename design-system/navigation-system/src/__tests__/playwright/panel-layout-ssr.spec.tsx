@@ -13,18 +13,24 @@ for (const coordinated of [false, true]) {
 		[320, 320],
 		[270, 270],
 	]) {
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const isInline = rootWidth >= 640;
 		const panelWidth = Math.min(
 			600,
 			isInline
-				? rootWidth - 320
+				? // @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
+					rootWidth - 320
 				: coordinated
-					? Math.max(320, Math.min(rootWidth, Math.max(400, rootWidth * 0.9)))
-					: rootWidth * 0.9,
+					? // @ts-expect-error - FUN-1770 TS18048/TS2345: noUncheckedIndexedAccess diagnostics at this line
+						Math.max(320, Math.min(rootWidth, Math.max(400, rootWidth * 0.9)))
+					: // @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
+						rootWidth * 0.9,
 		);
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const mainWidth = isInline ? rootWidth - panelWidth : rootWidth;
 		const area = isInline ? 'panel' : 'main';
 		// Only the legacy layout hides small-screen splitters and retains CSS sizing.
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const isSplitterHidden = !coordinated && viewportWidth < 768;
 		const prepareCoordinator = isSplitterHidden
 			? (splitter: Locator) => expect(splitter).toBeHidden()
@@ -34,6 +40,7 @@ for (const coordinated of [false, true]) {
 		test(`SSR geometry remains stable (viewport: ${viewportWidth}, Root: ${rootWidth}, chat: ${coordinated})`, async ({
 			page,
 		}) => {
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			await page.setViewportSize({ width: viewportWidth, height: 900 });
 			await page.visitExample<typeof import('../../../examples/panel-layout-ssr')>(
 				'design-system',
@@ -69,6 +76,7 @@ for (const coordinated of [false, true]) {
 			// These are actual server-markup rectangles; the sizing effects have not run yet.
 			await expect.poll(fallbackCount).toBe(1);
 			await expect.poll(async () => (await panel.boundingBox())?.width).toBeCloseTo(panelWidth, 1);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await expect(main).toHaveWidth(mainWidth);
 			// No JavaScript measurement runs on the server; consumers use their 0px fallback.
 			await expect(panelWidthOffset).toHaveWidth(0);
@@ -88,6 +96,7 @@ for (const coordinated of [false, true]) {
 			await expect.poll(fallbackCount).toBe(remainingFallbacks);
 			await expect(panel).toHaveCSS('grid-area', area);
 			await expect.poll(async () => (await panel.boundingBox())?.width).toBeCloseTo(panelWidth, 1);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await expect(main).toHaveWidth(mainWidth);
 			await expectMeasuredWidth();
 			expect(await panel.boundingBox()).toEqual(before);
@@ -161,6 +170,7 @@ test('local default follows XL viewport changes before and after sizing activate
 		[1768, 500],
 		[1984, 500],
 	]) {
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		await page.setViewportSize({ width, height: 900 });
 		await expect.poll(async () => (await panel.boundingBox())?.width).toBe(expected);
 		await expect.poll(async () => (await chat.boundingBox())?.width).toBe(400);
@@ -177,6 +187,7 @@ for (const [width, expected, hostWidth, rootWidth] of [
 	test(`unmeasured panel motion retains its viewport default at ${width}px in ${hostWidth || 'full'} host and ${rootWidth || 'full'} Root`, async ({
 		page,
 	}) => {
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		await page.setViewportSize({ width, height: 900 });
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.visitExample<typeof import('../../../examples/panel-layout-all-open-ssr')>(
@@ -203,6 +214,7 @@ for (const [width, expected, hostWidth, rootWidth] of [
 		// The fixture control can be covered by a full-width overlay.
 		await page.getByRole('button', { name: 'Toggle local panel' }).dispatchEvent('click');
 		await expect(panel).not.toHaveCSS('animation-name', 'none');
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		expect((await panel.boundingBox())?.width).toBeCloseTo(expected, 2);
 		await expect(panel).toHaveCount(0);
 		await expect
@@ -211,6 +223,7 @@ for (const [width, expected, hostWidth, rootWidth] of [
 		// The fixture control can be covered by a full-width overlay.
 		await page.getByRole('button', { name: 'Toggle local panel' }).dispatchEvent('click');
 		await expect(panel).not.toHaveCSS('animation-name', 'none');
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		expect((await panel.boundingBox())?.width).toBeCloseTo(expected, 2);
 		await expect(panel).toHaveCSS('animation-name', 'none');
 		await expect.poll(async () => (await panel.boundingBox())?.width).toBe(expected);

@@ -108,7 +108,7 @@ const panelBaseStyles = css({
 			'.ak-editor-panel__icon': { color: token('color.icon.discovery') },
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'&[data-panel-type="tip"]': {
 			backgroundColor: token('color.background.accent.green.subtlest'),
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors

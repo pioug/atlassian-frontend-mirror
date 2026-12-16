@@ -498,6 +498,7 @@ const rule: Rule.RuleModule = createLintRule({
 					node.init?.type !== 'CallExpression' ||
 					node.init.callee.type !== 'Identifier' ||
 					node.init.arguments.length !== 1 ||
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					node.init.arguments[0].type !== 'ObjectExpression'
 				) {
 					return;

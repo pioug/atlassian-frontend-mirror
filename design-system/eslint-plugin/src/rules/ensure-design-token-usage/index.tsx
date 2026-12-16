@@ -245,8 +245,10 @@ const createFastRuleWithConfig = (initialConfig: RuleConfig) =>
 						(currentSource, [resolvedCssLine, originalCssLine]) => {
 							const [originalProperty, resolvedCssValues] = resolvedCssLine.split(':');
 							const [_, originalCssValues] = originalCssLine.split(':');
+							// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 							const propertyName = convertHyphenatedNameToCamelCase(originalProperty);
 							const isFontFamily = /fontFamily/.test(propertyName);
+							// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 							const replacedValuesPerProperty: string[] = [originalProperty];
 
 							const domains = getDomainsForProperty(propertyName, config.domains);
@@ -277,6 +279,7 @@ const createFastRuleWithConfig = (initialConfig: RuleConfig) =>
 								const processedNumericValues = getValueFromShorthand(resolvedCssValues);
 								const processedValues = splitShorthandValues(resolvedCssValues);
 								// only splits shorthand values but it does not transform NaNs so tokens are preserved
+								// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 								const originalValues = splitShorthandValues(originalCssValues);
 
 								// reconstructing the string

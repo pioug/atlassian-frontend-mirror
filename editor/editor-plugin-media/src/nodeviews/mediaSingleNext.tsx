@@ -211,7 +211,6 @@ const useMediaAsyncOperations = ({
 		// mediaChildNodeId is included so this effect re-runs when the media source
 		// is replaced (id changes), ensuring getRemoteDimensions fires for the new file
 		// with up-to-date updater props after setProps has been called.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [mediaNode, addPendingTask, mediaNodeUpdater, getPos, mediaChildNodeId]);
 };
 

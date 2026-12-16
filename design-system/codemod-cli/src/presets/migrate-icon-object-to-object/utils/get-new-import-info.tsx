@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/fs/filename-pattern-match */
-
 import { kebabToPascalCase } from './kebab-to-pascal-case';
 
 /**

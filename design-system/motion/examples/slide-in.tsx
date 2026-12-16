@@ -62,6 +62,7 @@ export default (): JSX.Element => {
 				<Centered css={centeredStyles}>
 					<ExitingPersistence appear>
 						{isIn && (
+							// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 							<SlideIn enterFrom={froms[fromIndex]} fade={fades[fadeIndex]}>
 								{(props) => (
 									<Block

@@ -2,14 +2,12 @@
 // Mapping file
 import type React from 'react';
 
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { lazyForPaint } from 'react-loosely-lazy';
 
 import type ExpandComponent from '../../ui/Expand';
 import type BlockCardComponent from './blockCard';
 import type CodeBlockComponent from './codeBlock/codeBlock';
 // Ignored via go/ees005
-// eslint-disable-next-line import/no-named-as-default
 import type DateComponent from './date';
 import type DecisionItemComponent from './decisionItem';
 import type DecisionListComponent from './decisionList';

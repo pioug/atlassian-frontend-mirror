@@ -50,11 +50,6 @@ export const acceptChatLinkDraft = (
 	if (!fg('rovo_chat_campaign_new_params')) {
 		return undefined;
 	}
-	// The draft is delivered the way a link's is, so it needs what a link needs: strict booleans,
-	// tolerant decoding, and the one-time launch handling behind the URL cleanup gate.
-	if (!fg('rovo_chat_strict_boolean_url_params')) {
-		return undefined;
-	}
 	if (!fg('rovo_chat_params_single_decode')) {
 		return undefined;
 	}

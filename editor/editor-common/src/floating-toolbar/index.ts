@@ -71,7 +71,6 @@ const compareItemWithKeys = <T extends Object, U extends keyof T>(
 		.every((key) =>
 			leftItem[key] instanceof Object
 				? // Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					// Ignored via go/ees005
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					shallowEqual(leftItem[key]!, rightItem[key]!)

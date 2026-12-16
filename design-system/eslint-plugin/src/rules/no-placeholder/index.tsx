@@ -65,7 +65,9 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 					const usesDefaultImport = importNames.includes('default');
 					const possibleNamedImports = importNames.filter((importName) => importName !== 'default');
 
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					if (usesDefaultImport && defaultImport.length && defaultImport[0].local) {
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						localComponentNames.push(defaultImport[0].local.name);
 						// or if popup and using a named import
 					} else if (possibleNamedImports.length >= 1 && namedImport.length) {

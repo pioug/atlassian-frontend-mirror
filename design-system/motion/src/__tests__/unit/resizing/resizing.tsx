@@ -149,6 +149,7 @@ describe('useResizing', () => {
 			);
 			expect(onStartMotion).toHaveBeenCalledTimes(1);
 			finish();
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(latestAnimation().cancel).toHaveBeenCalledTimes(1);
 			expect(onFinishMotion).toHaveBeenCalledTimes(1);
 		},
@@ -186,6 +187,7 @@ describe('useResizing', () => {
 			expect(unobserve).toHaveBeenCalled();
 			resize(80);
 			expectWidth(180, 80);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(animations[0].cancel).toHaveBeenCalledTimes(1);
 			finish();
 			expect(onFinishMotion).toHaveBeenCalledTimes(1);
@@ -202,6 +204,7 @@ describe('useResizing', () => {
 			resize(300);
 			resize(180);
 			const animation = latestAnimation();
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			animation.currentTime = 75;
 			await act(async () => {
 				if (mutation === 'parent ARIA')
@@ -211,11 +214,15 @@ describe('useResizing', () => {
 				else if (mutation === 'color') screen.getByTestId('element').style.color = 'red';
 				else screen.getByText('Ready').textContent = 'Other';
 			});
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			expect(animation.effect.target).toBeNull();
 			resize(300);
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			expect(animation.effect.target).toBe(screen.getByTestId('element'));
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			expect(animation.currentTime).toBe(75);
 			expect(animate).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			expect(animation.cancel).not.toHaveBeenCalled();
 			expect(onStartMotion).toHaveBeenCalledTimes(1);
 			finish();
@@ -234,6 +241,7 @@ describe('useResizing', () => {
 		finish();
 		expect(screen.getByTestId('element')).toHaveStyle({ width: '' });
 		expect(onStartMotion).toHaveBeenCalledTimes(1);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(latestAnimation().cancel).toHaveBeenCalledTimes(1);
 	});
 
@@ -305,6 +313,7 @@ describe('useResizing', () => {
 		unmount();
 		finish();
 		expect(disconnect).toHaveBeenCalled();
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(latestAnimation().cancel).toHaveBeenCalledTimes(1);
 		expect(onFinishMotion).not.toHaveBeenCalled();
 	});

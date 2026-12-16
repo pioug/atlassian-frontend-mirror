@@ -150,6 +150,7 @@ it('quietly loads the source server when all catalogs exist', () => {
 	expect(result.stderr).toBe('');
 	const events = readEvents(fixture);
 	expect(events.map((event) => event.type)).toEqual(['loader', 'server-loaded']);
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	expect(events[1]).toEqual({ type: 'server-loaded', cwd: fixture.cwd, pid: events[0].pid });
 });
 

@@ -45,6 +45,7 @@ var generateColors = exports.generateColors = function generateColors(brandColor
   return {
     ramp: updatedThemeRamp,
     // add the replaced color into the result
+    // @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
     replacedColor: themeRamp[closestColorIndex]
   };
 };

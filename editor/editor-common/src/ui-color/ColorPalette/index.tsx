@@ -74,7 +74,6 @@ function getCheckMarkColor(color: string, useIconToken: boolean): string {
 	const tokenVal = getTokenCSSVariableValue(color);
 	const colorValue = !!tokenVal ? tokenVal : color;
 
-	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 	const contrastColor = ['#FFFFFF', '#42526E'].sort(
 		(a, b) => chromatism.difference(b, colorValue) - chromatism.difference(a, colorValue),
 	)[0];
@@ -86,7 +85,6 @@ function getCheckMarkColor(color: string, useIconToken: boolean): string {
 	// Use of these token comes from guidance from designers in the Design System team
 	// they are only intended for use with text colors (and there are different tokens
 	// planned to be used when this extended to be used with other palettes).
-	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 	return contrastColor === '#FFFFFF' ? token('color.icon.inverse') : token('color.icon');
 }
 

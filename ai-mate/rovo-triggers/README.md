@@ -198,12 +198,11 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
   `atlOrigin`, and a campaign ID as `campaign`, which a URL carries as `rovoChatCampaign`.
 - From a URL only the Chat query params and `atlOrigin` are read, with the rules a direct link
   goes through, and anything passed beside `url` is ignored. The URL you pass is never loaded.
-- Chat on the page takes the launch in place when its host has opted in (`linkDraftsEnabled` on
-  `ChatOpenerSubscriber`), Rovo is enabled there and the `rovo_chat_strict_boolean_url_params`
-  gate is on as well as the helper's own gates. The draft then opens in a new conversation, the
-  call returns `'opened'` and nothing reloads. Otherwise the call loads the same link on the
-  current site and returns `'navigated'`, so the page reloads, unless loading it would replace
-  Chat state, when it returns `'blocked'` (see below).
+- Chat takes the launch in place when its host sets `linkDraftsEnabled` on
+  `ChatOpenerSubscriber`, Rovo is enabled and the helper's gates are on. The draft opens in
+  a new conversation without a reload and the call returns `'opened'`. Otherwise the helper
+  loads the link on the current site and returns `'navigated'`. If loading it would replace
+  Chat state, the helper returns `'blocked'` instead (see below).
 - Chat keeps text and attachments the user already has unsent in a new chat, as far as they are
   saved to the new chat's draft. It opens as it is, the prompt is dropped, and the call still
   returns `'opened'`.
@@ -215,8 +214,8 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
   covers the sidebar (for a link in the address, only with the `agent-session-card` experiment
   on), and a host without the mini-modal opens the sidebar. On the page that
   loads the link, the surface needs `rovo_chat_campaign_new_params`,
-  `rovo_chat_strict_boolean_url_params`, `rovo_chat_params_single_decode` and
-  `rovo_chat_url_param_fixes`. Without them Chat opens in the host's default surface.
+  `rovo_chat_params_single_decode` and `rovo_chat_url_param_fixes`. Without them Chat opens
+  in the host's default surface.
 - A claim is final. If a subscriber throws after the launch was claimed, the call still returns
   `'opened'` and the page does not load the link; the claimer owns delivery and recovery. If a
   subscriber throws and nothing claimed the launch, the page loads the link as usual. Either way

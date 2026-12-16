@@ -11,8 +11,10 @@ afterEach(reset);
 it('should apply the fix when an external drag starts', () => {
 	const [iframe] = getElements('iframe');
 	const [element] = getElements('div');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	const cleanup = combine(
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		appendToBody(iframe, element),
 		disableDraggingToCrossOriginIFramesForExternal(),
 	);
@@ -26,9 +28,11 @@ it('should apply the fix when an external drag starts', () => {
 
 it('should clear the fix when the drag ends (leave window)', async () => {
 	const [iframe] = getElements('iframe');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		appendToBody(iframe),
 		monitorForExternal({
 			onDragStart: () => ordered.push('monitor:start'),
@@ -57,8 +61,10 @@ it('should clear the fix when the drag ends (drop)', async () => {
 	const [iframe] = getElements('iframe');
 	const [A] = getElements('div');
 	const ordered: string[] = [];
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	const cleanup = combine(
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		appendToBody(iframe, A),
 		monitorForExternal({
 			onDragStart: () => ordered.push('monitor:start'),
@@ -66,6 +72,7 @@ it('should clear the fix when the drag ends (drop)', async () => {
 			onDrop: () => ordered.push('monitor:drop'),
 		}),
 		dropTargetForExternal({
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			element: A,
 			onDragEnter: () => ordered.push('A:enter'),
 			onDragLeave: () => ordered.push('A:leave'),
@@ -82,6 +89,7 @@ it('should clear the fix when the drag ends (drop)', async () => {
 	expect(iframe).toHaveStyle('pointer-events: none');
 
 	// [] -> [A]
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	fireEvent.dragEnter(A);
 
 	expect(ordered).toEqual(['A:enter', 'monitor:change']);

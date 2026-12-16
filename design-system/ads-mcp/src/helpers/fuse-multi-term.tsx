@@ -45,6 +45,7 @@ export function mergeMultiTermFuseResults<T>({
 
 	if (n === 1) {
 		return takeFirstUniqueKeys(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			sortByScoreAsc(toScoredHits(search(searchTerms[0]), tokenKey)),
 			limit,
 		);

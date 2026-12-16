@@ -1,6 +1,6 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 
-import { CellMeasurer, CellMeasurerCache } from 'react-virtualized/dist/commonjs/CellMeasurer';
+import { CellMeasurerCache } from 'react-virtualized/dist/commonjs/CellMeasurer';
 import { List } from 'react-virtualized/dist/commonjs/List';
 import type { ListProps, ListRowRenderer } from 'react-virtualized/dist/commonjs/List';
 
@@ -8,7 +8,9 @@ import type {
 	RegisterMenuItem,
 	RegisterMenuSection,
 } from '@atlaskit/editor-ui-control-model/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
+import { ListCellMeasurer } from './ListCellMeasurer';
 import { MeasuredRow } from './MeasuredRow';
 import { PreviewItemIndexContext } from './PreviewItemIndexContext';
 import { RegisteredMenuListItemRow } from './RegisteredMenuListItemRow';
@@ -70,6 +72,7 @@ export const RegisteredMenuList = ({
 	selectionSource = 'keyboard',
 }: RegisteredMenuListProps): React.JSX.Element | null => {
 	const listRef = useRef<List | null>(null);
+	const isReadOnlyMeasure = isExperimentEnabled('platform_editor_quick_insert_inp');
 	const cache = useMemo(
 		() => new CellMeasurerCache({ defaultHeight: ESTIMATED_ROW_HEIGHT, fixedWidth: true }),
 		[],
@@ -168,12 +171,21 @@ export const RegisteredMenuList = ({
 					: undefined;
 
 			return (
-				<CellMeasurer key={key} cache={cache} parent={parent} columnIndex={0} rowIndex={index}>
+				<ListCellMeasurer
+					key={key}
+					cache={cache}
+					parent={parent}
+					columnIndex={0}
+					rowIndex={index}
+					isReadOnly={isReadOnlyMeasure}
+					onMeasured={updateHeight}
+				>
 					{({ registerChild, measure }) => (
 						<div
 							ref={(element) => registerChild?.(element ?? undefined)}
+							// An inline height would make the row report that height instead of its content's.
 							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- react-virtualized provides row offsets at runtime.
-							style={style}
+							style={isReadOnlyMeasure ? { ...style, height: undefined } : style}
 						>
 							<MeasuredRow
 								paddingBlockStart={paddingBlockStart}
@@ -206,7 +218,7 @@ export const RegisteredMenuList = ({
 							</MeasuredRow>
 						</div>
 					)}
-				</CellMeasurer>
+				</ListCellMeasurer>
 			);
 		},
 		[
@@ -214,6 +226,7 @@ export const RegisteredMenuList = ({
 			cache,
 			getItemId,
 			hasScrollPadding,
+			isReadOnlyMeasure,
 			itemIndexByRowIndex,
 			lastRowPadding,
 			onItemBlur,

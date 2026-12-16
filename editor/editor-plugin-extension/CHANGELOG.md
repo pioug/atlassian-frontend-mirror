@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-extension
 
+## 41.0.8
+
+### Patch Changes
+
+- [`86378c0cbc3ac`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/86378c0cbc3ac) -
+  Preserve editable Native Tabs frames when Chrome Find changes their visibility behind
+  confluence_native_tabs_browser_find.
+- Updated dependencies
+
 ## 41.0.7
 
 ### Patch Changes

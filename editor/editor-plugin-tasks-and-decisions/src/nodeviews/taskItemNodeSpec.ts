@@ -16,7 +16,6 @@ type HTMLInputElementAttrs = {
 
 const getCheckBoxId = (localId: string) => `task-checkbox-${localId}`;
 
-// eslint-disable-next-line jsdoc/require-example
 /**
  * Converts a task item node to a DOM output specification.
  * This is used for rendering the task item in the editor.

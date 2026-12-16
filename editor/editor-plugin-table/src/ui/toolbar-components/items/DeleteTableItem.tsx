@@ -41,7 +41,6 @@ export const DeleteTableItem = ({
 			appearance={fg('platform-dst-new-menu') ? 'danger' : undefined}
 			// eslint-disable-next-line react/jsx-props-no-spreading -- hover handlers
 			{...hoverProps(editorView, true)}
-			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- only mounted while the menu is open
 			onClick={onClick}
 		>
 			{intl.formatMessage(commonMessages.delete)}

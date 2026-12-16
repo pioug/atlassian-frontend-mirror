@@ -90,10 +90,12 @@ export default function useScrollCapture({
 	);
 	const onTouchStart = useCallback((event: TouchEvent) => {
 		// set touch start so we can calculate touchmove delta
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		touchStart.current = event.changedTouches[0].clientY;
 	}, []);
 	const onTouchMove = useCallback(
 		(event: TouchEvent) => {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const deltaY = touchStart.current - event.changedTouches[0].clientY;
 			handleEventDelta(event, deltaY);
 		},

@@ -1,4 +1,3 @@
-/* eslint-disable */
 // @ts-nocheck
 // Note: This file is auto generated using "afm workspace @atlassian/ts-boundary-files update-boundary-file -r=platform -f=packages/editor/editor-core/src/composable-editor/composable-editor.tsx"
 import React from 'react';

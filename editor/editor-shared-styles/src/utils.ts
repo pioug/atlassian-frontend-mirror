@@ -80,10 +80,8 @@ export function getHashCode(str: string): number {
 	let hash = 0;
 
 	for (let i = 0; i < str.length; i++) {
-		/* eslint-disable no-bitwise */
 		hash = (hash << 5) - hash + str.charCodeAt(i);
 		hash = (hash & hash) >>> 0;
-		/* eslint-enable no-bitwise */
 	}
 
 	return hash;

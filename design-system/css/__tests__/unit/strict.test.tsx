@@ -60,7 +60,6 @@ void arbitraryQueryStyles;
 void negativeQueryStyles;
 void rawSpacingStyles;
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('strict compiled tests', () => {
 	it('supports the public all-viewports query in css and Box xcss', () => {
 		const { container } = render(
@@ -82,6 +81,7 @@ describe('strict compiled tests', () => {
 		expect(mediaStyles).toHaveLength(2);
 		for (const [index, text] of ['Map', 'Css'].entries()) {
 			for (const match of mediaStyles[index]?.matchAll(/\.([\w-]+)\{/g) ?? []) {
+				// @ts-expect-error - FUN-1770 TS2769: noUncheckedIndexedAccess diagnostics at this line
 				expect(screen.getByText(text)).toHaveClass(match[1]);
 			}
 		}

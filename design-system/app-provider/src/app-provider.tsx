@@ -86,5 +86,4 @@ export function AppProvider({
 /**
  * @deprecated Use `import { AppProvider } from '@atlaskit/app-provider/app-provider'` instead.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- VOLTC-139 tracks removal of this deprecated default export shim.
 export default AppProvider;

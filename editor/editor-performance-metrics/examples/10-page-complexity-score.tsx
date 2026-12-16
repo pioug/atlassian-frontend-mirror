@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-html-button */
 /* eslint-disable react/no-array-index-key */
 /**
  * @jsxRuntime classic

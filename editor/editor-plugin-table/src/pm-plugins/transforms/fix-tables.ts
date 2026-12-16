@@ -42,17 +42,15 @@ const validateTableCellNodeAttrs = (
 	return;
 };
 
-// Includes nested tables: only called when a table already needs a fix, so normal edits do not
-// walk nested block content.
-const containsInvalidColwidth = (table: PMNode): boolean => {
+const containsNestedTable = (table: PMNode): boolean => {
 	let found = false;
 	table.descendants((child) => {
 		if (found || child.isTextblock) {
 			return false;
 		}
-		const isCell = child.type.name === 'tableCell' || child.type.name === 'tableHeader';
-		if (isCell && hasInvalidColwidth(child.attrs.colwidth)) {
+		if (child.type.name === 'table') {
 			found = true;
+			return false;
 		}
 	});
 	return found;
@@ -71,7 +69,7 @@ const fixTableColumnWidths = (
 	tr: Transaction,
 	reportInvalidTableCellSpanAttrs: ReportInvalidNodeAttrs | undefined,
 	isColwidthFixEnabled: () => boolean,
-): { hasProblems: boolean; hasRepairedInvalidColwidth: boolean } => {
+): boolean => {
 	let hasRepairedInvalidColwidth = false;
 	const cellUpdates: CellMarkupUpdate[] = [];
 	let rowOffset = basePos + 1;
@@ -133,14 +131,13 @@ const fixTableColumnWidths = (
 	}
 
 	if (cellUpdates.length === 0) {
-		return { hasProblems: false, hasRepairedInvalidColwidth: false };
+		return false;
 	}
 
-	// Patch in place when this table repaired an invalid colwidth, or when it contains a nested
-	// table with an invalid colwidth so nested positions stay valid for the rest of the pass.
-	// Replacing the table would make fixing a nested table corrupt the document.
+	// Replacing an outer table maps its nested tables to its end, where a later repair can
+	// overwrite the following content. Only look for nested tables when there are cells to fix.
 	const shouldPatchInPlace =
-		hasRepairedInvalidColwidth || (containsInvalidColwidth(node) && isColwidthFixEnabled());
+		hasRepairedInvalidColwidth || (containsNestedTable(node) && isColwidthFixEnabled());
 
 	if (shouldPatchInPlace) {
 		for (const { pos, type, attrs, marks } of cellUpdates) {
@@ -171,7 +168,7 @@ const fixTableColumnWidths = (
 		tr.replaceWith(basePos, basePos + node.nodeSize, newTable);
 	}
 
-	return { hasProblems: true, hasRepairedInvalidColwidth: shouldPatchInPlace };
+	return true;
 };
 
 // We attempt to patch the document when we have extra, unneeded, column widths
@@ -194,7 +191,7 @@ export const removeExtraneousColumnWidths = (
 		tr,
 		reportInvalidTableCellSpanAttrs,
 		() => shouldRepairColwidth,
-	).hasProblems;
+	);
 
 // Reads the experiment at most once per fixTables call, which runs on every document change.
 const createIsColwidthFixEnabled = (): (() => boolean) => {
@@ -210,26 +207,23 @@ export const fixTables = (
 	reportInvalidTableCellSpanAttrs?: ReportInvalidNodeAttrs,
 ): Transaction | undefined => {
 	let hasProblems = false;
-	// A later table without problems resets `hasProblems`, which would drop a fix to a table with an
-	// invalid colwidth.
-	let hasFixedInvalidColwidthTable = false;
 	const isColwidthFixEnabled = createIsColwidthFixEnabled();
 	tr.doc.descendants((node, pos) => {
 		if (node.type.name === 'table') {
 			// in the unlikely event of having to fix multiple tables at the same time
-			const result = fixTableColumnWidths(
+			const tableWasFixed = fixTableColumnWidths(
 				node,
 				tr.mapping.map(pos),
 				tr,
 				reportInvalidTableCellSpanAttrs,
 				isColwidthFixEnabled,
 			);
-			hasProblems = result.hasProblems;
-			hasFixedInvalidColwidthTable ||= result.hasRepairedInvalidColwidth;
+			// A clean table can follow a repair already made in this transaction.
+			hasProblems = tableWasFixed || (hasProblems && isColwidthFixEnabled());
 		}
 	});
 
-	if (hasProblems || hasFixedInvalidColwidthTable) {
+	if (hasProblems) {
 		return tr;
 	}
 };

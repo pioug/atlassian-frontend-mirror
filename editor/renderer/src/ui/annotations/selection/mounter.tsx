@@ -297,7 +297,6 @@ export const SelectionInlineCommentMounter: React.MemoExoticComponent<
 			}
 		};
 		// Cleanup on unmount only; both dependencies are stable for this component's lifetime.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	useEffect(() => {

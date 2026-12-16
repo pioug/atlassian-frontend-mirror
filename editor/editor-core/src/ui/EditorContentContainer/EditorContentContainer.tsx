@@ -6,12 +6,11 @@
 /// <reference path="../../types/compiled-shims.d.ts" />
 
 // Because we migrated with using cssMapScope API for non atomic css, so these atomic css related eslint suppression no longer needs to be fixed.
-/* eslint-disable @atlaskit/platform/use-motion-token-values, @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-invalid-css-map, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/platform/expand-spacing-shorthand, @atlaskit/platform/expand-border-shorthand, @atlaskit/platform/expand-background-shorthand */
+/* eslint-disable @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/platform/expand-spacing-shorthand, @atlaskit/platform/expand-border-shorthand, @atlaskit/platform/expand-background-shorthand */
 import React from 'react';
 
 import { css, cssMapScoped, jsx, keyframes } from '@compiled/react';
 
-// eslint-disable-next-line import/order
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
 import type { AnnotationSharedClassNames } from '@atlaskit/editor-common/styles/annotation';
 import type { CodeBlockSharedCssClassName } from '@atlaskit/editor-common/styles/code-block';
@@ -434,27 +433,21 @@ const rotationAnimationFirefox = keyframes({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 const prismBorderBaseBackgroundFirefox = `linear-gradient(90deg, #0065FF 0%, #0469FF 12%, #BF63F3 24%, #FFA900 48%, #BF63F3 64%, #0469FF 80%, #0065FF 100%)`;
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 const prismBorderBaseBackground = `conic-gradient(from var(--panel-gradient-angle, 270deg), #0065FF 0%, #0469FF 20%, #BF63F3 50%, #FFA900 56%, #0065FF 100%)`;
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 const prismBorderDarkBackgroundFirefox = `linear-gradient(90deg, #0065FF80 0%, #0469FF80 12%, #BF63F380 24%, #FFA90080 48%, #BF63F380 64%, #0469FF80 80%, #0065FF80 100%)`;
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 const prismBorderDarkBackground = `conic-gradient(from var(--panel-gradient-angle, 270deg), #0065FF80 0%, #0469FF80 20%, #BF63F380 50%, #FFA90080 56%, #0065FF80 100%)`;
 
 const borderSelectionStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 	border: `1px solid ${token('color.border.selected')}`,
 
 	// Fixes ED-15246: Trello card is visible through a border of a table border
 	'&::after': {
 		height: '100%',
 		content: "'\\00a0'",
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		background: token('color.border.selected'),
 		position: 'absolute',
 		right: -1,
@@ -606,12 +599,10 @@ const editorContentStyles = cssMapScoped({
 	aiPanelBaseFirefoxStyles: {
 		'div[extensionType="com.atlassian.ai-blocks"]': {
 			'&::before, &::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				background: prismBorderBaseBackgroundFirefox,
 				backgroundSize: '200%',
 			},
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'div[extensionType="com.atlassian.ai-blocks"]:has(.streaming)': {
 			'.extension-container': {
 				'&::before, &::after': {
@@ -639,7 +630,6 @@ const editorContentStyles = cssMapScoped({
 				position: 'relative',
 				boxShadow: 'none',
 				overflow: 'unset',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				backgroundColor: `${token('elevation.surface')} !important`,
 				// prismBorderBaseStyles
 				'&::before, &::after': {
@@ -652,7 +642,6 @@ const editorContentStyles = cssMapScoped({
 					left: `-1px`,
 					borderRadius: `calc(${token('radius.small', '3px')} + 1px)`,
 					transform: 'translate3d(0, 0, 0)',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					background: prismBorderBaseBackground,
 				},
 				'&.with-hover-border': {
@@ -663,7 +652,6 @@ const editorContentStyles = cssMapScoped({
 					},
 				},
 				'& .with-margin-styles': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 					backgroundColor: `${token('elevation.surface')} !important`,
 					borderRadius: token('radius.small', '3px'),
 				},
@@ -671,12 +659,10 @@ const editorContentStyles = cssMapScoped({
 		},
 
 		/* This styles the ai panel correctly when its streaming */
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'div[extensionType="com.atlassian.ai-blocks"]:has(.streaming)': {
 			'.extension-container': {
 				'&::before, &::after': {
 					// prismBorderAnimationStyles
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					animationName: rotationAnimation,
 					animationDuration: '2s',
 					animationTimingFunction: 'linear',
@@ -699,7 +685,6 @@ const editorContentStyles = cssMapScoped({
 		'div[extensiontype="com.atlassian.ai-blocks"][extensionkey="ai-action-items-block:aiActionItemsBodiedExtension"]':
 			{
 				'div[data-node-type="actionList"]': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 					margin: '0 !important',
 				},
 			},
@@ -708,7 +693,6 @@ const editorContentStyles = cssMapScoped({
 		'div[extensionType="com.atlassian.ai-blocks"]': {
 			'.extension-container': {
 				'&::before, &::after': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					background: prismBorderDarkBackgroundFirefox,
 					backgroundSize: '200%',
 				},
@@ -719,7 +703,6 @@ const editorContentStyles = cssMapScoped({
 		'div[extensionType="com.atlassian.ai-blocks"]': {
 			'.extension-container': {
 				'&::before, &::after': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					background: prismBorderDarkBackground,
 				},
 			},
@@ -738,7 +721,6 @@ const editorContentStyles = cssMapScoped({
 
 			// Due to the above rule, wrapped mediaSingle (not the first node in layout) that are followed by wrapped mediaSingle should also have 0 marginTop
 			// so it's aligned with the following wrapped mediaSingle
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'.mediaSingleView-content-wrap[layout^=wrap]:has( + .mediaSingleView-content-wrap[layout^=wrap])':
 				{
 					'.rich-media-item': {
@@ -749,23 +731,19 @@ const editorContentStyles = cssMapScoped({
 	},
 	annotationStyles: {
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			[`.${'ak-editor-annotation-blur' satisfies typeof AnnotationSharedClassNames.blur}, .${'ak-editor-annotation-focus' satisfies typeof AnnotationSharedClassNames.focus}, .${'ak-editor-annotation-draft' satisfies typeof AnnotationSharedClassNames.draft}, .${'ak-editor-annotation-hover' satisfies typeof AnnotationSharedClassNames.hover}`]:
 				{
 					'--show-diff-colored-backdrop': '1',
 					borderBottom: '2px solid transparent',
 					cursor: 'pointer',
 					padding: '1px 0 2px',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 					'&:has(.card), &:has([data-inline-card])': {
 						padding: '5px 0 3px 0',
 					},
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 					'&:has(.date-lozenger-container)': {
 						paddingTop: token('space.025'),
 					},
 				},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values,@atlaskit/ui-styling-standard/no-unsafe-values
 			[`.${'ak-editor-annotation-focus' satisfies typeof AnnotationSharedClassNames.focus}`]: {
 				// eslint-disable-next-line @atlaskit/platform/expand-background-shorthand
 				background: token('color.background.accent.yellow.subtlest.pressed'),
@@ -773,7 +751,6 @@ const editorContentStyles = cssMapScoped({
 				boxShadow: token('elevation.shadow.raised'),
 			},
 
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values,@atlaskit/ui-styling-standard/no-unsafe-values
 			[`.${'ak-editor-annotation-draft' satisfies typeof AnnotationSharedClassNames.draft}`]: {
 				// eslint-disable-next-line @atlaskit/platform/expand-background-shorthand
 				background: token('color.background.accent.yellow.subtlest.pressed'),
@@ -782,14 +759,12 @@ const editorContentStyles = cssMapScoped({
 				cursor: 'initial',
 			},
 
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values,@atlaskit/ui-styling-standard/no-unsafe-values
 			[`.${'ak-editor-annotation-blur' satisfies typeof AnnotationSharedClassNames.blur}`]: {
 				// eslint-disable-next-line @atlaskit/platform/expand-background-shorthand
 				background: token('color.background.accent.yellow.subtlest'),
 				borderBottomColor: token('color.border.accent.yellow'),
 			},
 
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values,@atlaskit/ui-styling-standard/no-unsafe-values
 			[`.${'ak-editor-annotation-hover' satisfies typeof AnnotationSharedClassNames.hover}`]: {
 				// eslint-disable-next-line @atlaskit/platform/expand-background-shorthand
 				background: token('color.background.accent.yellow.subtlest.hovered'),
@@ -803,9 +778,7 @@ const editorContentStyles = cssMapScoped({
 			backgroundColor: 'var(--custom-palette-color, inherit)',
 			'--show-diff-colored-backdrop': '1',
 			borderRadius: token('radius.xsmall'),
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			paddingTop: 1,
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			paddingBottom: 2,
 			boxDecorationBreak: 'clone',
 		},
@@ -863,7 +836,6 @@ const editorContentStyles = cssMapScoped({
 		},
 
 		/* container editor-area is defined in platform/packages/editor/editor-core/src/ui/Appearance/FullPage/FullPageContentArea.tsx */
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		[editorAreaNonSmallDeviceContainerQuery]: {
 			'.ProseMirror': {
 				'--ak-editor--breakout-wide-layout-width': `${akEditorCalculatedWideLayoutWidth}px`,
@@ -885,12 +857,9 @@ const editorContentStyles = cssMapScoped({
 		// - Do not remove the margin top for nodes inside font size marks.
 		//- If first element inside a block node has alignment or font size mark, then remove the margin-top.
 		//- If first document element has indentation mark remove margin-top.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors,@atlaskit/ui-styling-standard/no-unsafe-selectors
 		'*:not(.fabric-editor-block-mark) >, *:not(.fabric-editor-block-mark) > div.fabric-editor-block-mark:first-of-type:not(.fabric-editor-indentation-mark):not(.fabric-editor-alignment):not(.fabric-editor-font-size), .fabric-editor-alignment:first-of-type:first-child, .fabric-editor-font-size:first-of-type:first-child, .ProseMirror .fabric-editor-indentation-mark:first-of-type:first-child':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 				'p, h1, h2, h3, h4, h5, h6, .heading-wrapper': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors,@atlaskit/ui-styling-standard/no-unsafe-selectors
 					'&:first-child:not(style), style:first-child + *': {
 						marginTop: 0,
 					},
@@ -975,27 +944,21 @@ const editorContentStyles = cssMapScoped({
 			// Override marginTop: 0 with default margin found in headingsSharedStyles for first heading in alignment block that is not the first child
 			'.fabric-editor-block-mark.fabric-editor-alignment:not(:first-child)': {
 				'> h1:first-child': {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginTop: '1.667em',
 				},
 				'> h2:first-child': {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginTop: '1.8em',
 				},
 				'> h3:first-child': {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginTop: '2em',
 				},
 				'> h4:first-child': {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginTop: '1.357em',
 				},
 				'> h5:first-child': {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginTop: '1.667em',
 				},
 				'> h6:first-child': {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginTop: '1.455em',
 				},
 			},
@@ -1042,7 +1005,6 @@ const editorContentStyles = cssMapScoped({
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 				font: 'var(--editor-font-ugc-token-heading-h1)',
 				marginBottom: 0,
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				marginTop: '1.45833em',
 				'& strong': {
 					// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
@@ -1053,7 +1015,6 @@ const editorContentStyles = cssMapScoped({
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 				font: 'var(--editor-font-ugc-token-heading-h2)',
 				marginBottom: 0,
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				marginTop: '1.4em',
 				'& strong': {
 					// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
@@ -1064,7 +1025,6 @@ const editorContentStyles = cssMapScoped({
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 				font: 'var(--editor-font-ugc-token-heading-h3)',
 				marginBottom: 0,
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				marginTop: '1.31249em',
 				'& strong': {
 					// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
@@ -1074,7 +1034,6 @@ const editorContentStyles = cssMapScoped({
 			'& h4': {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 				font: 'var(--editor-font-ugc-token-heading-h4)',
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				marginTop: '1.25em',
 				'& strong': {
 					// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
@@ -1084,7 +1043,6 @@ const editorContentStyles = cssMapScoped({
 			'& h5': {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 				font: 'var(--editor-font-ugc-token-heading-h5)',
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				marginTop: '1.45833em',
 				textTransform: 'none',
 				'& strong': {
@@ -1095,7 +1053,6 @@ const editorContentStyles = cssMapScoped({
 			'& h6': {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 				font: 'var(--editor-font-ugc-token-heading-h6)',
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				marginTop: '1.59091em',
 				textTransform: 'none',
 				'& strong': {
@@ -1327,7 +1284,6 @@ const editorContentStyles = cssMapScoped({
 	codeMarkStyles: {
 		'.code': {
 			'--ds--code--bg-color': token('color.background.neutral'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 			display: 'inline',
 			padding: '2px 0.5ch',
 			backgroundColor: `var(--ds--code--bg-color,${token('color.background.neutral')})`,
@@ -1350,18 +1306,15 @@ const editorContentStyles = cssMapScoped({
 		overflowX: 'clip',
 		// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 		lineHeight: '24px',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 		'.ProseMirror': {
 			marginTop: token('space.150'),
 			marginRight: token('space.150'),
 			marginBottom: token('space.150'),
 			marginLeft: token('space.150'),
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 		'.gridParent': {
 			marginLeft: token('space.025'),
 			marginRight: token('space.025'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			width: `calc(100% + ${CommentEditorMargin - GRID_GUTTER}px)`,
 		},
 		paddingTop: token('space.250'),
@@ -1375,9 +1328,7 @@ const editorContentStyles = cssMapScoped({
 	},
 	// Replaces the JS-driven `less-margin` class so the margin is right on first paint.
 	commentLessMarginStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		[commentLessMarginContainerQuery]: {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 			'.ProseMirror': {
 				marginTop: token('space.150'),
 				marginRight: token('space.100'),
@@ -1393,27 +1344,22 @@ const editorContentStyles = cssMapScoped({
 		containerType: 'inline-size',
 	},
 	cursorStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror.ProseMirror-focused:has(.ProseMirror-mark-boundary-cursor)': {
 			caretColor: 'transparent',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror:not(.ProseMirror-focused) .ProseMirror-mark-boundary-cursor': {
 			display: 'none',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror:has(.ProseMirror-hide-cursor)': {
 			caretColor: 'transparent',
 		},
 	},
 	dangerDateStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.dateView-content-wrap.ak-editor-selected-node.danger .date-lozenger-container > span': {
 			...dangerBorderStyles,
 		},
 	},
 	dangerRuleStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ProseMirror hr.ak-editor-selected-node.danger': {
 			backgroundColor: token('color.border.danger'),
 		},
@@ -1516,7 +1462,6 @@ const editorContentStyles = cssMapScoped({
 				width: '100%',
 				paddingTop: token('space.050'),
 				paddingBottom: token('space.050'),
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-shape
 				borderRadius: '1px',
 				cursor: 'pointer',
 			},
@@ -1692,21 +1637,16 @@ const editorContentStyles = cssMapScoped({
 		// default below.
 		'.show-diff-atomic-inline-changed-date': {
 			'--show-diff-atomic-inline-changed-border-color': token('color.border.accent.purple'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			outline: `2px solid var(--show-diff-atomic-inline-changed-border-color, ${token('color.border.accent.purple')})`,
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			outlineOffset: '1px',
 			borderRadius: token('radius.medium'),
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.date-lozenger-container span': {
 			whiteSpace: 'unset',
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.dateView-content-wrap': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			'.date-lozenger-container': {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 				lineHeight: 'initial',
@@ -1728,7 +1668,6 @@ const editorContentStyles = cssMapScoped({
 		},
 	},
 	dateVanillaStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		"[data-prosemirror-node-name='date'] .date-lozenger-container span": {
 			backgroundColor: token('color.background.neutral'),
 			color: token('color.text'),
@@ -1744,16 +1683,13 @@ const editorContentStyles = cssMapScoped({
 			whiteSpace: 'nowrap',
 			cursor: 'unset',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		"[data-prosemirror-node-name='date'] .date-lozenger-container span:hover": {
 			backgroundColor: token('color.background.neutral.hovered'),
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		"[data-prosemirror-node-name='date'] .date-lozenger-container span.date-node-color-red": {
 			backgroundColor: token('color.background.accent.red.subtlest'),
 			color: token('color.text.accent.red'),
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		"[data-prosemirror-node-name='date'] .date-lozenger-container span.date-node-color-red:hover": {
 			backgroundColor: token('color.background.accent.red.subtler'),
 		},
@@ -1782,9 +1718,7 @@ const editorContentStyles = cssMapScoped({
 			},
 		'[data-prosemirror-node-name="decisionItem"] > [data-decision-wrapper] > [data-component="icon"] > span > svg':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				width: token('space.300'),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				height: token('space.300'),
 			},
 	},
@@ -1798,7 +1732,6 @@ const editorContentStyles = cssMapScoped({
 			},
 		'.danger': {
 			'.decisionItemView-content-wrap.ak-editor-selected-node > div': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 1px ${token('color.border.danger')}`,
 				backgroundColor: token('color.blanket.danger'),
 				'&::after': {
@@ -1873,15 +1806,11 @@ const editorContentStyles = cssMapScoped({
 			},
 	},
 	diffListStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'li[data-testid="show-diff-changed-decoration-node"]::marker': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			color: 'var(--diff-decoration-marker-color)',
 		},
 		// Apply opacity to this item's content without dimming its nested lists.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'li[data-testid="show-diff-changed-decoration-node"] > :not(ul, ol)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			opacity: 'var(--diff-decoration-content-opacity)',
 		},
 	},
@@ -1900,7 +1829,6 @@ const editorContentStyles = cssMapScoped({
 		'--ak-editor--large-gutter-padding': '72px',
 	},
 	editorLargeGutterPuddingReducedBaseStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		[editorAreaNarrowPageContainerQuery]: {
 			'--ak-editor--large-gutter-padding': `${akEditorGutterPaddingReduced}px`,
 		},
@@ -1931,7 +1859,6 @@ const editorContentStyles = cssMapScoped({
 			".embedCardView-content-wrap[layout^='wrap-']": {
 				maxWidth: '100%',
 				position: 'relative',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 				zIndex: 2,
 			},
 
@@ -1951,45 +1878,29 @@ const editorContentStyles = cssMapScoped({
 	},
 	// Emoji node view styles
 	emojiDangerStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 		'.ProseMirror .ak-editor-selected-node.danger': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			'.emoji-common-emoji-sprite, .emoji-common-emoji-image': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/no-invalid-css-map, @atlaskit/ui-styling-standard/no-unsafe-values
 				...dangerBorderStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/no-invalid-css-map, @atlaskit/ui-styling-standard/no-unsafe-values
 				...dangerBackgroundStyles,
 			},
 		},
 	},
 	emojiSelectionStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 		'.ProseMirror .ak-editor-selected-node': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			'.emoji-common-emoji-sprite, .emoji-common-emoji-image': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...emojiSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/no-invalid-css-map, @atlaskit/ui-styling-standard/no-unsafe-values
 				...blanketSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/no-invalid-css-map, @atlaskit/ui-styling-standard/no-unsafe-values
 				...boxShadowSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/no-invalid-css-map, @atlaskit/ui-styling-standard/no-unsafe-values
 				...hideNativeBrowserTextSelectionStyles,
 			},
 		},
 	},
 	directEmojiSelectionStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 		'.ProseMirror .ak-editor-selected-node[data-emoji-id]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			'.emoji-common-emoji-sprite, .emoji-common-emoji-image': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...emojiSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/no-invalid-css-map, @atlaskit/ui-styling-standard/no-unsafe-values
 				...blanketSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/no-invalid-css-map, @atlaskit/ui-styling-standard/no-unsafe-values
 				...boxShadowSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/no-invalid-css-map, @atlaskit/ui-styling-standard/no-unsafe-values
 				...hideNativeBrowserTextSelectionStyles,
 			},
 		},
@@ -2173,7 +2084,6 @@ const editorContentStyles = cssMapScoped({
 			'.ak-editor-expand__icon-svg': {
 				color: token('color.icon.subtle'),
 				transform: 'rotate(0deg)',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 				transition: `transform 0.2s ${'cubic-bezier(0.15, 1, 0.3, 1)' satisfies typeof akEditorSwoopCubicBezier};`,
 			},
 		},
@@ -2256,14 +2166,12 @@ const editorContentStyles = cssMapScoped({
 		},
 	},
 	expandDenseStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ak-editor-expand__title-input': {
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography, @atlaskit/ui-styling-standard/no-unsafe-values
+			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 			fontSize: 'var(--ak-editor-base-font-size)',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ak-editor-expand__title-container': {
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography, @atlaskit/ui-styling-standard/no-unsafe-values
+			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 			fontSize: 'var(--ak-editor-base-font-size)',
 		},
 	},
@@ -2335,11 +2243,8 @@ const editorContentStyles = cssMapScoped({
 
 			'&:not(.danger).ak-editor-selected-node': {
 				'& > span > .multiBodiedExtension--container': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...boxShadowSelectionStyles,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...blanketSelectionStyles,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...hideNativeBrowserTextSelectionStyles,
 				},
 			},
@@ -2369,9 +2274,7 @@ const editorContentStyles = cssMapScoped({
 
 			'&:not(.danger).ak-editor-selected-node': {
 				'& > span > .extension-container': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...boxShadowSelectionStyles,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...hideNativeBrowserTextSelectionStyles,
 				},
 			},
@@ -2413,9 +2316,7 @@ const editorContentStyles = cssMapScoped({
 
 				'&:not(.danger).ak-editor-selected-node': {
 					'& > span > .extension-container': {
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 						...boxShadowSelectionStyles,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 						...hideNativeBrowserTextSelectionStyles,
 					},
 				},
@@ -2634,7 +2535,6 @@ const editorContentStyles = cssMapScoped({
 	},
 	extensionDiffStyles: {
 		'.show-diff-changed-decoration-node > span .extension-container': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			boxShadow: `0 0 0 var(--diff-decoration-marker-ring-width, 1px) var(--diff-decoration-marker-color)`,
 		},
 	},
@@ -2674,7 +2574,6 @@ const editorContentStyles = cssMapScoped({
 		inset 0 0 0 5px ${token('color.background.accent.magenta.subtler')}
 		`,
 			// we need to use !important here as we need to override inline selection styles
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			backgroundColor: `${token('color.background.accent.magenta.subtler')} !important`,
 			color: token('color.text'),
 		},
@@ -2686,7 +2585,6 @@ const editorContentStyles = cssMapScoped({
 		inset 0 0 0 5px ${token('color.background.accent.magenta.subtlest.pressed')}
 		`,
 			// we need to use !important here as we need to override inline selection styles
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			backgroundColor: `${token('color.background.accent.magenta.subtlest.pressed')} !important`,
 		},
 
@@ -2697,7 +2595,6 @@ const editorContentStyles = cssMapScoped({
 		inset 0 0 0 5px ${token('color.background.accent.magenta.bolder.pressed')}
 		`,
 			// we need to use !important here as we need to override inline selection styles
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			backgroundColor: `${token('color.background.accent.magenta.bolder.pressed')} !important`,
 			color: token('color.text.inverse'),
 		},
@@ -2709,7 +2606,6 @@ const editorContentStyles = cssMapScoped({
 		inset 0 0 0 5px ${token('color.background.accent.magenta.bolder.hovered')}
 		`,
 			// we need to use !important here as we need to override inline selection styles
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			backgroundColor: `${token('color.background.accent.magenta.bolder.hovered')} !important`,
 		},
 
@@ -2905,11 +2801,9 @@ const editorContentStyles = cssMapScoped({
 			},
 	},
 	findReplaceStylesWithCodeblockColorContrastFix: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 		'.code-block .search-match-text.selected-search-match': {
 			span: {
 				// we need to use !important here as we need to override inline selection styles
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				color: `${token('color.text')} !important`,
 			},
 		},
@@ -2974,18 +2868,14 @@ const editorContentStyles = cssMapScoped({
 			},
 	},
 	firstBlockNodeStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values,@atlaskit/ui-styling-standard/no-nested-selectors,@atlaskit/ui-styling-standard/no-unsafe-values
 			[`> .${'ak-editor-panel' satisfies typeof PanelSharedCssClassName.prefix}, > .${'code-block' satisfies typeof CodeBlockSharedCssClassName.CODEBLOCK_CONTAINER}, > .${'blockCardView-content-wrap' satisfies typeof SmartCardSharedCssClassName.BLOCK_CARD_CONTAINER}, > div[data-task-list-local-id], > div[data-layout-section], > .${'ak-editor-expand' satisfies typeof expandClassNames.prefix}`]:
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 					'&:first-child': {
 						marginTop: 0,
 					},
 				},
 
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors,@atlaskit/ui-styling-standard/no-unsafe-selectors
 			'> hr:first-child, > .ProseMirror-widget:first-child + hr': {
 				marginTop: 0,
 			},
@@ -2996,20 +2886,15 @@ const editorContentStyles = cssMapScoped({
 	// node. This zeroes its top margin in all editor content containers, including the Jira chromeless
 	// editor where block controls are not loaded.
 	firstNodeWidgetFixStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors,@atlaskit/ui-styling-standard/no-unsafe-selectors
 			'> .ProseMirror-widget:first-child + .ProseMirror-gapcursor + *:not([data-layout-section="true"], [data-prosemirror-node-name="bodiedSyncBlock"]), > .ProseMirror-widget:first-child + *:not([data-layout-section="true"], [data-prosemirror-node-name="bodiedSyncBlock"])':
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 					marginTop: '0 !important',
 				},
 			// Reach through a `.fabric-editor-font-size` wrapper to zero the inner node's margin, since
 			// the margin lives on the child, not the wrapper.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors,@atlaskit/ui-styling-standard/no-unsafe-selectors
 			'> .ProseMirror-widget:first-child + .fabric-editor-font-size > :is(p, h1, h2, h3, h4, h5, h6):first-child, > .ProseMirror-widget:first-child + .ProseMirror-widget + .fabric-editor-font-size > :is(p, h1, h2, h3, h4, h5, h6):first-child, > .ProseMirror-widget:first-child + .ProseMirror-gapcursor + .fabric-editor-font-size > :is(p, h1, h2, h3, h4, h5, h6):first-child':
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 					marginTop: '0 !important',
 				},
 		},
@@ -3019,7 +2904,6 @@ const editorContentStyles = cssMapScoped({
 			'.ak-editor-panel__content': {
 				'> .code-block:first-child, > .ProseMirror-widget:first-child + .code-block, > .ProseMirror-widget:first-child + .ProseMirror-widget + .code-block':
 					{
-						// eslint-disable-next-line @atlaskit/design-system/use-tokens-space,@atlaskit/ui-styling-standard/no-important-styles
 						margin: '0!important',
 					},
 			},
@@ -3027,17 +2911,14 @@ const editorContentStyles = cssMapScoped({
 	},
 	firstFloatingToolbarButtonStyles: {
 		'button.first-floating-toolbar-button:focus': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			outline: `2px solid ${token('color.border.focused')}`,
 		},
 	},
 	firstWrappedMediaStyles: {
 		'.ProseMirror': {
 			// Remove gap between first wrapped mediaSingle and its fellow wrapped mediaSingle
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			"& [layout^='wrap-']:has(+ [layout^='wrap-']), & [layout^='wrap-']:has(+ .ProseMirror-gapcursor + [layout^='wrap-'])":
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`& .${'rich-media-item' satisfies typeof richMediaClassName}`]: {
 						marginLeft: 0,
 						marginRight: 0,
@@ -3057,7 +2938,6 @@ const editorContentStyles = cssMapScoped({
 			// Apply font-size to the ::marker pseudo-element of list items that have a font-size mark.
 			// Targeting ::marker directly avoids setting font on the <li> itself, which would cascade
 			// into nested lists and compound the sizing at each nesting level.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			"li:has(> .fabric-editor-font-size[data-font-size='small'])::marker": {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 				font: 'var(--editor-font-ugc-token-body-small)',
@@ -3066,7 +2946,6 @@ const editorContentStyles = cssMapScoped({
 			// For blockTaskItem nodes: propagate font-size to the task container so the
 			// checkbox and layout align with the content size. Reset on the inner mark to avoid
 			// double-applying.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			"[data-prosemirror-node-name='blockTaskItem']:has(.fabric-editor-font-size[data-font-size='small'])":
 				{
 					// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
@@ -3104,7 +2983,6 @@ const editorContentStyles = cssMapScoped({
 				},
 
 				'& span::after': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					animationName: gapCursorBlink,
 					animationDuration: `1s`,
 					animationTimingFunction: `step-start`,
@@ -3123,7 +3001,6 @@ const editorContentStyles = cssMapScoped({
 					right: token('space.negative.050'),
 				},
 				'& span[layout="full-width"], & span[layout="wide"], & span[layout="fixed-width"]': {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginLeft: '50%',
 					transform: 'translateX(-50%)',
 				},
@@ -3132,7 +3009,6 @@ const editorContentStyles = cssMapScoped({
 				},
 
 				/* fix vertical alignment of gap cursor */
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				[fixVerticalAlignmentSelector]: {
 					marginTop: 0,
 				},
@@ -3144,24 +3020,20 @@ const editorContentStyles = cssMapScoped({
 		},
 
 		/* This hack below is for two images aligned side by side */
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		[gapCursorTwoImagesSideBySideFixSelector]: {
 			clear: 'none',
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		[gapCursorMarginFixSelector]: {
 			marginRight: 0,
 			marginLeft: 0,
 			marginBottom: 0,
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		[gapCursorFloatLeftFixSelector]: {
 			float: 'left',
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		[gapCursorAfterPseudoSelector]: {
 			visibility: 'hidden',
 			display: 'block',
@@ -3172,7 +3044,6 @@ const editorContentStyles = cssMapScoped({
 			height: 0,
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		[gapCursorMarginDeepChildrenFixSelector]: {
 			marginTop: 0,
 		},
@@ -3180,7 +3051,6 @@ const editorContentStyles = cssMapScoped({
 	gapCursorStylesVisibilityFix: {
 		// Hide native caret when gap cursor widget is present (no class toggle = no VC90 mutation)
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'&:has(.ProseMirror-gapcursor)': {
 				caretColor: 'transparent',
 			},
@@ -3207,7 +3077,6 @@ const editorContentStyles = cssMapScoped({
 			display: 'inline-block',
 			boxSizing: 'border-box',
 			height: '100%',
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			marginLeft: '-1px',
 			transitionProperty: 'border-color',
 			transitionDuration: '0.15s',
@@ -3229,7 +3098,6 @@ const editorContentStyles = cssMapScoped({
 		// Code-block selection can leave a native caret in a neighbouring text block.
 		// Fall back to root suppression only while ProseMirror hides the selection.
 		// This retains whole-editor caret-color inheritance changes for code blocks.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror.ProseMirror-hideselection:has(.code-block.ProseMirror-selectednode), .ProseMirror.ProseMirror-hideselection:has(.code-block.ak-editor-selected-node)':
 			{
 				caretColor: 'transparent',
@@ -3259,32 +3127,26 @@ const editorContentStyles = cssMapScoped({
 		'.ProseMirror': {
 			'.fabric-editor-indentation-mark': {
 				"&[data-level='1']": {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginLeft: 30,
 				},
 
 				"&[data-level='2']": {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginLeft: 60,
 				},
 
 				"&[data-level='3']": {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginLeft: 90,
 				},
 
 				"&[data-level='4']": {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginLeft: 120,
 				},
 
 				"&[data-level='5']": {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginLeft: 150,
 				},
 
 				"&[data-level='6']": {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginLeft: 180,
 				},
 			},
@@ -3296,7 +3158,6 @@ const editorContentStyles = cssMapScoped({
 				display: 'inline',
 				userSelect: 'all',
 				whiteSpace: 'nowrap',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 				'& > *:not(.zeroWidthSpaceContainer)': {
 					whiteSpace: 'pre-wrap',
 				},
@@ -3306,7 +3167,6 @@ const editorContentStyles = cssMapScoped({
 			},
 			'&.ua-safari': {
 				'.inlineNodeView': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 					'&::selection, *::selection': {
 						background: 'transparent',
 					},
@@ -3344,7 +3204,6 @@ const editorContentStyles = cssMapScoped({
 					boxSizing: 'border-box',
 					'> div': {
 						'.pm-table-container': {
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 							width: '100% !important',
 						},
 						'> .embedCardView-content-wrap:first-of-type .rich-media-item': {
@@ -3444,7 +3303,6 @@ const editorContentStyles = cssMapScoped({
 	layoutColumnDividerStyles: {
 		'.layout-column-divider': {
 			// Negative margin removes the applied 'gap' from the parent's flex box
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			marginInline: '-15px 0px',
 			flexShrink: 0,
 			boxSizing: 'content-box',
@@ -3496,7 +3354,6 @@ const editorContentStyles = cssMapScoped({
 	 */
 	layoutColumnDividerStylesNestedDnD: {
 		'.layout-column-divider': {
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			marginInline: '0 -7px',
 		},
 	},
@@ -3591,7 +3448,6 @@ const editorContentStyles = cssMapScoped({
 	layoutColumnStylesNotAdvanced: {
 		'.ProseMirror [data-layout-section]': {
 			'[data-layout-column] + [data-layout-column]': {
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				marginLeft: 8,
 			},
 
@@ -3618,14 +3474,11 @@ const editorContentStyles = cssMapScoped({
 			'&.selected, &:hover, &.selected.danger, &.ak-editor-selected-node:not(.danger)': {
 				'[data-layout-column]:not(:first-of-type)': {
 					[editorAreaLayoutFullWidthMaxWidthContainerQuery]: {
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 						'[data-layout-content]::before': {
 							content: "''",
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 							borderTop: `1px solid ${token('color.border')}`,
 							position: 'absolute',
 							width: 'calc(100% - 32px)',
-							// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 							marginTop: -13,
 							// clear styles for column separator
 							borderLeft: 'unset',
@@ -3647,14 +3500,11 @@ const editorContentStyles = cssMapScoped({
 				'&.selected, &:hover, &.selected.danger, &.ak-editor-selected-node:not(.danger)': {
 					'[data-layout-column]:not(:first-of-type)': {
 						[editorAreaLayoutFixedWidthMaxWidthContainerQuery]: {
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 							'[data-layout-content]::before': {
 								content: "''",
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 								borderTop: `1px solid ${token('color.border')}`,
 								position: 'absolute',
 								width: 'calc(100% - 32px)',
-								// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 								marginTop: -13,
 								// clear styles for column separator
 								borderLeft: 'unset',
@@ -3675,14 +3525,11 @@ const editorContentStyles = cssMapScoped({
 			'&.selected, &:hover, &.selected.danger, &.ak-editor-selected-node:not(.danger)': {
 				'[data-layout-column]:not(:first-of-type)': {
 					[editorAreaLayoutResizedMaxWidthContainerQuery]: {
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 						'[data-layout-content]::before': {
 							content: "''",
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 							borderTop: `1px solid ${token('color.border')}`,
 							position: 'absolute',
 							width: 'calc(100% - 32px)',
-							// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 							marginTop: -13,
 							// clear styles for column separator
 							borderLeft: 'unset',
@@ -3746,7 +3593,6 @@ const editorContentStyles = cssMapScoped({
 		// Legacy tooltips are portalled, so flattening every div does not affect their surface.
 		'.ProseMirror .layout-section-container [data-layout-section] > .ProseMirror-widget[data-blocks-drag-handle-container] div':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				display: 'contents !important',
 			},
 	},
@@ -3755,7 +3601,6 @@ const editorContentStyles = cssMapScoped({
 		// child trigger wrapper. Otherwise it becomes a flex item and adds a section `gap`.
 		'.ProseMirror .layout-section-container [data-layout-section] > .ProseMirror-widget[data-blocks-drag-handle-container] > div:not([popover])':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				display: 'contents !important',
 			},
 	},
@@ -3763,11 +3608,9 @@ const editorContentStyles = cssMapScoped({
 		'.ProseMirror .layout-section-container [data-layout-section]': {
 			'> .ProseMirror-widget': {
 				flex: 'none',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				display: 'contents !important',
 
 				'&[data-blocks-drop-target-container]': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 					display: 'block !important',
 					margin: token('space.negative.050'),
 
@@ -3778,7 +3621,6 @@ const editorContentStyles = cssMapScoped({
 
 				// Column resize divider: always in DOM, hidden via opacity by default
 				'&.layout-column-divider': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 					display: 'block !important',
 					flex: 'none',
 					opacity: 0,
@@ -3803,7 +3645,6 @@ const editorContentStyles = cssMapScoped({
 				},
 				'> .ProseMirror-widget.layout-column-divider ~ [data-layout-column] [data-layout-content]::before':
 					{
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 						display: 'none !important',
 					},
 			},
@@ -3852,10 +3693,8 @@ const editorContentStyles = cssMapScoped({
 							borderLeft: `1px solid ${token('color.border')}`,
 							position: 'absolute',
 							height: 'calc(100% - 24px)',
-							// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 							marginLeft: -25,
 						},
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 						'[data-layout-column]:is([data-valign="middle"], [data-valign="bottom"]):not(:first-of-type) [data-layout-content]::before':
 							{
 								top: token('space.150'),
@@ -4003,7 +3842,6 @@ const editorContentStyles = cssMapScoped({
 	},
 	listDangerStyles: {
 		// only apply danger styles to the outermost list to avoid nested danger styles for lists within lists
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ProseMirror :is(ul, ol, div[data-node-type="actionList"]):not(:is(ul, ol, div[data-node-type="actionList"]) *).ak-editor-selected-node:not(.ak-editor-selected-node *).danger':
 			{
 				background: token('color.background.danger'),
@@ -4012,38 +3850,29 @@ const editorContentStyles = cssMapScoped({
 	listItemHiddenMarkerStyles: {
 		'.ProseMirror': {
 			// Hide markers and remove spacing for wrapper list items (items containing only nested lists)
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'li:has(> ul:only-child), li:has(> ol:only-child)': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				listStyleType: 'none !important',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				marginTop: '0 !important',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				marginBottom: '0 !important',
 			},
 			// Remove margin from nested lists inside wrapper list items to avoid double spacing
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'li:has(> ul:only-child) > ul, li:has(> ol:only-child) > ol': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				marginTop: '0 !important',
 			},
 			// Remove top margin from nested taskLists not preceded by a sibling taskItem.
 			// The base rule (tasksAndDecisionsStyles) sets margin-top on all nested taskLists,
 			// but with flexible indentation a taskList can be the first child with no taskItem above.
 			'div[data-task-list-local-id] > div[data-task-list-local-id]': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				marginTop: '0 !important',
 			},
 			// Restore margin when a nested taskList follows a taskItem
 			'div[data-task-local-id] + div[data-task-list-local-id]': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				marginTop: `${token('space.050')} !important`,
 			},
 		},
 	},
 	listSelectedNodeStyles: {
 		// only apply selected styles to the outermost list to avoid nested selection styles for lists within lists
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ProseMirror :is(ul, ol, div[data-node-type="actionList"]):not(:is(ul, ol, div[data-node-type="actionList"]) *).ak-editor-selected-node:not(.ak-editor-selected-node *)':
 			{
 				background: token('color.background.accent.blue.subtler'),
@@ -4060,7 +3889,6 @@ const editorContentStyles = cssMapScoped({
 	},
 	listSelectedNodeStylesWithHighlightInheritance: {
 		// only apply selected styles to the outermost list to avoid nested selection styles for lists within lists
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ProseMirror :is(ul, ol, div[data-node-type="actionList"]):not(:is(ul, ol, div[data-node-type="actionList"]) *).ak-editor-selected-node:not(.ak-editor-selected-node *)':
 			{
 				background: token('color.background.accent.blue.subtler'),
@@ -4197,20 +4025,15 @@ const editorContentStyles = cssMapScoped({
 					listStyleType: 'lower-roman',
 				},
 
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 			li: {
 				position: 'relative',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 				'& > p:not(:first-child)': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					margin: `${token('space.050')} 0 0 0`,
 				},
 				/* In SSR the above rule will apply to all p tags because first-child would be a style tag.
 				The following rule resets the first p tag back to its original margin
 				defined in packages/editor/editor-common/src/styles/shared/paragraph.ts */
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 				'& > style:first-child + p': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					marginTop: blockNodesVerticalMargin,
 				},
 			},
@@ -4224,7 +4047,6 @@ const editorContentStyles = cssMapScoped({
 			// A more complex selector is used here to ensure this style is not applied to block quotes and panels, as they do not have a margin-top property already, and this will incorrectly add a margin-top to them.
 			// This is unlike tables and expands, which do have a margin-top property already, and this style would not change their top margin, even without the :not(:nth-child(1 of ...)) selector.
 			// This targeted approach reduces the blast radius of the fix. Instead of modifying numerous existing styles, we add this single selector until the issue with bundle.css & aui-reset.less is fixed.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values
 			'ul:not(li > ul):not(:nth-child(1 of :not(style, .ProseMirror-gapcursor, .ProseMirror-widget, span))), ol:not(li > ol):not(:nth-child(1 of :not(style, .ProseMirror-gapcursor, .ProseMirror-widget, span)))':
 				{
 					marginTop: `var(--ds-space-150, 12px)`,
@@ -4239,15 +4061,12 @@ const editorContentStyles = cssMapScoped({
 	},
 	listsStylesSafariFix: {
 		/* This prevents https://product-fabric.atlassian.net/browse/ED-20924 */
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 		'.ProseMirror:not(.blockCardView-content-wrap) > li::before': {
 			content: '" "',
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 			lineHeight: akEditorLineHeight,
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 		[listsStylesSafariFixMultiSelector]: {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 			marginTop: `-${akEditorLineHeight}em !important`,
 		},
 	},
@@ -4255,12 +4074,10 @@ const editorContentStyles = cssMapScoped({
 		'.ProseMirror': {
 			// Adjacent list items
 			'li + li': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 				marginTop: `max(0px, calc((var(--ak-editor-base-font-size, ${16 satisfies typeof akEditorFullPageDefaultFontSize}px) - ${13 satisfies typeof akEditorFullPageDenseFontSize}px) * (4 / 3)))`,
 			},
 			// Nested lists directly under an li (unordered and ordered)
 			'li > ul, li > ol, .ak-ul li > ul, .ak-ul li > ol, .ak-ol li > ul, .ak-ol li > ol': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 				marginTop: `max(0px, calc((var(--ak-editor-base-font-size, ${16 satisfies typeof akEditorFullPageDefaultFontSize}px) - ${13 satisfies typeof akEditorFullPageDenseFontSize}px) * (4 / 3)))`,
 			},
 		},
@@ -4276,7 +4093,6 @@ const editorContentStyles = cssMapScoped({
 	},
 	mediaAlignmentStyles: {
 		'.fabric-editor-block-mark[class^="fabric-editor-align"]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			clear: 'none',
 		},
 		'.fabric-editor-align-end': {
@@ -4300,16 +4116,13 @@ const editorContentStyles = cssMapScoped({
 	// Matches CaptionComponent's captionWrapperStyle and placeholderStyle.
 	// These must NOT be inside mediaCaptionStyles (compact-only) or mediaStyles.
 	vanillaCaptionStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 			'[data-media-caption]': {
 				marginTop: token('space.100'),
 				position: 'relative',
 			},
 			// contentDOM inside the vanilla caption — needs explicit text-align and color.
 			// Uses a unique class to avoid collision with React CaptionNodeView's caption-wrapper.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 			'.captionView-content-wrap': {
 				textAlign: 'center',
 				color: token('color.text.subtle'),
@@ -4328,17 +4141,14 @@ const editorContentStyles = cssMapScoped({
 		'.ProseMirror': {
 			'.mediaInlineView-content-wrap.ak-editor-selected-node.danger': {
 				' .media-inline-image-wrapper': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...dangerBorderStyles,
 				},
 				'>span> span[role="button"]': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...dangerBorderStyles,
 				},
 			},
 
 			'.mediaGroupView-content-wrap.danger #newFileExperienceWrapper': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...dangerBorderStyles,
 			},
 		},
@@ -4414,13 +4224,11 @@ const editorContentStyles = cssMapScoped({
 			},
 
 			"& [layout='full-width'] .rich-media-item, & [layout='wide'] .rich-media-item": {
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				marginLeft: '50%',
 				transform: 'translateX(-50%)',
 			},
 
 			".media-extended-resize-experience[layout^='wrap-']": {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				overflow: 'visible !important',
 			},
 
@@ -4429,7 +4237,6 @@ const editorContentStyles = cssMapScoped({
 
 				"& + p, & + div[class^='fabric-editor-align'], & + ul, & + ol, & + h1, & + h2, & + h3, & + h4, & + h5, & + h6":
 					{
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 						clear: 'both !important' as 'both',
 					},
 
@@ -4507,11 +4314,9 @@ const editorContentStyles = cssMapScoped({
 
 			'& > .mediaSingleView-content-wrap': {
 				'.richMedia-resize-handle-right': {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginRight: '-12px',
 				},
 				'.richMedia-resize-handle-left': {
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginLeft: '-12px',
 				},
 			},
@@ -4530,14 +4335,12 @@ const editorContentStyles = cssMapScoped({
 		'.richMedia-resize-handle-right': {
 			alignItems: 'flex-end',
 			paddingRight: token('space.150'),
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			marginRight: '-4px',
 		},
 
 		'.richMedia-resize-handle-left': {
 			alignItems: 'flex-start',
 			paddingLeft: token('space.150'),
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			marginLeft: '-4px',
 		},
 
@@ -4560,11 +4363,8 @@ const editorContentStyles = cssMapScoped({
 			},
 
 		'.__resizable_base__': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			left: 'unset !important',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			width: 'auto !important',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			height: 'auto !important',
 		},
 
@@ -4584,17 +4384,14 @@ const editorContentStyles = cssMapScoped({
 			},
 
 			'.rich-media-item .new-file-experience-wrapper': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				boxShadow: `0 0 0 1px ${token('color.border.danger')} !important`,
 			},
 
 			'.richMedia-resize-handle-right::after, .richMedia-resize-handle-left::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				background: `${token('color.icon.danger')} !important`,
 			},
 
 			'.resizer-handle-thumb': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				background: `${token('color.icon.danger')} !important`,
 			},
 
@@ -4618,12 +4415,10 @@ const editorContentStyles = cssMapScoped({
 			},
 
 			'.rich-media-item .new-file-experience-wrapper': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				boxShadow: `0 0 0 1px ${token('color.border.warning')} !important`,
 			},
 
 			'.resizer-handle-thumb': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				background: `${token('color.icon.warning')} !important`,
 			},
 		},
@@ -4641,7 +4436,6 @@ const editorContentStyles = cssMapScoped({
 		},
 	},
 	mentionDangerStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ak-editor-selected-node:not(.search-match-block).danger': {
 			'> .editor-mention-primitive, > .editor-mention-primitive.mention-self, > .editor-mention-primitive.mention-restricted':
 				{
@@ -4672,7 +4466,6 @@ const editorContentStyles = cssMapScoped({
 			'--show-diff-atomic-inline-changed-border-color': token('color.border.accent.purple'),
 		},
 		'.show-diff-atomic-inline-changed-mention .editor-mention-primitive': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			boxShadow: `0 0 0 2px var(--show-diff-atomic-inline-changed-border-color, ${token('color.border.accent.purple')})`,
 		},
 
@@ -4845,12 +4638,10 @@ const editorContentStyles = cssMapScoped({
 	mentionsSelectionStyles: {
 		'.danger': {
 			'.editor-mention-primitive': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 				boxShadow: `0 0 0 1px ${token('color.border.danger')}`,
 				backgroundColor: token('color.background.danger'),
 			},
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ak-editor-selected-node': {
 			'> .editor-mention-primitive, > .editor-mention-primitive.mention-self, > .editor-mention-primitive.mention-restricted':
 				{
@@ -4864,7 +4655,6 @@ const editorContentStyles = cssMapScoped({
 					},
 				},
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ak-editor-selected-node:not(.search-match-block)': {
 			'> .editor-mention-primitive, > .editor-mention-primitive.mention-self, > .editor-mention-primitive.mention-restricted':
 				{
@@ -4873,10 +4663,8 @@ const editorContentStyles = cssMapScoped({
 		},
 	},
 	mentionsStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.mentionView-content-wrap': {
 			// TODO: ED-28075 - refactor selection styles to unblock Compiled CSS migration
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			'&.ak-editor-selected-node [data-mention-id] > span': {
 				...boxShadowSelectionStyles,
 				...backgroundSelectionStyles,
@@ -4884,15 +4672,12 @@ const editorContentStyles = cssMapScoped({
 			},
 		},
 		'.danger': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			'.mentionView-content-wrap.ak-editor-selected-node': {
 				'> span > span > span': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					boxShadow: `0 0 0 1px ${token('color.border.danger')}`,
 					backgroundColor: token('color.background.danger'),
 				},
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			'.mentionView-content-wrap > span > span > span': {
 				backgroundColor: token('color.background.neutral'),
 				color: token('color.text.subtle'),
@@ -4959,11 +4744,9 @@ const editorContentStyles = cssMapScoped({
 				/* Danger when top level node */
 				'&.danger': {
 					boxShadow: `0 0 0 1px ${token('color.border.danger')}`,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 					backgroundColor: `${token('color.background.danger')} !important`,
 
 					'.ak-editor-panel__icon': {
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 						color: `${token('color.icon.danger')} !important`,
 					},
 				},
@@ -4999,7 +4782,6 @@ const editorContentStyles = cssMapScoped({
 					MozUserSelect: 'none',
 					WebkitUserSelect: 'none',
 					msUserSelect: 'none',
-					// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 					marginTop: '0.1em',
 
 					'> span': {
@@ -5015,7 +4797,6 @@ const editorContentStyles = cssMapScoped({
 						verticalAlign: '-3px', // panelEmojiSpriteVerticalAlignment - 1 [px]
 
 						/* Vertical align only works for inline-block elements in Firefox */
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 						'@-moz-document url-prefix()': {
 							img: {
 								display: 'inline-block',
@@ -5079,7 +4860,6 @@ const editorContentStyles = cssMapScoped({
 			},
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ak-editor-panel.ak-editor-selected-node:not(.danger)': {
 			// getSelectionStyles([SelectionStyle.BoxShadow, SelectionStyle.Blanket]),
 			// SelectionStyle.BoxShadow
@@ -5106,7 +4886,6 @@ const editorContentStyles = cssMapScoped({
 			'&::selection, *::selection': {
 				backgroundColor: 'transparent',
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'&::-moz-selection, *::-moz-selection': {
 				backgroundColor: 'transparent',
 			},
@@ -5211,7 +4990,6 @@ const editorContentStyles = cssMapScoped({
 		},
 	},
 	placeholderOverflowStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror p:has(.placeholder-decoration-hide-overflow)': {
 			overflow: 'hidden',
 			whiteSpace: 'nowrap',
@@ -5437,7 +5215,6 @@ const editorContentStyles = cssMapScoped({
 		},
 	},
 	pragmaticResizerStylesWithReducedEditorGutter: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries
 		'@container editor-area (max-width: 600px)': {
 			'.fabric-editor-breakout-mark': {
 				'&:has([data-prosemirror-node-name="expand"]), &:has([data-prosemirror-node-name="layoutSection"])':
@@ -5506,6 +5283,20 @@ const editorContentStyles = cssMapScoped({
 				},
 		},
 	},
+	pragmaticResizerStylesBodiedRules: {
+		'.fabric-editor-breakout-mark': {
+			'&:has(> .fabric-editor-breakout-mark-dom [data-prosemirror-node-name="bodiedRule"]):not(:has(> .fabric-editor-breakout-mark-dom [data-prosemirror-node-name]:not([data-prosemirror-node-name="bodiedRule"]) [data-prosemirror-node-name="bodiedRule"]))':
+				{
+					'> .pm-breakout-resize-handle-container--right': {
+						right: '-4px',
+					},
+					'> .pm-breakout-resize-handle-container': {
+						alignSelf: 'center',
+						height: '40px',
+					},
+				},
+		},
+	},
 	// Hides the resize handles for node types that aren't resizable. Direct-child selectors only:
 	// a descendant `:has()` would also match a resizable node that merely contains one of these,
 	// such as a layoutSection wrapping a panel.
@@ -5522,6 +5313,16 @@ const editorContentStyles = cssMapScoped({
 	pragmaticResizerStylesHiddenForExtensions: {
 		'.fabric-editor-breakout-mark': {
 			'&:has(> .fabric-editor-breakout-mark-dom > [data-prosemirror-node-name="extension"]), &:has(> .fabric-editor-breakout-mark-dom > [data-prosemirror-node-name="bodiedExtension"]), &:has(> .fabric-editor-breakout-mark-dom > [data-prosemirror-node-name="multiBodiedExtension"])':
+				{
+					'> .pm-breakout-resize-handle-container': {
+						display: 'none',
+					},
+				},
+		},
+	},
+	pragmaticResizerStylesHiddenForBodiedRules: {
+		'.fabric-editor-breakout-mark': {
+			'&:has(> .fabric-editor-breakout-mark-dom [data-prosemirror-node-name="bodiedRule"]):not(:has(> .fabric-editor-breakout-mark-dom [data-prosemirror-node-name]:not([data-prosemirror-node-name="bodiedRule"]) [data-prosemirror-node-name="bodiedRule"]))':
 				{
 					'> .pm-breakout-resize-handle-container': {
 						display: 'none',
@@ -5766,7 +5567,6 @@ const editorContentStyles = cssMapScoped({
 			border: 'none',
 			backgroundColor: token('color.border'),
 			height: '2px',
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-shape
 			borderRadius: '1px', // this should use token('radius.full') but cannot since the element has padding which increases its height beyond 2px
 			cursor: 'pointer',
 			// eslint-disable-next-line @atlaskit/platform/expand-spacing-shorthand
@@ -5775,7 +5575,6 @@ const editorContentStyles = cssMapScoped({
 			margin: `${token('space.300')} 0`,
 			backgroundClip: 'content-box',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 		'.ProseMirror hr.ak-editor-selected-node': {
 			outline: 'none',
 			backgroundColor: token('color.border.selected'),
@@ -5789,12 +5588,9 @@ const editorContentStyles = cssMapScoped({
 		'.show-diff-atomic-inline-changed-emoji': {
 			'--show-diff-atomic-inline-changed-border-color': token('color.border.accent.purple'),
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.show-diff-atomic-inline-changed-emoji :is(.emoji-common-emoji-sprite, .emoji-common-emoji-image)':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				outline: `2px solid var(--show-diff-atomic-inline-changed-border-color, ${token('color.border.accent.purple')})`,
-				// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 				outlineOffset: '1px',
 				borderRadius: token('radius.xsmall'),
 			},
@@ -5899,21 +5695,16 @@ const editorContentStyles = cssMapScoped({
 	// Keep the legacy container-hover treatment only when that shared treatment is inactive.
 	scrollbarStyles: {
 		msOverflowStyle: '-ms-autohiding-scrollbar',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&:where(:root:not([data-scrollbar-harmonisation]) *)::-webkit-scrollbar-corner': {
 			display: 'none',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&:where(:root:not([data-scrollbar-harmonisation]) *)::-webkit-scrollbar-thumb': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			backgroundColor: token('color.background.neutral.subtle'),
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&:where(:root:not([data-scrollbar-harmonisation]) *):hover::-webkit-scrollbar-thumb': {
 			backgroundColor: token('color.background.neutral.bold'),
 			borderRadius: token('radius.large'),
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&:where(:root:not([data-scrollbar-harmonisation]) *)::-webkit-scrollbar-thumb:hover': {
 			backgroundColor: token('color.background.neutral.bold.hovered'),
 		},
@@ -5922,7 +5713,6 @@ const editorContentStyles = cssMapScoped({
 		'.ProseMirror-selectednode': {
 			outline: 'none',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror-selectednode:empty': {
 			outline: `2px solid ${token('color.border.focused')}`,
 		},
@@ -6054,23 +5844,19 @@ const editorContentStyles = cssMapScoped({
 			// Red in both schemes here, unlike standard's gray `deleteColor` — hence its own
 			// `deletedMediaRingColor` role rather than `--diff-delete-color`.
 			'&.show-diff-deleted-node-vars .loader-wrapper > div::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 1px var(--diff-delete-media-ring-color)`,
 				borderColor: 'transparent',
 			},
 			// Only schemes with a resting ring get `-outline-new`, so this is traditional-only in practice.
 			'&.show-diff-deleted-node-vars.show-diff-deleted-outline-new .loader-wrapper > div::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 4px var(--diff-delete-color-new)`,
 				borderColor: 'transparent',
 			},
 			'&.show-diff-deleted-node-vars.show-diff-deleted-active .loader-wrapper > div::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 4px var(--diff-delete-color-active)`,
 				borderColor: 'transparent',
 			},
 			'&.show-diff-deleted-node-vars .loader-wrapper': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				opacity: `var(--diff-delete-opacity, 0.8)`,
 			},
 		},
@@ -6078,26 +5864,21 @@ const editorContentStyles = cssMapScoped({
 		// marker ring width.
 		'.show-diff-deleted-node-vars .media-card-wrapper': {
 			'& > div': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 var(--diff-delete-ring-width, 1px) var(--diff-delete-media-ring-color)`,
 				borderRadius: token('radius.small'),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				opacity: `var(--diff-delete-opacity, 0.8)`,
 			},
 		},
 		'.show-diff-deleted-node-vars.show-diff-deleted-outline-new .media-card-wrapper': {
 			'& > div': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 4px var(--diff-delete-color-new)`,
 				borderRadius: token('radius.small'),
 			},
 		},
 		'.show-diff-deleted-node-vars.show-diff-deleted-active .media-card-wrapper': {
 			'& > div': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 4px var(--diff-delete-color-active)`,
 				borderRadius: token('radius.small'),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				opacity: `var(--diff-delete-opacity, 0.8)`,
 			},
 		},
@@ -6105,16 +5886,13 @@ const editorContentStyles = cssMapScoped({
 		// for `stateful` (traditional) only, so standard falls through to `currentColor` — what it
 		// painted before. Longhands, not the shorthand, which would reset the colour.
 		'[data-prosemirror-node-name="blockquote"].show-diff-deleted-node-vars': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			textDecorationColor: `var(--diff-delete-text-decoration-color, currentColor)`,
 			textDecorationLine: 'line-through',
 		},
 		// Standard draws no strike on deleted embedCards, so the line itself is scheme-driven:
 		// `--diff-delete-embed-strike-line` is `line-through` for traditional, `none` for standard.
 		'[data-prosemirror-node-name="embedCard"].show-diff-deleted-node-vars': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			textDecorationColor: `var(--diff-delete-text-decoration-color, currentColor)`,
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			textDecorationLine: `var(--diff-delete-embed-strike-line)`,
 		},
 	},
@@ -6124,7 +5902,6 @@ const editorContentStyles = cssMapScoped({
 		// SmartCardSharedCssClassName.LOADER_WRAPPER = 'loader-wrapper'
 		'.embedCardView-content-wrap': {
 			'&[data-testid="show-diff-changed-decoration-node"] .loader-wrapper > div::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 var(--diff-decoration-marker-ring-width, 1px) var(--diff-decoration-marker-color)`,
 				borderColor: 'transparent',
 			},
@@ -6146,7 +5923,6 @@ const editorContentStyles = cssMapScoped({
 
 			'.card-with-comment': {
 				background: token('color.background.accent.yellow.subtler'),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				borderBottom: `2px solid ${token('color.border.accent.yellow')}`,
 				boxShadow: token('elevation.shadow.overlay'),
 			},
@@ -6159,20 +5935,16 @@ const editorContentStyles = cssMapScoped({
 				marginBottom: token('space.negative.100'),
 
 				'.loader-wrapper > a:focus': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...boxShadowSelectionStyles,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...hideNativeBrowserTextSelectionStyles,
 				},
 			},
 
 			'&.ak-editor-selected-node .loader-wrapper > a': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
 			},
 
 			'&.ak-editor-selected-node:not(.search-match-block) .loader-wrapper > a': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...boxShadowSelectionStyles,
 			},
 
@@ -6184,7 +5956,6 @@ const editorContentStyles = cssMapScoped({
 
 			'&.danger': {
 				'.loader-wrapper > a': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					boxShadow: `0 0 0 1px ${token('color.border.danger')}`,
 					// EDM-1717: box-shadow Safari fix start
 					zIndex: 2,
@@ -6196,13 +5967,10 @@ const editorContentStyles = cssMapScoped({
 		'.blockCardView-content-wrap': {
 			display: 'block',
 			margin: '0.75rem 0 0',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			maxWidth: `${8 * 95}px`,
 
 			'&.ak-editor-selected-node .loader-wrapper > div': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...boxShadowSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
 
 				borderRadius: token('radius.large', '8px'),
@@ -6210,7 +5978,6 @@ const editorContentStyles = cssMapScoped({
 
 			'&.danger': {
 				'.loader-wrapper > div': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/ui-styling-standard/no-unsafe-values
 					boxShadow: `0 0 0 1px ${token('color.border.danger')} !important`,
 				},
 			},
@@ -6231,9 +5998,7 @@ const editorContentStyles = cssMapScoped({
 
 			'&.ak-editor-selected-node': {
 				'.datasourceView-content-inner-wrap': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...boxShadowSelectionStyles,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...hideNativeBrowserTextSelectionStyles,
 
 					'input::selection': {
@@ -6248,7 +6013,6 @@ const editorContentStyles = cssMapScoped({
 
 			'&.danger': {
 				'.datasourceView-content-inner-wrap': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					boxShadow: `0 0 0 1px ${token('color.border.danger')}`,
 				},
 			},
@@ -6264,20 +6028,16 @@ const editorContentStyles = cssMapScoped({
 			},
 
 			'&.ak-editor-selected-node .loader-wrapper > div::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
 			},
 
 			'&.ak-editor-selected-node:not(.search-match-block) .loader-wrapper > div::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...boxShadowSelectionStyles,
 			},
 
 			'&.danger': {
 				'.media-card-frame::after': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/ui-styling-standard/no-unsafe-values
 					boxShadow: `0 0 0 1px ${token('color.border.danger')} !important`,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/ui-styling-standard/no-unsafe-values
 					background: `${token('color.background.danger')} !important`,
 				},
 
@@ -6307,7 +6067,6 @@ const editorContentStyles = cssMapScoped({
 
 			'.card-with-comment': {
 				background: token('color.background.accent.yellow.subtler'),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				borderBottom: `2px solid ${token('color.border.accent.yellow')}`,
 				boxShadow: token('elevation.shadow.overlay'),
 			},
@@ -6320,20 +6079,16 @@ const editorContentStyles = cssMapScoped({
 				marginBottom: token('space.negative.100'),
 
 				'.loader-wrapper > a:focus': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...boxShadowSelectionStyles,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...hideNativeBrowserTextSelectionStyles,
 				},
 			},
 
 			'&.ak-editor-selected-node .loader-wrapper > a': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
 			},
 
 			'&.ak-editor-selected-node:not(.search-match-block):not(.danger) .loader-wrapper > a': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...boxShadowSelectionStyles,
 			},
 
@@ -6345,7 +6100,6 @@ const editorContentStyles = cssMapScoped({
 
 			'&.danger': {
 				'.loader-wrapper > a': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					boxShadow: `0 0 0 1px ${token('color.border.danger')}`,
 					// EDM-1717: box-shadow Safari fix start
 					zIndex: 2,
@@ -6357,13 +6111,10 @@ const editorContentStyles = cssMapScoped({
 		'.blockCardView-content-wrap': {
 			display: 'block',
 			margin: '0.75rem 0 0',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			maxWidth: `${8 * 95}px`,
 
 			'&.ak-editor-selected-node .loader-wrapper > div': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...boxShadowSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
 
 				borderRadius: token('radius.large', '8px'),
@@ -6371,7 +6122,6 @@ const editorContentStyles = cssMapScoped({
 
 			'&.danger': {
 				'.loader-wrapper > div': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/ui-styling-standard/no-unsafe-values
 					boxShadow: `0 0 0 1px ${token('color.border.danger')} !important`,
 				},
 			},
@@ -6392,9 +6142,7 @@ const editorContentStyles = cssMapScoped({
 
 			'&.ak-editor-selected-node': {
 				'.datasourceView-content-inner-wrap': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...boxShadowSelectionStyles,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...hideNativeBrowserTextSelectionStyles,
 
 					'input::selection': {
@@ -6409,7 +6157,6 @@ const editorContentStyles = cssMapScoped({
 
 			'&.danger': {
 				'.datasourceView-content-inner-wrap': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 					boxShadow: `0 0 0 1px ${token('color.border.danger')}`,
 				},
 			},
@@ -6425,20 +6172,16 @@ const editorContentStyles = cssMapScoped({
 			},
 
 			'&.ak-editor-selected-node .loader-wrapper > div::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
 			},
 
 			'&.ak-editor-selected-node:not(.search-match-block) .loader-wrapper > div::after': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...boxShadowSelectionStyles,
 			},
 
 			'&.danger': {
 				'.media-card-frame::after': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/ui-styling-standard/no-unsafe-values
 					boxShadow: `0 0 0 1px ${token('color.border.danger')} !important`,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/ui-styling-standard/no-unsafe-values
 					background: `${token('color.background.danger')} !important`,
 				},
 
@@ -6455,55 +6198,41 @@ const editorContentStyles = cssMapScoped({
 	// ak-editor-inline-node-in-range-selection is set by the selection plugin (inline-node-range-selection)
 	inlineCardSelectionStyles: {
 		'.inlineCardView-content-wrap .loader-wrapper > a': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 			...inlineCardInstantBackgroundStyles,
 		},
 		'.inlineCardView-content-wrap.ak-editor-inline-node-in-range-selection:where(.ProseMirror-focused *):not(.search-match-block):not(.danger) .loader-wrapper > a':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...inlineNodeRangeSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...inlineCardTintedTextStyles,
 			},
 	},
 	mentionInlineNodeSelectionStyles: {
 		'.mentionView-content-wrap.ak-editor-inline-node-in-range-selection:where(.ProseMirror-focused *, .ProseMirror[aria-readonly="true"][data-inline-node-readonly-selection-active] *):not(.search-match-block):not(.danger) > .editor-mention-primitive':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...inlineNodeRangeSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...mentionsSelectedColor,
 			},
 	},
 	statusInlineNodeSelectionStyles: {
 		'.statusView-content-wrap.ak-editor-inline-node-in-range-selection:where(.ProseMirror-focused *):not(.search-match-block):not(.danger) .status-lozenge-span > span':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...inlineNodeUnderlaySelectionStyles,
 			},
 	},
 	dateInlineNodeSelectionStyles: {
 		'.dateView-content-wrap.ak-editor-inline-node-in-range-selection:where(.ProseMirror-focused *):not(.search-match-block):not(.danger) .date-lozenger-container > span':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...inlineNodeUnderlaySelectionStyles,
 			},
 	},
 	emojiInlineNodeSelectionStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'[data-emoji-id].ak-editor-inline-node-in-range-selection:where(.ProseMirror-focused *):not(.search-match-block):not(.danger) :is(.emoji-common-emoji-sprite, .emoji-common-emoji-image)':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...inlineNodeRangeSelectionStyles,
 				borderRadius: token('radius.xsmall'),
 			},
@@ -6519,9 +6248,7 @@ const editorContentStyles = cssMapScoped({
 			},
 
 			'.embedCardView-content-wrap.ak-editor-selected-node .loader-wrapper > div': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...boxShadowSelectionStyles,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 				...hideNativeBrowserTextSelectionStyles,
 				borderRadius: token('radius.large', '8px'),
 			},
@@ -6542,9 +6269,7 @@ const editorContentStyles = cssMapScoped({
 		},
 	},
 	syncBlockFirstNodeStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ProseMirror > .fabric-editor-breakout-mark:first-child': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 			[`.${'ak-editor-sync-block' satisfies typeof SyncBlockSharedCssClassName.prefix}, .${'ak-editor-bodied-sync-block' satisfies typeof BodiedSyncBlockSharedCssClassName.prefix}`]:
 				{
 					marginTop: 0,
@@ -6570,10 +6295,8 @@ const editorContentStyles = cssMapScoped({
 		// the contentEditable renderer wrapper.
 		'.ProseMirror .ak-editor-selected-node .ak-editor-sync-block__renderer': {
 			'span[data-emoji-id], span[data-emoji-id] span': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				boxShadow: 'none !important',
 				'&::before': {
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 					backgroundColor: 'transparent !important',
 				},
 			},
@@ -6585,14 +6308,12 @@ const editorContentStyles = cssMapScoped({
 	syncBlockInteractiveCursorStyles: {
 		// cssMap requires its immediate property keys to be static strings.
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			[`.${'ak-editor-sync-block__renderer' satisfies typeof SyncBlockSharedCssClassName.renderer}`]:
 				{
 					'a[href], button, [role="button"], [role="link"]': {
 						cursor: 'pointer',
 					},
 				},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 				{
 					maxWidth: `min(300px, calc(100% - ${token('space.300')}))`,
@@ -6601,14 +6322,12 @@ const editorContentStyles = cssMapScoped({
 	},
 	syncBlockOverflowStyles: {
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			[`.${'ak-editor-bodied-sync-block__content' satisfies typeof BodiedSyncBlockSharedCssClassName.content}`]:
 				{
 					// Contain floated elements (wrap-left/wrap-right) within synced block borders
 					// Use display: flow-root to create a block formatting context without clipping other content e.g. telepointers
 					display: 'flow-root',
 				},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			[`.${'ak-editor-sync-block__renderer' satisfies typeof SyncBlockSharedCssClassName.renderer}`]:
 				{
 					// Contain floated elements (wrap-left/wrap-right) within synced block borders
@@ -6619,7 +6338,6 @@ const editorContentStyles = cssMapScoped({
 	},
 	syncBlockStyles: {
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			[`.${'ak-editor-sync-block' satisfies typeof SyncBlockSharedCssClassName.prefix}, .${'ak-editor-bodied-sync-block' satisfies typeof BodiedSyncBlockSharedCssClassName.prefix}`]:
 				{
 					marginRight: `-19px`,
@@ -6638,7 +6356,6 @@ const editorContentStyles = cssMapScoped({
 			inherits: 'false',
 		},
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			[`.${'ak-editor-sync-block' satisfies typeof SyncBlockSharedCssClassName.prefix}, .${'ak-editor-bodied-sync-block' satisfies typeof BodiedSyncBlockSharedCssClassName.prefix}`]:
 				{
 					position: 'relative',
@@ -6651,11 +6368,9 @@ const editorContentStyles = cssMapScoped({
 
 					/* Hover state */
 					'&:hover': {
-						// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 						boxShadow: `0px 0px 0px 1px ${token('color.border')}`,
 						transition: 'box-shadow 200ms ease-in',
 
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 						[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 							{
 								opacity: 1,
@@ -6665,12 +6380,10 @@ const editorContentStyles = cssMapScoped({
 					},
 
 					/* Selection state when cursor inside sync block */
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`&.${'ak-editor-bodied-sync-block__selection_inside' satisfies typeof BodiedSyncBlockSharedCssClassName.selectionInside}`]:
 						{
 							boxShadow: `0 0 0 1px ${token('color.border')}`,
 
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 							[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 								{
 									opacity: 1,
@@ -6684,7 +6397,6 @@ const editorContentStyles = cssMapScoped({
 							'color.border.focused',
 						)})`,
 
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 						[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 							{
 								opacity: 1,
@@ -6696,7 +6408,6 @@ const editorContentStyles = cssMapScoped({
 								paddingBottom: token('space.050'),
 								paddingTop: token('space.050'),
 								'> span': {
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 									color: `${token('color.text.selected')} !important`,
 								},
 							},
@@ -6707,11 +6418,9 @@ const editorContentStyles = cssMapScoped({
 						boxShadow: `0 0 0 1px ${token('color.border.danger')}`,
 
 						'.ak-editor-panel__icon': {
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 							color: `${token('color.icon.danger')} !important`,
 						},
 
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 						[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 							{
 								backgroundColor: token('color.background.danger'),
@@ -6719,20 +6428,17 @@ const editorContentStyles = cssMapScoped({
 								paddingBottom: token('space.050'),
 								paddingTop: token('space.050'),
 								'> span': {
-									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 									color: `${token('color.text.danger')} !important`,
 								},
 							},
 					},
 
 					/* Node disabled state */
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`&.${'disabled' satisfies typeof SyncBlockStateCssClassName.disabledClassName}`]: {
 						backgroundColor: token('color.background.disabled'),
 						boxShadow: `0 0 0 1px ${token('color.border.disabled')}`,
 						userSelect: 'none',
 
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 						[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 							{
 								backgroundColor: token('elevation.surface'),
@@ -6744,7 +6450,6 @@ const editorContentStyles = cssMapScoped({
 					},
 
 					/* Creation loading state */
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`&.${'creation-loading' satisfies typeof SyncBlockStateCssClassName.creationLoadingClassName}`]:
 						{
 							animationName: syncBlockCreationLoadingKeyframes,
@@ -6762,7 +6467,6 @@ const editorContentStyles = cssMapScoped({
 							boxShadow: 'none',
 							transition: 'box-shadow 200ms ease-in',
 
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 							[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 								{
 									display: 'none',
@@ -6771,18 +6475,15 @@ const editorContentStyles = cssMapScoped({
 
 					/* Error state */
 					/* In error state sync block should have disabled background colour */
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`:has(.${'ak-editor-sync-block__error_state' satisfies typeof SyncBlockSharedCssClassName.error})`]:
 						{
 							backgroundColor: token('color.background.disabled'),
 						},
 
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`:has(.${'ak-editor-sync-block__loading_state' satisfies typeof SyncBlockSharedCssClassName.loading})`]:
 						{
 							boxShadow: `0 0 0 1px ${token('color.border')}`,
 
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 							[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 								{
 									opacity: 0,
@@ -6791,12 +6492,10 @@ const editorContentStyles = cssMapScoped({
 						},
 
 					/* Live doc view mode state */
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`&.${'view-mode' satisfies typeof SyncBlockStateCssClassName.viewModeClassName}`]: {
 						boxShadow: 'none',
 						backgroundColor: 'unset',
 
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 						[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 							{
 								opacity: 0,
@@ -6805,12 +6504,10 @@ const editorContentStyles = cssMapScoped({
 					},
 
 					/* Dragging state */
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`&.${'user-is-dragging' satisfies typeof SyncBlockStateCssClassName.draggingClassName}`]:
 						{
 							boxShadow: `0 0 0 1px ${token('color.border')}`,
 
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 							[`.${'ak-editor-sync-block__label' satisfies typeof SyncBlockLabelSharedCssClassName.labelClassName}`]:
 								{
 									opacity: 1,
@@ -6818,30 +6515,23 @@ const editorContentStyles = cssMapScoped({
 								},
 						},
 
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`.${'ak-editor-bodied-sync-block__content' satisfies typeof BodiedSyncBlockSharedCssClassName.content}`]:
 						{
 							paddingTop: 0,
 							paddingBottom: 0,
-							// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 							paddingLeft: '19px',
-							// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 							paddingRight: '18px',
 							cursor: 'text',
 						},
 
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 					[`.${'ak-editor-sync-block__renderer' satisfies typeof SyncBlockSharedCssClassName.renderer}`]:
 						{
 							paddingTop: 0,
 							paddingBottom: 0,
-							// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 							paddingLeft: '19px',
-							// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 							paddingRight: '18px',
 						},
 				},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			[`.${'ak-editor-bodied-sync-block__content' satisfies typeof BodiedSyncBlockSharedCssClassName.content}`]:
 				{
 					// First child node that has drag handle widget next to it is overridden with marginTop: 0, see globalStyles in editor-plugin-block-controls/src/ui/global-styles.tsx
@@ -6850,7 +6540,6 @@ const editorContentStyles = cssMapScoped({
 						marginTop: 0,
 					},
 				},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 			[`.${'ak-editor-sync-block__renderer' satisfies typeof SyncBlockSharedCssClassName.renderer}`]:
 				{
 					// First child node in bodiedSyncBlock is overridden with marginTop: 0, hence apply the same style to syncBlock for consistency
@@ -6860,7 +6549,6 @@ const editorContentStyles = cssMapScoped({
 				},
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 		'.ak-editor-sync-block__label': {
 			borderRadius: token('radius.small', '3px'),
 			position: 'absolute',
@@ -6889,152 +6577,152 @@ const editorContentStyles = cssMapScoped({
 	// to override the inline background colors emitted from ADF attrs.
 	tableCellBackgroundColorOverrides: {
 		'td[colorname="white" i], th[colorname="white" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-white) !important',
 		},
 		'td[colorname="light blue" i], th[colorname="light blue" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-light-blue) !important',
 		},
 		'td[colorname="light teal" i], th[colorname="light teal" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-light-teal) !important',
 		},
 		'td[colorname="light green" i], th[colorname="light green" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-light-green) !important',
 		},
 		'td[colorname="light yellow" i], th[colorname="light yellow" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-light-yellow) !important',
 		},
 		'td[colorname="light red" i], th[colorname="light red" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-light-red) !important',
 		},
 		'td[colorname="light purple" i], th[colorname="light purple" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-light-purple) !important',
 		},
 		'td[colorname="light gray" i], th[colorname="light gray" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-light-gray) !important',
 		},
 		'td[colorname="blue" i], th[colorname="blue" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-blue) !important',
 		},
 		'td[colorname="teal" i], th[colorname="teal" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-teal) !important',
 		},
 		'td[colorname="green" i], th[colorname="green" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-green) !important',
 		},
 		'td[colorname="yellow" i], th[colorname="yellow" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-yellow) !important',
 		},
 		'td[colorname="red" i], th[colorname="red" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-red) !important',
 		},
 		'td[colorname="purple" i], th[colorname="purple" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-purple) !important',
 		},
 		'td[colorname="gray" i], th[colorname="gray" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-gray) !important',
 		},
 		'td[colorname="dark blue" i], th[colorname="dark blue" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-dark-blue) !important',
 		},
 		'td[colorname="dark teal" i], th[colorname="dark teal" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-dark-teal) !important',
 		},
 		'td[colorname="dark green" i], th[colorname="dark green" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-dark-green) !important',
 		},
 		'td[colorname="dark yellow" i], th[colorname="dark yellow" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-dark-yellow) !important',
 		},
 		'td[colorname="dark red" i], th[colorname="dark red" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-dark-red) !important',
 		},
 		'td[colorname="dark purple" i], th[colorname="dark purple" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-dark-purple) !important',
 		},
 
 		'td[colorname="subtle lime" i], th[colorname="subtle lime" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-subtle-lime) !important',
 		},
 		'td[colorname="subtle orange" i], th[colorname="subtle orange" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-subtle-orange) !important',
 		},
 		'td[colorname="subtle magenta" i], th[colorname="subtle magenta" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-subtle-magenta) !important',
 		},
 		'td[colorname="lime" i], th[colorname="lime" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-lime) !important',
 		},
 		'td[colorname="orange" i], th[colorname="orange" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-orange) !important',
 		},
 		'td[colorname="magenta" i], th[colorname="magenta" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-magenta) !important',
 		},
 		'td[colorname="bold gray" i], th[colorname="bold gray" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-gray) !important',
 		},
 		'td[colorname="bold blue" i], th[colorname="bold blue" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-blue) !important',
 		},
 		'td[colorname="bold teal" i], th[colorname="bold teal" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-teal) !important',
 		},
 		'td[colorname="bold green" i], th[colorname="bold green" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-green) !important',
 		},
 		'td[colorname="bold lime" i], th[colorname="bold lime" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-lime) !important',
 		},
 		'td[colorname="bold yellow" i], th[colorname="bold yellow" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-yellow) !important',
 		},
 		'td[colorname="bold orange" i], th[colorname="bold orange" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-orange) !important',
 		},
 		'td[colorname="bold red" i], th[colorname="bold red" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-red) !important',
 		},
 		'td[colorname="bold magenta" i], th[colorname="bold magenta" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-magenta) !important',
 		},
 		'td[colorname="bold purple" i], th[colorname="bold purple" i]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles, @atlaskit/design-system/ensure-design-token-usage
+			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 			backgroundColor: 'var(--ak-editor-table-cell-background-bold-purple) !important',
 		},
 	},
@@ -7044,21 +6732,16 @@ const editorContentStyles = cssMapScoped({
 			marginRight: 0,
 			// scrollbarStyles
 			msOverflowStyle: '-ms-autohiding-scrollbar',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'&::-webkit-scrollbar-corner': {
 				display: 'none',
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'&::-webkit-scrollbar-thumb': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				backgroundColor: token('color.background.neutral.subtle'),
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'&:hover::-webkit-scrollbar-thumb': {
 				backgroundColor: token('color.background.neutral.bold'),
 				borderRadius: token('radius.large'),
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'&::-webkit-scrollbar-thumb:hover': {
 				backgroundColor: token('color.background.neutral.bold.hovered'),
 			},
@@ -7066,7 +6749,6 @@ const editorContentStyles = cssMapScoped({
 	},
 	tableContainerStyles: {
 		/* Fix for HOT-119925: Ensure table containers have proper width constraints and overflow handling */
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror .pm-table-wrapper': {
 			maxWidth: '100%',
 			overflowX: 'auto',
@@ -7075,13 +6757,11 @@ const editorContentStyles = cssMapScoped({
 			boxSizing: 'border-box',
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror .pm-table-wrapper.pm-table-wrapper-no-overflow': {
 			overflowX: 'visible',
 		},
 
 		/* Fix for HOT-119925: Ensure table elements are responsive and don't overflow */
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror .pm-table-wrapper table': {
 			maxWidth: '100%',
 			width: '100%',
@@ -7148,39 +6828,29 @@ const editorContentStyles = cssMapScoped({
 		},
 	},
 	tableContentModeStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.pm-table-resizer-container:has(table[data-initial-width-mode="content"])': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			width: 'max-content !important',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			'--ak-editor-table-width': 'max-content',
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.resizer-item:has(table[data-initial-width-mode="content"])': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			width: 'max-content !important',
 		},
 
 		// Reset the extended hover zone padding for content-mode tables so it doesn't
 		// inflate the max-content width of parent elements (resizer-container, wrapper).
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.resizer-item:has(table[data-initial-width-mode="content"]) > .resizer-hover-zone.resizer-is-extended':
 			{
 				padding: 'unset',
 				left: 'unset',
 			},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror .pm-table-wrapper table[data-initial-width-mode="content"]': {
 			tableLayout: 'auto',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			width: 'max-content !important',
 		},
 
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror .pm-table-wrapper table[data-initial-width-mode="content"] > colgroup > col': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			width: 'unset !important',
 		},
 	},
@@ -7192,56 +6862,43 @@ const editorContentStyles = cssMapScoped({
 	},
 	tableContentModeNestedTableStyles: {
 		// Reset the base `margin-right: -1px` (ED-16212) that clips content-mode tables by 1px.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror .pm-table-wrapper table[data-initial-width-mode="content"]': {
 			maxWidth: 'none',
 			marginRight: 0,
 		},
 
 		// Let the resizer/wrapper chain grow to content width before the max-width cap.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.resizer-item:has(table[data-initial-width-mode="content"]), .pm-table-container:has(> .pm-table-wrapper > table[data-initial-width-mode="content"]), .pm-table-wrapper:has(> table[data-initial-width-mode="content"])':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				width: 'max-content !important',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				maxWidth: 'var(--ak-editor-table-max-width) !important',
 			},
 
 		// Nested content-mode table: size to content, reset base max-width and margin.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror table[data-initial-width-mode="content"] > tbody > tr > :is(th, td) .pm-table-container > .pm-table-wrapper > table':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				width: 'max-content !important',
 				maxWidth: 'none',
 				marginRight: 0,
 			},
 
 		// Stop nested table col widths from constraining parent table measurement.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror table[data-initial-width-mode="content"] > tbody > tr > :is(th, td) .pm-table-container > .pm-table-wrapper > table > colgroup > col':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				width: 'unset !important',
 			},
 
 		// Let the nested table container/wrapper grow to content width before the cap.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror table[data-initial-width-mode="content"] > tbody > tr > :is(th, td) .pm-table-container, .ProseMirror table[data-initial-width-mode="content"] > tbody > tr > :is(th, td) .pm-table-container > .pm-table-wrapper':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				width: 'max-content !important',
 				maxWidth: 'none',
 				overflowX: 'visible',
 			},
 	},
 	tableEmptyRowStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror .pm-table-wrapper': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 			'.pm-table-cell-content-wrap, .pm-table-header-content-wrap': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 				'p:empty': {
 					/* add a minimum height to empty table rows in SSR */
 					minHeight: '1.714em',
@@ -7256,51 +6913,41 @@ const editorContentStyles = cssMapScoped({
 	// so corners rendered square on the server. Gated (at application site) by
 	// platform_editor_table_q4_loveability.
 	tableRoundedCornerStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror .pm-table-wrapper > table > tbody > tr > td[data-reaches-top][data-reaches-left], .ProseMirror .pm-table-wrapper > table > tbody > tr > th[data-reaches-top][data-reaches-left]':
 			{
 				borderTopLeftRadius: token('radius.xlarge'),
 			},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror .pm-table-wrapper > table > tbody > tr > td[data-reaches-top][data-reaches-right], .ProseMirror .pm-table-wrapper > table > tbody > tr > th[data-reaches-top][data-reaches-right]':
 			{
 				borderTopRightRadius: token('radius.xlarge'),
 			},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror .pm-table-wrapper > table > tbody > tr > td[data-reaches-bottom][data-reaches-left], .ProseMirror .pm-table-wrapper > table > tbody > tr > th[data-reaches-bottom][data-reaches-left]':
 			{
 				borderBottomLeftRadius: token('radius.xlarge'),
 			},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.ProseMirror .pm-table-wrapper > table > tbody > tr > td[data-reaches-bottom][data-reaches-right], .ProseMirror .pm-table-wrapper > table > tbody > tr > th[data-reaches-bottom][data-reaches-right]':
 			{
 				borderBottomRightRadius: token('radius.xlarge'),
 			},
 	},
 	tableLayoutFixes: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.pm-table-header-content-wrap :not(.fabric-editor-alignment), .pm-table-header-content-wrap :not(p, .fabric-editor-block-mark) + div.fabric-editor-block-mark, .pm-table-cell-content-wrap :not(p, .fabric-editor-block-mark) + div.fabric-editor-block-mark':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 				'p:first-of-type': {
 					marginTop: 0,
 				},
 			},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.pm-table-cell-content-wrap .mediaGroupView-content-wrap': {
 			clear: 'both',
 		},
 	},
 	tableLayoutFixesWithFontSize: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.pm-table-header-content-wrap :not(.fabric-editor-alignment, .fabric-editor-font-size), .pm-table-header-content-wrap :not(p, .fabric-editor-block-mark) + div.fabric-editor-block-mark, .pm-table-cell-content-wrap :not(p, .fabric-editor-block-mark) + div.fabric-editor-block-mark':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 				'p:first-of-type': {
 					marginTop: 0,
 				},
 			},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.pm-table-cell-content-wrap .mediaGroupView-content-wrap': {
 			clear: 'both',
 		},
@@ -7327,7 +6974,6 @@ const editorContentStyles = cssMapScoped({
 			},
 		},
 		'.pm-table-container[data-number-column="true"]': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 			paddingLeft: `${(42 satisfies typeof akEditorTableNumberColumnWidth) - 1}px`,
 			clear: 'both',
 		},
@@ -7368,7 +7014,6 @@ const editorContentStyles = cssMapScoped({
 				backgroundColor: `${token('color.background.neutral.subtle')}`,
 			},
 			'& > tbody > tr > th, & > tbody > tr > td': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values
 				minWidth: `${48 satisfies typeof tableCellMinWidth}px`,
 				fontWeight: token('font.weight.regular'),
 				verticalAlign: 'top',
@@ -7416,9 +7061,7 @@ const editorContentStyles = cssMapScoped({
 						},
 						/* this is only relevant to the element taken care of by renderer */
 						'> [data-ds--code--code-block]': {
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 							backgroundImage: 'var(--ak-editor--table-overflow-shadow) !important',
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 							backgroundColor: `${token('color.background.neutral')}!important`,
 							/* selector lives inside @atlaskit/code */
 							'--ds--code--line-number-bg-color': token('color.background.neutral'),
@@ -7511,12 +7154,10 @@ const editorContentStyles = cssMapScoped({
 				left: 0,
 			},
 			'.pm-table-left-border[data-with-numbered-table="true"]': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 				left: `${(42 satisfies typeof akEditorTableNumberColumnWidth) - 1}px`,
 			},
 		},
 		'.pm-table-container > table, .pm-table-wrapper > table, .pm-table-sticky-wrapper > table': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 			border: `${1 satisfies typeof tableCellBorderWidth}px solid ${token('color.background.accent.gray.subtler')}`,
 			borderLeftColor: 'transparent',
 			borderRightColor: 'transparent',
@@ -7545,22 +7186,18 @@ const editorContentStyles = cssMapScoped({
 			'& > tbody > tr > th, & > tbody > tr > td': {
 				'> h3:not(:not(style, link, template, span, .ProseMirror-gapcursor, .ProseMirror-widget) ~ *), > .fabric-editor-block-mark:not(:not(style, link, template, span, .ProseMirror-gapcursor, .ProseMirror-widget) ~ *) > h3':
 					{
-						// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 						paddingBlock: '0.125em',
 					},
 				'> h4:not(:not(style, link, template, span, .ProseMirror-gapcursor, .ProseMirror-widget) ~ *), > .fabric-editor-block-mark:not(:not(style, link, template, span, .ProseMirror-gapcursor, .ProseMirror-widget) ~ *) > h4':
 					{
-						// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 						paddingBlock: '0.28571em',
 					},
 				'> h5:not(:not(style, link, template, span, .ProseMirror-gapcursor, .ProseMirror-widget) ~ *), > .fabric-editor-block-mark:not(:not(style, link, template, span, .ProseMirror-gapcursor, .ProseMirror-widget) ~ *) > h5':
 					{
-						// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 						paddingBlock: '0.33333em',
 					},
 				'> h6:not(:not(style, link, template, span, .ProseMirror-gapcursor, .ProseMirror-widget) ~ *), > .fabric-editor-block-mark:not(:not(style, link, template, span, .ProseMirror-gapcursor, .ProseMirror-widget) ~ *) > h6':
 					{
-						// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 						paddingBlock: '0.36364em',
 					},
 			},
@@ -7751,7 +7388,6 @@ const editorContentStyles = cssMapScoped({
 		// When action list is inside panel
 		'.ak-editor-panel__content': {
 			'> div[data-task-list-local-id]:first-child': {
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 				margin: '0 !important',
 			},
 		},
@@ -7776,7 +7412,6 @@ const editorContentStyles = cssMapScoped({
 	tasksAndDecisionsDenseStyles: {
 		'.ProseMirror': {
 			// Task lists
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			['[data-node-type="actionList"]' satisfies typeof TaskDecisionSharedCssClassName.TASK_LIST_CONTAINER]:
 				{
 					// Task lists: container top margin
@@ -7784,12 +7419,10 @@ const editorContentStyles = cssMapScoped({
 				},
 
 			// Task lists: sibling items and nested lists
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			[`${'[data-node-type="actionList"]' satisfies typeof TaskDecisionSharedCssClassName.TASK_LIST_CONTAINER} > * + *`]:
 				{
 					marginTop: `max(0px, calc((var(--ak-editor-base-font-size, ${16 satisfies typeof akEditorFullPageDefaultFontSize}px) - ${13 satisfies typeof akEditorFullPageDenseFontSize}px) * (4 / 3)))`,
 				},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			[`${'[data-node-type="actionList"]' satisfies typeof TaskDecisionSharedCssClassName.TASK_LIST_CONTAINER} ${'[data-node-type="actionList"]' satisfies typeof TaskDecisionSharedCssClassName.TASK_LIST_CONTAINER}, .${'taskItemView-content-wrap' satisfies typeof TaskDecisionSharedCssClassName.TASK_CONTAINER} .${'taskItemView-content-wrap' satisfies typeof TaskDecisionSharedCssClassName.TASK_CONTAINER}`]:
 				{
 					marginTop: `max(0px, calc((var(--ak-editor-base-font-size, ${16 satisfies typeof akEditorFullPageDefaultFontSize}px) - ${13 satisfies typeof akEditorFullPageDenseFontSize}px) * (4 / 3)))`,
@@ -7813,7 +7446,6 @@ const editorContentStyles = cssMapScoped({
 		},
 		'.show-diff-atomic-inline-changed-status .status-lozenge-span > span, .show-diff-atomic-inline-changed-status .lozenge-wrapper':
 			{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 2px var(--show-diff-atomic-inline-changed-border-color, ${token('color.border.accent.purple')})`,
 			},
 
@@ -7852,7 +7484,6 @@ const editorContentStyles = cssMapScoped({
 			maxWidth: '100%',
 			paddingInline: token('space.050'),
 			display: 'inline-flex',
-			// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 			borderRadius: token('radius.small', '3px'),
 			blockSize: 'min-content',
 			position: 'static',
@@ -8009,14 +7640,11 @@ const editorContentStyles = cssMapScoped({
 			outline: 'none',
 		},
 		'.show-diff-atomic-inline-changed-date .date-lozenger-container > span': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			boxShadow: `0 0 0 2px var(--show-diff-atomic-inline-changed-border-color, ${token('color.border.accent.purple')})`,
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.show-diff-atomic-inline-changed-emoji :is(.emoji-common-emoji-sprite, .emoji-common-emoji-image, .emoji-common-emoji-unicode)':
 			{
 				outline: 'none',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				boxShadow: `0 0 0 2px var(--show-diff-atomic-inline-changed-border-color, ${token('color.border.accent.purple')})`,
 			},
 	},
@@ -8027,15 +7655,12 @@ const editorContentStyles = cssMapScoped({
 			paddingInlineStart: token('space.050'),
 			paddingInlineEnd: token('space.050'),
 			alignItems: 'center',
-			// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 			borderRadius: token('radius.small', '4px'),
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 			height: '1.25rem',
 			border: `solid ${token('border.width')} transparent`,
 		},
 
 		'[data-prosemirror-node-name="status"] .lozenge-text': {
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 			textTransform: 'none',
 			font: token('font.body.small'),
 		},
@@ -8166,7 +7791,6 @@ const editorContentStyles = cssMapScoped({
 			position: 'relative',
 			transitionProperty: 'opacity',
 			transitionDuration: '200ms',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 			'&.telepointer-selection:not(.inlineNodeView)': {
 				// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 				lineHeight: 1.2,
@@ -8420,7 +8044,6 @@ const editorContentStyles = cssMapScoped({
 	},
 	textDangerStyles: {
 		// Apply styles if isRootText && isOuterMostSelectedNode && .danger
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ProseMirror :is(p, h1, h2, h3, h4, h5, h6):not(:is(ul, ol, div[data-node-type="actionList"]) :is(p, h1, h2, h3, h4, h5, h6)).ak-editor-selected-node:not(.ak-editor-selected-node *).danger':
 			{
 				background: token('color.background.danger'),
@@ -8430,12 +8053,10 @@ const editorContentStyles = cssMapScoped({
 			},
 	},
 	textHighlightPaddingStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.fabric-background-color-mark:has(.background-color-padding-left)': {
 			paddingLeft: token('space.025'),
 			marginLeft: token('space.negative.025'),
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'.fabric-background-color-mark:has(.background-color-padding-right)': {
 			paddingRight: token('space.025'),
 			marginRight: token('space.negative.025'),
@@ -8449,7 +8070,6 @@ const editorContentStyles = cssMapScoped({
 	},
 	textSelectedNodeStyles: {
 		// Apply styles if isRootText && isOuterMostSelectedNode
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ProseMirror :is(p, h1, h2, h3, h4, h5, h6):not(:is(ul, ol, div[data-node-type="actionList"]) :is(p, h1, h2, h3, h4, h5, h6)).ak-editor-selected-node:not(.ak-editor-selected-node *)':
 			{
 				background: token('color.background.accent.blue.subtler'),
@@ -8469,7 +8089,6 @@ const editorContentStyles = cssMapScoped({
 	},
 	textSelectedNodeStylesWithHighlightInheritance: {
 		// Apply styles if isRootText && isOuterMostSelectedNode
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		'.ProseMirror :is(p, h1, h2, h3, h4, h5, h6):not(:is(ul, ol, div[data-node-type="actionList"]) :is(p, h1, h2, h3, h4, h5, h6)).ak-editor-selected-node:not(.ak-editor-selected-node *)':
 			{
 				background: token('color.background.accent.blue.subtler'),
@@ -8522,9 +8141,7 @@ const editorContentStyles = cssMapScoped({
 	 * `visibility` and `transition` inline for the show/hide animation;
 	 */
 	vanillaTooltipDefaultStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 			'.ak-editor-vanilla-tooltip-default': {
 				boxSizing: 'border-box',
 				maxWidth: '240px',
@@ -8624,9 +8241,7 @@ const editorContentStyles = cssMapScoped({
 	// editor-plugin-unsupported-content/src/nodeviews/unsupported-block-node-view.ts. They are hardcoded
 	// here because cssMap keys must be statically defined — keep both in sync when renaming.
 	vanillaUnsupportedStyles: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'.ProseMirror': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 			'.unsupported-block-vanilla-inner': {
 				alignItems: 'center',
 				background: token('color.background.disabled'),
@@ -8643,7 +8258,6 @@ const editorContentStyles = cssMapScoped({
 				textAlign: 'center',
 				justifyContent: 'center',
 			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 			'.unsupported-inline-vanilla-inner': {
 				alignItems: 'center',
 				background: token('color.background.disabled'),
@@ -8660,7 +8274,6 @@ const editorContentStyles = cssMapScoped({
 				whiteSpace: 'nowrap',
 			},
 			// Icon span
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 			'.unsupported-vanilla-icon': {
 				padding: token('space.050', '4px'),
 				display: 'inline-flex',
@@ -8760,6 +8373,11 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 	const isSelectionHighlightInheritanceActive = browser.chrome_version >= 134;
 
 	const isFloatingTocEnabled = isExperimentEnabled('platform_editor_floating_toc');
+	const isBodiedRuleSupported = isExperimentEnabled(
+		'platform_editor_lovability_bodied_rule_support',
+	);
+	const isBodiedRuleResizingEnabled =
+		isBodiedRuleSupported && isExperimentEnabled('platform_editor_lovability_dividers_m2');
 	const isStatusStylesTeam26 = fg('platform-dst-lozenge-tag-badge-visual-uplifts');
 	// Exposure fires where editor-common renders the spans, not on every editor load.
 	const isInlineExtensionSpansEnabled = UNSAFE_expValNoExposure(
@@ -8827,8 +8445,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.ruleStyles,
 				isExperimentEnabled('platform_editor_lovability_dividers') &&
 					editorContentStyles.selectedRuleStyles,
-				isExperimentEnabled('platform_editor_lovability_bodied_rule_support') &&
-					editorContentStyles.bodiedRuleStyles,
+				isBodiedRuleSupported && editorContentStyles.bodiedRuleStyles,
 				isExperimentEnabled('platform_editor_lovability_dividers_attributes') &&
 					editorContentStyles.ruleWithAttrsStyles,
 				isExperimentEnabled('platform_editor_numbered_headings') &&
@@ -8984,6 +8601,10 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				) && editorContentStyles.pragmaticResizerStylesHiddenForPanelAndRule,
 				!isExperimentEnabled('platform_editor_lovability_resize_extensions') &&
 					editorContentStyles.pragmaticResizerStylesHiddenForExtensions,
+				isBodiedRuleResizingEnabled && editorContentStyles.pragmaticResizerStylesBodiedRules,
+				isBodiedRuleSupported &&
+					!isBodiedRuleResizingEnabled &&
+					editorContentStyles.pragmaticResizerStylesHiddenForBodiedRules,
 				isExperimentEnabled('platform_editor_collapsible_headings') &&
 					editorContentStyles.pragmaticResizerStylesHiddenForCollapsedContent,
 				allowAdvancedLayouts && editorContentStyles.pragmaticStylesLayoutFirstNodeResizeHandleFix,

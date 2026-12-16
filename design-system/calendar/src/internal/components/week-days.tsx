@@ -39,6 +39,7 @@ const WeekDays: React.NamedExoticComponent<WeekDaysProps> = memo<WeekDaysProps>(
 							isToday={weekDay.isToday}
 							dayLong={weekDay.weekDayName}
 							month={weekDay.month}
+							// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 							monthLong={monthsLong[weekDay.month - 1]}
 							onClick={handleClickDay}
 							isPreviouslySelected={weekDay.isPreviouslySelected}
@@ -60,5 +61,4 @@ const WeekDays: React.NamedExoticComponent<WeekDaysProps> = memo<WeekDaysProps>(
 
 WeekDays.displayName = 'WeekDays';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default WeekDays;

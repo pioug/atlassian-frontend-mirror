@@ -1,5 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
-
 import { useMemo, useRef } from 'react';
 
 export function useMemoFromPropsDerivative<
@@ -36,7 +34,6 @@ export function useMemoFromPropsDerivative<
 			return prevFactory.current;
 		},
 		// To keep deps consistent, here disable the exhaustive-deps rule to drop factory from the deps array
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[propsDerivator, props],
 	);
 }

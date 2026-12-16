@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 
 import { EventType } from '@atlaskit/jql-editor-common/constants';
+import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 import { Action, ActionSubject, ActionSubjectId } from '../../../analytics/constants';
@@ -17,6 +18,11 @@ export const ExpandToggle = (): React.JSX.Element => {
 	const [, { createAndFireAnalyticsEvent }] = useStoreActions();
 	const [editorId] = useScopedId(JQL_EDITOR_INPUT_ID);
 	const [intl] = useIntl();
+	const isActionLabelEnabled = expVal(
+		'jql_editor_expand_toggle_accessible_label_exp',
+		'isEnabled',
+		false,
+	);
 
 	let message;
 
@@ -44,11 +50,13 @@ export const ExpandToggle = (): React.JSX.Element => {
 			position={'bottom'}
 			content={<TooltipContent>{message}</TooltipContent>}
 			tag={TooltipTag}
+			isScreenReaderAnnouncementDisabled={isActionLabelEnabled}
 		>
 			<BaseExpandToggle
 				expanded={expanded}
 				editorId={editorId}
-				label={intl.formatMessage(messages.buttonLabel)}
+				isActionLabelEnabled={isActionLabelEnabled}
+				label={isActionLabelEnabled ? message : intl.formatMessage(messages.buttonLabel)}
 				onClick={onClick}
 			/>
 		</Tooltip>

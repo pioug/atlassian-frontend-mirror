@@ -171,9 +171,11 @@ const createInviteItem = ({
 			: INVITE_ITEM_DESCRIPTION,
 	};
 	if (Panel && inlineInviteOption && typeof currentQuery === 'string') {
+		const name = currentQuery.trim();
+		const needsDomain = !inlineInviteOption.isDisabled && name.length > 0 && !name.includes('@');
 		item.panel = {
 			query: currentQuery,
-			draft: inlineInviteOption.email ?? currentQuery,
+			draft: inlineInviteOption.email ?? (needsDomain ? `${name}@` : currentQuery),
 			isAvailable: isPanelAvailable,
 			keepOpen: (query) => query.includes('@'),
 		};
@@ -454,7 +456,7 @@ const makeTransformMentionsToTypeAheadItems = ({
 	}: {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		contextIdentifierProvider: any;
-		mentionProvider: MentionProvider;
+		mentionProvider: MentionProviderWithInlineInvitePanel;
 		mentions: MentionDescription[];
 		query: string;
 		sessionId: string;
@@ -492,8 +494,13 @@ const makeTransformMentionsToTypeAheadItems = ({
 			setFirstQueryWithoutResults(query);
 		}
 
+		const isEmptyPanelQuery =
+			query.trim() === '' &&
+			canUseInlineInvite(mentionProvider) &&
+			!!mentionProvider.InlineInvitePanel;
 		const shouldOfferInvite =
 			mentionProvider.shouldEnableInvite === true &&
+			!isEmptyPanelQuery &&
 			mentionItems.length <= 2 &&
 			(mentionItems.length > 0 || shouldKeepInviteItem(query, getFirstQueryWithoutResults() || ''));
 		const getItemsWithOptionalInvite = (inlineLookup?: InviteOptionLookup) => {

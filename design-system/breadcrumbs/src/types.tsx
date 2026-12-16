@@ -255,7 +255,6 @@ export interface BreadcrumbsItemProps extends WithAnalyticsEventsProps {
 	 *
 	 * @deprecated - No longer necessary as breadcrumb will inherit and utilize router link configuration from App Provider. [See the documentation](https://atlassian.design/components/app-provider/examples#router-links) to ensure App Provider is configured in your app.
 	 */
-	// eslint-disable-next-line @repo/internal/deprecations/deprecation-ticket-required
 	// eslint-disable-next-line @repo/internal/react/consistent-props-definitions
 	component?: React.ClassType<any, any, any>;
 

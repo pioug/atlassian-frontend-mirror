@@ -320,6 +320,7 @@ const InnerBreadcrumbsNew = forwardRef((props: BreadcrumbsProps, ref: React.Ref<
 
 	const collapsedItems = Array.from(collapsedIndices)
 		.sort((a, b) => a - b)
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		.map((i) => getItemProps(childrenArray[i]));
 
 	const renderedItems: React.ReactNode[] = [];
@@ -411,5 +412,4 @@ const Breadcrumbs: React.MemoExoticComponent<
 	),
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Breadcrumbs;

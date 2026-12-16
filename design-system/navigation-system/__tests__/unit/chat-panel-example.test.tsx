@@ -56,6 +56,7 @@ it('preserves focus outside chat when onClose dismisses the panel', async () => 
 	await userEvent.click(navigationButton);
 	expect(navigationButton).toHaveFocus();
 	const calls = jest.mocked(ChatPanel).mock.calls;
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	act(() => calls[calls.length - 1][0].onClose());
 
 	expect(screen.queryByRole('button', { name: 'Close chat' })).not.toBeInTheDocument();
@@ -76,6 +77,7 @@ it.each([
 	expect(focusedControl).toHaveFocus();
 
 	const calls = jest.mocked(ChatPanel).mock.calls;
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	act(() => calls[calls.length - 1][0].onClose());
 
 	expect(screen.queryByRole('button', { name: 'Close chat' })).not.toBeInTheDocument();

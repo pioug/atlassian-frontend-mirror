@@ -10,9 +10,13 @@ describe('ads_get_all_tokens tool', () => {
 			const sourceToken = tokens[index];
 			expect(tokenResult.type).toBe('text');
 			expect(JSON.parse(tokenResult.text)).toEqual({
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				name: sourceToken.name,
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				description: sourceToken.description,
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				exampleValue: sourceToken.exampleValue,
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				usageGuidelines: sourceToken.usageGuidelines,
 			});
 		});

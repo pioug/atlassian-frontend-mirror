@@ -19,7 +19,7 @@ import type { BlockTypePlugin } from '../blockTypePluginType';
 const styles = cssMap({
 	svgOverflow: {
 		// @ts-expect-error - nested selector required to target SVGs within icon wrapper
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		svg: { overflow: 'visible' },
 	},
 });

@@ -150,6 +150,18 @@ describe('GeneratedAvatar', () => {
 		expect(await screen.findByTestId('refreshed-agent-avatar')).toHaveAttribute('viewBox', viewBox);
 	});
 
+	it('renders the optically centered Jira Delivery Agent glyph when the Team 26 EU gate is on', async () => {
+		passGate('rovo_agent_avatar_refresh_teu26');
+		render(<GeneratedAvatar agentNamedId="jira_delivery_agent" size="medium" />);
+
+		const svg = await screen.findByTestId('refreshed-agent-avatar');
+		expect(svg).toHaveAttribute('viewBox', '0 0 52 52');
+		expect(svg.querySelector('path')).toHaveAttribute(
+			'd',
+			'M36.5 15.5L12.5 23.7123L21.5852 28.2552L26.7501 23.092L28.871 25.2137L23.7068 30.3763L28.2499 39.4623L36.5 15.5Z',
+		);
+	});
+
 	it('renders the Request Resolver avatar when the Team 26 EU gate is off', async () => {
 		failGate('rovo_agent_avatar_refresh_teu26');
 		render(<GeneratedAvatar agentNamedId="jsm_rovo_service_agent" size="medium" />);

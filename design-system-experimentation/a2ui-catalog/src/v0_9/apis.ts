@@ -47,6 +47,7 @@ import {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	ImageSchema,
 	LozengeSchema,
 	ModalSchema,
 	MultipleChoiceSchema,
@@ -73,6 +74,7 @@ export const ButtonApi: ComponentApi<typeof ButtonSchema> = apiOf('Button', Butt
 export const LozengeApi: ComponentApi<typeof LozengeSchema> = apiOf('Lozenge', LozengeSchema);
 export const BoxApi: ComponentApi<typeof BoxSchema> = apiOf('Box', BoxSchema);
 export const TextApi: ComponentApi<typeof TextSchema> = apiOf('Text', TextSchema);
+export const ImageApi: ComponentApi<typeof ImageSchema> = apiOf('Image', ImageSchema);
 export const SystemMessageApi: ComponentApi<typeof SystemMessageSchema> = apiOf(
 	'SystemMessage',
 	SystemMessageSchema,

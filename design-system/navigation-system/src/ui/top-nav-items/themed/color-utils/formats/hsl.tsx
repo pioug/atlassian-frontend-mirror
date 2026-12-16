@@ -99,8 +99,11 @@ export function parseHsl(color: string): RGB | null {
 	 * - saturation and lightness percentages are expressed as fractional values from 0 to 1
 	 */
 	const normal: HSL = {
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		h: h % 360,
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		s: Math.min(s / 100, 1),
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		l: Math.min(l / 100, 1),
 	};
 

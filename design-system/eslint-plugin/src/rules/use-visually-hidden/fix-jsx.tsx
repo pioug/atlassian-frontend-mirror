@@ -18,6 +18,7 @@ const fixJsx: (source: SourceCode, node: Rule.Node) => (fixer: Rule.RuleFixer) =
 		const jsxOpeningElement = closestOfType(node, 'JSXOpeningElement')!;
 
 		if (visuallyHiddenNode) {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			fixes.push(fixer.replaceText(jsxOpeningElement, visuallyHiddenNode.specifiers[0].local.name));
 		} else {
 			fixes.push(fixer.insertTextBefore(importedNode, VISUALLY_HIDDEN_IMPORT));

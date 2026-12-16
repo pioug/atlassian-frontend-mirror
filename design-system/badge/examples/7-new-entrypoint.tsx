@@ -5,7 +5,6 @@
 import { cssMap, jsx } from '@compiled/react';
 
 import Badge from '@atlaskit/badge/badge-new';
-// oxlint-disable-next-line no-duplicate-imports
 import type { BadgeNewProps } from '@atlaskit/badge/types';
 import Code from '@atlaskit/code/code';
 import Heading from '@atlaskit/heading/heading';

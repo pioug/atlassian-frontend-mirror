@@ -35,6 +35,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__editor-presets/app",
 		"isolatedDeclarations": true
@@ -306,9 +307,6 @@
 		},
 		{
 			"path": "../editor-plugin-ufo/tsconfig.app.json"
-		},
-		{
-			"path": "../editor-plugin-ui-control-registry/tsconfig.app.json"
 		},
 		{
 			"path": "../editor-plugin-undo-redo/tsconfig.app.json"

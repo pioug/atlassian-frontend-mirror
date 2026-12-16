@@ -18,7 +18,6 @@ export function inputRulePlugin(
 	}
 
 	// ![something](link) should convert to an image
-	// eslint-disable-next-line require-unicode-regexp
 	const imageRule = createRule(MARKDOWN_IMAGE_REGEX, (state, match, start, end) => {
 		const { schema } = state;
 		const attrs = {

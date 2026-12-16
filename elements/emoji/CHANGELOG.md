@@ -1,5 +1,16 @@
 # @atlaskit/emoji
 
+## 73.15.1
+
+### Patch Changes
+
+- [`51454e7d03cf5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/51454e7d03cf5) -
+  Cleanup `feature_gate` `platform_emoji_adaptive_image_size`. `ResourcedEmoji` now always reuses
+  provider-supplied MDPI images when they cover the rendered size, upgrades to catalogue images for
+  larger or denser displays, and falls back to the catalogue image when the small image fails to
+  load.
+- Updated dependencies
+
 ## 73.15.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @atlaskit/inline-dialog
 
+## 20.3.13
+
+### Patch Changes
+
+- [`b236367732213`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b236367732213) -
+  With `platform-dst-top-layer` on, the layer keeps its content as it was while it closes.
+- Updated dependencies
+
 ## 20.3.12
 
 ### Patch Changes

@@ -25,6 +25,7 @@ export function isBlockedBindAll(context: Rule.RuleContext, node: CallExpression
 
 	const secondArg = node.arguments[1];
 
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	if (!isNodeOfType(secondArg, 'ArrayExpression')) {
 		return false;
 	}

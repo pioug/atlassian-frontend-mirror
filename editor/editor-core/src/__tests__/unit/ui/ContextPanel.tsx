@@ -9,9 +9,7 @@ import {
 } from '@atlaskit/editor-common/context-panel';
 import type { EditorPlugin } from '@atlaskit/editor-common/types/editor-plugin';
 import { contextPanelPlugin } from '@atlaskit/editor-plugins/context-panel';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 

@@ -14,11 +14,10 @@ import { token } from '@atlaskit/tokens';
 const PLACEHOLDER_SELECTOR = '.ProseMirror-focused .pm-layout-column-empty';
 
 const layoutColumnDangerPreviewStyle = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'.ProseMirror [data-layout-column].layout-column-danger-preview': {
 		backgroundColor: token('color.blanket.danger'),
 		boxShadow: `inset 0 0 0 1px ${token('color.border.danger')}`,
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 		'&::before': {
 			visibility: 'hidden',
 		},
@@ -28,9 +27,8 @@ const layoutColumnDangerPreviewStyle = css({
 const getPlaceholderStyle = (message: string) => {
 	return css({
 		// when the selected layout column only contains an empty paragraph.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		[PLACEHOLDER_SELECTOR]: {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 			'&::before': {
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				content: `"${message}"`,

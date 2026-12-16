@@ -2,6 +2,7 @@ import React from 'react';
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
+import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import type {
 	LinkProviderCustomHoverPlugin,
@@ -32,22 +33,49 @@ const renderPreview = (plugin?: LinkProviderCustomHoverPlugin, shouldFocus = fal
 	const onDismiss = jest.fn();
 	const onLayoutChange = jest.fn();
 	const onInteraction = jest.fn();
+	const onAnalytics = jest.fn();
 	const plugins = { resolve: () => ({ customHover: plugin }) };
 	const preview = (currentResource = resource, currentOnLayoutChange = onLayoutChange) => (
-		<SmartCardProvider plugins={plugins}>
-			<CustomHoverCardContent
-				resource={currentResource}
-				onDismiss={onDismiss}
-				onLayoutChange={currentOnLayoutChange}
-				onInteraction={onInteraction}
-				shouldFocus={shouldFocus}
-			>
-				<span>Standard preview</span>
-			</CustomHoverCardContent>
-		</SmartCardProvider>
+		<AnalyticsListener channel="media" onEvent={onAnalytics}>
+			<SmartCardProvider plugins={plugins}>
+				<CustomHoverCardContent
+					loading={<span>Loading preview</span>}
+					resource={currentResource}
+					onDismiss={onDismiss}
+					onLayoutChange={currentOnLayoutChange}
+					onInteraction={onInteraction}
+					shouldFocus={shouldFocus}
+				>
+					<span>Standard preview</span>
+				</CustomHoverCardContent>
+			</SmartCardProvider>
+		</AnalyticsListener>
 	);
-	return { ...render(preview()), preview, onDismiss, onLayoutChange, onInteraction };
+	return { ...render(preview()), preview, onDismiss, onLayoutChange, onInteraction, onAnalytics };
 };
+
+it('reports hover render success only after readiness and once per resource session', () => {
+	passGate('rovo_smartlink_enable_inferred_project_hover');
+	const Preview = ({ onReady }: LinkProviderCustomHoverProps) => (
+		<button onClick={onReady}>Ready</button>
+	);
+	const { onAnalytics, rerender, preview } = renderPreview({ getRenderer: () => Preview });
+	expect(onAnalytics).not.toHaveBeenCalled();
+	fireEvent.click(screen.getByRole('button', { name: 'Ready' }));
+	fireEvent.click(screen.getByRole('button', { name: 'Ready' }));
+	rerender(preview());
+	expect(onAnalytics).toHaveBeenCalledTimes(1);
+	expect(onAnalytics.mock.calls[0][0].payload).toMatchObject({
+		actionSubject: 'smartLink',
+		action: 'renderSuccess',
+		eventType: 'ui',
+		attributes: { display: 'hoverCardPreview' },
+	});
+	rerender(preview({ ...resource, url: 'https://example.com/another-project' }));
+	expect(onAnalytics).toHaveBeenCalledTimes(1);
+	fireEvent.click(screen.getByRole('button', { name: 'Ready' }));
+	expect(onAnalytics).toHaveBeenCalledTimes(2);
+});
 
 it('preserves the standard preview without invoking a plugin when the gate is off', () => {
 	failGate('rovo_smartlink_enable_inferred_project_hover');
@@ -126,8 +154,38 @@ it('does not record interactions with a pending lazy preview fallback', () => {
 	const { onInteraction } = renderPreview({ getRenderer: () => Pending }, true);
 	expect(onInteraction).toHaveBeenLastCalledWith(false);
 	onInteraction.mockClear();
-	fireEvent.pointerDown(screen.getByText('Standard preview'));
-	fireEvent.focus(screen.getByText('Standard preview'));
+	expect(screen.queryByText('Standard preview')).not.toBeInTheDocument();
+	fireEvent.pointerDown(screen.getByText('Loading preview'));
+	fireEvent.focus(screen.getByText('Loading preview'));
+	expect(onInteraction).not.toHaveBeenCalled();
+});
+
+it('shows loading until a lazy renderer resolves without mounting the standard preview', async () => {
+	passGate('rovo_smartlink_enable_inferred_project_hover');
+	let resolve!: (value: { default: React.ComponentType }) => void;
+	const Pending = React.lazy(
+		() =>
+			new Promise<{ default: React.ComponentType }>((done) => {
+				resolve = done;
+			}),
+	);
+	renderPreview({ getRenderer: () => Pending });
+	expect(screen.getByText('Loading preview')).toBeVisible();
+	expect(screen.queryByText('Standard preview')).not.toBeInTheDocument();
+	await act(async () => resolve({ default: () => <span>Custom preview</span> }));
+	expect(screen.getByText('Custom preview')).toBeVisible();
+	expect(screen.queryByText('Loading preview')).not.toBeInTheDocument();
+	expect(screen.queryByText('Standard preview')).not.toBeInTheDocument();
+});
+
+it('forwards loading content for a renderer’s data hydration', () => {
+	passGate('rovo_smartlink_enable_inferred_project_hover');
+	const Preview = ({ loading }: LinkProviderCustomHoverProps) => <>{loading}</>;
+	const { onInteraction } = renderPreview({ getRenderer: () => Preview });
+	expect(screen.getByText('Loading preview')).toBeVisible();
+	expect(screen.queryByText('Standard preview')).not.toBeInTheDocument();
+	onInteraction.mockClear();
+	fireEvent.pointerDown(screen.getByText('Loading preview'));
 	expect(onInteraction).not.toHaveBeenCalled();
 });
 

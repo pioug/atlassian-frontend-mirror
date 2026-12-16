@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import type { Rule } from 'eslint';
 import { isNodeOfType, type JSXElement } from 'eslint-codemod-utils';
 
@@ -36,7 +34,9 @@ export const ParagraphElements = {
 				 * to indicate fix will change all p elements and wrap them in a Stack,
 				 * falls back to first opening element.
 				 */
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const startLoc = refs.siblings[0].loc?.start;
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const endLoc = refs.siblings[refs.siblings.length - 1].loc?.end;
 				const fix = ParagraphElements._fixMultiple(node, {
 					context,
@@ -92,7 +92,9 @@ export const ParagraphElements = {
 		if (siblings.length > 1) {
 			// Only report for the first p element by comparing node location
 			if (
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				siblings[0].range?.[0] !== node.range?.[0] ||
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				siblings[0].range?.[1] !== node.range?.[1]
 			) {
 				return { success: true, autoFixable: false, refs: { siblings } };

@@ -124,6 +124,7 @@ const rule: Rule.RuleModule = createLintRule({
 				}
 
 				const snapshotArg = callExpression.arguments[0];
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				const snapshotContent = extractSnapshotContent(snapshotArg, sourceCode);
 
 				if (!snapshotContent) {
@@ -133,6 +134,7 @@ const rule: Rule.RuleModule = createLintRule({
 				// Check line count
 				const lines = snapshotContent.split('\n');
 				if (lines.length > MAX_LINES) {
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					context.report({ node: snapshotArg, messageId: 'exceedsMaxLines' });
 					return;
 				}
@@ -141,6 +143,7 @@ const rule: Rule.RuleModule = createLintRule({
 				const { hasIssues, issues } = containsInternalDetails(snapshotContent);
 				if (hasIssues) {
 					context.report({
+						// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 						node: snapshotArg,
 						messageId: 'containsInternalDetails',
 						data: {

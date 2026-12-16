@@ -249,8 +249,11 @@ describe('IconMotion', () => {
 
 			const copies = screen.getAllByTestId('icon-a');
 			expect(copies).toHaveLength(2);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
 			expect(getAnimationStyleOf(copies[0])).toContain('var(--ds-test-exit)');
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics
 			expect(getAnimationStyleOf(copies[1])).toContain('var(--ds-test-enter)');
+			/* @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics */
 			// eslint-disable-next-line testing-library/no-node-access
 			expect(getSlotOf(copies[0]).parentElement).toBe(getSlotOf(copies[1]).parentElement);
 		});

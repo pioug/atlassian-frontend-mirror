@@ -9,7 +9,6 @@ import __noop from '@atlaskit/ds-lib/noop';
 
 import ActionItem from '../../action-item';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('ActionItem', () => {
 	beforeEach(() => {
 		skipA11yAudit();

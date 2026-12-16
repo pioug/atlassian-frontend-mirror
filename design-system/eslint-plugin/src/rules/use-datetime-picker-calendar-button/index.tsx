@@ -113,6 +113,7 @@ const dateTimePickerJSXElement = (node: JSXElement, context: Rule.RuleContext) =
 						// If it has existing properties
 						if (expression.properties.length > 0) {
 							// Needs following comma to not disrupt existing properties inside `datePickerProps`
+							// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 							return [fixer.insertTextBefore(expression.properties[0], `${PROP_NAME}: true,`)];
 							// Else it's an empty object
 						} else {

@@ -1,4 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -40,7 +39,6 @@ const headCellBaseStyles = css({
 	borderBlockStart: `none`,
 	color: token('color.text.subtle'),
 	font: token('font.body.small'),
-	// eslint-disable-next-line @compiled/shorthand-property-sorting
 	fontWeight: token('font.weight.bold'),
 	textAlign: 'left',
 	verticalAlign: 'middle',

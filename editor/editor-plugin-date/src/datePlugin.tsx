@@ -190,6 +190,13 @@ function ContentComponent({
 				if (!editorView) {
 					return;
 				}
+				// Light dismiss runs after the click, which may have already opened another date.
+				if (
+					fg('platform-dst-top-layer') &&
+					datePluginKey.getState(editorView.state)?.showDatePickerAt !== showDatePickerAt
+				) {
+					return;
+				}
 				closeDatePickerWithAnalytics({ date })(editorView.state, editorView.dispatch);
 				editorView.focus();
 			}}

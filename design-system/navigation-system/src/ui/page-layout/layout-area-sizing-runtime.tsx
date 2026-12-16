@@ -402,6 +402,7 @@ export function LayoutAreaSizingRuntime({
 					continue;
 				}
 				const style = getComputedStyle(element);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const mode = style.gridArea.split('/')[0].trim() === name ? 'inline' : 'overlay';
 				measured[name] = {
 					mode,

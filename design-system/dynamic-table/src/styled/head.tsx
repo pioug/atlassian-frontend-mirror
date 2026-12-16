@@ -1,4 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -18,12 +17,5 @@ interface HeadProps {
 }
 
 export const Head: FC<HeadProps> = ({ isRanking, testId, ...props }) => {
-	return (
-		<thead
-			css={[headStyles, isRanking && rankingStyles]}
-			data-testid={testId}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-			{...props}
-		/>
-	);
+	return <thead css={[headStyles, isRanking && rankingStyles]} data-testid={testId} {...props} />;
 };

@@ -1,5 +1,31 @@
 # @atlaskit/editor-plugin-hyperlink
 
+## 40.0.3
+
+### Patch Changes
+
+- [`f8d76b8d6b44d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f8d76b8d6b44d) -
+  Fix a markdown link with empty link text (`[](url)`) throwing "Empty text nodes are not allowed"
+  and dropping the closing bracket: the link now shows its URL as the text, behind experiment
+  `platform_editor_bughunt_md_link_empty_text`.
+- Updated dependencies
+
+## 40.0.2
+
+### Patch Changes
+
+- [`07720f9f05759`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/07720f9f05759) -
+  Fix the Enter and Shift+Enter autolink linking the wrong characters when a URL is followed by
+  punctuation (for example `www.atlassian.com.`), behind the
+  `platform_editor_bughunt_enter_autolink_punct` experiment.
+- Updated dependencies
+
+## 40.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 40.0.0
 
 ### Patch Changes

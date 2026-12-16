@@ -126,7 +126,6 @@ const tablePlugin: TablePlugin = ({ config, api }) => {
 			options?.isCommentEditor);
 
 	const isTableSelectorEnabled =
-		// eslint-disable-next-line @atlaskit/platform/no-preconditioning
 		!options?.isChromelessEditor &&
 		!options?.isCommentEditor &&
 		options?.getEditorFeatureFlags?.().tableSelector;

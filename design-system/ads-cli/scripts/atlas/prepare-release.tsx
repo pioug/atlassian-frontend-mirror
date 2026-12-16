@@ -9,7 +9,6 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- These CI scripts are not published.
 import toml from '@iarna/toml';
 
 import { parseManifest, variants } from './release-manifest';

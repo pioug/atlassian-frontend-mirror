@@ -78,6 +78,7 @@ export default (): JSX.Element => {
 			</Text>
 			<RadioGroup
 				onChange={({ currentTarget: { value } }) => setButtonToFocus(value)}
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				defaultValue={radioValues[0].value}
 				options={radioValues}
 				labelId="radiogroup-label"

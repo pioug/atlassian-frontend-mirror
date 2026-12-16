@@ -79,7 +79,7 @@ const suggestBaseName = (content: string): string => {
 	}
 	const cleaned = firstMeaningfulLine
 		// Ignored via go/ees005, go/ees019
-		// eslint-disable-next-line require-unicode-regexp, e18e/prefer-static-regex
+		// eslint-disable-next-line require-unicode-regexp
 		.replace(/[^a-zA-Z0-9\s]/g, ' ')
 		.trim()
 		// eslint-disable-next-line require-unicode-regexp

@@ -1,5 +1,30 @@
 # @atlaskit/ads-mcp
 
+## 3.0.0
+
+### Major Changes
+
+- [`d5d6c7bc8a8e1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d5d6c7bc8a8e1) -
+  Removed `ads_analyze_a11y`, `ads_analyze_localhost_a11y`, and `ads_suggest_a11y_fixes` from ADS
+  MCP and removed their package entry points. Use `ads_get_a11y_guidelines` for ADS accessibility
+  patterns. Clarified routing for ADS search, fallback discovery, and guidance tools.
+
+### Patch Changes
+
+- [`3917abc999d87`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3917abc999d87) -
+  Declared that ADS MCP inventory tools take no arguments so MCP clients can generate an empty
+  input.
+- [`c494c90be832f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c494c90be832f) -
+  Shortened ADS MCP tool descriptions and clarified when to use hook and utility discovery, what
+  each tool returns, and where to find related guidance.
+
+## 2.1.19
+
+### Patch Changes
+
+- [`d1f7bbe8ef466`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d1f7bbe8ef466) -
+  Refresh generated structured-content catalogs from AFM master.
+
 ## 2.1.18
 
 ### Patch Changes

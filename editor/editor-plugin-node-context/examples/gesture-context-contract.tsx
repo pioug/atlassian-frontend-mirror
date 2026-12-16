@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; the example tsconfig currently provides the Emotion css prop type
+// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; the example tsconfig currently provides the Emotion css prop type
 import { css, jsx } from '@emotion/react';
 
 import Button from '@atlaskit/button/default/button';

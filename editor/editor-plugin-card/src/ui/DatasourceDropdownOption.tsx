@@ -33,7 +33,7 @@ export const datasourceDisplayInformation: {
 	icon: {
 		(props: NewCoreIconProps): JSX.Element;
 		displayName: string;
-	}; // eslint-disable-next-line @atlaskit/editor/no-re-export
+	};
 	iconFallback: {
 		(props: NewCoreIconProps): JSX.Element;
 		displayName: string;

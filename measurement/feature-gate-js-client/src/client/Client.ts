@@ -83,6 +83,21 @@ function logFetchError(error: unknown): void {
 	console.warn(`Initialising Statsig client without values`);
 }
 
+const isProviderDisabled = (
+	values: FrontendExperimentsResult,
+	provider: EvalFlagsProvider,
+): boolean => values.disabledProviders?.includes(provider) ?? false;
+
+const isProviderUnavailable = (
+	values: FrontendExperimentsResult,
+	provider: EvalFlagsProvider,
+): boolean => values.unavailableProviders?.includes(provider) ?? false;
+
+const PROVIDER_NAMES: Record<EvalFlagsProvider, string> = { statsig: 'Statsig', ffp: 'FFP' };
+
+const providerUnavailableError = (provider: EvalFlagsProvider): Error =>
+	new Error(`${PROVIDER_NAMES[provider]} values are unavailable`);
+
 const noFlagCohort: FlagCohortReader = () => undefined;
 
 export class Client {
@@ -269,28 +284,13 @@ export class Client {
 				const identifiers = this.currentIdentifiers;
 				const customAttributes =
 					experimentsResult.customAttributesFromFetch ?? this.currentAttributes;
-				const disabled = experimentsResult.disabledProviders ?? [];
 				this.ffp.apply(
 					this.initOptions!,
-					disabled.includes('ffp') ? undefined : experimentsResult.ffp,
+					isProviderDisabled(experimentsResult, 'ffp') ? undefined : experimentsResult.ffp,
 					identifiers,
 					customAttributes,
 				);
-				if (disabled.includes('statsig')) {
-					this.stopStatsig();
-				} else if (this.statsigClient) {
-					this.dataAdapter.setBootstrapData(experimentsResult.experimentValues);
-					this.dataAdapter.setData(JSON.stringify(experimentsResult.experimentValues));
-				} else if (!this.statsigStart) {
-					// Statsig is enabled again after being disabled. A start already in progress is left to
-					// finish; the next update brings it up to date.
-					this.restartStatsig(experimentsResult, identifiers, customAttributes)
-						.then(() => this.subscriptions.anyUpdated())
-						.catch((error: unknown) => {
-							// eslint-disable-next-line no-console
-							console.warn('Failed to start the Statsig client', error);
-						});
-				}
+				this.applyStatsigUpdate(experimentsResult, identifiers, customAttributes);
 				this.statsigValuesUpdated();
 				this.reportEvalFlagsStatus('providerUpdate', experimentsResult.status);
 			}
@@ -298,6 +298,38 @@ export class Client {
 			// eslint-disable-next-line no-console
 			console.warn('Error when attempting to apply update', error);
 		}
+	}
+
+	/** Updates, starts or stops Statsig from a provider update. */
+	private applyStatsigUpdate(
+		experimentsResult: FrontendExperimentsResult,
+		identifiers: Identifiers,
+		customAttributes: CustomAttributes | undefined,
+	): void {
+		if (isProviderDisabled(experimentsResult, 'statsig')) {
+			this.stopStatsig();
+			return;
+		}
+		if (isProviderUnavailable(experimentsResult, 'statsig')) {
+			// Keep the last Statsig values, as when the provider's fetch fails.
+			return;
+		}
+		if (this.statsigClient) {
+			this.dataAdapter.setBootstrapData(experimentsResult.experimentValues);
+			this.dataAdapter.setData(JSON.stringify(experimentsResult.experimentValues));
+			return;
+		}
+		if (this.statsigStart) {
+			// A start already in progress is left to finish; the next update brings it up to date.
+			return;
+		}
+		// Statsig is enabled again after being disabled.
+		this.restartStatsig(experimentsResult, identifiers, customAttributes)
+			.then(() => this.subscriptions.anyUpdated())
+			.catch((error: unknown) => {
+				// eslint-disable-next-line no-console
+				console.warn('Failed to start the Statsig client', error);
+			});
 	}
 
 	private fireClientEvent(
@@ -344,8 +376,11 @@ export class Client {
 
 	/**
 	 * Reports values that are worse than the Feature Flag Service intends because a provider is
-	 * unavailable. The client still resolves with what it received; affected flags return the
-	 * code default (or, with the polling provider, the last values the provider served).
+	 * unavailable. A user update then rejects, as for a failed fetch, and changes neither provider.
+	 * Otherwise, with FFP unavailable, the client resolves with what it received, and FFP's flags
+	 * return the code default (or, with the polling provider, the last values it served). With
+	 * Statsig unavailable, the client keeps the Statsig values it already has, and initialization
+	 * rejects.
 	 */
 	private reportEvalFlagsStatus(trigger: string, status: EvalFlagsStatus | undefined): void {
 		if (!status || !isEvalFlagsDegraded(status) || !this.initOptions) {
@@ -1206,7 +1241,8 @@ export class Client {
 	 * Only Statsig needs the key, so a failed key fetch leaves FFP initialized with its values and
 	 * Statsig without values, and the key is not waited for at all when the Feature Flag Service
 	 * disables Statsig. A failed values fetch initializes Statsig without values (but with the key,
-	 * if it arrives) and FFP not at all. Either failure rejects after initializing.
+	 * if it arrives) and FFP not at all. Values in which Statsig is unavailable do the same for
+	 * Statsig, but initialize FFP with its values. Each of these rejects after initializing.
 	 */
 	private async initFromFetchedValues(
 		fromValuesClientOptions: FromValuesClientOptions,
@@ -1237,8 +1273,24 @@ export class Client {
 			throw error;
 		}
 
-		const disabledProviders = values.disabledProviders ?? [];
-		const keyFailure = disabledProviders.includes('statsig') ? {} : await clientSdkKeyResult;
+		if (isProviderUnavailable(values, 'statsig')) {
+			const error = providerUnavailableError('statsig');
+			logFetchError(error);
+			await clientSdkKeyResult;
+			await this.initFromValues(
+				fromValuesClientOptions,
+				identifiers,
+				customAttributes,
+				undefined,
+				values.ffp,
+				values.disabledProviders,
+			);
+			// FFP has values, so accept provider updates, which bring Statsig's values once it recovers.
+			this.initWithDefaults = true;
+			this.reportEvalFlagsStatus(trigger, values.status);
+			throw error;
+		}
+		const keyFailure = isProviderDisabled(values, 'statsig') ? {} : await clientSdkKeyResult;
 		if ('error' in keyFailure) {
 			logFetchError(keyFailure.error);
 			await this.initFromValues(
@@ -1247,7 +1299,7 @@ export class Client {
 				customAttributes,
 				undefined,
 				values.ffp,
-				disabledProviders,
+				values.disabledProviders,
 			);
 			throw keyFailure.error;
 		}
@@ -1258,7 +1310,7 @@ export class Client {
 			values.customAttributesFromFetch,
 			values.experimentValues,
 			values.ffp,
-			disabledProviders,
+			values.disabledProviders,
 		);
 		this.reportEvalFlagsStatus(trigger, values.status);
 	}
@@ -1521,7 +1573,8 @@ export class Client {
 			this.initPromise = originalInitPromise;
 
 			// Once the values arrive the client switches to the new user, even if Statsig then fails to
-			// update, so the provider keeps the new profile. Only a failed fetch reverts it.
+			// update, so the provider keeps the new profile. A failed fetch, or values that lack a
+			// provider's, revert it.
 			if (this.isCurrentUser(identifiers, customAttributes)) {
 				return;
 			}
@@ -1566,12 +1619,20 @@ export class Client {
 			throw err;
 		}
 
-		const disabledProviders = initializeValues.disabledProviders ?? [];
+		const [unavailableProvider] = initializeValues.unavailableProviders ?? [];
+		if (unavailableProvider) {
+			// Fail as for a failed fetch, so that both providers stay on the same user and values.
+			const error = providerUnavailableError(unavailableProvider);
+			this.initOptions!.updateUserCompletionCallback?.(false, error.message);
+			this.reportEvalFlagsStatus('updateUser', initializeValues.status);
+			throw error;
+		}
+
 		this.currentIdentifiers = identifiers;
 		this.currentAttributes = customAttributes;
 		this.ffp.apply(
 			this.initOptions!,
-			disabledProviders.includes('ffp') ? undefined : initializeValues.ffp,
+			isProviderDisabled(initializeValues, 'ffp') ? undefined : initializeValues.ffp,
 			identifiers,
 			initializeValues.customAttributesFromFetch,
 		);
@@ -1579,11 +1640,7 @@ export class Client {
 		let success = true;
 		let errorMessage: string | null = null;
 		try {
-			await this.updateStatsigUser(
-				initializeValues,
-				identifiers,
-				disabledProviders.includes('statsig'),
-			);
+			await this.updateStatsigUser(initializeValues, identifiers);
 		} catch (err) {
 			success = false;
 			errorMessage = String(err);
@@ -1601,9 +1658,8 @@ export class Client {
 	private async updateStatsigUser(
 		initializeValues: FrontendExperimentsResult,
 		identifiers: Identifiers,
-		disabled: boolean,
 	): Promise<void> {
-		if (disabled) {
+		if (isProviderDisabled(initializeValues, 'statsig')) {
 			this.stopStatsig();
 			return;
 		}

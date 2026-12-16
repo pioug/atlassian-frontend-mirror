@@ -8,6 +8,7 @@ import { typescriptTokenFormatter as formatter } from '../../typescript-token-fo
 describe('formatter', () => {
 	beforeEach(() => {
 		(format as jest.Mock).mockImplementation((str: string) =>
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			str.split('{')[1].split('}')[0].trim(),
 		);
 	});

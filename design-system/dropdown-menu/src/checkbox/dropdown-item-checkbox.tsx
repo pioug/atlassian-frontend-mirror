@@ -98,7 +98,6 @@ export const DropdownItemCheckbox = ({
 			shouldDescriptionWrap={shouldDescriptionWrap}
 			testId={testId}
 			interactionName={interactionName}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...rest}
 			// Checked state is conveyed by aria-checked, not ButtonItem's aria-current (A11Y-30123).
 			aria-current={undefined}

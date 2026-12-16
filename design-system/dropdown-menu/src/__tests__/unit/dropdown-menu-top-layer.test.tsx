@@ -368,9 +368,11 @@ describe('WCAG 2.1.1 Keyboard — menu item click behavior', () => {
 
 		const menuItems = screen.getAllByRole('menuitem');
 		act(() => {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			menuItems[0].focus();
 		});
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		fireEvent.keyDown(menuItems[0], { key: 'ArrowDown', code: 'ArrowDown' });
 
 		expect(menuItems[1]).toHaveFocus();
@@ -391,6 +393,7 @@ describe('WCAG 2.1.1 Keyboard — menu item click behavior', () => {
 		);
 
 		// Click the first menuitem
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		fireEvent.click(screen.getAllByRole('menuitem')[0]);
 
 		expect(onOpenChange).toHaveBeenCalledWith(expect.objectContaining({ isOpen: false }));
@@ -671,12 +674,14 @@ describe('onOpenChange callback — event parameter', () => {
 		const menuItems = screen.getAllByRole('menuitem');
 
 		act(() => {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			menuItems[0].focus();
 		});
 
 		onOpenChange.mockClear();
 
 		// The native popover toggle event is queued after hidePopover().
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		fireEvent.keyDown(menuItems[0], { key: 'Tab', code: 'Tab' });
 
 		await waitFor(() => {

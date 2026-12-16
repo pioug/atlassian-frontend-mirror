@@ -30,17 +30,20 @@ const isIdentifierAllowed = (context: Rule.RuleContext, identifier: Identifier):
 	}
 
 	const firstDef = variable.defs[0];
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	if (firstDef.type === 'Parameter') {
 		// This ultimately comes from a function parameter, eg. `const value = props.value`
 		// ultimately finds this `function (props)` or `function({ width })` and those are parameters
 		return true;
 	}
 
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	if (firstDef.type !== 'Variable') {
 		// If this isn't a variable, eg. not `const value = props.value`, it's not an identifier we can track
 		return false;
 	}
 
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	const variableDefinition = firstDef.node as VariableDeclarator & Rule.NodeParentExtension;
 	if (variableDefinition.type !== 'VariableDeclarator') {
 		return false;

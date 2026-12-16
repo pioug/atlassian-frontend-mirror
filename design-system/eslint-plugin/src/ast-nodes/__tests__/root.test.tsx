@@ -8,6 +8,7 @@ describe('Root', () => {
 	describe('findImportsByModule', () => {
 		it('returns correct ImportDeclaration', () => {
 			const root = j(`import { Box } from '@atlaskit/primitives';`);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const node = root.paths()[0].value.program.body;
 			const result = Root.findImportsByModule(node, '@atlaskit/primitives');
 
@@ -24,6 +25,7 @@ describe('Root', () => {
         import { BoxProps } from '@atlaskit/primitives';
         import { css } from '@emotion/react';
       `);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const node = root.paths()[0].value.program.body;
 			const result = Root.findImportsByModule(node, '@atlaskit/primitives');
 

@@ -9,6 +9,7 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { commitStatusPicker, updateStatus } from '../pm-plugins/actions';
+import { pluginKey } from '../pm-plugins/plugin-key';
 import type { StatusPlugin } from '../statusPluginType';
 import type { StatusType, ClosingPayload } from '../types';
 import { getSuggestedStatuses } from './getSuggestedStatuses';
@@ -45,7 +46,6 @@ export function ContentComponent({
 
 	const statusNode = useMemo(
 		() => (showStatusPickerAt ? editorView.state.doc.nodeAt(showStatusPickerAt) : undefined),
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- preserve original recompute cadence for the ungated path
 		[showStatusPickerAt, editorView],
 	);
 
@@ -64,9 +64,16 @@ export function ContentComponent({
 	);
 	const closeStatusPicker = useCallback(
 		(closingPayload?: ClosingPayload) => {
+			// The click may have selected another status before light dismiss runs.
+			if (
+				fg('platform-dst-top-layer') &&
+				pluginKey.getState(editorView.state)?.showStatusPickerAt !== showStatusPickerAt
+			) {
+				return;
+			}
 			commitStatusPicker(closingPayload)(editorView);
 		},
-		[editorView],
+		[editorView, showStatusPickerAt],
 	);
 	const onEnter = useCallback(() => {
 		commitStatusPicker()(editorView);

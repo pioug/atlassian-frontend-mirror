@@ -11,7 +11,6 @@ import {
 	isEmptyParagraph,
 	isNodeEmpty,
 } from '@atlaskit/editor-common/utils';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import {
 	date,
 	decisionItem,
@@ -27,7 +26,6 @@ import {
 	panel,
 	text,
 } from '@atlaskit/editor-test-helpers/doc-builder';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import schema from '@atlaskit/editor-test-helpers/schema';
 
 import { name } from '../../../version-wrapper';

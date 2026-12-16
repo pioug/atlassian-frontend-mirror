@@ -21,7 +21,7 @@ export const SyncedBlockLoadingState = (): React.JSX.Element => {
 	const { formatMessage } = useIntl();
 
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/design-system/no-unsafe-style-overrides
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
 		<div className={SyncBlockSharedCssClassName.loading}>
 			<Box xcss={styles.wrapper}>
 				<Spinner size="small" label={formatMessage(messages.loadingSyncedContent)} />

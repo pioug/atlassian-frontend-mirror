@@ -366,7 +366,6 @@ export const renderExtension = (
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Runtime preset height is omitted from the legacy style object.
 				...(!isInline && options.height !== undefined ? { height: options.height } : {}),
 				width,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 				minHeight: isInline ? undefined : extensionMinHeight,
 			}}
 			data-layout={layout}
@@ -630,7 +629,6 @@ const ExtensionContent = ({
 							isInsideOfInlineExtension,
 						);
 					}
-					// eslint-disable-next-line @typescript-eslint/no-unused-vars
 				} catch (e) {
 					/** We don't want this error to block renderer */
 					/** We keep rendering the default content */

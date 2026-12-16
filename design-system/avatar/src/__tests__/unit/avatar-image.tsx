@@ -124,6 +124,7 @@ describe('AvatarImage', () => {
 				throw new Error(`Unexpected CSS length "${value}"`);
 			}
 			const [, rawNumber, unit] = match;
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			const number = parseFloat(rawNumber);
 			// Round to avoid floating-point drift introduced by the pt/pc round-trip (e.g.
 			// `92.43pt` -> `123.24000000000001`).
@@ -161,9 +162,11 @@ describe('AvatarImage', () => {
 					new RegExp(`\\.${className}\\s+svg\\{height:([^;}]+)\\}`),
 				);
 				if (widthMatch) {
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					width = toPx(widthMatch[1]);
 				}
 				if (heightMatch) {
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					height = toPx(heightMatch[1]);
 				}
 			}

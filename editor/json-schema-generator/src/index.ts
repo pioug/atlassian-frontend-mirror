@@ -6,7 +6,6 @@ import mkdirp from 'mkdirp';
 // eslint-disable-next-line import/no-namespace
 import * as prettier from 'prettier';
 // Disable no-re-export rule for entry point files
-/* eslint-disable no-bitwise, @atlaskit/editor/no-re-export */
 import { JsxEmit, SymbolFlags, ObjectFlags, createProgram, ModuleResolutionKind } from 'typescript';
 import type { Node, Type, Symbol, StringLiteralType } from 'typescript';
 
@@ -94,7 +93,6 @@ export default (
 						const promise = new Promise<null>(async (resolve) => {
 							const fileName = getPmName(name);
 							// Ignored via go/ees005
-							// eslint-disable-next-line import/no-commonjs
 							exports.push(`export { default as ${fileName} } from './${fileName}';`);
 							writeFileSync(
 								join(resolvedOutDir, `${fileName}.ts`),
@@ -246,7 +244,7 @@ export default (
 					let i = 0;
 					let prop: Symbol;
 					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion, no-cond-assign
+					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					while ((prop = type.getProperty(`${i}`)!)) {
 						const validators = getTags(prop.getJsDocTags());
 						node.push(getSchemaNodeFromType(getTypeFromSymbol(checker, prop), validators));

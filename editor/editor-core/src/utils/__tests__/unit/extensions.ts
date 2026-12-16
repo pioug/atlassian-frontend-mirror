@@ -17,7 +17,6 @@ import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disab
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 
 import type EditorActions from '../../../actions';
 import { extensionProviderToQuickInsertProvider } from '../../extensions';

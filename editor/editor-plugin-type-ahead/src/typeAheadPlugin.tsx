@@ -129,6 +129,10 @@ const createUpdateSectionTitle =
 type CloseTypeAheadProps = {
 	attachCommand?: Command;
 	insertCurrentQueryAsRawText: boolean;
+	/**
+	 * The editor is focused after closing unless this is false.
+	 */
+	shouldFocus?: boolean;
 };
 const createCloseTypeAhead =
 	(editorViewRef: EditorViewRef) =>
@@ -165,7 +169,7 @@ const createCloseTypeAhead =
 
 		view.dispatch(tr);
 
-		if (!view.hasFocus()) {
+		if (options.shouldFocus !== false && !view.hasFocus()) {
 			view.focus();
 		}
 

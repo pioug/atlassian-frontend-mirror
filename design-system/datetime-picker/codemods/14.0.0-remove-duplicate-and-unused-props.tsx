@@ -53,7 +53,9 @@ function moveDateTimePickerSelectProps(j: JSCodeshift, collection: Collection<an
 		pickerAndSelectPropNames.forEach((migration) => {
 			const [selectPropsName, pickerPropsName] = migration;
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			const datePickerPropsAttr = getJSXAttributeByName(j, jsxElementPath, pickerPropsName);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			const datePickerSelectPropsAttr = getJSXAttributeByName(j, jsxElementPath, selectPropsName);
 
 			// If there are both the *selectProps and the *pickerProps,
@@ -88,6 +90,7 @@ function moveDateTimePickerSelectProps(j: JSCodeshift, collection: Collection<an
 			} else if (datePickerSelectPropsAttr) {
 				// Create one and put the selectProps inside of it
 				const newAttr = j.jsxAttribute(
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					j.jsxIdentifier(pickerPropsName),
 					j.jsxExpressionContainer(
 						j.objectExpression([
@@ -104,6 +107,7 @@ function moveDateTimePickerSelectProps(j: JSCodeshift, collection: Collection<an
 			}
 
 			// Remove the *selectProps attribute
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			removeJSXAttributeByName(j, jsxElementPath, selectPropsName);
 		});
 	});
@@ -140,6 +144,7 @@ function moveDateTimePickerSelectPropsToPickerProps(
 				const [selectPropsName, oldPropertyName] = source;
 
 				// Get the relevant *picker props where the source prop is found
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				const pickerPropsAttr = getJSXAttributeByName(j, jsxElementPath, pickerPropsName);
 
 				// If no *picker props, return early since there's nothing to do
@@ -231,6 +236,7 @@ function moveSelectPropsToTop(
 				const [selectPropsName, oldPropertyName] = source;
 
 				// Get the relevant *picker props where the source prop is found
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				const selectProps = getJSXAttributeByName(j, jsxElementPath, selectPropsName);
 
 				// If no date picker props, return early since there's nothing to do
@@ -267,6 +273,7 @@ function moveSelectPropsToTop(
 				}
 
 				// Remove the old object property
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				removeJSXAttributeObjectPropertyByName(j, jsxElementPath, selectPropsName, oldPropertyName);
 			});
 		});
@@ -336,6 +343,7 @@ function moveDateTimePickerProps(
 
 				// Create a new *pickerProps property and put the old prop inside of it
 				// as an object property
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				const newPickerProperty = j.property('init', j.identifier(propertyName), newValue);
 
 				// Add this new property to the existing one
@@ -346,10 +354,12 @@ function moveDateTimePickerProps(
 				// If there is no *pickerProps,
 			} else {
 				const newProp = j.jsxAttribute(
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					j.jsxIdentifier(pickerPropsName),
 					j.jsxExpressionContainer(
 						// Adding `true` for boolean attributes that have no value;
 						// This definitely exists on here. Can't coerce right. May god have mercy on my soul for this ts-ignore.
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						j.objectExpression([j.property('init', j.identifier(propertyName), newValue)]),
 					),
 				);

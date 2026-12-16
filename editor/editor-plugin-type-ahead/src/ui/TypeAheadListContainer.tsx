@@ -9,7 +9,6 @@ import {
 	type RefAttributes,
 } from 'react';
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- jsx required at runtime for @jsxRuntime classic
 import { css, jsx } from '@compiled/react';
 
 import { token } from '@atlaskit/tokens';

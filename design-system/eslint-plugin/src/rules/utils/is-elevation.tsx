@@ -26,6 +26,7 @@ const legacyElevation: Record<
 	},
 };
 
+// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 export const isLegacyElevation: (name: string) =>
 	| false
 	| {

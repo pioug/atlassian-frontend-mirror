@@ -66,7 +66,7 @@ export const CreditCheckedFloatingToolbarButton = ({
 				<FloatingToolbarButtonComponent
 					ref={triggerProps.ref}
 					id={triggerProps.id}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/design-system/no-unsafe-style-overrides -- Matches the floating toolbar's own buttons
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Matches the floating toolbar's own buttons
 					className={button.className}
 					title={title}
 					ariaLabel={button.ariaLabel}

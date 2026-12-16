@@ -1,6 +1,6 @@
-/* eslint-disable import/extensions -- The MCP SDK uses .js entrypoints. */
 import {
 	CallToolRequestSchema,
+	ErrorCode,
 	ListToolsRequestSchema,
 	McpError,
 } from '@modelcontextprotocol/sdk/types.js';
@@ -31,12 +31,6 @@ jest.mock('../src/helpers/send-operational-event', () => ({
 // Keep registration, schemas, validation and the planner real. Tool implementations have
 // their own fixture tests; mocked handlers let this suite run without generated catalogs.
 const toolHandlers = [
-	['ads_analyze_a11y', 'analyze-a11y/analyze-a11y-tool', 'analyzeA11yTool'],
-	[
-		'ads_analyze_localhost_a11y',
-		'analyze-a11y/analyze-localhost-a11y-tool',
-		'analyzeLocalhostA11yTool',
-	],
 	[
 		'ads_get_a11y_guidelines',
 		'get-a11y-guidelines/get-a11y-guidelines-tool',
@@ -46,7 +40,6 @@ const toolHandlers = [
 	['ads_search_components', 'search-components/search-components-tool', 'searchComponentsTool'],
 	['ads_search_icons', 'search-icons/search-icons-tool', 'searchIconsTool'],
 	['ads_search_tokens', 'search-tokens/search-tokens-tool', 'searchTokensTool'],
-	['ads_suggest_a11y_fixes', 'suggest-a11y-fixes/suggest-a11y-fixes-tool', 'suggestA11yFixesTool'],
 	['ads_migration_guides', 'migration-guides/migration-guides-tool', 'migrationGuidesTool'],
 	['ads_i18n_conversion_guide', 'i18n-conversion/i18n-conversion-tool', 'i18nConversionTool'],
 	['ads_get_guidelines', 'get-guidelines/get-guidelines-tool', 'getGuidelinesTool'],
@@ -120,15 +113,12 @@ beforeEach(() => {
 
 it('registers the full tool inventory with the list-tools handler', async () => {
 	const names = [
-		'ads_analyze_a11y',
-		'ads_analyze_localhost_a11y',
 		'ads_get_a11y_guidelines',
 		'ads_get_all_components',
 		'ads_plan',
 		'ads_search_components',
 		'ads_search_icons',
 		'ads_search_tokens',
-		'ads_suggest_a11y_fixes',
 		'ads_migration_guides',
 		'ads_i18n_conversion_guide',
 		'ads_get_guidelines',
@@ -151,6 +141,38 @@ it('registers the full tool inventory with the list-tools handler', async () => 
 	});
 	expect(mockServer.connect).toHaveBeenCalledTimes(1);
 });
+
+it('advertises empty inputs for the inventory tools', async () => {
+	await expect(
+		requestHandler(ListToolsRequestSchema)({ params: { name: '' } }, {}),
+	).resolves.toEqual({
+		tools: expect.arrayContaining(
+			[
+				'ads_get_all_components',
+				'ads_get_all_tokens',
+				'ads_get_all_icons',
+				'atlaskit_get_components',
+				'atlaskit_get_utilities',
+				'atlaskit_get_hooks',
+			].map((name) =>
+				expect.objectContaining({
+					name,
+					inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+				}),
+			),
+		),
+	});
+});
+
+it.each(['ads_analyze_a11y', 'ads_analyze_localhost_a11y', 'ads_suggest_a11y_fixes', 'toString'])(
+	'rejects calls to unavailable tool %s',
+	async (name) => {
+		await expect(callTool(name, {})).rejects.toMatchObject({
+			code: ErrorCode.InvalidParams,
+			message: expect.stringContaining(`Tool '${name}' not found. Refresh the tool list`),
+		});
+	},
+);
 
 it.each([
 	'ads_search_components',
@@ -236,22 +258,26 @@ it.each([
 });
 
 it('returns a validation error envelope without calling a handler with invalid arguments', async () => {
-	const result = await callTool('ads_analyze_a11y', {});
+	const args = { terms: 'button', limit: 'two' };
+	const result = await callTool('ads_search_components', args);
 	expect(result).toEqual({
 		content: [{ type: 'text', isError: true, text: expect.any(String) }],
 	});
 	const { content } = result as { content: { text: string }[] };
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	expect(JSON.parse(content[0].text)).toEqual({
 		error: 'Invalid arguments provided',
-		validationErrors: [{ path: 'code', message: 'Required', code: 'invalid_type' }],
+		validationErrors: [
+			{ path: 'limit', message: 'Expected number, received string', code: 'invalid_type' },
+		],
 		expectedSchema: expect.objectContaining({
 			type: 'object',
-			required: ['code'],
-			properties: expect.objectContaining({ code: expect.objectContaining({ type: 'string' }) }),
+			required: ['terms'],
+			properties: expect.objectContaining({ limit: expect.objectContaining({ type: 'number' }) }),
 		}),
-		receivedArguments: {},
+		receivedArguments: args,
 	});
-	expect(handlers.get('ads_analyze_a11y')).not.toHaveBeenCalled();
+	expect(handlers.get('ads_search_components')).not.toHaveBeenCalled();
 });
 
 it('turns a tool failure into an MCP error instead of returning a successful response', async () => {

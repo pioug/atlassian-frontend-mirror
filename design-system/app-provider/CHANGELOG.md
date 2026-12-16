@@ -1,5 +1,13 @@
 # @atlaskit/app-provider
 
+## 8.3.1
+
+### Patch Changes
+
+- [`1ac0b732a1ab8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1ac0b732a1ab8) -
+  Remove styling-standard disables that covered values the compiler can already read. The rendered
+  values are unchanged.
+
 ## 8.3.0
 
 ### Minor Changes

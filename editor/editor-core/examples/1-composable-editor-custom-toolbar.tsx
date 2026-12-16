@@ -191,7 +191,6 @@ export function ComposableEditorWithToolbar(): JSX.Element {
 	);
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default function ComposableEditorExample(): JSX.Element {
 	return (
 		<EditorContext>

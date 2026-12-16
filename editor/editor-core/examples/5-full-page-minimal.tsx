@@ -40,7 +40,6 @@ const content = css({
 			paddingRight: token('space.150'),
 			paddingBottom: token('space.150'),
 			paddingLeft: token('space.150'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			borderRadius: token('radius.small', '3px'),
 		},
 	},
@@ -49,7 +48,6 @@ const content = css({
 export type Props = {};
 export type State = { disabled: boolean };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default function Example(): JSX.Element {
 	return (
 		<div css={wrapper}>

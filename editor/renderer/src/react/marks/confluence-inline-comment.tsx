@@ -7,7 +7,7 @@ interface Props {
 }
 
 // Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components, react/prefer-stateless-function
+// eslint-disable-next-line @repo/internal/react/no-class-components
 export default class ConfluenceInlineComment extends Component<MarkProps<Props>, Object> {
 	render(): React.JSX.Element {
 		const { reference, children } = this.props;

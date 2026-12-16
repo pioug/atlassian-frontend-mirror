@@ -101,8 +101,8 @@ describe('evalFlags helpers', () => {
 				customAttributesFromFetch: REQUEST_ATTRIBUTES,
 				ffp: undefined,
 				status: { statsig: 'UNAVAILABLE', ffp: 'DISABLED' },
-				// An unavailable provider keeps running, with code defaults; only a disabled one stops.
 				disabledProviders: ['ffp'],
+				unavailableProviders: ['statsig'],
 			});
 		});
 
@@ -113,6 +113,28 @@ describe('evalFlags helpers', () => {
 					REQUEST_ATTRIBUTES,
 				).disabledProviders,
 			).toEqual(['statsig', 'ffp']);
+		});
+
+		test('lists every unavailable provider', () => {
+			expect(
+				toInitializeValues(
+					{ statsig: STATSIG, ffp: FFP, status: { statsig: 'UNAVAILABLE', ffp: 'UNAVAILABLE' } },
+					REQUEST_ATTRIBUTES,
+				).unavailableProviders,
+			).toEqual(['statsig', 'ffp']);
+		});
+
+		test('lists Statsig as unavailable when only FFP is OK', () => {
+			expect(
+				toInitializeValues({ ffp: FFP, status: { statsig: 'UNAVAILABLE', ffp: 'OK' } }, undefined),
+			).toEqual({
+				clientSdkKey: undefined,
+				experimentValues: {},
+				customAttributesFromFetch: undefined,
+				ffp: FFP,
+				status: { statsig: 'UNAVAILABLE', ffp: 'OK' },
+				unavailableProviders: ['statsig'],
+			});
 		});
 
 		test('treats an empty section of an OK provider as having no values', () => {

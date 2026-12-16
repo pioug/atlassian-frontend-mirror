@@ -149,6 +149,7 @@ describe('search_tokens tool', () => {
 			terms: ['Use for primary text, such as body copy'],
 		});
 		expect(result.content).toHaveLength(1);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(JSON.parse(result.content[0].text as string)[0].name).toEqual('color.text');
 	});
 
@@ -157,6 +158,7 @@ describe('search_tokens tool', () => {
 			terms: ['border.width.focused'],
 			limit: 1,
 		});
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const compactToken = JSON.parse(compactResult.content[0].text as string)[0];
 		expect(compactToken).toEqual({
 			name: 'border.width.focused',
@@ -168,6 +170,7 @@ describe('search_tokens tool', () => {
 			limit: 1,
 			includeMetadata: true,
 		});
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const metadataToken = JSON.parse(metadataResult.content[0].text as string)[0];
 		expect(metadataToken).toEqual({
 			name: 'border.width.focused',
@@ -201,6 +204,7 @@ describe('search_tokens tool', () => {
 		expect(sourceToken?.description).toEqual(expect.any(String));
 
 		const result = await searchTokensTool({ terms: [name], limit: 1, includeMetadata: true });
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const returnedToken = JSON.parse(result.content[0].text as string)[0];
 		expect(returnedToken.name).toBe(name);
 		expect(returnedToken.description).toBe(sourceToken?.description);
@@ -224,6 +228,7 @@ describe('search_tokens tool', () => {
 	it('Deduplicates results when multiple terms resolve to the same token', async () => {
 		const result = await searchTokensTool({ terms: ['color.text', 'color.text'] });
 		expect(result.content).toHaveLength(1);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(JSON.parse(result.content[0].text as string)[0].name).toEqual('color.text');
 	});
 

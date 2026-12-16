@@ -216,6 +216,7 @@ function getSpecifiers({
 			// ASSUMPTION: the default import, if allowed, is for `styled`
 			importSpecifier({
 				imported: identifier('styled'),
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				local: node.specifiers[0].local,
 			}),
 		];

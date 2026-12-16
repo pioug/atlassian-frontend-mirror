@@ -107,6 +107,12 @@ export interface ImageCropperProp {
 	onRemoveImage: () => void;
 	onImageError: (errorMessage: string) => void;
 	moveImage?: (key: string) => void;
+	/**
+	 * Receives the crop area: the focusable mask, rectangular or circular (see `isCircularMask`),
+	 * that moves the image with the arrow keys. Lets a parent move focus to it. Set while the
+	 * cropper is mounted.
+	 */
+	cropAreaRef?: React.Ref<HTMLDivElement>;
 }
 
 export class ImageCropper extends Component<ImageCropperProp & WrappedComponentProps, {}> {
@@ -188,6 +194,7 @@ export class ImageCropper extends Component<ImageCropperProp & WrappedComponentP
 			imageSource,
 			onRemoveImage,
 			onImageLoaded,
+			cropAreaRef,
 			intl: { formatMessage },
 		} = this.props;
 		const width = imageWidth ? `${imageWidth}px` : 'auto';
@@ -229,6 +236,7 @@ export class ImageCropper extends Component<ImageCropperProp & WrappedComponentP
 				</Box>
 				{isCircularMask ? (
 					<Box
+						ref={cropAreaRef}
 						testId="image-cropper-mask"
 						xcss={cx(circularMaskStyles.root, maskPositionStyle.root)}
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
@@ -240,6 +248,7 @@ export class ImageCropper extends Component<ImageCropperProp & WrappedComponentP
 					/>
 				) : (
 					<Box
+						ref={cropAreaRef}
 						testId="image-cropper-mask"
 						xcss={cx(rectMaskStyles.root, maskPositionStyle.root)}
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766

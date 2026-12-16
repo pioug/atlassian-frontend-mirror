@@ -50,7 +50,6 @@ const InnerContainer = forwardRef<HTMLDivElement, PropsWithChildren<InnerContain
 		return (
 			<div
 				ref={ref}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 				style={style}
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 				className={className}
@@ -116,7 +115,6 @@ const AlignmentTableContainer = ({
 				)(state, dispatch);
 			}
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [editorView, isFullWidthModeEnabled, wasFullWidthModeEnabled, node]);
 
 	const style = useMemo(() => {

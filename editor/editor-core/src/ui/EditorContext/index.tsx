@@ -14,7 +14,7 @@ export const useEditorContext = (): EditorContextProps =>
 	React.useContext<EditorContextProps>(EditorContext);
 
 // Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components, react/prefer-stateless-function, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @repo/internal/react/no-class-components, @atlaskit/volt-strict-mode/no-multiple-exports
 export class LegacyEditorContext extends React.Component<EditorContextProps, Object> {
 	constructor(props: EditorContextProps) {
 		super(props);

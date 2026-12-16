@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 import React, { useEffect, useState } from 'react';
 
 import { CollapsedEditor } from '@atlaskit/editor-core/CollapsedEditor';

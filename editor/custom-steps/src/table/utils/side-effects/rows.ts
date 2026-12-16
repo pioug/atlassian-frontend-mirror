@@ -194,7 +194,6 @@ export class RowsSideEffectHandler {
 				let nextRow: RowSideEffect;
 				while (
 					// Ignored via go/ees005
-					// eslint-disable-next-line no-cond-assign
 					(nextRow = this.rows[i]) &&
 					nextRow.from > lastCellFrom &&
 					nextRow.from < cell.from
@@ -221,7 +220,6 @@ export class RowsSideEffectHandler {
 				// Add rows at the end of the table
 				let nextRow: RowSideEffect;
 				// Ignored via go/ees005
-				// eslint-disable-next-line no-cond-assign
 				while ((nextRow = this.rows[i])) {
 					addRow(tr, rect, rect.map.height - 1, nextRow);
 					i++;

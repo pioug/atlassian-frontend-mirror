@@ -1,5 +1,22 @@
 # @atlaskit/ads-cli
 
+## 1.0.31
+
+### Patch Changes
+
+- [`6408434efb250`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6408434efb250) -
+  Added command-specific help and made usage errors show the unrecognized option as typed. JSON
+  option errors without a command identify `ads-cli`.
+- Updated dependencies
+
+## 1.0.30
+
+### Patch Changes
+
+- [`d1f7bbe8ef466`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d1f7bbe8ef466) -
+  Refresh generated structured-content catalogs from AFM master.
+- Updated dependencies
+
 ## 1.0.29
 
 ### Patch Changes

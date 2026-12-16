@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default function useOverflowable(
 	truncationWidth: number | undefined,
 	buttonRefCurrent: HTMLElement | null,

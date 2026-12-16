@@ -33,7 +33,7 @@ import { DefaultRoleContext } from './internal/default-role-context';
 import { register } from './internal/drag-manager';
 import { getAnchorPoint } from './internal/get-anchor-point';
 import { getVirtualElementFromMousePos } from './internal/get-virtual-element-from-mouse-pos';
-import { useSvgTriggerHost } from './internal/svg-trigger-host';
+import { getSvgTriggerHost } from './internal/svg-trigger-host';
 import { SvgTriggerPortal } from './internal/svg-trigger-portal';
 import { type API, type Entry, show, type Source } from './internal/tooltip-manager';
 import useUniqueId from './internal/use-unique-id';
@@ -909,15 +909,15 @@ function TopLayerTooltipPopup({
 
 	const isMousePosition = position === 'mouse' || position === 'mouse-x' || position === 'mouse-y';
 	const isMouseStrategyActive = isMousePosition && Boolean(mousePos);
-	// A trigger inside an `<svg>` cannot host or anchor the popover, so both move to HTML.
-	const triggerHost = useSvgTriggerHost({ targetRef, isEnabled: !isMouseStrategyActive });
+	// A trigger inside an `<svg>` cannot host the popover, so the host moves to HTML.
+	const triggerHost = getSvgTriggerHost({ targetRef });
 
 	// One object so the two calls cannot drift on `placement` or `isOpen`.
 	const sharedPositioning = { popoverRef, placement, isOpen };
 
 	useAnchoredPopover({
 		...sharedPositioning,
-		anchorRef: triggerHost.anchorRef,
+		anchorRef: targetRef,
 		isEnabled: !isMouseStrategyActive,
 	});
 

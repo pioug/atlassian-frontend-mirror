@@ -64,7 +64,6 @@ export class WithFlash extends React.Component<Props> {
 		this.toggle = animate && !this.toggle;
 
 		return (
-			// eslint-disable-next-line @atlaskit/design-system/prefer-primitives
 			<div
 				css={[animate ? compiledStyles.flashWrapperAnimated : compiledStyles.flashWrapper]}
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766

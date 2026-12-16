@@ -18,13 +18,11 @@ export enum USER_CONTEXT {
 	NEW = 'new',
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export enum LINK_STATUS {
 	RESOLVED = 'resolved',
 	UNRESOLVED = 'unresolved',
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export enum LINK_REPRESENTATION {
 	TEXT = 'text',
 	INLINE_CARD = 'inlineCard',
@@ -32,7 +30,6 @@ export enum LINK_REPRESENTATION {
 	EMBED = 'embed',
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export enum LINK_RESOURCE {
 	JIRA = 'jiraIssue',
 	CONFLUENCE = 'confluencePage',

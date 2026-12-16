@@ -71,7 +71,6 @@ function mapValues<T extends object, Result>(
 // it will re-render every time the component re-renders as the array "['width']" is seen as an update.
 // This hook is used to prevent re-renders due to this.
 function useStaticPlugins<T>(plugins: T[]): T[] {
-	// eslint-disable-next-line react-hooks/exhaustive-deps
 	return useMemo(() => plugins, []);
 }
 
@@ -221,7 +220,6 @@ function useSharedPluginStateInternal<P extends NamedPluginKeys>(
 		};
 		// Do not re-render due to state changes, we only need to check this when
 		// setting up the initial subscription.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [externalPlugins, options.disabled]);
 
 	return pluginStates;

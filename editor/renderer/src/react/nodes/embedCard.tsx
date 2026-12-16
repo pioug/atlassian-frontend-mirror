@@ -6,7 +6,6 @@
 import { useContext, useState, useRef } from 'react';
 import type { ComponentProps, FC } from 'react';
 
-/* eslint-disable jsdoc/check-tag-names */
 /* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
 import { jsx, css } from '@emotion/react';
 
@@ -61,7 +60,6 @@ const embedCardWrapperStyles = css({
 
 const embedCardCenterWrapperStyles = css({
 	// Match MediaSingle calcMargin(layout) default for wide/full-width: 24px top/bottom (so wrapper participates in collapse)
-	// eslint-disable-next-line @atlaskit/design-system/use-tokens-space -- Matches editor-common MediaSingle calcMargin
 	margin: '24px 0',
 });
 

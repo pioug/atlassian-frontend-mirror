@@ -13,6 +13,7 @@ import {
 import { shouldAutoLinkifyMatch } from '@atlaskit/editor-common/utils/should-auto-linkify-tld';
 import type { Schema } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { createPlugin } from '@atlaskit/prosemirror-input-rules/utils';
 
 import { toolbarKey } from './toolbar-buttons';
@@ -117,11 +118,16 @@ export function createInputRulePlugin(
 		const url = normalizeUrl(linkUrl).trim();
 		const markType = schema.mark('link', { href: url });
 
-		const tr = state.tr.replaceWith(
-			start + prefix.length,
-			end,
-			schema.text((linkText || '').trim(), [markType]),
-		);
+		let text = (linkText || '').trim();
+		if (isExperimentEnabled('platform_editor_bughunt_md_link_empty_text') && text === '') {
+			// `[](url)` has no link text, and ProseMirror rejects empty text nodes, so show the URL.
+			if (url === '') {
+				return null;
+			}
+			text = url;
+		}
+
+		const tr = state.tr.replaceWith(start + prefix.length, end, schema.text(text, [markType]));
 
 		addLinkMetadata(state.selection, tr, {
 			inputMethod: INPUT_METHOD.FORMATTING,

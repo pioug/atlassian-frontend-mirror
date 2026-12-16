@@ -90,6 +90,7 @@ for (const width of [1440, 600]) {
 				inert: true,
 				track: '0px',
 			});
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			expect(exit.width).toBeCloseTo(320, 2);
 		});
 	}

@@ -1690,7 +1690,6 @@ export const createLocalSlowLaneClient = (
 				);
 				return;
 			}
-			// eslint-disable-next-line no-await-in-loop
 			const nextLogits = await decodeOneToken(activeEngine, token);
 			if (!nextLogits || destroyed) {
 				kvContextKey = null;

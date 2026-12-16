@@ -95,14 +95,50 @@ export const toolbarPlugin: ToolbarPlugin = ({
 	} = config;
 
 	const registry = createComponentRegistry();
+	// EDITOR-10005: store toolbar components in the shared registry. The local registry stays as the
+	// fallback for presets that add the shared registry after this plugin, or not at all.
+	const sharedRegistry = isExperimentEnabled('platform_editor_ui_control_registry_migration')
+		? api?.uiControlRegistry?.actions
+		: undefined;
+	// The identities of the components registered through this plugin, in registration order.
+	// Callers such as the AI floating toolbar render `getComponents()` under their own toolbar root,
+	// so this cannot be read from the registry by toolbar surface.
+	const registeredIdentities = new Map<string, Pick<RegisterComponent, 'key' | 'type'>>();
+	let sharedComponents: RegisterComponent[] | undefined;
+	sharedRegistry?.subscribe(() => {
+		sharedComponents = undefined;
+	});
+	const registerShared = (
+		shared: NonNullable<typeof sharedRegistry>,
+		toolbarComponents: RegisterComponent[],
+		replaceExisting: boolean,
+	) => {
+		toolbarComponents.forEach(({ type, key }) => {
+			registeredIdentities.set(`${type}:${key}`, { type, key });
+		});
+		sharedComponents = undefined;
+		shared.register(toolbarComponents, { replaceExisting });
+	};
 
-	registry.register(getToolbarComponents(contextualFormattingEnabled, api, breakpointPreset));
+	if (sharedRegistry) {
+		registerShared(
+			sharedRegistry,
+			getToolbarComponents(contextualFormattingEnabled, api, breakpointPreset),
+			false,
+		);
+	} else {
+		registry.register(getToolbarComponents(contextualFormattingEnabled, api, breakpointPreset));
+	}
 
 	return {
 		name: 'toolbar',
 
 		actions: {
 			registerComponents: (toolbarComponents: RegisterComponent[], replaceItems = false) => {
+				if (sharedRegistry) {
+					registerShared(sharedRegistry, toolbarComponents, replaceItems);
+					return;
+				}
 				if (replaceItems) {
 					registry.safeRegister(toolbarComponents);
 				} else {
@@ -117,6 +153,14 @@ export const toolbarPlugin: ToolbarPlugin = ({
 			// every call means React-tree consumers re-render whenever the
 			// underlying filter would change.
 			getComponents: () => {
+				if (sharedRegistry) {
+					sharedComponents ??= [...registeredIdentities.values()].flatMap(
+						(identity) => (sharedRegistry.getComponent(identity) as RegisterComponent) ?? [],
+					);
+					return config?.componentFilter
+						? sharedComponents.filter(config.componentFilter)
+						: sharedComponents;
+				}
 				return config?.componentFilter
 					? registry.components.filter(config.componentFilter)
 					: registry.components;

@@ -13,7 +13,6 @@ export const panelTextInput: SerializedStyles = css({
 	'input&': {
 		background: 'transparent',
 		border: `1px solid ${token('color.border.input')}`,
-		// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 		borderRadius: token('radius.small', '3px'),
 		boxSizing: 'content-box',
 		color: token('color.text'),
@@ -41,7 +40,6 @@ export const panelTextInput: SerializedStyles = css({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const panelTextInputWithCustomWidth = (width: number): SerializedStyles =>
 	css({
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766

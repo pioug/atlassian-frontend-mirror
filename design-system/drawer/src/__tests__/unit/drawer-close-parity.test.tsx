@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
@@ -84,8 +83,28 @@ function ContentAfterClose({ onMount }: { onMount: jest.Mock }) {
 	return <div data-testid="after-close-content" />;
 }
 
-// Changes its content in `onCloseComplete`. `flushSync` stands for a store that renders its
-// change at once, so the change renders before the drawer unmounts.
+// A store that React renders at once, as `react-sweet-state` and Redux do.
+function createResetStore() {
+	const listeners = new Set<() => void>();
+	const state = { isReset: false };
+	return {
+		getSnapshot(): boolean {
+			return state.isReset;
+		},
+		subscribe(listener: () => void): () => void {
+			listeners.add(listener);
+			return () => {
+				listeners.delete(listener);
+			};
+		},
+		reset(): void {
+			state.isReset = true;
+			listeners.forEach((listener) => listener());
+		},
+	};
+}
+
+// Changes its content in `onCloseComplete`, from a store that renders at once.
 function ResettingDrawer({
 	isOpen,
 	onReset,
@@ -95,18 +114,40 @@ function ResettingDrawer({
 	onReset: jest.Mock;
 	onMount: jest.Mock;
 }) {
-	const [isReset, setIsReset] = useState(false);
+	const [store] = useState(createResetStore);
+	const isReset = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 	return (
 		<Drawer
 			testId="drawer"
 			label="drawer"
 			isOpen={isOpen}
 			onCloseComplete={() => {
-				flushSync(() => setIsReset(true));
+				store.reset();
 				onReset();
 			}}
 		>
 			{isReset ? <ContentAfterClose onMount={onMount} /> : <Content id="drawer" />}
+		</Drawer>
+	);
+}
+
+// The content reads the store itself, so a reset renders the content and not the drawer.
+function StoreContent({
+	store,
+	onMount,
+}: {
+	store: ReturnType<typeof createResetStore>;
+	onMount: jest.Mock;
+}) {
+	const isReset = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+	return isReset ? <ContentAfterClose onMount={onMount} /> : <Content id="drawer" />;
+}
+
+function StoreContentDrawer({ isOpen, onMount }: { isOpen: boolean; onMount: jest.Mock }) {
+	const [store] = useState(createResetStore);
+	return (
+		<Drawer testId="drawer" label="drawer" isOpen={isOpen} onCloseComplete={store.reset}>
+			<StoreContent store={store} onMount={onMount} />
 		</Drawer>
 	);
 }
@@ -293,7 +334,9 @@ describe.each([false, true])('Drawer onClose parity (platform-dst-top-layer=%s)'
 		expect(onMount).toHaveBeenCalledTimes(0);
 	});
 
-	it('should not mount content that the consumer changes in onCloseComplete', async () => {
+	// `onCloseComplete` runs just before the drawer unmounts, and a store that renders at once
+	// renders its change before that. The drawer keeps the content from its last open render.
+	it('should not mount content that the owner changes in onCloseComplete from a store', async () => {
 		const onReset = jest.fn();
 		const onMount = jest.fn();
 		const { rerender } = render(<ResettingDrawer isOpen onReset={onReset} onMount={onMount} />);
@@ -301,11 +344,26 @@ describe.each([false, true])('Drawer onClose parity (platform-dst-top-layer=%s)'
 		rerender(<ResettingDrawer isOpen={false} onReset={onReset} onMount={onMount} />);
 		flushTasks();
 		expect(screen.getByTestId('drawer-content')).toBeInTheDocument();
+		expect(onMount).toHaveBeenCalledTimes(0);
 
 		await finishExit();
 		expect(onReset).toHaveBeenCalledTimes(1);
 		expect(screen.queryByTestId('drawer-content')).not.toBeInTheDocument();
 		expect(onMount).toHaveBeenCalledTimes(0);
+	});
+
+	// A limit of the hold, legacy too: it keeps props, so it cannot stop content from rendering for
+	// a store that the content reads. A consumer resets such a store when the drawer opens.
+	it('should mount content that reads a store itself when the store changes in onCloseComplete', async () => {
+		const onMount = jest.fn();
+		const { rerender } = render(<StoreContentDrawer isOpen onMount={onMount} />);
+		flushTasks();
+		rerender(<StoreContentDrawer isOpen={false} onMount={onMount} />);
+		flushTasks();
+		expect(onMount).toHaveBeenCalledTimes(0);
+
+		await finishExit();
+		expect(onMount).toHaveBeenCalledTimes(1);
 	});
 
 	it('should not call onClose for clicks inside the drawer content', () => {

@@ -19,7 +19,6 @@ import type { EditorAppearance } from '../../types';
 import type { UseStickyToolbarType } from '../../ui';
 import { EDIT_AREA_ID } from '../../ui';
 
-// oxlint-disable-next-line eslint/no-redeclare
 export interface KeyDownHandlerContext {
 	handleArrowLeft: () => void;
 	handleArrowRight: () => void;
@@ -50,7 +49,6 @@ const centeredToolbarContainer = css({
  * @param
  * @returns
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const ToolbarArrowKeyNavigationProvider = ({
 	children,
 	editorView,

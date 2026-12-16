@@ -23,7 +23,6 @@ export const PanelSharedCssClassName: {
 	noIcon: `${prefix}__no-icon`,
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const PanelSharedSelectors = {
 	infoPanel: `.${prefix}[data-panel-type=${PanelType.INFO}]`,
 	notePanel: `.${prefix}[data-panel-type=${PanelType.NOTE}]`,
@@ -49,7 +48,6 @@ export const PanelSharedSelectors = {
 };
 
 // Provides the color without tokens, used when converting to a custom panel
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const getPanelTypeBackgroundNoTokens = (
 	panelType: Exclude<PanelType, PanelType.CUSTOM>,
 ): string => lightPanelColors[panelType] || 'none';

@@ -385,6 +385,7 @@ describe('SectionMessage', () => {
 
 		const svgs = screen.getAllByRole('presentation');
 		expect(svgs).toHaveLength(1);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(svgs[0].tagName).toBe('svg');
 	});
 

@@ -1519,19 +1519,104 @@ describe('run — usage & exit codes', () => {
 		expect(writer.stdout.join('\n')).toContain('Usage');
 	});
 
-	it('returns Ok and prints help for --help', async () => {
+	it.each(['--help', 'help'])('returns Ok and prints root help for %s', async (arg) => {
 		const writer = createTestWriter();
-		const code = await run(['--help'], writer);
+		const code = await run([arg], writer);
 		expect(code).toBe(ExitCode.Ok);
 		expect(writer.stdout.join('\n')).toContain('Commands');
 	});
 
-	it('returns UsageError for an unknown command', async () => {
+	it('prints both component usage forms with the invocation prefix', async () => {
 		const writer = createTestWriter();
-		const code = await run(['frobnicate'], writer, { invocation: 'atlas ads' });
+		expect(await run(['component', '--help'], writer, { invocation: 'atlas ads' })).toBe(0);
+		expect(writer.stdout.join('\n')).toContain(
+			'Usage: atlas ads component <name>\nUsage: atlas ads component --all',
+		);
+		expect(allDispatches).toEqual([]);
+	});
+
+	it.each([
+		['search', '--help'],
+		['help', 'search'],
+	])('prints search help without dispatching a query (%j, %j)', async (...argv) => {
+		const writer = createTestWriter();
+		expect(await run(argv, writer, { invocation: 'atlas ads' })).toBe(ExitCode.Ok);
+		expect(writer.stdout.join('\n')).toContain('Usage: atlas ads search <query...>');
+		expect(writer.stdout.join('\n')).toContain('--type');
+		expect(writer.stderr).toEqual([]);
+		expect(allDispatches).toEqual([]);
+	});
+
+	it.each([
+		{ argv: ['--bad-flag'], flag: '--bad-flag' },
+		{ argv: ['search', 'button', '--bad-flag'], flag: '--bad-flag' },
+		{ argv: ['search', 'button', '-x'], flag: '-x' },
+		{ argv: ['search', 'button', '--x=value'], flag: '--x' },
+	])('reports $flag on stderr without running a command ($argv)', async ({ argv, flag }) => {
+		const writer = createTestWriter();
+		expect(await run(argv, writer)).toBe(ExitCode.UsageError);
+		expect(writer.stderr.join('\n')).toContain(`Unknown option "${flag}".`);
+		expect(writer.stdout).toEqual([]);
+		expect(allDispatches).toEqual([]);
+	});
+
+	it.each([
+		{ argv: ['search', 'button', '--bad-flag', '--json'], command: 'search' },
+		{ argv: ['--bad-flag', '--json'], command: 'ads-cli' },
+	])(
+		'reports a JSON usage error for $command without dispatching ($argv)',
+		async ({ argv, command }) => {
+			const writer = createTestWriter();
+			expect(await run(argv, writer, { invocation: 'atlas ads' })).toBe(ExitCode.UsageError);
+			expect(JSON.parse(writer.stdout.join('\n'))).toMatchObject({
+				type: 'ads-cli/error',
+				command,
+				ok: false,
+				error: { code: 'USAGE_ERROR', message: 'Unknown option "--bad-flag".' },
+			});
+			expect(writer.stderr).toEqual([]);
+			expect(allDispatches).toEqual([]);
+		},
+	);
+
+	it('reports the help subcommand as a usage error inside a query batch', async () => {
+		const writer = createTestWriter();
+		expect(await run(['batch', '--json', '--command', 'help', 'search'], writer)).toBe(ExitCode.Ok);
+		expect(JSON.parse(writer.stdout.join('\n'))).toMatchObject({
+			data: [{ status: 'failure', response: { error: { code: 'USAGE_ERROR' } } }],
+		});
+	});
+
+	it('rejects an unknown option in a query batch without dispatching', async () => {
+		const writer = createTestWriter();
+		expect(
+			await run(['batch', '--json', '--command', 'search', 'button', '--bad-flag'], writer),
+		).toBe(ExitCode.Ok);
+		expect(JSON.parse(writer.stdout.join('\n'))).toMatchObject({
+			data: [
+				{
+					status: 'failure',
+					response: { error: { code: 'USAGE_ERROR', message: 'Unknown option "--bad-flag".' } },
+				},
+			],
+		});
+		expect(writer.stderr).toEqual([]);
+		expect(allDispatches).toEqual([]);
+	});
+
+	it.each([
+		{ argv: ['frobnicate'] },
+		{ argv: ['help', 'frobnicate'] },
+		{ argv: ['frobnicate', '--help'] },
+		{ argv: ['help', 'frobnicate', '--help'] },
+	])('returns UsageError for an unknown command ($argv)', async ({ argv }) => {
+		const writer = createTestWriter();
+		const code = await run(argv, writer, { invocation: 'atlas ads' });
 		expect(code).toBe(ExitCode.UsageError);
-		expect(writer.stderr.join('\n')).toContain('Unknown command');
+		expect(writer.stderr.join('\n')).toContain('Unknown command "frobnicate".');
 		expect(writer.stderr.join('\n')).toContain('Run `atlas ads --help`');
+		expect(writer.stdout).toEqual([]);
+		expect(allDispatches).toEqual([]);
 	});
 
 	it('returns UsageError when search is given no terms', async () => {
@@ -1799,9 +1884,7 @@ describe('run — version & help', () => {
 		const out = writer.stdout.join('\n');
 		expect(out).toContain('components, tokens, icons, and docs');
 		expect(out).toContain('Returns up to 2 matches per term, per result type by default');
-		expect(out).toContain(
-			'batch [--json] --command <command> [args...] [--command <command> [args...]]...',
-		);
+		expect(out).toContain('Run ads-cli <command> --help for command options and examples.');
 		expect(out).toContain(
 			'$ ads-cli batch --command search button --type icon --command token space.200',
 		);
@@ -1845,7 +1928,7 @@ describe('run — version & help', () => {
 			.filter((line) => line.includes('#'))
 			.map((line) => line.indexOf('#'));
 
-		expect(out).toContain('$ atlas ads <command> [options]');
+		expect(out).toContain('Usage: atlas ads <command> [options]');
 		expect(out).toContain('$ atlas ads search contrast');
 		expect(out).not.toContain('npx @atlaskit/ads-cli');
 		expect(new Set(commentColumns)).toHaveProperty('size', 1);

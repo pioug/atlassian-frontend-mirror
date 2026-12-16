@@ -1,8 +1,9 @@
 import React from 'react';
 
-import { render } from '@atlassian/testing-library/testing-library/react';
+import { act, render } from '@atlassian/testing-library/testing-library/react';
 
 import { DialogScrollLock } from '../../src/dialog-scroll-lock';
+import { Dialog } from '../../src/dialog/dialog-content';
 
 /**
  * `DialogScrollLock` sets `overflow: hidden` on `document.body` while it is open. More than one
@@ -145,6 +146,39 @@ describe('two locks', () => {
 
 		unmountThird();
 
+		expect(getBodyOverflow()).toBe('');
+	});
+});
+
+// `Dialog` keeps its children from the last open render while it closes, so the lock inside it
+// still has `isOpen={true}` until the exit ends.
+describe('a lock inside a `Dialog`', () => {
+	function noop() {}
+
+	function Tree({ isOpen }: { isOpen: boolean }) {
+		return (
+			<Dialog isOpen={isOpen} label="dialog" onClose={noop}>
+				<DialogScrollLock isOpen={isOpen} />
+				<button type="button">Close</button>
+			</Dialog>
+		);
+	}
+
+	// Runs the task-queued `close` event of the polyfill, which ends the exit.
+	async function finishExit() {
+		await act(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		});
+	}
+
+	it('keeps the page locked while the dialog closes, and releases the lock when the exit ends', async () => {
+		const { rerender } = render(<Tree isOpen />);
+		expect(getBodyOverflow()).toBe('hidden');
+
+		rerender(<Tree isOpen={false} />);
+		expect(getBodyOverflow()).toBe('hidden');
+
+		await finishExit();
 		expect(getBodyOverflow()).toBe('');
 	});
 });

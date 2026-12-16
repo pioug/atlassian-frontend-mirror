@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/prefer-primitives */
-
 import type { MouseEvent } from 'react';
 import React, { useCallback, useMemo, useRef } from 'react';
 
@@ -403,9 +401,8 @@ export const ColumnControls = ({
 				style={{
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					gridTemplateColumns: widths,
-					// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					marginTop,
-					// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 					width: stickyTop ? containerWidth : undefined,
 					overflowX: stickyTop ? 'hidden' : 'visible',
 					pointerEvents: isDragging ? 'none' : undefined,

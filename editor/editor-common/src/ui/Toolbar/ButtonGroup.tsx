@@ -15,7 +15,6 @@ const buttonGroupStyle = css({
 	gap: token('space.050'),
 });
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- This rule thinks this isn't a `css()` call due to the name mapping
 const buttonGroupStyleUnbounded = cssUnbounded({
 	// Guard excludes top-layer popover siblings (eg inline tooltip); :where() keeps specificity.
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
@@ -24,7 +23,7 @@ const buttonGroupStyleUnbounded = cssUnbounded({
 	},
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'button:not(#local-media-upload-button)': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&:not([disabled])::after': {
 			border: 'none', // remove blue border when an item has been selected
 		},

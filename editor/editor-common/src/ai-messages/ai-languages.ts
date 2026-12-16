@@ -1,4 +1,3 @@
-// eslint-disable-next-line no-restricted-imports
 import { defineMessages } from 'react-intl';
 
 export const aiLanguageMessages: {

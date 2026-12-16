@@ -7,11 +7,6 @@ import { render, act, fireEvent } from '@atlassian/testing-library/testing-libra
 
 import { FilmstripView } from '../../filmstripView';
 
-jest.mock('@atlaskit/platform-feature-flags/fg', () => ({
-	...jest.requireActual('@atlaskit/platform-feature-flags/fg'),
-	fg: jest.fn().mockReturnValue(false),
-}));
-
 const BUFFER_WIDTH = 100;
 const WINDOW_WIDTH = 10;
 const CHILD_WIDTH = 5;

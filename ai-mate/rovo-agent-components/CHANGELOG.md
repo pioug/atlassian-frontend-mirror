@@ -1,5 +1,14 @@
 # @atlaskit/rovo-agent-components
 
+## 10.23.1
+
+### Patch Changes
+
+- [`753a143f5402d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/753a143f5402d) -
+  VOICE-643: Restore optical centering offset from Figma 134603:723 on refreshed Jira Delivery Agent
+  avatar SVG.
+- Updated dependencies
+
 ## 10.23.0
 
 ### Minor Changes

@@ -16,7 +16,6 @@ import type {
 import type { FeatureFlags } from '@atlaskit/editor-common/types/feature-flags';
 import type { Transformer } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { analyticsEventKey } from '@atlaskit/editor-common/utils/analytics';
-// eslint-disable-next-line import/order
 import type { JSONDocNode } from '@atlaskit/editor-json-transformer/types';
 import { Node } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, PluginKey } from '@atlaskit/editor-prosemirror/state';
@@ -30,7 +29,6 @@ import deprecationWarnings from '../utils/deprecation-warnings';
 import { findNodePosByFragmentLocalIds } from '../utils/nodes-by-localIds';
 import { isEmptyDocument } from './temp-is-empty-document';
 import { findNodePosByLocalIds } from './temp-nodes-by-localids';
-// eslint-disable-next-line import/order
 import { toJSON } from './temp-to-json';
 
 // Please, do not copy or use this kind of code below

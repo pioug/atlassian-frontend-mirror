@@ -28,6 +28,7 @@ interface State {
 
 // eslint-disable-next-line @repo/internal/react/no-class-components
 class MultiPopupSelectExample extends Component<{}, State> {
+	// @ts-expect-error - FUN-1770 TS2416: noUncheckedIndexedAccess diagnostics at this line
 	state = {
 		values: [options[0]],
 		valuesString: '',
@@ -79,6 +80,7 @@ class MultiPopupSelectExample extends Component<{}, State> {
 						controlShouldRenderValue={controlShouldRenderValue}
 						backspaceRemovesValue
 						closeMenuOnSelect={false}
+						// @ts-expect-error - FUN-1770 TS2769: noUncheckedIndexedAccess diagnostics at this line
 						onChange={this.onChange}
 						value={values}
 						target={({ ref }) => (

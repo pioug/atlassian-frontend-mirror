@@ -27,7 +27,7 @@
  *
  * The host, the path, the order of the parameters and parameters that are not Chat's are not
  * compared, so the same link works on any page that hosts Chat. A typed call to the in-product
- * message helper, `openChatLinkDraft`, matches by its `prompt` and may carry only `prompt`,
+ * message helper, `openChatLinkDraft`, matches by its `prompt` and optional `skill`. It may also carry
  * `surface`, `campaign` and `atlOrigin`. A helper call with a button URL is read as that link.
  *
  * Approval is read from the launch's original input, before Chat removes its parameters from
@@ -83,13 +83,8 @@
  *
  * Skill and mode
  *
- * Chat does not apply a skill or a mode from a link yet, so today such a link opens its prompt
- * alone. The list already compares both. An entry written for a link that carries them keeps
- * working when Chat starts applying them, and a link that adds, drops or changes one keeps the
- * banner. The work that applies them (TREX-2921 for the skill, TREX-2938 for the mode) must
- * apply the decoded value this list compared, or nothing. Hydration confirms only that the
- * composer receives the approved prompt. A typed helper call cannot carry a skill or a mode
- * yet. To let it, permit the field in `readLinkDraftContent.ts` and return it as content.
+ * A typed helper and a URL carry the same skill slug. The composer keeps the banner if
+ * the named skill cannot be applied. Mode is compared here ahead of its rollout.
  *
  * Security
  *

@@ -2,6 +2,7 @@ import type { IntlShape } from 'react-intl';
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 import { v4 as uuid } from 'uuid';
 
+import { isSingleColumnLayoutEnabled } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled';
 import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import { ACTION, INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { PasteTypes } from '@atlaskit/editor-common/analytics/types/paste-events';
@@ -46,7 +47,6 @@ import { handlePaste as handlePasteTable } from '@atlaskit/editor-tables/utils/h
 import { extractClientIdsFromHtml } from '@atlaskit/media-common/clientIdCache';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { dynamicConfigBooleanValue } from '@atlaskit/tmp-editor-statsig/dynamic-config-boolean-value';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 
@@ -768,7 +768,6 @@ export function createPlugin(
 					}
 
 					// Special handling for SharePoint URLs generated from Share button
-					// eslint-disable-next-line @atlaskit/platform/no-preconditioning
 					if (
 						isSharePointUrl(text) &&
 						(fg('platform_editor_sharepoint_url_smart_card_fallback') ||
@@ -878,7 +877,7 @@ export function createPlugin(
 				}
 				return false;
 			},
-			transformPasted(slice: Slice) {
+			transformPasted(slice: Slice, view: EditorView) {
 				slice = fillEmptyOpenStart(slice);
 
 				if (sanitizePrivateContent) {
@@ -913,7 +912,7 @@ export function createPlugin(
 					slice = new Slice(slice.content, 0, 0);
 				}
 
-				if (!editorExperiment('single_column_layouts', true)) {
+				if (!isSingleColumnLayoutEnabled(view.state)) {
 					slice = transformSingleColumnLayout(slice, schema);
 				}
 

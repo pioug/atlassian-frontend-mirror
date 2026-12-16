@@ -1,9 +1,6 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
-import { z } from 'zod';
 
-import { zodToJsonSchema } from '../../helpers';
+import { emptyToolInputSchema } from '../../helpers/empty-tool-input-schema';
 
 export const listGetAtlaskitComponentsTool: Tool = {
 	name: 'atlaskit_get_components',
@@ -22,5 +19,5 @@ No parameters.`,
 		idempotentHint: true,
 		openWorldHint: true,
 	},
-	inputSchema: zodToJsonSchema(z.object({})),
+	inputSchema: emptyToolInputSchema,
 };

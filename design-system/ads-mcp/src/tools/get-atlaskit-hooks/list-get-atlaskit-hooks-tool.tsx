@@ -1,18 +1,10 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
-import { z } from 'zod';
 
-import { zodToJsonSchema } from '../../helpers';
+import { emptyToolInputSchema } from '../../helpers/empty-tool-input-schema';
 
 export const listGetAtlaskitHooksTool: Tool = {
 	name: 'atlaskit_get_hooks',
-	description: `Returns a compact inventory of public \`@atlaskit/*\` hooks that are not covered by the Atlassian Design System (ADS) catalog. Output is names and packages only.
-
-WHEN TO USE:
-Use this for fallback discovery when you need a non-ADS \`@atlaskit/*\` hook inventory without the full metadata payload. For usage guidance, parameters, and return values, use \`atlaskit_search_hooks\`.
-
-No parameters.`,
+	description: `Returns a package and name inventory of public React hooks outside the ADS catalog. Use when you need to enumerate reusable hook APIs across Atlaskit packages. Search by behavior or inspect parameters with \`atlaskit_search_hooks\`.`,
 	annotations: {
 		title: 'Get all Atlaskit hooks',
 		readOnlyHint: true,
@@ -20,5 +12,5 @@ No parameters.`,
 		idempotentHint: true,
 		openWorldHint: true,
 	},
-	inputSchema: zodToJsonSchema(z.object({})),
+	inputSchema: emptyToolInputSchema,
 };

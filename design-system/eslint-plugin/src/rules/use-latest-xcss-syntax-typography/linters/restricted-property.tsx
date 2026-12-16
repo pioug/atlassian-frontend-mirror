@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import type { Rule } from 'eslint';
 import { isNodeOfType } from 'eslint-codemod-utils';
 
@@ -56,6 +54,7 @@ export const RestrictedProperty = {
 						isNodeOfType(property.value, 'CallExpression') &&
 						isNodeOfType(property.value.callee, 'Identifier') &&
 						property.value.callee.name === 'token' &&
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						isNodeOfType(property.value.arguments[0], 'Literal') &&
 						typeof property.value.arguments[0].value === 'string' &&
 						property.value.arguments[0].value.startsWith('font.heading')

@@ -202,11 +202,9 @@ export const FixedButton = ({
 				style={{
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					position: 'fixed',
-					// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 					top: fixedButtonTop + stickyHeader.padding + offset * 2,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 					zIndex: getTableZIndexes().headerButton,
-					// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 					left,
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					width: token('space.250'), // BUTTON_WIDTH

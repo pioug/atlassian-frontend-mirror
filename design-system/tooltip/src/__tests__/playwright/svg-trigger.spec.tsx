@@ -127,6 +127,16 @@ paths.forEach(({ name, featureFlag }) => {
 			await expectBelowMark({ mark, tooltip });
 		});
 
+		test('an HTML trigger in a foreignObject: hover shows the tooltip below the trigger', async ({
+			page,
+		}) => {
+			const trigger = page.getByTestId('trigger-foreign');
+			const tooltip = page.getByTestId('svg-foreign');
+			await trigger.hover();
+			await expect(tooltip).toHaveText('Foreign object tooltip');
+			await expectBelowMark({ mark: trigger, tooltip });
+		});
+
 		test('tag="svg" in a <g>: hover shows the tooltip below the mark', async ({ page }) => {
 			const mark = page.getByTestId('mark-nested');
 			const tooltip = page.getByTestId('svg-nested');

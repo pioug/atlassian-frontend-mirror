@@ -1,5 +1,15 @@
 # @atlaskit/media-client
 
+## 39.4.47
+
+### Patch Changes
+
+- [`971446aec32a5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/971446aec32a5) -
+  Removed the `platform_media_validate_client_id` feature gate. `resolveAuth` now always throws an
+  `emptyClientId` error when a client-based auth resolves with an empty `clientId`.
+- [`6740654a7cd5a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6740654a7cd5a) -
+  FG cleanup - platform_media_filereader_error_surfacing
+
 ## 39.4.46
 
 ### Patch Changes

@@ -38,7 +38,6 @@ const cellStyles = css({
 	},
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const TableBodyCell: FC<TruncateStyleProps> = ({
 	width,
 	isFixedSize,
@@ -60,7 +59,6 @@ export const TableBodyCell: FC<TruncateStyleProps> = ({
 		ref={innerRef}
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
 		className={props.className}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		{...props}
 	/>
 );

@@ -42,14 +42,14 @@ const modeSpecficStyles: Record<StickyMode, SerializedStyles> = {
 };
 
 const suppressExternalStickStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Override external renderer wrapper styles targeting div[mode='stick']
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Override external renderer wrapper styles targeting div[mode='stick']
 	"&.fixed-table-div-custom-table-resizing[mode='stick']": {
 		background: token('elevation.surface'),
 	},
 });
 
 const panelAwareStickyTableStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Override external renderer wrapper styles targeting div[mode='stick']
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Override external renderer wrapper styles targeting div[mode='stick']
 	"&.fixed-table-div-custom-table-resizing[mode='stick']": {
 		background: `var(--ak-renderer-panel-bg-color, ${token('elevation.surface')})`,
 	},
@@ -94,7 +94,6 @@ const fixedTableDivStaticStyles = css({
 		},
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	"&.fixed-table-div-custom-table-resizing[mode='stick']": {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		zIndex: 'var(--ak-renderer-sticky-header-zindex)',
 	},
 });
@@ -178,23 +177,21 @@ export const StickyTable = ({
 	allowFixedColumnWidthOption,
 }: StickyTableProps): jsx.JSX.Element => {
 	let styles;
-	/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 	if (allowTableResizing) {
 		styles = css({
-			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			top: mode === 'pin-bottom' ? top : undefined,
 			position: 'absolute',
 		});
 	} else {
 		styles = css({
-			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			left: left && left < 0 ? left : undefined,
-			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 			top: mode === 'pin-bottom' ? top : undefined,
 			position: 'relative',
 		});
 	}
-	/* eslint-enable @atlaskit/design-system/ensure-design-token-usage */
 	return (
 		// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 		<div css={styles}>
@@ -268,7 +265,6 @@ function findHorizontalOverflowScrollParent(
 	}
 
 	// Ignored via go/ees005
-	// eslint-disable-next-line no-cond-assign
 	while ((parent = parent.parentElement)) {
 		// IE11 on Window 8 doesn't show styles from CSS when accessing through element.style property.
 		const style = window.getComputedStyle(parent);

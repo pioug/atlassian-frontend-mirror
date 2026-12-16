@@ -1,3 +1,6 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
+import { DROPPED_PARAM_VALUE } from './constants';
 import { HELPER_LINK_PATHWAY } from './helperLinkPathway';
 import type { RovoChatLinkSurface, RovoChatParams } from './types';
 
@@ -7,6 +10,7 @@ type LinkLaunchFieldKey =
 	| 'triggerOpen'
 	| 'pathway'
 	| 'prompt'
+	| 'skill'
 	| 'insertPrompt'
 	| 'initiator'
 	| 'conversationId'
@@ -23,9 +27,21 @@ export type LinkLaunchFields = {
 
 // The launch fields the helper carries. It clears the rest, which a direct link honors. To carry
 // another, add it here and have readChatLinkDraftInput keep it from the helper's input.
-const HELPER_CARRIED_FIELDS = ['prompt', 'surface'] as const;
+const HELPER_CARRIED_FIELDS = ['prompt', 'skill', 'surface'] as const;
 
 export type HelperCarriedLinkLaunchField = (typeof HELPER_CARRIED_FIELDS)[number];
+
+export const isLinkSkillEnabled = (): boolean =>
+	fg('rovo_chat_campaign_new_params') && fg('rovo_chat_url_param_fixes');
+
+// A slug is an exact catalog key. In particular, a slash in the prompt is never a selector.
+export const readLinkSkill = (value: unknown): string | undefined =>
+	typeof value === 'string' &&
+	value !== DROPPED_PARAM_VALUE &&
+	/^[a-zA-Z0-9-]+$/.test(value) &&
+	isLinkSkillEnabled()
+		? value
+		: undefined;
 
 // The address can hold any text. An unknown surface is ignored, and Chat opens in its default.
 const toLinkSurface = (surface: unknown): RovoChatLinkSurface | undefined =>
@@ -43,6 +59,7 @@ export const buildLinkLaunchFields = (
 		triggerOpen: params.triggerOpen,
 		pathway: params.pathway,
 		prompt: params.prompt,
+		skill: readLinkSkill(params.skill),
 		insertPrompt: params.insertPrompt,
 		initiator: params.initiator,
 		conversationId: params.conversationId,

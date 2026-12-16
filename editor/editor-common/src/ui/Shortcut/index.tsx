@@ -23,7 +23,6 @@ const shortcutStyle = css({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- This rule thinks this isn't a `css()` call due to the name mapping
 const shortcutStyleUnbounded = cssUnbounded({
 	// TODO: EDF-2517 - why it's using rem here, can it be replaced with 12px?
 	/**

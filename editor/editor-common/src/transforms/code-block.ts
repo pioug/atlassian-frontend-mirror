@@ -5,7 +5,6 @@ import { mapSlice } from '../utils/slice';
 
 function joinCodeBlocks(left: Node, right: Node) {
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	const textContext = `${left.textContent!}\n${right.textContent!}`;

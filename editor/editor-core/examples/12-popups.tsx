@@ -2,7 +2,6 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-/* eslint-disable no-console */
 
 import type { JSX } from 'react';
 import { PureComponent } from 'react';
@@ -250,7 +249,6 @@ const emojiProvider = getEmojiProvider();
 export default function Example(): JSX.Element {
 	return (
 		<div>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 			<ExampleContent>
 				<h2>Intentionally Broken Example</h2>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
@@ -272,7 +270,6 @@ export default function Example(): JSX.Element {
 
 			<hr role="presentation" />
 
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 			<ExampleContent>
 				<h2>Basic</h2>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
@@ -292,7 +289,6 @@ export default function Example(): JSX.Element {
 				</div>
 			</ExampleContent>
 
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 			<ExampleContent>
 				<h2>Basic with Custom Boundry</h2>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
@@ -314,7 +310,6 @@ export default function Example(): JSX.Element {
 
 			<hr role="presentation" />
 
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 			<ExampleContent>
 				<h2>Basic Portal</h2>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
@@ -334,7 +329,6 @@ export default function Example(): JSX.Element {
 				</div>
 			</ExampleContent>
 
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 			<ExampleContent>
 				<h2>Portal with Custom Boundry</h2>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
@@ -353,7 +347,6 @@ export default function Example(): JSX.Element {
 				</div>
 			</ExampleContent>
 
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 			<ExampleContent>
 				<h2>Portal in Scroll Container</h2>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
@@ -374,7 +367,6 @@ export default function Example(): JSX.Element {
 
 			<hr role="presentation" />
 
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 			<ExampleContent>
 				<h2>Portal with custom scroll container</h2>
 				<JiraSidebarEditor />

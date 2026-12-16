@@ -11,6 +11,7 @@ function isCallExpressionArgumentStringLiteralType(
 	return (
 		callExpressionArguments &&
 		callExpressionArguments.length &&
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		callExpressionArguments[0].type === 'StringLiteral'
 	);
 }
@@ -34,6 +35,7 @@ export function getDynamicImportCollection(
 		return !!(
 			isCallExpressionCalleeImportType(callee) &&
 			isCallExpressionArgumentStringLiteralType(callExpressionArguments) &&
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			isCallExpressionArgumentValueMatches(callExpressionArguments[0], j, importPath)
 		);
 	});

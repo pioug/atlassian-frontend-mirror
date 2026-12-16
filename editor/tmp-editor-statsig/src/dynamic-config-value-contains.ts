@@ -19,7 +19,6 @@ export function dynamicConfigStringListIncludes(configName: string, token: strin
 
 	try {
 		// Dynamic configs are exposed through the same client surface as experiments.
-		// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 		const config = FeatureGates.getExperiment(configName);
 		const listCandidate = (config.value as Record<string, unknown>)[STRING_LIST_CONFIG_KEY];
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 
 import type { EditorCardProvider } from '@atlaskit/editor-card-provider/provider';
 import type {
@@ -43,14 +43,13 @@ export type InlineCardNodeViewProps = Pick<
 	| 'smartCardContext'
 >;
 
-const selectorWithCard = (
+const selectEditorViewMode = (
 	states: NamedPluginStatesFromInjectionAPI<
 		ExtractInjectionAPI<typeof cardPlugin>,
-		'editorViewMode' | 'card'
+		'editorViewMode'
 	>,
 ) => ({
 	mode: states.editorViewModeState?.mode,
-	resolvedInlineSmartLinks: states.cardState?.resolvedInlineSmartLinks,
 });
 
 /**
@@ -80,10 +79,10 @@ export function InlineCardNodeView(
 		smartCardContext,
 	} = props;
 
-	const { mode, resolvedInlineSmartLinks } = useSharedPluginStateWithSelector(
+	const { mode } = useSharedPluginStateWithSelector(
 		pluginInjectionApi,
-		['editorViewMode', 'card'],
-		selectorWithCard,
+		['editorViewMode'],
+		selectEditorViewMode,
 	);
 
 	const url = node.attrs.url;
@@ -97,16 +96,6 @@ export function InlineCardNodeView(
 		});
 	}, [provider, props.node]);
 
-	const linkPosition = useMemo(() => {
-		if (!getPos || typeof getPos === 'boolean') {
-			return undefined;
-		}
-		const pos = getPos();
-		return typeof pos === 'number' ? pos : undefined;
-	}, [getPos]);
-
-	const isChangeboardTarget =
-		linkPosition !== undefined && resolvedInlineSmartLinks?.[0]?.pos === linkPosition;
 	const inlineCardContent = (
 		<>
 			<WrappedInlineCardWithAwareness
@@ -135,7 +124,6 @@ export function InlineCardNodeView(
 				url={url}
 				appearance={SMART_LINK_APPEARANCE.INLINE}
 				source={SMART_LINK_DRAG_TYPES.EDITOR}
-				isChangeboardTarget={isChangeboardTarget}
 			>
 				{inlineCardContent}
 			</SmartLinkDraggable>

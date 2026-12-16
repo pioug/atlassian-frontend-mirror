@@ -191,7 +191,6 @@ export type DefaultTransformerResultCallback = (
  **********************/
 
 // Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 // Ignored via go/ees005
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type MaybeAction = ((...agrs: any) => any) | ((...agrs: any) => void);
@@ -1022,7 +1021,6 @@ export type ExtractInjectionAPI<Plugin extends NextEditorPlugin<any, any>> =
  */
 export type PublicPluginAPI<
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	MaybePlugin extends NextEditorPlugin<any, any>[] | NextEditorPlugin<any, any>,

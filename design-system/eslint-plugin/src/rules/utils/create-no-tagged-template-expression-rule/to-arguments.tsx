@@ -35,12 +35,15 @@ const getArguments = (
 	// Extract any expressions listed before the property that were not delimited by a ;
 	if (expressions.length) {
 		const lastPropertyRe = /[\w-]+(?![\s\S]*[\w-]+)/g;
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const prop = lastPropertyRe.exec(property);
 		if (prop) {
 			let i = 0;
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			while (expressions[i] && expressions[i].pos < prop.index) {
 				args.push({
 					type: 'expression',
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					expression: expressions[i].expression,
 				});
 				i++;
@@ -105,6 +108,7 @@ const getArguments = (
 
 	args.push({
 		type: 'declaration',
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		property: getPropertyForDeclaration(property),
 		value: getValue(),
 	});
@@ -121,6 +125,7 @@ const getPropertyForDeclaration = (property: string): string => {
 		return trimmed;
 	}
 	// Make the property camelCase if it isn't a CSS variable
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	return trimmed.replace(/-[a-z]/g, (match) => match[1].toUpperCase());
 };
 

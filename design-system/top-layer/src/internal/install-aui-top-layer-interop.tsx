@@ -82,6 +82,7 @@ function tryPatchAuiEscapeHandler({
 		}
 
 		const registration = matches[0];
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const original = registration.handler;
 
 		// Only replace a normal, writable property. Do not invoke a custom setter or write
@@ -120,6 +121,7 @@ function tryPatchAuiEscapeHandler({
 		// Keep the callback's guid for compatibility with code that reads it. jQuery's .off()
 		// uses the registration's own guid, which is preserved by replacing only its handler.
 		wrapped.guid = original.guid;
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		registration.handler = wrapped;
 
 		return 'patched';

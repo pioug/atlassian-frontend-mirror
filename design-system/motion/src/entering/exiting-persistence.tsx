@@ -124,10 +124,12 @@ const spliceNewElementsIntoPrevious = (
 
 	for (let i = 0; i < current.length; i++) {
 		const child = current[i];
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const childIsNew = !previousMap[child.key];
 
 		if (childIsNew) {
 			// This will insert the new element after the previous element.
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			splicedChildren.splice(i + 1, 0, child);
 		}
 	}
@@ -147,6 +149,7 @@ const getMissingKeys = (current: ElementWithKey[], previous: ElementWithKey[]) =
 	const missing = new Set<string>();
 	for (let i = 0; i < previous.length; i++) {
 		const element = previous[i];
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const key = element.key;
 		if (!currentMapKeys.has(key)) {
 			missing.add(key);

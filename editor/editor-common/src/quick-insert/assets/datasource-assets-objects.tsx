@@ -1,5 +1,4 @@
 // TODO: DSP-4138 - migrate to @atlaskit/design-system
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 import React from 'react';
 
 import { token } from '@atlaskit/tokens';

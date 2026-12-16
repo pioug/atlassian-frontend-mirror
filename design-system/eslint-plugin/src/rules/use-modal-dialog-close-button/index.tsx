@@ -28,6 +28,7 @@ export const setHasCloseButtonPropToTrue = 'Set `hasCloseButton` prop to `true`.
 export const useCloseButtonOrNewProp =
 	'Set `hasCloseButton` prop to `true` in `ModalHeader` or use `CloseButton` export if customization is desired.';
 
+// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 export const ruleName: string = __dirname.split('/').slice(-1)[0];
 
 const rule: Rule.RuleModule = createLintRule({
@@ -260,5 +261,4 @@ const rule: Rule.RuleModule = createLintRule({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default rule;

@@ -2,13 +2,17 @@ import { Fragment } from '@atlaskit/editor-prosemirror/model';
 import type { ResolvedPos } from '@atlaskit/editor-prosemirror/model';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeClosestToPos } from '@atlaskit/editor-prosemirror/utils';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import { isFragmentOfType } from './check-fragment';
 import { MIN_LAYOUT_COLUMN } from './consts';
 import { updateColumnWidths } from './update-column-widths';
 
-export const removeFromSource = (tr: Transaction, $from: ResolvedPos, to: number): Transaction => {
+export const removeFromSource = (
+	tr: Transaction,
+	$from: ResolvedPos,
+	to: number,
+	isSingleColumnEnabled: boolean,
+): Transaction => {
 	const sourceContent: Fragment = tr.doc.slice($from.pos, to).content;
 	const isLayoutColumn = isFragmentOfType(sourceContent, 'layoutColumn');
 
@@ -17,7 +21,7 @@ export const removeFromSource = (tr: Transaction, $from: ResolvedPos, to: number
 	 * that contains only 2 child node, and single column layouts are not enabled.
 	 * In this case, we delete the layout column and replace it with its content.
 	 */
-	if (isLayoutColumn && !editorExperiment('single_column_layouts', true)) {
+	if (isLayoutColumn && !isSingleColumnEnabled) {
 		const sourceParent = $from.parent;
 
 		if (sourceParent.childCount === MIN_LAYOUT_COLUMN) {

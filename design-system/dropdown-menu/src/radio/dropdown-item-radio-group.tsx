@@ -79,7 +79,6 @@ export const DropdownItemRadioGroup = ({
 				isScrollable={isScrollable}
 				testId={testId}
 				titleId={title ? groupTitleId : undefined}
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 				{...rest}
 			>
 				{title && <GroupTitle id={groupTitleId} title={title} />}

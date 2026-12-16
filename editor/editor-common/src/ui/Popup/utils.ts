@@ -583,7 +583,6 @@ export function findOverflowScrollParent(popup: HTMLElement | null): HTMLElement
 	}
 
 	// Ignored via go/ees005
-	// eslint-disable-next-line no-cond-assign
 	while ((parent = parent.parentElement)) {
 		// IE11 on Window 8 doesn't show styles from CSS when accessing through element.style property.
 		const style = window.getComputedStyle(parent);

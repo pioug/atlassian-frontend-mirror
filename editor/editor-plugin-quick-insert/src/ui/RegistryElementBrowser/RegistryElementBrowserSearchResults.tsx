@@ -18,7 +18,6 @@ import type { RegisterMenuItem, SurfaceContext } from '@atlaskit/editor-ui-contr
 import { token } from '@atlaskit/tokens';
 
 import { QuickInsertEmptyState } from '../registered-menu/QuickInsertEmptyState';
-// oxlint-disable-next-line eslint/no-redeclare
 import { getRecommendedTileSize, type RegistryElementBrowserItem } from './model';
 import { VirtualizedElementBrowserGrid } from './VirtualizedElementBrowserGrid';
 

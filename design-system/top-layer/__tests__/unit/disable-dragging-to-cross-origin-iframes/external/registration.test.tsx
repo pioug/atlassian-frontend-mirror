@@ -7,8 +7,10 @@ afterEach(reset);
 
 it('should apply the fix while there are multiple registrations', () => {
 	const [iframe] = getElements('iframe');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	const cleanup = combine(
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		appendToBody(iframe),
 		disableDraggingToCrossOriginIFramesForExternal(),
 		disableDraggingToCrossOriginIFramesForExternal(),
@@ -26,9 +28,11 @@ it('should apply the fix while there are multiple registrations', () => {
 
 it('should no longer apply the fix when there are no more registrations', async () => {
 	const [iframe] = getElements('iframe');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	const unregister1 = disableDraggingToCrossOriginIFramesForExternal();
 	const unregister2 = disableDraggingToCrossOriginIFramesForExternal();
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const cleanup = appendToBody(iframe);
 
 	nativeDrag.startExternal({ items: [{ type: 'text/plain', data: 'hello' }] });
@@ -63,8 +67,10 @@ it('should no longer apply the fix when there are no more registrations', async 
 
 it('should not disable the fix if the cleanup function is called a drag is occurring', async () => {
 	const [iframe] = getElements('iframe');
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	iframe.src = 'https://atlassian.design';
 	const unregister = disableDraggingToCrossOriginIFramesForExternal();
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const cleanup = appendToBody(iframe);
 
 	nativeDrag.startExternal({ items: [{ type: 'text/plain', data: 'hello' }] });

@@ -544,7 +544,6 @@ export const RendererFunctionalComponent = (
 		};
 		// we are going to ignore this because I'm doing this on purpose
 		// having a dependency array means we run stopMeasure twice per render
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	const rendererContext = useMemo(
@@ -957,7 +956,6 @@ const RendererWrapper = React.memo((props: RendererWrapperProps) => {
 		>
 			<BaseTheme baseFontSize={getBaseFontSize(appearance, contentMode)}>
 				<EditorMediaClientProvider ssr={ssr}>
-					{/* eslint-disable-next-line @atlassian/a11y/click-events-have-key-events, @atlassian/a11y/no-static-element-interactions*/}
 					<RendererStyleContainer
 						innerRef={innerRef}
 						onClick={onClick}

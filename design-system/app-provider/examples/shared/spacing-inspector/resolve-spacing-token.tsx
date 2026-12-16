@@ -29,6 +29,7 @@ function splitSpacing(value: string): string[] {
 		if (value[i] === '(') depth++;
 		if (value[i] === ')') depth--;
 		if (depth < 0) return [];
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		if (/\s/.test(value[i]) && depth === 0) {
 			if (i > start) values.push(value.slice(start, i));
 			start = i + 1;
@@ -55,14 +56,18 @@ function readDeclaration(style: CSSStyleDeclaration, property: SpacingProperty, 
 	let winner: { value: string; important: boolean } | null = null;
 	for (let i = 0; i < style.length; i++) {
 		const declared = style[i];
+		// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 		const logicalIndex = isPadding ? (logicalSides[declared]?.indexOf(property) ?? -1) : -1;
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		if (![property, isPadding ? 'padding' : 'gap', 'all'].includes(declared) && logicalIndex < 0) {
 			continue;
 		}
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const important = style.getPropertyPriority(declared) === 'important';
 		if (winner?.important && !important) {
 			continue;
 		}
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const raw = style.getPropertyValue(declared);
 		// Browsers expand padding into four longhands, but leave their values empty when
 		// the shorthand contains var(). The authored reference remains on the shorthand.
@@ -108,8 +113,10 @@ export function indexSpacingStyles(document: Document): StylesheetIndex {
 							(property) =>
 								property === 'all' ||
 								(family === 'gap'
-									? ['gap', 'row-gap', 'column-gap'].includes(property)
-									: property === 'padding' || property.startsWith('padding-')),
+									? // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
+										['gap', 'row-gap', 'column-gap'].includes(property)
+									: // @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
+										property === 'padding' || property.startsWith('padding-')),
 						)
 					) {
 						index.declarations[family].push({

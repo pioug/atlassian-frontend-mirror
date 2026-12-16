@@ -44,20 +44,6 @@ export const removePrefix = (param: string): string => {
 	return firstCharLower(param.replace(ROVO_PARAM_PREFIX, ''));
 };
 
-// Behind `rovo_chat_strict_boolean_url_params`, boolean params are true only when the value is
-// exactly `true`, and any other value is false. With the gate off, they stay raw strings.
-const coerceBooleanParamsInPlace = (output: { [key: string]: unknown }): void => {
-	const presentBooleanParams = ROVO_BOOLEAN_PARAMS.filter((param) => param in output);
-	// Check the gate only when the URL carries a boolean param, so reads without one don't log
-	// an exposure.
-	if (presentBooleanParams.length === 0 || !fg('rovo_chat_strict_boolean_url_params')) {
-		return;
-	}
-	presentBooleanParams.forEach((param) => {
-		output[param] = output[param] === 'true';
-	});
-};
-
 // Creates RovoChatParams from URLSearchParams
 // Optionally filter to specific params
 const processParams = (
@@ -99,7 +85,12 @@ const processParams = (
 		processedInput.delete(key);
 	});
 
-	coerceBooleanParamsInPlace(output);
+	// Omitted options stay unset. Only the exact string 'true' opts in.
+	for (const param of ROVO_BOOLEAN_PARAMS) {
+		if (param in output) {
+			output[param] = output[param] === 'true';
+		}
+	}
 
 	const combinedQueryString = [processedInput, extracted]
 		.map((params) => params.toString())

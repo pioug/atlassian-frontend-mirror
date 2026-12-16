@@ -11,7 +11,7 @@
  * `npx @atlaskit/ads-cli`) the `tsconfig.json` is stripped by `.npmignore`, so we fall
  * through to the pre-built CommonJS bundle.
  */
-/* eslint-disable global-require, import/no-dynamic-require */
+/* eslint-disable import/no-dynamic-require */
 
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +26,6 @@ if (isDev) {
 	module.exports = {
 		async run(...args) {
 			// The source binary also needs this hook for its invocation helper; Node registers it once.
-			// eslint-disable-next-line import/no-extraneous-dependencies
 			require('@atlassian/ts-loader'); // oxlint-disable-line import-extra/no-extraneous-dependencies
 			const { parseArgs } = require(path.join(__dirname, 'src', 'parse-args'));
 			const { getCommand } = require(path.join(__dirname, 'src', 'commands', 'get-command'));

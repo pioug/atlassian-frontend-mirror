@@ -245,6 +245,7 @@ function replaceColorsNamespaceFromTheme(
 			.replaceWith((path) => {
 				const colorName = (path.node.property as core.Identifier).name;
 				changed = true;
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				return colorLiteral(j, COLOR_MAP[colorName]);
 			});
 	});
@@ -310,6 +311,7 @@ function replaceColorsObjectImport(j: core.JSCodeshift, source: ReturnType<typeo
 			.replaceWith((path) => {
 				const colorName = (path.node.property as core.Identifier).name;
 				changed = true;
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				return colorLiteral(j, COLOR_MAP[colorName]);
 			});
 	});
@@ -355,6 +357,7 @@ function replaceNamedColorImports(j: core.JSCodeshift, source: ReturnType<typeof
 				const importedName = specifier.imported.name;
 				if (Object.prototype.hasOwnProperty.call(COLOR_MAP, importedName)) {
 					const localName = specifier.local?.name ?? importedName;
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					localToHex[localName] = COLOR_MAP[importedName];
 					toRemove.push({ path, localName });
 				}

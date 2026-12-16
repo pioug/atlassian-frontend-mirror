@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { parseISO } from 'date-fns';
 
 import type { WeekDay } from '../../types';
@@ -29,6 +28,7 @@ function useGetCalendarWithSixthWeek(
 		// with the 1st on a Monday etc). This ensures the UI doesn't jump around by
 		// catering to always showing 6 weeks.
 		if (shouldDisplaySixthWeek) {
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			const lastDayIsSibling = calendarLastValue.siblingMonth;
 			const sliceStart = lastDayIsSibling ? daysPerWeek : 0;
 
@@ -41,7 +41,6 @@ function useGetCalendarWithSixthWeek(
 	}, [calendarLastValue, month, shouldDisplaySixthWeek, weekStartDay, year]);
 }
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default function useGetWeeks({
 	day,
 	daysLong,
@@ -121,6 +120,7 @@ export default function useGetWeeks({
 			const isSiblingMonth = !!date.siblingMonth;
 			const isToday = today === dateAsString;
 
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			week.values.push({
 				id: dateAsString,
 				isDisabled,
@@ -132,6 +132,7 @@ export default function useGetWeeks({
 				isSiblingMonth,
 				year: date.year,
 				day: date.day,
+				// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 				weekDayName,
 			});
 		});

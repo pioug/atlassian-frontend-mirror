@@ -29,7 +29,8 @@ const styles = cssMap({
 	},
 });
 
-// For `svg-trigger.spec.tsx`. The edge mark is at the viewport top, so its tooltip flips.
+// For `svg-trigger.spec.tsx`. The edge mark is at the viewport top, so its tooltip flips. The
+// `<svg>` before it is drawn at half scale and has an HTML trigger in a `<foreignObject>`.
 export default function TestingSvgTrigger(): ReactNode {
 	return (
 		<div css={styles.wrapper}>
@@ -76,6 +77,20 @@ export default function TestingSvgTrigger(): ReactNode {
 						/>
 					</Tooltip>
 				</g>
+			</svg>
+			<svg width={400} height={100} viewBox="0 0 800 200" role="group" aria-label="Preview">
+				<foreignObject x={0} y={0} width={800} height={200}>
+					<Tooltip
+						content="Foreign object tooltip"
+						position="bottom"
+						delay={0}
+						testId="svg-foreign"
+					>
+						<button type="button" data-testid="trigger-foreign">
+							Trigger in a foreignObject
+						</button>
+					</Tooltip>
+				</foreignObject>
 			</svg>
 			<svg width={400} height={40} role="group" aria-label="Edge marks" css={styles.edgeMarks}>
 				<Tooltip tag="g" content="Edge tooltip" position="top" delay={0} testId="svg-edge">

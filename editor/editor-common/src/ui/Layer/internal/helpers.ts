@@ -30,4 +30,3 @@ function positionToPopper(position: string) {
 export function positionPropToPopperPosition(position: string): Placement {
 	return positionToPopper(position) || positionMap[POSITION_ATTRIBUTE_ENUM.default].position;
 }
-// eslint-disable-next-line @atlaskit/editor/no-re-export

@@ -139,7 +139,6 @@ export function collectLeafNodesWeightsInternal(
 	while (
 		// This is micro-performance optimization to reduce the amount of lookups
 		// Please, don't replace it with the `stack.length` approach
-		// eslint-disable-next-line no-cond-assign
 		(current = stack.pop())
 	) {
 		const node = current.node;

@@ -143,6 +143,7 @@ const transform =
 			plugins.push('@babel/plugin-transform-template-literals');
 		}
 
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		const result = transformSync(typeof code === 'string' ? code : code[0], {
 			configFile: false,
 			babelrc: false,

@@ -2,7 +2,6 @@ import React from 'react';
 
 import userEvent from '@testing-library/user-event';
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
 

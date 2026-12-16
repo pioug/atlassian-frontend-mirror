@@ -2,7 +2,6 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- These CI scripts are not published.
 import toml from '@iarna/toml';
 
 import { fetchManifest } from './fetch-manifest';

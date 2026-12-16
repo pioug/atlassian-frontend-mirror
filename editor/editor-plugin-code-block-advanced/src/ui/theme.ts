@@ -89,7 +89,6 @@ export const cmTheme = (options?: ThemeOptions): Extension =>
 		// Example problem: https://github.com/codemirror/dev/issues/1076
 		// Ignore the first gutter element as it is a special hidden element.
 		'.cm-gutterElement:not(:first-child)': {
-			// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 			minHeight: getLineHeight(options?.contentMode),
 		},
 	});

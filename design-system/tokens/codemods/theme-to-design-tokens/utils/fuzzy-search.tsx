@@ -42,6 +42,7 @@ const FuzzySet: (
 					value = i + j;
 				}
 
+				// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 				prev = current[j];
 				current[j] = value;
 			}
@@ -93,6 +94,7 @@ const FuzzySet: (
 			grams = _iterateGrams(value, gramSize),
 			i = 0;
 		for (i; i < grams.length; ++i) {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			if (grams[i] in result) {
 				// @ts-expect-error
 				result[grams[i]] += 1;

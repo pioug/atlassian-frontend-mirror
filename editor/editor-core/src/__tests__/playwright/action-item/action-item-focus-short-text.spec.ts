@@ -2,7 +2,6 @@ import { editorTestCase as test } from '@af/editor-libra/editor-test-case';
 import { expect } from '@af/editor-libra/matchers';
 import { EditorNodeContainerModel } from '@af/editor-libra/page-models/editor-node-container-model';
 import { EditorActionListModel } from '@af/editor-libra/page-models/editor-tasks-and-decisions-model';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { doc, taskItem, taskList } from '@atlaskit/editor-test-helpers/doc-builder';
 
 import { simpleActionListWithShortText } from './__fixtures__/base-adfs';

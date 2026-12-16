@@ -5,7 +5,7 @@
 import type { ComponentClass, HTMLAttributes, ReactElement } from 'react';
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
-/* eslint-disable @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports, jsdoc/require-description -- Ignored via go/DSP-18766; jsdoc debt surfaced by this mechanical PR */
+/* eslint-disable @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; jsdoc debt surfaced by this mechanical PR */
 import { css, jsx } from '@emotion/react';
 import type { SerializedStyles } from '@emotion/react';
 import { CellMeasurerCache } from 'react-virtualized/dist/commonjs/CellMeasurer';
@@ -121,7 +121,6 @@ const InsertMenu = ({
 	useEffect(() => {
 		pluginInjectionApi?.quickInsert?.actions.fireQuickInsertOpened('toolbar');
 		// Fires once per open; the menu mounts when it opens.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	const onInsertItem = useCallback(
@@ -249,7 +248,7 @@ const insertMenuWrapper = (height: number) => {
 		display: 'flex',
 		flexDirection: 'column',
 		width: '320px',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		height: `${height}px`,
 		backgroundColor: `${token('elevation.surface.overlay')}`,
 		borderRadius: token('radius.small', '3px'),

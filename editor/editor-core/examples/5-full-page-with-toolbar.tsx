@@ -35,7 +35,6 @@ const styles = cssMap({
 	},
 });
 
-// eslint-disable-next-line no-console
 const SAVE_ACTION = () => console.log('Save');
 
 const loadExampleDocument = () => import('../example-helpers/templates/example.adf.json');
@@ -50,12 +49,7 @@ const SaveAndCancelButtons = (props: { editorActions: EditorActions }) => {
 			</Button>
 			<Button
 				appearance="primary"
-				onClick={() =>
-					props.editorActions
-						.getValue()
-						// eslint-disable-next-line no-console
-						.then((value) => console.log(value))
-				}
+				onClick={() => props.editorActions.getValue().then((value) => console.log(value))}
 			>
 				Publish
 			</Button>
@@ -80,9 +74,7 @@ export class ExampleEditor extends React.Component<Props> {
 	render(): JSX.Element {
 		return (
 			<IntlProvider locale="en">
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 				<div css={styles.wrapper}>
-					{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 					<div css={styles.content}>
 						<ToolsDrawer
 							renderEditor={({
@@ -159,7 +151,6 @@ export class ExampleEditor extends React.Component<Props> {
 	}
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default function Example(defaultValue: string | object): JSX.Element {
 	return (
 		<EditorContext>

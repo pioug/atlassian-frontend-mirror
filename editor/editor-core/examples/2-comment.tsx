@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 import React from 'react';
 
 import { IntlProvider } from 'react-intl';
@@ -275,5 +273,4 @@ const ComposableEditorWrapper = (props: EditorProps) => {
 	);
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default CommentEditorWithFeedback;

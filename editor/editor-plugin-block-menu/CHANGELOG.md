@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-block-menu
 
+## 37.0.7
+
+### Patch Changes
+
+- [`bdfa014f2b690`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bdfa014f2b690) -
+  [ux] [EDITOR-10205] support breakout resizing for bodied rules and preserve their width when
+  converting rules to bodiedRules behind `platform_editor_lovability_dividers_m2`.
+- Updated dependencies
+
 ## 37.0.6
 
 ### Patch Changes

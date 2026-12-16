@@ -179,7 +179,6 @@ export const collabEditPlugin: CollabEditPlugin = ({ config: options, api }) => 
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const content: Array<PMNode> = (doc.content || []).map((child: any) =>
 					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					// Ignored via go/ees005
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					editorViewRef.current!.state!.schema.nodeFromJSON(child),

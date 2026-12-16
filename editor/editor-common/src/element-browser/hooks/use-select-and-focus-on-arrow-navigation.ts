@@ -530,5 +530,3 @@ function useSelectAndFocusOnArrowNavigation(
 }
 
 export default useSelectAndFocusOnArrowNavigation;
-// eslint-disable-next-line @atlaskit/editor/no-re-export
-// eslint-disable-next-line @atlaskit/editor/no-re-export

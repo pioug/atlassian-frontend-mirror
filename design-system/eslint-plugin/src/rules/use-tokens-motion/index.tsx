@@ -19,10 +19,12 @@ const DURATION_TOKEN_NAMES = [
 function parseDurationMs(value: string): number | null {
 	const ms = value.match(/^(\d+(?:\.\d+)?)ms$/);
 	if (ms) {
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		return parseFloat(ms[1]);
 	}
 	const s = value.match(/^(\d+(?:\.\d+)?)s$/);
 	if (s) {
+		// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 		return parseFloat(s[1]) * 1000;
 	}
 	return null;
@@ -51,6 +53,7 @@ function parseCubicBezierParams(value: string): number[] | null {
 	if (!match) {
 		return null;
 	}
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	return [parseFloat(match[1]), parseFloat(match[2]), parseFloat(match[3]), parseFloat(match[4])];
 }
 
@@ -116,6 +119,7 @@ const SKIP_EASING_VALUES = new Set([
 ]);
 
 function euclideanDistance(a: number[], b: number[]): number {
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	return Math.sqrt(a.reduce((sum, val, i) => sum + Math.pow(val - b[i], 2), 0));
 }
 
@@ -137,6 +141,7 @@ function findClosestEasingToken(
 	if (minDist > EASING_AUTOFIX_THRESHOLD) {
 		return null;
 	}
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	return { token: closest.token, value: closest.value, dist: minDist };
 }
 
@@ -269,22 +274,28 @@ const useTokensMotion: Rule.RuleModule = createLintRule({
 				} else {
 					const result = findClosestDurationTokens(ms);
 					if (result.length >= 2) {
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const suggestion1 = buildTokenCall(result[0].token, rawValue);
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const suggestion2 = buildTokenCall(result[1].token, rawValue);
 						context.report({
 							node,
 							messageId: 'useMotionDurationTokenNearest',
 							data: {
 								value: rawValue,
+								// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 								suggestion1: `${suggestion1} (${result[0].ms}ms)`,
+								// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 								suggestion2: `${suggestion2} (${result[1].ms}ms)`,
 							},
 						});
 					} else {
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const suggestion = buildTokenCall(result[0].token, rawValue);
 						context.report({
 							node,
 							messageId: 'useMotionDurationTokenSingleNearest',
+							// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 							data: { value: rawValue, suggestion: `${suggestion} (${result[0].ms}ms)` },
 						});
 					}
@@ -320,6 +331,7 @@ const useTokensMotion: Rule.RuleModule = createLintRule({
 				return null;
 			}
 			if (trimmed in CSS_KEYWORD_EASING_TOKEN_MAP) {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				return buildTokenCall(CSS_KEYWORD_EASING_TOKEN_MAP[trimmed], trimmed);
 			}
 			// linear has no curve (0,0,1,1) — warn only, no autofix
@@ -377,6 +389,7 @@ const useTokensMotion: Rule.RuleModule = createLintRule({
 
 			// CSS keyword easings: convert to cubic-bezier equivalent and find closest token
 			if (trimmed in CSS_KEYWORD_EASING_TOKEN_MAP) {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				const suggestion = buildTokenCall(CSS_KEYWORD_EASING_TOKEN_MAP[trimmed], trimmed);
 				context.report({
 					node,
@@ -482,6 +495,7 @@ const useTokensMotion: Rule.RuleModule = createLintRule({
 				// Only handle no-interpolation template literals (e.g. `200ms`) — treat as string
 				const tl = value as import('estree').TemplateLiteral;
 				if (tl.expressions.length === 0 && tl.quasis.length === 1) {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					const rawValue = tl.quasis[0].value.cooked ?? tl.quasis[0].value.raw;
 					if (isDuration) {
 						handleDurationProperty(node, rawValue);

@@ -24,6 +24,7 @@ const form = (
 const convert = (code: string) => {
 	const messages = linter.verify(code, config);
 	expect(messages).toEqual([expect.objectContaining({ messageId: 'useSimpleForm' })]);
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	const suggestion = messages[0].suggestions?.[0];
 	expect(suggestion).toBeDefined();
 	if (!suggestion) {
@@ -62,5 +63,6 @@ test.each([
 ])('reports %s without offering a conversion that changes its behavior', (_name, code) => {
 	const messages = linter.verify(code, config);
 	expect(messages).toEqual([expect.objectContaining({ messageId: 'useSimpleForm' })]);
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	expect(messages[0].suggestions).toBeUndefined();
 });

@@ -4,6 +4,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
 	CallToolRequestSchema,
+	ErrorCode,
 	ListToolsRequestSchema,
 	McpError,
 	type Tool,
@@ -13,12 +14,6 @@ import type { z } from 'zod';
 import { sendOperationalEvent } from './helpers/send-operational-event';
 import { validateToolArguments } from './helpers/validation';
 import { instructions } from './instructions';
-import { analyzeA11yInputSchema } from './tools/analyze-a11y/analyze-a11y-input-schema';
-import { analyzeA11yLocalhostInputSchema } from './tools/analyze-a11y/analyze-a11y-localhost-input-schema';
-import { analyzeA11yTool } from './tools/analyze-a11y/analyze-a11y-tool';
-import { analyzeLocalhostA11yTool } from './tools/analyze-a11y/analyze-localhost-a11y-tool';
-import { listAnalyzeA11yTool } from './tools/analyze-a11y/list-analyze-a11y-tool';
-import { listAnalyzeLocalhostA11yTool } from './tools/analyze-a11y/list-analyze-localhost-a11y-tool';
 import { getA11yGuidelinesInputSchema } from './tools/get-a11y-guidelines/get-a11y-guidelines-input-schema';
 import { getA11yGuidelinesTool } from './tools/get-a11y-guidelines/get-a11y-guidelines-tool';
 import { listGetA11yGuidelinesTool } from './tools/get-a11y-guidelines/list-get-a11y-guidelines-tool';
@@ -67,11 +62,7 @@ import { searchIconsTool } from './tools/search-icons/search-icons-tool';
 import { listSearchTokensTool } from './tools/search-tokens/list-search-tokens-tool';
 import { searchTokensInputSchema } from './tools/search-tokens/search-tokens-input-schema';
 import { searchTokensTool } from './tools/search-tokens/search-tokens-tool';
-import { listSuggestA11yFixesTool } from './tools/suggest-a11y-fixes/list-suggest-a11y-fixes-tool';
-import { suggestA11yFixesInputSchema } from './tools/suggest-a11y-fixes/suggest-a11y-fixes-input-schema';
-import { suggestA11yFixesTool } from './tools/suggest-a11y-fixes/suggest-a11y-fixes-tool';
 
-// eslint-disable-next-line import/no-extraneous-dependencies -- this uses require because not all node versions this package supports use the same import assertions/attributes
 const pkgJson = require('@atlaskit/ads-mcp/package.json');
 
 const server = new Server(
@@ -123,16 +114,6 @@ export const getToolRegistry = (): Record<
 			tool: Tool;
 		}
 	> = {
-		[listAnalyzeA11yTool.name]: {
-			handler: analyzeA11yTool,
-			inputSchema: analyzeA11yInputSchema,
-			tool: listAnalyzeA11yTool,
-		},
-		[listAnalyzeLocalhostA11yTool.name]: {
-			handler: analyzeLocalhostA11yTool,
-			inputSchema: analyzeA11yLocalhostInputSchema,
-			tool: listAnalyzeLocalhostA11yTool,
-		},
 		[listGetA11yGuidelinesTool.name]: {
 			handler: getA11yGuidelinesTool,
 			inputSchema: getA11yGuidelinesInputSchema,
@@ -162,11 +143,6 @@ export const getToolRegistry = (): Record<
 			handler: searchTokensTool,
 			inputSchema: searchTokensInputSchema,
 			tool: listSearchTokensTool,
-		},
-		[listSuggestA11yFixesTool.name]: {
-			handler: suggestA11yFixesTool,
-			inputSchema: suggestA11yFixesInputSchema,
-			tool: listSuggestA11yFixesTool,
 		},
 		[listMigrationGuidesTool.name]: {
 			handler: migrationGuidesTool,
@@ -272,7 +248,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 		},
 	});
 
-	if (toolConfig) {
+	if (toolConfig && Object.prototype.hasOwnProperty.call(toolRegistry, toolName)) {
 		try {
 			let toolArguments;
 
@@ -353,11 +329,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 		},
 	});
 
-	const toolRegistryForError = getToolRegistry();
-	console.error(
-		`Tool '${request.params.name}' not found, only the following tools are available: ${Object.keys(toolRegistryForError).join(', ')}`,
+	throw new McpError(
+		ErrorCode.InvalidParams,
+		`Tool '${toolName}' not found. Refresh the tool list with tools/list.`,
 	);
-	return;
 });
 
 async function runServer() {

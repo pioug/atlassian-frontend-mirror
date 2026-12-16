@@ -37,5 +37,4 @@ const Edited: FC<EditedProps> = ({ children, onFocus, onMouseOver }) => (
 
 Edited.displayName = 'Edited';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Edited;

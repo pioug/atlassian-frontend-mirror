@@ -33,6 +33,11 @@ const getNodeName = (nodeName?: string) => {
 		isExperimentEnabled('platform_editor_lovability_resize_extensions')
 	) {
 		return nodeName;
+	} else if (
+		nodeName === 'bodiedRule' &&
+		isExperimentEnabled('platform_editor_lovability_dividers_m2')
+	) {
+		return 'rule';
 	} else {
 		return 'node';
 	}

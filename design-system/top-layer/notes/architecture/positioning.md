@@ -14,6 +14,9 @@ The implementation has two paths chosen at runtime:
 2. **JavaScript fallback** — measures the trigger via `getBoundingClientRect()`, computes `top` /
    `left` for the popover, and re-runs on scroll/resize events.
 
+An anchor inside an `<svg>` is not a CSS anchor in every browser. On the CSS path the popover
+anchors to a hidden box beside the outermost `<svg>`. See `notes/decisions/anchor-inside-svg.md`.
+
 ## The anchor
 
 Two hooks, one per kind of anchor. Both take the same options — placement, sizing, `isOpen`,

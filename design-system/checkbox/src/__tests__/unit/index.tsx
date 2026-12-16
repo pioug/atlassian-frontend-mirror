@@ -30,7 +30,6 @@ describe.each([false, true])('@atlaskit/checkbox (cross-fade: %s)', (enabled) =>
 				onChange={__noop}
 				name="stub"
 				value="stub value"
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 				{...overridingProps}
 			/>,
 		);

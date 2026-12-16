@@ -595,9 +595,12 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			// chat track, less the hidden action's slot, which closes at once.
 			const share = (frame: { chatEdge: number; endEdge: number }) =>
 				(frame.endEdge - rest.endEdge) / (frame.chatEdge - rest.chatEdge);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			expect(share(frames[0])).toBeGreaterThan(0);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			expect(share(frames[0])).toBeLessThan(1);
 			for (const frame of frames) {
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				expect(share(frame)).toBeCloseTo(share(frames[0]), 2);
 				// The navigation takes its new width at once.
 				expect(frame.width).toBeCloseTo(rest.width, 0);
@@ -742,14 +745,19 @@ test('top-nav Ask Rovo rides behind the chat panel as its slot closes and reopen
 		const [first, , , last] = frames;
 		// The group starts where the actions were, which is the chat track less the action's slot,
 		// and settles at rest. Opening comes in from the end, closing goes back out to it.
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(first.offset).toBeCloseTo(opening ? chatWidth - fullWidth : fullWidth - chatWidth, 0);
 		for (const [index, frame] of frames.slice(1).entries()) {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(Math.abs(frame.offset) < Math.abs(frames[index].offset)).toBe(true);
 		}
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(Math.abs(last.offset)).toBeLessThan(Math.abs(first.offset) / 2);
 		// The action fades with the panel: out as it enters, in as it leaves.
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(first.opacity).toBe(opening ? 1 : 0);
 		for (const [index, frame] of frames.slice(1).entries()) {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(frame.opacity < frames[index].opacity).toBe(opening);
 		}
 		await expect(button).toBeVisible({ visible: !opening });

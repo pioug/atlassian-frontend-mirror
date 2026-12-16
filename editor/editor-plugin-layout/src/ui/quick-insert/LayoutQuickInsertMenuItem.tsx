@@ -3,6 +3,7 @@ import React, { useCallback, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import type { MessageDescriptor } from 'react-intl';
 
+import { isSingleColumnLayoutEnabled } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled';
 import {
 	ACTION,
 	ACTION_SUBJECT,
@@ -73,7 +74,7 @@ export const LayoutQuickInsertMenuItem = ({
 				},
 				eventType: EVENT_TYPE.TRACK,
 			})(tr);
-			selectIntoLayoutSection(tr);
+			selectIntoLayoutSection(tr, isSingleColumnLayoutEnabled(editorView.state));
 			return tr;
 		},
 		[api, columnCount],

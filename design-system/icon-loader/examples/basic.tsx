@@ -26,10 +26,13 @@ const groupedOptions = [
 ];
 
 const initialOption =
+	// @ts-expect-error FUN-1770: preserve the existing indexed-access behavior.
 	groupedOptions[0].options.find(({ value }) => value === 'work-item') ??
+	// @ts-expect-error FUN-1770: preserve the existing indexed-access behavior.
 	groupedOptions[0].options[0];
 
 export default function Basic(): React.JSX.Element {
+	// @ts-expect-error FUN-1770: preserve the existing indexed-access behavior.
 	const [selected, setSelected] = useState<IconOption>(initialOption);
 
 	return (

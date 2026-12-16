@@ -1,5 +1,3 @@
-/* eslint-disable require-unicode-regexp  */
-
 import type { SyncBlockSourceInfo } from '../../providers/types';
 import { fetchWithRetry } from '../../utils/retry';
 import { getJiraIssueAriFromSourceAri, parseJiraFieldLocation } from './ari';

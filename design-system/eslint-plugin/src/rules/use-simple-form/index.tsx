@@ -64,6 +64,7 @@ const rule: Rule.RuleModule = createLintRule({
 
 				const renderPropParams = renderPropExpression.params;
 				// if it is not an object pattern, skip
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				if (!isNodeOfType(renderPropParams[0], 'ObjectPattern')) {
 					return;
 				}
@@ -106,7 +107,9 @@ const rule: Rule.RuleModule = createLintRule({
 				const suppliedSpread =
 					spreads.length === 1 &&
 					binding &&
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					isNodeOfType(spreads[0].argument, 'Identifier') &&
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					spreads[0].argument.name === binding.name
 						? spreads[0]
 						: undefined;
@@ -141,6 +144,7 @@ const rule: Rule.RuleModule = createLintRule({
 					return (
 						['onSubmit', 'onKeyDown', 'ref', 'label', 'labelId', 'xcss'].includes(name) ||
 						outerNames.includes(name) ||
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						outerNames.includes(inheritedNames[name])
 					);
 				});
@@ -174,16 +178,21 @@ const rule: Rule.RuleModule = createLintRule({
 												isNodeOfType(attr.name, 'JSXIdentifier')
 											) {
 												if (topLevelAttributeNames.includes(attr.name.name)) {
+													// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 													attrs.topLevel.push(attr);
 												} else {
+													// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 													attrs.formProps.push(attr);
 												}
 											}
 										});
+										// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 										attrs.topLevel.forEach((attr) => {
 											fixes.push(fixer.insertTextAfter(lastProp, ` ${sourceCode.getText(attr)}`));
 										});
+										// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 										if (attrs.formProps.length > 0) {
+											// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 											const formPropsText = attrs.formProps
 												.map((attr) => {
 													const value = !attr.value

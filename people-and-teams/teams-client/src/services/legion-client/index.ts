@@ -1,3 +1,4 @@
+import { InvalidResponseError } from '../../common/utils/error/InvalidResponseError';
 import { type LinkOrder, type NewTeamLink, type TeamLink } from '../../types/links';
 import type { ReadMediaTokenResponse } from '../../types/media';
 import {
@@ -90,6 +91,7 @@ export interface AllTeamsQuery {
 	sortBy?: SortField[];
 	teamTypeIdsFilter?: string[];
 	enablePagination?: boolean;
+	validateResponse?: boolean;
 }
 
 /**
@@ -268,25 +270,45 @@ export class LegionClient extends RestClient implements LegionClient {
 			const siteId = this.getCloudId();
 			const enablePagination = allTeamsQuery.enablePagination ?? true;
 
-			const { entities, cursor } = await this.postResource<
-				LegionPaginatedResponse<LegionTeamSearchResponseV4>
-			>(`${v4UrlPath}/search`, {
-				organizationId: orgId,
-				siteId: siteId,
-				limit: allTeamsQuery.limit,
-				query: allTeamsQuery.searchQuery,
-				sortBy: allTeamsQuery.useDefaultSort
-					? null
-					: allTeamsQuery.sortBy && allTeamsQuery.sortBy.length > 0
-						? allTeamsQuery.sortBy
-						: [{ field: 'displayName', order: 'asc' }],
-				membership: { memberAccountIds: allTeamsQuery.memberAccountIds },
-				showEmptyTeams: allTeamsQuery.showEmptyTeams,
-				teamTypeIdsFilter: allTeamsQuery.teamTypeIdsFilter,
-				enablePagination,
-				...(enablePagination && allTeamsQuery.cursor ? { cursor: allTeamsQuery.cursor } : {}),
+			const response = await this.postResource<LegionPaginatedResponse<LegionTeamSearchResponseV4>>(
+				`${v4UrlPath}/search`,
+				{
+					organizationId: orgId,
+					siteId: siteId,
+					limit: allTeamsQuery.limit,
+					query: allTeamsQuery.searchQuery,
+					sortBy: allTeamsQuery.useDefaultSort
+						? null
+						: allTeamsQuery.sortBy && allTeamsQuery.sortBy.length > 0
+							? allTeamsQuery.sortBy
+							: [{ field: 'displayName', order: 'asc' }],
+					membership: { memberAccountIds: allTeamsQuery.memberAccountIds },
+					showEmptyTeams: allTeamsQuery.showEmptyTeams,
+					teamTypeIdsFilter: allTeamsQuery.teamTypeIdsFilter,
+					enablePagination,
+					...(enablePagination && allTeamsQuery.cursor ? { cursor: allTeamsQuery.cursor } : {}),
+				},
+			).catch((error: unknown) => {
+				if (allTeamsQuery.validateResponse && error instanceof SyntaxError) {
+					throw new InvalidResponseError('team search JSON');
+				}
+				throw error;
 			});
 
+			if (allTeamsQuery.validateResponse) {
+				if (!Array.isArray(response?.entities)) {
+					throw new InvalidResponseError('entities');
+				}
+				for (const team of response.entities) {
+					if (typeof team?.id !== 'string') {
+						throw new InvalidResponseError('entities[].id');
+					}
+					if (typeof team.displayName !== 'string') {
+						throw new InvalidResponseError('entities[].displayName');
+					}
+				}
+			}
+			const { entities, cursor } = response;
 			const teams = entities.map((t) => this.mapTeamSearchResponseV4ToTeamWithMembership(t));
 
 			return {
@@ -294,7 +316,9 @@ export class LegionClient extends RestClient implements LegionClient {
 				teams: teams,
 			};
 		} catch (error) {
-			this.logException(error, 'getAllTeams');
+			if (!allTeamsQuery.validateResponse) {
+				this.logException(error, 'getAllTeams');
+			}
 			return {
 				cursor: '',
 				teams: [],

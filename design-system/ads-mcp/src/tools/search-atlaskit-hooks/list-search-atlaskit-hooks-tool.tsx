@@ -1,5 +1,3 @@
-/* eslint-disable-next-line import/extensions -- MCP SDK requires .js extensions for ESM imports */
-
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 
 import { zodToJsonSchema } from '../../helpers';
@@ -7,10 +5,7 @@ import { searchAtlaskitHooksInputSchema } from './search-atlaskit-hooks-input-sc
 
 export const listSearchAtlaskitHooksTool: Tool = {
 	name: 'atlaskit_search_hooks',
-	description: `Search public \`@atlaskit/*\` hooks outside the Atlassian Design System (ADS) catalog by name, package, category, description, or keywords.
-
-WHEN TO USE:
-Use this for fallback research when you want to find a non-ADS \`@atlaskit/*\` hook but do not know its exact name or package.`,
+	description: `Find reusable React hooks outside ADS by feature or responsibility, such as managing focus. Matches include the hook name, its package, usage guidelines, parameters, and return values.`,
 	annotations: {
 		title: 'Search Atlaskit hooks',
 		readOnlyHint: true,

@@ -37,7 +37,6 @@ export type RouterLinkProviderContextProps<RouterLinkConfig extends Record<strin
 	routerLinkComponent?: RouterLinkComponent<RouterLinkConfig>;
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const RouterLinkProviderContext: React.Context<RouterLinkProviderContextProps<never>> =
 	createContext<RouterLinkProviderContextProps>({});
 
@@ -69,5 +68,4 @@ const RouterLinkProvider = ({
 	);
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default RouterLinkProvider;

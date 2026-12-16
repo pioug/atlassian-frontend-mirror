@@ -40,7 +40,6 @@ import { EDITOR_APPEARANCE_CONTEXT } from '@atlaskit/analytics-namespaced-contex
 import type { ExtensionHandlers } from '@atlaskit/editor-common/extensions/extension-handler';
 import type { MediaProvider } from '@atlaskit/editor-common/provider-factory/media-provider';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { analyticsClient } from '@atlaskit/editor-test-helpers/analytics-client-mock';
 import { getDefaultMediaClientConfig } from '@atlaskit/media-test-helpers/fakeMediaClient';
 

@@ -11,6 +11,7 @@ export const getImportName = (
 	let matchedVariable: Scope.Variable | undefined;
 	while (traversingScope && traversingScope.type !== 'global') {
 		matchedVariable = traversingScope.variables.find((variable: Scope.Variable) => {
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			const def: Scope.Definition = variable.defs?.[0];
 
 			if (
@@ -40,5 +41,6 @@ export const getImportName = (
 	if (!matchedVariable) {
 		return null;
 	}
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	return matchedVariable.defs[0].node.local.name;
 };

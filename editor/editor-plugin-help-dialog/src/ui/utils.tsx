@@ -89,7 +89,6 @@ export const getComponentFromKeymap = (keymap: Keymap): jsx.JSX.Element => {
 					);
 				} else if (['ctrl', 'alt', 'opt', 'shift'].indexOf(part.toLowerCase()) >= 0) {
 					return (
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 						// Ignored via go/ees005
 						// eslint-disable-next-line react/no-array-index-key
 						<Box as="span" xcss={codeMd} key={`${keyParts}-${index}`}>
@@ -98,7 +97,6 @@ export const getComponentFromKeymap = (keymap: Keymap): jsx.JSX.Element => {
 					);
 				} else if (['f9', 'f10'].indexOf(part.toLowerCase()) >= 0) {
 					return (
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 						// Ignored via go/ees005
 						// eslint-disable-next-line react/no-array-index-key
 						<Box as="span" xcss={codeLg} key={`${keyParts}-${index}`}>
@@ -130,7 +128,6 @@ export const getComponentFromKeymap = (keymap: Keymap): jsx.JSX.Element => {
 					);
 				}
 				return (
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 					// Ignored via go/ees005
 					// eslint-disable-next-line react/no-array-index-key
 					<Box as="span" xcss={codeSm} key={`${keyParts}-${index}`}>

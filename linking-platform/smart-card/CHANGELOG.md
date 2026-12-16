@@ -1,5 +1,40 @@
 # @atlaskit/smart-card
 
+## 46.32.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.32.1
+
+### Patch Changes
+
+- [`fbe68b53ea9ff`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fbe68b53ea9ff) -
+  Use consistent Smart Link loading for inferred-project custom hover code and data hydration,
+  retaining the standard preview on failure behind rovo_smartlink_enable_inferred_project_hover.
+  Report hover render success once custom content is ready, announce loading during component
+  download and hydration, and preserve loading content until the error fallback takes over.
+- [`57e4c575f852a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/57e4c575f852a) -
+  [ux] Extend the “Connect to update” label on unauthorised inline Smart Links to additional apps
+  behind the `platform_sl_3p_connect_to_update_all_apps` feature gate.
+- Updated dependencies
+
+## 46.32.0
+
+### Minor Changes
+
+- [`3bb3e1b9980f3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3bb3e1b9980f3) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- [`cad1f6f3e6f9f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cad1f6f3e6f9f) -
+  Make the “Connect to update” wording permanent for unauthorised inline Smart Links in Jira and
+  Confluence web. Remove the `platform_sl_3p_preauth_update_cta_exp` experiment and its
+  `platform_sl_3p_preauth_update_cta_fg` gate.
+- Updated dependencies
+
 ## 46.31.5
 
 ### Patch Changes

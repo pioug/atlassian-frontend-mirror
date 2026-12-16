@@ -122,6 +122,7 @@ const ASTObjectExpression = {
 	 */
 	appendEntry(node: ObjectExpression, key: string, value: string, fixer: Rule.RuleFixer): Rule.Fix {
 		return fixer.insertTextAfter(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			node.properties[node.properties.length - 1],
 			`${property({
 				key: identifier(key),

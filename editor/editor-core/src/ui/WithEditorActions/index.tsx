@@ -10,7 +10,7 @@ export interface WithEditorActionsProps {
 }
 
 // Ignored via go/ees005
-// eslint-disable-next-line @repo/internal/react/no-class-components, react/prefer-stateless-function
+// eslint-disable-next-line @repo/internal/react/no-class-components
 export default class WithEditorActions extends React.Component<WithEditorActionsProps, Object> {
 	constructor(props: WithEditorActionsProps) {
 		super(props);

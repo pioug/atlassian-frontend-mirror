@@ -1,5 +1,4 @@
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
-// eslint-disable-next-line import/no-extraneous-dependencies -- Removed import for fixing circular dependencies
 import { p, td, th, tr } from '@atlaskit/editor-test-helpers/doc-builder';
 
 import {

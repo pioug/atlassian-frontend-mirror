@@ -19,7 +19,6 @@ jest.mock('../../channel', () => {
 			on: jest.fn().mockImplementation(function (this: any, eventName, callback) {
 				events.set(eventName, callback);
 				// Ignored via go/ees005
-				// eslint-disable-next-line no-invalid-this
 				return this;
 			}),
 			connect: jest.fn(),
@@ -49,7 +48,6 @@ import { Node, Slice } from '@atlaskit/editor-prosemirror/model';
 import { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { ReplaceStep } from '@atlaskit/editor-prosemirror/transform';
 import { nextTick } from '@atlaskit/editor-test-helpers/next-tick';
-// eslint-disable-next-line import/default
 import ProseMirrorCollab from '@atlaskit/prosemirror-collab';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';

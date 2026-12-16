@@ -65,6 +65,7 @@ export function CardGrid(): JSX.Element {
 		<div css={gridStyles.root}>
 			{Array.from({ length: 100 }, (_, i) => {
 				const cardType = cardTypes[i % cardTypes.length];
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
 				const IconComponent = cardType.icon;
 
 				return (
@@ -72,16 +73,24 @@ export function CardGrid(): JSX.Element {
 						<Inline alignBlock="center" space="space.150">
 							<IconComponent label="" />
 							<Heading size="small">
+								{/* @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics */}
 								{cardType.title} #{i + 1}
 							</Heading>
 						</Inline>
 						<Text color="color.text.subtlest">
+							{/* @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics */}
 							This is a sample {cardType.title.toLowerCase()} card with some content to test the
 							performance of View Transitions API with lots of DOM elements. The animation should
 							remain smooth even with many cards present.
 						</Text>
 						<Inline alignBlock="center" spread="space-between">
-							<Tag text={cardType.type} isRemovable={false} />
+							<Tag
+								text={
+									// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics
+									cardType.type
+								}
+								isRemovable={false}
+							/>
 							<Text size="small" color="color.text.subtle">
 								Updated {getRandomNumber(i)} days ago
 							</Text>

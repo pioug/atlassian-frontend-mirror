@@ -4,7 +4,7 @@
  */
 import { forwardRef, type ForwardRefExoticComponent, type RefAttributes } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
+// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled
 import { css, jsx } from '@emotion/react';
 
 import { token } from '@atlaskit/tokens';

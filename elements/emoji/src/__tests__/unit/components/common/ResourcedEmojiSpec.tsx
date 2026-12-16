@@ -96,14 +96,12 @@ describe('<ResourcedEmoji />', () => {
 			[2, undefined, catalogueURL],
 			[1, 40, catalogueURL],
 		])('selects enough pixels for DPR %s and height %s', async (ratio, height, expected) => {
-			passGate('platform_emoji_adaptive_image_size');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(ratio);
 			const { image } = await renderAdaptiveEmoji(height);
 			expect(image).toHaveAttribute('src', expected);
 		});
 
 		it('reuses image selection when the emoji ID object changes without changing its values', async () => {
-			passGate('platform_emoji_adaptive_image_size');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const getOptimisticImageURL = jest.fn().mockReturnValue(imageURL);
 			const provider = Promise.resolve({
@@ -125,23 +123,13 @@ describe('<ResourcedEmoji />', () => {
 			expect(getOptimisticImageURL).not.toHaveBeenCalled();
 		});
 
-		it('preserves the catalogue image with the flag off', async () => {
-			failGate('platform_emoji_adaptive_image_size');
-			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
-			const { image, provider } = await renderAdaptiveEmoji(16);
-			expect(image).toHaveAttribute('src', catalogueURL);
-			expect(provider.getOptimisticImageURL).not.toHaveBeenCalled();
-		});
-
 		it.each(['SITE', 'CUSTOM'])('preserves %s emoji images', async (type) => {
-			passGate('platform_emoji_adaptive_image_size');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const { image } = await renderAdaptiveEmoji(16, { ...metadata, type });
 			expect(image).toHaveAttribute('src', catalogueURL);
 		});
 
 		it('also reuses standard emoji images when adequately sized', async () => {
-			passGate('platform_emoji_adaptive_image_size');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const { image } = await renderAdaptiveEmoji(16, { ...metadata, type: 'STANDARD' });
 			expect(image).toHaveAttribute('src', imageURL);
@@ -153,7 +141,6 @@ describe('<ResourcedEmoji />', () => {
 			'http://[invalid',
 			'',
 		])('keeps the catalogue image for unsupported provider URL %s', async (url) => {
-			passGate('platform_emoji_adaptive_image_size');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const { image } = await renderAdaptiveEmoji(16, metadata, url);
 			expect(image).toHaveAttribute('src', catalogueURL);
@@ -162,7 +149,6 @@ describe('<ResourcedEmoji />', () => {
 		it.each([20, 40])(
 			'upgrades an explicit MDPI optimistic image for height %s on retina displays',
 			async (height) => {
-				passGate('platform_emoji_adaptive_image_size');
 				jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 				const provider = {
 					fetchByEmojiId: jest.fn().mockResolvedValue(metadata),
@@ -179,35 +165,7 @@ describe('<ResourcedEmoji />', () => {
 			},
 		);
 
-		it('preserves an explicit optimistic image with the flag off', async () => {
-			failGate('platform_emoji_adaptive_image_size');
-			failGate('platform_emoji_descriptive_image_labels');
-			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
-			let resolveMetadata!: (emoji: EmojiDescription) => void;
-			const pendingMetadata = new Promise<EmojiDescription>((resolve) => {
-				resolveMetadata = resolve;
-			});
-			const provider = {
-				fetchByEmojiId: jest.fn().mockReturnValue(pendingMetadata),
-			} as unknown as EmojiProvider;
-			renderWithIntl(
-				<ResourcedEmoji
-					emojiProvider={Promise.resolve(provider)}
-					emojiId={{ id: metadata.id, shortName: metadata.shortName }}
-					optimisticImageURL={imageURL}
-					fitToHeight={20}
-				/>,
-			);
-			await waitFor(() => expect(provider.fetchByEmojiId).toHaveBeenCalled());
-			expect(screen.getByAltText(metadata.shortName)).toHaveAttribute('src', imageURL);
-
-			await act(async () => resolveMetadata(metadata));
-
-			expect(screen.getByAltText(metadata.shortName)).toHaveAttribute('src', imageURL);
-		});
-
 		it('falls back to the catalogue image if the small image fails to load', async () => {
-			passGate('platform_emoji_adaptive_image_size');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const { image } = await renderAdaptiveEmoji(16);
 			expect(image).toHaveAttribute('src', imageURL);
@@ -219,7 +177,6 @@ describe('<ResourcedEmoji />', () => {
 		});
 
 		it('uses the text fallback if both the small and catalogue images fail', async () => {
-			passGate('platform_emoji_adaptive_image_size');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const { image } = await renderAdaptiveEmoji(16);
 			fireEvent.error(image);
@@ -231,7 +188,6 @@ describe('<ResourcedEmoji />', () => {
 		});
 
 		it('tries the small image for a different emoji after an earlier image fails', async () => {
-			passGate('platform_emoji_adaptive_image_size');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const nextEmoji = { ...metadata, id: 'atlassian-wave', shortName: ':wave:', name: 'wave' };
 			const nextImageURL = '/emoji/atlassian-wave/path?scale=MDPI';
@@ -262,7 +218,6 @@ describe('<ResourcedEmoji />', () => {
 		});
 
 		it('keeps the catalogue image when the provider has no optimistic image API', async () => {
-			passGate('platform_emoji_adaptive_image_size');
 			jest.spyOn(pixelRatio, 'getPixelRatio').mockReturnValue(2);
 			const provider = {
 				fetchByEmojiId: jest.fn().mockResolvedValue(metadata),
@@ -678,7 +633,7 @@ describe('<ResourcedEmoji />', () => {
 	it('unknown emoji', () => {
 		let resolver: (value?: any | PromiseLike<any>) => void;
 		const config = {
-			promiseBuilder: (result: EmojiDescription) => {
+			promiseBuilder: (_result: EmojiDescription) => {
 				return new Promise((resolve) => {
 					resolver = resolve;
 				});

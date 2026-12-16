@@ -51,4 +51,3 @@ export function getScrollbarWidth(): number {
 		return CALCULATED_SCROLLBAR_WIDTH;
 	}
 }
-// eslint-disable-next-line @atlaskit/editor/no-re-export

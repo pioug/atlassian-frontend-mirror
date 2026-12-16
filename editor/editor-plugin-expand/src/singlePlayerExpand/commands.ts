@@ -17,7 +17,6 @@ import { Side } from '@atlaskit/editor-common/selection';
 import { GapCursorSelection } from '@atlaskit/editor-common/selection/gap-cursor/selection';
 import { expandClassNames } from '@atlaskit/editor-common/styles/expand';
 import { findExpand } from '@atlaskit/editor-common/transforms';
-// oxlint-disable-next-line import/no-duplicates
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type { EditorCommand } from '@atlaskit/editor-common/types/editor-command';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';

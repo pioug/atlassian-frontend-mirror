@@ -20,7 +20,6 @@ const badgeStyles = css({
 	bottom: token('space.025'),
 	width: token('space.150'),
 	height: token('space.150'),
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	// relativeFontSizeToBase16(9) from @atlaskit/editor-shared-styles; Compiled needs a static value
 	// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography -- unchanged 9px badge text, previously imported

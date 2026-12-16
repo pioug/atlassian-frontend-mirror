@@ -81,21 +81,26 @@ describe('<ButtonItem />', () => {
 		fireEvent.click(button);
 		unbind();
 
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const timestamp = onNativeClick.mock.results[0].value;
 		expect(tracePress).toHaveBeenCalledTimes(1);
 		expect(tracePress).toHaveBeenCalledWith('open-menu', timestamp, { pending: true });
 		expect(confirmPendingPress).toHaveBeenCalledTimes(1);
 		expect(confirmPendingPress).toHaveBeenCalledWith('open-menu', timestamp);
 		expect(tracePress.mock.invocationCallOrder[0]).toBeLessThan(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			onClickCapture.mock.invocationCallOrder[0],
 		);
 		expect(onClickCapture.mock.invocationCallOrder[0]).toBeLessThan(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			onNativeClick.mock.invocationCallOrder[0],
 		);
 		expect(onNativeClick.mock.invocationCallOrder[0]).toBeLessThan(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			confirmPendingPress.mock.invocationCallOrder[0],
 		);
 		expect(confirmPendingPress.mock.invocationCallOrder[0]).toBeLessThan(
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			onClick.mock.invocationCallOrder[0],
 		);
 	});

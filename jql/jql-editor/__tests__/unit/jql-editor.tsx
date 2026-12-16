@@ -1,9 +1,13 @@
 import React from 'react';
 
-import { render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import { IntlProvider } from 'react-intl';
 
 import * as pmView from '@atlaskit/editor-prosemirror/view';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { mockCreateRange } from '../../mocks';
 import { defaultAutocompleteProvider } from '../../src/plugins/autocomplete/constants';
@@ -75,6 +79,127 @@ describe('JQLEditor', () => {
 		);
 
 		expect(queryByTestId('jql-editor-read-only')).toBeInTheDocument();
+	});
+
+	describe.each([false, true])('expand toggle labels with visual refresh %s', (visualRefresh) => {
+		const renderCompactEditor = (messages?: Record<string, string>) => {
+			if (visualRefresh) {
+				passGate('platform-component-visual-refresh');
+			} else {
+				failGate('platform-component-visual-refresh');
+			}
+
+			return render(
+				<IntlProvider locale="en" messages={messages}>
+					<JQLEditor
+						analyticsSource={'test'}
+						query={'issuetype = bug'}
+						onUpdate={() => null}
+						autocompleteProvider={defaultAutocompleteProvider}
+						isCompact
+					/>
+				</IntlProvider>,
+			);
+		};
+
+		it('names the button for its current action when enabled', async () => {
+			mockExpEnabled('jql_editor_expand_toggle_accessible_label_exp');
+			renderCompactEditor();
+
+			const expand = await screen.findByRole('button', { name: 'Expand editor' });
+			const editorId = screen.getByTestId('jql-editor-input').id;
+			expect(expand).toHaveAttribute('aria-expanded', 'false');
+			expect(expand).toHaveAttribute('aria-controls', editorId);
+			fireEvent.click(expand);
+
+			const collapse = await screen.findByRole('button', { name: 'Collapse editor' });
+			expect(collapse).toHaveAttribute('aria-expanded', 'true');
+			expect(collapse).toHaveAttribute('aria-controls', editorId);
+			fireEvent.click(collapse);
+
+			expect(await screen.findByRole('button', { name: 'Expand editor' })).toHaveAttribute(
+				'aria-expanded',
+				'false',
+			);
+		});
+
+		it.each(['Expand editor', 'Collapse editor'])(
+			'keeps the visible tooltip without a duplicate %s description on focus',
+			async (action) => {
+				mockExpEnabled('jql_editor_expand_toggle_accessible_label_exp');
+				renderCompactEditor();
+
+				if (action === 'Collapse editor') {
+					fireEvent.click(await screen.findByRole('button', { name: 'Expand editor' }));
+				}
+				const toggle = await screen.findByRole('button', { name: action });
+				act(() => toggle.focus());
+				expect(await screen.findByRole('tooltip')).toHaveTextContent(action);
+				expect(toggle).not.toHaveAccessibleDescription();
+				expect(screen.queryByText(action, { selector: '[hidden] *' })).not.toBeInTheDocument();
+			},
+		);
+
+		it('keeps the action label out of a live region when the button supports it', async () => {
+			if (visualRefresh) {
+				passGate('rovo_chat_accessible_responses');
+			}
+			mockExpEnabled('jql_editor_expand_toggle_accessible_label_exp');
+			renderCompactEditor();
+
+			const button = await screen.findByRole('button', { name: 'Expand editor' });
+			expect(button).toHaveAttribute('aria-live', 'off');
+			fireEvent.click(button);
+			expect(await screen.findByRole('button', { name: 'Collapse editor' })).toHaveAttribute(
+				'aria-live',
+				'off',
+			);
+		});
+
+		it('preserves the legacy name when disabled', async () => {
+			mockExpDisabled('jql_editor_expand_toggle_accessible_label_exp');
+			renderCompactEditor();
+
+			const toggle = await screen.findByRole('button', { name: 'Editor' });
+			expect(toggle).toHaveAttribute('aria-expanded', 'false');
+			act(() => toggle.focus());
+			expect(await screen.findByRole('tooltip')).toHaveTextContent('Expand editor');
+			expect(screen.getByText('Expand editor', { selector: '[hidden] *' })).toBeInTheDocument();
+			fireEvent.click(toggle);
+
+			await waitFor(() =>
+				expect(screen.getByRole('button', { name: 'Editor' })).toHaveAttribute(
+					'aria-expanded',
+					'true',
+				),
+			);
+		});
+
+		it('uses host-provided translations for both action labels', async () => {
+			mockExpEnabled('jql_editor_expand_toggle_accessible_label_exp');
+			renderCompactEditor({
+				'jql-editor.ui.jql-editor-controls-content.expand-toggle.expand-tooltip':
+					'Show JQL values completely',
+				'jql-editor.ui.jql-editor-controls-content.expand-toggle.collapse-tooltip':
+					'Show JQL values partially',
+			});
+
+			const expand = await screen.findByRole('button', {
+				name: 'Show JQL values completely',
+			});
+			expect(expand).toHaveAttribute('aria-expanded', 'false');
+			fireEvent.click(expand);
+
+			const collapse = await screen.findByRole('button', {
+				name: 'Show JQL values partially',
+			});
+			expect(collapse).toHaveAttribute('aria-expanded', 'true');
+			fireEvent.click(collapse);
+
+			expect(
+				await screen.findByRole('button', { name: 'Show JQL values completely' }),
+			).toHaveAttribute('aria-expanded', 'false');
+		});
 	});
 
 	describe('Assets object rich inline nodes', () => {

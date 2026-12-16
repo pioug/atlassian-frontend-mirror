@@ -434,7 +434,9 @@ describe('polyfilled selector methods', () => {
 		expect(Element.prototype.matches).toBe(matches);
 		expect(Element.prototype.closest).toBe(closest);
 		prototypes.forEach((prototype, index) => {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(prototype.querySelector).toBe(queryMethods[index].querySelector);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(prototype.querySelectorAll).toBe(queryMethods[index].querySelectorAll);
 		});
 

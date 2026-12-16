@@ -2,7 +2,6 @@ import React from 'react';
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { parseISO } from 'date-fns';
 import cases from 'jest-in-case';
 
@@ -49,7 +48,6 @@ const weekendFilter = (date: string) => {
 	return dayOfWeek === 0 || dayOfWeek === 6;
 };
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Calendar', () => {
 	const testId = 'calendar';
 	const testIdMonth = `${testId}--month`;
@@ -518,6 +516,7 @@ describe('Calendar', () => {
 
 			expect(unselectedDay).toHaveAttribute('aria-pressed', 'false');
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await user.click(unselectedDay);
 
 			expect(unselectedDay).toHaveAttribute('aria-pressed', 'true');
@@ -588,6 +587,7 @@ describe('Calendar', () => {
 			const user = userEvent.setup();
 			const { props } = setup();
 			const disabledDayElement = getDayElement(defaultDisabledDay);
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			await user.click(disabledDayElement);
 			expect(props.onSelect).not.toHaveBeenCalled();
 		});

@@ -306,10 +306,52 @@ This gives consumers conditional rendering while preserving the DOM persistence 
 animations and native focus restoration. Consumers always render the React primitive and update
 `isOpen`; the primitive owns host and child mounting.
 
+**Content during the exit.** `Dialog` and `Popover` put their `children` in an internal helper
+(`src/internal/children-from-last-open.tsx`). While the layer closes, the content stays as it was in
+the last render with `isOpen={true}`:
+
+- `null` or new content with the close (for example, a wizard that goes back to its first step): the
+  old content stays, and the new content does not mount.
+- A reopen during the exit: the live content shows at once.
+- It keeps props, not subscriptions. Content that reads a store or a context itself still renders a
+  change.
+- To show other content for the close, render the change first, and set `isOpen={false}` in a later
+  render.
+
+Why, what is not held and the known costs:
+[content-hold-during-exit.md](../decisions/content-hold-during-exit.md).
+
 ### `onExitFinish` callback
 
 `onExitFinish` fires when the exit animation completes (or immediately for non-animated closes).
-This signals to consumers that the close lifecycle is fully done. Used by:
+This signals to consumers that the close lifecycle is fully done. `ModalDialog` and `Drawer` expose
+it as `onCloseComplete`.
+
+`onExitFinish` runs when the exit settles, just before the `closed` commit, so the host is still
+mounted. While `isOpen` is `false`, the layer still shows the content from its last open render then
+(see "Content during the exit"), so a change to `children` made in the callback does not show, also
+from a store that renders at once (`useSyncExternalStore`, `react-sweet-state`). Content that reads
+a store itself still renders the change, as in the legacy layers: a consumer resets such a store
+when the layer opens.
+
+Four designs tried to make the callback itself a safe place for a reset. They did not work, so they
+are not tried again:
+
+- **The unmount and the callback in one `flushSync`.** With no animation, the unmount then runs
+  before the task-queued `toggle` of a popover inside the layer, so the owner of that popover does
+  not hear `onClose`.
+- **The callback after the `closed` commit, in an effect.** An inner layer whose outer layer
+  unmounts in that commit never reports its exit, and a consumer callback inside an effect can start
+  React work during a commit.
+- **A flag that stops the layer from rendering its host after the callback.** It only helps when the
+  reset renders the component that renders the layer. Content that reads a store itself still
+  renders.
+- **The callback after the unmount, from a promise job** (spike PR 611125). No reset content mounts,
+  for every kind of reset. But the callback comes at least one React task later. A `Tooltip` that
+  shows again in that gap never gets `onHide`, and a state update in the callback can land after a
+  test has stopped waiting.
+
+Used by:
 
 - **Tooltip**: calls `finishHideAnimation()` to complete the tooltip-manager lifecycle
 - **Modal-dialog**: calls `onCloseComplete` and signals `ExitingPersistence` to unmount

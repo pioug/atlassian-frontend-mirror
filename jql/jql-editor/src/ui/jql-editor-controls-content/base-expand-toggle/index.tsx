@@ -28,6 +28,7 @@ type Props = {
 	editorId: string;
 	expanded: boolean;
 	isDisabled?: boolean;
+	isActionLabelEnabled?: boolean;
 	label: string;
 	onClick: () => void;
 };
@@ -36,6 +37,7 @@ export const BaseExpandToggle = ({
 	expanded,
 	editorId,
 	isDisabled,
+	isActionLabelEnabled,
 	label,
 	onClick,
 }: Props): React.JSX.Element => {
@@ -53,6 +55,7 @@ export const BaseExpandToggle = ({
 			spacing="compact"
 			aria-expanded={expanded}
 			aria-controls={editorId}
+			aria-live={isActionLabelEnabled ? 'off' : undefined}
 			label={label}
 			isDisabled={isDisabled}
 			onClick={onClick}
@@ -64,6 +67,7 @@ export const BaseExpandToggle = ({
 				appearance={'subtle'}
 				aria-expanded={expanded}
 				aria-controls={editorId}
+				aria-live={isActionLabelEnabled ? 'off' : undefined}
 				aria-label={label}
 				isDisabled={isDisabled}
 				spacing={'none'}

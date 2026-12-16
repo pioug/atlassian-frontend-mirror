@@ -26,6 +26,17 @@ export type TDialogDismissedBy = 'none' | 'escape' | 'escape-and-outside-click';
  * (WCAG 4.1.2) is a type error, not a finding in an audit.
  */
 type TDialogBaseProps = {
+	/**
+	 * The content of the dialog.
+	 *
+	 * While the dialog closes, it shows the `children` from the last render with `isOpen={true}`.
+	 * So a change made together with `isOpen={false}` does not show in the closing dialog. To
+	 * change the content for the close, render the change first, and set `isOpen={false}` in a
+	 * later render.
+	 *
+	 * This keeps props, not subscriptions: content that reads a store or a context itself still
+	 * renders a change.
+	 */
 	children: ReactNode;
 	/**
 	 * Whether the dialog is open. Set it to `false` to close the dialog. When
@@ -136,6 +147,9 @@ type TDialogBaseProps = {
 	 *
 	 * Use this for external lifecycle coordination, e.g. firing an
 	 * `onCloseComplete` callback or notifying ExitingPersistence.
+	 *
+	 * It runs just before the dialog unmounts. While `isOpen` is `false`, a change to `children`
+	 * made here does not show: the dialog still shows the `children` from its last open render.
 	 *
 	 * A call while `isOpen` is `true` means the dialog closed without `Dialog` asking (for
 	 * example `dialog.close()` through the ref, or a `<form method="dialog">` submit) and

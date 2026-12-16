@@ -132,16 +132,14 @@ export const absoluteBreakoutWidth = (
 
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export { breakoutConsts };
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const calcWideWidth: (
 	containerWidth?: number,
 	maxWidth?: number,
 	fallback?: string,
 	padding?: number,
 ) => string = breakoutConsts.calcWideWidth(breakoutConsts);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const calcBreakoutWidth: any = breakoutConsts.calcBreakoutWidth(breakoutConsts);
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const calcBreakoutWithCustomWidth: (
 	mode: 'full-width' | 'wide',
 	width: number | null,

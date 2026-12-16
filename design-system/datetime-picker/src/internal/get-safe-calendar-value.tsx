@@ -1,4 +1,3 @@
-// oxlint-disable-next-line @atlassian/no-restricted-imports
 import { getShortISOString } from './get-short-iso-string';
 
 export function getSafeCalendarValue(calendarValue: string): string {

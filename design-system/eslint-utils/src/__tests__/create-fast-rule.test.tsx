@@ -26,10 +26,13 @@ describe('createFastRule', () => {
 		const visitor = rule.createOnce(context);
 
 		expect(visitor.before()).toBe(true);
+		// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 		visitor.Identifier({ name: 'a' });
+		// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 		visitor.Identifier({ name: 'b' });
 		context.filename = 'b.ts';
 		expect(visitor.before()).toBe(true);
+		// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 		visitor.Identifier({ name: 'c' });
 		context.filename = 'c.skip.ts';
 		expect(visitor.before()).toBe(false);
@@ -43,6 +46,7 @@ describe('createFastRule', () => {
 
 	it('creates a listener per file for ESLint', () => {
 		const { rule, seen } = createCountingRule();
+		// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 		rule.create({ filename: 'a.ts' }).Identifier({ name: 'a' });
 
 		expect(seen).toEqual([{ filename: 'a.ts', identifiers: ['a'] }]);

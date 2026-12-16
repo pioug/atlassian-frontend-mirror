@@ -308,7 +308,6 @@ export const LogoUpload = ({
 					}
 				/>
 			)}
-			{/* eslint-disable-next-line @typescript-eslint/no-use-before-define */}
 			<input
 				ref={logoInputRef}
 				aria-label="Upload logo"

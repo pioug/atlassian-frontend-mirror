@@ -599,7 +599,6 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 	}
 
 	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	private withMediaMarkProps = (node: Node, mark: Mark, defaultProps: any): any => {
@@ -760,7 +759,6 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 			isInsideMultiBodiedExtension,
 			allowTableAlignment: this.allowTableAlignment,
 			allowTableResizing: this.allowTableResizing,
-			// eslint-disable-next-line @atlaskit/platform/valid-gate-name
 			isPresentational: fg('platform_renderer_ispresentational') ? this.isPresentational : false,
 			disableTableOverflowShadow: this.disableTableOverflowShadow,
 			allowFixedColumnWidthOption: this.allowFixedColumnWidthOption,

@@ -25,7 +25,6 @@ const getPanelAttributes = (panelType: QuickInsertPanelType): PanelAttributes =>
 				panelIconId: '1f308',
 				panelIconText: '🌈',
 				// Custom panel color is stored in ADF, not applied as UI styling.
-				// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 				panelColor: '#E6FCFF',
 			}
 		: { panelType };

@@ -54,6 +54,18 @@ const groupTagContainer = xcss({
 	paddingLeft: 'space.050',
 });
 
+const groupAvatarStyles = xcss({
+	display: 'inline-flex',
+	paddingInlineStart: 'space.100',
+	paddingInlineEnd: 'space.025',
+});
+
+const GroupTagAvatar = () => (
+	<Box as="span" xcss={groupAvatarStyles}>
+		<PeopleIcon color={token('color.icon.accent.gray')} label="" size="small" />
+	</Box>
+);
+
 const archivedLozengeWrapper = xcss({
 	display: 'flex',
 	paddingLeft: 'space.050',
@@ -256,24 +268,27 @@ export class MultiValue extends React.Component<Props> {
 			}
 
 			if (isGroupOption) {
+				const groupTagProps = {
+					text: label,
+					isRemovable: !isDisabled,
+					onBeforeRemoveAction,
+					hasMargin: false,
+					...removeButtonProps,
+				};
 				return (
 					<MultiValueTagWrapper {...tagWrapperProps}>
-						<Tag
-							text={label}
-							elemBefore={
-								<Box xcss={groupTagContainer}>
-									<PeopleIcon
-										color="currentColor"
-										label="" // This element is a decorative icon and does not require a label
-										size="small"
-									/>
-								</Box>
-							}
-							isRemovable={!isDisabled}
-							onBeforeRemoveAction={onBeforeRemoveAction}
-							hasMargin={false}
-							{...removeButtonProps}
-						/>
+						{data.includeTeamsUpdates ? (
+							<AvatarTag {...groupTagProps} type="other" avatar={GroupTagAvatar} isVerified />
+						) : (
+							<Tag
+								{...groupTagProps}
+								elemBefore={
+									<Box xcss={groupTagContainer}>
+										<PeopleIcon color="currentColor" label="" size="small" />
+									</Box>
+								}
+							/>
+						)}
 					</MultiValueTagWrapper>
 				);
 			}

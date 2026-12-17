@@ -1,5 +1,13 @@
 # @atlaskit/json-schema-generator
 
+## 4.1.3
+
+### Patch Changes
+
+- [`7643ef23e716c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7643ef23e716c) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused. Runtime behavior is
+  unchanged.
+
 ## 4.1.2
 
 ### Patch Changes

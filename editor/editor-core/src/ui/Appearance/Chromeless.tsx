@@ -4,6 +4,7 @@ import type { EditorAppearance } from '@atlaskit/editor-common/types/editor-appe
 import type { OptionalPlugin } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { BlockMenuPlugin } from '@atlaskit/editor-plugin-block-menu/blockMenuPluginType';
+import type { CardPlugin } from '@atlaskit/editor-plugins/card';
 import type { EditorViewModePlugin } from '@atlaskit/editor-plugins/editor-viewmode';
 import type { LayoutPlugin } from '@atlaskit/editor-plugins/layout';
 import type {
@@ -24,6 +25,7 @@ type AppearanceProps = EditorAppearanceComponentProps<
 		OptionalPlugin<EditorViewModePlugin>,
 		OptionalPlugin<BlockMenuPlugin>,
 		OptionalPlugin<LayoutPlugin>,
+		OptionalPlugin<CardPlugin>,
 	]
 >;
 
@@ -81,6 +83,7 @@ export default class Editor extends React.Component<AppearanceProps> {
 					containerRef={(ref: HTMLElement | null) => (this.containerElement = ref)}
 				>
 					<EditorContentContainer
+						allowEmbedDisplayAsBlock={this.props.editorAPI?.card?.actions.getAllowEmbedDisplayAsBlockOption?.()}
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
 						className="ak-editor-content-area"
 						featureFlags={featureFlags}

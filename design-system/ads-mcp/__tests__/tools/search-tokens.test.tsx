@@ -94,10 +94,10 @@ const expectedTokenResults: [string[], string[]][] = [
 		['border', 'radius'],
 		['radius.tile', 'border.width.selected', 'radius.xsmall', 'radius.small'],
 	],
-	[['border width'], ['border.width', 'border.width.selected']],
+	[['border width'], ['border.width', 'border.width.dropindicator']],
 	[
 		['border', 'width'],
-		['border.width', 'border.width.selected'],
+		['border.width', 'border.width.selected', 'border.width.dropindicator'],
 	],
 
 	// Elevation & shadow

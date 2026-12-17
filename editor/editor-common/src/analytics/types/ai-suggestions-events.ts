@@ -75,6 +75,15 @@ type TimeSinceGenerationAttribute = {
 	timeSinceGenerationMs?: number;
 };
 
+type SuggestionAgentAttributes = {
+	/** Account ID used by Suggested Edits dashboards for tenant-specific agent attribution. */
+	agentAccountId?: string;
+	agentCreatorType?: string;
+	agentExternalConfigReference?: string;
+	/** Agent Studio ID for cc-smarts suggestions in the identity treatment, otherwise the account ID. */
+	agentId?: string;
+};
+
 type RegenerationSuggestionDetails = SuggestionRemixAttributes &
 	TimeSinceGenerationAttribute & {
 		actionKind: string;
@@ -191,11 +200,11 @@ type EntryPointExposureAEP = TrackAEP<
 	source?: 'objectSidebar';
 };
 
-type SuggestionLifecycleAttributes = SuggestionRemixAttributes &
+type SuggestionLifecycleAttributes = SuggestionAgentAttributes &
+	SuggestionRemixAttributes &
 	TimeSinceGenerationAttribute & {
 		actionKind: string;
 		affectedBlocks: number;
-		agentId?: string;
 		hasSources: boolean;
 		interactionPoint: AiSuggestionInteractionPoint;
 		singleInstrumentationId?: string;
@@ -312,11 +321,11 @@ type ViewSuggestionReasoningAEP = TrackAEP<
 	ACTION.REASONING_VIEWED,
 	ACTION_SUBJECT.AI_SUGGESTIONS,
 	undefined,
-	SuggestionRemixAttributes &
+	SuggestionAgentAttributes &
+		SuggestionRemixAttributes &
 		TimeSinceGenerationAttribute & {
 			actionKind: string;
 			affectedBlocks: number;
-			agentId?: string;
 			hasSources: boolean;
 			interactionPoint: AiSuggestionInteractionPoint;
 			reasoningCharacterCount: number;
@@ -336,15 +345,15 @@ type SuggestionsGeneratedAEP = TrackAEP<
 		hadExistingSuggestions: boolean;
 		numberOfSuggestions: number;
 		suggestionDetails: Array<
-			SuggestionRemixAttributes & {
-				actionKind: string;
-				affectedBlocks: number;
-				agentId?: string;
-				hasSources: boolean;
-				singleInstrumentationId?: string;
-				suggestionId: string;
-				suggestionType?: string;
-			}
+			SuggestionAgentAttributes &
+				SuggestionRemixAttributes & {
+					actionKind: string;
+					affectedBlocks: number;
+					hasSources: boolean;
+					singleInstrumentationId?: string;
+					suggestionId: string;
+					suggestionType?: string;
+				}
 		>;
 	},
 	undefined

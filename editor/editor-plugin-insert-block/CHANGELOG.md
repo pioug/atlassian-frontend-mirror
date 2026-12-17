@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-insert-block
 
+## 40.0.3
+
+### Patch Changes
+
+- [`6b45c099bc6bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6b45c099bc6bf) -
+  EDITOR-10005: With `platform_editor_ui_control_registry_migration` on, the insert button reads its
+  breakpoint from the key of the insert group that renders it.
+- Updated dependencies
+
 ## 40.0.2
 
 ### Patch Changes

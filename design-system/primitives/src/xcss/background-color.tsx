@@ -1,8 +1,8 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::b51ac0812bd00f560da1f7da47fb23f0>>
+ * @codegen <<SignedSource::66154bf5c043e1d22f690cce1c0a8e1c>>
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::0253a5300db6fd421595dc5a771839ab>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::fb25721a9f96612e6c32f10201e334cf>>
  */
 import { token } from '@atlaskit/tokens';
 
@@ -136,6 +136,8 @@ export const backgroundColorMap: {
 	'color.background.code.removed.line': 'var(--ds-background-code-removed-line)';
 	'color.background.disabled': 'var(--ds-background-disabled)';
 	'color.background.draghandle': 'var(--ds-background-draghandle)';
+	'color.background.draghandle.hovered': 'var(--ds-background-draghandle-hovered)';
+	'color.background.draghandle.pressed': 'var(--ds-background-draghandle-pressed)';
 	'color.background.droptarget': 'var(--ds-background-droptarget)';
 	'color.background.droptarget.hovered': 'var(--ds-background-droptarget-hovered)';
 	'color.background.input': 'var(--ds-background-input)';
@@ -682,6 +684,8 @@ export const backgroundColorMap: {
 	'color.background.code.removed.line': token('color.background.code.removed.line', '#FFD5D266'),
 	'color.background.disabled': token('color.background.disabled', '#0515240F'),
 	'color.background.draghandle': token('color.background.draghandle', '#1868DB'),
+	'color.background.draghandle.hovered': token('color.background.draghandle.hovered', '#1558BC'),
+	'color.background.draghandle.pressed': token('color.background.draghandle.pressed', '#123263'),
 	'color.background.droptarget': token('color.background.droptarget', '#E9F2FE'),
 	'color.background.droptarget.hovered': token('color.background.droptarget.hovered', '#CFE1FD'),
 	'color.background.input': token('color.background.input', '#FFFFFF'),

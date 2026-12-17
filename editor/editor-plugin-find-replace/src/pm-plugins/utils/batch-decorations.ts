@@ -147,6 +147,7 @@ class BatchDecorations {
 				}
 				// only get those decorations whose from >= startPos
 				for (let i = 0; i < decorationsToRemove.length; i++) {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					if (decorationsToRemove[i].from >= startPos) {
 						break;
 					}

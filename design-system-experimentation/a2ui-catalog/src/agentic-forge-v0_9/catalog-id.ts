@@ -14,6 +14,9 @@
  * adding a required property without a default — mint a new ID (`…/v2`) rather
  * than mutating this catalog, and register both versions side by side.
  * Additive optional properties are non-breaking and do NOT require a bump.
+ *
+ * `catalog-json/__tests__/forge-catalog-compat.test.ts` compares the catalog with its previous
+ * merged version and fails on a break (a removed prop, a narrowed type, a tightened limit).
  */
 
 /** Wire identifier for this catalog (used by `createSurface.catalogId`). */

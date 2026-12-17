@@ -25,6 +25,8 @@ Use, in this order:
      flag. While the flag is off, they paint above every layer that is not in the top layer.
    - For a `popover="manual"` element that closes on Escape or an outside press, use
      `useManualLightDismiss`. Do not add your own listeners.
+   - Keep the `Popover` or `Dialog` mounted, and open and close it with `isOpen`. See
+     `no-conditional-popover-or-dialog`.
 
 ## Examples
 

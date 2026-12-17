@@ -64,10 +64,10 @@ const takeFieldsFromHelper = (input: ChatLinkDraftInput): RovoChatParams | undef
 	return fields;
 };
 
-describe('named skill launches', () => {
+describe('skill launches', () => {
 	afterEach(reset);
 
-	it.each(['browse', 'test-skill'])(
+	it.each(['browse', 'test-skill', ':browse'])(
 		'carries %s through a direct link, both helper forms and fallback',
 		(skill) => {
 			passGates();
@@ -101,18 +101,18 @@ describe('named skill launches', () => {
 		expect(window.location.search).toContain('existing=keep');
 	});
 
-	it('leaves the old prompt path alone with the rollout off', () => {
+	it.each(['browse', ':browse'])('ignores %s with the rollout off', (skill) => {
 		failGate('rovo_chat_campaign_new_params');
 		passGate('rovo_chat_url_param_fixes');
 		window.history.replaceState(
 			null,
 			'',
-			PAGE + '&rovoChatPathway=chat&rovoChatPrompt=%2Fdemo&rovoChatSkill=browse',
+			PAGE + '&rovoChatPathway=chat&rovoChatPrompt=%2Fdemo&rovoChatSkill=' + skill,
 		);
 		const fields = takeLinkHydration(getRovoParams(), true);
 		expect(fields?.prompt).toBe('/demo');
 		expect(fields?.skill).toBeUndefined();
-		expect(getRovoParams().skill).toBe('browse');
+		expect(getRovoParams().skill).toBe(skill);
 	});
 });
 

@@ -44,6 +44,7 @@ function repairParagraph(p: HTMLParagraphElement) {
 				skipBuffer = true;
 			}
 			// [..., BR, M, ...]
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (isMedia(node.nextSibling)) {
 				mediaGroupFound = true;
 				if (buffer.length) {
@@ -51,14 +52,17 @@ function repairParagraph(p: HTMLParagraphElement) {
 					buffer = [];
 				}
 			}
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		} else if (isMedia(node)) {
 			// [M, ...]
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (node.previousSibling === null) {
 				mediaGroupFound = true;
 			}
 		} else {
 			if (mediaGroupFound) {
 				// Skip white space characters inside media
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				if (getNodeName(node) === '#TEXT' && (node.textContent || '').trim() === '') {
 					continue;
 				}
@@ -67,6 +71,7 @@ function repairParagraph(p: HTMLParagraphElement) {
 			}
 		}
 		if (!skipBuffer) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			buffer.push(node);
 		}
 	}
@@ -98,6 +103,7 @@ function repairParagraph(p: HTMLParagraphElement) {
 export default function (doc: Document): Document {
 	const paragraphs = doc.querySelectorAll('p');
 	for (let i = 0, length = paragraphs.length; i < length; i++) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		repairParagraph(paragraphs[i]);
 	}
 	return doc;

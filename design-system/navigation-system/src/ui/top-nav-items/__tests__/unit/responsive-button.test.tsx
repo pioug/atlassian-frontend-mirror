@@ -255,21 +255,29 @@ describe('responsive button', () => {
 		it.each(['hover', 'focus'])(
 			'should reveal Ask Rovo on %s without tooltip props',
 			async (interaction) => {
-				passGate('platform-dst-chat-panel-layout');
-				setupComponent({ hasCustomTheme });
-				resizeTopNav(768);
-				resizeTopNav(320);
-				const button = screen.getByRole('button', { name: 'Ask Rovo' });
-				expect(button).toHaveAttribute('data-responsive-icon-button');
-				expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-				const user = userEvent.setup();
-				if (interaction === 'hover') {
-					await user.hover(button);
-				} else {
-					await user.tab();
-					expect(button).toHaveFocus();
+				// Fake timers run the default tooltip delay, so the check does not race a real timer.
+				jest.useFakeTimers();
+				try {
+					passGate('platform-dst-chat-panel-layout');
+					setupComponent({ hasCustomTheme });
+					resizeTopNav(768);
+					resizeTopNav(320);
+					const button = screen.getByRole('button', { name: 'Ask Rovo' });
+					expect(button).toHaveAttribute('data-responsive-icon-button');
+					expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+					const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+					if (interaction === 'hover') {
+						await user.hover(button);
+					} else {
+						await user.tab();
+						expect(button).toHaveFocus();
+					}
+					act(() => jest.runOnlyPendingTimers());
+					expect(await screen.findByRole('tooltip')).toHaveTextContent('Ask Rovo');
+				} finally {
+					// The automatic a11y check after each test needs real timers.
+					jest.useRealTimers();
 				}
-				expect(await screen.findByRole('tooltip')).toHaveTextContent('Ask Rovo');
 			},
 		);
 	});

@@ -29,17 +29,18 @@ import ButtonItem from '@atlaskit/menu/button-item';
 import LinkItem from '@atlaskit/menu/link-item';
 import MenuGroup from '@atlaskit/menu/menu-group';
 import Section from '@atlaskit/menu/section';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 import { changeSelectedCardToLink, setSelectedCardAppearance } from '../pm-plugins/doc';
 import { pluginKey } from '../pm-plugins/plugin-key';
+import { isEmbedDisplayAsBlockEnabled } from '../pm-plugins/util/embed-display-as-block';
 import type { CardPluginState } from '../types';
 import { DatasourceDropdownOption, datasourceDisplayInformation } from './DatasourceDropdownOption';
 
 export interface LinkToolbarAppearanceProps {
 	allowBlockCards?: boolean;
+	allowEmbedDisplayAsBlock?: boolean;
 	allowEmbeds?: boolean;
 	currentAppearance?: CardAppearance;
 	editorAnalyticsApi: EditorAnalyticsAPI | undefined;
@@ -98,6 +99,7 @@ export const LinkAppearanceMenu = ({
 	editorState,
 	allowEmbeds,
 	allowBlockCards = true,
+	allowEmbedDisplayAsBlock,
 	allowDatasource,
 	editorAnalyticsApi,
 	isDatasourceView,
@@ -147,7 +149,7 @@ export const LinkAppearanceMenu = ({
 			tooltip: isEmbedCardLinkSupportedInParent
 				? undefined
 				: getUnavailableMessage(editorState, intl),
-			description: isExperimentEnabled('platform_editor_preview_panel_responsiveness')
+			description: isEmbedDisplayAsBlockEnabled(allowEmbedDisplayAsBlock)
 				? intl.formatMessage(messages.embedToBlockCardWarning)
 				: undefined,
 		};
@@ -299,6 +301,7 @@ export const getLinkAppearanceDropdown = ({
 	editorState,
 	allowEmbeds,
 	allowBlockCards = true,
+	allowEmbedDisplayAsBlock,
 	allowDatasource,
 	editorAnalyticsApi,
 	showUpgradeDiscoverability = true,
@@ -318,6 +321,7 @@ export const getLinkAppearanceDropdown = ({
 					editorState={editorState}
 					allowEmbeds={allowEmbeds}
 					allowBlockCards={allowBlockCards}
+					allowEmbedDisplayAsBlock={allowEmbedDisplayAsBlock}
 					editorAnalyticsApi={editorAnalyticsApi}
 					showUpgradeDiscoverability={showUpgradeDiscoverability}
 					isDatasourceView={isDatasourceView}

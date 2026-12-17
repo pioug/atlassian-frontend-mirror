@@ -187,7 +187,11 @@ Always render the element. Control visibility via `isOpen`:
 - The element stays mounted while open or exit-animating; it unmounts after exit completes so it
   does not leave an empty role-bearing element in the accessibility tree (see
   `notes/decisions/host-element-unmount-when-hidden.md`)
-- The consumer never conditionally renders the primitive; the primitive owns host mount/unmount
+- The consumer never conditionally renders the primitive; the primitive owns host mount/unmount. The
+  `@atlaskit/design-system/no-conditional-popover-or-dialog` ESLint rule reports
+  `{isOpen && <Popover isOpen />}`. A layer mounted that way still returns focus and leaves the next
+  Escape to the layer below, but its exit animation, held content and `onExitFinish` are lost
+  (`__tests__/unit/unmount-while-open.test.tsx`).
 
 ### `Popup.Content` (thin context wrapper)
 

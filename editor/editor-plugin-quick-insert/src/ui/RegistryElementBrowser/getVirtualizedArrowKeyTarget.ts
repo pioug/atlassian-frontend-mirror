@@ -65,7 +65,8 @@ export function* getVirtualizedArrowKeyTarget({
 	for (let row = start; row >= 0 && row < recommendedRows.length + rowCount; row += step) {
 		const options =
 			row < recommendedRows.length
-				? recommendedRows[row].options
+				? // @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
+					recommendedRows[row].options
 				: getOptions(yield row - recommendedRows.length);
 		if (center !== undefined) {
 			let nearest: HTMLElement | undefined;
@@ -92,6 +93,7 @@ export function* getVirtualizedArrowKeyTarget({
 			index >= 0 && index < options.length;
 			index += step
 		) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			if (!isOptionDisabled(options[index])) {
 				return options[index];
 			}

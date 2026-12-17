@@ -3,9 +3,9 @@
  *
  * The color map is used to map a background color token to a matching text color that will meet contrast.
  *
- * @codegen <<SignedSource::4b4c197b1de21e222d3e388842b4c18c>>
+ * @codegen <<SignedSource::e299c954670a1bdbf753ed4c48ad01b3>>
  * @codegenCommand yarn codegen-styles
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::0253a5300db6fd421595dc5a771839ab>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::fb25721a9f96612e6c32f10201e334cf>>
  */
 export default {
 	'neutral.bold': 'inverse',

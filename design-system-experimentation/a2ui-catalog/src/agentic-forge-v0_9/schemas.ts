@@ -35,8 +35,8 @@
  * `BarChart`, `LineChart`, `StackBarChart`, and `DonutChart` match the Forge UI Kit
  * chart props.
  * `data` is an array of arrays or an array of objects, and accessors are a
- * column index or a property name. The caption, colors, borders, and menus
- * are literals. There are no actions or `{ path }` bindings.
+ * column index or a property name. The caption, colors, and borders
+ * are literals. The plot menu is always hidden. There are no actions or `{ path }` bindings.
  */
 
 import { z } from 'zod';
@@ -569,7 +569,6 @@ type ChartSharedFields = {
 	caption: z.ZodOptional<z.ZodString>;
 	colorPalette: z.ZodOptional<typeof ChartColorPaletteSchema>;
 	height: z.ZodOptional<z.ZodNumber>;
-	hideMenu: z.ZodOptional<z.ZodBoolean>;
 	showBorder: z.ZodOptional<z.ZodBoolean>;
 };
 
@@ -613,7 +612,6 @@ const chartSharedShape = {
 		.boolean()
 		.optional()
 		.describe('Draw a border around the plot. Defaults to false because the host draws the frame.'),
-	hideMenu: z.boolean().optional().describe('Hide the plot menu in the top right corner.'),
 	colorPalette: ChartColorPaletteSchema.optional(),
 };
 

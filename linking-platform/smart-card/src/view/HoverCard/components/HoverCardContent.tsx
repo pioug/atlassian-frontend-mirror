@@ -12,6 +12,7 @@ import { type ActionName, CardDisplay, SmartLinkPosition, SmartLinkSize } from '
 import { getClickUrl } from '../../../state/getClickUrl';
 import { getDefinitionId } from '../../../state/getDefinitionId';
 import { getExtensionKey } from '../../../state/getExtensionKey';
+import { getResourceType } from '../../../state/getResourceType';
 import { getServices } from '../../../state/getServices';
 import useRovoConfig from '../../../state/hooks/use-rovo-config';
 import { useSmartLinkCrossProductUrlWrapper } from '../../../state/hooks/use-smart-link-cross-product-url-wrapper';
@@ -19,8 +20,11 @@ import { useSmartCardState } from '../../../state/store';
 import { fireLinkClickedEvent } from '../../../utils/analytics/fireLinkClickedEvent';
 import { getAnchorAttributesFromEvent } from '../../../utils/get-anchor-attributes-from-event';
 import { getIsAISummaryEnabled } from '../../../utils/get-is-ai-summary-enabled';
+import { isAuxClick } from '../../../utils/is-aux-click';
 import { isSpecialEvent } from '../../../utils/is-special-event';
+import { isSpecialKey } from '../../../utils/is-special-key';
 import { updateAnchorHref } from '../../../utils/update-anchor-href';
+import { withNavigationId } from '../../../utils/with-navigation-id';
 import type { InternalCardActionOptions } from '../../Card/types.ts';
 import { type TitleBlockProps } from '../../FlexibleCard/components/blocks/title-block/types';
 import { type FlexibleCardProps } from '../../FlexibleCard/types';
@@ -87,7 +91,7 @@ const HoverCardContent = ({
 	const linkStatus = linkState.status ?? 'pending';
 	const definitionId = useMemo(() => getDefinitionId(cardState.details), [cardState.details]);
 
-	const { isAdminHubAIEnabled, product } = useSmartLinkContext();
+	const { isAdminHubAIEnabled, product, getNavigationIdParam } = useSmartLinkContext();
 	const isAISummaryEnabled = getIsAISummaryEnabled(isAdminHubAIEnabled, cardState.details);
 
 	const customResource = useMemo(
@@ -98,6 +102,20 @@ const HoverCardContent = ({
 	const appendCrossProductAnalyticsParams = useSmartLinkCrossProductUrlWrapper({
 		details: linkState.details,
 	});
+
+	const trackTitleClick = useCallback(
+		(event: React.MouseEvent, isModifierKeyPressed: boolean, navigationId?: string) => {
+			fireEvent('ui.smartLink.clicked.titleGoToLink', {
+				id,
+				display: CardDisplay.HoverCardPreview,
+				isModifierKeyPressed,
+				definitionId: definitionId ?? null,
+				...(navigationId && { navigationId }),
+			});
+			fireLinkClickedEvent(createAnalyticsEvent)(event);
+		},
+		[createAnalyticsEvent, id, fireEvent, definitionId],
+	);
 
 	const statusRef = useRef(linkStatus);
 	const fireEventRef = useRef(fireEvent);
@@ -148,6 +166,25 @@ const HoverCardContent = ({
 		return appendCrossProductAnalyticsParams(preferredUrl) ?? preferredUrl;
 	}, [appendCrossProductAnalyticsParams, linkState.details, url]);
 
+	// Keep native anchor navigation, including new tabs and the browser context menu.
+	const onTitleInteraction = useCallback(
+		(event: React.MouseEvent<HTMLAnchorElement>) => {
+			if (event.type === 'auxclick' && !isAuxClick(event)) {
+				return;
+			}
+			const destinationUrl = getDestinationUrl();
+			const param = getNavigationIdParam?.(getResourceType(cardState.details));
+			const attribution = param
+				? withNavigationId(destinationUrl, param, crypto.randomUUID(), window.location.href)
+				: undefined;
+			updateAnchorHref(event, attribution?.url ?? destinationUrl);
+			if (event.type !== 'contextmenu') {
+				trackTitleClick(event, isAuxClick(event) || isSpecialKey(event), attribution?.navigationId);
+			}
+		},
+		[cardState.details, getDestinationUrl, getNavigationIdParam, trackTitleClick],
+	);
+
 	// Middle-click handler to trigger fire3PClickEvent on middle-clicks.
 	// Scope is limited to 3P click analytics to keep the experiment focused.
 	const onAuxClick = useCallback(
@@ -183,16 +220,9 @@ const HoverCardContent = ({
 
 			window.open(destinationUrl, target);
 
-			const isModifierKeyPressed = isSpecialEvent(event);
-			fireEvent('ui.smartLink.clicked.titleGoToLink', {
-				id,
-				display: CardDisplay.HoverCardPreview,
-				isModifierKeyPressed,
-				definitionId: definitionId ?? null,
-			});
-			fireLinkClickedEvent(createAnalyticsEvent)(event);
+			trackTitleClick(event, isSpecialEvent(event));
 		},
-		[createAnalyticsEvent, getDestinationUrl, id, fireEvent, definitionId],
+		[getDestinationUrl, trackTitleClick],
 	);
 
 	const data = cardState.details?.data as JsonLd.Data.BaseData;
@@ -248,6 +278,7 @@ const HoverCardContent = ({
 			onInteraction={onCustomInteraction}
 			onLayoutChange={onResolve}
 			resource={customResource}
+			onTitleInteraction={onTitleInteraction}
 			shouldFocus={shouldFocusCustomContent}
 		>
 			{resolvedView}

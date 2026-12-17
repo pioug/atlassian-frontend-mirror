@@ -1,4 +1,4 @@
-import type { EditorState } from 'prosemirror-state';
+import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 
 import type { DeletedDiffWidget } from '../showDiffPluginType';
 import { isDiffDecorationSpec } from './decorations/decorationKeys';

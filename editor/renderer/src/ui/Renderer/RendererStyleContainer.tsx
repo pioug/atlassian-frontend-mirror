@@ -67,7 +67,6 @@ import {
 } from '@atlaskit/emoji/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 import { token } from '@atlaskit/tokens';
@@ -2634,7 +2633,7 @@ const codeBlockInListSsrMarginSafariFixStyles = css({
 	},
 });
 
-const layoutSectionForAdvancedLayoutsStyles = css({
+const layoutSectionStyles = css({
 	'& [data-layout-section]': {
 		'& > div + div': {
 			marginLeft: 0,
@@ -3001,7 +3000,6 @@ export const RendererStyleContainer = (props: RendererStyleContainerProps): jsx.
 		isInsideSyncBlock,
 	} = props;
 
-	const isAdvancedLayoutsOn = editorExperiment('advanced_layouts', true);
 	const isStickyScrollbarOn = isStickyScrollbarEnabled(appearance);
 	const baseFontSize = getBaseFontSize(appearance, contentMode);
 	const browser = getBrowserInfo();
@@ -3126,9 +3124,9 @@ export const RendererStyleContainer = (props: RendererStyleContainerProps): jsx.
 				stickyHeaderStyles,
 				codeBlockAndLayoutStyles,
 				columnLayoutSharedStyle,
-				isAdvancedLayoutsOn && columnLayoutResponsiveSharedStyle,
-				isAdvancedLayoutsOn && columnLayoutResponsiveRendererStyles,
-				isAdvancedLayoutsOn && layoutSectionForAdvancedLayoutsStyles,
+				columnLayoutResponsiveSharedStyle,
+				columnLayoutResponsiveRendererStyles,
+				layoutSectionStyles,
 				!useBlockRenderForCodeBlock && gridRenderForCodeBlockStyles,
 				browser.safari && codeBlockInListSafariFixStyles,
 				blockSsrMarginStyles,

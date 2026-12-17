@@ -9,11 +9,13 @@ import darkTokens from '../../artifacts/tokens-raw/atlassian-dark';
 import increasedContrastDarkTokens from '../../artifacts/tokens-raw/atlassian-dark-increased-contrast';
 import lightTokens from '../../artifacts/tokens-raw/atlassian-light';
 import increasedContrastLightTokens from '../../artifacts/tokens-raw/atlassian-light-increased-contrast';
+import shapeTokens from '../../artifacts/tokens-raw/atlassian-shape';
 import dynamicLightTokens from '../../artifacts/tokens-raw/UNSAFE-dynamic';
 import dynamicDarkTokens from '../../artifacts/tokens-raw/UNSAFE-dynamic-dark';
 import testDarkTokens from '../../artifacts/tokens-raw/UNSAFE-test-dark';
 import testLightTokens from '../../artifacts/tokens-raw/UNSAFE-test-light';
 import { tokens } from '../../entry-points/token-metadata.codegen';
+import { getContrastRatio } from '../../utils/get-contrast-ratio';
 
 const selectedBackground = background.color.background.selected;
 
@@ -26,7 +28,13 @@ const stateDescriptions = {
 		background.color.background.droptarget['[default]'].attributes.description,
 	'color.background.droptarget.hovered':
 		background.color.background.droptarget.hovered.attributes.description,
-	'color.background.draghandle': background.color.background.draghandle.attributes.description,
+	'color.background.draghandle':
+		background.color.background.draghandle['[default]'].attributes.description,
+	'color.background.draghandle.hovered':
+		background.color.background.draghandle.hovered.attributes.description,
+	'color.background.draghandle.pressed':
+		background.color.background.draghandle.pressed.attributes.description,
+	'border.width.dropindicator': shape.border.width.dropindicator.attributes.description,
 	'color.background.selected': selectedBackground['[default]']['[default]'].attributes.description,
 	'color.background.selected.hovered':
 		selectedBackground['[default]'].hovered.attributes.description,
@@ -78,6 +86,23 @@ describe('semantic token metadata', () => {
 });
 
 describe('drag-and-drop theme output', () => {
+	it('retains the initial 2px-equivalent drop-indicator width', () => {
+		expect(
+			shapeTokens.find((entry) => entry.cleanName === 'border.width.dropindicator')?.original.value,
+		).toBe('BorderWidth2');
+	});
+
+	it.each([
+		['light', lightTokens],
+		['dark', darkTokens],
+	] as const)('keeps inverse text legible on a filled %s drop hint', (_mode, theme) => {
+		const inverse = theme.find((entry) => entry.cleanName === 'color.text.inverse');
+		const fill = theme.find((entry) => entry.cleanName === 'color.border.dropindicator');
+		expect(getContrastRatio(String(inverse?.value), String(fill?.value))).toBeGreaterThanOrEqual(
+			4.5,
+		);
+	});
+
 	it.each(['color.background.droptarget', 'color.background.droptarget.hovered'])(
 		'checks the accepting target outline against %s at 3:1',
 		(background) => {
@@ -91,20 +116,26 @@ describe('drag-and-drop theme output', () => {
 		},
 	);
 
-	it('recommends inverse icons for filled drag handles', () => {
+	it.each([
+		'color.background.draghandle',
+		'color.background.draghandle.hovered',
+		'color.background.draghandle.pressed',
+	])('recommends inverse icons for %s', (background) => {
 		expect(
 			generatedPairs
-				.filter((pair) => pair.background === 'color.background.draghandle')
+				.filter((pair) => pair.background === background)
 				.map((pair) => pair.foreground),
 		).toEqual(['color.icon.inverse']);
 	});
 
 	it.each([
-		['color.border.dropindicator', 'Blue600', 'Blue500'],
+		['color.border.dropindicator', 'Blue700', 'Blue500'],
 		['color.border.dropindicator.warning', 'Orange600', 'Orange500'],
 		['color.background.droptarget', 'Blue100', 'Blue1000'],
 		['color.background.droptarget.hovered', 'Blue200', 'Blue900'],
 		['color.background.draghandle', 'Blue700', 'Blue400'],
+		['color.background.draghandle.hovered', 'Blue800', 'Blue300'],
+		['color.background.draghandle.pressed', 'Blue900', 'Blue200'],
 	])('generates the intended light and dark mappings for %s', (name, light, dark) => {
 		expect(lightTokens.find((token) => token.cleanName === name)?.original.value).toBe(light);
 		expect(darkTokens.find((token) => token.cleanName === name)?.original.value).toBe(dark);

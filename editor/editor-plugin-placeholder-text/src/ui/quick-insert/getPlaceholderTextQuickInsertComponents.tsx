@@ -30,6 +30,7 @@ export const getPlaceholderTextQuickInsertComponents = ({
 			{
 				key: TEXT_FORMATTING_SECTION.key,
 				type: TEXT_FORMATTING_SECTION.type,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: TEXT_FORMATTING_SECTION_RANK[PLACEHOLDER_TEXT_MENU_ITEM.key],
 			},
 		],

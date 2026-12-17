@@ -1,5 +1,19 @@
 # @atlaskit/media-viewer
 
+## 54.14.10
+
+### Patch Changes
+
+- [`f047be1ce0c55`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f047be1ce0c55) -
+  Hide the decorative file type icon beside the filename in the Media Viewer header from assistive
+  technology behind `platform_media_a11y_header_decorative_icon`.
+
+## 54.14.9
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 54.14.8
 
 ### Patch Changes

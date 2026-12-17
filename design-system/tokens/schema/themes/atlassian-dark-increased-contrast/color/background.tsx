@@ -4,7 +4,11 @@ import type { BaseToken } from '../../../palettes/palette';
 const color: ExtendedValueSchema<BackgroundColorTokenSchema<BaseToken>> = {
 	color: {
 		background: {
-			draghandle: { value: 'Blue200' },
+			draghandle: {
+				'[default]': { value: 'Blue200' },
+				hovered: { value: 'Blue100' },
+				pressed: { value: 'DarkNeutral1100' },
+			},
 			brand: {
 				bold: {
 					'[default]': { value: 'Blue200' },

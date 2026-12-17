@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { TableColumnOrdering } from '@atlaskit/custom-steps/types';
 import type { GetEditorFeatureFlags } from '@atlaskit/editor-common/types/feature-flags';
+import { useMeasuredAfterLayout } from '@atlaskit/editor-common/use-measured-after-layout';
 import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import type { Selection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
@@ -96,13 +97,15 @@ const TableFloatingColumnControls = ({
 		return [0];
 	}, [tableRef, tableWrapperHeight]);
 
+	const colWidths = useMeasuredAfterLayout(tableActive && !isResizing ? tableRef : undefined, () =>
+		expValEquals('platform_editor_table_menu_updates', 'isEnabled', true)
+			? getColumnsWidthsWithMergedCells(editorView)
+			: getColumnsWidths(editorView),
+	);
+
 	if (!tableRef || !tableActive || isResizing) {
 		return null;
 	}
-
-	const colWidths = expValEquals('platform_editor_table_menu_updates', 'isEnabled', true)
-		? getColumnsWidthsWithMergedCells(editorView)
-		: getColumnsWidths(editorView);
 
 	if (stickyTop) {
 		const columnControlTopOffsetFromParent = '-12px';

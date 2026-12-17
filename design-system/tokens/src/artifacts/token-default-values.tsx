@@ -7,7 +7,7 @@
  * Token names mapped to their value in the default Atlassian themes ('light').
  * These default values are used by the Babel plugin to optionally provide automatic fallbacks.
  *
- * @codegen <<SignedSource::b2db492c89f1f34be5f5436e088aba29>>
+ * @codegen <<SignedSource::9b123f89445a8300c83ee3b7b18df3dd>>
  * @codegenCommand yarn build tokens
  */
 const defaultTokenValues = {
@@ -270,6 +270,8 @@ const defaultTokenValues = {
 	'color.background.code.removed.line': '#FFD5D266',
 	'color.background.disabled': '#0515240F',
 	'color.background.draghandle': '#1868DB',
+	'color.background.draghandle.hovered': '#1558BC',
+	'color.background.draghandle.pressed': '#123263',
 	'color.background.droptarget': '#E9F2FE',
 	'color.background.droptarget.hovered': '#CFE1FD',
 	'color.background.input': '#FFFFFF',
@@ -375,7 +377,7 @@ const defaultTokenValues = {
 	'color.border.accent.gray.subtle': '#B7B9BE',
 	'color.border.code': '#0B120E24',
 	'color.border.disabled': '#0515240F',
-	'color.border.dropindicator': '#357DE8',
+	'color.border.dropindicator': '#1868DB',
 	'color.border.dropindicator.warning': '#E06C00',
 	'color.border.focused': '#4688EC',
 	'color.border.input': '#8C8F97',
@@ -704,6 +706,7 @@ const defaultTokenValues = {
 	'radius.full': '624.9375rem',
 	'radius.tile': '25%',
 	'border.width': '0.0625rem',
+	'border.width.dropindicator': '0.125rem',
 	'border.width.selected': '0.125rem',
 	'border.width.focused': '0.125rem',
 } as const;

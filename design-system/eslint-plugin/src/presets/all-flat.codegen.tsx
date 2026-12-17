@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::415ba701e6a740c684fc82e57ae3e553>>
+ * @codegen <<SignedSource::466f837bd03e505fb108553042b039ea>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { Linter } from 'eslint';
@@ -21,6 +21,7 @@ const rules: Linter.FlatConfig = {
 		'@atlaskit/design-system/lozenge-badge-tag-labelling-system-migration': 'warn',
 		'@atlaskit/design-system/no-banned-imports': 'error',
 		'@atlaskit/design-system/no-conditional-motion': 'warn',
+		'@atlaskit/design-system/no-conditional-popover-or-dialog': 'error',
 		'@atlaskit/design-system/no-css-map-scoped': 'error',
 		'@atlaskit/design-system/no-css-tagged-template-expression': 'error',
 		'@atlaskit/design-system/no-dark-theme-vr-tests': 'error',

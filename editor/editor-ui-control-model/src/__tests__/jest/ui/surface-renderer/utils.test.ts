@@ -100,7 +100,9 @@ describe('buildChildrenMap', () => {
 		const map = buildChildrenMap(components);
 
 		expect(map.get('toolbar:root')).toHaveLength(2);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(map.get('toolbar:root')![0].key).toBe('section-1');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(map.get('toolbar:root')![1].key).toBe('section-2');
 	});
 
@@ -126,8 +128,11 @@ describe('buildChildrenMap', () => {
 		const map = buildChildrenMap(components);
 		const children = map.get('toolbar:root')!;
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(children[0].key).toBe('a');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(children[1].key).toBe('b');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(children[2].key).toBe('c');
 	});
 
@@ -146,8 +151,10 @@ describe('buildChildrenMap', () => {
 		const map = buildChildrenMap(components);
 
 		expect(map.get('group:group-a')).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(map.get('group:group-a')![0].key).toBe('shared');
 		expect(map.get('group:group-b')).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(map.get('group:group-b')![0].key).toBe('shared');
 	});
 
@@ -191,7 +198,9 @@ describe('buildChildrenMap', () => {
 		const map = buildChildrenMap(components);
 		const children = map.get('toolbar:root')!;
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(children[0].key).toBe('a');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(children[1].key).toBe('b');
 	});
 });

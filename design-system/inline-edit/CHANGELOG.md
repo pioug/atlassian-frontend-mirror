@@ -1,5 +1,14 @@
 # @atlaskit/inline-edit
 
+## 16.7.4
+
+### Patch Changes
+
+- [`b8344c4897589`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b8344c4897589) -
+  Add space below the confirm and cancel buttons so their focus ring is not clipped when the inline
+  edit is the last content in a container that clips its overflow, such as a table. Behind the
+  `platform-dst-inline-edit-focus-ring-space` feature gate.
+
 ## 16.7.3
 
 ### Patch Changes

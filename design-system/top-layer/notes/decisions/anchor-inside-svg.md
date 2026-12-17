@@ -39,17 +39,37 @@ and the box anchors to the outermost `<svg>`. When the anchor is inside an `<svg
 `useAnchoredPopover`:
 
 1. makes a hidden box (`aria-hidden`, no pointer events, no margin),
-2. puts it in the document as the next sibling of the outermost `<svg>` while the popover is open,
+2. puts it in the document as the next sibling of the outermost `<svg>` while the popover is on the
+   screen,
 3. anchors that box to the outermost `<svg>` with CSS, over the real anchor. Each edge of the box is
    a fraction of the way across the `<svg>`
    (`left: calc(anchor(left) * 0.75 + anchor(right) * 0.25)`), and
 4. anchors the popover to the box in place of the real anchor.
 
-**When the box is there.** Only while the popover is open in the browser. It goes in on the
-popover's `beforetoggle` to open (or at once, when the popover is already open as the hook runs). It
-comes out on `toggle` to closed, and in the cleanup of the hook. So a closed layer leaves no node
-beside the consumer's `<svg>`. This matters because a host can unmount after its exit with no
-cleanup of the hook.
+**When the box is there.** Only while the popover is on the screen: open in the browser, or closed
+and still playing its exit animation. It goes in on the popover's `beforetoggle` to open (or at
+once, when the popover is already on the screen as the hook runs). It comes out when the exit ends,
+and in the cleanup of the hook. So a closed layer leaves no node beside the consumer's `<svg>`. This
+matters because a host can unmount after its exit with no cleanup of the hook.
+
+**The exit.** A closed popover is drawn until its exit animation ends, and it needs its anchor for
+that time. Two things happen on a close, in either order, and the box stays through both:
+
+- The popover's `toggle` to closed. If the browser still draws the popover (`checkVisibility()`),
+  the box comes out when the animations that are on the popover at that moment have settled.
+  `useAnimatedVisibility` waits for the same animations to unmount the host, so this is not a timer
+  of our own. If the popover is not drawn, the box comes out at once.
+- `isOpen` changes, so the hook runs again. Its cleanup takes the box out and the new run makes a
+  new one. The popover is often closed in the browser by then. The new run asks the browser if the
+  popover is still drawn, and if so the box goes in, until the exit ends.
+
+Chromium draws a closed popover for its exit. WebKit 26 does not (measured: no frame with a closed
+popover on the screen), so there the box comes out at once, as in the first version. Firefox was not
+measured; the exit tests are marked `fixme` for both, as in `animation-lifecycle.spec.tsx`.
+
+The first version took the box out on `toggle` to closed, and put a new box in only for a popover
+that was open in the browser. The popover then played its exit in the corner of the viewport
+(reported for the Jira space creation wizard, 17 Dec 2026).
 
 **When the anchor is measured.** Each time the box goes in. So an anchor that moved inside the
 `<svg>` while the popover was closed is found, and so is an anchor that had no layout when the hook
@@ -116,10 +136,10 @@ box in the tree.
   `tall-aligned-popover-at-viewport-edge.md`: nothing is cut off or unusable.
 - The box does not follow an anchor that moves inside the `<svg>` while the popover is open, such as
   a scroll inside a `<foreignObject>`.
-- **A node beside the consumer's `<svg>`.** While the popover is open, a hidden `<div>` is the next
-  sibling of the `<svg>`, and the `<svg>` gets an `anchor-name` that stays. Consumer CSS or code
-  that depends on the siblings of the `<svg>` can see the `<div>`: `svg:last-child`, `:only-child`,
-  `svg + *`, `:nth-child` on later siblings, or a walk over the parent's children.
+- **A node beside the consumer's `<svg>`.** While the popover is on the screen, a hidden `<div>` is
+  the next sibling of the `<svg>`, and the `<svg>` gets an `anchor-name` that stays. Consumer CSS or
+  code that depends on the siblings of the `<svg>` can see the `<div>`: `svg:last-child`,
+  `:only-child`, `svg + *`, `:nth-child` on later siblings, or a walk over the parent's children.
 - **Firefox and a scaled ancestor.** With `transform: scale(0.5)` on an ancestor, Firefox 162 puts
   the popover where its anchor would be with no transform. It does the same for a plain HTML anchor
   with no `<svg>`, so this is not from the box. Chromium and WebKit are correct. This is a loss for
@@ -162,24 +182,35 @@ not about anchoring.
   the box is `absolute`.
 - No top-layer browser test runs on Firefox or WebKit in CI. The runner's file pattern does not
   match specs at `<package>/__tests__/playwright`. So the tests below run on Chromium only.
-- With the hidden box switched off, 18 of the 29 browser tests below fail on Chromium. The 11 that
-  pass are the legacy ones, the JavaScript fallback ones, and the tooltip that follows the mouse.
+- Playwright WebKit 26, run by hand, 17 Dec 2026: the tests of `anchor-in-svg.spec.tsx` pass, but in
+  a parallel run an Escape close sometimes hangs the page. The exit change is not the cause: 22 of
+  72 Escape closes hung before it, and 8 of 72 with it.
+- With the hidden box switched off, 18 of the 29 browser tests fail on Chromium (counted before the
+  exit tests were added). The 11 that pass are the legacy ones, the JavaScript fallback ones, and
+  the tooltip that follows the mouse.
+- The exit, Chromium, 17 Dec 2026: with the box taken out at the close, the six exit tests fail.
+  During the exit the popover and the menu are 320px from where they were open (600px in the modal
+  dialog), and the tooltip 185px. With the box kept through the exit, all 35 browser tests pass.
 
 ## Tests
 
 - **Unit:** `src/internal/__tests__/use-anchored-popover.test.tsx` ("an anchor inside an svg"): the
   popover anchors to the box and the box to the `<svg>`; the box is in the document only while the
-  popover is open; one box when the hook runs again; an `anchor-name` the `<svg>` already has is
-  used; the box is beside the outermost `<svg>`; an anchor that only contains an `<svg>` gets no
-  box.
-- **Browser:** `__tests__/playwright/anchor-in-svg.spec.tsx` (13 tests): opens below and follows a
-  scroll; the box is there only while open; right after a close and a scroll; finds a trigger that
-  moved inside the `<svg>`; flips at the viewport bottom; in a modal dialog; an SVG shape as the
-  trigger; in a scroll container; an absolutely positioned, a `fixed` (page scrolled) and a nested
-  `<svg>`; and the JavaScript fallback for a `<foreignObject>` trigger and for a shape.
-  `@atlaskit/dropdown-menu` `menu-in-svg.spec.tsx` is the reported case, and checks that a closed
-  menu leaves no box. `@atlaskit/tooltip` `svg-trigger.spec.tsx` covers SVG marks and a
-  `<foreignObject>` trigger.
+  popover is on the screen; the box stays through an exit animation, also when the hook runs again
+  for the close, and when the popover is shown again during the exit; one box when the hook runs
+  again; an `anchor-name` the `<svg>` already has is used; the box is beside the outermost `<svg>`;
+  an anchor that only contains an `<svg>` gets no box.
+- **Browser:** `__tests__/playwright/anchor-in-svg.spec.tsx` (17 tests): opens below and follows a
+  scroll; the box is there only while the popover is on the screen; an animated popover stays on its
+  trigger on every frame of its exit (closed by Escape, by a change of `isOpen`, in a modal dialog,
+  and flipped above its trigger); right after a close and a scroll; finds a trigger that moved
+  inside the `<svg>`; flips at the viewport bottom; in a modal dialog; an SVG shape as the trigger;
+  in a scroll container; an absolutely positioned, a `fixed` (page scrolled) and a nested `<svg>`;
+  and the JavaScript fallback for a `<foreignObject>` trigger and for a shape.
+  `@atlaskit/dropdown-menu` `menu-in-svg.spec.tsx` is the reported case: it checks that a closed
+  menu leaves no box, and that the menu stays below its trigger on every frame of its exit.
+  `@atlaskit/tooltip` `svg-trigger.spec.tsx` covers SVG marks and a `<foreignObject>` trigger, and a
+  tooltip that stays on its mark while it hides.
 - **VR:** `__tests__/vr-tests/popover-anchor-in-svg.vr.tsx` (eleven cases),
   `@atlaskit/dropdown-menu` `dropdown-menu-in-svg.vr.tsx` and `@atlaskit/tooltip`
   `tooltip-svg-trigger.vr.tsx`.

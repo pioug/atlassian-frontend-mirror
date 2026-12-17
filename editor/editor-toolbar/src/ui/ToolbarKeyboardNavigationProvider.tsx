@@ -104,6 +104,7 @@ export const ToolbarKeyboardNavigationProvider = ({
 				index = 0;
 			}
 			focusableElements.forEach((el) => el.setAttribute('tabindex', '-1'));
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			focusableElements[index].setAttribute('tabindex', '0');
 		};
 

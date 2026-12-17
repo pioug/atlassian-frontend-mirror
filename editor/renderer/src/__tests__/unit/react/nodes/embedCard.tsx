@@ -12,6 +12,8 @@ import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import type { RendererAppearance } from '@atlaskit/renderer/types';
 import { Card } from '@atlaskit/smart-card/card/lazy';
 import { CardSSR } from '@atlaskit/smart-card/ssr';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import EmbedCard from '../../../../react/nodes/embedCard';
 import { getCardClickHandler } from '../../../../react/utils/getCardClickHandler';
@@ -177,6 +179,63 @@ describe('Renderer - React/Nodes/EmbedCard', () => {
 		runScenarios(1000, { 'full-width': '904px', wide: '904px' });
 		runScenarios(600, { 'full-width': '504px', wide: '600px' }, true);
 		runScenarios(200, { 'full-width': '104px', wide: '200px' }, true);
+
+		describe('allowEmbedDisplayAsBlock', () => {
+			it.each([
+				{ allowEmbedDisplayAsBlock: true, documentWidth: 400, expectedAppearance: 'block' },
+				{ allowEmbedDisplayAsBlock: false, documentWidth: 400, expectedAppearance: 'embed' },
+				{ allowEmbedDisplayAsBlock: undefined, documentWidth: 400, expectedAppearance: 'embed' },
+				{ allowEmbedDisplayAsBlock: true, documentWidth: 1000, expectedAppearance: 'embed' },
+			])(
+				'renders $expectedAppearance appearance at document width $documentWidth when allowEmbedDisplayAsBlock is $allowEmbedDisplayAsBlock',
+				({ allowEmbedDisplayAsBlock, documentWidth, expectedAppearance }) => {
+					mockExpEnabled('platform_editor_add_allow_embed_display_as_block');
+					mockExpEnabled('platform_editor_preview_panel_responsiveness');
+					jest.clearAllMocks();
+					mountEmbedCard(documentWidth, { smartLinks: { allowEmbedDisplayAsBlock } });
+
+					expect(jest.mocked(Card).mock.calls.at(-1)?.[0].appearance).toBe(expectedAppearance);
+				},
+			);
+
+			it.each([
+				{ allowEmbedDisplayAsBlock: true, expectedAppearance: 'block' },
+				{ allowEmbedDisplayAsBlock: false, expectedAppearance: 'embed' },
+				{ allowEmbedDisplayAsBlock: undefined, expectedAppearance: 'embed' },
+			])(
+				'renders $expectedAppearance with option $allowEmbedDisplayAsBlock when the legacy experiment is off',
+				({ allowEmbedDisplayAsBlock, expectedAppearance }) => {
+					mockExpEnabled('platform_editor_add_allow_embed_display_as_block');
+					mockExpDisabled('platform_editor_preview_panel_responsiveness');
+					jest.clearAllMocks();
+					mountEmbedCard(400, { smartLinks: { allowEmbedDisplayAsBlock } });
+
+					expect(jest.mocked(Card).mock.calls.at(-1)?.[0].appearance).toBe(expectedAppearance);
+				},
+			);
+
+			describe('when platform_editor_add_allow_embed_display_as_block is off', () => {
+				it.each([
+					{ isResponsivenessEnabled: true, allowEmbedDisplayAsBlock: false, expected: 'block' },
+					{ isResponsivenessEnabled: true, allowEmbedDisplayAsBlock: undefined, expected: 'block' },
+					{ isResponsivenessEnabled: false, allowEmbedDisplayAsBlock: true, expected: 'embed' },
+				])(
+					'renders $expected appearance when platform_editor_preview_panel_responsiveness is $isResponsivenessEnabled and allowEmbedDisplayAsBlock is $allowEmbedDisplayAsBlock',
+					({ isResponsivenessEnabled, allowEmbedDisplayAsBlock, expected }) => {
+						mockExpDisabled('platform_editor_add_allow_embed_display_as_block');
+						if (isResponsivenessEnabled) {
+							mockExpEnabled('platform_editor_preview_panel_responsiveness');
+						} else {
+							mockExpDisabled('platform_editor_preview_panel_responsiveness');
+						}
+						jest.clearAllMocks();
+						mountEmbedCard(400, { smartLinks: { allowEmbedDisplayAsBlock } });
+
+						expect(jest.mocked(Card).mock.calls.at(-1)?.[0].appearance).toBe(expected);
+					},
+				);
+			});
+		});
 
 		describe('height-only embed collapse repro (EDSD-2436)', () => {
 			const mediaWrapperSelector = '.mediaSingleView-content-wrap > div';

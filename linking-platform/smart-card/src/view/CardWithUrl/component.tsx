@@ -41,6 +41,7 @@ import { isSpecialEvent } from '../../utils/is-special-event';
 import { isSpecialKey } from '../../utils/is-special-key';
 import { mark } from '../../utils/mark';
 import { updateAnchorHref } from '../../utils/update-anchor-href';
+import { withNavigationId } from '../../utils/with-navigation-id';
 import { BlockCard } from '../BlockCard';
 import { EmbedCard } from '../EmbedCard';
 import FlexibleCard from '../FlexibleCard';
@@ -150,13 +151,9 @@ function Component({
 
 	const getAttributedDestination = useCallback(() => {
 		const param = getNavigationIdParam?.(resourceType);
-		if (!param) {
-			return;
-		}
-		const navigationId = crypto.randomUUID();
-		const destination = new URL(getDestinationUrl(), window.location.href);
-		destination.searchParams.set(param, navigationId);
-		return { navigationId, url: destination.href };
+		return param
+			? withNavigationId(getDestinationUrl(), param, crypto.randomUUID(), window.location.href)
+			: undefined;
 	}, [getDestinationUrl, getNavigationIdParam, resourceType]);
 
 	const resolveLinkDestination = useCallback(

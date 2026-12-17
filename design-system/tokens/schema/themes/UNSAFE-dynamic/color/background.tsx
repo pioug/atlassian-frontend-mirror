@@ -21,7 +21,11 @@ const color: ExtendedValueSchema<BackgroundColorTokenSchema<BaseToken>> = {
 				'[default]': { value: dynamicColor.backgroundSubtle },
 				hovered: { value: dynamicColor.backgroundSubtleHovered },
 			},
-			draghandle: { value: dynamicColor.foreground },
+			draghandle: {
+				'[default]': { value: dynamicColor.foreground },
+				hovered: { value: dynamicColor.foregroundHovered },
+				pressed: { value: dynamicColor.foregroundPressed },
+			},
 			disabled: { value: dynamicColor.disabled },
 			inverse: {
 				subtle: {

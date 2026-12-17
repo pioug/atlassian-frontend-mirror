@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::dabce9faa2c7974d5ceea74448256aa1>>
+ * @codegen <<SignedSource::db84a2529a3e84f497dc3ae11613b255>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { Rule } from 'eslint';
@@ -17,6 +17,7 @@ import iconLabel from './icon-label';
 import lozengeBadgeTagLabellingSystemMigration from './lozenge-badge-tag-labelling-system-migration';
 import noBannedImports from './no-banned-imports';
 import noConditionalMotion from './no-conditional-motion';
+import noConditionalPopoverOrDialog from './no-conditional-popover-or-dialog';
 import noCssMapScoped from './no-css-map-scoped';
 import noCssTaggedTemplateExpression from './no-css-tagged-template-expression';
 import noDarkThemeVrTests from './no-dark-theme-vr-tests';
@@ -114,6 +115,7 @@ export const rules: Record<string, Rule.RuleModule> = {
 	'lozenge-badge-tag-labelling-system-migration': lozengeBadgeTagLabellingSystemMigration,
 	'no-banned-imports': noBannedImports,
 	'no-conditional-motion': noConditionalMotion,
+	'no-conditional-popover-or-dialog': noConditionalPopoverOrDialog,
 	'no-css-map-scoped': noCssMapScoped,
 	'no-css-tagged-template-expression': noCssTaggedTemplateExpression,
 	'no-dark-theme-vr-tests': noDarkThemeVrTests,

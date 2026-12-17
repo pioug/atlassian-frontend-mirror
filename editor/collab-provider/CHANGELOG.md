@@ -1,5 +1,15 @@
 # @atlaskit/collab-provider
 
+## 47.1.3
+
+### Patch Changes
+
+- [`0984a7f449f1c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0984a7f449f1c) -
+  Clean up the `platform_editor_agent_edit_presence` feature gate. The canonical presence channel
+  now always owns agent participants, so the document service no longer derives agent participants
+  from received agent-authored steps.
+- Updated dependencies
+
 ## 47.1.2
 
 ### Patch Changes

@@ -2123,6 +2123,7 @@ describe('JSONTransformer:', () => {
 					},
 				);
 
+				// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 				const { marks } = toJSON(editorView.state.doc).content[0];
 
 				expect(marks).toEqual([
@@ -2155,6 +2156,7 @@ describe('JSONTransformer:', () => {
 					},
 				);
 
+				// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 				const { marks } = toJSON(editorView.state.doc).content[0];
 
 				expect(marks).toBeUndefined();

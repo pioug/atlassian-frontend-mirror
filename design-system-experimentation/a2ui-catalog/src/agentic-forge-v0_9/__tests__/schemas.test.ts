@@ -514,6 +514,14 @@ describe('Agentic Forge v0.9 chart schemas', () => {
 				yAccessor: 'count',
 			}),
 		).toThrow();
+		expect(() =>
+			BarChartSchema.parse({
+				data: [{ week: 'Oct 12', count: 4 }],
+				xAccessor: 'week',
+				yAccessor: 'count',
+				hideMenu: true,
+			}),
+		).toThrow();
 	});
 
 	it('parses a line chart from array rows', () => {

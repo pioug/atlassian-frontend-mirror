@@ -11,9 +11,10 @@
  * 1. The popover anchors to a hidden box, in place of the real anchor.
  * 2. The box anchors to the outermost `<svg>`, and sits over the real anchor.
  *
- * JavaScript only measures where the anchor is in the `<svg>`, once each time
- * the popover opens. It never places the popover, and it has no scroll or
- * resize listener. The box is in the document only while the popover is open.
+ * JavaScript only measures where the anchor is in the `<svg>`, each time the
+ * box goes in the document. It never places the popover, and it has no scroll or
+ * resize listener. The box is in the document only while the popover is on the
+ * screen: open, or closed and still playing its exit animation.
  *
  * See `notes/decisions/anchor-inside-svg.md`.
  */
@@ -31,6 +32,15 @@ import { getExistingAnchorName } from './get-existing-anchor-name';
 function getInset({ fraction, axis }: { fraction: number; axis: 'x' | 'y' }): string {
 	const [start, end] = axis === 'x' ? ['left', 'right'] : ['top', 'bottom'];
 	return `calc(anchor(${start}) * ${1 - fraction} + anchor(${end}) * ${fraction})`;
+}
+
+/**
+ * `true` when the popover is on the screen: the browser draws it. A closed
+ * popover is on the screen for as long as its exit animation plays.
+ */
+function isOnScreen({ popover }: { popover: HTMLElement }): boolean {
+	// Some environments, such as jsdom, do not implement `checkVisibility`.
+	return popover.checkVisibility?.() ?? false;
 }
 
 type TSvgAnchorBox = {
@@ -142,11 +152,51 @@ export function createSvgAnchorBox({
 		element.remove();
 	}
 
-	// The popover can already be open when this runs. Then `beforetoggle` has
-	// fired, and the listener below would miss it.
-	if (isNativeElementOpen({ element: popover })) {
-		show();
+	/**
+	 * Takes the box out when the closed popover is off the screen. A closed
+	 * popover is still on the screen while its exit animation plays, and needs
+	 * its anchor for that time.
+	 */
+	function hideWhenOffScreen(): void {
+		// Off the screen, so there is no exit to wait for.
+		if (!isOnScreen({ popover })) {
+			hide();
+			return;
+		}
+
+		// `useAnimatedVisibility` waits in the same way to unmount the host.
+		// Some environments, such as jsdom, do not implement `getAnimations`.
+		const animations = popover.getAnimations?.() ?? [];
+		Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+			// Shown again during its exit, so the box is in use.
+			if (isNativeElementOpen({ element: popover })) {
+				return;
+			}
+			hide();
+		});
 	}
+
+	/**
+	 * Puts the box in for a popover that is on the screen as this runs. Then
+	 * `beforetoggle` has fired, and the listener below would miss it.
+	 */
+	function showIfOnScreen(): void {
+		if (isNativeElementOpen({ element: popover })) {
+			show();
+			return;
+		}
+
+		if (!isOnScreen({ popover })) {
+			return;
+		}
+
+		// Closed, and still on the screen: the hook ran again for the close. The
+		// closed `toggle` can have fired already, so take the box out from here.
+		show();
+		hideWhenOffScreen();
+	}
+
+	showIfOnScreen();
 
 	return {
 		element,
@@ -159,13 +209,14 @@ export function createSvgAnchorBox({
 					}
 				},
 			}),
-			// A closed popover needs no box. The host can unmount after its exit
-			// with no cleanup of this hook, so do not leave the box in the document.
+			// A popover that is off the screen needs no box. The host can unmount
+			// after its exit with no cleanup of this hook, so do not leave the box
+			// in the document.
 			bind(popover, {
 				type: 'toggle',
 				listener(event: ToggleEvent) {
 					if (event.newState === 'closed') {
-						hide();
+						hideWhenOffScreen();
 					}
 				},
 			}),

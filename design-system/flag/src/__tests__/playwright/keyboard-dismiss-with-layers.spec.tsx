@@ -24,6 +24,17 @@ async function waitForTwoFrames({ page }: { page: Page }): Promise<void> {
 	);
 }
 
+async function waitForFiniteAnimations({ page }: { page: Page }): Promise<void> {
+	await page.evaluate(() =>
+		Promise.all(
+			document
+				.getAnimations()
+				.filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+				.map((animation) => animation.finished.catch(() => undefined)),
+		),
+	);
+}
+
 // The tooltip shows on focus only when the focus is visible, so use the keyboard, not a click.
 async function showFlagAndFocusTooltipTrigger({ page }: { page: Page }): Promise<void> {
 	await page.getByRole('button', { name: 'Show flag', exact: true }).focus();
@@ -66,6 +77,9 @@ test.describe('Flag keyboard dismissal with a layer open', () => {
 		await page.getByRole('button', { name: 'Open popup' }).click();
 		const popupContent = page.getByRole('button', { name: 'Show flag from popup' });
 		await expect(popupContent).toBeVisible();
+		// The popup starts to listen for Escape in a timer after it opens. Its 150ms enter animation
+		// ends later, so wait for it: an Escape before the timer goes past the popup to the flag.
+		await waitForFiniteAnimations({ page });
 
 		await page.keyboard.press('Escape');
 

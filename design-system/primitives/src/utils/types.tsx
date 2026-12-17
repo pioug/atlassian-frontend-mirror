@@ -66,6 +66,8 @@ export type BackgroundColorToken =
 	| 'color.background.droptarget'
 	| 'color.background.droptarget.hovered'
 	| 'color.background.draghandle'
+	| 'color.background.draghandle.hovered'
+	| 'color.background.draghandle.pressed'
 	| 'color.rovo.background.brand.bold'
 	| 'color.rovo.background.brand.bold.hovered'
 	| 'color.rovo.background.brand.bold.pressed'

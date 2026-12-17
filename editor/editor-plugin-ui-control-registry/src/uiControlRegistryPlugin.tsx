@@ -14,6 +14,7 @@ export const uiControlRegistryPlugin: UiControlRegistryPlugin = () => {
 			subscribe: registry.subscribe,
 			unregister: registry.unregister,
 			getComponents: registry.getComponents,
+			setComponentFilter: registry.setComponentFilter,
 		},
 	};
 };

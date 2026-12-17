@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/a2ui-catalog",
-	"version": "2.12.0",
+	"version": "2.13.1",
 	"description": "A2UI v0.9 catalog — Atlassian custom catalog (component APIs and Zod schemas) for the A2UI v0.9 protocol",
 	"author": "Atlassian Pty Ltd",
 	"atlassian": {
@@ -42,6 +42,7 @@
 	},
 	"dependencies": {
 		"@a2ui/web_core": "root:*",
+		"@atlaskit/icon": "workspace:^",
 		"@babel/runtime": "root:*",
 		"zod": "root:*",
 		"zod-to-json-schema": "root:*"
@@ -68,7 +69,7 @@
 	},
 	"files": [
 		"dist",
-		"catalogs",
+		"catalogs/*/catalog.json",
 		"v0_9",
 		"agentic-jira-v0_9",
 		"agentic-forge-v0_9",

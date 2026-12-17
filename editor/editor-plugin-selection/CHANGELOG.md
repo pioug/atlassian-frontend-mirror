@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-selection
 
+## 38.0.8
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.7
 
 ### Patch Changes

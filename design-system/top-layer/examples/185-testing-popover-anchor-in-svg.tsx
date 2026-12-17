@@ -78,6 +78,8 @@ type TScenario =
 	| 'fixed-svg'
 	| 'nested-svg';
 
+const placement = { axis: 'block', edge: 'end', align: 'start' } as const;
+
 /**
  * Test fixture for a trigger inside an `<svg>`. The `viewBox` is twice the
  * rendered size, so the trigger is drawn at half scale and away from the
@@ -95,11 +97,14 @@ type TScenario =
  * - `nested-svg`: the `<foreignObject>` is in an `<svg>` inside the outermost `<svg>`.
  *
  * `?forceFallback=true` takes the JavaScript fallback.
+ *
+ * `?animate=true` plays the entry and exit animations of the popover.
  */
 export default function TestingPopoverAnchorInSvg(): ReactNode {
 	const params = new URLSearchParams(window.location.search);
 	const scenario = (params.get('scenario') ?? 'foreign-object') as TScenario;
 	const shouldForceFallback = params.get('forceFallback') === 'true';
+	const shouldAnimate = params.get('animate') === 'true';
 
 	const [isOpen, setIsOpen] = useState(false);
 	const [isTriggerMoved, setIsTriggerMoved] = useState(false);
@@ -119,7 +124,7 @@ export default function TestingPopoverAnchorInSvg(): ReactNode {
 	useAnchoredPopover({
 		anchorRef: triggerRef,
 		popoverRef,
-		placement: { axis: 'block', edge: 'end', align: 'start' },
+		placement,
 		forceFallbackPositioning: shouldForceFallback,
 		isOpen,
 	});
@@ -138,6 +143,9 @@ export default function TestingPopoverAnchorInSvg(): ReactNode {
 			onClose={close}
 			role="dialog"
 			label="Popover anchored in an svg"
+			// The motion of a popover comes from its placement.
+			placement={placement}
+			shouldAnimate={shouldAnimate}
 		>
 			<div data-testid="popover-content" css={styles.content}>
 				Positioned content

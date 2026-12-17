@@ -4,7 +4,7 @@
  * Auto-generated list of token pairings that may need to have sufficient contrast.
  * Not currently used by tests, but is used by the custom theme contrast checker example
  *
- * @codegen <<SignedSource::59911e7481f67c8b02518b0a04d92abc>>
+ * @codegen <<SignedSource::af8d333e15a92522639f431b16b492eb>>
  * @codegenCommand yarn build tokens
  */
 export const generatedPairs: {
@@ -6312,6 +6312,18 @@ export const generatedPairs: {
 	{
 		foreground: 'color.icon.inverse',
 		background: 'color.background.draghandle',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.icon.inverse',
+		background: 'color.background.draghandle.hovered',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.icon.inverse',
+		background: 'color.background.draghandle.pressed',
 		desiredContrast: 3,
 		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
 	},

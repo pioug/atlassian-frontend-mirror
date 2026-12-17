@@ -7,6 +7,7 @@ import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/t
 import { ACTION, INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { addLinkMetadata } from '@atlaskit/editor-common/card';
 import { mentionMessages } from '@atlaskit/editor-common/messages/mentions';
+import { logException } from '@atlaskit/editor-common/monitoring/error';
 import type { ProfilecardProvider } from '@atlaskit/editor-common/provider-factory/profile-card-provider';
 import { TypeAheadAvailableNodes } from '@atlaskit/editor-common/type-ahead';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
@@ -135,8 +136,8 @@ const createInviteItem = ({
 	inlineInviteOption,
 }: {
 	currentQuery?: string;
-	isPanelAvailable: () => boolean;
 	inlineInviteOption?: InlineInviteOption;
+	isPanelAvailable: () => boolean;
 	mentionProvider: MentionProviderWithInlineInvitePanel;
 	onInviteItemMount: () => void;
 }): TypeAheadItem => {
@@ -178,6 +179,7 @@ const createInviteItem = ({
 			draft: inlineInviteOption.email ?? (needsDomain ? `${name}@` : currentQuery),
 			isAvailable: isPanelAvailable,
 			keepOpen: (query) => query.includes('@'),
+			onOpen: inlineInviteOption.isDisabled ? undefined : inlineInviteOption.onPanelOpen,
 		};
 	}
 	return item;
@@ -368,8 +370,10 @@ const buildNodesForTeamMention = (
 	const defaultTeamLink = `${window.location.origin}/people/team/${teamId}`;
 	const teamLink = context && context.teamLink ? context.teamLink : defaultTeamLink;
 	const teamLinkNode = fg('team-mention-inline-smartlink')
-		? schema.nodes.inlineCard.create({ url: teamLink })
+		? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+			schema.nodes.inlineCard.create({ url: teamLink })
 		: // Ignored via go/ees005
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			schema.text(name!, [marks.link.create({ href: teamLink })]);
 
@@ -387,6 +391,7 @@ const buildNodesForTeamMention = (
 		if (sanitizePrivateContent && isResolvingMentionProvider(mentionProvider)) {
 			mentionProvider.cacheMentionName(id, name);
 		}
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const userMentionNode = nodes.mention.createChecked({
 			text,
 			id: member.id,
@@ -435,6 +440,7 @@ const makeTransformMentionsToTypeAheadItems = ({
 	canUseInlineInvite,
 	fireEvent,
 	getFirstQueryWithoutResults,
+	onInlineInviteView,
 	setFirstQueryWithoutResults,
 	toItem,
 	enableAgentSectioning,
@@ -443,6 +449,12 @@ const makeTransformMentionsToTypeAheadItems = ({
 	enableAgentSectioning: boolean;
 	fireEvent: FireElementsChannelEvent;
 	getFirstQueryWithoutResults: () => string | null;
+	onInlineInviteView: (
+		sessionId: string,
+		query: string,
+		provider: MentionProviderWithInlineInvitePanel,
+		onView: NonNullable<InlineInviteOption['onView']>,
+	) => void;
 	setFirstQueryWithoutResults: (query: string) => void;
 	toItem: (mention: MentionDescription) => TypeAheadItem;
 }) => {
@@ -494,13 +506,8 @@ const makeTransformMentionsToTypeAheadItems = ({
 			setFirstQueryWithoutResults(query);
 		}
 
-		const isEmptyPanelQuery =
-			query.trim() === '' &&
-			canUseInlineInvite(mentionProvider) &&
-			!!mentionProvider.InlineInvitePanel;
 		const shouldOfferInvite =
 			mentionProvider.shouldEnableInvite === true &&
-			!isEmptyPanelQuery &&
 			mentionItems.length <= 2 &&
 			(mentionItems.length > 0 || shouldKeepInviteItem(query, getFirstQueryWithoutResults() || ''));
 		const getItemsWithOptionalInvite = (inlineLookup?: InviteOptionLookup) => {
@@ -537,6 +544,9 @@ const makeTransformMentionsToTypeAheadItems = ({
 							mentionProvider.userRole,
 						),
 					);
+					if (inlineInviteOption?.onView) {
+						onInlineInviteView(sessionId, query, mentionProvider, inlineInviteOption.onView);
+					}
 				},
 			});
 			return [...mentionItems, inviteItem];
@@ -563,6 +573,24 @@ export const createTypeAheadConfig = ({
 	let sessionId = uuid();
 	let firstQueryWithoutResults: string | null = null;
 	let lastTypeAheadQuery = '';
+	let hasReportedInviteView = false;
+	const reportInviteEvent = (
+		callback: 'onView' | 'onPanelOpen',
+		report: NonNullable<InlineInviteOption['onView']>,
+	): boolean => {
+		const createAnalyticsEvent = api?.analytics?.sharedState.currentState()?.createAnalyticsEvent;
+		if (!createAnalyticsEvent) return false;
+		try {
+			report(createAnalyticsEvent);
+		} catch {
+			// Provider errors can contain the recipient, so only report which callback failed.
+			void logException(new Error('Mention invite analytics failed'), {
+				location: 'editor-plugin-mentions',
+				callback,
+			});
+		}
+		return true;
+	};
 	const subscriptionKeys = new Set<string>();
 	const streamRovoMentions = isExperimentEnabled('rovo_chat_mention_agents');
 	const streamMentionResults = enableAgentSectioning || streamRovoMentions;
@@ -581,11 +609,50 @@ export const createTypeAheadConfig = ({
 		);
 	};
 
+	// Keep the same invite flow while typing and let the provider report one decision per picker.
+	let inviteDecision: { enabled: boolean; provider: MentionProvider } | undefined;
+	const isInlineInviteEnabledForPicker = (
+		provider: MentionProviderWithInlineInvitePanel,
+		phase: 'results' | 'selection',
+	): boolean => {
+		if (!canUseInlineInvite(provider)) return false;
+		if (!provider.InlineInvitePanel || !provider.getShouldEnableInlineInvite) return true;
+		if (inviteDecision?.provider === provider) return inviteDecision.enabled;
+
+		// A provider can change while a row is visible. Only current results can trigger evaluation.
+		if (phase === 'selection') return false;
+
+		let enabled = false;
+		try {
+			enabled = provider.getShouldEnableInlineInvite();
+		} catch {
+			// Keep Core Invites available without logging the recipient or retrying the decision.
+			void logException(new Error('Mention invite provider decision failed'), {
+				location: 'editor-plugin-mentions',
+			});
+		}
+		inviteDecision = { provider, enabled };
+		return enabled;
+	};
+
 	const transformMentionsToTypeAheadItems = makeTransformMentionsToTypeAheadItems({
 		canUseInlineInvite,
 		enableAgentSectioning,
 		fireEvent,
 		getFirstQueryWithoutResults: () => firstQueryWithoutResults,
+		onInlineInviteView: (rowSessionId, query, provider, onView) => {
+			// A streamed result or a new query can remount the row in the same picker.
+			if (
+				hasReportedInviteView ||
+				rowSessionId !== sessionId ||
+				query !== lastTypeAheadQuery ||
+				!provider.InlineInvitePanel ||
+				!canUseInlineInvite(provider)
+			) {
+				return;
+			}
+			hasReportedInviteView = reportInviteEvent('onView', onView);
+		},
 		setFirstQueryWithoutResults: (query: string) => {
 			firstQueryWithoutResults = query;
 		},
@@ -739,6 +806,8 @@ export const createTypeAheadConfig = ({
 			];
 		},
 		onOpen: () => {
+			inviteDecision = undefined;
+			hasReportedInviteView = false;
 			firstQueryWithoutResults = null;
 			lastTypeAheadQuery = '';
 		},
@@ -746,6 +815,9 @@ export const createTypeAheadConfig = ({
 			const { mentionProvider } = getMentionPluginState(state);
 			if (mentionProvider?.shouldEnableInvite && isInviteItem(item.mention)) {
 				fireInviteItemClicked(meta, mentionProvider, 'inlineInvitePopup');
+				if (item.panel?.onOpen && canUseInlineInvite(mentionProvider)) {
+					reportInviteEvent('onPanelOpen', item.panel.onOpen);
+				}
 			}
 		},
 		selectItem(state, item, insert, meta) {
@@ -803,7 +875,7 @@ export const createTypeAheadConfig = ({
 					if (item.inviteQuery !== undefined && item.inviteQuery !== query) {
 						return false;
 					}
-					const inlineInviteEnabled = canUseInlineInvite(mentionProvider);
+					const inlineInviteEnabled = isInlineInviteEnabledForPicker(mentionProvider, 'selection');
 					const inlineInviteEmail =
 						inlineInviteEnabled && mentionProvider.showInlineInvitePopup
 							? item.mention.email
@@ -839,9 +911,11 @@ export const createTypeAheadConfig = ({
 			}
 
 			let taskListId: string | undefined, taskItemId: string | undefined;
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const taskList = findParentNodeOfType(state.schema.nodes.taskList)(state.selection);
 			if (taskList) {
 				taskListId = taskList.node.attrs.localId;
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const taskItem = findParentNodeOfType(state.schema.nodes.taskItem)(state.selection);
 				if (taskItem) {
 					taskItemId = taskItem.node.attrs.localId;
@@ -941,6 +1015,7 @@ export const createTypeAheadConfig = ({
 			return tr;
 		},
 		dismiss({ editorState, query, stats, wasItemInserted }) {
+			inviteDecision = undefined;
 			firstQueryWithoutResults = null;
 			const pickerElapsedTime = stats.startedAt ? performance.now() - stats.startedAt : 0;
 
@@ -983,7 +1058,7 @@ export const createTypeAheadConfig = ({
 		if (!pluginState?.mentionProvider) {
 			return { initial: Promise.resolve([]), subscribe: () => () => {} };
 		}
-		const { mentionProvider } = pluginState;
+		const mentionProvider: MentionProviderWithInlineInvitePanel = pluginState.mentionProvider;
 		const canResolveInlineInvite = canUseInlineInvite(mentionProvider);
 		const { contextIdentifierProvider } = api?.contextIdentifier?.sharedState.currentState() ?? {};
 
@@ -1032,6 +1107,16 @@ export const createTypeAheadConfig = ({
 
 		const publishWithInlineInvite = (items: MentionItems) => {
 			const { mentionItems, getItemsWithOptionalInvite } = items;
+			// Decide at the common invite opportunity, before filtering editable recipients.
+			if (!isInlineInviteEnabledForPicker(mentionProvider, 'results')) {
+				latestInviteItems = undefined;
+				publishItems(getItemsWithOptionalInvite());
+				return;
+			}
+			if (mentionProvider.InlineInvitePanel && query.trim() === '') {
+				publishItems(mentionItems);
+				return;
+			}
 			if (resolvedOption !== undefined) {
 				publishItems(getItemsWithOptionalInvite(resolvedOption ?? undefined));
 				return;

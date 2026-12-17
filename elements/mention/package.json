@@ -149,9 +149,6 @@
 			"type": "experiment",
 			"referenceOnly": true
 		},
-		"jira_ai_agent_avatar_issue_view_comment_mentions": {
-			"type": "boolean"
-		},
 		"platform-dst-lozenge-tag-badge-visual-uplifts": {
 			"type": "boolean"
 		}
@@ -164,5 +161,5 @@
 		"*.compiled.css"
 	],
 	"types": "dist/types/index.d.ts",
-	"version": "30.19.0"
+	"version": "30.20.1"
 }

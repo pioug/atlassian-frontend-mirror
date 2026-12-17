@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-breakout
 
+## 38.0.9
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.8
 
 ### Patch Changes

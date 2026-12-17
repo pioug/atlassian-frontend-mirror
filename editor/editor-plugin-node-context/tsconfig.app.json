@@ -35,7 +35,8 @@
 		"disableReferencedProjectLoad": true,
 		"disableSolutionSearching": true,
 		"composite": true,
-		"outDir": "../../../tsDist/@atlaskit__editor-plugin-node-context/app"
+    "outDir": "../../../tsDist/@atlaskit__editor-plugin-node-context/app",
+    "noUncheckedIndexedAccess": true
 	},
 	"references": [
 		{

@@ -135,6 +135,39 @@ describe('ssr module', () => {
 		});
 	});
 
+	describe('shell time', () => {
+		it('getSSRShellTime returns the shell mark, or undefined when it is missing or throws', () => {
+			jest.isolateModules(() => {
+				const ssr = require('./index');
+				ssr.configure({ getDoneMark: () => 456, getFeatureFlags: () => ({}) });
+				expect(ssr.getSSRShellTime()).toBeUndefined();
+
+				ssr.configure({
+					getDoneMark: () => 456,
+					getShellMark: () => 123,
+					getFeatureFlags: () => ({}),
+				});
+				expect(ssr.getSSRShellTime()).toBe(123);
+
+				ssr.configure({
+					getDoneMark: () => 456,
+					getShellMark: () => null,
+					getFeatureFlags: () => ({}),
+				});
+				expect(ssr.getSSRShellTime()).toBeUndefined();
+
+				ssr.configure({
+					getDoneMark: () => 456,
+					getShellMark: () => {
+						throw new Error('no marks');
+					},
+					getFeatureFlags: () => ({}),
+				});
+				expect(ssr.getSSRShellTime()).toBeUndefined();
+			});
+		});
+	});
+
 	describe('phase success', () => {
 		it('getSSRPhaseSuccess returns undefined if not provided', () => {
 			jest.isolateModules(() => {

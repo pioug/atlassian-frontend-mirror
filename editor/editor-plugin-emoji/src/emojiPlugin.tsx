@@ -122,6 +122,7 @@ function delayUntilIdle(cb: Function) {
  * Emoji plugin to be added to an `EditorPresetBuilder` and used with `ComposableEditor`
  * from `@atlaskit/editor-core`.
  */
+// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 export const emojiPlugin: EmojiPlugin = ({ config: options, api }) => {
 	const getAICreditStatus: GetAICreditStatus = (context) =>
 		checkAICreditStatus(api?.aiExperience?.actions.getAICreditStatus, context);

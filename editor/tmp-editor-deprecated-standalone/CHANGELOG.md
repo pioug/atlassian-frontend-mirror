@@ -1,5 +1,14 @@
 # @atlaskit/tmp-editor-deprecated-standalone
 
+## 0.2.1
+
+### Patch Changes
+
+- [`167babc779244`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/167babc779244) -
+  Clean up experiment `platform_editor_ui_control_registry`. Editor core now always owns the UI
+  control registry, and presets no longer add their own copy.
+- Updated dependencies
+
 ## 0.2.0
 
 ### Minor Changes

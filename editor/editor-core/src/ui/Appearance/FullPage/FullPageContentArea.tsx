@@ -29,6 +29,7 @@ import type {
 } from '@atlaskit/editor-common/types/ui-components';
 import type { BasePlugin } from '@atlaskit/editor-plugins/base';
 import type { BlockMenuPlugin } from '@atlaskit/editor-plugins/block-menu';
+import type { CardPlugin } from '@atlaskit/editor-plugins/card';
 import type { ContextPanelPlugin } from '@atlaskit/editor-plugins/context-panel';
 import type { ViewMode } from '@atlaskit/editor-plugins/editor-viewmode';
 import type { LayoutPlugin } from '@atlaskit/editor-plugins/layout';
@@ -254,6 +255,7 @@ type EditorAPI = PublicPluginAPI<
 		BasePlugin,
 		OptionalPlugin<BlockMenuPlugin>,
 		OptionalPlugin<LayoutPlugin>,
+		OptionalPlugin<CardPlugin>,
 	]
 >;
 
@@ -328,6 +330,7 @@ const Content = React.forwardRef<
 
 	const content = (
 		<EditorContentContainer
+			allowEmbedDisplayAsBlock={props.editorAPI?.card?.actions.getAllowEmbedDisplayAsBlockOption?.()}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 			className="fabric-editor-popup-scroll-parent"
 			featureFlags={props.featureFlags}

@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-block-collapse
 
+## 24.0.1
+
+### Patch Changes
+
+- [`304ac7b4e41ea`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/304ac7b4e41ea) -
+  Clean up the `platform_editor_empty_section_toggle` experiment. Empty heading sections are now
+  always collapsible in the Editor and Renderer, and the collapse toggle always uses the animated
+  chevron.
+- Updated dependencies
+
 ## 24.0.0
 
 ### Patch Changes

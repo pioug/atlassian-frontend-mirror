@@ -16,7 +16,10 @@ export type LinkLaunchRecord = Omit<
 	/** When the draft went in, for a launch that was settled later than that. */
 	draftShownAt?: number;
 	/** Chat opened the launch, but not in the surface the link named. */
-	surfaceFallback?: Extract<LinkLaunchFallbackReason, 'surfaceUnavailable' | 'unknownValue'>;
+	surfaceFallback?: Extract<
+		LinkLaunchFallbackReason,
+		'surfaceUnavailable' | 'surfaceForced' | 'unknownValue'
+	>;
 };
 
 /** Recorded for an attribution value that is present but not usable. */

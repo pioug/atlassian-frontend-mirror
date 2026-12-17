@@ -1,5 +1,27 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 40.0.0
+
+### Major Changes
+
+- [`9cae3233cfa5b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9cae3233cfa5b) -
+  Remove the unused quick insert plugin from the block controls plugin dependencies, and register
+  the feature gates that the package reads.
+
+  Breaking change: `BlockControlsPluginDependencies` no longer includes
+  `OptionalPlugin<QuickInsertPlugin>`, and the package no longer depends on
+  `@atlaskit/editor-plugin-quick-insert`. Code that reads `api.quickInsert` through an API typed
+  from `BlockControlsPlugin` only, for example `ExtractInjectionAPI<BlockControlsPlugin>`, no longer
+  compiles. There is no runtime change.
+
+  Migration: add `OptionalPlugin<QuickInsertPlugin>` to the dependencies of your own plugin type,
+  and add `@atlaskit/editor-plugin-quick-insert` to your `package.json` if you relied on this
+  package to install it.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.12
 
 ### Patch Changes

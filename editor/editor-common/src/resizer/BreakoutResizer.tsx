@@ -104,7 +104,6 @@ type BreakoutResizerProps = {
  * BreakoutResizer is a common component used to resize nodes that support the 'Breakout' mark, so it requires
  * correct ADF support.
  *
- * use experiment platform_editor_advanced_layouts
  * @param root0
  * @param root0.editorView
  * @param root0.nodeType

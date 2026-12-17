@@ -460,9 +460,7 @@ describe('MediaStore', () => {
 				});
 			});
 
-			it('with platform_media_upload_expected_size_header on', async () => {
-				passGate('platform_media_upload_expected_size_header');
-
+			it('should send x-expected-size header when expectedFileSize is provided', async () => {
 				const body = {
 					uploadId: 'some-upload-id',
 					name: 'some-name',
@@ -490,41 +488,6 @@ describe('MediaStore', () => {
 							Accept: 'application/json',
 							'Content-Type': 'application/json',
 							'x-expected-size': '12345',
-						},
-						body: JSON.stringify(body),
-					},
-				);
-			});
-
-			it('with platform_media_upload_expected_size_header off', async () => {
-				failGate('platform_media_upload_expected_size_header');
-
-				const body = {
-					uploadId: 'some-upload-id',
-					name: 'some-name',
-					mimeType: 'application/pdf',
-					conditions: { size: 12345 },
-				};
-				const params = { collection: 'some-collection' };
-
-				fetchMock.once(JSON.stringify({ data }), {
-					status: 201,
-					statusText: 'Created',
-				});
-
-				await mediaStore.createFileFromUpload(body, params, undefined, {
-					expectedFileSize: 12345,
-				});
-
-				expect(fetchMock).toHaveBeenCalledWith(
-					`${baseUrl}/file/upload?collection=some-collection`,
-					{
-						method: 'POST',
-						headers: {
-							'X-Client-Id': clientId,
-							Authorization: `Bearer ${token}`,
-							Accept: 'application/json',
-							'Content-Type': 'application/json',
 						},
 						body: JSON.stringify(body),
 					},
@@ -791,9 +754,7 @@ describe('MediaStore', () => {
 				});
 			});
 
-			it('with platform_media_upload_expected_size_header on', async () => {
-				passGate('platform_media_upload_expected_size_header');
-
+			it('should send x-expected-size header when expectedFileSize is provided', async () => {
 				const uploadId = '29c49470-adac-4b16-82ec-301340c7b16a';
 				const body = {
 					chunks: [
@@ -821,40 +782,6 @@ describe('MediaStore', () => {
 						Accept: 'application/json',
 						'Content-Type': 'application/json',
 						'x-expected-size': '12345',
-					},
-					body: JSON.stringify(body),
-				});
-			});
-
-			it('with platform_media_upload_expected_size_header off', async () => {
-				failGate('platform_media_upload_expected_size_header');
-
-				const uploadId = '29c49470-adac-4b16-82ec-301340c7b16a';
-				const body = {
-					chunks: [
-						'0675a983536736a69f835438bcf8629e044f190d-4096',
-						'e6295a0966535d295582670afeeb14059969d359-209',
-					],
-					hash: 'sha1:b0edf951dd0c86f80d989e20b9dc3060c53d66a6',
-					offset: 0,
-				};
-
-				fetchMock.once('', {
-					status: 200,
-					statusText: 'Ok',
-				});
-
-				await mediaStore.appendChunksToUpload(uploadId, body, undefined, undefined, {
-					expectedFileSize: 12345,
-				});
-
-				expect(fetchMock).toHaveBeenCalledWith(`${baseUrl}/upload/${uploadId}/chunks`, {
-					method: 'PUT',
-					headers: {
-						'X-Client-Id': clientId,
-						Authorization: `Bearer ${token}`,
-						Accept: 'application/json',
-						'Content-Type': 'application/json',
 					},
 					body: JSON.stringify(body),
 				});
@@ -970,9 +897,7 @@ describe('MediaStore', () => {
 				);
 			});
 
-			it('with platform_media_upload_expected_size_header on', async () => {
-				passGate('platform_media_upload_expected_size_header');
-
+			it('should send x-expected-size header when expectedFileSize is provided', async () => {
 				const data: TouchedFiles = {
 					created: [createdTouchedFile1],
 				};
@@ -998,39 +923,6 @@ describe('MediaStore', () => {
 							Accept: 'application/json',
 							'Content-Type': 'application/json',
 							'x-expected-size': '12345',
-						},
-						body: JSON.stringify(body),
-					},
-				);
-			});
-
-			it('with platform_media_upload_expected_size_header off', async () => {
-				failGate('platform_media_upload_expected_size_header');
-
-				const data: TouchedFiles = {
-					created: [createdTouchedFile1],
-				};
-
-				fetchMock.once(JSON.stringify({ data }), {
-					status: 201,
-					statusText: 'Created',
-				});
-
-				const body: MediaStoreTouchFileBody = {
-					descriptors: [descriptor1],
-				};
-
-				await mediaStore.touchFiles(body, params, undefined, { expectedFileSize: 12345 });
-
-				expect(fetchMock).toHaveBeenCalledWith(
-					`${baseUrl}/upload/createWithFiles?hashAlgorithm=sha256`,
-					{
-						method: 'POST',
-						headers: {
-							'X-Client-Id': clientId,
-							Authorization: `Bearer ${token}`,
-							Accept: 'application/json',
-							'Content-Type': 'application/json',
 						},
 						body: JSON.stringify(body),
 					},

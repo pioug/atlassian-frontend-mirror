@@ -62,6 +62,10 @@ import type { cardPlugin } from '../index';
 import { changeSelectedCardToText } from '../pm-plugins/doc';
 import { pluginKey } from '../pm-plugins/plugin-key';
 import {
+	isEmbedDisplayAsBlockEnabled,
+	isEmbedRenderedAsBlockCard,
+} from '../pm-plugins/util/embed-display-as-block';
+import {
 	appearanceForNodeType,
 	displayInfoForCard,
 	findCardInfo,
@@ -237,9 +241,17 @@ export const floatingToolbar = (
 		}
 
 		const isEmbedCard = appearanceForNodeType(selectedNode.type) === 'embed';
+		const useEmbedToolbarOffset =
+			isEmbedCard &&
+			!(
+				isEmbedRenderedAsBlockCard(
+					pluginInjectionApi?.width?.sharedState.currentState()?.width,
+					cardOptions.allowEmbedDisplayAsBlock,
+				) && isExperimentEnabled('platform_editor_comment_toolbar_overlap_fix')
+			);
 
 		/* add an offset to embeds due to extra padding */
-		const toolbarOffset: { offset: [number, number] } | object = isEmbedCard
+		const toolbarOffset: { offset: [number, number] } | object = useEmbedToolbarOffset
 			? {
 					offset: [0, 24],
 				}
@@ -276,10 +288,11 @@ export const floatingToolbar = (
 					// Ignored via go/ees005
 					// eslint-disable-next-line @atlaskit/editor/no-as-casting
 					const richMediaElement = element.querySelector(`.${richMediaClassName}`) as HTMLElement;
-					if (!isExperimentEnabled('platform_editor_preview_panel_responsiveness')) {
-						return richMediaElement;
-					}
-					if (richMediaElement) {
+					// An embed displayed as a block card has no rich media element.
+					if (
+						!isEmbedDisplayAsBlockEnabled(cardOptions.allowEmbedDisplayAsBlock) ||
+						richMediaElement
+					) {
 						return richMediaElement;
 					}
 				}
@@ -672,6 +685,7 @@ const generateToolbarItems =
 						editorState: state,
 						allowEmbeds,
 						allowBlockCards: allowBlockCards,
+						allowEmbedDisplayAsBlock: cardOptions.allowEmbedDisplayAsBlock,
 						editorAnalyticsApi,
 						allowDatasource: cardOptions.allowDatasource,
 						showUpgradeDiscoverability: showUpgradeDiscoverability,
@@ -807,6 +821,7 @@ const getDatasourceButtonGroup = (
 				editorState: state,
 				allowEmbeds,
 				allowBlockCards: allowBlockCards,
+				allowEmbedDisplayAsBlock: cardOptions.allowEmbedDisplayAsBlock,
 				editorAnalyticsApi,
 				allowDatasource: cardOptions.allowDatasource,
 				showUpgradeDiscoverability: showUpgradeDiscoverability,

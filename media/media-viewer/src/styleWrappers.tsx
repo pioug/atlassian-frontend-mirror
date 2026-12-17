@@ -1476,7 +1476,12 @@ export const MetadataSubText = ({
 );
 
 export const MetadataIconWrapper = ({ children }: Children): JSX.Element => (
-	<Box xcss={metadataIconWrapperStyles}>{children}</Box>
+	<Box
+		xcss={metadataIconWrapperStyles}
+		aria-hidden={fg('platform_media_a11y_header_decorative_icon') || undefined}
+	>
+		{children}
+	</Box>
 );
 
 export interface IconWrapperProps {

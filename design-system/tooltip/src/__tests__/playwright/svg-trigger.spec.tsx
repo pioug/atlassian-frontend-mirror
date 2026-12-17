@@ -62,6 +62,38 @@ async function expectBelowMark({ mark, tooltip }: { mark: Locator; tooltip: Loca
 	});
 }
 
+// The exit motion moves the tooltip by 4px at most. The corner of the viewport is far away.
+const maxExitDrift = 8;
+
+// Keeps the closed tooltip on the screen for longer, so that a slow machine still sees its exit.
+const slowExit = '[popover] { transition-duration: 1s !important; }';
+
+type TPoint = { x: number; y: number };
+
+/**
+ * Starts a loop in the page that records where the tooltip is on each frame of
+ * its exit: from its close in the browser until it is off the screen. The loop
+ * is in the page so that it sees every frame.
+ */
+async function recordExit({ tooltip }: { tooltip: Locator }) {
+	return tooltip.evaluateHandle((element) => {
+		async function run(): Promise<TPoint[]> {
+			const positions: TPoint[] = [];
+			const popover = element.closest('[popover]');
+			while (popover?.checkVisibility()) {
+				if (!popover.matches(':popover-open')) {
+					const rect = element.getBoundingClientRect();
+					positions.push({ x: rect.x, y: rect.y });
+				}
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+			}
+			return positions;
+		}
+		// In an object, so that Playwright does not wait for the loop here.
+		return { positions: run() };
+	});
+}
+
 // Tab in from the control just before, so the mark matches `:focus-visible`.
 async function tabTo({ page, from, to }: { page: Page; from: Locator; to: Locator }) {
 	await from.focus();
@@ -145,4 +177,36 @@ paths.forEach(({ name, featureFlag }) => {
 			await expectBelowMark({ mark, tooltip });
 		});
 	});
+});
+
+test('Tooltip on an SVG trigger (top layer): the tooltip stays above the mark while it hides', async ({
+	page,
+}) => {
+	await page.visitExample<typeof import('../../../examples/testing-svg-trigger.tsx')>(
+		'design-system',
+		'tooltip',
+		'testing-svg-trigger',
+		{ featureFlag: 'platform-dst-top-layer,platform-dst-top-layer-tooltip' },
+	);
+	const mark = page.getByTestId('mark-top');
+	const tooltip = page.getByTestId('svg-top');
+	await mark.hover();
+	await expect(tooltip).toHaveText('Top tooltip');
+	await expectAboveMark({ mark, tooltip });
+	const tooltipBox = await getBox({ locator: tooltip });
+
+	// The pointer leaves the mark, to a point with no other mark under it.
+	await page.addStyleTag({ content: slowExit });
+	const exit = await recordExit({ tooltip });
+	await page.mouse.move(2, 60);
+	const positions = await exit.evaluate((recording) => recording.positions);
+
+	// The exit was seen: the tooltip was on the screen after it closed.
+	expect(positions.length).toBeGreaterThan(0);
+	const exitDrift = Math.max(
+		...positions.map(({ x, y }) =>
+			Math.max(Math.abs(x - tooltipBox.x), Math.abs(y - tooltipBox.y)),
+		),
+	);
+	expect(exitDrift).toBeLessThanOrEqual(maxExitDrift);
 });

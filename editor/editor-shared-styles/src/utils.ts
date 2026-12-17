@@ -110,6 +110,7 @@ export function getParticipantColor(
 	if (brand) {
 		const fixedIndex = BRAND_PARTICIPANT_COLOR_INDEX[brand.scheme];
 		if (fixedIndex !== undefined) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			const color: ParticipantColor = BRAND_EXACT_COLOR_SCHEMES.has(brand.scheme)
 				? { backgroundColor: brand.bold, svgBackgroundColor: brand.bold, textColor: brand.boldText }
 				: participantColors[fixedIndex];
@@ -127,5 +128,6 @@ export function getParticipantColor(
 		? getAssignableIndex(preferredIndex)
 		: preferredIndex;
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return { index, color: participantColors[index] };
 }

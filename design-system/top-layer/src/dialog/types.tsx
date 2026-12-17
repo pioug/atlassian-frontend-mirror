@@ -42,6 +42,11 @@ type TDialogBaseProps = {
 	 * Whether the dialog is open. Set it to `false` to close the dialog. When
 	 * `shouldAnimate` is `true`, the entry and exit animations play.
 	 *
+	 * Keep the `Dialog` mounted, and open and close it with this prop. Do not mount it
+	 * only while it is open (`{isOpen && <Dialog isOpen />}`): then it cannot play its
+	 * exit animation, keep its content while it closes, or call `onExitFinish`. The
+	 * `@atlaskit/design-system/no-conditional-popover-or-dialog` ESLint rule reports it.
+	 *
 	 * - The `<dialog>` element is in the DOM only while the dialog is open or its
 	 *   exit animation plays.
 	 * - The `id` (supplied or generated) stays the same across opens.

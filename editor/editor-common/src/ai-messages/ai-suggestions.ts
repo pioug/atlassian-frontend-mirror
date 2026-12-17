@@ -30,6 +30,8 @@ export const contentReviewerIntroMessages: Record<
 });
 
 export const aiSuggestionsMessages: {
+	cardAcceptSuggestionLabel: { defaultMessage: string; description: string; id: string };
+	cardDialogLabel: { defaultMessage: string; description: string; id: string };
 	applyChangesButtonLabel: {
 		defaultMessage: string;
 		description: string;
@@ -75,6 +77,7 @@ export const aiSuggestionsMessages: {
 		description: string;
 		id: string;
 	};
+	cardDiscardSuggestionLabel: { defaultMessage: string; description: string; id: string };
 	cardDisclaimerText: {
 		defaultMessage: string;
 		description: string;
@@ -169,6 +172,7 @@ export const aiSuggestionsMessages: {
 		description: string;
 		id: string;
 	};
+	cardShowAllSuggestionsLabel: { defaultMessage: string; description: string; id: string };
 	cardShowDeletedDiffsLabel: {
 		defaultMessage: string;
 		description: string;
@@ -505,6 +509,26 @@ export const aiSuggestionsMessages: {
 		id: string;
 	};
 } = defineMessages({
+	cardDialogLabel: {
+		id: 'editor-common.ai-messages.ai-suggestions.cardDialogLabel',
+		defaultMessage: 'Suggestions',
+		description: 'Accessible name of the nonmodal suggestion dialog',
+	},
+	cardShowAllSuggestionsLabel: {
+		id: 'editor-common.ai-messages.ai-suggestions.cardShowAllSuggestionsLabel',
+		defaultMessage: 'Show all suggestions',
+		description: 'Accessible name for opening the suggestions sidebar',
+	},
+	cardDiscardSuggestionLabel: {
+		id: 'editor-common.ai-messages.ai-suggestions.cardDiscardSuggestionLabel',
+		defaultMessage: 'Discard suggestion',
+		description: 'Accessible name for discarding a suggestion',
+	},
+	cardAcceptSuggestionLabel: {
+		id: 'editor-common.ai-messages.ai-suggestions.cardAcceptSuggestionLabel',
+		defaultMessage: 'Accept suggestion',
+		description: 'Accessible name for accepting a suggestion',
+	},
 	suggestEditsButtonLabel: {
 		id: 'fabric.editor.ai.suggestions.suggestEditsButtonLabel',
 		defaultMessage: 'Review',

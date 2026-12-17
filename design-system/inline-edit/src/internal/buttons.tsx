@@ -11,6 +11,7 @@ import IconButton from '@atlaskit/button/icon/button';
 import { cssMap } from '@atlaskit/css';
 import CheckMarkIcon from '@atlaskit/icon/core/check-mark';
 import CrossIcon from '@atlaskit/icon/core/cross';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 const buttonsContainerStyles = css({
@@ -20,6 +21,16 @@ const buttonsContainerStyles = css({
 	insetBlockStart: '100%',
 	insetInlineEnd: 0,
 	marginBlockStart: token('space.075'),
+});
+
+/**
+ * The buttons sit below the field, outside its box. A container that clips its overflow, such as a
+ * table, scrolls far enough to show the buttons but not their focus ring, because an outline does
+ * not add to the scrollable area. This padding does: it is the width of the focus ring (a 2px
+ * outline with a 2px offset).
+ */
+const buttonsContainerFocusRingSpaceStyles = css({
+	paddingBlockEnd: token('space.050'),
 });
 
 const buttonWrapperBaseStyles = css({
@@ -69,7 +80,12 @@ const Buttons: ({
 	onCancelClick,
 	testId,
 }: ButtonsProp) => (
-	<div css={buttonsContainerStyles}>
+	<div
+		css={[
+			buttonsContainerStyles,
+			fg('platform-dst-inline-edit-focus-ring-space') && buttonsContainerFocusRingSpaceStyles,
+		]}
+	>
 		<div css={[buttonWrapperBaseStyles]} tabIndex={-1}>
 			<IconButton
 				type="submit"

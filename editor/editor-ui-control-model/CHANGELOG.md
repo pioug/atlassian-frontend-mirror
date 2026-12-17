@@ -1,5 +1,18 @@
 # @atlaskit/editor-ui-control-model
 
+## 3.2.0
+
+### Minor Changes
+
+- [`de9c1c543c067`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/de9c1c543c067) -
+  EDITOR-10005: Add `setComponentFilter` to the registry from `createRegistry` and to the
+  `uiControlRegistry` plugin actions. It sets a filter for one surface, and `getComponents` applies
+  the filter at read time. With `platform_editor_ui_control_registry_migration` on, the toolbar
+  plugin gives its `componentFilter` option to the registry for the toolbar surfaces, and
+  `toolbar.actions.getComponents()` also returns components that other plugins register directly in
+  the registry under a toolbar surface. The `getComponents` action of the toolbar plugin is now
+  deprecated.
+
 ## 3.1.3
 
 ### Patch Changes

@@ -1,5 +1,4 @@
 import type { DatasourceParameters } from '@atlaskit/linking-types/datasource';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type {
 	DatasourceTableSortDirection,
@@ -69,9 +68,7 @@ const getJiraColumnSortParameters: DatasourceColumnSortGetter = ({
 	}
 
 	const jqlWithoutOrder = parameters.jql.replace(JIRA_ORDER_BY_PATTERN, '').trim();
-	const orderByIdentifier = fg('platform_sllv_custom_field_sort')
-		? getJiraOrderByIdentifier(columnKey)
-		: columnKey;
+	const orderByIdentifier = getJiraOrderByIdentifier(columnKey);
 	const nextOrderByClause = `ORDER BY ${orderByIdentifier} ${direction}`;
 
 	return {

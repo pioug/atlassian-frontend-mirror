@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-block-controls",
-	"version": "39.0.12",
+	"version": "40.0.0",
 	"description": "Block controls plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -48,7 +48,6 @@
 		"@atlaskit/editor-plugin-interaction": "workspace:^",
 		"@atlaskit/editor-plugin-limited-mode": "workspace:^",
 		"@atlaskit/editor-plugin-metrics": "workspace:^",
-		"@atlaskit/editor-plugin-quick-insert": "workspace:^",
 		"@atlaskit/editor-plugin-selection": "workspace:^",
 		"@atlaskit/editor-plugin-show-diff": "workspace:^",
 		"@atlaskit/editor-plugin-toolbar": "workspace:^",
@@ -93,6 +92,13 @@
 		},
 		"platform_editor_maui_jira_updates": {
 			"type": "boolean"
+		},
+		"platform_editor_native_tabs_block_controls": {
+			"type": "boolean"
+		},
+		"platform-dst-dnd-token-migration": {
+			"type": "boolean",
+			"referenceOnly": true
 		},
 		"platform-dst-top-layer-tooltip": {
 			"type": "boolean",

@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::dacfb9678c4e6bee99dafbec63f62895>>
+ * @codegen <<SignedSource::d6009bf9cc8cf406181a816c3708fc6c>>
  * @codegenCommand yarn build tokens
  */
 
@@ -224,6 +224,28 @@ var tokens = [{
   "name": "border.width.[default]",
   "path": ["border", "width", "[default]"],
   "cleanName": "border.width"
+}, {
+  "attributes": {
+    "group": "shape",
+    "state": "active",
+    "introduced": "20.16.0",
+    "description": "Use for the stroke of a drop-target outline or insertion line. Pair with color.border.dropindicator for an accepting target or color.border.dropindicator.warning for a blocked instruction."
+  },
+  "value": "2px",
+  "filePath": "schema/themes/atlassian-shape/shape.tsx",
+  "isSource": true,
+  "original": {
+    "attributes": {
+      "group": "shape",
+      "state": "active",
+      "introduced": "20.16.0",
+      "description": "Use for the stroke of a drop-target outline or insertion line. Pair with color.border.dropindicator for an accepting target or color.border.dropindicator.warning for a blocked instruction."
+    },
+    "value": "BorderWidth2"
+  },
+  "name": "border.width.dropindicator",
+  "path": ["border", "width", "dropindicator"],
+  "cleanName": "border.width.dropindicator"
 }, {
   "attributes": {
     "group": "shape",

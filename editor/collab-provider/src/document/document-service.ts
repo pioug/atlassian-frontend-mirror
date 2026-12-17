@@ -3,7 +3,6 @@ import throttle from 'lodash/throttle';
 
 import type { ADFEntity } from '@atlaskit/adf-utils/types';
 import type {
-	BaseStepPM,
 	ResolvedEditorState,
 	SyncUpErrorFunction,
 	CollabEvents,
@@ -17,9 +16,6 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { Step as ProseMirrorStep } from '@atlaskit/editor-prosemirror/transform-override';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { getCollabState, sendableSteps } from '@atlaskit/prosemirror-collab';
 
 import type AnalyticsHelper from '../analytics/analytics-helper';
@@ -31,11 +27,9 @@ import { ACK_MAX_TRY, EVENT_ACTION, EVENT_STATUS, CatchupEventReason } from '../
 import type { UGCFreeStepDetails } from '../helpers/utils';
 import {
 	createLogger,
-	getAgentProviderId,
 	getDocAdfWithObfuscationFromJSON,
 	getObfuscatedSteps,
 	getStepUGCFreeDetails,
-	normalizeAgentId,
 	sleep,
 } from '../helpers/utils';
 import type { MetadataService } from '../metadata/metadata-service';
@@ -436,9 +430,6 @@ export class DocumentService implements DocumentServiceInterface {
 				this.stepRejectCounter = 0;
 				this.participantsService.emitTelepointersFromSteps(steps);
 
-				// Surface agent edit presence from agent-authored steps.
-				this.maybeAddAgentPresenceFromSteps(steps);
-
 				// Resend local steps if none of the received steps originated with us!
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -459,99 +450,6 @@ export class DocumentService implements DocumentServiceInterface {
 
 				this.throttledCatchupv2(CatchupEventReason.PROCESS_STEPS);
 			}
-		}
-	}
-
-	/**
-	 * Detect agent-authored steps in a received batch and register each distinct agent as a local
-	 * participant so it appears in the presence facepile.
-	 *
-	 * Gated behind two default-OFF experiments because `collab-provider` is shared platform infra
-	 * (Jira JWM/JPD etc.), and isolated in its own try/catch so a presence failure can never affect
-	 * step persistence. Backend/3P agent streaming enables it, and so does the frontend streaming UX
-	 * milestone independently — the milestone attributes its own local steps, which are echoed back
-	 * to this client, so it needs the facepile without the backend streaming visuals.
-	 *
-	 * When agent edit presence is enabled, the canonical presence channel owns agent participants.
-	 * Skip this step-derived fallback entirely in that cohort to avoid duplicate or stale participants.
-	 *
-	 * The milestone value is read without logging an exposure: this runs on every received step
-	 * batch, whereas the canonical exposure is logged at the action-driven call sites that decide
-	 * whether to attribute a step.
-	 *
-	 * Known limitation (PoC): steps replayed via catch-up/reconnect can briefly re-surface an agent
-	 * whose activity is stale — a freshness guard is a follow-up.
-	 */
-	private maybeAddAgentPresenceFromSteps(steps: StepJson[]): void {
-		if (
-			fg('platform_editor_agent_edit_presence') ||
-			(!isExperimentEnabled('platform_editor_agent_be_streaming') &&
-				!UNSAFE_expValNoExposure(
-					'platform_editor_ai_streaming_ux_experience_m1',
-					'isEnabled',
-					false,
-				))
-		) {
-			return;
-		}
-		try {
-			const agentsByProviderId = new Map<
-				string,
-				Pick<BaseStepPM, 'agentType' | 'agentId' | 'agentName' | 'agentNamedId'>
-			>();
-			const agentIds = new Set<string>();
-			const agentTypes = new Set<string>();
-			let agentStepCount = 0;
-			for (const step of steps) {
-				const providerId = getAgentProviderId(step);
-				if (!providerId) {
-					continue;
-				}
-				agentStepCount++;
-				const { agentId, agentType, agentName, agentNamedId } = step as BaseStepPM;
-				if (agentType) {
-					const previous = agentsByProviderId.get(providerId);
-					agentsByProviderId.set(providerId, {
-						agentType,
-						agentId: (agentId ? normalizeAgentId(agentId.trim()) : undefined) || previous?.agentId,
-						agentName: agentName?.trim() || previous?.agentName,
-						agentNamedId: agentNamedId?.trim() || previous?.agentNamedId,
-					});
-					agentTypes.add(agentType);
-				}
-				if (agentId) {
-					agentIds.add(normalizeAgentId(agentId));
-				}
-			}
-			// No agent-authored steps in this batch — nothing to register or report.
-			if (agentsByProviderId.size === 0) {
-				return;
-			}
-			// Anchor signal that the agent-presence logic kicked off for a received transaction. Fires
-			// once per transaction (agent edits arrive as batches, not per keystroke). Attributes are
-			// non-PII: agent kinds, actor ids, and counts — never document content.
-			this.analyticsHelper?.sendActionEvent(
-				EVENT_ACTION.AGENT_EDIT_RECEIVED,
-				EVENT_STATUS.SUCCESS,
-				{
-					agentIds: [...agentIds],
-					agentCount: agentsByProviderId.size,
-					agentTypes: [...agentTypes],
-					agentStepCount,
-					totalStepCount: steps.length,
-				},
-			);
-			agentsByProviderId.forEach(({ agentType, agentId, agentName, agentNamedId }, providerId) =>
-				this.participantsService.upsertAIProviderParticipantLocally(
-					providerId,
-					agentType,
-					isExperimentEnabled('platform_editor_attributed_version_history')
-						? { agentId, agentName, agentNamedId }
-						: undefined,
-				),
-			);
-		} catch (error) {
-			this.analyticsHelper?.sendErrorEvent(error, 'Error while adding agent presence from steps');
 		}
 	}
 

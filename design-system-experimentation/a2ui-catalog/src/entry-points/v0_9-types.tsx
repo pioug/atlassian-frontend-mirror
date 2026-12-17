@@ -22,6 +22,7 @@ export type {
 	A2UIv09FormHeaderProps,
 	A2UIv09FormProps,
 	A2UIv09FormSectionProps,
+	A2UIv09IconProps,
 	A2UIv09ImageProps,
 	A2UIv09LozengeProps,
 	A2UIv09ModalProps,

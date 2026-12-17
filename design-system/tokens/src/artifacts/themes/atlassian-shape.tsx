@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::fd33b381dded5ef628eed8716924678b>>
+ * @codegen <<SignedSource::fd929f93935cbb054b5cc5c9f9760041>>
  * @codegenCommand yarn build tokens
  */
 export default `
@@ -14,6 +14,7 @@ html[data-theme~="shape:shape"], [data-subtree-theme][data-theme~="shape:shape"]
   --ds-radius-full: 624.9375rem;
   --ds-radius-tile: 25%;
   --ds-border-width: 0.0625rem;
+  --ds-border-width-dropindicator: 0.125rem;
   --ds-border-width-selected: 0.125rem;
   --ds-border-width-focused: 0.125rem;
 }

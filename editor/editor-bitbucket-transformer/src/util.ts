@@ -255,6 +255,7 @@ export function transformHtml(
 					const usernameMatch = title.match(AT_MENTION_TITLE_REGEX);
 					if (usernameMatch) {
 						const username = usernameMatch[1];
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						span.setAttribute('data-mention-id', username);
 					}
 				}
@@ -313,7 +314,10 @@ export function transformHtml(
 				const idMatch = !src ? false : src.match(EMOJI_SRC_ID_REGEX);
 
 				if (idMatch) {
-					shortName = `:${decodeURIComponent(idMatch[1])}:`;
+					shortName = `:${
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+						decodeURIComponent(idMatch[1])
+					}:`;
 				}
 			}
 

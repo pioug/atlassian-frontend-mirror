@@ -125,9 +125,12 @@ function orderObjectByDepthAndRoot(input: { [key: string]: string }): {
 		(acc, [key, value]) => {
 			// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 			const root = key.split('/')[1]; // Get the root level name
+			// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 			if (!acc[root]) {
+				// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 				acc[root] = [];
 			}
+			// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 			acc[root].push([key, value]);
 			return acc;
 		},
@@ -228,6 +231,7 @@ function removeNonEditorPluginDeps(currentDeps: Record<string, string>): Record<
 
 	Object.keys(currentDeps).forEach((key) => {
 		if (key.startsWith('@atlaskit/editor-plugin-')) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			filteredDeps[key] = currentDeps[key];
 		}
 	});
@@ -251,6 +255,7 @@ function removeEditorPluginDeps(currentDeps: Record<string, string>): Record<str
 
 	Object.keys(currentDeps).forEach((key) => {
 		if (!key.startsWith('@atlaskit/editor-plugin-')) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			filteredDeps[key] = currentDeps[key];
 		}
 	});
@@ -345,9 +350,11 @@ function preferOlderVersions(
 	for (const key in newDeps) {
 		if (currentDeps.hasOwnProperty(key) && !forceUpdate) {
 			// If the current dependency version exists, use it
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			deps[key] = currentDeps[key];
 		} else {
 			// Otherwise, use the new dependency version
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			deps[key] = newDeps[key];
 		}
 	}

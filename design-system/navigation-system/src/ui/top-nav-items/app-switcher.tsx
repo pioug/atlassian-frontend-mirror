@@ -33,6 +33,11 @@ interface AppSwitcherProps extends Partial<
 	 */
 	onMouseEnter?: React.MouseEventHandler<HTMLButtonElement>;
 	/**
+	 * Called when the element receives focus.
+	 * Allows preloading popup components
+	 */
+	onFocus?: React.FocusEventHandler<HTMLButtonElement>;
+	/**
 	 * An optional name used to identify events for [React UFO (Unified Frontend Observability) press interactions](https://developer.atlassian.com/platform/ufo/react-ufo/react-ufo/getting-started/#quick-start--press-interactions). For more information, see [React UFO integration into Design System components](https://go.atlassian.com/react-ufo-dst-integration).
 	 */
 	interactionName?: string;
@@ -66,6 +71,7 @@ export const AppSwitcher: React.ForwardRefExoticComponent<
 			icon,
 			onClick,
 			onMouseEnter,
+			onFocus,
 			interactionName,
 			isSelected,
 			testId,
@@ -90,6 +96,7 @@ export const AppSwitcher: React.ForwardRefExoticComponent<
 				appearance="subtle"
 				onClick={onClick}
 				onMouseEnter={onMouseEnter}
+				onFocus={onFocus}
 				interactionName={interactionName}
 				isTooltipDisabled={false}
 				tooltip={toggleButtonTooltipOptions}

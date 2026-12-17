@@ -107,6 +107,14 @@ const [state, setState] = useState<TState>({ type: 'idle' });
   getDerivedStateFromProps pattern) is fine.
 - If a react component needs to return a type, it should be `ReactNode` and not a JSX type.
 
+## Using the layers
+
+- Keep a `Popover` or `Dialog` mounted, and open and close it with `isOpen`. Do not mount it only
+  while it is open (`{isOpen && <Popover isOpen />}`): then it cannot play its exit animation, keep
+  its content while it closes, or call `onExitFinish`. Examples and docs must show the mounted
+  pattern. The `@atlaskit/design-system/no-conditional-popover-or-dialog` ESLint rule reports it;
+  disable it, with a reason, only in a fixture that tests the pattern.
+
 ## Versioning
 
 This package is on stable releases. Follow semantic versioning: use `major` for public API removals

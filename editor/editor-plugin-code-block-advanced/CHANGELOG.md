@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-code-block-advanced
 
+## 38.0.9
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.0.8
+
+### Patch Changes
+
+- [`450d75075fe80`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/450d75075fe80) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused. Runtime behavior is
+  unchanged.
+
 ## 38.0.7
 
 ### Patch Changes

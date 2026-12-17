@@ -1,6 +1,6 @@
 /* eslint-disable testing-library/prefer-screen-queries */
 
-import { expect, test } from '@af/integration-testing';
+import { expect, type Page, test } from '@af/integration-testing';
 
 function hasRunningCssAnimation({ selector }: { selector: string }): boolean {
 	const element = document.querySelector(selector);
@@ -34,6 +34,15 @@ function finishCssAnimations({ selector }: { selector: string }): void {
 	}
 }
 
+/**
+ * The token animations use keyframes from the motion theme, which the example viewer loads after
+ * the page `load` event. A layer that opens before the theme is ready has no animation, so its
+ * entry and exit settle at once.
+ */
+async function waitForMotionTheme({ page }: { page: Page }): Promise<void> {
+	await expect(page.locator('html')).toHaveAttribute('data-theme', /(^|\s)motion:motion(\s|$)/);
+}
+
 test.describe('Animation lifecycle - exit animation', () => {
 	// Category 2: Animation Lifecycle
 	// Verifies that the exit animation completes before element is logically hidden.
@@ -52,6 +61,7 @@ test.describe('Animation lifecycle - exit animation', () => {
 			'top-layer',
 			'testing-animation-exit',
 		);
+		await waitForMotionTheme({ page });
 
 		const trigger = page.getByTestId('popover-trigger');
 		await trigger.press('Enter');
@@ -100,6 +110,7 @@ test.describe('Animation lifecycle - CSS animation presence', () => {
 			'top-layer',
 			'testing-popover-animation',
 		);
+		await waitForMotionTheme({ page });
 
 		await page.addStyleTag({
 			content: `
@@ -126,6 +137,7 @@ test.describe('Animation lifecycle - CSS animation presence', () => {
 			'top-layer',
 			'basic-dialog',
 		);
+		await waitForMotionTheme({ page });
 
 		await page.addStyleTag({
 			content: `
@@ -161,6 +173,7 @@ test.describe('Animation lifecycle - CSS animation presence', () => {
 				'top-layer',
 				'testing-popover-animation',
 			);
+			await waitForMotionTheme({ page });
 
 			await page.addStyleTag({
 				content: `
@@ -186,6 +199,7 @@ test.describe('Animation lifecycle - CSS animation presence', () => {
 				'top-layer',
 				'basic-dialog',
 			);
+			await waitForMotionTheme({ page });
 
 			await page.addStyleTag({
 				content: `
@@ -223,6 +237,7 @@ test.describe('Animation lifecycle - animation callbacks', () => {
 			'top-layer',
 			'testing-animation-callbacks',
 		);
+		await waitForMotionTheme({ page });
 		await page.addStyleTag({
 			content: `
 				[popover],
@@ -260,6 +275,7 @@ test.describe('Animation lifecycle - animation callbacks', () => {
 			'top-layer',
 			'testing-animation-callbacks',
 		);
+		await waitForMotionTheme({ page });
 		await page.addStyleTag({
 			content: `
 				[popover],
@@ -302,6 +318,7 @@ test.describe('Animation lifecycle - animation callbacks', () => {
 			'top-layer',
 			'testing-dialog-animation-callbacks',
 		);
+		await waitForMotionTheme({ page });
 		await page.addStyleTag({
 			content: `
 				dialog,
@@ -347,6 +364,7 @@ test.describe('Animation lifecycle - animation callbacks', () => {
 			'top-layer',
 			'testing-dialog-animation-callbacks',
 		);
+		await waitForMotionTheme({ page });
 		await page.addStyleTag({
 			content: `
 				dialog,
@@ -392,6 +410,7 @@ test.describe('Animation lifecycle - animation callbacks', () => {
 			'top-layer',
 			'testing-animation-callbacks',
 		);
+		await waitForMotionTheme({ page });
 		await page.addStyleTag({
 			content: `
 				[popover],
@@ -430,6 +449,7 @@ test.describe('Animation lifecycle - animation callbacks', () => {
 			'top-layer',
 			'basic-dialog',
 		);
+		await waitForMotionTheme({ page });
 		await page.addStyleTag({
 			content: `
 				dialog,

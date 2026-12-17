@@ -18,6 +18,7 @@ import { useSharedPluginState } from '@atlaskit/editor-common/useSharedPluginSta
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { WidthConsumer, WidthProvider } from '@atlaskit/editor-common/WidthProvider';
 import type { BlockMenuPlugin } from '@atlaskit/editor-plugin-block-menu/blockMenuPluginType';
+import type { CardPlugin } from '@atlaskit/editor-plugins/card';
 import type { LayoutPlugin } from '@atlaskit/editor-plugins/layout';
 import type { MaxContentSizePlugin } from '@atlaskit/editor-plugins/max-content-size';
 import type { MediaPlugin } from '@atlaskit/editor-plugins/media';
@@ -118,6 +119,7 @@ type ComponentProps = EditorAppearanceComponentProps<
 		OptionalPlugin<ToolbarPlugin>,
 		OptionalPlugin<BlockMenuPlugin>,
 		OptionalPlugin<LayoutPlugin>,
+		OptionalPlugin<CardPlugin>,
 	]
 >;
 
@@ -337,6 +339,7 @@ export const CommentEditorWithIntl: {
 							{({ width }) => {
 								return (
 									<EditorContentContainer
+										allowEmbedDisplayAsBlock={editorAPI?.card?.actions.getAllowEmbedDisplayAsBlockOption?.()}
 										ref={containerElement}
 										css={maxHeight && commentEditorCompiledStyles.contentAreaMaxHeight}
 										hasSeparateContentFooter={renderAfterOutsideContentArea}

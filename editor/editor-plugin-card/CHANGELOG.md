@@ -1,5 +1,31 @@
 # @atlaskit/editor-plugin-card
 
+## 46.1.1
+
+### Patch Changes
+
+- [`2ca35933e66bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2ca35933e66bf) -
+  Fix trailing paragraph insertion for leaf block nodes and narrow-width embedCard floating toolbar
+  offset behind platform_editor_comment_toolbar_overlap_fix
+- Updated dependencies
+
+## 46.1.0
+
+### Minor Changes
+
+- [`1d68d4bdd0fd4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1d68d4bdd0fd4) -
+  Add the `allowEmbedDisplayAsBlock` card plugin option and `smartLinks.allowEmbedDisplayAsBlock`
+  renderer option. When set, a Smart Link with embed appearance displays as a block card while the
+  editor or renderer is 600px wide or narrower. When the
+  `platform_editor_add_allow_embed_display_as_block` experiment is on, the option alone decides
+  whether narrow embeds display as block cards, independently of
+  `platform_editor_preview_panel_responsiveness`. While the new experiment is off,
+  `platform_editor_preview_panel_responsiveness` alone decides, as before.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 46.0.1
 
 ### Patch Changes

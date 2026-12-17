@@ -1,5 +1,77 @@
 # @atlaskit/editor-common
 
+## 142.20.0
+
+### Minor Changes
+
+- [`28a67c2fc0a3b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/28a67c2fc0a3b) -
+  Add descriptive suggestion action and floating dialog names behind
+  platform_editor_suggestions_a11y_fixes_sprt, plus localized messages.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.19.0
+
+### Minor Changes
+
+- [`156d1eac87789`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/156d1eac87789) -
+  Position slash command previews beside the selected row and hide them in viewports narrower than
+  864px.
+- [`f4f02f9d4e0b8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f4f02f9d4e0b8) -
+  Add optional agent attribution fields to Suggested Edits analytics. When both
+  `cc_smarts_suggested_edits_migration` and `platform_editor_suggested_edits_agent_identity` are
+  enabled, `aiSuggestions` events use the Agent Studio ID in `agentId` and expose the account ID as
+  `agentAccountId`. They include the creator type and Atlassian-managed configuration reference when
+  available. Generation and bulk discard attribute each suggestion separately.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.18.0
+
+### Minor Changes
+
+- [`066592266877e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/066592266877e) -
+  [ux] Render the Editor highlight palette as a top-layer menu behind `platform-dst-top-layer`.
+  Focus the selected colour when the menu opens, falling back to the first swatch.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 142.17.0
+
+### Minor Changes
+
+- [`1d68d4bdd0fd4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1d68d4bdd0fd4) -
+  Add the `allowEmbedDisplayAsBlock` card plugin option and `smartLinks.allowEmbedDisplayAsBlock`
+  renderer option. When set, a Smart Link with embed appearance displays as a block card while the
+  editor or renderer is 600px wide or narrower. When the
+  `platform_editor_add_allow_embed_display_as_block` experiment is on, the option alone decides
+  whether narrow embeds display as block cards, independently of
+  `platform_editor_preview_panel_responsiveness`. While the new experiment is off,
+  `platform_editor_preview_panel_responsiveness` alone decides, as before.
+- [`f37eb8957f787`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f37eb8957f787) -
+  Allow extension providers to defer Quick Insert-only commands so ordinary macros and block
+  transforms are available while the commands load. Editors can share in-flight skills requests for
+  the same account and cloud while retaining their own filters and actions.
+- [`ece9ae5d0655a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ece9ae5d0655a) -
+  Add `useMeasuredAfterLayout` (`@atlaskit/editor-common/use-measured-after-layout`). Behind
+  `platform_editor_agentic_inp_batch_1`, it returns sizes measured in a shared ResizeObserver
+  callback after layout instead of during render. The table plugin uses it for column widths, row
+  heights and the resize handle height, and uses the observed table width for the sticky scrollbar,
+  so render no longer forces a synchronous layout of the table.
+- [`0f51962642a00`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0f51962642a00) -
+  Allow a Typeahead panel descriptor to carry a selection callback. Mentions reports the first
+  editable invite row mounted per picker and each accepted panel opening to the provider.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 142.16.1
 
 ### Patch Changes

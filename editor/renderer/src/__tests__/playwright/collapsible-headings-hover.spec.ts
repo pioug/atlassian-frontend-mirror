@@ -38,7 +38,6 @@ const enableCollapsibleHeadings = async (page: Page) => {
 			'platformExperimentOverrides',
 			JSON.stringify({
 				platform_editor_collapsible_headings: { isEnabled: true },
-				platform_editor_empty_section_toggle: { isEnabled: false },
 			}),
 		);
 		window.history.replaceState(null, '', url);

@@ -18,6 +18,7 @@ import { messages } from '@atlaskit/editor-common/messages/table';
 import { logException } from '@atlaskit/editor-common/monitoring/error';
 import ResizerNext from '@atlaskit/editor-common/resizer/Resizer';
 import type { HandleResize, HandleSize } from '@atlaskit/editor-common/resizer/types';
+import { useMeasuredAfterLayout } from '@atlaskit/editor-common/use-measured-after-layout';
 import { useSharedPluginStateSelector } from '@atlaskit/editor-common/useSharedPluginStateSelector';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { chainCommands } from '@atlaskit/editor-prosemirror/commands';
@@ -118,8 +119,7 @@ const handleStyles = {
 	},
 };
 
-const getResizerHandleHeight = (tableRef: HTMLTableElement | undefined): HandleSize | undefined => {
-	const tableHeight = tableRef?.clientHeight ?? 0;
+export const getResizerHandleHeight = (tableHeight: number): HandleSize | undefined => {
 	/*
 	- One row table height (minimum possible table height) ~ 45px
 	- Two row table height ~ 90px
@@ -302,7 +302,8 @@ export const TableResizer = ({
 	}, [tableFromSelectionPosition, interactionState, getPos]);
 
 	const resizerMinWidth = getResizerMinWidth(node);
-	const handleSize = getResizerHandleHeight(tableRef);
+	const [tableHeight = 0] = useMeasuredAfterLayout(tableRef, () => [tableRef?.clientHeight ?? 0]);
+	const handleSize = getResizerHandleHeight(tableHeight);
 
 	const { startMeasure, endMeasure, countFrames } = useMeasureFramerate();
 

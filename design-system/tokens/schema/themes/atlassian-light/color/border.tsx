@@ -5,7 +5,7 @@ const color: ValueSchema<BorderColorTokenSchema<BaseToken>> = {
 	color: {
 		border: {
 			dropindicator: {
-				'[default]': { value: 'Blue600' },
+				'[default]': { value: 'Blue700' },
 				warning: { value: 'Orange600' },
 			},
 			'[default]': {

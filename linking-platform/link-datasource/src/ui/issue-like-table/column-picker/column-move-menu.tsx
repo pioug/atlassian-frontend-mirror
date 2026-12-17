@@ -180,6 +180,7 @@ export function useColumnMoveMenu(
 		['bottom', last],
 	] as const;
 	const menu = enabled && anchor && index >= 0 && (
+		// eslint-disable-next-line @atlaskit/design-system/no-conditional-popover-or-dialog -- TODO(top-layer): keep it mounted and set isOpen so it plays its exit animation
 		<DropdownMenu<HTMLButtonElement>
 			key={anchor.key}
 			isOpen

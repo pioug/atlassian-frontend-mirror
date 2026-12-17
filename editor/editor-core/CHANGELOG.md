@@ -1,5 +1,53 @@
 # @atlaskit/editor-core
 
+## 250.6.5
+
+### Patch Changes
+
+- [`56a4a3d5bd6c2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/56a4a3d5bd6c2) -
+  Remove the obsolete codemods for upgrading to editor-core 140.0.0 through 180.1.0, and the
+  jscodeshift dev dependency they used. The `UNSAFE_cards` → `smartLinks` → `linking.smartLinks`
+  prop renames they performed are now manual.
+- Updated dependencies
+
+## 250.6.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 250.6.3
+
+### Patch Changes
+
+- [`1d68d4bdd0fd4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1d68d4bdd0fd4) -
+  Add the `allowEmbedDisplayAsBlock` card plugin option and `smartLinks.allowEmbedDisplayAsBlock`
+  renderer option. When set, a Smart Link with embed appearance displays as a block card while the
+  editor or renderer is 600px wide or narrower. When the
+  `platform_editor_add_allow_embed_display_as_block` experiment is on, the option alone decides
+  whether narrow embeds display as block cards, independently of
+  `platform_editor_preview_panel_responsiveness`. While the new experiment is off,
+  `platform_editor_preview_panel_responsiveness` alone decides, as before.
+- [`e310bfabe6fce`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e310bfabe6fce) -
+  Import ProseMirror types from @atlaskit/editor-prosemirror instead of the prosemirror-* packages
+  directly
+- [`f37eb8957f787`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f37eb8957f787) -
+  Allow extension providers to defer Quick Insert-only commands so ordinary macros and block
+  transforms are available while the commands load. Editors can share in-flight skills requests for
+  the same account and cloud while retaining their own filters and actions.
+- Updated dependencies
+
+## 250.6.2
+
+### Patch Changes
+
+- [`85abe8d362990`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/85abe8d362990) -
+  [ux] [EDITOR-8344] restrict divider labels to 70% of the divider width and show up to two lines.
+- [`167babc779244`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/167babc779244) -
+  Clean up experiment `platform_editor_ui_control_registry`. Editor core now always owns the UI
+  control registry, and presets no longer add their own copy.
+- Updated dependencies
+
 ## 250.6.1
 
 ### Patch Changes

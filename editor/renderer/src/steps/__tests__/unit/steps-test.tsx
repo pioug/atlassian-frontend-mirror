@@ -2,7 +2,6 @@
 
 import React, { act } from 'react';
 
-import { createRoot, type Root } from 'react-dom/client';
 import { IntlProvider } from 'react-intl';
 
 import { defaultSchema as schema } from '@atlaskit/adf-schema/schema-default';
@@ -11,6 +10,7 @@ import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { MediaClientProvider } from '@atlaskit/media-client-react/media-client-provider';
 import { getDefaultMediaClientConfig } from '@atlaskit/media-test-helpers/fakeMediaClient';
 import * as ffPackage from '@atlaskit/platform-feature-flags/fg';
+import { render } from '@atlassian/testing-library/testing-library/react';
 
 import RendererActions from '../../../actions';
 import { ReactSerializer } from '../../../entry-points/serializer-default';
@@ -38,7 +38,7 @@ describe('steps', () => {
 	let container: HTMLElement | null = document.createElement('div');
 	let docFromSchema: PMNode;
 	let reactAdf: JSX.Element;
-	let root: Root;
+	let unmount: () => void;
 	let firstValidParagraphPosition: number;
 	let firstValidParagraph: HTMLElement;
 
@@ -73,16 +73,14 @@ describe('steps', () => {
 
 			return false;
 		});
-		root = createRoot(container!);
-		act(() => {
-			root.render(
-				<IntlProvider locale="en">
-					<SmartCardProvider>
-						<MediaClientProvider clientConfig={mediaClientConfig}>{reactAdf}</MediaClientProvider>
-					</SmartCardProvider>
-				</IntlProvider>,
-			);
-		});
+		({ unmount } = render(
+			<IntlProvider locale="en">
+				<SmartCardProvider>
+					<MediaClientProvider clientConfig={mediaClientConfig}>{reactAdf}</MediaClientProvider>
+				</SmartCardProvider>
+			</IntlProvider>,
+			{ container },
+		));
 		firstValidParagraph = container!.querySelector(
 			`p[data-renderer-start-pos="${firstValidParagraphPosition!}"]`,
 		) as HTMLElement;
@@ -94,7 +92,7 @@ describe('steps', () => {
 	}
 
 	afterEach(() => {
-		root.unmount();
+		unmount();
 		firstValidParagraphPosition = 0;
 	});
 

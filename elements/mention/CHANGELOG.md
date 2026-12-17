@@ -1,5 +1,23 @@
 # @atlaskit/mention
 
+## 30.20.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.20.0
+
+### Minor Changes
+
+- [`0f51962642a00`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0f51962642a00) -
+  Add optional callbacks for the first visible editable Mentions invite per picker and accepted
+  panel selections. Editor supplies the current analytics event factory to both callbacks.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 30.19.0
 
 ### Minor Changes

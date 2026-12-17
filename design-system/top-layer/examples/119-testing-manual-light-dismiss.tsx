@@ -80,6 +80,7 @@ function EscapeOwnershipExamples() {
 				</Fragment>
 			) : null}
 			{scenario === 'veto' ? (
+				// eslint-disable-next-line @atlaskit/design-system/no-conditional-popover-or-dialog -- each scenario mounts its own layers
 				<Popover
 					isOpen
 					role="dialog"

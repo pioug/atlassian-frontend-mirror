@@ -14,11 +14,14 @@ import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/t
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { messages } from '@atlaskit/editor-common/messages/date';
 import Popup from '@atlaskit/editor-common/Popup';
-import TopLayerPopupWithLightDismiss from '@atlaskit/editor-common/TopLayerPopupWithLightDismiss';
+import TopLayerPopupWithLightDismiss, {
+	type PopupCloseHandler,
+} from '@atlaskit/editor-common/TopLayerPopupWithLightDismiss';
 import { PlainOutsideClickTargetRefContext } from '@atlaskit/editor-common/ui';
 import { timestampToIsoFormat, timestampToUTCDate } from '@atlaskit/editor-common/utils/date';
 import withOuterListeners from '@atlaskit/editor-common/with-outer-listeners';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
@@ -49,7 +52,13 @@ export interface Props {
 	autoFocus?: boolean;
 	boundariesElement?: HTMLElement;
 	closeDatePicker: () => void;
-	closeDatePickerWithAnalytics: ({ date }: { date?: DateType }) => void;
+	closeDatePickerWithAnalytics: ({
+		date,
+		preserveSelection,
+	}: {
+		date?: DateType;
+		preserveSelection?: boolean;
+	}) => void;
 	dispatchAnalyticsEvent?: DispatchAnalyticsEvent;
 	element: HTMLElement | null;
 	/** Whether the date is newly created, selcting and focusing the input */
@@ -144,9 +153,9 @@ class DatePicker extends React.Component<Props & WrappedComponentProps, State> {
 				offset={[0, 8]}
 				fitHeight={370}
 				fitWidth={340}
-				handleClickOutside={this.closeDatePickerWithAnalytics}
+				handleClickOutside={this.handleClickOutside}
 				handleEscapeKeydown={this.closeDatePickerWithAnalytics}
-				onClose={this.closeDatePickerWithAnalytics}
+				onClose={this.handleClose}
 				zIndex={akEditorFloatingDialogZIndex}
 				mountTo={mountTo}
 				boundariesElement={boundariesElement}
@@ -210,6 +219,25 @@ class DatePicker extends React.Component<Props & WrappedComponentProps, State> {
 			year,
 		};
 		this.setState({ latestValidDate: date });
+	};
+
+	private handleClose: PopupCloseHandler = ({ reason }) => {
+		if (reason === 'light-dismiss') {
+			this.handleClickOutside();
+		} else {
+			this.closeDatePickerWithAnalytics();
+		}
+	};
+
+	private handleClickOutside = () => {
+		if (isExperimentEnabled('platform_editor_date_preserve_selection')) {
+			this.props.closeDatePickerWithAnalytics({
+				date: this.state.latestValidDate,
+				preserveSelection: true,
+			});
+		} else {
+			this.closeDatePickerWithAnalytics();
+		}
 	};
 
 	private closeDatePickerWithAnalytics = () => {

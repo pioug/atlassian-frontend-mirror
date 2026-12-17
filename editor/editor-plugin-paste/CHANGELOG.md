@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-paste
 
+## 39.0.11
+
+### Patch Changes
+
+- [`75556cf48ad9b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/75556cf48ad9b) -
+  Keep emojis and statuses in the plain-text clipboard when copying, behind experiment
+  `platform_editor_bughunt_copy_plain_emoji_status`.
+- Updated dependencies
+
+## 39.0.10
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.9
 
 ### Patch Changes

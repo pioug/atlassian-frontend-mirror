@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-show-diff
 
+## 38.1.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 38.1.4
+
+### Patch Changes
+
+- [`e310bfabe6fce`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e310bfabe6fce) -
+  Import ProseMirror types from @atlaskit/editor-prosemirror instead of the prosemirror-* packages
+  directly
+- Updated dependencies
+
 ## 38.1.3
 
 ### Patch Changes

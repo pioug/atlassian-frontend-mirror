@@ -12,15 +12,10 @@ import { RangeValidator } from '../../range-validator';
 describe('Annotations: RangeValidator', () => {
 	let container: HTMLElement | null;
 	let createRangeMock: jest.SpyInstance;
-	let root: any; // Change to Root once we go full React 18
 
-	beforeEach(async () => {
+	beforeEach(() => {
 		container = document.createElement('div');
 		document.body.appendChild(container);
-		if (process.env.IS_REACT_18 === 'true') {
-			const { createRoot } = await import('react-dom/client');
-			root = createRoot(container!);
-		}
 		createRangeMock = jest.spyOn(document, 'createRange');
 		createRangeMock.mockImplementation(() => {
 			return new Range();
@@ -50,46 +45,25 @@ describe('Annotations: RangeValidator', () => {
 			return null;
 		};
 
-		if (process.env.IS_REACT_18 === 'true') {
-			act(() => {
-				root.render(
-					<RendererContext.Provider value={actions}>
-						<div>
-							<div ref={ref} id="renderer-container">
+		act(() => {
+			render(
+				<RendererContext.Provider value={actions}>
+					<div>
+						<div ref={ref} id="renderer-container">
+							{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766 */}
+							<span className="start-selection">Melancia</span>
+							<span>Mamao</span>
+							<div>
 								{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766 */}
-								<span className="start-selection">Melancia</span>
-								<span>Mamao</span>
-								<div>
-									{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766 */}
-									<small className="end-selection">morango</small>
-								</div>
+								<small className="end-selection">morango</small>
 							</div>
-							<RangeValidator rendererRef={ref} component={Component} />
 						</div>
-					</RendererContext.Provider>,
-				);
-			});
-		} else {
-			act(() => {
-				render(
-					<RendererContext.Provider value={actions}>
-						<div>
-							<div ref={ref} id="renderer-container">
-								{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766 */}
-								<span className="start-selection">Melancia</span>
-								<span>Mamao</span>
-								<div>
-									{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766 */}
-									<small className="end-selection">morango</small>
-								</div>
-							</div>
-							<RangeValidator rendererRef={ref} component={Component} />
-						</div>
-					</RendererContext.Provider>,
-					{ container: container! },
-				);
-			});
-		}
+						<RangeValidator rendererRef={ref} component={Component} />
+					</div>
+				</RendererContext.Provider>,
+				{ container: container! },
+			);
+		});
 
 		expect(spy.mock.calls[0][0]).toMatchObject({
 			documentPosition,

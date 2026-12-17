@@ -1,6 +1,6 @@
 import invariant from 'tiny-invariant';
 
-import { expect, test } from '@af/integration-testing';
+import { expect, type Page, test } from '@af/integration-testing';
 
 // Width greater than 64rem (1024px)
 const desktopViewport = { width: 1366, height: 768 };
@@ -9,17 +9,20 @@ const tabletViewport = { width: 900, height: 768 };
 // Width below 48rem (768px)
 const mobileViewport = { width: 600, height: 768 };
 
-test.describe('side nav panel splitter', () => {
-	test.beforeEach(async ({ page }) => {
-		await page.visitExample<typeof import('../../../examples/resizable-slots.tsx')>(
-			'design-system',
-			'navigation-system',
-			'resizable-slots',
-		);
-	});
+// Each test visits the example once: in WebKit, a second `goto` while the first page is still
+// loading can fail with "WebKit encountered an internal error".
+async function visitResizableSlots(page: Page) {
+	await page.visitExample<typeof import('../../../examples/resizable-slots.tsx')>(
+		'design-system',
+		'navigation-system',
+		'resizable-slots',
+	);
+}
 
+test.describe('side nav panel splitter', () => {
 	test.describe('when screen size is greater than 64rem', () => {
 		test.beforeEach(async ({ page }) => {
+			await visitResizableSlots(page);
 			await page.setViewportSize(desktopViewport);
 		});
 
@@ -73,6 +76,10 @@ test.describe('side nav panel splitter', () => {
 	// - The side nav uses the mobile visibility state
 	// - The side nav cannot enter the flyout (peek) mode
 	test.describe('when screen size is between 48rem and 64rem', () => {
+		test.beforeEach(async ({ page }) => {
+			await visitResizableSlots(page);
+		});
+
 		test('side nav panel splitter should be hidden [mobile=collapsed, desktop=expanded]', async ({
 			page,
 		}) => {
@@ -137,6 +144,7 @@ test.describe('side nav panel splitter', () => {
 	// - The side nav cannot enter the flyout (peek) mode
 	test.describe('when screen size is below 48rem', () => {
 		test.beforeEach(async ({ page }) => {
+			await visitResizableSlots(page);
 			await page.setViewportSize(mobileViewport);
 		});
 

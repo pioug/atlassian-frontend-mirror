@@ -325,6 +325,7 @@ export const createPlugin =
 						smartCardContext,
 					}),
 					embedCard: createEmbedCardNodeView({
+						allowEmbedDisplayAsBlock: options.allowEmbedDisplayAsBlock,
 						allowResizing,
 						fullWidthMode,
 						pmPluginFactoryParams,

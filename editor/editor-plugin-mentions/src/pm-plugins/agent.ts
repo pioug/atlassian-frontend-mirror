@@ -112,26 +112,36 @@ const getAgentMentionDetailsAtPos = (
 	const mentionSchema = state.schema.nodes.mention;
 	if (
 		node?.type !== mentionSchema ||
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		!isAgentUserType(node.attrs.userType) ||
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		!matchesMention(node.attrs) ||
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		!node.attrs.id ||
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		!node.attrs.localId
 	) {
 		return null;
 	}
 
+	// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 	const $mentionPos = state.doc.resolve(Math.min(pos + node.nodeSize, state.doc.content.size));
 	const parentNode = $mentionPos.node($mentionPos.depth);
 
+	// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 	const id = node.attrs.id as string;
+	// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 	const name = getAgentMentionName(node.attrs.text, fallbackName);
 
 	return {
 		id,
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		localId: node.attrs.localId as string,
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		context: getAgentMentionParentContext(parentNode, node.attrs.localId as string),
 		name,
 		prompt: parentNode.textContent.trim() || null,
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		nodeSize: node.nodeSize,
 		parentEnd: $mentionPos.end($mentionPos.depth),
 		parentNodeType: parentNode.type.name ?? null,

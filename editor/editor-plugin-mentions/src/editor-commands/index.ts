@@ -81,6 +81,7 @@ export const createSingleMentionFragment =
 
 		const annotationMarksForPos: Mark[] | undefined = getAnnotationMarksForPos(tr.selection.$head);
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const mentionNode = schema.nodes.mention.createChecked(
 			{
 				text,

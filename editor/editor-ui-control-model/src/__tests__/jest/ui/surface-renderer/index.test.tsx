@@ -334,6 +334,7 @@ describe('SurfaceRenderer', () => {
 			);
 
 			const menuItems = screen.getAllByTestId('menu-item');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const parents = JSON.parse(menuItems[0].getAttribute('data-parents') || '[]');
 			expect(parents.map((p: { type: string }) => p.type)).toEqual([
 				'toolbar',
@@ -369,6 +370,7 @@ describe('SurfaceRenderer', () => {
 			);
 
 			expect(rootSpy).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(rootSpy.mock.calls[0][0]).toHaveProperty('parents', []);
 		});
 	});
@@ -569,7 +571,9 @@ describe('SurfaceRenderer', () => {
 			);
 
 			expect(screen.getByTestId('context-child')).toBeInTheDocument();
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(rootComponent.mock.calls[0][0].surfaceContext).toBe(surfaceContext);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(childComponent.mock.calls[0][0].surfaceContext).toBe(surfaceContext);
 			expect(isHidden).toHaveBeenCalledWith({ surfaceContext });
 		});
@@ -885,9 +889,11 @@ describe('SurfaceRenderer', () => {
 			const buttons = screen.getAllByTestId('button');
 			expect(buttons).toHaveLength(2);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const parentsA = JSON.parse(buttons[0].getAttribute('data-parents') || '[]');
 			expect(parentsA[1]).toEqual({ key: 'section-a', type: 'section' });
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const parentsB = JSON.parse(buttons[1].getAttribute('data-parents') || '[]');
 			expect(parentsB[1]).toEqual({ key: 'section-b', type: 'section' });
 		});

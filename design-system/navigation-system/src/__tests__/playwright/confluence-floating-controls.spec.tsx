@@ -339,6 +339,13 @@ test('toolbar stays beside the local panel when chat reallocates its width', asy
 	await page.getByTestId('confluence-mock-panel--panel-slot').evaluate(async (panel) => {
 		await Promise.allSettled(panel.getAnimations({ subtree: true }).map((a) => a.finished));
 	});
+	// The open motion ends on a React update after its animations finish. Until then, the panel
+	// does not follow chat and the toolbar animates to its new place.
+	await expect(page.getByTestId('confluence-mock-panel--panel-slot')).toHaveCSS(
+		'animation-name',
+		'none',
+	);
+	await expect(page.getByTestId('mock-floating-toolbar')).toHaveCSS('transition-duration', '0s');
 	const frames = await page.getByTestId('mock-nav-rovo').evaluate(async (button) => {
 		const panel = document.querySelector('[data-testid="confluence-mock-panel--panel-slot"]')!;
 		const toolbar = document.querySelector('[data-testid="mock-floating-toolbar"]')!;

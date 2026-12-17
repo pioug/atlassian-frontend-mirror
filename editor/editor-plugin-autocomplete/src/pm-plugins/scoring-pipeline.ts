@@ -252,8 +252,11 @@ function cosineSimilarity(a: Float32Array, b: Float32Array): number {
 	let normA = 0;
 	let normB = 0;
 	for (let i = 0; i < a.length; i++) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		dot += a[i] * b[i];
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		normA += a[i] * a[i];
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		normB += b[i] * b[i];
 	}
 	const dNormA = Math.sqrt(normA);
@@ -331,6 +334,7 @@ function applyGrammarFilter(
 	let allowedNextTags: Set<string>;
 	if (prevTags.length === 1) {
 		// Common case: single POS tag — reuse the precomputed Set directly (no allocation)
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		allowedNextTags = precomputedAllowedByPos.get(prevTags[0]) ?? new Set();
 	} else {
 		allowedNextTags = new Set<string>();

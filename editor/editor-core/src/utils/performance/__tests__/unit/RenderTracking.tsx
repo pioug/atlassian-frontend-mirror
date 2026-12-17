@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { act } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import MockDate from 'mockdate';
-import { createRoot, type Root } from 'react-dom/client';
 
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/analytics/types/enums';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
@@ -25,31 +24,16 @@ skipAutoA11yFile();
 
 describe('RenderTracking', () => {
 	let mockHandleAnalyticsEvent: jest.Mock;
-	let container: HTMLElement | null = null;
 	const startDateInMs = 0;
 	const debounceInterval = 500;
-	let root: Root;
 
 	beforeEach(() => {
-		// setup a DOM element as a render target
-		container = document.createElement('div');
-		document.body.appendChild(container);
-		root = createRoot(container);
-
 		mockHandleAnalyticsEvent = jest.fn();
 
 		MockDate.set(startDateInMs);
 	});
 
 	afterEach(() => {
-		// cleanup on exiting
-		act(() => {
-			root.unmount();
-		});
-		if (container) {
-			container.remove();
-			container = null;
-		}
 		mockHandleAnalyticsEvent.mockRestore();
 	});
 
@@ -65,26 +49,24 @@ describe('RenderTracking', () => {
 	};
 
 	it('should set render count to 0 on first render', async () => {
-		act(() => {
-			root.render(
-				<RenderTracking<ComponentProps>
-					componentProps={{
-						prop1: 'abc',
-						prop2: 10,
-						prop3: {
-							prop31: {
-								prop32: {},
-							},
+		render(
+			<RenderTracking<ComponentProps>
+				componentProps={{
+					prop1: 'abc',
+					prop2: 10,
+					prop3: {
+						prop31: {
+							prop32: {},
 						},
-					}}
-					action={ACTION.RE_RENDERED}
-					actionSubject={ACTION_SUBJECT.EDITOR}
-					handleAnalyticsEvent={mockHandleAnalyticsEvent}
-					propsToIgnore={[]}
-					useShallow={false}
-				/>,
-			);
-		});
+					},
+				}}
+				action={ACTION.RE_RENDERED}
+				actionSubject={ACTION_SUBJECT.EDITOR}
+				handleAnalyticsEvent={mockHandleAnalyticsEvent}
+				propsToIgnore={[]}
+				useShallow={false}
+			/>,
+		);
 
 		waitForDebounce();
 
@@ -92,38 +74,34 @@ describe('RenderTracking', () => {
 	});
 
 	it('should set render count to 1 on second render with propsDifference', async () => {
-		act(() => {
-			root.render(
-				<RenderTracking<ComponentProps>
-					componentProps={{
-						prop2: 10,
-						prop3: {},
-					}}
-					action={ACTION.RE_RENDERED}
-					actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
-					handleAnalyticsEvent={mockHandleAnalyticsEvent}
-					propsToIgnore={[]}
-					useShallow={false}
-				/>,
-			);
-		});
+		const { rerender } = render(
+			<RenderTracking<ComponentProps>
+				componentProps={{
+					prop2: 10,
+					prop3: {},
+				}}
+				action={ACTION.RE_RENDERED}
+				actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
+				handleAnalyticsEvent={mockHandleAnalyticsEvent}
+				propsToIgnore={[]}
+				useShallow={false}
+			/>,
+		);
 
-		act(() => {
-			root.render(
-				<RenderTracking<ComponentProps>
-					componentProps={{
-						prop1: 'abc',
-						prop2: 11,
-						prop3: {},
-					}}
-					action={ACTION.RE_RENDERED}
-					actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
-					handleAnalyticsEvent={mockHandleAnalyticsEvent}
-					propsToIgnore={[]}
-					useShallow={false}
-				/>,
-			);
-		});
+		rerender(
+			<RenderTracking<ComponentProps>
+				componentProps={{
+					prop1: 'abc',
+					prop2: 11,
+					prop3: {},
+				}}
+				action={ACTION.RE_RENDERED}
+				actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
+				handleAnalyticsEvent={mockHandleAnalyticsEvent}
+				propsToIgnore={[]}
+				useShallow={false}
+			/>,
+		);
 
 		waitForDebounce();
 
@@ -161,46 +139,42 @@ describe('RenderTracking', () => {
 	});
 
 	it('should do shallow props difference.', async () => {
-		act(() => {
-			root.render(
-				<RenderTracking<ComponentProps>
-					componentProps={{
-						prop2: 10,
-						prop3: {
-							prop31: {
-								prop32: 10,
-							},
+		const { rerender } = render(
+			<RenderTracking<ComponentProps>
+				componentProps={{
+					prop2: 10,
+					prop3: {
+						prop31: {
+							prop32: 10,
 						},
-					}}
-					action={ACTION.RE_RENDERED}
-					actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
-					handleAnalyticsEvent={mockHandleAnalyticsEvent}
-					propsToIgnore={[]}
-					useShallow={false}
-				/>,
-			);
-		});
+					},
+				}}
+				action={ACTION.RE_RENDERED}
+				actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
+				handleAnalyticsEvent={mockHandleAnalyticsEvent}
+				propsToIgnore={[]}
+				useShallow={false}
+			/>,
+		);
 
-		act(() => {
-			root.render(
-				<RenderTracking<ComponentProps>
-					componentProps={{
-						prop1: 'abc',
-						prop2: 11,
-						prop3: {
-							prop31: {
-								prop32: 11,
-							},
+		rerender(
+			<RenderTracking<ComponentProps>
+				componentProps={{
+					prop1: 'abc',
+					prop2: 11,
+					prop3: {
+						prop31: {
+							prop32: 11,
 						},
-					}}
-					action={ACTION.RE_RENDERED}
-					actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
-					handleAnalyticsEvent={mockHandleAnalyticsEvent}
-					propsToIgnore={[]}
-					useShallow={true}
-				/>,
-			);
-		});
+					},
+				}}
+				action={ACTION.RE_RENDERED}
+				actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
+				handleAnalyticsEvent={mockHandleAnalyticsEvent}
+				propsToIgnore={[]}
+				useShallow={true}
+			/>,
+		);
 
 		waitForDebounce();
 
@@ -224,50 +198,44 @@ describe('RenderTracking', () => {
 	});
 
 	it('should only fire a single analytics event with total count', () => {
-		act(() => {
-			root.render(
-				<RenderTracking<ComponentProps>
-					componentProps={{
-						prop1: 'a',
-					}}
-					action={ACTION.RE_RENDERED}
-					actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
-					handleAnalyticsEvent={mockHandleAnalyticsEvent}
-					propsToIgnore={[]}
-					useShallow={false}
-				/>,
-			);
-		});
+		const { rerender } = render(
+			<RenderTracking<ComponentProps>
+				componentProps={{
+					prop1: 'a',
+				}}
+				action={ACTION.RE_RENDERED}
+				actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
+				handleAnalyticsEvent={mockHandleAnalyticsEvent}
+				propsToIgnore={[]}
+				useShallow={false}
+			/>,
+		);
 
-		act(() => {
-			root.render(
-				<RenderTracking<ComponentProps>
-					componentProps={{
-						prop1: 'a',
-					}}
-					action={ACTION.RE_RENDERED}
-					actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
-					handleAnalyticsEvent={mockHandleAnalyticsEvent}
-					propsToIgnore={[]}
-					useShallow={false}
-				/>,
-			);
-		});
+		rerender(
+			<RenderTracking<ComponentProps>
+				componentProps={{
+					prop1: 'a',
+				}}
+				action={ACTION.RE_RENDERED}
+				actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
+				handleAnalyticsEvent={mockHandleAnalyticsEvent}
+				propsToIgnore={[]}
+				useShallow={false}
+			/>,
+		);
 
-		act(() => {
-			root.render(
-				<RenderTracking<ComponentProps>
-					componentProps={{
-						prop1: 'a',
-					}}
-					action={ACTION.RE_RENDERED}
-					actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
-					handleAnalyticsEvent={mockHandleAnalyticsEvent}
-					propsToIgnore={[]}
-					useShallow={false}
-				/>,
-			);
-		});
+		rerender(
+			<RenderTracking<ComponentProps>
+				componentProps={{
+					prop1: 'a',
+				}}
+				action={ACTION.RE_RENDERED}
+				actionSubject={ACTION_SUBJECT.REACT_EDITOR_VIEW}
+				handleAnalyticsEvent={mockHandleAnalyticsEvent}
+				propsToIgnore={[]}
+				useShallow={false}
+			/>,
+		);
 
 		waitForDebounce();
 

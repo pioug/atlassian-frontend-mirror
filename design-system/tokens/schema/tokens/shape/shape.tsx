@@ -13,6 +13,15 @@ const shape: AttributeSchema<ShapeTokenSchema<ShapePaletteToken>> = {
 					description: 'The default width for all standard component borders and dividers.',
 				},
 			},
+			dropindicator: {
+				attributes: {
+					group: 'shape',
+					state: 'active',
+					introduced: '20.16.0',
+					description:
+						'Use for the stroke of a drop-target outline or insertion line. Pair with color.border.dropindicator for an accepting target or color.border.dropindicator.warning for a blocked instruction.',
+				},
+			},
 			selected: {
 				attributes: {
 					group: 'shape',

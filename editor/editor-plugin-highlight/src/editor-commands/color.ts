@@ -22,6 +22,7 @@ const getAllUniqueBackgroundColorMarksInRange = (
 	const colorSet = new Set<string>();
 	doc.nodesBetween(from, to, (node: Node) => {
 		if (node.isLeaf) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const mark = backgroundColor.isInSet(node.marks);
 			if (mark && !colorSet.has(mark.attrs.color)) {
 				colorMarks.push(mark);
@@ -118,6 +119,7 @@ const getColorFromCursor = (
 		return null;
 	}
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const mark = tr.doc.type.schema.marks.backgroundColor.isInSet([
 		...(tr.storedMarks ? tr.storedMarks : []),
 		...selection.$cursor.marks(),

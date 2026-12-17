@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-date
 
+## 40.0.10
+
+### Patch Changes
+
+- [`e99b101bd066e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e99b101bd066e) -
+  Preserve the selected date and toolbar focus when dismissing the date picker with an outside
+  click, behind platform_editor_date_preserve_selection.
+- Updated dependencies
+
+## 40.0.9
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 40.0.8
 
 ### Patch Changes

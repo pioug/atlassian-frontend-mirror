@@ -112,10 +112,12 @@ const isFocusingTableMenu = (event: Event) =>
 
 export const handleBlur = (view: EditorView, event: Event): boolean => {
 	const { state, dispatch } = view;
-	// IE version check for ED-4665
+	// IE version check for ED-4665. Skipped when platform_editor_remove_ie11_table_guards is on,
+	// as IE11 is no longer a supported browser.
 	// Calendar focus check for ED-10466
 	if (
-		getBrowserInfo().ie_version !== 11 &&
+		(isExperimentEnabled('platform_editor_remove_ie11_table_guards') ||
+			getBrowserInfo().ie_version !== 11) &&
 		!isFocusingCalendar(event) &&
 		!isFocusingModal(event) &&
 		!isFocusingFloatingToolbar(event) &&

@@ -205,10 +205,7 @@ export class MediaStore implements MediaApi {
 			...jsonHeaders,
 		};
 
-		if (
-			options?.expectedFileSize !== undefined &&
-			fg('platform_media_upload_expected_size_header')
-		) {
+		if (options?.expectedFileSize !== undefined) {
 			headers['x-expected-size'] = options.expectedFileSize.toString();
 		}
 
@@ -255,10 +252,7 @@ export class MediaStore implements MediaApi {
 			...jsonHeaders,
 		};
 
-		if (
-			options?.expectedFileSize !== undefined &&
-			fg('platform_media_upload_expected_size_header')
-		) {
+		if (options?.expectedFileSize !== undefined) {
 			headers['x-expected-size'] = options.expectedFileSize.toString();
 		}
 
@@ -790,10 +784,7 @@ export class MediaStore implements MediaApi {
 			...jsonHeaders,
 		};
 
-		if (
-			options?.expectedFileSize !== undefined &&
-			fg('platform_media_upload_expected_size_header')
-		) {
+		if (options?.expectedFileSize !== undefined) {
 			headers['x-expected-size'] = options.expectedFileSize.toString();
 		}
 

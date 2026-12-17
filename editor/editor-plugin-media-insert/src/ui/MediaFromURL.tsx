@@ -351,7 +351,11 @@ export function MediaFromURL({
 									: strings.invalidUrl
 							}
 						>
-							{({ fieldProps: { value, onChange, ...rest }, error, meta }) => (
+							{({
+								fieldProps: { value, onChange, 'aria-labelledby': _ariaLabelledBy, ...rest },
+								error,
+								meta,
+							}) => (
 								<Stack space="space.150" grow="fill">
 									<Box>
 										<TextField

@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-mentions
 
+## 43.1.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 43.1.2
+
+### Patch Changes
+
+- [`97bfa64a1ba79`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/97bfa64a1ba79) -
+  Ask the editable invite provider whether to use inline invites once per picker, when the current
+  mention results first qualify for an invitation.
+- [`0f51962642a00`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0f51962642a00) -
+  Allow a Typeahead panel descriptor to carry a selection callback. Mentions reports the first
+  editable invite row mounted per picker and each accepted panel opening to the provider.
+- Updated dependencies
+
 ## 43.1.1
 
 ### Patch Changes

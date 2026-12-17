@@ -46,7 +46,10 @@ function classifyTokenPair(
 	}
 
 	// Filled drag handles pair with inverse icons, not regular text or links.
-	if (backgroundToken.name === 'color.background.draghandle') {
+	if (
+		backgroundToken.name === 'color.background.draghandle' ||
+		backgroundToken.name.startsWith('color.background.draghandle.')
+	) {
 		return foregroundToken.name === 'color.icon.inverse';
 	}
 

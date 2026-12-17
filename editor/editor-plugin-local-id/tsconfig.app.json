@@ -31,7 +31,8 @@
 	"compilerOptions": {
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__editor-plugin-local-id/app",
-		"isolatedDeclarations": true
+    "isolatedDeclarations": true,
+    "noUncheckedIndexedAccess": true
 	},
 	"references": [
 		{

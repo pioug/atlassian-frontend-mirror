@@ -1,8 +1,8 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::15e9389befaa4988e72ec98baa5a88c7>>
+ * @codegen <<SignedSource::46f5ab7a62f6cc8bb3de1b7484dae8d3>>
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::0253a5300db6fd421595dc5a771839ab>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::fb25721a9f96612e6c32f10201e334cf>>
  */
 import { token } from '@atlaskit/tokens';
 
@@ -73,7 +73,7 @@ export const borderColorMap: {
 	'color.border.accent.gray.subtle': token('color.border.accent.gray.subtle', '#B7B9BE'),
 	'color.border.code': token('color.border.code', '#0B120E24'),
 	'color.border.disabled': token('color.border.disabled', '#0515240F'),
-	'color.border.dropindicator': token('color.border.dropindicator', '#357DE8'),
+	'color.border.dropindicator': token('color.border.dropindicator', '#1868DB'),
 	'color.border.dropindicator.warning': token('color.border.dropindicator.warning', '#E06C00'),
 	'color.border.focused': token('color.border.focused', '#4688EC'),
 	'color.border.input': token('color.border.input', '#8C8F97'),

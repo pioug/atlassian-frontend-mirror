@@ -1,5 +1,15 @@
 # @atlaskit/link-provider
 
+## 6.13.0
+
+### Minor Changes
+
+- [`877e3fd379ffc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/877e3fd379ffc) -
+  Link the inferred project hover card title to the project page behind
+  `rovo_smartlink_enable_inferred_project_hover`. Use the new optional title callback to track Smart
+  Link clicks alongside the card’s `view_inferred_project` action. Include the navigation ID when
+  Chat enables `rovo_chat_inferred_project_link_attribution`.
+
 ## 6.12.0
 
 ### Minor Changes

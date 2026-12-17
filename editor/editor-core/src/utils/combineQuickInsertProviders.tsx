@@ -11,8 +11,8 @@ export function combineQuickInsertProviders(
 		getComponents() {
 			return invokeOptionalList('getComponents');
 		},
-		getItems() {
-			return invokeList('getItems');
+		getItems(options) {
+			return invokeList('getItems', options ? [options] : undefined);
 		},
 	};
 }

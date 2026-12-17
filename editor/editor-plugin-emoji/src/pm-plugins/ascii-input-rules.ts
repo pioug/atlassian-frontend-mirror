@@ -92,7 +92,9 @@ const REGEX_EMOJI_ASCII_CAPTURE_INDEX = 3;
 const REGEX_TRAILING_CAPTURE_INDEX = 4;
 
 const getLeadingString = (match: string[], withParenthesis: boolean = true): string =>
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	match[REGEX_LEADING_CAPTURE_INDEX] +
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	(withParenthesis ? match[REGEX_EMOJI_LEADING_PARENTHESES] : '');
 
 const getLeadingStringWithoutParentheses = (match: string[]): string =>
@@ -100,6 +102,7 @@ const getLeadingStringWithoutParentheses = (match: string[]): string =>
 
 const getAscii = (match: string[], withParentheses: boolean = false) =>
 	(withParentheses ? match[REGEX_EMOJI_LEADING_PARENTHESES] : '') +
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	match[REGEX_EMOJI_ASCII_CAPTURE_INDEX].trim();
 
 const getAsciiWithParentheses = (matchParts: string[]): string => getAscii(matchParts, true);
@@ -250,6 +253,7 @@ class AsciiEmojiTransactionCreator {
 
 	private createEmojiNode(): Node {
 		const { emoji: emojiTypeNode } = this.state.schema.nodes;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return emojiTypeNode.create(this.getEmojiNodeAttrs());
 	}
 

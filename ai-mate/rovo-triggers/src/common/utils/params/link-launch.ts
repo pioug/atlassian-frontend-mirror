@@ -8,6 +8,7 @@ import {
 import { ATL_ORIGIN_PARAM } from '../chat-link-draft/atlOriginParam';
 import { readChatLinkDraftInput } from '../chat-link-draft/readChatLinkDraftInput';
 import {
+	BROWSE_SKILLS,
 	buildLinkLaunchFields,
 	isLinkSkillEnabled,
 	readLinkSkill,
@@ -33,11 +34,12 @@ export type LinkSkillFallback = 'skill-unavailable' | 'skill-timeout';
 
 /**
  * Why Chat did not finish a launch it took as the link asked, or `none` when it did. The catalog
- * describes each. The two surface reasons are for a launch Chat finished in another surface.
+ * describes each. The surface reasons are for a launch Chat finished in another surface.
  */
 export type LinkLaunchFallbackReason =
 	| 'none'
 	| 'surfaceUnavailable'
+	| 'surfaceForced'
 	| 'unknownValue'
 	| 'unsentContent'
 	| 'userEdited'
@@ -91,7 +93,7 @@ export type HelperLinkLaunchInput = Partial<
 const WAIT_FOR_COMPOSER_MS = 30_000;
 // Start once at hydration so remounting the editor never restarts the catalog wait.
 const SKILL_TIMEOUT_MS = 5_000;
-type DraftSkill = { slug: string; deadline: number };
+type DraftSkill = { browse: true; slug?: never } | { slug: string; deadline: number };
 
 /** What the opener does for a link in the address. */
 export type LinkOpen = {
@@ -101,15 +103,27 @@ export type LinkOpen = {
 	surface?: RovoChatLinkSurface;
 	/** The open is still pending in the launch. Take it again once the host has its mini-modal. */
 	held?: true;
+	/** The open was passed to `openHost`, so the caller does not open Chat again. */
+	hostOpened?: true;
 };
 
-/** How a link that asks for the mini-modal is taken: kept until the host has one, or opened in the sidebar. */
-type LinkMiniModalHandling = 'hold' | 'unsupported';
+/**
+ * Opens Chat in the host for a launch, in the surface given, or in the host's default without
+ * one. A host that knows which surface Chat is in afterwards returns it, and the launch records
+ * that surface in place of the one it asked for.
+ */
+export type LinkOpenHost = (surface?: RovoChatLinkSurface) => unknown;
+
+/**
+ * How a link that asks for the mini-modal is taken: kept until the host has one, or opened in the
+ * sidebar. `holdAnySurface` also keeps a link that asks for the sidebar.
+ */
+type LinkMiniModalHandling = 'hold' | 'holdAnySurface' | 'unsupported';
 
 type DraftResult = {
 	inserted: boolean;
 	reviewBannerHidden: boolean;
-	skillFallback?: LinkSkillFallback;
+	skillFallback?: LinkSkillFallback | 'none';
 };
 
 type Landing = {
@@ -129,6 +143,8 @@ type Landing = {
 	openHeld?: boolean;
 	/** What the editor reported for the draft while the open was held. Recorded with the open. */
 	heldDraft?: DraftResult;
+	/** The host is opening Chat for this launch. The open is taken once and settled afterwards. */
+	hostOpening?: boolean;
 };
 
 // Canceling pending actions must not re-arm their input while it is still in the URL.
@@ -150,7 +166,7 @@ let hydratedApprovedPrompt: string | undefined;
 let hostRoute: ReturnType<typeof getHostRoute> | undefined;
 let deadline: ReturnType<typeof setTimeout> | undefined;
 // What the current launch asked for, until Chat settles it and records its outcome once.
-let launchRecord: LinkLaunchRecord | undefined;
+let launchRecord: (LinkLaunchRecord & { browseOnly?: boolean }) | undefined;
 // The draft the editor claimed and has not yet reported inserting.
 let claimedDraft: AbortSignal | undefined;
 // The last link recorded while the URL cleanup gate is off, a mode that tracks no launch, until
@@ -160,7 +176,7 @@ let legacyLaunchKey: string | undefined;
 /** Why a caller cancels a launch. `none` is reserved for a launch Chat finished. */
 type LinkLaunchCancelReason = Exclude<
 	LinkLaunchFallbackReason,
-	'none' | 'surfaceUnavailable' | 'unknownValue'
+	'none' | 'surfaceUnavailable' | 'surfaceForced' | 'unknownValue'
 >;
 
 /**
@@ -218,7 +234,8 @@ function settleLaunch(
 // A recorded launch with a draft is finished only once the editor reports inserting it. Until
 // then it keeps its deadline and page listeners, so it is settled even when no draft ever starts.
 function isAwaitingDraft(): boolean {
-	return Boolean(launchRecord?.requestedDraft);
+	// Browser-only links wait for the same editor claim without requesting a draft.
+	return Boolean(launchRecord?.requestedDraft || launchRecord?.browseOnly);
 }
 
 const expireLinkLaunch = (): void => cancelLinkLaunch('expired');
@@ -376,6 +393,7 @@ function capture(params: RovoChatParams, paramsToClear?: RovoChatParams): void {
 	const pageLoadQuery = getPageLoadLaunchQuery(params, true);
 	launchRecord = {
 		...getLinkRecordFields(params, false, readLinkAttribution(pageLoadQuery)),
+		browseOnly: hydration.skill === BROWSE_SKILLS && !hydration.prompt,
 		// A link the page was loaded with started at navigation start.
 		startedAt: pageLoadQuery ? 0 : now(),
 	};
@@ -472,7 +490,7 @@ function getLinkRecordFields(
 		entry: 'link',
 		requestedDraft:
 			(Boolean(params.prompt) && params.prompt !== DROPPED_PARAM_VALUE) ||
-			Boolean(readLinkSkill(params.skill)),
+			(params.skill !== BROWSE_SKILLS && Boolean(readLinkSkill(params.skill))),
 		requestedOpen: Boolean(params.triggerOpen),
 		requestedSurface: toLinkLaunchSurface(params.surface),
 		appliedOpen: legacyHandling && Boolean(params.triggerOpen),
@@ -591,10 +609,25 @@ function toAppliedSurface(
 	return surface === 'mini-modal' && miniModal === 'unsupported' ? 'sidebar' : surface;
 }
 
+// The surface the host reports Chat is in. A host that throws has reported none, and must not
+// leave the launch unfinished.
+function openInHost(
+	openHost: LinkOpenHost,
+	surface: RovoChatLinkSurface | undefined,
+): RovoChatLinkSurface | undefined {
+	try {
+		const reported = openHost(surface);
+		return reported === 'sidebar' || reported === 'mini-modal' ? reported : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 function takeOpen(
 	params: RovoChatParams,
 	withSurface: boolean,
 	miniModal?: LinkMiniModalHandling,
+	openHost?: LinkOpenHost,
 ): LinkOpen {
 	if (!params.triggerOpen && !landing) {
 		releaseLinkInputAfterCleanup(params);
@@ -617,21 +650,46 @@ function takeOpen(
 			: undefined;
 		return { open: undefined, ...(surface && { surface }) };
 	}
+	if (landing.hostOpening) {
+		return { open: false };
+	}
 	const open = landing.open;
 	const surface = open && withSurface ? toAppliedSurface(landing.surface, miniModal) : undefined;
-	if (miniModal === 'hold' && surface === 'mini-modal') {
+	if (
+		(miniModal === 'hold' && surface === 'mini-modal') ||
+		(miniModal === 'holdAnySurface' && surface)
+	) {
 		landing.openHeld = true;
 		return { open: false, held: true };
 	}
+	const result: LinkOpen = {
+		open,
+		...(surface && { surface }),
+		...(open && openHost && { hostOpened: true as const }),
+	};
+	const openedLanding = landing;
+	const openedRecord = launchRecord;
+	// The open stays pending while the host runs, so the launch is settled only with its answer.
+	landing.hostOpening = true;
+	const reported = open && openHost ? openInHost(openHost, surface) : undefined;
+	openedLanding.hostOpening = false;
+	if (landing !== openedLanding || launchRecord !== openedRecord) {
+		// The host cancelled or replaced the launch, so there is nothing of this open's to record.
+		return result;
+	}
+	// Read after the host ran, which can finish the draft as it opens.
 	const { heldDraft } = landing;
 	landing.open = false;
 	if (open && launchRecord) {
 		launchRecord.appliedOpen = true;
 		launchRecord.openedAt = now();
 		if (surface) {
-			launchRecord.appliedSurface = surface;
-			if (surface !== landing.surface) {
-				launchRecord.surfaceFallback = 'surfaceUnavailable';
+			// Only a surface Chat asked for is replaced, so nothing changes with the gates off.
+			const applied = reported ?? surface;
+			launchRecord.appliedSurface = applied;
+			if (applied !== landing.surface) {
+				launchRecord.surfaceFallback =
+					landing.surface === 'sidebar' ? 'surfaceForced' : 'surfaceUnavailable';
 			}
 		} else if (withSurface && landing.unknownSurface && areNewLinkOptionsOn()) {
 			launchRecord.surfaceFallback = 'unknownValue';
@@ -641,7 +699,7 @@ function takeOpen(
 	if (heldDraft) {
 		settleDraft(heldDraft);
 	}
-	return { open, ...(surface && { surface }) };
+	return result;
 }
 
 /** Both the opener and hydration can mount first. Each takes only its own action. */
@@ -656,14 +714,21 @@ export function takeLinkOpen(params: RovoChatParams): boolean | undefined {
  *
  * With `miniModal` set to `'hold'`, a launch that asks for the mini-modal keeps its open and
  * returns `held`. The open stays part of the launch, so cancelling the launch drops it, and it is
- * recorded when a later call takes it. With `'unsupported'`, for a page that has no mini-modal, a
- * link that asks for it is opened and recorded as a sidebar open.
+ * recorded when a later call takes it. `'holdAnySurface'` does the same for a launch that asks for
+ * either surface. With `'unsupported'`, for a page that has no mini-modal, a link that asks for it
+ * is opened and recorded as a sidebar open.
+ *
+ * With `openHost`, a launch's open is passed to it and the result has `hostOpened`. The surface
+ * the host returns is the one recorded: `surfaceForced` when a link that asked for the sidebar is
+ * in the mini-modal, `surfaceUnavailable` when one that asked for the mini-modal is in the
+ * sidebar. An open that is not a launch's is left to the caller, as without `openHost`.
  */
 export function takeLinkOpenWithSurface(
 	params: RovoChatParams,
 	miniModal?: LinkMiniModalHandling,
+	openHost?: LinkOpenHost,
 ): LinkOpen {
-	return takeOpen(params, true, miniModal);
+	return takeOpen(params, true, miniModal, openHost);
 }
 
 export function takeLinkHydration(
@@ -722,7 +787,12 @@ export function beginLinkDraft(conversationId: string, skill?: string): AbortSig
 	draft = {
 		conversationId,
 		controller,
-		skill: skill ? { slug: skill, deadline: Date.now() + SKILL_TIMEOUT_MS } : undefined,
+		skill:
+			skill === BROWSE_SKILLS
+				? { browse: true }
+				: skill
+					? { slug: skill, deadline: Date.now() + SKILL_TIMEOUT_MS }
+					: undefined,
 		fromHelper: hydratedFromHelper,
 		approvedPrompt: hydratedApprovedPrompt,
 	};
@@ -774,7 +844,7 @@ export function finishLinkDraft(
 	signal: AbortSignal,
 	inserted: boolean,
 	reviewBannerHidden = false,
-	skillFallback?: LinkSkillFallback,
+	skillFallback?: LinkSkillFallback | 'none',
 ): void {
 	if (claimedDraft !== signal) {
 		return;
@@ -785,7 +855,7 @@ export function finishLinkDraft(
 	}
 	const result = { inserted, reviewBannerHidden, skillFallback };
 	// The outcome waits for an open the opener is holding, so it records that open too.
-	if (landing?.openHeld) {
+	if (landing?.openHeld || landing?.hostOpening) {
 		landing.heldDraft = result;
 		if (inserted) {
 			launchRecord.draftShownAt = now();

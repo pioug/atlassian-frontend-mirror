@@ -19,7 +19,7 @@ import AsyncSelect from '../../../async-select';
 import { CheckboxSelect } from '../../../checkbox-select';
 import CreatableSelect from '../../../creatable-select';
 import AtlaskitSelect from '../../../select';
-import type { MenuProps } from '../../../types';
+import type { MenuProps, StylesConfig } from '../../../types';
 interface Option {
 	readonly label: string;
 	readonly value: string;
@@ -146,6 +146,40 @@ describe('Select', () => {
 			const listbox = screen.getByRole('listbox');
 			expect(screen.getByRole('combobox')).toHaveAttribute('aria-controls', listbox.id);
 			expect(document.querySelectorAll(`[id="${listbox.id}"]`)).toHaveLength(1);
+		});
+
+		describe('consumer styles.menu in inline mode', () => {
+			const getInlineMenu = () => screen.getByRole('listbox').parentElement;
+			const renderInlineSelect = (styles?: StylesConfig<Option>) =>
+				render(
+					<AtlaskitSelect<Option>
+						menuRenderMode="inline"
+						styles={styles}
+						options={OPTIONS}
+						label="Assignee"
+					/>,
+				);
+
+			it('applies it on the top-layer path', () => {
+				passGate('platform-dst-top-layer');
+				renderInlineSelect({ menu: (base) => ({ ...base, width: 240 }) });
+
+				expect(getInlineMenu()).toHaveStyle({ width: '240px' });
+			});
+
+			it('sets no style without it on the top-layer path', () => {
+				passGate('platform-dst-top-layer');
+				renderInlineSelect();
+
+				expect(getInlineMenu()).not.toHaveAttribute('style');
+			});
+
+			it('does not apply it on the legacy path', () => {
+				failGate('platform-dst-top-layer');
+				renderInlineSelect({ menu: (base) => ({ ...base, width: 240 }) });
+
+				expect(getInlineMenu()).not.toHaveAttribute('style');
+			});
 		});
 
 		// A pointer open gives the virtual focus to the selected option, else the first one, even

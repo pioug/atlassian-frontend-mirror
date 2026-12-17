@@ -288,7 +288,11 @@ export interface BackgroundColorTokenSchema<
 				'[default]': PaintToken<BaseToken>;
 				hovered: PaintToken<BaseToken>;
 			};
-			draghandle: PaintToken<BaseToken>;
+			draghandle: {
+				'[default]': PaintToken<BaseToken>;
+				hovered: PaintToken<BaseToken>;
+				pressed: PaintToken<BaseToken>;
+			};
 			disabled: PaintToken<BaseToken>;
 			inverse: {
 				subtle: {
@@ -1379,6 +1383,7 @@ export interface ShapeTokenSchema<BaseToken> {
 		width: {
 			'[default]': ShapeToken<BaseToken>;
 			selected: ShapeToken<BaseToken>;
+			dropindicator: ShapeToken<BaseToken>;
 			focused: ShapeToken<BaseToken>;
 		};
 	};

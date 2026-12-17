@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { useIntl } from 'react-intl';
 
 import { highlightMessages } from '@atlaskit/editor-common/messages/highlight';
+import TopLayerDropdown from '@atlaskit/editor-common/TopLayerDropdown';
 import { highlightColorPaletteNew } from '@atlaskit/editor-common/ui-color';
 import ColorPalette from '@atlaskit/editor-common/ui-color/ColorPalette';
 import {
@@ -10,16 +11,19 @@ import {
 	highlightColorPalette,
 } from '@atlaskit/editor-common/ui-color/ColorPalette/highlightColorPalette';
 import { getSelectedRowAndColumnFromPalette } from '@atlaskit/editor-common/ui-color/ColorPalette/utils';
+import { ArrowKeyNavigationProvider } from '@atlaskit/editor-common/ui-menu/ArrowKeyNavigationProvider';
 import { ArrowKeyNavigationType } from '@atlaskit/editor-common/ui-menu/ArrowKeyNavigationProvider/types';
-import { DropdownContainer as Dropdown } from '@atlaskit/editor-common/ui-menu/DropdownContainer';
-import type { WithOutsideClickProps } from '@atlaskit/editor-common/with-outer-listeners';
+import { DropdownContainer } from '@atlaskit/editor-common/ui-menu/DropdownContainer';
 import { hexToEditorTextBackgroundPaletteColor } from '@atlaskit/editor-palette/text-background-color';
 import { akEditorMenuZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 type PaletteDropdownProps = {
 	activeColor: string | null;
+	handleClickOutside: () => void;
+	handleEscapeKeydown: () => void;
 	isOpen: boolean;
 	isOpenedByKeyboard: boolean;
 	onColorChange: (color: string) => void;
@@ -27,7 +31,7 @@ type PaletteDropdownProps = {
 	popupsMountPoint?: HTMLElement;
 	popupsScrollableElement?: HTMLElement;
 	trigger: React.ReactElement;
-} & WithOutsideClickProps;
+};
 
 const HIGHLIGHT_COLOR_PICKER_COLUMNS = 8;
 const HIGHLIGHT_COLOR_PICKER_COLUMNS_NEW = 10;
@@ -43,7 +47,7 @@ export const PaletteDropdown = (props: PaletteDropdownProps): React.JSX.Element 
 		trigger,
 		onColorChange,
 		isOpenedByKeyboard,
-		handleClickOutside,
+		handleClickOutside: closePalette,
 		handleEscapeKeydown,
 	} = props;
 
@@ -81,44 +85,79 @@ export const PaletteDropdown = (props: PaletteDropdownProps): React.JSX.Element 
 		colorPickerColumns,
 	);
 
+	const navigation = {
+		type: ArrowKeyNavigationType.COLOR as const,
+		selectedRowIndex,
+		selectedColumnIndex,
+		isOpenedByKeyboard,
+		isPopupPositioned: true,
+	};
+
+	const palette = (
+		<div data-testid="highlight-color-palette">
+			<ColorPalette
+				ariaLabel={
+					isExperimentEnabled('platform_editor_lovability_colors_a11y_fixes')
+						? formatMessage(highlightMessages.highlight)
+						: undefined
+				}
+				isMenuPalette={fg('platform-dst-top-layer')}
+				cols={colorPickerColumns}
+				onClick={onColorChange}
+				selectedColor={selectedColor}
+				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
+				paletteOptions={{
+					palette: highlightPalette,
+					hexToPaletteColor: hexToEditorTextBackgroundPaletteColor,
+				}}
+			/>
+		</div>
+	);
+
+	if (fg('platform-dst-top-layer')) {
+		return (
+			<TopLayerDropdown
+				alignX="left"
+				role="menu"
+				ariaLabel={formatMessage(highlightMessages.highlight)}
+				isOpen={isOpen}
+				trigger={trigger}
+				handleClickOutside={closePalette}
+				handleEscapeKeydown={closePalette}
+				arrowKeyNavigationProviderOptions={navigation}
+			>
+				<ArrowKeyNavigationProvider
+					type={ArrowKeyNavigationType.COLOR}
+					selectedRowIndex={selectedRowIndex}
+					selectedColumnIndex={selectedColumnIndex}
+					isOpenedByKeyboard={false}
+					isPopupPositioned
+					listenOnPalette
+					ignoreEscapeKey
+					closeOnTab
+					handleClose={closePalette}
+				>
+					{palette}
+				</ArrowKeyNavigationProvider>
+			</TopLayerDropdown>
+		);
+	}
+
 	return (
-		<Dropdown
+		<DropdownContainer
 			mountTo={popupsMountPoint}
 			boundariesElement={popupsBoundariesElement}
 			scrollableElement={popupsScrollableElement}
 			isOpen={isOpen}
-			handleClickOutside={handleClickOutside}
+			handleClickOutside={closePalette}
 			handleEscapeKeydown={handleEscapeKeydown}
 			zIndex={akEditorMenuZIndex}
 			fitWidth={fitWidth}
 			closeOnTab={true}
-			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-			arrowKeyNavigationProviderOptions={{
-				type: ArrowKeyNavigationType.COLOR,
-				selectedRowIndex,
-				selectedColumnIndex,
-				isOpenedByKeyboard,
-				isPopupPositioned: true,
-			}}
+			arrowKeyNavigationProviderOptions={navigation}
 			trigger={trigger}
 		>
-			<div data-testid="highlight-color-palette">
-				<ColorPalette
-					ariaLabel={
-						isExperimentEnabled('platform_editor_lovability_colors_a11y_fixes')
-							? formatMessage(highlightMessages.highlight)
-							: undefined
-					}
-					cols={colorPickerColumns}
-					onClick={onColorChange}
-					selectedColor={selectedColor}
-					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-					paletteOptions={{
-						palette: highlightPalette,
-						hexToPaletteColor: hexToEditorTextBackgroundPaletteColor,
-					}}
-				/>
-			</div>
-		</Dropdown>
+			{palette}
+		</DropdownContainer>
 	);
 };

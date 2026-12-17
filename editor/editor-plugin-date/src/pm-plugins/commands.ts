@@ -77,6 +77,7 @@ export const insertDateCommand: InsertDateCommand =
 		const { showDatePickerAt } = pluginInjectionApi?.date?.sharedState.currentState() ?? {};
 
 		if (!showDatePickerAt) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const dateNode = schema.nodes.date.createChecked({
 				timestamp,
 			});

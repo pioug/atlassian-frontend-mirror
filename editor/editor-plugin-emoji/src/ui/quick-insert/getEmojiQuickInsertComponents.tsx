@@ -22,6 +22,7 @@ export const getEmojiQuickInsertComponents = ({
 			{
 				key: MEDIA_SECTION.key,
 				type: MEDIA_SECTION.type,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: MEDIA_SECTION_RANK[EMOJI_MENU_ITEM.key],
 			},
 		],

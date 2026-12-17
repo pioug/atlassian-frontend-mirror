@@ -18,8 +18,11 @@ export const generateShortUUID = (): string => {
 		try {
 			// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 			const shortUUID = crypto.randomUUID().split('-')[4];
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			if (!generatedShortUUIDs.has(shortUUID)) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				generatedShortUUIDs.add(shortUUID);
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				return shortUUID;
 			}
 		} catch {

@@ -14,7 +14,10 @@ import React, {
 
 import { ErrorBoundary } from 'react-error-boundary';
 
-import type { LinkProviderHoverResource } from '@atlaskit/link-provider/types';
+import type {
+	LinkProviderCustomHoverProps,
+	LinkProviderHoverResource,
+} from '@atlaskit/link-provider/types';
 import { usePlugins } from '@atlaskit/link-provider/use-plugins';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
@@ -25,7 +28,7 @@ import { getExtensionKey } from '../../../state/getExtensionKey';
 
 const InsideCustomHover = createContext(false);
 
-type Props = {
+type Props = Pick<LinkProviderCustomHoverProps, 'onTitleInteraction'> & {
 	children: ReactNode;
 	loading?: ReactNode;
 	id?: string;
@@ -58,6 +61,7 @@ const CustomHoverSession = ({
 	onLayoutChange,
 	resource,
 	shouldFocus,
+	onTitleInteraction,
 }: Props) => {
 	const { customHover } = usePlugins();
 	const { fireEvent } = useAnalyticsEvents();
@@ -170,6 +174,7 @@ const CustomHoverSession = ({
 								onLayoutChange={onLayoutChange}
 								onUnavailable={onUnavailable}
 								resource={resource}
+								onTitleInteraction={onTitleInteraction}
 							/>
 						</Suspense>
 					</InsideCustomHover.Provider>

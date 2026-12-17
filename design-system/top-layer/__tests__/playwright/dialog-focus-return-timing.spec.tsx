@@ -467,10 +467,21 @@ test.describe('React shows the dialog again', () => {
 		page,
 	}) => {
 		await open({ page });
+		// The fallback shows for only `suspendTime` (300 ms), and a slow press can outlast it. So the
+		// page marks the body when the fallback shows, and the test checks the mark.
+		await page.evaluate(() => {
+			const observer = new MutationObserver(() => {
+				if (document.querySelector('[data-testid="fallback"]')) {
+					document.body.setAttribute('data-has-shown-fallback', 'true');
+					observer.disconnect();
+				}
+			});
+			observer.observe(document.body, { childList: true, subtree: true });
+		});
 
 		await press({ page, testId: 'suspend' });
 
-		await expect(page.getByTestId('fallback')).toBeVisible();
+		await expect(page.locator('body')).toHaveAttribute('data-has-shown-fallback', 'true');
 		await expect(page.getByTestId('fallback')).toHaveCount(0);
 		await expect(page.getByTestId('content')).toBeVisible();
 		await expect(page.locator('dialog[open]')).toHaveCount(1);

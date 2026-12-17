@@ -1,5 +1,22 @@
 # @atlaskit/editor-plugin-expand
 
+## 39.0.8
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.7
+
+### Patch Changes
+
+- [`d253a25c4fb2e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d253a25c4fb2e) -
+  Behind experiment `platform_editor_bughunt_expand_collapse_caret`, collapsing an expand with its
+  chevron while the caret is inside it now moves the caret to a gap cursor after the expand, so
+  content inserted next (for example from the toolbar insert menu) is no longer hidden inside the
+  collapsed expand. Expanding is unchanged.
+- Updated dependencies
+
 ## 39.0.6
 
 ### Patch Changes

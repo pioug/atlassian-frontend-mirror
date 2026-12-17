@@ -24,32 +24,57 @@ ${(<AtlassianInternalWarning />)}
 
   # Starting to use the editor
 
+  The legacy \`Editor\` component is deprecated. The samples on this page use its replacement, \`ComposableEditor\` from \`@atlaskit/editor-core/composable-editor\`, which gets its features from a preset of plugins. The props table at the end of this page still lists the props of the legacy \`Editor\`.
+
   ## Simplest Editor
 
   The simplest editor in the world is just:
 
 ${code`
-  import { Editor } from '@atlaskit/editor-core';
+  import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
+  import { createDefaultPreset } from '@atlaskit/editor-core/preset-default';
+  import { usePreset } from '@atlaskit/editor-core/use-preset';
 
-  <Editor appearance="comment" />;
+  const createPreset = () => createDefaultPreset({ featureFlags: {}, paste: {} });
+
+  const CommentEditor = () => {
+    const { preset } = usePreset(createPreset);
+
+    return <ComposableEditor appearance="comment" preset={preset} />;
+  };
 `}
 
-  This will render the comment editor with only text formatting (bold / italics / underline / superscript/subscript) enabled.
+  This will render the comment editor with the plugins of the default preset, which include text formatting (bold / italics / underline / superscript/subscript), links and code blocks.
 
-  You can enable more functionality in the editor via passing extra props.
+  You can enable more functionality in the editor by adding plugins to the preset.
 
   ## Editor with mentions
 
-  To add mention capabilities to the editor, you will need to pass in a "Mention Provider". At a high level, this is simply an object that will allow us to interface whatever mention source you want to use with the editor. This looks like:
+  To add mention capabilities to the editor, you will need to add the mentions plugin to the preset and pass in a "Mention Provider". At a high level, the provider is simply an object that will allow us to interface whatever mention source you want to use with the editor. This looks like:
 
 ${code`
-  import { Editor } from '@atlaskit/editor-core';
+  import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
+  import { createDefaultPreset } from '@atlaskit/editor-core/preset-default';
+  import { usePreset } from '@atlaskit/editor-core/use-preset';
+  import { mentionsPlugin } from '@atlaskit/editor-plugins/mentions';
   import mentionProvider from './mentionProvider';
 
-  <Editor
-    appearance="comment"
-    mentionProvider={mentionProvider.get()}
-  />;
+  const createPreset = () =>
+    createDefaultPreset({ featureFlags: {}, paste: {} }).add(mentionsPlugin);
+
+  const provider = mentionProvider.get();
+
+  const CommentEditorWithMentions = () => {
+    const { preset } = usePreset(createPreset);
+
+    return (
+      <ComposableEditor
+        appearance="comment"
+        preset={preset}
+        mentionProvider={provider}
+      />
+    );
+  };
 `}
 
   ## Collapsed Editor
@@ -57,35 +82,39 @@ ${code`
   Sometimes we don't want to show the whole editor at the start and instead show a collapsed state for a user to click on to start typing. This looks like:
 
 ${code`
-  import { Editor, CollapsedEditor } from '@atlaskit/editor-core';
+  import { useState } from 'react';
+  import { CollapsedEditor } from '@atlaskit/editor-core/CollapsedEditor';
+  import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
+  import { createDefaultPreset } from '@atlaskit/editor-core/preset-default';
+  import { usePreset } from '@atlaskit/editor-core/use-preset';
 
-  class CollapsibleEditor extends React.Component {
-    state = { isExpanded: false };
+  const onSave = () => {
+    /* do something */
+  };
 
-    expandEditor = () => this.setState({ isExpanded: true });
-    collapseEditor = () => this.setState({ isExpanded: false });
+  const createPreset = () =>
+    createDefaultPreset({ featureFlags: {}, paste: {}, submitEditor: onSave });
 
-    onSave = () => {
-      /* do something */
-    };
+  const CollapsibleEditor = () => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const { preset } = usePreset(createPreset);
 
-    render() {
-      return (
-        <CollapsedEditor
-          placeholder="What would you like to say?"
-          isExpanded={this.state.isExpanded}
-          onFocus={this.expandEditor}
-		  assistiveLabel="What would you like to say?"
-        >
-          <Editor
-            appearance="comment"
-            onSave={this.onSave}
-            onCancel={this.collapseEditor}
-          />
-        </CollapsedEditor>
-      );
-    }
-  }
+    return (
+      <CollapsedEditor
+        placeholder="What would you like to say?"
+        isExpanded={isExpanded}
+        onFocus={() => setIsExpanded(true)}
+        assistiveLabel="What would you like to say?"
+      >
+        <ComposableEditor
+          appearance="comment"
+          preset={preset}
+          onSave={onSave}
+          onCancel={() => setIsExpanded(false)}
+        />
+      </CollapsedEditor>
+    );
+  };
 `}
 
   ## What is EditorContext?!?!
@@ -132,80 +161,62 @@ ${code`
   Using a custom storage format is fairly straightforward - you simply have to import the relevant transformer and pass it through to the editor. That's all!
 
 ${code`
-  import { Editor, BitbucketTransformer } from '@atlaskit/editor-core';
+  import { BitbucketTransformer } from '@atlaskit/editor-bitbucket-transformer';
+  import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
+  import { createDefaultPreset } from '@atlaskit/editor-core/preset-default';
+  import { usePreset } from '@atlaskit/editor-core/use-preset';
 
-  <Editor
-    appearance="comment"
-    contentTransformerProvider={schema => new BitbucketTransformer(schema)}
-  />;
+  const createPreset = () => createDefaultPreset({ featureFlags: {}, paste: {} });
+
+  const MarkdownEditor = () => {
+    const { preset } = usePreset(createPreset);
+
+    return (
+      <ComposableEditor
+        appearance="comment"
+        preset={preset}
+        contentTransformerProvider={schema => new BitbucketTransformer(schema)}
+      />
+    );
+  };
 `}
 
   ## Example saving content
 
-  If you want an example of actually using \`WithEditorActions\` to save content, you've got it!
+  The \`onSave\` prop is called when the Save button is clicked, and the \`submitEditor\` option of the default preset is called on Mod-Enter. To read the content you are saving, request the document from the \`editorApi\` returned by \`usePreset\`. The preset is created before \`editorApi\` exists, so this example reaches the save callback through a ref:
 
 ${code`
-  class SaveExample extends React.Component {
-    onSubmit = actions => editorView => {
-      actions.getValue().then(value => {
-        if (value != null) {
-          dispatch({ type: 'SAVE_COMMENT', payload: value });
-        }
-      })
-    }
+  import { useCallback, useEffect, useRef } from 'react';
+  import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
+  import { createDefaultPreset } from '@atlaskit/editor-core/preset-default';
+  import { usePreset } from '@atlaskit/editor-core/use-preset';
 
-    render() {
-      return (
-        <EditorContext>
-          <WithEditorActions
-            render={actions => (
-              <Editor
-                appearance="comment"
-                onSave={this.onSubmit(actions)}
-              />
-            )}
-          />
-        </EditorContext>
-      )
-    }
+  const SaveExample = () => {
+    const save = useRef(() => {});
+    const { preset, editorApi } = usePreset(() =>
+      createDefaultPreset({ featureFlags: {}, paste: {}, submitEditor: () => save.current() }),
+    );
+
+    const onSave = useCallback(() => {
+      editorApi?.core.actions.requestDocument(
+        value => {
+          if (value != null) {
+            dispatch({ type: 'SAVE_COMMENT', payload: value });
+          }
+        },
+        { alwaysFire: true },
+      );
+    }, [editorApi]);
+
+    useEffect(() => {
+      save.current = onSave;
+    }, [onSave]);
+
+    return <ComposableEditor appearance="comment" preset={preset} onSave={onSave} />;
+  };
 `}
 
-  alternatively
-
-${code`
-  class EditorWrapper extends React.Component {
-    propTypes = { actions: PropTypes.object };
-
-    onSubmit = () => {
-      this.props.actions.getValue().then(value => {
-        if (value != null) {
-          dispatch({ type: 'SAVE_COMMENT', payload: value });
-        }
-      });
-    };
-
-    render() {
-      return (
-        <Editor
-          appearance="comment"
-          onSave={this.onSubmit}
-        />
-      );
-    }
-  }
-
-  class SaveExample extends React.Component {
-    render() {
-      return (
-        <EditorContext>
-          <WithEditorActions
-            render={actions => <EditorWrapper actions={actions} />}
-          />
-        </EditorContext>
-      );
-    }
-  }
-`}
+  \`requestDocument\` returns ADF by default and does not use \`contentTransformerProvider\`. To get another format, pass it a transformer as shown under "Transforming the value" in the [introduction](/packages/editor/editor-core).
 
   We’d love to hear your feedback.
 

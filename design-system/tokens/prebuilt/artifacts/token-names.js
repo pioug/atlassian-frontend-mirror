@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::e44ce60c4add339301001f106e13d3f1>>
+ * @codegen <<SignedSource::27411168aee1998684381ca9e6560fe2>>
  * @codegenCommand yarn build tokens
  */
 var tokens = {
@@ -230,6 +230,8 @@ var tokens = {
   'color.background.code.removed.line': '--ds-background-code-removed-line',
   'color.background.disabled': '--ds-background-disabled',
   'color.background.draghandle': '--ds-background-draghandle',
+  'color.background.draghandle.hovered': '--ds-background-draghandle-hovered',
+  'color.background.draghandle.pressed': '--ds-background-draghandle-pressed',
   'color.background.droptarget': '--ds-background-droptarget',
   'color.background.droptarget.hovered': '--ds-background-droptarget-hovered',
   'color.background.input': '--ds-background-input',
@@ -645,6 +647,7 @@ var tokens = {
   'radius.full': '--ds-radius-full',
   'radius.tile': '--ds-radius-tile',
   'border.width': '--ds-border-width',
+  'border.width.dropindicator': '--ds-border-width-dropindicator',
   'border.width.selected': '--ds-border-width-selected',
   'border.width.focused': '--ds-border-width-focused'
 };

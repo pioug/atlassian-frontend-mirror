@@ -460,6 +460,7 @@ describe('ToolbarModeRenderer', () => {
 		// Check menu item has full parent chain
 		const menuItem = screen.getAllByTestId('menu-item');
 		const firstMenuItem = menuItem[0];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const menuItemParents = JSON.parse(firstMenuItem.getAttribute('data-parents') || '[]');
 		expect(menuItemParents.map((p: { type: string }) => p.type)).toEqual([
 			'toolbar',

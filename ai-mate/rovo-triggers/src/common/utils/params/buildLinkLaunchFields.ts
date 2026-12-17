@@ -34,11 +34,14 @@ export type HelperCarriedLinkLaunchField = (typeof HELPER_CARRIED_FIELDS)[number
 export const isLinkSkillEnabled = (): boolean =>
 	fg('rovo_chat_campaign_new_params') && fg('rovo_chat_url_param_fixes');
 
+// The colon keeps the action outside the slug alphabet, including the named skill "browse".
+export const BROWSE_SKILLS = ':browse';
+
 // A slug is an exact catalog key. In particular, a slash in the prompt is never a selector.
 export const readLinkSkill = (value: unknown): string | undefined =>
 	typeof value === 'string' &&
 	value !== DROPPED_PARAM_VALUE &&
-	/^[a-zA-Z0-9-]+$/.test(value) &&
+	(value === BROWSE_SKILLS || /^[a-zA-Z0-9-]+$/.test(value)) &&
 	isLinkSkillEnabled()
 		? value
 		: undefined;

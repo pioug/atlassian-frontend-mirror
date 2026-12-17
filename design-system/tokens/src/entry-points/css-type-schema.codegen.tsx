@@ -3,7 +3,7 @@
  *
  * Strict design token based typedef representing a subset of safe CSS properties.
  *
- * @codegen <<SignedSource::2028ef2e30728b3759b2139b58506102>>
+ * @codegen <<SignedSource::a602cbb1a9c563868ff4c7d5bd7d8f8a>>
  * @codegenCommand yarn build tokens
  */
 export type BackgroundColorHovered =
@@ -47,6 +47,7 @@ export type BackgroundColorHovered =
 	| 'var(--ds-background-accent-gray-subtler-hovered)'
 	| 'var(--ds-background-accent-gray-subtle-hovered)'
 	| 'var(--ds-background-accent-gray-bolder-hovered)'
+	| 'var(--ds-background-draghandle-hovered)'
 	| 'var(--ds-background-droptarget-hovered)'
 	| 'var(--ds-background-input-hovered)'
 	| 'var(--ds-background-inverse-subtle-hovered)'
@@ -120,6 +121,7 @@ export type BackgroundColorPressed =
 	| 'var(--ds-background-accent-gray-subtler-pressed)'
 	| 'var(--ds-background-accent-gray-subtle-pressed)'
 	| 'var(--ds-background-accent-gray-bolder-pressed)'
+	| 'var(--ds-background-draghandle-pressed)'
 	| 'var(--ds-background-input-pressed)'
 	| 'var(--ds-background-inverse-subtle-pressed)'
 	| 'var(--ds-background-neutral-pressed)'
@@ -355,6 +357,7 @@ export type BorderRadius =
 	| 'inherit';
 export type BorderWidth =
 	| 'var(--ds-border-width)'
+	| 'var(--ds-border-width-dropindicator)'
 	| 'var(--ds-border-width-selected)'
 	| 'var(--ds-border-width-focused)'
 	| 0

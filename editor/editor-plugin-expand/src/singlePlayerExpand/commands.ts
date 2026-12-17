@@ -26,6 +26,7 @@ import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/stat
 import { Selection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeOfType, safeInsert } from '@atlaskit/editor-prosemirror/utils';
 import { findTable } from '@atlaskit/editor-tables/utils';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { ExpandPlugin, InsertMethod } from '../types';
@@ -222,7 +223,16 @@ export const toggleExpandExpanded =
 			// If we're going to collapse the expand and our cursor is currently inside
 			// Move to a right gap cursor, if the toolbar is interacted (or an API),
 			// it will insert below rather than inside (which will be invisible).
-			if (isExpandedNext === true) {
+			if (isExperimentEnabled('platform_editor_bughunt_expand_collapse_caret')) {
+				// `expandedState` is true when the expand is open, so `isExpandedNext === false` means
+				// we are collapsing it. If the selection is inside, move it out as described above.
+				// Expanding keeps the existing behaviour.
+				const { from, to } = tr.selection;
+				const isSelectionInsideExpand = from > pos && to < pos + node.nodeSize;
+				if (isExpandedNext === true || isSelectionInsideExpand) {
+					tr.setSelection(new GapCursorSelection(tr.doc.resolve(pos + node.nodeSize), Side.RIGHT));
+				}
+			} else if (isExpandedNext === true) {
 				tr.setSelection(new GapCursorSelection(tr.doc.resolve(pos + node.nodeSize), Side.RIGHT));
 			}
 

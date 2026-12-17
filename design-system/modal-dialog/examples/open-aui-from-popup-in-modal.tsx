@@ -16,6 +16,7 @@ import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import Textfield from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
+import { hostAuiLayersOverModalDialog } from '@atlaskit/top-layer/host-aui-layers-over-modal-dialog';
 
 import PlaceholderContent from './placeholder-content';
 
@@ -43,6 +44,12 @@ const OpenAuiFromModalExample = (): React.JSX.Element => {
 	const [isPopupOpen, setIsPopupOpen] = useState(false);
 	const open = useCallback(() => setIsOpen(true), []);
 	const close = useCallback(() => setIsOpen(false), []);
+
+	// Jira calls this in its bootstrap, behind `platform-dst-top-layer`. Without it, the AUI dialog is
+	// inert under a top-layer modal.
+	useEffect(() => {
+		hostAuiLayersOverModalDialog({ ownerDocument: document });
+	}, []);
 
 	useEffect(() => {
 		const auiCssLink = document.createElement('link');

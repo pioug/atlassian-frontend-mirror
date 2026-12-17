@@ -62,9 +62,6 @@
 			"path": "../../editor-plugin-metrics/afm-products/tsconfig.json"
 		},
 		{
-			"path": "../../editor-plugin-quick-insert/afm-products/tsconfig.json"
-		},
-		{
 			"path": "../../editor-plugin-selection/afm-products/tsconfig.json"
 		},
 		{

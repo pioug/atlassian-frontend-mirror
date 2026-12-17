@@ -1,8 +1,7 @@
 import React from 'react';
 
-import type { EditorView } from 'prosemirror-view';
-
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
+import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 
 import {
 	areAttributionColorGatesEnabled,

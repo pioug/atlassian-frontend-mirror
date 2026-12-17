@@ -1,14 +1,31 @@
 import { assertCatalogJsonRefsResolve } from './assert-catalog-json-refs-resolve';
 import type { CatalogJsonDocument } from './catalog-json-document';
+import { checkForgeCatalogSyntax } from './check-forge-catalog-syntax';
 import { jsonPointer } from './json-pointer';
 import type { JsonObject, JsonValue } from './json-utils';
 
 /**
- * Validates the generated Forge catalog JSON in one pass. It checks two things, and reports
+ * Validates the generated Forge catalog JSON in one pass. It checks three things, and reports
  * every finding by component and property:
  *
+ * - syntax: that only JSON Schema keywords the Forge compiler supports are used;
  * - structure: what a prop may be (bindings, function calls, events, `disabled`);
  * - bounds: that everything a model can send is limited, and event names are identifiers.
+ *
+ * How the compiler treats the catalog (so the rules below make sense):
+ *
+ * The Forge compiler in ConvoAI (`ForgeA2UIComponentCompiler.kt`) does not run a JSON Schema
+ * validator over this file. It reads each component's `properties` and `required`, resolves local
+ * `$ref`s, and derives its own schema for the props a Forge app may send. That derived schema
+ * always has `additionalProperties: false`, so a prop that is removed from this catalog is
+ * rejected for apps that still send it. The catalog JSON itself does not close components, so
+ * JSON Schema alone would call the removal harmless. The backward-compatibility check treats
+ * removed props as breaking for this reason. It also throws at startup on any prop-level keyword
+ * it does not support, which is what the syntax rules mirror. (Reported by the ConvoAI team on
+ * 2026-12-17; it is not verified by anything in this repository.)
+ *
+ * TODO: emit closed components in the generated catalog so the JSON states the same rule, and
+ * add a rule that every Forge component declares it. The compiler would still add its own.
  */
 export type ForgeCatalogRule =
 	| 'editable-initial-value'
@@ -19,7 +36,10 @@ export type ForgeCatalogRule =
 	| 'interactive-disabled'
 	| 'interactive-event'
 	| 'missing-limit'
-	| 'presentation-binding';
+	| 'presentation-binding'
+	| 'unsupported-keyword'
+	| 'unsupported-pattern'
+	| 'unsupported-type';
 
 export type ForgeCatalogFinding = {
 	component: string;
@@ -46,10 +66,10 @@ const resolveNode = (root: JsonValue, node: unknown): JsonObject => {
 	return isObject(current) ? current : {};
 };
 
-/** Flattens `anyOf`/`oneOf` (through `$ref`s) into the concrete alternatives. */
+/** Flattens `anyOf` (through `$ref`s) into the concrete alternatives. */
 const alternativesOf = (root: JsonValue, node: unknown, depth = 0): JsonObject[] => {
 	const resolved = resolveNode(root, node);
-	const union = resolved.anyOf ?? resolved.oneOf;
+	const union = resolved.anyOf;
 	if (Array.isArray(union) && depth < MAX_DEPTH) {
 		return union.flatMap((alternative) => alternativesOf(root, alternative, depth + 1));
 	}
@@ -94,9 +114,6 @@ const isEventAction = (node: JsonObject): boolean =>
 const literalTypesOf = (node: JsonObject): string[] => {
 	if (typeof node.type === 'string') {
 		return [node.type];
-	}
-	if (Array.isArray(node.type)) {
-		return node.type.filter((entry): entry is string => typeof entry === 'string');
 	}
 	if ('const' in node) {
 		return [node.const === null ? 'null' : typeof node.const];
@@ -157,14 +174,8 @@ const join = (path: string, key: string): string => (path ? `${path}.${key}` : k
 /** Props every component shares. They are the same across catalogs and are not Forge-owned. */
 const ENVELOPE_PROPERTIES = new Set(['id', 'component']);
 
-const typesOf = (node: JsonObject): string[] => {
-	if (typeof node.type === 'string') {
-		return [node.type];
-	}
-	return Array.isArray(node.type)
-		? node.type.filter((entry): entry is string => typeof entry === 'string')
-		: [];
-};
+/** The catalog allows `type` only as a single string; the syntax rules reject any other form. */
+const typesOf = (node: JsonObject): string[] => (typeof node.type === 'string' ? [node.type] : []);
 
 const isFixedValue = (node: JsonObject): boolean =>
 	'const' in node || (Array.isArray(node.enum) && node.enum.length > 0);
@@ -511,10 +522,7 @@ const checkBounds = (catalogJson: CatalogJsonDocument, root: JsonValue): ForgeCa
 			if (
 				(types.includes('number') || types.includes('integer')) &&
 				!isFixedValue(resolved) &&
-				!(
-					hasBound(resolved, ['minimum', 'exclusiveMinimum']) &&
-					hasBound(resolved, ['maximum', 'exclusiveMaximum'])
-				)
+				!(hasBound(resolved, ['minimum']) && hasBound(resolved, ['maximum']))
 			) {
 				report(path, 'missing-limit', 'number has no minimum and maximum.');
 			}
@@ -549,7 +557,7 @@ const checkBounds = (catalogJson: CatalogJsonDocument, root: JsonValue): ForgeCa
 					}
 				});
 			}
-			['anyOf', 'oneOf', 'allOf'].forEach((keyword) => {
+			['anyOf', 'allOf'].forEach((keyword) => {
 				const branches = resolved[keyword];
 				if (Array.isArray(branches)) {
 					branches.forEach((branch) => visit(branch, path, depth + 1));
@@ -567,5 +575,9 @@ const checkBounds = (catalogJson: CatalogJsonDocument, root: JsonValue): ForgeCa
 export const validateForgeCatalog = (catalogJson: CatalogJsonDocument): ForgeCatalogFinding[] => {
 	assertCatalogJsonRefsResolve(catalogJson);
 	const root = catalogJson as unknown as JsonValue;
-	return [...checkStructure(catalogJson, root), ...checkBounds(catalogJson, root)];
+	return [
+		...checkForgeCatalogSyntax(catalogJson),
+		...checkStructure(catalogJson, root),
+		...checkBounds(catalogJson, root),
+	];
 };

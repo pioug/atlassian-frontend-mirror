@@ -1,5 +1,6 @@
 import type {
 	AutoActionApprovalMode,
+	Dialogues,
 	EffortLevel as ServiceEffortLevel,
 	RovoChatSourceMode as ServiceRovoChatSourceMode,
 } from '@atlassian/conversation-assistant-service-api/types/assistance-service';
@@ -14,6 +15,15 @@ type IsExactlyEqual<TLeft, TRight> =
 		: false;
 
 const sourceModeTypesMatch: IsExactlyEqual<RovoChatSourceMode, ServiceRovoChatSourceMode> = true;
+
+it('keeps seeded message metadata aligned with the assistance service contract', () => {
+	type TriggerDialogue = NonNullable<ChatNewPayload['data']['dialogues']>[number];
+	const metadataTypesMatch: IsExactlyEqual<
+		TriggerDialogue['agent_message']['message_metadata'],
+		Dialogues['agent_message']['message_metadata']
+	> = true;
+	expect(metadataTypesMatch).toBe(true);
+});
 
 describe('RovoChatSourceMode', () => {
 	it('matches the assistance service contract', () => {

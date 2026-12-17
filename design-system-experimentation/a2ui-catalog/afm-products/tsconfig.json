@@ -17,5 +17,9 @@
 		"composite": true,
 		"noCheck": true
 	},
-	"references": []
+	"references": [
+		{
+			"path": "../../../design-system/icon/afm-products/tsconfig.json"
+		}
+	]
 }

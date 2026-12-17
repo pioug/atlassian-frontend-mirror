@@ -24,6 +24,7 @@ import type {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	IconSchema,
 	ImageSchema,
 	LozengeSchema,
 	ModalSchema,
@@ -38,6 +39,7 @@ export type A2UIv09BoxProps = z.infer<typeof BoxSchema>;
 export type A2UIv09LozengeProps = z.infer<typeof LozengeSchema>;
 export type A2UIv09ButtonProps = z.infer<typeof ButtonSchema>;
 export type A2UIv09TextProps = z.infer<typeof TextSchema>;
+export type A2UIv09IconProps = z.infer<typeof IconSchema>;
 export type A2UIv09RowProps = z.infer<typeof RowSchema>;
 export type A2UIv09ColumnProps = z.infer<typeof ColumnSchema>;
 /** Wire shape — bindable fields are not yet resolved. */
@@ -76,6 +78,7 @@ export type A2UIv09ComponentInstance =
 	| { component: { Lozenge: A2UIv09LozengeProps }; id: string }
 	| { component: { Button: A2UIv09ButtonProps }; id: string }
 	| { component: { Text: A2UIv09TextProps }; id: string }
+	| { component: { Icon: A2UIv09IconProps }; id: string }
 	| { component: { Row: A2UIv09RowProps }; id: string }
 	| { component: { Column: A2UIv09ColumnProps }; id: string }
 	| { component: { CheckBox: A2UIv09CheckBoxProps }; id: string }
@@ -107,6 +110,7 @@ export type A2UIv09ComponentName =
 	| 'Lozenge'
 	| 'Button'
 	| 'Text'
+	| 'Icon'
 	| 'Row'
 	| 'Column'
 	| 'CheckBox'

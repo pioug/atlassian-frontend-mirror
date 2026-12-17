@@ -1,5 +1,22 @@
 # @atlaskit/rovo-agent-analytics
 
+## 6.11.0
+
+### Minor Changes
+
+- [`a8134de3cd094`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a8134de3cd094) -
+  Add built-in rovoAgent analytics to the Platform agent picker for selection, search and Browse
+  activation. Reuse the shared favourite mutation analytics with picker attribution and its existing
+  identity and trace contracts. Report selection analytics failures without blocking selection or
+  closing. Preserve ARI-based selection callbacks and existing search timing.
+
+  Require a top-level touchPoint prop and forward it to picker events, categories, search and
+  existing favourite actions. Hosts upgrading the picker must supply touchPoint. Event-specific
+  attributes override inherited analytics attributes. Centralize search analytics in the picker:
+  search slots call onSearchRequested() without a payload, and clears are reported only after a
+  committed search. Search events contain no query text or length. Preserve each slot's existing
+  debounce and fetch timing.
+
 ## 6.10.3
 
 ### Patch Changes

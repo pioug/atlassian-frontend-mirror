@@ -1,5 +1,13 @@
 # @atlaskit/user-picker
 
+## 14.15.2
+
+### Patch Changes
+
+- [`970fb940a954b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/970fb940a954b) -
+  Keep the verified badge beside a selected group when the picker shows the badge in search results.
+- Updated dependencies
+
 ## 14.15.1
 
 ### Patch Changes

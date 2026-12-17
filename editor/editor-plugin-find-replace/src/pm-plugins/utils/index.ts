@@ -330,7 +330,9 @@ export function findClosestMatch(selectionPos: number, matches: Match[]): number
 
 	const backwardMatchIndex = forwardMatchIndex - 1;
 
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	const forwardMatchPos = matches[forwardMatchIndex].start;
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	const backwardMatchPos = matches[backwardMatchIndex].start;
 
 	if (forwardMatchPos - selectionPos < selectionPos - backwardMatchPos) {
@@ -463,6 +465,7 @@ export const findLostAdjacentDecorations = (
 ): Decoration[] => {
 	let lostDecorations: Decoration[] = [];
 	if (prevDecorations.length - decorationsToRemove.length > newDecorations.length) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const position = decorationsToRemove.length > 0 ? decorationsToRemove[0].from : 0;
 		const prevDecorationsStartIdx = findIndexBeforePosition(prevDecorations, position);
 		const newDecorationsStartIdx = findIndexBeforePosition(newDecorations, position);
@@ -479,6 +482,7 @@ export const findLostAdjacentDecorations = (
 		for (let i = 0; i < prevDecorationsToCheck.length; i++) {
 			const prevDecoration = prevDecorationsToCheck[i];
 			// this was a legit removal, skip and continue
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			if (decorationsToRemove.find((decoration) => decoration.from === prevDecoration.from)) {
 				newDecorationsIdxOffset -= 1;
 				continue;
@@ -488,6 +492,7 @@ export const findLostAdjacentDecorations = (
 
 			// this is a lost decoration
 			if (j >= newDecorationsToCheck.length) {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				uniqueInPrev.push(prevDecoration);
 				if (uniqueInPrev.length === numToFind) {
 					foundAll = true;
@@ -498,12 +503,15 @@ export const findLostAdjacentDecorations = (
 				const newDecoration = newDecorationsToCheck[j];
 
 				// decoration found in both arrays, skip and continue
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				if (prevDecoration.from === newDecoration.from) {
 					break;
 				}
 
 				// this is a lost decoration
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				if (newDecoration.from > prevDecoration.from || j === newDecorationsToCheck.length - 1) {
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					uniqueInPrev.push(prevDecoration);
 					newDecorationsIdxOffset -= 1;
 					if (uniqueInPrev.length === numToFind) {
@@ -537,10 +545,12 @@ export const findIndexBeforePosition = (items: Decoration[], position: number): 
 	const increment = 100;
 	let index = 0;
 	for (let i = items.length - 1; i >= 0; i -= increment) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		if (items[i].from < position) {
 			// now we have found the 100 range, we can narrow it down to exact index
 			index = i;
 			for (let j = i; j <= items.length - 1; j++) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				if (items[j].from <= position) {
 					index = j;
 				} else {

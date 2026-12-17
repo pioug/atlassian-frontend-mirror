@@ -38,7 +38,11 @@ const color: ValueSchema<BackgroundColorTokenSchema<BaseToken>> = {
 				'[default]': { value: 'Blue100' },
 				hovered: { value: 'Blue200' },
 			},
-			draghandle: { value: 'Blue700' },
+			draghandle: {
+				'[default]': { value: 'Blue700' },
+				hovered: { value: 'Blue800' },
+				pressed: { value: 'Blue900' },
+			},
 			disabled: { value: 'Neutral200A' },
 			inverse: {
 				subtle: {

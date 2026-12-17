@@ -217,6 +217,7 @@ export const cardPlugin: CardPlugin = ({ config: options = {} as CardPluginOptio
 		},
 
 		actions: {
+			getAllowEmbedDisplayAsBlockOption: () => options.allowEmbedDisplayAsBlock === true,
 			registerCard: cardRegistry.registerCard,
 			removeRegisteredCard: cardRegistry.removeCard,
 			getCardRegistrations: cardRegistry.getCardRegistrations,

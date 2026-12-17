@@ -34,9 +34,7 @@ export const MentionAvatar = ({ mention, selected }: MentionAvatarProps): React.
 
 	const avatarAppearance = shouldRenderAgentMentionAvatar
 		? 'hexagon'
-		: fg('jira_ai_agent_avatar_issue_view_comment_mentions')
-			? getAppearanceForAppType(appType)
-			: undefined;
+		: getAppearanceForAppType(appType);
 
 	return (
 		<Avatar

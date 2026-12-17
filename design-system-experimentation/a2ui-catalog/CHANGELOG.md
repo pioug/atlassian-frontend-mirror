@@ -1,5 +1,36 @@
 # @atlassian/a2ui-catalog
 
+## 2.13.1
+
+### Patch Changes
+
+- [`3be6647020c39`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3be6647020c39) -
+  Publish only the `catalog.json` files from `catalogs/`. The `compass.yml` that sat next to the
+  Forge catalog no longer ships in the package.
+
+## 2.13.0
+
+### Minor Changes
+
+- [`b04786266b049`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b04786266b049) -
+  Add `Icon` to the ADS v0.9 catalog (and so the Agentic Jira catalog). It renders an
+  `@atlaskit/icon/core` icon by `name`, with optional `label`, `size` (`small` or `medium`) and
+  `testId`. `label` is the only way to name an icon: Icon's published schema leaves out the shared
+  `accessibility` envelope. The renderer loads each icon in its own chunk through
+  `@atlaskit/icon-loader` and shows an icon-sized placeholder meanwhile. The catalog's `name` enum
+  leaves out deprecated icons, but deprecated names still render. Icon Lab icons are not offered. An
+  unknown `name` renders nothing. Icons use the default ADS colour; `color` is not offered yet.
+
+  The adapter is registered in both ADS adapter sets, whatever `platform_labs_a2ui_form_validation`
+  is, so an `Icon` never shows the engine's "Unknown component" error. It is behind the
+  `platform-labs-a2ui-icon` feature gate: while that is off, every `Icon` renders nothing and no
+  icon chunk is loaded. The catalog schema and `catalog.json` are not gated.
+
+### Patch Changes
+
+- [`e1da8d91a3d79`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e1da8d91a3d79) -
+  Update to agentic forge components
+
 ## 2.12.0
 
 ### Minor Changes

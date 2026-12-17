@@ -30,6 +30,8 @@
 
 import { z } from 'zod';
 
+import { coreIconNames } from '@atlaskit/icon/core-icon-names';
+
 /** A `{ call, args }` function call evaluated by the renderer (e.g. `required`, `regex`, `getData`). */
 export const FunctionCallSchema: z.ZodType = z
 	.object({
@@ -242,6 +244,41 @@ export const BoxSchema: z.ZodObject<{
 		.enum(['radius.small', 'radius.medium'])
 		.optional()
 		.describe('ADS corner radius token. Omit for square corners.'),
+});
+
+/**
+ * v0.9 ADS `Icon` schema (JIAA-926).
+ *
+ * **Spec-shaped** (`name`, from v0.9 basic_catalog `IconApi`), but `name` is
+ * an `@atlaskit/icon/core` name (kebab-case, e.g. `work-item`) instead of a
+ * Material icon name. The names come from `@atlaskit/icon/core-icon-names`,
+ * which leaves out deprecated icons.
+ *
+ * **ADS extension props**: `label`, `size`, `testId`, mapped 1:1 to the ADS
+ * icon props. `color` is not offered yet and icons use the ADS default colour.
+ * `spacing` is deprecated in ADS and not offered: put the icon in a layout
+ * component for padding.
+ */
+export const IconSchema: z.ZodObject<{
+	label: z.ZodOptional<z.ZodString>;
+	name: z.ZodEnum<[...typeof coreIconNames]>;
+	size: z.ZodOptional<z.ZodEnum<['small', 'medium']>>;
+	testId: z.ZodOptional<z.ZodString>;
+}> = z.object({
+	name: z
+		.enum([...coreIconNames])
+		.describe('`@atlaskit/icon/core` icon name, e.g. `add`, `field`, `project` or `work-item`.'),
+	label: z
+		.string()
+		.optional()
+		.describe(
+			'Accessible name for the icon. Omit or leave empty when visible text beside the icon already says what it is.',
+		),
+	size: z
+		.enum(['small', 'medium'])
+		.optional()
+		.describe('`medium` (default) is 16px. `small` is 12px.'),
+	testId: z.string().optional().describe('Sets `data-testid` on the icon, for automated tests.'),
 });
 
 /**

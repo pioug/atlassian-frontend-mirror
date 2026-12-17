@@ -2,12 +2,14 @@ import React from 'react';
 
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
+import combineExtensionProviders from '@atlaskit/editor-common/extensions/combine-extension-providers';
 import DefaultExtensionProvider from '@atlaskit/editor-common/extensions/default-extension-provider';
 import type {
 	ExtensionManifest,
 	ExtensionModule,
 } from '@atlaskit/editor-common/extensions/extension-manifest';
 import type { ExtensionProvider } from '@atlaskit/editor-common/extensions/extension-provider';
+import type { QuickInsertProvider } from '@atlaskit/editor-common/provider-factory/quick-insert-provider';
 import type { PublicPluginAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { findInsertLocation } from '@atlaskit/editor-common/utils/analytics';
 import type { ExtensionPlugin } from '@atlaskit/editor-plugin-extension/extensionPluginType';
@@ -19,6 +21,7 @@ import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 
 import type EditorActions from '../../../actions';
+import { combineQuickInsertProviders } from '../../combineQuickInsertProviders';
 import { extensionProviderToQuickInsertProvider } from '../../extensions';
 
 function replaceCustomQuickInsertModules(
@@ -99,6 +102,42 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 					},
 				),
 			]);
+
+		it.each([false, true])('serves ordinary items before skills, combined=%s', async (combined) => {
+			mockExpEnabled('platform_editor_slash_command');
+			const ordinary = await createExtensionProviderWithKeywords().getExtensions();
+			const app = { key: 'skill', source: 'internal' } as const;
+			let release!: (value: ExtensionManifest[]) => void;
+			const pending = new Promise<ExtensionManifest[]>((resolve) => {
+				release = resolve;
+			});
+			dummyExtensionProvider.getExtensions = async (options) => {
+				if (!options) {
+					return ordinary.concat(await pending);
+				}
+				options.deferQuickInsert(pending);
+				return ordinary;
+			};
+			const provider = await extensionProviderToQuickInsertProvider(
+				combined
+					? combineExtensionProviders([Promise.resolve(dummyExtensionProvider)])
+					: dummyExtensionProvider,
+				{} as EditorActions,
+				{ current: undefined },
+			);
+			const menu = combined ? combineQuickInsertProviders([provider]) : provider;
+			const deferred: Promise<QuickInsertProvider>[] = [];
+			const items = await menu.getItems({
+				deferQuickInsert: (addition) => deferred.push(addition),
+			});
+			expect(items).toMatchObject([{ title: 'User item' }]);
+			expect(deferred).toHaveLength(1);
+			await expect(menu.getComponents?.()).resolves.toHaveLength(1);
+			release([{ ...ordinary[0], key: 'skill', app }]);
+			const addition = await deferred[0];
+			await expect(addition.getItems()).resolves.toMatchObject([{ key: 'skill:user-item', app }]);
+			await expect(addition.getComponents?.()).resolves.toMatchObject([{ key: 'skill:user-item' }]);
+		});
 
 		it('exposes extension items through the legacy provider when slash command is disabled', async () => {
 			mockExpDisabled('platform_editor_slash_command');

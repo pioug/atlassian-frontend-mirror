@@ -82,6 +82,7 @@ export const VirtualizedElementBrowserGrid = ({
 	);
 	const rowCount = rows.length;
 	const getItemKey = useCallback(
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		(index: number) => `${rows[index].key}:${index === rowCount - 1}`,
 		[rows, rowCount],
 	);
@@ -166,21 +167,30 @@ export const VirtualizedElementBrowserGrid = ({
 							index < rowCount - 1 && styles.rowGap,
 						]}
 						data-virtual-row={index}
-						key={row.key}
+						key={
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+							row.key
+						}
 						ref={virtualizer.measureElement}
 						role="presentation"
 						style={{ transform: `translateY(${start - scrollMargin}px)` }}
 					>
-						{row.entries.map((item, indexInRow) => (
-							<div
-								css={styles.tile}
-								data-virtual-option={item.registration.key}
-								key={item.registration.key}
-								role="presentation"
-							>
-								{renderItem(item, row.start + indexInRow, items.length)}
-							</div>
-						))}
+						{
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+							row.entries.map((item, indexInRow) => (
+								<div
+									css={styles.tile}
+									data-virtual-option={item.registration.key}
+									key={item.registration.key}
+									role="presentation"
+								>
+									{
+										// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+										renderItem(item, row.start + indexInRow, items.length)
+									}
+								</div>
+							))
+						}
 					</div>
 				);
 			})}

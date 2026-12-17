@@ -98,9 +98,11 @@ export const createClipboardSerializer = (
 			// and https://github.com/ProseMirror/prosemirror-model/blob/master/src/to_dom.js#L87)
 			options.tableWrapperExists = true;
 
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const parentTable = findParentNodeOfType(schema.nodes.table)(selection);
 			const attributes = parentTable?.node.attrs;
 
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			const newTable: NodeType = schema.nodes.table;
 			// Explicitly remove local id since we are creating a new table and it should have a unique local id which will be generated.
 			const newTableNode = newTable.createChecked({ ...attributes, localId: undefined }, content);
@@ -137,6 +139,7 @@ export const createClipboardSerializer = (
 
 		if (lastEventType === ClipboardEventType.COPY && content.firstChild?.type.name === 'media') {
 			const mediaNode = content.firstChild;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const strippedMediaNode = schema.nodes.media.createChecked(
 				mediaNode.attrs,
 				mediaNode.content,

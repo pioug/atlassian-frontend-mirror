@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::83cac6e21e668d0ef887e80efc4eb877>>
+ * @codegen <<SignedSource::e35b1fc1ef5e2192b3fcff9b8a6d6288>>
  * @codegenCommand yarn build tokens
  */
 export default `
@@ -138,6 +138,8 @@ html[data-color-mode="dark"][data-contrast-mode="more"][data-theme~="dark:light"
   --ds-background-code-removed-line: #FFD5D266;
   --ds-background-disabled: #0515240F;
   --ds-background-draghandle: #123263;
+  --ds-background-draghandle-hovered: #1C2B42;
+  --ds-background-draghandle-pressed: #000000;
   --ds-background-droptarget: #E9F2FE;
   --ds-background-droptarget-hovered: #CFE1FD;
   --ds-background-input: #FFFFFF;

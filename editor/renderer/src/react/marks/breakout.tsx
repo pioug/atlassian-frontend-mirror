@@ -12,7 +12,6 @@ import {
 	akEditorMaxLayoutWidth,
 	blockNodesVerticalMargin,
 } from '@atlaskit/editor-shared-styles/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import { RendererCssClassName } from '../../consts';
 import type { MarkProps } from '../types';
@@ -29,19 +28,17 @@ const innerWrapperStyles = css({
 });
 
 const getWidth = (width: number | null, mode: BreakoutMode) => {
-	if (editorExperiment('advanced_layouts', true) && width) {
+	if (width) {
 		return `min(${width}px, var(--ak-editor--breakout-container-without-gutter-width))`;
-	} else {
-		if (mode === 'max' || (typeof width === 'number' && width >= akEditorFullWidthLayoutWidth)) {
-			return `min(${akEditorMaxLayoutWidth}px, var(--ak-editor--breakout-container-without-gutter-width))`;
-		}
-
-		if (mode === 'full-width') {
-			return `min(${akEditorFullWidthLayoutWidth}px, var(--ak-editor--breakout-container-without-gutter-width))`;
-		}
-		if (mode === 'wide') {
-			return `min(var(--ak-editor--breakout-wide-layout-width), var(--ak-editor--breakout-container-without-gutter-width))`;
-		}
+	}
+	if (mode === 'max') {
+		return `min(${akEditorMaxLayoutWidth}px, var(--ak-editor--breakout-container-without-gutter-width))`;
+	}
+	if (mode === 'full-width') {
+		return `min(${akEditorFullWidthLayoutWidth}px, var(--ak-editor--breakout-container-without-gutter-width))`;
+	}
+	if (mode === 'wide') {
+		return `min(var(--ak-editor--breakout-wide-layout-width), var(--ak-editor--breakout-container-without-gutter-width))`;
 	}
 };
 
@@ -70,12 +67,8 @@ export default function Breakout(props: MarkProps<BreakoutMarkAttrs>): jsx.JSX.E
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
 				className={`${RendererCssClassName.STICKY_SAFE_BREAKOUT_INNER} fabric-editor-breakout-mark fabric-editor-block-mark`}
 				data-mode={props.mode}
-				// Ignored via go/ees005
-				// eslint-disable-next-line react/jsx-props-no-spreading
-				{...(editorExperiment('advanced_layouts', true) && {
-					'data-has-width': !!props.width,
-					'data-width': props.width,
-				})}
+				data-has-width={!!props.width}
+				data-width={props.width ?? undefined}
 				style={{
 					width,
 				}}

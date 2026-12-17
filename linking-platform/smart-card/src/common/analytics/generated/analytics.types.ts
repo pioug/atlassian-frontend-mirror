@@ -3,7 +3,7 @@
  *
  * Generates Typescript types for analytics events from analytics.spec.yaml
  *
- * @codegen <<SignedSource::36fd6c4e14fea88bcaa6ee17b08e8616>>
+ * @codegen <<SignedSource::07a33ee0fd29e5ea6707277462ddcac0>>
  * @codegenCommand afm workspace @atlassian/analytics-tooling analytics:codegen smart-card
  */
 export type PackageMetaDataContextType = {
@@ -360,6 +360,7 @@ export type SmartLinkVisitedAttributesType = {
 	definitionId?: string | null;
 };
 export type SmartLinkClickedTitleGoToLinkAttributesType = {
+	navigationId?: string | null;
 	id: string;
 	display: 'inline' | 'block' | 'embed' | 'embedPreview' | 'flexible' | 'hoverCardPreview';
 	definitionId?: string | null;

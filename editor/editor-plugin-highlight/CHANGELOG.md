@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-highlight
 
+## 38.0.7
+
+### Patch Changes
+
+- [`066592266877e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/066592266877e) -
+  [ux] Render the Editor highlight palette as a top-layer menu behind `platform-dst-top-layer`.
+  Focus the selected colour when the menu opens, falling back to the first swatch.
+- Updated dependencies
+
 ## 38.0.6
 
 ### Patch Changes

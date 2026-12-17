@@ -30,6 +30,7 @@ ruleTester.run('use-heading', rule, {
 		},
 		// ignores headings that are not the first element when unsafe reporting is disabled
 		{
+			name: 'ignores heading after expression and paragraph when unsafe reporting is disabled',
 			options: [{ enableUnsafeReport: false }],
 			code: `
 				<div>
@@ -40,6 +41,7 @@ ruleTester.run('use-heading', rule, {
 			`,
 		},
 		{
+			name: 'ignores heading after paragraph when unsafe reporting is disabled',
 			options: [{ enableUnsafeReport: false }],
 			code: `
 				<div>
@@ -52,6 +54,7 @@ ruleTester.run('use-heading', rule, {
 	invalid: [
 		// No sibling elements
 		{
+			name: 'reports heading with no sibling elements',
 			code: outdent`
 				<div>
 					<h2>content</h2>
@@ -75,6 +78,7 @@ ruleTester.run('use-heading', rule, {
 		},
 		// Sibling elements after the current element
 		{
+			name: 'reports heading with sibling elements after it',
 			code: outdent`
 			<div>
 				<h2>content</h2>
@@ -100,6 +104,7 @@ ruleTester.run('use-heading', rule, {
 		},
 		// All 6 heading elements
 		{
+			name: 'reports all 6 heading elements',
 			code: outdent`
 				import Heading from '@atlaskit/heading';
 				<div>
@@ -225,6 +230,7 @@ ruleTester.run('use-heading', rule, {
 		},
 		// Heading module already imported
 		{
+			name: 'reports heading when Heading module is already imported',
 			code: outdent`
 				import Heading from '@atlaskit/heading';
 				<div>
@@ -252,6 +258,7 @@ ruleTester.run('use-heading', rule, {
 		},
 		// JSXFragments as parent element
 		{
+			name: 'reports heading inside JSX fragment',
 			code: outdent`
 				<>
 					<h2>content</h2>
@@ -277,6 +284,7 @@ ruleTester.run('use-heading', rule, {
 		},
 		// Errors and applies auto fixes when option is enabled
 		{
+			name: 'applies autofixes for all 6 heading elements when enableUnsafeAutofix is enabled',
 			options: [{ enableUnsafeAutofix: true }],
 			code: outdent`
 				import Heading from '@atlaskit/heading';
@@ -315,6 +323,7 @@ ruleTester.run('use-heading', rule, {
 			errors: [{ messageId: 'preferHeading' }],
 		},
 		{
+			name: 'reports all 6 heading elements when enableUnsafeReport is enabled',
 			options: [{ enableUnsafeReport: true }],
 			code: outdent`
 				import Heading from '@atlaskit/heading';
@@ -354,6 +363,7 @@ ruleTester.run('use-heading', rule, {
 			],
 		},
 		{
+			name: 'reports heading after expression and paragraph when enableUnsafeReport is enabled',
 			options: [{ enableUnsafeReport: true }],
 			code: outdent`
 				import Heading from '@atlaskit/heading';

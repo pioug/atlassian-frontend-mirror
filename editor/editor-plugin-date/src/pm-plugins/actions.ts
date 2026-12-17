@@ -30,6 +30,7 @@ export const createDate =
 		const tr = state.tr;
 		const annotationMarksForPos: Mark[] | undefined = getAnnotationMarksForPos(tr.selection.$head);
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const dateNode = state.schema.nodes.date.createChecked(
 			{
 				timestamp: todayTimestampInUTC(),
@@ -70,6 +71,7 @@ export const createDateAtTransaction =
 		const schema = tr.doc.type.schema;
 		const annotationMarksForPos: Mark[] | undefined = getAnnotationMarksForPos(tr.selection.$head);
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const dateNode = schema.nodes.date.createChecked(
 			{
 				timestamp: todayTimestampInUTC(),
@@ -129,16 +131,19 @@ export const setDatePickerAt =
 	};
 
 export const closeDatePicker =
-	(): Command => (state: EditorState, dispatch: CommandDispatch | undefined) => {
+	(preserveSelection = false): Command =>
+	(state: EditorState, dispatch: CommandDispatch | undefined) => {
 		const { showDatePickerAt } = pluginKey.getState(state) || {};
 		if (!dispatch) {
 			return false;
 		}
 		const tr = showDatePickerAt
-			? state.tr
-					.setMeta(pluginKey, { showDatePickerAt: null, isNew: false })
-					.setSelection(Selection.near(state.tr.doc.resolve(showDatePickerAt + 2)))
+			? state.tr.setMeta(pluginKey, { showDatePickerAt: null, isNew: false })
 			: state.tr.setMeta(pluginKey, { isNew: false });
+
+		if (showDatePickerAt && !preserveSelection) {
+			tr.setSelection(Selection.near(tr.doc.resolve(showDatePickerAt + 2)));
+		}
 
 		dispatch(tr);
 		return false;
@@ -147,9 +152,11 @@ export const closeDatePicker =
 export const closeDatePickerWithAnalytics = ({
 	date,
 	pluginInjectionApi,
+	preserveSelection,
 }: {
 	date?: DateType;
 	pluginInjectionApi?: ExtractInjectionAPI<DatePlugin>;
+	preserveSelection?: boolean;
 }): Command => {
 	pluginInjectionApi?.analytics?.actions?.attachAnalyticsEvent({
 		eventType: EVENT_TYPE.TRACK,
@@ -161,13 +168,14 @@ export const closeDatePickerWithAnalytics = ({
 			isToday: isToday(date),
 		},
 	});
-	return closeDatePicker();
+	return closeDatePicker(preserveSelection);
 };
 
 export const openDatePicker = (): Command => (state, dispatch) => {
 	const { $from } = state.selection;
 	const node = state.doc.nodeAt($from.pos);
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	if (node && node.type.name === state.schema.nodes.date.name) {
 		const showDatePickerAt = $from.pos;
 		if (dispatch) {

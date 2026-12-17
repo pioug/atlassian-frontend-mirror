@@ -98,7 +98,7 @@ import React from 'react';
 
 import Button from '@atlaskit/button/new';
 import { cssMap } from '@atlaskit/css';
-import { useSharedPluginStateSelector } from '@atlaskit/editor-common/use-shared-plugin-state-selector';
+import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/hooks';
 import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
 import { usePreset } from '@atlaskit/editor-core/use-preset';
 import { basePlugin } from '@atlaskit/editor-plugins/base';
@@ -128,7 +128,9 @@ function Editor() {
 		[],
 	);
 
-	const isSelected = useSharedPluginStateSelector(editorApi, 'trackChanges.isDisplayingChanges');
+	const { isSelected } = useSharedPluginStateWithSelector(editorApi, ['trackChanges'], (states) => ({
+		isSelected: states.trackChangesState?.isDisplayingChanges,
+	}));
 
 	return (
 		<Box xcss={styles.everythingContainer}>

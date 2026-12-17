@@ -18,6 +18,7 @@ export const createEmojiFragment = (doc: Node, pos: ResolvedPos, emoji: EmojiId)
 	const { id = '', fallback, shortName } = emoji;
 	const annotationMarksForPos: Mark[] | undefined = getAnnotationMarksForPos(pos);
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const emojiNode = doc.type.schema.nodes.emoji.createChecked(
 		{
 			shortName,

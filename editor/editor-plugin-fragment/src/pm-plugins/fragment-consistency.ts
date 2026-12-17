@@ -19,6 +19,7 @@ const pluginKey = new PluginKey('fragmentMarkConsistencyPlugin');
 
 const getNodesSupportingFragmentMark = (schema: Schema): NodeType[] => {
 	const { table, extension, bodiedExtension, inlineExtension } = schema.nodes;
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return [table, extension, bodiedExtension, inlineExtension];
 };
 

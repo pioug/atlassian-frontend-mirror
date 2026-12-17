@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-media
 
+## 41.2.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.2.1
 
 ### Patch Changes

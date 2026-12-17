@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-tasks-and-decisions
 
+## 41.1.0
+
+### Minor Changes
+
+- [`d948d8ab881f8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d948d8ab881f8) -
+  Use the top layer for the task request-to-edit popup behind platform-dst-top-layer so it stays
+  interactive inside modal dialogs.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.9
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.8
 
 ### Patch Changes

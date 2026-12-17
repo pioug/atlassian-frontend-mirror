@@ -1,4 +1,5 @@
 import type { AgentInteractionsEventPayload } from '../actions/groups/agent-interactions';
+import type { AgentPickerEventPayload } from '../actions/groups/agent-picker';
 import type { AgentProfileEventPayload } from '../actions/groups/agent-profile';
 import type { AuthEventPayload } from '../actions/groups/auth';
 import type { BrowseAgentsEventPayload } from '../actions/groups/browse-agents';
@@ -113,6 +114,7 @@ export type EventPayload =
 	| AuthEventPayload
 	| EditingEventPayload
 	| AgentInteractionsEventPayload
+	| AgentPickerEventPayload
 	| AgentProfileEventPayload
 	| BrowseAgentsEventPayload
 	| SubagentInteractionsEventPayload

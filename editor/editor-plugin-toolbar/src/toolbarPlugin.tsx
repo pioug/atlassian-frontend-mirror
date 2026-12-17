@@ -3,6 +3,7 @@ import React from 'react';
 import { bind } from 'bind-event-listener';
 
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
+import { TOOLBARS } from '@atlaskit/editor-common/toolbar/keys';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeOfType, findSelectedNodeOfType } from '@atlaskit/editor-prosemirror/utils';
@@ -102,12 +103,33 @@ export const toolbarPlugin: ToolbarPlugin = ({
 		: undefined;
 	// The identities of the components registered through this plugin, in registration order.
 	// Callers such as the AI floating toolbar render `getComponents()` under their own toolbar root,
-	// so this cannot be read from the registry by toolbar surface.
+	// so this cannot be read from the registry only by toolbar surface.
 	const registeredIdentities = new Map<string, Pick<RegisterComponent, 'key' | 'type'>>();
 	let sharedComponents: RegisterComponent[] | undefined;
 	sharedRegistry?.subscribe(() => {
 		sharedComponents = undefined;
 	});
+	// Readers that get a toolbar surface from the registry directly must see the same filtered
+	// result. Other surfaces are not filtered.
+	Object.values(TOOLBARS).forEach((key) =>
+		sharedRegistry?.setComponentFilter(key, config?.componentFilter),
+	);
+	// The components registered through this plugin, then the components that other plugins
+	// registered directly in the shared registry under a toolbar surface.
+	const readSharedComponents = (shared: NonNullable<typeof sharedRegistry>) => {
+		const identities = new Set<string>();
+		return [
+			...[...registeredIdentities.values()].flatMap(
+				(identity) => (shared.getComponent(identity) as RegisterComponent) ?? [],
+			),
+			...Object.values(TOOLBARS).flatMap(
+				(key) => shared.getComponents({ type: 'toolbar', key }) as RegisterComponent[],
+			),
+		].filter(({ type, key }) => {
+			const identity = `${type}:${key}`;
+			return !identities.has(identity) && identities.add(identity);
+		});
+	};
 	const registerShared = (
 		shared: NonNullable<typeof sharedRegistry>,
 		toolbarComponents: RegisterComponent[],
@@ -154,12 +176,12 @@ export const toolbarPlugin: ToolbarPlugin = ({
 			// underlying filter would change.
 			getComponents: () => {
 				if (sharedRegistry) {
-					sharedComponents ??= [...registeredIdentities.values()].flatMap(
-						(identity) => (sharedRegistry.getComponent(identity) as RegisterComponent) ?? [],
-					);
-					return config?.componentFilter
-						? sharedComponents.filter(config.componentFilter)
-						: sharedComponents;
+					// The filter can change its result at runtime, so a filtered read is not cached.
+					if (config?.componentFilter) {
+						return readSharedComponents(sharedRegistry).filter(config.componentFilter);
+					}
+					sharedComponents ??= readSharedComponents(sharedRegistry);
+					return sharedComponents;
 				}
 				return config?.componentFilter
 					? registry.components.filter(config.componentFilter)

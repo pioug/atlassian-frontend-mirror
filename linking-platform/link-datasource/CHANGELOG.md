@@ -1,5 +1,16 @@
 # @atlaskit/link-datasource
 
+## 8.5.2
+
+### Patch Changes
+
+- [`60010cdc5daa8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/60010cdc5daa8) -
+  Cleanup `feature_gate` `platform_sllv_custom_field_sort`. Jira custom field columns in Smart Link
+  List View now always sort using `cf[N]` in the generated JQL `ORDER BY` clause.
+- [`a523b23d8f870`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a523b23d8f870) -
+  Added a lint disable comment. No runtime change.
+- Updated dependencies
+
 ## 8.5.1
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @atlaskit/focused-task-close-account
 
+## 5.36.0
+
+### Minor Changes
+
+- [`4520bff76bc57`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4520bff76bc57) -
+  Update i18n NPM package versions for people-and-teams,identity (Group 8)
+
 ## 5.35.0
 
 ### Minor Changes

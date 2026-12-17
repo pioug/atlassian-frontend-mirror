@@ -1,5 +1,23 @@
 # @atlassian/navigation-system
 
+## 12.3.0
+
+### Minor Changes
+
+- [`2868a1a68b622`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2868a1a68b622) -
+  Add an `onFocus` prop to the `AppSwitcher` top nav item, so a popup can be preloaded when the
+  trigger receives focus.
+
+## 12.2.9
+
+### Patch Changes
+
+- [`e8f9d8f5d9c63`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e8f9d8f5d9c63) -
+  Behind `platform-dst-motion-uplift-panel`, the local panel and the chat panel now open and close
+  without motion in Firefox, as the side navigation does. Firefox could skip the entrance while the
+  main thread was busy. The motion is left out with a CSS feature query, so server-rendered markup
+  is the same in every browser.
+
 ## 12.2.8
 
 ### Patch Changes

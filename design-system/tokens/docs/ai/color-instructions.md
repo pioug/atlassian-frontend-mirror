@@ -262,8 +262,12 @@ Use `color.border.input.search` for search input borders. Continue to use `color
   persistent selection or reserved placeholder space.
 - `color.border.dropindicator.warning` communicates a blocked instruction. Do not add an accepting
   background to a blocked region.
-- `color.background.draghandle` is for a prominent filled handle, not every draggable item or
-  standard handle icon. Pair with `color.icon.inverse` and verify contrast in each theme.
+- Use `border.width.dropindicator` for the accepting or blocked stroke, including the thickness
+  of a line painted with a background.
+- Use `color.background.draghandle` for filled drag and resize handles. Use `.hovered` on pointer
+  hover and `.pressed` from press through active manipulation. Return to hover or rest on release,
+  completion, or cancellation. Pair filled grips with `color.icon.inverse` and verify contrast
+  in each theme. Use `color.border.focused` and `border.width.focused` for keyboard focus.
 
 The default light and dark themes keep these roles blue when Finesse is enabled. Finesse changes
 selection independently; it does not turn drag feedback into a neutral or keyboard-focus role.

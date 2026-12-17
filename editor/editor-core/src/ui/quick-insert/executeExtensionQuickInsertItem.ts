@@ -1,7 +1,5 @@
 import type React from 'react';
 
-import type { EditorState, Selection, Transaction } from 'prosemirror-state';
-
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import { fireAnalyticsEvent } from '@atlaskit/editor-common/analytics/fire-analytics-event';
 import {
@@ -23,6 +21,7 @@ import type { QuickInsertActionInsert } from '@atlaskit/editor-common/provider-f
 import type { PublicPluginAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { findInsertLocation } from '@atlaskit/editor-common/utils/analytics';
 import type { ExtensionPlugin } from '@atlaskit/editor-plugin-extension/extensionPluginType';
+import type { EditorState, Selection, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { safeInsert, type NodeWithPos } from '@atlaskit/editor-prosemirror/utils';
 
 import type EditorActions from '../../actions';

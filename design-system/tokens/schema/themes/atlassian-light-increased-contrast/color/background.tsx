@@ -13,7 +13,11 @@ const color: ExtendedValueSchema<BackgroundColorTokenSchema<BaseToken>> = {
 		//   danger: { value: '#EF5C4814' },
 		// },
 		background: {
-			draghandle: { value: 'Blue900' },
+			draghandle: {
+				'[default]': { value: 'Blue900' },
+				hovered: { value: 'Blue1000' },
+				pressed: { value: 'Neutral1200' },
+			},
 			// disabled: { value: 'Neutral100A' },
 			// neutral: {
 			//   '[default]': {

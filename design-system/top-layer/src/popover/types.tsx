@@ -156,8 +156,10 @@ type TPopoverBaseProps = {
 	 *   Otherwise it hides visually without animation, while lifecycle settlement still
 	 *   waits for the native closed `toggle`.
 	 *
-	 * The consumer does not conditionally render the `Popover` - visibility is driven
-	 * by this prop.
+	 * Keep the `Popover` mounted, and open and close it with this prop. Do not mount it
+	 * only while it is open (`{isOpen && <Popover isOpen />}`): then it cannot play its
+	 * exit animation, keep its content while it closes, or call `onExitFinish`. The
+	 * `@atlaskit/design-system/no-conditional-popover-or-dialog` ESLint rule reports it.
 	 *
 	 * **Lifecycle observable to consumers:**
 	 *

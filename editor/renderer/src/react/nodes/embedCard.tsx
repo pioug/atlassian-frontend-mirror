@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { useContext, useState, useRef } from 'react';
+import { createElement, useContext, useState, useRef } from 'react';
 import type { ComponentProps, FC } from 'react';
 
 /* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
@@ -29,7 +29,6 @@ import {
 } from '@atlaskit/editor-smart-link-draggable';
 import { SmartCardContext } from '@atlaskit/link-provider/context';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { componentWithCondition } from '@atlaskit/platform-feature-flags-react/component-with-condition';
 import { Card } from '@atlaskit/smart-card/card/lazy';
 import { EmbedResizeMessageListener } from '@atlaskit/smart-card/embed-resize-message-listener';
 import { CardSSR } from '@atlaskit/smart-card/ssr';
@@ -363,10 +362,24 @@ export const EmbedOrBlockCardInternal = ({
 	);
 };
 
-const EmbedCardWithCondition: FC<EmbedCardInternalProps> = componentWithCondition(
-	() => isExperimentEnabled('platform_editor_preview_panel_responsiveness'),
-	EmbedOrBlockCardInternal,
-	EmbedCardInternal,
-);
+/**
+ * With `platform_editor_add_allow_embed_display_as_block` on, only renderers that set
+ * `smartLinks.allowEmbedDisplayAsBlock` display narrow embeds as block cards. With it off,
+ * `platform_editor_preview_panel_responsiveness` alone decides, as before the option existed.
+ */
+const isEmbedDisplayAsBlockEnabled = (allowEmbedDisplayAsBlock: boolean | undefined): boolean => {
+	if (isExperimentEnabled('platform_editor_add_allow_embed_display_as_block')) {
+		return allowEmbedDisplayAsBlock === true;
+	}
+	return isExperimentEnabled('platform_editor_preview_panel_responsiveness');
+};
 
-export default EmbedCardWithCondition;
+const EmbedCardWithOptionalBlockDisplay: FC<EmbedCardInternalProps> = (props) =>
+	createElement(
+		isEmbedDisplayAsBlockEnabled(props.smartLinks?.allowEmbedDisplayAsBlock)
+			? EmbedOrBlockCardInternal
+			: EmbedCardInternal,
+		props,
+	);
+
+export default EmbedCardWithOptionalBlockDisplay;

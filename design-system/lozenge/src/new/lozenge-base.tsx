@@ -447,7 +447,6 @@ const LozengeBase: import('react').MemoExoticComponent<
 			},
 			ref,
 		) => {
-			const enableTruncationFixFG = fg('platform-dst-motion-lozenge-truncation-fix');
 			const enableObservedResizingFG = fg('platform-dst-motion-observed-resizing');
 
 			const [resizing, setResizing] = useState<boolean>(false);
@@ -464,7 +463,7 @@ const LozengeBase: import('react').MemoExoticComponent<
 					setResizing(true);
 				}
 				const textElement = textRef.current;
-				if (enableTruncationFixFG && textElement) {
+				if (textElement) {
 					setIsTruncated(textElement.scrollWidth > textElement.clientWidth);
 				}
 			};
@@ -473,8 +472,7 @@ const LozengeBase: import('react').MemoExoticComponent<
 				duration: token('motion.duration.medium'),
 				easing: token('motion.easing.inout.bold'),
 				onFinishMotion,
-				onStartMotion:
-					enableObservedResizingFG || enableTruncationFixFG ? onStartMotion : undefined,
+				onStartMotion,
 			});
 			const isInitialRender = useRef(true);
 			const childrenKey = typeof children === 'string' ? children : undefined;
@@ -572,13 +570,7 @@ const LozengeBase: import('react').MemoExoticComponent<
 							styles.text,
 							// Clip while the width animates, otherwise an ellipsis flickers in for text
 							// that fits. Text that genuinely truncates at the settled width keeps its ellipsis.
-							resizing &&
-							(enableTruncationFixFG
-								? !isTruncated
-								: // Clip during animating width changes, but not when a maxWidth is specified
-									!maxWidth)
-								? styles.textClip
-								: styles.textEllipsis,
+							resizing && !isTruncated ? styles.textClip : styles.textEllipsis,
 							spacing === 'spacious' && styles.textSpacious,
 						]}
 						style={{

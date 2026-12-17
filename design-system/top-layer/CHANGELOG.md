@@ -1,5 +1,27 @@
 # @atlaskit/top-layer
 
+## 9.1.0
+
+### Minor Changes
+
+- [`362fc7307fc2d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/362fc7307fc2d) -
+  Added `@atlaskit/top-layer/host-aui-layers-over-modal-dialog`, which keeps an AUI layer usable
+  when it opens over a top-layer modal.
+
+### Patch Changes
+
+- [`cbc21d2e753fc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cbc21d2e753fc) -
+  A popover on a trigger inside an `<svg>` now stays on its trigger while it closes.
+
+## 9.0.1
+
+### Patch Changes
+
+- [`809d39b0a37bb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/809d39b0a37bb) -
+  `Popover` now returns focus when it unmounts while it is open, and when it is nested in another
+  popover.
+- Updated dependencies
+
 ## 9.0.0
 
 ### Major Changes

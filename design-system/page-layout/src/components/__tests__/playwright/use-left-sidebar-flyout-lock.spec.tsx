@@ -16,6 +16,8 @@ const collapseSidebarIfOpen = async (page: Page) => {
 const openFlyout = async (page: Page) => {
 	await page.locator(leftSidebar).first().hover();
 	await expect(page.locator(sideNavigation)).toBeVisible();
+	// The flyout grows with a width transition. Measure it only after the transition ends.
+	await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
 };
 
 test('Hovering the sidebar opens the flyout', async ({ page }) => {

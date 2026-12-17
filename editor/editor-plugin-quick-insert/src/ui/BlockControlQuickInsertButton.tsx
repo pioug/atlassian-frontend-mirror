@@ -83,6 +83,7 @@ const createNewLine =
 			return tr;
 		}
 		const position = start + nodeSize;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		tr.insert(position, tr.doc.type.schema.nodes.paragraph.create());
 		return tr.setSelection(TextSelection.near(tr.doc.resolve(position)));
 	};
@@ -115,9 +116,11 @@ const getNextEmptyParagraphPosition = (start: number, view: EditorView): number 
 
 	const positionAfterTarget = start + node.nodeSize;
 	const nextNode = view.state.doc.resolve(positionAfterTarget).nodeAfter;
+	// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 	if (nextNode?.type !== view.state.schema.nodes.paragraph || nextNode.marks.length > 0) {
 		return undefined;
 	}
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	if (!isEmptyNode(view.state.schema)(nextNode)) {
 		return undefined;
 	}
@@ -166,6 +169,7 @@ export const openQuickInsert = (
 
 	const { codeBlock } = view.state.schema.nodes;
 	const { selection } = view.state;
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const codeBlockParentNode = findParentNodeOfType(codeBlock)(selection);
 	if (codeBlockParentNode) {
 		api.core.actions.execute(createNewLine(codeBlockParentNode.pos));

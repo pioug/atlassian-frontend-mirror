@@ -7,11 +7,7 @@ import ProjectNodesExample from '../../examples/10-project-nodes.vr.ap';
 import GoalNodesExample from '../../examples/11-goal-nodes.vr.ap';
 import AssetsObjectNodesExample from '../../examples/13-assets-object-nodes.vr.ap';
 
-snapshot(AiAgentUsersExample, {
-	featureFlags: {
-		jira_ai_agent_avatar_with_apptype_for_jql: true,
-	},
-});
+snapshot(AiAgentUsersExample);
 
 snapshot(MembersOfTeamNodesExample, {
 	featureFlags: {

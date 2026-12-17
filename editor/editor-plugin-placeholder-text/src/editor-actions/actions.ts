@@ -24,6 +24,7 @@ export const insertPlaceholderTextAtSelection =
 	(state: EditorState, dispatch: (tr: Transaction) => void): boolean => {
 		dispatch(
 			state.tr
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				.replaceSelectionWith(state.schema.nodes.placeholder.createChecked({ text: value }))
 				.setMeta(pluginKey, { showInsertPanelAt: null })
 				.scrollIntoView(),

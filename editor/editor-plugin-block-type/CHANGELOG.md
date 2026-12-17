@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-block-type
 
+## 42.0.1
+
+### Patch Changes
+
+- [`2ca35933e66bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2ca35933e66bf) -
+  Fix trailing paragraph insertion for leaf block nodes and narrow-width embedCard floating toolbar
+  offset behind platform_editor_comment_toolbar_overlap_fix
+- Updated dependencies
+
 ## 42.0.0
 
 ### Patch Changes

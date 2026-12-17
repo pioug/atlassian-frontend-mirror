@@ -1,5 +1,30 @@
 # @atlaskit/editor-plugin-table
 
+## 50.0.18
+
+### Patch Changes
+
+- Updated dependencies
+
+## 50.0.17
+
+### Patch Changes
+
+- [`13c08af92df55`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/13c08af92df55) -
+  Fix Backspace below a table placing the cursor inside an earlier paragraph of the last cell,
+  behind experiment `platform_editor_bughunt_table_bksp_last_cell`.
+- [`2f5d1d4aa1777`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2f5d1d4aa1777) -
+  Skip IE11-only guards in table nodeviews, floating controls and blur handling behind the
+  `platform_editor_remove_ie11_table_guards` experiment. These branches could never run on supported
+  browsers.
+- [`ece9ae5d0655a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ece9ae5d0655a) -
+  Add `useMeasuredAfterLayout` (`@atlaskit/editor-common/use-measured-after-layout`). Behind
+  `platform_editor_agentic_inp_batch_1`, it returns sizes measured in a shared ResizeObserver
+  callback after layout instead of during render. The table plugin uses it for column widths, row
+  heights and the resize handle height, and uses the observed table width for the sticky scrollbar,
+  so render no longer forces a synchronous layout of the table.
+- Updated dependencies
+
 ## 50.0.16
 
 ### Patch Changes

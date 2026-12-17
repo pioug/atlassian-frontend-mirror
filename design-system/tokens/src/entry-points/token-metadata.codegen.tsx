@@ -3,7 +3,7 @@
  *
  * Metadata for generation of `@atlaskit/ads-mcp` and https://atlassian.design/llms-tokens.txt.
  *
- * @codegen <<SignedSource::eebff1d9012d488af66e9383cacf46e1>>
+ * @codegen <<SignedSource::4652b1222d0e81b7a0b0220042b9c7a5>>
  * @codegenCommand yarn build tokens
  */
 export interface Token {
@@ -2120,10 +2120,34 @@ export const tokens: Token[] = [
 	},
 	{
 		name: 'color.background.draghandle',
-		path: ['color', 'background', 'draghandle'],
+		path: ['color', 'background', 'draghandle', '[default]'],
 		description:
-			'Use for a prominent filled drag-handle background, such as a table grip. This is not a universal drag-handle icon or draggable-item background. Use color.icon.inverse for the handle icon. Keep selection and keyboard focus separate, and verify contrast on the actual surfaces in each theme.',
+			'Use for the resting background of a filled drag or resize handle. Pair a filled grip with color.icon.inverse. Handles revealed on hover can be transparent at rest.',
 		exampleValue: '#1868DB',
+		usageGuidelines: {
+			usage:
+				'The color for backgrounds. Use for areas behind content (e.g. color.background.neutral, color.background.selected)',
+			cssProperties: ['background-color'],
+		},
+	},
+	{
+		name: 'color.background.draghandle.hovered',
+		path: ['color', 'background', 'draghandle', 'hovered'],
+		description:
+			'Use for the background of a filled drag or resize handle on pointer hover. Pair a filled grip with color.icon.inverse.',
+		exampleValue: '#1558BC',
+		usageGuidelines: {
+			usage:
+				'The color for backgrounds. Use for areas behind content (e.g. color.background.neutral, color.background.selected)',
+			cssProperties: ['background-color'],
+		},
+	},
+	{
+		name: 'color.background.draghandle.pressed',
+		path: ['color', 'background', 'draghandle', 'pressed'],
+		description:
+			'Use for the background of a filled handle from press through active dragging or resizing, including keyboard manipulation. Clear on release, completion, or cancellation. Show keyboard focus independently.',
+		exampleValue: '#123263',
 		usageGuidelines: {
 			usage:
 				'The color for backgrounds. Use for areas behind content (e.g. color.background.neutral, color.background.selected)',
@@ -3344,7 +3368,7 @@ export const tokens: Token[] = [
 		path: ['color', 'border', 'dropindicator', '[default]'],
 		description:
 			'Use for the outline of an active, eligible drop target or a before/after insertion indicator. Geometry distinguishes an accepting area from relative insertion. Keep keyboard focus separate. Prefer maintained drag-and-drop indicators and preserve their component-owned treatments; reserved placeholder space alone does not require this feedback.',
-		exampleValue: '#357DE8',
+		exampleValue: '#1868DB',
 		usageGuidelines: {
 			usage:
 				'The color for borders or outlines. Use for border and outline colors on components (e.g. color.border, color.border.focused)',
@@ -6580,6 +6604,18 @@ export const tokens: Token[] = [
 		path: ['border', 'width', '[default]'],
 		description: 'The default width for all standard component borders and dividers.',
 		exampleValue: '0.0625rem',
+		usageGuidelines: {
+			usage:
+				'Controls the thickness of borders/dividers (e.g. border.width, border.width.selected). Use to standardize border widths throughout UI',
+			cssProperties: ['border-width'],
+		},
+	},
+	{
+		name: 'border.width.dropindicator',
+		path: ['border', 'width', 'dropindicator'],
+		description:
+			'Use for the stroke of a drop-target outline or insertion line. Pair with color.border.dropindicator for an accepting target or color.border.dropindicator.warning for a blocked instruction.',
+		exampleValue: '0.125rem',
 		usageGuidelines: {
 			usage:
 				'Controls the thickness of borders/dividers (e.g. border.width, border.width.selected). Use to standardize border widths throughout UI',

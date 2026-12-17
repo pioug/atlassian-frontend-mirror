@@ -1,5 +1,17 @@
 # @atlaskit/eslint-plugin-design-system
 
+## 16.23.0
+
+### Minor Changes
+
+- [`e2fe65796a13b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e2fe65796a13b) -
+  Added the `no-conditional-popover-or-dialog` rule, which reports a design system layer, such as
+  `Popover`, `Popup` or `DropdownMenu`, that is mounted only while it is open.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 16.22.2
 
 ### Patch Changes

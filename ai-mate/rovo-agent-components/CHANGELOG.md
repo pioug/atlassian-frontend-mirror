@@ -1,5 +1,19 @@
 # @atlaskit/rovo-agent-components
 
+## 10.23.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 10.23.2
+
+### Patch Changes
+
+- [`100ee2a2a2331`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/100ee2a2a2331) -
+  Make the AgentProfileInfo catalogue example interactive
+- Updated dependencies
+
 ## 10.23.1
 
 ### Patch Changes

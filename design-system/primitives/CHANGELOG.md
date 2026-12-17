@@ -1,5 +1,18 @@
 # @atlaskit/primitives
 
+## 23.1.0
+
+### Minor Changes
+
+- [`e584c189b960f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e584c189b960f) -
+  Add a drop-indicator stroke width and hovered and pressed backgrounds for filled drag and resize
+  handles. Darken the default light drop indicator to improve inverse-text contrast on filled drop
+  hints.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 23.0.0
 
 ### Major Changes

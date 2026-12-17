@@ -13,8 +13,24 @@ import { bind } from 'bind-event-listener';
 import { Popper, type PopperChildrenProps } from '@atlaskit/popper/react-popper';
 import { token } from '@atlaskit/tokens';
 
+import { EditorPopup, type EditorPopupSize } from '../editor-popup/EditorPopup';
+import { isEditorPopupEnabled } from '../editor-popup/is-editor-popup-enabled';
 import type { QuickInsertPreview } from './preview';
 import { QuickInsertPreviewContent } from './QuickInsertPreviewContent';
+
+const PREVIEW_WIDTH = 264;
+// Reserve both padding edges and one heading line before falling back to the viewport.
+const PREVIEW_MINIMUM_HEIGHT = 12 + 20 + 12;
+const getPreviewSize = (surface: HTMLElement) => {
+	// A constrained panel can wrap onto more lines than fit its previous measured height.
+	const height = (surface.firstElementChild ?? surface).scrollHeight;
+	return {
+		preferredWidth: PREVIEW_WIDTH,
+		minimumWidth: PREVIEW_WIDTH,
+		preferredHeight: height,
+		minimumHeight: Math.min(height, PREVIEW_MINIMUM_HEIGHT),
+	};
+};
 
 const PREVIEW_MODIFIERS = [
 	{ name: 'offset', options: { offset: [0, 4] } },
@@ -59,6 +75,13 @@ const styles = cssMap({
 		paddingInline: token('space.150'),
 		width: '264px',
 	},
+	boundedPanel: {
+		overflow: 'clip',
+		// A centred 320px menu needs room on either side for the 264px preview and 8px gap.
+		'@media (width < 864px)': {
+			visibility: 'hidden',
+		},
+	},
 });
 
 /** The selected item's description and attribution are announced through its aria-describedby. */
@@ -87,6 +110,40 @@ export const QuickInsertHoverPreview = ({
 	useViewportPositioning: boolean;
 }): React.JSX.Element => {
 	const hasAccessibleContent = Boolean(description || preview.attribution);
+	const renderPanel = (update?: PopperChildrenProps['update'], size?: EditorPopupSize) => (
+		<QuickInsertPreviewPanel
+			description={description}
+			icon={icon}
+			id={hasAccessibleContent ? id : undefined}
+			preview={preview}
+			popupsMountPoint={popupsMountPoint}
+			referenceElement={referenceElement}
+			shouldClampText={size !== undefined || shouldClampText}
+			size={size}
+			title={title}
+			titleContent={titleContent}
+			update={update}
+			useViewportPositioning={useViewportPositioning}
+		/>
+	);
+	// Standalone Quick Insert rows have no slash menu to position against.
+	if (
+		useViewportPositioning &&
+		referenceElement.closest('[data-registered-type-ahead-menu]') &&
+		isEditorPopupEnabled(referenceElement)
+	) {
+		return (
+			<EditorPopup
+				anchor={referenceElement}
+				getSize={getPreviewSize}
+				isOpen
+				placement="inline-end"
+				pointerEvents="none"
+			>
+				{(size) => renderPanel(undefined, size)}
+			</EditorPopup>
+		);
+	}
 	const portalTarget = popupsMountPoint ?? referenceElement.ownerDocument.body;
 
 	return createPortal(
@@ -99,19 +156,7 @@ export const QuickInsertHoverPreview = ({
 		>
 			{({ ref, style, update }) => (
 				<div ref={ref} css={styles.positioner} style={style}>
-					<QuickInsertPreviewPanel
-						description={description}
-						icon={icon}
-						id={hasAccessibleContent ? id : undefined}
-						preview={preview}
-						popupsMountPoint={popupsMountPoint}
-						referenceElement={referenceElement}
-						shouldClampText={shouldClampText}
-						title={title}
-						titleContent={titleContent}
-						update={update}
-						useViewportPositioning={useViewportPositioning}
-					/>
+					{renderPanel(update)}
 				</div>
 			)}
 		</Popper>,
@@ -127,6 +172,7 @@ const QuickInsertPreviewPanel = ({
 	popupsMountPoint,
 	referenceElement,
 	shouldClampText,
+	size,
 	title,
 	titleContent,
 	update,
@@ -139,14 +185,18 @@ const QuickInsertPreviewPanel = ({
 	preview: QuickInsertPreview;
 	referenceElement: HTMLElement;
 	shouldClampText: boolean;
+	size?: EditorPopupSize;
 	title: string;
 	titleContent?: ReactNode;
-	update: PopperChildrenProps['update'];
+	update?: PopperChildrenProps['update'];
 	useViewportPositioning: boolean;
 }): React.JSX.Element => {
 	const [panelElement, setPanelElement] = useState<HTMLDivElement | null>(null);
 
 	useLayoutEffect(() => {
+		if (!update) {
+			return;
+		}
 		void update();
 		const { ownerDocument } = referenceElement;
 		const onScroll = () => void update();
@@ -187,10 +237,12 @@ const QuickInsertPreviewPanel = ({
 
 	return (
 		<div
-			ref={setPanelElement}
+			ref={update ? setPanelElement : undefined}
 			id={id}
 			role={id ? 'tooltip' : undefined}
-			css={styles.panel}
+			css={[styles.panel, size && styles.boundedPanel]}
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- The available space depends on the current popup position.
+			style={size}
 			data-testid="quick-insert-preview-panel"
 		>
 			<QuickInsertPreviewContent

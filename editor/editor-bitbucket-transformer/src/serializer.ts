@@ -147,6 +147,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				const [, lead, inner, trail] = EXPEL_WHITESPACE_REGEX.exec(node.text!)!;
 				leading += lead;
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				trailing = trail;
 				if (lead || trail) {
 					// Ignored via go/ees005
@@ -159,6 +160,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 			}
 
 			const code =
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				marks.length && marks[marks.length - 1].type.name === 'code' && marks[marks.length - 1];
 			const len = marks.length - (code ? 1 : 0);
 
@@ -168,6 +170,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 			// active.
 			// eslint-disable-next-line no-labels
 			outer: for (let i = 0; i < len; i++) {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				const mark: Mark = marks[i];
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -178,10 +181,12 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 					const other = active[j];
 					// Ignored via go/ees005
 					// Ignored via go/ees005
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					if (!(this.marks[other.type.name as any] as any).mixable) {
 						break;
 					}
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					if (mark.eq(other)) {
 						if (i > j) {
 							marks = marks
@@ -204,6 +209,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 
 			// Find the prefix of the mark set that didn't change
 			let keep = 0;
+			// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 			while (keep < Math.min(active.length, len) && marks[keep].eq(active[keep])) {
 				++keep;
 			}
@@ -223,8 +229,10 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 			// Open the marks that need to be opened
 			while (active.length < len) {
 				const add = marks[active.length];
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				active.push(add);
 				// Ignored via go/ees005
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				this.text(this.markString(add, true, parent, index!), false);
 			}
@@ -463,8 +471,10 @@ const editorNodes = {
 		for (let i = 0; i < lines.length; i++) {
 			const startOfLine = state.atBlank() || !!state.closed;
 			state.write();
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			state.out += escapeMarkdown(lines[i], startOfLine, state.context.insideTable);
 			if (i !== lines.length - 1) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				if (lines[i] && lines[i].length && lines[i + 1] && lines[i + 1].length) {
 					state.out += '  ';
 				}

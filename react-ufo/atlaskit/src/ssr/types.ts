@@ -30,6 +30,12 @@ export type SSRConfig = {
 	 */
 	getDoneMark: () => number | null;
 	/**
+	 * When SSR streams, the time the shell (the first body chunk) reached the client.
+	 * Lets VC credit the shell and each streamed region at their own paint time instead of
+	 * crediting the whole screen at the done mark.
+	 */
+	getShellMark?: () => number | null;
+	/**
 	 * Used to represent whether certain phases within were successful.
 	 * It is encouraged to send false even if the phase only partially failed and rely on ssr-side logging/metrics to disambiguate failure severity
 	 */

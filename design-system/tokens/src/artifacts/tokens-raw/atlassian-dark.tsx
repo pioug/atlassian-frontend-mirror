@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::85975eace20144e5ddfe520f076711cc>>
+ * @codegen <<SignedSource::5bc63e70b831637ce870c4ee2ffceeec>>
  * @codegenCommand yarn build tokens
  */
 
@@ -3891,7 +3891,7 @@ const tokens: Token[] = [
       "group": "paint",
       "state": "active",
       "introduced": "20.10.0",
-      "description": "Use for a prominent filled drag-handle background, such as a table grip. This is not a universal drag-handle icon or draggable-item background. Use color.icon.inverse for the handle icon. Keep selection and keyboard focus separate, and verify contrast on the actual surfaces in each theme."
+      "description": "Use for the resting background of a filled drag or resize handle. Pair a filled grip with color.icon.inverse. Handles revealed on hover can be transparent at rest."
     },
     "value": "#669DF1",
     "filePath": "schema/themes/atlassian-dark/color/background.tsx",
@@ -3901,17 +3901,74 @@ const tokens: Token[] = [
         "group": "paint",
         "state": "active",
         "introduced": "20.10.0",
-        "description": "Use for a prominent filled drag-handle background, such as a table grip. This is not a universal drag-handle icon or draggable-item background. Use color.icon.inverse for the handle icon. Keep selection and keyboard focus separate, and verify contrast on the actual surfaces in each theme."
+        "description": "Use for the resting background of a filled drag or resize handle. Pair a filled grip with color.icon.inverse. Handles revealed on hover can be transparent at rest."
       },
       "value": "Blue400"
     },
-    "name": "color.background.draghandle",
+    "name": "color.background.draghandle.[default]",
     "path": [
       "color",
       "background",
-      "draghandle"
+      "draghandle",
+      "[default]"
     ],
     "cleanName": "color.background.draghandle"
+  },
+  {
+    "attributes": {
+      "group": "paint",
+      "state": "active",
+      "introduced": "20.16.0",
+      "description": "Use for the background of a filled drag or resize handle on pointer hover. Pair a filled grip with color.icon.inverse."
+    },
+    "value": "#8FB8F6",
+    "filePath": "schema/themes/atlassian-dark/color/background.tsx",
+    "isSource": true,
+    "original": {
+      "attributes": {
+        "group": "paint",
+        "state": "active",
+        "introduced": "20.16.0",
+        "description": "Use for the background of a filled drag or resize handle on pointer hover. Pair a filled grip with color.icon.inverse."
+      },
+      "value": "Blue300"
+    },
+    "name": "color.background.draghandle.hovered",
+    "path": [
+      "color",
+      "background",
+      "draghandle",
+      "hovered"
+    ],
+    "cleanName": "color.background.draghandle.hovered"
+  },
+  {
+    "attributes": {
+      "group": "paint",
+      "state": "active",
+      "introduced": "20.16.0",
+      "description": "Use for the background of a filled handle from press through active dragging or resizing, including keyboard manipulation. Clear on release, completion, or cancellation. Show keyboard focus independently."
+    },
+    "value": "#CFE1FD",
+    "filePath": "schema/themes/atlassian-dark/color/background.tsx",
+    "isSource": true,
+    "original": {
+      "attributes": {
+        "group": "paint",
+        "state": "active",
+        "introduced": "20.16.0",
+        "description": "Use for the background of a filled handle from press through active dragging or resizing, including keyboard manipulation. Clear on release, completion, or cancellation. Show keyboard focus independently."
+      },
+      "value": "Blue200"
+    },
+    "name": "color.background.draghandle.pressed",
+    "path": [
+      "color",
+      "background",
+      "draghandle",
+      "pressed"
+    ],
+    "cleanName": "color.background.draghandle.pressed"
   },
   {
     "attributes": {

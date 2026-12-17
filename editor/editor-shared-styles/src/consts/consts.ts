@@ -223,6 +223,7 @@ export const getTableCellBackgroundDarkModeColors: string = [
 	['Dark red', '#6B2A19'],
 	['Dark purple', '#4D38B2'],
 ]
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	.map(([colorName, colorValue]) => getTableCellBackgroundDarkModeColorCSS(colorName, colorValue))
 	.join('\n');
 

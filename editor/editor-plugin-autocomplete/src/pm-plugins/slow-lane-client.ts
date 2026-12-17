@@ -46,6 +46,7 @@ export const isWordBoundary = (text: string): boolean => {
 		return false;
 	}
 	const lastChar = text[text.length - 1];
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return WORD_BOUNDARY_CHARS.test(lastChar);
 };
 

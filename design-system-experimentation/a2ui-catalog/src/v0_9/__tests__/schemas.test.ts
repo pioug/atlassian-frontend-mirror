@@ -24,6 +24,7 @@ import {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	IconSchema,
 	ImageSchema,
 	ModalSchema,
 	RowSchema,
@@ -592,6 +593,34 @@ describe('v0.9 ADS catalog schemas', () => {
 			expect(() => SystemMessageSchema.parse({ text: 'Done', appearance: 'error' })).toThrow();
 		});
 	});
+
+	describe('IconSchema', () => {
+		it('keeps every prop', () => {
+			const input = { name: 'work-item', label: 'Work item', size: 'small', testId: 'icon' };
+			expect(IconSchema.parse(input)).toEqual(input);
+			expect(IconSchema.parse({ name: 'add' })).toEqual({ name: 'add' });
+		});
+
+		it('rejects a missing, unknown or deprecated name', () => {
+			expect(() => IconSchema.parse({})).toThrow();
+			expect(() => IconSchema.parse({ name: 'not-an-icon' })).toThrow();
+			// Jira aliases from the JIAA-917 PoC are not ADS names.
+			expect(() => IconSchema.parse({ name: 'workType' })).toThrow();
+			// Deprecated in favour of `cross`.
+			expect(() => IconSchema.parse({ name: 'close' })).toThrow();
+		});
+
+		it('rejects a size outside the ADS icon API', () => {
+			expect(() => IconSchema.parse({ name: 'add', size: 'large' })).toThrow();
+		});
+
+		it('strips `color` and the deprecated `spacing`, which are not wire props', () => {
+			expect(
+				IconSchema.parse({ name: 'add', color: 'color.icon.subtle', spacing: 'spacious' }),
+			).toEqual({ name: 'add' });
+		});
+	});
+
 	describe('ImageSchema', () => {
 		it('keeps url, description and every variant', () => {
 			for (const variant of [

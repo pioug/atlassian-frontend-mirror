@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-autocomplete
 
+## 32.0.2
+
+### Patch Changes
+
+- [`b3cbf4982c903`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b3cbf4982c903) -
+  Enable `noUncheckedIndexedAccess` with targeted TypeScript suppressions.
+- Updated dependencies
+
+## 32.0.1
+
+### Patch Changes
+
+- [`450d75075fe80`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/450d75075fe80) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused. Runtime behavior is
+  unchanged.
+
 ## 32.0.0
 
 ### Patch Changes

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react';
+import type { ComponentType, MouseEventHandler, ReactNode } from 'react';
 
 import { type Store } from 'redux';
 
@@ -147,6 +147,8 @@ export type LinkProviderHoverResource = {
 };
 
 export type LinkProviderCustomHoverProps = {
+	/** Forward clicks, middle clicks and context menus on the original resource title only. */
+	onTitleInteraction?: MouseEventHandler<HTMLAnchorElement>;
 	/** Standard resolved content to use when custom content is unavailable. */
 	fallback: ReactNode;
 	/** Standard loading view for asynchronous code or data. */

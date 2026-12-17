@@ -1,7 +1,6 @@
-import type { EditorState } from 'prosemirror-state';
-
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
+import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 
 import {
 	getIndentationButtonsState,

@@ -169,6 +169,234 @@ describe('rovoChatLink handled outcomes', () => {
 			]);
 		});
 
+		describe('when the host opens Chat for the launch', () => {
+			const visitLink = (surface: string): void => {
+				window.history.replaceState(
+					null,
+					'',
+					`/wiki/home?rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatSurface=${surface}`,
+				);
+			};
+
+			it.each([
+				['sidebar', undefined, 'mini-modal', 'mini-modal', 'surfaceForced'],
+				['mini-modal', undefined, 'sidebar', 'sidebar', 'surfaceUnavailable'],
+				['mini-modal', 'unsupported', 'mini-modal', 'mini-modal', 'none'],
+				['sidebar', undefined, 'sidebar', 'sidebar', 'none'],
+				['sidebar', undefined, undefined, 'sidebar', 'none'],
+				['mini-modal', 'unsupported', undefined, 'sidebar', 'surfaceUnavailable'],
+				// Not a surface a link can be in, so it is not recorded.
+				['sidebar', undefined, 'large-modal', 'sidebar', 'none'],
+			] as const)(
+				'records a %s link (%s) whose host reports %s as %s with %s',
+				(requested, miniModal, reported, appliedSurface, fallbackReason) => {
+					enableHelper();
+					visitLink(requested);
+					const openHost = jest.fn(() => reported as 'sidebar' | 'mini-modal' | undefined);
+
+					const link = takeLinkOpenWithSurface(getRovoParams(), miniModal, openHost);
+					takeLinkHydration(getRovoParams(), true);
+
+					expect(link.hostOpened).toBe(true);
+					expect(openHost).toHaveBeenCalledTimes(1);
+					expect(openHost).toHaveBeenCalledWith(link.surface);
+					expect(outcomes).toEqual([
+						expect.objectContaining({
+							requestedSurface: requested,
+							appliedOpen: true,
+							appliedSurface,
+							fallbackReason,
+						}),
+					]);
+				},
+			);
+
+			it('records the surface the host reports when the open settles the launch', () => {
+				enableHelper();
+				visitLink('sidebar');
+				takeLinkHydration(getRovoParams(), true);
+				const openHost = jest.fn(() => {
+					// The event is sent only once the host has answered.
+					expect(outcomes).toEqual([]);
+					return 'mini-modal' as const;
+				});
+
+				takeLinkOpenWithSurface(getRovoParams(), undefined, openHost);
+
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						requestedSurface: 'sidebar',
+						appliedSurface: 'mini-modal',
+						fallbackReason: 'surfaceForced',
+					}),
+				]);
+			});
+
+			it('finishes the launch with the surface it asked for when the host throws', () => {
+				enableHelper();
+				visitLink('sidebar');
+				takeLinkHydration(getRovoParams(), true);
+
+				const link = takeLinkOpenWithSurface(getRovoParams(), undefined, () => {
+					throw new Error('host failed');
+				});
+
+				expect(link).toEqual({ open: true, surface: 'sidebar', hostOpened: true });
+				expect(outcomes).toEqual([
+					expect.objectContaining({ appliedSurface: 'sidebar', fallbackReason: 'none' }),
+				]);
+			});
+
+			it('records the open and its surface when the host takes hydration as it opens', () => {
+				enableHelper();
+				visitLink('sidebar');
+
+				takeLinkOpenWithSurface(getRovoParams(), undefined, () => {
+					takeLinkHydration(getRovoParams(), true);
+					return 'mini-modal';
+				});
+
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						appliedOpen: true,
+						appliedSurface: 'mini-modal',
+						fallbackReason: 'surfaceForced',
+					}),
+				]);
+			});
+
+			it('leaves a launch that replaced this one as the host opened untouched', () => {
+				enableHelper();
+				visitLink('sidebar');
+
+				const link = takeLinkOpenWithSurface(getRovoParams(), undefined, () => {
+					cancelLinkLaunch();
+					visitLink('mini-modal');
+					takeLinkHydration(getRovoParams(), true);
+					return 'sidebar';
+				});
+				cancelLinkLaunch();
+
+				expect(link).toEqual({ open: true, surface: 'sidebar', hostOpened: true });
+				expect(outcomes).toEqual([
+					expect.objectContaining({ requestedSurface: 'sidebar', appliedOpen: false }),
+					expect.objectContaining({
+						requestedSurface: 'mini-modal',
+						appliedOpen: false,
+						appliedSurface: 'default',
+					}),
+				]);
+			});
+
+			// A host that hydrates and inserts the draft before its open returns.
+			const openAndInsertDraft = (): 'mini-modal' => {
+				takeLinkHydration(getRovoParams(), true);
+				insertDraft(beginLinkDraft(CONVERSATION_ID));
+				return 'mini-modal';
+			};
+
+			it.each([
+				['at once', () => undefined],
+				['after the open was held', () => takeLinkOpenWithSurface(getRovoParams(), 'hold')],
+			])(
+				'records one outcome with the draft the host inserts as it opens %s',
+				(_when, takeFirst) => {
+					enableHelper();
+					visitLink('mini-modal&rovoChatPrompt=Hi');
+					takeFirst();
+
+					takeLinkOpenWithSurface(getRovoParams(), undefined, openAndInsertDraft);
+
+					expect(outcomes).toEqual([
+						expect.objectContaining({
+							appliedOpen: true,
+							appliedSurface: 'mini-modal',
+							appliedDraft: true,
+							fallbackReason: 'none',
+						}),
+					]);
+				},
+			);
+
+			it('does not let the host take the same open again as it opens', () => {
+				enableHelper();
+				visitLink('sidebar');
+				const secondHost = jest.fn(() => 'mini-modal' as const);
+				let second: ReturnType<typeof takeLinkOpenWithSurface> | undefined;
+
+				takeLinkOpenWithSurface(getRovoParams(), undefined, () => {
+					second = takeLinkOpenWithSurface(getRovoParams(), undefined, secondHost);
+					return 'sidebar';
+				});
+				takeLinkHydration(getRovoParams(), true);
+
+				expect(second).toEqual({ open: false });
+				expect(secondHost).not.toHaveBeenCalled();
+				expect(outcomes).toEqual([
+					expect.objectContaining({ appliedSurface: 'sidebar', fallbackReason: 'none' }),
+				]);
+			});
+
+			it('keeps the default surface for an unknown value, whatever the host reports', () => {
+				enableHelper();
+				visitLink('banana');
+				const openHost = jest.fn(() => 'mini-modal' as const);
+
+				takeLinkOpenWithSurface(getRovoParams(), undefined, openHost);
+				takeLinkHydration(getRovoParams(), true);
+
+				expect(openHost).toHaveBeenCalledWith(undefined);
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						requestedSurface: 'default',
+						appliedSurface: 'default',
+						fallbackReason: 'unknownValue',
+					}),
+				]);
+			});
+
+			it('records the default surface with the new link options off, whatever the host reports', () => {
+				enableLinkHandling();
+				failGate('rovo_chat_campaign_new_params');
+				visitLink('sidebar');
+				const openHost = jest.fn(() => 'mini-modal' as const);
+
+				takeLinkOpenWithSurface(getRovoParams(), undefined, openHost);
+				takeLinkHydration(getRovoParams(), true);
+
+				expect(openHost).toHaveBeenCalledWith(undefined);
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						requestedSurface: 'sidebar',
+						appliedSurface: 'default',
+						fallbackReason: 'none',
+					}),
+				]);
+			});
+
+			it('does not call the host while the open is held for the mini-modal', () => {
+				enableHelper();
+				visitLink('mini-modal');
+				const openHost = jest.fn();
+
+				expect(takeLinkOpenWithSurface(getRovoParams(), 'hold', openHost)).toEqual({
+					open: false,
+					held: true,
+				});
+				expect(openHost).not.toHaveBeenCalled();
+			});
+
+			it('leaves an open that is not a launch to the caller', () => {
+				window.history.replaceState(null, '', '/wiki/home?rovoChatTriggerOpen=true');
+				const openHost = jest.fn();
+
+				expect(takeLinkOpenWithSurface(getRovoParams(), undefined, openHost)).toEqual({
+					open: undefined,
+				});
+				expect(openHost).not.toHaveBeenCalled();
+			});
+		});
+
 		it('records an unknown surface that Chat ignored', () => {
 			enableHelper();
 			window.history.replaceState(
@@ -394,6 +622,28 @@ describe('rovoChatLink handled outcomes', () => {
 				}),
 			]);
 		});
+
+		it.each(['none', 'skill-unavailable'] as const)(
+			'waits for browser-only completion without counting a draft (%s)',
+			(reason) => {
+				enableLinkHandling();
+				passGate('rovo_chat_campaign_new_params');
+				window.history.replaceState(null, '', '/chat?rovoChatPathway=chat&rovoChatSkill=%3Abrowse');
+				const hydration = takeLinkHydration(getRovoParams(), true);
+				expect(hydration?.skill).toBe(':browse');
+				const signal = beginLinkDraft(CONVERSATION_ID, hydration?.skill);
+				expect(claimLinkDraft(signal, CONVERSATION_ID)).toBe(true);
+				expect(outcomes).toEqual([]);
+				finishLinkDraft(signal, false, false, reason);
+				expect(outcomes).toEqual([
+					expect.objectContaining({
+						requestedDraft: false,
+						appliedDraft: false,
+						fallbackReason: reason,
+					}),
+				]);
+			},
+		);
 
 		it('reports a missing skill without claiming that an empty draft was applied', () => {
 			enableLinkHandling();

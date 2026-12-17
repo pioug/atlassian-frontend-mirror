@@ -34,6 +34,7 @@ import {
 	openElementBrowser as openElementBrowserCommand,
 	openElementBrowserModal,
 } from './pm-plugins/commands';
+import { createDeferredMenuItems } from './pm-plugins/deferred-menu-items';
 import { getQuickInsertOpenExperiencePlugin } from './pm-plugins/experiences/quick-insert-open-experience';
 import {
 	pluginKey,
@@ -433,33 +434,50 @@ function quickInsertPluginFactory(
 			let quickInsertItemsAnalyticsScheduler:
 				| ReturnType<typeof createQuickInsertItemsAnalyticsScheduler>
 				| undefined;
-			let isDestroyed = false;
+			const registry = api?.uiControlRegistry?.actions;
+			const componentsFor = async (
+				provider: QuickInsertProvider,
+				providedItems: QuickInsertItem[],
+			) =>
+				getLegacyCompatibleComponents({
+					directComponents: provider.getComponents ? await provider.getComponents() : [],
+					itemFilter,
+					onInsert,
+					providedItems,
+				});
+			const deferred = createDeferredMenuItems(registry, componentsFor);
+
 			const providerHandler = async (
 				_name: string,
 				providerPromise?: Promise<QuickInsertProvider>,
 			) => {
+				const request = deferred.begin();
 				if (providerPromise) {
 					try {
 						const provider = await providerPromise;
-						const providedItems = await provider.getItems();
-						if (isExperimentEnabled('platform_editor_slash_command')) {
-							const directComponents = provider.getComponents ? await provider.getComponents() : [];
-							const components = getLegacyCompatibleComponents({
-								directComponents,
-								itemFilter,
-								onInsert,
-								providedItems,
-							});
-							api?.uiControlRegistry?.actions.register(components);
+						const providedItems = await provider.getItems(request.options);
+						if (request.isStale()) {
+							return;
+						}
+						const slashEnabled = isExperimentEnabled('platform_editor_slash_command');
+						if (slashEnabled) {
+							const components = await componentsFor(provider, providedItems);
+							if (request.isStale()) {
+								return;
+							}
+							registry?.register(components);
 						}
 						setProviderState({ provider, providedItems })(editorView.state, editorView.dispatch);
 
-						if (!isDestroyed && !quickInsertItemsAnalyticsScheduler) {
+						const analytics = { providedItems };
+						if (!quickInsertItemsAnalyticsScheduler) {
 							quickInsertItemsAnalyticsScheduler =
 								createQuickInsertItemsAnalyticsScheduler(dispatchAnalyticsEvent);
-							quickInsertItemsAnalyticsScheduler.schedule({
-								providedItems,
-							});
+							quickInsertItemsAnalyticsScheduler.schedule(analytics);
+						}
+
+						if (slashEnabled) {
+							await request.registerDeferred(analytics);
 						}
 					} catch (e) {
 						// eslint-disable-next-line no-console
@@ -475,7 +493,7 @@ function quickInsertPluginFactory(
 					if (refs.editorView === editorView) {
 						refs.editorView = undefined;
 					}
-					isDestroyed = true;
+					deferred.destroy();
 					quickInsertItemsAnalyticsScheduler?.destroy();
 					providerFactory.unsubscribe('quickInsertProvider', providerHandler);
 				},

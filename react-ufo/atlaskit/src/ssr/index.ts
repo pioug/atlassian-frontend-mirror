@@ -179,6 +179,14 @@ export function getSSRDoneTime(): number | undefined {
 	return config?.getDoneMark() ?? undefined;
 }
 
+export function getSSRShellTime(): number | undefined {
+	try {
+		return config?.getShellMark?.() ?? undefined;
+		// eslint-disable-next-line no-empty
+	} catch {}
+	return undefined;
+}
+
 export function getSSRFeatureFlags(): SSRFeatureFlags | undefined {
 	if (!config?.getFeatureFlags) {
 		return undefined;

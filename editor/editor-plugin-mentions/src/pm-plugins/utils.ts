@@ -13,6 +13,7 @@ export const canMentionBeCreatedInRange =
 	(state: EditorState): boolean => {
 		const $from = state.doc.resolve(from);
 		const $to = state.doc.resolve(to);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const mention = state.schema.nodes.mention.createChecked();
 		if ($from.parent === $to.parent && canInsert($from, mention)) {
 			return true;

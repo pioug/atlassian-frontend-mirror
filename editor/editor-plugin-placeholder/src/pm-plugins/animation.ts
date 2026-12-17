@@ -45,7 +45,9 @@ export const cycleThroughPlaceholderPrompts = (
 
 		let characterIndex = 0;
 		const typeNextCharacter = () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (characterIndex < currentPrompt.length) {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				displayedText = currentPrompt.substring(0, characterIndex + 1);
 				placeholderNodeWithText.textContent = displayedText;
 				characterIndex++;

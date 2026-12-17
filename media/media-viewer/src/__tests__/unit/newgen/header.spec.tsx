@@ -156,6 +156,44 @@ describe('<Header />', () => {
 	});
 
 	describe('Metadata', () => {
+		describe('decorative file type icon', () => {
+			const renderWithFile = (name: string, mimeType: string) => {
+				const [fileItem, identifier] = generateSampleFileItem.workingImgWithRemotePreview({
+					details: { name, mimeType },
+				});
+				const { mediaApi } = createMockedMediaApi(fileItem);
+				render(
+					<IntlProvider locale="en">
+						<MockedMediaClientProvider mockedMediaApi={mediaApi}>
+							<Header intl={fakeIntl} identifier={identifier} traceContext={traceContext} />
+						</MockedMediaClientProvider>
+					</IntlProvider>,
+				);
+			};
+
+			it.each([
+				{ name: 'attachment.png', mimeType: 'image/png', iconLabel: 'media-type' },
+				{ name: 'attachment.gif', mimeType: 'image/gif', iconLabel: 'giphy' },
+			])(
+				'hides the $mimeType icon from assistive technology',
+				async ({ name, mimeType, iconLabel }) => {
+					passGate('platform_media_a11y_header_decorative_icon');
+					renderWithFile(name, mimeType);
+
+					expect(await screen.findByRole('heading', { name })).toBeVisible();
+					expect(screen.getByTestId('media-viewer-file-type-icon')).toBeVisible();
+					expect(screen.queryByRole('img', { name: iconLabel })).not.toBeInTheDocument();
+				},
+			);
+
+			it('preserves the accessible icon label while the gate is off', async () => {
+				failGate('platform_media_a11y_header_decorative_icon');
+				renderWithFile('attachment.png', 'image/png');
+
+				expect(await screen.findByRole('img', { name: 'media-type' })).toBeVisible();
+			});
+		});
+
 		it('should work with external image identifier', async () => {
 			const [fileItem] = generateSampleFileItem.workingImgWithRemotePreview();
 			const { mediaApi } = createMockedMediaApi(fileItem);

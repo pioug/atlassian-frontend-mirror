@@ -18,7 +18,9 @@ describe('Bitbucket Transformer', () => {
 
 		expect(root.children).toHaveLength(3);
 		expect(root.firstElementChild?.textContent).toBe('before');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(root.children[1].getAttribute('data-title')).toBe('valid');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(Array.from(root.children[1].children, (p) => p.textContent)).toEqual(['one', ' two']);
 		expect(root.lastElementChild?.textContent).toBe('after');
 	});

@@ -17,7 +17,6 @@ import type { FeatureFlagsPlugin } from '@atlaskit/editor-plugin-feature-flags/f
 import type { InteractionPlugin } from '@atlaskit/editor-plugin-interaction/interaction-plugin-type';
 import type { LimitedModePlugin } from '@atlaskit/editor-plugin-limited-mode/limited-mode-plugin-type';
 import type { MetricsPlugin } from '@atlaskit/editor-plugin-metrics/metrics-plugin-type';
-import type { QuickInsertPlugin } from '@atlaskit/editor-plugin-quick-insert/quick-insert-plugin-type';
 import type { SelectionPlugin } from '@atlaskit/editor-plugin-selection/selection-plugin-type';
 import type { ShowDiffPlugin } from '@atlaskit/editor-plugin-show-diff/show-diff-plugin-type';
 import type { ToolbarPlugin } from '@atlaskit/editor-plugin-toolbar/toolbar-plugin-type';
@@ -160,7 +159,6 @@ export type BlockControlsPluginDependencies = [
 	OptionalPlugin<FeatureFlagsPlugin>,
 	OptionalPlugin<AnalyticsPlugin>,
 	OptionalPlugin<AccessibilityUtilsPlugin>,
-	OptionalPlugin<QuickInsertPlugin>,
 	OptionalPlugin<TypeAheadPlugin>,
 	OptionalPlugin<SelectionPlugin>,
 	// For ease of use metrics to track transactions where content was moved

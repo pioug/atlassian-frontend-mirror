@@ -197,6 +197,7 @@ const getLineSamples = (
 	const samples = points.filter((_point, index) => index % step === 0);
 	const endpoint = points[points.length - 1];
 	if (samples[samples.length - 1] !== endpoint) {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return [...samples, endpoint];
 	}
 

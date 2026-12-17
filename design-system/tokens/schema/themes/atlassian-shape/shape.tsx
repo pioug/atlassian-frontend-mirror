@@ -10,6 +10,7 @@ const shape: ValueSchema<ShapeTokenSchema<ShapePaletteToken>> = {
 		width: {
 			'[default]': { value: 'BorderWidth1' },
 			selected: { value: 'BorderWidth2' },
+			dropindicator: { value: 'BorderWidth2' },
 			focused: { value: 'BorderWidth2' },
 		},
 	},

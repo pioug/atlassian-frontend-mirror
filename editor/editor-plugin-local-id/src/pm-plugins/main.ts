@@ -59,8 +59,10 @@ export const createPlugin = (api: ExtractInjectionAPI<LocalIdPlugin> | undefined
 				// Media group is ignored for now
 				// https://bitbucket.org/atlassian/adf-schema/src/fb2236147a0c2bc9c8efbdb75fd8f8c411df44ba/packages/adf-schema/src/next-schema/nodes/mediaGroup.ts#lines-12
 				const ignoredNodeTypes = mediaGroup
-					? [text.name, hardBreak.name, mediaGroup.name]
-					: [text.name, hardBreak.name];
+					? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+						[text.name, hardBreak.name, mediaGroup.name]
+					: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+						[text.name, hardBreak.name];
 
 				editorView.state.doc.descendants((node: PMNode, pos) => {
 					if (

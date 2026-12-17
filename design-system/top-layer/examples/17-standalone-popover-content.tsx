@@ -19,7 +19,9 @@ import { ForceFallbackToggle } from '../examples-utils/force-fallback-toggle';
  *
  * 1. `useAnchoredPopover` for CSS anchor positioning
  * 2. `Popover` for top-layer visibility and animation
- * 3. Conditional rendering to keep the DOM lean (element only exists when open)
+ *
+ * The `Popover` stays mounted and `isOpen` opens and closes it. Its host element is in the DOM
+ * only while it is open or its exit animation plays.
  */
 export default function StandalonePopoverContentExample(): React.ReactNode {
 	return (
@@ -65,31 +67,29 @@ function StandalonePopover({ forceFallbackPositioning }: { forceFallbackPosition
 					>
 						{isOpen ? 'Close' : 'Open'} standalone popover
 					</Button>
-					{isOpen && (
-						<Popover
-							ref={popoverRef}
-							role="dialog"
-							label="Standalone popover"
-							onClose={handleClose}
-							shouldAnimate
-							isOpen={true}
-						>
-							<PopoverSurface>
-								<Stack space="space.100">
-									<Heading size="xsmall">Standalone mode</Heading>
-									<Text>
-										This popover was created without the Popup compound component. The trigger
-										lifecycle is fully controlled by the consumer.
-									</Text>
-									<Box>
-										<Button appearance="subtle" onClick={handleClose}>
-											Close
-										</Button>
-									</Box>
-								</Stack>
-							</PopoverSurface>
-						</Popover>
-					)}
+					<Popover
+						ref={popoverRef}
+						role="dialog"
+						label="Standalone popover"
+						onClose={handleClose}
+						shouldAnimate
+						isOpen={isOpen}
+					>
+						<PopoverSurface>
+							<Stack space="space.100">
+								<Heading size="xsmall">Standalone mode</Heading>
+								<Text>
+									This popover was created without the Popup compound component. The trigger
+									lifecycle is fully controlled by the consumer.
+								</Text>
+								<Box>
+									<Button appearance="subtle" onClick={handleClose}>
+										Close
+									</Button>
+								</Box>
+							</Stack>
+						</PopoverSurface>
+					</Popover>
 				</Box>
 			</Stack>
 		</Box>

@@ -1,4 +1,5 @@
-import { babelRuleTester as tester } from '@atlassian/eslint-utils/test-utils/rule-testers';
+// @ts-ignore
+import { ruleTester as tester } from '@atlassian/eslint-utils';
 
 import rule, {
 	addCalendarButtonProp,
@@ -9,47 +10,76 @@ import rule, {
 
 tester.run('use-datetime-picker-calendar-button', rule, {
 	valid: [
-		`
+		{
+			name: 'ignores TimePicker',
+			code: `
 		  import { TimePicker } from '@atlaskit/datetime-picker';
 		  <TimePicker />
 		`,
-		`
+		},
+		{
+			name: 'allows named DatePicker with shouldShowCalendarButton',
+			code: `
 		  import { DatePicker } from '@atlaskit/datetime-picker';
 		  <DatePicker shouldShowCalendarButton />
 		`,
-		`
+		},
+		{
+			name: 'allows default DatePicker with shouldShowCalendarButton',
+			code: `
 		  import DatePicker from '@atlaskit/datetime-picker/date-picker';
 		  <DatePicker shouldShowCalendarButton />
 		`,
-		`
+		},
+		{
+			name: 'allows DatePicker with variable shouldShowCalendarButton',
+			code: `
 		  import { DatePicker } from '@atlaskit/datetime-picker';
 			import variableName from './foo';
 
 		  <DatePicker shouldShowCalendarButton={variableName} />
 		`,
-		`
+		},
+		{
+			name: 'allows named DateTimePicker with shouldShowCalendarButton true in datePickerProps',
+			code: `
 			import { DateTimePicker } from '@atlaskit/datetime-picker';
 			<DateTimePicker datePickerProps={{ shouldShowCalendarButton: true }} />
 		`,
-		`
+		},
+		{
+			name: 'allows default DateTimePicker with shouldShowCalendarButton true in datePickerProps',
+			code: `
 			import DateTimePicker from '@atlaskit/datetime-picker/date-time-picker';
 			<DateTimePicker datePickerProps={{ shouldShowCalendarButton: true }} />
 		`,
-		`
+		},
+		{
+			name: 'allows DateTimePicker with variable datePickerProps',
+			code: `
 			import { DateTimePicker } from '@atlaskit/datetime-picker';
 			import variableName from './foo';
 
 			<DateTimePicker datePickerProps={variableName} />
 		`,
-		`
+		},
+		{
+			name: 'allows aliased DatePicker with shouldShowCalendarButton',
+			code: `
 			import { DatePicker as AkDatePicker } from '@atlaskit/datetime-picker';
 			<AkDatePicker shouldShowCalendarButton />
 		`,
-		`
+		},
+		{
+			name: 'allows aliased DateTimePicker with shouldShowCalendarButton true in datePickerProps',
+			code: `
 			import { DateTimePicker as AkDateTimePicker } from '@atlaskit/datetime-picker';
 			<AkDateTimePicker datePickerProps={{ shouldShowCalendarButton: true }} />
 		`,
-		`
+		},
+		{
+			name: 'allows DatePicker and DateTimePicker together with calendar button enabled',
+			code: `
 			import { DatePicker, DateTimePicker } from '@atlaskit/datetime-picker';
 
 			<>
@@ -57,7 +87,10 @@ tester.run('use-datetime-picker-calendar-button', rule, {
 				<DateTimePicker datePickerProps={{ shouldShowCalendarButton: true }} />
 			</>
 		`,
-		`
+		},
+		{
+			name: 'allows aliased DatePicker and DateTimePicker together with calendar button enabled',
+			code: `
 			import { DatePicker as AkDatePicker, DateTimePicker as AkDateTimePicker } from '@atlaskit/datetime-picker';
 
 			<>
@@ -65,9 +98,11 @@ tester.run('use-datetime-picker-calendar-button', rule, {
 				<AkDateTimePicker datePickerProps={{ shouldShowCalendarButton: true }} />
 			</>
 		`,
+		},
 	],
 	invalid: [
 		{
+			name: 'reports default DatePicker missing shouldShowCalendarButton',
 			code: `
 import DatePicker from '@atlaskit/datetime-picker/date-picker';
 <DatePicker />
@@ -88,6 +123,7 @@ import DatePicker from '@atlaskit/datetime-picker/date-picker';
 			],
 		},
 		{
+			name: 'reports named DatePicker missing shouldShowCalendarButton',
 			code: `
 import { DatePicker } from '@atlaskit/datetime-picker';
 <DatePicker />
@@ -108,6 +144,7 @@ import { DatePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports DatePicker with shouldShowCalendarButton set to false',
 			code: `
 import { DatePicker } from '@atlaskit/datetime-picker';
 <DatePicker shouldShowCalendarButton={false} />
@@ -128,6 +165,7 @@ import { DatePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports aliased DatePicker missing shouldShowCalendarButton',
 			code: `
 import { DatePicker as AkDatePicker } from '@atlaskit/datetime-picker';
 <AkDatePicker />
@@ -148,6 +186,7 @@ import { DatePicker as AkDatePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports aliased DatePicker with shouldShowCalendarButton set to false',
 			code: `
 import { DatePicker as AkDatePicker } from '@atlaskit/datetime-picker';
 <AkDatePicker shouldShowCalendarButton={false} />
@@ -168,6 +207,7 @@ import { DatePicker as AkDatePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports default DateTimePicker missing datePickerProps',
 			code: `
 import DateTimePicker from '@atlaskit/datetime-picker/date-time-picker';
 <DateTimePicker />
@@ -188,6 +228,7 @@ import DateTimePicker from '@atlaskit/datetime-picker/date-time-picker';
 			],
 		},
 		{
+			name: 'reports named DateTimePicker missing datePickerProps',
 			code: `
 import { DateTimePicker } from '@atlaskit/datetime-picker';
 <DateTimePicker />
@@ -208,6 +249,7 @@ import { DateTimePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports DateTimePicker with shouldShowCalendarButton false in datePickerProps',
 			code: `
 import { DateTimePicker } from '@atlaskit/datetime-picker';
 <DateTimePicker datePickerProps={{ shouldShowCalendarButton: false }} />
@@ -228,6 +270,7 @@ import { DateTimePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports DateTimePicker with extra datePickerProps and shouldShowCalendarButton false',
 			code: `
 import { DateTimePicker } from '@atlaskit/datetime-picker';
 <DateTimePicker datePickerProps={{ foo: 'bar', shouldShowCalendarButton: false }} />
@@ -248,6 +291,7 @@ import { DateTimePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports aliased DateTimePicker missing datePickerProps',
 			code: `
 import { DateTimePicker as AkDateTimePicker } from '@atlaskit/datetime-picker';
 <AkDateTimePicker />
@@ -268,6 +312,7 @@ import { DateTimePicker as AkDateTimePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports aliased DateTimePicker with shouldShowCalendarButton false in datePickerProps',
 			code: `
 import { DateTimePicker as AkDateTimePicker } from '@atlaskit/datetime-picker';
 <AkDateTimePicker datePickerProps={{ shouldShowCalendarButton: false }} />
@@ -288,6 +333,7 @@ import { DateTimePicker as AkDateTimePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports DateTimePicker followed by DatePicker missing calendar button props',
 			code: `
 import { DatePicker, DateTimePicker } from '@atlaskit/datetime-picker';
 
@@ -332,6 +378,7 @@ import { DatePicker, DateTimePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports DatePicker followed by DateTimePicker missing calendar button props',
 			code: `
 import { DatePicker, DateTimePicker } from '@atlaskit/datetime-picker';
 
@@ -376,6 +423,7 @@ import { DatePicker, DateTimePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports separately imported DatePicker and DateTimePicker missing calendar button props',
 			code: `
 import { DatePicker } from '@atlaskit/datetime-picker';
 import { DateTimePicker } from '@atlaskit/datetime-picker';
@@ -423,6 +471,7 @@ import { DateTimePicker } from '@atlaskit/datetime-picker';
 			],
 		},
 		{
+			name: 'reports aliased DatePicker and DateTimePicker missing calendar button props',
 			code: `
 import { DatePicker as QDatePicker, DateTimePicker as QDateTimePicker } from '@atlaskit/datetime-picker';
 

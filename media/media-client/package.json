@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/media-client",
-	"version": "39.4.47",
+	"version": "39.4.48",
 	"description": "Media API Web Client Library",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -169,9 +169,6 @@
 			"type": "boolean"
 		},
 		"jira_enable_media_watermark_admin_ui": {
-			"type": "boolean"
-		},
-		"platform_media_upload_expected_size_header": {
 			"type": "boolean"
 		},
 		"platform_media_unique_external_upload_name": {

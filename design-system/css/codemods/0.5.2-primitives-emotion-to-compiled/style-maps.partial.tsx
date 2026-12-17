@@ -200,10 +200,10 @@ export type GapSpace = keyof typeof gapSpaceMap;
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::0f4a8a9b92ffc080fb08f6d6b7993cf5>>
+ * @codegen <<SignedSource::19e93961503f1123527c8635cfe61237>>
  * @codegenId inverse-colors
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::0253a5300db6fd421595dc5a771839ab>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::fb25721a9f96612e6c32f10201e334cf>>
  */
 export const inverseColorMap: {
 	'color.background.neutral.bold': 'color.text.inverse';
@@ -275,11 +275,11 @@ export const inverseColorMap: {
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::d3f6bd135598def1316a6457ee3d8467>>
+ * @codegen <<SignedSource::9431473083bffafcc08a799a4025a2f3>>
  * @codegenId elevation
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
  * @codegenParams ["opacity", "shadow", "surface"]
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::0253a5300db6fd421595dc5a771839ab>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::fb25721a9f96612e6c32f10201e334cf>>
  */
 export const opacityMap: {
 	'opacity.disabled': 'var(--ds-opacity-disabled)';
@@ -354,11 +354,11 @@ export type SurfaceColor = keyof typeof surfaceColorMap;
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::7628637906822d2c362b506ec514751d>>
+ * @codegen <<SignedSource::0fb7aef983f7b3e5e49feadfbab98bb8>>
  * @codegenId colors
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
  * @codegenParams ["border", "background", "text", "fill"]
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::0253a5300db6fd421595dc5a771839ab>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::fb25721a9f96612e6c32f10201e334cf>>
  */
 export const borderColorMap: {
 	'color.border': 'var(--ds-border)';
@@ -427,7 +427,7 @@ export const borderColorMap: {
 	'color.border.accent.gray.subtle': token('color.border.accent.gray.subtle', '#B7B9BE'),
 	'color.border.code': token('color.border.code', '#0B120E24'),
 	'color.border.disabled': token('color.border.disabled', '#0515240F'),
-	'color.border.dropindicator': token('color.border.dropindicator', '#357DE8'),
+	'color.border.dropindicator': token('color.border.dropindicator', '#1868DB'),
 	'color.border.dropindicator.warning': token('color.border.dropindicator.warning', '#E06C00'),
 	'color.border.focused': token('color.border.focused', '#4688EC'),
 	'color.border.input': token('color.border.input', '#8C8F97'),
@@ -580,6 +580,8 @@ export const backgroundColorMap: {
 	'color.background.code.removed.line': 'var(--ds-background-code-removed-line)';
 	'color.background.disabled': 'var(--ds-background-disabled)';
 	'color.background.draghandle': 'var(--ds-background-draghandle)';
+	'color.background.draghandle.hovered': 'var(--ds-background-draghandle-hovered)';
+	'color.background.draghandle.pressed': 'var(--ds-background-draghandle-pressed)';
 	'color.background.droptarget': 'var(--ds-background-droptarget)';
 	'color.background.droptarget.hovered': 'var(--ds-background-droptarget-hovered)';
 	'color.background.input': 'var(--ds-background-input)';
@@ -1126,6 +1128,8 @@ export const backgroundColorMap: {
 	'color.background.code.removed.line': token('color.background.code.removed.line', '#FFD5D266'),
 	'color.background.disabled': token('color.background.disabled', '#0515240F'),
 	'color.background.draghandle': token('color.background.draghandle', '#1868DB'),
+	'color.background.draghandle.hovered': token('color.background.draghandle.hovered', '#1558BC'),
+	'color.background.draghandle.pressed': token('color.background.draghandle.pressed', '#123263'),
 	'color.background.droptarget': token('color.background.droptarget', '#E9F2FE'),
 	'color.background.droptarget.hovered': token('color.background.droptarget.hovered', '#CFE1FD'),
 	'color.background.input': token('color.background.input', '#FFFFFF'),
@@ -1528,18 +1532,20 @@ export type Layer = keyof typeof layerMap;
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::df74801ac3875f2d907c1266c5777e1d>>
+ * @codegen <<SignedSource::53a0936652c1e94db1b7bf33399e4c0d>>
  * @codegenId border
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
  * @codegenParams ["width", "radius"]
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-shape.tsx <<SignedSource::419cf7fccef8a341df2ce9890e3cdad2>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-shape.tsx <<SignedSource::1dd32309ee5802bafeb6486e9b0d1726>>
  */
 export const borderWidthMap: {
 	'border.width': 'var(--ds-border-width)';
+	'border.width.dropindicator': 'var(--ds-border-width-dropindicator)';
 	'border.width.selected': 'var(--ds-border-width-selected)';
 	'border.width.focused': 'var(--ds-border-width-focused)';
 } = {
 	'border.width': token('border.width', '1px'),
+	'border.width.dropindicator': token('border.width.dropindicator', '2px'),
 	'border.width.selected': token('border.width.selected', '2px'),
 	'border.width.focused': token('border.width.focused', '2px'),
 };

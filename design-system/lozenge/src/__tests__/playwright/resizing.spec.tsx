@@ -11,8 +11,7 @@ for (const testId of ['resizing-lozenge', 'resizing-dropdown']) {
 			'lozenge',
 			'resizing',
 			{
-				featureFlag:
-					'platform-dst-motion-lozenge-truncation-fix,platform-dst-motion-observed-resizing',
+				featureFlag: 'platform-dst-motion-observed-resizing',
 			},
 		);
 		const content = page.getByTestId(`${testId}--content`);

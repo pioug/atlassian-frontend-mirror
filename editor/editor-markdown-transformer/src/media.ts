@@ -104,7 +104,9 @@ function createRule() {
 						previousToken = arr[cursor];
 					}
 
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					if (validParentTokens.indexOf(previousToken.type) === -1) {
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						openingTokens.unshift(previousToken);
 					} else {
 						cursor++;
@@ -126,6 +128,7 @@ function createRule() {
 						subTree = [
 							...subTree,
 							...createInlineTokens(contentBefore, openingTokens, closingTokens),
+							// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 							...createMediaTokens(url, alt),
 						];
 					});

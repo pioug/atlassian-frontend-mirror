@@ -66,6 +66,11 @@ export type ToolbarPlugin = NextEditorPlugin<
 			 * @returns The configured breakpoint preset, or `undefined` if not set.
 			 */
 			getBreakpointPreset: () => BreakpointPreset | undefined;
+			/**
+			 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-74600 Internal documentation for deprecation (no external access)} Read components with the `uiControlRegistry` plugin.
+			 * This applies after `platform_editor_ui_control_registry_migration` ships and the `uiControlRegistry` plugin is required.
+			 * Until then, continue to use this action.
+			 */
 			getComponents: () => Array<RegisterComponent>;
 			/**
 			 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-74600 Internal documentation for deprecation (no external access)} Register components with the `uiControlRegistry` plugin.

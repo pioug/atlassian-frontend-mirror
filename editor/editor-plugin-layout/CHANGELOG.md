@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-layout
 
+## 39.1.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.1.4
 
 ### Patch Changes

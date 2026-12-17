@@ -212,6 +212,45 @@ describe('createRegistry', () => {
 		});
 	});
 
+	describe.each([true, false])('component filter when the migration experiment is %s', (isOn) => {
+		beforeEach(() => {
+			(isOn ? mockExpEnabled : mockExpDisabled)('platform_editor_ui_control_registry_migration');
+		});
+
+		it('filters one surface at read time and leaves other surfaces as they are', () => {
+			const registry = createRegistry();
+			const toolbar = { key: 'toolbar', type: 'toolbar' as const };
+			const menu = { key: 'menu', type: 'menu' as const };
+			const toolbarSection = {
+				key: 'hidden',
+				type: 'section' as const,
+				parents: [{ ...toolbar, rank: 1 }],
+			};
+			const menuSection = {
+				key: 'hidden',
+				type: 'menu-section' as const,
+				parents: [{ ...menu, rank: 1 }],
+			};
+			registry.register([toolbar, menu, toolbarSection, menuSection]);
+			const unfiltered = registry.getComponents(toolbar);
+			let isHidden = true;
+
+			registry.setComponentFilter(toolbar.key, ({ key }) => !isHidden || key !== 'hidden');
+
+			const filtered = registry.getComponents(toolbar);
+			expect(filtered).toEqual([toolbar]);
+			expect(registry.getComponents('toolbar')).toBe(filtered);
+			expect(registry.getComponents(menu)).toEqual([menu, menuSection]);
+
+			isHidden = false;
+			expect(registry.getComponents(toolbar)).toEqual([toolbar, toolbarSection]);
+			expect(registry.getComponents(toolbar)).not.toBe(filtered);
+
+			registry.setComponentFilter(toolbar.key, undefined);
+			expect(registry.getComponents(toolbar)).toBe(unfiltered);
+		});
+	});
+
 	describe('subscriptions', () => {
 		beforeEach(() => {
 			mockExpEnabled('platform_editor_slash_command');

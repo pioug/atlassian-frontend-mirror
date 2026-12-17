@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::38899ea867c9e0d5578842dd20b26013>>
+ * @codegen <<SignedSource::a7c5bde70791c2e7bdaf1ff5084aa87a>>
  * @codegenCommand yarn build tokens
  */
 export type InternalTokenIds =
@@ -216,7 +216,9 @@ export type InternalTokenIds =
 	| 'color.background.code.removed.highlight'
 	| 'color.background.code.removed.line'
 	| 'color.background.disabled'
-	| 'color.background.draghandle'
+	| 'color.background.draghandle.[default]'
+	| 'color.background.draghandle.hovered'
+	| 'color.background.draghandle.pressed'
 	| 'color.background.droptarget.[default]'
 	| 'color.background.droptarget.hovered'
 	| 'color.background.input.[default]'
@@ -615,5 +617,6 @@ export type InternalTokenIds =
 	| 'radius.full'
 	| 'radius.tile'
 	| 'border.width.[default]'
+	| 'border.width.dropindicator'
 	| 'border.width.selected'
 	| 'border.width.focused';

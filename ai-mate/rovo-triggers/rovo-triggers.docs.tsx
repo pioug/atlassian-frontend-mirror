@@ -355,6 +355,7 @@ const documentation: StructuredContentSource = {
 				'Read open as the result of takeLinkOpen. When surface is set, open Chat in it with a source of its own, so the host can keep a Chat that is already open. The surface is set only for sidebar or mini-modal and only while the new link option gates are on.',
 				"Pass 'hold' while the host has no mini-modal yet. A launch that asks for it returns held and keeps its open, which a later call takes.",
 				"Pass 'unsupported' on a page that has no mini-modal. A link that asks for it is opened and recorded as a sidebar open.",
+				'Pass openHost to have a launch open Chat through it. The result then has hostOpened, and the surface openHost returns is the one recorded for the launch.',
 			],
 			keywords: ['rovo', 'chat', 'url', 'surface'],
 			categories: ['rovo', 'utilities'],

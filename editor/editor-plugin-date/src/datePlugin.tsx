@@ -186,7 +186,13 @@ function ContentComponent({
 				editorView?.focus();
 			}}
 			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-			closeDatePickerWithAnalytics={({ date }: { date?: DateType }) => {
+			closeDatePickerWithAnalytics={({
+				date,
+				preserveSelection,
+			}: {
+				date?: DateType;
+				preserveSelection?: boolean;
+			}) => {
 				if (!editorView) {
 					return;
 				}
@@ -197,8 +203,13 @@ function ContentComponent({
 				) {
 					return;
 				}
-				closeDatePickerWithAnalytics({ date })(editorView.state, editorView.dispatch);
-				editorView.focus();
+				closeDatePickerWithAnalytics({ date, preserveSelection })(
+					editorView.state,
+					editorView.dispatch,
+				);
+				if (!preserveSelection) {
+					editorView.focus();
+				}
 			}}
 			dispatchAnalyticsEvent={dispatchAnalyticsEvent}
 			weekStartDay={weekStartDay}
@@ -206,6 +217,7 @@ function ContentComponent({
 	);
 }
 
+// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 const datePlugin: DatePlugin = ({ config = {}, api }) => {
 	const isRegisteredSlashCommandEnabled = isExperimentEnabled('platform_editor_slash_command');
 	if (isRegisteredSlashCommandEnabled) {

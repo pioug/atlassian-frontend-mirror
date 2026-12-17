@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 39.3.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.3.2
 
 ### Patch Changes

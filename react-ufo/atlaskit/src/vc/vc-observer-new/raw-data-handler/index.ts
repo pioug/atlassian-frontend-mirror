@@ -9,16 +9,9 @@ import { getEarliestHiddenTiming } from '../../../hidden-timing';
 import getViewportHeight from '../metric-calculator/utils/get-viewport-height';
 import getViewportWidth from '../metric-calculator/utils/get-viewport-width';
 import type { VCObserverEntry, ViewportEntryData, WindowEventEntryData } from '../types';
+import { encodeRect } from './encode-rect';
 const ABORTING_WINDOW_EVENT = ['wheel', 'scroll', 'keydown', 'resize'] as const;
 const MAX_OBSERVATIONS = 200;
-
-const encodeRect = (rect: DOMRect) =>
-	[
-		Math.round(rect.left * 10) / 10,
-		Math.round(rect.top * 10) / 10,
-		Math.round(rect.right * 10) / 10,
-		Math.round(rect.bottom * 10) / 10,
-	] as [number, number, number, number];
 
 const areRectsEqual = (
 	left: [number, number, number, number],

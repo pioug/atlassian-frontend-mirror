@@ -1,5 +1,6 @@
 import React, {
 	type ComponentType,
+	type CSSProperties,
 	type ReactNode,
 	type Ref,
 	forwardRef,
@@ -9,6 +10,7 @@ import React, {
 	type JSX,
 } from 'react';
 
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import type BaseSelect from '@atlaskit/react-select/base';
 
 import type {
@@ -27,15 +29,25 @@ type AtlaskitSelectProps<Option extends unknown, IsMulti extends boolean> =
 
 const InlineMenuPortal = ({ children }: { children: ReactNode }) => children;
 
-const InlineMenu = ({ children, innerProps }: MenuProps<OptionType, boolean>): JSX.Element => (
-	<div
-		{...innerProps}
-		// MenuList owns this ID; forwarding it here would create duplicate listbox IDs.
-		id={undefined}
-	>
-		{children}
-	</div>
-);
+const InlineMenu = (props: MenuProps<OptionType, boolean>): JSX.Element => {
+	const { children, innerProps, getStyles, selectProps } = props;
+	return (
+		<div
+			{...innerProps}
+			// MenuList owns this ID; forwarding it here would create duplicate listbox IDs.
+			id={undefined}
+			// The inline menu takes the consumer `styles.menu`, as the popup menu does.
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
+			style={
+				fg('platform-dst-top-layer') && selectProps.styles.menu
+					? (getStyles('menu', props) as CSSProperties)
+					: undefined
+			}
+		>
+			{children}
+		</div>
+	);
+};
 
 type MenuComponent = ComponentType<MenuProps<any, boolean>>;
 

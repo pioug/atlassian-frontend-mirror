@@ -9,6 +9,12 @@ these primitives only if no Design System component fits, behind the `platform-d
 feature flag. Do not use a native `popover` or `<dialog>` element directly: the
 `@atlaskit/design-system/no-native-popover-or-dialog` ESLint rule blocks it.
 
+Keep a `Popover` or `Dialog` mounted, and open and close it with `isOpen`. Do not mount it only
+while it is open (`{isOpen && <Popover isOpen />}`): then it cannot play its exit animation, keep
+its content while it closes, or call `onExitFinish`. The layer removes its own element from the DOM
+when it has closed. The `@atlaskit/design-system/no-conditional-popover-or-dialog` ESLint rule
+reports the pattern.
+
 ## Popover
 
 The primary primitive: a `<div>` with the `popover` attribute, plus a small lifecycle (animations,
@@ -243,3 +249,13 @@ Initialization is shared per document and lasts for the page lifetime. AUI can l
 installation retries on Escape while AUI is loading. Once its APIs are available, an unsupported
 handler is left unchanged without further retries. Disabling the rollout gate requires a page
 reload.
+
+`hostAuiLayersOverModalDialog` from `@atlaskit/top-layer/host-aui-layers-over-modal-dialog` is a
+separate utility for the same bootstrap. Call it with the browser document as `ownerDocument`,
+behind `platform-dst-top-layer`. It keeps an AUI layer usable when it opens over a modal `<dialog>`
+(for example an AUI dialog2 over a top-layer `ModalDialog`). It moves the layer and AUI's blanket
+into a modal `<dialog>` of its own, above the open one, and moves them back when AUI hides the
+layer. With no modal `<dialog>` open, AUI layers do not move. Setup is shared per document and lasts
+for the page lifetime. See
+[`notes/decisions/aui-layer-over-modal-dialog.md`](notes/decisions/aui-layer-over-modal-dialog.md)
+for the limits.

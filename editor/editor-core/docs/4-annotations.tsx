@@ -281,7 +281,7 @@ ${code`
 
 ## Using annotations
 
-You can do this with the \`annotationProvider\` prop on the \`<Editor />\` component. Passing a truthy value to this (e.g. the empty object \`{}\`) will:
+You can do this by adding the \`annotationPlugin\` from \`@atlaskit/editor-plugins/annotation\` to the preset of the \`<ComposableEditor />\` component, with your annotation providers as its options. This will:
 
 * enable support for working with the \`annotation\` ADF mark
 * will render highlights around any annotations, and
@@ -289,28 +289,49 @@ You can do this with the \`annotationProvider\` prop on the \`<Editor />\` compo
 
 ## Displaying and creating annotations
 
-You can also optionally pass a React component to the \`component\`, so you can render custom components on top of or around the editor when the user's text cursor is inside an annotation.
+You can also optionally pass a React component as the \`viewComponent\` of the \`inlineComment\` provider, so you can render custom components on top of or around the editor when the user's text cursor is inside an annotation.
 
 An annotation mark only describes an \`id\` and a \`type\`, so your component will probably want to fetch a remote resource based on these IDs and display the relevant information.
 
 ### Example
 
-The full page examples in the storybook use the \`ExampleViewInlineCommentComponent\` within the \`@atlaskit/editor-core\` package, like so:
+The full page examples in the storybook use the \`ExampleViewInlineCommentComponent\` within the \`@atlaskit/editor-test-helpers\` package, like so:
 
 ${code`
-import { Editor } from '@atlaskit/editor-core';
-import { ExampleViewInlineCommentComponent } from '@atlaskit/editor-test-helpers/example-helpers';
+import { AnnotationTypes } from '@atlaskit/adf-schema/annotation';
+import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
+import { createDefaultPreset } from '@atlaskit/editor-core/preset-default';
+import { usePreset } from '@atlaskit/editor-core/use-preset';
+import { annotationPlugin } from '@atlaskit/editor-plugins/annotation';
+import {
+  ExampleCreateInlineCommentComponent,
+  ExampleViewInlineCommentComponent,
+} from '@atlaskit/editor-test-helpers/example-helpers';
 
-class MyEditor extends React.Component {
-  render() {
-    return <Editor
-            // ... other providers and props here
-            annotationProvider={{
-              component: ExampleViewInlineCommentComponent,
-            }}
-          />;
-  }
-}`}
+const createPreset = () =>
+  createDefaultPreset({ featureFlags: {}, paste: {} }).add([
+    annotationPlugin,
+    {
+      inlineComment: {
+        createComponent: ExampleCreateInlineCommentComponent,
+        viewComponent: ExampleViewInlineCommentComponent,
+        // fetch the state of the annotations with the given ids here
+        getState: async annotationIds =>
+          annotationIds.map(id => ({
+            id,
+            annotationType: AnnotationTypes.INLINE_COMMENT,
+            state: { resolved: false },
+          })),
+      },
+    },
+  ]);
+
+const MyEditor = () => {
+  const { preset } = usePreset(createPreset);
+
+  // ... other providers and props here
+  return <ComposableEditor preset={preset} />;
+};`}
 
 ### API and usage
 

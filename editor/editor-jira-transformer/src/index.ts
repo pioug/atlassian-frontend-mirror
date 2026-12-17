@@ -76,8 +76,10 @@ export class JIRATransformer implements Transformer<string> {
 		const nodes = bfsOrder(dom);
 
 		// JIRA encodes empty content as a single nbsp
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (nodes.length === 1 && nodes[0].textContent === '\xa0') {
 			const schemaNodes = this.schema.nodes;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			return schemaNodes.doc.createChecked({}, schemaNodes.paragraph.createChecked());
 		}
 
@@ -89,9 +91,12 @@ export class JIRATransformer implements Transformer<string> {
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				node instanceof Element && node.tagName.toUpperCase() === 'TABLE' ? node.firstChild! : node;
+			// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 			const content = this.getContent(targetNode, convertedNodes);
+			// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 			const candidate = convert(content, node, this.schema);
 			if (typeof candidate !== 'undefined') {
+				// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 				convertedNodes.set(node, candidate);
 			}
 		}
@@ -100,10 +105,12 @@ export class JIRATransformer implements Transformer<string> {
 
 		// Dangling inline nodes can't be directly inserted into a document, so
 		// we attempt to wrap in a paragraph.
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const compatibleContent = this.schema.nodes.doc.validContent(content)
 			? content
 			: ensureBlocks(content, this.schema);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		return this.schema.nodes.doc.createChecked({}, compatibleContent);
 	}
 
@@ -119,6 +126,7 @@ export class JIRATransformer implements Transformer<string> {
 
 		for (childIndex = 0; childIndex < node.childNodes.length; childIndex++) {
 			const child = node.childNodes[childIndex];
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const thing = convertedNodes.get(child);
 			if (thing instanceof Fragment || thing instanceof PMNode) {
 				fragment = fragment.append(Fragment.from(thing));
@@ -165,52 +173,67 @@ export class JIRATransformer implements Transformer<string> {
 		// upgrade.
 		if (node.isText) {
 			return this.encodeText(node);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		} else if (node.type.name === heading.name) {
 			return this.encodeHeading(node);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		} else if (node.type.name === rule.name) {
 			return this.encodeHorizontalRule();
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		} else if (node.type.name === paragraph.name) {
 			return this.encodeParagraph(node);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		} else if (node.type.name === hardBreak.name) {
 			return this.encodeHardBreak();
 		}
 
 		if (isSchemaWithLists(this.schema)) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (node.type.name === bulletList.name) {
 				return this.encodeBulletList(node);
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			} else if (node.type.name === orderedList.name) {
 				return this.encodeOrderedList(node);
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			} else if (node.type.name === listItem.name) {
 				return this.encodeListItem(node);
 			}
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (isSchemaWithMentions(this.schema) && node.type.name === mention.name) {
 			return this.encodeMention(node, this.customEncoders.mention);
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (isSchemaWithEmojis(this.schema) && node.type.name === emoji.name) {
 			return this.encodeEmoji(node);
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (isSchemaWithCodeBlock(this.schema) && node.type.name === codeBlock.name) {
 			return this.encodeCodeBlock(node);
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (isSchemaWithBlockQuotes(this.schema) && node.type.name === blockquote.name) {
 			return this.encodeBlockQuote(node);
 		}
 
 		if (isSchemaWithMedia(this.schema)) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (node.type.name === mediaGroup.name) {
 				return this.encodeMediaGroup(node);
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			} else if (node.type.name === mediaSingle.name) {
 				return this.encodeMediaSingle(node);
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			} else if (node.type.name === media.name || node.type.name === mediaInline.name) {
 				return this.encodeMedia(node);
 			}
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (isSchemaWithTables(this.schema) && node.type.name === table.name) {
 			return this.encodeTable(node);
 		}
@@ -340,6 +363,7 @@ export class JIRATransformer implements Transformer<string> {
 		elem.setAttribute('type', 'disc');
 		elem.appendChild(this.encodeFragment(node.content));
 		for (let index = 0; index < elem.childElementCount; index++) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			elem.children[index].setAttribute('data-parent', 'ul');
 		}
 
@@ -350,6 +374,7 @@ export class JIRATransformer implements Transformer<string> {
 		const elem = this.doc.createElement('ol');
 		elem.appendChild(this.encodeFragment(node.content));
 		for (let index = 0; index < elem.childElementCount; index++) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			elem.children[index].setAttribute('data-parent', 'ol');
 		}
 		return elem;

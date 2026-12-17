@@ -34,6 +34,7 @@ export const moveRemixInfographicAfterInfoPanel = <T>(
 	const reordered = items.slice();
 	const [infographic] = reordered.splice(infographicIndex, 1);
 	const insertIndex = reordered.findIndex((item) => getKey(item) === INFO_PANEL_MENU_ITEM.key) + 1;
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	reordered.splice(insertIndex, 0, infographic);
 	return reordered;
 };

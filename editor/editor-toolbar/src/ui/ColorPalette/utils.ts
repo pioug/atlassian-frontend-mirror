@@ -89,6 +89,7 @@ export const getTokenCSSVariableValue = (variableExpression: string): string => 
 	// Match CSS variable pattern: var(--variable-name, fallback)
 	const matcher = variableExpression.match(CSS_VAR_REGEX);
 	if (matcher) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const variable = matcher[1].trim();
 		const fallback = matcher[2] ? matcher[2].replace(',', '').trim() : '';
 

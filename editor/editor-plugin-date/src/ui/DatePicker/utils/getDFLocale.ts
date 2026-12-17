@@ -17,7 +17,9 @@ export function getDFLocale(localeString: string): Locale | undefined {
 	let dfLocaleString = localeString;
 	const [lang, region] = localeString.split('-');
 	if (region) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (lang.toLocaleLowerCase() === region.toLocaleLowerCase()) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			dfLocaleString = lang;
 		} else {
 			dfLocaleString = `${lang}${region}`;

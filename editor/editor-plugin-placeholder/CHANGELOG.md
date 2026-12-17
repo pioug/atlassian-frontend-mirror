@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-placeholder
 
+## 38.0.7
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.6
 
 ### Patch Changes

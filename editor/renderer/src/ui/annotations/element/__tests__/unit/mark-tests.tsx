@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { act, fireEvent } from '@testing-library/react';
-import { createRoot, type Root } from 'react-dom/client';
+import { fireEvent, render } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
 import { AnnotationMarkStates, AnnotationTypes } from '@atlaskit/adf-schema/annotation';
@@ -29,20 +28,17 @@ describe('Annotations/Mark', () => {
 	let onClick: jest.Mock;
 
 	let container: HTMLElement;
-	let root: Root;
+	let unmount: () => void;
 
 	beforeEach(() => {
 		container = document.createElement('div');
 		document.body.appendChild(container);
-		root = createRoot(container);
 
 		onClick = jest.fn();
 	});
 
 	afterEach(() => {
-		act(() => {
-			root.unmount();
-		});
+		unmount();
 		container.remove();
 	});
 
@@ -50,23 +46,22 @@ describe('Annotations/Mark', () => {
 		const state = AnnotationMarkStates.ACTIVE;
 
 		beforeEach(() => {
-			act(() => {
-				root.render(
-					<IntlProvider locale="en">
-						<MarkComponent
-							id={fakeId}
-							annotationParentIds={annotationParentIds}
-							dataAttributes={fakeDataAttributes}
-							state={state}
-							hasFocus={false}
-							onClick={onClick}
-							isHovered={false}
-						>
-							<small>some</small>
-						</MarkComponent>
-					</IntlProvider>,
-				);
-			});
+			({ unmount } = render(
+				<IntlProvider locale="en">
+					<MarkComponent
+						id={fakeId}
+						annotationParentIds={annotationParentIds}
+						dataAttributes={fakeDataAttributes}
+						state={state}
+						hasFocus={false}
+						onClick={onClick}
+						isHovered={false}
+					>
+						<small>some</small>
+					</MarkComponent>
+				</IntlProvider>,
+				{ container },
+			));
 		});
 
 		it('should render the data attributes', async () => {
@@ -133,33 +128,32 @@ describe('Annotations/Mark', () => {
 		};
 
 		beforeEach(() => {
-			act(() => {
-				root.render(
-					<IntlProvider locale="en">
+			({ unmount } = render(
+				<IntlProvider locale="en">
+					<MarkComponent
+						id={fakeId}
+						annotationParentIds={annotationParentIds}
+						dataAttributes={fakeDataAttributes}
+						state={state}
+						hasFocus={false}
+						onClick={onClick}
+						isHovered={false}
+					>
 						<MarkComponent
-							id={fakeId}
-							annotationParentIds={annotationParentIds}
-							dataAttributes={fakeDataAttributes}
+							id={childFakeId}
+							annotationParentIds={childAnnotationParentIds}
+							dataAttributes={childFakeDataAttributes}
 							state={state}
 							hasFocus={false}
 							onClick={onClick}
 							isHovered={false}
 						>
-							<MarkComponent
-								id={childFakeId}
-								annotationParentIds={childAnnotationParentIds}
-								dataAttributes={childFakeDataAttributes}
-								state={state}
-								hasFocus={false}
-								onClick={onClick}
-								isHovered={false}
-							>
-								<small>some</small>
-							</MarkComponent>
+							<small>some</small>
 						</MarkComponent>
-					</IntlProvider>,
-				);
-			});
+					</MarkComponent>
+				</IntlProvider>,
+				{ container },
+			));
 		});
 
 		it('should call onClick only once', async () => {
@@ -181,23 +175,22 @@ describe('Annotations/Mark', () => {
 		(FeatureGates.checkGate as jest.Mock).mockReturnValue(true);
 
 		beforeEach(() => {
-			act(() => {
-				root.render(
-					<IntlProvider locale="en">
-						<MarkComponent
-							id={fakeId}
-							annotationParentIds={annotationParentIds}
-							dataAttributes={fakeDataAttributes}
-							state={state}
-							hasFocus={false}
-							onClick={onClick}
-							isHovered={false}
-						>
-							<small>some</small>
-						</MarkComponent>
-					</IntlProvider>,
-				);
-			});
+			({ unmount } = render(
+				<IntlProvider locale="en">
+					<MarkComponent
+						id={fakeId}
+						annotationParentIds={annotationParentIds}
+						dataAttributes={fakeDataAttributes}
+						state={state}
+						hasFocus={false}
+						onClick={onClick}
+						isHovered={false}
+					>
+						<small>some</small>
+					</MarkComponent>
+				</IntlProvider>,
+				{ container },
+			));
 		});
 
 		it('should not call onClick prop when clicked', async () => {

@@ -54,6 +54,7 @@ export default function Basic(): React.JSX.Element {
 	return (
 		<ToolbarModelRenderer
 			components={registry.components}
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			toolbar={toolbar[0]}
 			fallbacks={{
 				group: ToolbarButtonGroup,

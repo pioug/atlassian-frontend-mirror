@@ -1557,6 +1557,7 @@ export const createAutocompletePlugin = (
 		}
 
 		const lastChar = newText[newText.length - 1];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (!WORD_BOUNDARY_CHARS_REGEX.test(lastChar)) {
 			return;
 		}

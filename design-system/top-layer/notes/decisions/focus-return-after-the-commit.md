@@ -14,7 +14,9 @@ A layer that hides in a React commit returns focus in a microtask after that com
 commit.
 
 - **`manual` `Popover`:** `hidePopover()` runs in the commit. It returns no focus. `Popover` returns
-  focus to the opener in the microtask.
+  focus to the opener in the microtask. The same is true for a nested `auto` or `hint` `Popover`
+  (the browser returns focus only for the first popover in a stack), and for a `Popover` that
+  unmounts while it is open (16 Dec).
 - **`Dialog`:** the native `close()` runs in the commit, as before, and returns focus to the opener
   at once. `Dialog` then calls `blur()` on that element, still in the commit, and focuses it again
   in the microtask.

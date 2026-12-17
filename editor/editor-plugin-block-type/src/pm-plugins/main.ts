@@ -13,6 +13,7 @@ import type { Node, Schema } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { BlockTypePlugin } from '../blockTypePluginType';
 import {
@@ -148,16 +149,32 @@ export const createPlugin = (
 			newState: EditorState,
 		) {
 			if (lastNodeMustBeParagraph) {
-				const pos = newState.doc.resolve(newState.doc.content.size - 1);
-				const lastNode = pos.node(1);
-				const { paragraph } = newState.schema.nodes;
-				if (lastNode && lastNode.isBlock && lastNode.type !== paragraph) {
-					const tr = newState.tr.insert(
-						newState.doc.content.size,
-						newState.schema.nodes.paragraph.create(),
-					);
+				const { paragraph, unsupportedBlock, confluenceUnsupportedBlock } = newState.schema.nodes;
+				if (newState.doc.lastChild?.type === paragraph) {
+					return;
+				}
 
-					return tr.setMeta(INSERTED_TRAILING_PARAGRAPH_TO_LAST_NODE_META, true);
+				if (isExperimentEnabled('platform_editor_comment_toolbar_overlap_fix')) {
+					const lastNode = newState.doc.lastChild;
+					// Unsupported-block placeholders have no floating toolbar, and skipping them avoids
+					// leaving an extra empty paragraph when selecting and replacing one.
+					if (
+						lastNode &&
+						lastNode.isBlock &&
+						![paragraph, unsupportedBlock, confluenceUnsupportedBlock].includes(lastNode.type)
+					) {
+						const tr = newState.tr.insert(newState.doc.content.size, paragraph.create());
+
+						return tr.setMeta(INSERTED_TRAILING_PARAGRAPH_TO_LAST_NODE_META, true);
+					}
+				} else {
+					const pos = newState.doc.resolve(newState.doc.content.size - 1);
+					const lastNode = pos.node(1);
+					if (lastNode && lastNode.isBlock && lastNode.type !== paragraph) {
+						const tr = newState.tr.insert(newState.doc.content.size, paragraph.create());
+
+						return tr.setMeta(INSERTED_TRAILING_PARAGRAPH_TO_LAST_NODE_META, true);
+					}
 				}
 			}
 		},

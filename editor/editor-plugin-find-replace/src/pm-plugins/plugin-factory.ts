@@ -136,6 +136,7 @@ const handleDocChanged = (
 	}
 	const newSelectedMatch = newMatches[newIndex];
 
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	decorationSet = removeMatchesFromSet(decorationSet, [selectedMatch, newSelectedMatch], tr.doc);
 	if (newSelectedMatch) {
 		decorationSet = decorationSet.add(tr.doc, createDecorations(0, [newSelectedMatch]));

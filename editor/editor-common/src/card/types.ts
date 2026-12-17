@@ -158,6 +158,11 @@ export type CardRegistration = {
 export type CardRegistrations = Readonly<Record<string, Readonly<CardRegistration>>>;
 
 export type CardPluginActions = {
+	/**
+	 * Returns the configured option without evaluating experiments.
+	 * Available before a ProseMirror view or shared state exists.
+	 */
+	getAllowEmbedDisplayAsBlockOption?: () => boolean;
 	/** Returns current registrations keyed by card ID. */
 	getCardRegistrations: () => CardRegistrations;
 	getEndingToolbarItems: GetEndingToolbarItems;

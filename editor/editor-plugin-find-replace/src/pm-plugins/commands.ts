@@ -210,6 +210,7 @@ export const replace = (replaceText: string): Command =>
 
 				decorationSet = updateSelectedHighlight(state, nextIndex(index, matches.length));
 				if (replaceText.toLowerCase().indexOf(findText.toLowerCase()) === -1) {
+					// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 					decorationSet = removeMatchesFromSet(decorationSet, [matches[index]], state.doc);
 					matches.splice(index, 1);
 					if (index > matches.length - 1) {
@@ -321,7 +322,9 @@ const updateSelectedHighlight = (state: EditorState, nextSelectedIndex: number):
 		return decorationSet;
 	}
 
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const currentSelectedDecoration = findDecorationFromMatch(decorationSet, currentSelectedMatch);
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const nextSelectedDecoration = findDecorationFromMatch(decorationSet, nextSelectedMatch);
 
 	// Update decorations so the current selected match becomes a normal match

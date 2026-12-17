@@ -48,6 +48,7 @@ export class SnapshotScheduler {
 		}
 
 		const previousOffset = this.tickIndex === 0 ? 0 : INITIAL_OFFSETS_MS[this.tickIndex - 1];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return offset - previousOffset;
 	}
 }

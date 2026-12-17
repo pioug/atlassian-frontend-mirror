@@ -241,8 +241,11 @@ the waiting return of that layer (a reopen during the exit animation, or a Stric
 stays inside), then runs the other waiting returns. So a layer that opens in the same commit (a
 modal dialog that a menu item opens) records the element that focus returned to as its opener, as
 before. (20 Nov review: this replaced a capture `beforetoggle` listener on the document, which also
-depended on `<dialog>` firing `beforetoggle`.) A removed popover returns no focus, as native removal
-returns none. The fallback in the `toggle` task finds no target after the return.
+depended on `<dialog>` firing `beforetoggle`.) A popover that unmounts while it is open returns
+focus too (16 Dec): React runs the cleanup that hides it before it removes the element, and the
+return finds focus on `<body>` in the microtask. Native removal returns none, but a close through an
+unmount must not lose focus where a close through `isOpen` keeps it. The fallback in the `toggle`
+task finds no target after the return.
 
 Tab in `DropdownMenu` hides the menus that accept in `flushSync`, in the `keydown` listener of
 `useArrowNavigation`. The hook then runs the waiting focus returns at once, so focus is back on the

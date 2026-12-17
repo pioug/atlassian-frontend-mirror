@@ -13,13 +13,28 @@ import {
 
 const BOUNDS_RULES = new Set<ForgeCatalogRule>(['event-name-pattern', 'missing-limit']);
 
-/** Structure rules only. The fixtures below have no limits, so bounds are tested separately. */
+const SYNTAX_RULES = new Set<ForgeCatalogRule>([
+	'unsupported-keyword',
+	'unsupported-pattern',
+	'unsupported-type',
+]);
+
+/**
+ * Structure rules only. The fixtures below have no limits and use shapes such as `default`, so
+ * bounds and syntax are tested separately.
+ */
 const structuralFindings = (doc: CatalogJsonDocument): ForgeCatalogFinding[] =>
-	validateForgeCatalog(doc).filter(({ rule }) => !BOUNDS_RULES.has(rule));
+	validateForgeCatalog(doc).filter(
+		({ rule }) => !BOUNDS_RULES.has(rule) && !SYNTAX_RULES.has(rule),
+	);
 
 /** Bounds rules only. */
 const boundsFindings = (doc: CatalogJsonDocument): ForgeCatalogFinding[] =>
 	validateForgeCatalog(doc).filter(({ rule }) => BOUNDS_RULES.has(rule));
+
+/** Syntax rules only. */
+const syntaxFindings = (doc: CatalogJsonDocument): ForgeCatalogFinding[] =>
+	validateForgeCatalog(doc).filter(({ rule }) => SYNTAX_RULES.has(rule));
 
 /**
  * Forge catalogs are discovered from the existing catalog definitions, never from
@@ -546,6 +561,205 @@ describe('validateForgeCatalog', () => {
 		});
 	});
 
+	describe('syntax', () => {
+		const catalog = (
+			components: Record<string, JsonObject>,
+			extra: Partial<Record<string, unknown>> = {},
+		): CatalogJsonDocument =>
+			({
+				$comment: 'fixture',
+				$schema: 'https://json-schema.org/draft/2019-09/schema',
+				catalogId: 'fixture/v1',
+				title: 'Fixture',
+				description: 'Fixture',
+				instructions: 'Fixture',
+				components,
+				$defs: { Label: { type: 'string', maxLength: 10 } },
+				...extra,
+			}) as CatalogJsonDocument;
+
+		const component = (properties: Record<string, JsonObject>): JsonObject => ({
+			allOf: [
+				{ type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+				{ properties: { component: { const: 'Fixture' }, ...properties } },
+			],
+		});
+
+		const findingsFor = (properties: Record<string, JsonObject>): Array<[string, string]> =>
+			syntaxFindings(catalog({ Fixture: component(properties) })).map(({ property, message }) => [
+				property,
+				message,
+			]);
+
+		const rulesOf = (properties: Record<string, JsonObject>): ForgeCatalogRule[] =>
+			syntaxFindings(catalog({ Fixture: component(properties) })).map(({ rule }) => rule);
+
+		describe('admits', () => {
+			it('every supported keyword, including $ref siblings and keyword-like names and data', () => {
+				expect(
+					findingsFor({
+						// Property names are not keywords, and const/enum/default values are data.
+						format: { type: 'string', maxLength: 5, default: 'x' },
+						oneOf: { type: 'string', enum: ['not', 'if', 'format'], maxLength: 5 },
+						kind: { const: { format: 'uri', oneOf: [] } },
+						text: { type: 'string', minLength: 1, maxLength: 10, pattern: '^[a-z]+$' },
+						count: { type: 'integer', minimum: 0, maximum: 5 },
+						list: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string' } },
+						bag: {
+							type: 'object',
+							maxProperties: 3,
+							propertyNames: { type: 'string', maxLength: 5 },
+							additionalProperties: { type: 'string', maxLength: 5 },
+						},
+						closed: { type: 'object', additionalProperties: false, properties: {} },
+						label: { $ref: '#/$defs/Label', description: 'a label' },
+						either: {
+							anyOf: [{ type: 'string' }, { type: 'boolean' }],
+							description: 'x',
+							default: 'a',
+						},
+						open: { type: 'object', additionalProperties: true },
+						noWhitespace: { type: 'string', maxLength: 5, pattern: '^\\S*$' },
+					}),
+				).toEqual([]);
+			});
+		});
+
+		describe('rejects', () => {
+			it.each([
+				'format',
+				'oneOf',
+				'not',
+				'if',
+				'patternProperties',
+				'unevaluatedProperties',
+				'exclusiveMinimum',
+				'exclusiveMaximum',
+				'uniqueItems',
+				'multipleOf',
+				'minProperties',
+				'examples',
+				'contentEncoding',
+				'$anchor',
+				'x-extension',
+			])('the %s keyword on a prop', (keyword) => {
+				expect(findingsFor({ title: { type: 'string', maxLength: 10, [keyword]: 'x' } })).toEqual([
+					['title', `"${keyword}" is not supported by the Forge compiler.`],
+				]);
+			});
+
+			it('a keyword hidden in $defs, items, anyOf, additionalProperties and propertyNames', () => {
+				const doc = catalog(
+					{
+						Fixture: component({
+							list: { type: 'array', maxItems: 1, items: { type: 'string', format: 'uri' } },
+							either: { anyOf: [{ type: 'string' }, { type: 'number', multipleOf: 2 }] },
+							bag: {
+								type: 'object',
+								additionalProperties: { type: 'string', format: 'uri' },
+								propertyNames: { type: 'string', format: 'uri' },
+							},
+						}),
+					},
+					{ $defs: { Label: { type: 'string', format: 'uri' } } },
+				);
+				expect(
+					syntaxFindings(doc).map(({ component: name, property }) => `${name}:${property}`),
+				).toEqual([
+					'$defs:Label',
+					'Fixture:list[]',
+					'Fixture:either',
+					'Fixture:bag.*',
+					'Fixture:bag{names}',
+				]);
+			});
+
+			it('a type array, type null and an unknown type', () => {
+				expect(
+					rulesOf({
+						a: { type: ['string', 'number'] } as unknown as JsonObject,
+						b: { type: 'null' },
+						c: { type: 'date' },
+					}),
+				).toEqual(['unsupported-type', 'unsupported-type', 'unsupported-type']);
+			});
+
+			it('tuple and boolean items', () => {
+				expect(
+					findingsFor({
+						a: { type: 'array', items: [{ type: 'string' }] } as unknown as JsonObject,
+						b: { type: 'array', items: true } as unknown as JsonObject,
+					}).map(([property]) => property),
+				).toEqual(['a', 'b']);
+			});
+
+			it('a validation keyword next to anyOf, but not description or default', () => {
+				expect(
+					findingsFor({
+						a: { anyOf: [{ type: 'string' }], maxLength: 5 },
+						b: { anyOf: [{ type: 'string' }], description: 'ok', default: 'a' },
+					}),
+				).toEqual([
+					[
+						'a',
+						'"maxLength" next to anyOf is never validated by the compiler. Put it inside each option.',
+					],
+				]);
+			});
+
+			it('allOf inside a prop or inside a component branch', () => {
+				const nested = syntaxFindings(
+					catalog({
+						Fixture: component({ a: { allOf: [{ type: 'string' }] } }),
+						Other: {
+							allOf: [
+								{ type: 'object' },
+								{ allOf: [], properties: { component: { const: 'Other' } } },
+							],
+						},
+					}),
+				).map(({ component: name, message }) => `${name}: ${message}`);
+				expect(nested).toEqual([
+					'Fixture: allOf is only supported at the top of a component.',
+					'Other: allOf is only supported at the top of a component.',
+				]);
+			});
+
+			it('keys at component level and in the document that the compiler ignores', () => {
+				const doc = catalog(
+					{
+						Fixture: {
+							...component({}),
+							additionalProperties: false,
+							unevaluatedProperties: false,
+						},
+					},
+					{ definitions: {} },
+				);
+				expect(
+					syntaxFindings(doc).map(({ component: name, property }) => `${name}:${property}`),
+				).toEqual(['(catalog):definitions', 'Fixture:(component)', 'Fixture:(component)']);
+			});
+
+			it.each([
+				['a whitespace class', '^\\s+$'],
+				['a non-whitespace class', '^\\S+$'],
+				['a lookahead', '^(?=a)a$'],
+				['a quoted block', '^\\Qa\\E$'],
+				['an empty negated class', '^[^]$'],
+				['a nested class', '^[[a]]$'],
+				['an empty class', '^[]$'],
+				['an intersection', '^[a&&b]$'],
+				['a dollar before the end', '^a$b'],
+				['an invalid expression', '^(a'],
+			])('a pattern with %s', (_label, pattern) => {
+				expect(rulesOf({ title: { type: 'string', maxLength: 10, pattern } })).toEqual([
+					'unsupported-pattern',
+				]);
+			});
+		});
+	});
+
 	describe('bounds', () => {
 		const catalog = (components: Record<string, JsonObject>): CatalogJsonDocument => ({
 			$comment: 'fixture',
@@ -602,12 +816,6 @@ describe('validateForgeCatalog', () => {
 				expect(findingsFor({ data: { type: 'array', maxItems: 10, items: {} } })).toEqual([]);
 			});
 
-			it('exclusive bounds', () => {
-				expect(
-					findingsFor({ ratio: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 1 } }),
-				).toEqual([]);
-			});
-
 			it('the shared id and component props, but not a nested id', () => {
 				expect(
 					findingsFor({
@@ -651,6 +859,12 @@ describe('validateForgeCatalog', () => {
 					['height', 'number has no minimum and maximum.'],
 					['depth', 'number has no minimum and maximum.'],
 				]);
+			});
+
+			it('a number bounded only by exclusive bounds, which the compiler does not support', () => {
+				expect(
+					findingsFor({ ratio: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 1 } }),
+				).toEqual([['ratio', 'number has no minimum and maximum.']]);
 			});
 
 			it('an object that accepts any extra keys without maxProperties', () => {

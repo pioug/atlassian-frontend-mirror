@@ -142,6 +142,11 @@ Architectural decisions, design rationale, and decision logs.
   Decision: `DialogAwarePortal` does not move a flag into a `Dialog` that opens later; the `Dialog`
   covers it, as the browser does. Every move makes VoiceOver read a `role="alert"` again. It moves
   only when its `Dialog` closes
+- **[aui-layer-over-modal-dialog.md](./decisions/aui-layer-over-modal-dialog.md)**: Decision: a
+  legacy AUI layer that shows while a modal `<dialog>` is open goes into a modal `<dialog>` of its
+  own, above the modal (`hostAuiLayersOverModalDialog`, which a product calls behind
+  `platform-dst-top-layer`). The production use, the options that lost, focus (also when the opener
+  is a menu item), the limits (legacy Jira dialogs, AUI flags) and what is not verified
 - **[compiled.md](./decisions/compiled.md)** — Gap analysis for Compiled CSS-in-JS migration
   (animations, `@position-try`, `var()`, `calc()`)
 - **[auto-placement.md](./decisions/auto-placement.md)**: Decision: `placement="auto"` (the `Popup`
@@ -286,6 +291,10 @@ actually happened.
   `usePortalTarget` fix
 - **[follow-ups/aui-escape-prevent-default.md](./follow-ups/aui-escape-prevent-default.md)** — TODO:
   legacy AUI prevents every Escape on some jira pages; investigate listener order
+- **[follow-ups/legacy-jira-dialog-over-modal.md](./follow-ups/legacy-jira-dialog-over-modal.md)**:
+  TODO: a legacy Jira dialog (`.jira-dialog`) that opens over a top-layer modal is inert. It is no
+  AUI layer, so `hostAuiLayersOverModalDialog` does not move it. What is known, what is not, and the
+  fix paths. The owner takes it to the owners of the Jira issue view
 - **[follow-ups/consumer-cleanup-after-gap-fixes.md](./follow-ups/consumer-cleanup-after-gap-fixes.md)**
   — TODO: second sweep pass for consumer code the gap fixes made redundant, and small related items
 - **[follow-ups/modal-dialog-ref-forwarding.md](./follow-ups/modal-dialog-ref-forwarding.md)** —

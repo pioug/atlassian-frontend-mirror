@@ -190,6 +190,8 @@ export type ChatNewPayload = PayloadCore<
 			};
 			agent_message: {
 				content: string;
+				/** Display metadata supplied by the Search answer that seeded this turn. */
+				message_metadata?: { sain_answer?: unknown };
 				mimeType?: 'text/markdown' | 'text/adf';
 			};
 		}>;
@@ -478,7 +480,7 @@ export type ChatLinkDraftInput =
 	| { url: string }
 	| {
 			prompt: string;
-			/** Exact first-party skill slug, as in rovoChatSkill. */
+			/** Skill selector from rovoChatSkill. The helper requires a nonblank prompt. */
 			skill?: string;
 			surface?: ChatLinkDraftSurface;
 			/** The campaign ID a link carries as `rovoChatCampaign`. */

@@ -92,7 +92,10 @@ export const createExtensionProviderHandler =
 				await updateEditButton(view, extensionProvider);
 
 				try {
-					const manifests = await extensionProvider.getExtensions();
+					// Quick Insert-only extensions cannot contribute node transforms.
+					const manifests = await extensionProvider.getExtensions({
+						deferQuickInsert: () => undefined,
+					});
 					api?.blockMenu?.actions.registerBlockMenuTransforms(
 						buildExtensionBlockTransforms(manifests),
 					);

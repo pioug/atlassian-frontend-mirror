@@ -34,6 +34,7 @@ import {
 } from '@atlaskit/editor-tables/utils/select-nodes';
 import { selectionCell } from '@atlaskit/editor-tables/utils/selection-cell';
 import { setCellAttrs } from '@atlaskit/editor-tables/utils/set-cell-attrs';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { WidthToWidest } from '../../types';
 import { TableCssClassName as ClassName, TableDecorations } from '../../types';
@@ -435,8 +436,11 @@ export const moveCursorBackward: Command = (state, dispatch) => {
 	// need to move cursor inside the table to be able to calculate table's offset
 	tr.setSelection(new TextSelection(state.doc.resolve(lastCellPos)));
 	const { $from } = tr.selection;
-	const start = $from.start(-1);
-	const pos = start + $from.parent.nodeSize - 1;
+	// The end of the last block in the last cell. The legacy maths adds the last block's size
+	// to the start of the cell, which lands inside an earlier block when the cell has several.
+	const pos = isExperimentEnabled('platform_editor_bughunt_table_bksp_last_cell')
+		? $from.end()
+		: $from.start(-1) + $from.parent.nodeSize - 1;
 
 	// move cursor to the last cell
 	// it doesn't join node before (last cell) with node after (content after the cursor)

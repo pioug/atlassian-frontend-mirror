@@ -1,10 +1,43 @@
 import { findDomRefAtPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { PopupPosition as Position } from '../ui';
 
 const MAXIMUM_BROWSER_SCROLLBAR_WIDTH = 20;
+
+/**
+ * Maps a position from scroll wrapper space to the space of the popup's offset parent. They differ
+ * when the popups mount point is in a top layer `<dialog>`. Other mount points keep their position.
+ */
+const toOffsetParentSpace = (
+	position: { left: number; top: number },
+	toolbar: Element,
+	scrollWrapper: Element,
+	wrapperBounds: DOMRect,
+): Position => {
+	if (!fg('platform-dst-top-layer')) {
+		return position;
+	}
+	const popup = toolbar.closest('[data-editor-popup]');
+	const offsetParent = popup instanceof HTMLElement ? popup.offsetParent : null;
+	if (!offsetParent || offsetParent === scrollWrapper || !offsetParent.closest('dialog')) {
+		return position;
+	}
+	const offsetParentBounds = offsetParent.getBoundingClientRect();
+	return {
+		top:
+			position.top +
+			wrapperBounds.top -
+			scrollWrapper.scrollTop -
+			(offsetParentBounds.top + offsetParent.clientTop - offsetParent.scrollTop),
+		left:
+			position.left +
+			wrapperBounds.left -
+			(offsetParentBounds.left + offsetParent.clientLeft - offsetParent.scrollLeft),
+	};
+};
 
 /*
   Calculates the position of the floating toolbar relative to the selection.
@@ -76,10 +109,15 @@ export const calculateToolbarPositionAboveSelection =
 			({ top, left } = getCoordsBelowSelection(bottomCoords, toolbarRect));
 		}
 		// remap positions from browser document to wrapperBounds
-		return {
-			top: top - wrapperBounds.top + scrollWrapper.scrollTop,
-			left: Math.max(0, left - wrapperBounds.left),
-		};
+		return toOffsetParentSpace(
+			{
+				top: top - wrapperBounds.top + scrollWrapper.scrollTop,
+				left: Math.max(0, left - wrapperBounds.left),
+			},
+			toolbar,
+			scrollWrapper,
+			wrapperBounds,
+		);
 	};
 
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
@@ -155,10 +193,12 @@ export const calculateToolbarPositionTrackHead =
 		}
 
 		// remap positions from browser document to wrapperBounds
-		return {
-			top: top - wrapperBounds.top + scrollWrapper.scrollTop,
-			left: leftCoord,
-		};
+		return toOffsetParentSpace(
+			{ top: top - wrapperBounds.top + scrollWrapper.scrollTop, left: leftCoord },
+			toolbar,
+			scrollWrapper,
+			wrapperBounds,
+		);
 	};
 
 /**
@@ -273,8 +313,10 @@ export const calculateToolbarPositionOnCellSelection =
 				(toolbarRect.height + 2 * cellSelectionToolbarOffsetTop);
 		}
 
-		return {
-			top: top - wrapperBounds.top + scrollWrapper.scrollTop,
-			left: adjustedLeft,
-		};
+		return toOffsetParentSpace(
+			{ top: top - wrapperBounds.top + scrollWrapper.scrollTop, left: adjustedLeft },
+			toolbar,
+			scrollWrapper,
+			wrapperBounds,
+		);
 	};

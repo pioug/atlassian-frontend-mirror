@@ -479,6 +479,13 @@ export const getToolbarComponents = ({
 		// button one time, with each breakpoint group as a parent (EDITOR-10005).
 		if (isExperimentEnabled('platform_editor_ui_control_registry_migration')) {
 			const breakpoints = ['sm', 'md', 'lg', 'xl'] as const;
+			// The last parent is the insert group that renders the button, and the key of that
+			// group ends with its breakpoint. Only the legacy insert button uses the breakpoint.
+			// Remove this when platform_editor_slash_command is cleaned up.
+			const getBreakpoint = (parents: { key: string }[]) => {
+				const groupBreakpoint = parents.at(-1)?.key.replace(`${INSERT_GROUP.key}-`, '');
+				return breakpoints.find((breakpoint) => breakpoint === groupBreakpoint) ?? null;
+			};
 			// Replace in place, so that components added after this block are kept.
 			components.splice(
 				0,
@@ -492,12 +499,7 @@ export const getToolbarComponents = ({
 						key: `${INSERT_GROUP.key}-${breakpoint}`,
 						rank: INSERT_GROUP_RANK[INSERT_BUTTON.key],
 					})),
-					component: ({ parents }) =>
-						createInsertButtonComponent(
-							breakpoints.find((breakpoint) =>
-								parents.some((parent) => parent.key === `${INSERT_GROUP.key}-${breakpoint}`),
-							) ?? null,
-						)(),
+					component: ({ parents }) => createInsertButtonComponent(getBreakpoint(parents))(),
 				},
 			);
 		}

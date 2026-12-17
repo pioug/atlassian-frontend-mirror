@@ -478,10 +478,15 @@ export type BreakpointPreset =
 type PresetStyle = CompiledStyles<ApplySchema<AllowedStyles<MediaQuery>, DesignTokenStyles, ''>>;
 
 const presetStyleMap: Record<BreakpointPreset, PresetStyle> = {
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	fullpage: styles.fullpage,
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	reduced: styles.reduced,
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	'jira-issue': styles.jiraIssue,
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	'jsm-comment': styles.jsmComment,
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	'confluence-comment': styles.confluenceComment,
 };
 

@@ -1,5 +1,4 @@
 import { Device, snapshot } from '@af/visual-regression';
-import { flagsForVrTests } from '@atlaskit/editor-test-helpers/advanced-layouts-flags';
 
 import {
 	OverflowLayoutRenderer,
@@ -42,9 +41,7 @@ snapshot(LayoutWithTextAndCodeblockRenderer);
 snapshot.skip(Layout3ColWithDifferentTextRenderer);
 
 // Will be re-enabled as part of UTEST-2316.
-snapshot.skip(Layout3ColWithWidthRenderer, {
-	...flagsForVrTests,
-});
+snapshot.skip(Layout3ColWithWidthRenderer, {});
 
 snapshot(Layout3ColWithWidthRenderer, {
 	description: 'full-page renderer should have 24px side padding on narrow screen',
@@ -66,20 +63,12 @@ snapshot(Layout3ColRenderer, {
 	],
 });
 
-snapshot(Layout4ColWithWidthRenderer, {
-	...flagsForVrTests,
-});
+snapshot(Layout4ColWithWidthRenderer, {});
 
 // Will be re-enabled as part of UTEST-2316.
-snapshot.skip(Layout5ColWithWidthRenderer, {
-	...flagsForVrTests,
-});
+snapshot.skip(Layout5ColWithWidthRenderer, {});
 
-snapshot(Layout5ColWithWidthAndLayout5ColWithWideRenderer, {
-	...flagsForVrTests,
-});
+snapshot(Layout5ColWithWidthAndLayout5ColWithWideRenderer, {});
 
 // Will be re-enabled as part of UTEST-2316.
-snapshot.skip(Layout5ColWithWidthInFullWidthRenderer, {
-	...flagsForVrTests,
-});
+snapshot.skip(Layout5ColWithWidthInFullWidthRenderer, {});

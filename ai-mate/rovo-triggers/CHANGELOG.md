@@ -1,5 +1,28 @@
 # @atlaskit/rovo-triggers
 
+## 14.9.0
+
+### Minor Changes
+
+- [`d9f034a88b6c0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d9f034a88b6c0) -
+  Allow Rovo Chat links to open the skill browser and keep an optional prompt editable.
+- [`38025edb29b71`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/38025edb29b71) -
+  Behind the `kd_sain_chat_lumina_visual_parity` experiment, add optional
+  `message_metadata.sain_answer` to seeded Chat dialogues. `createSeededConversation` and
+  `useSavedSearchAnswer` preserve and display the standalone list on the first turn and in history.
+- [`c7c33156622be`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c7c33156622be) -
+  A host can report the surface Rovo Chat is in after a link opens it, so the `rovoChatLink handled`
+  event records that surface. `takeLinkOpenWithSurface` takes an optional `openHost` that opens Chat
+  for a launch and returns the surface, and `ChatOpenerSubscriber` reads the surface
+  `onTriggerOpeningChat` returns for a link. A link that asked for the sidebar and is in the
+  mini-modal is recorded with the new `fallbackReason` `surfaceForced`. The surface is read only
+  with `rovo_chat_campaign_new_params`, `rovo_chat_params_single_decode` and
+  `rovo_chat_url_param_fixes` on. A host that returns nothing is recorded as before.
+
+  `ChatOpenerSubscriber` also takes `holdSidebarLinkForMiniModal`, for a page that is about to show
+  Chat in the mini-modal whatever a link asks for. A link that asks for the sidebar then waits for
+  the mini-modal to register, as one that asks for the mini-modal does.
+
 ## 14.8.0
 
 ### Minor Changes

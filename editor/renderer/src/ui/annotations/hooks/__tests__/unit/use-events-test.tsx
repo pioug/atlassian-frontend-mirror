@@ -1,7 +1,5 @@
 import React, { act } from 'react';
 
-import { createRoot, type Root } from 'react-dom/client';
-
 import { AnnotationMarkStates, AnnotationTypes } from '@atlaskit/adf-schema/annotation';
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import type { AnnotationState } from '@atlaskit/editor-common/types/emitter';
@@ -9,6 +7,7 @@ import {
 	AnnotationUpdateEmitter,
 	AnnotationUpdateEvent,
 } from '@atlaskit/editor-common/types/emitter';
+import { render } from '@atlassian/testing-library/testing-library/react';
 
 import {
 	useAnnotationClickEvent,
@@ -47,12 +46,12 @@ describe('Annotations: Hooks/useEvents', () => {
 	let updateSubscriberFake: AnnotationUpdateEmitter;
 	let createAnalyticsEventFake: CreateUIAnalyticsEvent;
 	let container: HTMLElement | null;
-	let root: Root;
 
 	beforeEach(() => {
+		jest.clearAllMocks();
+
 		container = document.createElement('div');
 		document.body.appendChild(container);
-		root = createRoot(container);
 
 		jest.spyOn(AnnotationUpdateEmitter.prototype, 'off');
 		jest.spyOn(AnnotationUpdateEmitter.prototype, 'on');
@@ -63,8 +62,6 @@ describe('Annotations: Hooks/useEvents', () => {
 	});
 
 	afterEach(() => {
-		jest.clearAllMocks();
-
 		document.body.removeChild(container!);
 		container = null;
 	});
@@ -90,9 +87,7 @@ describe('Annotations: Hooks/useEvents', () => {
 		it('should listen for the focus events', () => {
 			expect(updateSubscriberFake.on).toHaveBeenCalledTimes(0);
 
-			act(() => {
-				root.render(<CustomComp />);
-			});
+			render(<CustomComp />, { container: container! });
 
 			expect(updateSubscriberFake.on).toHaveBeenCalledWith(
 				AnnotationUpdateEvent.SET_ANNOTATION_FOCUS,
@@ -108,13 +103,9 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should stop listen for the focus events', () => {
 				expect(updateSubscriberFake.off).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				const { unmount } = render(<CustomComp />, { container: container! });
 
-				act(() => {
-					root.unmount();
-				});
+				unmount();
 
 				expect(updateSubscriberFake.off).toHaveBeenCalledWith(
 					AnnotationUpdateEvent.SET_ANNOTATION_FOCUS,
@@ -131,9 +122,7 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should set hasFocus to false', () => {
 				expect(fakeFunction).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				render(<CustomComp />, { container: container! });
 
 				expect(fakeFunction).toHaveBeenCalledTimes(1);
 				expect(fakeFunction).toHaveBeenCalledWith({ hasFocus: false, isHovered: false });
@@ -160,9 +149,7 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should not set hasFocus when the id is different', () => {
 				expect(fakeFunction).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				render(<CustomComp />, { container: container! });
 
 				expect(fakeFunction).toHaveBeenCalledWith({ hasFocus: false, isHovered: false });
 
@@ -179,9 +166,7 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should set hasFocus for the id emitted', () => {
 				expect(fakeFunction).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				render(<CustomComp />, { container: container! });
 
 				expect(fakeFunction).toHaveBeenCalledWith({ hasFocus: false, isHovered: false });
 
@@ -215,9 +200,7 @@ describe('Annotations: Hooks/useEvents', () => {
 		it('should listen for SET_ANNOTATION_STATE', () => {
 			expect(updateSubscriberFake.on).toHaveBeenCalledTimes(0);
 
-			act(() => {
-				root.render(<CustomComp />);
-			});
+			render(<CustomComp />, { container: container! });
 
 			expect(updateSubscriberFake.on).toHaveBeenCalledWith(
 				AnnotationUpdateEvent.SET_ANNOTATION_STATE,
@@ -229,13 +212,9 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should stop listen for SET_ANNOTATION_STATE', () => {
 				expect(updateSubscriberFake.off).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				const { unmount } = render(<CustomComp />, { container: container! });
 
-				act(() => {
-					root.unmount();
-				});
+				unmount();
 
 				expect(updateSubscriberFake.off).toHaveBeenCalledWith(
 					AnnotationUpdateEvent.SET_ANNOTATION_STATE,
@@ -248,9 +227,7 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should not set the state when the type is different', () => {
 				expect(fakeFunction).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				render(<CustomComp />, { container: container! });
 
 				expect(fakeFunction).toHaveBeenCalledWith({});
 
@@ -272,9 +249,7 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should not set the state if the current state is empty', () => {
 				expect(fakeFunction).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				render(<CustomComp />, { container: container! });
 
 				expect(fakeFunction).toHaveBeenCalledWith({});
 
@@ -292,9 +267,7 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should set the state for the id emitted', () => {
 				expect(fakeFunction).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				render(<CustomComp />, { container: container! });
 
 				expect(fakeFunction).toHaveBeenCalledWith({});
 
@@ -314,9 +287,7 @@ describe('Annotations: Hooks/useEvents', () => {
 				const nullid = null;
 				expect(fakeFunction).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				render(<CustomComp />, { container: container! });
 
 				expect(fakeFunction).toHaveBeenCalledWith({});
 
@@ -356,9 +327,7 @@ describe('Annotations: Hooks/useEvents', () => {
 		it('should listen for ON_ANNOTATION_CLICK', () => {
 			expect(updateSubscriberFake.on).toHaveBeenCalledTimes(0);
 
-			act(() => {
-				root.render(<CustomComp />);
-			});
+			render(<CustomComp />, { container: container! });
 
 			expect(updateSubscriberFake.on).toHaveBeenCalledWith(
 				AnnotationUpdateEvent.ON_ANNOTATION_CLICK,
@@ -386,9 +355,7 @@ describe('Annotations: Hooks/useEvents', () => {
 		it('should listen for DESELECT_ANNOTATIONS', () => {
 			expect(updateSubscriberFake.on).toHaveBeenCalledTimes(0);
 
-			act(() => {
-				root.render(<CustomComp />);
-			});
+			render(<CustomComp />, { container: container! });
 
 			expect(updateSubscriberFake.on).toHaveBeenCalledWith(
 				AnnotationUpdateEvent.DESELECT_ANNOTATIONS,
@@ -400,13 +367,9 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should stop listen for ON_ANNOTATION_CLICK', () => {
 				expect(updateSubscriberFake.off).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				const { unmount } = render(<CustomComp />, { container: container! });
 
-				act(() => {
-					root.unmount();
-				});
+				unmount();
 
 				expect(updateSubscriberFake.off).toHaveBeenCalledWith(
 					AnnotationUpdateEvent.ON_ANNOTATION_CLICK,
@@ -417,13 +380,9 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should stop listen for DESELECT_ANNOTATIONS', () => {
 				expect(updateSubscriberFake.off).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				const { unmount } = render(<CustomComp />, { container: container! });
 
-				act(() => {
-					root.unmount();
-				});
+				unmount();
 
 				expect(updateSubscriberFake.off).toHaveBeenCalledWith(
 					AnnotationUpdateEvent.DESELECT_ANNOTATIONS,
@@ -436,7 +395,7 @@ describe('Annotations: Hooks/useEvents', () => {
 			it.each(['badge', 'commentButton', undefined] as const)(
 				'preserves the opening method %s and adds the first valid annotation id',
 				(viewMethod) => {
-					act(() => root.render(<CustomComp />));
+					render(<CustomComp />, { container: container! });
 					act(() => {
 						updateSubscriberFake.emit(AnnotationUpdateEvent.ON_ANNOTATION_CLICK, {
 							annotationIds: ['', 'thread-id'],
@@ -463,9 +422,7 @@ describe('Annotations: Hooks/useEvents', () => {
 				const annotationIds = ['lol1', 'lol2'];
 				expect(fakeFunction).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				render(<CustomComp />, { container: container! });
 
 				expect(fakeFunction).toHaveBeenCalledWith(null);
 
@@ -504,9 +461,7 @@ describe('Annotations: Hooks/useEvents', () => {
 			it('should remove all annotations', () => {
 				expect(fakeFunction).toHaveBeenCalledTimes(0);
 
-				act(() => {
-					root.render(<CustomComp />);
-				});
+				render(<CustomComp />, { container: container! });
 
 				expect(fakeFunction).toHaveBeenCalledWith(null);
 

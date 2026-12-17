@@ -129,7 +129,9 @@ describe('fixDoc', () => {
 	it('should maintain the position of other nodes', () => {
 		const body = getBody(`<p>Hello</p><p>foo<br>${attachments}<br>bar</p><p>World!</p>`);
 		expect(body.children.length).toEqual(5);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(body.children[0].textContent).toEqual('Hello');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(body.children[4].textContent).toEqual('World!');
 	});
 });

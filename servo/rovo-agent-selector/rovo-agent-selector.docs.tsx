@@ -10,6 +10,11 @@ const documentation: StructuredContentSource = {
 			description:
 				'A searchable selector for choosing an editable Rovo agent in a tenant-scoped settings or assistance flow. The host supplies Relay data and owns the selected value.',
 			status: 'general-availability',
+			verification: {
+				verified: true,
+				notes:
+					'Use in settings or configuration forms to choose an editable Rovo agent for a site, with the selection kept in form state. To let people search for and choose an agent to work with, use AgentPicker from @atlassian/studio-agent-browse/agent-picker.',
+			},
 			import: {
 				name: 'RovoAgentSelector',
 				package: '@atlaskit/rovo-agent-selector/rovo-agent-selector',
@@ -21,7 +26,7 @@ const documentation: StructuredContentSource = {
 				'Use to choose an editable agent for a site, such as the agent that handles a support flow.',
 				'Keep the selected agent in form state and explain how it affects the next step before the person saves.',
 				'Use the authenticated Relay environment and fragment reference for the same cloud ID. Show agents the current account is allowed to use.',
-				'The component renders nothing when its feature flag is disabled. It also needs authenticated Relay data for the site to show agents.',
+				"The component returns null unless isFeatureEnabled is passed or fg('jsm_help_center_one-click_rovo_agent') is on. Hosts outside the JSM help center rollout must pass isFeatureEnabled. It also needs authenticated Relay data for the site to show agents.",
 			],
 			contentGuidelines: [
 				'Use clear agent names in the host data. The selector’s placeholder is “Select a Rovo agent” and its empty result message is “No agents found”.',
@@ -34,8 +39,8 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Tenant-scoped agent selection',
 					description:
-						'Connects the selector to host Relay data and keeps the selected authorized agent in local form state.',
-					source: `${packagePath}/examples/ai/tenant-agent-selection.tsx`,
+						'Provides mock Relay data for a site, supports agent search, and keeps the selected agent in local form state with a visible outcome.',
+					source: `${packagePath}/examples/rovo-agent-selector-interactive.tsx`,
 				},
 			],
 			keywords: ['Rovo', 'agent selector', 'tenant settings', 'editable agents'],

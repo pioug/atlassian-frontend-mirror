@@ -43,7 +43,10 @@ export default function Basic(): React.JSX.Element {
 					hasNextPage: false,
 					endCursor: null,
 				},
-				edges: generateMockAgentEdges(10),
+				edges: generateMockAgentEdges(10).map((edge) => ({
+					...edge,
+					node: { ...edge.node, identityAccount: null },
+				})),
 			}),
 		}),
 	);

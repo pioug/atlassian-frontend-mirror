@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server';
 import invariant from 'tiny-invariant';
 
 import { screen } from '@atlassian/testing-library/screen';
-import { act, render } from '@atlassian/testing-library/testing-library/react';
+import { act, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 
 import * as anchorSizeSupport from '../supports-anchor-size';
 import { useAnchoredPopover } from '../use-anchored-popover';
@@ -550,17 +550,41 @@ describe('useAnchoredPopover', () => {
 			return Array.from(document.querySelectorAll('[aria-hidden="true"]'));
 		}
 
+		/**
+		 * jsdom has no animations. Gives the popover an exit animation that plays
+		 * until `end()` is called. The browser draws a closed popover for as long
+		 * as its exit animation plays.
+		 */
+		function giveExitAnimation({ popover }: { popover: HTMLElement }): { end: () => void } {
+			const exit = { end: () => {} };
+			const finished = new Promise<void>((resolve) => {
+				exit.end = resolve;
+			});
+			Object.assign(popover, {
+				checkVisibility: () => true,
+				getAnimations: () => [{ finished }],
+			});
+			return exit;
+		}
+
+		// A task later, every promise that could settle has settled.
+		async function waitForPromises(): Promise<void> {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+		}
+
 		function AnchorInForeignObject({
 			placement = {},
+			isOpen = true,
 			onSvg,
 		}: {
 			placement?: Parameters<typeof useAnchoredPopover>[0]['placement'];
+			isOpen?: boolean;
 			onSvg?: (svg: SVGSVGElement | null) => void;
 		}) {
 			const anchorRef = useRef<HTMLButtonElement | null>(null);
 			const popoverRef = useRef<HTMLDivElement | null>(null);
 
-			useAnchoredPopover({ anchorRef, popoverRef, placement, isOpen: true });
+			useAnchoredPopover({ anchorRef, popoverRef, placement, isOpen });
 
 			return (
 				<svg data-testid="svg" ref={onSvg}>
@@ -594,13 +618,14 @@ describe('useAnchoredPopover', () => {
 			expect(screen.getByTestId('trigger').style.getPropertyValue('anchor-name')).toBe('');
 		});
 
-		it('has the box in the document only while the popover is open', () => {
+		it('has the box in the document only while the popover is on the screen', () => {
 			const { unmount } = render(<AnchorInForeignObject />);
 			expect(getHiddenBoxes()).toHaveLength(0);
 
 			const { popover } = openPopover();
 			expect(getHiddenBoxes()).toHaveLength(1);
 
+			// No exit animation here, so the closed popover is off the screen at once.
 			dispatchToggle({ popover, type: 'toggle', newState: 'closed' });
 			expect(getHiddenBoxes()).toHaveLength(0);
 
@@ -610,6 +635,59 @@ describe('useAnchoredPopover', () => {
 
 			unmount();
 			expect(getHiddenBoxes()).toHaveLength(0);
+		});
+
+		it('keeps the box while the closed popover plays its exit animation', async () => {
+			render(<AnchorInForeignObject />);
+			const { popover } = openPopover();
+			const exit = giveExitAnimation({ popover });
+
+			dispatchToggle({ popover, type: 'toggle', newState: 'closed' });
+			await waitForPromises();
+			expect(getHiddenBoxes()).toHaveLength(1);
+
+			exit.end();
+			await waitFor(() => expect(getHiddenBoxes()).toHaveLength(0));
+		});
+
+		it('does not read the animations of a closed popover that is off the screen', () => {
+			render(<AnchorInForeignObject />);
+			const { popover } = openPopover();
+			const getAnimations = jest.fn(() => []);
+			Object.assign(popover, { checkVisibility: () => false, getAnimations });
+
+			dispatchToggle({ popover, type: 'toggle', newState: 'closed' });
+
+			expect(getAnimations).not.toHaveBeenCalled();
+			expect(getHiddenBoxes()).toHaveLength(0);
+		});
+
+		it('keeps the box when the hook runs again for a close, during the exit animation', async () => {
+			const { rerender } = render(<AnchorInForeignObject />);
+			const { popover } = openPopover();
+			const exit = giveExitAnimation({ popover });
+
+			rerender(<AnchorInForeignObject isOpen={false} />);
+			await waitForPromises();
+			expect(getHiddenBoxes()).toHaveLength(1);
+
+			exit.end();
+			await waitFor(() => expect(getHiddenBoxes()).toHaveLength(0));
+		});
+
+		it('keeps the box when the popover is shown again during its exit animation', async () => {
+			render(<AnchorInForeignObject />);
+			const { popover } = openPopover();
+			const exit = giveExitAnimation({ popover });
+			dispatchToggle({ popover, type: 'toggle', newState: 'closed' });
+
+			// jsdom does not open popovers, so `:popover-open` is stubbed.
+			jest.spyOn(popover, 'matches').mockReturnValue(true);
+			dispatchToggle({ popover, type: 'beforetoggle', newState: 'open' });
+			exit.end();
+			await waitForPromises();
+
+			expect(getHiddenBoxes()).toHaveLength(1);
 		});
 
 		it('keeps one box when the hook runs again', () => {

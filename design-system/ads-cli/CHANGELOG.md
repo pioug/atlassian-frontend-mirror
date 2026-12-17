@@ -1,5 +1,14 @@
 # @atlaskit/ads-cli
 
+## 1.0.32
+
+### Patch Changes
+
+- [`68b5425ff6344`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/68b5425ff6344) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused. Runtime behavior is
+  unchanged.
+- Updated dependencies
+
 ## 1.0.31
 
 ### Patch Changes

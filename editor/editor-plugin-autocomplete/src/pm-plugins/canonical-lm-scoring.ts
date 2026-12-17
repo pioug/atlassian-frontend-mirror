@@ -214,7 +214,8 @@ export const deriveCanonicalCandidateContext = (
 		const separatorKind: SeparatorKind =
 			precedingChar === null
 				? 'document-start'
-				: WHITESPACE_REGEX.test(precedingChar)
+				: // @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+					WHITESPACE_REGEX.test(precedingChar)
 					? 'whitespace'
 					: 'non-space';
 		const contextBeforeSurface = textBeforeCursor.slice(0, surfaceStart).trimEnd();
@@ -337,7 +338,9 @@ const getLogPartitionTerms = (logits: Float32Array): LogPartitionTerms | null =>
 
 	let maxLogit = -Infinity;
 	for (let i = 0; i < logits.length; i++) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (logits[i] > maxLogit) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			maxLogit = logits[i];
 		}
 	}
@@ -346,6 +349,7 @@ const getLogPartitionTerms = (logits: Float32Array): LogPartitionTerms | null =>
 	if (Number.isFinite(maxLogit)) {
 		let sumExp = 0;
 		for (let i = 0; i < logits.length; i++) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			sumExp += Math.exp(logits[i] - maxLogit);
 		}
 		if (sumExp > 0) {
@@ -366,6 +370,7 @@ export const logSoftmaxAt = (logits: Float32Array, target: number): number => {
 	if (terms === null) {
 		return -Infinity;
 	}
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	return logits[target] - terms.maxLogit - terms.logSumTerm;
 };
 

@@ -1,5 +1,17 @@
 # @atlaskit/editor-plugin-track-changes
 
+## 37.0.11
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.10
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.9
 
 ### Patch Changes

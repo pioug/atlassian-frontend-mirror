@@ -42,6 +42,11 @@ const documentation: StructuredContentSource = {
 			description:
 				'A component for displaying information about a Rovo agent, including name, description, and star count.',
 			status: 'general-availability',
+			verification: {
+				verified: true,
+				notes:
+					'Use AgentProfileInfo as the header of an agent profile or details view, and fill creatorRender and starCountRender with AgentProfileCreator and AgentStarCount from @atlaskit/rovo-agent-components. It renders the agent name as an h2, so use a compact row instead in agent lists and pickers. Known accessibility gap: its creator and star-count loading animations keep playing when reduced motion is requested.',
+			},
 			import: {
 				name: 'AgentProfileInfo',
 				package: '@atlaskit/rovo-agent-components',
@@ -61,9 +66,9 @@ const documentation: StructuredContentSource = {
 			],
 			examples: [
 				{
-					name: 'Profile Info',
-					description: 'Standard agent profile information display.',
-					source: `${packagePath}/examples/01-agent-profile-info.vr.ap.tsx`,
+					name: 'Interactive profile info',
+					description: 'Star and unstar an agent to update its profile and star count.',
+					source: `${packagePath}/examples/09-agent-profile-info-interactive.tsx`,
 				},
 			],
 			keywords: ['rovo', 'agent', 'profile', 'info', 'ai'],

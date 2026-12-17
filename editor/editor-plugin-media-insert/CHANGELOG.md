@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-media-insert
 
+## 56.0.8
+
+### Patch Changes
+
+- [`cab7a8e350aca`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cab7a8e350aca) -
+  Remove dangling aria-labelledby from the Paste link to upload field; its accessible name comes
+  from aria-label.
+- Updated dependencies
+
+## 56.0.7
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 56.0.6
 
 ### Patch Changes

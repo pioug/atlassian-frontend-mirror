@@ -9,7 +9,6 @@ import { cssMap } from '@compiled/react';
 import Avatar from '@atlaskit/avatar/avatar';
 import getAppearanceForAppType from '@atlaskit/avatar/get-appearance';
 import { jsx } from '@atlaskit/css';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { useHydratedUser } from '../../../../state';
 import { type NodeViewProps } from '../../util/react-node-view';
@@ -60,11 +59,7 @@ const User = ({
 						src={data?.avatarUrl}
 						borderColor="transparent"
 						size="xxsmall"
-						appearance={
-							fg('jira_ai_agent_avatar_with_apptype_for_jql')
-								? getAppearanceForAppType(data?.appType ?? null)
-								: undefined
-						}
+						appearance={getAppearanceForAppType(data?.appType ?? null)}
 					/>
 				)}
 			</AvatarWrapper>

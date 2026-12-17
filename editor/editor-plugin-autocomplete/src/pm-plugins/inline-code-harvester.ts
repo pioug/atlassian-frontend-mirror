@@ -293,6 +293,7 @@ export const harvestInlineCodeFromText = (text: string | undefined): void => {
 			contextFunnel.rejectedInFence++;
 			continue;
 		}
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const surface = admitCandidate(match[1], contextFunnel);
 		if (surface) {
 			admitted.push(surface);

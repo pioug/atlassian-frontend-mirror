@@ -16,7 +16,6 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { akEditorSwoopCubicBezier } from '@atlaskit/editor-shared-styles/constants';
 import type { RegisterButton } from '@atlaskit/editor-ui-control-model/types';
-import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
@@ -44,9 +43,6 @@ const AnimatedChevron = ({ isCollapsed }: { isCollapsed: boolean }) => (
 		<ChevronRightIcon label="" size="small" />
 	</span>
 );
-const ChevronDownSmallIcon = () => <ChevronDownIcon label="" size="small" />;
-const ChevronRightSmallIcon = () => <ChevronRightIcon label="" size="small" />;
-
 const BlockCollapseButton = ({
 	api,
 	headingPos,
@@ -80,11 +76,7 @@ const BlockCollapseButton = ({
 		isCollapsed ? blockControlsMessages.expandSection : blockControlsMessages.collapseSection,
 	);
 
-	const icon = isExperimentEnabled('platform_editor_empty_section_toggle')
-		? () => <AnimatedChevron isCollapsed={isCollapsed} />
-		: isCollapsed
-			? ChevronRightSmallIcon
-			: ChevronDownSmallIcon;
+	const icon = () => <AnimatedChevron isCollapsed={isCollapsed} />;
 
 	return (
 		<Tooltip content={label} position="top">

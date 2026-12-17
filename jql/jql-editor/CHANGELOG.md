@@ -1,5 +1,25 @@
 # @atlaskit/jql-editor
 
+## 8.20.1
+
+### Patch Changes
+
+- [`ca4c44ccb5e59`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ca4c44ccb5e59) -
+  Remove the AI agent avatar app type feature gate for JQL. User nodes in the JQL editor now always
+  render the avatar appearance for the user's app type, so agent users show a hexagon avatar.
+
+## 8.20.0
+
+### Minor Changes
+
+- [`24855db85d0fa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/24855db85d0fa) -
+  Update i18n NPM package versions for jira-ai,jira,jsm,proforma,chroma,capacity-planning,jql
+  (Group 4)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 8.19.1
 
 ### Patch Changes

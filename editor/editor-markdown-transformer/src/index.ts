@@ -162,6 +162,7 @@ export class MarkdownTransformer {
 		schemaMappingKeys.forEach((key) => {
 			for (const idx in pmSchemaToMdMapping[key]) {
 				if (schema[key][idx]) {
+					// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 					tokenizer.enable(pmSchemaToMdMapping[key][idx]);
 				}
 			}
@@ -198,6 +199,7 @@ export class MarkdownTransformer {
 			return this.markdownParser.parse(content, {
 				enableMarkdownHighlight: true,
 				// Opening a code mark that excludes the highlight removes it from the parser's active marks.
+				// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 				splitHighlightsAroundCode: code?.excludes(backgroundColor),
 			});
 		}

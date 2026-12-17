@@ -7,6 +7,7 @@ import {
 	INPUT_METHOD,
 } from '@atlaskit/editor-common/analytics/types/enums';
 import { TABLE_ACTION } from '@atlaskit/editor-common/analytics/types/table-events';
+import { useMeasuredAfterLayout } from '@atlaskit/editor-common/use-measured-after-layout';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import type { Selection } from '@atlaskit/editor-prosemirror/state';
@@ -100,7 +101,7 @@ export const DragControls = ({
 	selection,
 }: DragControlsProps): React.JSX.Element | null => {
 	const [isDragging, setIsDragging] = useState(false);
-	const rowHeights = getRowHeights(tableRef);
+	const rowHeights = useMeasuredAfterLayout(tableRef, () => getRowHeights(tableRef));
 	const rowsParams = getRowsParams(rowHeights);
 	const heights = rowHeights.map((height) => `${height - 1}px`).join(' ');
 	const selectedRowIndexes = getSelectedRows(selection ?? editorView.state.selection);

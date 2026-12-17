@@ -22,6 +22,7 @@ export {
 	FormHeaderSchema,
 	FormSchema,
 	FormSectionSchema,
+	IconSchema,
 	ImageSchema,
 	LozengeSchema,
 	ModalSchema,

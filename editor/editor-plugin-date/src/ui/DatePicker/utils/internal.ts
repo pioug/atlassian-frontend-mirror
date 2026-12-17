@@ -27,6 +27,7 @@ function isCursorInFirstDateSegment(cursorPos: number, date: string): boolean {
 	while (posCounter >= 0 && isAdjacent) {
 		const c = strippedDate[posCounter];
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (!isDigit(c)) {
 			isAdjacent = false;
 		}
@@ -49,6 +50,7 @@ function isCursorInLastDateSegment(cursorPos: number, date: string): boolean {
 	const strippedDate = date.replace(/[^0-9]+$/g, '');
 	while (posCounter < strippedDate.length && isAdjacent) {
 		const c = strippedDate[posCounter];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (!isDigit(c)) {
 			isAdjacent = false;
 		}
@@ -104,10 +106,13 @@ export function findDateSegmentByPosition(
 		y: 'year',
 	};
 
+	// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 	const firstSegment: DateSegment = keyToSegment[strippedPlaceholder[0]];
 	const lastSegment: DateSegment =
+		// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 		keyToSegment[strippedPlaceholder[strippedPlaceholder.length - 1]];
 	const allPossibleSegments: DateSegment[] = ['day', 'month', 'year'];
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const middleSegment: DateSegment = allPossibleSegments.filter(
 		(s) => s !== firstSegment && s !== lastSegment,
 	)[0];

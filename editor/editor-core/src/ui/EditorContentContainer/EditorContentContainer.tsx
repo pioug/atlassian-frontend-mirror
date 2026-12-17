@@ -504,6 +504,8 @@ const overflowShadowStyles = css({
 	`,
 });
 
+const bodiedRuleLabelColumn = 'fit-content(70%)';
+
 const dividerColorStyles = {
 	backgroundColor: 'var(--custom-palette-color)',
 } as const;
@@ -1524,15 +1526,16 @@ const editorContentStyles = cssMapScoped({
 		},
 		'.ProseMirror [data-node-type="bodied-rule"]': {
 			display: 'grid',
-			gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+			gridTemplateColumns: `minmax(0, 1fr) ${bodiedRuleLabelColumn} minmax(0, 1fr)`,
 			alignItems: 'center',
-			columnGap: token('space.100'),
+			// the hr should be visible even in a minimum-width table cell
+			columnGap: `min(${token('space.100')}, 5%)`,
 		},
 		'.ProseMirror [data-node-type="bodied-rule"][data-alignment="start"]': {
-			gridTemplateColumns: 'auto minmax(0, 1fr)',
+			gridTemplateColumns: `${bodiedRuleLabelColumn} minmax(0, 1fr)`,
 		},
 		'.ProseMirror [data-node-type="bodied-rule"][data-alignment="end"]': {
-			gridTemplateColumns: 'minmax(0, 1fr) auto',
+			gridTemplateColumns: `minmax(0, 1fr) ${bodiedRuleLabelColumn}`,
 		},
 		'.ProseMirror [data-node-type="bodied-rule"][data-alignment="start"]::before, .ProseMirror [data-node-type="bodied-rule"][data-alignment="end"]::after':
 			{
@@ -1560,6 +1563,8 @@ const editorContentStyles = cssMapScoped({
 		'.ProseMirror [data-bodied-rule-placeholder]': {
 			display: 'none',
 			whiteSpace: 'nowrap',
+			overflow: 'hidden',
+			textOverflow: 'ellipsis',
 			pointerEvents: 'none',
 			userSelect: 'none',
 			color: token('color.text.subtlest'),
@@ -1576,6 +1581,18 @@ const editorContentStyles = cssMapScoped({
 			{
 				marginTop: 0,
 				marginBottom: 0,
+				'&:is(.ProseMirror-focused [data-bodied-rule-editing] *)': {
+					maxHeight: '2lh',
+					overflowX: 'hidden',
+					overflowY: 'auto',
+					scrollbarWidth: 'none',
+				},
+				'&:not(.ProseMirror-focused [data-bodied-rule-editing] *)': {
+					display: '-webkit-box',
+					WebkitBoxOrient: 'vertical',
+					WebkitLineClamp: 2,
+					overflow: 'clip',
+				},
 			},
 		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]': {
 			marginTop: token('space.300'),
@@ -6254,6 +6271,26 @@ const editorContentStyles = cssMapScoped({
 			},
 		},
 	},
+	embedCardDisplayAsBlockStyles: {
+		// Shared class names are inlined here because CSS selectors must be static.
+		// SmartCardSharedCssClassName.EMBED_CARD_CONTAINER = 'embedCardView-content-wrap'
+		// SmartCardSharedCssClassName.LOADER_WRAPPER = 'loader-wrapper'
+		// Uses editorAreaNarrowPageContainerQuery = `@container editor-area (max-width: ${akEditorFullPageNarrowBreakout}px)`
+		[editorAreaNarrowPageContainerQuery]: {
+			'&[data-embed-display-as-block] .embedCardView-content-wrap': {
+				marginTop: token('space.150'),
+			},
+
+			'&[data-embed-display-as-block] .embedCardView-content-wrap.ak-editor-selected-node .loader-wrapper > div':
+				{
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
+					...boxShadowSelectionStyles,
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
+					...hideNativeBrowserTextSelectionStyles,
+					borderRadius: token('radius.large', '8px'),
+				},
+		},
+	},
 	smartLinksInLivePagesStyles: {
 		// Shared class names are inlined here because CSS selectors must be static.
 		// SmartCardSharedCssClassName.BLOCK_CARD_CONTAINER = 'blockCardView-content-wrap'
@@ -8302,6 +8339,7 @@ export type EditorContentContainerProps = {
 	 * Defaults to true.
 	 */
 	allowAdvancedLayouts?: boolean;
+	allowEmbedDisplayAsBlock?: boolean;
 	appearance?: EditorAppearance;
 	children?: React.ReactNode;
 	className?: string;
@@ -8341,6 +8379,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 		contentMode,
 		useStandardNodeWidth,
 		allowAdvancedLayouts = true,
+		allowEmbedDisplayAsBlock,
 	} = props;
 	const { colorMode } = useThemeObserver();
 
@@ -8385,6 +8424,16 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 		'isEnabled',
 		false,
 	);
+	// No exposure: the card plugin logs exposures when it renders an embed card.
+	const isPreviewPanelResponsivenessEnabled =
+		UNSAFE_expValNoExposure('platform_editor_preview_panel_responsiveness', 'isEnabled', false) ===
+		true;
+	const isAllowEmbedDisplayAsBlockOptionEnabled =
+		UNSAFE_expValNoExposure(
+			'platform_editor_add_allow_embed_display_as_block',
+			'isEnabled',
+			false,
+		) === true;
 
 	return (
 		<div
@@ -8522,14 +8571,10 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 				editorContentStyles.statusInlineNodeSelectionStyles,
 				editorContentStyles.dateInlineNodeSelectionStyles,
 				editorContentStyles.emojiInlineNodeSelectionStyles,
-				// No exposure, to match the original `editorExperiment` check. The card plugin logs the
-				// exposure when it renders an embed card.
-				UNSAFE_expValNoExposure(
-					'platform_editor_preview_panel_responsiveness',
-					'isEnabled',
-					false,
-				) === true &&
-					editorContentStyles.smartCardStylesWithSearchMatchAndPreviewPanelResponsiveness,
+				isAllowEmbedDisplayAsBlockOptionEnabled
+					? editorContentStyles.embedCardDisplayAsBlockStyles
+					: isPreviewPanelResponsivenessEnabled &&
+						editorContentStyles.smartCardStylesWithSearchMatchAndPreviewPanelResponsiveness,
 				editorContentStyles.editorControlsSmartCardStyles,
 				editorContentStyles.embedCardStyles,
 				editorContentStyles.unsupportedStyles,
@@ -8703,6 +8748,9 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 			]}
 			data-editor-scroll-container={isScrollable ? 'true' : undefined}
 			data-testid="editor-content-container"
+			data-embed-display-as-block={
+				isAllowEmbedDisplayAsBlockOptionEnabled && allowEmbedDisplayAsBlock ? 'true' : undefined
+			}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			style={style as React.CSSProperties}
 			tabIndex={isScrollable && !isHeightSetFromContent ? 0 : undefined}

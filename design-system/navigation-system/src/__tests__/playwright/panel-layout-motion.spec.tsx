@@ -55,8 +55,8 @@ for (const coordinated of [false, true]) {
 			await expect.poll(() => layout.evaluate((el) => el.getAnimations().length)).toBe(1);
 			await seek(30);
 			await page.getByRole('button', { name: 'Close preview', exact: true }).click();
+			await expect.poll(() => layout.evaluate((el) => el.getAnimations().length)).toBe(0);
 			expect(await mainWidth()).toBe(closedWidth);
-			expect(await layout.evaluate((el) => el.getAnimations().length)).toBe(0);
 			await page.getByRole('button', { name: 'Open preview', exact: true }).click();
 			await expect.poll(() => layout.evaluate((el) => el.getAnimations().length)).toBe(1);
 			await seek(59);
@@ -115,7 +115,7 @@ test('the opening content token owns its delay and easing and outlasts the surfa
 	await expect(content).toHaveCSS('animation-timing-function', 'cubic-bezier(0.16, 1, 0.3, 1)');
 	await expect(content).toHaveCSS('opacity', '0');
 	await page.getByRole('region', { name: 'Preview', exact: true }).evaluate(async (el) => {
-		await Promise.all(el.getAnimations().map((animation) => animation.finished));
+		await Promise.allSettled(el.getAnimations().map((animation) => animation.finished));
 	});
 	// The surface has completed, but its content animation must still be attached.
 	await content.evaluate((el) => {

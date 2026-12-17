@@ -6,6 +6,7 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import type { Node as PmNode } from '@atlaskit/editor-prosemirror/model';
 import type { Selection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { hoverCell, hoverRows, selectRow, selectRows } from '../../pm-plugins/commands';
 import type { RowStickyState } from '../../pm-plugins/sticky-headers/types';
@@ -65,7 +66,10 @@ export const TableFloatingControls = ({
 		(row: number, expand: boolean) => {
 			const { state, dispatch } = editorView;
 			const browser = getBrowserInfo();
-			if (browser.ie_version === 11) {
+			if (
+				!isExperimentEnabled('platform_editor_remove_ie11_table_guards') &&
+				browser.ie_version === 11
+			) {
 				// Ignored via go/ees005
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				(editorView.dom as HTMLElement).blur();
@@ -79,7 +83,10 @@ export const TableFloatingControls = ({
 		(rowIndexes: number[]) => {
 			const { state, dispatch } = editorView;
 			const browser = getBrowserInfo();
-			if (browser.ie_version === 11) {
+			if (
+				!isExperimentEnabled('platform_editor_remove_ie11_table_guards') &&
+				browser.ie_version === 11
+			) {
 				// Ignored via go/ees005
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				(editorView.dom as HTMLElement).blur();

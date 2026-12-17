@@ -11,8 +11,11 @@ describe('parseHtml', () => {
 		const { body } = parseHtml('<p>one<p>two<pre>  three\n  four</pre>');
 
 		expect(body.children).toHaveLength(3);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(body.children[0].textContent).toBe('one');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(body.children[1].textContent).toBe('two');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(body.children[2].textContent).toBe('  three\n  four');
 	});
 });

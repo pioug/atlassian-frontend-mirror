@@ -1,12 +1,11 @@
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { BlockCollapseSection } from '../blockCollapsePluginType';
 
 /**
  * Returns the top-level content owned by a heading if collapsible. A section ends at the next
  * heading whose level is equal to or higher than the owning heading. Returns null if the heading
- * is not found, is nested, or is empty and the experiment is not enabled.
+ * is not found or is nested. Empty sections are returned with `from === to`.
  */
 export const getBlockCollapseSection = (
 	doc: PMNode,
@@ -26,10 +25,6 @@ export const getBlockCollapseSection = (
 			break;
 		}
 		to += child.nodeSize;
-	}
-
-	if (from === to && !isExperimentEnabled('platform_editor_empty_section_toggle')) {
-		return null;
 	}
 
 	return { from, headingPos, to };

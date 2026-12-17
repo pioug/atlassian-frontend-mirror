@@ -97,6 +97,9 @@ first, edit, then `kg.py edit <path> --message "<reason>"`.
     refit by a `ResizeObserver` as the sidebar changes the available width). Both wrap the player in
     media-ui's `InsetViewerProvider` so it portals its controls into the media footer, and register
     them with `useRegisterMediaFooterPlayerControls` so the footer makes room.
+- The overlay viewer header displays the filename and file type as text. With
+  `platform_media_a11y_header_decorative_icon` enabled, the icon beside that text is hidden from
+  assistive technology.
 - Large test suite: 50+ test files under `src/__tests__/`
 - All new behaviour changes must be behind a feature gate (`fg()` from
   `@atlaskit/platform-feature-flags`)

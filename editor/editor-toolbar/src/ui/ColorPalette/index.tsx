@@ -37,6 +37,7 @@ function getCheckMarkColor(color: string, useIconToken: boolean): string {
 	)[0];
 
 	if (!useIconToken) {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return contrastColor;
 	}
 
@@ -135,6 +136,7 @@ const ColorPalette = ({
 		(value: string, label: string, event: React.KeyboardEvent) => {
 			const { row, col } = currentFocusRef.current;
 			const maxRow = colorsPerRow.length - 1;
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const maxCol = colorsPerRow[row]?.length - 1 || 0;
 
 			switch (event.key) {
@@ -157,10 +159,12 @@ const ColorPalette = ({
 						focusColorAt(row, col - 1);
 					} else if (row > 0) {
 						// Move to last color of previous row
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						const prevRowMaxCol = colorsPerRow[row - 1]?.length - 1 || 0;
 						focusColorAt(row - 1, prevRowMaxCol);
 					} else {
 						// Wrap to last color of last row
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						const lastRowMaxCol = colorsPerRow[maxRow]?.length - 1 || 0;
 						focusColorAt(maxRow, lastRowMaxCol);
 					}
@@ -170,11 +174,13 @@ const ColorPalette = ({
 					event.preventDefault();
 					if (row < maxRow) {
 						// Move to same column in next row, or last available column
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						const nextRowMaxCol = colorsPerRow[row + 1]?.length - 1 || 0;
 						const targetCol = Math.min(col, nextRowMaxCol);
 						focusColorAt(row + 1, targetCol);
 					} else {
 						// Wrap to same column in first row
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						const firstRowMaxCol = colorsPerRow[0]?.length - 1 || 0;
 						const targetCol = Math.min(col, firstRowMaxCol);
 						focusColorAt(0, targetCol);
@@ -185,11 +191,13 @@ const ColorPalette = ({
 					event.preventDefault();
 					if (row > 0) {
 						// Move to same column in previous row, or last available column
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						const prevRowMaxCol = colorsPerRow[row - 1]?.length - 1 || 0;
 						const targetCol = Math.min(col, prevRowMaxCol);
 						focusColorAt(row - 1, targetCol);
 					} else {
 						// Wrap to same column in last row
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						const lastRowMaxCol = colorsPerRow[maxRow]?.length - 1 || 0;
 						const targetCol = Math.min(col, lastRowMaxCol);
 						focusColorAt(maxRow, targetCol);
@@ -213,6 +221,7 @@ const ColorPalette = ({
 				}
 				case 'PageDown': {
 					event.preventDefault();
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					const lastRowMaxCol = colorsPerRow[maxRow]?.length - 1 || 0;
 					const targetCol = Math.min(col, lastRowMaxCol);
 					focusColorAt(maxRow, targetCol);
@@ -250,7 +259,10 @@ const ColorPalette = ({
 				<Inline
 					space={shouldUseInlineColorGap ? gap : undefined}
 					rowSpace={shouldUseInlineColorGap ? undefined : gap}
-					key={`row-first-color-${row[0].value}`}
+					key={`row-first-color-${
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
+						row[0].value
+					}`}
 					role="presentation"
 				>
 					{row.map(({ value, label, border, message, decorator }, colIndex) => {

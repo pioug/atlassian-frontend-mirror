@@ -1,6 +1,5 @@
-import type { Node } from 'prosemirror-model';
-
 import type { MediaPluginState } from '@atlaskit/editor-plugin-media/types';
+import type { Node } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, PluginKey } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 

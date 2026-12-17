@@ -1,5 +1,15 @@
 # @atlaskit/lozenge
 
+## 17.0.15
+
+### Patch Changes
+
+- [`d42f4b1b76d4e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d42f4b1b76d4e) -
+  Cleanup `feature_gate` `platform-dst-motion-lozenge-truncation-fix`. Lozenge now always checks
+  whether its text will be truncated at the settled width before clipping it during resize
+  animations. Forge Custom UI iframes still receive the flag.
+- Updated dependencies
+
 ## 17.0.14
 
 ### Patch Changes

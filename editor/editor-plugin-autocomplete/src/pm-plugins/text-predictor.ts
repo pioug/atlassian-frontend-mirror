@@ -647,10 +647,12 @@ const computeContextVectorLocal = (textBefore: string): Float32Array | null => {
 	const avg = new Float32Array(dim);
 	for (const v of vectors) {
 		for (let i = 0; i < dim; i++) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			avg[i] += v[i];
 		}
 	}
 	for (let i = 0; i < dim; i++) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		avg[i] /= vectors.length;
 	}
 	return avg;
@@ -686,7 +688,9 @@ const extractPreviousWord = (text: string): string => {
 	const sentences = text.split(SENTENCE_BOUNDARY_REGEX);
 	const currentSentence = sentences[sentences.length - 1];
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const words = currentSentence.trimEnd().split(WHITESPACE_SPLIT_REGEX);
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return words.length >= 2 ? words[words.length - 2] : '';
 };
 
@@ -743,21 +747,26 @@ const getPhraseCandidates = (trimmed: string): MatchedCandidate[] => {
 	for (let i = tokenMatches.length - 2; i >= 0; i--) {
 		const current = trailingTokens[0];
 		const match = tokenMatches[i];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const start = match.index;
 		if (start === undefined) {
 			break;
 		}
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const end = start + match[0].length;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const gap = trimmed.slice(end, current.start);
 		if (!ONLY_WHITESPACE_REGEX.test(gap)) {
 			break;
 		}
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		trailingTokens.unshift({ start, value: match[0] });
 		if (trailingTokens.length >= PHRASE_MAX_WORDS) {
 			break;
 		}
 	}
 
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const partial = trailingTokens[trailingTokens.length - 1].value;
 	const results: MatchedCandidate[] = [];
 	const seen = new Set<string>();
@@ -793,6 +802,7 @@ const getPhraseCandidates = (trimmed: string): MatchedCandidate[] => {
 				node: match.node,
 				word: match.word,
 				matchedPrefixLen: windowLen,
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				surfaceStart: windowTokens[0].start,
 			});
 		}
@@ -1506,6 +1516,7 @@ export const predict = (textBefore: string): PredictionResult | null => {
 			requestProgressiveSurfaceScores({
 				familyKey,
 				contextKey,
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				prompt: group[0].runtime.contextBeforeSurface,
 				candidates: group.map(({ runtime, rankHint }) => ({
 					surface: runtime.word,
@@ -2127,6 +2138,7 @@ export const predict = (textBefore: string): PredictionResult | null => {
 		// *why* nothing showed without expanding the group.
 		const abstainDetail: Record<CtcAbstainReason, string> = {
 			'below-posterior-gate': `posterior below ${
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				MIN_LM_POSTERIOR[(posteriorLeader?.candidate ?? ranked[0]).termType]
 			} (best ${(posteriorLeader?.posterior ?? 0).toFixed(2)})`,
 			'cold-competitor': 'competitor has no LM evidence yet',

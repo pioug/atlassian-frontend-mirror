@@ -1,3 +1,4 @@
+import type { QuickInsertOptions } from '../../provider-factory/quick-insert-provider';
 import type {
 	ExtensionAutoConvertHandler,
 	ExtensionKey,
@@ -14,7 +15,13 @@ export interface ExtensionProvider<T extends Parameters = any> {
 		type: ExtensionType,
 		key: ExtensionKey,
 	) => Promise<ExtensionManifest<T> | undefined>;
-	getExtensions: () => Promise<ExtensionManifest<T>[]>;
+	/**
+	 * Returns the complete catalogue by default. A consumer that can start without
+	 * Quick Insert-only manifests may collect those separately before this resolves.
+	 */
+	getExtensions: (
+		options?: QuickInsertOptions<ExtensionManifest<T>[]>,
+	) => Promise<ExtensionManifest<T>[]>;
 	getPreloadedExtension?: (
 		type: ExtensionType,
 		key: ExtensionKey,

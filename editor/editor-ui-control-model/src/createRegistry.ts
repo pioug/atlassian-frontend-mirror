@@ -45,6 +45,15 @@ export const createRegistry = (): {
 	getComponent: (component: ComponentIdentifier) => RegisterComponent | undefined;
 	getComponents: (surface: string | SurfaceIdentifier) => RegisterComponent[];
 	register: (newComponents: RegisterComponent[], options?: RegisterOptions) => void;
+	/**
+	 * Sets a filter for one surface. `getComponents` applies it at read time to that surface
+	 * only, so that it can react to runtime state. Pass `undefined` to remove the filter.
+	 * A change in the filter result does not notify subscribers.
+	 */
+	setComponentFilter: (
+		surfaceKey: string,
+		filter: ((component: ComponentIdentifier) => boolean) | undefined,
+	) => void;
 	subscribe: (listener: RegistryListener) => () => void;
 	unregister: (components: ComponentIdentifier[]) => void;
 } => {
@@ -52,6 +61,8 @@ export const createRegistry = (): {
 	const registeredComponents = new Map<string, RegisterComponent>();
 	const surfaceCache = new Map<string, RegisterComponent[]>();
 	const listeners = new Set<RegistryListener>();
+	const componentFilters = new Map<string, (component: ComponentIdentifier) => boolean>();
+	const filteredSurfaces = new Map<string, RegisterComponent[]>();
 	// Replacement and deduplication are part of the slash-command registration contract, and of the
 	// toolbar and block menu contracts that move onto this registry (EDITOR-10005).
 	const supportsMutableRegistration =
@@ -143,11 +154,7 @@ export const createRegistry = (): {
 		return root ? { key: root.key, type: root.type as SurfaceIdentifier['type'] } : undefined;
 	};
 
-	const getComponents = (surface: string | SurfaceIdentifier): RegisterComponent[] => {
-		const identifier = resolveSurfaceIdentifier(surface);
-		if (!identifier) {
-			return [];
-		}
+	const getSurfaceComponents = (identifier: SurfaceIdentifier): RegisterComponent[] => {
 		const surfaceIdentity = getComponentKey(identifier);
 		const cached = surfaceCache.get(surfaceIdentity);
 		if (cached) {
@@ -158,10 +165,42 @@ export const createRegistry = (): {
 		return surfaceComponents;
 	};
 
+	const getComponents = (surface: string | SurfaceIdentifier): RegisterComponent[] => {
+		const identifier = resolveSurfaceIdentifier(surface);
+		if (!identifier) {
+			return [];
+		}
+		const surfaceComponents = getSurfaceComponents(identifier);
+		const componentFilter = componentFilters.get(identifier.key);
+		if (!componentFilter) {
+			return surfaceComponents;
+		}
+		// The filter can change its result at runtime, so it runs on each read. The read returns
+		// the previous array when the result is the same, so that readers get a stable snapshot.
+		const filtered = surfaceComponents.filter(componentFilter);
+		const surfaceIdentity = getComponentKey(identifier);
+		const previous = filteredSurfaces.get(surfaceIdentity);
+		if (
+			previous?.length === filtered.length &&
+			previous.every((component, index) => component === filtered[index])
+		) {
+			return previous;
+		}
+		filteredSurfaces.set(surfaceIdentity, filtered);
+		return filtered;
+	};
+
 	return {
 		getComponent: (component) => registeredComponents.get(getComponentKey(component)),
 		getComponents,
 		register,
+		setComponentFilter: (surfaceKey, filter) => {
+			if (filter) {
+				componentFilters.set(surfaceKey, filter);
+			} else {
+				componentFilters.delete(surfaceKey);
+			}
+		},
 		subscribe: (listener) => {
 			listeners.add(listener);
 			return () => {

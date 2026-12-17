@@ -127,9 +127,32 @@ interface VCDebugInfo {
 	start: number;
 	stop: number;
 }
+export type SSRStreamedRegion = {
+	/** React's streamed segment id, e.g. `S:3` */
+	id: string;
+	/** When React swapped the segment into place */
+	swapTime: number;
+	/** The first animation frame after the swap, as a stand-in for paint time */
+	paintTime: number;
+	rect: { x: number; y: number; width: number; height: number };
+};
+
+export type SSRStreamedRegionsState = {
+	/** When the recorder started; regions revealed before this are missing */
+	installedAt: number;
+	/** The first animation frame after the recorder started, a stand-in for the shell's paint */
+	shellPaintTime?: number;
+	regions: SSRStreamedRegion[];
+	/** Segments swapped in but not measured yet */
+	pendingCount: number;
+	/** True once the HTML stream has been fully parsed */
+	done: boolean;
+};
+
 declare global {
 	interface Window {
 		__vc?: VCDebugInfo;
+		__SSR_STREAMED_REGIONS__?: SSRStreamedRegionsState;
 		__vcNext?: VCDebugInfo;
 		__vcNotAvailableReason?: string;
 		__SSR_PLACEHOLDERS_DIMENSIONS__?: { [key: string]: DOMRectReadOnly };
@@ -214,6 +237,15 @@ export type RevisionPayloadEntry = {
 		evt?: Record<number, string>;
 		lbl?: Record<number, { s: string; l: string } | 'u'>;
 		lblMode?: 'sentinel-v1';
+		/**
+		 * Streamed SSR paint timeline, relative to the interaction start: `sh` is when the shell
+		 * painted and `reg` lists each region revealed after it. Sent alongside `obs`, which still
+		 * carries the single full-viewport SSR observation, so existing revisions are unchanged.
+		 */
+		ssrStream?: {
+			sh: number;
+			reg: Array<{ t: number; r: [number, number, number, number] }>;
+		};
 	};
 	viewport?: { w: number; h: number };
 	feVCTime?: number;

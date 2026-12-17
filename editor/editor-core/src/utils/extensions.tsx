@@ -112,6 +112,8 @@ const LazyExtensionIcon = ({ iconLoader }: { iconLoader: IconLoader }) => {
 	);
 };
 
+type ExtensionCatalogue = Awaited<ReturnType<ExtensionProvider['getExtensions']>>;
+
 /** Creates legacy and registered Quick Insert representations for extensions. */
 export async function extensionProviderToQuickInsertProvider(
 	extensionProvider: ExtensionProvider,
@@ -119,7 +121,26 @@ export async function extensionProviderToQuickInsertProvider(
 	apiRef: React.MutableRefObject<PublicPluginAPI<[ExtensionPlugin]> | undefined>,
 	createAnalyticsEvent?: CreateUIAnalyticsEvent,
 ): Promise<QuickInsertProvider> {
-	const extensions = await extensionProvider.getExtensions();
+	const deferred: Promise<ExtensionCatalogue>[] = [];
+	const extensions = await extensionProvider.getExtensions({
+		deferQuickInsert: (pending) => deferred.push(pending.catch(() => [])),
+	});
+	return createQuickInsertProvider(
+		extensions,
+		editorActions,
+		apiRef,
+		createAnalyticsEvent,
+		deferred,
+	);
+}
+
+function createQuickInsertProvider(
+	extensions: ExtensionCatalogue,
+	editorActions: EditorActions,
+	apiRef: React.MutableRefObject<PublicPluginAPI<[ExtensionPlugin]> | undefined>,
+	createAnalyticsEvent?: CreateUIAnalyticsEvent,
+	deferred: Promise<ExtensionCatalogue>[] = [],
+): QuickInsertProvider {
 	const getMenuItems = (): MenuItem[] =>
 		getQuickInsertItemsFromModule<MenuItem>(extensions, (item) => item);
 
@@ -141,7 +162,14 @@ export async function extensionProviderToQuickInsertProvider(
 				}),
 			);
 		},
-		getItems: () => {
+		getItems: (options) => {
+			for (const pending of deferred) {
+				options?.deferQuickInsert(
+					pending.then((items) =>
+						createQuickInsertProvider(items, editorActions, apiRef, createAnalyticsEvent),
+					),
+				);
+			}
 			// `extensionProvider` is supplied independently of the preset, so
 			// suppress its items in markdown mode where rich-only content cannot
 			// be inserted. See `MarkdownModeReader` above for why this is read

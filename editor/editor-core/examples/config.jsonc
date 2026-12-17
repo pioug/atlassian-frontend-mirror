@@ -9,7 +9,9 @@
 		"33-jira-clone-right-panel.tsx",
 		"40-quick-insert-icons.tsx",
 		"5-full-page-template-context-panel.tsx",
+		"999-cell-selection-toolbar-in-modal.tsx",
 		"999-find-replace-in-modal.tsx",
+		"999-selection-toolbar-in-modal.tsx",
 	],
 	"exampleDependencies": [
 		"@af/editor-examples-helpers",

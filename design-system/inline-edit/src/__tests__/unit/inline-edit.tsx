@@ -968,4 +968,42 @@ describe('InlineEdit component', () => {
 			);
 		});
 	});
+
+	describe('Space for the focus ring of the action buttons', () => {
+		const gate = 'platform-dst-inline-edit-focus-ring-space';
+
+		const renderInEditView = () => {
+			render(
+				<InlineEdit
+					testId="test"
+					defaultValue="Some text"
+					label="Inline edit"
+					startWithEditViewOpen
+					editView={({ errorMessage: _errorMessage, ...fieldProps }) => (
+						<Textfield {...fieldProps} />
+					)}
+					readView={() => <div>Some text</div>}
+					onConfirm={jest.fn()}
+				/>,
+			);
+			// The container around both button wrappers.
+			// eslint-disable-next-line testing-library/no-node-access
+			return screen.getByTestId('test--confirm').parentElement?.parentElement;
+		};
+
+		it('should add space below the buttons when the gate is on', () => {
+			passGate(gate);
+
+			expect(renderInEditView()).toHaveCompiledCss('padding-block-end', 'var(--ds-space-050,4px)');
+		});
+
+		it('should not add space below the buttons when the gate is off', () => {
+			failGate(gate);
+
+			expect(renderInEditView()).not.toHaveCompiledCss(
+				'padding-block-end',
+				'var(--ds-space-050,4px)',
+			);
+		});
+	});
 });

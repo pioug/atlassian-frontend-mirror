@@ -25,8 +25,8 @@ export default (
 	const { invokeSingle, invokeList } = combineProviders<ExtensionProvider>(extensionProviders);
 
 	return {
-		getExtensions() {
-			return invokeList('getExtensions');
+		getExtensions(options) {
+			return invokeList('getExtensions', options ? [options] : []);
 		},
 
 		async preload() {

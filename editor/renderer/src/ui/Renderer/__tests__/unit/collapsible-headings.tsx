@@ -13,7 +13,6 @@ import { defaultSchema, getSchemaBasedOnStage } from '@atlaskit/adf-schema/schem
 import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import { abortAll } from '@atlaskit/react-ufo/interaction-metrics';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { act } from '@atlassian/testing-library/act';
@@ -432,7 +431,6 @@ afterAll(() => {
 
 describe('collapsible headings', () => {
 	it('fires analytics with the resulting state when a heading is toggled', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		const createAnalyticsEvent: CreateUIAnalyticsEvent = jest.fn(
@@ -471,7 +469,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('builds top-level section ranges from the document model', () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		const pmDocument = defaultSchema.nodeFromJSON(documentWithHeadingSections);
@@ -487,7 +484,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('keeps hook results stable until the collapse state changes', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		const observedStates: ReturnType<typeof useCollapsibleHeading>[] = [];
@@ -520,7 +516,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('preserves collapsed sections when the renderer rerenders an equivalent document', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		const { rerender } = renderRenderer();
@@ -549,7 +544,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('preserves multiple collapsed sections after another renderer evicts the schema cache', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 		const { rerender } = renderRenderer();
 		for (const name of ['Beta', 'Delta']) {
@@ -585,7 +579,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('resets collapsed sections when document content changes across schema instances', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 		const { rerender } = renderRenderer();
 		await userEvent.hover(screen.getByRole('heading', { name: 'Alpha' }));
@@ -600,7 +593,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('does not render controls when collapsible headings are not allowed', () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		renderRenderer({ allowCollapsibleHeadings: false });
@@ -609,7 +601,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('does not render controls outside the supported appearances', () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		renderRenderer({ appearance: 'comment' });
@@ -617,17 +608,7 @@ describe('collapsible headings', () => {
 		expect(screen.queryByRole('button', { name: 'Collapse section' })).not.toBeInTheDocument();
 	});
 
-	it('only renders a control for headings with section content', () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
-		mockExpEnabled('platform_editor_collapsible_headings');
-
-		renderRenderer({ document: documentWithEmptyHeadingSections });
-
-		expect(screen.getAllByRole('button', { name: 'Collapse section' })).toHaveLength(1);
-	});
-
 	it('does not collapse an empty heading at the same level', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		renderRenderer({ document: documentWithEmptyHeadingSections });
@@ -641,7 +622,7 @@ describe('collapsible headings', () => {
 		}
 
 		await userEvent.hover(screen.getByRole('heading', { name: 'Section with content' }));
-		await userEvent.click(screen.getByRole('button', { name: 'Collapse section' }));
+		await userEvent.click(screen.getAllByRole('button', { name: 'Collapse section' })[1]);
 
 		await waitFor(() => expect(sectionContent).toHaveAttribute('hidden', 'until-found'));
 		expect(emptyFollowingHeading).not.toHaveAttribute('hidden');
@@ -650,7 +631,6 @@ describe('collapsible headings', () => {
 	it.each(['full-page', 'full-width', 'max'] as const)(
 		'renders controls in the %s appearance',
 		(appearance) => {
-			mockExpDisabled('platform_editor_empty_section_toggle');
 			mockExpEnabled('platform_editor_collapsible_headings');
 
 			renderRenderer({ appearance });
@@ -661,7 +641,6 @@ describe('collapsible headings', () => {
 
 	it('shows the toggle for keyboard focus', () => {
 		failGate('platform_editor_collapsible_headings_css_hover');
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		renderRenderer();
@@ -688,7 +667,6 @@ describe('collapsible headings', () => {
 
 	it('hides an expanded toggle after the pointer leaves the heading', async () => {
 		failGate('platform_editor_collapsible_headings_css_hover');
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		renderRenderer();
@@ -725,7 +703,6 @@ describe('collapsible headings', () => {
 
 		it('shows the toggle for keyboard focus', () => {
 			passGate('platform_editor_collapsible_headings_css_hover');
-			mockExpDisabled('platform_editor_empty_section_toggle');
 			mockExpEnabled('platform_editor_collapsible_headings');
 
 			renderRenderer();
@@ -754,7 +731,6 @@ describe('collapsible headings', () => {
 
 		it('leaves an expanded toggle to CSS hover after a mouse click', async () => {
 			passGate('platform_editor_collapsible_headings_css_hover');
-			mockExpDisabled('platform_editor_empty_section_toggle');
 			mockExpEnabled('platform_editor_collapsible_headings');
 
 			renderRenderer();
@@ -793,7 +769,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('collapses until the next top-level heading of an equal or greater size', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		const { container } = renderRenderer();
@@ -826,7 +801,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('tracks every collapsed ancestor of nested section content', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		renderRenderer();
@@ -864,7 +838,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('expands a collapsed section when browser Find reveals a matching heading', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		renderRenderer();
@@ -894,7 +867,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('hides a table renderer container within a collapsed section', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		renderRenderer({ document: documentWithTableSectionContent });
@@ -915,7 +887,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('hides a panel renderer container within a collapsed section', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		render(<PanelRendererHarness />);
@@ -941,7 +912,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('does not add controls to headings nested in renderer content', () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		const documentWithNestedHeading: DocNode = {
@@ -978,7 +948,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('hides content inserted after a progressively rendered section is collapsed', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		render(<ProgressiveRendererHarness />);
@@ -1008,7 +977,6 @@ describe('collapsible headings', () => {
 	});
 
 	it('collapses headings in every renderer document within the provider', async () => {
-		mockExpDisabled('platform_editor_empty_section_toggle');
 		mockExpEnabled('platform_editor_collapsible_headings');
 
 		render(<MultipleRendererDocumentsHarness />);
@@ -1024,19 +992,17 @@ describe('collapsible headings', () => {
 		expect(screen.getByText('First renderer content').closest('p')).not.toHaveAttribute('hidden');
 	});
 
-	describe('empty section toggle experiment (platform_editor_empty_section_toggle)', () => {
-		it('allows collapsing empty final section when experiment is enabled', async () => {
-			mockExpEnabled('platform_editor_empty_section_toggle');
+	describe('empty section toggle', () => {
+		it('allows collapsing empty sections', async () => {
 			mockExpEnabled('platform_editor_collapsible_headings');
 
 			renderRenderer({ document: documentWithEmptyHeadingSections });
 
-			// With experiment enabled, all three headings should have collapse controls
+			// All three headings have collapse controls, including empty sections
 			expect(screen.getAllByRole('button', { name: 'Collapse section' })).toHaveLength(3);
 		});
 
 		it('preserves empty final section collapsed state when toggling', async () => {
-			mockExpEnabled('platform_editor_empty_section_toggle');
 			mockExpEnabled('platform_editor_collapsible_headings');
 
 			renderRenderer({ document: documentWithEmptyHeadingSections });
@@ -1059,7 +1025,6 @@ describe('collapsible headings', () => {
 		});
 
 		it('toggles aria-expanded for consecutive same-level headings with no adjacent content hidden', async () => {
-			mockExpEnabled('platform_editor_empty_section_toggle');
 			mockExpEnabled('platform_editor_collapsible_headings');
 
 			renderRenderer({ document: documentWithEmptyHeadingSections });
@@ -1067,7 +1032,7 @@ describe('collapsible headings', () => {
 			const emptySectionHeading = screen.getByRole('heading', { name: 'Empty section' });
 			const collapseButtons = screen.getAllByRole('button', { name: 'Collapse section' });
 
-			// Empty section should have button (now with experiment)
+			// Empty section has a toggle
 			const emptySectionButton = collapseButtons[0];
 			// Section with content has button
 			const sectionWithContentButton = collapseButtons[1];
@@ -1093,7 +1058,6 @@ describe('collapsible headings', () => {
 		});
 
 		it('retains parent and nested empty child state after collapse', async () => {
-			mockExpEnabled('platform_editor_empty_section_toggle');
 			mockExpEnabled('platform_editor_collapsible_headings');
 
 			const documentWithNestedEmpty: DocNode = {
@@ -1173,7 +1137,6 @@ describe('collapsible headings', () => {
 		};
 
 		beforeEach(() => {
-			mockExpDisabled('platform_editor_empty_section_toggle');
 			mockExpEnabled('platform_editor_collapsible_headings');
 			jest.mocked(abortAll).mockClear();
 		});

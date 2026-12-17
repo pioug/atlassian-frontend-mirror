@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::01d21002533c904f2d52bb4d151fc01c>>
+ * @codegen <<SignedSource::4556ef5ca755399ff708fc7a095ff6fc>>
  * @codegenCommand yarn build tokens
  */
 export type ActiveTokens =
@@ -217,6 +217,8 @@ export type ActiveTokens =
 	| 'color.background.code.removed.line'
 	| 'color.background.disabled'
 	| 'color.background.draghandle'
+	| 'color.background.draghandle.hovered'
+	| 'color.background.draghandle.pressed'
 	| 'color.background.droptarget'
 	| 'color.background.droptarget.hovered'
 	| 'color.background.input'
@@ -615,5 +617,6 @@ export type ActiveTokens =
 	| 'radius.full'
 	| 'radius.tile'
 	| 'border.width'
+	| 'border.width.dropindicator'
 	| 'border.width.selected'
 	| 'border.width.focused';

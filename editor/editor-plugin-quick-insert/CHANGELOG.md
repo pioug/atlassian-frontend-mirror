@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-quick-insert
 
+## 38.0.2
+
+### Patch Changes
+
+- [`f37eb8957f787`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f37eb8957f787) -
+  Allow extension providers to defer Quick Insert-only commands so ordinary macros and block
+  transforms are available while the commands load. Editors can share in-flight skills requests for
+  the same account and cloud while retaining their own filters and actions.
+- Updated dependencies
+
 ## 38.0.1
 
 ### Patch Changes

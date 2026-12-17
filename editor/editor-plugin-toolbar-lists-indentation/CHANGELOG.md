@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-toolbar-lists-indentation
 
+## 39.0.1
+
+### Patch Changes
+
+- [`e310bfabe6fce`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e310bfabe6fce) -
+  Import ProseMirror types from @atlaskit/editor-prosemirror instead of the prosemirror-* packages
+  directly
+- Updated dependencies
+
 ## 39.0.0
 
 ### Patch Changes

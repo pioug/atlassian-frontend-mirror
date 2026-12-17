@@ -1,5 +1,13 @@
 # @atlaskit/cli-output
 
+## 0.1.2
+
+### Patch Changes
+
+- [`68b5425ff6344`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/68b5425ff6344) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused. Runtime behavior is
+  unchanged.
+
 ## 0.1.1
 
 ### Patch Changes

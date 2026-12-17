@@ -95,6 +95,7 @@ export const getQuickInsertComponents = ({
 				/>
 			),
 		},
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		...categories.flatMap(({ message, section }) => [
 			{
 				key: section.key,
@@ -127,6 +128,7 @@ export const getQuickInsertComponents = ({
 					]
 				: []),
 		]),
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		...(includeElementBrowserItems
 			? [
 					{

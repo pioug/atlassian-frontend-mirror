@@ -374,6 +374,7 @@ const splitOnWhitespace = (text: string): string[] => {
 	let wordStart = -1;
 
 	for (let i = 0; i < trimmed.length; i++) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (trimmed[i].trim() === '') {
 			if (wordStart !== -1) {
 				words.push(trimmed.slice(wordStart, i));
@@ -940,6 +941,7 @@ export const createLocalSlowLaneClient = (
 				if (storedContextVector) {
 					let sumSq = 0;
 					for (let i = 0; i < storedContextVector.length; i++) {
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						sumSq += storedContextVector[i] * storedContextVector[i];
 					}
 					// eslint-disable-next-line no-console
@@ -1347,6 +1349,7 @@ export const createLocalSlowLaneClient = (
 			}
 			const nextTokenLogProbability = logSoftmaxAt(
 				expansion.rawNextTokenLogits,
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tokenIds[scoredTokenCount],
 			);
 			if (!Number.isFinite(nextTokenLogProbability)) {

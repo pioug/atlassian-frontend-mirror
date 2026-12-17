@@ -31,6 +31,7 @@ import { mockUrl } from './common.test-utils';
 export type SetUpParams = {
 	component?: ReactElement;
 	extraCardProps?: Partial<CardProps>;
+	getNavigationIdParam?: React.ComponentProps<typeof Provider>['getNavigationIdParam'];
 	mock?: any;
 	mockFetch?: () => unknown;
 	plugins?: React.ComponentProps<typeof Provider>['plugins'];
@@ -53,6 +54,7 @@ export const userEventOptionsWithAdvanceTimers: {
 };
 
 export const setup = async ({
+	getNavigationIdParam,
 	plugins,
 	mock = mockConfluenceResponse,
 	testId = 'inline-card-resolved-view',
@@ -111,6 +113,7 @@ export const setup = async ({
 					<IntlProvider locale="en">
 						<Provider
 							client={mockClient}
+							getNavigationIdParam={getNavigationIdParam}
 							plugins={plugins}
 							product={product}
 							rovoOptions={rovoOptions}

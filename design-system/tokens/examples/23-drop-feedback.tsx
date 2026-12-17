@@ -30,17 +30,21 @@ const styles = cssMap({
 	},
 	available: { backgroundColor: token('color.background.droptarget') },
 	accepting: {
+		borderWidth: token('border.width.dropindicator'),
 		backgroundColor: token('color.background.droptarget.hovered'),
 		borderColor: token('color.border.dropindicator'),
 	},
-	blocked: { borderColor: token('color.border.dropindicator.warning') },
+	blocked: {
+		borderWidth: token('border.width.dropindicator'),
+		borderColor: token('color.border.dropindicator.warning'),
+	},
 	reserved: { backgroundColor: token('color.background.neutral') },
 	selected: {
 		backgroundColor: token('color.background.selected'),
 		borderColor: token('color.border.selected'),
 	},
 	insertion: {
-		borderBlockStartWidth: token('border.width.selected'),
+		borderBlockStartWidth: token('border.width.dropindicator'),
 		borderBlockStartStyle: 'solid',
 		borderBlockStartColor: token('color.border.dropindicator'),
 	},
@@ -51,6 +55,8 @@ const styles = cssMap({
 		paddingBlockEnd: token('space.050'),
 		paddingInlineStart: token('space.050'),
 		backgroundColor: token('color.background.draghandle'),
+		'&:hover': { backgroundColor: token('color.background.draghandle.hovered') },
+		'&:active': { backgroundColor: token('color.background.draghandle.pressed') },
 		borderRadius: token('radius.small'),
 	},
 });

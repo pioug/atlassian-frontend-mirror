@@ -33,8 +33,9 @@ import { type TPopoverCloseReason, type TPopoverForwardedProps } from './types';
 
 /**
  * Native restoration only covers the first popover in an auto/hint stack, not each nested popover.
- * A manual popover has no native restoration: `hide` returns its focus after the commit, and this
- * fallback runs only when that did not.
+ * A manual popover has no native restoration. For our own hide, `hide` returns focus after the
+ * commit. For a close that the browser starts (for example Escape on a nested popover), this runs
+ * from the `toggle` listener.
  * See https://html.spec.whatwg.org/multipage/popover.html#show-popover (step 15.8).
  */
 function restoreFocus({
@@ -44,7 +45,8 @@ function restoreFocus({
 	popover: HTMLElement;
 	focusRestorationTarget: HTMLElement | null;
 }) {
-	if (!focusRestorationTarget) {
+	// A removed opener (for example one that unmounted with the popover) cannot take focus.
+	if (!focusRestorationTarget?.isConnected) {
 		return;
 	}
 
@@ -583,30 +585,40 @@ export const Popover: React.ForwardRefExoticComponent<
 		try {
 			element.hidePopover();
 		} catch {}
-		// Nothing hid, or the browser did the rest (`auto` and `hint`).
-		if (!isOpenBeforeHide || element.getAttribute('popover') !== 'manual') {
+		if (!isOpenBeforeHide) {
 			return;
+		}
+		// What the browser does as an `auto` popover hides, for a `manual` one.
+		if (element.getAttribute('popover') === 'manual') {
+			hideOpenPopoversInside({ element });
 		}
 
 		/**
-		 * What the browser does as an `auto` popover hides, for a `manual` one: hide the open popovers
-		 * inside it, and return focus to its opener. The return waits for a microtask after the commit
-		 * (moving focus in React's commit drops focus events and runs blur handlers mid-commit).
+		 * Focus that is still inside means the browser returned none: always for a `manual` popover,
+		 * and for an `auto` or `hint` popover inside another popover (the browser only returns focus
+		 * for the first popover in a stack). So return it to the opener, unless this close is a light
+		 * dismiss.
+		 *
+		 * `hide` checks this itself. When the consumer unmounts an open popover, React has already
+		 * removed our `beforetoggle` listener, and the `toggle` event only reaches a removed element.
+		 *
+		 * The return waits for a microtask after the commit (moving focus in React's commit drops focus
+		 * events and runs blur handlers mid-commit). By then an unmounted popover has left the document,
+		 * and focus is on `<body>`.
 		 */
-		hideOpenPopoversInside({ element });
 		const focusRestorationTarget = focusRestorationTargetRef.current;
-		// `handleBeforeToggle` cleared it when no return is due (for example a light dismiss).
-		if (!focusRestorationTarget) {
+		if (
+			!focusRestorationTarget ||
+			lightDismissRequests.has(element) ||
+			!element.contains(element.ownerDocument.activeElement)
+		) {
 			return;
 		}
 		pendingFocusReturns.schedule({
 			element,
 			returnFocus() {
 				focusRestorationTargetRef.current = null;
-				// Removed (unmounted): native removal returns no focus.
-				if (element.isConnected) {
-					restoreFocus({ popover: element, focusRestorationTarget });
-				}
+				restoreFocus({ popover: element, focusRestorationTarget });
 			},
 		});
 	}, []);

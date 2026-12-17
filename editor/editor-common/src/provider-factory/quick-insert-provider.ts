@@ -130,8 +130,13 @@ export type QuickInsertItem = TypeAheadItem & {
 	renderMenuItemWrapper?: (props: InsertMenuItemWrapperProps) => ReactElement;
 };
 
+export type QuickInsertOptions<T> = {
+	/** Report additional commands before the initial items resolve, without waiting for them. */
+	deferQuickInsert: (pending: Promise<T>) => void;
+};
+
 export type QuickInsertProvider = {
 	/** Registered leaf items for the Quick Insert browse menu. */
 	getComponents?: () => Promise<Array<RegisterMenuItem>>;
-	getItems: () => Promise<Array<QuickInsertItem>>;
+	getItems: (options?: QuickInsertOptions<QuickInsertProvider>) => Promise<Array<QuickInsertItem>>;
 };

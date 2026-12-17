@@ -13,10 +13,7 @@ export type EditorExperimentsConfig = typeof editorExperimentsConfig;
 
 // These experiments have a jira-specific key that differs from the experiment name,
 // so they must opt out of product-key routing to avoid sending the wrong key on jira.
-export const disallowsProductKeys: (keyof EditorExperimentsConfig)[] = [
-	'advanced_layouts',
-	'single_column_layouts',
-];
+export const disallowsProductKeys: (keyof EditorExperimentsConfig)[] = ['single_column_layouts'];
 
 /**
  * Extract valid expected values.
@@ -45,14 +42,6 @@ export type ExperimentDefaultValue<ExperimentName extends keyof EditorExperiment
  * existing experiments.
  */
 export const editorExperimentsConfig: {
-	// Added 2024-10-14
-	// https://console.statsig.com/LqivKg6ADZZaGczRfBKfX/experiments/platform_editor_advanced_layouts/setup
-	advanced_layouts: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// new format to avoid collisions with other users when updating the file
 	// Editor Platform experiments
 	// lwoollard experiments
@@ -235,15 +224,6 @@ export const editorExperimentsConfig: {
 		param: 'variant',
 		values: ['one', 'two', 'three'],
 		defaultValue: 'one',
-	}),
-	// Added 2024-10-14
-	// https://console.statsig.com/LqivKg6ADZZaGczRfBKfX/experiments/platform_editor_advanced_layouts/setup
-	advanced_layouts: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_advanced_layouts',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
 	}),
 	// Added 2025-3-15
 	// https://console.statsig.com/LqivKg6ADZZaGczRfBKfX/experiments/platform_editor_single_column_layout/setup

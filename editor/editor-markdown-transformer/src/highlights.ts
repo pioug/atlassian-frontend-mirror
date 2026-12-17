@@ -16,6 +16,7 @@ export function markdownItHighlights(tokenizer: MarkdownIt): void {
 	}
 
 	tokenizer.inline.ruler.before('emphasis', 'highlight', (state, silent) => {
+		// @ts-expect-error TS2722: current noUncheckedIndexedAccess diagnostic.
 		return state.env?.enableMarkdownHighlight ? tokenizeMark(state, silent) : false;
 	});
 	tokenizer.inline.ruler2.before('emphasis', 'highlight', (state) => {
@@ -23,6 +24,7 @@ export function markdownItHighlights(tokenizer: MarkdownIt): void {
 			return false;
 		}
 
+		// @ts-expect-error TS2722: current noUncheckedIndexedAccess diagnostic.
 		processMarks(state);
 
 		// ProseMirror tracks marks as a set, so only emit the outer highlight boundaries.

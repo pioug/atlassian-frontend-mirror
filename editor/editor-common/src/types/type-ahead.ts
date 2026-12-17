@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import type { IntlShape } from 'react-intl';
 
+import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 
 import type { TypeAheadPayload } from '../analytics/types/type-ahead';
@@ -71,6 +72,8 @@ export type TypeAheadItem = {
 		isAvailable?: () => boolean;
 		/** Whether the panel stays open for the edited query. */
 		keepOpen?: (query: string) => boolean;
+		/** Reports an accepted panel opening when the owning handler has an analytics event factory. */
+		onOpen?: (createAnalyticsEvent: CreateUIAnalyticsEvent) => void;
 	};
 	render?: (props: TypeAheadItemRenderProps) => React.ReactElement<TypeAheadItemRenderProps> | null;
 	testId?: string;

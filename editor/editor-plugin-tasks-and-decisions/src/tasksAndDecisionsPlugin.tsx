@@ -27,6 +27,7 @@ import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { findDomRefAtPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import type { TaskDecisionProvider } from '@atlaskit/task-decision/types';
 
 import { closeRequestEditPopupAt, getCurrentIndentLevel, isInsideTask } from './pm-plugins/helpers';
@@ -48,6 +49,7 @@ import type { TaskDecisionListType } from './types';
 import { DecisionListBlockMenuItem } from './ui/DecisionListBlockMenuItem/DecisionListBlockMenuItem';
 import { getTasksAndDecisionsQuickInsertComponents } from './ui/quick-insert/getTasksAndDecisionsQuickInsertComponents';
 import { RequestToEditPopup } from './ui/Task/RequestToEditPopup';
+import { TopLayerTaskRequest } from './ui/Task/TopLayerTaskRequest';
 import { TaskListBlockMenuItem } from './ui/TaskListBlockMenuItem/TaskListBlockMenuItem';
 import { getTasksAndDecisionsToolbarComponents } from './ui/toolbar-components';
 import ToolbarDecision from './ui/ToolbarDecision';
@@ -74,7 +76,7 @@ const addItem =
 		);
 	};
 
-function ContentComponent({
+function LegacyTaskRequest({
 	editorView,
 	popupsMountPoint,
 	popupsBoundariesElement,
@@ -128,6 +130,12 @@ function ContentComponent({
 		/>
 	);
 }
+
+const ContentComponent = componentWithFG(
+	'platform-dst-top-layer',
+	TopLayerTaskRequest,
+	LegacyTaskRequest,
+);
 
 export const tasksAndDecisionsPlugin: TasksAndDecisionsPlugin = ({ config: options = {}, api }) => {
 	const {

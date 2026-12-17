@@ -60,8 +60,6 @@ describe('MentionAvatar', () => {
 	});
 
 	it('renders the base avatar when the user type is not TEAM', async () => {
-		failGate('jira_ai_agent_avatar_issue_view_comment_mentions');
-
 		const props = {
 			mention: {
 				id: '0',
@@ -83,35 +81,9 @@ describe('MentionAvatar', () => {
 			mockMentionAgentsExperiment(false);
 		});
 
-		it('should not call getAppearanceForAppType to set the avatar appearance when feature gate jira_ai_agent_avatar_issue_view_comment_mentions is disabled', async () => {
-			failGate('jira_ai_agent_avatar_issue_view_comment_mentions');
-
-			const mockGetAppearanceForAppType = getAppearanceForAppType as jest.Mock;
-			mockGetAppearanceForAppType.mockReturnValue('hexagon');
-
-			const props = {
-				mention: {
-					id: 'agent-123',
-					avatarUrl: 'avatar-url',
-					presence: { status: 'active' },
-					appType: 'agent',
-				},
-			};
-
-			render(<MentionAvatar {...props} />);
-
-			const avatar = screen.getByTestId('base-avatar');
-			expect(avatar).toBeInTheDocument();
-			expect(mockGetAppearanceForAppType).not.toHaveBeenCalled();
-			expect(avatar).not.toHaveAttribute('data-appearance');
-
-			await expect(document.body).toBeAccessible();
-		});
-
 		it('keeps agent APP mentions on the baseline appearance path when both rollouts are disabled', async () => {
 			mockMentionAgentsExperiment(false);
 			failGate('canvas-rovo-comment-sessions');
-			passGate('jira_ai_agent_avatar_issue_view_comment_mentions');
 			const mockGetAppearanceForAppType = getAppearanceForAppType as jest.Mock;
 			mockGetAppearanceForAppType.mockReturnValue('circle');
 
@@ -161,7 +133,6 @@ describe('MentionAvatar', () => {
 
 		it('keeps non-agent APP mentions on the baseline appearance path when mention agents are enabled', async () => {
 			mockMentionAgentsExperiment(true);
-			passGate('jira_ai_agent_avatar_issue_view_comment_mentions');
 			const mockGetAppearanceForAppType = getAppearanceForAppType as jest.Mock;
 			mockGetAppearanceForAppType.mockReturnValue('circle');
 

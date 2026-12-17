@@ -84,6 +84,14 @@ const NESTED_TABLE_IN_NESTED_PARENT_WIDTH_DIFF_MIN_THRESHOLD = 2;
 const NESTED_TABLE_IN_NESTED_PARENT_WIDTH_DIFF_MAX_THRESHOLD = 20;
 const MEASURED_COLUMN_WIDTH = /^[\d.]+px$/u;
 
+const getStickyScrollbarContentWidth = (
+	tableRef: HTMLElement | undefined,
+	tableWrapperWidth: number | undefined,
+): number | undefined =>
+	isExperimentEnabled('platform_editor_agentic_inp_batch_1')
+		? tableWrapperWidth
+		: tableRef?.clientWidth;
+
 interface ComponentProps {
 	allowColumnResizing?: boolean;
 	allowControls?: boolean;
@@ -259,7 +267,8 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 			getNode,
 		} = this.props;
 		const browser = getBrowserInfo();
-		const isIE11 = browser.ie_version === 11;
+		const isIE11 =
+			!isExperimentEnabled('platform_editor_remove_ie11_table_guards') && browser.ie_version === 11;
 
 		// Ignored via go/ees005
 		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
@@ -338,7 +347,8 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 			isDragAndDropEnabled,
 		} = this.props;
 		const browser = getBrowserInfo();
-		const isIE11 = browser.ie_version === 11;
+		const isIE11 =
+			!isExperimentEnabled('platform_editor_remove_ie11_table_guards') && browser.ie_version === 11;
 
 		if (this.wrapper && !isIE11) {
 			// Ignored via go/ees005
@@ -806,6 +816,10 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 		const node = getNode();
 
 		const tableRef = this.table || undefined;
+		const stickyScrollbarContentWidth = getStickyScrollbarContentWidth(
+			tableRef,
+			this.state.tableWrapperWidth,
+		);
 		const headerRow = tableRef
 			? tableRef.querySelector<HTMLTableRowElement>('tr[data-header-row]')
 			: undefined;
@@ -1007,7 +1021,7 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 					>
 						<div
 							style={{
-								width: tableRef?.clientWidth,
+								width: stickyScrollbarContentWidth,
 								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 								height: '100%',
 							}}
@@ -1017,7 +1031,7 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 				) : (
 					<div
 						style={{
-							width: tableRef?.clientWidth,
+							width: stickyScrollbarContentWidth,
 							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 							height: '100%',
 						}}

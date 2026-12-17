@@ -1,6 +1,9 @@
 import React from 'react';
 
 import { EditorPresetBuilder } from '@atlaskit/editor-common/preset/builder';
+import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
+import type { EditorAppearance } from '@atlaskit/editor-common/types/editor-appearance';
+import type { NextEditorPlugin } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { basePlugin } from '@atlaskit/editor-plugins/base';
 import { featureFlagsPlugin } from '@atlaskit/editor-plugins/feature-flags';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
@@ -263,3 +266,67 @@ function EditorTyping() {
 
 // eslint-disable-next-line
 console.log(typeof EditorTyping);
+
+// This is checked inside ProseMirror's plugin view initialization, before onEditorReady.
+const renderAndObserveInitialAttributes = (
+	appearance: EditorAppearance,
+	allowEmbedDisplayAsBlock: boolean | undefined,
+) => {
+	const observeInitialAttributes = jest.fn();
+	const attributeProbe: NextEditorPlugin<'attributeProbe'> = () => ({
+		name: 'attributeProbe',
+		pmPlugins: () => [
+			{
+				name: 'attributeProbe',
+				plugin: () =>
+					new SafePlugin({
+						view(view) {
+							observeInitialAttributes({
+								container: view.dom
+									.closest('[data-testid="editor-content-container"]')
+									?.getAttribute('data-embed-display-as-block'),
+								proseMirror: view.dom.getAttribute('data-embed-display-as-block'),
+							});
+							return {};
+						},
+					}),
+			},
+		],
+	});
+	const preset = createUniversalPreset({
+		appearance,
+		props: { linking: { smartLinks: { allowEmbeds: true, allowEmbedDisplayAsBlock } } },
+		featureFlags: {},
+	}).add(attributeProbe);
+
+	render(<ComposableEditor preset={preset} appearance={appearance} />);
+
+	expect(observeInitialAttributes).toHaveBeenCalledTimes(1);
+	return observeInitialAttributes.mock.calls[0][0];
+};
+
+describe.each<EditorAppearance>(['full-page', 'comment', 'chromeless'])(
+	'embed display attribute in %s appearance',
+	(appearance) => {
+		it.each([true, false, undefined])(
+			'is present at plugin initialization only when opted in (%s)',
+			(allowEmbedDisplayAsBlock) => {
+				mockExpEnabled('platform_editor_add_allow_embed_display_as_block');
+
+				expect(renderAndObserveInitialAttributes(appearance, allowEmbedDisplayAsBlock)).toEqual({
+					container: allowEmbedDisplayAsBlock ? 'true' : null,
+					proseMirror: null,
+				});
+			},
+		);
+
+		it('is absent when platform_editor_add_allow_embed_display_as_block is off', () => {
+			mockExpDisabled('platform_editor_add_allow_embed_display_as_block');
+
+			expect(renderAndObserveInitialAttributes(appearance, true)).toEqual({
+				container: null,
+				proseMirror: null,
+			});
+		});
+	},
+);

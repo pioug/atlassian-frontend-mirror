@@ -176,6 +176,7 @@ export function createMentionPlugin({
 							const mentionsAfter = new Map<string, MentionMapItem>();
 
 							oldSlice.content.descendants((node) => {
+								// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 								if (node.type.name === mentionSchema.name && node.attrs.localId) {
 									mentionsBefore.set(node.attrs.localId, {
 										id: node.attrs.id,
@@ -185,6 +186,7 @@ export function createMentionPlugin({
 							});
 
 							newSlice.content.descendants((node) => {
+								// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 								if (node.type.name === mentionSchema.name && node.attrs.localId) {
 									mentionsAfter.set(node.attrs.localId, {
 										id: node.attrs.id,

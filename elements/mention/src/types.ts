@@ -1,5 +1,6 @@
 import { type SyntheticEvent } from 'react';
 
+import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import { type ServiceConfig } from '@atlaskit/util-service-support/types';
 
 export interface MentionNodeData {
@@ -430,6 +431,10 @@ export type InlineInvitePopupResult = {
 export type InlineInviteOption = {
 	email?: string;
 	isDisabled: boolean;
+	/** Reports an accepted selection when the editable invite panel opens. */
+	onPanelOpen?: (createAnalyticsEvent: CreateUIAnalyticsEvent) => void;
+	/** Reports the first mounted editable invite row per picker, including invalid email feedback. */
+	onView?: (createAnalyticsEvent: CreateUIAnalyticsEvent) => void;
 	render: (props: {
 		onMount: () => void;
 		onMouseEnter: () => void;

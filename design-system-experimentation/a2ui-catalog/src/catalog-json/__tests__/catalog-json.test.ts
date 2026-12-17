@@ -50,6 +50,22 @@ describe('catalog definitions', () => {
 		);
 	});
 
+	it.each(['ads-v0_9', 'agentic-jira-v0_9-v1'])(
+		'names Icon only through its own label prop in %s',
+		(slug) => {
+			const definition = CATALOG_DEFINITIONS.find((candidate) => candidate.slug === slug)!;
+			const icon = buildCatalogJson(definition).components.Icon as {
+				allOf: [Record<string, any>, Record<string, any>];
+			};
+			const [common, own] = icon.allOf;
+
+			expect(common.$ref).toBeUndefined();
+			expect(common.properties).toEqual({ id: { $ref: '#/$defs/ComponentId' } });
+			expect(own.properties.accessibility).toBeUndefined();
+			expect(own.properties.label).toEqual(expect.objectContaining({ type: 'string' }));
+		},
+	);
+
 	it('have unique component names within each catalog', () => {
 		CATALOG_DEFINITIONS.forEach((definition) => {
 			const names = definition.components.map((api) => api.name);
@@ -128,10 +144,23 @@ describe.each(CATALOG_DEFINITIONS.map((definition) => [definition.catalogId, def
 		it('exposes the prebuilt JSON at its npm package subpath', () => {
 			const subpath = `./${getCatalogJsonPath(definition)}`;
 			expect(packageJson.exports[subpath]).toBe(subpath);
-			expect(packageJson.files).toContain('catalogs');
+			expect(packageJson.files).toContain('catalogs/*/catalog.json');
 		});
 	},
 );
+
+describe('npm package contents', () => {
+	it('ships only the catalog JSON files from catalogs/, never compass.yml or other files', () => {
+		expect(packageJson.files).not.toContain('catalogs');
+		expect(packageJson.files).toContain('catalogs/*/catalog.json');
+	});
+
+	it('does not ship source files such as the Forge acknowledgements file', () => {
+		expect(packageJson.files.filter((entry: string) => /^(\.\/)?src(\/|$)/.test(entry))).toEqual(
+			[],
+		);
+	});
+});
 
 describe('catalogs directory', () => {
 	it(`contains only defined catalogs (regenerate with \`${REGENERATE_COMMAND}\`)`, () => {

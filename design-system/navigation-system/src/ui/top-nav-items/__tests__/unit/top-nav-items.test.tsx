@@ -316,6 +316,22 @@ describe('TopNavStart', () => {
 			await user.click(el);
 			expect(onClick).toHaveBeenCalledTimes(1);
 		});
+
+		it('should trigger the `onFocus` when focused', async () => {
+			const user = userEvent.setup();
+			const onFocus = jest.fn();
+
+			render(
+				<TopNavStart sideNavToggleButton={null}>
+					<AppSwitcher label="App switcher" onFocus={onFocus} />
+				</TopNavStart>,
+			);
+
+			expect(onFocus).toHaveBeenCalledTimes(0);
+			await user.tab();
+			expect(screen.getByRole('button')).toHaveFocus();
+			expect(onFocus).toHaveBeenCalledTimes(1);
+		});
 	});
 });
 

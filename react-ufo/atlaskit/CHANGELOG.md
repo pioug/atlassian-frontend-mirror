@@ -1,5 +1,13 @@
 # @atlaskit/ufo-interaction-ignore
 
+## 8.12.0
+
+### Minor Changes
+
+- [`270f3b004fca7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/270f3b004fca7) -
+  Record streamed SSR regions and credit them at their own paint time in the next TTVC revision and
+  raw VC data, behind platform_ufo_ssr_streamed_regions
+
 ## 8.11.1
 
 ### Patch Changes

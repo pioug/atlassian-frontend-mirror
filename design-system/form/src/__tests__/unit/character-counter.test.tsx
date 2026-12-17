@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import TextField from '@atlaskit/textfield/text-field';
 import { screen } from '@atlassian/testing-library/screen';
-import { render, waitFor } from '@atlassian/testing-library/testing-library/react';
+import { act, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 import { within } from '@atlassian/testing-library/within';
 
@@ -503,29 +503,33 @@ describe('CharacterCounter', () => {
 		});
 
 		it('should debounce aria-live announcements during typing', async () => {
-			const { container } = render(<StandaloneCharacterCounterExample maxChars={50} />);
+			jest.useFakeTimers();
+			try {
+				const fakeTimerUser = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+				const { container } = render(<StandaloneCharacterCounterExample maxChars={50} />);
 
-			const input = screen.getByTestId('standalone-text-field');
-			// eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
-			const ariaLiveElement = container.querySelector('[aria-live="polite"]');
-			expect(ariaLiveElement).toBeInTheDocument();
+				const input = screen.getByTestId('standalone-text-field');
+				// eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+				const ariaLiveElement = container.querySelector('[aria-live="polite"]');
+				expect(ariaLiveElement).toBeInTheDocument();
 
-			// Initial announcement should be empty
-			expect(ariaLiveElement).toHaveTextContent('');
+				// Initial announcement should be empty
+				expect(ariaLiveElement).toHaveTextContent('');
 
-			// Type "Hello" - this simulates rapid user typing
-			await user.type(input, 'Hello');
+				// Type "Hello" - this simulates rapid user typing
+				await fakeTimerUser.type(input, 'Hello');
 
-			// Immediately after typing, announcement should still be empty (debounced)
-			expect(ariaLiveElement).toHaveTextContent('');
+				// Immediately after typing, announcement should still be empty (debounced)
+				expect(ariaLiveElement).toHaveTextContent('');
 
-			// After debounce period (1 second), announcement should update
-			await waitFor(
-				() => {
-					expect(ariaLiveElement).toHaveTextContent('45 characters remaining');
-				},
-				{ timeout: 1500 },
-			);
+				// After debounce period (1 second), announcement should update
+				act(() => {
+					jest.advanceTimersByTime(1000);
+				});
+				expect(ariaLiveElement).toHaveTextContent('45 characters remaining');
+			} finally {
+				jest.useRealTimers();
+			}
 		});
 	});
 

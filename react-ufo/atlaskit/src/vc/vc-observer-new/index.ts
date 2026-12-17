@@ -1,20 +1,46 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import { type RevisionPayloadEntry } from '../../common/vc/types';
 import { getSelectorConfig, isVCRevisionEnabled } from '../../config';
 import { sanitizeLabelStackName } from '../../create-payload/common/utils/sanitize-label-stack-name';
+import { getSSRShellTime } from '../../ssr';
 import type { SearchPageConfig } from '../types';
 import { SSRPlaceholderHandlers } from '../vc-observer/observers/ssr-placeholders';
 import EntriesTimeline from './entries-timeline';
 import getElementName, { type SelectorConfig } from './get-element-name';
+import { getSSRStreamEntries } from './get-ssr-stream-entries';
 import VCCalculator_FY25_03 from './metric-calculator/fy25_03';
 import VCCalculator_FY26_04 from './metric-calculator/fy26_04';
 import getViewportHeight from './metric-calculator/utils/get-viewport-height';
 import getViewportWidth from './metric-calculator/utils/get-viewport-width';
 import VCCalculator_Next from './metric-calculator/vc-next';
 import RawDataHandler from './raw-data-handler';
-import type { VCObserverGetVCResultParam, VCObserverLabelStacks, ViewportEntryData } from './types';
+import { encodeRect } from './raw-data-handler/encode-rect';
+import type {
+	VCObserverEntry,
+	VCObserverGetVCResultParam,
+	VCObserverLabelStacks,
+	ViewportEntryData,
+} from './types';
 import ViewportObserver from './viewport-observer';
 import type { AttributeMutationData, MutationDataWithTimestamp } from './viewport-observer/types';
 import WindowEventObserver from './window-event-observer';
+
+/**
+ * Swaps the single full-viewport SSR entry for the streamed shell and region entries, which
+ * getSSRStreamEntries has already limited to the interaction's window.
+ */
+function withStreamedSSREntries(
+	orderedEntries: ReadonlyArray<VCObserverEntry>,
+	ssrStreamEntries: VCObserverEntry[],
+): ReadonlyArray<VCObserverEntry> {
+	return [
+		...orderedEntries.filter(
+			(entry) => (entry.data as Partial<ViewportEntryData>).elementName !== 'SSR',
+		),
+		...ssrStreamEntries,
+	].sort((a, b) => a.time - b.time);
+}
 
 export type VCObserverNewConfig = {
 	selectorConfig?: SelectorConfig;
@@ -320,11 +346,37 @@ export default class VCObserverNew {
 			reportLayoutShiftOffenders: this.trackLayoutShiftOffenders,
 		};
 
+		const ssrStreamEntries =
+			param.ssr && fg('platform_ufo_ssr_streamed_regions')
+				? getSSRStreamEntries({
+						shellTime: getSSRShellTime(),
+						firstContentfulPaint:
+							performance.getEntriesByName?.('first-contentful-paint')[0]?.startTime,
+						stream: window.__SSR_STREAMED_REGIONS__,
+						viewport: { width: getViewportWidth(), height: getViewportHeight() },
+						start,
+						stop,
+					})
+				: null;
+
+		// Only swap when there is a done-mark SSR entry to replace (`includeSSRInV3`), so the
+		// streamed entries never add SSR credit a product hasn't opted into.
+		const hasSSREntry = orderedEntries.some(
+			(entry) => (entry.data as Partial<ViewportEntryData>).elementName === 'SSR',
+		);
+		const nextCalculatorParams =
+			ssrStreamEntries && hasSSREntry
+				? {
+						...calculatorParams,
+						orderedEntries: withStreamedSSREntries(orderedEntries, ssrStreamEntries),
+					}
+				: calculatorParams;
+
 		const isFy2604Enabled = isVCRevisionEnabled('fy26.04');
 
 		const [fy26_04, vcNext] = await Promise.all([
 			isFy2604Enabled ? calculator_fy26_04.calculate(calculatorParams) : null,
-			isVCRevisionEnabled('next') ? calculator_next.calculate(calculatorParams) : null,
+			isVCRevisionEnabled('next') ? calculator_next.calculate(nextCalculatorParams) : null,
 		]);
 
 		if (fy26_04) {
@@ -356,6 +408,17 @@ export default class VCObserverNew {
 			delete result.vcDetails;
 			delete result.ratios;
 		});
+
+		if (raw?.rawData && ssrStreamEntries) {
+			const [shellEntry, ...regionEntries] = ssrStreamEntries;
+			raw.rawData.ssrStream = {
+				sh: Math.round(shellEntry.time - start),
+				reg: regionEntries.map((entry) => ({
+					t: Math.round(entry.time - start),
+					r: encodeRect((entry.data as ViewportEntryData).rect),
+				})),
+			};
+		}
 
 		if (raw) {
 			raw.rawVCTime = Number((performance.now() - rawVCCalculationStartTime).toFixed(2));

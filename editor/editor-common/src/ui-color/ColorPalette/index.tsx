@@ -11,6 +11,7 @@ import type { WithIntlProps, WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import { useThemeObserver } from '@atlaskit/tokens/use-theme-observer';
 
@@ -102,6 +103,11 @@ const ColorPalette = (props: Props & WrappedComponentProps) => {
 	} = props;
 	const { palette, hexToPaletteColor, paletteColorTooltipMessages } = paletteOptions;
 
+	const tabStopColor =
+		isMenuPalette && fg('platform-dst-top-layer')
+			? (palette.find((color) => color.value === selectedColor) ?? palette[0])
+			: undefined;
+
 	const { colorMode: tokenTheme } = useThemeObserver();
 	const useIconToken = !!hexToPaletteColor;
 	const isDividerExperimentEnabled = isExperimentEnabled('platform_editor_lovability_dividers');
@@ -146,6 +152,7 @@ const ColorPalette = (props: Props & WrappedComponentProps) => {
 								onKeyDown={onKeyDown}
 								role={isMenuPalette ? 'menuitemradio' : undefined}
 								isSelected={value === selectedColor}
+								tabIndex={tabStopColor && tabStopColor.value !== value ? -1 : undefined}
 								checkMarkColor={
 									isDividerExperimentEnabled ? getCheckMarkColor(value, useIconToken) : undefined
 								}

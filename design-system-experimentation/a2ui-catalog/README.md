@@ -150,6 +150,12 @@ regenerate. `@atlaskit/a2ui-catalog/catalog-json` exports `buildCatalogJson()` a
 generated Forge catalog and reports findings by component and property. It runs on every test run,
 so a new or changed prop that breaks a rule fails the build.
 
+- **Syntax:** only JSON Schema keywords the Forge compiler supports (see below). `format`, `oneOf`,
+  `not`, `if`/`then`/`else`, `patternProperties`, `exclusiveMinimum`/`exclusiveMaximum`,
+  `uniqueItems`, `multipleOf`, `minProperties`, type arrays, `type: "null"`, tuple `items`, a nested
+  `allOf`, and a validation keyword next to `anyOf` are all rejected. Patterns must avoid `\s`, `\S`
+  (except the literal `^\S*$`), `(?`, `\Q`, `[^]`, `[[`, `[]` and `&&`, and may use `$` only as the
+  last character. Keywords the compiler ignores at component level are rejected too.
 - **Structure:** literal presentation and initial values, a raw `disabled` and at least one
   supported event for interactive components, events only as named top-level props (never inside a
   list item or map value), and a raw Action union that may keep its `functionCall` branch.
@@ -161,12 +167,51 @@ It does not validate runtime behavior or app business rules. The author workflow
 tests (`afm test unit packages/design-system-experimentation/a2ui-catalog`); the rule fixtures and
 the real-catalog check live in `src/catalog-json/__tests__/validate-forge-catalog.test.ts`.
 
+**How the Forge compiler reads the catalog.** The Forge compiler in ConvoAI
+(`ForgeA2UIComponentCompiler.kt`) is a hand-written walker, not a JSON Schema validator. It reads
+each component's `properties` and `required`, resolves local `$ref`s, and builds its own schema for
+the props a Forge app may send. That schema always has `additionalProperties: false`, so a prop
+removed from this catalog is rejected for apps that still send it, even though the catalog JSON
+does not close components. It also fails at startup on any prop-level keyword it does not support,
+which is why the syntax rules above mirror its list. This comes from the ConvoAI team (2026-12-17);
+nothing in this repository verifies it. A follow-up should emit closed components in the catalog so
+the JSON states the same rule.
+
+### Forge catalog compatibility
+
+A catalog change must not break messages and apps that already depend on it.
+`src/catalog-json/__tests__/forge-catalog-compat.test.ts` compares each Forge catalog with its
+previous merged version, which is the catalog at the merge-base with `origin/master`. It resolves `$ref`s on both sides, so a
+change to a shared definition, or to an `anyOf` option that another prop points at by index, is
+reported on every prop it reaches.
+
+- **Breaks:** a removed or renamed component, prop or nested prop; a narrowed type; an optional prop
+  that becomes required, or a new required prop; a removed enum or `const` value; a `const` added or
+  removed; a dropped `anyOf` option; a tightened limit (`minLength`, `minItems` and `minimum` raised,
+  `maxLength`, `maxItems`, `maximum` and `maxProperties` lowered, or a limit added where there was
+  none); a pattern added or changed; an object that stops accepting extra keys; a prop newly declared on an object that accepted any extra key (old messages could already send it with any value); a changed
+  `catalogId`; or a catalog that was removed or renamed.
+- **Allowed:** a new component, a new optional prop, a new enum value, a looser limit, a removed
+  pattern or keyword, and edits to `description`, `title` and `default`.
+
+To make a break on purpose, add a new catalog version (`…-v2`, with its own `catalogId`) and leave
+the old one as it is; see `src/agentic-forge-v0_9/catalog-id.ts`.
+
+The check skips locally when `origin/master` is not available (run `git fetch origin master`), and
+fails in CI so it cannot pass without comparing anything. Known gaps: it does not cover what the
+renderer adapters do with a prop or the catalog `instructions` text; a new enum value or component
+can still reach a host that has not been updated; an `anyOf` option rewritten as several covering
+options is reported although it is equivalent; and a pull request that only edits a catalog JSON file
+does not select these tests on non-merge-queue builds, because nothing imports it (merge-queue builds
+run every test).
+
 ## Shipped specs (v0.9)
 
 | Component | ADS mapping |
 |-----------|-------------|
 | `Button` | `@atlaskit/button` (new) |
 | `Text` | `@atlaskit/primitives` Text + `@atlaskit/heading` |
+| `Icon` | `@atlaskit/icon/core` (names from `@atlaskit/icon/core-icon-names`, which leaves out deprecated icons) |
 | `Box` | `@atlaskit/primitives` Box with allowlisted background, padding and radius tokens |
 | `Lozenge` | `@atlaskit/lozenge/new/lozenge` with a short label and semantic appearance |
 | `Row` | `@atlaskit/primitives` Inline |

@@ -24,11 +24,12 @@ import { Popup } from '@atlaskit/popup/popup';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
-import { act, render, waitFor } from '@atlassian/testing-library/testing-library/react';
+import { act, fireEvent, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 import { within } from '@atlassian/testing-library/within';
 
 import * as useSmartCardActions from '../../../state/actions';
+import * as crossProduct from '../../../state/hooks/use-smart-link-cross-product-url-wrapper';
 import { fakeFactory } from '../../../utils/fake-factory';
 import { Card } from '../../Card';
 import {
@@ -311,6 +312,94 @@ describe('HoverCard', () => {
 		beforeEach(() => {
 			getRenderer.mockClear();
 		});
+
+		it.each([true, false])(
+			'uses the decorated visit URL for custom titles with attribution enabled (%s)',
+			async (enabled) => {
+				passGate('rovo_smartlink_enable_inferred_project_hover');
+				const visitUrl = 'https://home.atlassian.com/project?source=chat#overview';
+				jest.spyOn(crossProduct, 'useSmartLinkCrossProductUrlWrapper').mockReturnValue((url) => {
+					const destination = new URL(url);
+					destination.searchParams.set('xpis', 'wrapped');
+					return destination.href;
+				});
+				const Title = ({ resource, onTitleInteraction }: LinkProviderCustomHoverProps) => (
+					<a
+						href={resource.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						onClick={onTitleInteraction}
+						onAuxClick={onTitleInteraction}
+						onContextMenu={onTitleInteraction}
+					>
+						Project title
+					</a>
+				);
+				const { analyticsSpy, event } = await setup({
+					userEventOptions: userEventOptionsWithAdvanceTimers,
+					plugins: { resolve: () => ({ customHover: { getRenderer: () => Title } }) },
+					mock: {
+						...mockConfluenceResponse,
+						meta: { ...mockConfluenceResponse.meta, resourceType: 'inferred-project' },
+						data: { ...mockConfluenceResponse.data, 'atlassian:visitUrl': visitUrl },
+					},
+					getNavigationIdParam: enabled
+						? (type) => (type === 'inferred-project' ? 'ipNavigationId' : undefined)
+						: undefined,
+				});
+				act(() => jest.advanceTimersByTime(1000));
+				const title = await screen.findByRole('link', { name: 'Project title' });
+				const navigationId = () =>
+					new URL(title.getAttribute('href')!).searchParams.get('ipNavigationId');
+				const expectVisitUrl = () => {
+					const destination = new URL(title.getAttribute('href')!);
+					destination.searchParams.delete('ipNavigationId');
+					expect(destination.href).toBe(
+						'https://home.atlassian.com/project?source=chat&xpis=wrapped#overview',
+					);
+				};
+				const clicks = (subject: string) =>
+					analyticsSpy.mock.calls
+						.map(([event]) => event.payload)
+						.filter(
+							({ action, actionSubject }) => action === 'clicked' && actionSubject === subject,
+						);
+				const expectTitleClick = (count: number) => {
+					expectVisitUrl();
+					const smartClicks = clicks('smartLink');
+					expect(smartClicks).toHaveLength(count);
+					expect(clicks('link')).toHaveLength(count);
+					const click = smartClicks[count - 1];
+					expect(click.actionSubjectId).toBe('titleGoToLink');
+					expect(click.attributes.display).toBe('hoverCardPreview');
+					if (enabled) {
+						expect(navigationId()).toEqual(expect.any(String));
+						expect(click.attributes.navigationId).toBe(navigationId());
+					} else {
+						expect(navigationId()).toBeNull();
+						expect(click.attributes).not.toHaveProperty('navigationId');
+					}
+				};
+				await event.click(title);
+				expectTitleClick(1);
+				const first = navigationId();
+				fireEvent(title, new MouseEvent('auxclick', { button: 1, bubbles: true, detail: 1 }));
+				expectTitleClick(2);
+				if (enabled) {
+					expect(navigationId()).not.toBe(first);
+				}
+				fireEvent.contextMenu(title);
+				expectVisitUrl();
+				const menuId = navigationId();
+				if (enabled) {
+					expect(menuId).not.toBe(clicks('smartLink')[1].attributes.navigationId);
+				}
+				fireEvent(title, new MouseEvent('auxclick', { button: 2, bubbles: true }));
+				expect(navigationId()).toBe(menuId);
+				expect(clicks('smartLink')).toHaveLength(2);
+				expect(clicks('link')).toHaveLength(2);
+			},
+		);
 
 		it('changes only the hover body and retains it while its controls are being used', async () => {
 			passGate('rovo_smartlink_enable_inferred_project_hover');

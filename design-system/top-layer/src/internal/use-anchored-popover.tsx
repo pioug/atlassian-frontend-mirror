@@ -223,7 +223,9 @@ export type TAnchoredPopoverOptions = {
  * Positions and sizes a popover relative to an anchor. Owns every inline style on
  * the popover host: where it goes, how big it is relative to its anchor, and the
  * margins that keep it clear of the anchor and the viewport edge. It knows nothing
- * about visibility or animation. Compose it with `Popover`.
+ * about visibility or animation, with one exception: the hidden box of an anchor
+ * inside an `<svg>` stays for the exit of the popover (see `createSvgAnchorBox`).
+ * Compose it with `Popover`.
  *
  * On modern browsers the browser handles flipping via CSS Anchor Positioning;
  * otherwise it falls back to measured `position: fixed` coordinates, re-run on

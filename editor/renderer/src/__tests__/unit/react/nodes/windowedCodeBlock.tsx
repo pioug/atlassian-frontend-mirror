@@ -39,38 +39,20 @@ const getMockAkCodeBlock = () => document.querySelector('[data-testid="windowed-
 const render = async (overrides = {}) => {
 	const container = document.createElement('div');
 	document.body.appendChild(container);
-	if (process.env.IS_REACT_18 === 'true') {
-		const { createRoot } = await import('react-dom/client');
-		const root = createRoot(container!);
-		act(() => {
-			root.render(
-				<IntlProvider locale="en">
-					<WindowedCodeBlock
-						language="javascript"
-						allowCopyToClipboard={false}
-						text={textSample}
-						codeBidiWarningTooltipEnabled={true}
-						{...overrides}
-					/>
-				</IntlProvider>,
-			);
-		});
-	} else {
-		act(() => {
-			renderToDOM(
-				<IntlProvider locale="en">
-					<WindowedCodeBlock
-						language="javascript"
-						allowCopyToClipboard={false}
-						text={textSample}
-						codeBidiWarningTooltipEnabled={true}
-						{...overrides}
-					/>
-				</IntlProvider>,
-				{ container },
-			);
-		});
-	}
+	act(() => {
+		renderToDOM(
+			<IntlProvider locale="en">
+				<WindowedCodeBlock
+					language="javascript"
+					allowCopyToClipboard={false}
+					text={textSample}
+					codeBidiWarningTooltipEnabled={true}
+					{...overrides}
+				/>
+			</IntlProvider>,
+			{ container },
+		);
+	});
 
 	return {
 		container,

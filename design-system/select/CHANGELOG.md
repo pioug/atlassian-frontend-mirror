@@ -1,5 +1,14 @@
 # @atlaskit/select
 
+## 23.3.12
+
+### Patch Changes
+
+- [`5aea0c380d130`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5aea0c380d130) -
+  Inline mode (`menuRenderMode="inline"`) applies the consumer `styles.menu`, behind
+  `platform-dst-top-layer`.
+- Updated dependencies
+
 ## 23.3.11
 
 ### Patch Changes

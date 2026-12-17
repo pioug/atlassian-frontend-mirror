@@ -29,6 +29,8 @@ describe('getThemeStyles finesse overrides', () => {
 					'--ds-background-droptarget',
 					'--ds-background-droptarget-hovered',
 					'--ds-background-draghandle',
+					'--ds-background-draghandle-hovered',
+					'--ds-background-draghandle-pressed',
 				]) {
 					expect(base?.css).toContain(`${property}:`);
 					if (enabled) {

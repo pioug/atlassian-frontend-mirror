@@ -705,6 +705,7 @@ describe('Raw Data Third Party Behavior', () => {
 			// Verify hold3pInfo is populated
 			expect(interaction!.hold3pInfo).toBeDefined();
 			expect(interaction!.hold3pInfo!.length).toBe(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(interaction!.hold3pInfo![0].name).toBe('3p-hold');
 		});
 

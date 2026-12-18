@@ -1,5 +1,17 @@
 # @atlaskit/forge-react-types
 
+## 2.21.0
+
+### Minor Changes
+
+- [`5f65fe136a5fd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5f65fe136a5fd) -
+  Remove the deprecated `Global.HelpLink` types `HelpLinkProps` and `THelpLink`. Use
+  `Global.HelpButton` with an `onClick` handler instead of an `href`.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.20.1
 
 ### Patch Changes

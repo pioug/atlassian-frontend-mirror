@@ -162,7 +162,6 @@ const IconSlot = ({
 			ref={ref}
 			css={[styles.slot, (state === 'init' || state === 'hidden') && styles.hidden]}
 			// The token must be inline: `useMotion` reads `style.animation` to time the exit.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			style={{ animation }}
 			// An icon on its way out shouldn't be announced alongside its replacement.
 			aria-hidden={state === 'exiting' ? true : undefined}

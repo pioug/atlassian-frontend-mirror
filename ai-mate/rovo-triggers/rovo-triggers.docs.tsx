@@ -72,7 +72,12 @@ const documentation: StructuredContentSource = {
 			name: 'ExtensionContextBridgeClient',
 			description:
 				'Relays allowed extension context envelopes into Rovo triggers from an extension client.',
-			status: 'general-availability',
+			status: 'early-access',
+			verification: {
+				verified: false,
+				notes:
+					'Early access: context forwarding depends on the undecided rovo-ext_context_bridge_exp rollout; the bridge does nothing while the experiment is off.',
+			},
 			import: {
 				name: 'ExtensionContextBridgeClient',
 				package: `${packageName}/extension-context-bridge/client`,
@@ -898,7 +903,7 @@ const documentation: StructuredContentSource = {
 				"'navigated': nothing claimed the launch, so the helper started loading the same link on the current site. It does not confirm that the page opens Chat.",
 				"'blocked': nothing claimed the launch and the page's address already carries Chat state, as on Home's Chat page in a Space or the Library, or a link the page was opened with is still waiting for Chat. Nothing happens, and the caller should not load a link of its own, which would discard that state.",
 				'Chat state is a rovoChat param Chat reads from a URL, other than the cloud ID, rovoChatSurface and a plain rovoChatPathway=chat, or rovoPendingChatId. A key Chat does not read, such as rovoChatCampaign, does not count.',
-				"'rejected': the input is not a chat link with a usable prompt, or any of the rovo_chat_campaign_new_params, rovo_chat_url_param_fixes and rovo_chat_params_single_decode gates is off. Nothing happens, and the caller can do what it did before the helper.",
+				"'rejected': the input is not a chat link with a usable prompt, or either rovo_chat_campaign_new_params or rovo_chat_url_param_fixes is off. Nothing happens, and the caller can do what it did before the helper.",
 				"The prompt is read as a link's prompt is, so it can be a serialized Atlassian Document Format document as well as plain text.",
 				"The link the page loads carries the requested surface as rovoChatSurface, and Chat opens in it as it does when it takes the launch in place. A Chat that is already open stays as it is, and the host can still open another surface. Without the new link option gates on that page, Chat opens in the host's default surface.",
 				"Chat keeps text and attachments the user already has unsent in a new chat, as far as they are saved to the new chat's draft: it opens as it is and drops the prompt. Of two launches taken before the first prompt is inserted, only the later prompt appears. These calls still return 'opened'.",

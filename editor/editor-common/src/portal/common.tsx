@@ -9,7 +9,6 @@ type RenderFn = (
 	container: HTMLElement,
 	key: string,
 	onBeforeReactDomRender?: () => void,
-	immediate?: boolean,
 ) => void;
 type RemoveFn = (key: string) => void;
 type DestoryFn = () => void;
@@ -57,7 +56,7 @@ function getRenderToStaticMarkup() {
 export const getPortalProviderAPI = (portalManager: PortalManager): PortalProviderAPI => {
 	const portalsMap = new Map();
 	return {
-		render: (children, container, key, onBeforeReactDomRender, immediate = false) => {
+		render: (children, container, key, onBeforeReactDomRender) => {
 			if (isSSR()) {
 				let html = '';
 
@@ -92,10 +91,10 @@ export const getPortalProviderAPI = (portalManager: PortalManager): PortalProvid
 						container,
 						key,
 					);
-					portalsMap.set(key, portalManager.registerPortal(key, portal, immediate));
+					portalsMap.set(key, portalManager.registerPortal(key, portal));
 				} else {
 					const portal = createPortal(children(), container, key);
-					portalsMap.set(key, portalManager.registerPortal(key, portal, immediate));
+					portalsMap.set(key, portalManager.registerPortal(key, portal));
 				}
 			}
 		},

@@ -20,8 +20,10 @@ export function applySegment3pDataBudget(data: Segment3pData): Segment3pDataPayl
 	const trimmed: Segment3pData = {};
 	for (const entry of result) {
 		if (!trimmed[entry.segmentId]) {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			trimmed[entry.segmentId] = { meta: data[entry.segmentId].meta, timings: [] };
 		}
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		trimmed[entry.segmentId].timings.push({ label: entry.label, data: entry.data });
 	}
 

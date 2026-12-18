@@ -18,7 +18,15 @@ const color: ValueSchema<BorderColorTokenSchema<BaseToken>> = {
 				value: 'DarkNeutral0',
 			},
 			focused: {
-				value: 'Blue300',
+				'[default]': {
+					value: 'Blue300',
+				},
+				bold: {
+					value: 'DarkNeutral1200',
+				},
+				inverse: {
+					value: 'DarkNeutral100',
+				},
 			},
 			input: {
 				'[default]': {

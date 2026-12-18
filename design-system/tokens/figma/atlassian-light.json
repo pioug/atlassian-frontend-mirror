@@ -2152,6 +2152,24 @@
       },
       "value": "#4688EC"
     },
+    "Light/color.border.focused.inverse": {
+      "attributes": {
+        "group": "paint",
+        "state": "active",
+        "introduced": "20.16.0",
+        "description": "Use for the focus ring of an element on a darker fill (palette steps 600 to 1000), such as color.background.brand.bold or color.background.neutral.bold, where color.border.focused does not meet 3:1 contrast."
+      },
+      "value": "#FFFFFF"
+    },
+    "Light/color.border.focused.bold": {
+      "attributes": {
+        "group": "paint",
+        "state": "active",
+        "introduced": "20.16.0",
+        "description": "Use for the focus ring of an element on a lighter coloured fill (palette steps 100 to 500), where color.border.focused does not meet 3:1 contrast."
+      },
+      "value": "#292A2E"
+    },
     "Light/color.border.input": {
       "attributes": {
         "group": "paint",

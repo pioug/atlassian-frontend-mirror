@@ -140,8 +140,11 @@ describe('RawDataHandler — FedRAMP scrubbing', () => {
 			expect(result?.rawData?.eid).toBeDefined();
 			expect(result?.rawData?.chg).toBeDefined();
 			expect(result?.viewport).toEqual({ w: 1920, h: 1080 });
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.obs?.[0].t).toBe(100);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.obs?.[0].r).toBeDefined();
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.obs?.[0].eid).toBeGreaterThan(0);
 		});
 	});

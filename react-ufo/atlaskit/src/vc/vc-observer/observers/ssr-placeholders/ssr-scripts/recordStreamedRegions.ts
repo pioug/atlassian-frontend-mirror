@@ -93,6 +93,7 @@ function getRevealedSegments(records: MutationRecord[]): Map<Element, VisualNode
 	for (const record of records) {
 		for (let i = 0; i < record.removedNodes.length; i++) {
 			const node = record.removedNodes[i];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			if (isStreamSegment(node)) {
 				if (!revealed) {
 					revealed = new Map();
@@ -125,6 +126,7 @@ function observeNewSegments(records: MutationRecord[], observer: MutationObserve
 	for (const record of records) {
 		for (let i = 0; i < record.addedNodes.length; i++) {
 			const node = record.addedNodes[i];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			if (isStreamSegment(node)) {
 				observer.observe(node, { childList: true });
 			}

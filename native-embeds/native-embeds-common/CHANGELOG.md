@@ -1,5 +1,19 @@
 # @atlaskit/native-embeds-common
 
+## 2.17.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 2.17.1
+
+### Patch Changes
+
+- [`b418525f3e444`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b418525f3e444) -
+  Clean up feature gate `native_embeds_manifest_dimension_defaults`. Manifest dimension defaults are
+  now always applied when converting cards to native embeds and resolving initial layout.
+
 ## 2.17.0
 
 ### Minor Changes

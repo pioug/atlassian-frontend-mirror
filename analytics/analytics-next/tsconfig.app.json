@@ -38,6 +38,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"types": [
 			"node",
 			"jest",

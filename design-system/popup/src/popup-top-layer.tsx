@@ -83,12 +83,10 @@ export const PopupTopLayer: FC<DialogPopupProps | PopupProps> = memo(function Po
 	shouldFlip: _shouldFlip = true,
 	popupComponent: PopupContainer,
 	// top-layer: initial focus follows `role`. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	autoFocus: _autoFocus = true,
 	shouldFitContainer = false,
 	// top-layer: focus returns as the platform returns it (`Popover` with `mode="manual"`), and
 	// `false` does not stop it. No-op. To focus another element, focus it in `onClose`.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldReturnFocus: _shouldReturnFocus = true,
 	role,
 	label,
@@ -99,29 +97,21 @@ export const PopupTopLayer: FC<DialogPopupProps | PopupProps> = memo(function Po
 	// in the top-layer path. Each is documented with why it is unnecessary.
 
 	// top-layer: stacking managed by browser top layer. zIndex is a no-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	zIndex: _zIndex,
 	// top-layer: always renders in top layer. shouldRenderToParent is a no-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldRenderToParent: _shouldRenderToParent,
 	// top-layer: CSS Anchor Positioning replaces Popper strategy. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	strategy: _strategy,
 	// top-layer: Popper.js modifiers not applicable. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	modifiers: _modifiers,
 	// top-layer: viewport is the natural boundary. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	boundary: _boundary,
 	// top-layer: viewport is the natural boundary. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	rootBoundary: _rootBoundary,
 	// top-layer: `useManualLightDismiss` replaces the capture-phase click handler. It listens in the
 	// capture phase, and a press must start and end outside.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldUseCaptureOnOutsideClick: _shouldUseCaptureOnOutsideClick,
 	// top-layer: focus trapping is role-based. shouldDisableFocusLock is a no-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldDisableFocusLock: _shouldDisableFocusLock,
 	// top-layer: maps onto `'max-available'`, capping the popup to the space
 	// between the trigger and the viewport edge. `PopoverSurface` already owns
@@ -270,6 +260,8 @@ export const PopupTopLayer: FC<DialogPopupProps | PopupProps> = memo(function Po
 			// No `id`: the `Popover` host has it, and the trigger's `aria-controls` points at
 			// the host. Passing it here too would put the same `id` on two elements.
 			style={EMPTY_STYLE}
+			// TODO(top-layer): data-placement is deprecated. It is the requested placement, not
+			// the side after a flip. Remove it after the rollout.
 			data-placement={placement}
 			data-testid={testId}
 			tabIndex={-1}

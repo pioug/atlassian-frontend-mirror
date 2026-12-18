@@ -115,7 +115,6 @@ const Clone = (props: CloneProps): React.JSX.Element => {
 	const contentVersion = useElementObserver(targetNode, { disableWatch: !shouldWatch });
 	const contentHTML = useMemo(
 		() => cloneAndOverrideStyles(targetNode).outerHTML,
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- We only want to update when the content changes
 		[contentVersion, targetNode],
 	);
 

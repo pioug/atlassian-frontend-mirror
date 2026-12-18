@@ -51,10 +51,13 @@ test.describe('ReactUFO: fy25.02 - non visual style mutation', () => {
 				if (fy25_02_rev!.vcDetails) {
 					for (const checkpoint of VCObserver.VCParts) {
 						await test.step(`checking fy25_02_rev vc ${checkpoint} details`, () => {
+							// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 							expect(fy25_02_rev!.vcDetails![checkpoint].t).toMatchTimestamp(mainDivAddedAt);
+							// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 							expect(fy25_02_rev!.vcDetails![checkpoint].e).not.toContain(
 								'div[testid=media-style-mutation-div]',
 							);
+							// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 							expect(fy25_02_rev!.vcDetails![checkpoint].e).not.toContain(
 								'div[testid=media-dom-addition-div]',
 							);
@@ -99,6 +102,7 @@ test.describe('ReactUFO: fy25.02 - non visual style mutation', () => {
 							for (const checkpoint of VCObserver.VCParts) {
 								await test.step(`checking revision ${revisionName} vc ${checkpoint} details`, () => {
 									expect(rev!.vcDetails![checkpoint]).toBeDefined();
+									// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 									expect(rev!.vcDetails![checkpoint].t).toBeDefined();
 									// With mutation:media now included, media divs may appear in vcDetails
 									// and different checkpoints may have different timestamps based on

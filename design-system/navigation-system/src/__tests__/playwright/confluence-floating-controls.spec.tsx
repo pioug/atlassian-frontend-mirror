@@ -1,4 +1,28 @@
-import { expect, test } from '@af/integration-testing';
+import { expect, type Page, test } from '@af/integration-testing';
+
+// Where the Confluence mock's surfaces sit right now. Firefox opens and closes the panels without
+// motion, so its tests poll these until they settle instead of sampling frames.
+const readLayout = (page: Page, direction: 'ltr' | 'rtl') =>
+	page.evaluate((direction) => {
+		const rect = (testId: string) =>
+			document.querySelector(`[data-testid="${testId}"]`)?.getBoundingClientRect();
+		const panel = rect('confluence-mock-panel--panel-slot');
+		const chat = rect('confluence-mock-chat');
+		const toolbar = rect('mock-floating-toolbar');
+		const launcher = rect('mock-floating-rovo');
+		// The gap from one surface to the next one towards the end of the page.
+		const gap = (from?: DOMRect, to?: DOMRect) =>
+			from && to ? (direction === 'ltr' ? to.left - from.right : from.left - to.right) : NaN;
+		const root = document.getElementById('unsafe-design-system-page-layout-root')!;
+		return {
+			toolbarGap: gap(toolbar, panel),
+			launcherGap: gap(launcher, panel),
+			chatGap: gap(panel, chat),
+			panelWidth: panel?.width ?? NaN,
+			mainWidth: parseFloat(getComputedStyle(root.querySelector('[role="main"]')!).width),
+			navWidth: root.querySelector('header')!.getBoundingClientRect().width,
+		};
+	}, direction);
 
 // The example sets its own resolver from `featureFlag` (`enableChatPanelLayout`), so the default-on
 // gates of the test harness do not reach it. List them, so the panel runs on the top layer.
@@ -104,7 +128,10 @@ for (const [direction, expectedShift] of [
 ] as const) {
 	test(`Confluence controls move with the panel using transforms in ${direction}`, async ({
 		page,
+		browserName,
 	}) => {
+		// Firefox opens and closes the panels without motion, so it only checks where things settle.
+		const hasMotion = browserName !== 'firefox';
 		await page.setViewportSize({ width: 1440, height: 1000 });
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.visitExample<typeof import('../../../examples/confluence-mock')>(
@@ -116,6 +143,20 @@ for (const [direction, expectedShift] of [
 			},
 		);
 		await expect(page.getByTestId('mock-floating-toolbar')).toBeVisible();
+		// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+		if (!hasMotion) {
+			await page.evaluate((direction) => {
+				document.documentElement.dir = direction;
+			}, direction);
+			await page.getByRole('button', { name: 'Open project', exact: true }).click();
+			await expect
+				.poll(async () => (await readLayout(page, direction)).toolbarGap)
+				.toBeCloseTo(24, 0);
+			await expect
+				.poll(async () => (await readLayout(page, direction)).launcherGap)
+				.toBeCloseTo(24, 0);
+			return;
+		}
 		const gaps = await page.evaluate(async (direction) => {
 			document.documentElement.dir = direction;
 			// Start and sample in the page so Playwright's action waits cannot skip the entrance.
@@ -250,7 +291,12 @@ for (const [scenario, reducedMotion, featureFlag] of [
 }
 
 for (const direction of ['ltr', 'rtl'] as const) {
-	test(`chat pushes the local panel and toolbar together in ${direction}`, async ({ page }) => {
+	test(`chat pushes the local panel and toolbar together in ${direction}`, async ({
+		page,
+		browserName,
+	}) => {
+		// Firefox opens and closes the panels without motion, so it only checks where things settle.
+		const hasMotion = browserName !== 'firefox';
 		await page.setViewportSize({ width: 1440, height: 1000 });
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.visitExample<typeof import('../../../examples/confluence-mock')>(
@@ -272,6 +318,19 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			'animation-name',
 			'none',
 		);
+		// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+		if (!hasMotion) {
+			const before = await readLayout(page, direction);
+			await page.getByTestId('mock-nav-rovo').click();
+			await expect.poll(async () => (await readLayout(page, direction)).chatGap).toBeCloseTo(0, 0);
+			await expect
+				.poll(async () => (await readLayout(page, direction)).toolbarGap)
+				.toBeCloseTo(24, 0);
+			await expect
+				.poll(async () => (await readLayout(page, direction)).mainWidth)
+				.toBeCloseTo(before.mainWidth - 400, 1);
+			return;
+		}
 		const frames = await page.evaluate(async (direction) => {
 			const root = document.getElementById('unsafe-design-system-page-layout-root')!;
 			const main = root.querySelector('[role="main"]')!;
@@ -326,7 +385,12 @@ for (const direction of ['ltr', 'rtl'] as const) {
 	});
 }
 
-test('toolbar stays beside the local panel when chat reallocates its width', async ({ page }) => {
+test('toolbar stays beside the local panel when chat reallocates its width', async ({
+	page,
+	browserName,
+}) => {
+	// Firefox opens and closes the panels without motion, so it only checks where things settle.
+	const hasMotion = browserName !== 'firefox';
 	await page.setViewportSize({ width: 960, height: 900 });
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.visitExample<typeof import('../../../examples/confluence-mock')>(
@@ -346,6 +410,13 @@ test('toolbar stays beside the local panel when chat reallocates its width', asy
 		'none',
 	);
 	await expect(page.getByTestId('mock-floating-toolbar')).toHaveCSS('transition-duration', '0s');
+	// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+	if (!hasMotion) {
+		await page.getByTestId('mock-nav-rovo').click();
+		await expect.poll(async () => Math.round((await readLayout(page, 'ltr')).panelWidth)).toBe(320);
+		await expect.poll(async () => (await readLayout(page, 'ltr')).toolbarGap).toBeCloseTo(24, 0);
+		return;
+	}
 	const frames = await page.getByTestId('mock-nav-rovo').evaluate(async (button) => {
 		const panel = document.querySelector('[data-testid="confluence-mock-panel--panel-slot"]')!;
 		const toolbar = document.querySelector('[data-testid="mock-floating-toolbar"]')!;
@@ -444,7 +515,10 @@ test('returning controls use the comments and chat fade timings', async ({ page 
 for (const direction of ['ltr', 'rtl'] as const) {
 	test(`comments stay painted up to chat and cover the fading launcher in ${direction}`, async ({
 		page,
+		browserName,
 	}) => {
+		// Firefox opens and closes the panels without motion, so it only checks where things settle.
+		const hasMotion = browserName !== 'firefox';
 		await page.setViewportSize({ width: 1440, height: 1000 });
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.visitExample<typeof import('../../../examples/confluence-mock')>(
@@ -466,6 +540,12 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			'animation-name',
 			'none',
 		);
+		// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+		if (!hasMotion) {
+			await page.getByTestId('mock-nav-rovo').click();
+			await expect.poll(async () => (await readLayout(page, direction)).chatGap).toBeCloseTo(0, 0);
+			return;
+		}
 		const result = await page.evaluate(async (direction) => {
 			(document.querySelector('[data-testid="mock-nav-rovo"]') as HTMLElement).click();
 			// Flush the click update before capturing animations. Waiting for a frame can
@@ -517,7 +597,10 @@ for (const direction of ['ltr', 'rtl'] as const) {
 for (const direction of ['ltr', 'rtl'] as const) {
 	test(`top nav, floating toolbar and inline chat move together in ${direction}`, async ({
 		page,
+		browserName,
 	}) => {
+		// Firefox opens and closes the panels without motion, so it only checks where things settle.
+		const hasMotion = browserName !== 'firefox';
 		await page.setViewportSize({ width: 1644, height: 1000 });
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.visitExample<typeof import('../../../examples/confluence-mock')>(
@@ -539,6 +622,22 @@ for (const direction of ['ltr', 'rtl'] as const) {
 			'animation-name',
 			'none',
 		);
+		// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+		if (!hasMotion) {
+			for (const { navWidth, trigger } of [
+				{ navWidth: 1244, trigger: page.getByTestId('mock-nav-rovo') },
+				{ navWidth: 1644, trigger: page.getByRole('button', { name: 'Close Rovo', exact: true }) },
+			]) {
+				await trigger.click();
+				await expect
+					.poll(async () => (await readLayout(page, direction)).navWidth)
+					.toBeCloseTo(navWidth, 0);
+				await expect
+					.poll(async () => (await readLayout(page, direction)).toolbarGap)
+					.toBeCloseTo(24, 0);
+			}
+			return;
+		}
 		for (const { opening, trigger } of [
 			{ opening: true, trigger: page.getByTestId('mock-nav-rovo') },
 			{ opening: false, trigger: page.getByRole('button', { name: 'Close Rovo', exact: true }) },
@@ -677,7 +776,10 @@ for (const direction of ['ltr', 'rtl'] as const) {
 
 test('top-nav Ask Rovo rides behind the chat panel as its slot closes and reopens', async ({
 	page,
+	browserName,
 }) => {
+	// Firefox opens and closes the panels without motion, so it only checks where things settle.
+	const hasMotion = browserName !== 'firefox';
 	// Opening 400px chat crosses the threshold where regular nav actions move into overflow.
 	await page.setViewportSize({ width: 1100, height: 1000 });
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -697,6 +799,18 @@ test('top-nav Ask Rovo rides behind the chat panel as its slot closes and reopen
 		),
 	);
 	const fullWidth = (await button.boundingBox())!.width;
+	// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+	if (!hasMotion) {
+		// The action hides and returns at once, and focus comes back to it.
+		await button.click();
+		await expect(button).toBeHidden();
+		await page.getByRole('button', { name: 'Close Rovo' }).click();
+		await expect(button).toBeVisible();
+		await expect(button).toBeFocused();
+		await expect(button).toHaveAccessibleName('Ask Rovo');
+		await expect.poll(async () => (await button.boundingBox())!.width).toBeCloseTo(fullWidth, 0);
+		return;
+	}
 	for (const [opening, trigger] of [
 		[true, button],
 		[false, page.getByRole('button', { name: 'Close Rovo' })],

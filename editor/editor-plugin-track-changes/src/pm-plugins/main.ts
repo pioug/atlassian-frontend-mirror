@@ -1,3 +1,6 @@
+import type { IntlShape } from 'react-intl';
+
+import { trackChangesMessages } from '@atlaskit/editor-common/messages/track-changes';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
@@ -10,6 +13,7 @@ import {
 	AttrStep,
 } from '@atlaskit/editor-prosemirror/transform';
 import type { Step } from '@atlaskit/editor-prosemirror/transform-override';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { TrackChangesPlugin } from '../trackChangesPluginType';
@@ -31,6 +35,8 @@ type TrackChangesPluginState = {
 	isToggleChangesDisabled: boolean;
 	shouldChangesBeDisplayed: boolean;
 	steps: InvertableStep[];
+	/** True only when the latest `shouldChangesBeDisplayed` change came from a toggle, so only toggles are announced. */
+	wasDisplayToggled: boolean;
 };
 
 // Exported for test purposes
@@ -54,9 +60,12 @@ export const getBaselineFromSteps = (doc: PMNode, steps: InvertableStep[]): PMNo
 
 export const createTrackChangesPlugin = (
 	api: ExtractInjectionAPI<TrackChangesPlugin> | undefined,
+	getIntl: () => IntlShape,
 ): SafePlugin<TrackChangesPluginState> => {
 	// Mark the state to be reset on next time the document has a meaningful change
 	let resetBaseline = false;
+	// Hiding is only announced after a matching "now showing" announcement.
+	let hasAnnouncedShownChanges = false;
 
 	return new SafePlugin<TrackChangesPluginState>({
 		key: trackChangesPluginKey,
@@ -68,6 +77,7 @@ export const createTrackChangesPlugin = (
 					isShowDiffAvailable: false,
 					isToggleChangesDisabled: false,
 					allocations: new Set<number>(),
+					wasDisplayToggled: false,
 				};
 			},
 			apply(tr, state) {
@@ -90,6 +100,7 @@ export const createTrackChangesPlugin = (
 					return {
 						...state,
 						shouldChangesBeDisplayed: !state.shouldChangesBeDisplayed,
+						wasDisplayToggled: true,
 					};
 				}
 
@@ -158,6 +169,7 @@ export const createTrackChangesPlugin = (
 					steps,
 					shouldChangesBeDisplayed: false,
 					isShowDiffAvailable: hasChangesFromBaseline,
+					wasDisplayToggled: false,
 				};
 			},
 		},
@@ -181,12 +193,35 @@ export const createTrackChangesPlugin = (
 									showIndicators: false,
 								}),
 							);
+							// Important priority so an identical repeated message (show, auto-hide, show) is re-announced.
+							if (
+								currentPluginState?.wasDisplayToggled &&
+								isExperimentEnabled('platform_editor_track_changes_a11y_announce')
+							) {
+								api?.accessibilityUtils?.actions.ariaNotify(
+									getIntl().formatMessage(trackChangesMessages.changesShown),
+									{ priority: 'important' },
+								);
+								hasAnnouncedShownChanges = true;
+							}
 						}
 					} else if (
 						currentShouldChangesBeDisplayed === false &&
 						prevShouldChangesBeDisplayed === true
 					) {
 						api?.core?.actions.execute(api?.showDiff?.commands?.hideDiff);
+						// If the baseline rebuild failed nothing was shown, so "no longer showing" would mislead.
+						if (
+							hasAnnouncedShownChanges &&
+							currentPluginState?.wasDisplayToggled &&
+							isExperimentEnabled('platform_editor_track_changes_a11y_announce')
+						) {
+							api?.accessibilityUtils?.actions.ariaNotify(
+								getIntl().formatMessage(trackChangesMessages.changesHidden),
+								{ priority: 'important' },
+							);
+						}
+						hasAnnouncedShownChanges = false;
 					}
 				},
 			};

@@ -24,14 +24,7 @@ const labelStyles = cssMap({
 const Toggle = ({ children, id, isChecked, onChange, ...props }: ToggleProps): JSX.Element => {
 	return (
 		<label htmlFor={id} css={labelStyles.base}>
-			<input
-				id={id}
-				type="checkbox"
-				onChange={onChange}
-				checked={isChecked}
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-				{...props}
-			/>
+			<input id={id} type="checkbox" onChange={onChange} checked={isChecked} {...props} />
 			{children}
 		</label>
 	);

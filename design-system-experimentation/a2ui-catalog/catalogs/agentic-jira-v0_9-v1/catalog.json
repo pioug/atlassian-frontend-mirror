@@ -31,10 +31,87 @@
 							"enum": ["space.0", "space.050", "space.100", "space.150", "space.200"],
 							"description": "ADS token for equal padding on all sides. Omit for no padding."
 						},
+						"paddingInlineStart": {
+							"type": "string",
+							"enum": [
+								"space.0",
+								"space.050",
+								"space.100",
+								"space.150",
+								"space.200",
+								"space.300",
+								"space.400"
+							],
+							"description": "Overrides padding on the inline-start edge only."
+						},
 						"borderRadius": {
 							"type": "string",
 							"enum": ["radius.small", "radius.medium"],
 							"description": "ADS corner radius token. Omit for square corners."
+						}
+					},
+					"required": ["component", "children"]
+				}
+			]
+		},
+		"List": {
+			"allOf": [
+				{ "$ref": "#/$defs/ComponentCommon" },
+				{
+					"properties": {
+						"component": { "const": "List" },
+						"accessibility": {
+							"$ref": "#/$defs/AccessibilityAttributes",
+							"description": "Attributes to enhance accessibility."
+						},
+						"weight": {
+							"type": "number",
+							"description": "The relative weight of this component within a Row or Column. This is similar to the CSS 'flex-grow' property. Note: this may ONLY be set when the component is a direct descendant of a Row or Column."
+						},
+						"children": {
+							"anyOf": [
+								{
+									"type": "array",
+									"items": {
+										"$ref": "#/$defs/ComponentId",
+										"description": "The unique identifier for a component."
+									},
+									"description": "A static list of child component IDs."
+								},
+								{
+									"type": "object",
+									"properties": {
+										"componentId": {
+											"$ref": "#/components/List/allOf/1/properties/children/anyOf/0/items"
+										},
+										"path": {
+											"type": "string",
+											"description": "The path to the list of component property objects in the data model."
+										}
+									},
+									"required": ["componentId", "path"],
+									"additionalProperties": false,
+									"description": "A template for generating a dynamic list of children."
+								}
+							],
+							"description": "Defines the children. Use an array of strings for a fixed set of children, or a template object to generate children from a data list."
+						},
+						"direction": {
+							"type": "string",
+							"enum": ["vertical", "horizontal"],
+							"default": "vertical",
+							"description": "The direction in which the list items are laid out."
+						},
+						"align": {
+							"type": "string",
+							"enum": ["start", "center", "end", "stretch"],
+							"default": "stretch",
+							"description": "Defines the alignment of children along the cross axis."
+						},
+						"listStyle": {
+							"type": "string",
+							"enum": ["ordered", "unordered", "none"],
+							"description": "The style of the list (ordered, unordered, or none)."
 						}
 					},
 					"required": ["component", "children"]
@@ -172,6 +249,54 @@
 				{
 					"properties": {
 						"component": { "const": "Text" },
+						"color": {
+							"type": "string",
+							"enum": [
+								"color.text",
+								"color.text.accent.lime",
+								"color.text.accent.lime.bolder",
+								"color.text.accent.red",
+								"color.text.accent.red.bolder",
+								"color.text.accent.orange",
+								"color.text.accent.orange.bolder",
+								"color.text.accent.yellow",
+								"color.text.accent.yellow.bolder",
+								"color.text.accent.green",
+								"color.text.accent.green.bolder",
+								"color.text.accent.teal",
+								"color.text.accent.teal.bolder",
+								"color.text.accent.blue",
+								"color.text.accent.blue.bolder",
+								"color.text.accent.purple",
+								"color.text.accent.purple.bolder",
+								"color.text.accent.magenta",
+								"color.text.accent.magenta.bolder",
+								"color.text.accent.gray",
+								"color.text.accent.gray.bolder",
+								"color.text.disabled",
+								"color.text.inverse",
+								"color.text.selected",
+								"color.text.brand",
+								"color.text.danger",
+								"color.text.warning",
+								"color.text.warning.inverse",
+								"color.text.success",
+								"color.text.discovery",
+								"color.text.information",
+								"color.text.subtlest",
+								"color.text.subtle",
+								"color.link",
+								"color.link.pressed",
+								"color.link.visited",
+								"color.link.visited.pressed"
+							],
+							"description": "ADS foreground color for body or caption text."
+						},
+						"fontWeight": {
+							"type": "string",
+							"enum": ["regular", "medium", "semibold", "bold"],
+							"description": "ADS font weight for body or caption text."
+						},
 						"text": {
 							"anyOf": [
 								{ "type": "string" },

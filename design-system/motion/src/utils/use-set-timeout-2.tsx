@@ -9,7 +9,6 @@ type TimeoutId = number | NodeJS.Timeout;
 /**
  * Will return set  timeout as a function which will clean itself up.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const useSetTimeout = (
 	opts: Opts = { cleanup: 'unmount' },
 ): ((handler: Function, timeout?: number | undefined, ...args: any[]) => void) => {
@@ -23,7 +22,6 @@ export const useSetTimeout = (
 			}
 		};
 		// We dynamically set this so we either clean up on the next effect - or on unmount.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, getHookDeps(opts));
 
 	return useCallback((handler: Function, timeout?: number | undefined, ...args: any[]) => {

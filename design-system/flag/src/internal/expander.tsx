@@ -6,7 +6,6 @@ import { cssMap, cx, jsx } from '@atlaskit/css';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import FadeIn from '@atlaskit/motion/fade-in';
 import MotionPresenceBoundary from '@atlaskit/motion/motion-presence-boundary';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { token } from '@atlaskit/tokens';
@@ -16,8 +15,6 @@ const styles = cssMap({
 		width: '100%',
 		flex: '1 1 100%',
 		minWidth: 0,
-	},
-	expanderTransition: {
 		transitionProperty: 'max-height',
 		transitionDuration: token('motion.duration.long'),
 		'@media (prefers-reduced-motion: reduce)': {
@@ -26,9 +23,6 @@ const styles = cssMap({
 	},
 	expanderCollapsed: {
 		overflow: 'hidden',
-	},
-	container: {
-		transition: `max-height 0.3s`,
 	},
 });
 
@@ -39,19 +33,13 @@ type ExpanderProps = {
 };
 
 const Expander = ({ children, isExpanded, testId }: ExpanderProps): JSX.Element => {
-	const isCollapseAnimationEnabled = fg('platform-dst-flag-collapse-animation-fix');
-
 	// Need to always render the ExpanderInternal otherwise the
 	// reveal transition doesn't happen. We can't use CSS animation for
 	// the the reveal because we don't know the height of the content.
 
 	return (
 		<Box
-			xcss={cx(
-				styles.expander,
-				isCollapseAnimationEnabled && styles.expanderTransition,
-				isCollapseAnimationEnabled && !isExpanded && styles.expanderCollapsed,
-			)}
+			xcss={cx(styles.expander, !isExpanded && styles.expanderCollapsed)}
 			style={{ maxHeight: isExpanded ? 150 : 0 }}
 			aria-hidden={!isExpanded}
 			testId={testId && `${testId}-expander`}
@@ -60,7 +48,7 @@ const Expander = ({ children, isExpanded, testId }: ExpanderProps): JSX.Element 
 				{isExpanded && (
 					<FadeIn>
 						{(props) => (
-							<Box xcss={cx(!isCollapseAnimationEnabled && styles.container)} {...props}>
+							<Box {...props}>
 								<Stack space="space.100">
 									<MotionPresenceBoundary>{children}</MotionPresenceBoundary>
 								</Stack>
@@ -73,5 +61,4 @@ const Expander = ({ children, isExpanded, testId }: ExpanderProps): JSX.Element 
 	);
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Expander;

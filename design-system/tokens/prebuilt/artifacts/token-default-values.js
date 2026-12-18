@@ -13,7 +13,7 @@ exports.default = void 0;
  * Token names mapped to their value in the default Atlassian themes ('light').
  * These default values are used by the Babel plugin to optionally provide automatic fallbacks.
  *
- * @codegen <<SignedSource::9b123f89445a8300c83ee3b7b18df3dd>>
+ * @codegen <<SignedSource::a6c0f52d92fff890cddfd4cbc524d81d>>
  * @codegenCommand yarn build tokens
  */
 var defaultTokenValues = {
@@ -347,6 +347,8 @@ var defaultTokenValues = {
   'color.border.dropindicator': '#1868DB',
   'color.border.dropindicator.warning': '#E06C00',
   'color.border.focused': '#4688EC',
+  'color.border.focused.inverse': '#FFFFFF',
+  'color.border.focused.bold': '#292A2E',
   'color.border.input': '#8C8F97',
   'color.border.input.search': '#0B120E24',
   'color.border.inverse': '#FFFFFF',

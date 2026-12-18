@@ -579,11 +579,8 @@ describe('Rovo Query', () => {
 	});
 
 	describe('value decoding', () => {
-		const SINGLE_DECODE_GATE = 'rovo_chat_params_single_decode';
 		const BASE_URL = 'http://example.com/wiki/home';
 
-		// The gate is checked only when the second decode fails, so these values read the same with the
-		// gate on or off and do not evaluate it.
 		describe('when the value decodes a second time', () => {
 			it('reads + as a space and %2B as a literal plus', () => {
 				expect(getRovoParams(`${BASE_URL}?rovoChatPrompt=C%2B%2B+tips`)).toEqual({
@@ -616,9 +613,6 @@ describe('Rovo Query', () => {
 			});
 		});
 
-		// Known limitation, not desired behavior. The gate only changes values whose second decode
-		// throws, so these read the same with the gate on or off. The gate is never read on this path,
-		// which is why these tests cannot force it: mock-gates fails a test that forces an unread gate.
 		// encodeRovoParams encodes once, so a prompt such as "100%20off" is written as "100%2520off",
 		// and the second decode turns it into "100 off".
 		describe('known limitation: a value whose first decode leaves a valid escape sequence', () => {
@@ -639,11 +633,7 @@ describe('Rovo Query', () => {
 			});
 		});
 
-		describe('when the single decode gate is on', () => {
-			beforeEach(() => {
-				passGate(SINGLE_DECODE_GATE);
-			});
-
+		describe('when the second decode fails', () => {
 			it('keeps every param when the prompt contains a literal percent sign', () => {
 				expect(
 					getRovoParams(`${BASE_URL}?rovoChatCloudId=cloud-1&rovoChatPrompt=50%25%20off`),
@@ -688,24 +678,6 @@ describe('Rovo Query', () => {
 				expect(
 					addRovoParamsToUrl(`${BASE_URL}?rovoChatPrompt=50%25%20off`, { cloudId: 'cloud-1' }),
 				).toEqual(`${BASE_URL}?rovoChatPrompt=50%25%20off&rovoChatCloudId=cloud-1`);
-			});
-		});
-
-		describe('when the single decode gate is off', () => {
-			beforeEach(() => {
-				failGate(SINGLE_DECODE_GATE);
-			});
-
-			it('keeps the legacy behavior of dropping every param on a literal percent sign', () => {
-				expect(
-					getRovoParams(`${BASE_URL}?rovoChatTriggerOpen=true&rovoChatPrompt=50%25%20off`),
-				).toEqual({});
-			});
-
-			it('keeps the legacy behavior of throwing when building a link from such a prompt', () => {
-				expect(() =>
-					addRovoParamsToUrl(`${BASE_URL}?rovoChatPrompt=50%25%20off`, { cloudId: 'cloud-1' }),
-				).toThrow(URIError);
 			});
 		});
 	});

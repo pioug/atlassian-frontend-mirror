@@ -12,7 +12,9 @@ export function getTimings(): ReportedTimings {
 			const startEntry = startEntryList[startEntryList.length - 1];
 			const stopEntry = stopEntryList[stopEntryList.length - 1];
 
+			// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 			const { startTime } = startEntry;
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			const duration = stopEntry.startTime - startTime;
 			const timing = {
 				startTime: Math.round(startTime),

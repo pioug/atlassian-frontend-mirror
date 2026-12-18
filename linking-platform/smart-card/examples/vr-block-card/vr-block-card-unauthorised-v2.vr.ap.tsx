@@ -53,8 +53,8 @@ class UnAuthClientWithLongName extends UnAuthClient {
 	}
 }
 
-// Same mock, for a provider with auth scope overrides (appify). V2 shows its heading, benefit copy
-// and Connect action, keeps the appify link, and omits social proof.
+// Same mock, for a provider with auth scope overrides (appify). V2 ignores the flag, so it looks
+// like any other provider.
 class UnAuthClientWithScopeOverrides extends UnAuthClient {
 	async fetchData(url: string): Promise<JsonLd.Response> {
 		const response = await super.fetchData(url);

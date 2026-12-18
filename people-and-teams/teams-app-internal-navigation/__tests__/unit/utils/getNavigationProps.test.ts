@@ -14,11 +14,6 @@ const CONFLUENCE_HREF = 'https://confluence.atlassian.com/pages/123';
 
 let mockWindowOpen: jest.SpyInstance;
 
-jest.mock('@atlaskit/platform-feature-flags/fg', () => ({
-	...jest.requireActual('@atlaskit/platform-feature-flags/fg'),
-	fg: jest.fn().mockReturnValue(true),
-}));
-
 beforeEach(() => {
 	mockWindowOpen = jest.spyOn(window, 'open').mockImplementation(() => null);
 });

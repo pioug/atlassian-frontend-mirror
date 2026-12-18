@@ -3,6 +3,7 @@ import type { DateDefinition } from '@atlaskit/adf-schema/date';
 import type { MentionAttributes } from '@atlaskit/adf-schema/mention';
 import type { StatusDefinition } from '@atlaskit/adf-schema/status';
 import type { Mark, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { SortOrder } from '../types';
 import { ContentType } from './ContentType';
@@ -123,18 +124,19 @@ export function createNormalizeTextParser(): NormalizeTextParser {
 export function extractMetaFromTextNode(
 	textNode: PMNode,
 	normalizeTextParser: NormalizeTextParser,
+	fullText?: string,
 ): NodeMeta {
 	// treat as a link if contain a link
 	const linkMark = getLinkMark(textNode);
 	if (linkMark) {
-		const value = textNode.text || '';
+		const value = fullText ?? (textNode.text || '');
 		return {
 			type: ContentType.LINK,
 			value,
 		};
 	}
 
-	const text = textNode.text || '';
+	const text = fullText ?? (textNode.text || '');
 
 	const normalizedText = normalizeTextParser(text);
 
@@ -149,6 +151,22 @@ export function extractMetaFromTextNode(
 		type: ContentType.TEXT,
 		value: normalizedText ?? text,
 	};
+}
+
+/**
+ * Text of the consecutive text nodes at the start of a text block, stopping at the first
+ * non-text inline node (hard break, emoji, mention, ...).
+ */
+function getLeadingText(textBlock: PMNode): string {
+	let text = '';
+	for (let i = 0; i < textBlock.childCount; i++) {
+		const child = textBlock.child(i);
+		if (!child.isText) {
+			break;
+		}
+		text += child.text || '';
+	}
+	return text;
 }
 
 function getMetaFromNode(
@@ -173,6 +191,20 @@ function getMetaFromNode(
      */
 		case 'heading':
 		case 'paragraph': {
+			const firstInline = firstChild.firstChild;
+			if (
+				firstInline?.isText &&
+				firstChild.childCount > 1 &&
+				isExperimentEnabled('platform_editor_bughunt_sort_full_cell_text')
+			) {
+				// A text block with mixed formatting (e.g. "Owner: **Zoe**") is split into several
+				// text nodes. Compare the whole leading run of text, not only the first node.
+				return extractMetaFromTextNode(
+					firstInline,
+					normalizeTextParser,
+					getLeadingText(firstChild),
+				);
+			}
 			return getMetaFromNode(firstChild, options, normalizeTextParser);
 		}
 		case 'inlineCard': {

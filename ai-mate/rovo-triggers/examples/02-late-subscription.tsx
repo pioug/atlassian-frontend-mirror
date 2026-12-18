@@ -158,7 +158,6 @@ const Sub = ({ topic, onClose }: { topic: Topic; onClose: () => void }) => {
 	});
 
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage -- the rule does not yet recognise @atlaskit/primitives subpath entry points
 		<Box xcss={styles.subscriberChild} backgroundColor="color.background.accent.blue.subtler">
 			<Heading size="medium">
 				Subscriber
@@ -203,7 +202,6 @@ export default function (): JSX.Element {
 	});
 
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage -- the rule does not yet recognise @atlaskit/primitives subpath entry points
 		<Box xcss={styles.content} backgroundColor="color.background.accent.gray.subtler">
 			<Stack space="space.150" xcss={styles.description}>
 				<Heading size="medium">Description</Heading>

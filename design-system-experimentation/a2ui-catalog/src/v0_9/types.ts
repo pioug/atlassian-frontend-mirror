@@ -26,6 +26,7 @@ import type {
 	FormSectionSchema,
 	IconSchema,
 	ImageSchema,
+	ListSchema,
 	LozengeSchema,
 	ModalSchema,
 	MultipleChoiceSchema,
@@ -36,6 +37,7 @@ import type {
 } from './schemas';
 
 export type A2UIv09BoxProps = z.infer<typeof BoxSchema>;
+export type A2UIv09ListProps = z.infer<typeof ListSchema>;
 export type A2UIv09LozengeProps = z.infer<typeof LozengeSchema>;
 export type A2UIv09ButtonProps = z.infer<typeof ButtonSchema>;
 export type A2UIv09TextProps = z.infer<typeof TextSchema>;
@@ -75,6 +77,7 @@ export type A2UIv09ImageProps = z.infer<typeof ImageSchema>;
 /** Discriminated union of all v0.9 component instances. */
 export type A2UIv09ComponentInstance =
 	| { component: { Box: A2UIv09BoxProps }; id: string }
+	| { component: { List: A2UIv09ListProps }; id: string }
 	| { component: { Lozenge: A2UIv09LozengeProps }; id: string }
 	| { component: { Button: A2UIv09ButtonProps }; id: string }
 	| { component: { Text: A2UIv09TextProps }; id: string }
@@ -107,6 +110,7 @@ export type A2UIv09ComponentInstance =
 
 export type A2UIv09ComponentName =
 	| 'Box'
+	| 'List'
 	| 'Lozenge'
 	| 'Button'
 	| 'Text'

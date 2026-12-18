@@ -54,6 +54,7 @@ async function getVCMetrics(
 		stop: interaction.end,
 		// Use end3p when available to capture raw data observations during 3p holds
 		rawDataStopTime: interaction.end3p,
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		tti,
 		prefix,
 		includeSSRInV3: config.vc?.includeSSRInV3,

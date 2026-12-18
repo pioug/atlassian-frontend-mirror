@@ -20,6 +20,7 @@ const documentation: StructuredContentSource = {
 				'Use for contextual content that appears on demand',
 				'Do not render the popup open (isOpen) inside another layer that opens at the same time (for example, a modal that opens with the popup already open). Open the popup on a user action, after its parent layer has opened. Exception: a popup that shows state, such as a field error.',
 				'Position appropriately relative to trigger',
+				'Do not read, style, query or test by data-placement. It is deprecated and will be removed after the platform-dst-top-layer rollout. With the flag on, the default container does not write it, and a custom popupComponent gets the requested placement, not the side after a flip. To find a popup in a test, use testId or its role.',
 				'Consider dismissal behavior',
 				'Use appropriate content sizing',
 			],

@@ -47,7 +47,6 @@ function getLayeringOfCoveredLayer({ isEnabled }: { isEnabled?: boolean }): Laye
 	return result;
 }
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('isEnabled', () => {
 	describe('useLayering', () => {
 		it('should report the layering tree by default', () => {

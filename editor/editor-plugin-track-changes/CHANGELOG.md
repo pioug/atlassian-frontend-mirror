@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-track-changes
 
+## 38.0.0
+
+### Minor Changes
+
+- [`1ea2020d08778`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1ea2020d08778) -
+  Toggling the display of tracked changes — the "View changes" toolbar button, its keyboard
+  shortcut, or another plugin driving the `toggleChanges` command — now announces through the
+  editor's shared live region whether changes are shown or hidden, so screen-reader users hear the
+  result of the toggle. The automatic hide on a document edit is not announced. Behind the
+  `platform_editor_track_changes_a11y_announce` experiment. Adds
+  `@atlaskit/editor-plugin-accessibility-utils` as a dependency. The announcement strings live in
+  `@atlaskit/editor-common/messages/track-changes` (new `changesShown`/`changesHidden` messages) so
+  they flow through the registered i18n extraction pipeline.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.0.11
 
 ### Patch Changes

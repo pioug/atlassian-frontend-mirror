@@ -64,6 +64,7 @@ export const SsrRenderProfilerInner = ({
 	const parentSpan = useContext(ParentSpanContext);
 	const currentSpanState = onStartRender(
 		reactProfilerId,
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		sanitizeLabelStackName(labelStack[labelStack.length - 1].name),
 		parentSpan,
 	);
@@ -79,12 +80,15 @@ export const SsrRenderProfilerInner = ({
 							const endTime = performance.now();
 							const firstStartTime = startTimesForId[0];
 							const lastStartTime = startTimesForId[startTimesForId.length - 1];
+							// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 							const baseDuration = endTime - lastStartTime;
+							// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 							const actualDuration = endTime - firstStartTime;
 							onRender(
 								'mount', // this is incorrect, but on the server there is no mount phase
 								actualDuration,
 								baseDuration,
+								// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 								firstStartTime,
 								endTime,
 							);

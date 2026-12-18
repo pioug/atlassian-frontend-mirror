@@ -10,13 +10,11 @@ import { type AutoDismissFlagProps } from '../../types';
 
 const AUTO_DISMISS_SECONDS = 8;
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Auto dismiss flag', () => {
 	// Helper function to generate <AutoDismissFlag /> with base required props
-	const generateAutoDismissFlag = (
-		extraProps?: Partial<AutoDismissFlagProps>,
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-	) => <AutoDismissFlag id="" icon={<Box />} title="Flag" {...extraProps} />;
+	const generateAutoDismissFlag = (extraProps?: Partial<AutoDismissFlagProps>) => (
+		<AutoDismissFlag id="" icon={<Box />} title="Flag" {...extraProps} />
+	);
 
 	describe('AutoDismissFlag', () => {
 		it('should render a <Flag />', () => {

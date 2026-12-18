@@ -48,7 +48,9 @@ test.describe('ReactUFO: class attribute mutation', () => {
 
 				for (const checkpoint of ['25', '50', '75', '80', '85', '90', '95', '98', '99']) {
 					await test.step(`checking fy25_02_rev vc ${checkpoint} details`, () => {
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						expect(fy25_02_rev!.vcDetails![checkpoint].t).toMatchTimestamp(contentDivClassChangeAt);
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						expect(fy25_02_rev!.vcDetails![checkpoint].e).toContain('div[testid=content-div]');
 					});
 				}
@@ -108,7 +110,9 @@ test.describe('ReactUFO: class attribute mutation', () => {
 
 						for (const checkpoint of ['25', '50', '75', '80', '85', '90', '95', '98', '99']) {
 							await test.step(`checking revision ${revisionName} vc ${checkpoint} details`, () => {
+								// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 								expect(rev!.vcDetails![checkpoint].t).toMatchTimestamp(contentDivClassChangeAt);
+								// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 								expect(rev!.vcDetails![checkpoint].e).toContain('div[data-testid="content-div"]');
 							});
 						}

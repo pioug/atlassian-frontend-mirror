@@ -31,7 +31,6 @@ describe('openChatLinkDraft', () => {
 		jest.useFakeTimers();
 		passGate('rovo_chat_campaign_new_params');
 		passGate('rovo_chat_url_param_fixes');
-		passGate('rovo_chat_params_single_decode');
 		publishMock.mockReset();
 		navigateToUrlMock.mockReset();
 		window.history.replaceState(null, '', '/wiki/home?existing=keep#anchor');
@@ -393,14 +392,6 @@ describe('openChatLinkDraft when it does nothing', () => {
 	it("rejects a usable chat link while Chat's URL cleanup would drop the page's query", () => {
 		passGate('rovo_chat_campaign_new_params');
 		failGate('rovo_chat_url_param_fixes');
-
-		expect(openChatLinkDraft({ prompt: 'Summarize my week' })).toBe('rejected');
-	});
-
-	it('rejects a usable chat link while the link reader can still drop every Chat param', () => {
-		passGate('rovo_chat_campaign_new_params');
-		passGate('rovo_chat_url_param_fixes');
-		failGate('rovo_chat_params_single_decode');
 
 		expect(openChatLinkDraft({ prompt: 'Summarize my week' })).toBe('rejected');
 	});

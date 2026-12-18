@@ -52,11 +52,7 @@ export const useFormState = <FormValues extends Record<string, any>>(
 	 * Eg. calling `useFormState({ values: true })` twice will result in two different objects by reference, but not by shallow comparison.
 	 * This will ensure we don't re-subscribe to the form state when the subscription config is the same.
 	 */
-	const config = useMemo(
-		() => subscriptionConfig,
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally controlled with a hash to have an explicit shallow comparison
-		[subscriptionConfigHash],
-	);
+	const config = useMemo(() => subscriptionConfig, [subscriptionConfigHash]);
 
 	useEffect(() => {
 		const unsubscribe = subscribe((formState) => {

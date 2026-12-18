@@ -72,7 +72,6 @@ const Base = ({
 				borderRadius: radius ? (typeof radius === 'number' ? `${radius}px` : radius) : undefined,
 			} as React.CSSProperties
 		}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		{...props}
 	>
 		{children}
@@ -102,7 +101,6 @@ export const TargetInner = ({
 		className={className}
 		radius={radius}
 		testId={testId}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		{...props}
 		css={[pulse && animationStyles, reduceMotionAsPerUserPreference]}
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
@@ -128,7 +126,6 @@ const targetOverlayStyles = css({
  *
  * @internal
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @repo/internal/react/require-jsdoc
 export const TargetOverlay = ({
 	onClick,
 	...props
@@ -136,7 +133,6 @@ export const TargetOverlay = ({
 	// eslint-disable-next-line @atlassian/a11y/click-events-have-key-events, @atlassian/a11y/interactive-element-not-keyboard-focusable, @atlassian/a11y/no-static-element-interactions
 	<div
 		onClick={onClick}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		{...props}
 		css={targetOverlayStyles}
 		style={
@@ -158,7 +154,6 @@ export const TargetOverlay = ({
  *
  * @deprecated Use `@atlaskit/spotlight` instead.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @repo/internal/react/require-jsdoc
 export const Pulse = ({
 	bgColor,
 	children,
@@ -174,7 +169,6 @@ export const Pulse = ({
 		className={className}
 		radius={radius}
 		testId={testId}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		{...props}
 		css={[pulse && animationStyles, reduceMotionAsPerUserPreference]}
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop

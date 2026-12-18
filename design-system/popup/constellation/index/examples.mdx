@@ -64,6 +64,10 @@ Make sure to
 [forward the ref to the underlying DOM node](https://reactjs.org/docs/forwarding-refs.html), or the
 positioning of the popup won't work correctly.
 
+Do not style or test by the `data-placement` prop. It is deprecated and will be removed. On the new
+top-layer path it does not tell you which side of the trigger the popup is on: the popup can flip to
+the other side, and the value does not change.
+
 <Example Component={PopupCustomExample} packageName="@atlaskit/popup" />
 
 ## Focus

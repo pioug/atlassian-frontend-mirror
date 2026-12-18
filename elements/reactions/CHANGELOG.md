@@ -1,5 +1,20 @@
 # @atlaskit/reactions
 
+## 37.13.0
+
+### Minor Changes
+
+- [`fb5d6c6771b32`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fb5d6c6771b32) -
+  Allow consumers to mount the standalone reaction picker separately from applied reactions. Jira
+  uses this in its feature-gated work item comment action palette. Connected views can set the
+  picker placement. Consumers can also opt in to rolling count changes on individual reaction chips.
+
+## 37.12.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.12.1
 
 ### Patch Changes

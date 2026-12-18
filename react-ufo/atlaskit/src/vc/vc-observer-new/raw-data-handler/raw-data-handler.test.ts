@@ -151,6 +151,7 @@ describe('RawDataHandler', () => {
 			});
 
 			expect(result?.rawData?.evts).toHaveLength(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[0].evt).toBe(1);
 			expect(result?.rawData?.evt).toEqual({
 				1: 'scroll',
@@ -307,7 +308,9 @@ describe('RawDataHandler', () => {
 				isPageVisible: true,
 			});
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[0].t).toBe(234); // 1234 - 1000, rounded
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[1].t).toBe(567); // 1567 - 1000, rounded
 		});
 
@@ -337,7 +340,9 @@ describe('RawDataHandler', () => {
 			});
 
 			expect(result?.rawData?.evts).toHaveLength(2);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[0].t).toBe(0); // 1000 - 1000
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[1].t).toBe(1000); // 2000 - 1000
 		});
 
@@ -427,6 +432,7 @@ describe('RawDataHandler', () => {
 			});
 
 			expect(result?.rawData?.evts).toHaveLength(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[0].evt).toBe(1);
 			expect(result?.rawData?.evt).toEqual({
 				1: 'wheel',
@@ -459,6 +465,7 @@ describe('RawDataHandler', () => {
 			});
 
 			expect(result?.rawData?.evts).toHaveLength(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[0].evt).toBe(1);
 			expect(result?.rawData?.evt).toEqual({
 				1: 'scroll',
@@ -491,6 +498,7 @@ describe('RawDataHandler', () => {
 			});
 
 			expect(result?.rawData?.evts).toHaveLength(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[0].evt).toBe(1);
 			expect(result?.rawData?.evt).toEqual({
 				1: 'wheel',
@@ -583,7 +591,9 @@ describe('RawDataHandler', () => {
 
 			// Should only have 2 window events, not the viewport entries
 			expect(result?.rawData?.evts).toHaveLength(2);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[0].evt).toBe(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[1].evt).toBe(2);
 			expect(result?.rawData?.evt).toEqual({
 				1: 'wheel',
@@ -617,6 +627,7 @@ describe('RawDataHandler', () => {
 			});
 
 			expect(result?.rawData?.evts).toHaveLength(1);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[0].evt).toBe(1);
 		});
 
@@ -771,9 +782,11 @@ describe('RawDataHandler', () => {
 			// Should have first observation + last MAX_OBSERVATIONS = 101 total
 			expect(result?.rawData?.evts).toHaveLength(MAX_OBSERVATIONS + 1);
 			// First observation should be the resize event
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const resizeEventId = result?.rawData?.evts?.[0].evt;
 			expect(result?.rawData?.evt?.[resizeEventId!]).toBe('resize');
 			// Last observations should be scroll events
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const scrollEventId = result?.rawData?.evts?.[MAX_OBSERVATIONS].evt;
 			expect(result?.rawData?.evt?.[scrollEventId!]).toBe('scroll');
 		});
@@ -835,6 +848,7 @@ describe('RawDataHandler', () => {
 				isPageVisible: true,
 			});
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result?.rawData?.evts?.[0].eid).toBe(result?.rawData?.obs?.[0].eid);
 		});
 
@@ -932,10 +946,12 @@ describe('RawDataHandler', () => {
 			expect(result?.rawData?.evts).toHaveLength(MAX_OBSERVATIONS + 1);
 
 			// Verify first observation is 'resize'
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const firstEventId = result?.rawData?.evts?.[0].evt;
 			expect(result?.rawData?.evt?.[firstEventId!]).toBe('resize');
 
 			// Verify last observation is 'scroll'
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const lastEventId = result?.rawData?.evts?.[MAX_OBSERVATIONS].evt;
 			expect(result?.rawData?.evt?.[lastEventId!]).toBe('scroll');
 
@@ -1000,6 +1016,7 @@ describe('RawDataHandler', () => {
 			expect(result?.rawData?.evts).toHaveLength(MAX_OBSERVATIONS + 1);
 
 			// Verify first observation is 'scroll'
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const firstEventId = result?.rawData?.evts?.[0].evt;
 			expect(result?.rawData?.evt?.[firstEventId!]).toBe('scroll');
 
@@ -1063,6 +1080,7 @@ describe('RawDataHandler', () => {
 			expect(result?.rawData?.evts).toHaveLength(MAX_OBSERVATIONS + 1);
 
 			// Verify first observation is 'resize'
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const firstEventId = result?.rawData?.evts?.[0].evt;
 			expect(result?.rawData?.evt?.[firstEventId!]).toBe('resize');
 

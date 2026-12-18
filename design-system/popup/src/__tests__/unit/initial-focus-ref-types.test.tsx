@@ -121,12 +121,10 @@ export const namedContentCases = (): React.ReactNode[] => [
 
 // `ComponentProps<typeof Popup>` reads the last call signature (`PopupProps`), so wrappers compile.
 type TWrapperProps = ComponentProps<typeof Popup>;
-// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- a wrapper that forwards every prop is the case under test
 const Wrapper = (props: TWrapperProps) => <Popup {...props} />;
 // A distributive `Omit` keeps the `shouldFitContainer` union.
 type TUnionOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 const DialogWrapper = (props: TUnionOmit<DialogPopupProps, 'role'>) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- a wrapper that forwards every prop is the case under test
 	<Popup {...props} role="dialog" />
 );
 const assertPopupProps = (props: PopupProps): TWrapperProps => props;
@@ -149,10 +147,7 @@ export const wrapperCases = (): React.ReactNode[] => [
 	String(!!assertPopupProps),
 ];
 
-const ContentWrapper = (props: ComponentProps<typeof PopupContent>) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- a wrapper that forwards every prop is the case under test
-	<PopupContent {...props} />
-);
+const ContentWrapper = (props: ComponentProps<typeof PopupContent>) => <PopupContent {...props} />;
 
 export const composableCases = (): React.ReactNode[] => [
 	<PopupContent role="dialog" label="Dialog">

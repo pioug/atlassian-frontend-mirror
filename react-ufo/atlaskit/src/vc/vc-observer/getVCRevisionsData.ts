@@ -67,6 +67,7 @@ export function getVCRevisionsData({
 		const revision: RevisionPayloadEntry = {
 			revision: 'fy25.01',
 			clean: isVCClean,
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			'metric:vc90': shouldHaveVCmetric ? calculatedVC.VC['90'] : null,
 			vcDetails: createVCDetails(calculatedVC, shouldHaveVCmetric),
 		};
@@ -82,6 +83,7 @@ export function getVCRevisionsData({
 		const revision: RevisionPayloadEntry = {
 			revision: 'fy25.02',
 			clean: isVCClean,
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			'metric:vc90': shouldHaveVCmetric ? calculatedVCNext.VC['90'] : null,
 			vcDetails: createVCDetails(calculatedVCNext, shouldHaveVCmetric),
 		};

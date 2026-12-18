@@ -265,6 +265,7 @@ describe('getVCRevisionDebugDetails', () => {
 
 		expect(result.vcLogs).toHaveLength(2); // Only VC entries, no ignored elements
 		expect(
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			result.vcLogs.every((log) => log.entries.length > 0 && log.entries[0].visible === true),
 		).toBe(true);
 	});
@@ -301,7 +302,9 @@ describe('getVCRevisionDebugDetails', () => {
 		const regularEntry = result.vcLogs.find((log) => log.viewportPercentage === 50);
 		const ignoredEntry = result.vcLogs.find((log) => log.entries[0]?.ignoreReason === 'image');
 
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(regularEntry?.entries[0].visible).toBe(true);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(ignoredEntry?.entries[0].visible).toBe(false);
 	});
 });

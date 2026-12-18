@@ -1,4 +1,5 @@
 import React from 'react';
+import ReactDOM from 'react-dom';
 
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
@@ -158,6 +159,38 @@ describe('content change motion', () => {
 
 		expect(screen.queryByText('First content')).not.toBeInTheDocument();
 		expect(screen.getByText('Second content')).toBeInTheDocument();
+	});
+});
+
+describe('opening by changing `defaultWidth`', () => {
+	// Jira renders into a legacy root, where passive effects run after the browser has painted.
+	const renderWithoutFlushingPassiveEffects = (element: React.ReactElement, host: Element) => {
+		ReactDOM.render(element, host);
+	};
+
+	it('starts entering before the browser paints', () => {
+		passGate('platform-dst-motion-uplift-panel');
+		const host = document.body.appendChild(document.createElement('div'));
+		renderWithoutFlushingPassiveEffects(
+			<Panel testId="panel" defaultWidth={0}>
+				panel
+			</Panel>,
+			host,
+		);
+		expect(screen.getByTestId('panel')).toHaveAttribute('data-panel-motion', 'hidden');
+
+		renderWithoutFlushingPassiveEffects(
+			<Panel testId="panel" defaultWidth={400}>
+				panel
+			</Panel>,
+			host,
+		);
+
+		expect(screen.getByTestId('panel')).toHaveAttribute('data-panel-motion', 'entering');
+		act(() => {
+			ReactDOM.unmountComponentAtNode(host);
+		});
+		host.remove();
 	});
 });
 

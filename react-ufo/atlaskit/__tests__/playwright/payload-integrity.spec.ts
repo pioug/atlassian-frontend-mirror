@@ -241,6 +241,7 @@ test.describe('React UFO: Payload integrity - v2.0.0, without TTVC v1 fields', (
 
 			for (let i = 0; i < VCObserver.VCParts.length; i++) {
 				const vcPart = VCObserver.VCParts[i];
+				// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 				expectValidNumber(vcRevision.vcDetails?.[vcPart]?.t);
 
 				if (i !== VCObserver.VCParts.length - 1) {
@@ -251,6 +252,7 @@ test.describe('React UFO: Payload integrity - v2.0.0, without TTVC v1 fields', (
 					);
 				}
 
+				// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 				expect(Array.isArray(vcRevision.vcDetails?.[vcPart]?.e)).toBe(true);
 				// @ts-ignore
 				for (const element of vcRevision.vcDetails?.[vcPart]?.e) {

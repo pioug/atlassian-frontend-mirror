@@ -280,3 +280,14 @@ The trailing `/v1` in the ID is the catalog's own major version: breaking
 schema changes mint a new ID (`…/v2`) registered alongside `v1`, letting
 catalog negotiation migrate surfaces with zero downtime (see the versioning
 policy in `catalog-id.ts`).
+
+Body and caption `Text` accept optional ADS `fontWeight` and foreground `color`. Use
+`variant: "caption"`, `fontWeight: "medium"` and `color: "color.text.subtle"` for subsection labels.
+The numeric `weight` field controls layout.
+
+ADS implements the upstream v0.9 `List` API for fixed child IDs and data-bound templates.
+Use `listStyle: "unordered"` for bullets or `"ordered"` for numbers. The outside marker gutter
+keeps wrapped lines aligned with the item text. Omit the style for unmarked rows.
+
+Wrap a list in `Box` when the layout needs an extra inset. For example,
+`paddingInlineStart: "space.300"` adds 24px on the start edge and overrides that edge of `padding`.

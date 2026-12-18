@@ -81,7 +81,6 @@ const AutoDismissFlag = (props: AutoDismissFlagProps): React.JSX.Element => {
 
 	return (
 		<Flag
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...props}
 			onMouseOver={stopAutoDismissTimer}
 			onFocus={stopAutoDismissTimer}

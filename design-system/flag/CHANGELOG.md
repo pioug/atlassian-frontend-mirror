@@ -1,5 +1,14 @@
 # @atlaskit/flag
 
+## 19.0.16
+
+### Patch Changes
+
+- [`8336cad0b32d3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8336cad0b32d3) -
+  Remove the `platform-dst-flag-collapse-animation-fix` gate. Expandable flags now always animate
+  their height and content spacing together and clip the description and actions during collapse.
+- Updated dependencies
+
 ## 19.0.15
 
 ### Patch Changes

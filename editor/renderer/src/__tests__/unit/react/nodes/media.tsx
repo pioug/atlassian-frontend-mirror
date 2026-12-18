@@ -36,7 +36,6 @@ import React from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
-import Loadable from 'react-loadable';
 
 import { AnnotationMarkStates, AnnotationTypes } from '@atlaskit/adf-schema/annotation';
 import type { MediaType } from '@atlaskit/adf-schema/media';
@@ -325,10 +324,6 @@ describe('Media', () => {
 				/>
 			</MediaClientProvider>,
 		);
-
-		await act(async () => {
-			await Loadable.preloadAll();
-		});
 
 		const cardView = await screen.findByTestId('media-file-card-view');
 		await userEvent.click(cardView);

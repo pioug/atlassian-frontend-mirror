@@ -95,6 +95,10 @@ export const blockMenuPlugin: BlockMenuPlugin = ({ api, config }) => {
 			registerBlockMenuTransforms: (transforms) => transformSourceRegistry.register(transforms),
 		},
 		commands: {
+			toggleBlockMenu:
+				(options) =>
+				({ tr }) =>
+					api?.blockControls?.commands.toggleBlockMenu(options)({ tr }) ?? null,
 			transformInlineNode: (metadata: TransformInlineNodeMetadata) =>
 				transformInlineNode(api)(metadata),
 			transformNode: (targetType: NodeType, metadata?: TransformNodeMetadata) =>

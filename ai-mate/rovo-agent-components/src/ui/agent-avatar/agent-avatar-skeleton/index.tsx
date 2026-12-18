@@ -52,7 +52,7 @@ export const AgentAvatarSkeleton = ({
 				width: AVATAR_SIZES[size],
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-imported-style-values
 				height: AVATAR_SIZES[size],
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-unsafe-values
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/enforce-style-prop
 				clipPath: AGENT_AVATAR_CLIP_PATH,
 			}}
 			testId={testId ? `${testId}-wrapper` : 'agent-avatar-skeleton-wrapper'}

@@ -1,5 +1,54 @@
 # @atlaskit/editor-common
 
+## 143.0.0
+
+### Major Changes
+
+- [`c5de043124f77`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c5de043124f77) -
+  Remove the `platform_editor_debounce_portal_provider` experiment. Portal buckets now update
+  synchronously. The decision item node view uses ProseMirror’s default mutation handling. Remove
+  any Statsig overrides for this experiment.
+
+  The `PortalManager` constructor now accepts up to three arguments. If you pass a fourth argument
+  (`throttleDelay`), remove it. Also remove the trailing `immediate` argument from calls to
+  `PortalProviderAPI.render`, `PortalManager.registerPortal`, and `PortalManager.updateBuckets`.
+  Remove the trailing `shouldRenderImmediatelyInPortal` argument from `ReactNodeView` and
+  `SelectionBasedNodeView` constructors and any reads of that property. All portal buckets now
+  update synchronously.
+
+### Minor Changes
+
+- [`0cf03dc992e3c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0cf03dc992e3c) -
+  The `platform_editor_slash_command_placeholder` experiment adds an inline hint and command preview
+  to the menu provided by `platform_editor_slash_command`. The search field uses the same background
+  as mentions and resizes to fit the typed query. If the highlighted command disappears, the hint
+  returns until the user navigates again. In tables, the preview fits the available space on the
+  current line for left-, centre-, and right-aligned text.
+- [`1ea2020d08778`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1ea2020d08778) -
+  Toggling the display of tracked changes — the "View changes" toolbar button, its keyboard
+  shortcut, or another plugin driving the `toggleChanges` command — now announces through the
+  editor's shared live region whether changes are shown or hidden, so screen-reader users hear the
+  result of the toggle. The automatic hide on a document edit is not announced. Behind the
+  `platform_editor_track_changes_a11y_announce` experiment. Adds
+  `@atlaskit/editor-plugin-accessibility-utils` as a dependency. The announcement strings live in
+  `@atlaskit/editor-common/messages/track-changes` (new `changesShown`/`changesHidden` messages) so
+  they flow through the registered i18n extraction pipeline.
+
+### Patch Changes
+
+- [`6760354db1a52`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6760354db1a52) -
+  Table column sort compares the whole leading text of a cell with mixed formatting (behind
+  experiment `platform_editor_bughunt_sort_full_cell_text`).
+- Updated dependencies
+
+## 142.20.1
+
+### Patch Changes
+
+- [`ccf5aca4c41a5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ccf5aca4c41a5) -
+  Place the selection toolbar over the selection when its popup mounts in a top layer dialog.
+- Updated dependencies
+
 ## 142.20.0
 
 ### Minor Changes

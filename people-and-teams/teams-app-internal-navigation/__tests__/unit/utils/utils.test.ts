@@ -3,11 +3,6 @@ import { isIsolatedCloud } from '../../../src/common/utils/isIsolatedCloud';
 import { isTeamsAppRoute } from '../../../src/common/utils/isTeamsAppRoute';
 import { prefixWithContextEntryPoint } from '../../../src/common/utils/prefixWithContextEntryPoint';
 
-jest.mock('@atlaskit/platform-feature-flags/fg', () => ({
-	...jest.requireActual('@atlaskit/platform-feature-flags/fg'),
-	fg: jest.fn().mockReturnValue(true),
-}));
-
 // Not testing isModified or getRoutePathFromUrl because they are logic that was migrated from other packages
 
 describe('prefixWithContextEntryPoint', () => {

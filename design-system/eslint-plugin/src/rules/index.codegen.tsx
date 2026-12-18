@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::db84a2529a3e84f497dc3ae11613b255>>
+ * @codegen <<SignedSource::21fe45270ff62cdc2f3e6c6c26bc6a66>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { Rule } from 'eslint';
@@ -68,6 +68,7 @@ import noUnsafeStyleOverrides from './no-unsafe-style-overrides';
 import noUnsupportedDragAndDropLibraries from './no-unsupported-drag-and-drop-libraries';
 import noUnusedCssMap from './no-unused-css-map';
 import preferPrimitives from './prefer-primitives';
+import requireFieldErrorMessage from './require-field-error-message';
 import requireReducedMotion from './require-reduced-motion';
 import staggeredEntranceChildren from './staggered-entrance-children';
 import useButtonGroupLabel from './use-button-group-label';
@@ -166,6 +167,7 @@ export const rules: Record<string, Rule.RuleModule> = {
 	'no-unsupported-drag-and-drop-libraries': noUnsupportedDragAndDropLibraries,
 	'no-unused-css-map': noUnusedCssMap,
 	'prefer-primitives': preferPrimitives,
+	'require-field-error-message': requireFieldErrorMessage,
 	'require-reduced-motion': requireReducedMotion,
 	'staggered-entrance-children': staggeredEntranceChildren,
 	'use-button-group-label': useButtonGroupLabel,

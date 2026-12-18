@@ -121,11 +121,17 @@ describe('buildSegmentTree', () => {
 		// Check the structure of the tree
 		expect(result.r).toHaveProperty('c.c33SVJk.n', 'jira-spa');
 		expect(result.r).toHaveProperty('c.9JnU2yR.n', 'jira-spa');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result?.r?.c?.['9JnU2yR'].c).toHaveProperty('nXMG6AF.n', 'nav4.topNav');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result?.r?.c?.['9JnU2yR'].c).toHaveProperty('feYoOOD.n', 'nav4.sidebar');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result?.r?.c?.['9JnU2yR'].c).toHaveProperty('grBpRbi.n', 'nav4.sidebar');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result?.r?.c?.['9JnU2yR'].c).toHaveProperty('P4kvO3B.n', 'right-sidebar');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result?.r?.c?.['9JnU2yR'].c).toHaveProperty('uakkiuX.n', 'right-sidebar');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(result?.r?.c?.['9JnU2yR'].c).toHaveProperty('Uj4H4lG.n', 'post-office-placement');
 		expect(result?.r?.c?.['9JnU2yR']?.c?.['UhZLWE3']?.c).toHaveProperty(
 			'yuGaLOm.n',

@@ -38,6 +38,16 @@ type AgentRubricUpdateFailedReason = 'forbidden' | 'invalid' | 'other';
 
 export type EvaluationEventPayload =
 	| ({
+			// Schedule created - https://data-portal.internal.atlassian.com/analytics/registry/119207
+			actionSubject: 'batchEvaluationSchedule';
+			action: 'created';
+			attributes: {
+				siteId: string;
+				stateAtCreation: 'ENABLED' | 'DISABLED';
+				touchPoint: 'agent-evaluation';
+			};
+	  } & EvalAttributesBase)
+	| ({
 			// Dataset created - https://data-portal.internal.atlassian.com/analytics/registry/95585
 			actionSubject: 'batchEvaluationDataset';
 			action: 'created';

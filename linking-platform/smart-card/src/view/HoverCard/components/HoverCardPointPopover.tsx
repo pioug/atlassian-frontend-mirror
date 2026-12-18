@@ -171,6 +171,10 @@ export const HoverCardPointPopover = ({
 			// The legacy path does the same with `autoFocus={false}`.
 			UNSAFE__disableInitialAutoFocus
 		>
+			{/*
+				TODO(top-layer): data-placement is deprecated. Only tests read this fixed value, so remove
+				it with those checks.
+			*/}
 			<div data-testid={testId} data-placement="bottom-start" tabIndex={-1}>
 				<MotionPresenceBoundary>{children}</MotionPresenceBoundary>
 			</div>

@@ -1,5 +1,33 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 41.0.1
+
+### Patch Changes
+
+- [`f191976009020`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f191976009020) -
+  Clean up the shipped experiment platform_editor_remix_control_priority: block-controls surfaces
+  always share the earlier-control visibility map, and the remix right-surface button always yields
+  to earlier eligible controls and registers at rank 200
+- Updated dependencies
+
+## 41.0.0
+
+### Patch Changes
+
+- [`c5de043124f77`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c5de043124f77) -
+  Remove the `platform_editor_debounce_portal_provider` experiment. Portal buckets now update
+  synchronously. The decision item node view uses ProseMirror’s default mutation handling. Remove
+  any Statsig overrides for this experiment.
+
+  The `PortalManager` constructor now accepts up to three arguments. If you pass a fourth argument
+  (`throttleDelay`), remove it. Also remove the trailing `immediate` argument from calls to
+  `PortalProviderAPI.render`, `PortalManager.registerPortal`, and `PortalManager.updateBuckets`.
+  Remove the trailing `shouldRenderImmediatelyInPortal` argument from `ReactNodeView` and
+  `SelectionBasedNodeView` constructors and any reads of that property. All portal buckets now
+  update synchronously.
+
+- Updated dependencies
+
 ## 40.0.0
 
 ### Major Changes

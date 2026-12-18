@@ -186,7 +186,10 @@ for (const [width, expected, hostWidth, rootWidth] of [
 ]) {
 	test(`unmeasured panel motion retains its viewport default at ${width}px in ${hostWidth || 'full'} host and ${rootWidth || 'full'} Root`, async ({
 		page,
+		browserName,
 	}) => {
+		// Firefox opens and closes the panels without motion, so it only checks where things settle.
+		const hasMotion = browserName !== 'firefox';
 		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		await page.setViewportSize({ width, height: 900 });
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -211,6 +214,18 @@ for (const [width, expected, hostWidth, rootWidth] of [
 		await page.getByRole('button', { name: 'Hydrate layout' }).click();
 		await expect.poll(async () => (await panel.boundingBox())?.width).toBe(expected);
 		await expect(panel).toHaveCSS('animation-name', 'none');
+		// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+		if (!hasMotion) {
+			// There is no exit or entrance to measure, only where the panel settles.
+			await page.getByRole('button', { name: 'Toggle local panel' }).dispatchEvent('click');
+			await expect(panel).toHaveCount(0);
+			await expect
+				.poll(async () => (await page.getByTestId('ssr-chat').boundingBox())?.width)
+				.toBe(400);
+			await page.getByRole('button', { name: 'Toggle local panel' }).dispatchEvent('click');
+			await expect.poll(async () => (await panel.boundingBox())?.width).toBe(expected);
+			return;
+		}
 		// The fixture control can be covered by a full-width overlay.
 		await page.getByRole('button', { name: 'Toggle local panel' }).dispatchEvent('click');
 		await expect(panel).not.toHaveCSS('animation-name', 'none');

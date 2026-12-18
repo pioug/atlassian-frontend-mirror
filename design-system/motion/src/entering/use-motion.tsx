@@ -113,45 +113,41 @@ export function useMotion<T extends HTMLElement = HTMLElement>({
 	 * Updates relevant state.
 	 * Called when the animation is finished, or immediately with reduced motion.
 	 */
-	const onAnimationEnd = useCallback(
-		(currentState: MotionState, cancelled: boolean) => {
-			// We are done animating, so we set the state to visible
-			let newState: MotionState = 'visible';
-			if (currentState === 'exiting') {
-				if (!reanimateRef.current) {
-					// Updates the `ExitingPersistence` to remove this child
-					onExitFinishedRef.current?.();
-				}
-				onFinishMotionRef.current?.('exiting');
+	const onAnimationEnd = useCallback((currentState: MotionState, cancelled: boolean) => {
+		// We are done animating, so we set the state to visible
+		let newState: MotionState = 'visible';
+		if (currentState === 'exiting') {
+			if (!reanimateRef.current) {
+				// Updates the `ExitingPersistence` to remove this child
+				onExitFinishedRef.current?.();
 			}
-			if (currentState === 'entering') {
-				onFinishMotionRef.current?.('entering');
-			}
+			onFinishMotionRef.current?.('exiting');
+		}
+		if (currentState === 'entering') {
+			onFinishMotionRef.current?.('entering');
+		}
 
-			if (reanimateRef.current === Reanimate.exit_then_enter) {
-				// We are done exiting, so we set the state to entering
-				reanimateRef.current = Reanimate.enter;
-				newState = 'entering';
-			} else if (reanimateRef.current === Reanimate.enter) {
-				// We are done reanimating, so we clear the reanimate state
-				reanimateRef.current = undefined;
-			} else if (reanimateRef.current === Reanimate.exit) {
-				// We are done reanimating, so we clear the reanimate state
-				reanimateRef.current = undefined;
-				newState = 'hidden';
-			}
+		if (reanimateRef.current === Reanimate.exit_then_enter) {
+			// We are done exiting, so we set the state to entering
+			reanimateRef.current = Reanimate.enter;
+			newState = 'entering';
+		} else if (reanimateRef.current === Reanimate.enter) {
+			// We are done reanimating, so we clear the reanimate state
+			reanimateRef.current = undefined;
+		} else if (reanimateRef.current === Reanimate.exit) {
+			// We are done reanimating, so we clear the reanimate state
+			reanimateRef.current = undefined;
+			newState = 'hidden';
+		}
 
-			if (!cancelled) {
-				setState(newState);
-			}
+		if (!cancelled) {
+			setState(newState);
+		}
 
-			// We ignore this for onFinishMotion as consumers could potentially inline the function
-			// which would then trigger this effect every re-render.
-			// We want to make it easier for consumers so we go down this path unfortunately.
-		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[],
-	);
+		// We ignore this for onFinishMotion as consumers could potentially inline the function
+		// which would then trigger this effect every re-render.
+		// We want to make it easier for consumers so we go down this path unfortunately.
+	}, []);
 
 	// Handles staggered entry
 	useEffect(() => {
@@ -245,7 +241,6 @@ export function useMotion<T extends HTMLElement = HTMLElement>({
 		// We ignore this for onFinishMotion as consumers could potentially inline the function
 		// which would then trigger this effect every re-render.
 		// We want to make it easier for consumers so we go down this path unfortunately.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [onAnimationEnd, motionState, appear, staggeredDelay, staggeredIsReady, reducedMotion]);
 
 	const reanimate = useCallback((value: Reanimate) => {

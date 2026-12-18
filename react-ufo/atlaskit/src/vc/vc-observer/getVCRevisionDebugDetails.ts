@@ -67,6 +67,7 @@ export function getVCRevisionDebugDetails({
 
 		while (left <= right) {
 			const mid = Math.floor((left + right) / 2);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			if (sortedVCEntries[mid].time <= targetTime) {
 				result = mid;
 				left = mid + 1;
@@ -76,7 +77,8 @@ export function getVCRevisionDebugDetails({
 		}
 
 		return result >= 0
-			? maxViewportPercentageAtTime.get(sortedVCEntries[result].time) || null
+			? // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
+				maxViewportPercentageAtTime.get(sortedVCEntries[result].time) || null
 			: null;
 	};
 

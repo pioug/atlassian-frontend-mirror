@@ -1,5 +1,13 @@
 # @atlaskit/rovo-triggers
 
+## 14.9.1
+
+### Patch Changes
+
+- [`1d52f604bbc1b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1d52f604bbc1b) -
+  Rovo Chat links now always keep the once-decoded parameter value when a second decode fails, so
+  prompts such as `50% off` keep their text and the other parameters on the link.
+
 ## 14.9.0
 
 ### Minor Changes

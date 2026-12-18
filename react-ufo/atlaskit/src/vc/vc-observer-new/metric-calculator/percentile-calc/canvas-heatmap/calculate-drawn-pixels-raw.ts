@@ -24,6 +24,7 @@ export async function calculateDrawnPixelsRaw(
 			// (data[i + 1] << 8) - Shift green component left 8 bits (bits 8-15)
 			// data[i + 2]       - Blue component stays as is         (bits 0-7)
 			// The | operator combines all bits together
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const color = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
 			const colorIndex = color - 1;
 			arr[colorIndex] = (arr[colorIndex] || 0) + 1;

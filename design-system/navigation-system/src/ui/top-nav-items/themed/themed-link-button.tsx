@@ -37,7 +37,6 @@ function ThemedLinkButtonFn<RouterLinkConfig extends Record<string, any> = never
 	ref: React.Ref<HTMLAnchorElement>,
 ) {
 	return (
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		<ThemedAnchor {...props} ref={ref}>
 			{IconBefore && (
 				<span css={textButtonStyles.iconBefore}>

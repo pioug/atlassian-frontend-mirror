@@ -74,6 +74,7 @@ describe('interaction-metrics preload helpers', () => {
 				},
 			]);
 			const hold = [...interaction.holdActive.values()][0];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			expect(hold.start).toBe(1000);
 		});
 
@@ -93,6 +94,7 @@ describe('interaction-metrics preload helpers', () => {
 
 			const interaction = interactions.get(id)!;
 			expect(interaction.holdActive.size).toBe(0);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(interaction.preloadInfo[0].settledAt).toBe(1200);
 		});
 

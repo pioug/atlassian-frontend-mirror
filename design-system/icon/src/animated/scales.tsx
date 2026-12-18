@@ -2,7 +2,6 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-/* eslint-disable @atlaskit/ui-styling-standard/no-nested-selectors -- Animated glyphs are injected HTML strings, so inner elements can only be styled via nested selectors on the wrapper. */
 import { type ForwardRefExoticComponent, forwardRef, type RefAttributes } from 'react';
 
 import { cssMap, jsx } from '@compiled/react';
@@ -241,14 +240,7 @@ const ScalesAnimatedIcon: ForwardRefExoticComponent<
 				phases.panRight !== undefined && panRightStyles[phases.panRight],
 			]}
 		>
-			<Icon
-				name="ScalesIcon"
-				dangerouslySetGlyph={glyph}
-				isAnimatedIcon
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-				{...props}
-				size="medium"
-			/>
+			<Icon name="ScalesIcon" dangerouslySetGlyph={glyph} isAnimatedIcon {...props} size="medium" />
 		</span>
 	);
 });

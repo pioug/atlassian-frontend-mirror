@@ -432,6 +432,7 @@ export function getMostRecentVCRevision(experienceKey: string = ''): TTVCRevisio
 	if (enabledVCRevisions.length === 0) {
 		return getDefaultTTVCRevision();
 	}
+	// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 	return enabledVCRevisions[enabledVCRevisions.length - 1];
 }
 
@@ -482,6 +483,7 @@ export function getInteractionRate(name: string, interactionKind: InteractionKin
 		if (rules != null) {
 			for (let i = 0; i < rules.length; i++) {
 				const rule = rules[i];
+				// @ts-expect-error - FUN-1770 TS2339: noUncheckedIndexedAccess diagnostics at this line
 				const { test, rate } = rule;
 				if (test != null && rate != null) {
 					const regexp = new RegExp(test, 'ig');

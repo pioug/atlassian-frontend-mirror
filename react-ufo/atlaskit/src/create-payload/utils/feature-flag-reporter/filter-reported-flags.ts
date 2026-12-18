@@ -19,11 +19,13 @@ export function filterReportedFlags<Detail>(
 	for (const name of Object.keys(flags)) {
 		let isReported = true;
 		try {
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			isReported = Boolean(option(name, flags[name]));
 		} catch {
 			// Keep the flag.
 		}
 		if (isReported) {
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			reported[name] = flags[name];
 		}
 	}

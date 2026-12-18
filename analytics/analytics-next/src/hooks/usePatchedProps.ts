@@ -39,9 +39,12 @@ export function usePatchedProps<Props extends Record<string, any>>(
 
 			if (
 				k in cache &&
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				cache[k].eventCreator === eventCreator &&
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				cache[k].propValue === propValue
 			) {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				return { ...p, [k]: cache[k].wrappedCallback };
 			}
 
@@ -49,7 +52,8 @@ export function usePatchedProps<Props extends Record<string, any>>(
 				const analyticsEvent =
 					typeof eventCreator === 'function'
 						? (eventCreator as AnalyticsEventCreator)(createAnalyticsEvent, wrappedComponentProps)
-						: createAnalyticsEvent(eventCreator);
+						: // @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
+							createAnalyticsEvent(eventCreator);
 
 				if (propValue && typeof propValue === 'function') {
 					propValue(...args, analyticsEvent);

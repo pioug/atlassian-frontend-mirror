@@ -35,7 +35,6 @@ const modalImageStyles = css({
 	height: 'auto',
 	borderStartEndRadius: token('radius.small', '3px'),
 	borderStartStartRadius: token('radius.small', '3px'),
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 320px) and (max-width: 480px)': {
 		borderRadius: 0,
 	},
@@ -80,7 +79,7 @@ export const ModalBody = ({ children }: { children: ReactNode }): JSX.Element =>
  *
  * @internal
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @repo/internal/react/require-jsdoc
+// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const ModalHeading = ({
 	children,
 	id,
@@ -101,7 +100,7 @@ export const ModalHeading = ({
  *
  * @internal
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @repo/internal/react/require-jsdoc
+// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const ModalImage = ({ alt, src }: ModalImageProps): JSX.Element => (
 	<img css={modalImageStyles} alt={alt} src={src} />
 );
@@ -111,7 +110,7 @@ export const ModalImage = ({ alt, src }: ModalImageProps): JSX.Element => (
  *
  * @internal
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @repo/internal/react/require-jsdoc
+// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const ModalActionContainer = ({
 	children,
 	shouldReverseButtonOrder,
@@ -131,7 +130,7 @@ export const ModalActionContainer = ({
  *
  * @internal
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @repo/internal/react/require-jsdoc
+// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const ModalActionItem = ({ children }: { children: ReactNode }): JSX.Element => (
 	<Box xcss={modalActionItemStyles.root}>{children}</Box>
 );

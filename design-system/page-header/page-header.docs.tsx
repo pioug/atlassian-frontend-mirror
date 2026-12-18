@@ -21,6 +21,7 @@ const documentation: StructuredContentSource = {
 				'Include breadcrumbs for navigation context',
 				'Provide relevant page actions',
 				'Use appropriate header hierarchy',
+				'For the compact Strategy Collection layout used by Focus, use the default export from @atlassian/strategy-collection-header instead.',
 			],
 			contentGuidelines: [
 				'Use clear, descriptive page titles',

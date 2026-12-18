@@ -94,6 +94,26 @@ invoke the `configure()` function with the provided data.
 
 ## API
 
+### getTenantCloudProvider()
+
+```typescript
+import { getTenantCloudProvider } from '@atlaskit/atlassian-context/tenant-cloud-provider';
+```
+
+Reads the Edge-owned `Atl-Ctx-Cloud-Service-Provider` cookie synchronously on each call. A single
+cookie with the value `GCP` or `AWS` returns `gcp` or `aws`, respectively. Missing, duplicate,
+unsupported, or unreadable values return `unknown`, including in environments without a document.
+
+### isGcpForRouting()
+
+```typescript
+import { isGcpForRouting } from '@atlaskit/atlassian-context/is-gcp-for-routing';
+```
+
+Uses the renderer's `ssrContext.isInGCP` when an SSR context object exists and reads the Edge tenant cookie
+otherwise. An unavailable signal returns `false`. Before adopting it on a browser fallback, verify
+that the fallback can reach the cookie path. Jira's Bifrost fallback creates its own `ssrContext`.
+
 ### configure()
 
 _Disclaimer:_ This does not need to be invoked for the `isFedrampModerate()`, `isIsolatedCloud()`, `isolatedCloudDomain()`, `isolationContextId()`, `getDomainInContext(...)`, and `getUrlForDomainInContext(...)` functions.

@@ -51,6 +51,7 @@ test.describe('ReactUFO: hold (basic)', () => {
 				];
 
 				interactionMetrics.holdInfo.forEach((hold, index) => {
+					// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 					expect(hold.labelStack.endsWith(sectionNames[index])).toBe(true);
 					expect(typeof hold.startTime).toBe('number');
 					expect(typeof hold.endTime).toBe('number');

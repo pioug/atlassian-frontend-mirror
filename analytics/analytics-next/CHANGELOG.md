@@ -1,5 +1,12 @@
 # @atlaskit/analytics-next
 
+## 12.6.1
+
+### Patch Changes
+
+- [`130c235541cf6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/130c235541cf6) -
+  Enable TypeScript noUncheckedIndexedAccess for these packages.
+
 ## 12.6.0
 
 ### Minor Changes

@@ -62,7 +62,6 @@ export const Container: React.ForwardRefExoticComponent<
 				onClick={onClick}
 				onFocus={onFocus}
 				ref={ref}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 				style={style}
 			>
 				{typeof children === 'function' ? children() : children}

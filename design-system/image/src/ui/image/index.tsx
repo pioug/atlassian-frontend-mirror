@@ -72,7 +72,6 @@ export default function Image({
 			className={className}
 			ref={imgRef}
 			// The spread operator is necessary since the component can accept all the props of an `img` element.
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...props}
 		/>
 	);

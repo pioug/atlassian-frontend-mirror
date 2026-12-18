@@ -1,10 +1,7 @@
 /* oxlint-disable eslint-core-js/global-require -- Existing file-level ESLint disable uses original core rule IDs; Oxlint JS plugins report namespaced IDs. */
-/* eslint-disable import/no-extraneous-dependencies */
-/* eslint-disable global-require */
 /* eslint-disable new-cap */
 /* eslint-disable import/no-dynamic-require */
 /* eslint-disable no-console */
-/* eslint-disable import/order */
 
 const fs = require('fs');
 const path = require('path');
@@ -117,10 +114,7 @@ const renderComponents = (componentPath) => {
 		React.createElement(
 			React.Fragment,
 			null,
-			Components.map((Component, index) =>
-				// eslint-disable-next-line react/no-array-index-key
-				React.createElement(Component, { key: index }),
-			),
+			Components.map((Component, index) => React.createElement(Component, { key: index })),
 		);
 	return ReactDOMServer.renderToString(React.createElement(WrapperComponent));
 };

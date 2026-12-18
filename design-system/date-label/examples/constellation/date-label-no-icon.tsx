@@ -18,9 +18,24 @@ const styles = cssMap({
 export default function DateLabelNoIcon(): React.JSX.Element {
 	return (
 		<div css={styles.wrapper}>
-			<DateLabel label="29 Jul 2026" appearance="neutral" hasIconBefore={false} />
-			<DateLabel label="29 Jul 2026" appearance="warning" hasIconBefore={false} />
-			<DateLabel label="29 Jul 2026" appearance="danger" hasIconBefore={false} />
+			<DateLabel
+				label="29 Jul 2026"
+				dateTime="2026-07-29"
+				appearance="neutral"
+				hasIconBefore={false}
+			/>
+			<DateLabel
+				label="29 Jul 2026"
+				dateTime="2026-07-29"
+				appearance="warning"
+				hasIconBefore={false}
+			/>
+			<DateLabel
+				label="29 Jul 2026"
+				dateTime="2026-07-29"
+				appearance="danger"
+				hasIconBefore={false}
+			/>
 		</div>
 	);
 }

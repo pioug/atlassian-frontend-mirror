@@ -48,36 +48,54 @@ test.describe('ReactUFO: fy25.02 - style mutation', () => {
 
 				// TODO the following assertions are causing flakiness
 				// expect(vcDetails?.['25'].t).toMatchTimestamp(mainDivAddedAt);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['25'].e).toEqual(['div[testid=main]']);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['50'].t).toMatchTimestamp(contentDivMutatedAt);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['50'].e).toEqual(['div[testid=content-div]']);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['75'].t).toMatchTimestamp(contentDivMutatedAt);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['75'].e).toEqual(['div[testid=content-div]']);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['80'].t).toMatchTimestamp(contentDivMutatedAt);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['80'].e).toEqual(['div[testid=content-div]']);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['85'].t).toMatchTimestamp(contentDivMutatedAt);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['85'].e).toEqual(['div[testid=content-div]']);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['90'].t).toMatchTimestamp(contentDivMutatedAt);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['90'].e).toEqual(['div[testid=content-div]']);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['95'].t).toMatchTimestamp(contentDivMutatedAt);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['95'].e).toEqual(['div[testid=content-div]']);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['98'].t).toMatchTimestamp(contentDivMutatedAt);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['98'].e).toEqual(['div[testid=content-div]']);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['99'].t).toMatchTimestamp(contentDivMutatedAt);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['99'].e).toEqual(['div[testid=content-div]']);
 
 				const vc90Result = fy25_02_rev!['metric:vc90'];
 				expect(vc90Result).toBeDefined();
 				expect(vc90Result).toMatchTimestamp(contentDivMutatedAt);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(vcDetails?.['90'].t).toEqual(vc90Result);
 			});
 

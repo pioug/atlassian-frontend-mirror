@@ -1604,7 +1604,7 @@ const editorContentStyles = cssMapScoped({
 		// Render empty dividers as one continuous line unless their label is being edited.
 		// The typeahead owns focus and query text while open, so the label must stay expanded.
 		// With M2 disabled, empty labels always stay collapsed.
-		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br:only-child)), .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) > [data-node-type="bodied-rule"]':
+		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br.ProseMirror-trailingBreak:only-child)), .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) > [data-node-type="bodied-rule"]':
 			{
 				position: 'relative',
 				gridTemplateColumns: 'minmax(0, 1fr)',
@@ -1615,7 +1615,7 @@ const editorContentStyles = cssMapScoped({
 				'&[data-style="fade"]::before': dividerFadeStyles,
 			},
 		// Collapse the empty label without removing the content DOM ProseMirror needs for selection and typing.
-		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br:only-child)) > [data-bodied-rule-content], .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) [data-bodied-rule-label]':
+		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br.ProseMirror-trailingBreak:only-child)) > [data-bodied-rule-content], .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) [data-bodied-rule-label]':
 			{
 				position: 'absolute',
 				insetInlineStart: '50%',
@@ -1632,7 +1632,7 @@ const editorContentStyles = cssMapScoped({
 				height: '100%',
 				cursor: 'text',
 			},
-		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br:only-child))::after, .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) > [data-node-type="bodied-rule"]::after':
+		'.ProseMirror [data-node-type="bodied-rule"][contenteditable="false"]:is(:has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6):empty), :has([data-bodied-rule-content] :is(p, h1, h2, h3, h4, h5, h6) > br.ProseMirror-trailingBreak:only-child))::after, .ProseMirror [data-bodied-rule-empty]:not(.ProseMirror-focused [data-bodied-rule-editing]):not(:has([data-type-ahead-query])) > [data-node-type="bodied-rule"]::after':
 			{
 				display: 'none',
 			},

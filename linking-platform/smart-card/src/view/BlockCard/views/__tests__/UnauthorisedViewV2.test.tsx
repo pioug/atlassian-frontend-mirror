@@ -9,7 +9,6 @@ import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-exper
 import { screen } from '@atlassian/testing-library/screen';
 import { fireEvent } from '@atlassian/testing-library/testing-library/react';
 
-import { CONTENT_URL_3P_ACCOUNT_AUTH } from '../../../../constants';
 import { mocks } from '../../../../utils/mocks';
 import UnauthorisedView from '../UnauthorisedView';
 import UnauthorisedViewV2, {
@@ -67,6 +66,15 @@ describe('UnauthorisedViewV2', () => {
 			const learnMore = await screen.findByRole('link', { name: /^Why use Smart Links\?/ });
 			expect(learnMore).toHaveAttribute('href', CONTENT_URL_PRE_AUTH_DATA_SENT_AND_RECEIVED);
 			expect(screen.queryByTestId('smart-block-social-proof-message')).not.toBeInTheDocument();
+		});
+
+		it('opens Why use Smart Links? in a new tab without an external link icon', async () => {
+			renderComponent();
+
+			const link = await screen.findByTestId(`${testId}-learn-more`);
+			expect(link).toHaveAttribute('target', '_blank');
+			expect(link.querySelector('svg')).toBeNull();
+			expect(screen.queryByTestId(`${testId}-learn-more__icon`)).not.toBeInTheDocument();
 		});
 
 		it('does not link Why use Smart Links? to OAuth', async () => {
@@ -191,6 +199,7 @@ describe('UnauthorisedViewV2', () => {
 		});
 
 		describe('when the provider has auth scope overrides (appify)', () => {
+			// Appify providers are treated like any other provider: the flag is ignored.
 			const appifyCardState = () => {
 				const state = cardState();
 				return {
@@ -209,41 +218,30 @@ describe('UnauthorisedViewV2', () => {
 				expect(screen.queryByTestId(connectTestId)).not.toBeInTheDocument();
 			});
 
-			it('shows the V2 copy and Connect, with the product-integration link and no social proof', async () => {
-				renderComponent({
-					cardState: appifyCardState(),
-					socialProof: { tier: 'not-low', connectedPct: 45 },
-				});
+			it('shows the same copy, Connect and Why use Smart Links? link as other providers', async () => {
+				renderComponent({ cardState: appifyCardState() });
 
 				expect(await screen.findByTestId(`${testId}-benefit`)).toHaveTextContent(
 					/Connect 3P to preview, search, and get answers about linked content\./,
 				);
 				expect(await screen.findByTestId(`${testId}-heading`)).toBeInTheDocument();
-				const link = screen.getByRole('link', {
-					name: /^Learn more about connecting your account to Atlassian apps\./,
-				});
-				expect(link).toHaveAttribute('href', CONTENT_URL_3P_ACCOUNT_AUTH);
+				const link = screen.getByRole('link', { name: /^Why use Smart Links\?/ });
+				expect(link).toHaveAttribute('href', CONTENT_URL_PRE_AUTH_DATA_SENT_AND_RECEIVED);
 				expect(link).toBe(screen.getByTestId(`${testId}-learn-more`));
-				expect(screen.queryByTestId('smart-block-social-proof-message')).not.toBeInTheDocument();
+				expect(
+					screen.queryByRole('link', { name: /Learn more about connecting your account/ }),
+				).not.toBeInTheDocument();
 				expect(await screen.findByTestId(connectTestId)).toBeInTheDocument();
-				expect(await screen.findByTestId(`${testId}-illustration`)).toBeInTheDocument();
 			});
-			it('shows the no-provider copy, the product-integration link and Connect when the provider name is unknown', async () => {
+
+			it('shows social proof in place of the link when it is eligible', async () => {
 				renderComponent({
-					cardState: {
-						...appifyCardState(),
-						details: { ...appifyCardState().details, data: {} },
-					} as CardState,
+					cardState: appifyCardState(),
+					socialProof: { tier: 'not-low', connectedPct: 45 },
 				});
 
-				expect(await screen.findByTestId(`${testId}-benefit`)).toHaveTextContent(
-					/Connect your account to preview, search, and get answers about linked content\./,
-				);
-				expect(screen.getByTestId(`${testId}-learn-more`)).toHaveAttribute(
-					'href',
-					CONTENT_URL_3P_ACCOUNT_AUTH,
-				);
-				expect(await screen.findByTestId(connectTestId)).toHaveTextContent('Connect');
+				expect(await screen.findByTestId('smart-block-social-proof-message')).toBeInTheDocument();
+				expect(screen.queryByTestId(`${testId}-learn-more`)).not.toBeInTheDocument();
 			});
 		});
 

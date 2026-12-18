@@ -1,5 +1,11 @@
 # @atlaskit/tmp-editor-deprecated-standalone
 
+## 1.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,4 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
 /**
  * @jsxRuntime classic
  * @jsx jsx

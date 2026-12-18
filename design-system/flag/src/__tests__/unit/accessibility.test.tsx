@@ -11,7 +11,6 @@ import AutoDismissFlag from '../../auto-dismiss-flag';
 import Flag from '../../flag';
 import FlagGroup from '../../flag-group';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Accessibility jest-axe', () => {
 	it('FlagGroup', async () => {
 		const flags = [

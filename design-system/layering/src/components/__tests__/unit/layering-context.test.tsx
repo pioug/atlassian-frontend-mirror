@@ -12,7 +12,6 @@ import ModalTitle from '@atlaskit/modal-dialog/modal-title';
 import { useLayering } from '../../../hooks/use-layering';
 import { Layering } from '../../layering';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Layering', () => {
 	const mockCallback = jest.fn();
 

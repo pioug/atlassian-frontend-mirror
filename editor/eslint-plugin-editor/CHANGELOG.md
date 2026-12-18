@@ -1,5 +1,13 @@
 # @atlaskit/eslint-plugin-editor
 
+## 2.4.0
+
+### Minor Changes
+
+- [`29a51ae0c0e08`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/29a51ae0c0e08) -
+  Add the editor-standalone-copy-in-sync rule, which fails when a legacy Editor file copied into
+  packages/editor/editor-standalone differs from its editor-core original.
+
 ## 2.3.1
 
 ### Patch Changes

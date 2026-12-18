@@ -152,6 +152,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -181,6 +182,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -226,6 +228,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -268,6 +271,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -295,6 +299,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -317,6 +322,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -347,6 +353,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -381,6 +388,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -428,6 +436,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -471,6 +480,7 @@ describe('ViewportObserver', () => {
 					expect.any(Function),
 				);
 
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 				if (typeof tagFn !== 'function') {
@@ -501,6 +511,7 @@ describe('ViewportObserver', () => {
 				target,
 				expect.any(Function),
 			);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 			if (typeof tagFn !== 'function') {
 				throw new Error('unexpected error');
@@ -536,6 +547,7 @@ describe('ViewportObserver', () => {
 				target,
 				expect.any(Function),
 			);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 			if (typeof tagFn !== 'function') {
 				throw new Error('unexpected error');
@@ -604,6 +616,7 @@ describe('ViewportObserver', () => {
 							smartAnswersNode,
 							expect.any(Function),
 						);
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 						if (typeof tagFn !== 'function') {
 							throw new Error('unexpected error');
@@ -633,6 +646,7 @@ describe('ViewportObserver', () => {
 							smartAnswersNode,
 							expect.any(Function),
 						);
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 						if (typeof tagFn !== 'function') {
 							throw new Error('unexpected error');
@@ -662,6 +676,7 @@ describe('ViewportObserver', () => {
 							smartAnswersNode,
 							expect.any(Function),
 						);
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 						if (typeof tagFn !== 'function') {
 							throw new Error('unexpected error');
@@ -688,6 +703,7 @@ describe('ViewportObserver', () => {
 							smartAnswersNode,
 							expect.any(Function),
 						);
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 						if (typeof tagFn !== 'function') {
 							throw new Error('unexpected error');
@@ -714,6 +730,7 @@ describe('ViewportObserver', () => {
 							expect.any(Function),
 						);
 
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 						if (typeof tagFn !== 'function') {
@@ -747,6 +764,7 @@ describe('ViewportObserver', () => {
 							expect.any(Function),
 						);
 
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 						if (typeof tagFn !== 'function') {
@@ -786,6 +804,7 @@ describe('ViewportObserver', () => {
 							smartAnswersNode,
 							expect.any(Function),
 						);
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 						if (typeof tagFn !== 'function') {
 							throw new Error('unexpected error');
@@ -812,6 +831,7 @@ describe('ViewportObserver', () => {
 							expect.any(Function),
 						);
 
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						const tagFn = mockIntersectionObserver.watchAndTag.mock.calls[0][1];
 
 						if (typeof tagFn !== 'function') {

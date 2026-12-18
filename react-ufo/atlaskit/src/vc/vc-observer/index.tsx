@@ -218,7 +218,9 @@ export class VCObserver implements VCObserverInterface {
 
 		const maybeSSR = entries[0];
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		if (maybeSSR.elements[0] === 'SSR') {
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			return maybeSSR.vc;
 		}
 
@@ -382,10 +384,14 @@ export class VCObserver implements VCObserverInterface {
 				};
 
 				if (isTTVCv1Disabled) {
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					window.__vc = ttvcV2DevToolInfo;
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					window.__vcNext = ttvcV2DevToolInfo;
 				} else {
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					window.__vc = ttvcV1DevToolInfo;
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					window.__vcNext = ttvcV2DevToolInfo;
 				}
 
@@ -589,15 +595,18 @@ export class VCObserver implements VCObserverInterface {
 
 		const entries: number[][] = Object.entries(lastUpdate)
 			.map((a) => [parseInt(a[0], 10), a[1]])
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			.sort((a, b) => (a[0] > b[0] ? 1 : -1));
 
 		const VC: { [key: string]: number | null } = VCObserver.makeVCReturnObj<number>();
 		const VCBox: { [key: string]: string[] | null } = VCObserver.makeVCReturnObj<string[]>();
 
 		entries.reduce((acc = 0, v) => {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const currRatio = v[1] / totalPainted;
 			let VCRatio = currRatio + acc;
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const preciseCurrRatio = Math.round(100 * (v[1] / totalPainted));
 			const preciseAccRatio = Math.round(acc * 100);
 			VCRatio = (preciseCurrRatio + preciseAccRatio) / 100;
@@ -606,9 +615,12 @@ export class VCObserver implements VCObserverInterface {
 			VCObserver.VCParts.forEach((key) => {
 				const value = parseInt(key, 10);
 				if ((VC[key] === null || VC[key] === undefined) && VCRatio >= value / 100) {
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					VC[key] = time;
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					VCBox[key] = [
 						...new Set(
+							// @ts-expect-error - FUN-1770 TS2538/TS7006: noUncheckedIndexedAccess diagnostics at this line
 							componentsLog[time]?.filter((v) => !v.ignoreReason).map((v) => v.targetName),
 						),
 					];
@@ -623,23 +635,29 @@ export class VCObserver implements VCObserverInterface {
 				[timestamp, entryPainted],
 				i,
 			) => {
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				const currentlyPainted = entryPainted + (acc.abs[i - 1]?.[1] || 0);
 				const currentlyPaintedRatio = Math.round((currentlyPainted / totalPainted) * 1000) / 10;
 				const logEntry = [
 					...new Set(
+						// @ts-expect-error - FUN-1770 TS2538/TS7006: noUncheckedIndexedAccess diagnostics at this line
 						componentsLog[timestamp]?.filter((v) => !v.ignoreReason).map((v) => v.targetName),
 					),
 				];
 
 				const ratioDelta = (currentlyPaintedRatio - (acc.rel[i - 1]?.vc ?? 0)) / 100;
 
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				const speedIndex = timestamp * ratioDelta;
 				acc.speedIndex += speedIndex;
 
+				// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 				acc.abs.push([timestamp, currentlyPainted]);
 				acc.rel.push({
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					time: timestamp,
 					vc: currentlyPaintedRatio,
+					// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 					elements: logEntry,
 				});
 				return acc;
@@ -811,12 +829,15 @@ export class VCObserver implements VCObserverInterface {
 			for (let col = l; col < r; col++) {
 				if (localHeatmap[row] === undefined) {
 					try {
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						this.setAbortReason(abortReason.error, time, `index - ${row}`);
 					} catch {
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						this.setAbortReason(abortReason.error, time, 'row error');
 					}
 					return;
 				} else {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					localHeatmap[row][col] = time;
 				}
 			}
@@ -836,12 +857,15 @@ export class VCObserver implements VCObserverInterface {
 	private abortReasonCallback = (key: string, time: number) => {
 		switch (key) {
 			case 'wheel':
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				this.setAbortReason(abortReason.scroll, time);
 				break;
 			case 'keydown':
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				this.setAbortReason(abortReason.keypress, time);
 				break;
 			case 'resize':
+				// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 				this.setAbortReason(abortReason.resize, time);
 				break;
 		}
@@ -864,6 +888,7 @@ export class VCObserver implements VCObserverInterface {
 		if (this.unbind) {
 			const { unbind } = this;
 			for (let i = 0; i < unbind.length; i++) {
+				// @ts-expect-error - FUN-1770 TS2722: noUncheckedIndexedAccess diagnostics at this line
 				unbind[i]();
 			}
 			this.unbind.length = 0;

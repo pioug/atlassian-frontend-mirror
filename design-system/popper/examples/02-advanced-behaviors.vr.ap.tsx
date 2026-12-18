@@ -85,12 +85,11 @@ const BasicPopper = ({
 				)}
 			</Reference>
 			<Popper placement={placement}>
-				{({ ref, style, placement, isReferenceHidden }) => (
+				{({ ref, style, isReferenceHidden }) => (
 					<div
 						ref={ref}
 						style={style}
 						css={[styles.popup, referenceShown, isReferenceHidden && referenceHidden]}
-						data-placement={placement}
 					>
 						{children || 'Popper'}
 					</div>

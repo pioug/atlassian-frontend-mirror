@@ -74,7 +74,6 @@ const LayeredModal = () => {
 };
 
 const createModal = (props?: ModalDialogProps) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 	<ModalDialog label="Modal" testId={testId} onClose={noop} {...props} />
 );
 

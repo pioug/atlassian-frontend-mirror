@@ -13,7 +13,6 @@ import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { getPluginState } from '../pm-plugins/plugin-factory';
 import { pluginKey as tablePluginKey } from '../pm-plugins/plugin-key';
-import { updateStickyState } from '../pm-plugins/sticky-headers/commands';
 import {
 	createStickyStateReporter,
 	type StickyStateReporter,
@@ -65,10 +64,10 @@ export default class TableRow extends TableNodeView<HTMLTableRowElement> impleme
 
 			const tree = getTree(this.dom);
 			if (tree) {
-				this.makeRowHeaderNotSticky(tree.table, true);
+				this.makeRowHeaderNotSticky(tree.table);
 			}
 
-			this.emitOff(false);
+			this.emitOff();
 		}
 
 		if (this.tableContainerObserver) {
@@ -203,10 +202,8 @@ export default class TableRow extends TableNodeView<HTMLTableRowElement> impleme
 	};
 	private stickyRowHeight?: number;
 	private listening = false;
-	private padding: number = 0;
-	private top: number = 0;
-	/** Created on the first legacy stick: `null` keeps the per-row dispatch below. */
-	private stickyStateReporter?: StickyStateReporter | null;
+	/** Created on the first legacy stick. */
+	private stickyStateReporter?: StickyStateReporter;
 
 	/**
 	 * Methods: Nodeview Lifecycle
@@ -251,10 +248,10 @@ export default class TableRow extends TableNodeView<HTMLTableRowElement> impleme
 
 			const tree = getTree(this.dom);
 			if (tree) {
-				this.makeRowHeaderNotSticky(tree.table, true);
+				this.makeRowHeaderNotSticky(tree.table);
 			}
 
-			this.emitOff(true);
+			this.emitOff();
 		}
 
 		this.nodeVisibilityObserverCleanupFn?.();
@@ -812,7 +809,7 @@ export default class TableRow extends TableNodeView<HTMLTableRowElement> impleme
 		this.emitOn(domTop, this.colControlsOffset);
 	}
 
-	private makeRowHeaderNotSticky(table: HTMLElement, isEditorDestroyed: boolean = false) {
+	private makeRowHeaderNotSticky(table: HTMLElement) {
 		if (!this.isSticky || !table || !this.dom) {
 			return;
 		}
@@ -828,7 +825,7 @@ export default class TableRow extends TableNodeView<HTMLTableRowElement> impleme
 		this.dom.style.top = '';
 		table.style.removeProperty('margin-top');
 
-		this.emitOff(isEditorDestroyed);
+		this.emitOff();
 	}
 
 	private getWrapperoffset(inverse: boolean = false): number {
@@ -854,54 +851,10 @@ export default class TableRow extends TableNodeView<HTMLTableRowElement> impleme
 		if (this.stickyStateReporter === undefined) {
 			this.stickyStateReporter = createStickyStateReporter(this.view, this.getPos);
 		}
-		if (this.stickyStateReporter) {
-			this.stickyStateReporter.reportStuck(top, padding);
-			return;
-		}
-
-		if (top === this.top && padding === this.padding) {
-			return;
-		}
-
-		this.top = top;
-		this.padding = padding;
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		const pos = this.getPos()!;
-
-		if (Number.isFinite(pos)) {
-			updateStickyState({
-				pos,
-				top,
-				sticky: true,
-				padding,
-			})(this.view.state, this.view.dispatch, this.view);
-		}
+		this.stickyStateReporter.reportStuck(top, padding);
 	}
 
-	private emitOff(isEditorDestroyed: boolean) {
-		if (this.stickyStateReporter) {
-			this.stickyStateReporter.reportUnstuck();
-			return;
-		}
-
-		if (this.top === 0 && this.padding === 0) {
-			return;
-		}
-
-		this.top = 0;
-		this.padding = 0;
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		const pos = this.getPos()!;
-
-		if (!isEditorDestroyed && Number.isFinite(pos)) {
-			updateStickyState({
-				pos,
-				sticky: false,
-				top: this.top,
-				padding: this.padding,
-			})(this.view.state, this.view.dispatch, this.view);
-		}
+	private emitOff() {
+		this.stickyStateReporter?.reportUnstuck();
 	}
 }

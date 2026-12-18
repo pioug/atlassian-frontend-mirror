@@ -21,7 +21,6 @@ export type AppearanceTypes = 'error' | 'info' | 'success' | 'warning' | 'normal
 export type HeadingColor = 'color.text' | 'color.text.inverse' | 'color.text.warning.inverse';
 
 // exported for testing - keep in sync from `type AppearanceTypes`
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const AppearanceArray: AppearanceTypes[] = ['error', 'info', 'normal', 'success', 'warning'];
 
 // CreateFlagsArg makes id optional so define this prop separately

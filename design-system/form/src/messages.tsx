@@ -153,7 +153,6 @@ export const HelperMessage: ({ children, testId }: MessageProps) => JSX.Element 
  *
  */
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @repo/internal/react/require-jsdoc
 export const ErrorMessage: ({ children, testId }: MessageProps) => JSX.Element = ({
 	children,
 	testId,
@@ -179,7 +178,6 @@ export const ErrorMessage: ({ children, testId }: MessageProps) => JSX.Element =
  *
  */
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @repo/internal/react/require-jsdoc
 export const ValidMessage: ({ children, testId }: MessageProps) => JSX.Element = ({
 	children,
 	testId,
@@ -216,7 +214,7 @@ const MessageWrapperContext = createContext<{ isWrapper: boolean }>({
  * may not render the message.
  *
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @repo/internal/react/require-jsdoc
+// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const MessageWrapper: ({ children }: MessageProps) => JSX.Element = ({
 	children,
 }: MessageProps) => {

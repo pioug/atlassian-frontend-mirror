@@ -100,7 +100,6 @@ const styles = cssMap({
 			gridTemplateAreas: `'main panel'`,
 			gridTemplateRows: 'auto',
 			// Share navigation-system's CSS variable name so both layouts honor the same minimum.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			gridTemplateColumns: `minmax(var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}, 320px), 1fr) clamp(var(${localPanelMinWidthVar}), var(${localPanelResizingVar}, var(${localPanelTrackWidthVar})), calc(100% - var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}, 320px)))`,
 		},
 	},
@@ -114,19 +113,27 @@ const styles = cssMap({
 		},
 	},
 	entering: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			// Snap once at 30% of the 200ms entrance, without interpolating the page width.
-			animationName: holdPanelTrack,
-			animationDuration: `calc(${token('motion.duration.medium')} * 0.3)`,
+		// Compiled drops keyframes that are only used inside the feature query below, so name them here.
+		'--n_holdPanelTrack': holdPanelTrack,
+		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				// Snap once at 30% of the 200ms entrance, without interpolating the page width.
+				animationName: 'var(--n_holdPanelTrack)',
+				animationDuration: `calc(${token('motion.duration.medium')} * 0.3)`,
+			},
 		},
 	},
 	chatMotion: {
 		// Allow the existing panel to follow chat across the main-content snap.
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
 		'&&': { overflow: 'hidden' },
-		'@media (prefers-reduced-motion: no-preference)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
-			'[data-layout-chat-phase] &&': { overflow: 'visible' },
+		// Nothing moves with chat in Firefox, where the chat panel opens and closes without motion.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
+				'[data-layout-chat-phase] &&': { overflow: 'visible' },
+			},
 		},
 	},
 	panelClosed: {
@@ -267,16 +274,12 @@ export function PanelLayoutShell({
 				style={
 					{
 						// These runtime track widths are shared with the panel splitter.
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 						[localPanelTrackWidthVar]: `${panelWidth}px`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 						[localPanelMinWidthVar]: `${panelMinWidth}px`,
 						'--p_lclPnlCompactW': `${compactPanelWidth}px`,
 						'--p_lclPnlXlW': `${xlPanelWidth}px`,
 						'--p_lclPnlXlDefaultW': `${xlDefaultPanelWidth}px`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 						'--p_lclPnlDefaultW': `${defaultPanelWidth}px`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 						'--p_lclPnlCompactDefaultW': `${compactDefaultPanelWidth}px`,
 					} as CSSProperties
 				}

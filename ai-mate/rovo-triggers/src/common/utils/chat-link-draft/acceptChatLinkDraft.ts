@@ -50,9 +50,6 @@ export const acceptChatLinkDraft = (
 	if (!fg('rovo_chat_campaign_new_params')) {
 		return undefined;
 	}
-	if (!fg('rovo_chat_params_single_decode')) {
-		return undefined;
-	}
 	if (!checkLinkLaunchGateAndCancelIfDisabled()) {
 		return undefined;
 	}

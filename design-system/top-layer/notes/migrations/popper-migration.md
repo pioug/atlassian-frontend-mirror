@@ -112,7 +112,9 @@ Two values are **real**, not inert:
 
 - `placement` — echoed back verbatim as requested. It does **not** reflect runtime flips: the
   popover still flips / shifts visually via top-layer's CSS `position-try-fallbacks`, but the
-  render-prop value stays the requested placement.
+  render-prop value stays the requested placement. Do not style, animate or test by it, and do not
+  copy it to a `data-placement` attribute (see
+  [../follow-ups/remove-data-placement.md](../follow-ups/remove-data-placement.md)).
 - `isReferenceHidden` / `hasPopperEscaped` — synthesised from a live measurement of the anchor
   against the visual viewport and its scrollable ancestors
   (`internal/use-reference-visibility.tsx`), not hard-coded `false`. An earlier attempt returned

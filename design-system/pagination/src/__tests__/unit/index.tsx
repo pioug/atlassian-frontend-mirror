@@ -50,7 +50,6 @@ function assertNavigationButtonRendering({
 	}
 }
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Pagination', () => {
 	const setup = <T extends any = number>(paginationProps: Partial<PaginationPropTypes<T>> = {}) => {
 		const props = {
@@ -150,7 +149,6 @@ describe('Pagination', () => {
 			it('should render custom components', () => {
 				function Page({ page, ...rest }: { page: number }, ref: React.Ref<HTMLDivElement>) {
 					return (
-						// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 						<div ref={ref} {...rest} data-testid={`Page-${page}`}>
 							Page - {page}
 						</div>
@@ -158,12 +156,7 @@ describe('Pagination', () => {
 				}
 				function Navigation(props: { 'aria-label': string }, ref: React.Ref<HTMLDivElement>) {
 					return (
-						<div
-							ref={ref}
-							// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-							{...props}
-							data-testid={`custom-${props['aria-label']}`}
-						>
+						<div ref={ref} {...props} data-testid={`custom-${props['aria-label']}`}>
 							{props['aria-label']}
 						</div>
 					);

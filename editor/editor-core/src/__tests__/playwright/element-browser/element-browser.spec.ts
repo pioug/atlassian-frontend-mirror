@@ -99,6 +99,10 @@ test.describe('legacy Element Browser grid', () => {
 		const tableChart = grid.getByRole('button', { name: 'Table chart', exact: true });
 		const scrollTop = () => grid.evaluate((element) => element.scrollTop);
 
+		// The macro provider updates the item count and replaces the virtual grid.
+		await elementBrowser.searchInput.fill('Table chart');
+		await expect(tableChart).toBeVisible();
+		await elementBrowser.searchInput.clear();
 		await expect(grid.getByRole('gridcell').first()).toBeInViewport();
 		await elementBrowser.searchInput.click();
 		await expect(elementBrowser.searchInput).toBeFocused();

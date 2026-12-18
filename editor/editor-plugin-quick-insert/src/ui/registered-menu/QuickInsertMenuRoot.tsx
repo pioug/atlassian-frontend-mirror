@@ -169,6 +169,7 @@ const QuickInsertMenuRoot = ({
 			: toolbarInsertBlockMessages.insertMenu,
 	);
 	const {
+		hasUserSelection,
 		rows,
 		selectableItems,
 		selectedItemIndex,
@@ -253,6 +254,7 @@ const QuickInsertMenuRoot = ({
 			activeDescendantId: isActiveItemMounted ? activeItemId : undefined,
 			containsTarget,
 			expanded: itemCount > 0,
+			hasUserSelection,
 			label: listLabel,
 			listId,
 			onKeyDown: onMenuKeyDown,
@@ -263,6 +265,7 @@ const QuickInsertMenuRoot = ({
 		}),
 		[
 			activeItemId,
+			hasUserSelection,
 			containsTarget,
 			flushSearchAnalytics,
 			isActiveItemMounted,

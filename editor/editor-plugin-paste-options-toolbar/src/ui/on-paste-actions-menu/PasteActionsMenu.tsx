@@ -18,6 +18,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { ToolbarDropdownMenuProvider } from '@atlaskit/editor-toolbar/toolbar-dropdown-menu-context';
 import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import { hideToolbar, highlightContent, showToolbar } from '../../editor-commands/commands';
@@ -457,7 +458,14 @@ export const PasteActionsMenu = ({
 		return null;
 	}
 
-	const target = getTargetElement(editorView, useInlinePosition ? pasteEndPos : pasteStartPos);
+	const fitContentWidth =
+		!useInlinePosition && isExperimentEnabled('platform_editor_paste_menu_position_fix');
+	const anchorPos = useInlinePosition ? pasteEndPos : pasteStartPos;
+	// Resolve the block before Popup clamps the menu to its container. Applying
+	// the block offset afterward can move the menu back into the boundary.
+	const target =
+		(fitContentWidth ? findBlockAncestorDOM(editorView, anchorPos) : null) ??
+		getTargetElement(editorView, anchorPos);
 	if (!target) {
 		return null;
 	}
@@ -518,6 +526,7 @@ export const PasteActionsMenu = ({
 						onMouseEnter={handleMouseEnter}
 						components={pasteMenuComponents}
 						contentRef={popupContentRef}
+						fitContentWidth={fitContentWidth}
 						pastedSlice={lastContentPasted?.pastedSlice}
 					/>
 				</ToolbarDropdownMenuProvider>

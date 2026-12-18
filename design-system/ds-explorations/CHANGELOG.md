@@ -1,5 +1,14 @@
 # @atlaskit/ds-explorations
 
+## 6.3.7
+
+### Patch Changes
+
+- [`a47e5c9b471c8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a47e5c9b471c8) -
+  Regenerate token styling metadata for the new color.border.focused.bold and
+  color.border.focused.inverse tokens.
+- Updated dependencies
+
 ## 6.3.6
 
 ### Patch Changes

@@ -4,7 +4,6 @@ import { render, screen } from '@testing-library/react';
 
 import LinkItem from '../../menu-item/link-item';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('LinkItem', () => {
 	describe('aria-disabled', () => {
 		it('should not have aria-disabled attribute when isDisabled is false', () => {

@@ -234,27 +234,23 @@ export const useSubscribe = (
 	const filterRef = useRef(filter);
 	filterRef.current = filter;
 
-	useEffect(
-		() => {
-			const unsubscribe = subscribe(
-				{
-					topic,
-					triggerLatest,
-					consumeOnceKey,
-					filter: (payload) => filterRef.current?.(payload) ?? true,
-				},
-				(...args) => callbackRef.current(...args),
-			);
-			return () => {
-				unsubscribe();
-				if (clearLatestOnUnmount) {
-					clearLatest(topic);
-				}
-			};
-		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[topic, clearLatestOnUnmount, consumeOnceKey],
-	);
+	useEffect(() => {
+		const unsubscribe = subscribe(
+			{
+				topic,
+				triggerLatest,
+				consumeOnceKey,
+				filter: (payload) => filterRef.current?.(payload) ?? true,
+			},
+			(...args) => callbackRef.current(...args),
+		);
+		return () => {
+			unsubscribe();
+			if (clearLatestOnUnmount) {
+				clearLatest(topic);
+			}
+		};
+	}, [topic, clearLatestOnUnmount, consumeOnceKey]);
 };
 
 export const useSubscribeAll = (callback: Callback): void => {
@@ -262,14 +258,10 @@ export const useSubscribeAll = (callback: Callback): void => {
 	const callbackRef = useRef(callback);
 	callbackRef.current = callback;
 
-	useEffect(
-		() => {
-			const unsubscribe = subscribeAll((...args) => callbackRef.current(...args));
-			return unsubscribe;
-		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[],
-	);
+	useEffect(() => {
+		const unsubscribe = subscribeAll((...args) => callbackRef.current(...args));
+		return unsubscribe;
+	}, []);
 };
 
 const useFlushOnUnmount = (active: boolean = false) => {

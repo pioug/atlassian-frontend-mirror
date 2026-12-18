@@ -431,6 +431,10 @@ The fit work (2026-08 to 2026-09) added these rollout checks:
 13. **Delete `popup/src/__tests__/playwright/should-fit-viewport.spec.tsx` at 100%.** It asserts
     `toHaveCSS('overflow', 'auto')` on the legacy path only, the declaration-shaped assertion this
     work replaced. Accurate for legacy, so left until the legacy path goes.
+14. **`data-placement` is deprecated.** The default container does not write it, and a custom
+    `popupComponent` gets the requested placement, not the side after a flip. Readers that style,
+    animate or query by it change or find nothing. The marked sites and the removal steps are in
+    [../follow-ups/remove-data-placement.md](../follow-ups/remove-data-placement.md).
 
 ## Adoption findings — what was a real bug vs. wrong test
 

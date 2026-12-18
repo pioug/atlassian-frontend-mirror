@@ -206,11 +206,8 @@ function readApprovedPrompt(
 			return undefined;
 		}
 		// The gates are read only for a draft on the approved list, so other launches do not log an
-		// exposure for them. The link fixes the new link behavior depends on come with it.
+		// exposure for them. The URL cleanup gate must also be on.
 		if (!fg('rovo_chat_campaign_new_params')) {
-			return undefined;
-		}
-		if (!fg('rovo_chat_params_single_decode')) {
 			return undefined;
 		}
 		return fg('rovo_chat_url_param_fixes') ? approvedPrompt : undefined;
@@ -594,10 +591,9 @@ export function hasPendingLinkHydration(source: 'address' | 'helper'): boolean {
 	return source === 'address' && draft !== undefined && !draft.fromHelper;
 }
 
-// The caller has already checked the URL cleanup gate. Only check the remaining gates
+// The caller has already checked the URL cleanup gate. Only check the campaign gate
 // for links that request a supported surface so other opens do not log exposures.
-const areNewLinkOptionsOn = (): boolean =>
-	fg('rovo_chat_campaign_new_params') && fg('rovo_chat_params_single_decode');
+const areNewLinkOptionsOn = (): boolean => fg('rovo_chat_campaign_new_params');
 
 function toAppliedSurface(
 	surface: RovoChatLinkSurface | undefined,

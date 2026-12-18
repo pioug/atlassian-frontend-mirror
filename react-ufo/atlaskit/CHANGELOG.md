@@ -1,5 +1,12 @@
 # @atlaskit/ufo-interaction-ignore
 
+## 8.12.1
+
+### Patch Changes
+
+- [`130c235541cf6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/130c235541cf6) -
+  Enable TypeScript noUncheckedIndexedAccess for these packages.
+
 ## 8.12.0
 
 ### Minor Changes

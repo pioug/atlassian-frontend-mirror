@@ -7,25 +7,7 @@ import { pluginKey } from './plugin-key';
 import type { StickyPluginAction, StickyPluginState } from './types';
 
 const reducer = (pluginState: StickyPluginState, action: StickyPluginAction): StickyPluginState => {
-	if (action.name === 'UPDATE') {
-		let updated = false;
-		const updatedState = pluginState.map((oldTableState) => {
-			const replace = oldTableState.pos === action.state.pos;
-
-			if (replace) {
-				updated = true;
-			}
-
-			return replace ? action.state : oldTableState;
-		});
-
-		if (!updated) {
-			// new, add it
-			updatedState.push(action.state);
-		}
-
-		return updatedState;
-	} else if (action.name === 'REMOVE') {
+	if (action.name === 'REMOVE') {
 		return pluginState.filter((rowState) => rowState.pos !== action.pos);
 	} else if (action.name === 'REPLACE') {
 		return action.state;

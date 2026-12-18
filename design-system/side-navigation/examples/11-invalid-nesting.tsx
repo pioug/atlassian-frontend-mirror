@@ -79,7 +79,7 @@ const BasicExample = (): React.JSX.Element => {
 								<NestingItem
 									id="1-1"
 									title="Item A-1"
-									// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides
+									// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides, @atlaskit/design-system/no-deprecated-apis
 									overrides={{
 										GoBackItem: {
 											render: (props) => (

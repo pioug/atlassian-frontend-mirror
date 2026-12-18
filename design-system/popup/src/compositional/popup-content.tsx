@@ -251,11 +251,9 @@ function PopupContent(props: TPopupContentImplProps): React.ReactNode {
 	// checked rather than an unbounded API.
 	if (fg('platform-dst-top-layer')) {
 		// The top-layer Popover registers with the open layer observer itself.
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- intentional forward to a typed implementation
 		return <PopupContentTopLayer {...props} isOpen={isOpen} id={id} />;
 	}
 
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- intentional forward to a typed implementation
 	return <PopupContentLegacy {...props} isOpen={isOpen} id={id} />;
 }
 

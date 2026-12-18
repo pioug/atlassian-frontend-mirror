@@ -7,7 +7,6 @@ import HeadingItem from '../../menu-item/heading-item';
 const testId = 'heading-item';
 const headingLevel = 3;
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('HeadingItem', () => {
 	it('Should have role="heading" and level of heading specified', () => {
 		render(

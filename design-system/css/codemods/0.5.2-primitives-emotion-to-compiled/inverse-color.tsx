@@ -1,8 +1,8 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::a17f6d1211d1997742a14709932fef9f>>
+ * @codegen <<SignedSource::da6ac6893971752ae32af26e215b68e1>>
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::fb25721a9f96612e6c32f10201e334cf>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::687824bf7dd9cdc8affbd8c64594c61f>>
  */
 export const inverseColorMap: {
 	'color.background.neutral.bold': 'color.text.inverse';

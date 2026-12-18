@@ -7,11 +7,6 @@ export type RowStickyState = {
 
 export type StickyPluginState = RowStickyState[];
 
-type UpdateSticky = {
-	name: 'UPDATE';
-	state: RowStickyState;
-};
-
 type RemoveSticky = {
 	name: 'REMOVE';
 	pos: number;
@@ -23,4 +18,4 @@ type ReplaceSticky = {
 	state: StickyPluginState;
 };
 
-export type StickyPluginAction = UpdateSticky | RemoveSticky | ReplaceSticky;
+export type StickyPluginAction = RemoveSticky | ReplaceSticky;

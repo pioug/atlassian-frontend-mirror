@@ -54,25 +54,28 @@ const styles = cssMap({
 		// layout runs once instead of on every frame. TopNavMiddle and TopNavEnd slide to their new
 		// places with a transform. Until the entering chat panel has covered the chat track, keep
 		// the navigation's surface drawn across it.
-		'@media (prefers-reduced-motion: no-preference)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'[data-layout-chat-phase="entering"] &': {
-				// The chat panel slides in over the navigation it is taking the track from.
-				zIndex: 'auto',
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'[data-layout-chat-phase="entering"] &::after': {
-				content: '""',
-				position: 'absolute',
-				// Stay beneath the navigation's own items, which slide in across this strip.
-				zIndex: -1,
-				insetBlockStart: 0,
-				insetInlineStart: '100%',
-				boxSizing: 'content-box',
-				width: 'var(--n_chatTrack, 0px)',
-				height: '100%',
-				backgroundColor: 'inherit',
-				borderBlockEnd: 'inherit',
+		// Nothing moves with chat in Firefox, where the chat panel opens and closes without motion.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				'[data-layout-chat-phase="entering"] &': {
+					// The chat panel slides in over the navigation it is taking the track from.
+					zIndex: 'auto',
+				},
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
+				'[data-layout-chat-phase="entering"] &::after': {
+					content: '""',
+					position: 'absolute',
+					// Stay beneath the navigation's own items, which slide in across this strip.
+					zIndex: -1,
+					insetBlockStart: 0,
+					insetInlineStart: '100%',
+					boxSizing: 'content-box',
+					width: 'var(--n_chatTrack, 0px)',
+					height: '100%',
+					backgroundColor: 'inherit',
+					borderBlockEnd: 'inherit',
+				},
 			},
 		},
 	},
@@ -87,15 +90,12 @@ const styles = cssMap({
 		backgroundColor: token('elevation.surface'),
 		boxSizing: 'border-box',
 		borderBlockEnd: `${token('border.width')} solid ${token('color.border')}`,
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		height: `var(${'--n_tNvM' satisfies typeof topNavMountedVar})`,
 		// This sets the sticky point to be just below banner. It's needed to ensure the stick
 		// point is exactly where this element is rendered to with no wiggle room. Unfortunately the CSS
 		// spec for sticky doesn't support "stick to where I'm initially rendered" so we need to tell it.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		insetBlockStart: `var(${'--n_bnrM' satisfies typeof bannerMountedVar}, 0px)`,
 		position: 'sticky',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		zIndex: 4 satisfies typeof localSlotLayers.topBar,
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		' > span[data-ep-placeholder-id="top_navigation_skeleton"]': {
@@ -146,20 +146,17 @@ const styles = cssMap({
 		'--n_tnSearchIconDisplay': 'flex',
 		// Queries and their named container are local to this component. Unlike
 		// viewport queries, these also respond when ChatPanel reduces TopNav's width.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries
 		['@container navigation-top-nav (min-width: 30rem)' satisfies ContainerAtRule]: {
 			'--n_tnSearchDisplay': 'grid',
 			'--n_tnSearchWidth': '100%',
 			'--n_tnSearchIconDisplay': 'none',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries
 		['@container navigation-top-nav (min-width: 48rem)' satisfies ContainerAtRule]: {
 			gridTemplateColumns: '1fr minmax(min-content, max-content) 1fr',
 			'--n_tnMiddleDisplay': 'grid',
 			'--n_tnEndMinWidth': 'max-content',
 			'--n_tnActionsDisplay': 'flex',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries
 		['@container navigation-top-nav (min-width: 64rem)' satisfies ContainerAtRule]: {
 			'--n_tnSideWidth': 'max-content',
 			'--n_tnStartMinWidth': '330px',

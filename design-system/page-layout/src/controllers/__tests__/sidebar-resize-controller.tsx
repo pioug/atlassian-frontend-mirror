@@ -15,7 +15,6 @@ const completeAnimations = () => {
 		jest.runAllTimers();
 	});
 };
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const ResizeControlledConsumer = (): React.JSX.Element => {
 	const {
 		isLeftSidebarCollapsed,
@@ -48,7 +47,6 @@ export const ResizeControlledConsumer = (): React.JSX.Element => {
 	);
 };
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('SidebarResizeController', () => {
 	beforeEach(() => {
 		jest.useFakeTimers();

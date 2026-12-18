@@ -1,5 +1,12 @@
 # @atlaskit/media-avatar-picker
 
+## 28.5.0
+
+### Minor Changes
+
+- [`8eab568b4ea98`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8eab568b4ea98) -
+  Add optional `closeButtonLabel` prop to AvatarPickerDialog
+
 ## 28.4.0
 
 ### Minor Changes

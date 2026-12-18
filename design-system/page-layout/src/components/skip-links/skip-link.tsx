@@ -32,7 +32,6 @@ const focusTargetRef = (href: string) => (event: ReactMouseEvent | ReactKeyboard
 	event.preventDefault();
 	const targetRef = document.querySelector(href);
 
-	// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage
 	// @ts-ignore
 	const key = event.which || event.keycode;
 	// if it is a keypress and the key is not
@@ -48,9 +47,7 @@ const focusTargetRef = (href: string) => (event: ReactMouseEvent | ReactKeyboard
 		targetRef.focus();
 		document.activeElement &&
 			document.activeElement.scrollIntoView({
-				// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage
 				behavior: 'smooth',
-				// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage
 			});
 		window.scrollTo(0, 0);
 	}
@@ -58,7 +55,6 @@ const focusTargetRef = (href: string) => (event: ReactMouseEvent | ReactKeyboard
 	return false;
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const SkipLink = ({
 	href,
 	children,

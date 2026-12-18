@@ -75,7 +75,6 @@ const Wrapper = ({
 			dangerouslySetInnerHTML={{
 				__html: svg,
 			}}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...rest}
 		/>
 	);

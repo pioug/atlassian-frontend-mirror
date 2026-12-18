@@ -121,6 +121,7 @@ describe('shapeLayoutShiftData', () => {
 		const result = shapeLayoutShiftData(
 			wrap({ value: 0, startTime: 0, cumulativeScore: 0, sessionValue: 0, sources: [{}] }),
 		);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect((result.sources as Array<Record<string, unknown>>)[0].node).toBe('unknown');
 	});
 

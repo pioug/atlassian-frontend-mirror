@@ -136,6 +136,7 @@ describe('internal traceUFOInteraction', () => {
 
 			expect(mockCoinflip).not.toHaveBeenCalled();
 			expect(mockGetActiveInteraction).toHaveBeenCalled();
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const activeInteraction = mockGetActiveInteraction.mock.results[0].value;
 			expect(activeInteraction.minorInteractions).toHaveLength(1);
 			expect(activeInteraction.minorInteractions[0].name).toBe('test-interaction');
@@ -155,6 +156,7 @@ describe('internal traceUFOInteraction', () => {
 
 			expect(mockCoinflip).not.toHaveBeenCalled();
 			expect(mockGetActiveInteraction).toHaveBeenCalled();
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const activeInteraction = mockGetActiveInteraction.mock.results[0].value;
 			expect(activeInteraction.minorInteractions).toHaveLength(1);
 			expect(activeInteraction.minorInteractions[0].name).toBe('test-interaction');
@@ -249,6 +251,7 @@ describe('internal traceUFOInteraction', () => {
 			expect(mockCoinflip).not.toHaveBeenCalled();
 			expect(mockAddNewInteraction).not.toHaveBeenCalled();
 			expect(mockGetActiveInteraction).toHaveBeenCalled();
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const activeInteraction = mockGetActiveInteraction.mock.results[0].value;
 			expect(activeInteraction.minorInteractions).toHaveLength(1);
 			expect(activeInteraction.minorInteractions[0].name).toBe('test-interaction');

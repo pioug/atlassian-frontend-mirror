@@ -3,7 +3,6 @@ import React, { useEffect } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import ReactDOMServer from 'react-dom/server';
 import { IntlProvider } from 'react-intl';
-import Loadable from 'react-loadable';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
@@ -66,13 +65,14 @@ const Page = ({ title }: PageProps) => {
 	);
 };
 
-const runSSR = async (containerId: string, hydrate?: boolean) => {
-	const txt = ReactDOMServer.renderToString(<Page title="Renderer SSR Only" />);
+const runSSR = (containerId: string, hydrate?: boolean) => {
+	const title = hydrate ? 'Renderer SSR + Hydration' : 'Renderer SSR Only';
+	const txt = ReactDOMServer.renderToString(<Page title={title} />);
 	const container = document.querySelector(`#${containerId}`);
 
 	if (container) {
 		container.innerHTML = txt;
-		hydrate && hydrateRoot(container, <Page title="Renderer SSR + Hydration" />);
+		hydrate && hydrateRoot(container, <Page title={title} />);
 	}
 };
 
@@ -81,10 +81,8 @@ export default (): React.JSX.Element => {
 	const hydrationId = 'container-hydration';
 
 	useEffect(() => {
-		Loadable.preloadAll().then(() => {
-			runSSR(serverOnlyId);
-			runSSR(hydrationId, true);
-		});
+		runSSR(serverOnlyId);
+		runSSR(hydrationId, true);
 	}, []);
 
 	return (

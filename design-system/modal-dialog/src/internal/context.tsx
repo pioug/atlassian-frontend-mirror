@@ -33,7 +33,6 @@ export type ModalAttributes = {
 	isFullScreen: boolean;
 };
 
-/* eslint-disable @repo/internal/react/require-jsdoc */
 export const ModalContext: Context<ModalAttributes | null> = createContext<ModalAttributes | null>(
 	null,
 );

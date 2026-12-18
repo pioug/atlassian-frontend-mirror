@@ -73,13 +73,6 @@ export const editorExperimentsConfig: {
 		typeGuard: (value: unknown) => value is 'one' | 'two' | 'three';
 		values: ('one' | 'two' | 'three')[];
 	};
-	// Added 2025-07-14
-	platform_editor_debounce_portal_provider: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-05-26
 	platform_editor_agent_mentions: {
 		defaultValue: boolean;
@@ -257,14 +250,6 @@ export const editorExperimentsConfig: {
 		productKeys: {
 			confluence: 'platform_editor_code_block_q4_lovability',
 			jira: 'platform_editor_code_block_q4_lovability',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2025-07-14
-	platform_editor_debounce_portal_provider: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_debounce_portal_provider',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

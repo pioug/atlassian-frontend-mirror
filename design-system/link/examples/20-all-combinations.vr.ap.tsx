@@ -28,7 +28,6 @@ export default function AllCombinationsExample(): React.JSX.Element {
 							}
 						>
 							{/* Anchor content will come from the variations file */}
-							{/*eslint-disable-next-line @atlassian/a11y/anchor-has-content */}
 							<Link {...props} />
 						</Box>
 					</td>

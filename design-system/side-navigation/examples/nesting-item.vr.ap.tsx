@@ -105,7 +105,7 @@ const BasicExample: () => JSX.Element = () => {
 						}
 						title="Settings"
 						description="I have a custom back button"
-						// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides
+						// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides, @atlaskit/design-system/no-deprecated-apis
 						overrides={{
 							GoBackItem: {
 								render: (props) => (

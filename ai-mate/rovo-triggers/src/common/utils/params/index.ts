@@ -11,15 +11,11 @@ import { getRovoParamName } from './getRovoParamName';
 import type { BaseRovoChatParams, RovoChatParams, ValidParam } from './types';
 
 // URLSearchParams has already decoded the value once. A second decode keeps live links that were
-// encoded twice working. Behind rovo_chat_params_single_decode, a value the second decode rejects,
-// such as "50% off", is read as written instead of throwing.
+// encoded twice working. If that decode fails (for example, on "50% off"), keep the first value.
 const decodeRovoParamValue = (value: string): string => {
 	try {
 		return decodeURIComponent(value);
-	} catch (error) {
-		if (!fg('rovo_chat_params_single_decode')) {
-			throw error;
-		}
+	} catch {
 		return value;
 	}
 };

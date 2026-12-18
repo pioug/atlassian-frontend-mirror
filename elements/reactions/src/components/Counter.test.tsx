@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 
 import {
 	mockReactDomWarningGlobal,
@@ -39,6 +39,38 @@ describe('@atlaskit/reactions/components/Counter', () => {
 		const wrapper = await screen.findByTestId(RENDER_COMPONENT_WRAPPER);
 		expect(wrapper).toBeInTheDocument();
 		expect(wrapper).toHaveCompiledCss('color', 'var(--ds-text-subtlest,#6b6e76)');
+	});
+
+	it('rolls only changed, non-empty labels and clears a reversed transition', () => {
+		const { rerender } = renderCounter({ value: 0, rollCount: true });
+		const wrapper = screen.getByTestId(RENDER_COMPONENT_WRAPPER);
+		const layers = () => Array.from(wrapper.querySelectorAll('[aria-hidden="true"]'));
+
+		rerender(<Counter value={1} rollCount />);
+		expect(screen.getByTestId(RENDER_LABEL_TESTID)).toHaveTextContent('1');
+		expect(layers()).toHaveLength(0);
+
+		rerender(<Counter value={2} rollCount />);
+		expect(layers().map((layer) => layer.textContent)).toEqual(['1', '2']);
+		rerender(<Counter value={1} rollCount />);
+		expect(layers().map((layer) => layer.textContent)).toEqual(['2', '1']);
+
+		fireEvent.animationEnd(layers()[1]);
+		expect(layers()).toHaveLength(0);
+		expect(screen.getByTestId(RENDER_LABEL_TESTID)).toHaveTextContent('1');
+
+		rerender(<Counter value={0} rollCount />);
+		expect(screen.getByTestId(RENDER_LABEL_TESTID)).toBeEmptyDOMElement();
+		expect(layers()).toHaveLength(0);
+	});
+
+	it('does not animate a raw count change that leaves the compact label unchanged', () => {
+		const { rerender } = renderCounter({ value: 1100, rollCount: true });
+		rerender(<Counter value={1101} rollCount />);
+		expect(screen.getByTestId(RENDER_LABEL_TESTID)).toHaveTextContent('1.1K');
+		expect(
+			screen.getByTestId(RENDER_COMPONENT_WRAPPER).querySelector('[aria-hidden="true"]'),
+		).toBeNull();
 	});
 
 	it('should render counter with darker font if useDarkerFont is true', async () => {

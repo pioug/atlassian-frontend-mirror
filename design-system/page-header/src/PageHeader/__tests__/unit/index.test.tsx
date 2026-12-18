@@ -4,7 +4,6 @@ import { render, screen } from '@testing-library/react';
 
 import PageHeader from '../../../index';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('@atlaskit/page-header', () => {
 	const text = 'text';
 

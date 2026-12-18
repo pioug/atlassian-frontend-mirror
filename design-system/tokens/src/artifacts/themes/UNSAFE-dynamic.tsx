@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::335f63054ad1051c813504ccfc67b161>>
+ * @codegen <<SignedSource::9895f7bd890e20cd8cb097b3caa134fd>>
  * @codegenCommand yarn build tokens
  */
 export default `
@@ -256,6 +256,8 @@ html[data-color-mode="dark"][data-theme~="dark:UNSAFE-dynamic"], [data-subtree-t
   --ds-border-dropindicator: var(--ds-dynamic-foreground, #FFFFFF);
   --ds-border-dropindicator-warning: var(--ds-dynamic-foreground, #FFFFFF);
   --ds-border-focused: var(--ds-dynamic-foreground, #FFFFFF);
+  --ds-border-focused-inverse: var(--ds-dynamic-background, #000000);
+  --ds-border-focused-bold: var(--ds-dynamic-foreground, #FFFFFF);
   --ds-border-input: var(--ds-dynamic-foreground, #FFFFFF);
   --ds-border-input-search: var(--ds-dynamic-color-border-subtle);
   --ds-border-inverse: var(--ds-dynamic-background, #000000);

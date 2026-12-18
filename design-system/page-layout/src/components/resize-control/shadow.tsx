@@ -40,5 +40,4 @@ const Shadow = ({ testId }: { testId?: string }): jsx.JSX.Element => {
 	return <div data-testid={testId} css={[shadowStyles, isDragging && draggingStyles]} />;
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Shadow;

@@ -127,6 +127,12 @@ export interface PopupComponentProps {
 
 	/**
 	 * Placement passed through by the parent popup.
+	 *
+	 * @deprecated Do not read, style, query or test by `data-placement`. It will be removed after
+	 * the `platform-dst-top-layer` rollout. With the flag on, it is the requested `placement`,
+	 * not the side the popup is on: the browser can flip the popup to the other side, and this
+	 * value does not change. The default container does not write the attribute at all. To find
+	 * a popup in a test, use `testId` or its role.
 	 */
 	'data-placement': Placement;
 

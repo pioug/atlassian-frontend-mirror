@@ -1521,7 +1521,7 @@ export const messages: Messages = defineMessages({
 		id: 'fabric.linking.pre_auth_block_v2_why_use_smart_links.non-final',
 		defaultMessage: 'Why use Smart Links?',
 		description:
-			'Link on the V2 unauthorized 3P block card (shown when there is no social proof, and not for providers with auth scope overrides) to a support article about what data is sent and received when pasting a Smart Link.',
+			'Link on the V2 unauthorized 3P block card (shown when there is no social proof) to a support article about what data is sent and received when pasting a Smart Link.',
 	},
 	rovo_prompt_button_remix: {
 		id: 'fabric.linking.rovo_prompt_button_remix.non-final',

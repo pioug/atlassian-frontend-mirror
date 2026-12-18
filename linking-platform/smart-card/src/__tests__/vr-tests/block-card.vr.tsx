@@ -150,8 +150,7 @@ snapshot(BlockCardUnauthorisedV2NarrowWithSocialProof, {
 	description: 'block card unauthorised V2 narrow card (320px) with social proof',
 	featureFlags: {},
 });
-// Appify providers show the V2 heading and benefit copy with their own account link and no social
-// proof, even with social proof on.
+// Appify providers (auth scope overrides) are treated like any other provider in V2.
 snapshot(BlockCardUnauthorisedV2Appify, {
 	description: 'block card unauthorised V2 appify provider',
 	featureFlags: {},

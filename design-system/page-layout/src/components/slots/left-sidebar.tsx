@@ -198,7 +198,6 @@ const LeftSidebar = (props: LeftSidebarProps): jsx.JSX.Element => {
 			isFixed,
 			hasInit: true,
 		});
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	// Every time other than mount,
@@ -221,7 +220,6 @@ const LeftSidebar = (props: LeftSidebarProps): jsx.JSX.Element => {
 		return () => {
 			removeMouseOverListener();
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isLeftSidebarCollapsed, leftSidebarWidth, id]);
 
 	const onMouseOver = (event: ReactMouseEvent) => {

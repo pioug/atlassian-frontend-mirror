@@ -9,7 +9,6 @@ import { jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import ImageIcon from '@atlaskit/icon/core/image';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
-// oxlint-disable-next-line no-duplicate-imports
 import type { AccentColor, SemanticColor } from '@atlaskit/lozenge/types';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';

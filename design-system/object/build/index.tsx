@@ -151,7 +151,6 @@ async function run() {
 				const formattedSrc = format(src, 'tsx');
 				await fs.outputFile(outFile, createSignedArtifact(formattedSrc, 'yarn build-glyphs'));
 			} catch (e) {
-				// eslint-disable-next-line no-console
 				console.error(`Error formatting ${name} component:`, e);
 			}
 		}),
@@ -183,7 +182,6 @@ ${importNames.join(', ')}
 		createSignedArtifact(format(allObjectsSource, 'tsx'), 'yarn build-glyphs'),
 	);
 
-	// eslint-disable-next-line no-console
 	console.log('Object components generated');
 
 	// Generate Object Tile components
@@ -226,7 +224,6 @@ ${objectTileImportNames.join(', ')}
 		createSignedArtifact(format(allObjectTilesSource, 'tsx'), 'yarn build-glyphs'),
 	);
 
-	// eslint-disable-next-line no-console
 	console.log('Object Tile components generated');
 
 	/**
@@ -266,7 +263,6 @@ ${objectTileImportNames.join(', ')}
 	const updatedPackageJson = JSON.stringify(packageJson, null, '\t') + '\n';
 	await fs.outputFile(packageJsonFile, updatedPackageJson);
 
-	// eslint-disable-next-line no-console
 	console.log('Package.json exports updated');
 
 	// Generate metadata file for object explorer
@@ -338,7 +334,6 @@ ${metadataEntries.join(',\n')}
 		createSignedArtifact(format(metadataSource, 'tsx'), 'yarn build-glyphs'),
 	);
 
-	// eslint-disable-next-line no-console
 	console.log('Metadata file generated');
 }
 

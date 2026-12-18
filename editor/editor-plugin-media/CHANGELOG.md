@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-media
 
+## 42.0.0
+
+### Patch Changes
+
+- [`87ff2fa507bed`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/87ff2fa507bed) -
+  Clean up experiment `platform_editor_media_internal_drag_move_exp`
+- Updated dependencies
+
 ## 41.2.2
 
 ### Patch Changes

@@ -1,14 +1,11 @@
 import React, { useEffect } from 'react';
 
-import Loadable from 'react-loadable';
-
 import { isSafeUrl } from '@atlaskit/adf-schema/is-safe-url';
 import Client from '@atlaskit/link-provider/client';
 import { SmartCardProvider as Provider } from '@atlaskit/link-provider/smart-card-provider';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
-import { act } from '@atlassian/testing-library/act';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -98,10 +95,6 @@ describe('Renderer - React/Nodes/Fallback', () => {
 				</CardErrorBoundary>
 			</Provider>,
 		);
-
-		await act(async () => {
-			await Loadable.preloadAll();
-		});
 
 		expect(isSafeUrl(url)).toBe(true);
 

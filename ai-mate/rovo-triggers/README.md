@@ -213,8 +213,8 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
   is, and the host can still open another surface: Jira opens the mini-modal when an issue view
   covers the sidebar (for a link in the address, only with the `agent-session-card` experiment
   on), and a host without the mini-modal opens the sidebar. On the page that
-  loads the link, the surface needs `rovo_chat_campaign_new_params`,
-  `rovo_chat_params_single_decode` and `rovo_chat_url_param_fixes`. Without them Chat opens
+  loads the link, the surface needs `rovo_chat_campaign_new_params` and
+  `rovo_chat_url_param_fixes`. Without them Chat opens
   in the host's default surface.
 - A claim is final. If a subscriber throws after the launch was claimed, the call still returns
   `'opened'` and the page does not load the link; the claimer owns delivery and recovery. If a
@@ -231,9 +231,8 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
   would replace that state, so if nothing on the page claims the launch the call returns `'blocked'` and does nothing. On `'blocked'` a caller should do nothing
   either: loading its own link would discard the same state.
 - The helper is behind the `rovo_chat_campaign_new_params` gate and also needs
-  `rovo_chat_url_param_fixes` and `rovo_chat_params_single_decode`, so that Chat keeps the page's
-  own query and hash when it removes the prompt, and one unreadable Chat param cannot lose the
-  rest. With any of the three off, every call returns `'rejected'` and does nothing.
+  `rovo_chat_url_param_fixes` so that Chat keeps the page's own query and hash when it removes
+  the prompt. With either gate off, every call returns `'rejected'` and does nothing.
 - The prompt is read as a link's prompt is, so it can be a serialized Atlassian Document Format
   document as well as plain text.
 - Do not publish the `chat-link-draft` event yourself. It is not replayed to late subscribers, and

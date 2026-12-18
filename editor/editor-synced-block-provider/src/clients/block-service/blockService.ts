@@ -1,3 +1,5 @@
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+
 import type {
 	ReferenceSyncBlockResponse,
 	SyncBlockProduct,
@@ -71,7 +73,10 @@ type CreateBlockGraphQLResponse = {
 	data?: {
 		blockService_createBlock: BlockContentResponse;
 	};
-	errors?: Array<{ message: string }>;
+	errors?: Array<{
+		extensions?: { errorType?: string; statusCode?: number };
+		message: string;
+	}>;
 };
 
 type UpdateDocumentReferencesGraphQLResponse = {
@@ -555,9 +560,23 @@ const buildBatchUpdateBlocksMutation = (
 }`;
 };
 
+const statusByErrorType = new Map<string, number>([
+	['INVALID_REQUEST', 400],
+	['FORBIDDEN', 403],
+	['RESOURCE_NOT_FOUND', 404],
+	['NOT_FOUND', 404],
+	['CONFLICT', 409],
+	['RATE_LIMITED', 429],
+	['SERVER_ERROR', 500],
+]);
+
 export class BlockError extends Error {
-	constructor(public readonly status: number) {
-		super(`Block error`);
+	constructor(
+		public readonly status: number | undefined,
+		message: string = 'Block error',
+		public readonly errorType?: string,
+	) {
+		super(message);
 	}
 }
 
@@ -779,7 +798,17 @@ export const createSyncedBlock = async ({
 	const result: CreateBlockGraphQLResponse = await response.json();
 
 	if (result.errors && result.errors.length > 0) {
-		throw new Error(result.errors.map((e) => e.message).join(', '));
+		const message = result.errors.map((e) => e.message).join(', ');
+		if (isExperimentEnabled('platform_editor_sync_block_orphan_delete')) {
+			const { statusCode, errorType } = result.errors[0]?.extensions ?? {};
+			if (typeof statusCode === 'number') {
+				throw new BlockError(statusCode, message, errorType);
+			}
+			if (errorType) {
+				throw new BlockError(statusByErrorType.get(errorType), message, errorType);
+			}
+		}
+		throw new Error(message);
 	}
 
 	if (!result.data?.blockService_createBlock) {

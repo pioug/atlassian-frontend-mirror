@@ -59,6 +59,13 @@ export interface DateLabelProps {
 	isSpacious?: boolean;
 
 	/**
+	 * The date in a machine-readable format, such as `'2026-07-29'`. When it's set, the label text
+	 * is wrapped in a `time` element with this as its `dateTime` attribute, so browsers and other tools
+	 * can read the date. It's passed through as given. An empty string is treated as not set.
+	 */
+	dateTime?: string;
+
+	/**
 	 * A `testId` prop is provided for specified elements, which is a unique
 	 * string that appears as a data attribute `data-testid` in the rendered code,
 	 * serving as a hook for automated tests.

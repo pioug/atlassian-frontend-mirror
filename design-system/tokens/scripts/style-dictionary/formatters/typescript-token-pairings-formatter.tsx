@@ -171,6 +171,20 @@ function classifyTokenPair(
 		!['bold', 'bolder', 'boldest', 'subtle'].includes(backgroundToken.emphasis)
 	);
 
+	// Focus rings on coloured fills (LDR-004). The ring sits on the fill, so it is matched across
+	// roles: .inverse on darker fills (bold and bolder), .bold on lighter fills (subtle and subtler).
+	// Warning bold is left out: neither token meets 3:1 on it in both light and dark. The lighter
+	// warning fills (subtle and subtler) stay in, because .bold passes on them.
+	const isFocusRingOnFillPair = !!(
+		backgroundToken.type === 'background' &&
+		!(backgroundToken.role === 'warning' && backgroundToken.emphasis === 'bold') &&
+		((foregroundToken.name === 'color.border.focused.inverse' &&
+			['bold', 'bolder', 'boldest'].includes(backgroundToken.emphasis)) ||
+			(foregroundToken.name === 'color.border.focused.bold' &&
+				['subtle', 'subtler'].includes(backgroundToken.emphasis) &&
+				backgroundToken.role !== 'neutral'))
+	);
+
 	if (
 		backgroundToken.type === 'background' &&
 		foregroundToken.type === 'background' &&
@@ -209,7 +223,8 @@ function classifyTokenPair(
 				surfaceBackgroundPair ||
 				backgroundBackgroundPair ||
 				isSurfacePair ||
-				isInteractiveOverlaySurfacePair))
+				isInteractiveOverlaySurfacePair ||
+				isFocusRingOnFillPair))
 	);
 }
 

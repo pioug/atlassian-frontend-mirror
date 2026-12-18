@@ -27,7 +27,7 @@ const styles = cssMap({
 			height: sectionPaddingTopBottom,
 			content: '""',
 		},
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 		'[data-ds--menu--heading-item]': {
 			marginBlockEnd: itemHeadingBottomMargin,
 			marginBlockStart: itemHeadingTopMargin,
@@ -36,7 +36,7 @@ const styles = cssMap({
 				marginBlockStart: 14,
 			},
 		},
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 		'[data-ds--menu--skeleton-heading-item]': {
 			// We want to move the entire body up by 3px without affecting the height of the skeleton container.
 			marginBlockEnd: itemHeadingBottomMargin + skeletonHeadingMarginOffset,
@@ -67,7 +67,7 @@ const styles = cssMap({
 	},
 	noSeparator: {
 		// this is to ensure that adjacent sections without separators don't get additional margins.
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 		'[data-section] + &': {
 			marginBlockStart: -6,
 		},
@@ -149,7 +149,6 @@ const Section: React.ForwardRefExoticComponent<
 						testId={testId && `${testId}--heading`}
 						aria-hidden
 						// @ts-expect-error
-						// eslint-disable-next-line @atlaskit/design-system/no-unsafe-style-overrides
 						css={[
 							isSideNavSection && styles.sideNavSectionHeading,
 							fg('platform-semantic-spacing') &&

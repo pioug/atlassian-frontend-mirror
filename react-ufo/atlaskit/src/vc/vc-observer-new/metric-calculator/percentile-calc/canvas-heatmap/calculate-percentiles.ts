@@ -28,6 +28,7 @@ export function calculatePercentiles(
 		elementNames.forEach((elName) => domElementsBuffer.add(elName));
 
 		let matchesAnyCheckpoints = false;
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		while (percentileIndex < percentiles.length && percentCovered >= percentiles[percentileIndex]) {
 			results[`${percentiles[percentileIndex]}`] = {
 				t: Math.round(Number(time - startTime)),
@@ -51,10 +52,12 @@ export function calculatePercentiles(
 	for (let i = 0; i < percentiles.length; i++) {
 		const percentile = percentiles[i];
 
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		if (!(percentile in results)) {
 			results[`${percentile}`] = previousResult;
 		}
 
+		// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 		previousResult = results[`${percentile}`];
 	}
 

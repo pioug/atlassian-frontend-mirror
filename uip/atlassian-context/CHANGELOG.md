@@ -1,5 +1,13 @@
 # @atlaskit/atlassian-context
 
+## 2.2.0
+
+### Minor Changes
+
+- [`433872c2d02ad`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/433872c2d02ad) -
+  Add getTenantCloudProvider to read the Edge tenant cloud-provider cookie. Add isGcpForRouting to
+  combine the server-rendering GCP flag with the browser cookie reader.
+
 ## 2.1.0
 
 ### Minor Changes

@@ -7,7 +7,7 @@
 
 import type { MouseEvent } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
+// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled
 import { css, jsx } from '@emotion/react';
 
 import ChevronRight from '@atlaskit/icon/core/chevron-right';
@@ -29,7 +29,6 @@ const hitAreaSpanStyles = css({
 });
 
 const mobileStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles -- Ignored via go/DSP-18766
 	[UNSAFE_media.below.sm]: {
 		opacity: 1,
 	},
@@ -115,5 +114,4 @@ const ResizeButton = ({
 	);
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default ResizeButton;

@@ -3,7 +3,7 @@
  *
  * Metadata for generation of `@atlaskit/ads-mcp` and https://atlassian.design/llms-tokens.txt.
  *
- * @codegen <<SignedSource::4652b1222d0e81b7a0b0220042b9c7a5>>
+ * @codegen <<SignedSource::14f81c1494c4d61a86817419be85f7e6>>
  * @codegenCommand yarn build tokens
  */
 export interface Token {
@@ -3389,10 +3389,34 @@ export const tokens: Token[] = [
 	},
 	{
 		name: 'color.border.focused',
-		path: ['color', 'border', 'focused'],
+		path: ['color', 'border', 'focused', '[default]'],
 		description:
 			'Use for the focus ring or border of an element that currently has keyboard or input focus. Do not use to indicate selection or hover alone. When an element is both selected and focused, keep its selected treatment and add a separate focus indicator.',
 		exampleValue: '#4688EC',
+		usageGuidelines: {
+			usage:
+				'The color for borders or outlines. Use for border and outline colors on components (e.g. color.border, color.border.focused)',
+			cssProperties: ['border-color', 'outline-color'],
+		},
+	},
+	{
+		name: 'color.border.focused.inverse',
+		path: ['color', 'border', 'focused', 'inverse'],
+		description:
+			'Use for the focus ring of an element on a darker fill (palette steps 600 to 1000), such as color.background.brand.bold or color.background.neutral.bold, where color.border.focused does not meet 3:1 contrast.',
+		exampleValue: '#FFFFFF',
+		usageGuidelines: {
+			usage:
+				'The color for borders or outlines. Use for border and outline colors on components (e.g. color.border, color.border.focused)',
+			cssProperties: ['border-color', 'outline-color'],
+		},
+	},
+	{
+		name: 'color.border.focused.bold',
+		path: ['color', 'border', 'focused', 'bold'],
+		description:
+			'Use for the focus ring of an element on a lighter coloured fill (palette steps 100 to 500), where color.border.focused does not meet 3:1 contrast.',
+		exampleValue: '#292A2E',
 		usageGuidelines: {
 			usage:
 				'The color for borders or outlines. Use for border and outline colors on components (e.g. color.border, color.border.focused)',

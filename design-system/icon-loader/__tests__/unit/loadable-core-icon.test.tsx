@@ -12,9 +12,7 @@ jest.mock('@atlaskit/icon-lab/core-icon-loaders', () => {
 });
 
 // Runtime imports follow the Icon Lab mocks.
-/* eslint-disable import/order */
 import { LoadableCoreIcon } from '../../src/entry-points/loadable-core-icon';
-/* eslint-enable import/order */
 
 describe('LoadableCoreIcon', () => {
 	it('renders a real core icon without loading Icon Lab', async () => {

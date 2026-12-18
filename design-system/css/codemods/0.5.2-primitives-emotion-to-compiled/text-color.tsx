@@ -1,8 +1,8 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::c25a485a6fbd02bc9130d9078f9727c0>>
+ * @codegen <<SignedSource::6cd067e4cf1a5e9e0c1a82f9d5736f1e>>
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::fb25721a9f96612e6c32f10201e334cf>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::687824bf7dd9cdc8affbd8c64594c61f>>
  */
 import { token } from '@atlaskit/tokens';
 

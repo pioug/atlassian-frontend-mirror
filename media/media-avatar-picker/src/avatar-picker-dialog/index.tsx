@@ -278,7 +278,11 @@ export class AvatarPickerDialog extends PureComponent<
 				<Stack xcss={dialogContentStyles.root} testId="avatar-picker-dialog-content">
 					{this.props.avatars.length > 0 && <SRLiveTitle mode={this.state.mode} />}
 
-					<ModalHeader testId="modal-header" hasCloseButton>
+					<ModalHeader
+						testId="modal-header"
+						hasCloseButton
+						closeButtonLabel={this.props.closeButtonLabel}
+					>
 						<ModalTitle>
 							{this.props.title || <FormattedMessage {...messages.upload_an_avatar} />}
 						</ModalTitle>

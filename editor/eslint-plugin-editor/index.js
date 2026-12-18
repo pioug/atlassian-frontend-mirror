@@ -21,5 +21,6 @@ module.exports = {
 		'apply-engine-vocabulary-conflicts': require('./rules/apply-engine-vocabulary-conflicts').rule,
 		'no-prosemirror-decorations': require('./rules/no-prosemirror-decorations'),
 		'tmp-editor-deprecated-standalone-copy-in-sync': require('./rules/tmp-editor-deprecated-standalone-copy-in-sync'),
+		'editor-standalone-copy-in-sync': require('./rules/editor-standalone-copy-in-sync'),
 	},
 };

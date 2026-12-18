@@ -107,9 +107,13 @@ test.describe('ReactUFO: GenAI Segment', () => {
 		});
 		const includeGenAIWindow = metricWindows['include-gen-ai'];
 		expect(includeGenAIWindow).toBeDefined();
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(includeGenAIWindow.start).toBe(interactionMetrics.start);
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(includeGenAIWindow.end).toBeGreaterThan(interactionMetrics.end);
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(includeGenAIWindow.includeCategories).toEqual(['gen-ai']);
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		expect(includeGenAIWindow.excludeCategories).toEqual([]);
 		expect(metricWindows?.['include-third-party']).toBeUndefined();
 	});

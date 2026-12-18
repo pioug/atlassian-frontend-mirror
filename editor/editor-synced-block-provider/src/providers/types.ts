@@ -205,10 +205,15 @@ export interface ADFWriteProvider {
 	 * Delete source block.
 	 * @param resourceId the resourceId of the block to be deleted
 	 * @param deleteReason the reason for the deletion, e.g. 'source-block-unsynced', 'source-block-deleted', 'source-block-unpublished'
+	 * @param blockInstanceId optional localId of the block node, used as the instance ID when a missing block must be created before it is deleted
 	 * @returns Object representing the result of the deletion. {resourceId: string, success: boolean, error?: string}.
 	 * User should not be blocked by not_found error when deleting, so successful result should be returned for 404 error
 	 */
-	deleteData: (resourceId: ResourceId, deleteReason: string) => Promise<DeleteSyncBlockResult>;
+	deleteData: (
+		resourceId: ResourceId,
+		deleteReason: string,
+		blockInstanceId?: BlockInstanceId,
+	) => Promise<DeleteSyncBlockResult>;
 	generateResourceIdForReference: (sourceId: ResourceId) => ResourceId;
 	parentAri?: string;
 	product: SyncBlockProduct;
@@ -267,6 +272,7 @@ export abstract class SyncBlockDataProviderInterface extends NodeDataProvider<
 	abstract deleteNodesData(
 		resourceIds: string[],
 		deleteReason: DeletionReason,
+		blockInstanceIds?: Record<ResourceId, BlockInstanceId>,
 	): Promise<Array<DeleteSyncBlockResult>>;
 	abstract fetchSyncBlockSourceInfo(
 		localId?: BlockInstanceId,

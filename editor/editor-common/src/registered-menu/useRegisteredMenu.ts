@@ -39,6 +39,8 @@ const getSelectableItemIdentity = (
 	]);
 
 export type RegisteredMenuState = {
+	/** Distinguishes explicit navigation from the first item highlighted on open or query reset. */
+	hasUserSelection: boolean;
 	/** Whether the selected item shows item-specific feedback, such as a preview. */
 	isPreviewOpen: boolean;
 	onItemBlur: (index: number) => void;
@@ -230,6 +232,7 @@ export const useRegisteredMenu = ({
 	);
 
 	return {
+		hasUserSelection: selection.hasUserSelection,
 		rows,
 		selectableItems,
 		selectedItemIndex,

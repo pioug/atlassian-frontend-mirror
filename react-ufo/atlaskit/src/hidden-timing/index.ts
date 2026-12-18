@@ -173,6 +173,7 @@ export function getPageVisibilityState(start: number, end: number): PageVisibili
 
 	// Add bounds checking before accessing timings array
 	if (endIdx - startIdx === 0 && timings[startIdx]) {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		hiddenState = timings[startIdx].hidden ? 'hidden' : 'visible';
 	}
 	return hiddenState;

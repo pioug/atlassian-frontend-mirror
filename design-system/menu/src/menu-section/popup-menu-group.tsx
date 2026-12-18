@@ -15,9 +15,6 @@ const PopupMenuGroup: ({ maxWidth, minWidth, ...rest }: MenuGroupProps) => JSX.E
 	maxWidth = 800,
 	minWidth = 320,
 	...rest
-}: MenuGroupProps) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-	<MenuGroup maxWidth={maxWidth} minWidth={minWidth} {...rest} />
-);
+}: MenuGroupProps) => <MenuGroup maxWidth={maxWidth} minWidth={minWidth} {...rest} />;
 
 export default PopupMenuGroup;

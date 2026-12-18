@@ -37,13 +37,8 @@ const BasicPopper = () => (
 			)}
 		</Reference>
 		<Popper>
-			{({ ref, placement, isReferenceHidden, style }) => (
-				<div
-					ref={ref}
-					data-placement={placement}
-					style={style}
-					css={[popupStyles, isReferenceHidden && popupHiddenStyles]}
-				>
+			{({ ref, isReferenceHidden, style }) => (
+				<div ref={ref} style={style} css={[popupStyles, isReferenceHidden && popupHiddenStyles]}>
 					<h3>New Popper</h3>
 					<Lorem count={1} />
 				</div>

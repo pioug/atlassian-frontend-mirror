@@ -1,6 +1,7 @@
 import type { BlockTransformExtension } from '@atlaskit/editor-common/block-menu/block-transform-extension';
 import type { EditorCommand } from '@atlaskit/editor-common/types/editor-command';
 import type {
+	ExtractInjectionAPI,
 	NextEditorPlugin,
 	OptionalPlugin,
 } from '@atlaskit/editor-common/types/next-editor-plugin';
@@ -42,6 +43,7 @@ export type BlockMenuPlugin = NextEditorPlugin<
 			registerBlockMenuTransforms: (transforms: readonly BlockTransformExtension[]) => () => void;
 		};
 		commands: {
+			toggleBlockMenu: ExtractInjectionAPI<BlockControlsPlugin>['blockControls']['commands']['toggleBlockMenu'];
 			transformInlineNode: TransformInlineNodeCommand;
 			transformNode: TransformNodeCommand;
 		};

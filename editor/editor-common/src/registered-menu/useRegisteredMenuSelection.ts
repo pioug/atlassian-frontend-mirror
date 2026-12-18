@@ -11,6 +11,7 @@ type Options = {
 type RegisteredMenuSelectionState = {
 	/** The latest selection, for callbacks that must stay stable; render with `selectedIndex`. */
 	getSelectedIndex: () => number;
+	hasUserSelection: boolean;
 	select: (index: number, source: RegisteredMenuSelectionSource) => void;
 	selectedIndex: number;
 	selectionSource: RegisteredMenuSelectionSource;
@@ -32,6 +33,7 @@ export const useRegisteredMenuSelection = ({
 }: Options): RegisteredMenuSelectionState => {
 	const [selectedIndex, setSelectedIndex] = useState(() => (identities.length > 0 ? 0 : -1));
 	const [selectionSource, setSelectionSource] = useState<RegisteredMenuSelectionSource>('keyboard');
+	const [hasUserSelection, setHasUserSelection] = useState(false);
 	const selectedIndexRef = useRef(selectedIndex);
 	const previousRef = useRef({ identities, resetKey });
 	const itemCount = identities.length;
@@ -40,26 +42,30 @@ export const useRegisteredMenuSelection = ({
 		selectedIndexRef.current = index;
 		setSelectedIndex(index);
 		setSelectionSource(source);
+		setHasUserSelection(index >= 0);
 	}, []);
 
 	useLayoutEffect(() => {
 		const previous = previousRef.current;
 		previousRef.current = { identities, resetKey };
 		const reset = previous.resetKey !== resetKey;
+		const previousIndex = selectedIndexRef.current;
 		const index = reconcileRegisteredMenuSelection({
 			nextIdentities: identities,
 			previousIdentities: previous.identities,
-			previousIndex: selectedIndexRef.current,
+			previousIndex,
 			reset,
 		});
-		if (reset) {
-			select(index, 'keyboard');
-			return;
+		// A replacement row inherits the scroll behaviour, but the user hasn't chosen it.
+		if (reset || previous.identities[previousIndex] !== identities[index]) {
+			setHasUserSelection(false);
 		}
-		// The same item stays selected, so keep its source: a reorder under the pointer must not scroll.
+		if (reset) {
+			setSelectionSource('keyboard');
+		}
 		selectedIndexRef.current = index;
 		setSelectedIndex(index);
-	}, [identities, resetKey, select]);
+	}, [identities, resetKey]);
 
 	const selectNext = useCallback(() => {
 		const currentIndex = selectedIndexRef.current;
@@ -78,5 +84,13 @@ export const useRegisteredMenuSelection = ({
 
 	const getSelectedIndex = useCallback(() => selectedIndexRef.current, []);
 
-	return { getSelectedIndex, selectedIndex, selectionSource, select, selectNext, selectPrevious };
+	return {
+		getSelectedIndex,
+		hasUserSelection,
+		selectedIndex,
+		selectionSource,
+		select,
+		selectNext,
+		selectPrevious,
+	};
 };

@@ -27,23 +27,18 @@ const baseStyles = css({
 
 const gapMediaQueries = css({
 	gap: token('space.200'),
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 30rem)': {
 		gap: token('space.200'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 48rem)': {
 		gap: token('space.200'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 64rem)': {
 		gap: token('space.300'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 90rem)': {
 		gap: token('space.400'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 110.5rem)': {
 		gap: token('space.400'),
 	},
@@ -51,23 +46,18 @@ const gapMediaQueries = css({
 
 const inlinePaddingMediaQueries = css({
 	paddingInline: token('space.200'),
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 30rem)': {
 		paddingInline: token('space.200'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 48rem)': {
 		paddingInline: token('space.300'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 64rem)': {
 		paddingInline: token('space.400'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 90rem)': {
 		paddingInline: token('space.400'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 110.5rem)': {
 		paddingInline: token('space.500'),
 	},

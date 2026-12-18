@@ -1,5 +1,13 @@
 # @atlassian/a2ui-catalog
 
+## 2.14.0
+
+### Minor Changes
+
+- [`d59517bf0bb5e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d59517bf0bb5e) -
+  Render semantic v0.9 lists with space for markers and expose inline-start padding on Box and font
+  weight and foreground color on Text.
+
 ## 2.13.1
 
 ### Patch Changes

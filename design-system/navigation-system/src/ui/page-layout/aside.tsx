@@ -57,7 +57,6 @@ const styles = cssMap({
 		boxSizing: 'border-box',
 		position: 'relative',
 		'@media (min-width: 64rem)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			width: `var(${panelSplitterResizingVar}, var(${'--n_asDw' satisfies typeof asideVar}))`,
 			justifySelf: 'end',
 		},
@@ -66,7 +65,6 @@ const styles = cssMap({
 		// This sets the sticky point to be just below top bar + banner. It's needed to ensure the stick
 		// point is exactly where this element is rendered to with no wiggle room. Unfortunately the CSS
 		// spec for sticky doesn't support "stick to where I'm initially rendered" so we need to tell it.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		insetBlockStart:
 			'calc(var(--n_bnrM, 0px) + var(--n_tNvM, 0px))' satisfies typeof contentInsetBlockStart,
 		overflow: 'auto',
@@ -77,7 +75,6 @@ const styles = cssMap({
 			// Height is set so it takes up all of the available viewport space minus top bar + banner.
 			// This is only set on larger viewports meaning stickiness only occurs on them.
 			// On small viewports it is not sticky.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			height:
 				'calc(100vh - var(--n_bnrM, 0px) - var(--n_tNvM, 0px))' satisfies typeof contentHeightWhenFixed,
 			position: 'sticky',

@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::74d899fa2fff106b115aae5125dd6987>>
+ * @codegen <<SignedSource::30bf67c73abbaaac25c7af6d04f97623>>
  * @codegenCommand yarn build tokens
  */
 export default `
@@ -246,6 +246,8 @@ html[data-color-mode="dark"][data-theme~="dark:light"], [data-subtree-theme][dat
   --ds-border-dropindicator: #1868DB;
   --ds-border-dropindicator-warning: #E06C00;
   --ds-border-focused: #4688EC;
+  --ds-border-focused-inverse: #FFFFFF;
+  --ds-border-focused-bold: #292A2E;
   --ds-border-input: #8C8F97;
   --ds-border-input-search: #0B120E24;
   --ds-border-inverse: #FFFFFF;

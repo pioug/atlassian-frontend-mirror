@@ -89,7 +89,6 @@ const styles = cssMap({
 			gridArea: 'chat-panel',
 			zIndex: 'auto',
 			backgroundColor: token('elevation.surface'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			width: `var(${panelSplitterResizingVar}, var(${'--n_cPnlW' satisfies typeof chatPanelVar}))`,
 		},
 	},
@@ -103,7 +102,6 @@ const styles = cssMap({
 			gridArea: 'chat-panel',
 			zIndex: 'auto',
 			backgroundColor: token('elevation.surface'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			width: `var(${panelSplitterResizingVar}, var(${'--n_cPnlW' satisfies typeof chatPanelVar}))`,
 		},
 	},
@@ -117,10 +115,13 @@ const styles = cssMap({
 		},
 	},
 	entering: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			animation: token('motion.panel.enter.right'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			"[dir='rtl'] &": { animation: token('motion.panel.enter.left') },
+		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				animation: token('motion.panel.enter.right'),
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				"[dir='rtl'] &": { animation: token('motion.panel.enter.left') },
+			},
 		},
 	},
 	exiting: {
@@ -132,15 +133,21 @@ const styles = cssMap({
 			maxWidth: 'none',
 			zIndex: chatPanelOverlayLayer,
 		},
-		'@media (prefers-reduced-motion: no-preference)': {
-			animation: token('motion.panel.exit.right'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			"[dir='rtl'] &": { animation: token('motion.panel.exit.left') },
+		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				animation: token('motion.panel.exit.right'),
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				"[dir='rtl'] &": { animation: token('motion.panel.exit.left') },
+			},
 		},
 	},
 	contentEntering: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			animation: token('motion.panel.content.open'),
+		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				animation: token('motion.panel.content.open'),
+			},
 		},
 	},
 	scrollContainer: {
@@ -441,10 +448,10 @@ export function ChatPanel({
 			className={xcss}
 			style={
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Shared layout CSS variable name.
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-imported-style-values -- Shared layout CSS variable name.
 					[chatPanelVar]: chatPanelVariableWidth,
 					'--n_chatMotionW': exitSize?.width,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/ui-styling-standard/no-unsafe-values
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 					[chatPanelOverlayWidthVar]: chatPanelOverlayVariableWidth,
 					'--n_chatResponsiveOverlayW': fg('platform-dst-chat-panel-layout')
 						? chatPanelOverlayVariableWidth

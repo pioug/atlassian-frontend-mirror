@@ -129,7 +129,7 @@ export const openChatLinkDraft = (input: ChatLinkDraftInput): ChatLinkDraftResul
 		return 'rejected';
 	}
 	// The rollout gates are read only for a launch that can go ahead, so other calls do not log an
-	// exposure for them. Reading a URL above can already have read the link reader's own gates.
+	// exposure for them.
 	// With the rollout off the helper does nothing, and the caller keeps what it does today.
 	if (!fg('rovo_chat_campaign_new_params')) {
 		return 'rejected';
@@ -137,11 +137,6 @@ export const openChatLinkDraft = (input: ChatLinkDraftInput): ChatLinkDraftResul
 	// Chat removes the prompt from the address bar once the draft is in. Without the URL fixes that
 	// cleanup drops the page's own query and hash, which the link below was built to keep.
 	if (!fg('rovo_chat_url_param_fixes')) {
-		return 'rejected';
-	}
-	// The legacy link reader drops every Chat param when one of them cannot be decoded, which
-	// would lose the page's site or this launch after the reload.
-	if (!fg('rovo_chat_params_single_decode')) {
 		return 'rejected';
 	}
 

@@ -408,6 +408,7 @@ export const test: TestType<
 							return Promise.resolve(payloads[0]);
 						});
 
+						// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 						postInteractionLogPayload = value;
 
 						return postInteractionLogPayload;
@@ -451,6 +452,7 @@ export const test: TestType<
 							return Promise.resolve(payloads[0]);
 						});
 
+						// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 						extraSearchPageInteractionPayload = value;
 
 						return extraSearchPageInteractionPayload;

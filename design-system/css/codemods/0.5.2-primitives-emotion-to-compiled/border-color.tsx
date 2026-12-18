@@ -1,8 +1,8 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::46f5ab7a62f6cc8bb3de1b7484dae8d3>>
+ * @codegen <<SignedSource::67f5c78f4f606d3d34e6a4f8cb2019a8>>
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::fb25721a9f96612e6c32f10201e334cf>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::687824bf7dd9cdc8affbd8c64594c61f>>
  */
 import { token } from '@atlaskit/tokens';
 
@@ -33,6 +33,8 @@ export const borderColorMap: {
 	'color.border.dropindicator': 'var(--ds-border-dropindicator)';
 	'color.border.dropindicator.warning': 'var(--ds-border-dropindicator-warning)';
 	'color.border.focused': 'var(--ds-border-focused)';
+	'color.border.focused.inverse': 'var(--ds-border-focused-inverse)';
+	'color.border.focused.bold': 'var(--ds-border-focused-bold)';
 	'color.border.input': 'var(--ds-border-input)';
 	'color.border.input.search': 'var(--ds-border-input-search)';
 	'color.border.inverse': 'var(--ds-border-inverse)';
@@ -76,6 +78,8 @@ export const borderColorMap: {
 	'color.border.dropindicator': token('color.border.dropindicator', '#1868DB'),
 	'color.border.dropindicator.warning': token('color.border.dropindicator.warning', '#E06C00'),
 	'color.border.focused': token('color.border.focused', '#4688EC'),
+	'color.border.focused.inverse': token('color.border.focused.inverse', '#FFFFFF'),
+	'color.border.focused.bold': token('color.border.focused.bold', '#292A2E'),
 	'color.border.input': token('color.border.input', '#8C8F97'),
 	'color.border.input.search': token('color.border.input.search', '#0B120E24'),
 	'color.border.inverse': token('color.border.inverse', '#FFFFFF'),

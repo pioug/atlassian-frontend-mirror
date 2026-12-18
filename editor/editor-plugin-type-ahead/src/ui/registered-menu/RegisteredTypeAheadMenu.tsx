@@ -4,6 +4,8 @@
  */
 import React, { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 
+import { useIntl } from 'react-intl';
+
 import { cssMap, jsx } from '@atlaskit/css';
 import {
 	ACTION,
@@ -24,12 +26,15 @@ import { RegisteredMenuContext } from '@atlaskit/editor-common/registered-menu/c
 import { useMenuPopupSizing } from '@atlaskit/editor-common/registered-menu/popup-sizing';
 import { createRegisteredMenuSurfaceContext } from '@atlaskit/editor-common/registered-menu/surface-context';
 import Popup from '@atlaskit/editor-common/TopLayerPopup';
+import { TypeAheadAvailableNodes } from '@atlaskit/editor-common/type-ahead';
+import { typeAheadListMessages } from '@atlaskit/editor-common/type-ahead/messages';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { TypeAheadHandler } from '@atlaskit/editor-common/types/type-ahead';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
 import type { RegisterComponent } from '@atlaskit/editor-ui-control-model/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
@@ -111,9 +116,19 @@ export const RegisteredTypeAheadMenu = (props: Props): React.JSX.Element => {
 		[menuInteraction, props.cancel],
 	);
 	const [menuOpenId] = useState(() => Symbol('type-ahead-menu-open'));
+	const { formatMessage } = useIntl();
+	const [previewTitle, setPreviewTitle] = useState<string>();
+	const isSlashPlaceholderEnabled =
+		triggerHandler.id === TypeAheadAvailableNodes.QUICK_INSERT &&
+		isExperimentEnabled('platform_editor_slash_command_placeholder');
 	const surfaceContext = useMemo(
-		() => createRegisteredMenuSurfaceContext({ menuOpenId, surface: 'typeahead' }),
-		[menuOpenId],
+		() =>
+			createRegisteredMenuSurfaceContext({
+				menuOpenId,
+				surface: 'typeahead',
+				setPreviewTitle: isSlashPlaceholderEnabled ? setPreviewTitle : undefined,
+			}),
+		[isSlashPlaceholderEnabled, menuOpenId],
 	);
 	const getComponents = useCallback(() => {
 		const components = api?.uiControlRegistry?.actions.getComponents(rootComponent.key);
@@ -228,6 +243,12 @@ export const RegisteredTypeAheadMenu = (props: Props): React.JSX.Element => {
 	return (
 		<RegisteredMenuContext.Provider value={registeredMenu}>
 			<InputQuery
+				inlinePlaceholder={
+					isSlashPlaceholderEnabled
+						? (menuInteraction?.hasUserSelection && previewTitle?.trim()) ||
+							formatMessage(typeAheadListMessages.quickInsertInputPlaceholderLabel)
+						: undefined
+				}
 				menuInteraction={menuInteraction}
 				cancel={cancelMenu}
 				editorView={editorView}

@@ -45,3 +45,13 @@ const Component = ({ width }: Props) => (
 	/>
 );
 ```
+
+### Explicit exemptions
+
+The internal CSS variable `--project-elevation-surface` is exempt from this rule due to a bug in how
+Firefox processes `blob:` in CSS files, and this variable may surface a blob, requiring it to be
+passed via `props.style` instead.
+
+The exemption is only a style object whose sole property is `background` set to
+`'var(--project-elevation-surface)'` or `Tokens.ELEVATION_SURFACE` imported from
+`@jira/platform__project-theme-tokens`.

@@ -210,6 +210,8 @@ export function PopperTopLayer<CustomModifiers>({
 	const renderPropArg: PopperChildrenProps = {
 		ref: noopSetRef,
 		style: noopStyle,
+		// The requested placement. The browser can flip the popover, and JavaScript is not told
+		// the new side, so this value does not follow a flip.
 		placement,
 		isReferenceHidden,
 		hasPopperEscaped,

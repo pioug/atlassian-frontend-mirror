@@ -16,6 +16,7 @@ const documentation: StructuredContentSource = {
 			},
 			usageGuidelines: [
 				'Use to display a date as a label on an object (for example a due date), not for entering or selecting a date.',
+				'Always set `dateTime` to the date in ISO 8601 format, such as `dateTime="2026-07-29"` for a label of 29 Jul 2026, so browsers, assistive technology and other tools can read the date whatever format the label uses.',
 				'Use the appearance to communicate a meaningful condition: neutral by default, warning for approaching dates, and danger for overdue or critical dates.',
 				'A leading icon is shown by default and is appearance-driven (calendar, warning, or danger). Set `hasIconBefore={false}` to hide it.',
 				'Use spacious sizing when the date label is displayed alongside buttons.',

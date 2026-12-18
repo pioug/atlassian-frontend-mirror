@@ -21,11 +21,9 @@ import { useLayoutId } from './use-layout-id';
 const styles = cssMap({
 	root: {
 		gridArea: 'banner',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 		height: `var(${'--n_bnrM' satisfies typeof bannerMountedVar})`,
 		insetBlockStart: 0,
 		position: 'sticky',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 		zIndex: 4 satisfies typeof localSlotLayers.banner,
 		overflow: 'hidden',
 	},

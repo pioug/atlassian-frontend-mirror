@@ -29,7 +29,6 @@ const NodeResolverSpotlightInner = ({
 		if (!hasNodeResolver) {
 			innerRef(divRef.current?.firstElementChild as HTMLElement);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [hasNodeResolver]);
 	if (hasNodeResolver) {
 		return <NodeResolver innerRef={innerRef}>{children}</NodeResolver>;

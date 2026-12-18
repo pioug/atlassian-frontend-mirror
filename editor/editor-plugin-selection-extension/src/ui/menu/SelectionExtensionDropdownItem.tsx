@@ -81,7 +81,7 @@ export const SelectionExtensionDropdownItem = ({
 			});
 
 			if (extensionLocation === 'block-menu') {
-				api?.blockControls?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
+				api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
 			}
 
 			return tr;

@@ -755,7 +755,6 @@ export const debarrelPackageFolders = [
 	'platform/packages/one-software-catalog/service-list',
 	'platform/packages/orbit/sort-and-filters',
 	'platform/packages/pace-channels/omni-channel',
-	'platform/packages/page-experiences/stability-control',
 	'platform/packages/people-and-teams/focused-task-close-account',
 	'platform/packages/people-and-teams/give-kudos-button',
 	'platform/packages/people-and-teams/invite-people',

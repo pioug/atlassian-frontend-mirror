@@ -99,7 +99,6 @@ export const SkipLinkWrapper = ({ skipLinksLabel }: SkipLinkWrapperProps): React
 		if (event.keyCode === 27) {
 			const container = document.querySelector(
 				`[${PAGE_LAYOUT_CONTAINER_SELECTOR}="true"]`,
-				// eslint-disable-next-line @atlaskit/platform/no-direct-document-usage
 			) as HTMLElement;
 			if (container !== null) {
 				container.focus();

@@ -18,7 +18,9 @@ type MotionWindow = typeof window & { chatMotions: MotionRecord[] };
 
 for (const width of [1440, 600]) {
 	for (const direction of ['ltr', 'rtl']) {
-		test(`chat slides in and out at ${width}px in ${direction}`, async ({ page }) => {
+		test(`chat slides in and out at ${width}px in ${direction}`, async ({ page, browserName }) => {
+			// Firefox opens and closes the panels without motion, so it only checks where things settle.
+			const hasMotion = browserName !== 'firefox';
 			await page.setViewportSize({ width, height: 900 });
 			await page.emulateMedia({ reducedMotion: 'no-preference' });
 			await page.visitExample<typeof import('../../../examples/page-layout-caller-owned-panel')>(
@@ -57,20 +59,25 @@ for (const width of [1440, 600]) {
 			}, direction);
 			await page.getByRole('button', { name: 'Open chat', exact: true }).click();
 			const chat = page.getByTestId('caller-chat');
-			await expect
-				.poll(() => page.evaluate(() => (window as MotionWindow).chatMotions.length))
-				.toBe(1);
-			const entrance = await page.evaluate(() => (window as MotionWindow).chatMotions[0]);
-			expect(entrance).toMatchObject({
-				name:
-					width === 600
-						? `SlideIn100Percent${direction === 'rtl' ? 'Left' : 'Right'}`
-						: expect.any(String),
-				usesTransform: true,
-				duration: 200,
-				easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-				inert: false,
-			});
+			// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+			if (hasMotion) {
+				await expect
+					.poll(() => page.evaluate(() => (window as MotionWindow).chatMotions.length))
+					.toBe(1);
+				const entrance = await page.evaluate(() => (window as MotionWindow).chatMotions[0]);
+				expect(entrance).toMatchObject({
+					name:
+						width === 600
+							? `SlideIn100Percent${direction === 'rtl' ? 'Left' : 'Right'}`
+							: expect.any(String),
+					usesTransform: true,
+					duration: 200,
+					easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+					inert: false,
+				});
+			} else {
+				await expect(chat).toBeVisible();
+			}
 			await chat.evaluate(async (el) =>
 				Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished)),
 			);
@@ -78,6 +85,11 @@ for (const width of [1440, 600]) {
 			await expect.poll(async () => (await chat.boundingBox())?.width).toBe(320);
 			await page.getByRole('button', { name: 'Close chat', exact: true }).click();
 			await expect(chat).toHaveCount(0);
+			// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+			if (!hasMotion) {
+				expect(await page.evaluate(() => (window as MotionWindow).chatMotions)).toEqual([]);
+				return;
+			}
 			const exit = await page.evaluate(() => (window as MotionWindow).chatMotions[1]);
 			expect(exit).toMatchObject({
 				name:
@@ -118,7 +130,9 @@ for (const mode of ['gate off', 'reduced motion']) {
 	});
 }
 
-test('reopening chat during exit keeps one interactive panel', async ({ page }) => {
+test('reopening chat during exit keeps one interactive panel', async ({ page, browserName }) => {
+	// Firefox opens and closes the panels without motion, so it only checks where things settle.
+	const hasMotion = browserName !== 'firefox';
 	await page.visitExample<typeof import('../../../examples/page-layout-caller-owned-panel')>(
 		'design-system',
 		'navigation-system',
@@ -131,9 +145,53 @@ test('reopening chat during exit keeps one interactive panel', async ({ page }) 
 		Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished)),
 	);
 	await page.getByRole('button', { name: 'Close chat', exact: true }).click();
-	await expect(chat).toHaveAttribute('inert', '');
+	// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+	if (hasMotion) {
+		await expect(chat).toHaveAttribute('inert', '');
+	} else {
+		// There is no exit to interrupt: the panel is removed at once.
+		await expect(chat).toHaveCount(0);
+	}
 	await page.getByRole('button', { name: 'Open chat', exact: true }).click();
 	await expect(chat).toHaveCount(1);
 	await expect(chat).not.toHaveAttribute('inert', '');
 	await expect(page.getByRole('button', { name: 'Close chat', exact: true })).toBeVisible();
+});
+
+test('chat opens and closes with motion in every browser but Firefox', async ({
+	page,
+	browserName,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.visitExample<typeof import('../../../examples/page-layout-caller-owned-panel')>(
+		'design-system',
+		'navigation-system',
+		'page-layout-caller-owned-panel',
+		{ featureFlag: 'platform-dst-chat-panel-layout,platform-dst-motion-uplift-panel' },
+	);
+	await page.evaluate(() => {
+		(window as MotionWindow).chatMotions = [];
+		document.onanimationstart = (event) => {
+			// The example's loading spinner sits outside the layout. Only the layout's motion counts.
+			if (!(event.target as HTMLElement).closest('#unsafe-design-system-page-layout-root')) {
+				return;
+			}
+			(window as MotionWindow).chatMotions.push({ name: event.animationName } as MotionRecord);
+		};
+	});
+	const settle = () =>
+		page.evaluate(async () => {
+			await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+		});
+	await page.getByRole('button', { name: 'Open chat', exact: true }).click();
+	const chat = page.getByTestId('caller-chat');
+	await expect(chat).toBeVisible();
+	await settle();
+	await expect(chat).not.toHaveAttribute('inert', '');
+	await page.getByRole('button', { name: 'Close chat', exact: true }).click();
+	await expect(chat).toHaveCount(0);
+	// In Firefox the panel has no motion, and nothing in the layout moves with it.
+	const motions = await page.evaluate(() => (window as MotionWindow).chatMotions);
+	expect(motions.length > 0).toBe(browserName !== 'firefox');
 });

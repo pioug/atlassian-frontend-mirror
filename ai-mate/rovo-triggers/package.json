@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/rovo-triggers",
-	"version": "14.9.0",
+	"version": "14.9.1",
 	"description": "Provides various trigger events to drive Rovo Chat functionality, such as a publish-subscribe and URL parameter hooks",
 	"author": "Atlassian Pty Ltd",
 	"publishConfig": {
@@ -85,9 +85,6 @@
 	},
 	"platform-feature-flags": {
 		"rovo_chat_campaign_new_params": {
-			"type": "boolean"
-		},
-		"rovo_chat_params_single_decode": {
 			"type": "boolean"
 		},
 		"rovo_chat_url_param_fixes": {

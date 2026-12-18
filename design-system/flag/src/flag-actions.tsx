@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-nested-styles */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -218,5 +217,4 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 	);
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default FlagActions;

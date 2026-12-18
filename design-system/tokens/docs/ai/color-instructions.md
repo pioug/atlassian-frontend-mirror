@@ -20,6 +20,13 @@
 - Use `color.background.selected`, `color.text.selected`, `color.icon.selected`, or
   `color.border.selected` to communicate a persistent selection.
 - Use `color.border.focused` only to show current keyboard or input focus.
+- On a coloured fill where `color.border.focused` does not meet 3:1 contrast, use
+  `color.border.focused.bold` on lighter fills (palette steps 100 to 500), such as subtle
+  backgrounds, and `color.border.focused.inverse` on darker fills (steps 600 to 1000), such as the
+  brand, neutral, danger, success, discovery and information bold backgrounds.
+- `color.background.warning.bold` is the exception: it is the same yellow in light and dark, and
+  neither token meets 3:1 on it in both themes. Keep `color.border.focused` there until design
+  decides.
 - Do not use link, brand, or focused tokens to communicate selection.
 - When an element is both selected and focused, preserve its selected treatment and add the focus
   indicator.

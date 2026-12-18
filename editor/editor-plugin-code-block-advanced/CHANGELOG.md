@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-code-block-advanced
 
+## 39.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.9
 
 ### Patch Changes

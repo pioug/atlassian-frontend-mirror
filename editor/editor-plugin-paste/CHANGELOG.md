@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-paste
 
+## 40.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.11
 
 ### Patch Changes

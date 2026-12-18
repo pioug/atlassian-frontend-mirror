@@ -8,7 +8,6 @@ import { css, cssMap, jsx } from '@compiled/react';
 
 import { easeInOut } from '@atlaskit/motion/curves';
 import { durations } from '@atlaskit/motion/utils/durations';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { token } from '@atlaskit/tokens';
 
@@ -55,7 +54,6 @@ const scrollStyles = cssMap({
 	viewport: {
 		height: 'auto',
 		position: 'relative',
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 		'@media (min-width: 30rem)': {
 			// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 			marginBlock: '60px',
@@ -65,7 +63,6 @@ const scrollStyles = cssMap({
 	},
 	// Scroll is on the modal body and the modal fits in the viewport
 	body: {
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 		'@media (min-width: 30rem)': {
 			maxWidth: 'calc(100vw - 120px)',
 			maxHeight: 'calc(100vh - 120px + 1px)',
@@ -142,5 +139,4 @@ const Positioner = (props: PositionerProps): JSX.Element => {
 	);
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Positioner;

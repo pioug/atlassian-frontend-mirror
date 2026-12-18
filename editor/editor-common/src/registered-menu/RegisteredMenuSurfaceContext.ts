@@ -7,6 +7,8 @@ import {
 
 export type RegisteredMenuSurfaceContext = {
 	readonly menuOpenId: symbol;
+	/** Publishes the highlighted command's display title to the inline typeahead query. */
+	readonly setPreviewTitle?: (title: string | undefined) => void;
 	readonly surface: 'typeahead' | 'toolbar' | 'element-browser';
 };
 

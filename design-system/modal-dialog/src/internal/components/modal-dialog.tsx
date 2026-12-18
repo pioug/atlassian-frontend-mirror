@@ -106,7 +106,6 @@ const dialogStyles = cssMap({
 			height: '100%',
 		},
 		'@media (min-width: 30rem)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 			// @ts-expect-error
 			height: 'var(--modal-dialog-height, auto)',
 		},
@@ -128,7 +127,7 @@ const dialogStyles = cssMap({
 
 const formWithStatusAnnouncementStyles = css({
 	// Allow the form to scroll when a fixed-position live region is also a direct child.
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'& > form': {
 		display: 'inherit',
 		maxHeight: 'inherit',
@@ -145,9 +144,8 @@ const viewportScrollStyles = css({
 	minHeight: '100vh',
 	maxHeight: 'none',
 
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 30rem)': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/design-system/no-nested-styles
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&&': {
 			minHeight: 'var(--modal-dialog-height)',
 		},
@@ -155,9 +153,8 @@ const viewportScrollStyles = css({
 });
 
 const bodyScrollStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (min-width: 30rem)': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/design-system/no-nested-styles
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&&': {
 			height: 'var(--modal-dialog-height)',
 			maxHeight: 'inherit',
@@ -324,5 +321,4 @@ const ModalDialog: React.ForwardRefExoticComponent<
 	);
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
 export default ModalDialog;

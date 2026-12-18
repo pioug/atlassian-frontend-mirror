@@ -200,7 +200,6 @@ const ExitingPersistence: React.MemoExoticComponent<
 				isInsideExitingPersistence: true,
 			});
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	/**
@@ -282,7 +281,6 @@ const ExitingPersistence: React.MemoExoticComponent<
 	return visibleChildren;
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default ExitingPersistence;
 
 ExitingPersistence.displayName = 'ExitingPersistence';

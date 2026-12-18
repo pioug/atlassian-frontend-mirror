@@ -76,7 +76,7 @@ const CreateSyncedBlockDropdownItem = ({
 			if (!result) {
 				return null;
 			}
-			api?.blockControls?.commands?.toggleBlockMenu({ closeMenu: true })({ tr });
+			api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
 			api?.blockControls?.commands?.stopPreservingSelection()({ tr });
 			return tr;
 		});
@@ -118,7 +118,7 @@ const CopySyncedBlockDropdownItem = ({
 		api?.core?.actions.execute(
 			api?.syncedBlock.commands.copySyncedBlockReferenceToClipboard(INPUT_METHOD.BLOCK_MENU),
 		);
-		api?.core?.actions.execute(api?.blockControls?.commands?.toggleBlockMenu({ closeMenu: true }));
+		api?.core?.actions.execute(api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true }));
 	};
 
 	const lozenge = !isExperimentEnabled('platform_editor_synced_block_remove_new_tag') ? (

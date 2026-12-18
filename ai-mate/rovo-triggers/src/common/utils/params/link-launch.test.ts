@@ -365,10 +365,6 @@ describe('Chat link launch from the helper', () => {
 });
 
 describe('Chat link surface', () => {
-	const passNewLinkOptionGates = (): void => {
-		passGate('rovo_chat_campaign_new_params');
-		passGate('rovo_chat_params_single_decode');
-	};
 	const visit = (query: string): void => {
 		window.history.replaceState(null, '', `/wiki/home?${query}`);
 	};
@@ -385,7 +381,7 @@ describe('Chat link surface', () => {
 		'opens in the %s the link asks for and takes it out of the address',
 		(surface) => {
 			enableLifecycle();
-			passNewLinkOptionGates();
+			passGate('rovo_chat_campaign_new_params');
 			visit(draftLink(surface));
 
 			expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: true, surface });
@@ -396,7 +392,7 @@ describe('Chat link surface', () => {
 
 	it('keeps the surface for the opener when hydration reads the link first', () => {
 		enableLifecycle();
-		passNewLinkOptionGates();
+		passGate('rovo_chat_campaign_new_params');
 		visit(draftLink('mini-modal'));
 
 		expect(takeLinkHydration(getRovoParams(), true)?.prompt).toBe('hello');
@@ -404,7 +400,7 @@ describe('Chat link surface', () => {
 		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: true, surface: 'mini-modal' });
 	});
 
-	// The gates are read only for a surface a link can ask for.
+	// The campaign gate is read only for a surface a link can ask for.
 	it.each(['large-modal', 'banana', ''])('ignores the unknown surface %p', (surface) => {
 		enableLifecycle();
 		visit(draftLink(surface));
@@ -413,14 +409,9 @@ describe('Chat link surface', () => {
 		expect(window.location.search).toBe('?rovoChatPathway=chat&other=keep');
 	});
 
-	// Each gate is read only when the ones before it are on.
-	it.each([
-		[[], 'rovo_chat_campaign_new_params'],
-		[['rovo_chat_campaign_new_params'], 'rovo_chat_params_single_decode'],
-	])('opens in the default surface with %j on and %s off', (on, off) => {
+	it('opens in the default surface when campaign link options are off', () => {
 		enableLifecycle();
-		on.forEach((gate) => passGate(gate));
-		failGate(off);
+		failGate('rovo_chat_campaign_new_params');
 		visit(draftLink('mini-modal'));
 
 		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({ open: true });
@@ -436,7 +427,7 @@ describe('Chat link surface', () => {
 
 	it('gives the surface for a link that only opens a conversation, which the opener falls back to', () => {
 		enableLifecycle();
-		passNewLinkOptionGates();
+		passGate('rovo_chat_campaign_new_params');
 		visit(
 			'rovoChatTriggerOpen=true&rovoChatPathway=chat&rovoChatConversationId=c1&rovoChatSurface=mini-modal',
 		);
@@ -454,7 +445,7 @@ describe('Chat link surface', () => {
 
 	it('takes the surface out of the address for a link with only an open trigger', () => {
 		enableLifecycle();
-		passNewLinkOptionGates();
+		passGate('rovo_chat_campaign_new_params');
 		visit('rovoChatTriggerOpen=true&rovoChatSurface=sidebar&other=keep');
 
 		expect(takeLinkOpenWithSurface(getRovoParams())).toEqual({

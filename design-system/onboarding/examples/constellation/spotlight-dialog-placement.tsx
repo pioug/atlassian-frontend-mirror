@@ -7,13 +7,9 @@ import React, { useState } from 'react';
 import Button from '@atlaskit/button/standard-button';
 import { cssMap, jsx } from '@atlaskit/css';
 import CrossIcon from '@atlaskit/icon/core/cross';
-// eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import Spotlight from '@atlaskit/onboarding/spotlight';
-// eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import SpotlightManager from '@atlaskit/onboarding/spotlight-manager';
-// eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import SpotlightTarget from '@atlaskit/onboarding/spotlight-target';
-// eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import SpotlightTransition from '@atlaskit/onboarding/spotlight-transition';
 import { token } from '@atlaskit/tokens';
 

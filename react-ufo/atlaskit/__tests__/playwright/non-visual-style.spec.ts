@@ -48,7 +48,9 @@ test.describe('ReactUFO: fy25.02 - non visual style mutation', () => {
 				if (fy25_02_rev!.vcDetails) {
 					for (const checkpoint of VCObserver.VCParts) {
 						await test.step(`checking fy25_02_rev vc ${checkpoint} details`, () => {
+							// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 							expect(fy25_02_rev!.vcDetails![checkpoint].t).toMatchTimestamp(mainDivAddedAt);
+							// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 							expect(fy25_02_rev!.vcDetails![checkpoint].e).not.toContain(['div[testid=nvs-div]']);
 						});
 					}
@@ -82,7 +84,9 @@ test.describe('ReactUFO: fy25.02 - non visual style mutation', () => {
 						if (rev!.vcDetails) {
 							for (const checkpoint of VCObserver.VCParts) {
 								await test.step(`checking revision ${revisionName} vc ${checkpoint} details`, () => {
+									// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 									expect(rev!.vcDetails![checkpoint].t).toMatchTimestamp(mainDivVisibleAt);
+									// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 									expect(rev!.vcDetails![checkpoint].e).not.toContain(['div[testid=nvs-div]']);
 								});
 							}

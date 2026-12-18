@@ -14,11 +14,7 @@ import {
 } from '../params/link-launch';
 import { acceptChatLinkDraft } from './acceptChatLinkDraft';
 
-const GATES = [
-	'rovo_chat_campaign_new_params',
-	'rovo_chat_params_single_decode',
-	'rovo_chat_url_param_fixes',
-] as const;
+const GATES = ['rovo_chat_campaign_new_params', 'rovo_chat_url_param_fixes'] as const;
 
 const AVAILABLE = { isChatAvailable: true, hasUnsentContent: false };
 

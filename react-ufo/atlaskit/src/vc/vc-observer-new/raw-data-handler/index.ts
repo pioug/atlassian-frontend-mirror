@@ -231,6 +231,7 @@ export default class RawDataHandler {
 		if (shouldTrimEventObservations) {
 			const firstEventObservation = rawEventObservations[0];
 			const lastEventObservations = rawEventObservations.slice(-MAX_OBSERVATIONS);
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			rawEventObservations = [firstEventObservation, ...lastEventObservations];
 		}
 
@@ -250,6 +251,7 @@ export default class RawDataHandler {
 			const ssrAlreadyIncluded =
 				ssrObservation && lastObservations.some((obs) => obs === ssrObservation);
 			rawObservations = [
+				// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 				firstObservation,
 				...(ssrObservation && !ssrAlreadyIncluded ? [ssrObservation] : []),
 				...lastObservations,

@@ -75,7 +75,7 @@ const DeleteDropdownItemContent = ({ api }: Props) => {
 
 			deleteSelectedRange(tr, preservedSelection);
 
-			api?.blockControls?.commands?.toggleBlockMenu({ closeMenu: true })({ tr });
+			api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
 			if (preservedSelection) {
 				api?.blockControls?.commands?.stopPreservingSelection()({ tr });
 			}

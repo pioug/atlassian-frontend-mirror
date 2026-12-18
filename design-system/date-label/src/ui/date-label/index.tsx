@@ -103,11 +103,14 @@ export default function DateLabel({
 	maxWidth = DEFAULT_MAX_WIDTH,
 	isSpacious = false,
 	iconLabel,
+	dateTime,
 	testId,
 }: DateLabelProps): JSX.Element {
 	const maxWidthValue = typeof maxWidth === 'string' ? maxWidth : `${maxWidth}px`;
 	const resolvedIconLabel = iconLabel !== undefined ? iconLabel : defaultIconLabels[appearance];
 	const iconSize = isSpacious ? 'medium' : 'small';
+	// The label is a `time` element only when it has a machine-readable date for it.
+	const Label = dateTime ? 'time' : 'span';
 
 	return (
 		<span
@@ -145,15 +148,17 @@ export default function DateLabel({
 					)}
 				</span>
 			)}
-			<span
+			<Label
 				css={[
 					textStyles.base,
 					isSpacious && textStyles.spacious,
 					textStyles[isSpacious && appearance === 'neutral' ? 'neutralSpacious' : appearance],
 				]}
+				// A span has no dateTime, so an empty one is left off.
+				dateTime={dateTime || undefined}
 			>
 				{label}
-			</span>
+			</Label>
 		</span>
 	);
 }

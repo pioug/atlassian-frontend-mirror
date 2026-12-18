@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-collab-edit
 
+## 41.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 40.0.2
 
 ### Patch Changes

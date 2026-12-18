@@ -40,7 +40,6 @@ const grabAreaStyles = css({
 	backgroundColor: 'transparent',
 	border: 0,
 	cursor: 'ew-resize',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 	'&::-moz-focus-inner': {
 		border: 0,
 	},
@@ -148,5 +147,4 @@ const GrabArea: React.ForwardRefExoticComponent<
 	},
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default GrabArea;

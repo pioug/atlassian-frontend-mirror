@@ -6,7 +6,6 @@ import Link from '../..';
 
 const testId = 'link';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Test ID:', () => {
 	it('should render on main element', () => {
 		render(

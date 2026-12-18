@@ -154,7 +154,6 @@ const LinkWithoutRef = <RouterLinkConfig extends Record<string, any> = never>(
 	ref: Ref<HTMLAnchorElement>,
 ): JSX.Element => (
 	<Anchor
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		{...htmlAttributes}
 		target={target}
 		ref={ref}

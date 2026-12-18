@@ -217,5 +217,4 @@ class SpotlightDialogComponent extends Component<SpotlightDialogProps, State> {
 	}
 }
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default SpotlightDialogComponent;

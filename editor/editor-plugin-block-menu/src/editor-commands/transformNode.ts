@@ -98,7 +98,7 @@ export const transformNode: (
 						: Selection.near(tr.doc.resolve(sliceStart));
 				tr.setSelection(nextSelection);
 				api?.blockControls?.commands.stopPreservingSelection()({ tr });
-				api?.blockControls?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
+				api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
 
 				const { expand, nestedExpand } = tr.doc.type.schema.nodes;
 				resultNodes.forEach((node) => {
@@ -202,7 +202,7 @@ export const transformNode: (
 				}
 			}
 
-			api?.blockControls?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
+			api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
 
 			stopMeasure(measureId, (duration, startTime) => {
 				analytics.transformed(duration, startTime, {

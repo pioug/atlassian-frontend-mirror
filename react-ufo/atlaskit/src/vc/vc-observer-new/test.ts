@@ -868,6 +868,7 @@ describe('VCObserverNew', () => {
 			const getOrderedEntriesCallIndex =
 				mockEntriesTimeline.getOrderedEntries.mock.invocationCallOrder[0];
 
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			expect(pushCallIndex).toBeLessThan(getOrderedEntriesCallIndex);
 		});
 	});

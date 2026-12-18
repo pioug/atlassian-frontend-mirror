@@ -106,12 +106,7 @@ describe('Popup', () => {
 
 	it('renders the trigger correctly when the popup is not open', () => {
 		const trigger = (props: TriggerProps) => (
-			<button
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-				{...props}
-				type="button"
-				ref={props.ref}
-			>
+			<button {...props} type="button" ref={props.ref}>
 				trigger
 			</button>
 		);
@@ -137,12 +132,7 @@ describe('Popup', () => {
 
 			it('is "true"', () => {
 				const trigger = (props: TriggerProps) => (
-					<button
-						// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-						{...props}
-						type="button"
-						ref={props.ref}
-					>
+					<button {...props} type="button" ref={props.ref}>
 						trigger
 					</button>
 				);
@@ -178,12 +168,7 @@ describe('Popup', () => {
 
 			it('should be set if no `id` provided', () => {
 				const trigger = (props: TriggerProps) => (
-					<button
-						// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-						{...props}
-						type="button"
-						ref={props.ref}
-					>
+					<button {...props} type="button" ref={props.ref}>
 						trigger
 					</button>
 				);
@@ -206,12 +191,7 @@ describe('Popup', () => {
 				const id = 'id';
 
 				const trigger = (props: TriggerProps) => (
-					<button
-						// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-						{...props}
-						type="button"
-						ref={props.ref}
-					>
+					<button {...props} type="button" ref={props.ref}>
 						trigger
 					</button>
 				);
@@ -269,12 +249,7 @@ describe('Popup', () => {
 
 		it('renders the trigger correctly when the popup is open', () => {
 			const trigger = (props: TriggerProps) => (
-				<button
-					// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-					{...props}
-					type="button"
-					ref={props.ref}
-				>
+				<button {...props} type="button" ref={props.ref}>
 					trigger
 				</button>
 			);
@@ -400,12 +375,7 @@ describe('Popup', () => {
 			const trigger = (props: TriggerProps) => {
 				triggerRender();
 				return (
-					<button
-						// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-						{...props}
-						type="button"
-						ref={props.ref}
-					>
+					<button {...props} type="button" ref={props.ref}>
 						trigger
 					</button>
 				);

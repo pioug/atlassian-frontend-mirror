@@ -121,7 +121,6 @@ const StaggeredEntrance = ({
 			}
 		}
 		// We only want this effect to run once - on initial mount.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	return (
@@ -153,5 +152,4 @@ const StaggeredEntrance = ({
 	);
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default StaggeredEntrance;

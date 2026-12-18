@@ -33,11 +33,7 @@ const NOT_CARRIED_BY_HELPER = {
 };
 
 const passGates = (): void =>
-	[
-		'rovo_chat_campaign_new_params',
-		'rovo_chat_params_single_decode',
-		'rovo_chat_url_param_fixes',
-	].forEach((gate) => passGate(gate));
+	['rovo_chat_campaign_new_params', 'rovo_chat_url_param_fixes'].forEach((gate) => passGate(gate));
 
 const reset = (): void => {
 	cancelLinkLaunch();

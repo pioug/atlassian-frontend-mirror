@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::27411168aee1998684381ca9e6560fe2>>
+ * @codegen <<SignedSource::f07814a0dfcd43da79aaf5d135215304>>
  * @codegenCommand yarn build tokens
  */
 const tokens = {
@@ -344,6 +344,8 @@ const tokens = {
 	'color.border.dropindicator': '--ds-border-dropindicator',
 	'color.border.dropindicator.warning': '--ds-border-dropindicator-warning',
 	'color.border.focused': '--ds-border-focused',
+	'color.border.focused.inverse': '--ds-border-focused-inverse',
+	'color.border.focused.bold': '--ds-border-focused-bold',
 	'color.border.input': '--ds-border-input',
 	'color.border.input.search': '--ds-border-input-search',
 	'color.border.inverse': '--ds-border-inverse',

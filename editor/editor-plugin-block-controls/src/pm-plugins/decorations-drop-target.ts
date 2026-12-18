@@ -124,9 +124,6 @@ export const createDropTargetDecoration = (
 				() => createElement(DropTarget, { ...props, getPos, anchorRectCache, isSameLayout }),
 				element,
 				key,
-				undefined,
-				// @portal-render-immediately
-				true,
 			);
 
 			return element;
@@ -168,9 +165,6 @@ export const createLayoutDropTargetDecoration = (
 					createElement(DropTargetLayoutNativeAnchorSupport, { ...props, getPos, anchorRectCache }),
 				element,
 				key,
-				undefined,
-				// @portal-render-immediately
-				true,
 			);
 			return element;
 		},

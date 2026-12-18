@@ -42,6 +42,7 @@ function trimResourceTimingsByDuration(
 	// Pass 1 of 2: drop the shortest (sub-median) entries; caller drops all resource-timing if still over budget.
 	const median = durations[Math.floor(durations.length / 2)];
 	const kept = resourceEntries.filter(
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		(e) => typeof e.data.duration !== 'number' || e.data.duration >= median,
 	);
 

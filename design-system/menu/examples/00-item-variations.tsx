@@ -37,7 +37,7 @@ const overrideStyles = css({
 	paddingBlockStart: token('space.150'),
 	paddingInlineEnd: token('space.250'),
 	paddingInlineStart: token('space.250'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'[data-item-elem-after]': {
 		opacity: 0,
 	},
@@ -47,7 +47,6 @@ const overrideStyles = css({
 	},
 });
 
-// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 const Emphasis = (props: CustomItemComponentProps) => <em {...props} />;
 const Star = (
 	<Flex xcss={iconSpacingStyles.space050}>

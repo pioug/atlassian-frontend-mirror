@@ -21,7 +21,6 @@ import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { INITIAL_STATIC_VIEWPORT_HEIGHT } from '../pm-plugins/editor-content-area-height';
 import { getPluginState } from '../pm-plugins/plugin-factory';
 import { pluginKey as tablePluginKey } from '../pm-plugins/plugin-key';
-import { updateStickyState } from '../pm-plugins/sticky-headers/commands';
 import {
 	createStickyStateReporter,
 	type StickyStateReporter,
@@ -76,10 +75,10 @@ export default class TableRowNativeStickyWithFallback
 
 			const tree = getTree(this.dom);
 			if (tree) {
-				this.makeRowHeaderNotLegacySticky(tree.table, true);
+				this.makeRowHeaderNotLegacySticky(tree.table);
 			}
 
-			this.emitOff(false);
+			this.emitOff();
 		}
 
 		if (this.tableContainerObserver) {
@@ -237,10 +236,8 @@ export default class TableRowNativeStickyWithFallback
 	};
 	private stickyRowHeight?: number;
 	private listening = false;
-	private padding: number = 0;
-	private top: number = 0;
-	/** Created on the first legacy stick: `null` keeps the per-row dispatch below. */
-	private stickyStateReporter?: StickyStateReporter | null;
+	/** Created on the first legacy stick. */
+	private stickyStateReporter?: StickyStateReporter;
 	private api?: PluginInjectionAPI;
 
 	/** Native sticky header variables */
@@ -313,10 +310,10 @@ export default class TableRowNativeStickyWithFallback
 
 			const tree = getTree(this.dom);
 			if (tree) {
-				this.makeRowHeaderNotLegacySticky(tree.table, true);
+				this.makeRowHeaderNotLegacySticky(tree.table);
 			}
 
-			this.emitOff(true);
+			this.emitOff();
 		}
 
 		this.nodeVisibilityObserverCleanupFn?.();
@@ -1149,7 +1146,7 @@ export default class TableRowNativeStickyWithFallback
 		this.emitOn(domTop, this.colControlsOffset);
 	}
 
-	private makeRowHeaderNotLegacySticky(table: HTMLElement, isEditorDestroyed: boolean = false) {
+	private makeRowHeaderNotLegacySticky(table: HTMLElement) {
 		if (!this.isLegacySticky || !table || !this.dom) {
 			return;
 		}
@@ -1165,7 +1162,7 @@ export default class TableRowNativeStickyWithFallback
 		this.dom.style.top = '';
 		table.style.removeProperty('margin-top');
 
-		this.emitOff(isEditorDestroyed);
+		this.emitOff();
 	}
 
 	private getWrapperoffset(inverse: boolean = false): number {
@@ -1191,54 +1188,10 @@ export default class TableRowNativeStickyWithFallback
 		if (this.stickyStateReporter === undefined) {
 			this.stickyStateReporter = createStickyStateReporter(this.view, this.getPos);
 		}
-		if (this.stickyStateReporter) {
-			this.stickyStateReporter.reportStuck(top, padding);
-			return;
-		}
-
-		if (top === this.top && padding === this.padding) {
-			return;
-		}
-
-		this.top = top;
-		this.padding = padding;
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		const pos = this.getPos()!;
-
-		if (Number.isFinite(pos)) {
-			updateStickyState({
-				pos,
-				top,
-				sticky: true,
-				padding,
-			})(this.view.state, this.view.dispatch, this.view);
-		}
+		this.stickyStateReporter.reportStuck(top, padding);
 	}
 
-	private emitOff(isEditorDestroyed: boolean) {
-		if (this.stickyStateReporter) {
-			this.stickyStateReporter.reportUnstuck();
-			return;
-		}
-
-		if (this.top === 0 && this.padding === 0) {
-			return;
-		}
-
-		this.top = 0;
-		this.padding = 0;
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		const pos = this.getPos()!;
-
-		if (!isEditorDestroyed && Number.isFinite(pos)) {
-			updateStickyState({
-				pos,
-				sticky: false,
-				top: this.top,
-				padding: this.padding,
-			})(this.view.state, this.view.dispatch, this.view);
-		}
+	private emitOff() {
+		this.stickyStateReporter?.reportUnstuck();
 	}
 }

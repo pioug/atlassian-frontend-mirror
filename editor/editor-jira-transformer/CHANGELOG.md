@@ -1,5 +1,11 @@
 # @atlaskit/editor-jira-transformer
 
+## 47.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 46.0.2
 
 ### Patch Changes

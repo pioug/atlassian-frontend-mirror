@@ -51,7 +51,6 @@ jest.mock('../../src/utils/generated-lab-loadable-icons', () => {
 });
 
 // Runtime imports follow the generated-registry mocks.
-/* eslint-disable import/order */
 import type { NewCoreIconProps } from '@atlaskit/icon/types';
 
 import { getIcon } from '../../src/entry-points/get-icon';
@@ -60,7 +59,6 @@ import { LoadableCoreIcon } from '../../src/entry-points/loadable-core-icon';
 import { LoadableIcon } from '../../src/entry-points/loadable-icon';
 import { IconPlaceholder } from '../../src/icon-placeholder';
 import { createIconApi } from '../../src/utils/create-icon-api';
-/* eslint-enable import/order */
 
 const TestIcon = ({ color, label, size, testId }: NewCoreIconProps): React.JSX.Element => (
 	<span

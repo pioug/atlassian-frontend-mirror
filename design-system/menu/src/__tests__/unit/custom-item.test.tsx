@@ -20,7 +20,6 @@ const ButtonComponent = ({
 	'aria-disabled': ariaDisabled,
 	'data-testid': testId,
 }: ButtonComponentProps) => (
-	// eslint-disable-next-line react/button-has-type
 	<button
 		onClick={onClick}
 		onMouseEnter={onMouseEnter}
@@ -36,7 +35,6 @@ const ButtonComponent = ({
 	</button>
 );
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('CustomItem', () => {
 	describe('aria-disabled', () => {
 		it('should not have aria-disabled attribute when isDisabled is false', () => {

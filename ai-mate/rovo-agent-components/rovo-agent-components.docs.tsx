@@ -11,6 +11,11 @@ const documentation: StructuredContentSource = {
 			description:
 				'A legacy visual representation for a Rovo agent, supporting custom images and generated avatars. Deprecated for new consumers; prefer the identity-backed AvatarRelay where available.',
 			status: 'deprecated',
+			verification: {
+				verified: false,
+				notes:
+					'If your app can install packages from Atlassian’s registry, use AvatarRelay from @atlassian/avatar-relay/avatar-relay with an avatarRelay_user fragment reference for the agent’s identity account. If you have an image URL, use Avatar from @atlaskit/avatar/avatar with appearance="hexagon" and pass the URL as src. Migrate existing AgentAvatar callers instead of adding new ones.',
+			},
 			import: {
 				name: 'AgentAvatar',
 				package: '@atlaskit/rovo-agent-components/ui/AgentAvatar',
@@ -19,7 +24,7 @@ const documentation: StructuredContentSource = {
 				packageJson,
 			},
 			usageGuidelines: [
-				'Use AgentAvatar wherever a Rovo agent identity needs to be shown alongside chat or agent content.',
+				'Migrate AgentAvatar callers to AvatarRelay with an avatarRelay_user fragment reference, or to Avatar with appearance="hexagon" when you have an image URL. See the migration guide: https://hello.atlassian.net/wiki/spaces/agents/pages/7797900562/How+to+migrate+AgentAvatar+to+AvatarRelay. Callers that pass only agentIdentityAccountId and rely on the generated avatar keep AgentAvatar until the host can supply an image URL or the identity fragment.',
 				'Pass the agent identifiers and identity account data available to the host; the component selects the appropriate custom or generated avatar.',
 			],
 			examples: [

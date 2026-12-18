@@ -1,4 +1,3 @@
-/* eslint-disable @atlassian/a11y/require-jest-coverage -- Hook tests use plain measurement fixtures; Lozenge provides component accessibility coverage. */
 import React from 'react';
 
 import { act, render, screen } from '@testing-library/react';

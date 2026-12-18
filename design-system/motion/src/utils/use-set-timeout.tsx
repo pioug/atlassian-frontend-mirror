@@ -34,7 +34,6 @@ export const useSetTimeout = (
 			}
 		};
 		// We dynamically set this so we either clean up on the next effect - or on unmount.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, getHookDeps(opts));
 
 	return useCallback((handler: Function, timeout?: number | undefined, ...args: any[]) => {

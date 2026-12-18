@@ -169,12 +169,14 @@ export default abstract class AbstractVCCalculatorBase implements VCCalculator {
 				}
 
 				// Check if this entry matches any checkpoint percentiles
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				if (viewportPercentage >= percentiles[percentileIndex]) {
 					const elementNames = [...new Set(entries.map((e: ViewportEntryData) => e.elementName))];
 
 					// Process all matching percentiles in one go
 					while (
 						percentileIndex < percentiles.length &&
+						// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 						viewportPercentage >= percentiles[percentileIndex]
 					) {
 						vcDetails[`${percentiles[percentileIndex]}`] = {
@@ -219,9 +221,11 @@ export default abstract class AbstractVCCalculatorBase implements VCCalculator {
 		let previousResult: { t: number; e: string[] } = { t: 0, e: [] };
 		for (let i = 0; i < percentiles.length; i++) {
 			const percentile = percentiles[i];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			if (!(percentile in vcDetails)) {
 				vcDetails[`${percentile}`] = previousResult;
 			} else {
+				// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 				previousResult = vcDetails[`${percentile}`];
 			}
 		}
@@ -271,6 +275,7 @@ export default abstract class AbstractVCCalculatorBase implements VCCalculator {
 
 				while (left <= right) {
 					const mid = Math.floor((left + right) / 2);
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					if (sortedVcLogs[mid].time <= targetTime) {
 						result = mid;
 						left = mid + 1;
@@ -280,7 +285,8 @@ export default abstract class AbstractVCCalculatorBase implements VCCalculator {
 				}
 
 				return result >= 0
-					? maxViewportPercentageAtTime.get(sortedVcLogs[result].time) || null
+					? // @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
+						maxViewportPercentageAtTime.get(sortedVcLogs[result].time) || null
 					: null;
 			};
 

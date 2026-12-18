@@ -44,7 +44,6 @@ export const RowHeader = ({ children }: { children: React.ReactChild }): React.J
 	</Box>
 );
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const IconContainer = ({ children }: { children: React.ReactChild }): React.JSX.Element => (
 	<Inline space="space.100" alignBlock="center" xcss={styles.iconContainer}>
 		<Box xcss={styles.textBox} />

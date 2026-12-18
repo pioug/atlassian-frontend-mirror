@@ -1,5 +1,17 @@
 # @atlaskit/editor-plugin-quick-insert
 
+## 39.0.0
+
+### Patch Changes
+
+- [`0cf03dc992e3c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0cf03dc992e3c) -
+  The `platform_editor_slash_command_placeholder` experiment adds an inline hint and command preview
+  to the menu provided by `platform_editor_slash_command`. The search field uses the same background
+  as mentions and resizes to fit the typed query. If the highlighted command disappears, the hint
+  returns until the user navigates again. In tables, the preview fits the available space on the
+  current line for left-, centre-, and right-aligned text.
+- Updated dependencies
+
 ## 38.0.2
 
 ### Patch Changes

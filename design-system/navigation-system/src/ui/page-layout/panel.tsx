@@ -74,19 +74,16 @@ const styles = cssMap({
 		justifySelf: 'end',
 		boxSizing: 'border-box',
 		// On small viewports the panel is displayed above other slots so we set its zindex.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		zIndex: 1 satisfies typeof localSlotLayers.panelSmallViewports,
 		// Height is set so it takes up all of the available viewport space minus top bar + banner.
 		// Since panel is always rendered ontop of other grid items across all viewports height is
 		// always set.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		height:
 			'calc(100vh - var(--n_bnrM, 0px) - var(--n_tNvM, 0px))' satisfies typeof contentHeightWhenFixed,
 		position: 'sticky',
 		// This sets the sticky point to be just below top bar + banner. It's needed to ensure the stick
 		// point is exactly where this element is rendered to with no wiggle room. Unfortunately the CSS
 		// spec for sticky doesn't support "stick to where I'm initially rendered" so we need to tell it.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		insetBlockStart:
 			'calc(var(--n_bnrM, 0px) + var(--n_tNvM, 0px))' satisfies typeof contentInsetBlockStart,
 		backgroundColor: token('elevation.surface.overlay'),
@@ -102,7 +99,6 @@ const styles = cssMap({
 		 */
 		width: `min(90%, var(--minWidth))`,
 		'@media (min-width: 48rem)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 			width: `var(${panelSplitterResizingVar}, var(${'--n_pnlW' satisfies typeof panelVar}))`,
 		},
 		'@media (min-width: 64rem)': {
@@ -365,16 +361,15 @@ export function Panel({
 	// ref is stable across renders.
 	const mergedRef = useMemo(
 		() => (isMotionUpliftEnabled ? mergeRefs([ref, motionRef]) : ref),
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[isMotionUpliftEnabled, motionRef],
 	);
 
 	/**
-	 * TODO: Remove this useEffect once the `width: 0` usage is removed from Jira.
+	 * TODO: Remove this once the `width: 0` usage is removed from Jira.
 	 * It updates the width state based on changes to `defaultWidth`, as a temporary stopgap to support Jira's current usage.
 	 * https://jplat.atlassian.net/browse/BLU-3951
 	 */
-	useEffect(() => {
+	const syncDefaultWidth = useCallback(() => {
 		if (defaultWidthRef.current === defaultWidth) {
 			return;
 		}
@@ -402,6 +397,20 @@ export function Panel({
 			);
 		}
 	}, [defaultWidth, isMotionUpliftEnabled, reanimate]);
+
+	// With panel motion, the panel starts moving in the same frame as the `defaultWidth` change, so
+	// that anything following the panel moves with it.
+	useLayoutEffect(() => {
+		if (isMotionUpliftEnabled) {
+			syncDefaultWidth();
+		}
+	}, [isMotionUpliftEnabled, syncDefaultWidth]);
+
+	useEffect(() => {
+		if (!isMotionUpliftEnabled) {
+			syncDefaultWidth();
+		}
+	}, [isMotionUpliftEnabled, syncDefaultWidth]);
 
 	const sideNavRef = useSideNavRef();
 
@@ -453,7 +462,6 @@ export function Panel({
 			data-layout-slot
 			data-panel-motion={isMotionUpliftEnabled ? state : undefined}
 			aria-label={label}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
 			className={xcss}
 			css={[
 				styles.root,

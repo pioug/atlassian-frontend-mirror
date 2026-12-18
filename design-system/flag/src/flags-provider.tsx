@@ -11,7 +11,6 @@ const getUniqueId = (() => {
 	return () => `flag-provider-unique-id:${count++}`;
 })();
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function FlagsProvider({
 	children,
 	shouldRenderToParent,

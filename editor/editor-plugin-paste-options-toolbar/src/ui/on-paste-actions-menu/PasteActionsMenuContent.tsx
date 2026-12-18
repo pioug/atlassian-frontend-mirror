@@ -1,5 +1,6 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 
+import { cssMap } from '@atlaskit/css';
 import { PASTE_MENU } from '@atlaskit/editor-common/toolbar/keys';
 import { OutsideClickTargetRefContext } from '@atlaskit/editor-common/ui-react';
 import type { Slice } from '@atlaskit/editor-prosemirror/model';
@@ -15,9 +16,18 @@ import { evaluateAsyncHidden, type AsyncHiddenResults } from './async-hidden';
 
 const pasteMenuSurface = { type: PASTE_MENU.type, key: PASTE_MENU.key } as const;
 
+const styles = cssMap({
+	fitContentWidth: {
+		// Let Popup measure the menu before the remaining space at its anchor can shrink it.
+		width: 'max-content',
+		maxWidth: '95vw',
+	},
+});
+
 interface PasteActionsMenuContentProps {
 	components: RegisterComponent[];
 	contentRef?: React.RefObject<HTMLDivElement | null>;
+	fitContentWidth?: boolean;
 	onMouseDown: (e: React.MouseEvent) => void;
 	onMouseEnter: () => void;
 	/** The pasted slice, used to extract a single smart link URL for `isAsyncHidden` checks. */
@@ -29,6 +39,7 @@ export const PasteActionsMenuContent = ({
 	onMouseEnter,
 	components,
 	contentRef,
+	fitContentWidth,
 	pastedSlice,
 }: PasteActionsMenuContentProps): React.JSX.Element => {
 	const setOutsideClickTargetRef = useContext(OutsideClickTargetRefContext);
@@ -105,7 +116,12 @@ export const PasteActionsMenuContent = ({
 	);
 
 	return (
-		<ToolbarMenuContainer ref={mergedRef} onMouseDown={onMouseDown} onMouseEnter={onMouseEnter}>
+		<ToolbarMenuContainer
+			ref={mergedRef}
+			onMouseDown={onMouseDown}
+			onMouseEnter={onMouseEnter}
+			xcss={fitContentWidth ? styles.fitContentWidth : undefined}
+		>
 			<SurfaceRenderer surface={pasteMenuSurface} components={visibleComponents} />
 		</ToolbarMenuContainer>
 	);

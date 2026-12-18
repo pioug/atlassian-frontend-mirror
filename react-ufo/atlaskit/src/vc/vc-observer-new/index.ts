@@ -412,6 +412,7 @@ export default class VCObserverNew {
 		if (raw?.rawData && ssrStreamEntries) {
 			const [shellEntry, ...regionEntries] = ssrStreamEntries;
 			raw.rawData.ssrStream = {
+				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 				sh: Math.round(shellEntry.time - start),
 				reg: regionEntries.map((entry) => ({
 					t: Math.round(entry.time - start),
@@ -485,6 +486,7 @@ function labelStackToString(labelStack: { name: string; segmentId?: string }[]):
 function labelStackToSegment(labelStack: { name: string; segmentId?: string }[]): string {
 	let segmentIndex = -1;
 	for (let i = labelStack.length - 1; i >= 0; i--) {
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		if (labelStack[i].segmentId) {
 			segmentIndex = i;
 			break;

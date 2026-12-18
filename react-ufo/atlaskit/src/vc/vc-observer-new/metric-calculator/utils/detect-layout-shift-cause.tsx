@@ -102,21 +102,28 @@ const calculateLayoutShiftMovement = (
 	const first = validMovements[0];
 	const allMovedSameWay = validMovements.every(
 		(m) =>
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			m.movedX === first.movedX &&
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			m.movedY === first.movedY &&
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			m.dirX === first.dirX &&
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			m.dirY === first.dirY,
 	);
 
 	const allMovedSameAmount =
 		allMovedSameWay &&
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		validMovements.every((m) => m.absDx === first.absDx && m.absDy === first.absDy);
 
 	return {
 		allHaveRects,
 		allMovedSameWay,
 		allMovedSameAmount,
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		deltaX: first.dx,
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		deltaY: first.dy,
 	};
 };

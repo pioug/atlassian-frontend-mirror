@@ -19,12 +19,12 @@ const documentation: StructuredContentSource = {
 				'Structure: title, description, required legend, asterisk, helper text, labels above fields, character counter where needed, sections, footer with primary/secondary actions',
 				'Provide clear field labels and instructions',
 				'Mark required fields with asterisk (*)',
-				'Provide specific error messages',
+				'Always provide an error message when a form or field has a problem; explain what went wrong and how to fix it',
 			],
 			contentGuidelines: [
 				'Use clear, concise labels',
 				'Use labels and helper text for critical info—not placeholder alone (exception: search with icon + label)',
-				'Provide specific error messages',
+				'Always provide an error message when a form or field has a problem; explain what went wrong and how to fix it',
 				'Use consistent terminology',
 				'Always include a visible label (exception: search fields)',
 				'Match field length to intended content length',
@@ -160,11 +160,12 @@ const documentation: StructuredContentSource = {
 				'Use for each form input; provide name, label, and component',
 				'Use isRequired for required fields',
 				'Use validate for validation logic; use helperMessage for instructions',
+				'Always provide an error message when a field has a problem; explain what went wrong and how to fix it',
 				'Wrap messages in MessageWrapper with HelperMessage, ErrorMessage, ValidMessage',
 			],
 			contentGuidelines: [
 				'Use clear, descriptive labels',
-				'Provide specific error messages',
+				'Always provide an error message when a field has a problem; explain what went wrong and how to fix it',
 				'Use helper text for complex fields',
 			],
 			examples: [

@@ -68,7 +68,6 @@ const styles = cssMap({
 		position: 'sticky',
 		backgroundColor: token('elevation.surface.overlay'),
 		boxSizing: 'border-box',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		height:
 			'calc(100vh - var(--n_bnrM, 0px) - var(--n_tNvM, 0px))' satisfies typeof contentHeightWhenFixed,
 		// Main already accounts for the banner and TopNav. Keep this sticky origin
@@ -87,7 +86,6 @@ const styles = cssMap({
 		 * - only shrinks below its minimum width if the viewport is too small
 		 * - is not forced to grow if it is smaller than `400px`
 		 */
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		width: `min(90%, var(${panelSplitterResizingVar}, var(${localPanelVar})))`,
 	},
 	chatMotion: {
@@ -95,23 +93,32 @@ const styles = cssMap({
 		zIndex: 1,
 	},
 	followChat: {
+		// Compiled drops keyframes that are only used inside the feature query below, so name them here.
+		'--n_followChatEnter': followChatEnter,
+		'--n_followChatEnterRtl': followChatEnterRtl,
+		'--n_holdPlaceAfterSnap': holdPlaceAfterSnap,
+		'--n_followChatExit': followChatExit,
+		'--n_followChatExitRtl': followChatExitRtl,
 		// Follow inline chat with the chat panel's own timing.
-		'@media (prefers-reduced-motion: no-preference)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'[data-layout-chat-phase="entering"] &': {
-				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}, ${holdPlaceAfterSnap} calc(${token('motion.duration.medium')} * 0.7) linear calc(${token('motion.duration.medium')} * 0.3)`,
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			"[dir='rtl'] [data-layout-chat-phase='entering'] &": {
-				animationName: `${followChatEnterRtl}, ${holdPlaceAfterSnap}`,
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			"[dir='rtl'] [data-layout-chat-phase='exiting'] &": {
-				animationName: followChatExitRtl,
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'[data-layout-chat-phase="exiting"] &': {
-				animation: `${followChatExit} ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+		// Nothing moves with chat in Firefox, where the chat panel opens and closes without motion.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				'[data-layout-chat-phase="entering"] &': {
+					animation: `var(--n_followChatEnter) ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}, var(--n_holdPlaceAfterSnap) calc(${token('motion.duration.medium')} * 0.7) linear calc(${token('motion.duration.medium')} * 0.3)`,
+				},
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				"[dir='rtl'] [data-layout-chat-phase='entering'] &": {
+					animationName: `var(--n_followChatEnterRtl), var(--n_holdPlaceAfterSnap)`,
+				},
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				"[dir='rtl'] [data-layout-chat-phase='exiting'] &": {
+					animationName: 'var(--n_followChatExitRtl)',
+				},
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				'[data-layout-chat-phase="exiting"] &': {
+					animation: `var(--n_followChatExit) ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+				},
 			},
 		},
 	},
@@ -154,55 +161,76 @@ const styles = cssMap({
 		borderInlineStart: `${token('border.width')} solid ${token('color.border')}`,
 	},
 	entering: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			animation: token('motion.panel.enter.right'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			"[dir='rtl'] &": {
-				animation: token('motion.panel.enter.left'),
+		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				animation: token('motion.panel.enter.right'),
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				"[dir='rtl'] &": {
+					animation: token('motion.panel.enter.left'),
+				},
+				// Percentage widths (used before the first measurement) resolve against the grid area, which is
+				// the full-width `main` area. Pin the width so the panel keeps its own width while overlaying.
+				width: 'var(--p_lclPnlRsz, var(--p_lclPnlW))',
 			},
-			// Percentage widths (used before the first measurement) resolve against the grid area, which is
-			// the full-width `main` area. Pin the width so the panel keeps its own width while overlaying.
-			width: 'var(--p_lclPnlRsz, var(--p_lclPnlW))',
 		},
 	},
 	motionUnmeasured: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			// Use the shell's responsive default during entry and exit. Container units keep the width
-			// stable as the surface moves between the full-width Main area and its reserved panel track.
-			width: 'min(90cqw, var(--p_lclPnlSsrPreferredW))',
+		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				// Use the shell's responsive default during entry and exit. Container units keep the width
+				// stable as the surface moves between the full-width Main area and its reserved panel track.
+				width: 'min(90cqw, var(--p_lclPnlSsrPreferredW))',
+			},
 		},
 	},
 	refinedMotionUnmeasured: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			// Match the settled inline allocation, or the refined overlay's minimum/default/clearance cap.
-			width:
-				'max(var(--p_lclPnlMinW), min(var(--p_lclPnlSsrPreferredW), var(--p_lclPnlMotionMaxW, min(100cqw, var(--n_localPanelOverlayMax, 100cqw), max(var(--p_lclPnlSsrDefaultW), 90cqw)))))',
+		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				// Match the settled inline allocation, or the refined overlay's minimum/default/clearance cap.
+				width:
+					'max(var(--p_lclPnlMinW), min(var(--p_lclPnlSsrPreferredW), var(--p_lclPnlMotionMaxW, min(100cqw, var(--n_localPanelOverlayMax, 100cqw), max(var(--p_lclPnlSsrDefaultW), 90cqw)))))',
+			},
 		},
 	},
 	exiting: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			animation: token('motion.panel.exit.right'),
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			"[dir='rtl'] &": {
-				animation: token('motion.panel.exit.left'),
+		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				animation: token('motion.panel.exit.right'),
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				"[dir='rtl'] &": {
+					animation: token('motion.panel.exit.left'),
+				},
+				// The shell has already collapsed its panel track, so overlay `main` while exiting.
+				gridArea: 'main',
+				// Percentage widths (used before the first measurement) resolve against the grid area, which is
+				// the full-width `main` area. Pin the width so the panel keeps its own width while exiting.
+				width: 'var(--p_lclPnlRsz, var(--p_lclPnlW))',
 			},
-			// The shell has already collapsed its panel track, so overlay `main` while exiting.
-			gridArea: 'main',
-			// Percentage widths (used before the first measurement) resolve against the grid area, which is
-			// the full-width `main` area. Pin the width so the panel keeps its own width while exiting.
-			width: 'var(--p_lclPnlRsz, var(--p_lclPnlW))',
 		},
 	},
 	contentEntering: {
 		animation: token('motion.panel.content.enter'),
 	},
 	contentEnteringOnOpen: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			animation: token('motion.panel.content.open'),
+		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				animation: token('motion.panel.content.open'),
+			},
 		},
 	},
 	contentExiting: {
 		animation: token('motion.panel.content.exit'),
+	},
+	contentExitingOnClose: {
+		// Firefox closes the panel without motion, so its content does not fade out either.
+		'@supports not (-moz-appearance: none)': {
+			animation: token('motion.panel.content.exit'),
+		},
 	},
 	contentChangeContainer: { height: '100%' },
 });
@@ -385,7 +413,6 @@ export function LocalPanelSurface({
 			data-layout-with-panel-slot=""
 			style={
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 					[localPanelVar]: `${renderedWidth}px`,
 				} as CSSProperties
 			}
@@ -420,7 +447,8 @@ export function LocalPanelSurface({
 						styles.panelScrollContainer,
 						!isMotionUpliftEnabled && state === 'entering' && styles.contentEntering,
 						isMotionUpliftEnabled && shouldAnimateContentEnter && styles.contentEnteringOnOpen,
-						state === 'exiting' && styles.contentExiting,
+						state === 'exiting' && !isMotionUpliftEnabled && styles.contentExiting,
+						state === 'exiting' && isMotionUpliftEnabled && styles.contentExitingOnClose,
 					]}
 				>
 					{isContentMotionEnabled && contentKey !== undefined ? (

@@ -53,13 +53,12 @@ const BasicPopper = () => (
 			)}
 		</Reference>
 		<Popper>
-			{({ ref, style, placement, isReferenceHidden }) => (
+			{({ ref, style, isReferenceHidden }) => (
 				<div
 					data-testid="expanded-popup"
 					ref={ref}
 					style={style}
 					css={[styles.popup, referenceShown, isReferenceHidden && referenceHidden]}
-					data-placement={placement}
 				>
 					<h3>New Popper</h3>
 					<PlaceholderContent count={1} />

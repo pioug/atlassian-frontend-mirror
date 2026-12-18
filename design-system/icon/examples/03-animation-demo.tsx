@@ -29,7 +29,6 @@ const AnimationDemo = (): React.JSX.Element => {
 		return () => {
 			clearInterval(timerId);
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [startAnimating]);
 
 	const toggleAnimation = (e: ChangeEvent) => {

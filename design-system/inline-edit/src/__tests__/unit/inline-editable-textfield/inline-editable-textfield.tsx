@@ -7,7 +7,6 @@ import { passGate, failGate } from '@atlassian/feature-flags-test-utils/mock-gat
 
 import InlineEditableTextfield from '../../../inline-editable-textfield';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Simple render', () => {
 	it('should render read view component by default', () => {
 		const defaultValue = 'Some text';

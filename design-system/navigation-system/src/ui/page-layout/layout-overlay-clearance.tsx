@@ -102,7 +102,7 @@ ${inlineWithoutNav(`#${gridRootId}:has(> [data-layout-chat-panel])`)}
 }
 ${overlayPanelFit}`;
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles, react/no-danger -- Root-scoped, internally generated CSS must retain query operators during SSR.
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles -- Root-scoped, internally generated CSS must retain query operators during SSR.
 		<style dangerouslySetInnerHTML={{ __html: css }} />
 	);
 }

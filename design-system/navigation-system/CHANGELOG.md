@@ -1,5 +1,24 @@
 # @atlassian/navigation-system
 
+## 12.3.2
+
+### Patch Changes
+
+- [`83be433468957`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/83be433468957) -
+  Behind `platform-dst-motion-uplift-panel`, the local panel and the chat panel now open and close
+  without motion in Firefox, as the side navigation does. Firefox could skip the entrance while the
+  main thread was busy. The motion is left out with a CSS feature query, so server-rendered markup
+  is the same in every browser.
+- Updated dependencies
+
+## 12.3.1
+
+### Patch Changes
+
+- [`13f37ed2438a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/13f37ed2438a3) -
+  Panel now starts its enter and exit motion in the same frame as a `defaultWidth` change, so
+  controls that follow the panel move with it. Behind `platform-dst-motion-uplift-panel`.
+
 ## 12.3.0
 
 ### Minor Changes

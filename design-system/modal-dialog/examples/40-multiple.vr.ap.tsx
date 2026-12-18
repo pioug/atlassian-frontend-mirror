@@ -8,7 +8,6 @@ import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
 import Code from '@atlaskit/code/code';
-// oxlint-disable-next-line no-unused-vars
 import { cssMap, jsx } from '@atlaskit/css';
 import { CheckboxField } from '@atlaskit/form/checkbox-field';
 import Field from '@atlaskit/form/field';

@@ -19,7 +19,15 @@ const color: ValueSchema<BorderColorTokenSchema<BaseToken>> = {
 				value: dynamicColor.background,
 			},
 			focused: {
-				value: dynamicColor.foreground,
+				'[default]': {
+					value: dynamicColor.foreground,
+				},
+				bold: {
+					value: dynamicColor.foreground,
+				},
+				inverse: {
+					value: dynamicColor.background,
+				},
 			},
 			input: {
 				'[default]': { value: dynamicColor.foreground },

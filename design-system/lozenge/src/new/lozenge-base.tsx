@@ -631,7 +631,6 @@ const LozengeBase: import('react').MemoExoticComponent<
 							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 							...commonStyleOverrides,
 							// Specified because Pressable has a default border:none which overrides the border specified on the container
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 							border: `solid ${token('border.width')} ${
 								isSelected ? 'var(--border-color) !important' : 'transparent'
 							}`,

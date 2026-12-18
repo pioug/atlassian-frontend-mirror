@@ -10,6 +10,7 @@ import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { findVariable } from '@atlaskit/eslint-utils/find-variable';
 
 import { createLintRule } from '../utils/create-rule';
+import { isTypeWrapper } from '../utils/is-type-wrapper';
 
 type ObjProperty = Property | SpreadElement;
 type IdentifierWithParent = Scope.Reference['identifier'] & Rule.NodeParentExtension;
@@ -108,6 +109,167 @@ const isIdentifierAllowed = (context: Rule.RuleContext, identifier: Identifier):
 	// e.g. const { width } = props
 	return isIdentifierAllowed(context, init as Identifier);
 };
+
+const PROJECT_ELEVATION_SURFACE_VALUE = 'var(--project-elevation-surface)';
+const PROJECT_THEME_TOKENS_PACKAGE = '@jira/platform__project-theme-tokens';
+
+function isWrappedExpression(node: Node): node is Node & { expression: Node } {
+	return isTypeWrapper(node);
+}
+
+/**
+ * `as` / `satisfies` / `!` do not change the runtime value.
+ */
+function unwrapExpression(node: Node): Node {
+	let current = node;
+	while (isWrappedExpression(current)) {
+		current = current.expression;
+	}
+	return current;
+}
+
+function isProjectThemeTokensImport(identifier: Identifier, context: Rule.RuleContext): boolean {
+	const variable = findVariable({
+		sourceCode: getSourceCode(context),
+		identifier,
+	});
+	const definition = variable?.defs[0];
+	if (!definition || variable.defs.length !== 1 || definition.type !== 'ImportBinding') {
+		return false;
+	}
+	if (!isNodeOfType(definition.node, 'ImportSpecifier')) {
+		return false;
+	}
+
+	const imported = definition.node.imported;
+	if (
+		!isNodeOfType(imported, 'Identifier') ||
+		imported.name !== 'Tokens' ||
+		!isNodeOfType(definition.parent, 'ImportDeclaration')
+	) {
+		return false;
+	}
+
+	const source = definition.parent.source.value;
+	return (
+		source === PROJECT_THEME_TOKENS_PACKAGE ||
+		(typeof source === 'string' && source.startsWith(`${PROJECT_THEME_TOKENS_PACKAGE}/`))
+	);
+}
+
+type ElevationSurfaceStyle = 'allow' | 'forbid' | 'none';
+
+/**
+ * `allow` is the exempt value. `forbid` is `*.ELEVATION_SURFACE` from any other binding,
+ * which the normal member check would otherwise treat as dynamic. Scope lookup runs only then.
+ * `satisfies` / `as` are unwrapped and are not matched on their own.
+ */
+function classifyElevationSurfaceStyle(
+	expression: ObjectExpression,
+	context: Rule.RuleContext,
+): ElevationSurfaceStyle {
+	if (expression.properties.length !== 1) {
+		return 'none';
+	}
+
+	const property = expression.properties[0];
+	if (
+		!property ||
+		!isNodeOfType(property, 'Property') ||
+		property.computed ||
+		property.shorthand ||
+		property.method ||
+		property.kind !== 'init'
+	) {
+		return 'none';
+	}
+
+	const name = isNodeOfType(property.key, 'Identifier')
+		? property.key.name
+		: isNodeOfType(property.key, 'Literal') && typeof property.key.value === 'string'
+			? property.key.value
+			: null;
+	if (name !== 'background') {
+		return 'none';
+	}
+
+	const value = unwrapExpression(property.value);
+	if (isNodeOfType(value, 'Literal')) {
+		return value.value === PROJECT_ELEVATION_SURFACE_VALUE ? 'allow' : 'none';
+	}
+
+	if (
+		!isNodeOfType(value, 'MemberExpression') ||
+		value.computed ||
+		!isNodeOfType(value.property, 'Identifier') ||
+		value.property.name !== 'ELEVATION_SURFACE' ||
+		!isNodeOfType(value.object, 'Identifier')
+	) {
+		return 'none';
+	}
+
+	return isProjectThemeTokensImport(value.object, context) ? 'allow' : 'forbid';
+}
+
+/**
+ * `const` binding that is not reassigned or mutated (`s.color = …`, `delete s.color`).
+ */
+function isUnmodifiedConst(variable: Scope.Variable): boolean {
+	if (variable.defs.length !== 1) {
+		return false;
+	}
+
+	const definition = variable.defs[0];
+	const declaration = definition?.node.parent;
+	if (
+		!definition ||
+		definition.type !== 'Variable' ||
+		!isNodeOfType(definition.node, 'VariableDeclarator') ||
+		!declaration ||
+		!isNodeOfType(declaration, 'VariableDeclaration') ||
+		declaration.kind !== 'const'
+	) {
+		return false;
+	}
+
+	return variable.references.every((reference) => !mutatesBinding(reference));
+}
+
+function mutatesBinding(reference: Scope.Reference): boolean {
+	if (reference.init) {
+		return false;
+	}
+	if (reference.isWrite()) {
+		return true;
+	}
+
+	const identifier = reference.identifier as IdentifierWithParent;
+	const parent = identifier.parent;
+	if (isNodeOfType(parent, 'MemberExpression') && parent.object === identifier) {
+		const write = parent.parent;
+		return (
+			(isNodeOfType(write, 'AssignmentExpression') && write.left === parent) ||
+			(isNodeOfType(write, 'UpdateExpression') && write.argument === parent) ||
+			(isNodeOfType(write, 'UnaryExpression') &&
+				write.operator === 'delete' &&
+				write.argument === parent)
+		);
+	}
+
+	if (!isNodeOfType(parent, 'CallExpression') || parent.arguments[0] !== identifier) {
+		return false;
+	}
+
+	const callee = parent.callee;
+	return (
+		isNodeOfType(callee, 'MemberExpression') &&
+		!callee.computed &&
+		isNodeOfType(callee.object, 'Identifier') &&
+		callee.object.name === 'Object' &&
+		isNodeOfType(callee.property, 'Identifier') &&
+		callee.property.name === 'assign'
+	);
+}
 
 function isPropertyValueAllowed(property: ObjProperty, context: Rule.RuleContext): boolean {
 	if (property.type === 'SpreadElement') {
@@ -250,6 +412,25 @@ const rule: Rule.RuleModule = createLintRule({
 					return;
 				}
 
+				// Inline objects only. Identifiers reuse the scope lookup below, so this path
+				// does not walk scope unless the value is Tokens.ELEVATION_SURFACE.
+				if (!isNodeOfType(node.expression, 'Identifier')) {
+					const inlineStyle = unwrapExpression(node.expression);
+					if (isNodeOfType(inlineStyle, 'ObjectExpression')) {
+						const elevationSurface = classifyElevationSurfaceStyle(inlineStyle, context);
+						if (elevationSurface === 'allow') {
+							return;
+						}
+						if (elevationSurface === 'forbid') {
+							context.report({
+								node: inlineStyle.properties[0] ?? inlineStyle,
+								messageId: 'enforce-style-prop',
+							});
+							return;
+						}
+					}
+				}
+
 				// we've reached an attribute named style
 
 				let expression: ObjectExpression | null = null;
@@ -305,6 +486,23 @@ const rule: Rule.RuleModule = createLintRule({
 					 * 	 return <div style={style} />;
 					 * }
 					 */
+					if (variable && definition?.type === 'Variable' && definition.node.init) {
+						const init = unwrapExpression(definition.node.init);
+						if (isNodeOfType(init, 'ObjectExpression')) {
+							const elevationSurface = classifyElevationSurfaceStyle(init, context);
+							if (elevationSurface === 'allow' && isUnmodifiedConst(variable)) {
+								return;
+							}
+							if (elevationSurface === 'forbid') {
+								context.report({
+									node: node.expression,
+									messageId: 'enforce-style-prop',
+								});
+								return;
+							}
+						}
+					}
+
 					if (definition?.type === 'Variable' && definition.node.init?.type === 'Identifier') {
 						const sourceVariable = findVariable({
 							identifier: definition.node.init,

@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { act, render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
-import Loadable from 'react-loadable';
 
 import { getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';
 import combineExtensionProviders from '@atlaskit/editor-common/extensions/combine-extension-providers';
@@ -218,11 +217,9 @@ describe('Renderer - React/Nodes/Extension', () => {
 				</IntlProvider>,
 			);
 
-			await act(async () => {
-				await Loadable.preloadAll();
-			});
-
-			expect(container.textContent).toEqual('Extension provider: Hello extension');
+			await waitFor(() =>
+				expect(container.textContent).toEqual('Extension provider: Hello extension'),
+			);
 		});
 
 		it('should prioritize extension handlers (sync) over extension provider', async () => {
@@ -266,11 +263,9 @@ describe('Renderer - React/Nodes/Extension', () => {
 				</IntlProvider>,
 			);
 
-			await act(async () => {
-				await Loadable.preloadAll();
-			});
-
-			expect(container.textContent).toEqual('Extension provider: Hello extension');
+			await waitFor(() =>
+				expect(container.textContent).toEqual('Extension provider: Hello extension'),
+			);
 		});
 
 		const renderExtensionWithProvider = (
@@ -326,10 +321,9 @@ describe('Renderer - React/Nodes/Extension', () => {
 
 				await act(async () => {
 					resolveProvider(combineExtensionProviders([extensionProvider]));
-					await Loadable.preloadAll();
 				});
 
-				expect(container.textContent).toEqual('Extension provider');
+				await waitFor(() => expect(container.textContent).toEqual('Extension provider'));
 			});
 
 			it('should render the generic fallback after the provider rejects', async () => {

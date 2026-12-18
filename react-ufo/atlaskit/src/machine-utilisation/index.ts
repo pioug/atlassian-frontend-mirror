@@ -125,6 +125,7 @@ export function createMemoryStateReport(
 		);
 
 		const memoryStateReport = {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			jsHeapSizeLimitInMB: convertBytesToMegabytes(memoryRecordBuffer[0].jsHeapSizeLimit), // just use the first record, since this value always remains the same over time
 			avgTotalJSHeapSizeInMB: convertBytesToMegabytes(
 				accumulatedMemoryUsage.totalJSHeapSize / accumulatedMemoryUsage.snapshotCount,

@@ -22,6 +22,7 @@ import { jsx } from '@compiled/react';
 import { bind } from 'bind-event-listener';
 
 import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { mergeStyles } from '@atlaskit/react-select/styles';
 import type { GroupBase } from '@atlaskit/react-select/types';
 import { token } from '@atlaskit/tokens';
@@ -47,6 +48,7 @@ import type {
 } from '../types';
 import { defaultComponents } from './components';
 import { DummyControl } from './dummy-control';
+import { OpeningPressTrace, type TraceOpening } from './opening-press-trace';
 import type { PopupSelectHandle, PopupSelectProps } from './popup-select';
 
 type TPopperOffsetModifier = { name?: string; options?: { offset?: unknown } };
@@ -99,6 +101,7 @@ function PopupSelectTopLayerInner<
 		minMenuWidth = 220,
 		maxMenuHeight = 300,
 		target,
+		openInteractionName,
 		label,
 		placeholder,
 		testId,
@@ -138,6 +141,14 @@ function PopupSelectTopLayerInner<
 	// passes `isOpen` only while open is not controlled: a pick, Tab, Escape and an outside press
 	// close it.
 	const [isControlledAtMount] = useState(isOpenProp !== undefined);
+	// Decided once, as `isControlledAtMount` is: the target is wrapped while the popup traces its
+	// openings, and it would remount if the wrapper came or went.
+	const [isTracingOpenings] = useState(
+		() =>
+			openInteractionName !== undefined && isOpenProp === undefined && fg('popupselect_ufo_fix'),
+	);
+	// `OpeningPressTrace` fills this in.
+	const traceOpeningRef = useRef<TraceOpening | null>(null);
 	// The role follows what Tab does. By default Tab closes the popup and focus moves on from the
 	// trigger, as for a menu: the popup then has no role, so no focus wrap keeps the Tab in it (as on
 	// the legacy path, where the popup was a plain `div`). When Tab stays in the popup
@@ -317,6 +328,7 @@ function PopupSelectTopLayerInner<
 	const handleTargetKeyDown: KeyboardEventHandler<HTMLElement> = useCallback(
 		(event) => {
 			if (event.key === 'ArrowDown') {
+				traceOpeningRef.current?.(event.nativeEvent);
 				open();
 			}
 		},
@@ -346,6 +358,7 @@ function PopupSelectTopLayerInner<
 					close();
 					return;
 				}
+				traceOpeningRef.current?.(event);
 				open();
 			},
 			options: { capture: true },
@@ -502,7 +515,19 @@ function PopupSelectTopLayerInner<
 
 	return (
 		<Fragment>
-			{target?.(triggerProps)}
+			{/* Only a popup that traces its openings wraps its target, so that every other popup renders
+			    its target as it did before. */}
+			{isTracingOpenings ? (
+				<OpeningPressTrace
+					interactionName={openInteractionName}
+					isOpen={isOpen}
+					traceOpeningRef={traceOpeningRef}
+				>
+					{target?.(triggerProps)}
+				</OpeningPressTrace>
+			) : (
+				target?.(triggerProps)
+			)}
 			<Popover
 				ref={popoverRef}
 				id={popoverId}

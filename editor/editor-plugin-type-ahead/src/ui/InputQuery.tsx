@@ -23,6 +23,7 @@ import { getPluginState } from '../pm-plugins/utils';
 import { typeAheadLoadingMessages } from './loading-messages';
 import { MentionQuery } from './MentionQuery';
 import type { MentionQueryOptions } from './MentionQuery';
+import { SlashQuery } from './SlashQuery';
 import { QuerySpanWrapper } from './styled/QuerySpanWrapper';
 
 const isNavigationKey = (event: KeyboardEvent): boolean => {
@@ -119,6 +120,7 @@ type InputQueryProps = {
 	}) => void;
 	editorView: EditorView;
 	forceFocus: boolean;
+	inlinePlaceholder?: string;
 	inputLabel?: string;
 	/** Announce that suggestions are loading instead of "no results" while the list is empty. */
 	isLoading?: boolean;
@@ -159,6 +161,7 @@ export const InputQuery: React.MemoExoticComponent<
 		onUndoRedo,
 		editorView,
 		items,
+		inlinePlaceholder,
 		inputLabel,
 		isLoading,
 		menuInteraction,
@@ -184,6 +187,7 @@ export const InputQuery: React.MemoExoticComponent<
 		onUndoRedo,
 		editorView,
 		items,
+		inlinePlaceholder,
 		inputLabel,
 		isLoading,
 		menuInteraction,
@@ -206,6 +210,7 @@ export const InputQuery: React.MemoExoticComponent<
 		// Commit a new text child for each open, even when the previous draft was identical.
 		const queryText = openingPanel ? '' : query;
 		const [hasQuery, setHasQuery] = useState(false);
+		const hasInlinePlaceholder = mentionQuery !== undefined || inlinePlaceholder !== undefined;
 		const isComposingRef = useRef(false);
 		const cleanedInputContent = useCallback(() => {
 			const raw = ref.current?.textContent || '';
@@ -225,24 +230,24 @@ export const InputQuery: React.MemoExoticComponent<
 			) {
 				setItemPanel(editorView, undefined, edited);
 			}
-			if (mentionQuery) {
+			if (hasInlinePlaceholder) {
 				updateQueryPresence();
 			}
-			if (current || mentionQuery) {
+			if (current || hasInlinePlaceholder) {
 				onQueryChange(edited);
 			}
-		}, [cleanedInputContent, editorView, mentionQuery, onQueryChange, updateQueryPresence]);
+		}, [cleanedInputContent, editorView, hasInlinePlaceholder, onQueryChange, updateQueryPresence]);
 
 		const onKeyUp = useCallback(
 			(_event: React.KeyboardEvent<HTMLSpanElement>) => {
 				const text = cleanedInputContent();
 
 				onQueryChange(text);
-				if (mentionQuery) {
+				if (hasInlinePlaceholder) {
 					updateQueryPresence();
 				}
 			},
-			[onQueryChange, cleanedInputContent, mentionQuery, updateQueryPresence],
+			[onQueryChange, cleanedInputContent, hasInlinePlaceholder, updateQueryPresence],
 		);
 
 		const [isInFocus, setInFocus] = useState(false);
@@ -462,7 +467,7 @@ export const InputQuery: React.MemoExoticComponent<
 							range.deleteContents();
 							range.insertNode(document.createTextNode(plainText));
 							range.collapse(false);
-							if (!mentionQuery) {
+							if (!hasInlinePlaceholder) {
 								onQueryInput();
 							}
 						}
@@ -627,7 +632,7 @@ export const InputQuery: React.MemoExoticComponent<
 			seededPanel,
 			editorView,
 			editorView.state,
-			mentionQuery,
+			hasInlinePlaceholder,
 			onQueryInput,
 			shouldKeepOpenOnRegisteredMenu,
 			menuInteraction,
@@ -692,10 +697,10 @@ export const InputQuery: React.MemoExoticComponent<
 				contentEditable={true}
 				ref={ref}
 				onKeyUp={onKeyUp}
-				onInput={activePanel || mentionQuery ? onQueryInput : undefined}
-				onPaste={mentionQuery ? () => queueMicrotask(onQueryInput) : undefined}
+				onInput={activePanel || hasInlinePlaceholder ? onQueryInput : undefined}
+				onPaste={hasInlinePlaceholder ? () => queueMicrotask(onQueryInput) : undefined}
 				onCompositionStart={
-					mentionQuery
+					hasInlinePlaceholder
 						? () => {
 								isComposingRef.current = true;
 								setHasQuery(true);
@@ -703,7 +708,7 @@ export const InputQuery: React.MemoExoticComponent<
 						: undefined
 				}
 				onCompositionEnd={
-					mentionQuery
+					hasInlinePlaceholder
 						? () => {
 								isComposingRef.current = false;
 								updateQueryPresence();
@@ -752,6 +757,14 @@ export const InputQuery: React.MemoExoticComponent<
 					<MentionQuery api={mentionQuery.api} isEmpty={!hasQuery} prefix={triggerQueryPrefix}>
 						{queryElement}
 					</MentionQuery>
+				) : inlinePlaceholder !== undefined ? (
+					<SlashQuery
+						isEmpty={!hasQuery}
+						placeholder={inlinePlaceholder}
+						prefix={triggerQueryPrefix}
+					>
+						{queryElement}
+					</SlashQuery>
 				) : (
 					<Fragment>
 						{triggerQueryPrefix}

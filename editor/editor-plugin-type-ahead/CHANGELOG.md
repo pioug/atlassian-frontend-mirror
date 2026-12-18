@@ -1,5 +1,36 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 40.0.1
+
+### Patch Changes
+
+- [`8b2176d49d357`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8b2176d49d357) -
+  Define the typeahead row props without importing the virtualizer types.
+
+## 40.0.0
+
+### Patch Changes
+
+- [`c5de043124f77`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c5de043124f77) -
+  Remove the `platform_editor_debounce_portal_provider` experiment. Portal buckets now update
+  synchronously. The decision item node view uses ProseMirror’s default mutation handling. Remove
+  any Statsig overrides for this experiment.
+
+  The `PortalManager` constructor now accepts up to three arguments. If you pass a fourth argument
+  (`throttleDelay`), remove it. Also remove the trailing `immediate` argument from calls to
+  `PortalProviderAPI.render`, `PortalManager.registerPortal`, and `PortalManager.updateBuckets`.
+  Remove the trailing `shouldRenderImmediatelyInPortal` argument from `ReactNodeView` and
+  `SelectionBasedNodeView` constructors and any reads of that property. All portal buckets now
+  update synchronously.
+
+- [`0cf03dc992e3c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0cf03dc992e3c) -
+  The `platform_editor_slash_command_placeholder` experiment adds an inline hint and command preview
+  to the menu provided by `platform_editor_slash_command`. The search field uses the same background
+  as mentions and resizes to fit the typed query. If the highlighted command disappears, the hint
+  returns until the user navigates again. In tables, the preview fits the available space on the
+  current line for left-, centre-, and right-aligned text.
+- Updated dependencies
+
 ## 39.3.3
 
 ### Patch Changes

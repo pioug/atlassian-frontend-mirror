@@ -1,5 +1,7 @@
 /* eslint-disable @atlaskit/volt-strict-mode/no-re-exports -- subpath entry point; re-exporting the implementation module is its purpose */
 
+export { ListApi } from '@a2ui/web_core/v0_9/basic_catalog';
+
 export {
 	BoxApi,
 	ButtonApi,

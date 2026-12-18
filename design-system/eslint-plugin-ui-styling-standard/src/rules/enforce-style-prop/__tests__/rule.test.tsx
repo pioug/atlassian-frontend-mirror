@@ -283,6 +283,92 @@ typescriptEslintTester.run(
 					}
 				`,
 			},
+			{
+				name: 'Project elevation surface literal is the only style property',
+				code: `
+					<div style={{ background: 'var(--project-elevation-surface)' }} />
+				`,
+			},
+			{
+				name: 'Project elevation surface literal constrained with satisfies',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					<div
+						style={{
+							background:
+								'var(--project-elevation-surface)' satisfies typeof Tokens.ELEVATION_SURFACE,
+						}}
+					/>
+				`,
+			},
+			{
+				name: 'Tokens.ELEVATION_SURFACE is the only style property',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					<div style={{ background: Tokens.ELEVATION_SURFACE }} />
+				`,
+			},
+			{
+				name: 'Tokens.ELEVATION_SURFACE constrained with satisfies',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					<div
+						style={{
+							background: Tokens.ELEVATION_SURFACE satisfies typeof Tokens.ELEVATION_SURFACE,
+						}}
+					/>
+				`,
+			},
+			{
+				name: 'Module-scoped project elevation surface style object',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					const backdropStyle = {
+						background:
+							'var(--project-elevation-surface)' satisfies typeof Tokens.ELEVATION_SURFACE,
+					};
+					<div style={backdropStyle} />
+				`,
+			},
+			{
+				name: 'Module-scoped Tokens.ELEVATION_SURFACE style object',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					const backdropStyle = {
+						background: Tokens.ELEVATION_SURFACE,
+					} as const;
+					<div style={backdropStyle} />
+				`,
+			},
+			{
+				name: 'Project elevation surface style object asserted as CSSProperties',
+				code: `
+					<div
+						style={
+							{
+								background: 'var(--project-elevation-surface)',
+							} as React.CSSProperties
+						}
+					/>
+				`,
+			},
+			{
+				name: 'Typed module-scoped style object with only the project elevation surface',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					const layerSurfaceStyle: React.CSSProperties = {
+						background: Tokens.ELEVATION_SURFACE,
+					};
+					<div style={layerSurfaceStyle} />
+				`,
+			},
+			{
+				name: 'Renamed Tokens import from the project theme tokens package',
+				code: `
+					import { Tokens as StyleTokens } from '@jira/platform__project-theme-tokens/src/constants';
+					<div style={{ background: StyleTokens.ELEVATION_SURFACE }} />
+				`,
+			},
 		],
 		invalid: [
 			{
@@ -551,6 +637,102 @@ typescriptEslintTester.run(
 					function Component({ innerProps }) {
 						return <div style={innerProps.style} />;
 					}
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'Project elevation surface alongside another static property',
+				code: `
+					<div
+						style={{
+							background: 'var(--project-elevation-surface)',
+							backgroundAttachment: 'scroll',
+						}}
+					/>
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }, { messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'Project elevation surface alongside a dynamic property',
+				code: `
+					function Component(props) {
+						return (
+							<div
+								style={{
+									background: 'var(--project-elevation-surface)',
+									width: props.width,
+								}}
+							/>
+						);
+					}
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'A different CSS variable is still static',
+				code: `
+					<div style={{ background: 'var(--project-color-elevation-surface)' }} />
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'A different Tokens member is still static',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					<div style={{ background: Tokens.ELEVATION_SURFACE_CONTRAST }} />
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'Local Tokens object is not the project theme tokens import',
+				code: `
+					const Tokens = { ELEVATION_SURFACE: 'red' };
+					<div style={{ background: Tokens.ELEVATION_SURFACE }} />
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'Tokens import from a different module',
+				code: `
+					import { Tokens } from './tokens';
+					<div style={{ background: Tokens.ELEVATION_SURFACE }} />
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'Reassigned style binding is not exempt',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					let surface = { background: Tokens.ELEVATION_SURFACE };
+					surface = { color: 'red' };
+					<div style={surface} />
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'Mutated const style object is not exempt',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					const surface = { background: Tokens.ELEVATION_SURFACE };
+					surface.background = 'red';
+					<div style={surface} />
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'backgroundColor is not the allow-listed property',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					<div style={{ backgroundColor: Tokens.ELEVATION_SURFACE }} />
+				`,
+				errors: [{ messageId: 'enforce-style-prop' }],
+			},
+			{
+				name: 'Spread style object containing the project elevation surface',
+				code: `
+					import { Tokens } from '@jira/platform__project-theme-tokens';
+					const backdropStyle = { background: Tokens.ELEVATION_SURFACE };
+					<div style={{ ...backdropStyle }} />
 				`,
 				errors: [{ messageId: 'enforce-style-prop' }],
 			},

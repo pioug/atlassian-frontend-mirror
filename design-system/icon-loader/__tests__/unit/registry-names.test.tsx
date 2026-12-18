@@ -10,7 +10,6 @@ import coreIconMetadata from '@atlaskit/icon/metadata-core';
 import type { IconName, LabIconName } from '../../src/types';
 import { getLoadableIcon } from '../../src/utils/get-loadable-icon';
 
-// eslint-disable-next-line import/no-extraneous-dependencies, @typescript-eslint/no-require-imports -- CommonJS build script, tested directly.
 const { assertUniqueNames } = require('../../build/generate-rll-registry.cjs');
 
 const coreNames = Object.keys(coreIconMetadata).sort();

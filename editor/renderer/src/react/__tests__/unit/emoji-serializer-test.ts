@@ -1,7 +1,5 @@
 import { createElement, Fragment } from 'react';
 
-import Loadable from 'react-loadable';
-
 import { defaultSchema as schema } from '@atlaskit/adf-schema/schema-default';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EmojiId } from '@atlaskit/emoji/types';
@@ -33,11 +31,6 @@ const renderEmojiList = (init: ConstructorParameters<typeof ReactSerializer>[0])
 };
 
 describe('Renderer - ReactSerializer - Emoji', () => {
-	beforeAll(async () => {
-		// The emoji node is code split, so it renders nothing until the chunk resolves
-		await Loadable.preloadAll();
-	});
-
 	beforeEach(() => {
 		emojiMock.mockClear();
 	});

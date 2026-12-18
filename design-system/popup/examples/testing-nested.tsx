@@ -70,7 +70,6 @@ export const PopupPortal = ({ title }: { title: string }): JSX.Element => {
 			onClose={() => setIsOpen(false)}
 			content={() => <NestedPopup />}
 			placement="bottom-start"
-			// eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent
 			shouldRenderToParent={false}
 			trigger={(triggerProps) => (
 				<Button
@@ -94,7 +93,6 @@ export const PopupDOM = ({ title }: { title: string }): JSX.Element => {
 			onClose={() => setIsOpen(false)}
 			content={() => <NestedPopup shouldRenderToParent />}
 			placement="bottom-start"
-			// eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent
 			shouldRenderToParent={false}
 			trigger={(triggerProps) => (
 				<Button
@@ -121,7 +119,6 @@ export default (): JSX.Element => {
 				onClose={() => setIsOpen(false)}
 				content={() => <NestedPopup shouldRenderToParent={false} />}
 				placement="bottom-start"
-				// eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent
 				shouldRenderToParent={false}
 				trigger={(triggerProps) => (
 					<Button

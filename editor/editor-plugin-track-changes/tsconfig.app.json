@@ -61,6 +61,9 @@
 			"path": "../editor-core/tsconfig.app.json"
 		},
 		{
+			"path": "../editor-plugin-accessibility-utils/tsconfig.app.json"
+		},
+		{
 			"path": "../editor-plugin-analytics/tsconfig.app.json"
 		},
 		{
@@ -182,6 +185,9 @@
 		},
 		{
 			"path": "../editor-toolbar-model/tsconfig.app.json"
+		},
+		{
+			"path": "../../platform/feature-experiments/tsconfig.app.json"
 		},
 		{
 			"path": "../../platform/feature-flags/tsconfig.app.json"

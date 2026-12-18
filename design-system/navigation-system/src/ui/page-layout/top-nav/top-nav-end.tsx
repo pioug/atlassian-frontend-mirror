@@ -50,22 +50,30 @@ const followChatExitRtl = keyframes({
 
 const containerStyles = cssMap({
 	followChat: {
-		'@media (prefers-reduced-motion: no-preference)': {
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'[data-layout-chat-phase="entering"] &': {
-				animation: `${followChatEnter} ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}`,
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'[data-layout-chat-phase="exiting"] &': {
-				animation: `${followChatExit} ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			"[dir='rtl'] [data-layout-chat-phase='entering'] &": {
-				animationName: followChatEnterRtl,
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			"[dir='rtl'] [data-layout-chat-phase='exiting'] &": {
-				animationName: followChatExitRtl,
+		// Compiled drops keyframes that are only used inside the feature query below, so name them here.
+		'--n_followChatEnter': followChatEnter,
+		'--n_followChatEnterRtl': followChatEnterRtl,
+		'--n_followChatExit': followChatExit,
+		'--n_followChatExitRtl': followChatExitRtl,
+		// Nothing moves with chat in Firefox, where the chat panel opens and closes without motion.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				'[data-layout-chat-phase="entering"] &': {
+					animation: `var(--n_followChatEnter) ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}`,
+				},
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				'[data-layout-chat-phase="exiting"] &': {
+					animation: `var(--n_followChatExit) ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+				},
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				"[dir='rtl'] [data-layout-chat-phase='entering'] &": {
+					animationName: 'var(--n_followChatEnterRtl)',
+				},
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+				"[dir='rtl'] [data-layout-chat-phase='exiting'] &": {
+					animationName: 'var(--n_followChatExitRtl)',
+				},
 			},
 		},
 	},

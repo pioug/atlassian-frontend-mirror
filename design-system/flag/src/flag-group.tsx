@@ -28,7 +28,6 @@ import { useExitingPersistence } from '@atlaskit/motion/exiting-persistence/use-
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Portal from '@atlaskit/portal/portal';
 import { Box } from '@atlaskit/primitives/compiled/box';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { token } from '@atlaskit/tokens';
 import { DialogAwarePortal } from '@atlaskit/top-layer/dialog-aware-portal';
@@ -108,7 +107,6 @@ const flagGroupContainerStyles = css({
 	insetBlockEnd: token('space.600'),
 	insetInlineStart: token('space.600'),
 	// TODO: Use new breakpoints
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (max-width: 560px)': {
 		insetBlockEnd: 0,
 		insetInlineStart: 0,
@@ -402,5 +400,4 @@ export const FlagGroup = (props: FlagGroupProps): JSX.Element => {
 /**
  * @deprecated Use `import { FlagGroup } from '@atlaskit/flag/flag-group'` instead.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- VOLTC-139 tracks removal of this deprecated default export shim.
 export default FlagGroup;

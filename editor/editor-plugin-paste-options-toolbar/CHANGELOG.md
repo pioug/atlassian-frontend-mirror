@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-paste-options-toolbar
 
+## 40.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.8
+
+### Patch Changes
+
+- [`bc4340f1ead87`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bc4340f1ead87) -
+  Keep the Paste actions menu inside the editor bounds and its labels readable when changing paste
+  format, behind `platform_editor_paste_menu_position_fix`.
+
 ## 39.0.7
 
 ### Patch Changes

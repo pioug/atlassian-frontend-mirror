@@ -35,7 +35,6 @@ export type SidebarResizeContextValue = {
 		value: LeftSidebarState | ((prevState: LeftSidebarState) => LeftSidebarState),
 	) => void;
 };
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const SidebarResizeContext: Context<SidebarResizeContextValue> =
 	createContext<SidebarResizeContextValue>({
 		isLeftSidebarCollapsed: false,

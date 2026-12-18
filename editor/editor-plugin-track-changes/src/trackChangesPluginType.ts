@@ -3,6 +3,7 @@ import type {
 	NextEditorPlugin,
 	OptionalPlugin,
 } from '@atlaskit/editor-common/types/next-editor-plugin';
+import type { AccessibilityUtilsPlugin } from '@atlaskit/editor-plugin-accessibility-utils/accessibilityUtilsPluginType';
 import type { HistoryPlugin } from '@atlaskit/editor-plugin-history/historyPluginType';
 import type { PrimaryToolbarPlugin } from '@atlaskit/editor-plugin-primary-toolbar/primary-toolbar-plugin-type';
 import type { ShowDiffPlugin } from '@atlaskit/editor-plugin-show-diff/show-diff-plugin-type';
@@ -61,6 +62,8 @@ export type TrackChangesPlugin = NextEditorPlugin<
 			 * Toolbar plugin for registering the track changes button. Will be replacing the Primary Toolbar Plugin
 			 */
 			OptionalPlugin<ToolbarPlugin>,
+			/** For announcing to screen readers when changes are shown or hidden. */
+			OptionalPlugin<AccessibilityUtilsPlugin>,
 		];
 		pluginConfiguration?: TrackChangesPluginOptions | undefined;
 		sharedState: {

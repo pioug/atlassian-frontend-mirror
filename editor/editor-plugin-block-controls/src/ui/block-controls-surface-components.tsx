@@ -137,17 +137,13 @@ const getBlockControlsSurfaceComponents = (
 	const groupIdentity = getComponentIdentity(group);
 	const controls = resolvedSurface.childrenMap.get(groupIdentity) ?? [];
 	const visibleControls: RegisterComponent[] = [];
-	const controlVisibility = isExperimentEnabled('platform_editor_remix_control_priority')
-		? new Map<string, boolean>()
-		: undefined;
+	const controlVisibility = new Map<string, boolean>();
 	for (const control of controls) {
 		const isHidden =
 			control.isHidden?.({
-				surfaceContext: controlVisibility
-					? withControlVisibility(surfaceContext, controlVisibility)
-					: surfaceContext,
+				surfaceContext: withControlVisibility(surfaceContext, controlVisibility),
 			}) ?? false;
-		controlVisibility?.set(control.key, isHidden);
+		controlVisibility.set(control.key, isHidden);
 		if (!isHidden) {
 			visibleControls.push(control);
 		}

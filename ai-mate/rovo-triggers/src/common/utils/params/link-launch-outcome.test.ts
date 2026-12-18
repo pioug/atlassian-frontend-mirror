@@ -47,7 +47,6 @@ const enableLinkHandling = (): void => {
 const enableHelper = (): void => {
 	enableLinkHandling();
 	passGate('rovo_chat_campaign_new_params');
-	passGate('rovo_chat_params_single_decode');
 };
 
 // Nothing reaches the recorder, so the result does not depend on the attribution gate.
@@ -1163,7 +1162,6 @@ describe('rovoChatLink handled outcomes', () => {
 		it('records nothing for a launch nothing handles', () => {
 			passGate('rovo_chat_campaign_new_params');
 			passGate('rovo_chat_url_param_fixes');
-			passGate('rovo_chat_params_single_decode');
 			window.history.replaceState(null, '', '/wiki/home?rovoChatSpaceId=space-1');
 
 			expect(openChatLinkDraft({ prompt: 'Plan my week' })).toBe('blocked');

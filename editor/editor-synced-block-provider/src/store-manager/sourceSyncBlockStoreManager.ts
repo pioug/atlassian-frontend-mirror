@@ -843,9 +843,11 @@ export class SourceSyncBlockStoreManager {
 
 			this.deleteExperience?.start({});
 
+			const resourceIds = syncBlockIds.map((attrs) => attrs.resourceId);
 			const results = await this.dataProvider.deleteNodesData(
-				syncBlockIds.map((attrs) => attrs.resourceId),
+				resourceIds,
 				reason,
+				Object.fromEntries(syncBlockIds.map((attrs) => [attrs.resourceId, attrs.localId])),
 			);
 
 			let callback;

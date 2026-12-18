@@ -28,6 +28,7 @@
  * for prop naming when it speaks.
  */
 
+import { ListApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { z } from 'zod';
 
 import { coreIconNames } from '@atlaskit/icon/core-icon-names';
@@ -158,6 +159,48 @@ export const ButtonSchema: z.ZodObject<{
 	),
 });
 
+// Foreground tokens supported by ADS Text. Numeric A2UI `weight` belongs to layout.
+const textFontWeights = ['regular', 'medium', 'semibold', 'bold'] as const;
+const textColors = [
+	'color.text',
+	'color.text.accent.lime',
+	'color.text.accent.lime.bolder',
+	'color.text.accent.red',
+	'color.text.accent.red.bolder',
+	'color.text.accent.orange',
+	'color.text.accent.orange.bolder',
+	'color.text.accent.yellow',
+	'color.text.accent.yellow.bolder',
+	'color.text.accent.green',
+	'color.text.accent.green.bolder',
+	'color.text.accent.teal',
+	'color.text.accent.teal.bolder',
+	'color.text.accent.blue',
+	'color.text.accent.blue.bolder',
+	'color.text.accent.purple',
+	'color.text.accent.purple.bolder',
+	'color.text.accent.magenta',
+	'color.text.accent.magenta.bolder',
+	'color.text.accent.gray',
+	'color.text.accent.gray.bolder',
+	'color.text.disabled',
+	'color.text.inverse',
+	'color.text.selected',
+	'color.text.brand',
+	'color.text.danger',
+	'color.text.warning',
+	'color.text.warning.inverse',
+	'color.text.success',
+	'color.text.discovery',
+	'color.text.information',
+	'color.text.subtlest',
+	'color.text.subtle',
+	'color.link',
+	'color.link.pressed',
+	'color.link.visited',
+	'color.link.visited.pressed',
+] as const;
+
 /**
  * v0.9 ADS `Text` schema (DSP-25080).
  *
@@ -175,11 +218,18 @@ export const ButtonSchema: z.ZodObject<{
  *  - omitted    → defaults to `body`
  */
 export const TextSchema: z.ZodObject<{
+	color: z.ZodOptional<z.ZodEnum<[...typeof textColors]>>;
+	fontWeight: z.ZodOptional<z.ZodEnum<[...typeof textFontWeights]>>;
 	expandable: z.ZodOptional<z.ZodBoolean>;
 	maxLines: z.ZodOptional<z.ZodNumber>;
 	text: z.ZodType;
 	variant: z.ZodOptional<z.ZodEnum<['h1', 'h2', 'h3', 'h4', 'h5', 'body', 'caption']>>;
 }> = z.object({
+	color: z.enum(textColors).optional().describe('ADS foreground color for body or caption text.'),
+	fontWeight: z
+		.enum(textFontWeights)
+		.optional()
+		.describe('ADS font weight for body or caption text.'),
 	// Requires a union so a `{ path }` binding resolves to the data-model value instead of rendering "[object Object]"
 	text: z
 		.union([z.string(), z.object({ path: z.string() })])
@@ -206,6 +256,8 @@ export const TextSchema: z.ZodObject<{
 		),
 });
 
+export const ListSchema: typeof ListApi.schema = ListApi.schema;
+
 /** Non-interactive ADS status label. Appearance describes meaning, not the label text. */
 export const LozengeSchema: z.ZodObject<{
 	appearance: z.ZodOptional<
@@ -230,6 +282,11 @@ export const BoxSchema: z.ZodObject<{
 	padding: z.ZodOptional<
 		z.ZodEnum<['space.0', 'space.050', 'space.100', 'space.150', 'space.200']>
 	>;
+	paddingInlineStart: z.ZodOptional<
+		z.ZodEnum<
+			['space.0', 'space.050', 'space.100', 'space.150', 'space.200', 'space.300', 'space.400']
+		>
+	>;
 }> = z.object({
 	children: z.array(z.string()).describe('Child component IDs to render inside the container.'),
 	backgroundColor: z
@@ -240,6 +297,10 @@ export const BoxSchema: z.ZodObject<{
 		.enum(['space.0', 'space.050', 'space.100', 'space.150', 'space.200'])
 		.optional()
 		.describe('ADS token for equal padding on all sides. Omit for no padding.'),
+	paddingInlineStart: z
+		.enum(['space.0', 'space.050', 'space.100', 'space.150', 'space.200', 'space.300', 'space.400'])
+		.optional()
+		.describe('Overrides padding on the inline-start edge only.'),
 	borderRadius: z
 		.enum(['radius.small', 'radius.medium'])
 		.optional()

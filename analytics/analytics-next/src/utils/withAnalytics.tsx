@@ -198,6 +198,7 @@ const withAnalytics = (
 					if (typeof handler === 'function') {
 						handler(...args);
 					} else {
+						// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 						this.fireAnalyticsEvent(handler);
 					}
 					if (typeof originalProp === 'function') {

@@ -1,5 +1,42 @@
 # @atlaskit/editor-plugin-table
 
+## 51.0.1
+
+### Patch Changes
+
+- [`656e65b8d8b69`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/656e65b8d8b69) -
+  Clean up experiment `platform_editor_table_stale_sticky_header`
+
+## 51.0.0
+
+### Patch Changes
+
+- [`97659cfe72b2e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/97659cfe72b2e) -
+  [ux] Skip the CSS anchor positioning feature detection and the Safari exclusion for the table
+  sticky header behind the `platform_editor_remove_ie11_table_guards` experiment. With the
+  experiment on, the table row nodeview always uses the native sticky header.
+- [`c5de043124f77`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c5de043124f77) -
+  Remove the `platform_editor_debounce_portal_provider` experiment. Portal buckets now update
+  synchronously. The decision item node view uses ProseMirror’s default mutation handling. Remove
+  any Statsig overrides for this experiment.
+
+  The `PortalManager` constructor now accepts up to three arguments. If you pass a fourth argument
+  (`throttleDelay`), remove it. Also remove the trailing `immediate` argument from calls to
+  `PortalProviderAPI.render`, `PortalManager.registerPortal`, and `PortalManager.updateBuckets`.
+  Remove the trailing `shouldRenderImmediatelyInPortal` argument from `ReactNodeView` and
+  `SelectionBasedNodeView` constructors and any reads of that property. All portal buckets now
+  update synchronously.
+
+- Updated dependencies
+
+## 50.0.19
+
+### Patch Changes
+
+- [`9beac0c7b7563`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9beac0c7b7563) -
+  Behind `platform_editor_table_q4_inp_fix`, the active-cell highlight now resizes with the cell
+  when the click that activates the cell also opens an expand inside it.
+
 ## 50.0.18
 
 ### Patch Changes

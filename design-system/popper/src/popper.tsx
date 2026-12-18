@@ -13,7 +13,6 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { getMaxSizeModifiers } from './max-size';
 import { PopperTopLayer } from './popper-top-layer';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports
 export { placements } from '@popperjs/core';
 // Export types from PopperJS / React Popper
 export type { Placement, State, VirtualElement } from '@popperjs/core';
@@ -37,6 +36,10 @@ export interface CustomPopperProps<Modifiers> {
 	 * flex-row host so the viewport cap can reach it, and a fragment's children
 	 * would become side-by-side flex items. See `children` on `Popover` in
 	 * `@atlaskit/top-layer`.
+	 *
+	 * On the top-layer code path the `placement` it gets is the requested `placement`, not
+	 * the side after a flip. Do not style, animate or test by it, and do not copy it to a
+	 * `data-placement` attribute.
 	 */
 	children?: (childrenProps: PopperChildrenProps) => React.ReactNode;
 

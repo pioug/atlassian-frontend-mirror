@@ -36,6 +36,8 @@ export interface CommonAvatarPickerDialogProps {
 	selectAvatarLabel?: string;
 	/** This optional property allows the consumer to define a custom label for the default avatars show more button. The default is _Show more_. */
 	showMoreAvatarsButtonLabel?: string;
+	/** This optional property allows the consumer to define the accessible label for the dialog's close button. The default is _Close Modal_. */
+	closeButtonLabel?: string;
 }
 
 export interface AvatarPickerDialogPropsNoAlt extends CommonAvatarPickerDialogProps {

@@ -1,5 +1,3 @@
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import type { AlignmentValue, NativeEmbedParameters } from '../utils/types';
 import { getParameters } from '../utils/utils';
 
@@ -66,10 +64,9 @@ export const resolveNativeEmbedInitialLayout = ({
 		? height
 		: (manifest?.parameterDefaults?.height ?? null);
 
-	let effectiveAspectRatio = aspectRatioExplicitlyStored ? aspectRatio : undefined;
-	if (fg('native_embeds_manifest_dimension_defaults')) {
-		effectiveAspectRatio = effectiveAspectRatio ?? manifest?.parameterDefaults?.aspectRatio;
-	}
+	const effectiveAspectRatio =
+		(aspectRatioExplicitlyStored ? aspectRatio : undefined) ??
+		manifest?.parameterDefaults?.aspectRatio;
 
 	const effectiveHeight =
 		effectiveAspectRatio != null &&

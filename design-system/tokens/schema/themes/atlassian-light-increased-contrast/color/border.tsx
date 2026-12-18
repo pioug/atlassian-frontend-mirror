@@ -16,7 +16,9 @@ const color: ExtendedValueSchema<BorderColorTokenSchema<BaseToken>> = {
 				value: 'Neutral800',
 			},
 			focused: {
-				value: 'Blue800',
+				'[default]': {
+					value: 'Blue800',
+				},
 			},
 			input: {
 				'[default]': {

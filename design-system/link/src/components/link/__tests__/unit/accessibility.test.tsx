@@ -7,13 +7,11 @@ import { axe } from '@af/accessibility-testing/jest-axe';
 import Link from '../..';
 import variations from '../../../../testutils/variations';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe(`Accessibility:`, () => {
 	variations.forEach(({ name, props }) => {
 		describe(`'${name}' accessibility`, () => {
 			it('should not fail an aXe audit', async () => {
 				// Anchor content will come from variations
-				// eslint-disable-next-line @atlassian/a11y/anchor-has-content
 				const { container } = render(<Link {...props} />);
 				await axe(container);
 			});
@@ -52,7 +50,6 @@ describe(`Accessibility:`, () => {
 				<>
 					<div id="the-label">Confluence</div>
 					{/* Anchor content will come from variations */}
-					{/* eslint-disable-next-line @atlassian/a11y/anchor-has-content */}
 					<Link
 						href="https://www.atlassian.com"
 						testId="link"
@@ -110,7 +107,6 @@ describe(`Accessibility:`, () => {
 				<>
 					<div id="the-label">Confluence</div>
 					{/* Anchor content will come from variations */}
-					{/* eslint-disable-next-line @atlassian/a11y/anchor-has-content */}
 					<Link
 						href="https://www.atlassian.com"
 						testId="link"

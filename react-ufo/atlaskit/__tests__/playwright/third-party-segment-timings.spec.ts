@@ -39,11 +39,13 @@ test.describe('ReactUFO: UFOThirdPartySegment segment3pData', () => {
 		expect(segmentIds.length).toBe(1);
 		expect(typeof segmentIds[0]).toBe('string');
 
+		// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 		const segmentEntry = segment3pData!.segments[segmentIds[0]];
 		expect(segmentEntry).toBeDefined();
 		expect(Array.isArray(segmentEntry.timings)).toBe(true);
 		expect(segmentEntry.timings.length).toBeGreaterThanOrEqual(2);
 
+		// @ts-expect-error - FUN-1770 TS7006: noUncheckedIndexedAccess diagnostics at this line
 		const navigationTiming = segmentEntry.timings.find((r) => r.label === 'navigation-timing');
 		expect(navigationTiming).toBeDefined();
 		// After shapeNavigationTimingData, the label is the last path segment of payload.name
@@ -55,8 +57,10 @@ test.describe('ReactUFO: UFOThirdPartySegment segment3pData', () => {
 		expect(navigationTiming!.data.type).toBe('navigate');
 		expect(navigationTiming!.data.redirectCount).toBe(0);
 
+		// @ts-expect-error - FUN-1770 TS7006: noUncheckedIndexedAccess diagnostics at this line
 		const resourceTimings = segmentEntry.timings.filter((r) => r.label === 'resource-timing');
 		expect(resourceTimings).toHaveLength(6);
+		// @ts-expect-error - FUN-1770 TS7006: noUncheckedIndexedAccess diagnostics at this line
 		expect(resourceTimings.map((r) => r.data.label).sort()).toEqual([
 			'<avatar-resource>',
 			'<file-resource>',
@@ -65,6 +69,7 @@ test.describe('ReactUFO: UFOThirdPartySegment segment3pData', () => {
 			'runtime.js',
 			'theme.css',
 		]);
+		// @ts-expect-error - FUN-1770 TS7006: noUncheckedIndexedAccess diagnostics at this line
 		resourceTimings.forEach((resourceTiming) => {
 			expect(JSON.stringify(resourceTiming.data)).not.toContain('?expand=body.storage');
 			expect(JSON.stringify(resourceTiming.data)).not.toContain('#hash');
@@ -73,10 +78,13 @@ test.describe('ReactUFO: UFOThirdPartySegment segment3pData', () => {
 			expect(JSON.stringify(resourceTiming.data)).not.toContain('AB-1');
 			expect(JSON.stringify(resourceTiming.data)).not.toContain('customer-roadmap');
 		});
+		// @ts-expect-error - FUN-1770 TS7006: noUncheckedIndexedAccess diagnostics at this line
 		expect(resourceTimings.some((r) => r.data.label === 'customer-plan.pdf')).toBe(false);
+		// @ts-expect-error - FUN-1770 TS7006: noUncheckedIndexedAccess diagnostics at this line
 		expect(resourceTimings.some((r) => r.data.label === 'customer-roadmap.png')).toBe(false);
 
 		// After shapePaintTimingData: { name, startTime } — no elapsed, no paintType
+		// @ts-expect-error - FUN-1770 TS7006: noUncheckedIndexedAccess diagnostics at this line
 		const paintTiming = segmentEntry.timings.find((r) => r.label === 'paint-timing');
 		expect(paintTiming).toBeDefined();
 		expect(paintTiming!.data.name).toBe('first-contentful-paint');

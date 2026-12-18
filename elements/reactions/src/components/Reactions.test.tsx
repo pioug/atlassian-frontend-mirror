@@ -639,6 +639,34 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			expect(screen.getByTestId(RENDER_TRIGGER_BUTTON_TESTID)).toHaveFocus();
 		});
 
+		it('keeps applied reactions inline and restores focus to the portalled picker', async () => {
+			const pickerContainer = document.createElement('div');
+			document.body.append(pickerContainer);
+
+			try {
+				renderWithIntl(
+					<StatefulReactions
+						initialReactions={[getReactionSummary(DefaultReactions[0].shortName, 1, true)]}
+						pickerContainer={pickerContainer}
+					/>,
+				);
+
+				const reactions = screen.getByTestId(RENDER_REACTIONS_TESTID);
+				const reactionButton = await within(reactions).findByTestId(RENDER_REACTION_TESTID);
+				const pickerTrigger = within(pickerContainer).getByTestId(RENDER_TRIGGER_BUTTON_TESTID);
+				expect(
+					within(reactions).queryByTestId(RENDER_TRIGGER_BUTTON_TESTID),
+				).not.toBeInTheDocument();
+
+				await toggleReactionWithKeyboard(reactionButton);
+
+				expect(reactionButton).not.toBeInTheDocument();
+				expect(pickerTrigger).toHaveFocus();
+			} finally {
+				pickerContainer.remove();
+			}
+		});
+
 		it('keeps focus on the reaction when it is toggled but not removed', async () => {
 			renderWithIntl(
 				<StatefulReactions

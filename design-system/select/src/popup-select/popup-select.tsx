@@ -1,4 +1,9 @@
-import React, { type KeyboardEventHandler, PureComponent, type ReactNode } from 'react';
+import React, {
+	type KeyboardEventHandler,
+	type MutableRefObject,
+	PureComponent,
+	type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 import { type UnbindFn, bind } from 'bind-event-listener';
@@ -35,6 +40,7 @@ import { defaultComponents } from './components';
 import { DummyControl } from './dummy-control';
 import { MenuDialog } from './menu-dialog';
 import { NotifyOpenLayerObserver } from './notify-open-layer-observer';
+import { OpeningPressTrace, type TraceOpening } from './opening-press-trace';
 import { PopupSelectTopLayer } from './popup-select-top-layer';
 
 type SelectComponents = typeof RSComponents;
@@ -141,6 +147,17 @@ export interface PopupSelectProps<
 	 * 		ensure your experience is accessible
 	 */
 	target?: (options: PopupSelectTriggerProps & { isOpen: boolean }) => ReactNode;
+	/**
+	 * Set a React UFO interaction name to trace an uncontrolled popup opening by click or keyboard
+	 * with `popupselect_ufo_fix` enabled.
+	 * Forward the target's `onKeyDown` handler to also trace opening by ArrowDown.
+	 * A popup that traces its openings stops its target from starting any press through the React UFO
+	 * interaction context, including on the click that closes it. A press the target starts with
+	 * `traceUFOPress` still aborts the trace.
+	 * A popup decides when it mounts whether it traces its openings, so set the name from the first
+	 * render.
+	 */
+	openInteractionName?: string;
 	isOpen?: boolean;
 	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
 	defaultIsOpen?: boolean;
@@ -208,6 +225,10 @@ const modifiers: Modifier<defaultModifiers>[] = [
 	},
 ];
 
+type PopupSelectOpenOptions =
+	| { controlOverride?: boolean; event?: never }
+	| { event: MouseEvent | KeyboardEvent; controlOverride?: never };
+
 const defaultPopperProps: PopperPropsNoChildren<defaultModifiers> = {
 	modifiers,
 	placement: 'bottom-start' as Placement,
@@ -238,6 +259,14 @@ class PopupSelectLegacy<
 	defaultOpenState: boolean | undefined = this.isOpenControlled
 		? this.props.isOpen
 		: this.props.defaultIsOpen;
+	// Decided once, as `isOpenControlled` is: the target is wrapped while the popup traces its
+	// openings, and it would remount if the wrapper came or went.
+	isTracingOpenings: boolean =
+		!this.isOpenControlled &&
+		this.props.openInteractionName !== undefined &&
+		fg('popupselect_ufo_fix');
+	// `OpeningPressTrace` fills this in.
+	traceOpeningRef: MutableRefObject<TraceOpening | null> = { current: null };
 
 	state: {
 		focusLockEnabled: boolean;
@@ -332,7 +361,7 @@ class PopupSelectLegacy<
 	handleTargetKeyDown = (event: React.KeyboardEvent): void => {
 		switch (event.key) {
 			case 'ArrowDown':
-				this.open();
+				this.open({ event: event.nativeEvent });
 				break;
 			default:
 		}
@@ -361,7 +390,8 @@ class PopupSelectLegacy<
 		}
 	};
 
-	handleClick = ({ target }: MouseEvent): void => {
+	handleClick = (event: MouseEvent): void => {
+		const { target } = event;
 		const { isOpen } = this.state;
 		// appease flow
 		if (!(target instanceof Element)) {
@@ -378,7 +408,7 @@ class PopupSelectLegacy<
 		// open on target click -- we can't trust consumers to spread the onClick
 		// property to the target
 		if (!isOpen && this.targetRef && this.targetRef.contains(target)) {
-			this.open();
+			this.open({ event });
 		}
 	};
 
@@ -410,12 +440,16 @@ class PopupSelectLegacy<
 	 *
 	 * @param options.controlOverride  - Force the popup to open when it's open state is being controlled
 	 */
-	open = (options?: { controlOverride?: boolean }): void => {
+	open = (options?: PopupSelectOpenOptions): void => {
 		const { onOpen, onMenuOpen } = this.props;
 
 		if (!options?.controlOverride && this.isOpenControlled) {
 			// Prevent popup opening if it's open state is already being controlled
 			return;
+		}
+
+		if (options?.event) {
+			this.traceOpeningRef.current?.(options.event);
 		}
 
 		if (onOpen) {
@@ -574,6 +608,7 @@ class PopupSelectLegacy<
 			label,
 			maxMenuWidth,
 			minMenuWidth,
+			openInteractionName: _openInteractionName,
 			placeholder,
 			target: _target,
 			testId,
@@ -661,7 +696,7 @@ class PopupSelectLegacy<
 	};
 
 	render(): React.JSX.Element {
-		const { target } = this.props;
+		const { target, openInteractionName } = this.props;
 		const { isOpen } = this.state;
 
 		return (
@@ -670,19 +705,34 @@ class PopupSelectLegacy<
 					{({ id }) => (
 						<>
 							<Reference>
-								{({ ref }) =>
-									target &&
-									target({
-										isOpen,
-										onKeyDown: this.handleTargetKeyDown,
-										ref: this.resolveTargetRef(ref),
-										// Should technically be 'dialog' by default instead of 'true' via AriaAttributes, but will require further changes.
-										// See go/DSP-22283
-										'aria-haspopup': 'true',
-										'aria-expanded': isOpen,
-										'aria-controls': isOpen ? id : undefined,
-									})
-								}
+								{({ ref }) => {
+									const trigger =
+										target &&
+										target({
+											isOpen,
+											onKeyDown: this.handleTargetKeyDown,
+											ref: this.resolveTargetRef(ref),
+											// Should technically be 'dialog' by default instead of 'true' via AriaAttributes, but will require further changes.
+											// See go/DSP-22283
+											'aria-haspopup': 'true',
+											'aria-expanded': isOpen,
+											'aria-controls': isOpen ? id : undefined,
+										});
+
+									// Only a popup that traces its openings wraps its target, so that every other
+									// popup renders its target as it did before.
+									return this.isTracingOpenings ? (
+										<OpeningPressTrace
+											interactionName={openInteractionName}
+											isOpen={isOpen}
+											traceOpeningRef={this.traceOpeningRef}
+										>
+											{trigger}
+										</OpeningPressTrace>
+									) : (
+										trigger
+									);
+								}}
 							</Reference>
 							{this.renderSelect(id)}
 						</>

@@ -3,12 +3,14 @@
 import React from 'react';
 
 import { skipA11yAudit } from '@af/accessibility-testing/skip-a11y-audit';
+import InteractionContext from '@atlaskit/interaction-context';
 import ModalDialog from '@atlaskit/modal-dialog/modal-dialog';
 import ModalHeader from '@atlaskit/modal-dialog/modal-header';
 import ModalTitle from '@atlaskit/modal-dialog/modal-title';
+import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
-import { render, waitFor } from '@atlassian/testing-library/testing-library/react';
+import { act, render, waitFor } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 import { within } from '@atlassian/testing-library/within';
 
@@ -55,6 +57,163 @@ describe('Popup Select', () => {
 		global.window.addEventListener.mockRestore();
 		//@ts-ignore
 		global.window.removeEventListener.mockRestore();
+	});
+
+	describe('legacy opening tracing', () => {
+		beforeEach(() => {
+			failGate('platform-dst-top-layer');
+		});
+
+		it.each([
+			{ enabled: true, name: 'open-options' },
+			{ enabled: true, name: undefined },
+			{ enabled: false, name: 'open-options' },
+		])(
+			'traces a ref-only opening with status popup tracing set to $enabled and name $name',
+			async ({ enabled, name }) => {
+				if (name !== undefined) {
+					(enabled ? passGate : failGate)('popupselect_ufo_fix');
+				}
+				const onOpen = jest.fn();
+				const tracePress = jest.fn();
+				render(
+					<InteractionContext.Provider value={{ hold: jest.fn(), tracePress }}>
+						<PopupSelect
+							options={OPTIONS}
+							openInteractionName={name}
+							onOpen={onOpen}
+							target={({ ref }) => (
+								<button type="button" ref={ref} onClickCapture={(event) => event.stopPropagation()}>
+									Target
+								</button>
+							)}
+						/>
+					</InteractionContext.Provider>,
+				);
+
+				await user.click(screen.getByRole('button', { name: 'Target' }));
+				expect(onOpen).toHaveBeenCalledTimes(1);
+				expect(tracePress.mock.calls).toEqual(
+					enabled && name !== undefined ? [[name, expect.any(Number)]] : [],
+				);
+			},
+		);
+
+		it('starts one direct opening trace and preserves presses inside the menu', async () => {
+			passGate('popupselect_ufo_fix');
+			failGate('platform_ufo_pending_press');
+			const tracePress = jest.fn();
+			const confirmPendingPress = jest.fn();
+			const onOpen = jest.fn();
+			const popupRef = React.createRef<PopupSelect>();
+			render(
+				<InteractionContext.Provider value={{ hold: jest.fn(), tracePress, confirmPendingPress }}>
+					<PopupSelect
+						ref={popupRef}
+						options={OPTIONS}
+						label="Options"
+						isDisabled
+						openInteractionName="open-options"
+						onOpen={onOpen}
+						target={({ isOpen: _isOpen, ...triggerProps }) => (
+							<Pressable interactionName="trigger-press" {...triggerProps}>
+								Target
+							</Pressable>
+						)}
+						footer={<Pressable interactionName="menu-action">Menu action</Pressable>}
+					/>
+				</InteractionContext.Provider>,
+			);
+
+			const trigger = screen.getByRole('button', { name: 'Target' });
+			await user.click(trigger);
+			expect(trigger).toHaveAttribute('aria-expanded', 'true');
+			expect(tracePress).toHaveBeenCalledWith('open-options', expect.any(Number));
+			expect(tracePress.mock.invocationCallOrder[0]).toBeLessThan(
+				onOpen.mock.invocationCallOrder[0] ?? 0,
+			);
+
+			await user.click(trigger);
+			expect(trigger).toHaveAttribute('aria-expanded', 'false');
+			expect(onOpen).toHaveBeenCalledTimes(1);
+			expect(tracePress).toHaveBeenCalledTimes(1);
+
+			trigger.focus();
+			await user.keyboard('{Enter}');
+			expect(trigger).toHaveAttribute('aria-expanded', 'true');
+			expect(onOpen).toHaveBeenCalledTimes(2);
+			expect(tracePress).toHaveBeenCalledTimes(2);
+
+			await user.click(trigger);
+			expect(trigger).toHaveAttribute('aria-expanded', 'false');
+			act(() => popupRef.current?.open());
+			expect(trigger).toHaveAttribute('aria-expanded', 'true');
+			expect(onOpen).toHaveBeenCalledTimes(3);
+			expect(tracePress).toHaveBeenCalledTimes(2);
+			expect(confirmPendingPress).not.toHaveBeenCalled();
+
+			await user.click(screen.getByRole('button', { name: 'Menu action' }));
+			expect(tracePress).toHaveBeenCalledTimes(3);
+			expect(tracePress).toHaveBeenLastCalledWith('menu-action', expect.any(Number));
+		});
+
+		it('opens from an isOpen prop update without starting a press trace', async () => {
+			passGate('popupselect_ufo_fix');
+			const tracePress = jest.fn();
+			const popup = (isOpen?: boolean) => (
+				<InteractionContext.Provider value={{ hold: jest.fn(), tracePress }}>
+					<PopupSelect
+						options={OPTIONS}
+						isOpen={isOpen}
+						openInteractionName="open-options"
+						target={({ ref, isOpen: isMenuOpen }) => (
+							<button type="button" ref={ref} aria-expanded={isMenuOpen}>
+								Target
+							</button>
+						)}
+					/>
+				</InteractionContext.Provider>
+			);
+			const { rerender } = render(popup());
+
+			rerender(popup(true));
+
+			expect(await screen.findByRole('option', { name: '1' })).toBeVisible();
+			expect(tracePress).not.toHaveBeenCalled();
+		});
+
+		it('traces ArrowDown openings once', async () => {
+			passGate('popupselect_ufo_fix');
+			const tracePress = jest.fn();
+			const onOpen = jest.fn();
+			render(
+				<InteractionContext.Provider value={{ hold: jest.fn(), tracePress }}>
+					<PopupSelect
+						options={OPTIONS}
+						label="Options"
+						openInteractionName="open-options"
+						onOpen={onOpen}
+						target={({ isOpen: _isOpen, ...triggerProps }) => (
+							<button type="button" {...triggerProps}>
+								Target
+							</button>
+						)}
+					/>
+				</InteractionContext.Provider>,
+			);
+
+			const trigger = screen.getByRole('button', { name: 'Target' });
+			trigger.focus();
+			await user.keyboard('{ArrowDown}');
+			expect(trigger).toHaveAttribute('aria-expanded', 'true');
+			expect(onOpen).toHaveBeenCalledTimes(1);
+			expect(tracePress).toHaveBeenCalledTimes(1);
+			expect(tracePress).toHaveBeenCalledWith('open-options', expect.any(Number));
+
+			trigger.focus();
+			await user.keyboard('{ArrowDown}');
+			expect(tracePress).toHaveBeenCalledTimes(1);
+		});
 	});
 
 	it('should return focus to trigger element on close and escape', async () => {

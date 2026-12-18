@@ -168,7 +168,9 @@ describe('Total Spinner Time payload', () => {
 			payload.customData.find((entry: any) => 'spinnerInfo' in entry.data);
 		const resolveLabelStack = (lookup: { n: { l: string; p: number }[] }, ref: number) => {
 			const labels: string[] = [];
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			for (let node = ref; node !== -1; node = lookup.n[node].p) {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				labels.unshift(lookup.n[node].l);
 			}
 			return labels.join('/');
@@ -248,6 +250,7 @@ describe('Total Spinner Time payload', () => {
 		interaction.holdInfo = [hold(1000, 1100)];
 		expect(await getInteractionMetricsPayload(interaction)).toHaveProperty('metric:tst', 100);
 		const [payload] = await createExtraSearchPageInteractionPayload(interaction.id, interaction);
+		// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 		const metrics = payload.attributes.properties.interactionMetrics;
 		expect(metrics).toBeDefined();
 		expect(metrics).not.toHaveProperty('metric:tst');

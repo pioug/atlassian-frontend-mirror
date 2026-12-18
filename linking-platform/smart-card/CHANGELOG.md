@@ -1,5 +1,16 @@
 # @atlaskit/smart-card
 
+## 46.32.5
+
+### Patch Changes
+
+- [`1329959757a76`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1329959757a76) -
+  In the V2 unauthenticated block card (behind `platform_sl_3p_unauth_block_v2_exp`), treat
+  providers with auth scope overrides (appify) like any other provider: they now show the same copy,
+  social proof when eligible and the "Why use Smart Links?" link. The link still opens in a new tab
+  but no longer shows the external link icon.
+- Updated dependencies
+
 ## 46.32.4
 
 ### Patch Changes

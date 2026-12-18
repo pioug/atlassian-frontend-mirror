@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 
 import type { ADFEntity } from '@atlaskit/adf-utils/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import {
 	generateBlockAri,
@@ -30,6 +31,7 @@ import type {
 } from '../../clients/block-service/blockService';
 import { SyncBlockError } from '../../common/types';
 import type {
+	BlockInstanceId,
 	ReferenceSyncBlockData,
 	ResourceId,
 	SyncBlockAttrs,
@@ -51,6 +53,18 @@ import type {
 	UpdateReferenceSyncBlockResult,
 	WriteSyncBlockResult,
 } from '../types';
+
+// Shape that a lenient UUID parser (such as Java's `UUID.fromString`) can accept:
+// five hex groups separated by dashes, at most 36 characters.
+const UUID_PARSEABLE_REGEX = /^[0-9a-f]+-[0-9a-f]+-[0-9a-f]+-[0-9a-f]+-[0-9a-f]+$/i;
+
+/**
+ * True only when the block instance ID is present and can never be parsed into the UUID
+ * field of Block Service (ERS), for example a slug or a 12-character hex string.
+ * A missing or empty ID is not malformed: the caller falls back to the resourceId.
+ */
+const isMalformedBlockInstanceId = (blockInstanceId: BlockInstanceId | undefined): boolean =>
+	!!blockInstanceId && (blockInstanceId.length > 36 || !UUID_PARSEABLE_REGEX.test(blockInstanceId));
 
 const BLOCK_ARI_TO_RESOURCE_ID_REGEX = /^ari:cloud:blocks:.*:synced-block\/(.+)$/;
 const EXTRACT_RESOURCE_ID_FROM_BLOCK_ARI_REGEX = /ari:cloud:blocks:[^:]+:synced-block\/(.+)$/;
@@ -808,6 +822,7 @@ class BlockServiceADFWriteProvider implements ADFWriteProvider {
 	async deleteData(
 		resourceId: string,
 		deleteReason: string | undefined,
+		blockInstanceId?: BlockInstanceId,
 	): Promise<DeleteSyncBlockResult> {
 		if (!this.parentId) {
 			return { resourceId, success: false, error: SyncBlockError.Errored };
@@ -823,6 +838,21 @@ class BlockServiceADFWriteProvider implements ADFWriteProvider {
 			return { resourceId, success: true, error: undefined };
 		} catch (error) {
 			if (error instanceof BlockNotFoundError && this.parentAri) {
+				if (isExperimentEnabled('platform_editor_sync_block_orphan_delete')) {
+					if (isMalformedBlockInstanceId(blockInstanceId)) {
+						// The block is confirmed missing in Block Service, and its localId can never be
+						// stored as a Block Service instance ID, so the create-then-delete recovery can
+						// only fail. Allow the local removal (delete or unsync) and skip orphan creation.
+						return { resourceId, success: true, error: undefined };
+					}
+					return this.deleteOrphanBlock({
+						blockAri,
+						resourceId,
+						parentAri: this.parentAri,
+						deleteReason,
+						blockInstanceId: blockInstanceId || resourceId,
+					});
+				}
 				return this.deleteOrphanBlock({
 					blockAri,
 					resourceId,
@@ -855,8 +885,10 @@ class BlockServiceADFWriteProvider implements ADFWriteProvider {
 		resourceId,
 		parentAri,
 		deleteReason,
+		blockInstanceId = resourceId,
 	}: {
 		blockAri: string;
+		blockInstanceId?: BlockInstanceId;
 		deleteReason: string | undefined;
 		parentAri: string;
 		resourceId: string;
@@ -866,7 +898,7 @@ class BlockServiceADFWriteProvider implements ADFWriteProvider {
 			try {
 				await createSyncedBlock({
 					blockAri,
-					blockInstanceId: resourceId,
+					blockInstanceId,
 					sourceAri: parentAri,
 					product: this.product,
 					content: '[]',

@@ -15,12 +15,8 @@ window.requestAnimationFrame = (cb) => {
 	return -1;
 };
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('<CustomItem />', () => {
-	const Component = (props: CustomItemComponentProps) => (
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-		<button type="button" {...props} />
-	);
+	const Component = (props: CustomItemComponentProps) => <button type="button" {...props} />;
 
 	it('should callback on click', () => {
 		const callback = jest.fn();
@@ -175,7 +171,7 @@ describe('<CustomItem />', () => {
 				...props
 			}: CustomItemComponentProps & {
 				href: string;
-			}, // eslint-disable-next-line @atlaskit/design-system/no-html-anchor, @repo/internal/react/no-unsafe-spread-props
+			}, // eslint-disable-next-line @atlaskit/design-system/no-html-anchor
 		) => <a {...props}>{children}</a>;
 
 		render(

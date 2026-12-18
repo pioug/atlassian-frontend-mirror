@@ -39,6 +39,7 @@ export type RegisteredMenuInteraction = {
 	/** Includes any interactive portals owned by this menu. */
 	containsTarget: (target: Node) => boolean;
 	expanded: boolean;
+	hasUserSelection?: boolean;
 	label: string;
 	listId: string;
 	onClose?: () => void;

@@ -9,6 +9,7 @@
  * catalog only.
  */
 import type { ComponentApi } from '@a2ui/web_core/v0_9';
+import { ListApi } from '@a2ui/web_core/v0_9/basic_catalog';
 
 import {
 	BoxApi,
@@ -44,6 +45,7 @@ import {
 
 export const ADS_CATALOG_COMPONENT_APIS: ReadonlyArray<ComponentApi> = [
 	BoxApi,
+	ListApi,
 	LozengeApi,
 	ButtonApi,
 	TextApi,

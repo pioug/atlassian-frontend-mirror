@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-block-menu
 
+## 38.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.1.0
+
+### Minor Changes
+
+- [`12b208fe95c64`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/12b208fe95c64) -
+  Add the `toggleBlockMenu` command to the block menu plugin and use it in place of the block
+  controls command
+
 ## 37.0.8
 
 ### Patch Changes

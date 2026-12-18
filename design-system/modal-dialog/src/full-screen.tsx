@@ -8,13 +8,11 @@ export interface FullScreenModalDialogProps extends Omit<
 	'width' | 'height' | 'shouldScrollInViewport' | 'shouldCloseOnOverlayClick' | 'isBlanketHidden'
 > {}
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const FullScreenModalDialog: React.ForwardRefExoticComponent<
 	React.PropsWithoutRef<FullScreenModalDialogProps> & React.RefAttributes<HTMLElement>
 > = forwardRef((props: ModalDialogProps, ref: React.Ref<HTMLElement>) => {
 	return (
 		<InternalModalWrapper
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...props}
 			/**
 			 * Making this an internal-only prop and exposing it through a facade

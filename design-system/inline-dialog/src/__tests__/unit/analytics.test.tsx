@@ -8,7 +8,6 @@ import __noop from '@atlaskit/ds-lib/noop';
 
 import InlineDialog from '../../inline-dialog';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('InlineDialog', () => {
 	it('should fire an analytics event', async () => {
 		const onEvent = jest.fn();

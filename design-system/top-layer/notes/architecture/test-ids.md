@@ -29,6 +29,10 @@ when practical.
 - **Popup:** Tests or selectors that targeted the **popover shell** with the **base** `testId` will
   fail — the shell is **`${testId}--container`**. The **base** id remains on the **inner** content
   container; know which node your assertion cares about.
+- **Popup `data-placement`:** Do not find or check a popup by `data-placement`. The default
+  container does not write it, and a custom `popupComponent` gets the requested placement, not the
+  side after a flip. Use the `testId` or the role. See
+  [../follow-ups/remove-data-placement.md](../follow-ups/remove-data-placement.md).
 - **Tooltip:** Wrappers that **`{...renderPropProps}`** onto **`<div>`** forward invalid
   **`testId`** → React warnings; strict test runners may fail on **`console.error`**.
 - **Primitives vs composed DS:** **`Popover`** / **`Dialog`** use your string **verbatim** on the

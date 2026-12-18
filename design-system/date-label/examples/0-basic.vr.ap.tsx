@@ -18,9 +18,14 @@ const styles = cssMap({
 export default function Basic(): React.JSX.Element {
 	return (
 		<div css={styles.wrapper}>
-			<DateLabel label="29 Jul 2026" appearance="neutral" testId="date-label" />
-			<DateLabel label="29 Jul 2026" appearance="warning" />
-			<DateLabel label="29 Jul 2026" appearance="danger" />
+			<DateLabel
+				label="29 Jul 2026"
+				dateTime="2026-07-29"
+				appearance="neutral"
+				testId="date-label"
+			/>
+			<DateLabel label="29 Jul 2026" dateTime="2026-07-29" appearance="warning" />
+			<DateLabel label="29 Jul 2026" dateTime="2026-07-29" appearance="danger" />
 		</div>
 	);
 }

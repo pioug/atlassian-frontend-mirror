@@ -729,9 +729,6 @@ const PortaledPanelSplitter = ({
 				mousePosition={panelGrowthSide ?? 'right'}
 				testId={testId ? `${testId}-tooltip` : undefined}
 			>
-				{/* eslint-disable-next-line @atlassian/a11y/no-static-element-interactions --
-				We intentionally do not add keyboard event listeners to this element, as keyboard accessibility
-				is provided via a dedicated keyboard shortcut elsewhere in the application. */}
 				<div
 					ref={setSplitterRef}
 					css={[
@@ -894,7 +891,6 @@ export const PanelSplitter = ({
 	 */
 
 	// We want this effect to run after each render (see above)
-	// eslint-disable-next-line react-hooks/exhaustive-deps
 	useEffect(() => {
 		// Don't need to do anything
 		if (!isEnabled) {

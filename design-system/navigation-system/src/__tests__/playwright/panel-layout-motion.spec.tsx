@@ -4,7 +4,10 @@ for (const coordinated of [false, true]) {
 	for (const direction of ['ltr', 'rtl']) {
 		test(`CSS owns the panel layout snap with chat layout ${coordinated} in ${direction}`, async ({
 			page,
+			browserName,
 		}) => {
+			// Firefox opens and closes the panels without motion, so it only checks where things settle.
+			const hasMotion = browserName !== 'firefox';
 			await page.setViewportSize({ width: 1600, height: 900 });
 			await page.emulateMedia({ reducedMotion: 'no-preference' });
 			await page.visitExample<typeof import('../../../examples/page-layout-caller-owned-panel')>(
@@ -29,6 +32,18 @@ for (const coordinated of [false, true]) {
 			const mainWidth = () =>
 				layout.evaluate((el) => el.firstElementChild!.getBoundingClientRect().width);
 			const closedWidth = await mainWidth();
+			// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+			if (!hasMotion) {
+				// There is no entrance, so the panel takes its track at once.
+				await page.getByRole('button', { name: 'Open preview', exact: true }).click();
+				await expect(panel).toHaveCSS('grid-area', 'panel');
+				expect(await layout.evaluate((el) => el.getAnimations().length)).toBe(0);
+				await expect.poll(mainWidth).toBe(closedWidth - 400);
+				await page.getByRole('button', { name: 'Close preview', exact: true }).click();
+				await expect(panel).toHaveCount(0);
+				await expect.poll(mainWidth).toBe(closedWidth);
+				return;
+			}
 			await page.getByRole('button', { name: 'Open preview', exact: true }).click();
 			await expect.poll(() => layout.evaluate((el) => el.getAnimations().length)).toBe(1);
 			await expect(layout).toHaveCSS('animation-duration', '0.06s');
@@ -93,7 +108,10 @@ for (const mode of ['gate off', 'reduced motion']) {
 
 test('the opening content token owns its delay and easing and outlasts the surface slide', async ({
 	page,
+	browserName,
 }) => {
+	// Firefox opens and closes the panels without motion, so it only checks where things settle.
+	const hasMotion = browserName !== 'firefox';
 	await page.setViewportSize({ width: 1600, height: 900 });
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.visitExample<typeof import('../../../examples/page-layout-caller-owned-panel')>(
@@ -110,6 +128,12 @@ test('the opening content token owns its delay and easing and outlasts the surfa
 	});
 	await page.getByRole('button', { name: 'Open preview', exact: true }).click();
 	const content = page.getByTestId('caller-layout--panel-slot--scroll-container');
+	// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion to sample; it checks where things settle.
+	if (!hasMotion) {
+		await expect(content).toHaveCSS('animation-name', 'none');
+		await expect(content).toHaveCSS('opacity', '1');
+		return;
+	}
 	await expect(content).toHaveCSS('animation-delay', '0.1s');
 	await expect(content).toHaveCSS('animation-duration', '0.15s');
 	await expect(content).toHaveCSS('animation-timing-function', 'cubic-bezier(0.16, 1, 0.3, 1)');
@@ -128,4 +152,47 @@ test('the opening content token owns its delay and easing and outlasts the surfa
 		el.getAnimations()[0].currentTime = 250;
 	});
 	await expect(content).toHaveCSS('opacity', '1');
+});
+
+test('the panel opens and closes with motion in every browser but Firefox', async ({
+	page,
+	browserName,
+}) => {
+	await page.setViewportSize({ width: 1600, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.visitExample<typeof import('../../../examples/page-layout-caller-owned-panel')>(
+		'design-system',
+		'navigation-system',
+		'page-layout-caller-owned-panel',
+		{ featureFlag: 'platform-dst-motion-uplift-panel' },
+	);
+	type PanelMotionWindow = typeof window & { panelMotions: string[] };
+	await page.evaluate(() => {
+		(window as PanelMotionWindow).panelMotions = [];
+		document.onanimationstart = (event) => {
+			// The example's loading spinner sits outside the layout. Only the layout's motion counts.
+			if (!(event.target as HTMLElement).closest('#unsafe-design-system-page-layout-root')) {
+				return;
+			}
+			(window as PanelMotionWindow).panelMotions.push(event.animationName);
+		};
+	});
+	const layout = page.getByTestId('caller-layout');
+	const panel = page.getByRole('region', { name: 'Preview', exact: true });
+	const mainWidth = () =>
+		layout.evaluate((el) => el.firstElementChild!.getBoundingClientRect().width);
+	const settle = () =>
+		page.evaluate(async () => {
+			await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+		});
+	await page.getByRole('button', { name: 'Close preview', exact: true }).click();
+	await expect(panel).toHaveCount(0);
+	const closedWidth = await mainWidth();
+	await page.getByRole('button', { name: 'Open preview', exact: true }).click();
+	await expect(panel).toBeVisible();
+	await settle();
+	// Main gives up the panel's track either way.
+	expect(await mainWidth()).toBeLessThan(closedWidth);
+	const motions = await page.evaluate(() => (window as PanelMotionWindow).panelMotions);
+	expect(motions.length > 0).toBe(browserName !== 'firefox');
 });

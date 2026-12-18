@@ -1,5 +1,26 @@
 # @atlaskit/editor-plugin-synced-block
 
+## 37.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 36.0.17
+
+### Patch Changes
+
+- [`12b208fe95c64`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/12b208fe95c64) -
+  Add the `toggleBlockMenu` command to the block menu plugin and use it in place of the block
+  controls command
+- Updated dependencies
+
+## 36.0.16
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 36.0.15
 
 ### Patch Changes

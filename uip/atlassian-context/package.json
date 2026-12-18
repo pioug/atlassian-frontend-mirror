@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/atlassian-context",
-	"version": "2.1.0",
+	"version": "2.2.0",
 	"description": "Provides perimeter-specific URL resolution and helps identify which environment a product is running in.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -33,10 +33,12 @@
 		"./is-atlassian-origin": "./src/services/atlassian-origin/isAtlassianOrigin.tsx",
 		"./is-fedramp": "./src/services/host-based-lookup/is-fedramp/index.tsx",
 		"./is-fedramp-moderate": "./src/services/perimeter/isFedrampModerate.tsx",
+		"./is-gcp-for-routing": "./src/services/cloud-provider/isGcpForRouting.ts",
 		"./is-isolated-cloud": "./src/services/perimeter/isIsolatedCloud.tsx",
 		"./isolated-cloud-domain": "./src/services/perimeter/isolatedCloudDomain.tsx",
 		"./isolation-context-id": "./src/services/perimeter/isolationContextId.tsx",
 		"./resolve-provided-url-by-boundary": "./src/services/resolve-provided-url-by-boundary/index.tsx",
+		"./tenant-cloud-provider": "./src/services/cloud-provider/getTenantCloudProvider.ts",
 		"./types": "./src/common/constants/host-based-lookup/types.tsx"
 	},
 	"dependencies": {

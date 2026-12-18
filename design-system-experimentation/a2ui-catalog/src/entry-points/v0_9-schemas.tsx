@@ -24,6 +24,7 @@ export {
 	FormSectionSchema,
 	IconSchema,
 	ImageSchema,
+	ListSchema,
 	LozengeSchema,
 	ModalSchema,
 	MultipleChoiceSchema,

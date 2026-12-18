@@ -1,5 +1,4 @@
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { replaceStickyState } from './commands';
 import { pluginKey } from './plugin-key';
@@ -98,7 +97,8 @@ const scheduleFlush = (view: EditorView, registry: StuckRowRegistry) => {
 	});
 };
 
-const createRegistryStickyStateReporter = (
+/** Creates the reporter a header row uses to report its legacy sticky state. */
+export const createStickyStateReporter = (
 	view: EditorView,
 	getPos: () => number | undefined,
 ): StickyStateReporter => {
@@ -106,9 +106,9 @@ const createRegistryStickyStateReporter = (
 
 	const reporter: StickyStateReporter = {
 		reportStuck: (top, padding) => {
-			// Matches the existing row logic: an unreported row counts as offset 0/0, so a first
-			// report of 0/0 is skipped. Hosts whose scroller starts at y=0 would otherwise pin
-			// the numbered column at its static position.
+			// An unreported row counts as offset 0/0, so a first report of 0/0 is skipped. Hosts
+			// whose scroller starts at y=0 would otherwise pin the numbered column at its static
+			// position.
 			const current = registry.rows.get(reporter) ?? unreportedOffset;
 			if (current.top === top && current.padding === padding) {
 				return;
@@ -125,20 +125,4 @@ const createRegistryStickyStateReporter = (
 	};
 
 	return reporter;
-};
-
-/**
- * Picks how a header row reports its legacy sticky state. This is the only experiment check.
- *
- * @returns the registry-backed reporter for the experiment's test cohort, or `null` so the
- * caller keeps its existing per-row dispatch logic.
- */
-export const createStickyStateReporter = (
-	view: EditorView,
-	getPos: () => number | undefined,
-): StickyStateReporter | null => {
-	if (!isExperimentEnabled('platform_editor_table_stale_sticky_header')) {
-		return null;
-	}
-	return createRegistryStickyStateReporter(view, getPos);
 };

@@ -1,5 +1,18 @@
 # @atlaskit/select
 
+## 23.4.0
+
+### Minor Changes
+
+- [`224ae9e25312d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/224ae9e25312d) -
+  Set `openInteractionName` on `PopupSelect` to trace an uncontrolled popup opening by click or
+  keyboard with `popupselect_ufo_fix` enabled. The trace uses the input event's timestamp. Forward
+  the target's `onKeyDown` handler to also trace opening by ArrowDown. A popup that traces its
+  openings stops its target from starting any press through the React UFO interaction context,
+  including on the click that closes it, so the trigger does not abort the trace. A press the target
+  starts with `traceUFOPress` still does. A popup decides when it mounts whether it traces its
+  openings, so set the name from the first render.
+
 ## 23.3.12
 
 ### Patch Changes

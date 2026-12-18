@@ -6,6 +6,7 @@ describe('Box presentation tokens', () => {
 			children: ['row'],
 			backgroundColor: 'color.background.information',
 			padding: 'space.100',
+			paddingInlineStart: 'space.300',
 			borderRadius: 'radius.medium',
 		};
 		expect(BoxSchema.parse(input)).toEqual(input);
@@ -17,6 +18,8 @@ describe('Box presentation tokens', () => {
 		{ backgroundColor: 'color.background.danger.bold' },
 		{ padding: '8px' },
 		{ padding: -8 },
+		{ paddingInlineStart: '32px' },
+		{ paddingInlineStart: 'space.1000' },
 		{ borderRadius: '100%' },
 		{ borderRadius: 'radius.large' },
 	])('rejects unsupported styling %p', (styling) => {

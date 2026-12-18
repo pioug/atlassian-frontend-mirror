@@ -1,10 +1,7 @@
 import type { Command } from '@atlaskit/editor-common/types/command';
 
 import { createCommand } from './plugin-state';
-import type { RowStickyState, StickyPluginState } from './types';
-
-export const updateStickyState = (rowState: RowStickyState): Command =>
-	createCommand({ name: 'UPDATE', state: rowState }, (tr) => tr.setMeta('addToHistory', false));
+import type { StickyPluginState } from './types';
 
 export const removeStickyState = (pos: number): Command =>
 	createCommand({ name: 'REMOVE', pos }, (tr) => tr.setMeta('addToHistory', false));

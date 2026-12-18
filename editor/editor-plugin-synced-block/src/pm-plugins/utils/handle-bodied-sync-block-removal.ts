@@ -151,7 +151,7 @@ export const handleBodiedSyncBlockRemoval = ({
 			const closeBlockMenu = (confirmedTr: Transaction) => {
 				// The original transaction's closeMenu meta was rejected along with it above,
 				// so re-apply it here to close the block menu once the change actually lands.
-				api?.blockControls?.commands?.toggleBlockMenu({ closeMenu: true })({
+				api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true })({
 					tr: confirmedTr,
 				});
 			};

@@ -9,6 +9,5 @@ export type FlagGroupAPI = {
 	isDismissAllowed: boolean;
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const FlagGroupContext: import('react').Context<FlagGroupAPI> =
 	createContext<FlagGroupAPI>(defaultFlagGroupContext);

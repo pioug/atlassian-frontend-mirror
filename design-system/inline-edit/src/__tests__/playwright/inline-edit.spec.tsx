@@ -1,5 +1,4 @@
 // This is not using RTL
-/* eslint-disable testing-library/prefer-screen-queries */
 import { expect, test } from '@af/integration-testing';
 
 /* Css selectors used for the inline edit tests */

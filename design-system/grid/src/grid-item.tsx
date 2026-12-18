@@ -204,7 +204,6 @@ export const GridItem: FC<GridItemProps> = ({
 				// We don't want a css var like `--grid-item-xs-span: none` as it's invalid and unused.
 				isValidBreakpointValue: (value) => value !== 'none',
 			}),
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- `span` will change references easily, but we still need to allow content or key changes to update
 		[spanDependencyComparison],
 	);
 
@@ -218,7 +217,6 @@ export const GridItem: FC<GridItemProps> = ({
 				key: 'start',
 				prefix: 'grid-item',
 			}),
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- `start` will change references easily, but we still need to allow content or key changes to update
 		[startDependencyComparison],
 	);
 

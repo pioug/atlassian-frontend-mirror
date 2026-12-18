@@ -34,7 +34,6 @@ const focusRingStyles = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 	'&:focus-visible': baseFocusOutsideStyles,
 	// Remove default focus styles for mouse interactions if :focus-visible is supported
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&:focus:not(:focus-visible)': {
 		outline: 'none',
 	},
@@ -52,7 +51,6 @@ const insetFocusRingStyles = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 	'&:focus-visible': baseInsetStyles,
 	// Remove default focus styles for mouse interactions if :focus-visible is supported
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&:focus:not(:focus-visible)': {
 		outline: 'none',
 	},

@@ -25,7 +25,6 @@ import FadeIn from '@atlaskit/motion/fade-in';
 import MotionPresenceBoundary from '@atlaskit/motion/motion-presence-boundary';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Portal from '@atlaskit/portal/portal';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { token } from '@atlaskit/tokens';
 import type { CURRENT_SURFACE_CSS_VAR } from '@atlaskit/tokens/constants';
@@ -152,7 +151,7 @@ const surfaceFocusRingStyles = compiledCssMap({
 
 const formWithStatusAnnouncementStyles = css({
 	// Allow a direct form to scroll when a fixed-position live region is also a direct child.
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'& > form': {
 		display: 'inherit',
 		minHeight: '0px',
@@ -782,5 +781,4 @@ const InternalModalWrapper: React.ForwardRefExoticComponent<
 	return <ModalWrapperLegacy ref={ref} {...props} />;
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default InternalModalWrapper;

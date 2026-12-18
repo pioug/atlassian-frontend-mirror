@@ -57,7 +57,7 @@ const showResizeButtonStyles = css({
 
 // @ts-expect-error adding `!important` to style rules is currently a type error
 const globalResizingStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'*': {
 		// Setting the cursor to be `ew-resize` on all elements so that even if the user
 		// pointer slips off the resize handle, the cursor will still be the resize cursor
@@ -73,7 +73,7 @@ const globalResizingStyles = css({
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 		userSelect: 'none !important',
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	iframe: {
 		// Disabling pointer events on iframes when resizing
 		// as iframes will swallower user events when the user is over them
@@ -468,5 +468,4 @@ const ResizeControl = ({
 	);
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default ResizeControl;

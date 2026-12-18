@@ -1,5 +1,23 @@
 # @atlaskit/editor-synced-block-provider
 
+## 35.0.1
+
+### Patch Changes
+
+- [`1d45d6ef09152`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1d45d6ef09152) -
+  EDITOR-10813: Behind `platform_editor_sync_block_orphan_delete`, `createSyncedBlock` keeps the
+  GraphQL status code and error type on `BlockError` instead of throwing a plain `Error`.
+- [`77dc29152185f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/77dc29152185f) -
+  EDITOR-10813: Behind `platform_editor_sync_block_orphan_delete`, Delete and Unsync of a missing
+  source block use its `localId` as the instance ID, and a `localId` that can never be a Block
+  Service UUID is removed locally without creating an orphan record.
+
+## 35.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 34.0.7
 
 ### Patch Changes

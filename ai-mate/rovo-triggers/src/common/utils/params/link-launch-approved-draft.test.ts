@@ -58,11 +58,7 @@ const expectNoListApproval = (): void => {
 	expect(matcher).not.toHaveReturnedWith(expect.any(String));
 };
 
-const GATES = [
-	'rovo_chat_campaign_new_params',
-	'rovo_chat_params_single_decode',
-	'rovo_chat_url_param_fixes',
-] as const;
+const GATES = ['rovo_chat_campaign_new_params', 'rovo_chat_url_param_fixes'] as const;
 
 const APPROVED = 'Summarize my open work';
 const UNAPPROVED = 'Summarize my closed work';

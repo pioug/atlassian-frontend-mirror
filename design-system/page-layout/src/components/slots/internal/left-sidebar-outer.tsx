@@ -48,7 +48,7 @@ type LeftSidebarOuterProps = {
 const prefersReducedMotionStyles = css(prefersReducedMotion());
 
 const mobileStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	[UNSAFE_media.below.sm]: {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		width: MOBILE_COLLAPSED_LEFT_SIDEBAR_WIDTH,
@@ -66,7 +66,7 @@ const mobileStyles = css({
 });
 
 const mobileFlyoutStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	[UNSAFE_media.below.sm]: {
 		cursor: 'revert',
 	},
@@ -186,5 +186,4 @@ const LeftSidebarOuter: ForwardRefExoticComponent<
 	LeftSidebarOuterProps & RefAttributes<HTMLDivElement>
 > = forwardRef(LeftSidebarOuterComponent);
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default LeftSidebarOuter;

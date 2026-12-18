@@ -1,5 +1,27 @@
 # @atlaskit/primitives
 
+## 23.2.0
+
+### Minor Changes
+
+- [`a47e5c9b471c8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a47e5c9b471c8) -
+  Add color.border.focused.bold and color.border.focused.inverse for focus rings on coloured fills,
+  where color.border.focused does not meet 3:1 contrast: .bold on lighter fills (palette steps 100
+  to 500) and .inverse on darker fills (steps 600 to 1000). color.border.focused keeps its name, CSS
+  variable and values in every theme.
+
+  Two public shapes change with this:
+
+  - In `BorderColorTokenSchema`, `focused` is now a group of `[default]`, `bold` and `inverse`
+    instead of a single paint token. Custom schemas typed against it need the new shape.
+  - In the raw token records (`@atlaskit/tokens/tokens-raw` and the theme entry points), the
+    existing token's `name` is now `color.border.focused.[default]`. Its `cleanName` is still
+    `color.border.focused`, so match on `cleanName`.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 23.1.0
 
 ### Minor Changes

@@ -10,7 +10,6 @@ import { useManagerAnchorSetter } from './internal/use-manager-anchor-setter';
 // consumers can attach it to any host element. We mirror that shape
 // instead of locking the children ref to `HTMLElement`, which would
 // break legacy consumers that pass it to `<button>` / `<div>` directly.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- mirroring react-popper's public ref shape
 type TReferenceRef = Ref<any>;
 
 type TChildrenArgs = {

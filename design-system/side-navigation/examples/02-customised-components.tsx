@@ -91,7 +91,7 @@ const CustomisedExample: () => JSX.Element = () => {
 					<NestIcon label="" />
 				</Flex>
 			}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides
+			// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides, @atlaskit/design-system/no-deprecated-apis
 			overrides={{
 				GoBackItem: {
 					render: (props) => <GoBackItem {...props}>Exit NestingItem 1-1</GoBackItem>,
@@ -112,7 +112,7 @@ const CustomisedExample: () => JSX.Element = () => {
 				</Flex>
 			}
 			css={customNestingItemStyles}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides
+			// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides, @atlaskit/design-system/no-deprecated-apis
 			overrides={{
 				GoBackItem: {
 					render: (props) => <GoBackItem {...props}>Exit NestingItem 1</GoBackItem>,
@@ -131,7 +131,7 @@ const CustomisedExample: () => JSX.Element = () => {
 					<SampleHeader />
 				</NavigationHeader>
 				<NestableNavigationContent
-					// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides
+					// eslint-disable-next-line @repo/internal/react/no-unsafe-overrides, @atlaskit/design-system/no-deprecated-apis
 					overrides={{
 						GoBackItem: {
 							render: (props) => <GoBackItem {...props}>Default Go Back</GoBackItem>,

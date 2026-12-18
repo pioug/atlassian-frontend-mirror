@@ -12,6 +12,7 @@ import type { Durations } from '@atlaskit/motion/utils/durations';
 import { token } from '@atlaskit/tokens';
 
 import { formatLargeNumber } from '../shared/utils';
+import { ReactionCountRoll } from './ReactionCountRoll';
 
 const containerStyle = css({
 	display: 'flex',
@@ -83,6 +84,7 @@ export interface CounterProps {
 	 * Label to show when the value surpasses the limit value (defaults to "1k+")
 	 */
 	overLimitLabel?: string;
+	rollCount?: boolean;
 	/**
 	 * Optional prop to use a darker text color for the counter
 	 */
@@ -107,6 +109,7 @@ export const Counter = ({
 	className,
 	value,
 	animationDuration = 'medium',
+	rollCount,
 	useDarkerFont,
 	useUpdatedStyles,
 }: CounterProps): JSX.Element => {
@@ -137,37 +140,47 @@ export const Counter = ({
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 			className={className}
 			data-testid={RENDER_COMPONENT_WRAPPER}
-			css={[countStyle, useDarkerFont && darkerFontStyle, useUpdatedStyles && updatedStyles]}
+			css={[
+				countStyle,
+				useDarkerFont && darkerFontStyle,
+				useUpdatedStyles && updatedStyles,
+				rollCount && counterLabelStyle,
+				rollCount && highlight && highlightStyle,
+			]}
 		>
-			<ExitingPersistence>
-				<SlideIn
-					enterFrom={isIncreasing ? 'top' : 'bottom'}
-					exitTo={isIncreasing ? 'top' : 'bottom'}
-					key={value}
-					duration={animationDuration}
-				>
-					{(motion, direction) => {
-						return (
-							<div
-								ref={motion.ref}
-								css={containerStyle}
-								style={{ position: direction === 'exiting' ? 'absolute' : undefined }}
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
-								className={motion.className}
-								data-testid={RENDER_COUNTER_TESTID}
-							>
-								<span
-									data-testid={RENDER_LABEL_TESTID}
-									css={[counterLabelStyle, highlight && highlightStyle]}
-									key={value}
+			{rollCount ? (
+				<ReactionCountRoll value={value} label={label} testId={RENDER_LABEL_TESTID} />
+			) : (
+				<ExitingPersistence>
+					<SlideIn
+						enterFrom={isIncreasing ? 'top' : 'bottom'}
+						exitTo={isIncreasing ? 'top' : 'bottom'}
+						key={value}
+						duration={animationDuration}
+					>
+						{(motion, direction) => {
+							return (
+								<div
+									ref={motion.ref}
+									css={containerStyle}
+									style={{ position: direction === 'exiting' ? 'absolute' : undefined }}
+									// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
+									className={motion.className}
+									data-testid={RENDER_COUNTER_TESTID}
 								>
-									{label}
-								</span>
-							</div>
-						);
-					}}
-				</SlideIn>
-			</ExitingPersistence>
+									<span
+										data-testid={RENDER_LABEL_TESTID}
+										css={[counterLabelStyle, highlight && highlightStyle]}
+										key={value}
+									>
+										{label}
+									</span>
+								</div>
+							);
+						}}
+					</SlideIn>
+				</ExitingPersistence>
+			)}
 		</div>
 	);
 };

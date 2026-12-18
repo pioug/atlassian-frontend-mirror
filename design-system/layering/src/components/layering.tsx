@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import React, {
 	type FC,
 	type MutableRefObject,

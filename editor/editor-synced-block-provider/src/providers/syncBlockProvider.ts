@@ -203,12 +203,15 @@ export class SyncedBlockProvider extends SyncBlockDataProviderInterface {
 	 * Delete the data from the write provider
 	 *
 	 * @param resourceIds
+	 * @param deletionReason
+	 * @param blockInstanceIds optional map from resourceId to the localId of its block node
 	 *
 	 * @returns Array of {resourceId?: string, error?: string}.
 	 */
 	async deleteNodesData(
 		resourceIds: ResourceId[],
 		deletionReason: DeletionReason,
+		blockInstanceIds?: Record<ResourceId, BlockInstanceId>,
 	): Promise<Array<DeleteSyncBlockResult>> {
 		if (!this.writeProvider) {
 			return Promise.reject(new Error('Write provider not set'));
@@ -217,6 +220,13 @@ export class SyncedBlockProvider extends SyncBlockDataProviderInterface {
 			resourceIds.map((resourceId) => {
 				if (!this.writeProvider) {
 					return Promise.reject('Write provider not set');
+				}
+				if (blockInstanceIds) {
+					return this.writeProvider.deleteData(
+						resourceId,
+						deletionReason,
+						blockInstanceIds[resourceId],
+					);
 				}
 				return this.writeProvider.deleteData(resourceId, deletionReason);
 			}),

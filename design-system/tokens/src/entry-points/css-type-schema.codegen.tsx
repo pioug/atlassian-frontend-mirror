@@ -3,7 +3,7 @@
  *
  * Strict design token based typedef representing a subset of safe CSS properties.
  *
- * @codegen <<SignedSource::a602cbb1a9c563868ff4c7d5bd7d8f8a>>
+ * @codegen <<SignedSource::768379d65bd5bc58a3c5fbb6ef15ac9e>>
  * @codegenCommand yarn build tokens
  */
 export type BackgroundColorHovered =
@@ -323,6 +323,8 @@ export type BorderColor =
 	| 'var(--ds-border-dropindicator)'
 	| 'var(--ds-border-dropindicator-warning)'
 	| 'var(--ds-border-focused)'
+	| 'var(--ds-border-focused-inverse)'
+	| 'var(--ds-border-focused-bold)'
 	| 'var(--ds-border-input)'
 	| 'var(--ds-border-input-search)'
 	| 'var(--ds-border-inverse)'

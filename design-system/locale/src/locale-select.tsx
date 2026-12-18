@@ -22,7 +22,6 @@ export type LocaleSelectProps = {
 const SingleValue = ({ children, ...props }: SingleValueProps<Locale, false>) => {
 	const selectedLang = props.data.value;
 	return (
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		<components.SingleValue {...props} innerProps={{ lang: selectedLang }}>
 			{children}
 		</components.SingleValue>
@@ -52,5 +51,4 @@ const LocaleSelect = ({
 	/>
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default LocaleSelect;

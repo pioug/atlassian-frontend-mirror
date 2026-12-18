@@ -1,5 +1,13 @@
 # @atlaskit/rovo-agent-analytics
 
+## 6.12.0
+
+### Minor Changes
+
+- [`38f1c67551c39`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/38f1c67551c39) -
+  Add the batchEvaluationSchedule created event for Studio evaluation scheduling behind
+  qra_1884_scheduled_evaluations.
+
 ## 6.11.0
 
 ### Minor Changes

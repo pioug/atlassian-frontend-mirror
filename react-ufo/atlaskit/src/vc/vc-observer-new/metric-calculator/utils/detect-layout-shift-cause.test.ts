@@ -153,6 +153,7 @@ describe('detectLayoutShiftCause', () => {
 		});
 
 		expect(layoutShiftOffenders).toHaveLength(1);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(layoutShiftOffenders[0].happenedBefore).toBe(true);
 	});
 

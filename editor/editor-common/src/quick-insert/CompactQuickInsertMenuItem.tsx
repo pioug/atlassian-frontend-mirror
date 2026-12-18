@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React, { useCallback, useId, useMemo, useState } from 'react';
+import React, { useCallback, useId, useLayoutEffect, useMemo, useState } from 'react';
 
 import { css } from '@compiled/react';
 
@@ -144,7 +144,7 @@ export const CompactQuickInsertMenuItem = ({
 	title,
 }: QuickInsertMenuItemProps): React.JSX.Element => {
 	const { item, popupsMountPoint, surfaceContext } = useQuickInsertContext();
-	const surface = surfaceContext?.get(REGISTERED_MENU_SURFACE_CONTEXT)?.surface;
+	const { surface, setPreviewTitle } = surfaceContext?.get(REGISTERED_MENU_SURFACE_CONTEXT) ?? {};
 	const { id, isPreviewActive, isSelected } = item ?? {
 		id: undefined,
 		isPreviewActive: undefined,
@@ -170,6 +170,12 @@ export const CompactQuickInsertMenuItem = ({
 		[preview, previewImageUrls],
 	);
 	const shouldRenderPreview = shouldShowPreview && (isPreviewActive ?? isSelected) && !isDisabled;
+	useLayoutEffect(() => {
+		if (setPreviewTitle && isSelected && shouldShowPreview && !isDisabled) {
+			setPreviewTitle(title);
+			return () => setPreviewTitle(undefined);
+		}
+	}, [setPreviewTitle, isDisabled, isSelected, shouldShowPreview, title]);
 	const hasAccessiblePreview = Boolean(resolvedDescription || resolvedPreview?.attribution);
 	const previewAttributionName = resolvedPreview.attribution?.name;
 	const previewAttributionKey =

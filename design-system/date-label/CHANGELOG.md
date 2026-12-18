@@ -1,5 +1,13 @@
 # @atlaskit/date-label
 
+## 1.4.0
+
+### Minor Changes
+
+- [`ecc7faec5e9c9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ecc7faec5e9c9) -
+  DateLabel now supports an optional `dateTime` prop. When it's set, the label text is wrapped in a
+  `time` element with that `dateTime` attribute.
+
 ## 1.3.2
 
 ### Patch Changes

@@ -35,6 +35,7 @@ test.describe('ReactUFO: css display:contents (TTVC v4)', () => {
 				// and the data is carried in the raw-handler entry instead.
 				// eslint-disable-next-line playwright/no-conditional-in-test
 				if (vcNextRevision!.vcDetails) {
+					// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 					expect(vcNextRevision!.vcDetails['90'].e).toContainEqual(
 						'div[data-testid="sectionThree"]',
 					);

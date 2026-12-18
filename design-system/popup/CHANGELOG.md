@@ -1,5 +1,13 @@
 # @atlaskit/popup
 
+## 11.1.5
+
+### Patch Changes
+
+- [`899e606bc235d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/899e606bc235d) -
+  Deprecated `data-placement` on custom popup components.
+- Updated dependencies
+
 ## 11.1.4
 
 ### Patch Changes

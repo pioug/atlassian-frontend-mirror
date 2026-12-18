@@ -31,7 +31,7 @@ const svgStyles = css({
 	 * We have to initially set stop-color to inherit (either via DOM attribute or an initial CSS
 	 * rule) and then override it with currentColor for the color changes to be picked up.
 	 */
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	stop: {
 		stopColor: 'currentColor',
 	},
@@ -199,5 +199,4 @@ export const Icon: import('react').NamedExoticComponent<
 	);
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default Icon;

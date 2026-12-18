@@ -42,9 +42,9 @@ const styles = cssMap({
 		'--n_chatTrack': 'var(--n_chatResponsiveTrack, 0px)',
 		['--n_cPnlLw' satisfies typeof chatPanelLiveWidthVar]: 'var(--n_chatTrack)',
 		// ChatPanel publishes the allocator's mode; responsive sizing continues to use CSS.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'&[data-layout-chat-mode="inline"]': { '--n_chatTrack': 'var(--n_chatManagedWidth, 0px)' },
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'&[data-layout-chat-mode="overlay"], &[data-layout-chat-mode="exiting"]': {
 			'--n_chatTrack': '0px',
 		},
@@ -56,12 +56,10 @@ const styles = cssMap({
 	},
 	mainSpace: {
 		'--n_layoutW': '100cqw',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-imported-style-values -- Shared layout CSS variable name.
 		['--n_mainMinW' satisfies typeof mainMinimumWidthVar]: '20rem',
 		containerType: 'inline-size',
 		containerName: 'navigation-main-space',
 		boxSizing: 'content-box',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 		width: `max(0px, calc(var(--n_layoutW) - var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}) - var(--n_fitAside, 0px) - var(--n_fitRibbon, 0px) - var(--n_fitPanel, 0px)))`,
 	},
 	panelNavSpace: {
@@ -104,7 +102,6 @@ const styles = cssMap({
 		},
 	},
 	root: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 		['--n_mainMinW' satisfies typeof mainMinimumWidthVar]: '20rem',
 		display: 'grid',
 		minHeight: '100vh',
@@ -125,7 +122,6 @@ const styles = cssMap({
                 "main chat-panel"
                 "aside chat-panel"
            `,
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 			gridTemplateColumns: `minmax(var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}), 1fr) var(--n_chatTrack, 0px)`,
 		},
 		// There is no ribbon grid area below 64rem. SideNav is inline from this breakpoint.
@@ -136,7 +132,6 @@ const styles = cssMap({
                 "ribbon side-nav main aside chat-panel"
            `,
 			gridTemplateRows: 'auto auto 3fr',
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 			gridTemplateColumns: `auto auto minmax(var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}), 1fr) auto var(--n_chatTrack, 0px)`,
 		},
 		// The legacy navigation-system Panel keeps its existing large-viewport grid area.
@@ -146,7 +141,6 @@ const styles = cssMap({
                 "ribbon top-bar top-bar top-bar top-bar chat-panel"
                 "ribbon side-nav main aside panel chat-panel"
            `,
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Shared layout CSS variable name.
 			gridTemplateColumns: `auto auto minmax(var(${'--n_mainMinW' satisfies typeof mainMinimumWidthVar}), 1fr) auto auto var(--n_chatTrack, 0px)`,
 		},
 	},
@@ -183,44 +177,47 @@ const styles = cssMap({
 		// mode here, not the panel with `:has()`: that made every insertion under Root restyle the
 		// whole layout. The action's own transitions are off in this mode: they would start before
 		// the mode is known, out of step with TopNavEnd's slide.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'&[data-layout-chat-mode] > header': {
 			'--n_topNavActionShow': 'none',
 			'--n_topNavActionHide': 'none',
 		},
-		'@media (prefers-reduced-motion: no-preference)': {
-			// Keyed on the chat phase, like TopNavEnd's slide, so both start in the same style update.
-			// With reduced motion nothing slides, and the action hides or shows at once.
-			// The action stays painted while the panel enters. The navigation returns above the panel
-			// when that phase ends, so the fade holds its end value until then, and the action's own
-			// hidden state takes over in the same style update, not on a timer of its own.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'&[data-layout-chat-phase="entering"] > header [data-layout-top-nav-action]': {
-				opacity: 1,
-				visibility: 'visible',
-				animationName: token('motion.keyframe.fade.out'),
-				animationDuration: token('motion.duration.medium'),
-				animationTimingFunction: token('motion.easing.out.expo'),
-				animationFillMode: 'forwards',
-			},
-			// The exit starts with the action already shown, so it only has to fade in.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'&[data-layout-chat-phase="exiting"] > header [data-layout-top-nav-action]': {
-				animationName: token('motion.keyframe.fade.in'),
-				animationDuration: token('motion.duration.medium'),
-				animationTimingFunction: token('motion.easing.out.quart'),
-				animationFillMode: 'backwards',
-			},
-			// While the panel moves, the action keeps its natural width and paints past its collapsed
-			// slot instead of being clipped to it or squeezed. TopNavEnd measures that width.
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'&[data-layout-chat-phase] > header [data-layout-top-nav-action] > span': {
-				overflow: 'visible',
-			},
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
-			'&[data-layout-chat-phase] > header [data-layout-top-nav-action] > span > *': {
-				// A minimum is needed because the button limits its own width to its container.
-				minWidth: 'max-content',
+		// Nothing moves with chat in Firefox, where the chat panel opens and closes without motion.
+		'@supports not (-moz-appearance: none)': {
+			'@media (prefers-reduced-motion: no-preference)': {
+				// Keyed on the chat phase, like TopNavEnd's slide, so both start in the same style update.
+				// With reduced motion nothing slides, and the action hides or shows at once.
+				// The action stays painted while the panel enters. The navigation returns above the panel
+				// when that phase ends, so the fade holds its end value until then, and the action's own
+				// hidden state takes over in the same style update, not on a timer of its own.
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
+				'&[data-layout-chat-phase="entering"] > header [data-layout-top-nav-action]': {
+					opacity: 1,
+					visibility: 'visible',
+					animationName: token('motion.keyframe.fade.out'),
+					animationDuration: token('motion.duration.medium'),
+					animationTimingFunction: token('motion.easing.out.expo'),
+					animationFillMode: 'forwards',
+				},
+				// The exit starts with the action already shown, so it only has to fade in.
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
+				'&[data-layout-chat-phase="exiting"] > header [data-layout-top-nav-action]': {
+					animationName: token('motion.keyframe.fade.in'),
+					animationDuration: token('motion.duration.medium'),
+					animationTimingFunction: token('motion.easing.out.quart'),
+					animationFillMode: 'backwards',
+				},
+				// While the panel moves, the action keeps its natural width and paints past its collapsed
+				// slot instead of being clipped to it or squeezed. TopNavEnd measures that width.
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
+				'&[data-layout-chat-phase] > header [data-layout-top-nav-action] > span': {
+					overflow: 'visible',
+				},
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
+				'&[data-layout-chat-phase] > header [data-layout-top-nav-action] > span > *': {
+					// A minimum is needed because the button limits its own width to its container.
+					minWidth: 'max-content',
+				},
 			},
 		},
 	},
@@ -234,7 +231,7 @@ function LayoutFitContainers({ children }: { children: React.ReactNode }) {
 		<div css={styles.widthContainer} data-layout-width-container="">
 			{/* Resolve query units before the nested capacity containers change their meaning. */}
 			{/* A fixed literal only: React 18 otherwise HTML-escapes the CSS syntax during SSR. */}
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles, react/no-danger */}
+			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles */}
 			<style
 				dangerouslySetInnerHTML={{
 					__html: `@property --n_layoutW { syntax: '<length>'; inherits: true; initial-value: 0px; }`,
@@ -416,7 +413,6 @@ This message will not be displayed in production.
 													id={gridRootId}
 													data-layout-chat-mode={chatLayout?.mode}
 													data-layout-chat-phase={chatLayout?.phase}
-													// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Runtime panel geometry.
 													style={
 														{
 															'--n_chatManagedWidth':

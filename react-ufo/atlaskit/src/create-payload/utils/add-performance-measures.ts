@@ -38,6 +38,7 @@ export const addPerformanceMeasures = (start: number, measures: RevisionPayload)
 			});
 
 			VCParts.forEach((key) => {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const duration = entry.vcDetails?.[key].t;
 				if (typeof duration !== 'number') {
 					return;

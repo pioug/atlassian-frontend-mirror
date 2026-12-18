@@ -466,7 +466,11 @@ export interface BorderColorTokenSchema<BaseToken> {
 			'[default]': PaintToken<BaseToken>;
 			bold: PaintToken<BaseToken>;
 			inverse: PaintToken<BaseToken>;
-			focused: PaintToken<BaseToken>;
+			focused: {
+				'[default]': PaintToken<BaseToken>;
+				bold: PaintToken<BaseToken>;
+				inverse: PaintToken<BaseToken>;
+			};
 			input: {
 				'[default]': PaintToken<BaseToken>;
 				search: PaintToken<BaseToken>;

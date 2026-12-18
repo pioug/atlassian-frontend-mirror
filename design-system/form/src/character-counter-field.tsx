@@ -19,7 +19,7 @@ type SupportedElements = HTMLInputElement | HTMLTextAreaElement;
 // Override label specific margin block end to fix double spacing issue
 const fieldWrapperStyles = cssMap({
 	root: {
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'& label[id$="-label"]': {
 			marginBlockEnd: token('space.0'),
 		},
@@ -30,7 +30,7 @@ const fieldWrapperStyles = cssMap({
 const helperMessageWrapperStyles = cssMap({
 	root: {
 		marginBlockEnd: token('space.050'),
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'& [id$="-helper"]': {
 			marginBlockStart: token('space.0'),
 		},

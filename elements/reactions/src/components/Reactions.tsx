@@ -4,6 +4,7 @@
  * @jsxFrag React.Fragment
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { css, jsx } from '@compiled/react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -210,6 +211,11 @@ export interface ReactionsProps
 	 */
 	onlyRenderPicker?: boolean;
 	/**
+	 * Mount the standalone picker in this element while leaving the reactions in place.
+	 * Use null while the element is mounting, or omit this prop for the inline picker.
+	 */
+	pickerContainer?: HTMLElement | null;
+	/**
 	 * event handler when the emoji button is clicked
 	 */
 	onReactionClick: ReactionClick;
@@ -250,6 +256,8 @@ export interface ReactionsProps
 	 * Optional prop to render the particle effect on the summary view
 	 */
 	renderParticleEffectOnSummaryView?: boolean;
+	/** Roll visible count changes on individual reaction buttons. */
+	rollCount?: boolean;
 	/**
 	 * Optional prop for displaying text to add a reaction
 	 */
@@ -360,6 +368,7 @@ export const Reactions: React.MemoExoticComponent<
 		ProfileCardWrapper,
 		wideReactionTooltip,
 		onlyRenderPicker,
+		pickerContainer,
 		isViewOnly,
 		noWrap,
 		noRelativeContainer,
@@ -376,6 +385,7 @@ export const Reactions: React.MemoExoticComponent<
 		reactionPickerPlacement,
 		summaryButtonIconAfter,
 		renderParticleEffectOnSummaryView,
+		rollCount,
 		reactionPickerPopperZIndex,
 	}: ReactionsProps) => JSX.Element
 > = React.memo(
@@ -411,6 +421,7 @@ export const Reactions: React.MemoExoticComponent<
 		ProfileCardWrapper,
 		wideReactionTooltip,
 		onlyRenderPicker = false,
+		pickerContainer,
 		isViewOnly = false,
 		noWrap = false,
 		noRelativeContainer = false,
@@ -427,6 +438,7 @@ export const Reactions: React.MemoExoticComponent<
 		reactionPickerPlacement,
 		summaryButtonIconAfter,
 		renderParticleEffectOnSummaryView = false,
+		rollCount,
 		reactionPickerPopperZIndex,
 	}: ReactionsProps): JSX.Element => {
 		const intl = useIntl();
@@ -756,7 +768,10 @@ export const Reactions: React.MemoExoticComponent<
 				// The same reaction re-rendered, e.g. a quick reaction going back to a zero count
 				() => findReactionButton(emojiId),
 				...shownEmojiIds.slice(index + 1).map((id) => () => findReactionButton(id)),
-				() => wrapper.querySelector<HTMLElement>(`[data-testid="${RENDER_TRIGGER_BUTTON_TESTID}"]`),
+				() =>
+					(pickerContainer ?? wrapper).querySelector<HTMLElement>(
+						`[data-testid="${RENDER_TRIGGER_BUTTON_TESTID}"]`,
+					),
 				...shownEmojiIds
 					.slice(0, index)
 					.reverse()
@@ -769,7 +784,7 @@ export const Reactions: React.MemoExoticComponent<
 					return;
 				}
 			}
-		}, [memorizedReactions]);
+		}, [memorizedReactions, pickerContainer]);
 
 		/**
 		 * event handler to open dialog with selected reaction
@@ -800,6 +815,7 @@ export const Reactions: React.MemoExoticComponent<
 				wideTooltip={wideReactionTooltip}
 				key={reaction.emojiId}
 				rootElement={rootElement}
+				rollCount={rollCount}
 				reaction={reaction}
 				emojiProvider={emojiProvider}
 				onClick={handleTrackedReactionClick}
@@ -838,6 +854,39 @@ export const Reactions: React.MemoExoticComponent<
 				</div>
 			);
 		};
+
+		const picker = shouldShowPicker && (
+			<ReactionPicker
+				css={[pickerContainer === undefined && reactionPickerStyle]}
+				contentId={contentId}
+				emojiProvider={emojiProvider}
+				allowAllEmojis={allowAllEmojis}
+				pickerQuickReactionEmojiIds={pickerQuickReactionEmojiIds}
+				disabled={status !== ReactionStatus.ready}
+				onSelection={handleOnSelection}
+				focusSelectedReaction={shouldFocusSelectedReaction}
+				onOpen={handlePickerOpen}
+				onCancel={handleOnCancel}
+				onShowMore={handleOnMore}
+				tooltipContent={
+					hoverableSummaryView
+						? null
+						: getTooltip(status, errorMessage, reactionPickerTriggerTooltipContent)
+				}
+				emojiPickerSize={emojiPickerSize}
+				miniMode={miniMode}
+				showOpaqueBackground={showOpaqueBackground}
+				showAddReactionText={showAddReactionText}
+				subtleReactionsSummaryAndPicker={subtleReactionsSummaryAndPicker}
+				reactionPickerTriggerIcon={reactionPickerTriggerIcon}
+				reactionPickerTriggerText={reactionPickerTriggerText}
+				isListItem={isListItem}
+				hoverableReactionPicker={hoverableSummaryView}
+				hoverableReactionPickerDelay={hoverableSummaryView ? 300 : 0}
+				reactionPickerPlacement={reactionPickerPlacement}
+				reactionPickerPopperZIndex={reactionPickerPopperZIndex}
+			/>
+		);
 
 		return (
 			<UFOSegment name="reactions">
@@ -901,43 +950,10 @@ export const Reactions: React.MemoExoticComponent<
 						) : (
 							<>{memorizedReactions.map((reaction) => renderReactionItem(reaction))}</>
 						))}
-					{/* Don't render the picker if:
-				   1. Component is view only, thus disabling adding reactions
-				   2. Summary view is being rendered and the picker is shown inside the summary view tray
-				   via allowSelectFromSummaryView, preventing us needing to render it again outside the tray
-				*/}
-					{shouldShowPicker && (
-						<ReactionPicker
-							css={reactionPickerStyle}
-							contentId={contentId}
-							emojiProvider={emojiProvider}
-							allowAllEmojis={allowAllEmojis}
-							pickerQuickReactionEmojiIds={pickerQuickReactionEmojiIds}
-							disabled={status !== ReactionStatus.ready}
-							onSelection={handleOnSelection}
-							focusSelectedReaction={shouldFocusSelectedReaction}
-							onOpen={handlePickerOpen}
-							onCancel={handleOnCancel}
-							onShowMore={handleOnMore}
-							tooltipContent={
-								hoverableSummaryView
-									? null
-									: getTooltip(status, errorMessage, reactionPickerTriggerTooltipContent)
-							}
-							emojiPickerSize={emojiPickerSize}
-							miniMode={miniMode}
-							showOpaqueBackground={showOpaqueBackground}
-							showAddReactionText={showAddReactionText}
-							subtleReactionsSummaryAndPicker={subtleReactionsSummaryAndPicker}
-							reactionPickerTriggerIcon={reactionPickerTriggerIcon}
-							reactionPickerTriggerText={reactionPickerTriggerText}
-							isListItem={isListItem}
-							hoverableReactionPicker={hoverableSummaryView}
-							hoverableReactionPickerDelay={hoverableSummaryView ? 300 : 0}
-							reactionPickerPlacement={reactionPickerPlacement}
-							reactionPickerPopperZIndex={reactionPickerPopperZIndex}
-						/>
-					)}
+					{picker &&
+						(pickerContainer
+							? createPortal(picker, pickerContainer)
+							: pickerContainer === undefined && picker)}
 					<ModalTransition>
 						{!!selectedEmojiId && (
 							<UFOSegment name="reactions-dialog">

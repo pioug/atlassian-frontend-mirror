@@ -59,7 +59,6 @@ const MenuGroup: (props: MenuGroupProps) => JSX.Element = ({
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 					className={UNSAFE_className}
 					aria-label={menuLabel}
-					// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 					{...rest}
 				/>
 			</SELECTION_STYLE_CONTEXT_DO_NOT_USE.Provider>

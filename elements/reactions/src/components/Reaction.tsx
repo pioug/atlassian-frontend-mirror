@@ -115,6 +115,8 @@ export interface ReactionProps {
 	 * The HTML element used for the reaction root
 	 */
 	rootElement?: 'div' | 'li';
+	/** Whether visible count changes roll into view. */
+	rollCount?: boolean;
 	/**
 	 * Optional prop for using an opaque button background instead of a transparent background
 	 */
@@ -148,6 +150,7 @@ export const Reaction = ({
 	showSubtleStyle,
 	optimisticImageURL,
 	rootElement,
+	rollCount,
 	wideTooltip,
 }: ReactionProps): JSX.Element => {
 	const intl = useIntl();
@@ -224,7 +227,11 @@ export const Reaction = ({
 					optimisticImageURL={optimisticImageURL}
 				/>
 			</div>
-			<Counter value={reaction.count} highlight={!isViewOnly && reaction.reacted} />
+			<Counter
+				value={reaction.count}
+				highlight={!isViewOnly && reaction.reacted}
+				rollCount={rollCount}
+			/>
 		</Inline>
 	);
 

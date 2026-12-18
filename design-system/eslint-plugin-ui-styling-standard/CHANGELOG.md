@@ -1,5 +1,15 @@
 # @atlaskit/eslint-plugin-ui-styling-standard
 
+## 3.0.8
+
+### Patch Changes
+
+- [`0c59e57772b5c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0c59e57772b5c) -
+  Allow a `style` object whose only property is `background` set to
+  `var(--project-elevation-surface)` or `Tokens.ELEVATION_SURFACE` from
+  `@jira/platform__project-theme-tokens`. Firefox cannot apply that variable's `blob:` URLs from a
+  stylesheet. Any other property, local `Tokens` object, or mutated binding is still reported.
+
 ## 3.0.7
 
 ### Patch Changes

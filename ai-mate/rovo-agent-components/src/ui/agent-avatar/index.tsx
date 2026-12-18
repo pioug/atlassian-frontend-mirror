@@ -23,7 +23,6 @@ const styles = cssMap({
 		display: 'flex',
 		justifyContent: 'center',
 		alignItems: 'center',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 		clipPath: AGENT_AVATAR_CLIP_PATH,
 	},
 
@@ -46,7 +45,6 @@ const stylesCompiled = cssMapCompiled({
 	innerShape: {
 		height: '95%',
 		width: '95%',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 		clipPath: AGENT_AVATAR_CLIP_PATH,
 	},
 });

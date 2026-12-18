@@ -27,10 +27,9 @@ type HighlightGroupProps = HTMLAttributes<HTMLDivElement> & {
 	children?: ReactNode;
 };
 
-export const HighlightGroup = (
-	props: HighlightGroupProps,
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-): JSX.Element => <div {...props} css={highlightGroupStyles} />;
+export const HighlightGroup = (props: HighlightGroupProps): JSX.Element => (
+	<div {...props} css={highlightGroupStyles} />
+);
 
 interface HighlightProps {
 	color: string;

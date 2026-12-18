@@ -87,6 +87,7 @@ test.describe('UFO Blindspot Watchdog', () => {
 				);
 
 				expect(postInteractionLog.reactProfilerTimings).toHaveLength(2);
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(postInteractionLog.reactProfilerTimings[1].endTime).toMatchTimestamp(
 					sectionTenVisibleAt,
 				);

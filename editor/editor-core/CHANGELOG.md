@@ -1,5 +1,14 @@
 # @atlaskit/editor-core
 
+## 251.0.0
+
+### Patch Changes
+
+- [`508b5752857ab`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/508b5752857ab) -
+  [ux] [NO-ISSUE] Keep read-only divider labels with a hard break visible when
+  platform_editor_lovability_dividers_m2 is off.
+- Updated dependencies
+
 ## 250.6.5
 
 ### Patch Changes

@@ -10,20 +10,18 @@ import { FormattedMessage } from 'react-intl';
 
 import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
-import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import { extractSmartLinkProvider } from '@atlaskit/link-extractors/extract-smart-link-provider';
-import Link from '@atlaskit/link/link';
+import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 
 import { useAnalyticsEvents } from '../../../common/analytics/generated/use-analytics-events';
-import { ActionName, CONTENT_URL_3P_ACCOUNT_AUTH, SmartLinkSize } from '../../../constants';
+import { ActionName, SmartLinkSize } from '../../../constants';
 import { messages } from '../../../messages';
 import { useConnectHandler } from '../../../state/actions/use-connect-handler';
 import { getExtensionKey } from '../../../state/getExtensionKey';
-import { hasAuthScopeOverrides } from '../../../state/hasAuthScopeOverrides';
 import { type SocialProofTier } from '../../../state/hooks/use-social-proof-experiment';
 import FlexibleCard from '../../FlexibleCard';
 import ActionGroup from '../../FlexibleCard/components/blocks/action-group';
@@ -51,8 +49,7 @@ export interface UnauthorisedViewV2SocialProof {
 
 export interface UnauthorisedViewV2Props extends FlexibleBlockCardProps {
 	/**
-	 * Eligible social proof. Omit to render the "Why use Smart Links?" link (or the product-integration link for providers
-	 * with auth scope overrides).
+	 * Eligible social proof. Omit to render the "Why use Smart Links?" link.
 	 * The view is presentational and never evaluates eligibility or experiment exposure.
 	 */
 	socialProof?: UnauthorisedViewV2SocialProof;
@@ -88,13 +85,10 @@ const illustrationNameByExtensionKey: Record<string, IllustrationName> = {
 
 /**
  * Whether V2 shows the social proof or "Why use Smart Links?" link: only when there is an auth
- * flow and the provider has no auth scope overrides (appify), which keep their own link instead.
- * `UnauthorisedView` uses the same rule to decide whether to pass social proof in.
+ * flow. `UnauthorisedView` uses the same rule to decide whether to pass social proof in.
  */
-export const rendersV2SocialProof = (
-	details: JsonLd.Response | undefined,
-	onAuthorize: (() => void) | undefined,
-): boolean => Boolean(onAuthorize) && !hasAuthScopeOverrides(details);
+export const rendersV2SocialProof = (onAuthorize: (() => void) | undefined): boolean =>
+	Boolean(onAuthorize);
 
 export const getV2IllustrationName = (extensionKey?: string): IllustrationName =>
 	(extensionKey && illustrationNameByExtensionKey[extensionKey]) || 'general';
@@ -195,9 +189,8 @@ const connectAction = (onAuthorize: () => void, providerName?: string): CustomAc
  * V2 of the unauthorized third-party block card. `UnauthorisedView` renders it behind
  * the `platform_sl_3p_unauth_block_v2_exp` experiment. With an auth flow it shows the
  * benefit-led copy and Connect action. Without an auth flow it keeps the current card's
- * explanation and has no Connect action. Providers with auth scope overrides (appify) get the same
- * copy and Connect action, but link to the product-integration article instead of the Smart Links
- * one, and never show social proof. This view is presentational: it never evaluates exposure. The
+ * explanation and has no Connect action. Providers with auth scope overrides (appify) are treated
+ * like any other provider. This view is presentational: it never evaluates exposure. The
  * Connect handler matches the current card and the title remains an ordinary link to the
  * original URL.
  */
@@ -210,9 +203,6 @@ const UnauthorisedViewV2 = ({
 	const { cardState, onAuthorize, url, CompetitorPrompt } = props;
 	const { fireEvent } = useAnalyticsEvents();
 	const providerName = extractSmartLinkProvider(cardState.details)?.text;
-	// Providers with auth scope overrides (appify) connect the account for all Atlassian products,
-	// not only smart links, so they link to the product-integration article instead.
-	const isProductIntegrationSupported = hasAuthScopeOverrides(cardState.details);
 	const hasAuthFlow = Boolean(onAuthorize);
 	const illustration = illustrations[getV2IllustrationName(getExtensionKey(cardState.details))];
 
@@ -276,25 +266,17 @@ const UnauthorisedViewV2 = ({
 									) : (
 										<FormattedMessage {...messages.pre_auth_block_v2_benefit_no_provider} />
 									)}{' '}
-									{socialProof && providerName && !isProductIntegrationSupported ? (
+									{socialProof && providerName ? (
 										<SocialProofSentence socialProof={socialProof} providerName={providerName} />
 									) : (
-										<Link
-											href={
-												isProductIntegrationSupported
-													? CONTENT_URL_3P_ACCOUNT_AUTH
-													: CONTENT_URL_PRE_AUTH_DATA_SENT_AND_RECEIVED
-											}
+										<Anchor
+											href={CONTENT_URL_PRE_AUTH_DATA_SENT_AND_RECEIVED}
 											target="_blank"
 											testId={`${testId}-learn-more`}
 											onClick={handleLearnMoreClick}
 										>
-											<FormattedMessage
-												{...(isProductIntegrationSupported
-													? messages.learn_more_about_connecting_account_appify
-													: messages.pre_auth_block_v2_why_use_smart_links)}
-											/>
-										</Link>
+											<FormattedMessage {...messages.pre_auth_block_v2_why_use_smart_links} />
+										</Anchor>
 									)}
 								</React.Fragment>
 							) : (

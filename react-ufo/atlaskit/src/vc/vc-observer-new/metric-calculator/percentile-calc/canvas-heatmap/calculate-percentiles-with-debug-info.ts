@@ -19,6 +19,7 @@ export function calculatePercentilesWithDebugInfo(
 	);
 
 	for (let i = 0; i < sortedEntries.length; i++) {
+		// @ts-expect-error - FUN-1770 TS2488: noUncheckedIndexedAccess diagnostics at this line
 		const [time, pixelCount] = sortedEntries[i];
 		cumulativePixels += pixelCount;
 		const percentCovered = (cumulativePixels / totalPixels) * 100;

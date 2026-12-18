@@ -27,6 +27,13 @@ const TABLE_BOTTOM_CELL_OUTSET = 1;
 const STICKY_ROW_SELECTOR = `tr.${ClassName.NATIVE_STICKY}, tr.sticky`;
 const ACTIVE_STICKY_ROW_SELECTOR = `tr.${ClassName.NATIVE_STICKY}.${ClassName.NATIVE_STICKY_ACTIVE}, tr.sticky`;
 
+/**
+ * `offsetWidth`/`offsetHeight` are the layout border box rounded to an integer, so they can sit up
+ * to 0.5px from the ResizeObserver's border-box size without the cell having resized. A full pixel
+ * of tolerance keeps the unchanged case from ever being read as a resize.
+ */
+const SIZE_TOLERANCE = 1;
+
 const syncBoolAttr = (el: HTMLElement, attr: string, active: boolean): void => {
 	if (active) {
 		if (!el.hasAttribute(attr)) {
@@ -57,6 +64,13 @@ export class ActiveCellHighlightOverlayView {
 	private lastTop = Number.NaN;
 	private lastWidth = Number.NaN;
 	private lastHeight = Number.NaN;
+	/**
+	 * Layout border-box size of the active cell when the overlay was last positioned. Kept in
+	 * layout units (not the client rect) so it stays comparable with ResizeObserver sizes under
+	 * ancestor transforms or zoom.
+	 */
+	private measuredCellWidth = Number.NaN;
+	private measuredCellHeight = Number.NaN;
 
 	constructor(
 		view: EditorView,
@@ -262,6 +276,9 @@ export class ActiveCellHighlightOverlayView {
 		overlay: HTMLDivElement,
 	): void {
 		const cellRect = cellDom.getBoundingClientRect();
+		// Layout was just flushed by getBoundingClientRect(), so these reads are free.
+		this.measuredCellWidth = cellDom.offsetWidth;
+		this.measuredCellHeight = cellDom.offsetHeight;
 		const wrapperRect = wrapper.getBoundingClientRect();
 
 		// Snap edges to device pixels, like layout does for the legacy ::after. A fractional
@@ -303,10 +320,16 @@ export class ActiveCellHighlightOverlayView {
 			return;
 		}
 		if (!this.resizeObserver) {
-			this.resizeObserver = new ResizeObserver(() => {
+			this.resizeObserver = new ResizeObserver((entries) => {
 				if (this.skipNextResizeNotification) {
 					this.skipNextResizeNotification = false;
-					return;
+					// The initial notification from observe() normally repeats the size we just
+					// measured. If the cell resized between that measurement and this delivery
+					// (e.g. the click that activated the cell also opened an expand inside it),
+					// the resize is folded into this notification and must not be dropped.
+					if (!this.hasCellResizedSinceMeasured(entries)) {
+						return;
+					}
 				}
 				this.refreshCurrentCell();
 			});
@@ -317,6 +340,18 @@ export class ActiveCellHighlightOverlayView {
 		this.resizeObserver.observe(cellDom);
 		const table = cellDom.closest('table');
 		this.resizeObserver.observe(table ?? wrapper);
+	}
+
+	private hasCellResizedSinceMeasured(entries: ResizeObserverEntry[]): boolean {
+		const cellEntry = entries.find((entry) => entry.target === this.cellDom);
+		const size = cellEntry?.borderBoxSize?.[0];
+		if (!size) {
+			return false;
+		}
+		return (
+			Math.abs(size.inlineSize - this.measuredCellWidth) > SIZE_TOLERANCE ||
+			Math.abs(size.blockSize - this.measuredCellHeight) > SIZE_TOLERANCE
+		);
 	}
 
 	private disconnectResizeObserver(): void {

@@ -24,7 +24,6 @@ export type { ModalFooterProps } from './modal-footer';
 export type { ModalAttributes } from './internal/context';
 
 export interface ModalDialogProps {
-	// eslint-disable-next-line @repo/internal/deprecations/deprecation-ticket-required
 	/**
 	 * Pass an element `ref` to focus on a specific element on load.  Default
 	 * behavior is focus is moved to the first interactive element inside the

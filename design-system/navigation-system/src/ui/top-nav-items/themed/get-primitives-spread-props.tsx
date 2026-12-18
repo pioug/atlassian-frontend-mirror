@@ -24,7 +24,6 @@ export type IgnoredPrimitiveProps =
  *
  * It removes the props which apply styles.
  */
-// eslint-disable no-unused-vars
 export function getPrimitiveSpreadProps<Props extends Record<string, unknown>>({
 	style,
 	xcss,

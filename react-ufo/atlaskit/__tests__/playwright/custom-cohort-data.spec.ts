@@ -143,6 +143,7 @@ test.describe('ReactUFO: Custom Cohort Data', () => {
 						const segmentIds = Object.keys(segments.r.c);
 						expect(segmentIds.length).toBeGreaterThan(0);
 						const firstSegmentId = segmentIds[0];
+						// @ts-expect-error - FUN-1770 TS2538: noUncheckedIndexedAccess diagnostics at this line
 						expect(segments.r.c[firstSegmentId].n).toBe('app-root');
 
 						// Verify that custom data contains cohort data but doesn't break other functionality

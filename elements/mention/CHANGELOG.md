@@ -1,5 +1,19 @@
 # @atlaskit/mention
 
+## 30.20.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 30.20.2
+
+### Patch Changes
+
+- [`273a9e0386194`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/273a9e0386194) -
+  Remove the AI agent avatar feature gate for comment mentions. Mention avatars now always render
+  the avatar appearance for the mention's app type, so agent mentions show a hexagon avatar.
+
 ## 30.20.1
 
 ### Patch Changes

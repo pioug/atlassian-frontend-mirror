@@ -1,5 +1,12 @@
 # @atlaskit/popper
 
+## 9.4.15
+
+### Patch Changes
+
+- [`899e606bc235d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/899e606bc235d) -
+  Documented that the render-prop `placement` does not follow a flip on the top-layer path.
+
 ## 9.4.14
 
 ### Patch Changes

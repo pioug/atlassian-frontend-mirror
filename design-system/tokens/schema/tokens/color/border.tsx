@@ -50,12 +50,32 @@ const color: AttributeSchema<BorderColorTokenSchema<BaseToken>> = {
 				},
 			},
 			focused: {
-				attributes: {
-					group: 'paint',
-					state: 'active',
-					introduced: '0.6.0',
-					description:
-						'Use for the focus ring or border of an element that currently has keyboard or input focus. Do not use to indicate selection or hover alone. When an element is both selected and focused, keep its selected treatment and add a separate focus indicator.',
+				'[default]': {
+					attributes: {
+						group: 'paint',
+						state: 'active',
+						introduced: '0.6.0',
+						description:
+							'Use for the focus ring or border of an element that currently has keyboard or input focus. Do not use to indicate selection or hover alone. When an element is both selected and focused, keep its selected treatment and add a separate focus indicator.',
+					},
+				},
+				bold: {
+					attributes: {
+						group: 'paint',
+						state: 'active',
+						introduced: '20.16.0',
+						description:
+							'Use for the focus ring of an element on a lighter coloured fill (palette steps 100 to 500), where color.border.focused does not meet 3:1 contrast.',
+					},
+				},
+				inverse: {
+					attributes: {
+						group: 'paint',
+						state: 'active',
+						introduced: '20.16.0',
+						description:
+							'Use for the focus ring of an element on a darker fill (palette steps 600 to 1000), such as color.background.brand.bold or color.background.neutral.bold, where color.border.focused does not meet 3:1 contrast.',
+					},
 				},
 			},
 			input: {

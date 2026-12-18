@@ -38,7 +38,6 @@ function SettingsWithPopup() {
 	const [isOpen, setIsOpen] = useState(false);
 	return (
 		<Popup
-			// eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent -- Exercise portaled consumer menus in the focus regression.
 			shouldRenderToParent={false}
 			isOpen={isOpen}
 			onClose={() => setIsOpen(false)}

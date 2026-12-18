@@ -1,6 +1,16 @@
 import { defineMessages } from 'react-intl';
 
 export const trackChangesMessages: {
+	changesHidden: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
+	changesShown: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
 	diffDeleteEnd: {
 		defaultMessage: string;
 		description: string;
@@ -66,5 +76,18 @@ export const trackChangesMessages: {
 		id: 'editor.trackChanges.diffDeleteEnd',
 		defaultMessage: 'End of deleted text',
 		description: 'Screen reader cue after deleted text in a document comparison.',
+	},
+	changesShown: {
+		id: 'editor.trackChanges.changesShown',
+		defaultMessage:
+			'Now showing changes. Added text is underlined and removed text is shown with strikethrough.',
+		description:
+			'Announced to screen readers when the display of tracked changes is toggled on — usually the "View changes" toolbar button or its keyboard shortcut — and the editor starts displaying the unsaved changes.',
+	},
+	changesHidden: {
+		id: 'editor.trackChanges.changesHidden',
+		defaultMessage: 'No longer showing changes.',
+		description:
+			'Announced to screen readers when the display of tracked changes is toggled off — usually the "View changes" toolbar button or its keyboard shortcut — and the editor stops displaying the unsaved changes.',
 	},
 });

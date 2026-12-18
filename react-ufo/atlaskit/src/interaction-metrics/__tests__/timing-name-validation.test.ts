@@ -20,6 +20,7 @@ describe('addCustomTiming timing name length validation', () => {
 		});
 
 		const interaction = interactions.get(interactionId);
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		const [timingKey] = Object.keys(interaction!.customTimings[0].data);
 		expect(timingKey).toHaveLength(255);
 		expect(timingKey).toBe(longKey.slice(0, 255));

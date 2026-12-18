@@ -1,5 +1,25 @@
 # @atlaskit/editor-statsig-tmp
 
+## 306.0.0
+
+### Major Changes
+
+- [`c5de043124f77`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c5de043124f77) -
+  Remove the `platform_editor_debounce_portal_provider` experiment. Portal buckets now update
+  synchronously. The decision item node view uses ProseMirror’s default mutation handling. Remove
+  any Statsig overrides for this experiment.
+
+  The `PortalManager` constructor now accepts up to three arguments. If you pass a fourth argument
+  (`throttleDelay`), remove it. Also remove the trailing `immediate` argument from calls to
+  `PortalProviderAPI.render`, `PortalManager.registerPortal`, and `PortalManager.updateBuckets`.
+  Remove the trailing `shouldRenderImmediatelyInPortal` argument from `ReactNodeView` and
+  `SelectionBasedNodeView` constructors and any reads of that property. All portal buckets now
+  update synchronously.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 305.0.0
 
 ### Major Changes

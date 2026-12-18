@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::3bccf6d6794cf54de261e8d77fb3d3b0>>
+ * @codegen <<SignedSource::8287a483b341db3bb39f89a7be59cf26>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { ESLint } from 'eslint';
@@ -73,6 +73,7 @@ const rules: ESLint.ConfigData = {
 		'@atlaskit/design-system/no-unsupported-drag-and-drop-libraries': 'error',
 		'@atlaskit/design-system/no-unused-css-map': 'warn',
 		'@atlaskit/design-system/prefer-primitives': 'warn',
+		'@atlaskit/design-system/require-field-error-message': 'error',
 		'@atlaskit/design-system/require-reduced-motion': 'warn',
 		'@atlaskit/design-system/staggered-entrance-children': 'warn',
 		'@atlaskit/design-system/use-button-group-label': 'warn',

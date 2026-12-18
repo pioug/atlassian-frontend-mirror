@@ -39,7 +39,6 @@ function getHost(): HTMLElement | null {
 }
 
 function getOpenHosts(): HTMLElement[] {
-	// eslint-disable-next-line testing-library/no-node-access -- hosts have no role
 	return Array.from(document.querySelectorAll<HTMLElement>('[popover]')).filter((host) =>
 		host.matches(':popover-open'),
 	);

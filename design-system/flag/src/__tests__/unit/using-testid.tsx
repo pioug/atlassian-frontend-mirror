@@ -17,7 +17,6 @@ const iconSpacingStyles = cssMap({
 	},
 });
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Flag should be found by data-testid', () => {
 	test('Using getByTestId()', async () => {
 		render(

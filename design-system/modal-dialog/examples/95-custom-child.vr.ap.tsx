@@ -4,7 +4,6 @@
  */
 import { useCallback, useState } from 'react';
 
-// oxlint-disable-next-line no-unused-vars
 import { css, cssMap, jsx } from '@compiled/react';
 
 import Button from '@atlaskit/button/default/button';

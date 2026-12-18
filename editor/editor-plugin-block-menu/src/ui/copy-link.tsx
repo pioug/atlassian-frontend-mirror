@@ -62,7 +62,7 @@ const CopyLinkDropdownItemContent = ({ api, config }: Props & WrappedComponentPr
 			};
 			api?.analytics?.actions?.attachAnalyticsEvent(payload)(tr);
 
-			api?.blockControls?.commands?.toggleBlockMenu({ closeMenu: true })({ tr });
+			api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
 			return tr;
 		});
 

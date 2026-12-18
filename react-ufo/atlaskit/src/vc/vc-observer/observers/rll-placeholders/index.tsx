@@ -62,6 +62,7 @@ export class RLLPlaceholderHandlers {
 		// Performance optimization: use traditional for loop instead of forEach
 		for (let i = 0; i < beginCount; i++) {
 			const beginEl = beginElements[i];
+			// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 			const id = beginEl.getAttribute('data-lazy-begin');
 			if (!id) {
 				continue;
@@ -82,6 +83,7 @@ export class RLLPlaceholderHandlers {
 			const windowHeight = window.innerHeight;
 
 			for (let i = 0; i < allElementsLength; i++) {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				const rect = allElements[i].getBoundingClientRect();
 
 				// Performance optimization: inline intersection calculation to avoid function call overhead
@@ -153,6 +155,7 @@ export class RLLPlaceholderHandlers {
 		// Performance optimization: cache array length and use traditional for loop
 		for (let i = 0; i < placeholdersLength; i++) {
 			const placeholderRect = this.placeholders[i];
+			// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 			if (this.areRectsEqual(intersectingRect, placeholderRect)) {
 				return true;
 			}

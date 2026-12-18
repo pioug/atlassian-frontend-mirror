@@ -1,5 +1,18 @@
 # @atlaskit/media-client
 
+## 39.4.50
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.4.49
+
+### Patch Changes
+
+- [`0d260f7a026a9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0d260f7a026a9) -
+  FG cleanup - platform_media_upload_expected_size_header
+
 ## 39.4.48
 
 ### Patch Changes

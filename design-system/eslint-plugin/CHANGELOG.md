@@ -1,5 +1,14 @@
 # @atlaskit/eslint-plugin-design-system
 
+## 16.23.1
+
+### Patch Changes
+
+- [`29c3535cf39b0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/29c3535cf39b0) -
+  `no-deprecated-apis` now checks every import from a deprecated prop's package, not only the first
+  one. Before, a file that imported from `@atlaskit/select/types` before `@atlaskit/select` was not
+  reported.
+
 ## 16.23.0
 
 ### Minor Changes

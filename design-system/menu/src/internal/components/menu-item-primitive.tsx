@@ -15,10 +15,7 @@ import type { MenuItemPrimitiveProps, RenderFunction } from '../../types';
 import { SpacingContext, type SpacingMode } from './menu-context';
 import { SELECTION_STYLE_CONTEXT_DO_NOT_USE } from './selection-style-context-do-not-use';
 
-const renderTitle: RenderFunction = (Component, props) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-	<Component {...props} />
-);
+const renderTitle: RenderFunction = (Component, props) => <Component {...props} />;
 
 const styles = cssMap({
 	root: {
@@ -46,7 +43,6 @@ const styles = cssMap({
 			outlineStyle: 'solid',
 			outlineWidth: token('border.width.focused'),
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&:focus:not(:focus-visible)': {
 			outline: 'none',
 		},

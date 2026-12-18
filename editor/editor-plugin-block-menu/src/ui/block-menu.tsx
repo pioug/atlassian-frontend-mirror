@@ -269,7 +269,7 @@ const BlockMenu = ({
 	const visibilityTarget = menuTargetNode instanceof HTMLElement ? menuTargetNode : undefined;
 	const closeMenu = React.useCallback(() => {
 		api?.core.actions.execute(({ tr }) => {
-			api?.blockControls?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
+			api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
 			// With the registry fixes, the close effect below returns focus for every way of closing.
 			if (!isExperimentEnabled('platform_editor_block_controls_registry_fixes')) {
 				onDropdownOpenChanged(false);

@@ -1,10 +1,10 @@
 {
 	"name": "@atlaskit/a2ui-catalog",
-	"version": "2.13.1",
+	"version": "2.14.0",
 	"description": "A2UI v0.9 catalog — Atlassian custom catalog (component APIs and Zod schemas) for the A2UI v0.9 protocol",
 	"author": "Atlassian Pty Ltd",
 	"atlassian": {
-		"team": "Design System Team",
+		"team": "ADS: A2UI",
 		"website": {
 			"tags": [
 				"platform-labs"

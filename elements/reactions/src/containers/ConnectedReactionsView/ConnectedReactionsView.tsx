@@ -38,8 +38,11 @@ export interface ConnectedReactionsViewProps
 			| 'summaryViewEnabled'
 			| 'subtleReactionsSummaryAndPicker'
 			| 'onlyRenderPicker'
+			| 'pickerContainer'
+			| 'rollCount'
 			| 'isViewOnly'
 			| 'allowSelectFromSummaryView'
+			| 'reactionPickerPlacement'
 			| 'reactionPickerPopperZIndex'
 		>,
 		Pick<ReactionPickerProps, 'pickerQuickReactionEmojiIds'> {

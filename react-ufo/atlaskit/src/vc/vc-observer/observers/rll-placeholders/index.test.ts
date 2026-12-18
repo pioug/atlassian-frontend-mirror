@@ -91,11 +91,17 @@ describe('RLLPlaceholderHandlers', () => {
 
 			expect(placeholders).toHaveLength(1);
 			// Since element is fully in viewport, should cache the full rectangle
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].left).toBe(mockRect.left);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].top).toBe(mockRect.top);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].right).toBe(mockRect.right);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].bottom).toBe(mockRect.bottom);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].width).toBe(mockRect.width);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].height).toBe(mockRect.height);
 		});
 	});
@@ -137,11 +143,17 @@ describe('RLLPlaceholderHandlers', () => {
 
 			expect(placeholders).toHaveLength(1);
 			// Since element is fully in viewport, should cache the full rectangle
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].left).toBe(mockRect.left);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].top).toBe(mockRect.top);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].right).toBe(mockRect.right);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].bottom).toBe(mockRect.bottom);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].width).toBe(mockRect.width);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].height).toBe(mockRect.height);
 		});
 
@@ -255,11 +267,17 @@ describe('RLLPlaceholderHandlers', () => {
 
 			expect(placeholders).toHaveLength(1);
 			// Since element is fully in viewport, should cache the full rectangle
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].left).toBe(inViewportRect.left);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].top).toBe(inViewportRect.top);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].right).toBe(inViewportRect.right);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].bottom).toBe(inViewportRect.bottom);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].width).toBe(inViewportRect.width);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(placeholders[0].height).toBe(inViewportRect.height);
 		});
 
@@ -494,11 +512,17 @@ describe('RLLPlaceholderHandlers', () => {
 
 			expect(result).toHaveLength(1);
 			// Should cache only the intersecting portion: left: 1800, right: 1920 (viewport width)
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].left).toBe(1800);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].top).toBe(100);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].right).toBe(1920); // clipped to viewport width
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].bottom).toBe(300);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].width).toBe(120); // 1920 - 1800
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].height).toBe(200);
 		});
 
@@ -540,11 +564,17 @@ describe('RLLPlaceholderHandlers', () => {
 
 			expect(result).toHaveLength(1);
 			// Should cache the full rectangle since it's fully in viewport
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].left).toBe(100);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].top).toBe(100);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].right).toBe(300);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].bottom).toBe(300);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].width).toBe(200);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(result[0].height).toBe(200);
 		});
 	});

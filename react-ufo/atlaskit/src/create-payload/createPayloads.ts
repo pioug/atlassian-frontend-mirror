@@ -8,8 +8,11 @@ function getUfoNameOverride(interaction: InteractionMetrics): string {
 	try {
 		const ufoNameOverrides = getUfoNameOverrides();
 		if (ufoNameOverrides != null) {
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			const metricKey = apdex.length > 0 ? apdex[0].key : '';
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			if (ufoNameOverrides[ufoName][metricKey]) {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				return ufoNameOverrides[ufoName][metricKey];
 			}
 		}

@@ -37,7 +37,7 @@ export const trackChangesPlugin: TrackChangesPlugin = ({ api, config: options })
 				},
 				{
 					name: 'trackChangesPlugin',
-					plugin: () => createTrackChangesPlugin(api),
+					plugin: ({ getIntl }) => createTrackChangesPlugin(api, getIntl),
 				},
 			];
 		},

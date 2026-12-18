@@ -113,7 +113,7 @@ describe('UnauthorisedView V2 with the social proof experiment', () => {
 			isLoading: false,
 		} satisfies SocialProofExperiment;
 
-		it('shows the social proof when there is an auth flow and no auth scope overrides', async () => {
+		it('shows the social proof when there is an auth flow', async () => {
 			mockUseSocialProofExperiment.mockReturnValue(treatmentWithData);
 
 			renderComponent();
@@ -121,13 +121,13 @@ describe('UnauthorisedView V2 with the social proof experiment', () => {
 			expect(await screen.findByTestId(socialProofTestId)).toBeInTheDocument();
 		});
 
-		it('shows no social proof for a provider with auth scope overrides', async () => {
+		it('shows the social proof for a provider with auth scope overrides, like any other provider', async () => {
 			mockUseSocialProofExperiment.mockReturnValue(treatmentWithData);
 
 			renderComponent({ cardState: withScopeOverrides(cardState()) });
 
 			expect(await screen.findByTestId(connectTestId)).toBeInTheDocument();
-			expect(screen.queryByTestId(socialProofTestId)).not.toBeInTheDocument();
+			expect(await screen.findByTestId(socialProofTestId)).toBeInTheDocument();
 		});
 
 		it('shows no social proof when there is no auth flow', async () => {

@@ -1755,38 +1755,26 @@ export const createPlugin = (
 
 				return false;
 			},
-			handleDrop: (view, event, slice, moved) => {
-				if (!isExperimentEnabled('platform_editor_media_internal_drag_move_exp')) {
-					return false;
-				}
-				return getMediaPluginState(view.state).dropInternalMediaDrag(event, slice, moved);
-			},
+			handleDrop: (view, event, slice, moved) =>
+				getMediaPluginState(view.state).dropInternalMediaDrag(event, slice, moved),
 			handleDOMEvents: {
 				dragstart: (view, event: DragEvent) => {
-					if (isExperimentEnabled('platform_editor_media_internal_drag_move_exp')) {
-						const mediaElement = getMediaPluginState(view.state).startInternalMediaDrag(event);
-						if (mediaElement instanceof Element) {
-							setMediaDragPreview(event, mediaElement);
-						}
+					const mediaElement = getMediaPluginState(view.state).startInternalMediaDrag(event);
+					if (mediaElement instanceof Element) {
+						setMediaDragPreview(event, mediaElement);
 					}
 					return false;
 				},
 				dragover: (view, event: DragEvent) => {
-					if (isExperimentEnabled('platform_editor_media_internal_drag_move_exp')) {
-						getMediaPluginState(view.state).updateInternalDragHover(event);
-					}
+					getMediaPluginState(view.state).updateInternalDragHover(event);
 					return false;
 				},
-				drop: (view, event: DragEvent) => {
-					if (isExperimentEnabled('platform_editor_media_internal_drag_move_exp')) {
-						getMediaPluginState(view.state).clearInternalDragHover();
-					}
+				drop: (view) => {
+					getMediaPluginState(view.state).clearInternalDragHover();
 					return false;
 				},
 				dragend: (view) => {
-					if (isExperimentEnabled('platform_editor_media_internal_drag_move_exp')) {
-						getMediaPluginState(view.state).endInternalDrag();
-					}
+					getMediaPluginState(view.state).endInternalDrag();
 					return false;
 				},
 				keydown: (view, event: KeyboardEvent) => {

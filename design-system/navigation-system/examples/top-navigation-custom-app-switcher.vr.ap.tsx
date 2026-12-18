@@ -12,7 +12,6 @@ import { TopNav, TopNavEnd, TopNavStart } from '@atlaskit/navigation-system/layo
 import { AppLogo, AppSwitcher } from '@atlaskit/navigation-system/top-nav-items';
 import { Profile } from '@atlaskit/navigation-system/top-nav-items/profile';
 
-// eslint-disable-next-line import/extensions -- PNG asset imports in this package require the explicit extension for module resolution.
 import dstLogo from './images/dst.png';
 import { WithResponsiveViewport } from './utils/example-utils';
 

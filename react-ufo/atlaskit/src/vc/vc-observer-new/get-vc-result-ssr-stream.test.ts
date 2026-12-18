@@ -132,6 +132,7 @@ describe('VCObserverNew getVCResult with streamed SSR regions', () => {
 
 	it('keeps regions that paint after the interaction stops out of both the next revision and the raw data', async () => {
 		passGate('platform_ufo_ssr_streamed_regions');
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		window.__SSR_STREAMED_REGIONS__!.regions[0].paintTime = 2500;
 
 		await getVCResult({ stop: 2000 });

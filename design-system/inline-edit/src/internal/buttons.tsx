@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-nested-styles */
 /* eslint-disable @atlaskit/ui-styling-standard/no-nested-selectors */
 /**
  * @jsxRuntime classic
@@ -106,5 +105,4 @@ const Buttons: ({
 		</div>
 	</div>
 );
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Buttons;

@@ -7,9 +7,11 @@ import { EntriesBuffer } from './utils/buffer';
 export function getLighthouseMetrics({ start, stop }: { start: number; stop: number }): {
 	[key: string]: number;
 } {
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const tbt = getTBT(start, stop, EntriesBuffer[PerformanceObserverEntryTypes.LongTask]);
 
 	// no round as CLS is usually 0-1
+	// @ts-expect-error - FUN-1770 TS2345: noUncheckedIndexedAccess diagnostics at this line
 	const cls = getCLS(start, stop, EntriesBuffer[PerformanceObserverEntryTypes.LayoutShift]);
 	return {
 		'metric:tbt': Math.round(tbt.total),

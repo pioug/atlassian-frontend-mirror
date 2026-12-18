@@ -119,6 +119,7 @@ export default function Example(): React.JSX.Element {
 						key={num}
 						base={num}
 						appCreatedAt={appCreatedAt}
+						// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 						backgroundColor={backgroundColors[num - 1]}
 						testId={`section${num}`}
 					/>

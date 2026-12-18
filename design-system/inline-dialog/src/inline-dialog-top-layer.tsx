@@ -163,10 +163,8 @@ const InlineDialogTopLayer: FC<InlineDialogProps> = memo(function InlineDialogTo
 	// in the top-layer path. Each is documented with why it is unnecessary.
 
 	// top-layer: CSS Anchor Positioning replaces Popper strategy. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	strategy: _strategy,
 	// top-layer: Popper.js fallbackPlacements not applicable. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	fallbackPlacements: _fallbackPlacements,
 }) {
 	const triggerRef = useRef<HTMLElement | null>(null);
@@ -257,7 +255,7 @@ const InlineDialogTopLayer: FC<InlineDialogProps> = memo(function InlineDialogTo
 				 * Same pattern as legacy inline-dialog-container.tsx (intent-to-deprecate).
 				 * Exempted from a11y ratchet in no-eslint-disable-a11y-rules.ts.
 				 */}
-				{/* eslint-disable-next-line @atlassian/a11y/click-events-have-key-events, @atlassian/a11y/interactive-element-not-keyboard-focusable, @atlassian/a11y/no-static-element-interactions */}
+				{/* eslint-disable-next-line @atlassian/a11y/interactive-element-not-keyboard-focusable */}
 				<div
 					css={styles.container}
 					role="presentation"

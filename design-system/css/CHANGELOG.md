@@ -1,5 +1,14 @@
 # @atlaskit/css
 
+## 1.1.12
+
+### Patch Changes
+
+- [`a47e5c9b471c8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a47e5c9b471c8) -
+  Regenerate token styling metadata for the new color.border.focused.bold and
+  color.border.focused.inverse tokens.
+- Updated dependencies
+
 ## 1.1.11
 
 ### Patch Changes

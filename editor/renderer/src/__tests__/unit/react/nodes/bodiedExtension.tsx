@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
-import Loadable from 'react-loadable';
 
 import { getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';
 import combineExtensionProviders from '@atlaskit/editor-common/extensions/combine-extension-providers';
@@ -137,7 +136,8 @@ describe('Renderer - React/Nodes/BodiedExtension', () => {
 			view.rerender(macro);
 			expect(extensionRef).not.toHaveBeenCalled();
 			view.unmount();
-			expect(extensionRef).toHaveBeenLastCalledWith(null);
+			expect(extensionRef).toHaveBeenCalledTimes(1);
+			expect(extensionRef.mock.lastCall?.[0]).toBeNull();
 		},
 	);
 
@@ -338,11 +338,7 @@ describe('Renderer - React/Nodes/BodiedExtension', () => {
 				</IntlProvider>,
 			);
 
-			await act(async () => {
-				await Loadable.preloadAll();
-			});
-
-			expect(container.textContent).toEqual('Extension provider: body');
+			await waitFor(() => expect(container.textContent).toEqual('Extension provider: body'));
 		});
 
 		it('should prioritize extension handlers (sync) over extension provider', async () => {
@@ -390,11 +386,7 @@ describe('Renderer - React/Nodes/BodiedExtension', () => {
 				</IntlProvider>,
 			);
 
-			await act(async () => {
-				await Loadable.preloadAll();
-			});
-
-			expect(container.textContent).toEqual('Extension provider: body');
+			await waitFor(() => expect(container.textContent).toEqual('Extension provider: body'));
 		});
 	});
 

@@ -286,6 +286,9 @@ actually happened.
 - **[follow-ups/popper-callers-migration.md](./follow-ups/popper-callers-migration.md)** — TODO:
   migrate Popper callers on the top-layer path (Popup, or Popover + useAnchoredPopover +
   useManualLightDismiss); inventory and decisions
+- **[follow-ups/remove-data-placement.md](./follow-ups/remove-data-placement.md)**: TODO after the
+  rollout: remove the deprecated `data-placement` from Popup. With the gate on it is the requested
+  placement, not the side after a flip. Marked sites, removal steps, and why there is no lint rule
 - **[follow-ups/editor-popup-top-layer.md](./follow-ups/editor-popup-top-layer.md)** — TODO: editor
   `Popup` inside an open modal dialog (editor-core mount), then on the top layer; replaces the Jira
   `usePortalTarget` fix

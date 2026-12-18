@@ -100,7 +100,6 @@ type ColorOption = (typeof colors)[number];
  * If you declare inline you'll have issues with refs
  */
 const CustomColorOption = ({ children, ...props }: OptionProps<ColorOption>) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 	<components.Option {...props}>
 		<ColorBox color={children as string} /> {children}
 	</components.Option>
@@ -111,7 +110,6 @@ const CustomColorOption = ({ children, ...props }: OptionProps<ColorOption>) => 
  * If you declare inline you'll have issues with refs
  */
 const CustomValueOption = ({ children, ...props }: SingleValueProps<Option, false>) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 	<components.SingleValue {...props}>
 		<ColorBox color={children as string} /> {children}
 	</components.SingleValue>

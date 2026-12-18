@@ -42,7 +42,7 @@ export const transformInlineNode: (
 			}
 
 			api?.blockControls?.commands.stopPreservingSelection()({ tr });
-			api?.blockControls?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
+			api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true })({ tr });
 
 			stopMeasure(measureId, (duration, startTime) => {
 				analytics.transformed(duration, startTime, {

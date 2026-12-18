@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::5bc63e70b831637ce870c4ee2ffceeec>>
+ * @codegen <<SignedSource::ae69233f696d5f6e478a34ebff991a48>>
  * @codegenCommand yarn build tokens
  */
 
@@ -7079,13 +7079,70 @@ const tokens: Token[] = [
       },
       "value": "Blue300"
     },
-    "name": "color.border.focused",
+    "name": "color.border.focused.[default]",
     "path": [
       "color",
       "border",
-      "focused"
+      "focused",
+      "[default]"
     ],
     "cleanName": "color.border.focused"
+  },
+  {
+    "attributes": {
+      "group": "paint",
+      "state": "active",
+      "introduced": "20.16.0",
+      "description": "Use for the focus ring of an element on a darker fill (palette steps 600 to 1000), such as color.background.brand.bold or color.background.neutral.bold, where color.border.focused does not meet 3:1 contrast."
+    },
+    "value": "#1F1F21",
+    "filePath": "schema/themes/atlassian-dark/color/border.tsx",
+    "isSource": true,
+    "original": {
+      "attributes": {
+        "group": "paint",
+        "state": "active",
+        "introduced": "20.16.0",
+        "description": "Use for the focus ring of an element on a darker fill (palette steps 600 to 1000), such as color.background.brand.bold or color.background.neutral.bold, where color.border.focused does not meet 3:1 contrast."
+      },
+      "value": "DarkNeutral100"
+    },
+    "name": "color.border.focused.inverse",
+    "path": [
+      "color",
+      "border",
+      "focused",
+      "inverse"
+    ],
+    "cleanName": "color.border.focused.inverse"
+  },
+  {
+    "attributes": {
+      "group": "paint",
+      "state": "active",
+      "introduced": "20.16.0",
+      "description": "Use for the focus ring of an element on a lighter coloured fill (palette steps 100 to 500), where color.border.focused does not meet 3:1 contrast."
+    },
+    "value": "#FFFFFF",
+    "filePath": "schema/themes/atlassian-dark/color/border.tsx",
+    "isSource": true,
+    "original": {
+      "attributes": {
+        "group": "paint",
+        "state": "active",
+        "introduced": "20.16.0",
+        "description": "Use for the focus ring of an element on a lighter coloured fill (palette steps 100 to 500), where color.border.focused does not meet 3:1 contrast."
+      },
+      "value": "DarkNeutral1200"
+    },
+    "name": "color.border.focused.bold",
+    "path": [
+      "color",
+      "border",
+      "focused",
+      "bold"
+    ],
+    "cleanName": "color.border.focused.bold"
   },
   {
     "attributes": {

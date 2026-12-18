@@ -9,10 +9,8 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 import Flag from '../../flag';
 import { type AppearanceTypes, type FlagProps } from '../../types';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('actions prop', () => {
 	const generateFlag = (extraProps: Partial<FlagProps>) => (
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		<Flag id="" icon={<Box />} title="Flag" {...extraProps} />
 	);
 

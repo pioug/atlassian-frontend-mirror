@@ -17,21 +17,10 @@ import { token } from '@atlaskit/tokens';
 import AddIcon from '../../core/add';
 import ChevronDownIcon from '../../core/chevron-down';
 
-const FFAddIcon = (props: ComponentProps<typeof AddIcon>) => (
-	<AddIcon
-		spacing="none"
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-		{...props}
-	/>
-);
+const FFAddIcon = (props: ComponentProps<typeof AddIcon>) => <AddIcon spacing="none" {...props} />;
 
 const FFChevronDownIcon = (props: ComponentProps<typeof AddIcon>) => (
-	<ChevronDownIcon
-		spacing="none"
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-		{...props}
-		size="small"
-	/>
+	<ChevronDownIcon spacing="none" {...props} size="small" />
 );
 
 const styles = cssMap({

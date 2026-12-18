@@ -90,6 +90,7 @@ export function getEdgeTimingsIncludingCloudfront(): ReportedTimings | null {
 
 	const atlEdgeDuration = serverTimingsByName['atl-edge']?.duration;
 
+	// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
 	const cfToAtlEdgeNetworkDuration = cfUpstreamDuration - atlEdgeDuration;
 
 	const edgeTimings: Record<string, ReportedTiming> = {
@@ -115,14 +116,17 @@ export function getEdgeTimingsIncludingCloudfront(): ReportedTimings | null {
 	if (typeof serverTimingsByName['atl-edge'] !== 'undefined') {
 		edgeTimings['edge/atl-edge'] = {
 			startTime: edgeOffset + cfInternalDuration + cfToAtlEdgeNetworkDuration,
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			duration: atlEdgeDuration,
 		};
 		edgeTimings['edge/atl-edge/internal'] = {
 			startTime: edgeOffset + cfInternalDuration + cfToAtlEdgeNetworkDuration,
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			duration: serverTimingsByName['atl-edge-internal']?.duration,
 		};
 		edgeTimings['edge/atl-edge/ttfb'] = {
 			startTime: edgeOffset + cfInternalDuration + cfToAtlEdgeNetworkDuration,
+			// @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics at this line
 			duration: atlEdgeDuration,
 		};
 		edgeTimings['edge/cf/upstream/network'] = {

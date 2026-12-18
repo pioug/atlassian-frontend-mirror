@@ -71,7 +71,6 @@ export function PopupContentTopLayer({
 	fallbackPlacements: _fallbackPlacements,
 	popupComponent: PopupContainer,
 	// top-layer: initial focus follows `role`. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	autoFocus: _autoFocus = true,
 	shouldFitContainer = false,
 	// Keep the explicit `false`. See the note in `popup-top-layer.tsx`.
@@ -84,33 +83,24 @@ export function PopupContentTopLayer({
 
 	// ── No-op props ──
 	// top-layer: stacking managed by browser top layer. zIndex is a no-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	zIndex: _zIndex,
 	// top-layer: always renders in top layer. shouldRenderToParent is a no-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldRenderToParent: _shouldRenderToParent,
 	// top-layer: CSS Anchor Positioning replaces Popper strategy. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	strategy: _strategy,
 	// top-layer: viewport is the natural boundary. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	boundary: _boundary,
 	// top-layer: viewport is the natural boundary. No-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	rootBoundary: _rootBoundary,
 	// top-layer: `useManualLightDismiss` replaces the capture-phase click handler.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldUseCaptureOnOutsideClick: _shouldUseCaptureOnOutsideClick,
 	// top-layer: focus trapping is role-based. shouldDisableFocusLock is a no-op.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldDisableFocusLock: _shouldDisableFocusLock,
 	// top-layer: shouldFlip handled by CSS position-try fallbacks.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldFlip: _shouldFlip,
 	// top-layer: `UNSAFE_modal-below-sm` renders a modal `Dialog` below `sm`. See `PopupModalTopLayer`.
 	appearance: appearanceProp = 'default',
 	// top-layer: GPU acceleration is not applicable.
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	shouldDisableGpuAcceleration: _shouldDisableGpuAcceleration,
 }: Omit<PopupProps, 'content' | 'trigger'> & {
 	// `PopupContent` uses a `children` render prop where legacy `Popup` used `content`.
@@ -231,6 +221,8 @@ export function PopupContentTopLayer({
 			// No `id`: the `Popover` host has it. Passing it here too would put the same `id` on
 			// two elements.
 			style={EMPTY_STYLE}
+			// TODO(top-layer): data-placement is deprecated. It is the requested placement, not
+			// the side after a flip. Remove it after the rollout.
 			data-placement={placement}
 			data-testid={testId}
 			// Focusable by script and by a click on empty space inside, so focus

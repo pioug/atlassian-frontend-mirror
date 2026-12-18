@@ -83,8 +83,10 @@ it('shares one span across legacy/direct renders and flushes its latest end only
 	expect(startSpan).toHaveBeenCalledTimes(1);
 	expect(onRender).toHaveBeenLastCalledWith('mount', 20, 0, 10, 30);
 	direct.flushSsrRenderProfilerTraces();
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	expect(spans[0].end).toHaveBeenCalledWith(30);
 	legacy.flushSsrRenderProfilerTraces();
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	expect(spans[0].end).toHaveBeenCalledTimes(1);
 
 	// Flushing removes spans, not start marks: a later render still measures
@@ -101,7 +103,9 @@ it('legacy reset clears direct-render state without ending discarded spans', () 
 	view.rerender(<SsrRenderProfilerInner labelStack={labelStack} onRender={jest.fn()} />);
 	expect(startSpan).toHaveBeenCalledTimes(2);
 	direct.flushSsrRenderProfilerTraces();
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	expect(spans[0].end).not.toHaveBeenCalled();
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	expect(spans[1].end).toHaveBeenCalledTimes(1);
 });
 
@@ -117,7 +121,9 @@ it('discards the previous interaction spans and start times when the interaction
 	expect(onRender).toHaveBeenLastCalledWith('mount', 0, 0, 30, 30);
 	expect(startSpan).toHaveBeenCalledTimes(2);
 	legacy.flushSsrRenderProfilerTraces();
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	expect(spans[0].end).not.toHaveBeenCalled();
+	// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 	expect(spans[1].end).toHaveBeenCalledTimes(1);
 });
 

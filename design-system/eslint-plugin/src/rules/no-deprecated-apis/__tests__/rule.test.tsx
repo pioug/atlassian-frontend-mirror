@@ -192,5 +192,29 @@ tester.run(name, rule, {
 			errors: [{ messageId: noDeprecatedJSXAttributeMessageId }],
 			options: [{ deprecatedConfig: defaultMeta }],
 		},
+		{
+			name: 'Select imported after another import from the same package',
+			code: `
+				import type { OptionType } from '@atlaskit/select/types';
+				import Select from '@atlaskit/select';
+
+				const Element = () => (
+					<Select aria-label="Choose a project" />
+				);
+			`,
+			options: [{ deprecatedConfig: { 'aria-label': [{ moduleSpecifier: '@atlaskit/select' }] } }],
+			errors: [
+				{
+					messageId: noDeprecatedJSXAttributeMessageId,
+					data: {
+						propName: 'aria-label',
+						componentName: 'Select',
+						importSource: '@atlaskit/select',
+						migrationHint:
+							"Check this package's supported props and migration examples for its replacement API, preserving the component's behavior.",
+					},
+				},
+			],
+		},
 	],
 });

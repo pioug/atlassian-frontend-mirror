@@ -59,6 +59,7 @@ describe('interaction tracing event inputs', () => {
 
 			trace('test-interaction', event);
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(jest.mocked(addNewInteraction).mock.calls[0][3]).toBe(timestamp);
 		});
 
@@ -73,6 +74,7 @@ describe('interaction tracing event inputs', () => {
 			// eslint-disable-next-line testing-library/prefer-user-event -- Dispatch a specific event to verify its original timestamp.
 			fireEvent(button, event);
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(jest.mocked(addNewInteraction).mock.calls[0].slice(1, 4)).toEqual([
 				'test-interaction',
 				'press', // Hover continues to use the existing press payload type.
@@ -84,6 +86,7 @@ describe('interaction tracing event inputs', () => {
 		it.each([0, 125, undefined])('preserves numeric/default timing (%s)', (timestamp) => {
 			trace('test-interaction', timestamp);
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(jest.mocked(addNewInteraction).mock.calls[0][3]).toBe(timestamp ?? 1000);
 		});
 
@@ -106,7 +109,9 @@ describe('interaction tracing event inputs', () => {
 		(timestamp) => {
 			traceUFOTransition('next-page', 'next-route', 'preloaded-page', timestamp);
 
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(jest.mocked(addNewInteraction).mock.calls[0][3]).toBe(timestamp ?? 1000);
+			// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 			expect(jest.mocked(addNewInteraction).mock.calls[0][8]).toBe('preloaded-page');
 		},
 	);
@@ -116,6 +121,7 @@ describe('interaction tracing event inputs', () => {
 
 		traceUFOTransition('next-page', undefined, undefined, event);
 
+		// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 		expect(jest.mocked(addNewInteraction).mock.calls[0][3]).toBe(event.timeStamp);
 	});
 

@@ -1,5 +1,3 @@
-/* eslint-disable testing-library/prefer-screen-queries -- Playwright `page` locators, not RTL `render` */
-
 import { expect, test } from '@af/integration-testing';
 
 test.describe('Flag keyboard dismissal from an input', () => {

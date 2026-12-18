@@ -1,5 +1,3 @@
-/* eslint-disable testing-library/prefer-screen-queries -- Playwright `page` locators, not RTL `render` */
-
 import { expect, test, type Page } from '@af/integration-testing';
 
 // The top-layer tooltip has its own gate.

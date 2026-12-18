@@ -13,7 +13,6 @@ import { cssMap, jsx } from '@atlaskit/css';
 import noop from '@atlaskit/ds-lib/noop';
 import Heading from '@atlaskit/heading/heading';
 import MotionPresenceBoundary from '@atlaskit/motion/motion-presence-boundary';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -88,10 +87,9 @@ const iconWrapperStyles = css({
 	flexShrink: 0,
 });
 
-const transitionStyles = css({
+const contentWrapperStyles = css({
 	minWidth: 0,
 	flexGrow: 1,
-	transition: `gap 0.3s`,
 });
 
 const analyticsAttributes = {
@@ -204,7 +202,6 @@ const Flag: FC<FlagProps> = (props) => {
 	const iconGlyph = flagIconGlyph[appearance];
 	const isDismissable = isBold || isDismissAllowed;
 	const shouldRenderGap = (!isBold && (description || actions.length)) || isExpanded;
-	const isCollapseAnimationEnabled = fg('platform-dst-flag-collapse-animation-fix');
 	// when delayAnnouncement is available we will use a hidden content for announcement
 	const delayedAnnouncement = delayAnnouncement ? (
 		<VisuallyHidden>
@@ -228,10 +225,10 @@ const Flag: FC<FlagProps> = (props) => {
 					>
 						{icon || iconGlyph}
 					</div>
-					<span css={transitionStyles}>
+					<span css={contentWrapperStyles}>
 						<Stack
 							space={shouldRenderGap ? 'space.100' : 'space.0'} // Gap exists even when not expanded due to Expander internals always being in the DOM
-							xcss={isCollapseAnimationEnabled ? styles.contentStack : undefined}
+							xcss={styles.contentStack}
 							testId={testId && `${testId}-content-stack`}
 						>
 							{/* if isDelayToAnnounce is true, we will use the hidden content for screen reader to announce */}

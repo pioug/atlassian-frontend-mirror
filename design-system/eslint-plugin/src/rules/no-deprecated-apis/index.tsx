@@ -113,27 +113,29 @@ const rule: Rule.RuleModule = createLintRule({
 
 				// find an import for the path of the banned api
 				deprecatedConfig[jsxAttributeName].forEach((importItem) => {
-					const importNode = source.ast.body
-						.filter(isImportDeclaration)
-						.find(
-							(node) =>
-								node &&
-								node.source.value &&
-								typeof node.source.value === 'string' &&
-								node.source.value.includes(importItem.moduleSpecifier),
+					// A file can have several imports from the same package (for example
+					// `@atlaskit/select/types` and `@atlaskit/select`), so check all of them
+					// for the one that binds our JSX element.
+					let importNode: ImportDeclaration | undefined;
+					let targetNode: ImportDeclaration['specifiers'][number] | undefined;
+					for (const node of source.ast.body.filter(isImportDeclaration)) {
+						if (
+							typeof node.source.value !== 'string' ||
+							!node.source.value.includes(importItem.moduleSpecifier)
+						) {
+							continue;
+						}
+						targetNode = node.specifiers.find(
+							(specifier) => specifier.local.name === jsxElementName,
 						);
-
-					if (!importNode) {
-						return;
+						if (targetNode) {
+							importNode = node;
+							break;
+						}
 					}
 
-					// find an import that matches our JSX element
-					const targetNode = importNode.specifiers.find(
-						(node) => node.local.name === jsxElementName,
-					);
-
 					// check if the import exists
-					if (!targetNode) {
+					if (!importNode || !targetNode) {
 						return;
 					}
 

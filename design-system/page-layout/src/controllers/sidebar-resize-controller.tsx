@@ -43,7 +43,6 @@ type Transition = {
 	complete: () => void;
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const SidebarResizeController: FC<SidebarResizeControllerProps> = ({
 	children,
 	onLeftSidebarExpand: onExpand,

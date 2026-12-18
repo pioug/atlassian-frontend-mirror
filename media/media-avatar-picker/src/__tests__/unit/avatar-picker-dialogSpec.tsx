@@ -372,6 +372,35 @@ describe('Avatar Picker Dialog', () => {
 		expect(title.textContent).toContain('test-title');
 	});
 
+	it('should name the close button with closeButtonLabel', () => {
+		render(
+			<AvatarPickerDialog
+				closeButtonLabel="关闭"
+				avatars={[someAvatar]}
+				onAvatarPicked={jest.fn()}
+				onImagePicked={jest.fn()}
+				onImagePickedDataURI={jest.fn()}
+				onCancel={jest.fn()}
+			/>,
+		);
+
+		expect(screen.getByRole('button', { name: '关闭' })).toBeInTheDocument();
+	});
+
+	it('should keep the modal dialog default close button name without closeButtonLabel', () => {
+		render(
+			<AvatarPickerDialog
+				avatars={[someAvatar]}
+				onAvatarPicked={jest.fn()}
+				onImagePicked={jest.fn()}
+				onImagePickedDataURI={jest.fn()}
+				onCancel={jest.fn()}
+			/>,
+		);
+
+		expect(screen.getByRole('button', { name: 'Close Modal' })).toBeInTheDocument();
+	});
+
 	it('should render default primary button text', async () => {
 		render(
 			<AvatarPickerDialog

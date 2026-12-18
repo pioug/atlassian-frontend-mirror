@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/ui-styling-standard/enforce-style-prop */
-
 import React from 'react';
 
 type AvatarIconProps = {

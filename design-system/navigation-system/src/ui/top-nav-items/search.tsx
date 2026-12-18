@@ -200,7 +200,6 @@ function ContainerSearch({
 			}}
 			// @ts-expect-error -- The responsive width uses an inherited CSS variable outside bounded xcss values.
 			// Styles are co-located above; only the Pressable xcss type is imported.
-			// eslint-disable-next-line @compiled/no-suppress-xcss
 			xcss={cx(containerStyles.containerButton) as PressableProps['xcss']}
 			interactionName={interactionName}
 			aria-haspopup={ariaHaspopup}

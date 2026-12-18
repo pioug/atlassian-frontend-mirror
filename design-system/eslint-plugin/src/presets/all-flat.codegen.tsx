@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::466f837bd03e505fb108553042b039ea>>
+ * @codegen <<SignedSource::f9ad81d66fcd3f0ff6e6a1d117ed4658>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-design-system codegen
  */
 import type { Linter } from 'eslint';
@@ -74,6 +74,7 @@ const rules: Linter.FlatConfig = {
 		'@atlaskit/design-system/no-unsupported-drag-and-drop-libraries': 'error',
 		'@atlaskit/design-system/no-unused-css-map': 'warn',
 		'@atlaskit/design-system/prefer-primitives': 'warn',
+		'@atlaskit/design-system/require-field-error-message': 'error',
 		'@atlaskit/design-system/require-reduced-motion': 'warn',
 		'@atlaskit/design-system/staggered-entrance-children': 'warn',
 		'@atlaskit/design-system/use-button-group-label': 'warn',

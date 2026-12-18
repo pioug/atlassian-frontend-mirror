@@ -133,6 +133,7 @@ test.describe('React UFO: pageVisibilityTimeline field', () => {
 
 			// Timeline should be in chronological order
 			for (let i = 1; i < timeline!.length; i++) {
+				// @ts-expect-error - FUN-1770 TS2532: noUncheckedIndexedAccess diagnostics at this line
 				expect(timeline![i].time).toBeGreaterThanOrEqual(timeline![i - 1].time);
 			}
 		});

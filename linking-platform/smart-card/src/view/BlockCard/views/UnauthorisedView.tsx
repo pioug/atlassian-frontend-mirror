@@ -325,12 +325,9 @@ const UnauthorisedView = ({
 			? expVal('platform_sl_3p_unauth_block_v2_exp', 'isEnabled', false)
 			: UNSAFE_expValNoExposure('platform_sl_3p_unauth_block_v2_exp', 'isEnabled', false);
 	if (isV2Enabled) {
-		// V2 only renders social proof with its benefit copy: an auth flow and no auth scope overrides
-		// (appify), so do not pass it for other cards.
+		// V2 only renders social proof with its benefit copy, which needs an auth flow.
 		const showSocialProof =
-			isTreatment &&
-			!!providerName &&
-			rendersV2SocialProof(props.cardState.details, props.onAuthorize);
+			isTreatment && !!providerName && rendersV2SocialProof(props.onAuthorize);
 
 		return (
 			<UnauthorisedViewV2

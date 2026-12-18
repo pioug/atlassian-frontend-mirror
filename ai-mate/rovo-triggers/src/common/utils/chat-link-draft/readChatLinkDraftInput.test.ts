@@ -1,5 +1,3 @@
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
-
 import { readChatLinkDraftInput } from './readChatLinkDraftInput';
 
 describe('readChatLinkDraftInput', () => {
@@ -138,20 +136,10 @@ describe('readChatLinkDraftInput', () => {
 		).toEqual({ prompt: 'last' });
 	});
 
-	it('keeps a literal percent sign when tolerant decoding is on', () => {
-		passGate('rovo_chat_params_single_decode');
-
+	it('keeps a literal percent sign in a URL prompt', () => {
 		expect(
 			readChatLinkDraftInput({ url: '/wiki/home?rovoChatPathway=chat&rovoChatPrompt=50%25+off' }),
 		).toEqual({ prompt: '50% off' });
-	});
-
-	it('rejects a URL the legacy decoder cannot read', () => {
-		failGate('rovo_chat_params_single_decode');
-
-		expect(
-			readChatLinkDraftInput({ url: '/wiki/home?rovoChatPathway=chat&rovoChatPrompt=50%25+off' }),
-		).toBeUndefined();
 	});
 
 	it.each([

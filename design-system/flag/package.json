@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/flag",
-	"version": "19.0.15",
+	"version": "19.0.16",
 	"description": "A flag is used for confirmations, alerts, and acknowledgments that require minimal user interaction, often displayed using a flag group.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -111,9 +111,6 @@
 	],
 	"homepage": "https://atlassian.design/components/flag/",
 	"platform-feature-flags": {
-		"platform-dst-flag-collapse-animation-fix": {
-			"type": "boolean"
-		},
 		"platform-dst-top-layer": {
 			"type": "boolean"
 		},

@@ -1,6 +1,5 @@
 import React from 'react';
 
-// eslint-disable-next-line @atlaskit/design-system/use-spotlight-package
 import SpotlightCard from '@atlaskit/onboarding/spotlight-card';
 
 const SpotlightCardDefaultExample = (): React.JSX.Element => {

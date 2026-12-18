@@ -24,6 +24,7 @@ export type {
 	A2UIv09FormSectionProps,
 	A2UIv09IconProps,
 	A2UIv09ImageProps,
+	A2UIv09ListProps,
 	A2UIv09LozengeProps,
 	A2UIv09ModalProps,
 	A2UIv09MultipleChoiceProps,

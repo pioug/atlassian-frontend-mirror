@@ -23,7 +23,6 @@ function MenuWithButtons(props: MenuProps<TOption, false>) {
 	const closeMenu = useContext(CloseMenuContext);
 	const [presses, setPresses] = useState(0);
 	return (
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- custom react-select component
 		<components.Menu {...props}>
 			<button type="button" onClick={() => setPresses((count) => count + 1)}>
 				Edit fruit ({presses})

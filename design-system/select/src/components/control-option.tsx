@@ -115,7 +115,7 @@ const baseIconStyles = css({
 	alignItems: 'center',
 	flexShrink: 0,
 	paddingInlineEnd: token('space.050'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'& svg rect, & svg circle:first-of-type': {
 		strokeLinejoin: 'round',
 		strokeWidth: token('border.width'),

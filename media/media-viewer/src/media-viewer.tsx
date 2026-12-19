@@ -32,16 +32,15 @@ import { InsetViewerProvider } from './insetViewerContext';
 import { List } from './list';
 import { shouldUseInsetViewer } from './shouldUseInsetViewer';
 import {
-	Blanket,
 	BlanketCloseButton,
 	InsetViewerLayout,
-	InsetViewerShell,
 	MediaColumn,
 	MediaFooterBar,
 	MediaStage,
 	SidebarColumn,
 	SidebarWrapper,
 } from './styleWrappers';
+import { Blanket, InsetViewerShell } from './viewerFrame';
 import type { ViewerOptionsProps } from './viewerOptions';
 
 const getIdentifierId = (identifier: Identifier): string | undefined =>

@@ -22,7 +22,6 @@ export const getSerializedStylesMap = <Token extends string>(
 ): Record<Token, SerializedStyles> => {
 	return (Object.keys(tokenMap) as Token[]).reduce(
 		(emotionSpacingMap, tokenName) => {
-			// eslint-disable-next-line @repo/internal/styles/no-exported-styles
 			emotionSpacingMap[tokenName] = css({
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 				[cssProperty]: tokenMap[tokenName],

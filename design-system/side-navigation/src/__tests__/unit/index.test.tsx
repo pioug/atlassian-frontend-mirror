@@ -10,7 +10,6 @@ import { SideNavigation } from '../../components/SideNavigation';
 
 replaceRaf();
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('controlled side nav', () => {
 	it('calls onUnknownNest on invalid nesting', () => {
 		const unknownNestCallback = jest.fn();

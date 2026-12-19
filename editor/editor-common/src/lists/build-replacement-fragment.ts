@@ -55,6 +55,7 @@ export function buildReplacementFragment({
 			if (result) {
 				// Map the rebuild's content start offsets into the overall fragment.
 				for (let i = 0; i < pendingListSegment.length; i++) {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					contentStartOffsets[pendingStartIdx + i] = fragmentOffset + result.contentStartOffsets[i];
 				}
 				fragment = fragment.addToEnd(result.node);

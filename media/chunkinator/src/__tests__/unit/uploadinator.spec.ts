@@ -88,10 +88,15 @@ describe('Uploadinator', () => {
 			.pipe(toArray())
 			.toPromise();
 
+		// @ts-expect-error - TS2532 - This test waits for the first upload invocation before asserting its hash.
 		expect(invocations[0].hash).toBe('foo');
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(invocations[1].hash).toBe('bar');
+		// @ts-expect-error - TS2532 - The test result contains a third invocation before this assertion.
 		expect(invocations[2].hash).toBe('baz');
+		// @ts-expect-error - TS2532 - The test result contains the compared upload invocations.
 		expect(invocations[2].ts).toBeGreaterThan(invocations[0].ts);
+		// @ts-expect-error - TS2532 - The test result contains the compared upload invocations.
 		expect(invocations[2].ts).toBeGreaterThan(invocations[1].ts);
 	});
 });

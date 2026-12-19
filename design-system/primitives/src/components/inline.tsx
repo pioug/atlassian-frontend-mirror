@@ -192,5 +192,4 @@ export const Inline: React.MemoExoticComponent<
 
 Inline.displayName = 'Inline';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default Inline;

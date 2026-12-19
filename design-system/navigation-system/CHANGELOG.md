@@ -1,5 +1,14 @@
 # @atlassian/navigation-system
 
+## 12.3.3
+
+### Patch Changes
+
+- [`4a67454c16268`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4a67454c16268) -
+  Deprecate the Panel layout slot in favor of Panel System’s LayoutWithPanel, or PanelLayout for
+  caller-managed panels. Update the existing Aside deprecation and layout documentation to point to
+  these replacements inside Main.
+
 ## 12.3.2
 
 ### Patch Changes

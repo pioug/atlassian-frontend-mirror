@@ -11,6 +11,11 @@ import {
 	externalImageIdentifier,
 	externalSmallImageIdentifier,
 } from '@atlaskit/media-test-helpers/exampleMediaItems';
+import {
+	InsetViewerToggle,
+	withInsetViewerExtensions,
+	type WithInsetViewerExtensionsProps,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClient } from '@atlaskit/media-test-helpers/mediaClientProvider';
 import AkSpinner from '@atlaskit/spinner/spinner';
 import { token } from '@atlaskit/tokens';
@@ -46,7 +51,7 @@ export type State = {
 	sidebarFileState?: FileState;
 };
 
-export default class Example extends React.Component<{}, State> {
+class ExampleBase extends React.Component<WithInsetViewerExtensionsProps, State> {
 	state: State = {};
 
 	componentDidMount = (): void => this.openList();
@@ -87,31 +92,36 @@ export default class Example extends React.Component<{}, State> {
 	render(): React.JSX.Element {
 		const { selected } = this.state;
 		return (
-			<MainWrapper>
-				<Group>
-					<h2>Sidebar integration</h2>
-					<ButtonList>
-						<li>
-							<Button onClick={this.openList}>Open</Button>
-						</li>
-					</ButtonList>
-				</Group>
-				{selected && (
-					<MediaViewer
-						mediaClientConfig={mediaClient.config}
-						selectedItem={selected.identifier}
-						items={selected.items}
-						collectionName={defaultCollectionName}
-						onClose={this.onClose}
-						extensions={{
-							sidebar: {
-								renderer: this.sidebarRenderer,
-								icon: <DetailViewIcon label="sidebar" />,
-							},
-						}}
-					/>
-				)}
-			</MainWrapper>
+			<>
+				{/* Above the row of groups, which lays out side by side */}
+				<InsetViewerToggle />
+				<MainWrapper>
+					<Group>
+						<h2>Sidebar integration</h2>
+						<ButtonList>
+							<li>
+								<Button onClick={this.openList}>Open</Button>
+							</li>
+						</ButtonList>
+					</Group>
+					{selected && (
+						<MediaViewer
+							mediaClientConfig={mediaClient.config}
+							selectedItem={selected.identifier}
+							items={selected.items}
+							collectionName={defaultCollectionName}
+							onClose={this.onClose}
+							extensions={{
+								...this.props.insetViewerExtensions,
+								sidebar: {
+									renderer: this.sidebarRenderer,
+									icon: <DetailViewIcon label="sidebar" />,
+								},
+							}}
+						/>
+					)}
+				</MainWrapper>
+			</>
 		);
 	}
 }
@@ -209,3 +219,7 @@ const Sidebar = (props: SidebarProps) => {
 		</MVSidebar>
 	);
 };
+
+const Example = withInsetViewerExtensions(ExampleBase);
+
+export default (): React.JSX.Element => <Example />;

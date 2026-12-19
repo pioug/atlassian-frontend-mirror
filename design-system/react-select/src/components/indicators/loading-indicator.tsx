@@ -64,7 +64,6 @@ export interface LoadingIndicatorProps<
 	isCompact?: boolean;
 }
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const LoadingIndicator: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>({
 	innerProps,
 	isRtl,

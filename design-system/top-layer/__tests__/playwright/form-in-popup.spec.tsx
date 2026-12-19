@@ -1,5 +1,3 @@
-/* eslint-disable testing-library/prefer-screen-queries */
-
 import { expect, test } from '@af/integration-testing';
 
 test.describe('Focus - Tab through form fields in popup', () => {

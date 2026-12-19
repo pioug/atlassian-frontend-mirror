@@ -73,7 +73,6 @@ const valueContainerStyles = cssMap({
 	},
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const ValueContainer: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 	props: ValueContainerProps<Option, IsMulti, Group>,
 ) => JSX.Element = <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(

@@ -22,6 +22,7 @@ export abstract class AbstractJastVisitor<Result> implements JastVisitor<Result>
 			if (!this.shouldVisitNextChild(node, result)) {
 				break;
 			}
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			const childResult = children[i].accept(this);
 			result = this.aggregateResult(result, childResult);
 		}

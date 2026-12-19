@@ -14,6 +14,7 @@ test('should correctly process marks', () => {
 		content: [$or(child)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const childResult = result.child.json;
 	expect((childResult as ValidatorSpecNode).props.marks).toEqual({
 		type: 'array',
@@ -36,6 +37,7 @@ test('should not include ignored mark in the output', () => {
 	});
 	const result = adfToValidatorSpec(node);
 	expect(result.ignoredMark).not.toBeDefined();
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.child.json as ValidatorSpecNode).props.marks?.items).toEqual(['mark']);
 });
 
@@ -46,6 +48,7 @@ test('should not have marks if they are not defined in DSL', () => {
 		content: [$or(child)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.child.json as ValidatorSpecNode).props.marks).not.toBeDefined();
 });
 
@@ -61,6 +64,7 @@ test('should not have marks if all marks in DSL are ignored', () => {
 		content: [$or(child)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.child.json as ValidatorSpecNode).props.marks).not.toBeDefined();
 });
 
@@ -74,6 +78,7 @@ test('should support hasEmptyMarks', () => {
 		content: [$or(child)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.child.json as ValidatorSpecNode).props.marks).toEqual({
 		items: [],
 		optional: true,
@@ -92,6 +97,7 @@ test('should wrap marks in an array if there is more than 1 mark', () => {
 		content: [$or(child)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.child.json as ValidatorSpecNode).props.marks).toStrictEqual({
 		items: [['mark1', 'mark2']],
 		optional: true,
@@ -109,6 +115,7 @@ test('should support noMarks', () => {
 		content: [$or(child)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.child.json as ValidatorSpecNode).props.marks).toEqual({
 		items: [],
 		maxItems: 0,
@@ -128,6 +135,7 @@ test('should support noMarks without a marks list', () => {
 		content: [$or(child)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.child.json as ValidatorSpecNode).props.marks).toEqual({
 		items: [],
 		maxItems: 0,
@@ -151,6 +159,7 @@ test('should support a variant lifting noMarks off its base', () => {
 		content: [$or(child.use('with_marks'))],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.child_with_marks.json as [string, ValidatorSpecNode])[1].props.marks).toEqual({
 		items: ['mark'],
 		optional: true,

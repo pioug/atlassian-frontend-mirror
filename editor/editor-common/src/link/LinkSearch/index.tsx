@@ -111,11 +111,14 @@ class RecentLink extends React.Component<
 			case INPUT_METHOD.TYPEAHEAD: {
 				const item = items[selectedIndex];
 				this.setState(() => ({
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					url: item.url,
 				}));
 				if (this.props.onSubmit) {
 					this.props.onSubmit({
+						// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 						url: item.url,
+						// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 						text: item.name,
 						inputMethod: INPUT_METHOD.TYPEAHEAD,
 					});

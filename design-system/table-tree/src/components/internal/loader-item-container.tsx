@@ -36,7 +36,6 @@ type LoaderItemContainerProps = {
 export const LoaderItemContainer: FC<LoaderItemContainerProps> = ({ isRoot, ...props }) => (
 	<span
 		css={[commonCellElementStyles, loadingItemContainerStyles, isRoot && paddingLeftStyles]}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		{...props}
 	/>
 );

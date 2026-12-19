@@ -10,7 +10,5 @@ export type { MetricTextProps };
 /**
  * @deprecated Use `import { MetricText } from '@atlaskit/primitives/compiled/metric-text'` instead.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- VOLTC-139 tracks removal of this deprecated re-export shim.
 export { MetricText };
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports, @atlaskit/volt-strict-mode/no-re-exports -- VOLTC-139 tracks removal of this deprecated re-export shim.
 export default MetricText;

@@ -57,16 +57,13 @@ const Menu = ({ children, innerProps }: MenuProps<OptionType, boolean>): JSX.Ele
 );
 
 const ClearIndicator = (props: ClearIndicatorProps): JSX.Element => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 	<components.ClearIndicator {...props} />
 );
 
 const MultiValueRemove = (props: MultiValueRemoveProps): JSX.Element => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 	<components.MultiValueRemove {...props} />
 );
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const defaultComponents: {
 	Control: FC<ControlProps<OptionType, boolean>>;
 	DropdownIndicator: () => JSX.Element;

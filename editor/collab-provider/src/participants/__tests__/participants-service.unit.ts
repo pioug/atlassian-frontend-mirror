@@ -146,8 +146,11 @@ describe('upsertAIProviderParticipantLocally', () => {
 			agentNamedId: 'mcp_figma_agent',
 		});
 		expect(service.getAIProviderParticipants()[0]).toMatchObject({ name: '' });
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(service.getAIProviderParticipants()[0].agentId).toBeUndefined();
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(service.getAIProviderParticipants()[0].agentName).toBeUndefined();
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(service.getAIProviderParticipants()[0].agentNamedId).toBeUndefined();
 	});
 

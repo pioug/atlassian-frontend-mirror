@@ -127,6 +127,7 @@ const flattenUnknownBlockTree = (
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		const childNode = node.content![i];
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const isLeafNode = !(childNode.content && childNode.content.length);
 
 		if (i > 0) {
@@ -138,8 +139,10 @@ const flattenUnknownBlockTree = (
 		}
 
 		if (isLeafNode) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			output.push(getValidNode(childNode, schema, adfStage));
 		} else {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			output.push(...flattenUnknownBlockTree(childNode, schema, adfStage));
 		}
 
@@ -508,11 +511,14 @@ export const getValidNode = (
 			}
 			case 'mediaSingle': {
 				const containsJustMedia =
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					Array.isArray(content) && content.length === 1 && content[0].type === 'media';
 				const containsMediaAndCaption =
 					Array.isArray(content) &&
 					content.length === 2 &&
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					content[0].type === 'media' &&
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					content[1].type === 'caption';
 				if (containsJustMedia || containsMediaAndCaption) {
 					return {

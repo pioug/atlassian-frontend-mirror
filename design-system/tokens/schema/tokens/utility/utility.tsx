@@ -36,7 +36,6 @@ const utility: AttributeSchema<UtilTokenSchema<BaseToken>> = {
 	},
 };
 
-// eslint-disable-next-line import/no-anonymous-default-export
 const _default_1: {
 	utility: AttributeSchema<UtilTokenSchema<PaletteValues>>;
 } = { utility };

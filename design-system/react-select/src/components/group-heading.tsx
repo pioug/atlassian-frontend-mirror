@@ -59,7 +59,6 @@ const semanticHeadingStyles = css({
 	paddingInlineStart: token('space.inset.large'),
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const GroupHeading: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 	props: GroupHeadingProps<Option, IsMulti, Group>,
 ) => JSX.Element = <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(

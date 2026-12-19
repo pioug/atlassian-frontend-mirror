@@ -1,5 +1,12 @@
 # @atlaskit/link-extractors
 
+## 5.1.1
+
+### Patch Changes
+
+- [`f0879735c8819`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f0879735c8819) -
+  Enable noUncheckedIndexedAccess for the sixth category 7 recovery group.
+
 ## 5.1.0
 
 ### Minor Changes

@@ -10,6 +10,10 @@ import type { ImageResizeMode } from '@atlaskit/media-client/image-resize-mode-t
 import { svgFileIds } from '@atlaskit/media-client/test-helpers/example-media-items';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import { generateItemWithBinaries } from '@atlaskit/media-test-data/items-with-binaries';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 import RadioGroup from '@atlaskit/radio/radio-group';
 import Select from '@atlaskit/select/default';
@@ -40,6 +44,7 @@ const RenderCardBlock = ({
 	disableOverlay: boolean;
 	backgroundColor?: string;
 }) => {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	const { fileState } = useFileState(identifier.id, { collectionName: identifier.collectionName });
 	const fileName = fileState && !isErrorFileState(fileState) ? fileState.name : 'Loading...';
 
@@ -50,6 +55,7 @@ const RenderCardBlock = ({
 				{resizeModes.map((resizeMode) => (
 					<CardBox key={`${identifier.id}-${resizeMode}`} title={resizeMode}>
 						<Card
+							mediaViewerExtensions={insetViewerExtensions}
 							mediaClientConfig={dummyMediaClientConfig}
 							identifier={identifier}
 							isLazy={false}
@@ -198,6 +204,7 @@ export default function (): React.JSX.Element {
 		<MainWrapper disableFeatureFlagWrapper>
 			<ToggleBox label="Disable Overlay" isChecked={disableOverlay} onChange={setDisableOverlay} />
 			<ToggleBox label="Use mocked api" isChecked={useMockedAPI} onChange={setUseMockedAPI} />
+			<InsetViewerToggle />
 			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop */}
 			<div style={{ maxWidth: 300, marginBottom: 8 }}>
 				<Label htmlFor="select-background-color">Background Color</Label>

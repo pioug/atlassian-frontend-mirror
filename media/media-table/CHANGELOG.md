@@ -1,5 +1,13 @@
 # @atlaskit/media-table
 
+## 21.0.1
+
+### Patch Changes
+
+- [`6bb0c3a18f481`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6bb0c3a18f481) -
+  Enable noUncheckedIndexedAccess for the fifth category 7 recovery group.
+- Updated dependencies
+
 ## 21.0.0
 
 ### Patch Changes

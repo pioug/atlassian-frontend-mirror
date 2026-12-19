@@ -60,7 +60,9 @@ const getGapAndOffset = (prevNode?: PMNode, nextNode?: PMNode, parentNode?: PMNo
 		return { gap: 0, offset };
 	}
 
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const top = getNodeMargins(nextNode).top || 4;
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const bottom = getNodeMargins(prevNode).bottom || 4;
 
 	const gap = shouldCollapseMargin(prevNode, nextNode) ? Math.max(top, bottom) : top + bottom;

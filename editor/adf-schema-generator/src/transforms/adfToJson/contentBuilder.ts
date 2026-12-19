@@ -141,7 +141,9 @@ export function determineMaxItems(content: Array<ContentVisitorReturnType>): num
 	// If there's only one item, we can simply calculate it and return
 	if (content.length === 1) {
 		// If it's a range, grab maxItems from that
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (content[0].range) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			return content[0].range.max;
 		}
 
@@ -172,6 +174,7 @@ export function determineMaxItems(content: Array<ContentVisitorReturnType>): num
 
 export function flattenArray<T>(array: Array<T>): T | T[] {
 	if (array.length === 1) {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return array[0];
 	} else {
 		return array;

@@ -101,28 +101,33 @@ const linkify = (state: any) => {
 
 				const filepaths = findFilepaths(text);
 				for (let ln = 0; ln < links.length; ln++) {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					if (isLinkInMatches(links[ln].index, filepaths)) {
 						continue;
 					}
 
+					// @ts-expect-error TS2339 (FUN-1770 migration; preserve existing behavior)
 					const { url } = links[ln];
 					const fullUrl = state.md.normalizeLink(url);
 					if (!state.md.validateLink(fullUrl)) {
 						continue;
 					}
 
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					let urlText = links[ln].text;
 
 					// Linkifier might send raw hostnames like "example.com", where url
 					// starts with domain name. So we prepend http:// in those cases,
 					// and remove it afterwards.
 					//
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					if (!links[ln].schema) {
 						// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 						urlText = state.md
 							.normalizeLinkText('http://' + urlText)
 							.replace(HTTP_PREFIX_REGEX, '');
 					} else if (
+						// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 						links[ln].schema === 'mailto:' &&
 						!MAILTO_CASE_INSENSITIVE_REGEX.test(urlText)
 					) {
@@ -132,6 +137,7 @@ const linkify = (state: any) => {
 						urlText = state.md.normalizeLinkText(urlText);
 					}
 
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					const pos = links[ln].index;
 
 					if (pos > lastPos) {
@@ -159,6 +165,7 @@ const linkify = (state: any) => {
 					token.info = 'auto';
 					nodes.push(token);
 
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					lastPos = links[ln].lastIndex;
 				}
 

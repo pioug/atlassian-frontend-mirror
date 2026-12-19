@@ -36,7 +36,6 @@ const semanticMultiValueLabelStyles = cssMap({
 	},
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const MultiValueLabel: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>({
 	children,
 	innerProps,

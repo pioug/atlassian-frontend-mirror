@@ -25,8 +25,10 @@ export function autoJoinTr(
 	for (let i = 0; i < tr.mapping.maps.length; i++) {
 		const map = tr.mapping.maps[i];
 		for (let j = 0; j < ranges.length; j++) {
+			// @ts-expect-error TS18048,TS2345 (FUN-1770 migration; preserve existing behavior)
 			ranges[j] = map.map(ranges[j]);
 		}
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		map.forEach((_s: unknown, _e: unknown, from: number, to: number) => ranges.push(from, to));
 	}
 
@@ -36,9 +38,12 @@ export function autoJoinTr(
 	for (let i = 0; i < ranges.length; i += 2) {
 		const from = ranges[i];
 		const to = ranges[i + 1];
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const $from = tr.doc.resolve(from);
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const depth = $from.sharedDepth(to);
 		const parent = $from.node(depth);
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		for (let index = $from.indexAfter(depth), pos = $from.after(depth + 1); pos <= to; ++index) {
 			const after = parent.maybeChild(index);
 			if (!after) {
@@ -56,7 +61,9 @@ export function autoJoinTr(
 	// Join the joinable points
 	joinable.sort((a, b) => a - b);
 	for (let i = joinable.length - 1; i >= 0; i--) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		if (canJoin(tr.doc, joinable[i])) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			tr.join(joinable[i]);
 		}
 	}

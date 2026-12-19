@@ -84,7 +84,9 @@ export function groupItems(items: Item[]): GroupedItems {
 
 			if (item.type === 'button') {
 				const notLastItem = i < items.length - 1;
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const nextItemIsButton = items[i + 1] && items[i + 1].type === 'button';
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const wasPreviousButton = items[i - 1] && items[i - 1].type === 'button';
 
 				const shouldBeRadioButton = (notLastItem && nextItemIsButton) || wasPreviousButton;
@@ -728,6 +730,7 @@ class Toolbar extends Component<Props & WrappedComponentProps, State> {
 
 	private captureMouseEvent = (event: React.MouseEvent) => {
 		// Don't capture mouse event for custom toolbars e.g. insert hyperlink
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (this.props.items?.length === 1 && this.props.items[0].type === 'custom') {
 			return;
 		}
@@ -749,6 +752,7 @@ class Toolbar extends Component<Props & WrappedComponentProps, State> {
 		}
 
 		// Select has left padding of 4px to the border, everything else 8px
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const firstElementIsSelect = items[0].type === 'select';
 		const hasSelect = items.find((item) => item.type === 'select' && item.selectType === 'list');
 

@@ -78,17 +78,23 @@ describe('MediaTable', () => {
 
 		jest.spyOn(FileFetcherImpl.prototype, 'getFileState').mockImplementation((id: string) => {
 			return id === audioFileId.id
-				? fromObservable(observables[0])
-				: fromObservable(observables[1]);
+				? // @ts-expect-error - TS2345 - The fixture initializes one observable for each media state.
+					fromObservable(observables[0])
+				: // @ts-expect-error - TS2345 - The fixture initializes one observable for each media state.
+					fromObservable(observables[1]);
 		});
 
 		asMock(mediaClient.file.getFileState).mockImplementation((id: string) => {
 			return id === audioFileId.id
-				? fromObservable(observables[0])
-				: fromObservable(observables[1]);
+				? // @ts-expect-error - TS2345 - The fixture initializes one observable for each media state.
+					fromObservable(observables[0])
+				: // @ts-expect-error - TS2345 - The fixture initializes one observable for each media state.
+					fromObservable(observables[1]);
 		});
 
+		// @ts-expect-error - TS2532/TS2345 - Both fixture observables and default states are initialized by the test setup.
 		observables[0].next(defaultFileStates[0]);
+		// @ts-expect-error - TS2532/TS2345 - Both fixture observables and default states are initialized by the test setup.
 		observables[1].next(defaultFileStates[1]);
 	});
 
@@ -212,6 +218,7 @@ describe('MediaTable', () => {
 		const rows = await screen.findAllByRole('row');
 
 		// click first non-header row
+		// @ts-expect-error - TS2345 - The rendered table includes the queried data row.
 		user.click(rows[1]);
 
 		const mediaViewer = await screen.findByTestId('media-viewer-popup');
@@ -232,6 +239,7 @@ describe('MediaTable', () => {
 		const rows = await screen.findAllByRole('row');
 
 		// key press on first non-header row
+		// @ts-expect-error - TS2532 - The row index refers to a rendered data row.
 		rows[1].focus();
 		expect(rows[1]).toHaveFocus();
 		user.keyboard('[Enter]');
@@ -246,6 +254,7 @@ describe('MediaTable', () => {
 		const { user } = await setupRTL();
 		await screen.findByRole('table');
 		const previewButtons = screen.getAllByTestId('preview-button');
+		// @ts-expect-error - TS2345 - The preview button query returns the rendered preview control.
 		await user.click(previewButtons[0]);
 
 		expect(screen.getByTestId('media-viewer-popup')).toBeInTheDocument();
@@ -265,6 +274,7 @@ describe('MediaTable', () => {
 
 		// Open the MediaViewer
 		// click first non-header row
+		// @ts-expect-error - TS2345 - The rendered table includes the queried data row.
 		user.click(rows[1]);
 
 		const mediaViewer = await screen.findByTestId('media-viewer-popup');
@@ -294,6 +304,7 @@ describe('MediaTable', () => {
 		const rows = await screen.findAllByRole('row');
 
 		// click first non-header row
+		// @ts-expect-error - TS2345 - The rendered table includes the queried data row.
 		user.click(rows[1]);
 
 		await screen.findByTestId('media-viewer-popup');
@@ -324,6 +335,7 @@ describe('MediaTable', () => {
 
 		await screen.findByRole('table');
 		const downloadButtons = screen.getAllByTestId('download-button');
+		// @ts-expect-error - TS2345 - The download control is rendered by this scenario.
 		await user.click(downloadButtons[0]);
 
 		expect(mediaClient.file.downloadBinary).toHaveBeenCalledTimes(1);
@@ -353,6 +365,7 @@ describe('MediaTable', () => {
 
 		await screen.findByRole('table');
 		const downloadButtons = screen.getAllByTestId('download-button');
+		// @ts-expect-error - TS2345 - The download control is rendered by this scenario.
 		await user.click(downloadButtons[0]);
 
 		expect(mediaClient.file.downloadBinary).toHaveBeenCalledTimes(1);
@@ -479,8 +492,11 @@ describe('MediaTable', () => {
 		});
 		const table = screen.getByRole('table');
 		const rows = table.querySelectorAll('tbody tr');
+		// @ts-expect-error - TS2532 - The table renders the expected three rows.
 		expect(rows[0].className).not.toContain('test-class');
+		// @ts-expect-error - TS2532 - The table renders the expected three rows.
 		expect(rows[1].className).not.toContain('test-class');
+		// @ts-expect-error - TS2532 - The table renders the expected three rows.
 		expect(rows[2].className).toContain('test-class');
 	});
 
@@ -576,6 +592,7 @@ describe('MediaTable', () => {
 		it('should trigger UI analyticsEvent when mediaTable row is clicked', async () => {
 			const { user, createAnalyticsEventSpy } = await setupRTL();
 			const rows = await screen.findAllByRole('row');
+			// @ts-expect-error - TS2345 - The rendered table includes its first data row.
 			await user.click(rows[1]); // First data row (index 0 is header)
 
 			expect(createAnalyticsEventSpy).toHaveBeenCalledWith({
@@ -589,6 +606,7 @@ describe('MediaTable', () => {
 		it('should trigger UI analyticsEvent when mediaTable enter is pressed on a row', async () => {
 			const { user, createAnalyticsEventSpy } = await setupRTL();
 			const rows = await screen.findAllByRole('row');
+			// @ts-expect-error - TS2532 - The rendered table includes its first data row.
 			rows[1].focus();
 			await user.keyboard('[Enter]');
 
@@ -609,6 +627,7 @@ describe('MediaTable', () => {
 				onRowClick,
 			});
 			const rows = await screen.findAllByRole('row');
+			// @ts-expect-error - TS2345 - The rendered table includes its first data row.
 			await user.click(rows[1]);
 
 			expect(onRowClick).toHaveBeenCalledTimes(1);
@@ -630,10 +649,12 @@ describe('MediaTable', () => {
 			});
 			const items = defaultProps.items;
 			const rows = await screen.findAllByRole('row');
+			// @ts-expect-error - TS2345 - The rendered table includes its first data row.
 			await user.click(rows[1]);
 
 			expect(onPreviewOpen).toHaveBeenCalledTimes(0);
 			expect(onRowClick).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - The callback assertion uses the first configured item.
 			expect(onRowClick).toHaveBeenCalledWith(items[0].data, 0);
 		});
 	});
@@ -646,6 +667,7 @@ describe('MediaTable', () => {
 				onRowClick,
 			});
 			const rows = await screen.findAllByRole('row');
+			// @ts-expect-error - TS2532 - The rendered table includes its first data row.
 			rows[1].focus();
 			await user.keyboard('[Enter]');
 
@@ -668,11 +690,13 @@ describe('MediaTable', () => {
 			});
 			const items = defaultProps.items;
 			const rows = await screen.findAllByRole('row');
+			// @ts-expect-error - TS2532 - The rendered table includes its first data row.
 			rows[1].focus();
 			await user.keyboard('[Enter]');
 
 			expect(onPreviewOpen).toHaveBeenCalledTimes(0);
 			expect(onRowClick).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - The callback assertion uses the first configured item.
 			expect(onRowClick).toHaveBeenCalledWith(items[0].data, 0);
 		});
 	});

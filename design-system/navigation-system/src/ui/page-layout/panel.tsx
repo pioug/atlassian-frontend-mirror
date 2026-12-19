@@ -210,6 +210,10 @@ const PanelContentMotion = ({ children }: { children: React.ReactNode }): JSX.El
  * On small viewports (below 64rem, or 1024px), the Panel slot will become an overlay.
  *
  * You can optionally render a `PanelSplitter` as a child to make the panel area resizable.
+ *
+ * @deprecated Use `LayoutWithPanel` from `@atlassian/panel-system/layout-with-panel` for
+ * Panel System-managed panels, or `PanelLayout` from `@atlaskit/navigation-system/layout/panel-layout`
+ * for caller-managed panels. Mount the replacement inside `Main`.
  */
 export function Panel({
 	children,

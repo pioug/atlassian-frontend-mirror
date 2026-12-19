@@ -50,8 +50,11 @@ const areNodeContextsEqual = (
 		a.ancestors.every((ancestor, index) => {
 			const other = b.ancestors[index];
 			return (
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				ancestor.pos === other.pos &&
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				ancestor.depth === other.depth &&
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				ancestor.type.name === other.type.name
 			);
 		}),

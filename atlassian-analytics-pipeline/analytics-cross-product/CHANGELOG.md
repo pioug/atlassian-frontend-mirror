@@ -1,5 +1,12 @@
 # @atlaskit/analytics-cross-product
 
+## 2.5.1
+
+### Patch Changes
+
+- [`5f2828147b982`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5f2828147b982) -
+  Enable noUncheckedIndexedAccess for the first category 8 recovery group.
+
 ## 2.5.0
 
 ### Minor Changes

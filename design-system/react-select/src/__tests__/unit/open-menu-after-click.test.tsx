@@ -32,7 +32,6 @@ function getControl(): HTMLElement {
 	return screen.getByTestId(`${TEST_ID}-select--control`);
 }
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('mousedown opening (flag ON)', () => {
 	beforeEach(() => {
 		passGate('platform-dst-top-layer');

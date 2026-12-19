@@ -64,13 +64,19 @@ export const getNextNodeExpandPos = (
 	selection: Selection,
 ): number | undefined => {
 	let parentNode = findParentNodeOfType([
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		editorView.state.schema.nodes.listItem,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		editorView.state.schema.nodes.heading,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		editorView.state.schema.nodes.blockquote,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		editorView.state.schema.nodes.taskItem,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		editorView.state.schema.nodes.mediaSingle,
 	])(selection);
 
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	const tableRowNode = findParentNodeOfType([editorView.state.schema.nodes.tableRow])(selection);
 
 	if (tableRowNode) {
@@ -78,6 +84,7 @@ export const getNextNodeExpandPos = (
 	}
 
 	if (!parentNode) {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		const paragraphNode = findParentNodeOfType([editorView.state.schema.nodes.paragraph])(
 			selection,
 		);

@@ -8,7 +8,6 @@ import { NestingItem } from '../../../NestingItem';
 import { HeadingItem } from '../../heading-item';
 import { Section } from '../../section';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Section', () => {
 	const callbacks = {
 		currentStackId: ROOT_ID,

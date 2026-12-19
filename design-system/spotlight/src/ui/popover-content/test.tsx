@@ -1,4 +1,3 @@
-/* eslint-disable @atlassian/testing-library/prefer-atlassian-testing-library */
 /* eslint-disable testing-library/prefer-user-event */
 
 import React from 'react';

@@ -80,7 +80,6 @@ const SortableColumn: FC<CellProps> = ({ name, testId, onClick, children, ...oth
 		<THPrimitive
 			testId={testId}
 			sortDirection={sortKey === name ? sortDirection : 'none'}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...other}
 		>
 			<Tooltip content={getSortMessage()} position="top">

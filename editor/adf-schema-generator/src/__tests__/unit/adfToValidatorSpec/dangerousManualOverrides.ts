@@ -26,6 +26,7 @@ test('should deeply add properties', () => {
 		},
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.paragraph.json as ValidatorSpecNode).props.attrs).toEqual({
 		props: {
 			deep: {
@@ -65,6 +66,7 @@ test('should deeply remove properties', () => {
 		},
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.paragraph.json as ValidatorSpecNode).props.attrs).toEqual({
 		props: {
 			deep: {
@@ -96,6 +98,7 @@ test('should deeply remove array elements', () => {
 		},
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.paragraph.json as ValidatorSpecNode).props.attrs).toEqual([
 		{ props: { datasource: {} } },
 	]);

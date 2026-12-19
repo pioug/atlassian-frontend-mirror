@@ -91,6 +91,7 @@ export const getParentNodeWidth = (
 				parentWidth -=
 					(LAYOUT_SECTION_MARGIN + NESTED_DND_MARGIN_OFFSET + 2) * (node.childCount - 1);
 				const $pos = state.doc.resolve(pos);
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				const column = findParentNodeOfTypeClosestToPos($pos, [state.schema.nodes.layoutColumn]);
 				if (column && column.node && !isNaN(column.node.attrs.width)) {
 					// get exact width of parent layout column using node attrs
@@ -148,12 +149,19 @@ export const getNestedParentNode = (tablePos: number, state: EditorState): PMNod
 	const $pos = state.doc.resolve(tablePos);
 
 	const parent = findParentNodeOfTypeClosestToPos($pos, [
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		state.schema.nodes.bodiedExtension,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		state.schema.nodes.extensionFrame,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		state.schema.nodes.layoutSection,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		state.schema.nodes.expand,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		state.schema.nodes.tableCell,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		state.schema.nodes.tableHeader,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		state.schema.nodes.bodiedSyncBlock,
 	]);
 

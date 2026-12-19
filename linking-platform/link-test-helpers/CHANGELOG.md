@@ -1,5 +1,12 @@
 # @atlaskit/link-test-helpers
 
+## 11.2.3
+
+### Patch Changes
+
+- [`0e2895085dd7b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0e2895085dd7b) -
+  Enable noUncheckedIndexedAccess for the seventh category 7 recovery group.
+
 ## 11.2.2
 
 ### Patch Changes

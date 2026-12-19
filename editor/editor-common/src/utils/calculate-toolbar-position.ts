@@ -96,7 +96,9 @@ export const calculateToolbarPositionAboveSelection =
         around "head". Undesireable but matches the current renderer.
       */
 			const cliffPosition = range.getClientRects()[0];
+			// @ts-expect-error TS18048 - the multi-line selection is measured from its client rectangles
 			if (cliffPosition.right < left) {
+				// @ts-expect-error TS18048 - the multi-line selection is measured from its client rectangles
 				left = cliffPosition.left + cliffPosition.width / 2;
 			}
 		} else {

@@ -39,6 +39,7 @@ test.describe('Editor Metrics - TTVC: React remounting', () => {
 			const metrics = await getMetrics();
 			const heatmap = await metrics!.calculateLastHeatmap(10);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(heatmap?.map[1][1].head).toEqual(
 				expect.objectContaining({
 					elementName: `div[data-testid="inside-content"]`,

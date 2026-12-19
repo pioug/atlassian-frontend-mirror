@@ -130,18 +130,21 @@ export function transformHeatmap({
 
 	for (let row = roundedTop; row < roundedBottom; row++) {
 		for (let col = roundedLeft; col < roundedRight; col++) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			if (localHeatmap[row] === undefined || localHeatmap[row][col] === undefined) {
 				onEmptyRow({
 					entry,
 					row,
 				});
 			} else {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const previousEntry = localHeatmap[row][col].head;
 
 				// When elements are added at the same time
 				// we try to keep the inner element changes as the head
 				// This logic is really important to make sure placeholders are properly ignored
 				if (previousEntry?.time === entry.time && isRectInside(previousEntry.rect, entry.rect)) {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					localHeatmap[row][col].previousEntries.push({
 						...entry,
 						source: 'mutation:parent-mounted',
@@ -156,11 +159,13 @@ export function transformHeatmap({
 				const isSameElementName = entry.elementName === previousEntry?.elementName;
 
 				if (transformSource === 'mutation' && isSameDimensions && isSameElementName) {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					localHeatmap[row][col].head = {
 						...entry,
 						source: 'mutation:node-replacement',
 					};
 				} else {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					localHeatmap[row][col].head = {
 						...entry,
 						source: transformSource || null,
@@ -168,6 +173,7 @@ export function transformHeatmap({
 				}
 
 				if (previousEntry !== null) {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					localHeatmap[row][col].previousEntries.push(previousEntry);
 				}
 			}
@@ -352,6 +358,7 @@ export async function createHeatmapFromEvents(
 	};
 
 	for (let i = 0; i < events.length; i++) {
+		// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 		const { type, startTime, data } = events[i];
 
 		if (type !== 'element:changed') {

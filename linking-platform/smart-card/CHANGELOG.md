@@ -1,5 +1,14 @@
 # @atlaskit/smart-card
 
+## 46.32.6
+
+### Patch Changes
+
+- [`d0019b825c7be`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d0019b825c7be) -
+  Finalize the message IDs of the V2 unauthenticated block card (behind
+  `platform_sl_3p_unauth_block_v2_exp`) by removing the `.non-final` suffix, so the heading,
+  benefit, Connect, social proof and "Why use Smart Links?" messages are sent for translation.
+
 ## 46.32.5
 
 ### Patch Changes

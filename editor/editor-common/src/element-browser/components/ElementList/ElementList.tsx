@@ -313,6 +313,7 @@ const ElementListSingleColumn = (props: ElementListSingleColumnProps) => {
 							<MemoizedElementItem
 								inlineMode={!fullMode}
 								index={index}
+								/* @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior) */
 								item={items[index]}
 								selected={selectedItemIndex === index}
 								focus={focusedItemIndex === index}

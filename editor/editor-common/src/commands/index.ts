@@ -138,6 +138,7 @@ export const createToggleBlockMarkOnRange =
 			) {
 				const oldMarks = node.marks.filter((mark) => mark.type === markType);
 
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				const prevAttrs = oldMarks.length ? (oldMarks[0].attrs as T) : undefined;
 				const newAttrs = getAttrs(prevAttrs, node);
 
@@ -191,6 +192,7 @@ export const createToggleBlockMarkOnRangeNext =
 			) {
 				const oldMarks = node.marks.filter((mark) => mark.type === markType);
 
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				const prevAttrs = oldMarks.length ? (oldMarks[0].attrs as T) : undefined;
 				const newAttrs = getAttrs(prevAttrs, node);
 
@@ -222,6 +224,7 @@ export const createToggleInlineMarkOnRange =
 			if (parent?.type.allowsMarkType(markType)) {
 				const oldMarks = node.marks.filter((mark) => mark.type === markType);
 
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				const prevAttrs = oldMarks.length ? (oldMarks[0].attrs as T) : undefined;
 				const newAttrs = getAttrs(prevAttrs, node);
 
@@ -382,6 +385,7 @@ export function setHeading(level: HeadingLevelsAndNormalText): Command {
 		const { selection, schema, tr } = state;
 		const ranges = selection instanceof CellSelection ? selection.ranges : [selection];
 		ranges.forEach(({ $from, $to }) => {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			tr.setBlockType($from.pos, $to.pos, schema.nodes.heading, {
 				level,
 			});

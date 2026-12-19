@@ -40,7 +40,6 @@ const semanticIndicatorContainerStyles = css({
 	paddingInlineEnd: token('space.inset.xsmall'),
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const IndicatorsContainer: <
 	Option,
 	IsMulti extends boolean,

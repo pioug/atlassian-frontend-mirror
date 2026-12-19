@@ -165,12 +165,14 @@ describe('input-tule/handles/createInputEventHandler', () => {
 				});
 
 				it('should add the InputRulePluginState inside of the transaction', () => {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					const tr = dispatchSpy.mock.calls[0][0];
 
 					expect(tr.getMeta(pluginKey)).toBeDefined();
 				});
 
 				it('should fill InputRulePluginState', () => {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					const tr = dispatchSpy.mock.calls[0][0];
 
 					expect(tr.getMeta(pluginKey)).toEqual({
@@ -207,6 +209,7 @@ describe('input-tule/handles/createInputEventHandler', () => {
 
 				it('should call the rule handler with the from position calculated', () => {
 					const handlerArgs = ruleHandlerMock.mock.calls[0];
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					const fromArg: number = handlerArgs[2];
 
 					expect(fromArg).toBe(1);
@@ -304,6 +307,7 @@ describe('input-tule/handles/createInputEventHandler', () => {
 			});
 
 			it('should dispatch a transaction with the text inserted', () => {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const tr = dispatchSpy.mock.calls[0][0];
 
 				const { doc: docExpected } = createEditorState(doc(p(`before${TEXT_INSERTED}`)));
@@ -313,6 +317,7 @@ describe('input-tule/handles/createInputEventHandler', () => {
 
 			it('should call the rule handler with the original document', () => {
 				const handlerArgs = ruleHandlerMock.mock.calls[0];
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const nextEditorState: EditorState = handlerArgs[0];
 
 				const { doc: docExpected } = createEditorState(doc(p(`before`)));
@@ -357,6 +362,7 @@ describe('input-tule/handles/createInputEventHandler', () => {
 
 			it('should call the rule handler using the current editor state', () => {
 				const handlerArgs = ruleHandlerMock.mock.calls[0];
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const nextEditorState: EditorState = handlerArgs[0];
 
 				expect(nextEditorState).toBe(initialEditorState);
@@ -377,6 +383,7 @@ describe('input-tule/handles/createInputEventHandler', () => {
 			});
 
 			it('should dispatch a transaction without', () => {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const tr = dispatchSpy.mock.calls[0][0];
 
 				const { doc: docExpected } = createEditorState(doc(p(`before`)));

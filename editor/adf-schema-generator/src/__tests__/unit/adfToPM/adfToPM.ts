@@ -245,6 +245,7 @@ describe('transform', () => {
 			});
 
 			const nodeResMap = transform(root).nodeResMap;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(nodeResMap.paragraph.pmNodeSpec).toStrictEqual({});
 		});
 
@@ -260,6 +261,7 @@ describe('transform', () => {
 			});
 
 			const nodeResMap = transform(root).nodeResMap;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(nodeResMap.paragraph.pmNodeSpec).toStrictEqual({
 				group: 'block2',
 			});
@@ -275,6 +277,7 @@ describe('transform', () => {
 			});
 
 			const nodeResMap = transform(root).nodeResMap;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(nodeResMap.paragraph.pmNodeSpec).toStrictEqual({
 				group: 'block block2',
 			});
@@ -289,6 +292,7 @@ describe('transform', () => {
 			});
 
 			const nodeResMap = transform(root).nodeResMap;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(nodeResMap.root.pmNodeSpec).toStrictEqual({
 				content: 'paragraph',
 			});
@@ -311,6 +315,7 @@ describe('transform', () => {
 			});
 
 			const nodeResMap = transform(root).nodeResMap;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(nodeResMap.root.pmNodeSpec).toStrictEqual({
 				content: 'panel_c1',
 			});

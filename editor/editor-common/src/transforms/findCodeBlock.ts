@@ -8,7 +8,9 @@ export const findCodeBlock = (
 ): ContentNodeWithPos | undefined => {
 	const { codeBlock } = state.schema.nodes;
 	return (
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		findSelectedNodeOfType(codeBlock)(selection || state.selection) ||
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		findParentNodeOfType(codeBlock)(selection || state.selection)
 	);
 };

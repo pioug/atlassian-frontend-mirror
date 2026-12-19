@@ -16,15 +16,18 @@ export const getLinkPreferencesURLFromENV = (): string => {
 };
 
 const isSelectionInsideLink = (state: EditorState | Transaction) =>
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	!!state.doc.type.schema.marks.link.isInSet(state.selection.$from.marks());
 
 const isEmptySelectionBeforeLink = (state: EditorState | Transaction) => {
 	const { $from, $to } = state.selection;
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return $from === $to && !!state.doc.type.schema.marks.link.isInSet($from.nodeAfter?.marks || []);
 };
 
 const isEmptySelectionAfterLink = (state: EditorState | Transaction) => {
 	const { $from, $to } = state.selection;
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return $from === $to && !!state.doc.type.schema.marks.link.isInSet($from.nodeBefore?.marks || []);
 };
 
@@ -36,6 +39,7 @@ const isSelectionAroundLink = (state: EditorState | Transaction) => {
 		!!node &&
 		$from.textOffset === 0 &&
 		$to.pos - $from.pos === node.nodeSize &&
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		!!state.doc.type.schema.marks.link.isInSet(node.marks)
 	);
 };

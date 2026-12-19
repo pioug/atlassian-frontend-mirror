@@ -145,6 +145,7 @@ describe('mark preservation', () => {
 					],
 				},
 			]);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			expect(editor.applyInserted(changes.inserted![0])).toEqualDocument(
 				doc(p('This is AFM'), p(' blah hereThis is not Sparta')),
 			);
@@ -246,6 +247,7 @@ describe('mark preservation', () => {
 				},
 			]);
 
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			expect(editor.applyInserted(changes.inserted![0])).toEqualDocument(doc(p('another')));
 		});
 
@@ -514,12 +516,14 @@ describe('mark preservation', () => {
 			]);
 			expect(inserted).toEqual([]);
 
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			expect(editor.applyDeleted(changes.deleted[0])).toEqualDocument(
 				doc(
 					p('hereThis is AFM'),
 					p('tes', emoji({ shortName: ':man_facepalming:', text: '🤦‍♂️' })(), 'here'),
 				),
 			);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			expect(editor.applyDeleted(changes.deleted[1])).toEqualDocument(
 				doc(p('hereThis is AFM'), p(' over here')),
 			);
@@ -632,9 +636,11 @@ describe('mark preservation', () => {
 				},
 			]);
 
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			expect(editor.applyDeleted(changes.deleted[0])).toEqualDocument(
 				doc(p('hereThis is AFM'), p('wow This is not Sparta'), p(' over here')),
 			);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			expect(editor.applyDeleted(changes.inserted[0])).toEqualDocument(
 				doc(
 					p('hereThis is AFM'),

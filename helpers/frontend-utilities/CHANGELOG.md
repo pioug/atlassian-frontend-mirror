@@ -1,5 +1,12 @@
 # @af/frontend-utilities
 
+## 5.1.1
+
+### Patch Changes
+
+- [`db4a90ac7ed6e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/db4a90ac7ed6e) -
+  Enable noUncheckedIndexedAccess for the fourth category 8 recovery group.
+
 ## 5.1.0
 
 ### Minor Changes

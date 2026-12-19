@@ -16,12 +16,15 @@ describe('cell steps', () => {
 		const result = applyCellStep(
 			new Transform(document),
 			rect,
+			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 			cell,
+			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 			{ from: cell.from, to: cell.to, newCell },
 			false,
 			0,
 		);
 
+		// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 		expect(result.tr.doc.nodeAt(cell.from)?.eq(newCell)).toBe(true);
 		expect(result.skipRows).toBe(1);
 	});
@@ -33,7 +36,9 @@ describe('cell steps', () => {
 		const result = applyCellStep(
 			new Transform(document),
 			rect,
+			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 			cell,
+			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 			{ from: cell.from, to: cell.to, mergeWith: cell.from },
 			false,
 			1,
@@ -62,18 +67,22 @@ describe('cell steps', () => {
 			table()(tr(tdEmpty, '{start}', td()(p('restored')), '{end}')),
 		)(defaultSchema);
 		const { start, end } = document.refs;
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		const rect = getTableRectFromDoc(document, document.refs.table);
 		const offset = 3;
 
 		const inverted = invertCellStep(
 			document,
 			() => ({ column: 1, rect }),
+			// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
 			{ from: start, to: end },
 			true,
 			new StepMap([1, 0, offset]),
 		);
 
+		// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 		expect(inverted.from).toBe(start + offset);
+		// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 		expect(inverted.to).toBe(end + offset);
 		expect(inverted.newCell?.eq(document.child(1).child(0).child(1))).toBe(true);
 	});

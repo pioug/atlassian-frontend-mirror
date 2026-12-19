@@ -43,6 +43,7 @@ const createNewLayout = (schema: Schema, layoutContents: LayoutContent[], maxCol
 	try {
 		const layoutContent = Fragment.fromArray(
 			layoutContents.map((layoutContent) => {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				return layoutColumn.createChecked(
 					{
 						width,
@@ -52,6 +53,7 @@ const createNewLayout = (schema: Schema, layoutContents: LayoutContent[], maxCol
 			}),
 		);
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const layoutSectionNode = layoutSection.createChecked(undefined, layoutContent);
 
 		return layoutSectionNode;
@@ -144,6 +146,7 @@ const insertToDestinationNoWidthUpdate = (tr: Transaction, to: number, sourceCon
 
 	try {
 		const sourceFragment = sourceContent;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		content = layoutColumn.createChecked(
 			{ width: 0 },
 			isFragmentOfType(sourceFragment, 'layoutColumn')
@@ -237,6 +240,7 @@ const removeBreakoutMarks = (tr: Transaction, $from: ResolvedPos, to: number): F
 
 		// breakout doesn't exist on nested nodes
 		if (parent?.type.name === 'doc' && node.marks.some((m) => m.type === breakout)) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			tr.removeNodeMark(pos, breakout);
 		}
 
@@ -298,7 +302,9 @@ export const moveToLayout =
 		// get breakout mode from destination node,
 		// if not found, get from source node,
 		const { breakoutMode, breakoutWidth } =
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			getBreakoutModeAndWidth(toNode, breakout) ||
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			getBreakoutModeAndWidth(sourceContent, breakout) ||
 			{};
 
@@ -400,6 +406,7 @@ export const moveToLayout =
 
 				breakoutMode &&
 					tr.setNodeMarkup(mappedTo, newLayout.type, newLayout.attrs, [
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						breakout.create({ mode: breakoutMode, width: breakoutWidth }),
 					]);
 

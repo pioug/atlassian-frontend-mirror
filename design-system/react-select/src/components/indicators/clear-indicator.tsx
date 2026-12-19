@@ -98,7 +98,6 @@ const semanticClearIndicatorStyles = cssMap({
 	},
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const ClearIndicator: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 	props: ClearIndicatorProps<Option, IsMulti, Group>,
 ) => JSX.Element = <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(

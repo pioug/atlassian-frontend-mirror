@@ -16,7 +16,6 @@ export type CreatableProps<
 	Group extends GroupBase<Option>,
 > = StateManagerProps<Option, IsMulti, Group> & CreatableAdditionalProps<Option, Group>;
 
-// oxlint-disable-next-line eslint/no-redeclare
 type CreatableSelect = <
 	Option = unknown,
 	IsMulti extends boolean = false,
@@ -40,5 +39,4 @@ const CreatableSelect = forwardRef(
 	},
 ) as CreatableSelect;
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default CreatableSelect;

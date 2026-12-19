@@ -33,7 +33,6 @@ const focusRingStyles = css({
 	// This is added to override and reset global styles that apps might be applying - for example,
 	// at the time of writing, Jira has global styles that targets all button and anchor elements,
 	// adding an outline on :focus.
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&:focus:not(:focus-visible)': {
 		outline: 'none',
 	},

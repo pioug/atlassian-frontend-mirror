@@ -14,10 +14,12 @@ describe('TableSideEffectHandler', () => {
 			'{end}',
 		)(defaultSchema);
 		const { start, end } = document.refs;
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		const rect = getTableRectFromDoc(document, start);
 		const handler = new TableSideEffectHandler();
 		const transform = new Transform(document);
 
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		expect(handler.handleRemoveTable(transform, start, rect, 0, true)).toBe(true);
 		expect(transform.doc.eq(doc(p('before'))(defaultSchema))).toBe(true);
 		expect(handler.toJSON()).toEqual({ from: start, to: end, node: rect.table.toJSON() });
@@ -27,7 +29,9 @@ describe('TableSideEffectHandler', () => {
 		const document = doc(p('before'), '{start}', p('after'))(defaultSchema);
 		const tableNode = table()(tr(td()(p('restored'))))(defaultSchema);
 		const handler = new TableSideEffectHandler({
+			// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
 			from: document.refs.start,
+			// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 			to: document.refs.start + tableNode.nodeSize,
 			node: tableNode,
 		});

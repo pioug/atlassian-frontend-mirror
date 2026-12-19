@@ -54,6 +54,7 @@ const filterIcons = (icons: Record<string, Icon>, query: string) => {
 	return Object.keys(icons)
 		.map((index) => icons[index])
 		.filter((icon) =>
+			// @ts-expect-error - TS18048 - 'icon' is possibly 'undefined'.
 			icon.keywords
 				.map((keyword) => (regex.test(keyword) ? 1 : 0))
 				.reduce<number>((allMatches, match) => allMatches + match, 0),
@@ -73,6 +74,7 @@ class IconAllExample extends Component<{}, State> {
 	};
 
 	componentDidMount(): void {
+		// @ts-expect-error - TS2322 - Type '{ [x: string]: { keywords?: string[] | undefined; componentName?: string | undefined; package?: string | undefined; component: any; }; }' is not assignable to type '{ [key: string]: Icon; }'.
 		allIcons.then((iconsMap) => this.setState({ allIcons: iconsMap }));
 	}
 
@@ -84,6 +86,7 @@ class IconAllExample extends Component<{}, State> {
 		if (!this.state.allIcons) {
 			return <div>Loading Icons...</div>;
 		}
+		// @ts-expect-error - TS2322 - Type '(Icon | undefined)[]' is not assignable to type 'Icon[]'.
 		const icons: Icon[] = filterIcons(this.state.allIcons, this.state.query);
 
 		return icons.length ? (

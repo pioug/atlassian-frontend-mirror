@@ -185,6 +185,7 @@ const getIdsToBeDeleted = (
 			deletedIds.add(allNodes[id].localId);
 			searchSet = searchSet.concat(
 				allNodes[id]?.targets.filter(
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					(targetId: string) => !deletedIds.has(allNodes[targetId]?.localId),
 				) ?? [],
 			);
@@ -251,7 +252,9 @@ const getChildrenNodeAmount = (
 			}
 			target !== id && childrenIds.add(target);
 		});
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		traverseHistory.set(currTerm, true);
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		searchTerms.delete(currTerm);
 	}
 

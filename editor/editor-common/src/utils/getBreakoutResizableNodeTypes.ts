@@ -28,5 +28,6 @@ export const getBreakoutResizableNodeTypes = (
 		breakoutResizableNodeTypes.push(bodiedRule);
 	}
 
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return new Set(breakoutResizableNodeTypes);
 };

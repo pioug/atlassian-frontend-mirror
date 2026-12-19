@@ -132,6 +132,7 @@ export default class ActivityResource implements ActivityProvider {
 	 */
 	private getContainerName(containers: Array<ActivityContainer>): string {
 		for (let i = containers.length - 1; i >= 0; --i) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const containerName = containers[i].name;
 			if (containerName) {
 				return containerName;

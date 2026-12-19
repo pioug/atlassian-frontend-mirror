@@ -34,7 +34,9 @@ function admissionAttributes(documentAri: string, product?: string, subProduct?:
 	return {
 		product: product && admissionProducts.has(product) ? product : 'unknown',
 		subProduct: subProduct && admissionSubProducts.has(subProduct) ? subProduct : 'unknown',
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		resourceOwner: admissionResourceOwners.has(owner) ? owner : 'unknown',
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		resourceType: admissionResourceTypes.has(resource) ? resource : 'unknown',
 	};
 }
@@ -192,6 +194,7 @@ export default class AnalyticsHelper {
 		} as ActionAnalyticsEvent;
 		if (analyticsEvent.eventAction === EVENT_ACTION.CHANNEL_ADMISSION) {
 			const { milestone, mode, eventStatus } = analyticsEvent.attributes;
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			analyticsEvent.attributes = {
 				milestone,
 				mode,

@@ -88,6 +88,7 @@ describe('Media Global Scope', () => {
 			);
 
 			expect(markup.querySelector('span')).toBeNull();
+			// @ts-expect-error TS2532 - test markup is built from a single script element
 			executeScript(markup.scripts[0].text);
 			expect(getMediaCardSSR()[getKey(file)]?.dataURI).toBe('preview');
 		});

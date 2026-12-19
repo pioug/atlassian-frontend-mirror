@@ -47,11 +47,14 @@ export const normalizeTableColumnWidths = ({
 		availableWidth -= unsizedWidth * unsizedCount;
 	}
 	while (remaining.length) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const total = remaining.reduce((sum, index) => sum + widths[index], 0);
 		const scale = total ? availableWidth / total : 0;
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const constrained = remaining.filter((index) => widths[index] * scale < minWidth);
 		if (!constrained.length) {
 			remaining.forEach((index) => {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				widths[index] = total ? widths[index] * scale : availableWidth / remaining.length;
 			});
 			break;

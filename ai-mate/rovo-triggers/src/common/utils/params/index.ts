@@ -53,12 +53,16 @@ const processParams = (
 	combinedQueryString: string;
 } => {
 	const output: { [key: string]: unknown } = {};
-	const safeSearchParamsInput =
-		typeof input === 'string'
-			? isValidURL(input)
+	const getSafeSearchParamsInput = () => {
+		if (typeof input === 'string') {
+			return isValidURL(input)
 				? new URLSearchParams(new URL(input).search)
-				: new URLSearchParams(input)
-			: input;
+				: new URLSearchParams(input);
+		}
+		return input;
+	};
+
+	const safeSearchParamsInput = getSafeSearchParamsInput();
 	const processedInput = new URLSearchParams(safeSearchParamsInput);
 	const extracted = new URLSearchParams();
 

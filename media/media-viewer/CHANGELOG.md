@@ -1,5 +1,13 @@
 # @atlaskit/media-viewer
 
+## 54.14.12
+
+### Patch Changes
+
+- [`ff9dd398b310b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ff9dd398b310b) -
+  While the Media Viewer code loads, the inset viewer shows its own blanket and frame with a
+  spinner, instead of the full-screen overlay spinner, behind `cc_comments_inset_media_viewer`.
+
 ## 54.14.11
 
 ### Patch Changes

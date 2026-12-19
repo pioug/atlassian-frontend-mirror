@@ -14,6 +14,7 @@ export const isNodeBeforeMediaNode = ($pos: ResolvedPos, state: EditorState): bo
 	if (!nodeBefore) {
 		const depthOfParent = $pos.depth - 1 || 1;
 		const parentNode = findParentNodeOfType([
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			state.schema.nodes[`${$pos.node(depthOfParent).type.name}`],
 		])(state.selection);
 

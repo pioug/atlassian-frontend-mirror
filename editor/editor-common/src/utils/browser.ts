@@ -158,9 +158,11 @@ export const getBrowserInfo: MemoizedFn<
 					: parseInt(getFirstMatch(IE_VERSION_REGEX, userAgent), 10);
 
 			result.gecko = !ie && GECKO_REGEX.test(userAgent);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			result.gecko_version = parseInt((userAgent.match(FIREFOX_VERSION_REGEX) || [])[1], 10);
 
 			result.chrome = !ie && CHROME_REGEX.test(userAgent);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			result.chrome_version = parseInt((userAgent.match(CHROME_VERSION_REGEX) || [])[1], 10);
 			result.android = ANDROID_REGEX.test(userAgent);
 			result.ios = !ie && APPLE_WEBKIT_REGEX.test(userAgent) && MOBILE_REGEX.test(userAgent);
@@ -175,6 +177,7 @@ export const getBrowserInfo: MemoizedFn<
 				!userAgent.includes('FxiOS') &&
 				SAFARI_REGEX.test(userAgent);
 
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			result.safari_version = parseInt((userAgent.match(SAFARI_VERSION_REGEX) || [])[1], 10);
 
 			// Previously we relied on documentElement.style.WebkitAppearance, now changed to userAgent

@@ -40,7 +40,9 @@ export function computeSelectionOffsets({
 	docSize,
 }: ComputeSelectionOffsetsOptions): { from: number; to: number } {
 	// +1 shifts from the outer edge of the list item node to the start of the content within
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	const fromContentStart = items[startIndex].pos + 1;
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	const toContentStart = items[endIndex].pos + 1;
 	const fromOffset = originalFrom - fromContentStart;
 	const toOffset = originalTo - toContentStart;
@@ -48,7 +50,9 @@ export function computeSelectionOffsets({
 	const clamp = (pos: number) => Math.min(Math.max(0, pos), docSize);
 
 	return {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		from: clamp(rootListStart + contentStartOffsets[startIndex] + fromOffset),
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		to: clamp(rootListStart + contentStartOffsets[endIndex] + toOffset),
 	};
 }

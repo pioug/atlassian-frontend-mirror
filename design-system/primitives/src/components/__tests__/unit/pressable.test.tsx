@@ -28,7 +28,6 @@ const pressableStyles = xcss({
 	textTransform: 'uppercase',
 });
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Pressable', () => {
 	it.each(['mouse', 'keyboard'])(
 		'begins and confirms a pending press with %s activation',

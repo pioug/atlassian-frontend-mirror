@@ -176,6 +176,7 @@ export const mockDatasourceFetchRequests = ({
 
 				const requestJson = JSON.parse(request.body) as ResolveBatchRequest;
 				if (requestJson.length === 1) {
+					// @ts-expect-error - TS2532 - parsed request may contain no resources
 					const resourceUrl = requestJson[0].resourceUrl;
 					const mock = getMock(resourceUrl);
 					if (mock) {

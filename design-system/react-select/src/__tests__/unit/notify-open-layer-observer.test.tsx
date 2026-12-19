@@ -43,7 +43,6 @@ jest.mock('@atlaskit/layering/use-notify-open-layer-observer', () => ({
 				return () => legacyObserverSpy('close');
 			}
 			return undefined;
-			// eslint-disable-next-line react-hooks/exhaustive-deps
 		}, [isOpen, type]);
 	},
 }));
@@ -57,7 +56,6 @@ beforeEach(() => {
 	legacyObserverSpy.mockClear();
 });
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Legacy NotifyOpenLayerObserver - flag OFF (still fires)', () => {
 	it('flag OFF, no portal target - observer fires "open" once when menuIsOpen', () => {
 		failGate('platform-dst-top-layer');

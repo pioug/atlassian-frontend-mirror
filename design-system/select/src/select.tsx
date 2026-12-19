@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
-
 import createAndFireEvent from '@atlaskit/analytics-next/createAndFireEvents';
 import withAnalyticsContext from '@atlaskit/analytics-next/withAnalyticsContext';
 import withAnalyticsEvents from '@atlaskit/analytics-next/withAnalyticsEvents';
@@ -30,5 +28,4 @@ const Select = withAnalyticsContext({
 	})(SelectWithoutAnalytics),
 ) as unknown as ReturnType<typeof createSelect>;
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default Select;

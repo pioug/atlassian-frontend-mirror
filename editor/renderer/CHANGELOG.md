@@ -1,5 +1,13 @@
 # @atlaskit/renderer
 
+## 163.0.1
+
+### Patch Changes
+
+- [`2781b1e5139c9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2781b1e5139c9) -
+  Keep the shipped Forge named viewport height correction enabled in the editor and renderer.
+- Updated dependencies
+
 ## 163.0.0
 
 ### Patch Changes

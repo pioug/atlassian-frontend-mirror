@@ -21,5 +21,6 @@ export const updateColumnWidths = (
 			}
 		});
 	}
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return { newColumnWidth, tr };
 };

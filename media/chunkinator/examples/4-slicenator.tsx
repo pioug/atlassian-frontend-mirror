@@ -5,6 +5,7 @@ import { slicenator } from '../src/slicenator';
 const onChange = (e: ChangeEvent<HTMLInputElement>) => {
 	const { currentTarget } = e;
 	const files = currentTarget.files;
+	// @ts-expect-error - TS2345 - The slicenator demo slices the file selected by its input handler.
 	const observable = slicenator(files![0], { size: 1000 });
 	const imageData: Blob[] = [];
 

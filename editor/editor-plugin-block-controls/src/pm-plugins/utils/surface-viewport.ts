@@ -156,6 +156,7 @@ export const observeSurfaceViewport = (
 		observeElement(element);
 		const descendants = element.querySelectorAll(`[${NODE_NAME_ATTRIBUTE}]`);
 		for (let index = 0; index < descendants.length; index++) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			observeElement(descendants[index]);
 		}
 	};
@@ -168,6 +169,7 @@ export const observeSurfaceViewport = (
 		removeTarget(element);
 		const descendants = element.querySelectorAll(`[${NODE_NAME_ATTRIBUTE}]`);
 		for (let index = 0; index < descendants.length; index++) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			removeTarget(descendants[index]);
 		}
 	};
@@ -177,16 +179,19 @@ export const observeSurfaceViewport = (
 		for (const record of records) {
 			for (let index = 0; index < record.removedNodes.length; index++) {
 				const node = record.removedNodes[index];
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				if (node.nodeType === Node.ELEMENT_NODE) {
 					if (view.dom.contains(node as Element)) {
 						continue;
 					}
 					const before = visibleTargets.size;
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					unobserveSubtree(node);
 					removedVisibleTarget ||= before !== visibleTargets.size;
 				}
 			}
 			for (let index = 0; index < record.addedNodes.length; index++) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				observeSubtree(record.addedNodes[index]);
 			}
 		}
@@ -197,6 +202,7 @@ export const observeSurfaceViewport = (
 
 	const initialTargets = view.dom.querySelectorAll(`[${NODE_NAME_ATTRIBUTE}]`);
 	for (let index = 0; index < initialTargets.length; index++) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		observeElement(initialTargets[index]);
 	}
 	mutationObserver.observe(view.dom, { childList: true, subtree: true });

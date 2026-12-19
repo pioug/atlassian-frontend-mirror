@@ -21,6 +21,10 @@ import {
 	largePdfFileId,
 	unknownFileId,
 } from '@atlaskit/media-test-helpers/exampleMediaItems';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createUploadMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 import { dataURItoBlob } from '@atlaskit/media-test-helpers/mock-data-utils';
 import { smallImage } from '@atlaskit/media-test-helpers/smallImageURI';
@@ -57,8 +61,9 @@ mediaClient.file.upload(file, undefined, uploadableFileUpfrontIds, undefined).su
 	},
 });
 export default (): React.JSX.Element => {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	return (
-		<MainWrapper disableFeatureFlagWrapper={true}>
+		<MainWrapper disableFeatureFlagWrapper={true} controls={<InsetViewerToggle />}>
 			<IntlProvider locale={'en'}>
 				{/* eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766 */}
 				<div css={mediaInlineWrapperStyles}>
@@ -73,6 +78,7 @@ export default (): React.JSX.Element => {
 								<td>Doc</td>
 								<td>
 									<MediaInlineCard
+										mediaViewerExtensions={insetViewerExtensions}
 										identifier={docFileId}
 										mediaClientConfig={mediaClientConfig}
 										shouldOpenMediaViewer
@@ -83,6 +89,7 @@ export default (): React.JSX.Element => {
 								<td>Pdf</td>
 								<td>
 									<MediaInlineCard
+										mediaViewerExtensions={insetViewerExtensions}
 										identifier={largePdfFileId}
 										mediaClientConfig={mediaClientConfig}
 										shouldOpenMediaViewer
@@ -93,6 +100,7 @@ export default (): React.JSX.Element => {
 								<td>Code</td>
 								<td>
 									<MediaInlineCard
+										mediaViewerExtensions={insetViewerExtensions}
 										identifier={codeFileId}
 										mediaClientConfig={mediaClientConfig}
 										shouldOpenMediaViewer
@@ -103,6 +111,7 @@ export default (): React.JSX.Element => {
 								<td>Unknown File</td>
 								<td>
 									<MediaInlineCard
+										mediaViewerExtensions={insetViewerExtensions}
 										identifier={unknownFileId}
 										mediaClientConfig={mediaClientConfig}
 										shouldOpenMediaViewer
@@ -113,6 +122,7 @@ export default (): React.JSX.Element => {
 								<td>Error processing</td>
 								<td>
 									<MediaInlineCard
+										mediaViewerExtensions={insetViewerExtensions}
 										identifier={videoProcessingFailedId}
 										mediaClientConfig={mediaClientConfig}
 										shouldOpenMediaViewer

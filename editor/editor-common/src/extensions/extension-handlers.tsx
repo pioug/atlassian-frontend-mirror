@@ -60,7 +60,9 @@ export async function getExtensionModuleNode(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Generic extension types; any required for provider compatibility
 ): Promise<ExtensionModuleNode<any>> {
 	const [extKey, nodeKey] = getExtensionKeyAndNodeKey(extensionKey, extensionType);
+	// @ts-expect-error TS2345 - extension key segments come from splitting the caller-supplied key
 	const manifest = await extensionProvider.getExtension(extensionType, extKey);
+	// @ts-expect-error TS2345 - extension key segments come from splitting the caller-supplied key
 	return getNodeFromManifest(manifest, extKey, nodeKey, extensionType, extensionKey);
 }
 
@@ -72,13 +74,16 @@ export function getExtensionModuleNodeMaybePreloaded(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<ExtensionModuleNode<any>> | ExtensionModuleNode<any> {
 	const [extKey, nodeKey] = getExtensionKeyAndNodeKey(extensionKey, extensionType);
+	// @ts-expect-error TS2345 - extension key segments come from splitting the caller-supplied key
 	const manifest = extensionProvider?.getPreloadedExtension?.(extensionType, extKey);
 	if (manifest) {
+		// @ts-expect-error TS2345 - extension key segments come from splitting the caller-supplied key
 		return getNodeFromManifest(manifest, extKey, nodeKey, extensionType, extensionKey);
 	} else {
-		return extensionProvider
+		return extensionProvider /* @ts-expect-error TS2345 - split extension key */
 			.getExtension(extensionType, extKey)
 			.then((manifest) =>
+				// @ts-expect-error TS2345 - extension key segments come from splitting the caller-supplied key
 				getNodeFromManifest(manifest, extKey, nodeKey, extensionType, extensionKey),
 			);
 	}

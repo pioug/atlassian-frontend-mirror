@@ -89,7 +89,9 @@ const fallbackDefaultWidth = 330;
  *
  * You can optionally render a `PanelSplitter` as a child to make the aside area resizable.
  *
- * @deprecated Use `Panel` instead.
+ * @deprecated Use `LayoutWithPanel` from `@atlassian/panel-system/layout-with-panel` for
+ * Panel System-managed panels, or `PanelLayout` from `@atlaskit/navigation-system/layout/panel-layout`
+ * for caller-managed panels. Mount the replacement inside `Main`.
  */
 export function Aside({
 	children,

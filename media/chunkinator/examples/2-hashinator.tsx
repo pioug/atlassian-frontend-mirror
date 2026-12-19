@@ -8,6 +8,7 @@ import { slicenator } from '../src/slicenator';
 const onChange = (e: ChangeEvent<HTMLInputElement>) => {
 	const { currentTarget } = e;
 	const files = currentTarget.files;
+	// @ts-expect-error - TS2345 - The hashinator demo slices the file selected by its input handler.
 	const blobsObservable = slicenator(files![0], { size: 10 });
 	const hashedBlobsObservable = hashinator(blobsObservable, {
 		hasher: sha1Hasher,

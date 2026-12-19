@@ -96,6 +96,7 @@ export const isReplaceDocOperation = (
 
 function marksEqualInOrder(m1: readonly Mark[], m2: readonly Mark[]): boolean {
 	if (m1.length !== m2.length) return false;
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	return m1.every((m, i) => m.eq(m2[i]));
 }
 

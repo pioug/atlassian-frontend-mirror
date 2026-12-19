@@ -139,6 +139,7 @@ describe('permission-endpoints utils', () => {
 				]),
 			);
 			expect(errors).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(String(errors[0].message)).toContain('bad error');
 		});
 
@@ -153,6 +154,7 @@ describe('permission-endpoints utils', () => {
 
 			expect(permissions).toHaveLength(0);
 			expect(errors).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(String(errors[0].message)).toContain(
 				'Error fetching product permissions with error TypeError: response.json is not a function',
 			);
@@ -242,6 +244,7 @@ describe('permission-endpoints utils', () => {
 			);
 
 			expect(errors.length).toBeGreaterThanOrEqual(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(String(errors[0].message)).toContain('graphql failed');
 		});
 	});

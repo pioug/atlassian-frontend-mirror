@@ -224,7 +224,7 @@ const containerStyles = css({
 	pointerEvents: 'auto',
 	verticalAlign: 'top',
 	wordWrap: 'break-word',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/design-system/no-nested-styles
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&&': {
 		borderRadius: token('radius.medium'),
 	},
@@ -246,7 +246,6 @@ const inputDisabledStyle = css({
 
 const inputMonospacedStyle = css({
 	fontFamily: token('font.family.code'),
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	// Must reapply font family here, otherwise it gets overridden by font.body.large in atomicInputStyle's media query
 	'@media (pointer: coarse) and (max-width: 30rem)': {
 		fontFamily: token('font.family.code'),
@@ -280,7 +279,6 @@ const atomicInputStyle = css({
 	'&::placeholder': {
 		color: token('color.text.subtlest'),
 	},
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 	'@media (pointer: coarse) and (max-width: 30rem)': {
 		font: token('font.body.large'),
 	},

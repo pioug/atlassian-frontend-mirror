@@ -1,5 +1,4 @@
 /* eslint-disable @repo/internal/react/consistent-props-definitions */
-/* eslint-disable @repo/internal/react/consistent-types-definitions */
 import { type ReactNode } from 'react';
 
 /**

@@ -1432,8 +1432,11 @@ describe('Feature Flag Client', () => {
 			};
 
 			const flasey_flags: { [flagKey: string]: FlagShape } = {
+				// @ts-expect-error -- FUN-1770: noUncheckedIndexedAccess (TS2322)
 				null: defaultFlags.null,
+				// @ts-expect-error -- FUN-1770: noUncheckedIndexedAccess (TS2322)
 				undefined: defaultFlags.undefined,
+				// @ts-expect-error -- FUN-1770: noUncheckedIndexedAccess (TS2322)
 				zero: defaultFlags.zero,
 			};
 

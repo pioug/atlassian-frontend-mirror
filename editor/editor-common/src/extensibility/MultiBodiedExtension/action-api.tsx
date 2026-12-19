@@ -115,11 +115,13 @@ export const useMultiBodiedExtensionActions = ({
 			},
 			addChild(): boolean {
 				const { state, dispatch } = editorView;
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				const p = state.schema.nodes.paragraph.createAndFill({});
 				if (!p) {
 					throw new Error('Could not create paragraph');
 				}
 
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				const frame = state.schema.nodes.extensionFrame.createAndFill({}, [p]);
 				const pos = getPos();
 				if (typeof pos !== 'number' || !frame) {
@@ -239,6 +241,7 @@ export const useMultiBodiedExtensionActions = ({
 
 				// Reorder the frames array in memory
 				const [removed] = frames.splice(fromIndex, 1);
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				frames.splice(toIndex, 0, removed);
 
 				// Atomically replace the entire MBE content with reordered frames

@@ -35,6 +35,7 @@ const getPreviewContainerDimensions = (dragPreviewContent: DragPreviewContent[])
 	let heightSum = 0;
 	for (let index = 0; index < dragPreviewContent.length; index++) {
 		const element = dragPreviewContent[index];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const { width, height } = getPreviewContainerDimensionsForSingle(element.dom, element.nodeType);
 		if (width > maxWidth) {
 			maxWidth = width;
@@ -127,8 +128,11 @@ export const dragPreview = (
 	for (let index = 0; index < dragPreviewContent.length; index++) {
 		const element = dragPreviewContent[index];
 		const contentPreviewOneElement = createPreviewForElement(
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			element.dom,
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			element.nodeType,
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			element.nodeSpacing,
 		);
 		previewWrapperFragment.appendChild(contentPreviewOneElement);

@@ -9,6 +9,10 @@ import { generateItemWithBinaries } from '@atlaskit/media-test-data/items-with-b
 import { videoMp4SaganAliensId } from '@atlaskit/media-test-helpers/exampleMediaItems';
 import { I18NWrapper } from '@atlaskit/media-test-helpers/I18nWrapper';
 import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
+import {
 	createStorybookMediaClientConfig,
 	createUploadMediaClientConfig,
 } from '@atlaskit/media-test-helpers/mediaClientProvider';
@@ -28,6 +32,7 @@ const flexStyles = xcss({ marginBottom: 'space.300' });
 const dummyMediaClientConfig = {} as MediaClientConfig;
 
 const Example = ({ identifier }: { identifier: FileIdentifier }) => {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	return (
 		identifier && (
 			<Flex
@@ -39,12 +44,14 @@ const Example = ({ identifier }: { identifier: FileIdentifier }) => {
 			>
 				<Heading size="medium">Open Media Viewer</Heading>
 				<Card
+					mediaViewerExtensions={insetViewerExtensions}
 					mediaClientConfig={dummyMediaClientConfig}
 					identifier={identifier}
 					isLazy={false}
 					shouldOpenMediaViewer
 				/>
 				<Card
+					mediaViewerExtensions={insetViewerExtensions}
 					mediaClientConfig={dummyMediaClientConfig}
 					dimensions={{ width: 650, height: 500 }}
 					identifier={identifier}
@@ -131,7 +138,7 @@ export default function (): React.JSX.Element {
 	}
 	return (
 		<MainWrapper disableFeatureFlagWrapper developmentOnly>
-			<I18NWrapper initialLocale={'es'}>
+			<I18NWrapper initialLocale={'es'} controls={<InsetViewerToggle />}>
 				<ToggleBox
 					label="Can update video captions"
 					isChecked={canUpdateVideoCaptions}

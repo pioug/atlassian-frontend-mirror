@@ -166,7 +166,6 @@ describe('xcss()', () => {
 			'::before': {
 				content: '>',
 			},
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			'@media (min-width: 110.5rem)': {
 				':hover': {
 					color: 'color.text',
@@ -190,7 +189,6 @@ describe('xcss()', () => {
 		const keyVariable = ':hover';
 
 		const styles = xcss({
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			[keyVariable]: {
 				gap: 'space.200',
 			},
@@ -223,7 +221,6 @@ describe('xcss()', () => {
 
 	it('allows non-token values to be passed through for tokenisable properties', () => {
 		const styles = xcss({
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			'@media (min-width: 100px)': {
 				padding: 'space.100',
 			},
@@ -261,25 +258,18 @@ describe('xcss()', () => {
 		process.env.NODE_ENV = 'development';
 		[
 			// @ts-expect-error
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			() => xcss({ '.container': { gap: 'space.200' } }),
 			// @ts-expect-error
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			() => xcss({ '#some-id': { gap: 'space.200' } }),
 			// @ts-expect-error
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			() => xcss({ '[data-testid="beep"]': { gap: 'space.200' } }),
 			// @ts-expect-error
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			() => xcss({ 'div[aria-labelledby="boop"]': { gap: 'space.200' } }),
 			// @ts-expect-error
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			() => xcss({ '> *': { gap: 'space.200' } }),
 			// @ts-expect-error
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			() => xcss({ '&': { gap: 'space.200' } }),
 			// @ts-expect-error
-			// eslint-disable-next-line @atlaskit/design-system/no-nested-styles
 			() => xcss({ '&&': { gap: 'space.200' } }),
 		].forEach((fn) => {
 			expect(() => fn()).toThrow();

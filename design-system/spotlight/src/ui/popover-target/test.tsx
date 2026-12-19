@@ -1,5 +1,3 @@
-/* eslint-disable @atlassian/testing-library/prefer-atlassian-testing-library */
-
 import React, { useContext, useLayoutEffect } from 'react';
 
 import { render, waitFor } from '@atlassian/testing-library/testing-library/react';

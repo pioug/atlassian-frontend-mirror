@@ -11,6 +11,10 @@ import type {
 	GeneratedItemWithBinaries,
 	ItemWithBinaries,
 } from '@atlaskit/media-test-data/items-with-binaries/types';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 
 import { MainWrapper } from '../example-helpers';
 import { SimulateSsr } from '../example-helpers/ssrHelpers';
@@ -63,6 +67,7 @@ const Page = ({
 	identifier: FileIdentifier;
 	error?: ThrowMediaApiError;
 }) => {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	const { MockedMediaClientProvider, mediaApi } = createMockedMediaClientProviderWithBinaries({
 		initialItemsWithBinaries,
 	});
@@ -73,6 +78,7 @@ const Page = ({
 		<MockedMediaClientProvider>
 			<h3>{title}</h3>
 			<MediaCard
+				mediaViewerExtensions={insetViewerExtensions}
 				mediaClientConfig={dummyMediaClientConfig}
 				identifier={identifier}
 				dimensions={{ width: 300, height: 200 }}
@@ -157,7 +163,7 @@ export default (): React.JSX.Element => {
 	}
 
 	return (
-		<MainWrapper developmentOnly>
+		<MainWrapper developmentOnly controls={<InsetViewerToggle />}>
 			<SimulateSsrPage
 				title="Server dataURI error"
 				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.

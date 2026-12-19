@@ -52,6 +52,7 @@ describe('Analytics helper function', () => {
 
 			const sendEvent = jest.mocked(fakeAnalyticsWebClient.sendOperationalEvent);
 			expect(sendEvent).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const { attributes } = sendEvent.mock.calls[0][0];
 			expect(attributes).toMatchObject({ milestone: 'admitted', mode: 'presence' });
 			expect(attributes).not.toHaveProperty('documentAri');
@@ -82,6 +83,7 @@ describe('Analytics helper function', () => {
 				callerAttributes,
 			);
 
+			// @ts-expect-error TS2488: current noUncheckedIndexedAccess diagnostic.
 			const [event] = jest.mocked(fakeAnalyticsWebClient.sendOperationalEvent).mock.calls[0];
 			expect(event.attributes).toMatchObject({
 				milestone: 'admitted',

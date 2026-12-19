@@ -142,12 +142,15 @@ export const wrongCollection = 'adfasdf';
 export type MainWrapperProps = PropsWithChildren<{
 	developmentOnly?: boolean;
 	disableFeatureFlagWrapper?: boolean;
+	/** More example controls, shown in the same row as the feature flags menu */
+	controls?: React.ReactNode;
 }>;
 
 export const MainWrapper = ({
 	children,
 	developmentOnly,
 	disableFeatureFlagWrapper = false,
+	controls,
 }: MainWrapperProps): React.JSX.Element => {
 	enableMediaUfoLogger(payloadPublisher);
 	return (
@@ -156,9 +159,12 @@ export const MainWrapper = ({
 		<IntlProvider locale="en">
 			{developmentOnly && <DevelopmentUseMessage />}
 			{!disableFeatureFlagWrapper ? (
-				<FeatureFlagsWrapper>{children}</FeatureFlagsWrapper>
+				<FeatureFlagsWrapper controls={controls}>{children}</FeatureFlagsWrapper>
 			) : (
-				<>{children}</>
+				<>
+					{controls}
+					{children}
+				</>
 			)}
 		</IntlProvider>
 	);

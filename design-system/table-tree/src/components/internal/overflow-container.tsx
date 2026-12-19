@@ -31,13 +31,7 @@ const OverflowContainer: FC<OverflowContainerProps & HTMLAttributes<HTMLSpanElem
 	isSingleLine,
 	...props
 }) => {
-	return (
-		<span
-			css={isSingleLine && overflowContainerStyles}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-			{...props}
-		/>
-	);
+	return <span css={isSingleLine && overflowContainerStyles} {...props} />;
 };
 
 export default OverflowContainer;

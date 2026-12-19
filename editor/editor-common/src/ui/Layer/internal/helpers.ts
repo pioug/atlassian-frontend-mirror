@@ -28,5 +28,6 @@ function positionToPopper(position: string) {
 }
 
 export function positionPropToPopperPosition(position: string): Placement {
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	return positionToPopper(position) || positionMap[POSITION_ATTRIBUTE_ENUM.default].position;
 }

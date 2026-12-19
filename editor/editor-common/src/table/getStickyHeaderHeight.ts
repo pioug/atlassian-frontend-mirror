@@ -8,6 +8,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 export function getStickyHeaderHeight(view: EditorView, targetPos: number): number | undefined {
 	const closestTable = findParentNodeOfTypeClosestToPos(
 		view.state.doc.resolve(targetPos),
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		view.state.schema.nodes.table,
 	);
 	if (!closestTable) {
@@ -17,6 +18,7 @@ export function getStickyHeaderHeight(view: EditorView, targetPos: number): numb
 	const outermostTable =
 		findParentNodeOfTypeClosestToPos(
 			view.state.doc.resolve(closestTable.pos),
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			view.state.schema.nodes.table,
 		) ?? closestTable;
 

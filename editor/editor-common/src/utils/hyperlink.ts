@@ -120,6 +120,7 @@ export const findFilepaths = (text: string, offset: number = 0): Array<filepathM
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const isLinkInMatches = (linkStart: number, matchesList: Array<filepathMatch>): boolean => {
 	for (let i = 0; i < matchesList.length; i++) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		if (linkStart >= matchesList[i].startIndex && linkStart < matchesList[i].endIndex) {
 			return true;
 		}

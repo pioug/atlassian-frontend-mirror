@@ -258,7 +258,6 @@ export default (): JSX.Element => {
 
 	useEffect(() => {
 		setGlobalTheme(selectedTheme);
-		// oxlint-disable-next-line react-hooks/exhaustive-deps -- only re-apply when theme or color mode changes
 	}, [selectedTheme.light, selectedTheme.colorMode]);
 
 	return (

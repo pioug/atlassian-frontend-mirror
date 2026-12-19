@@ -101,6 +101,7 @@ export class RenderCountProfiler {
 		const counters: ComponentInstanceRenderCounter[] = [];
 		// eslint-disable-next-line guard-for-in
 		for (const instanceId in component) {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			const counter = { instanceId, count: component[instanceId].count };
 			counters.push(counter);
 		}
@@ -112,6 +113,7 @@ export class RenderCountProfiler {
 		let total = 0;
 		// eslint-disable-next-line guard-for-in
 		for (const instanceId in component) {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			total += component[instanceId].count;
 		}
 		return total;

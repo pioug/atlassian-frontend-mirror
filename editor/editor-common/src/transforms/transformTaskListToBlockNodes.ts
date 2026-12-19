@@ -40,6 +40,7 @@ export const transformTaskListToBlockNodes = (context: TransformContext): Transa
 	}
 
 	// Original logic for regular taskItem children
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const taskItemsResult = findChildrenByType(sourceNode, schema.nodes.taskItem);
 	const taskItems = taskItemsResult.map((item) => item.node);
 	const taskItemFragments = taskItems.map((taskItem) => taskItem.content);
@@ -50,6 +51,7 @@ export const transformTaskListToBlockNodes = (context: TransformContext): Transa
 		// convert the fragments to headings
 		const targetHeadingLevel = targetAttrs.level;
 		targetNodes = taskItemFragments.map((fragment) =>
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			schema.nodes.heading.createChecked({ level: targetHeadingLevel }, fragment.content),
 		);
 	}
@@ -58,6 +60,7 @@ export const transformTaskListToBlockNodes = (context: TransformContext): Transa
 	if (targetNodeType === schema.nodes.paragraph) {
 		// convert the fragments to paragraphs
 		targetNodes = taskItemFragments.map((fragment) =>
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			schema.nodes.paragraph.createChecked({}, fragment.content),
 		);
 	}

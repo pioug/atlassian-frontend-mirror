@@ -23,7 +23,6 @@ const thumbSize = token('space.200'); // Size of the thumb, used for the thumb s
 // would not be parsed by either browser, but this may no longer be the case in Compiled
 const webkitStyles = css({
 	WebkitAppearance: 'none', // Hides the slider so that custom slider can be made
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
 	'&::-webkit-slider-thumb': {
 		boxSizing: 'border-box',
 		width: thumbSize,
@@ -39,7 +38,6 @@ const webkitStyles = css({
 		transition: 'background-color 0.2s ease-in-out',
 		WebkitAppearance: 'none',
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
 	'&::-webkit-slider-runnable-track': {
 		width: '100%',
 		height: 4,
@@ -56,18 +54,15 @@ const webkitStyles = css({
 	'&:dir(rtl)::-webkit-slider-runnable-track': {
 		backgroundPosition: 'right',
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
 	'&:disabled::-webkit-slider-thumb': {
 		cursor: 'not-allowed',
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
 	'&:disabled::-webkit-slider-runnable-track': {
 		cursor: 'not-allowed',
 	},
 });
 
 const firefoxStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this
 	'&::-moz-range-thumb': {
 		boxSizing: 'border-box',
 		width: thumbSize,
@@ -81,11 +76,9 @@ const firefoxStyles = css({
 		outlineOffset: token('space.025'),
 		transition: 'background-color 0.2s ease-in-out',
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
 	'&::-moz-focus-outer': {
 		border: 0,
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
 	'&::-moz-range-progress': {
 		width: '100%',
 		height: trackHeight,
@@ -95,7 +88,6 @@ const firefoxStyles = css({
 		cursor: 'pointer',
 		transition: 'background-color 0.2s ease-in-out',
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
 	'&::-moz-range-track': {
 		width: '100%',
 		height: 4,
@@ -105,11 +97,8 @@ const firefoxStyles = css({
 		cursor: 'pointer',
 		transition: 'background-color 0.2s ease-in-out',
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&:disabled::-moz-range-thumb': { cursor: 'not-allowed' },
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
 	'&:disabled::-moz-range-progress': { cursor: 'not-allowed' },
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Required for this browser styling
 	'&:disabled::-moz-range-track': { cursor: 'not-allowed' },
 });
 
@@ -175,23 +164,18 @@ const rangeA11yStyles = css({
 	'--thumb-bg': token('color.background.neutral.bold.pressed'),
 	'--track-bg': token('color.background.inverse.subtle'),
 	'--track-fg': token('color.background.neutral.bold.pressed'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&::-webkit-slider-thumb': {
 		// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 		marginBlockStart: '-5px',
 	},
 
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&::-webkit-slider-runnable-track': {
 		height: trackHeight,
-		// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 		borderRadius: token('radius.full'),
 	},
 
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&::-moz-range-progress': {
 		height: trackHeight,
-		// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 		borderRadius: token('radius.full'),
 	},
 });
@@ -204,7 +188,6 @@ const enabledRangeA11yStyles = css({
 
 const Input: React.ForwardRefExoticComponent<
 	React.PropsWithoutRef<InputProps> & React.RefAttributes<HTMLInputElement>
-	// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 	// @ts-ignore: to unblock React 18.2.0 -> 18.3.1 version bump in Jira
 > = forwardRef((props: InputProps, ref: React.Ref<HTMLInputElement>) => {
 	const { valuePercent, style, ...strippedProps } = props;

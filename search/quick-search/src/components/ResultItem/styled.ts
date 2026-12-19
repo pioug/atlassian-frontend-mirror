@@ -17,7 +17,7 @@ export { ResultItemTextAfter } from './result-item-text-after';
 // Copied from `@atlaskit/theme` to allow removal of that package
 const N200 = '#6B778C';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const ResultItemCaption: StyledComponentClass<
 	DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>,
 	any,
@@ -29,7 +29,7 @@ export const ResultItemCaption: StyledComponentClass<
 	marginLeft: token('space.100'),
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const ResultItemSubText: StyledComponentClass<
 	DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>,
 	any,

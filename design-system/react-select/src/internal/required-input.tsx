@@ -37,5 +37,4 @@ const RequiredInput: FunctionComponent<{
 	/>
 );
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default RequiredInput;

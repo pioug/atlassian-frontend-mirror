@@ -75,6 +75,7 @@ export class AnchorRectCache {
 		}
 
 		const rects = this.getRects();
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return rects[anchorName]?.height;
 	}
 
@@ -84,6 +85,7 @@ export class AnchorRectCache {
 		}
 
 		const rects = this.getRects();
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return rects[anchorName]?.width;
 	}
 
@@ -93,6 +95,7 @@ export class AnchorRectCache {
 		}
 
 		const rects = this.getRects();
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return rects[anchorName]?.left;
 	}
 
@@ -102,6 +105,7 @@ export class AnchorRectCache {
 		}
 
 		const rects = this.getRects();
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return rects[anchorName]?.top;
 	}
 
@@ -111,6 +115,7 @@ export class AnchorRectCache {
 		}
 
 		const rects = this.getRects();
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return rects[anchorName]?.right;
 	}
 
@@ -120,6 +125,7 @@ export class AnchorRectCache {
 		}
 
 		const rects = this.getRects();
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return rects[anchorName];
 	}
 }

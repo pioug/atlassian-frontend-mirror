@@ -192,6 +192,7 @@ export default class DropdownMenuWrapper extends PureComponent<Props, State> {
 									return result.concat(group.items);
 								}, result);
 								onItemActivated({
+									// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 									item: result[index],
 									shouldCloseMenu: false,
 								});

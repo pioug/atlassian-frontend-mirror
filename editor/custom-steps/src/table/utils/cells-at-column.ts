@@ -46,25 +46,32 @@ export function* cellsAtColumn(
 			refColumn == null
 				? tableNodeTypes(table.type.schema).cell
 				: // Ignored via go/ees005
+					// @ts-expect-error - TS2345 - the table map contains the entry for this row and column
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					table.nodeAt(map.map[index + refColumn])!.type;
 
 		if (!hasMergedCells) {
 			pos = map.positionAt(row, col, table);
 		}
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		const cell = table.nodeAt(pos);
 
 		const cellInfo: Cell = {
+			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 			from: tableStart + pos,
+			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 			to: tableStart + pos,
 			row,
+			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 			col: hasMergedCells ? map.colCount(pos) : col,
+			// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
 			type,
 			hasMergedCells,
 		};
 
 		if (cell) {
 			cellInfo.attrs = cell.attrs as CellAttributes;
+			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			cellInfo.to = tableStart + pos + cell!.nodeSize;

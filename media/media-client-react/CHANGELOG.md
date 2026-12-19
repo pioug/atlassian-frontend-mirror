@@ -1,5 +1,12 @@
 # @atlaskit/media-client-react
 
+## 7.1.2
+
+### Patch Changes
+
+- [`e872e62b2ea0e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e872e62b2ea0e) -
+  Enable noUncheckedIndexedAccess for the third category 7 recovery group.
+
 ## 7.1.1
 
 ### Patch Changes

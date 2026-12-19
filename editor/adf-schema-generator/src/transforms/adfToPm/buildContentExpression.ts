@@ -4,5 +4,6 @@ export const buildContentExpression = (expr: Array<string>, operator?: string): 
 	if (operator) {
 		expression = `${expression}${operator}`;
 	}
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return expression;
 };

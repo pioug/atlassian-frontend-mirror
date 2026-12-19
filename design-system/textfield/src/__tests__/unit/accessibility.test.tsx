@@ -6,7 +6,6 @@ import { axe } from '@af/accessibility-testing/jest-axe';
 
 import Textfield from '../../text-field';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Text field basic accessibility unit tests with jest-axe', () => {
 	const defaultProps = {
 		testId: 'basic-textfield',

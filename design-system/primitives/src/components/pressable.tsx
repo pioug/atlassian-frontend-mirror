@@ -128,7 +128,6 @@ const focusRingStyles = css({
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 		outlineWidth: borderWidthMap['border.width.focused'],
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&:focus:not(:focus-visible)': {
 		outline: 'none',
 	},
@@ -271,5 +270,4 @@ export const Pressable: React.ForwardRefExoticComponent<
 	},
 );
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default Pressable;

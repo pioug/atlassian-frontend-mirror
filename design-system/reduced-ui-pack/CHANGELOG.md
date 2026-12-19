@@ -1,5 +1,12 @@
 # @atlaskit/reduced-ui-pack
 
+## 20.1.2
+
+### Patch Changes
+
+- [`9a7c8d02b6bc8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9a7c8d02b6bc8) -
+  Enable noUncheckedIndexedAccess for these Platform leaf packages.
+
 ## 20.1.1
 
 ### Patch Changes

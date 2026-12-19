@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
+import { cssMap } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import defaultLocales from '@atlaskit/locale/default-locales';
 import LocaleSelect, { type Locale } from '@atlaskit/locale/LocaleSelect';
 import { locales } from '@atlaskit/media-ui/locales';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Box } from '@atlaskit/primitives/box';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { token } from '@atlaskit/tokens';
 
 function getMessages(localeValue: string) {
 	const lang = localeValue.substring(0, 2);
@@ -28,21 +28,37 @@ export interface I18NWrapperState {
 export interface I18NWrapperProps {
 	children: React.ReactNode;
 	initialLocale?: string;
+	/** More example controls, shown in the same row as the language picker */
+	controls?: React.ReactNode;
 }
 
 const defaultLocale = defaultLocales[0];
 
-export const I18NWrapper = ({ children, initialLocale }: I18NWrapperProps): React.JSX.Element => {
+export const I18NWrapper = ({
+	children,
+	initialLocale,
+	controls,
+}: I18NWrapperProps): React.JSX.Element => {
 	const [locale, setLocale] = useState<Locale>(findLocale(initialLocale) || defaultLocale);
 
 	const lang = locale.value;
 	const messages = getMessages(locale.value);
+	const localeBox = (
+		<Box xcss={localeBoxStyles.root}>
+			<Label htmlFor="media-locale-select">Language</Label>
+			<LocaleSelect id="media-locale-select" onLocaleChange={setLocale} defaultLocale={locale} />
+		</Box>
+	);
 	return (
 		<>
-			<Box xcss={localeBoxStyles}>
-				<Label htmlFor="media-locale-select">Language</Label>
-				<LocaleSelect id="media-locale-select" onLocaleChange={setLocale} defaultLocale={locale} />
-			</Box>
+			{controls ? (
+				<Inline space="space.300" alignBlock="center">
+					{localeBox}
+					{controls}
+				</Inline>
+			) : (
+				localeBox
+			)}
 			<IntlProvider
 				locale={lang}
 				messages={messages}
@@ -56,4 +72,6 @@ export const I18NWrapper = ({ children, initialLocale }: I18NWrapperProps): Reac
 	);
 };
 
-const localeBoxStyles = xcss({ marginBottom: 'space.150', marginTop: 'space.150' });
+const localeBoxStyles = cssMap({
+	root: { marginBottom: token('space.150'), marginTop: token('space.150') },
+});

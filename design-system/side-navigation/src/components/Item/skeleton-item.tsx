@@ -21,11 +21,5 @@ export const SkeletonItem = (props: SkeletonItemProps): React.JSX.Element | null
 		return null;
 	}
 
-	return (
-		<SkelItem
-			isSideNavSkeleton
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-			{...props}
-		/>
-	);
+	return <SkelItem isSideNavSkeleton {...props} />;
 };

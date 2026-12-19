@@ -1,5 +1,12 @@
 # @atlaskit/stylelint-design-system
 
+## 5.1.6
+
+### Patch Changes
+
+- [`ebde740de81ce`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ebde740de81ce) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused.
+
 ## 5.1.5
 
 ### Patch Changes

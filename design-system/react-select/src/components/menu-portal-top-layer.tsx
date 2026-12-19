@@ -179,7 +179,7 @@ export function MenuPortalTopLayer<
 				// `className` carries consumer `styles.menuPortal({...})` output,
 				// `xcss` carries caller compiled atomic classes, and `-MenuPortal`
 				// is a legacy selector hook kept for parity with MenuPortalLegacy.
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/local-cx-xcss, @compiled/local-cx-xcss, @typescript-eslint/no-explicit-any
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/local-cx-xcss, @compiled/local-cx-xcss
 				className={cx(className as any, xcss, '-MenuPortal')}
 				{...innerProps}
 			>

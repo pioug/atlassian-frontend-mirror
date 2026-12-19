@@ -6,6 +6,10 @@ import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { SSR } from '@atlaskit/media-common/main-types';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import { generateItemWithBinaries } from '@atlaskit/media-test-data/items-with-binaries';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 
 import { MainWrapper } from '../example-helpers';
 import { SimulateSsr } from '../example-helpers/ssrHelpers';
@@ -49,21 +53,25 @@ const Page = ({
 	title: string;
 	mediaGroup?: boolean;
 	identifier: FileIdentifier;
-}) => (
-	<MockedMediaClientProvider>
-		<h3>{title}</h3>
-		<MediaCard
-			mediaClientConfig={dummyMediaClientConfig}
-			identifier={identifier}
-			dimensions={{ width: 300, height: 200 }}
-			ssr={ssr}
-			useInlinePlayer={true}
-			shouldOpenMediaViewer={true}
-			resizeMode={!mediaGroup ? 'stretchy-fit' : undefined}
-			disableOverlay={!mediaGroup ? true : false}
-		/>
-	</MockedMediaClientProvider>
-);
+}) => {
+	const insetViewerExtensions = useInsetViewerExtensions();
+	return (
+		<MockedMediaClientProvider>
+			<h3>{title}</h3>
+			<MediaCard
+				mediaViewerExtensions={insetViewerExtensions}
+				mediaClientConfig={dummyMediaClientConfig}
+				identifier={identifier}
+				dimensions={{ width: 300, height: 200 }}
+				ssr={ssr}
+				useInlinePlayer={true}
+				shouldOpenMediaViewer={true}
+				resizeMode={!mediaGroup ? 'stretchy-fit' : undefined}
+				disableOverlay={!mediaGroup ? true : false}
+			/>
+		</MockedMediaClientProvider>
+	);
+};
 
 const SimulateSsrPage = ({
 	title,
@@ -116,7 +124,7 @@ export default (): React.JSX.Element => {
 	const [videoFileId, imageFileId, pdfFileId] = identifiers;
 
 	return (
-		<MainWrapper developmentOnly>
+		<MainWrapper developmentOnly controls={<InsetViewerToggle />}>
 			{/* @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'FileIdentifier'. */}
 			<SimulateSsrPage title="Image" identifier={imageFileId} />
 			{/* @ts-expect-error - TS2322 - Type 'FileIdentifier | undefined' is not assignable to type 'FileIdentifier'. */}

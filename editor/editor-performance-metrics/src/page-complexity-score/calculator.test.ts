@@ -276,6 +276,7 @@ describe('DocumentComplexityCalculator', () => {
 
 		// Check the first paragraph's text nodes
 		const firstPath = result.debugPaths![0];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(firstPath[firstPath.length - 1]).toMatchObject({
 			type: 'text',
 			count: 3,
@@ -301,7 +302,9 @@ describe('DocumentComplexityCalculator', () => {
 
 		expect(result.debugPaths).toHaveLength(1);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const mentionInfo = result.debugPaths![0][
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			result.debugPaths![0].length - 1
 		] as LeafNodeDebugInfo;
 		expect(mentionInfo).toMatchObject({

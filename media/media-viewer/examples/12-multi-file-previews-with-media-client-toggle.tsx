@@ -4,6 +4,10 @@ import Button from '@atlaskit/button/default/button';
 import { defaultCollectionName } from '@atlaskit/media-test-helpers/collectionNames';
 import { addGlobalEventEmitterListeners } from '@atlaskit/media-test-helpers/globalEventEmitterListeners';
 import { I18NWrapper } from '@atlaskit/media-test-helpers/I18nWrapper';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 
 import {
@@ -37,6 +41,7 @@ const items = [
 ];
 
 const Example = (): React.JSX.Element => {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	const [configVer, setConfigVer] = useState(0);
 	const [mediaViewerOpened, setMediaViewerOpened] = useState(false);
 	const [mediaClientConfig, setMediaClientConfig] = useState({
@@ -67,7 +72,7 @@ const Example = (): React.JSX.Element => {
 	}, []);
 
 	return (
-		<I18NWrapper>
+		<I18NWrapper controls={<InsetViewerToggle />}>
 			<ul>
 				<li>
 					In the past, we encountered an issue where the Media Viewer would flicker when the 'right'
@@ -100,6 +105,7 @@ const Example = (): React.JSX.Element => {
 			<MainWrapper>
 				{mediaViewerOpened && (
 					<MediaViewer
+						extensions={insetViewerExtensions}
 						mediaClientConfig={mediaClientConfig}
 						selectedItem={imageIdentifier}
 						items={items}

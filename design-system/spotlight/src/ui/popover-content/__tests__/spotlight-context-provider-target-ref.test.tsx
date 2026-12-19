@@ -16,7 +16,6 @@ import { PopoverContent } from '../index';
 
 // `var` (rather than `let`) so the mock factory below — which Jest hoists
 // above this declaration — can still resolve the binding.
-// eslint-disable-next-line no-var
 var mockUseAnchoredPopoverArgs: jest.Mock;
 
 jest.mock('@atlaskit/top-layer/use-anchored-popover', () => {

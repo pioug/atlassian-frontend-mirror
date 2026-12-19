@@ -54,7 +54,6 @@ function renderSelect(extraProps: Record<string, unknown> = {}) {
 	);
 }
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('MenuPortal - inline render path (flag OFF only)', () => {
 	it('flag OFF, no portal target, position absolute - inline menu (no popover)', () => {
 		failGate('platform-dst-top-layer');
@@ -372,7 +371,6 @@ describe('MenuPortalTopLayer - focus when the menu closes (flag ON)', () => {
 	// focusable content sits in Menu, as DatePicker's calendar does.
 	function MenuWithButton(props) {
 		return (
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			<components.Menu {...props}>
 				<button type="button">Inside menu</button>
 				{props.children}
@@ -387,7 +385,6 @@ describe('MenuPortalTopLayer - focus when the menu closes (flag ON)', () => {
 			buttonRef.current?.focus();
 		}, []);
 		return (
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			<components.Menu {...props}>
 				<button type="button" ref={buttonRef}>
 					Inside menu
@@ -786,7 +783,6 @@ describe('MenuPortalTopLayer - focus when the menu closes (flag ON)', () => {
 		function MenuWithCloseButton(props) {
 			const closeMenu = React.useContext(CloseMenuContext);
 			return (
-				// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 				<components.Menu {...props}>
 					<button type="button" onClick={closeMenu}>
 						Close menu
@@ -926,7 +922,6 @@ describe('Menu - width inside the top-layer portal', () => {
 describe('MenuPortalCloseContext - default value', () => {
 	it('default value is `undefined` (consumer is responsible for guarding)', () => {
 		// Importing inline so the context module is only loaded for this test.
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
 		const { MenuPortalCloseContext } = require('../../internal/menu-portal-close-context');
 		const captured: { value: unknown } = { value: 'unset' };
 		function Probe() {

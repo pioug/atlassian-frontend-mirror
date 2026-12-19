@@ -34,12 +34,14 @@ export default class HelpArticleAdfExample extends Component<Props, State> {
 
 	constructor(props: Props) {
 		super(props);
+		// @ts-expect-error - TS2322 - Indexed example may be undefined.
 		this.state = dataExamples[this.currentExample];
 	}
 
 	changeContent(): void {
 		this.currentExample =
 			this.currentExample + 1 < dataExamples.length ? this.currentExample + 1 : 0;
+		// @ts-expect-error - TS2345 - Indexed example may be undefined.
 		this.setState(dataExamples[this.currentExample]);
 	}
 

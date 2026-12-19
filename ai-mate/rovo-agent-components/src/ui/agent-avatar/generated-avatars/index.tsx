@@ -976,6 +976,7 @@ const getAvatarRender = (
 		const avatar = avatarList[avatarIndex];
 
 		if (fg('rovo_agent_avatar_refresh_teu26')) {
+			// @ts-expect-error - TS18048 - 'avatar' is possibly 'undefined'.
 			const Avatar = avatar.v2;
 			return (
 				<Avatar
@@ -986,6 +987,7 @@ const getAvatarRender = (
 			);
 		}
 
+		// @ts-expect-error - TS18048 - 'avatar' is possibly 'undefined'.
 		const Avatar = avatar.v1;
 		return (
 			<Avatar
@@ -1027,10 +1029,12 @@ export const getAgentAvatarColor = (
 		return greenColor.v1;
 	}
 	if (props.agentNamedId && outOfTheBoxAgentAvatar[props.agentNamedId]) {
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		return outOfTheBoxAgentAvatar[props.agentNamedId].getColor();
 	}
 	const numberId = getNumberIdForAvatar(props);
 	const color = numberId === null ? blueColor : colorList[numberId % colorList.length];
+	// @ts-expect-error - TS18048 - 'color' is possibly 'undefined'.
 	return fg('rovo_agent_avatar_refresh_teu26') ? color.v2 : color.v1;
 };
 

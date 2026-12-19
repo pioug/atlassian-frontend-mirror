@@ -109,9 +109,11 @@ export function find(
 		datasourceIndex > 0 &&
 		legacyIndex >= 0 &&
 		legacyIndex < datasourceIndex &&
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		Math.abs((results[datasourceIndex].score ?? 0) - (results[legacyIndex].score ?? 0)) < 0.2
 	) {
 		const [datasource] = results.splice(datasourceIndex, 1);
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		results.splice(legacyIndex, 0, datasource);
 	}
 

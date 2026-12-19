@@ -5,14 +5,7 @@ import type { CustomItemComponentProps } from '@atlaskit/menu/types';
 import { Header } from '@atlaskit/side-navigation/header';
 
 const Container = ({ children, ...props }: CustomItemComponentProps) => {
-	return (
-		<div
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-			{...props}
-		>
-			{children}
-		</div>
-	);
+	return <div {...props}>{children}</div>;
 };
 
 const ExampleHeader = (): React.JSX.Element => {

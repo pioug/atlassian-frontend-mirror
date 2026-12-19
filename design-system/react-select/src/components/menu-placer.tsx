@@ -310,7 +310,6 @@ interface MenuPlacerProps<Option, IsMulti extends boolean, Group extends GroupBa
 const coercePlacement = (p: MenuPlacement) => (p === 'auto' ? 'bottom' : p);
 
 // NOTE: internal only
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 const MenuPlacer: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 	props: MenuPlacerProps<Option, IsMulti, Group>,
 ) => ReactElement<any, string | import('react').JSXElementConstructor<any>> = <

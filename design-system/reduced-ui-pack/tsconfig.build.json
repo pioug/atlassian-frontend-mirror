@@ -1,6 +1,7 @@
 {
   "extends": "../../../tsconfig.node.json",
   "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
     "allowJs": true
   },
   // Most ts-node options can be specified here using their programmatic names.

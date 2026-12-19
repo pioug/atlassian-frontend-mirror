@@ -157,9 +157,11 @@ export function collectLeafNodesWeightsInternal(
 				const child = nodeContent[i];
 				// TODO: ED-28507 - Implement custom weight for block nodes
 				const blockNodesMultiplier = 1;
+				// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 				const nextPath = isLeafNode(child) ? path : path.concat(child.type);
 
 				stack.push({
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					node: child,
 					// This is micro-performance optimization to reduce the amount of lookup we do at `path`
 					// by providing the length as metadata

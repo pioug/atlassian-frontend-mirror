@@ -84,7 +84,6 @@ describe('PopupSelect top-layer: Tab out', () => {
 				options={OPTIONS}
 				label="Cities"
 				footer={
-					// eslint-disable-next-line jsx-a11y/no-autofocus -- the case under test
 					<button type="button" autoFocus>
 						Footer action
 					</button>

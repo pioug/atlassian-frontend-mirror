@@ -649,7 +649,6 @@ export const Popover: React.ForwardRefExoticComponent<
 			ref={combinedRef}
 			id={popoverId}
 			// @ts-expect-error -- popover attribute not yet in React types
-			// eslint-disable-next-line react/no-unknown-property -- popover attribute not yet in React types
 			popover={mode}
 			role={role}
 			// Keep in sync with `closablePopoverAttribute` (internal/closable-popover-contract).

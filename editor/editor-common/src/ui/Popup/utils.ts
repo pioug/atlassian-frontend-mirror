@@ -211,6 +211,7 @@ const calculateHorizontalPlacement = ({
 			targetLeft -
 				popupOffsetParentLeft +
 				(isPopupParentBody ? 0 : popupOffsetParentScrollLeft) +
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				offset[0],
 		);
 	} else if (placement === 'center') {
@@ -218,6 +219,7 @@ const calculateHorizontalPlacement = ({
 			targetLeft -
 				popupOffsetParentLeft +
 				(isPopupParentBody ? 0 : popupOffsetParentScrollLeft) +
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				offset[0] +
 				targetWidth / 2 -
 				popupClientWidth / 2,
@@ -227,6 +229,7 @@ const calculateHorizontalPlacement = ({
 			targetRight -
 				popupOffsetParentLeft +
 				(isPopupParentBody ? 0 : popupOffsetParentScrollLeft) +
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				offset[0],
 		);
 		position.left = left;
@@ -235,6 +238,7 @@ const calculateHorizontalPlacement = ({
 			popupOffsetParentRight -
 				targetRight -
 				(isPopupParentBody ? 0 : popupOffsetParentScrollLeft) +
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				offset[0],
 		);
 	}
@@ -311,14 +315,19 @@ const calculateVerticalStickBottom = ({
 		const targetEnd = targetHeight + topOffsetTop;
 		const popupHeight = popup.clientHeight;
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		if (visibleHeight - targetEnd <= popupHeight + margin * 2 && topOffsetTop < visibleHeight) {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const scroll = targetEnd - visibleHeight + margin * 2;
 			const liftedTop = (newPos.top || 0) - (scroll + popupHeight);
 			// Lifting only clips the popup once its top would pass the visible top.
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const liftsAboveVisibleTop = popupHeight > visibleHeight - margin;
 
 			if (liftsAboveVisibleTop) {
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				const scrollAreaTop = liftedTop + popupHeight + margin - visibleHeight;
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				newPos.top = scrollAreaTop + margin;
 			} else {
 				newPos.top = liftedTop;
@@ -364,6 +373,7 @@ const calculateVerticalStickTop = ({
 		const scrollParentScrollTop = scrollParent.scrollTop;
 		if (topBoundary < 0) {
 			const isBelowNodeBoundary =
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				targetTop + (scrollParentScrollTop - scrollParentTop) + targetHeight + offset[1] <
 				scrollParentScrollTop;
 
@@ -380,6 +390,7 @@ const calculateVerticalStickTop = ({
 				if (isBelowNodeBoundary) {
 					newPos.top = topBoundary + popupOffsetParent.scrollTop + targetHeight;
 				} else {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					newPos.top = Math.abs(topBoundary) + (newPos.top || 0) + offset[1];
 				}
 			}
@@ -424,12 +435,14 @@ const calculateVerticalPlacement = ({
 				(targetTop - popupOffsetParentTop) -
 				(isPopupParentBody ? 0 : popupOffsetParentScrollTop) -
 				borderBottomWidth +
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				offset[1],
 		);
 	} else if (placement === 'start') {
 		position.top = Math.ceil(
 			targetTop -
 				popupOffsetParentTop -
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				offset[1] +
 				(isPopupParentBody ? 0 : popupOffsetParentScrollTop),
 		);
@@ -440,6 +453,7 @@ const calculateVerticalPlacement = ({
 				targetHeight +
 				(isPopupParentBody ? 0 : popupOffsetParentScrollTop) -
 				borderBottomWidth +
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				offset[1],
 		);
 		position.top = top;

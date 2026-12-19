@@ -1,1 +1,1 @@
-{ "extends": "../../../tsconfig.json", "include": ["src/**/*.ts", "src/**/*.tsx"] }
+{ "extends": "../../../tsconfig.json", "include": ["src/**/*.ts", "src/**/*.tsx"], "compilerOptions": { "noUncheckedIndexedAccess": true } }

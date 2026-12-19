@@ -349,6 +349,7 @@ const buildVisitor = (
  */
 function rewriteDocNodeContent(content: Array<ContentVisitorReturnType>) {
 	// Filter out layoutSection as it's not included in the doc content in validator spec
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	content[0].contentTypes = content[0].contentTypes.filter(
 		(nodeName) => nodeName !== 'layoutSection',
 	);

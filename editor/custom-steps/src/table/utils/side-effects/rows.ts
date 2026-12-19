@@ -14,10 +14,13 @@ function mergedRanges(first: number[], second: number[]) {
 	let i = 0;
 	let j = 0;
 	while (i < firstLength && j < secondLength) {
+		// @ts-expect-error - TS2532 - the table fixture contains the indexed value used by this operation
 		if (first[i] < second[j]) {
+			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 			newRanges.push(first[i], first[i + 1], first[i + 2]);
 			i += 3;
 		} else {
+			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 			newRanges.push(second[j], second[j + 1], second[j + 2]);
 			j += 3;
 		}
@@ -37,6 +40,7 @@ function increaseRowSpan(tr: Transform, rect: TableRect, row: number): void {
 	for (let col = 0; col < map.width; col++) {
 		const index = row * map.width + col;
 		const pos = map.map[index];
+		// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 		const mappedPos = tr.mapping.map(pos + tableStart);
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -57,6 +61,7 @@ function decreaseRowspan(tr: Transform, rect: TableRect, row: number, colToRemov
 		const pos = map.map[index];
 		if (row > 0 && pos === map.map[index - map.width]) {
 			// If this cell starts in the row above, simply reduce its rowspan
+			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 			const mappedPos = tr.mapping.map(pos + tableStart);
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -67,6 +72,7 @@ function decreaseRowspan(tr: Transform, rect: TableRect, row: number, colToRemov
 			});
 			col += attrs.colspan - 1;
 		} else if (col === colToRemove) {
+			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			skipRows = table.nodeAt(pos)!.attrs.rowspan - 1;
@@ -194,6 +200,7 @@ export class RowsSideEffectHandler {
 				let nextRow: RowSideEffect;
 				while (
 					// Ignored via go/ees005
+					// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
 					(nextRow = this.rows[i]) &&
 					nextRow.from > lastCellFrom &&
 					nextRow.from < cell.from
@@ -220,6 +227,7 @@ export class RowsSideEffectHandler {
 				// Add rows at the end of the table
 				let nextRow: RowSideEffect;
 				// Ignored via go/ees005
+				// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
 				while ((nextRow = this.rows[i])) {
 					addRow(tr, rect, rect.map.height - 1, nextRow);
 					i++;

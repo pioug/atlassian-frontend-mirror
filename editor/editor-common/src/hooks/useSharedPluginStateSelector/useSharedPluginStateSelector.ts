@@ -153,6 +153,7 @@ export function useSharedPluginStateSelector<
 
 		const [pluginName] = plugin.split('.');
 		return transformer({
+			// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 			[`${pluginName}State`]: api?.[pluginName]?.sharedState.currentState(),
 		} as NamedPluginStatesFromInjectionAPI<API, PluginName>);
 	}, [plugin, api, options.disabled, transformer]);

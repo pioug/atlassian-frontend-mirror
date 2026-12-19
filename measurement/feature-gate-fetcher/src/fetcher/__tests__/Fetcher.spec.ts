@@ -136,6 +136,7 @@ describe('Fetcher', () => {
 			};
 			await Fetcher.fetchClientSdkKey(CLIENT_VERSION, fetcherOptions);
 			expect(fetchMock).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_KEY_PRD_URL);
 		});
 
@@ -148,6 +149,7 @@ describe('Fetcher', () => {
 			};
 			await Fetcher.fetchClientSdkKey(CLIENT_VERSION, fetcherOptions);
 			expect(fetchMock).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_KEY_STG_URL);
 		});
 
@@ -160,6 +162,7 @@ describe('Fetcher', () => {
 			};
 			await Fetcher.fetchClientSdkKey(CLIENT_VERSION, fetcherOptions);
 			expect(fetchMock).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_KEY_DEV_URL);
 		});
 
@@ -173,6 +176,7 @@ describe('Fetcher', () => {
 			};
 			await Fetcher.fetchClientSdkKey(CLIENT_VERSION, fetcherOptions);
 			expect(fetchMock).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_KEY_GATEWAY_URL);
 		});
 	});
@@ -255,6 +259,7 @@ describe('Fetcher', () => {
 				atlassianAccountId: 'account-abc',
 			});
 			expect(fetchMock).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_VALUES_PRD_URL);
 		});
 
@@ -269,6 +274,7 @@ describe('Fetcher', () => {
 				atlassianAccountId: 'account-abc',
 			});
 			expect(fetchMock).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_VALUES_STG_URL);
 		});
 
@@ -283,6 +289,7 @@ describe('Fetcher', () => {
 				atlassianAccountId: 'account-abc',
 			});
 			expect(fetchMock).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_VALUES_DEV_URL);
 		});
 
@@ -301,6 +308,7 @@ describe('Fetcher', () => {
 				{},
 			);
 			expect(fetchMock).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_VALUES_GATEWAY_URL);
 		});
 
@@ -328,8 +336,11 @@ describe('Fetcher', () => {
 
 				expect(response).toEqual(defaultExperimentsResponseBody);
 				expect(fetchMock).toHaveBeenCalledTimes(1);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_EVAL_FLAGS_STG_URL);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fetchMock.mock.calls[0][1]?.method).toEqual('POST');
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
 					identifiers: { atlassianAccountId: 'account-abc' },
 					customAttributes: { attribute: 'value' },
@@ -346,6 +357,7 @@ describe('Fetcher', () => {
 					{ atlassianAccountId: 'account-abc' },
 				);
 
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_EVAL_FLAGS_GATEWAY_URL);
 			});
 
@@ -358,6 +370,7 @@ describe('Fetcher', () => {
 					{ atlassianAccountId: 'account-abc' },
 				);
 
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fetchMock.mock.calls[0][0]).toEqual(EXPECTED_VALUES_STG_URL);
 			});
 
@@ -417,6 +430,7 @@ describe('Fetcher', () => {
 				plan: 'premium',
 			});
 			expect(fetchMock).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2488 - Type '[string | Request | undefined, RequestInit | undefined] | undefined' must have a '[Symbol.iterator]()' method that returns an iterator.
 			const [url, init] = fetchMock.mock.calls[0];
 			expect(url).toEqual(EXPECTED_EVAL_FLAGS_STG_URL);
 			expect(init?.method).toEqual('POST');
@@ -439,6 +453,7 @@ describe('Fetcher', () => {
 				{ ...defaultFetcherOptions, environment, useGatewayURL },
 				identifiers,
 			);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.mock.calls[0][0]).toEqual(expectedUrl);
 		});
 

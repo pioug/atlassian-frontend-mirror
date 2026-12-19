@@ -31,7 +31,6 @@ interface LinkWrapperProps {
 }
 
 // Shared component for conditional link wrapping
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function LinkWrapper({
 	isLink,
 	href,

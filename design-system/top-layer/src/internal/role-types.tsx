@@ -34,7 +34,6 @@ type TAccessibleNameRequired =
 			 * Accessible name via `aria-label`.
 			 */
 			label: string;
-			// eslint-disable-next-line @repo/internal/react/consistent-props-definitions -- maps to aria-labelledby
 			labelledBy?: string;
 	  }
 	| {
@@ -42,7 +41,6 @@ type TAccessibleNameRequired =
 			/**
 			 * Accessible name via `aria-labelledby`.
 			 */
-			// eslint-disable-next-line @repo/internal/react/consistent-props-definitions -- maps to aria-labelledby
 			labelledBy: string;
 	  };
 
@@ -51,7 +49,6 @@ type TAccessibleNameRequired =
  */
 type TAccessibleNameOptional = {
 	label?: string;
-	// eslint-disable-next-line @repo/internal/react/consistent-props-definitions -- maps to aria-labelledby
 	labelledBy?: string;
 };
 

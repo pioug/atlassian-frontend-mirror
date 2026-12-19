@@ -136,7 +136,6 @@ export default function useAsync<
 		}
 		// NOTE: this effect is designed to only run when the component mounts,
 		// so we don't want to include any hook dependencies
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	const onInputChange = useCallback(

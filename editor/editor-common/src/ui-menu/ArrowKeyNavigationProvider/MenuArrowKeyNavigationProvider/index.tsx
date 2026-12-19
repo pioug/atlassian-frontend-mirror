@@ -53,6 +53,7 @@ export const MenuArrowKeyNavigationProvider = ({
 			// difference between currentIndex and the item index in the menu.
 			while (
 				nextIndex !== currentIndex &&
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				list[nextIndex].getAttribute('aria-disabled') === 'true'
 			) {
 				nextIndex = (nextIndex + 1) % list.length;
@@ -70,6 +71,7 @@ export const MenuArrowKeyNavigationProvider = ({
 			let nextIndex = (list.length + currentIndex - 1) % list.length;
 			while (
 				nextIndex !== currentIndex &&
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				list[nextIndex].getAttribute('aria-disabled') === 'true'
 			) {
 				nextIndex = (list.length + nextIndex - 1) % list.length;

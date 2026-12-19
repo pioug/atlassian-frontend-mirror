@@ -32,11 +32,5 @@ export const SkeletonHeadingItem = (props: SkeletonHeadingItemProps): React.JSX.
 		return null;
 	}
 
-	return (
-		<MenuSkeletonHeadingItem
-			xcss={styles.root}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-			{...props}
-		/>
-	);
+	return <MenuSkeletonHeadingItem xcss={styles.root} {...props} />;
 };

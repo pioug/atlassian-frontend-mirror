@@ -15,8 +15,10 @@ const createArtifactUri = (mediaType: string, artifactKey: string, artifactsUri?
 
 	const binaryFn =
 		artifactsUri?.[artifactKey] ||
+		// @ts-expect-error - TS2538 - Type 'undefined' cannot be used as an index type.
 		artifactsUri?.[artifactType] ||
 		defaultArtifactsUris[mediaType]?.[artifactKey] ||
+		// @ts-expect-error - TS2538 - Type 'undefined' cannot be used as an index type.
 		defaultArtifactsUris[mediaType]?.[artifactType] ||
 		(async () => `no-default-uri-for-${mediaType}-${artifactKey}`);
 

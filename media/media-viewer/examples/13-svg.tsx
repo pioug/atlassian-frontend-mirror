@@ -6,6 +6,10 @@ import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import { svgFileIds } from '@atlaskit/media-client/test-helpers/example-media-items';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import { generateItemWithBinaries } from '@atlaskit/media-test-data/items-with-binaries';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 import Select from '@atlaskit/select/default';
 
@@ -23,6 +27,7 @@ const Example = ({
 	identifiers: FileIdentifier[];
 	fileKeys: string[];
 }) => {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	const [isOpen, setIsOpen] = useState(false);
 	const { options, defaultOption, identifier, setIdentifier } = useSelectOptions(
 		identifiers,
@@ -47,6 +52,7 @@ const Example = ({
 			</Button>
 			{isOpen && (
 				<MediaViewer
+					extensions={insetViewerExtensions}
 					mediaClientConfig={dummyMediaClientConfig}
 					selectedItem={identifier}
 					items={identifiers}
@@ -106,6 +112,7 @@ export default function (): React.JSX.Element {
 				}}
 				centered
 			/>
+			<InsetViewerToggle />
 			<br />
 			{useMockedAPI ? (
 				<MockedProvider key={`${reloadKey}`} />

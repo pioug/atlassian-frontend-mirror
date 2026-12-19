@@ -13,15 +13,25 @@ export const getFormattedNode = (tr: Transaction): { node: PMNode; pos: number }
 
 	// Try to find the current node from selection
 	const selectedNode = findSelectedNodeOfType([
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.paragraph,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.heading,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.blockquote,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.panel,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.expand,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.codeBlock,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.bulletList,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.orderedList,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.taskList,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		nodes.layoutSection,
 	])(selection);
 
@@ -44,12 +54,14 @@ export const getFormattedNode = (tr: Transaction): { node: PMNode; pos: number }
 			parentNodeTypes.push(nodes.blockTaskItem);
 		}
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const parentNode = findParentNodeOfType(parentNodeTypes)(selection);
 
 		if (parentNode) {
 			nodeToFormat = parentNode.node;
 			nodePos = parentNode.pos;
 
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			const paragraphOrHeadingNode = findParentNodeOfType([nodes.paragraph, nodes.heading])(
 				selection,
 			);
@@ -60,8 +72,11 @@ export const getFormattedNode = (tr: Transaction): { node: PMNode; pos: number }
 				(isBlockTaskItemEnabled && parentNode.node.type === nodes.blockTaskItem)
 			) {
 				const listParent = findParentNodeOfType([
+					// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 					nodes.bulletList,
+					// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 					nodes.orderedList,
+					// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 					nodes.taskList,
 				])(selection);
 

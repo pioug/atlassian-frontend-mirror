@@ -56,7 +56,6 @@ const semanticMultiValueStyles = cssMap({
 	},
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const MultiValueContainer: <
 	Option,
 	IsMulti extends boolean,

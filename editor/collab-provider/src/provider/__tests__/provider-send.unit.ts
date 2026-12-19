@@ -645,6 +645,7 @@ describe('#sendData', () => {
 
 		expect(fakeAnalyticsWebClient.sendTrackEvent).toHaveBeenCalled();
 
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		const { attributes } = jest.mocked(fakeAnalyticsWebClient.sendTrackEvent).mock.calls[1][0];
 
 		expect(attributes).toMatchObject({
@@ -668,6 +669,7 @@ describe('#sendData', () => {
 
 		expect(fakeAnalyticsWebClient.sendTrackEvent).toHaveBeenCalled();
 
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		const { attributes } = jest.mocked(fakeAnalyticsWebClient.sendTrackEvent).mock.calls[1][0];
 
 		expect(attributes).toHaveProperty('stepsFromOldState', '');

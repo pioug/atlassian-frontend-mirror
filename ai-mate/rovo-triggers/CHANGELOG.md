@@ -1,5 +1,12 @@
 # @atlaskit/rovo-triggers
 
+## 14.9.2
+
+### Patch Changes
+
+- [`cec6531399d4d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cec6531399d4d) -
+  Simplify nested conditional expressions in Rovo launch parameters while preserving behavior.
+
 ## 14.9.1
 
 ### Patch Changes

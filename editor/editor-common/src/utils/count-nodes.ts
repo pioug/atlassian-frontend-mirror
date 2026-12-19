@@ -21,6 +21,7 @@ export function countNodes(state: EditorState): NodesCount {
 	state.doc.descendants((node) => {
 		const nodeName = node.type.name;
 		if (nodeName in nodeCount) {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			nodeCount[nodeName]++;
 		} else {
 			nodeCount[nodeName] = 1;
@@ -31,6 +32,7 @@ export function countNodes(state: EditorState): NodesCount {
 			extensionNodeName = `${node.attrs.extensionType} - ${node.attrs?.extensionKey}`;
 
 			if (extensionNodeName in extensionNodeCount) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				extensionNodeCount[extensionNodeName]++;
 			} else {
 				extensionNodeCount[extensionNodeName] = 1;

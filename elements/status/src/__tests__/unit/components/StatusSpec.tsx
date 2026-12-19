@@ -82,6 +82,7 @@ describe('Status', () => {
 		const { container } = renderWithIntl(<Status text="In progress" color="blue" />);
 		const span = container.getElementsByClassName('status-lozenge-span')[0];
 
+		// @ts-expect-error - TS18048 - 'span' is possibly 'undefined'.
 		expect(span.getAttribute('title')).toBeNull();
 	});
 
@@ -107,9 +108,13 @@ describe('Status', () => {
 		const { container } = renderWithIntl(<Status text="TODO" color="blue" style="subtle" />);
 
 		const span = container.getElementsByClassName('status-lozenge-span')[0];
+		// @ts-expect-error - TS18048 - 'span' is possibly 'undefined'.
 		expect(span.getAttribute('data-node-type')).toBe('status');
+		// @ts-expect-error - TS18048 - 'span' is possibly 'undefined'.
 		expect(span.getAttribute('data-style')).toBe('subtle');
+		// @ts-expect-error - TS18048 - 'span' is possibly 'undefined'.
 		expect(span.getAttribute('data-color')).toBe('blue');
+		// @ts-expect-error - TS18048 - 'span' is possibly 'undefined'.
 		expect(span.getAttribute('data-local-id')).toBeNull();
 	});
 

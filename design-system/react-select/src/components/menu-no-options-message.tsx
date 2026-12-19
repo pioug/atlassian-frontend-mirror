@@ -27,7 +27,6 @@ const semanticNoticeStyles = css({
 	paddingInlineEnd: token('space.inset.large'),
 	paddingInlineStart: token('space.inset.large'),
 });
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const NoOptionsMessage: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>({
 	children,
 	innerProps,

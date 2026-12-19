@@ -44,6 +44,7 @@ const getRequestHeaders = (mockFetch: jest.Mock): Record<string, string> =>
 	mockFetch.mock.calls[0][1].headers;
 
 const getAttribution = (mockFetch: jest.Mock): Record<string, unknown> =>
+	// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 	JSON.parse(getRequestHeaders(mockFetch)['atl-attribution']);
 
 const getError = async (promise: Promise<unknown>): Promise<IntegrationActionError> => {

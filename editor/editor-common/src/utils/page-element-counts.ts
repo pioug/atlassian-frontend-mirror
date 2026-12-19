@@ -79,6 +79,7 @@ export const getPageElementCounts = (doc: JSONDocNode): PageElementCounts => {
 					// If macros extensionKey has <UUID>/<UUID>/static/ prepended to it, remove the prefix
 					if (extensionKey.includes('/static/')) {
 						const extensionKeyParts = extensionKey.split('/');
+						// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 						extensionKey = extensionKeyParts[extensionKeyParts.length - 1];
 					}
 

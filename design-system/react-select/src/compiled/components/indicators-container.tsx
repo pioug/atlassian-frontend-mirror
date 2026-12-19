@@ -39,7 +39,6 @@ const indicatorContainerStyles = css({
 	paddingInlineEnd: token('space.050'),
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const IndicatorsContainer: <
 	Option,
 	IsMulti extends boolean,

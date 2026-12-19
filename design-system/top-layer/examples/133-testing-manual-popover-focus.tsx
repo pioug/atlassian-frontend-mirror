@@ -77,7 +77,6 @@ function ManualNoAutofocus() {
 			<div
 				ref={popoverRef}
 				// @ts-expect-error -- popover attribute not yet in React types
-				// eslint-disable-next-line react/no-unknown-property
 				popover="manual"
 				css={styles.content}
 			>
@@ -108,7 +107,6 @@ function AutoNoAutofocus() {
 			<div
 				ref={popoverRef}
 				// @ts-expect-error -- popover attribute not yet in React types
-				// eslint-disable-next-line react/no-unknown-property
 				popover="auto"
 				css={styles.content}
 			>
@@ -149,7 +147,6 @@ function ManualWithNativeAutofocus() {
 			<div
 				ref={popoverRef}
 				// @ts-expect-error -- popover attribute not yet in React types
-				// eslint-disable-next-line react/no-unknown-property
 				popover="manual"
 				css={styles.content}
 			>
@@ -185,7 +182,6 @@ function AutoWithNativeAutofocus() {
 			<div
 				ref={popoverRef}
 				// @ts-expect-error -- popover attribute not yet in React types
-				// eslint-disable-next-line react/no-unknown-property
 				popover="auto"
 				css={styles.content}
 			>
@@ -221,7 +217,6 @@ function ManualFocusRestore() {
 			<div
 				ref={popoverRef}
 				// @ts-expect-error -- popover attribute not yet in React types
-				// eslint-disable-next-line react/no-unknown-property
 				popover="manual"
 				css={styles.content}
 			>
@@ -266,7 +261,6 @@ function AutoFocusRestore() {
 			<div
 				ref={popoverRef}
 				// @ts-expect-error -- popover attribute not yet in React types
-				// eslint-disable-next-line react/no-unknown-property
 				popover="auto"
 				css={styles.content}
 			>

@@ -1,5 +1,12 @@
 # @atlaskit/side-nav-items
 
+## 2.9.1
+
+### Patch Changes
+
+- [`d18113e2dd935`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d18113e2dd935) -
+  Enable noUncheckedIndexedAccess for the first category 7 recovery group.
+
 ## 2.9.0
 
 ### Minor Changes

@@ -41,7 +41,7 @@ const baseStyles = css({
 const tabListStyles = css({
 	fontWeight: token('font.weight.medium'),
 	marginInlineStart: token('space.negative.100'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'& [role="tab"]': {
 		margin: 0,
 		position: 'relative',
@@ -85,7 +85,7 @@ const tabListStyles = css({
 				insetInlineStart: token('space.100'),
 			},
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		'&[aria-selected="true"]': {
 			color: token('color.text.selected'),
 			'&::after': {
@@ -125,7 +125,7 @@ const tabListStyles = css({
 });
 
 const tabListMotionStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'& [role="tab"]': {
 		transition: token('motion.tab'),
 		'&::before': {

@@ -21,7 +21,6 @@ const CheckboxSelectInternal = <OptionT extends OptionType>({
 			closeMenuOnSelect={false}
 			hideSelectedOptions={false}
 			isMulti
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...props}
 			components={mergedComponents}
 		/>
@@ -33,5 +32,3 @@ export const CheckboxSelect = React.memo(
 	// Type casting as `React.memo` does not forward generic types
 	// Reference: https://github.com/DefinitelyTyped/DefinitelyTyped/issues/37087#issuecomment-656596623
 ) as typeof CheckboxSelectInternal;
-
-// eslint-disable-next-line @repo/internal/react/require-jsdoc

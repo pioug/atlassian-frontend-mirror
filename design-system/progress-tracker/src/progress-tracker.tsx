@@ -22,7 +22,7 @@ const containerStyles = css({
 	paddingBlockStart: token('space.0'),
 	paddingInlineEnd: token('space.0'),
 	paddingInlineStart: token('space.0'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/design-system/no-nested-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 	'&&': {
 		marginBlockStart: token('space.500'),
 	},
@@ -92,7 +92,6 @@ const ProgressTracker: ({
 	render = {
 		link: ({ item }: LinkComponentProps) => (
 			// Anchor content is coming from another location
-			// eslint-disable-next-line @atlassian/a11y/anchor-has-content
 			<Link {...item} />
 		),
 	},

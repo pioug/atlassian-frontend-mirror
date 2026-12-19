@@ -1,5 +1,4 @@
 import buttonStyles from './buttons';
-// eslint-disable-next-line import/default
 import formsStyle from './forms';
 import gridStyles from './grid';
 import lozengeStyle from './lozenge';

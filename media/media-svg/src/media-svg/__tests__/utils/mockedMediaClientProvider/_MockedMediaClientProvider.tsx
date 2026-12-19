@@ -62,6 +62,7 @@ interface CreateGetLocalPreviewHelper {
 
 const createGetLocalPreviewHelper: CreateGetLocalPreviewHelper = (mediaStore) => (fileId) => {
 	const fileState = mediaStore.getState().files[fileId];
+	// @ts-expect-error - TS2345 - The helper returns preview data only for the uploading file state.
 	return isUploadingFileState(fileState) ? fileState.preview : undefined;
 };
 

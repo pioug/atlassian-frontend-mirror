@@ -63,6 +63,7 @@ export function pickPanelTypeForInsertion($from: ResolvedPos): NodeType {
 	const { panel, panel_c1 } = schema.nodes;
 
 	if (!panel_c1) {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		return panel;
 	}
 
@@ -76,9 +77,11 @@ export function pickPanelTypeForInsertion($from: ResolvedPos): NodeType {
 		// Stop at isolating containers (e.g. expand, tableCell) — hard walls where
 		// the panel stays inside and should use the regular panel type.
 		if (spec.isolating) {
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			return panel;
 		}
 	}
 
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return panel;
 }

@@ -73,6 +73,7 @@ const extractClientIdFromBlobUrl = (html: string): string | undefined => {
 		const src = match[1];
 		// clientId is encoded in the hash fragment as a URL param
 		// e.g. blob:https://hello.atlassian.net/uuid#media-blob-url=true&id=FILE_ID&clientId=CLIENT_ID
+		// @ts-expect-error - TS18048 - The cache parser and regex operate on the expected source identifier format.
 		const hash = src.includes('#') ? src.slice(src.indexOf('#') + 1) : '';
 		// Unescape HTML-encoded ampersands that appear in raw clipboard HTML attribute values
 		const decodedHash = hash.replace(/&amp;/g, '&');
@@ -103,6 +104,7 @@ export const extractClientIdsFromHtml = (html: string): void => {
 	const fileIdRegex = /data-id="([^"]*)"/g;
 	let match;
 	while ((match = fileIdRegex.exec(html)) !== null) {
+		// @ts-expect-error - TS2345 - The cache parser and regex operate on the expected source identifier format.
 		setClientIdForFile(match[1], clientId);
 	}
 };

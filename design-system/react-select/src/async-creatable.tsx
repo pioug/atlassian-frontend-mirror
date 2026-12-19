@@ -19,7 +19,6 @@ export type AsyncCreatableProps<
 	CreatableAdditionalProps<Option, Group> &
 	AsyncAdditionalProps<Option, Group>;
 
-// oxlint-disable-next-line eslint/no-redeclare
 type AsyncCreatableSelect = <
 	Option = unknown,
 	IsMulti extends boolean = false,
@@ -55,5 +54,4 @@ const AsyncCreatableSelect = forwardRef(
 	},
 ) as AsyncCreatableSelect;
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default AsyncCreatableSelect;

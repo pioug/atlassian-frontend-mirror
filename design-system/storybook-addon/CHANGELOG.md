@@ -1,5 +1,12 @@
 # @atlaskit/storybook-addon-design-system
 
+## 4.1.5
+
+### Patch Changes
+
+- [`ebde740de81ce`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ebde740de81ce) -
+  Remove eslint and oxlint disable directives that Oxlint reports as unused.
+
 ## 4.1.4
 
 ### Patch Changes

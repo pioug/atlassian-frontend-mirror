@@ -15,6 +15,7 @@ describe('ignored nodes', () => {
 		});
 		const result = adfToValidatorSpec(node);
 		expect(result.ignoredNode).not.toBeDefined();
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect((result.paragraph.json as ValidatorSpecNode).props.content?.items).toEqual([
 			'nonIgnoredNode',
 		]);

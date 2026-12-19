@@ -152,6 +152,7 @@ export const isHandleCorrelatedToSelection = (
 	const $resolvedNodePos = state.doc.resolve(nodeStart);
 
 	if (['tableRow', 'tableCell', 'tableHeader'].includes($resolvedNodePos.node().type.name)) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const parentNodeFindRes = findParentNodeOfType(state.schema.nodes['table'])(selection);
 		const tablePos = parentNodeFindRes?.pos;
 		nodeStart = typeof tablePos === 'undefined' ? nodeStart : tablePos;

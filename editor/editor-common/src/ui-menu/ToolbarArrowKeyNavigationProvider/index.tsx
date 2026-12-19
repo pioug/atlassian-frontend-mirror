@@ -120,6 +120,7 @@ export const ToolbarArrowKeyNavigationProvider = ({
 		filteredFocusableElements.forEach((element) => {
 			element.setAttribute('tabindex', '-1');
 		});
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		filteredFocusableElements[selectedItemIndex.current].setAttribute('tabindex', '0');
 	};
 
@@ -236,6 +237,7 @@ export const ToolbarArrowKeyNavigationProvider = ({
 				case 'ArrowRight':
 					incrementIndex(filteredFocusableElements);
 					focusAndScrollToElement(
+						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						filteredFocusableElements[selectedItemIndex.current],
 						allowScrollToElement,
 					);
@@ -244,6 +246,7 @@ export const ToolbarArrowKeyNavigationProvider = ({
 				case 'ArrowLeft':
 					decrementIndex(filteredFocusableElements);
 					focusAndScrollToElement(
+						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						filteredFocusableElements[selectedItemIndex.current],
 						allowScrollToElement,
 					);

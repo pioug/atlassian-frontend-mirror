@@ -531,6 +531,7 @@ export class HyperlinkLinkAddToolbar extends PureComponent<Props, State> {
 		const { items, selectedIndex } = this.state;
 
 		if (items.length && selectedIndex > -1) {
+			// @ts-expect-error TS2339 (FUN-1770 migration; preserve existing behavior)
 			const { name, container, lastUpdatedDate, lastViewedDate } = items[selectedIndex];
 
 			const date = transformTimeStamp(intl, lastViewedDate, lastUpdatedDate);
@@ -753,8 +754,10 @@ export class HyperlinkLinkAddToolbar extends PureComponent<Props, State> {
 					searchSessionId: searchSessionId ?? '',
 					trigger: interaction,
 					resultCount: items.length,
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					selectedResultId: selectedItem.objectId,
 					selectedRelativePosition: selectedIndex,
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					prefetch: selectedItem.prefetch ?? false,
 				},
 				eventType: EVENT_TYPE.UI,
@@ -789,7 +792,9 @@ export class HyperlinkLinkAddToolbar extends PureComponent<Props, State> {
 		const selectedItem: LinkSearchListItemData | undefined = items[selectedIndex];
 		if (this.isUrlPopulatedWithSelectedItem()) {
 			this.handleInsert(
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				normalizeUrl(selectedItem.url),
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				selectedItem.name,
 				INPUT_METHOD.TYPEAHEAD,
 				'keyboard',
@@ -872,10 +877,12 @@ export class HyperlinkLinkAddToolbar extends PureComponent<Props, State> {
 
 		if ([KEY_CODE_ARROW_DOWN, KEY_CODE_ARROW_UP].includes(keyCode) && items[updatedIndex]) {
 			if (this.listItemRefs.current) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				this.listItemRefs.current[items[updatedIndex].objectId]?.focus();
 			}
 			this.setState({
 				selectedIndex: updatedIndex,
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				displayUrl: items[updatedIndex].url,
 			});
 			this.fireAnalytics({
@@ -884,6 +891,7 @@ export class HyperlinkLinkAddToolbar extends PureComponent<Props, State> {
 				attributes: {
 					source: this.analyticSource,
 					searchSessionId: searchSessionId ?? '',
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					selectedResultId: items[updatedIndex].objectId,
 					selectedRelativePosition: updatedIndex,
 				},

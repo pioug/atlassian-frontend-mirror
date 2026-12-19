@@ -130,6 +130,7 @@ function transformSourceSlice(nodeCopy: Slice, destType: NodeType): Slice | null
 	if (variantType && schema.nodes[variantType]) {
 		const destParent = destType.createAndFill();
 		if (destParent && !isNodeTypeValidChildOf(variantType, destParent, schema)) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const baseName = getBaseNodeTypeName(schema.nodes[variantType]);
 			return transformSliceNodeType(nodeCopy, schema, variantType, baseName);
 		}
@@ -218,6 +219,7 @@ export const moveNodeViaShortcut = (
 ): Command => {
 	return (state) => {
 		const { selection } = state;
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const isParentNodeOfTypeLayout = !!findParentNodeOfType([state.schema.nodes.layoutSection])(
 			state.selection,
 		);
@@ -484,6 +486,7 @@ export const moveNode =
 			let fragment;
 			// if drop into table, and layout column contains expand, transform it to nestedExpand
 			if (['tableCell', 'tableHeader'].includes($to.parent.type.name)) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const contentContainsExpand = findChildrenByType(sourceNode, expand).length > 0;
 				fragment = contentContainsExpand
 					? transformFragmentExpandToNestedExpand(Fragment.from(layoutColumnContent))
@@ -593,12 +596,15 @@ export const moveNode =
 			});
 		}
 
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const expandAncestor = findParentNodeOfTypeClosestToPos($to, [expand, nestedExpand]);
 
 		if (expandAncestor) {
 			const wasExpandExpanded = expandedState.get(expandAncestor.node);
 			const updatedExpandAncestor = findParentNodeOfTypeClosestToPos($mappedTo, [
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				expand,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				nestedExpand,
 			]);
 			if (wasExpandExpanded !== undefined && updatedExpandAncestor) {

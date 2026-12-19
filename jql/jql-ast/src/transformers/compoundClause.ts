@@ -43,6 +43,7 @@ export function remove(this: CompoundClause): void {
 export function removeClause(this: CompoundClause, clause: Clause): void {
 	this.clauses = this.clauses.filter((val) => val !== clause);
 	if (this.clauses.length === 1) {
+		// @ts-expect-error - TS2345 - Argument of type 'Clause | undefined' is not assignable to parameter of type 'Clause'.
 		this.replace(this.clauses[0]);
 	} else if (this.clauses.length === 0) {
 		this.remove();

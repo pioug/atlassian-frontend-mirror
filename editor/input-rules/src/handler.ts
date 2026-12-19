@@ -147,6 +147,7 @@ function findMatchOnRules({
 			: textToMatch;
 
 		// if the user is formatting text to inline code from R to L i.e. backwards
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (rule.allowsBackwardMatch && isBackwardMatch) {
 			// if the match has a parenthesis before it, but no whitespace or empty space before that, exit
 			const charBefore = state.doc.textBetween(from - 1, from);
@@ -162,18 +163,21 @@ function findMatchOnRules({
 				continue;
 			}
 
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const match = rule.match.exec(matchString);
 			if (!match) {
 				continue;
 			}
 
 			const matchEndPos = from + match[0].length - 1;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const transform: Transaction | null = rule.handler(state, match, from, matchEndPos);
 
 			if (transform) {
 				return {
 					from: from,
 					to: matchEndPos,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					matchedRule: {
 						...rule,
 						result: match,
@@ -184,6 +188,7 @@ function findMatchOnRules({
 			return null;
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const match = rule.match.exec(matchString);
 		if (!match) {
 			continue;
@@ -192,12 +197,14 @@ function findMatchOnRules({
 		const parentNodeStartAt = state.selection.$from.start();
 		const offset = Math.max(0, state.selection.$from.parentOffset - MAX_REGEX_MATCH);
 		const fromFixed = Math.max(parentNodeStartAt + match.index + offset, 1);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const transform: Transaction | null = rule.handler(state, match, fromFixed, to);
 
 		if (transform) {
 			return {
 				from: fromFixed,
 				to,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				matchedRule: {
 					...rule,
 					result: match,

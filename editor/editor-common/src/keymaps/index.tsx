@@ -274,10 +274,13 @@ export function formatShortcut(keymap: Keymap): string | undefined {
 	}
 
 	let lastKey = keys[keys.length - 1];
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	if (lastKey.length === 1) {
 		// capitalise single letters
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		lastKey = lastKey.toUpperCase();
 	}
+	// @ts-expect-error TS18048,TS2322 (FUN-1770 migration; preserve existing behavior)
 	keys[keys.length - 1] = arrowKeysMap[lastKey.toUpperCase()] || lastKey;
 	if (storedEnDash) {
 		keys[keys.length - 1] = '-';
@@ -558,6 +561,7 @@ export function isCapsLockOnAndModifyKeyboardEvent(event: KeyboardEvent): Keyboa
 		UPPERCASE_START_REGEX.test(name)
 	) {
 		keyboardEvent = new KeyboardEvent('keydown', {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			key: base[event.keyCode].toLowerCase(),
 			code: event.code,
 			ctrlKey: true,

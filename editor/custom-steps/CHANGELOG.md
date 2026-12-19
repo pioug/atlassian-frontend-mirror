@@ -1,5 +1,13 @@
 # @atlaskit/custom-steps
 
+## 1.1.4
+
+### Patch Changes
+
+- [`7f4f5e278bc56`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7f4f5e278bc56) -
+  Enable noUncheckedIndexedAccess and add targeted TypeScript suppressions for the affected Platform
+  workspaces.
+
 ## 1.1.3
 
 ### Patch Changes

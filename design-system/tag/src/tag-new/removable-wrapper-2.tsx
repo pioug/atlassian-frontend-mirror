@@ -30,7 +30,6 @@ interface RemovableWrapperProps {
 }
 
 // Shared component for motion wrapper
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function RemovableWrapper({
 	isRemovable,
 	status,

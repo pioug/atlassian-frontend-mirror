@@ -39,7 +39,6 @@ const targetStyles = css({
 	height: '30px',
 	padding: '0 1em',
 	border: 0,
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	cursor: 'pointer',
 	fontSize: 'inherit',
@@ -80,7 +79,6 @@ const bigTargetStyles = css({
 	justifyContent: 'center',
 	flexDirection: 'column',
 	border: 0,
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	color: 'white',
 	cursor: 'pointer',

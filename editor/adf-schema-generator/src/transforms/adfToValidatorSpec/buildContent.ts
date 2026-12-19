@@ -13,6 +13,7 @@ export function buildContent(
 		return buildTupleLikeContent(node, content);
 	}
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return buildRegularContent(content[0]);
 }
 
@@ -30,6 +31,7 @@ function buildTupleLikeContent(node: ADFNode<any>, content: Array<ContentVisitor
 	for (const child of content) {
 		items.push(buildItems(child.contentTypes));
 	}
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	returnContent.items = items;
 
 	if ('contentMinItems' in nodeSpec) {
@@ -54,6 +56,7 @@ function buildTupleLikeContent(node: ADFNode<any>, content: Array<ContentVisitor
 function buildRegularContent(content: ContentVisitorReturnType) {
 	const returnContent: ValidatorSpecContent = { type: 'array' };
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	returnContent.items = [buildItems(content.contentTypes)];
 
 	if (content?.minItems) {

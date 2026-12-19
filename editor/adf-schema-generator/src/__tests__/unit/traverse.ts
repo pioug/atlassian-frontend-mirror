@@ -496,7 +496,10 @@ test('should be able to build a PMNodeSpec like structure for a cyclic DSL', () 
 	});
 
 	expect(Object.keys(resMap).length).toBe(6);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect(resMap.doc.content[0]).toBe('(list | block)*');
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect(resMap.doc.childrenMarks).toContain('code');
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect(resMap.doc.childrenMarks).toContain('breakout');
 });

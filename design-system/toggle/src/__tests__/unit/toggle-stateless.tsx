@@ -7,7 +7,6 @@ import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import Toggle from '../../toggle';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Toggle component', () => {
 	beforeEach(() => {
 		passGate('platform_design_system_toggle_motion');

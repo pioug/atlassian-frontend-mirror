@@ -40,7 +40,9 @@ export function transformNodeIntoListItem(tr: Transaction, node: PMNode): Transa
 	const startMapped = startLinePosition === from ? parentStartPosition : from;
 
 	// Selected nodes
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const selectionParentListItemNode = findParentNodeOfType(listItem)(tr.selection);
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	const selectionParentListNodeWithPos = findParentNodeOfType([bulletList, orderedList])(
 		tr.selection,
 	);
@@ -57,6 +59,7 @@ export function transformNodeIntoListItem(tr: Transaction, node: PMNode): Transa
 	// Anything to do with nested lists should safeInsert and not be handled here
 	const grandParentListNode = findParentNodeOfTypeClosestToPos(
 		tr.doc.resolve(selectionParentListNodeWithPos.pos),
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		[bulletList, orderedList],
 	);
 	const selectionIsInNestedList = !!grandParentListNode;
@@ -103,12 +106,14 @@ export function transformNodeIntoListItem(tr: Transaction, node: PMNode): Transa
 	}
 	const nodeAfterPastedContentResolvedPos = findParentNodeOfTypeClosestToPos(
 		tr.doc.resolve(mappedPositionOfNextListItem),
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		[orderedList],
 	);
 
 	// Work out the new split out lists 'order' (the number it starts from)
 	const originalParentOrderedListNodeOrder = selectionParentListNode?.attrs.order;
 	const nodeOfOriginalList = findParentNodeOfTypeClosestToPos(tr.doc.resolve(from - 1), [
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		orderedList,
 	]);
 	const numOfListItemsInOriginalList = nodeOfOriginalList?.node.childCount;

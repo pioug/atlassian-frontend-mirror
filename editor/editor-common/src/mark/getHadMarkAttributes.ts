@@ -27,6 +27,7 @@ export const getHadMarkAttributes = (
 	const result: Partial<Record<HadMarkAttribute, boolean>> = {};
 
 	for (let i = 0; i < definedMarkTypes.length; i++) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const markName = definedMarkTypes[i].name;
 		if (isMarkName(markName)) {
 			result[HAD_ATTRIBUTE[markName]] = Boolean(found[i]);

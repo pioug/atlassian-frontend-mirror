@@ -12,6 +12,10 @@ import { MediaClient } from '@atlaskit/media-client/media-client';
 import { defaultCollectionName } from '@atlaskit/media-test-helpers/collectionNames';
 import { zipFileWithHtmlId, htmlFileId } from '@atlaskit/media-test-helpers/exampleMediaItems';
 import { I18NWrapper } from '@atlaskit/media-test-helpers/I18nWrapper';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 
 import { ButtonList, Group, MainWrapper } from '../example-helpers/MainWrapper';
@@ -24,6 +28,7 @@ const mediaClientConfig = createStorybookMediaClientConfig();
 const mediaClient = new MediaClient(mediaClientConfig);
 
 export default function (): JSX.Element {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	const [selectedIdentifier, setSelectedIdentifier] = useState(undefined as Identifier | undefined);
 	const createItem = (identifier: Identifier, title: string) => {
 		return (
@@ -41,7 +46,7 @@ export default function (): JSX.Element {
 	// set zip with html file for tests
 	// add another example with html file
 	return (
-		<I18NWrapper>
+		<I18NWrapper controls={<InsetViewerToggle />}>
 			<MainWrapper>
 				<Group>
 					<h2>Archive side bar</h2>
@@ -52,6 +57,7 @@ export default function (): JSX.Element {
 				</Group>
 				{selectedIdentifier && (
 					<MediaViewer
+						extensions={insetViewerExtensions}
 						mediaClientConfig={mediaClientConfig}
 						selectedItem={selectedIdentifier}
 						items={[selectedIdentifier]}

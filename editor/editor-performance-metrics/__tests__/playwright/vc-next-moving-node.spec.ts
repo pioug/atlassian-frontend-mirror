@@ -39,6 +39,7 @@ test.describe('Editor Metrics - TTVC: Moving node', () => {
 			const metrics = await getMetrics();
 			const heatmap = await metrics!.calculateLastHeatmap(10);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(heatmap?.map[1][1].head).toEqual(
 				expect.objectContaining({
 					elementName: `div[data-testid="content-to-mutate"]`,
@@ -46,6 +47,7 @@ test.describe('Editor Metrics - TTVC: Moving node', () => {
 				}),
 			);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(heatmap?.map[5][1].head).toEqual(
 				expect.objectContaining({
 					elementName: `div[data-testid="content-to-be-moved"]`,

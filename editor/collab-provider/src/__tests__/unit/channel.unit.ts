@@ -638,12 +638,14 @@ describe('Channel unit tests', () => {
 		channel.disconnect();
 
 		expect(received).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(received[0].steps.map((step) => step.invocationId)).toEqual([
 			'01K3M8R7Y9X2Q4W6E8T0V1N3P5',
 			'01K3M8R7Y9X2Q4W6E8T0V1N3P5',
 			'01K3M8R7Y9X2Q4W6E8T0V1N3P6',
 			undefined,
 		]);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(received[0].steps).toEqual(steps);
 	});
 

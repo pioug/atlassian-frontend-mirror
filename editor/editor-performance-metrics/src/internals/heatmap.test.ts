@@ -124,7 +124,9 @@ describe('transformHeatmap', () => {
 			onEmptyRow: onEmptyRowMock,
 		});
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap.map[0][0].previousEntries).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap.map[0][0].previousEntries).toEqual([expect.objectContaining(firstHeatmapEntry)]);
 	});
 });
@@ -441,6 +443,7 @@ describe('transformHeatmap', () => {
 			onEmptyRow: onEmptyRowMock,
 		});
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap.map[0][0].head).toEqual(
 			expect.objectContaining({
 				source: 'mutation:node-replacement',
@@ -496,12 +499,14 @@ describe('transformHeatmap', () => {
 			onEmptyRow: onEmptyRowMock,
 		});
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap.map[0][0].head).toEqual(
 			expect.objectContaining({
 				source: 'mutation',
 				elementName: 'testElement',
 			}),
 		);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap.map[0][0].previousEntries).toHaveLength(1);
 	});
 
@@ -552,12 +557,14 @@ describe('transformHeatmap', () => {
 			onEmptyRow: onEmptyRowMock,
 		});
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap.map[0][0].head).toEqual(
 			expect.objectContaining({
 				source: 'mutation',
 				elementName: 'testElement2',
 			}),
 		);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap.map[0][0].previousEntries).toHaveLength(1);
 	});
 
@@ -608,12 +615,14 @@ describe('transformHeatmap', () => {
 			onEmptyRow: onEmptyRowMock,
 		});
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap.map[0][0].head).toEqual(
 			expect.objectContaining({
 				source: 'layout-shift',
 				elementName: 'testElement',
 			}),
 		);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap.map[0][0].previousEntries).toHaveLength(1);
 	});
 });

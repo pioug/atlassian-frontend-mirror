@@ -135,7 +135,6 @@ const renderCustomTabs = (onAnimationEnd?: React.AnimationEventHandler<HTMLSpanE
 		</Tabs>,
 	);
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('tab motion uplift', () => {
 	let updatePrefersReducedMotion: (nextValue: boolean) => void;
 

@@ -32,12 +32,12 @@ import {
 	BlanketCloseButton,
 	ContentWrapper,
 	InsetViewerLayout,
-	InsetViewerShell,
 	MediaColumn,
 	MediaFooterBar,
 	MediaStage,
 	SidebarColumn,
 } from '../../../styleWrappers';
+import { InsetViewerShell } from '../../../viewerFrame';
 import { createMockedMediaClientProvider } from './utils/mockedMediaClientProvider/_MockedMediaClientProvider';
 
 jest.mock('../../../list', () => {
@@ -56,6 +56,10 @@ jest.mock('../../../inset-sidebar-header', () => {
 	const original = jest.requireActual('../../../inset-sidebar-header');
 	return { ...original, InsetSidebarHeader: jest.fn(original.InsetSidebarHeader) };
 });
+jest.mock('../../../viewerFrame', () => {
+	const original = jest.requireActual('../../../viewerFrame');
+	return { ...original, InsetViewerShell: jest.fn(original.InsetViewerShell) };
+});
 jest.mock('../../../styleWrappers', () => {
 	const original = jest.requireActual('../../../styleWrappers');
 	return {
@@ -63,7 +67,6 @@ jest.mock('../../../styleWrappers', () => {
 		BlanketCloseButton: jest.fn(original.BlanketCloseButton),
 		ContentWrapper: jest.fn(original.ContentWrapper),
 		InsetViewerLayout: jest.fn(original.InsetViewerLayout),
-		InsetViewerShell: jest.fn(original.InsetViewerShell),
 		MediaColumn: jest.fn(original.MediaColumn),
 		MediaFooterBar: jest.fn(original.MediaFooterBar),
 		MediaStage: jest.fn(original.MediaStage),

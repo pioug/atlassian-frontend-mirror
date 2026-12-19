@@ -21,6 +21,7 @@ const getCSSVariableParts = (variableExpression: string): CSSVariableParts | und
 
 	return {
 		fallback: matcher[2] ? matcher[2].replace(',', '').trim() : '',
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		variable: matcher[1].trim(),
 	};
 };
@@ -56,6 +57,7 @@ export function getSelectedRowAndColumnFromPalette(
 export const getTokenCSSVariableValue = (variableExpression: string): string => {
 	const matcher = variableExpression.match(CSS_VAR_EXPRESSION_REGEX);
 	if (matcher) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const variable = matcher[1].trim();
 		const fallback = matcher[2] ? matcher[2].replace(',', '').trim() : '';
 		if (typeof document === 'undefined') {

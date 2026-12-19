@@ -31,7 +31,9 @@ const defaultProps = {
 
 function parseOffset({ offset }: { offset: string }): [number, number] {
 	const [rawSkidding, rawDistance] = offset.split(',');
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const skidding = Number.parseFloat(rawSkidding);
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const distance = Number.parseFloat(rawDistance);
 
 	return [Number.isFinite(skidding) ? skidding : 0, Number.isFinite(distance) ? distance : 0];

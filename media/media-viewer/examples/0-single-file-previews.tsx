@@ -7,6 +7,11 @@ import { defaultCollectionName } from '@atlaskit/media-test-helpers/collectionNa
 import { externalImageIdentifier } from '@atlaskit/media-test-helpers/exampleMediaItems';
 import { addGlobalEventEmitterListeners } from '@atlaskit/media-test-helpers/globalEventEmitterListeners';
 import { I18NWrapper } from '@atlaskit/media-test-helpers/I18nWrapper';
+import {
+	InsetViewerToggle,
+	withInsetViewerExtensions,
+	type WithInsetViewerExtensionsProps,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 
 import {
@@ -49,7 +54,7 @@ export type State = {
 	selectedIdentifier?: Identifier;
 };
 
-export default class Example extends React.Component<{}, State> {
+class ExampleBase extends React.Component<WithInsetViewerExtensionsProps, State> {
 	state: State = { selectedIdentifier: undefined };
 
 	setItem = (selectedIdentifier: Identifier) => (): void => {
@@ -71,7 +76,7 @@ export default class Example extends React.Component<{}, State> {
 		const { selectedIdentifier } = this.state;
 
 		return (
-			<I18NWrapper>
+			<I18NWrapper controls={<InsetViewerToggle />}>
 				<MainWrapper>
 					<Group>
 						<h2>Image</h2>
@@ -162,6 +167,7 @@ export default class Example extends React.Component<{}, State> {
 					</Group>
 					{selectedIdentifier && (
 						<MediaViewer
+							extensions={this.props.insetViewerExtensions}
 							mediaClientConfig={mediaClientConfig}
 							selectedItem={selectedIdentifier}
 							items={[selectedIdentifier]}
@@ -174,3 +180,7 @@ export default class Example extends React.Component<{}, State> {
 		);
 	}
 }
+
+const Example = withInsetViewerExtensions(ExampleBase);
+
+export default (): React.JSX.Element => <Example />;

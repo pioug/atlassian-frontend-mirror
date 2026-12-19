@@ -564,7 +564,6 @@ describe('useInitialFocus (via Popover)', () => {
 			if (originalDescriptor) {
 				Object.defineProperty(HTMLElement.prototype, 'isContentEditable', originalDescriptor);
 			} else {
-				// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
 				delete (HTMLElement.prototype as unknown as Record<string, unknown>).isContentEditable;
 			}
 		}

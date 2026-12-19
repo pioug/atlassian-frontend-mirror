@@ -129,6 +129,7 @@ export const getRelevantConfig = (
 
 		let matchedConfig: FloatingToolbarConfig | null = null;
 		const firstChild = findNode(docNode, (node) => {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			matchedConfig = configByNodeType[node.type.name];
 			return !!matchedConfig;
 		});
@@ -519,6 +520,7 @@ export function ContentComponent({
 		const matchingItemOption = matchingItem.options[confirmDialogForItemOption];
 
 		// OverflowDropdownOption is the only member of the union that does not have a 'type' property
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (!('type' in matchingItemOption)) {
 			confirmButtonItem = matchingItemOption;
 		}
@@ -684,6 +686,7 @@ export function floatingToolbarPluginFactory(options: {
 
 		for (let index = 0; index < floatingToolbarHandlers.length; index++) {
 			const handler = floatingToolbarHandlers[index];
+			// @ts-expect-error TS2722, TS18048: current noUncheckedIndexedAccess diagnostic.
 			const config = handler(editorState, intl, providerFactory, activeConfigs);
 			if (config) {
 				if (

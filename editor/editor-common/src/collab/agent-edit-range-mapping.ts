@@ -27,6 +27,7 @@ const sameMarkup = (left: PMNode, right: PMNode): boolean =>
 	left.marks.length === right.marks.length &&
 	left.marks.every(
 		(mark, index) =>
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			mark.type === right.marks[index].type && sameAttrs(mark.attrs, right.marks[index].attrs),
 	);
 
@@ -87,6 +88,7 @@ const getSnapshotIndex = (doc: PMNode, indexes: SnapshotIndexes): SnapshotIndex 
 		// Track ancestry by position because one immutable node can occupy several slots.
 		while (
 			parents.length > 1 &&
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			pos >= parents[parents.length - 1].pos + parents[parents.length - 1].node.nodeSize - 1
 		) {
 			parents.pop();
@@ -120,6 +122,7 @@ const indexedNodeAt = (doc: PMNode, pos: number, indexes: SnapshotIndexes): PMNo
 	let high = snapshot.nodes.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		if (snapshot.nodes[middle].pos <= pos) {
 			low = middle + 1;
 		} else {
@@ -259,6 +262,7 @@ const findAlignedTextblock = (
 			childOffsets = computedOffsets;
 			offsets.set(parent, childOffsets);
 		}
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		parentPos += 1 + childOffsets[index];
 		parent = parent.child(index);
 	}
@@ -295,7 +299,9 @@ const mapToFinalBlocks = (
 		const after = tr.docs[next + 1] ?? tr.doc;
 		// Mapping biases +1 (right) and -1 (left) keep boundary insertions outside
 		// the tracked content. These arguments do not add/subtract document positions.
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const start = map.mapResult(contentFrom, 1);
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const end = map.mapResult(contentTo, -1);
 		if ((start.deleted && end.deleted) || end.pos <= start.pos) {
 			// A cumulative replacement can preserve the candidate content or owned markup.
@@ -309,11 +315,13 @@ const mapToFinalBlocks = (
 			);
 			const id = node.attrs.localId;
 			const sourceMatch =
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				typeof id === 'string' && id ? indexes.get(tr.docs[next])?.byId.get(id) : undefined;
 			const idMatch = typeof id === 'string' && id ? indexes.get(after)?.byId.get(id) : undefined;
 			if (!preserved && alignedOffsets && sourceMatch !== null && idMatch === undefined) {
 				// Inline replacements can keep a block's opening boundary while
 				// recreating its content and adding later blocks to the same chunk.
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				const mapped = map.mapResult(from, 1);
 				const mappedNode = !mapped.deleted ? nodeAt(after, mapped.pos) : undefined;
 				if (mappedNode?.isTextblock && sameNode(node, mappedNode)) {
@@ -321,6 +329,7 @@ const mapToFinalBlocks = (
 				} else {
 					// Whole-block replacements may recreate unchanged blocks without IDs.
 					// Match their slot only while every parent keeps its shape.
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					const aligned = findAlignedTextblock(tr.docs[next], after, from, alignedOffsets, indexes);
 					if (aligned && sameNode(node, aligned.node)) {
 						preserved = aligned;
@@ -337,7 +346,9 @@ const mapToFinalBlocks = (
 			node = preserved.node;
 		} else {
 			// Apply the same inward biases to the outer node bounds.
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			from = map.map(from, 1);
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			to = map.map(to, -1);
 			contentFrom = start.pos;
 			contentTo = end.pos;
@@ -363,13 +374,16 @@ const mapToFinalBlocks = (
 		while (low < high) {
 			const middle = (low + high) >>> 1;
 			const candidate = textblocks[middle];
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			if (candidate.pos + candidate.node.nodeSize <= contentFrom) {
 				low = middle + 1;
 			} else {
 				high = middle;
 			}
 		}
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		for (let index = low; index < textblocks.length && textblocks[index].pos < contentTo; index++) {
+			// @ts-expect-error TS2339 (FUN-1770 migration; preserve existing behavior)
 			const { node, pos } = textblocks[index];
 			blocks.push({ from: pos, to: pos + node.nodeSize });
 		}
@@ -415,12 +429,14 @@ function mapAgentEditChromeRanges(
 	const blocks: ChangedRange[] = [];
 	let rangeIndex = 0;
 	for (const { node, pos } of getSnapshotIndex(tr.before, indexes).textblocks) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		while (rangeIndex < validRanges.length && validRanges[rangeIndex].to <= pos) {
 			rangeIndex++;
 		}
 		if (rangeIndex === validRanges.length) {
 			break;
 		}
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		if (node.content.size && validRanges[rangeIndex].from < pos + node.nodeSize) {
 			blocks.push({ from: pos, to: pos + node.nodeSize, markupChanged: false });
 		}
@@ -457,8 +473,10 @@ function getAgentEditChangedRanges(
 		// The root document has no opening boundary. Using -1 makes the recursive
 		// parent.pos + 1 + offset formula place its first child at position 0.
 		collectChanges(
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			{ node: tr.docs[index], pos: -1 },
 			{ node: tr.docs[index + 1] ?? tr.doc, pos: -1 },
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			tr.steps[index].getMap(),
 			changed,
 		);

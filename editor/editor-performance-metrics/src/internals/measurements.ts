@@ -70,7 +70,9 @@ export function getVCPercentileTargets(
 		for (let i = 0; i < descSortedPercentiles.length; i++) {
 			const percentile = descSortedPercentiles[i];
 
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (percentile >= target) {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				closest = percentile;
 			}
 		}
@@ -80,6 +82,7 @@ export function getVCPercentileTargets(
 	// Map each target percentile to the closest lower or exact match.
 	for (const target of VCTargets) {
 		const closestPercentile = findClosestLowerOrExact(parseInt(target, 10));
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		result[target] = timestampPercent[closestPercentile.toString()];
 	}
 
@@ -114,10 +117,14 @@ export function calculateNodeReplacements(
 	const lastEntry = previousEntries[previousEntries.length - 1];
 	if (
 		head.source === 'mutation' &&
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		lastEntry.source === 'mutation' &&
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		sameElementName(head, lastEntry) &&
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		sameDimensions(head, lastEntry)
 	) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return Math.round(lastEntry.time);
 	}
 
@@ -159,6 +166,7 @@ export function getLastValidEntry(
 		return acc;
 	}, [] as HeatmapEntryData[]);
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return entries[entries.length - 1];
 }
 
@@ -234,9 +242,11 @@ export function calculatePercentile(sortedArr: number[], percentile: number): nu
 	const upper = lower + 1;
 	const weight = index % 1;
 	if (upper >= sortedArr.length) {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return sortedArr[lower];
 	}
 
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const interpolatedValue = sortedArr[lower] * (1 - weight) + sortedArr[upper] * weight;
 
 	return Math.round(interpolatedValue * 100) / 100;

@@ -1,4 +1,3 @@
-/* eslint-disable @repo/internal/react/require-jsdoc */
 import { type Context, createContext } from 'react';
 
 export type TabMotionDirection = 'left' | 'right';

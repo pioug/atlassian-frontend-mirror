@@ -126,7 +126,6 @@ function Subject({
 			<div
 				ref={popoverRef}
 				// @ts-expect-error -- popover attribute not yet in React types
-				// eslint-disable-next-line react/no-unknown-property -- popover attribute not yet in React types
 				popover="manual"
 				data-testid="subject"
 			>
@@ -941,7 +940,6 @@ describe('useManualLightDismiss() with a layer that opens above the popover', ()
 		 */
 		refVersion?: number;
 	}) {
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- `refVersion` exists to make a new ref
 		const popoverRef = useMemo(() => createRef<HTMLDivElement>(), [refVersion]);
 		const triggerRef = useRef<HTMLButtonElement>(null);
 		useManualLightDismiss({

@@ -44,6 +44,7 @@ export const canApplyAnnotationOnRange = (
 			if (
 				(node.isInline && !node.isText && !isAllowedInlineNode) ||
 				(node.isLeaf && !node.isText && !isAllowedInlineNode) ||
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				(node.isText && !parent?.type.allowsMarkType(schema.marks.annotation))
 			) {
 				foundInvalid = true;
@@ -53,6 +54,7 @@ export const canApplyAnnotationOnRange = (
 			if (
 				(node.isInline && !node.isText) ||
 				(node.isLeaf && !node.isText) ||
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				(node.isText && !parent?.type.allowsMarkType(schema.marks.annotation))
 			) {
 				foundInvalid = true;
@@ -177,6 +179,7 @@ export function getAnnotationInlineNodeTypes(
 		return undefined;
 	}
 
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const mark = state.schema.marks.annotation.create({
 		id: annotationId,
 		annotationType: AnnotationTypes.INLINE_COMMENT,

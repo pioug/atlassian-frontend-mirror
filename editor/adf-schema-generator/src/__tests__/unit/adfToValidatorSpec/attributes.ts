@@ -30,6 +30,7 @@ test('should not include empty attributes', () => {
 		attrs: {},
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.node.json as ValidatorSpecNode).props.attrs).toBeUndefined();
 });
 
@@ -48,6 +49,7 @@ test('should handle anyOf attribute', () => {
 		},
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.node.json as ValidatorSpecNode).props.attrs).toEqual([
 		{ props: { key: { items: [{ type: 'number' }], type: 'array' } } },
 		{ props: { name: { items: [{ type: 'number' }], type: 'array' } } },

@@ -18,6 +18,7 @@ describe('SideEffectsHandler', () => {
 		const restored = SideEffectsHandler.fromJSON(defaultSchema, json);
 
 		expect(restored.table?.node.eq(node)).toBe(true);
+		// @ts-expect-error - TS2532 - the table fixture contains the indexed value used by this operation
 		expect(restored.rows?.[0].rowNode.eq(rowNode)).toBe(true);
 		expect(new SideEffectsHandler(restored).toJSON()).toEqual(json);
 	});

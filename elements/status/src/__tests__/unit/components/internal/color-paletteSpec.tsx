@@ -69,6 +69,7 @@ describe('ColorPalette keyboard navigation', () => {
 		renderWithIntl(<ColorPalette onClick={jest.fn()} selectedColor={'neutral'} />);
 		// Simulate pressing of right arrow. Colors order defined internally in color-palette.tsx
 		const colorButtons = screen.getAllByRole('button');
+		// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 		fireEvent.keyDown(colorButtons[0], {
 			key: 'ArrowRight',
 			code: 'ArrowRight',
@@ -82,6 +83,7 @@ describe('ColorPalette keyboard navigation', () => {
 		renderWithIntl(<ColorPalette onClick={jest.fn()} selectedColor={'green'} />);
 		const colorButtons = screen.getAllByRole('button');
 		for (let i = 0; i < 6; i++) {
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.keyDown(colorButtons[i], {
 				key: 'ArrowRight',
 				code: 'ArrowRight',
@@ -94,6 +96,7 @@ describe('ColorPalette keyboard navigation', () => {
 	it('should select last color on leftArrow press at first color', () => {
 		renderWithIntl(<ColorPalette onClick={jest.fn()} selectedColor={'neutral'} />);
 		const colorButtons = screen.getAllByRole('button');
+		// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 		fireEvent.keyDown(colorButtons[0], {
 			key: 'ArrowLeft',
 			code: 'ArrowLeft',
@@ -105,6 +108,7 @@ describe('ColorPalette keyboard navigation', () => {
 	it('should focus next color on down arrow', () => {
 		renderWithIntl(<ColorPalette onClick={jest.fn()} selectedColor={'neutral'} />);
 		const colorButtons = screen.getAllByRole('button');
+		// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 		fireEvent.keyDown(colorButtons[0], {
 			key: 'ArrowDown',
 			code: 'ArrowDown',
@@ -116,6 +120,7 @@ describe('ColorPalette keyboard navigation', () => {
 	it('should select last color on up arrow press at first color', () => {
 		renderWithIntl(<ColorPalette onClick={jest.fn()} selectedColor={'neutral'} />);
 		const colorButtons = screen.getAllByRole('button');
+		// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 		fireEvent.keyDown(colorButtons[0], {
 			key: 'ArrowUp',
 			code: 'ArrowUp',

@@ -1,4 +1,3 @@
-/* eslint-disable testing-library/prefer-screen-queries */
 /* eslint-disable @repo/internal/dom-events/no-unsafe-event-listeners -- `page.evaluate` code runs in the page and cannot import `bind-event-listener` */
 
 import invariant from 'tiny-invariant';

@@ -317,10 +317,12 @@ export function isSelectionInsideLastNodeInDocument(selection: Selection): boole
 }
 
 export const isInListItem = (state: EditorState): boolean => {
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	return hasParentNodeOfType(state.schema.nodes.listItem)(state.selection);
 };
 
 export const isInBodiedRule = (state: EditorState): boolean => {
+	// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 	return hasParentNodeOfType(state.schema.nodes.bodiedRule)(state.selection);
 };
 
@@ -349,6 +351,7 @@ export const findFarthestParentNode =
 
 export const insideTableCell = (state: EditorState): boolean => {
 	const { tableCell, tableHeader } = state.schema.nodes;
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return hasParentNodeOfType([tableCell, tableHeader])(state.selection);
 };
 

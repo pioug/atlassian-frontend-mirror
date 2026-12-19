@@ -12,7 +12,6 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
-// eslint-disable-next-line import/no-extraneous-dependencies -- example uses Toggle for legacy placement demo
 import Toggle from '@atlaskit/toggle/toggle';
 import { token } from '@atlaskit/tokens';
 import { LEGACY_PLACEMENTS, type TLegacyPlacement } from '@atlaskit/top-layer/legacy-placements';

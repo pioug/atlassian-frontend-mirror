@@ -23,6 +23,7 @@ describe('findColumn', () => {
 		)(defaultSchema);
 		const rect = getTableRectFromDoc(document, 0);
 
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		expect(findColumn(columnInfo(document.refs.upper, document.refs.lower), rect)).toBe(1);
 	});
 
@@ -30,6 +31,7 @@ describe('findColumn', () => {
 		const document = doc(table()(tr(tdEmpty, tdEmpty, '{end}')))(defaultSchema);
 		const rect = getTableRectFromDoc(document, 0);
 
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		expect(findColumn(columnInfo(document.refs.end), rect)).toBe(2);
 	});
 
@@ -37,6 +39,7 @@ describe('findColumn', () => {
 		const document = doc(table()(tr('{cell}', td({ colspan: 2 })(p('merged')))))(defaultSchema);
 		const rect = getTableRectFromDoc(document, 0);
 
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		expect(findColumn(columnInfo(document.refs.cell), rect)).toBeNull();
 	});
 });

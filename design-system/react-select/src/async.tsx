@@ -11,7 +11,6 @@ import useAsync, { type AsyncProps } from './use-async';
 import useStateManager from './use-state-manager';
 export type { AsyncProps };
 
-// oxlint-disable-next-line eslint/no-redeclare
 type AsyncSelect = <
 	Option = unknown,
 	IsMulti extends boolean = false,
@@ -21,7 +20,6 @@ type AsyncSelect = <
 ) => ReactElement;
 
 const AsyncSelect = forwardRef(
-	// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 	// @ts-ignore: to unblock React 18.2.0 -> 18.3.1 version bump in Jira
 	<Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 		props: AsyncProps<Option, IsMulti, Group> & { isAsync: boolean },
@@ -43,5 +41,4 @@ const AsyncSelect = forwardRef(
 	},
 ) as AsyncSelect;
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default AsyncSelect;

@@ -18,12 +18,14 @@ export const findClosestSnap = (
 } => {
 	const closestGapIndex = snapArray.reduce(
 		(prev, curr, index) =>
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			Math.abs(curr - mediaSingleWidth) < Math.abs(snapArray[prev] - mediaSingleWidth)
 				? index
 				: prev,
 		0,
 	);
 
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	const gap = Math.abs(snapArray[closestGapIndex] - mediaSingleWidth);
 	if (gap < snapGap) {
 		const snappingWidth = snapArray[closestGapIndex];

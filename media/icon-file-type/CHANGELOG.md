@@ -1,5 +1,12 @@
 # @atlaskit/icon-file-type
 
+## 8.3.5
+
+### Patch Changes
+
+- [`f38c7850fdae6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f38c7850fdae6) -
+  Enable noUncheckedIndexedAccess for the second category 7 recovery group.
+
 ## 8.3.4
 
 ### Patch Changes

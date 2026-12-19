@@ -43,7 +43,6 @@ const CellComponent = ({
 		width={width}
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 		className={className}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		{...props}
 	>
 		<OverflowContainer isSingleLine={singleLine}>{children}</OverflowContainer>
@@ -53,5 +52,4 @@ const CellComponent = ({
 const Cell: (props: CellProps & import('..').CellWithColumnWidthProps) => React.JSX.Element =
 	withColumnWidth(CellComponent);
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Cell;

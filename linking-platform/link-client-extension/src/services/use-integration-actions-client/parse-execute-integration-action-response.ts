@@ -99,18 +99,23 @@ const toOperationError = (
 	);
 	const error = consentError ?? operationErrors[0];
 	const authUrl = getAuthUrl(consentError?.extensions);
+	// @ts-expect-error - TS18048 - 'error' is possibly 'undefined'.
 	const retryable = error.extensions?.retryable;
 	const options: IntegrationActionErrorOptions = {
 		authUrl,
+		// @ts-expect-error - TS18048 - 'error' is possibly 'undefined'.
 		errorType: getStringExtension(error.extensions, 'errorType'),
 		retryable: typeof retryable === 'boolean' ? retryable : undefined,
+		// @ts-expect-error - TS18048 - 'error' is possibly 'undefined'.
 		statusCode: error.statusCode ?? status,
 		operationErrors,
 	};
 
 	if (consentError && authUrl) {
+		// @ts-expect-error - TS18048 - 'error' is possibly 'undefined'.
 		return new IntegrationActionError('consent-required', error.message, options);
 	}
+	// @ts-expect-error - TS18048 - 'error' is possibly 'undefined'.
 	return new IntegrationActionError('operation', error.message, options);
 };
 

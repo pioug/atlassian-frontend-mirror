@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-expand
 
+## 40.0.1
+
+### Patch Changes
+
+- [`05b6849f7bb9e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/05b6849f7bb9e) -
+  Clean up the `platform_editor_remix_reliability_improvements` experiment, keeping the shipped
+  enabled behaviour.
+
 ## 40.0.0
 
 ### Patch Changes

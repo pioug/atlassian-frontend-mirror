@@ -36,6 +36,7 @@ type Props = {
 };
 
 export const AlignmentIconMap = (props: Props): React.JSX.Element => {
+	// @ts-expect-error TS2339 (FUN-1770 migration; preserve existing behavior)
 	const { Component, label } = iconAndMessageMap[props.alignment] ?? iconAndMessageMap.center;
 	const intl = useIntl();
 	return (

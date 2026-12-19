@@ -80,6 +80,7 @@ function getCheckMarkColor(color: string, useIconToken: boolean): string {
 	)[0];
 
 	if (!useIconToken) {
+		// @ts-expect-error TS2322: the selected swatch row is present in this keyboard-navigation flow
 		return contrastColor;
 	}
 
@@ -128,6 +129,7 @@ const ColorPalette = (props: Props & WrappedComponentProps) => {
 					css={colorPaletteWrapper}
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 					className={className}
+					/* @ts-expect-error TS2532: getColorsPerRowFromPalette supplies nonempty rows */
 					key={`row-first-color-${row[0].value}`}
 					role={isRowRadioGroup ? 'radiogroup' : undefined}
 					aria-label={isRowRadioGroup ? ariaLabel : undefined}

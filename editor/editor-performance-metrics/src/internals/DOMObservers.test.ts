@@ -131,6 +131,7 @@ describe('DOMObservers', () => {
 		performanceCallback.onLayoutShift({ startTime: startTime + 30, changedRects });
 
 		expect(mockIntersectionObserver.watchAndTag).toHaveBeenCalledWith(
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			changedRects[0].node,
 			expect.any(Function),
 		);

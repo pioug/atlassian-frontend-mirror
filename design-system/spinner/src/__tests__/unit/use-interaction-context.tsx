@@ -6,7 +6,6 @@ import InteractionContext from '@atlaskit/interaction-context';
 
 import Spinner from '../../spinner';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('spinner', () => {
 	it.each(['load.event', undefined])('tracks one hold for %s until unmount', (interactionName) => {
 		const release = jest.fn();

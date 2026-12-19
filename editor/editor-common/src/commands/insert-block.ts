@@ -24,6 +24,7 @@ export const insertBlock = (
 	// To ensure no nesting is done. (unless we're inserting a codeBlock inside lists)
 	if (
 		$pos.depth > 1 &&
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		!(nodeType === codeBlock && hasParentNodeOfType(listItem)(state.selection))
 	) {
 		return null;
@@ -51,6 +52,7 @@ export const insertBlock = (
 	let depth;
 	if (nodeType === blockquote) {
 		depth = 3;
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		content = [paragraph.create({}, (currentNode as PMNode).content)];
 	} else {
 		depth = 2;

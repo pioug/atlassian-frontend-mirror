@@ -1487,38 +1487,38 @@ export const messages: Messages = defineMessages({
 			'Social proof message shown on unauthorized 3P block cards when less than 30% of the tenant has connected the provider. {provider} is the 3P app name (e.g. OneDrive).',
 	},
 	pre_auth_block_v2_heading: {
-		id: 'fabric.linking.pre_auth_block_v2_heading.non-final',
+		id: 'fabric.linking.pre_auth_block_v2_heading',
 		defaultMessage: "See what's inside at a glance",
 		description:
 			'Heading on the V2 unauthorized block card that introduces the benefit of connecting.',
 	},
 	pre_auth_block_v2_connect_action: {
-		id: 'fabric.linking.pre_auth_block_v2_connect_action.non-final',
+		id: 'fabric.linking.pre_auth_block_v2_connect_action',
 		defaultMessage: 'Connect {provider} to update',
 		description:
 			'Connect button on the V2 unauthorized 3P block card. {provider} is the 3P app name (e.g. OneDrive).',
 	},
 	pre_auth_block_v2_social_proof_not_low: {
-		id: 'fabric.linking.pre_auth_block_v2_social_proof_not_low.non-final',
+		id: 'fabric.linking.pre_auth_block_v2_social_proof_not_low',
 		defaultMessage: '{percentage}% of your team has connected {provider}.',
 		description:
 			'Social proof sentence on the V2 unauthorized 3P block card when 30% or more of the tenant has connected the provider. {percentage} is a number, {provider} is the 3P app name.',
 	},
 	pre_auth_block_v2_benefit: {
-		id: 'fabric.linking.pre_auth_block_v2_benefit.non-final',
+		id: 'fabric.linking.pre_auth_block_v2_benefit',
 		defaultMessage: 'Connect {provider} to preview, search, and get answers about linked content.',
 		description:
 			'Benefit-led message on the V2 unauthorized 3P block card, explaining what connecting enables. {provider} is the 3P app name (e.g. OneDrive).',
 	},
 	pre_auth_block_v2_benefit_no_provider: {
-		id: 'fabric.linking.pre_auth_block_v2_benefit_no_provider.non-final',
+		id: 'fabric.linking.pre_auth_block_v2_benefit_no_provider',
 		defaultMessage:
 			'Connect your account to preview, search, and get answers about linked content.',
 		description:
 			'Benefit-led message on the V2 unauthorized block card when the 3P app name is unknown.',
 	},
 	pre_auth_block_v2_why_use_smart_links: {
-		id: 'fabric.linking.pre_auth_block_v2_why_use_smart_links.non-final',
+		id: 'fabric.linking.pre_auth_block_v2_why_use_smart_links',
 		defaultMessage: 'Why use Smart Links?',
 		description:
 			'Link on the V2 unauthorized 3P block card (shown when there is no social proof) to a support article about what data is sent and received when pasting a Smart Link.',

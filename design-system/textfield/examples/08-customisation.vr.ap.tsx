@@ -16,7 +16,7 @@ const overrideStyles = css({
 	paddingBlockStart: token('space.075'),
 	paddingInlineEnd: token('space.075'),
 	paddingInlineStart: token('space.075'),
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'& > [data-ds--text-field--input]': {
 		borderColor: 'green',
 		borderStyle: 'solid',

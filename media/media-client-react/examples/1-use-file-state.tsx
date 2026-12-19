@@ -32,9 +32,12 @@ function MyApp() {
 
 		mediaClient.file
 			.upload({
+				// @ts-expect-error - TS2322 - Type 'File | undefined' is not assignable to type 'ChunkinatorFile'.
 				content: file,
+				// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 				name: file.name,
 				collection: defaultCollectionName,
+				// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 				size: file.size,
 			})
 			.subscribe((stream) => {

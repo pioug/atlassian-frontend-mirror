@@ -71,6 +71,7 @@ export function getResolvedNodeRenderer<T extends Parameters>(
 	| undefined {
 	const [, nodeKey] = getExtensionKeyAndNodeKey(extensionKey, extensionType);
 	const moduleNode: Partial<PreloadableExtensionModuleNode> | undefined =
+		// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 		manifest.modules.nodes?.[nodeKey];
 	// Unlike on the asynchronous path, `renderSync` is called without `preloadRender` first. A
 	// manifest returned by a resolved provider is expected to be renderable as it is.

@@ -75,7 +75,6 @@ function SelectPopupExample({
 	};
 
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent
 		<Popup
 			isOpen={isOpen}
 			onClose={() => setIsOpen(false)}

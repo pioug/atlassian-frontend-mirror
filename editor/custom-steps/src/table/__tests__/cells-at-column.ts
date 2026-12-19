@@ -14,6 +14,7 @@ describe('cellsAtColumn', () => {
 				tr(tdEmpty, '{second}', td()(p('longer')), '{secondEnd}'),
 			),
 		)(defaultSchema);
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		const rect = getTableRectFromDoc(document, document.refs.start);
 
 		const ranges = Array.from(cellsAtColumn(rect, 1), ({ from, to }) => [from, to]);
@@ -48,6 +49,7 @@ describe('cellsAtColumn', () => {
 		const document = doc(table()(tr(th()(p('header')), tdEmpty)))(defaultSchema);
 		const [cell] = Array.from(cellsAtColumn(getTableRectFromDoc(document, 0), 0));
 
+		// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 		expect(cell.type).toBe(defaultSchema.nodes.tableCell);
 	});
 });

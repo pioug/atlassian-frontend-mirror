@@ -39,7 +39,6 @@ const styles = cssMap({
 	},
 });
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Pressable', () => {
 	it('passes the current interaction name to UFO in each click phase', async () => {
 		passGate('platform_ufo_pending_press');

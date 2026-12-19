@@ -10,6 +10,7 @@ test('should add text property to text node [special case]', () => {
 		content: [$or(text)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.text.json as ValidatorSpecNode).props.text).toEqual({
 		minLength: 1,
 		type: 'string',

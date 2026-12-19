@@ -135,7 +135,6 @@ const focusRingStyles = css({
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 		outlineWidth: borderWidthMap['border.width.focused'],
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&:focus:not(:focus-visible)': {
 		outline: 'none',
 	},
@@ -252,7 +251,6 @@ const AnchorNoRef = <RouterLinkConfig extends Record<string, any> = never>(
 			ref={ref}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 			className={resolvedStyles.static}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...safeHtmlAttributes}
 			// @ts-expect-error
 			href={!isRouterLink && typeof href !== 'string' ? undefined : href}
@@ -322,5 +320,4 @@ export const Anchor = forwardRef(AnchorNoRef) as <
 	},
 ) => ReturnType<typeof AnchorNoRef>;
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default Anchor;

@@ -25,6 +25,7 @@ export function inputRulePlugin(
 			alt: match[1],
 		};
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const node = createExternalMediaNode(attrs.src, schema);
 		if (node) {
 			return state.tr.replaceWith(start, end, node);

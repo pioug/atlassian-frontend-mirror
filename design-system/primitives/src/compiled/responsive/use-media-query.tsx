@@ -95,24 +95,20 @@ export const UNSAFE_useMediaQuery = (
 	 */
 	const mq = queries[queryString];
 
-	useLayoutEffect(
-		() => {
-			listenerRef.current = listener; // Bind the listener now in case the `useEffect` hasn't fired above yet
-			if (!mq || !hasListener || !listenerRef.current) {
-				return;
-			}
+	useLayoutEffect(() => {
+		listenerRef.current = listener; // Bind the listener now in case the `useEffect` hasn't fired above yet
+		if (!mq || !hasListener || !listenerRef.current) {
+			return;
+		}
 
-			return bind(mq, {
-				type: 'change',
-				listener: (event) => {
-					// We explicitly call the current version of the function
-					return listenerRef.current!(event);
-				},
-			});
-		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- explicitly do not trigger the effect on `listener` reference change, only on a boolean representation of it.
-		[mq, hasListener],
-	);
+		return bind(mq, {
+			type: 'change',
+			listener: (event) => {
+				// We explicitly call the current version of the function
+				return listenerRef.current!(event);
+			},
+		});
+	}, [mq, hasListener]);
 
 	return mq || null;
 };

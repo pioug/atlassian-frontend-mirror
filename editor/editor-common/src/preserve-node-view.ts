@@ -118,6 +118,7 @@ export function preserveNodeView({
 		if (requireUniqueMatch) {
 			// Duplicate nodes can share a ProseMirror object while owning different iframe state.
 			const candidates = Array.from(registry).filter(matches);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			entry = candidates.length === 1 && candidates[0].owner.destroyed ? candidates[0] : undefined;
 		} else {
 			entry = Array.from(registry).find(

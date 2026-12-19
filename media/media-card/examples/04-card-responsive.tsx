@@ -12,6 +12,10 @@ import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { ImageResizeMode } from '@atlaskit/media-client/image-resize-mode-to-file-image-mode';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import { genericFileId, largeImageFileId } from '@atlaskit/media-test-helpers/exampleMediaItems';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 import Select from '@atlaskit/select/default';
 
@@ -38,6 +42,7 @@ const resizeModeOptions = resizeModeList.map((mode) => ({
 const defaultOption = { label: identifiers[0][0], value: identifiers[0][1] };
 
 function Resizable() {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	const [containerWidth, setContainerWidth] = useState<string | undefined>();
 	const [containerHeight, setContainerHeight] = useState<string | undefined>();
 	const [imageWidth, setImageWidth] = useState<string | undefined>();
@@ -83,6 +88,7 @@ function Resizable() {
 			</ControlsBox>
 			<SvgContainer width={containerWidth} height={containerHeight}>
 				<Card
+					mediaViewerExtensions={insetViewerExtensions}
 					key={resizeMode}
 					mediaClientConfig={dummyMediaClientConfig}
 					testId="media-svg"
@@ -100,7 +106,10 @@ function Resizable() {
 export default function (): JSX.Element {
 	return (
 		<MediaClientProvider clientConfig={mediaClientConfig}>
-			<Resizable />
+			<Fragment>
+				<InsetViewerToggle />
+				<Resizable />
+			</Fragment>
 		</MediaClientProvider>
 	);
 }

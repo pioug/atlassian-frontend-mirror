@@ -9,6 +9,7 @@ export const transformSliceNestedExpandToExpand = (slice: Slice, schema: Schema)
 
 	mapChildren(slice.content, (node: PMNode) => {
 		if (node.type === nestedExpand) {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			children.push(expand.createChecked(node.attrs, node.content, node.marks));
 		} else {
 			children.push(node);

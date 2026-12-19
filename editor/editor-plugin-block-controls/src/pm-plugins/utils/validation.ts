@@ -63,6 +63,7 @@ export const transformExpandToNestedExpand = (expandNode: PMNode): PMNode | null
 	const { expand, nestedExpand } = expandNode.type.schema.nodes;
 
 	if (expandNode.type === expand) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return nestedExpand.createChecked(expandNode.attrs, expandNode.content, expandNode.marks);
 	}
 
@@ -204,6 +205,7 @@ export function canMoveNodeToIndex(
 		}
 
 		if (destParentNodeType === tableCell || destParentNodeType === tableHeader) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const contentContainsExpand = findChildrenByType(srcNode, expand).length > 0;
 			//convert expand to nestedExpand if there are expands inside the layout column
 			// otherwise, the createChecked will fail as expand is not a valid child of tableCell/tableHeader, but nestedExpand is
@@ -215,6 +217,7 @@ export function canMoveNodeToIndex(
 				return false;
 			}
 
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			return canCreateNodeWithContentInsideAnotherNode([tableCell, tableHeader], convertedFragment);
 		}
 		if (
@@ -222,6 +225,7 @@ export function canMoveNodeToIndex(
 			(expValEquals('platform_editor_nest_table_in_panel', 'isEnabled', true) &&
 				destParentNodeType === panel_c1)
 		) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			return canCreateNodeWithContentInsideAnotherNode([panel], layoutColumnContent);
 		}
 
@@ -248,6 +252,7 @@ export function canMoveNodeToIndex(
 
 	if (isInsideTable(destParent.type) && isExpand(srcNodeType)) {
 		if (memoizedTransformExpandToNestedExpand(srcNode)) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			srcNodeType = nestedExpand;
 		} else {
 			return false;
@@ -256,6 +261,7 @@ export function canMoveNodeToIndex(
 		(isDoc(destParent.type) || isLayoutColumn(destParent.type)) &&
 		isNestedExpand(srcNodeType)
 	) {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		srcNodeType = expand;
 	}
 
@@ -306,12 +312,14 @@ export function canMoveSliceToIndex(
 		if (i === 0) {
 			nodesPos[i] = sliceFromPos;
 		} else {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			nodesPos[i] = nodesPos[i - 1] + (slice.content.maybeChild(i - 1)?.nodeSize || 0);
 		}
 
 		if (node && node.isInline) {
 			// If the node is an inline node, we need to find the parent node
 			// as passing in them into canMoveNodeToIndex will return false
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const $nodePos = doc.resolve(nodesPos[i]);
 			const parentNode = $nodePos.parent;
 			if (

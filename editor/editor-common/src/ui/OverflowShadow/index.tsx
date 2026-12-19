@@ -170,6 +170,7 @@ export default function overflowShadow<P>(
 			for (let i = 0; i < this.scrollable.length; i++) {
 				const scrollableElement = this.scrollable[i];
 
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				if (isElementNode(scrollableElement)) {
 					width += scrollableElement.scrollWidth;
 				}

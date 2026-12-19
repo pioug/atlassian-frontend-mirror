@@ -1025,7 +1025,7 @@ function getIsMenuClosing<Option, IsMulti extends boolean, Group extends GroupBa
 
 let instanceId = 1;
 
-// eslint-disable-next-line @repo/internal/react/no-class-components, @atlaskit/volt-strict-mode/no-multiple-exports
+// eslint-disable-next-line @repo/internal/react/no-class-components
 export default class Select<
 	Option = unknown,
 	IsMulti extends boolean = false,
@@ -3152,8 +3152,6 @@ export default class Select<
 			this.state.selectValue.length ? 'Use left or right arrow keys to navigate selected items' : ''
 		}`;
 		return (
-			// eslint-disable-next-line @atlaskit/design-system/use-primitives-text
-
 			<span id={this.getElementId('multi-message')} hidden>
 				{msg}
 			</span>

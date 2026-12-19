@@ -110,6 +110,7 @@ const collectMappedInsertedRanges = (
 	const stepMap = tr.mapping.maps[stepIndex];
 	const remainingMaps = tr.mapping.slice(stepIndex + 1);
 
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	stepMap.forEach((_oldStart, _oldEnd, newStart, newEnd) => {
 		if (newStart === newEnd) {
 			return;

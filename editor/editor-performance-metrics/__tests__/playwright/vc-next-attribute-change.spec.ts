@@ -23,6 +23,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 		const metrics = await getMetrics();
 		const heatmap = await metrics!.calculateLastHeatmap(10);
 
+		// @ts-expect-error TS2339, TS2532: current noUncheckedIndexedAccess diagnostic.
 		const { head, previousEntries } = heatmap!.map[2][2];
 
 		expect(head?.elementName).toEqual('div[data-testid="content-attr-to-change"]');

@@ -28,7 +28,9 @@ export function mapAgentEditRanges(
 		const next: Range[] = [];
 		const unchangedReplacements = new Map<number, boolean>();
 		const addRange = (from: number, to: number) => {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const mappedFrom = stepMap.map(from, 1);
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const mappedTo = stepMap.map(to, -1);
 			if (mappedFrom < mappedTo) {
 				next.push({ from: mappedFrom, to: mappedTo });
@@ -36,6 +38,7 @@ export function mapAgentEditRanges(
 		};
 		for (const range of current) {
 			let from = range.from;
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			stepMap.forEach((oldStart, oldEnd, newStart, newEnd) => {
 				if (oldStart >= range.to || oldEnd <= from) {
 					return;
@@ -49,6 +52,7 @@ export function mapAgentEditRanges(
 					if (oldEnd - oldStart === newEnd - newStart) {
 						let unchanged = unchangedReplacements.get(oldStart);
 						if (unchanged === undefined) {
+							// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 							const before = transaction.docs[i].slice(oldStart, oldEnd);
 							const after = (transaction.docs[i + 1] ?? transaction.doc).slice(newStart, newEnd);
 							unchanged = before.eq(after) || slicesEqualIgnoringLocalId(before, after);

@@ -136,6 +136,7 @@ const inspectXpis = ({
 
 	let compatibleValue: CompatibleXpis | null;
 	try {
+		// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 		compatibleValue = parseCompatibleValue(values[0]);
 	} catch {
 		return { kind: 'present', occurrenceCount: 1 };

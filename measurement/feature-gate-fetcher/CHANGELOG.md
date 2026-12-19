@@ -1,5 +1,12 @@
 # @atlaskit/feature-gate-fetcher
 
+## 2.0.1
+
+### Patch Changes
+
+- [`d18113e2dd935`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d18113e2dd935) -
+  Enable noUncheckedIndexedAccess for the first category 7 recovery group.
+
 ## 2.0.0
 
 ### Major Changes

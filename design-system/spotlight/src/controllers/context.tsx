@@ -57,7 +57,6 @@ export interface SpotlightContextType {
 	};
 }
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const SpotlightContext: Context<SpotlightContextType> = createContext<SpotlightContextType>({
 	card: {
 		ref: null,
@@ -98,7 +97,6 @@ export const SpotlightContext: Context<SpotlightContextType> = createContext<Spo
 /**
  * Props accepted by `SpotlightContextProvider`.
  */
-// eslint-disable-next-line @repo/internal/react/consistent-types-definitions
 export interface SpotlightContextProviderProps {
 	/**
 	 * The children rendered inside the spotlight context. Typically a
@@ -127,8 +125,6 @@ export interface SpotlightContextProviderProps {
 	targetRef?: RefObject<HTMLElement | null>;
 }
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const SpotlightContextProvider = ({
 	children,
 	targetRef,

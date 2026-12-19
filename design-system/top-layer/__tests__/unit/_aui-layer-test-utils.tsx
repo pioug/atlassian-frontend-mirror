@@ -41,7 +41,6 @@ export function waitForHosting(): Promise<void> {
 
 export function getHosts(): HTMLDialogElement[] {
 	return Array.from(
-		// eslint-disable-next-line testing-library/no-node-access -- the host has no test id, and its name is the name of its layer
 		document.querySelectorAll<HTMLDialogElement>('dialog[data-top-layer-aui-layer-host]'),
 	);
 }
@@ -52,17 +51,14 @@ export function getHost(): HTMLDialogElement | null {
 
 export function getHostChildren(): Element[] {
 	const host = getHost();
-	// eslint-disable-next-line testing-library/no-node-access -- the order of the AUI elements in the host is the subject
 	return host ? Array.from(host.children) : [];
 }
 
 export function getParent({ element }: { element: Element | null }): Element | null {
-	// eslint-disable-next-line testing-library/no-node-access -- where an AUI element is in the DOM is the subject
 	return element?.parentElement ?? null;
 }
 
 export function getBlanket(): Element | null {
-	// eslint-disable-next-line testing-library/no-node-access -- the AUI blanket has no role
 	return document.querySelector('.aui-blanket');
 }
 

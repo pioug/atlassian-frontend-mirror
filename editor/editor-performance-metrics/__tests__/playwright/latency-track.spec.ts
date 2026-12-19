@@ -102,6 +102,7 @@ test.describe('Editor Metrics - Latency: mouse events', () => {
 				const first = startTimes[0];
 				const last = startTimes[startTimes.length - 1];
 
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				expect(Math.abs(last - first)).toBeLessThanOrEqual(30);
 			});
 

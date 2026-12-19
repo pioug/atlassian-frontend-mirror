@@ -10,6 +10,11 @@ import {
 import { videoFileId } from '@atlaskit/media-test-helpers/exampleMediaItems';
 import { addGlobalEventEmitterListeners } from '@atlaskit/media-test-helpers/globalEventEmitterListeners';
 import { I18NWrapper } from '@atlaskit/media-test-helpers/I18nWrapper';
+import {
+	InsetViewerToggle,
+	withInsetViewerExtensions,
+	type WithInsetViewerExtensionsProps,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClient } from '@atlaskit/media-test-helpers/mediaClientProvider';
 import MediaViewer from '@atlaskit/media-viewer/media-viewer-loader';
 
@@ -38,7 +43,7 @@ export type State = {
 	};
 };
 
-export default class Example extends React.Component<{}, State> {
+class ExampleBase extends React.Component<WithInsetViewerExtensionsProps, State> {
 	state: State = {};
 
 	private openList = () => {
@@ -144,7 +149,7 @@ export default class Example extends React.Component<{}, State> {
 	render(): React.JSX.Element {
 		const { selected } = this.state;
 		return (
-			<I18NWrapper>
+			<I18NWrapper controls={<InsetViewerToggle />}>
 				<MainWrapper>
 					<Group>
 						<h2>File lists</h2>
@@ -176,6 +181,7 @@ export default class Example extends React.Component<{}, State> {
 
 					{selected && (
 						<MediaViewer
+							extensions={this.props.insetViewerExtensions}
 							mediaClientConfig={mediaClient.config}
 							selectedItem={selected.identifier}
 							items={selected.items}
@@ -188,3 +194,7 @@ export default class Example extends React.Component<{}, State> {
 		);
 	}
 }
+
+const Example = withInsetViewerExtensions(ExampleBase);
+
+export default (): React.JSX.Element => <Example />;

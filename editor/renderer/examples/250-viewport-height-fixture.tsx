@@ -1,6 +1,5 @@
 import React from 'react';
 
-import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 import type { RendererProps } from '@atlaskit/renderer/core';
 import { Renderer } from '@atlaskit/renderer/default';
 
@@ -35,11 +34,9 @@ const extensionViewportSizes = [
 
 /** Browser fixture for named heights and Connect/metadata fallback controls. */
 export default function ViewportHeightFixture(): React.JSX.Element {
-	const fix = expVal('confluence_forge_named_viewport_reservation', 'isEnabled', false);
 	return (
 		<main>
 			<h1>SCALE-9486 full ADF renderer fixture</h1>
-			<p>Correction gate: {fix ? 'enabled' : 'disabled'}.</p>
 			<Renderer
 				document={document}
 				extensionViewportSizes={extensionViewportSizes}

@@ -250,6 +250,7 @@ const buildDataResponse = ({
 					// Fake identifier attribute that is a primitive value.
 					// Adding number of pages to make all issueNumbers unique
 					id: {
+						// @ts-expect-error - TS18048 - mock item id data may be absent
 						data: `${item.id.data}` + numberOfLoads,
 					},
 				})),

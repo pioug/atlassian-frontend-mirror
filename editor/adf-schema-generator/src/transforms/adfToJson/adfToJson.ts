@@ -58,6 +58,7 @@ export function adfToJSON(
 function fixCommonCompatibilityIssues(json: JSONSchema4) {
 	// Extra properties
 	// @DSLCompatibilityException Despite being oneplus, doc has no minItems field
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	delete json.definitions?.doc_node.properties?.content.minItems;
 	/**
 	 * @DSLCompatibilityException Skips including this node in content for the node or groups specified in JSON Schema.
@@ -107,7 +108,9 @@ function fixCommonCompatibilityIssues(json: JSONSchema4) {
 	// where majority of the restrictions are applied in variants which extend the base spec.
 	// Hence things like minItems and maxItems are actually lifted to variants and need to be removed
 	// from the base spec. Need to get rid of the base + extends pattern for layout.
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	delete json.definitions?.layoutSection_node.properties?.content.minItems;
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	delete json.definitions?.layoutSection_node.properties?.content.maxItems;
 
 	// @DSLCompatibilityException Despite having required attributes, mediaSingle has no attrs required
@@ -120,6 +123,7 @@ function fixCommonCompatibilityIssues(json: JSONSchema4) {
 	}
 
 	// @DSLCompatibilityException mediaInline node does not have url in JSON Schema. Should add it into JSON Schema
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	delete json.definitions?.mediaInline_node.properties?.attrs.properties?.url;
 	// @DSLCompatibilityException Find out why mediaInline has data in json but not in pm spec
 	if (json.definitions?.mediaInline_node?.properties?.attrs?.properties) {
@@ -127,7 +131,9 @@ function fixCommonCompatibilityIssues(json: JSONSchema4) {
 	}
 
 	// @DSLCompatibilityException nestedExpand_content is the content for nestedExpand but as a separate entry
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	if (json.definitions && Array.isArray(json.definitions.nestedExpand_content.allOf)) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const objectDef = json.definitions.nestedExpand_content.allOf.find((v) => v.type === 'object');
 		if (objectDef && objectDef.properties && objectDef.properties.content) {
 			json.definitions.nestedExpand_content = objectDef.properties.content;
@@ -135,6 +141,7 @@ function fixCommonCompatibilityIssues(json: JSONSchema4) {
 	}
 
 	// @DSLCompatibilityException nested expand references nestedExpand_content in JSON schema
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	if (json.definitions?.nestedExpand_node.properties) {
 		json.definitions.nestedExpand_node.properties.content = {
 			$ref: '#/definitions/nestedExpand_content',
@@ -142,12 +149,14 @@ function fixCommonCompatibilityIssues(json: JSONSchema4) {
 	}
 	// @DSLCompatibilityException Despite having no required attributes, nestedExpand has attrs required
 	if (json.definitions) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		(json.definitions.nestedExpand_node.required as string[]).push('attrs');
 	}
 
 	// @DSLCompatibilityException table header and table cell refers to table cell content
 	// However, the list of references are duplicated in the DSL. We should follow the DSL and replace this reference with its content
 	if (json.definitions && json.definitions.table_cell_content?.properties) {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		json.definitions.table_cell_content = json.definitions.table_cell_content.properties.content;
 	}
 
@@ -183,6 +192,7 @@ function fixCommonCompatibilityIssues(json: JSONSchema4) {
 		);
 
 	// @DSLCompatibilityException Despite being oneplus, tableRow has no minItems field
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	delete json.definitions?.table_row_node.properties?.content.minItems;
 
 	return json;
@@ -190,6 +200,7 @@ function fixCommonCompatibilityIssues(json: JSONSchema4) {
 
 function fixCompatibilityIssuesForStageZero(json: JSONSchema4) {
 	// @DSLCompatibilityException Despite being oneplus, multiBodiedExtension_node has no minItems field
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	delete json.definitions?.multiBodiedExtension_node.properties?.content.minItems;
 
 	return json;

@@ -51,9 +51,5 @@ const CheckboxIcon = (props: IconProps) => {
 export const CheckboxOption: <OptionT extends OptionType>(
 	props: OptionProps<OptionT, true>,
 ) => JSX.Element = <OptionT extends OptionType>(props: OptionProps<OptionT, true>): JSX.Element => (
-	<ControlOption<OptionT, true>
-		Icon={CheckboxIcon}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-		{...props}
-	/>
+	<ControlOption<OptionT, true> Icon={CheckboxIcon} {...props} />
 );

@@ -12,7 +12,6 @@ import Toggle from '../../toggle';
 const packageName = process.env._PACKAGE_NAME_ as string;
 const packageVersion = process.env._PACKAGE_VERSION_ as string;
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Toggle component', () => {
 	beforeEach(() => {
 		passGate('platform_design_system_toggle_motion');

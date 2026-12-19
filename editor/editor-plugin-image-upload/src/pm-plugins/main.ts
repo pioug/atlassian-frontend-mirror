@@ -48,6 +48,7 @@ const hasScreenshotImageFromMSOffice = (ev?: Event): boolean => {
 	const isOfficeXMLNamespace = textHtml.includes('urn:schemas-microsoft-com:office:office');
 
 	const file = clipboardData.files[0];
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const isImagePNG = file.type === 'image/png' && file.name === 'image.png';
 
 	return isImagePNG && textPlain && isOfficeXMLNamespace;

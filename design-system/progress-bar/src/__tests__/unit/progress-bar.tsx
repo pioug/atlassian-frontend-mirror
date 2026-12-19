@@ -8,7 +8,6 @@ import ProgressBar from '../../components/progress-bar';
 
 const ariaLabel = 'Progress bar label';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Progress Bar', () => {
 	beforeEach(() => {
 		skipA11yAudit();

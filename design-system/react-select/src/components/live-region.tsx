@@ -140,5 +140,4 @@ const LiveRegion = <Option, IsMulti extends boolean, Group extends GroupBase<Opt
 	);
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default LiveRegion;

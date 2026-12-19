@@ -72,6 +72,7 @@ export const ColorPaletteArrowKeyNavigationProvider = ({
 			const colorSwatchesRowElements = getColorSwatchesRows(wrapperRef?.current);
 			const currentSelectedColorSwatchRowElement =
 				colorSwatchesRowElements[currentSelectedRowIndex.current];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const focusableElements = getFocusableElements(currentSelectedColorSwatchRowElement);
 			if (!focusableElements || focusableElements?.length === 0) {
 				return;
@@ -94,6 +95,7 @@ export const ColorPaletteArrowKeyNavigationProvider = ({
 			const colorSwatchesRowElements = getColorSwatchesRows(wrapperRef?.current);
 			const currentSelectedColorSwatchRowElement =
 				colorSwatchesRowElements[currentSelectedRowIndex.current];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const focusableElements = getFocusableElements(currentSelectedColorSwatchRowElement);
 
 			switch (event.key) {

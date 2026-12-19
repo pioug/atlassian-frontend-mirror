@@ -176,6 +176,7 @@ export const NewDropdownMenuItems = ({
 						);
 						break;
 					}
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					sections[sections.length - 1].items.push(
 						<React.Fragment key={index}>{item.render(editorView, dropdownOptions)}</React.Fragment>,
 					);
@@ -220,6 +221,7 @@ export const NewDropdownMenuItems = ({
 			);
 			const entry = item.tooltip ? <Tooltip content={item.tooltip}>{menuItem}</Tooltip> : menuItem;
 			const key = item.id ?? item.testId ?? index;
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			sections[sections.length - 1].items.push(
 				item.onMouseDown ? (
 					<div key={key} role="presentation" onMouseDown={runCommands(item.onMouseDown)}>

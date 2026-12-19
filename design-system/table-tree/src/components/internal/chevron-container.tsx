@@ -32,9 +32,5 @@ type ChevronContainerProps = HTMLAttributes<HTMLSpanElement> & {
  * A wrapper container around the expand table tree button.
  */
 export const ChevronContainer: FC<ChevronContainerProps> = (props) => (
-	<span
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-		{...props}
-		css={[commonCellElementStyles, commonChevronContainerStyles]}
-	/>
+	<span {...props} css={[commonCellElementStyles, commonChevronContainerStyles]} />
 );

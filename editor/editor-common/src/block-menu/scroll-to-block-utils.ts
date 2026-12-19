@@ -192,6 +192,7 @@ export const expandAllParentsThenScroll = (
 		const outermostCollapsed = collapsedExpands[0];
 
 		try {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const expanded = expandElement(outermostCollapsed);
 			if (expanded) {
 				// Successfully expanded, wait briefly for DOM update then recurse to handle any nested expands.

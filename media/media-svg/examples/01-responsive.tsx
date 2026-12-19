@@ -35,6 +35,7 @@ const identifiers = Object.entries({
 	},
 ]);
 
+// @ts-expect-error - TS2532 - This example defines two identifiers in its fixed options list.
 const defaultOption = { label: identifiers[0][0], value: identifiers[0][1] };
 
 const onError = (error: Error) => {

@@ -18,11 +18,4 @@ const treeRowContainerStyles = css({
  */
 export const TreeRowContainer: FC<HTMLAttributes<HTMLDivElement> & { children: ReactNode }> = (
 	props,
-) => (
-	<div
-		role="row"
-		css={treeRowContainerStyles}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-		{...props}
-	/>
-);
+) => <div role="row" css={treeRowContainerStyles} {...props} />;

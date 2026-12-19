@@ -10,7 +10,6 @@ import type { ControlProps, OptionType } from '../types';
  */
 export const DummyControl = (props: ControlProps<OptionType, boolean>): JSX.Element => (
 	<VisuallyHidden>
-		{/* eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props */}
 		<components.Control {...(props as any)} />
 	</VisuallyHidden>
 );

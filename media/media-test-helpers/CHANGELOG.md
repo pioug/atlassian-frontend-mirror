@@ -1,5 +1,15 @@
 # @atlaskit/media-test-helpers
 
+## 43.1.0
+
+### Minor Changes
+
+- [`163b7804e71be`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/163b7804e71be) -
+  Adds `@atlaskit/media-test-helpers/insetViewerToggle`: a "Use inset viewer" toggle for Media
+  examples, `useInsetViewerExtensions` and `withInsetViewerExtensions` to read it. `I18NWrapper` and
+  `FeatureFlagsWrapper` take a `controls` prop to show more example controls in their row.
+  `I18NWrapper` and the feature flags dropdown now use the Compiled primitives.
+
 ## 43.0.7
 
 ### Patch Changes

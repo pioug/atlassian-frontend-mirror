@@ -19,6 +19,7 @@ export const convertBlockToInlineContent = (node: PMNode, schema: Schema): PMNod
 				newText.push(line ? schema.text(line) : schema.text(' '));
 			}
 			if (lines.length > 1 && index !== lines.length - 1) {
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				newText.push(hardBreak.create());
 			}
 		});

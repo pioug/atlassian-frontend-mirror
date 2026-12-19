@@ -88,7 +88,6 @@ function AnimatedVisibilityHarness({
 					role="dialog"
 					aria-label="Animated visibility host"
 					// @ts-expect-error -- popover attribute not yet in React types
-					// eslint-disable-next-line react/no-unknown-property -- popover attribute not yet in React types
 					popover="manual"
 					data-testid="host"
 				>

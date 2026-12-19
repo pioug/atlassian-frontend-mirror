@@ -216,5 +216,4 @@ const Control: <Option, IsMulti extends boolean, Group extends GroupBase<Option>
 	);
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default Control;

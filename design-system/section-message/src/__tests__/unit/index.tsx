@@ -72,7 +72,6 @@ const appearances: [Appearance, ({}) => JSX.Element][] = [
 const CustomLinkComponent: React.ForwardRefExoticComponent<
 	React.PropsWithoutRef<any> & React.RefAttributes<HTMLButtonElement>
 > = React.forwardRef((props = {}, ref: React.Ref<HTMLButtonElement>) => (
-	// eslint-disable-next-line react/button-has-type
 	<button {...props} ref={ref}>
 		hello world
 	</button>
@@ -80,7 +79,6 @@ const CustomLinkComponent: React.ForwardRefExoticComponent<
 
 const getByHref = queryByAttribute.bind(null, 'href');
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('SectionMessage', () => {
 	const headingText = 'Heading';
 

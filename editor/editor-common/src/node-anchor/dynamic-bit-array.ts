@@ -23,8 +23,10 @@ export class DynamicBitArray {
 		const bitOffset = byteOffset % 8; // Get the bit offset within the byte
 
 		if (value) {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			bitArray[byteIndex] |= 1 << bitOffset; // set the bit
 		} else {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			bitArray[byteIndex] &= ~(1 << bitOffset); // clear the bit
 		}
 	}
@@ -35,6 +37,7 @@ export class DynamicBitArray {
 		const byteIndex = Math.floor(byteOffset / 8); // Get the byte index
 		const bitOffset = byteOffset % 8; // Get the bit offset within the byte
 
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		return (bitArray[byteIndex] & (1 << bitOffset)) !== 0; // Check if the bit is set
 	}
 

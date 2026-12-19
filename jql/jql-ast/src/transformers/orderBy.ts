@@ -19,6 +19,7 @@ export function prependOrderField(this: OrderBy, orderField: OrderByField): void
  */
 export function setOrderDirection(this: OrderBy, orderDirection: OrderByDirection): void {
 	if (this.fields.length > 0) {
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		this.fields[0].setOrderDirection(orderDirection);
 	}
 }

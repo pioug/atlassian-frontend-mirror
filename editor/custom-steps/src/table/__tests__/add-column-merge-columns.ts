@@ -242,6 +242,7 @@ describe('AddColumnStep', () => {
 				editorState = editorState.apply(transaction);
 
 				// Map the step with the transaction
+				// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 				addColumnStep = addColumnStep.map(transaction.mapping);
 
 				// It should exist
@@ -385,6 +386,7 @@ describe('AddColumnStep', () => {
 				${3}
 			`('should serialize/deserialize a new column at $column', ({ column }) => {
 				const { editorState, refs } = setup(originalDoc);
+				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 				const addColumnStep = AddColumnStep.create(editorState.doc, refs['table'], column, false);
 
 				const json = addColumnStep.toJSON();
@@ -401,6 +403,7 @@ describe('AddColumnStep', () => {
 				${2}
 			`('should serialize/deserialize remove a column at $column', ({ column }) => {
 				const { editorState, refs } = setup(originalDoc);
+				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 				const addColumnStep = AddColumnStep.create(editorState.doc, refs['table'], column, true);
 
 				const json = addColumnStep.toJSON();

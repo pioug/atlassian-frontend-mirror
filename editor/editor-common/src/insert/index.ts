@@ -44,6 +44,7 @@ export const normaliseNestedLayout = (
 
 		// If its a breakout layout, we can remove the mark
 		// Since default isn't a valid breakout mode.
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		const breakoutMark: MarkType = doc.type.schema.marks.breakout;
 		if (breakoutMark && breakoutMark.isInSet(node.marks)) {
 			const newMarks = breakoutMark.removeFromSet(node.marks);
@@ -62,17 +63,20 @@ const isFirstChild = ($pos: ResolvedPos, doc: Node): boolean =>
 
 const nodeIsInsideAList = (tr: Transaction) => {
 	const { nodes } = tr.doc.type.schema;
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return hasParentNodeOfType([nodes.orderedList, nodes.bulletList])(tr.selection);
 };
 
 const selectionIsInsideAPanel = (tr: Transaction) => {
 	const { nodes } = tr.doc.type.schema;
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	return hasParentNodeOfType(nodes.panel)(tr.selection);
 };
 
 const selectionIsInNestedList = (tr: Transaction) => {
 	const { nodes } = tr.doc.type.schema;
 
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	const parentListNode = findParentNodeOfType([nodes.orderedList, nodes.bulletList])(tr.selection);
 
 	if (!parentListNode) {
@@ -191,6 +195,7 @@ export const safeInsert =
 		const { from, to } = tr.selection;
 		const ruleTypeInAList = content.type === nodes.rule && nodeIsInsideAList(tr);
 		if (ruleTypeInAList && !($insertPos.pos === insertPosEnd)) {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			return tr.replaceRange(from, to, new Slice(Fragment.from(nodes.rule.createChecked()), 0, 0));
 		}
 

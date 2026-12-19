@@ -15,7 +15,7 @@ function AlternativePackagesMessage({
 	}
 	if (alternatePackages.length === 1) {
 		return (
-			<p>
+			<p /* @ts-expect-error TS2532 - single alternate */>
 				Consider using <Link href={alternatePackages[0].link}>{alternatePackages[0].name}</Link>{' '}
 				instead.
 			</p>

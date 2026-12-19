@@ -47,9 +47,5 @@ export const RadioOption: <OptionT extends OptionType>(
 	props: OptionProps<OptionT, false>,
 ) => JSX.Element = <OptionT extends OptionType>(props: OptionProps<OptionT, false>) => (
 	// TODO https://product-fabric.atlassian.net/browse/DSP-20769
-	<ControlOption
-		Icon={RadioIcon}
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-		{...props}
-	/>
+	<ControlOption Icon={RadioIcon} {...props} />
 );

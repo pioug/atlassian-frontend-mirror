@@ -17,5 +17,4 @@ const AsyncSelect: <
 	},
 ) => JSX.Element = createSelect(AsyncReactSelect);
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default AsyncSelect;

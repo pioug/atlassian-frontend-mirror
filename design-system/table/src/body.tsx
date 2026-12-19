@@ -28,7 +28,6 @@ function TBody<ObjectType extends object>({
 	// TODO: this seems like something the user should control or opt into.
 	useEffect(() => {
 		removeAll?.();
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- When the rows change, we [currently] want to call removeAll.
 	}, [rows]);
 
 	const childrenCount = Children.count(children);

@@ -23,6 +23,7 @@ export const createHeadingNumberer = (): ((level: number) => string) => {
 				counters[index] = 1;
 			}
 		}
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		counters[level - 1] += 1;
 		for (let index = level; index < MAX_HEADING_LEVEL; index++) {
 			counters[index] = 0;

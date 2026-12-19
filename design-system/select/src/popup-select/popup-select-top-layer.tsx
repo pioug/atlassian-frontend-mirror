@@ -121,11 +121,9 @@ function PopupSelectTopLayerInner<
 		onMenuClose,
 
 		// No-op props in top-layer path.
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		popperProps,
 		// Escape closes only this popover: the top layer gives one Escape press to one layer.
 		// `stopPropagation()` would hide Escape from document listeners, so this stays a no-op.
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		shouldPreventEscapePropagation: _shouldPreventEscapePropagation,
 
 		// Remaining props spread to Select.
@@ -295,7 +293,6 @@ function PopupSelectTopLayerInner<
 			onMenuClose?.();
 		}
 		// Only react to changes in the `isOpen` prop
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isOpenProp]);
 
 	// A popup with no role does not move focus when it opens, so the `Select` takes focus on each
@@ -545,7 +542,6 @@ function PopupSelectTopLayerInner<
 				<PopoverSurface>
 					<div
 						ref={menuRef}
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 						style={{
 							maxWidth: maxMenuWidth,
 							minWidth: minMenuWidth,
@@ -560,7 +556,6 @@ function PopupSelectTopLayerInner<
 							tabSelectsValue={false}
 							placeholder={placeholder}
 							ref={getSelectRef}
-							// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- preserving legacy PopupSelect API during migration
 							{...selectProps}
 							menuRenderMode="inline"
 							options={options}

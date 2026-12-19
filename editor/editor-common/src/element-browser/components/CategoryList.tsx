@@ -53,9 +53,11 @@ function CategoryList({
 					selectNextCategory = () => {
 						if (index !== categoriesLength - 1) {
 							setFocusedCategoryIndex(index + 1);
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							onSelectCategory(categories[index + 1]);
 						} else {
 							setFocusedCategoryIndex(0);
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							onSelectCategory(categories[0]);
 						}
 
@@ -65,9 +67,11 @@ function CategoryList({
 					selectPreviousCategory = () => {
 						if (index !== 0) {
 							setFocusedCategoryIndex(index - 1);
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							onSelectCategory(categories[index - 1]);
 						} else {
 							setFocusedCategoryIndex(categoriesLength - 1);
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							onSelectCategory(categories[categoriesLength - 1]);
 						}
 						return;

@@ -19,9 +19,9 @@ import AddIcon from '@atlaskit/icon/core/add'
 
 ### Correct
 
-```js
+```tsx
 import AddIcon from '@atlaskit/icon/core/add';
-import {token} from '@atlaskit/token';
+import { token } from '@atlaskit/tokens';
 
-<AddIcon label="" color={token('color.icon', '#44546F')} >
+<AddIcon label="" color={token('color.icon', '#44546F')} />;
 ```

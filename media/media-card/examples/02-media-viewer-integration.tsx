@@ -14,6 +14,11 @@ import {
 	videoFileId,
 	largeImageFileId,
 } from '@atlaskit/media-test-helpers/exampleMediaItems';
+import {
+	InsetViewerToggle,
+	withInsetViewerExtensions,
+	type WithInsetViewerExtensionsProps,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 
 import { MainWrapper } from '../example-helpers';
@@ -30,7 +35,7 @@ interface ExampleState {
 	shouldOpenMediaViewer: boolean;
 }
 
-class Example extends Component<{}, {}> {
+class ExampleBase extends Component<WithInsetViewerExtensionsProps, {}> {
 	state: ExampleState = {
 		shouldOpenMediaViewer: true,
 	};
@@ -39,25 +44,28 @@ class Example extends Component<{}, {}> {
 		const { shouldOpenMediaViewer } = this.state;
 
 		return (
-			<MainWrapper>
+			<MainWrapper controls={<InsetViewerToggle />}>
 				{/* eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766 */}
 				<div css={mediaViewerExampleWrapperStyles}>
 					{/* eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766 */}
 					<div css={mediaViewerExampleColumnStyles}>
 						<h3>shouldOpenMediaViewer + mediaViewerItems</h3>
 						<Card
+							mediaViewerExtensions={this.props.insetViewerExtensions}
 							mediaClientConfig={mediaClientConfig}
 							identifier={imageFileId}
 							shouldOpenMediaViewer={shouldOpenMediaViewer}
 							mediaViewerItems={mediaViewerItems}
 						/>
 						<Card
+							mediaViewerExtensions={this.props.insetViewerExtensions}
 							mediaClientConfig={mediaClientConfig}
 							identifier={gifFileId}
 							shouldOpenMediaViewer={shouldOpenMediaViewer}
 							mediaViewerItems={mediaViewerItems}
 						/>
 						<Card
+							mediaViewerExtensions={this.props.insetViewerExtensions}
 							mediaClientConfig={mediaClientConfig}
 							identifier={videoFileId}
 							shouldOpenMediaViewer={shouldOpenMediaViewer}
@@ -68,6 +76,7 @@ class Example extends Component<{}, {}> {
 					<div css={mediaViewerExampleColumnStyles}>
 						<h3>shouldOpenMediaViewer + list without card identifier</h3>
 						<Card
+							mediaViewerExtensions={this.props.insetViewerExtensions}
 							mediaClientConfig={mediaClientConfig}
 							identifier={imageFileId}
 							shouldOpenMediaViewer={shouldOpenMediaViewer}
@@ -78,6 +87,7 @@ class Example extends Component<{}, {}> {
 					<div css={mediaViewerExampleColumnStyles}>
 						<h3>useInlinePlayer=true</h3>
 						<Card
+							mediaViewerExtensions={this.props.insetViewerExtensions}
 							mediaClientConfig={mediaClientConfig}
 							identifier={videoFileId}
 							shouldOpenMediaViewer={shouldOpenMediaViewer}
@@ -89,6 +99,7 @@ class Example extends Component<{}, {}> {
 					<div css={mediaViewerExampleColumnStyles}>
 						<h3>mediaViewerItems=undefined</h3>
 						<Card
+							mediaViewerExtensions={this.props.insetViewerExtensions}
 							mediaClientConfig={mediaClientConfig}
 							identifier={largeImageFileId}
 							shouldOpenMediaViewer={shouldOpenMediaViewer}
@@ -99,5 +110,7 @@ class Example extends Component<{}, {}> {
 		);
 	}
 }
+
+const Example = withInsetViewerExtensions(ExampleBase);
 
 export default (): React.JSX.Element => <Example />;

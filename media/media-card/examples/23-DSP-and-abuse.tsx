@@ -3,6 +3,10 @@ import React, { useState } from 'react';
 import Heading from '@atlaskit/heading/heading';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import { generateItemWithBinaries } from '@atlaskit/media-test-data/items-with-binaries';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 
@@ -21,6 +25,7 @@ const initialItems = [
 ];
 
 export default (): React.JSX.Element => {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	const [reloadKey, setReloadkey] = useState(0);
 	const [enforceDataSecurityPolicy, setEnforceDataSecurityPolicy] = useState(false);
 
@@ -31,7 +36,7 @@ export default (): React.JSX.Element => {
 		});
 
 	return (
-		<MainWrapper developmentOnly>
+		<MainWrapper developmentOnly controls={<InsetViewerToggle />}>
 			<ToggleBox
 				label={'Enforce Data Security Policy'}
 				isChecked={enforceDataSecurityPolicy}
@@ -53,6 +58,7 @@ export default (): React.JSX.Element => {
 									{!!abuseClassification ? abuseClassification : 'No Abuse'}
 								</Heading>
 								<Card
+									mediaViewerExtensions={insetViewerExtensions}
 									mediaClientConfig={dummyMediaClientConfig}
 									identifier={identifier}
 									isLazy={false}

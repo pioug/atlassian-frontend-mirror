@@ -40,6 +40,7 @@ class ADFTraversor {
 			}
 
 			for (let i = 0; i < callbacks.length; i++) {
+				// @ts-expect-error TS2722 (FUN-1770 migration; preserve existing behavior)
 				callbacks[i](node);
 			}
 		}

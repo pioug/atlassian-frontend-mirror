@@ -108,13 +108,20 @@ export const SideNav = ({ sideNavTabs }: SideNavProps): JSX.Element => {
 			</Flex>
 			<Flex direction="column" xcss={styles.mainContent}>
 				<DynamicHeader
+					/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */
 					title={sideNavTabs[activeIndex].header.title}
+					/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */
 					onCloseButtonClick={sideNavTabs[activeIndex].header.onCloseButtonClick}
+					/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */
 					onNewChatButtonClick={sideNavTabs[activeIndex].header.onNewChatButtonClick}
+					/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */
 					newChatButtonDisabled={sideNavTabs[activeIndex].header.newChatButtonDisabled}
+					/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */
 					onGoBackToHistoryList={sideNavTabs[activeIndex].header.onGoBackToHistoryList}
+					/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */
 					isBackButtonVisible={sideNavTabs[activeIndex].header.isBackButtonVisible}
 				/>
+				{/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */}
 				{sideNavTabs[activeIndex].contentRender()}
 			</Flex>
 		</Flex>

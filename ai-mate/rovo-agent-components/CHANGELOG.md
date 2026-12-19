@@ -1,5 +1,19 @@
 # @atlaskit/rovo-agent-components
 
+## 10.24.1
+
+### Patch Changes
+
+- [`3c10a05eec928`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3c10a05eec928) -
+  Enable noUncheckedIndexedAccess for the second category 8 recovery group.
+
+## 10.24.0
+
+### Minor Changes
+
+- [`ac05bf12be6ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ac05bf12be6ba) -
+  Update i18n NPM package versions for ai-mate,ai,ai-opt-in,insights-ai-platform (Group 2)
+
 ## 10.23.4
 
 ### Patch Changes

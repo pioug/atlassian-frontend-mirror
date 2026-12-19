@@ -8,7 +8,9 @@ export const findExpand = (
 ): ContentNodeWithPos | undefined => {
 	const { expand, nestedExpand } = state.schema.nodes;
 	return (
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		findSelectedNodeOfType([expand, nestedExpand])(selection || state.selection) ||
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		findParentNodeOfType([expand, nestedExpand])(selection || state.selection)
 	);
 };

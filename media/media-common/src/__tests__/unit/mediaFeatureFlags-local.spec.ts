@@ -4,6 +4,7 @@ const storeWindowProperty = (property: any) => {
 	const { [property]: originalProperty } = window;
 
 	afterEach(() => {
+		// @ts-expect-error - TS2322 - The test restores the saved window property after replacing it.
 		window[property] = originalProperty;
 	});
 };

@@ -76,9 +76,11 @@ export function findColumn(columnInfo: ColumnInfo, rect: TableRect): number | nu
 			// This is represented by the end position of the last cell in the column.
 			// In this case return, table width
 			if (col === rect.map.width - 1) {
+				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				const cellNode = rect.table.nodeAt(cell)!;
+				// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 				if (cell + cellNode.nodeSize === cellInfo) {
 					return rect.map.width;
 				}

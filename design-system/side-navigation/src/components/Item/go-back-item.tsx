@@ -46,7 +46,7 @@ export const GoBackItem: React.ForwardRefExoticComponent<
 		return (
 			<ButtonItem
 				isSelected={isSelected}
-				// eslint-disable-next-line @atlaskit/design-system/no-unsafe-style-overrides, @atlaskit/ui-styling-standard/no-classname-prop
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
 				className={className}
 				iconBefore={iconBefore}
 				onClick={onClickHandler}

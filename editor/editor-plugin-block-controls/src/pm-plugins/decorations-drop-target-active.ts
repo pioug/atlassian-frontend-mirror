@@ -346,6 +346,7 @@ export const getActiveDropTargetDecorations = (
 	const schema = rootNodeWithPos.node.type.schema;
 	const { layoutSection } = schema.nodes;
 	const isLayoutSectionChildOfRoot =
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		findChildrenByType(rootNodeWithPos.node, layoutSection, false).length > 0;
 	if (isLayoutSectionChildOfRoot) {
 		// if node has layoutSection as a child, get the layoutSection node and pos

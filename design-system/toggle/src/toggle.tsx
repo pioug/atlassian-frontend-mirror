@@ -42,7 +42,7 @@ const baseStyles = css({
 	paddingInlineEnd: token('space.025'),
 	paddingInlineStart: token('space.025'),
 	transition: `transform ${token('motion.duration.medium', '0.2s')} ${token('motion.easing.out.practical', 'ease')}`,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 	'&:has(:focus-visible)': {
 		borderColor: token('color.border.focused'),
 		borderWidth: token('border.width.focused'),

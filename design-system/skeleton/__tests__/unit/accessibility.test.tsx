@@ -5,7 +5,6 @@ import { render } from '@testing-library/react';
 import { axe } from '@af/accessibility-testing/jest-axe';
 import Skeleton from '@atlaskit/skeleton';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Skeleton', () => {
 	it('should pass aXe audit for all skeleton variants', async () => {
 		const testCases = [

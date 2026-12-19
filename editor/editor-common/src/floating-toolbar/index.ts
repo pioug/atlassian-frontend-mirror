@@ -27,11 +27,13 @@ export const shallowEqual = (objA?: Object, objB?: Object): boolean => {
 	for (let idx = 0; idx < keysA.length; idx++) {
 		const key = keysA[idx];
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		if (!bHasOwnProperty(key)) {
 			return false;
 		}
 
 		// Ignored via go/ees005
+		// @ts-expect-error TS2538 - key is read from keysA[index] inside the length-bounded loop
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		if ((objA as any)[key] !== (objB as any)[key]) {
 			return false;
@@ -53,6 +55,7 @@ export const compareArrays = <T extends Array<any>>(
 	}
 
 	for (let idx = 0; idx < left.length; idx++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		if (!compareFn(left[idx], right[idx])) {
 			return false;
 		}
@@ -157,6 +160,7 @@ export const areSameItems = (leftArr?: Array<Item>, rightArr?: Array<Item>): boo
 		return false;
 	}
 
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	return leftArr.every((item, index) => isSameItem(rightArr[index], item));
 };
 

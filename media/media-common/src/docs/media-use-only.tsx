@@ -14,7 +14,13 @@ function AlternativePackagesMessage({
 		return (
 			// eslint-disable-next-line @atlaskit/design-system/use-primitives-text
 			<p>
-				Consider using <Link href={alternatePackages[0].link}>{alternatePackages[0].name}</Link>{' '}
+				Consider using <Link
+				/* @ts-expect-error - TS2532 - The single alternate package provides both its link and display name. */
+				href={alternatePackages[0].link}
+			>
+				{/* @ts-expect-error - TS2532 - The single alternate package provides both its link and display name. */}
+				{alternatePackages[0].name}
+			</Link>{' '}
 				instead.
 			</p>
 		);

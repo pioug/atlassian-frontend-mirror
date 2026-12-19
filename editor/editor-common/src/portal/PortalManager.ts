@@ -119,15 +119,19 @@ export class PortalManager {
 	}
 
 	registerBucket(id: number, updater: PortalsBucketUpdater): void {
+		// @ts-expect-error TS2532: createBucket and the bucket id invariant keep this id registered
 		this.buckets[id].updater = updater;
+		// @ts-expect-error TS2532: createBucket and the bucket id invariant keep this id registered
 		this.buckets[id].updater?.(() => ({ ...this.buckets[id].portals }));
 	}
 
 	unregisterBucket(id: number): void {
+		// @ts-expect-error TS2532: createBucket and the bucket id invariant keep this id registered
 		this.buckets[id].updater = null;
 	}
 
 	updateBuckets(id: number): void {
+		// @ts-expect-error TS2532: createBucket and the bucket id invariant keep this id registered
 		this.buckets[id].updater?.(() => ({ ...this.buckets[id].portals }));
 	}
 

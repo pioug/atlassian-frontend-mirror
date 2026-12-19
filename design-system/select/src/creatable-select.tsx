@@ -1,5 +1,3 @@
-/* eslint-disable @repo/internal/fs/filename-pattern-match */
-
 import type { JSX } from 'react';
 
 import CreatableReactSelect from '@atlaskit/react-select/creatable/default';
@@ -19,5 +17,4 @@ const CreatableSelect: <
 	},
 ) => JSX.Element = createSelect(CreatableReactSelect);
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default CreatableSelect;

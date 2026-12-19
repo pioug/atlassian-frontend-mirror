@@ -85,22 +85,23 @@ If you have variants which are known ahead of time, use `cssMap` to define them 
 to conditionally apply it.
 
 ```tsx
-import { css } from '@compiled/react';
+import { css, cssMap } from '@compiled/react';
+import { token } from '@atlaskit/tokens';
 
 const baseStyles = css({ width: 100 });
 const stylesMap = cssMap({
-  primary: {
-    background: token('color.background.brand.bold'),
-    '&:hover': { background: token('color.background.brand.bold.hovered') },
-  },
-  error: {
-    background: token('color.background.warning.bold'),
-    '&:hover': { background: token('color.background.warning.bold.hovered') },
-  }
+	primary: {
+		background: token('color.background.brand.bold'),
+		'&:hover': { background: token('color.background.brand.bold.hovered') },
+	},
+	error: {
+		background: token('color.background.warning.bold'),
+		'&:hover': { background: token('color.background.warning.bold.hovered') },
+	},
 });
 
 const Wrapper = ({ appearance = 'primary' }: { appearance?: 'primary' | 'error' }) => (
-  <div css={[baseStyles, stylesMap[appearance]} />
+	<div css={[baseStyles, stylesMap[appearance]]} />
 );
 ```
 

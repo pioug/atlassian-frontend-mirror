@@ -65,6 +65,7 @@ const hash: { [key: string]: { [key: string]: string } } = {
 };
 
 function shortHash(type: string, isMark: boolean) {
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	const code = hash[isMark ? 'marks' : 'nodes'][type];
 	return code ? code : type;
 }
@@ -140,6 +141,7 @@ const getBlockNodeContent = (node: Fragment, pos: number): SimplifiedNode[] => {
 
 	let blockNodeContent: SimplifiedNode[] = [];
 	const { content } = node;
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	if (content[0].isBlock) {
 		// children are block nodes
 		let prevNode: PMNode;

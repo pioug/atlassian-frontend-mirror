@@ -33,7 +33,8 @@
 	"exclude": [],
 	"compilerOptions": {
 		"composite": true,
-		"outDir": "../../../tsDist/@atlaskit__editor-plugin-block-collapse/app"
+		"outDir": "../../../tsDist/@atlaskit__editor-plugin-block-collapse/app",
+		"noUncheckedIndexedAccess": true
 	},
 	"references": [
 		{

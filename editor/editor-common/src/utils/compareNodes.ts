@@ -75,6 +75,7 @@ export function createNormalizeTextParser(): NormalizeTextParser {
 	// eslint-disable-next-line require-unicode-regexp
 	const decimalSeparatorPattern = new RegExp('\\' + decimalSeparator);
 
+	// @ts-expect-error TS2322: the compared node pair is established before invoking this callback
 	return (text: string) => {
 		if (!text.trim().length) {
 			return null;

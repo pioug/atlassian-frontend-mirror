@@ -171,12 +171,14 @@ export const parseHTMLTextContent = (html: string): DocNode => {
 				addText(match[4], marks, currentParagraphContent);
 			} else {
 				// HTML element
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				const tag = match[1].toLowerCase();
 				const innerContent = match[3];
 
 				if (isBlockElement(tag)) {
 					handleBlockElement(
 						tag,
+						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						innerContent,
 						marks,
 						blocks,
@@ -185,6 +187,7 @@ export const parseHTMLTextContent = (html: string): DocNode => {
 						nestedContainer,
 					);
 				} else {
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					handleInlineElement(tag, innerContent, marks, parseNode, nestedContainer);
 				}
 			}

@@ -51,6 +51,7 @@ export function mapElem<T>(elem: Element, callback: MapCallback<T, Element>): Ar
 	const array: Array<T> = [];
 
 	for (let i = 0; i < elem.childElementCount; i++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		array.push(callback(elem.children[i], i, elem));
 	}
 

@@ -69,6 +69,7 @@ export type ResizerState = {
 
 const getWidthFromSnapPoints = (width: number, snapPoints: number[]): number => {
 	if (snapPoints.length) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		return Math.min(Math.max(width, snapPoints[0]), snapPoints[snapPoints.length - 1]);
 	}
 

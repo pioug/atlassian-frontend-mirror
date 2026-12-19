@@ -75,17 +75,13 @@ interface ComputedPosition {
 const menuPortalStyles = cssMap({
 	root: {
 		zIndex: 1,
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 		insetInlineStart: 'var(--menu-left)',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 		position: 'var(--menu-position)' as MenuPosition,
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 		insetBlockStart: 'var(--menu-top)',
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values
 		width: 'var(--menu-width)',
 	},
 });
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 function MenuPortalLegacy<Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 	props: MenuPortalProps<Option, IsMulti, Group>,
 ): ReactNode {
@@ -191,7 +187,6 @@ function MenuPortalLegacy<Option, IsMulti extends boolean, Group extends GroupBa
 			ref={setMenuPortalElement}
 			style={
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 					'--menu-left': `${computedPosition.rect.left}px`,
 					'--menu-position': menuPosition,
 					'--menu-top': `${computedPosition.offset}px`,
@@ -218,16 +213,13 @@ function MenuPortalLegacy<Option, IsMulti extends boolean, Group extends GroupBa
  * `createPortal`-based implementation and the top-layer-based
  * `MenuPortalTopLayer` based on the `platform-dst-top-layer` feature flag.
  */
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const MenuPortal: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 	props: MenuPortalProps<Option, IsMulti, Group>,
 ) => ReactNode = <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 	props: MenuPortalProps<Option, IsMulti, Group>,
 ) => {
 	if (fg('platform-dst-top-layer')) {
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		return <MenuPortalTopLayer {...props} />;
 	}
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 	return <MenuPortalLegacy {...props} />;
 };

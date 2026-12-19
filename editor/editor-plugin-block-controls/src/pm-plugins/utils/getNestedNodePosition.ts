@@ -20,10 +20,15 @@ export const getNestedNodePosition = ({
 			return nestedNodePos;
 		}
 		const parentNodeOfSpecificTypes = findParentNodeOfType([
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			schema.nodes.bulletList,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			schema.nodes.orderedList,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			schema.nodes.blockquote,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			schema.nodes.taskList,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			schema.nodes.decisionList,
 		])(selection);
 
@@ -65,7 +70,9 @@ export const getNestedNodeStartingPosition = ({
 		}
 
 		const { bulletList, orderedList, taskList, decisionList, caption } = schema.nodes;
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const isInList = findParentNodeOfType([bulletList, orderedList, taskList])(selection);
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const isInNodeWithoutDragHandle = findParentNodeOfType([caption, decisionList])(selection);
 
 		if (isInList) {

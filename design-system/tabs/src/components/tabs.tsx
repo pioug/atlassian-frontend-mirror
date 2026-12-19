@@ -23,7 +23,7 @@ const baseStyles = css({
 });
 
 const tabsStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'& [role="tabpanel"]': {
 		display: 'flex',
 		/*
@@ -35,7 +35,7 @@ const tabsStyles = css({
 	},
 	// The hidden attribute doesn't work on flex elements
 	// Change display to be none
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 	'&& > [hidden]': {
 		display: 'none',
 	},

@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-readonly-or-disabled-inputs -- This visual regression fixture intentionally covers disabled and read-only states. */
-
 import React from 'react';
 
 import { Label } from '@atlaskit/form/label/default';

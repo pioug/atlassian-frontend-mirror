@@ -15,7 +15,6 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import type { Slice } from '@atlaskit/editor-prosemirror/model';
 import { findDomRefAtPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { ExpandPlugin, ExpandPluginState } from '../../types';
 import { setExpandRef } from '../commands';
@@ -88,10 +87,7 @@ export const createPlugin = (
 				containsClass(document.activeElement, expandClassNames.titleInput) &&
 				tr.selectionSet &&
 				(!tr.steps.length || tr.isGeneric) &&
-				!(
-					isExperimentEnabled('platform_editor_remix_reliability_improvements') &&
-					tr.getMeta('allowSelectionChangeWhileExpandTitleFocused') === true
-				)
+				tr.getMeta('allowSelectionChangeWhileExpandTitleFocused') !== true
 			) {
 				return false;
 			}

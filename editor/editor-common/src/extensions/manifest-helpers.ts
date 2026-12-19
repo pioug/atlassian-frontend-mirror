@@ -32,6 +32,7 @@ export const getExtensionKeyAndNodeKey = (
 	}
 
 	const [extKey, nodeKey = 'default'] = extensionKey.split(':');
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return [extKey, nodeKey];
 };
 
@@ -78,6 +79,7 @@ export function buildNode<T extends Parameters>(
 	const node = manifest.modules.nodes[action.key];
 	const extensionKey = buildExtensionKeyAndNodeKey(manifest.key, action.key);
 	const extension: Extension = {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		type: node.type,
 		attrs: {
 			extensionType: manifest.type,
@@ -86,6 +88,7 @@ export function buildNode<T extends Parameters>(
 		},
 	};
 
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	if (node.type === 'bodiedExtension') {
 		return {
 			...extension,
@@ -96,6 +99,7 @@ export function buildNode<T extends Parameters>(
 				},
 			],
 		};
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	} else if (node.type === 'multiBodiedExtension') {
 		return {
 			...extension,

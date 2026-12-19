@@ -45,5 +45,4 @@ const LoaderItem = ({
 	) : null;
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default LoaderItem;

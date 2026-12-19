@@ -9,7 +9,6 @@ import React, { type FC, useCallback, useState } from 'react';
 
 import { cssMap, jsx } from '@compiled/react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { createTheme, type ThemeProp } from '@atlaskit/theme/create-theme';
 
 // Compiled preserves the legacy radius and spacing without rounding to nearby tokens.

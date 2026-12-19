@@ -13,7 +13,14 @@ const isLocalStorageSupported = () => {
 	return false;
 };
 
-const FeatureFlagsWrapper = ({ children }: { children: React.ReactNode }): React.JSX.Element => {
+const FeatureFlagsWrapper = ({
+	children,
+	controls,
+}: {
+	children: React.ReactNode;
+	/** More example controls, shown in the same row as the feature flags menu */
+	controls?: React.ReactNode;
+}): React.JSX.Element => {
 	const [childrenKey, setChildrenKey] = useState(0);
 	// This is a trick to force a re-render on the component's children to see the new FF values taking effect
 	const onFlagChanged = () => {
@@ -21,11 +28,14 @@ const FeatureFlagsWrapper = ({ children }: { children: React.ReactNode }): React
 	};
 	return isLocalStorageSupported() ? (
 		<>
-			<FeatureFlagsDropdown onFlagChanged={onFlagChanged} />
+			<FeatureFlagsDropdown onFlagChanged={onFlagChanged} controls={controls} />
 			<React.Fragment key={childrenKey}>{children}</React.Fragment>
 		</>
 	) : (
-		<>{children}</>
+		<>
+			{controls}
+			{children}
+		</>
 	);
 };
 

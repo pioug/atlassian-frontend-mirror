@@ -1,6 +1,5 @@
 import React from 'react';
 
-// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { AnalyticsDecorator } from '@atlaskit/analytics';
 
 import { QS_ANALYTICS_EV_SUBMIT } from './constants';

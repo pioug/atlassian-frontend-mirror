@@ -3,6 +3,11 @@ import React from 'react';
 import Button from '@atlaskit/button/default/button';
 import type { Identifier } from '@atlaskit/media-client/identifier';
 import { defaultCollectionName } from '@atlaskit/media-test-helpers/collectionNames';
+import {
+	InsetViewerToggle,
+	withInsetViewerExtensions,
+	type WithInsetViewerExtensionsProps,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 import ModalBody from '@atlaskit/modal-dialog/modal-body';
 import ModalDialog from '@atlaskit/modal-dialog/modal-dialog';
@@ -21,7 +26,7 @@ export type State = {
 	isModalOpen: boolean;
 };
 
-export default class Example extends React.Component<{}, State> {
+class ExampleBase extends React.Component<WithInsetViewerExtensionsProps, State> {
 	state: State = { selectedItem: undefined, isModalOpen: true };
 	setItem = (selectedItem: Identifier) => (): void => {
 		this.setState({ selectedItem });
@@ -35,33 +40,42 @@ export default class Example extends React.Component<{}, State> {
 		const { isModalOpen } = this.state;
 
 		return (
-			<MainWrapper>
-				<Button onClick={this.toggleModal}>Open Modal</Button>
-				{isModalOpen && (
-					<ModalDialog onClose={this.toggleModal}>
-						<ModalHeader hasCloseButton>
-							<ModalTitle>Example Modal Dialog</ModalTitle>
-						</ModalHeader>
-						<ModalBody>
-							<p>MediaViewer should open on top of the modal dialog</p>
-							<Button appearance="primary" onClick={this.setItem(imageItem)}>
-								Open MediaViewer
-							</Button>
-						</ModalBody>
-						<ModalFooter></ModalFooter>
-					</ModalDialog>
-				)}
+			<>
+				{/* Above the example's content, which lays out side by side */}
+				<InsetViewerToggle />
+				<MainWrapper>
+					<Button onClick={this.toggleModal}>Open Modal</Button>
+					{isModalOpen && (
+						<ModalDialog onClose={this.toggleModal}>
+							<ModalHeader hasCloseButton>
+								<ModalTitle>Example Modal Dialog</ModalTitle>
+							</ModalHeader>
+							<ModalBody>
+								<p>MediaViewer should open on top of the modal dialog</p>
+								<Button appearance="primary" onClick={this.setItem(imageItem)}>
+									Open MediaViewer
+								</Button>
+							</ModalBody>
+							<ModalFooter></ModalFooter>
+						</ModalDialog>
+					)}
 
-				{this.state.selectedItem && (
-					<MediaViewer
-						mediaClientConfig={mediaClientConfig}
-						selectedItem={this.state.selectedItem}
-						items={[this.state.selectedItem]}
-						collectionName={defaultCollectionName}
-						onClose={() => this.setState({ selectedItem: undefined })}
-					/>
-				)}
-			</MainWrapper>
+					{this.state.selectedItem && (
+						<MediaViewer
+							extensions={this.props.insetViewerExtensions}
+							mediaClientConfig={mediaClientConfig}
+							selectedItem={this.state.selectedItem}
+							items={[this.state.selectedItem]}
+							collectionName={defaultCollectionName}
+							onClose={() => this.setState({ selectedItem: undefined })}
+						/>
+					)}
+				</MainWrapper>
+			</>
 		);
 	}
 }
+
+const Example = withInsetViewerExtensions(ExampleBase);
+
+export default (): React.JSX.Element => <Example />;

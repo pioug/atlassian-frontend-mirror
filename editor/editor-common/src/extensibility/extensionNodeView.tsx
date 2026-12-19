@@ -11,7 +11,6 @@ import type {
 	EditorView,
 	NodeView,
 } from '@atlaskit/editor-prosemirror/view';
-import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { isReactCompilerActivePlatform } from '@atlaskit/react-compiler-gating';
@@ -184,11 +183,7 @@ export class ExtensionNode<AdditionalParams = unknown> extends ReactNodeView<
 			const extensionHeight =
 				this.reactComponentProps?.extensionNodeViewOptions?.getExtensionHeight?.(this.node);
 			if (extensionHeight) {
-				const minHeight =
-					extensionHeight.endsWith('px') &&
-					expVal('confluence_forge_named_viewport_reservation', 'isEnabled', false)
-						? extensionHeight
-						: `${extensionHeight}px`;
+				const minHeight = extensionHeight.endsWith('px') ? extensionHeight : `${extensionHeight}px`;
 				htmlElement.style.setProperty('min-height', minHeight);
 			}
 			return htmlElement;

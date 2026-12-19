@@ -43,6 +43,7 @@ export class Editor {
 		if (refs) {
 			// Collapsed selection.
 			if (positionExists(refs['<>'])) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tr.setSelection(TextSelection.create(tr.doc, refs['<>']));
 				this.view.dispatch(tr);
 				// Expanded selection
@@ -53,6 +54,7 @@ export class Editor {
 				if (!positionExists(refs['>'])) {
 					throw new Error('A `>` ref must complement a `<` ref.');
 				}
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tr.setSelection(TextSelection.create(tr.doc, refs['<'], refs['>']));
 				this.view.dispatch(tr);
 			}
@@ -77,6 +79,7 @@ export class Editor {
 			schema,
 			selection: { from },
 		} = this.view.state;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const emoji = schema.nodes.emoji.createChecked({
 			shortName: ':man_facepalming:',
 			text: '🤦‍♂️',

@@ -15,6 +15,7 @@ export class MetadataService {
 	getMetaData = (): Metadata => this.metadata;
 
 	getTitle = (): string => {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return this.metadata.title?.toString();
 	};
 

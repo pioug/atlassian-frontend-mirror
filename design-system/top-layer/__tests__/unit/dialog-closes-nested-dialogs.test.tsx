@@ -29,7 +29,6 @@ function focusButton({ name }: { name: string }): void {
 }
 
 function getOpenDialogs(): HTMLDialogElement[] {
-	// eslint-disable-next-line testing-library/no-node-access -- the native open state is the subject
 	return Array.from(document.querySelectorAll('dialog')).filter((dialog) => dialog.open);
 }
 

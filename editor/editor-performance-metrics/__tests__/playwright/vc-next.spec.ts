@@ -79,6 +79,7 @@ test.describe('Editor Metrics - TTVC: user first interaction', () => {
 
 		const abortEvents = timeline.filter((e) => e.type.startsWith('abort:user-interaction'));
 		expect(abortEvents).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(abortEvents[0].data).toEqual({
 			source: 'keydown',
 		});
@@ -97,6 +98,7 @@ test.describe('Editor Metrics - TTVC: user first interaction', () => {
 
 		const abortEvents = timeline.filter((e) => e.type.startsWith('abort:user-interaction'));
 		expect(abortEvents).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(abortEvents[0].data).toEqual({
 			source: 'scroll',
 		});
@@ -111,6 +113,7 @@ test.describe('Editor Metrics - TTVC: user first interaction', () => {
 
 		const abortEvents = timeline.filter((e) => e.type.startsWith('abort:user-interaction'));
 		expect(abortEvents).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(abortEvents[0].data).toEqual({
 			source: 'wheel',
 		});
@@ -142,6 +145,7 @@ test.describe('Editor Metrics - TTVC: user first interaction', () => {
 
 		const abortEvents = timeline.filter((e) => e.type.startsWith('abort:user-interaction'));
 		expect(abortEvents).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(abortEvents[0].data).toEqual({
 			source: 'resize',
 		});
@@ -182,13 +186,19 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 		const metrics = await getMetrics();
 		const heatmap = await metrics!.calculateLastHeatmap(100);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[14][1].head?.source).toEqual('mutation:attribute');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[14][1].head?.time).toBeLessThanOrEqual(firstTickAt);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[25][1].head?.source).toEqual('mutation:attribute');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[25][1].head?.time).toBeLessThanOrEqual(secondTickAt);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[42][1].head?.source).toEqual('mutation:attribute');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[42][1].head?.time).toBeLessThanOrEqual(thirdTickAt);
 	});
 
@@ -202,6 +212,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 		const metrics = await getMetrics();
 		const heatmap = await metrics!.calculateLastHeatmap(100);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[10][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-0"]`,
@@ -209,6 +220,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[14][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-1"]`,
@@ -216,6 +228,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[20][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-2"]`,
@@ -223,6 +236,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[25][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-3"]`,
@@ -230,6 +244,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[31][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-4"]`,
@@ -237,6 +252,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[37][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-5"]`,
@@ -244,6 +260,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[37][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-5"]`,
@@ -251,6 +268,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[42][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-6"]`,
@@ -258,6 +276,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[50][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-7"]`,
@@ -265,6 +284,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[55][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-8"]`,
@@ -272,6 +292,7 @@ test.describe('Editor Metrics - TTVC: heatmap', () => {
 			}),
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(heatmap?.map[61][1].head).toEqual(
 			expect.objectContaining({
 				elementName: `button[data-testid="side-button-9"]`,

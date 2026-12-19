@@ -73,11 +73,14 @@ describe('utils', () => {
 			expect(invocations['bar']).toBe(true);
 			expect(invocations['baz']).toBe(false);
 
+			// @ts-expect-error - TS2722 - The test registers the bar resolver before invoking it.
 			resolvers['bar']();
+			// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 			resolvers['foo']();
 			await Promise.all([promises['foo'], promises['bar']]);
 
 			expect(invocations['baz']).toBe(true);
+			// @ts-expect-error - TS2722 - The test registers the baz resolver before invoking it.
 			resolvers['baz']();
 		});
 

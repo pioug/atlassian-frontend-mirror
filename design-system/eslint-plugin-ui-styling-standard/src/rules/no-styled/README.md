@@ -33,8 +33,10 @@ export const Component = styled2('div')`…`;
 import styled from 'styled-components';
 import { styled as styled3 } from '@compiled/react';
 
-const Component = styled.div`color: red;`
-export const ComponentTwo = styled3(Component)({ … });
+const Component = styled.div`
+	color: red;
+`;
+export const ComponentTwo = styled3(Component)({ color: 'blue' });
 ```
 
 ```tsx

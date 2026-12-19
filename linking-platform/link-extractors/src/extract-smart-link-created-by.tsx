@@ -15,5 +15,6 @@ export const extractSmartLinkCreatedBy = (response?: SmartLinkResponse): string 
 	}
 
 	const persons = extractPersonCreatedBy(response.data as JsonLd.Data.BaseData);
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	return !!persons?.length ? persons[0].name : undefined;
 };

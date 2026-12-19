@@ -421,5 +421,4 @@ const MultiValue: <Option, IsMulti extends boolean, Group extends GroupBase<Opti
 	return <MultiValueContent multiValueProps={props} />;
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export default MultiValue;

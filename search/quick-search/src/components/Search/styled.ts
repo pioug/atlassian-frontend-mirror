@@ -25,12 +25,12 @@ const N50 = '#C1C7D0';
 
 const inputRightPadding = token('space.200');
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const SearchBox: StyledComponentClass<
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	any,
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.div({
 	position: 'sticky',
 	top: 0,
@@ -41,12 +41,12 @@ export const SearchBox: StyledComponentClass<
 	zIndex: 10 /* required to keep the search box on top of icons in results when sticky */,
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const SearchFieldBaseOuter: StyledComponentClass<
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	any,
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.div({
 	display: 'flex',
 	flex: 1,
@@ -55,12 +55,12 @@ export const SearchFieldBaseOuter: StyledComponentClass<
 	borderBottom: `2px solid ${B200}`,
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const SearchFieldBaseInner: StyledComponentClass<
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	any,
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.div({
 	position: 'relative',
 	alignItems: 'center',
@@ -69,12 +69,12 @@ export const SearchFieldBaseInner: StyledComponentClass<
 	flexGrow: 1,
 });
 
-// eslint-disable-next-line @atlaskit/design-system/no-styled-tagged-template-expression, @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const SearchInput: StyledComponentClass<
 	DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>,
 	any,
 	DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>
-	// eslint-disable-next-line @atlaskit/design-system/no-styled-tagged-template-expression, @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/design-system/no-styled-tagged-template-expression, @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.input`
 	background-color: transparent;
 	border: 0;
@@ -87,12 +87,12 @@ export const SearchInput: StyledComponentClass<
 	${getPlaceholderStyle(getPlaceholderColor)};
 `;
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const SearchInputTypeAhead: StyledComponentClass<
 	DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>,
 	any,
 	DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled(SearchInput)({
 	color: N50,
 	position: 'absolute',

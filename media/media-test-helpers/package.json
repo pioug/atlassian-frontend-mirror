@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/media-test-helpers",
-	"version": "43.0.7",
+	"version": "43.1.0",
 	"description": "Collection of test helpers used in media component stories and specs",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -25,6 +25,7 @@
 	"dependencies": {
 		"@atlaskit/button": "workspace:^",
 		"@atlaskit/checkbox": "workspace:^",
+		"@atlaskit/css": "workspace:^",
 		"@atlaskit/form": "workspace:^",
 		"@atlaskit/icon": "workspace:^",
 		"@atlaskit/locale": "workspace:^",
@@ -32,12 +33,14 @@
 		"@atlaskit/media-common": "workspace:^",
 		"@atlaskit/media-state": "workspace:^",
 		"@atlaskit/media-ui": "workspace:^",
+		"@atlaskit/platform-feature-experiments": "workspace:^",
 		"@atlaskit/platform-feature-flags": "workspace:^",
 		"@atlaskit/popup": "workspace:^",
 		"@atlaskit/primitives": "workspace:^",
 		"@atlaskit/react-compiler-gating": "workspace:^",
 		"@atlaskit/tabs": "workspace:^",
 		"@atlaskit/textfield": "workspace:^",
+		"@atlaskit/toggle": "workspace:^",
 		"@atlaskit/tokens": "workspace:^",
 		"@atlaskit/tooltip": "workspace:^",
 		"@atlaskit/ufo": "workspace:^",
@@ -90,6 +93,7 @@
 		"./helpers": "./src/fileStateFactory/factory/helpers.ts",
 		"./I18nWrapper": "./src/I18nWrapper.tsx",
 		"./images": "./src/images.tsx",
+		"./insetViewerToggle": "./src/insetViewerToggle.tsx",
 		"./jestHelpers": "./src/jestHelpers.ts",
 		"./keyboardEventWithKeyCode": "./src/keyboardEventWithKeyCode.ts",
 		"./media-mock": "./src/mocks/media-mock.ts",

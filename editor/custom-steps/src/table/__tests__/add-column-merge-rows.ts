@@ -260,6 +260,7 @@ describe('AddColumnStep', () => {
 				editorState = editorState.apply(transaction);
 
 				// Map the step with the transaction
+				// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 				addColumnStep = addColumnStep.map(transaction.mapping);
 
 				// It should exist
@@ -350,8 +351,10 @@ describe('AddColumnStep', () => {
 				const { editorState, refs } = setup(originalDoc);
 				const addColumnStep = addColumnAtFactory('table', column)(editorState, refs).steps[0];
 
+				// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 				const json = addColumnStep.toJSON();
 				const stepFromJson = Step.fromJSON(defaultSchema, json);
+				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 				expect(editorState.apply(editorState.tr.step(addColumnStep)).doc).toEqual(
 					editorState.apply(editorState.tr.step(stepFromJson)).doc,
 				);
@@ -366,9 +369,11 @@ describe('AddColumnStep', () => {
 				const { editorState, refs } = setup(originalDoc);
 				const addColumnStep = removeColumnAtFactory('table', column)(editorState, refs).steps[0];
 
+				// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 				const json = addColumnStep.toJSON();
 				const stepFromJson = Step.fromJSON(defaultSchema, json);
 
+				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 				expect(editorState.apply(editorState.tr.step(addColumnStep)).doc).toEqual(
 					editorState.apply(editorState.tr.step(stepFromJson)).doc,
 				);

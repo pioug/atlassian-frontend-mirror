@@ -51,6 +51,7 @@ const findParentPosForHandle = (state: EditorState) => {
 	}
 
 	// if we are inside a table, we should focus the table's handle
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const parentTableNode = findParentNodeOfType([state.schema.nodes.table])(state.selection);
 	if (parentTableNode) {
 		return parentTableNode.pos;

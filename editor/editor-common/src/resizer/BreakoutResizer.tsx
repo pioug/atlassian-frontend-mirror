@@ -233,11 +233,13 @@ const BreakoutResizer = ({
 					isSingleColumnLayoutEnabled(state)
 				) {
 					newTr.setNodeMarkup(pos, node.type, node.attrs, [
+						// @ts-expect-error TS18048 - breakout mark comes from the editor schema for supported breakout nodes
 						breakout.create({ mode: currentLayout, width: null }),
 					]);
 				} else {
 					const newBreakoutWidth = Math.max(newWidth, akEditorDefaultLayoutWidth);
 					newTr.setNodeMarkup(pos, node.type, node.attrs, [
+						// @ts-expect-error TS18048 - breakout mark comes from the editor schema for supported breakout nodes
 						breakout.create({ width: newBreakoutWidth }),
 					]);
 

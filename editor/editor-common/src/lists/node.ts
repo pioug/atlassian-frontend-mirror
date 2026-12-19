@@ -95,6 +95,7 @@ export const joinSiblingLists = ({
 	}
 
 	for (let i = joins.length - 1; i >= 0; i--) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const listNode = tr.doc.nodeAt(joins[i]);
 		const listName = listNode?.type.name;
 
@@ -103,6 +104,7 @@ export const joinSiblingLists = ({
 			result[listName] = amount + 1;
 		}
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		tr.join(joins[i]);
 	}
 

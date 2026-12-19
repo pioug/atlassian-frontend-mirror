@@ -8,8 +8,6 @@ import combineExtensionProviders from '@atlaskit/editor-common/extensions/combin
 import type { ExtensionProvider } from '@atlaskit/editor-common/extensions/extension-provider';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import { createFakeExtensionProvider } from '@atlaskit/editor-test-helpers/extensions';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { act } from '@atlassian/testing-library/act';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
@@ -57,7 +55,6 @@ describe('Forge viewport heights through the ADF renderer', () => {
 	])(
 		'passes installed %s viewport metadata through serialization and SSR',
 		(viewportSize, height) => {
-			mockExpEnabled('confluence_forge_named_viewport_reservation');
 			const macro = fullRenderer({ extensionViewportSizes: [{ extensionId, viewportSize }] });
 			expect(renderToString(macro)).toContain(`min-height:${height}`);
 			render(macro);
@@ -120,9 +117,6 @@ describe('Forge viewport heights through the ADF renderer', () => {
 		);
 
 		it('preserves legacy sizing without invoking the expiry hook when no scheduler is supplied', () => {
-			if (nodeType === 'bodiedExtension') {
-				mockExpEnabled('confluence_forge_named_viewport_reservation');
-			}
 			const useNodeHeight = jest.spyOn(heightHooks, 'useNodeHeight');
 			const getExtensionPresetHeight = jest.fn(() => 21);
 			try {
@@ -145,7 +139,6 @@ describe('Forge viewport heights through the ADF renderer', () => {
 		});
 
 		it.each([true, false])('prefers viewport sizing (loaded handler: %s)', (loaded) => {
-			mockExpEnabled('confluence_forge_named_viewport_reservation');
 			const scheduleExtensionHeightRemoval = jest.fn(() => undefined);
 			const macro = fullRenderer({
 				document: macroDocument,
@@ -185,7 +178,6 @@ describe('Forge viewport heights through the ADF renderer', () => {
 	});
 
 	it('keeps loaded macro content accessible through the full renderer', async () => {
-		mockExpEnabled('confluence_forge_named_viewport_reservation');
 		const { container } = render(fullRenderer());
 		await expect(container).toBeAccessible();
 	});
@@ -198,13 +190,11 @@ describe('Forge viewport heights through the ADF renderer', () => {
 	});
 
 	it('reserves height for default content when no extension handler is available', () => {
-		mockExpEnabled('confluence_forge_named_viewport_reservation');
 		render(fullRenderer({ extensionHandlers: {} }));
 		expect(screen.getByTestId('extension--wrapper').style.minHeight).toBe('262px');
 	});
 
 	it('keeps the same reservation while the extension provider resolves', async () => {
-		mockExpEnabled('confluence_forge_named_viewport_reservation');
 		let resolveProvider: (value: ExtensionProvider) => void = () => {};
 		const providers = ProviderFactory.create({
 			extensionProvider: new Promise<ExtensionProvider>((resolve) => {
@@ -231,7 +221,6 @@ describe('Forge viewport heights through the ADF renderer', () => {
 	});
 
 	it('keeps the SSR wrapper and reservation through full renderer hydration', async () => {
-		mockExpEnabled('confluence_forge_named_viewport_reservation');
 		const macro = fullRenderer();
 		const container = window.document.createElement('div');
 		container.innerHTML = renderToString(macro);
@@ -255,7 +244,6 @@ describe('Forge viewport heights through the ADF renderer', () => {
 	});
 
 	it('excludes block reservation for inline bodied extensions', () => {
-		mockExpEnabled('confluence_forge_named_viewport_reservation');
 		render(
 			fullRenderer({
 				document: {
@@ -277,12 +265,5 @@ describe('Forge viewport heights through the ADF renderer', () => {
 			}),
 		);
 		expect(screen.getByTestId('extension--wrapper').style.minHeight).toBe('');
-	});
-});
-
-describe('Full renderer with viewport correction disabled', () => {
-	it('retains the invalid legacy SSR height when the correction is disabled', () => {
-		mockExpDisabled('confluence_forge_named_viewport_reservation');
-		expect(renderToString(fullRenderer())).toContain('min-height:262pxpx');
 	});
 });

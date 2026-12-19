@@ -171,7 +171,6 @@ const AnchorNoRef = <RouterLinkConfig extends Record<string, any> = never>(
 			className={xcss}
 			style={style}
 			ref={ref}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...safeHtmlAttributes}
 			href={!isRouterLink && typeof href !== 'string' ? undefined : href}
 			target={target}

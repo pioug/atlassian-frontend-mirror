@@ -18,7 +18,6 @@ const styles = cssMap({
 
 const StyledExample = ({ children, ...props }: HTMLAttributes<HTMLAnchorElement>) => {
 	return (
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		<a {...props} css={styles.link} target="_blank">
 			{children}
 		</a>

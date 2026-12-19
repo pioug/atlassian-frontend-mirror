@@ -366,6 +366,7 @@ export class RuleContextVisitor implements JQLParserVisitor<JQLRuleContext> {
 		) as ParserRuleContext[];
 		for (let i = 0; i < definedContexts.length; i++) {
 			const ctx = definedContexts[i];
+			// @ts-expect-error - TS2345 - Argument of type 'ParserRuleContext | undefined' is not assignable to parameter of type 'ParserRuleContext'.
 			if (this.isReplacePosAtCtx(ctx)) {
 				return ctx;
 			}

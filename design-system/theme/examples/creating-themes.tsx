@@ -7,7 +7,6 @@ import React from 'react';
 import { cssMap, jsx } from '@compiled/react';
 import color from 'color';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { createTheme } from '@atlaskit/theme/create-theme';
 
 // Compiled preserves the legacy 10px spacing, which has no exact spacing token.

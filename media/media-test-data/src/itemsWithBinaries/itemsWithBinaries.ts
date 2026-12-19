@@ -20,6 +20,7 @@ const createItemWithBinariesGenerator =
 const workingImgWithRemotePreview = {
 	jpgCat: createItemWithBinariesGenerator(
 		generateSampleFileItem.workingImgWithRemotePreview,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.jpgCat,
 	),
 };
@@ -27,6 +28,7 @@ const workingImgWithRemotePreview = {
 const workingJpegWithRemotePreview = {
 	jpgCat: createItemWithBinariesGenerator(
 		generateSampleFileItem.workingJpegWithRemotePreview,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.jpgCat,
 	),
 };
@@ -34,6 +36,7 @@ const workingJpegWithRemotePreview = {
 const workingImgWithRemotePreviewInRecentsCollection = {
 	jpgCat: createItemWithBinariesGenerator(
 		generateSampleFileItem.workingImgWithRemotePreviewInRecentsCollection,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.jpgCat,
 	),
 };
@@ -41,6 +44,7 @@ const workingImgWithRemotePreviewInRecentsCollection = {
 const workingPdfWithRemotePreview = {
 	pdfAnatomy: createItemWithBinariesGenerator(
 		generateSampleFileItem.workingPdfWithRemotePreview,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.pdfAnatomy,
 	),
 };
@@ -48,6 +52,7 @@ const workingPdfWithRemotePreview = {
 const workingPdfWithoutRemotePreview = {
 	pdfAnatomy: createItemWithBinariesGenerator(
 		generateSampleFileItem.workingPdfWithoutRemotePreview,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.pdfAnatomyNoPreview,
 	),
 };
@@ -55,6 +60,7 @@ const workingPdfWithoutRemotePreview = {
 const workingPdfWithLocalPreview = {
 	pdfAnatomy: createItemWithBinariesGenerator(
 		generateSampleFileItem.workingPdfWithLocalPreview,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.pdfAnatomy,
 	),
 };
@@ -62,6 +68,7 @@ const workingPdfWithLocalPreview = {
 const workingAudioWithoutRemotePreview = {
 	mp3Sonata: createItemWithBinariesGenerator(
 		generateSampleFileItem.workingAudioWithoutRemotePreview,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.mp3Sonata,
 	),
 };
@@ -69,6 +76,7 @@ const workingAudioWithoutRemotePreview = {
 const passwordPdf = {
 	passwordPdf: createItemWithBinariesGenerator(
 		generateSampleFileItem.passwordPdf,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.passwordPdf,
 	),
 };
@@ -76,53 +84,65 @@ const passwordPdf = {
 const workingVideo = {
 	videoTeacup: createItemWithBinariesGenerator(
 		generateSampleFileItem.workingVideo,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.videoTeacup,
 	),
 	videoFire: createItemWithBinariesGenerator(
 		generateSampleFileItem.workingVideo,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.videoFire,
 	),
 
 	videoCaptions: createItemWithBinariesGenerator(
 		generateSampleFileItem.videoCaptions,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.videoCaptions,
 	),
 };
 
 const svg = {
+	// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 	svgCar: createItemWithBinariesGenerator(generateSampleFileItem.svg, artifactSets.svgCar),
+	// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 	svgOpenWeb: createItemWithBinariesGenerator(generateSampleFileItem.svg, artifactSets.svgOpenWeb, {
 		details: { name: 'OpenWeb.svg' },
 	}),
 	svgAjDigitalCamera: createItemWithBinariesGenerator(
 		generateSampleFileItem.svg,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.svgAjDigitalCamera,
 		{ details: { name: 'ajDigitalCamera.svg' } },
 	),
+	// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 	svgAtom: createItemWithBinariesGenerator(generateSampleFileItem.svg, artifactSets.svgAtom, {
 		details: { name: 'atom.svg' },
 	}),
 	failedProcessing: createItemWithBinariesGenerator(
 		generateSampleFileItem.svgFailedProcessing,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.svgAjDigitalCamera,
 		{ details: { name: 'ajDigitalCamera-failed-processing.svg' } },
 	),
 	binaryCorrupted: createItemWithBinariesGenerator(
 		generateSampleFileItem.svg,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.svgAjDigitalCameraCorrupted,
 		{ details: { name: 'ajDigitalCamera-corrupted.svg' } },
 	),
 };
 
 const abuse = {
+	// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 	image: createItemWithBinariesGenerator(generateSampleFileItem.abuseImage, artifactSets.jpgCat),
 	svg: createItemWithBinariesGenerator(
 		generateSampleFileItem.abuseSvg,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.svgAjDigitalCameraCorrupted,
 		{ details: { name: 'corrupted-binary.svg' } },
 	),
 	pdfNoPreview: createItemWithBinariesGenerator(
 		generateSampleFileItem.abusePdfNoPreview,
+		// @ts-expect-error TS2345: this named sample fixture is declared in the complete artifactSets map.
 		artifactSets.pdfAnatomyNoPreview,
 	),
 };

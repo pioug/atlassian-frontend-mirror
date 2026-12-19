@@ -142,15 +142,24 @@ restores its saved provider width this way. Subsequent resizes remain independen
 `@atlassian/panel-system`. That package's `LayoutWithPanel` remains an adapter that connects panel
 state and routed content to `PanelLayout`.
 
-The separate [`Panel`](#panel) component is a layout area rendered alongside `Main` under `Root`.
+The deprecated [`Panel`](#panel) component is a layout area rendered alongside `Main` under `Root`.
 `PanelLayout` wraps content inside `Main` and includes its own resize control.
 
 <TSMorphProps exportName="PanelLayout" packageName="@atlaskit/navigation-system" />
 
 ### Panel
 
-The Panel layout area is rendered to the right (inline end) of the Main area. On small viewports,
-the Panel slot will become an overlay.
+**Deprecated.** For panels managed by Panel System, use `LayoutWithPanel` from
+`@atlassian/panel-system/layout-with-panel` within a `PanelProvider`. For caller-managed panel state
+and content, use [`PanelLayout`](#panellayout).
+
+Mount either replacement inside `Main`, wrapping the page content. This changes the composition: the
+deprecated `Panel` slot is a sibling of `Main` under `Root`, so migration requires moving the panel
+into the local-panel host. Both replacements include their own resize control; do not move the old
+`PanelSplitter` into them.
+
+Existing `Panel` consumers continue to work. The slot renders to the right (inline end) of `Main`
+and becomes an overlay on small viewports.
 
 <TSMorphProps exportName="Panel" packageName="@atlaskit/navigation-system" />
 

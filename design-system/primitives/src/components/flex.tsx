@@ -213,5 +213,4 @@ export const Flex: MemoExoticComponent<
 
 Flex.displayName = 'Flex';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default Flex;

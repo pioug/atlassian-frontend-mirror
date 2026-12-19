@@ -1,5 +1,12 @@
 # @atlaskit/help-layout
 
+## 8.2.2
+
+### Patch Changes
+
+- [`8c81e24c8da12`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8c81e24c8da12) -
+  Enable noUncheckedIndexedAccess for the third category 8 recovery group.
+
 ## 8.2.1
 
 ### Patch Changes

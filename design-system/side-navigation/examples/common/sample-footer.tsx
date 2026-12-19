@@ -32,14 +32,7 @@ export const CustomItemFooter: ({
 	...props
 }: CustomItemComponentProps) => {
 	const Component = props.onClick ? 'a' : 'div';
-	return (
-		<Component
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-			{...props}
-		>
-			{children}
-		</Component>
-	);
+	return <Component {...props}>{children}</Component>;
 };
 
 // This example footer conforms to a design taken from Jira designs found at

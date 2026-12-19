@@ -70,10 +70,7 @@ export const CountrySelect: (props: SelectProps<Country>) => JSX.Element = (
 			getOptionValue={getOptionValue}
 			isMulti={false}
 			options={countryOptions}
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...props}
 		/>
 	);
 };
-
-// eslint-disable-next-line @repo/internal/react/require-jsdoc

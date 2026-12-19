@@ -135,7 +135,9 @@ const toggleMarkInRange =
 
 			for (let i = cells.length - 1; i >= 0; i--) {
 				const cell = cells[i];
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				const from = cell.pos;
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				const to = from + cell.node.nodeSize;
 
 				applyMarkOnRange(from, to, removeMark, mark, tr);

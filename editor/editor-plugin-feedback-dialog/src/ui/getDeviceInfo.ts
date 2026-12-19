@@ -133,7 +133,9 @@ const getDeviceInfo = (nAgt: string, nVersion: string) => {
 	// eslint-disable-next-line guard-for-in
 	for (const client in clientStrings) {
 		const clientObj = clientStrings[client];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (clientObj.r.test(nAgt)) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			os = clientObj.s;
 			break;
 		}
@@ -142,6 +144,7 @@ const getDeviceInfo = (nAgt: string, nVersion: string) => {
 	let match;
 	if (WINDOWS_TEST_REGEX.test(os)) {
 		match = WINDOWS_VERSION_REGEX.exec(os);
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		osVersion = match && match[1];
 		os = 'Windows';
 	}
@@ -149,10 +152,12 @@ const getDeviceInfo = (nAgt: string, nVersion: string) => {
 	switch (os) {
 		case 'Mac OS X':
 			match = MAC_OS_X_VERSION_REGEX.exec(nAgt);
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			osVersion = match && match[1];
 			break;
 		case 'Android':
 			match = ANDROID_VERSION_REGEX.exec(nAgt);
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			osVersion = match && match[1];
 			break;
 		case 'iOS':

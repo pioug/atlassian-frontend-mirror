@@ -186,7 +186,6 @@ describe('React 19 readiness (top-layer)', () => {
 				<div
 					ref={popoverRef}
 					// @ts-expect-error -- popover attribute not yet in React types
-					// eslint-disable-next-line react/no-unknown-property -- popover attribute not yet in React types
 					popover="manual"
 				>
 					manual content
@@ -327,7 +326,6 @@ describe('React 19 readiness (top-layer)', () => {
 					<div
 						ref={popoverRef}
 						// @ts-expect-error -- popover attribute not yet in React types
-						// eslint-disable-next-line react/no-unknown-property -- popover attribute not yet in React types
 						popover="manual"
 					>
 						strict popover
@@ -691,7 +689,6 @@ describe('React 19 readiness (top-layer)', () => {
 				<div
 					ref={popoverRef}
 					// @ts-expect-error -- popover attribute not yet in React types
-					// eslint-disable-next-line react/no-unknown-property -- popover attribute not yet in React types
 					popover="manual"
 					data-testid="manual-popover"
 				>

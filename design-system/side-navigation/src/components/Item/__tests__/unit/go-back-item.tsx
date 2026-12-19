@@ -4,7 +4,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import { GoBackItem } from '../../go-back-item';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('<GoBackItem />', () => {
 	it('should callback on click only once', () => {
 		const callback = jest.fn();

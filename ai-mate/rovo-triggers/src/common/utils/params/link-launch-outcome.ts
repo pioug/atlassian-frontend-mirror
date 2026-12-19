@@ -153,11 +153,16 @@ export const reportLinkLaunchOutcome = (
 		}
 		const shown = appliedDraft || fallbackReason === 'none';
 		const shownAt = shown ? (record.draftShownAt ?? now()) : record.openedAt;
-		const timeToOpenMs = record.legacyHandling
-			? 0
-			: shownAt === undefined
+		const getTimeToOpenMs = () => {
+			if (record.legacyHandling) {
+				return 0;
+			}
+			return shownAt === undefined
 				? undefined
 				: Math.max(0, Math.round(shownAt - record.startedAt));
+		};
+
+		const timeToOpenMs = getTimeToOpenMs();
 		// Each attribute is named, so nothing else a caller puts on the record reaches the event.
 		const outcome: LinkLaunchOutcome = {
 			entry: record.entry,

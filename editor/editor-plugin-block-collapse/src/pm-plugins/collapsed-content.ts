@@ -63,6 +63,7 @@ export const reconcileCollapsedContent = (
 		if (headingLevel !== undefined) {
 			while (
 				activeHeadings.length > 0 &&
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				activeHeadings[activeHeadings.length - 1].level >= headingLevel
 			) {
 				const heading = activeHeadings.pop();

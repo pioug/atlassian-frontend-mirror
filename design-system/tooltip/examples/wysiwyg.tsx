@@ -31,7 +31,6 @@ const Toolbar = styled.div({
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- To migrate as part of go/ui-styling-standard
 const Action = styled.button({
 	alignItems: 'center',
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	display: 'flex',
 	height: '24px',

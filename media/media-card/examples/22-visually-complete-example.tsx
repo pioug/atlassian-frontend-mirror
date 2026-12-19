@@ -3,6 +3,10 @@ import React, { useEffect, useState } from 'react';
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import { generateItemWithBinaries } from '@atlaskit/media-test-data/items-with-binaries';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { getVCObserver } from '@atlaskit/react-ufo/get-vc-observer';
 
 import { MainWrapper } from '../example-helpers';
@@ -41,6 +45,7 @@ if (!window.VCObserver) {
 }
 
 export default (): React.JSX.Element | null => {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	const [config, setConfig] = useState<{
 		identifier: FileIdentifier;
 		MockedMediaClientProvider: any;
@@ -71,11 +76,12 @@ export default (): React.JSX.Element | null => {
 	}
 	const { MockedMediaClientProvider, identifier } = config;
 	return (
-		<MainWrapper developmentOnly>
+		<MainWrapper developmentOnly controls={<InsetViewerToggle />}>
 			<MockedMediaClientProvider>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
 				<div style={{ display: 'flex', flexDirection: 'row' }}>
 					<CardLoader
+						mediaViewerExtensions={insetViewerExtensions}
 						mediaClientConfig={{} as MediaClientConfig}
 						identifier={identifier}
 						isLazy={false}

@@ -340,11 +340,10 @@ const InnerTextArea: React.ForwardRefExoticComponent<
 					semanticAtomicDensityStyles[isCompact ? 'compact' : 'default'],
 			]}
 			style={{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/design-system/use-tokens-typography -- Runtime density must override the mobile font shorthand, which sorts after atomic longhands.
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Runtime density must override the mobile font shorthand, which sorts after atomic longhands.
 				...(!style?.font && {
 					lineHeight: isCompact ? lineHeightCompact / 14 : lineHeightBase / 14,
 				}),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Minimum row height is calculated from runtime props.
 				minHeight: `${(isCompact ? lineHeightCompact : lineHeightBase) * minimumRows + (isCompact ? compactVerticalPadding : verticalPadding) * 2 + borderHeight * 2}px`,
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 				...style,

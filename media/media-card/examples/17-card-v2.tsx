@@ -6,6 +6,10 @@ import type {
 	ItemWithBinaries,
 	GeneratedItemWithBinaries,
 } from '@atlaskit/media-test-data/items-with-binaries/types';
+import {
+	InsetViewerToggle,
+	useInsetViewerExtensions,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 
 import { MainWrapper } from '../example-helpers';
 import CardLoader from '../src/card/cardLoader';
@@ -97,15 +101,17 @@ const usePrepeMediaState = () => {
 };
 
 export default (): React.JSX.Element => {
+	const insetViewerExtensions = useInsetViewerExtensions();
 	const { allItems, MockedMediaClientProvider } = usePrepeMediaState();
 
 	return (
-		<MainWrapper developmentOnly>
+		<MainWrapper developmentOnly controls={<InsetViewerToggle />}>
 			<MockedMediaClientProvider>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
 				<div style={{ display: 'flex', flexDirection: 'row' }}>
 					{allItems.map(([, identifier], i) => (
 						<CardLoader
+							mediaViewerExtensions={insetViewerExtensions}
 							key={i}
 							mediaClientConfig={dummyMediaClientConfig}
 							identifier={identifier}

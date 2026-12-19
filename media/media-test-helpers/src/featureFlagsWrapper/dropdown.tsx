@@ -5,15 +5,14 @@ import styled from '@emotion/styled';
 
 import Button from '@atlaskit/button/standard-button';
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
+import { cssMap } from '@atlaskit/css';
 import HipchatChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import SelectClearIcon from '@atlaskit/icon/core/cross-circle';
 import { debounce } from '@atlaskit/media-common/helpers';
 import type { MediaFeatureFlags } from '@atlaskit/media-common/types';
 import { Popup } from '@atlaskit/popup/popup';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { Stack } from '@atlaskit/primitives/stack';
-// eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
-import { xcss } from '@atlaskit/primitives/xcss/xcss';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
 import Textfield from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
@@ -88,7 +87,7 @@ const FeatureFlagItems = ({ onUpdate }: { onUpdate: () => void }) => {
 
 	return (
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		<Stack xcss={featureFlagItemStyles}>
+		<Stack xcss={featureFlagItemStyles.root}>
 			{flagItems.length > 0 ? (
 				flagItems.map(([key, currentValue]) => {
 					const name = key as keyof MediaFeatureFlags;
@@ -124,18 +123,33 @@ const FeatureFlagItems = ({ onUpdate }: { onUpdate: () => void }) => {
 	);
 };
 
-const featureFlagItemStyles = xcss({
-	maxHeight: '200px',
-	gap: 'space.100',
-	padding: 'space.150',
+const featureFlagItemStyles = cssMap({
+	root: {
+		maxHeight: '200px',
+		gap: token('space.100'),
+		paddingTop: token('space.150'),
+		paddingRight: token('space.150'),
+		paddingBottom: token('space.150'),
+		paddingLeft: token('space.150'),
+	},
+});
+
+const controlsStyles = cssMap({
+	root: {
+		alignSelf: 'center',
+		marginInlineStart: token('space.300'),
+	},
 });
 
 export type MediaFeatureFlagsDropdownProps = {
 	onFlagChanged: () => void;
+	/** More example controls, shown after the menu and reset buttons */
+	controls?: React.ReactNode;
 };
 
 const MediaFeatureFlagsDropdown = ({
 	onFlagChanged,
+	controls,
 }: MediaFeatureFlagsDropdownProps): React.JSX.Element => {
 	const [isOpen, setIsOpen] = useState(false);
 	return (
@@ -168,6 +182,7 @@ const MediaFeatureFlagsDropdown = ({
 					}}
 				></Button>
 			</Tooltip>
+			{controls && <Box xcss={controlsStyles.root}>{controls}</Box>}
 		</Container>
 	);
 };

@@ -7,7 +7,6 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 
 import Skeleton from './index';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Skeleton', () => {
 	const testId = 'skeleton';
 

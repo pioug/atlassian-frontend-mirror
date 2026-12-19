@@ -162,6 +162,7 @@ describe('commitStepQueue', () => {
 		});
 		expect(broadcastSpy).toHaveBeenCalledTimes(1);
 		// When feature flag on and __livePages on -- we strip out the __expanded attribute from the step.
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect((broadcastSpy.mock.calls[0][1] as any).steps[0].attrs).toStrictEqual({
 			title: 'any',
 		});
@@ -236,6 +237,7 @@ describe('commitStepQueue', () => {
 				stepOrigins: [firstAgentOrigin, humanOrigin, secondAgentOrigin],
 			});
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect((broadcastSpy.mock.calls[0][1] as any).steps).toEqual([
 				{
 					...fakeStep.toJSON(),

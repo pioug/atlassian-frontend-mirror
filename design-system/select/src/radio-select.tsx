@@ -17,5 +17,3 @@ export const RadioSelect: React.MemoExoticComponent<
 
 	return <Select {...props} isMulti={false} components={mergedComponents} />;
 });
-
-// eslint-disable-next-line @repo/internal/react/require-jsdoc

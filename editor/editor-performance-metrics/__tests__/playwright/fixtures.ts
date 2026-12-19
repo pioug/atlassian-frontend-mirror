@@ -201,6 +201,7 @@ export const test: TestType<
 							const later = window.requestIdleCallback || window.requestAnimationFrame;
 
 							later(() => {
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								resolve(at);
 							});
 

@@ -16,7 +16,6 @@ const inputTransition =
 	'var(--ds-input,background-color border-color box-shadow .15s cubic-bezier(.4,1,.6,1))';
 const legacyTransition = 'background-color .2s ease-in-out,border-color .2s ease-in-out';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Textfield', () => {
 	const testId = 'test';
 

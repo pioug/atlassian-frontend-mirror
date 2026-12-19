@@ -341,7 +341,6 @@ export default function AvatarTagExample(): JSX.Element {
 						avatar={(props: any) => <Avatar {...props} src={personImage1} />}
 						removeButtonLabel="Remove"
 						onBeforeRemoveAction={() => {
-							// eslint-disable-next-line no-alert
 							return window.confirm('Are you sure you want to remove this tag?');
 						}}
 						onAfterRemoveAction={() => {}}
@@ -353,7 +352,6 @@ export default function AvatarTagExample(): JSX.Element {
 						avatar={(props: any) => <TeamAvatar {...props} />}
 						removeButtonLabel="Remove"
 						onBeforeRemoveAction={() => {
-							// eslint-disable-next-line no-alert
 							return window.confirm('Are you sure you want to remove this team tag?');
 						}}
 						onAfterRemoveAction={() => {}}

@@ -97,9 +97,12 @@ function RandomItems({
 		return (
 			<ButtonMenuItem
 				key={index}
+				/* @ts-expect-error - TS18048 - 'item' is possibly 'undefined'. */
 				elemBefore={item.icon}
+				/* @ts-expect-error - TS18048 - 'item' is possibly 'undefined'. */
 				description={shouldHaveDescription ? item.description : undefined}
 			>
+				{/* @ts-expect-error - TS18048 - 'item' is possibly 'undefined'. */}
 				{item.label}
 			</ButtonMenuItem>
 		);

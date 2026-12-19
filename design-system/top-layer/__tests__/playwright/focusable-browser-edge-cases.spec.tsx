@@ -1,5 +1,3 @@
-/* eslint-disable testing-library/prefer-screen-queries */
-
 import { expect, test } from '@af/integration-testing';
 
 const exampleName = 'testing-focusable-browser-edge-cases';

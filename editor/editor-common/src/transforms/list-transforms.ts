@@ -79,6 +79,7 @@ export const transformListRecursively = (
 								onhandleUnsupportedContent,
 							),
 						);
+						// @ts-expect-error TS2345 - taskItem is the schema node used to check task-list child content
 					} else if (!getContentSupportChecker(taskItem)(grandChild) && !grandChild.isTextblock) {
 						onhandleUnsupportedContent?.(grandChild);
 					} else {
@@ -99,6 +100,7 @@ export const transformListRecursively = (
 					);
 				} else {
 					transformedItems.push(
+						// @ts-expect-error TS18048 - taskItem is the schema node used to create this task-list item
 						taskItem.create(null, inlineContent.length > 0 ? inlineContent : null),
 					);
 				}
@@ -115,20 +117,24 @@ export const transformListRecursively = (
 				// (which uses ParagraphWithFontSizeStage0 that allows fontSize).
 				const paragraphMarks =
 					isBlockTaskEnabled && child.marks.length > 0
-						? child.marks.filter((mark) => listItem.allowsMarkType(mark.type))
+						? // @ts-expect-error TS18048 - listItem is the schema node used to convert this list child
+							child.marks.filter((mark) => listItem.allowsMarkType(mark.type))
 						: undefined;
 
+				// @ts-expect-error TS18048 - paragraph is the schema node used to preserve inline list content
 				const paragraphNode = paragraph.create(
 					null,
 					inlineContent.length > 0 ? inlineContent : null,
 					paragraphMarks,
 				);
+				// @ts-expect-error TS18048 - listItem is the schema node used to convert this list child
 				transformedItems.push(listItem.create(null, [paragraphNode]));
 			} else if (isBlockTaskEnabled && child.type === blockTaskItem) {
 				// blockTaskItem wraps content in paragraphs — extract them directly,
 				// preserving their fontSize marks
 				const paragraphs = extractParagraphsFromBlockTaskItem(child);
 				if (paragraphs.length > 0) {
+					// @ts-expect-error TS18048 - listItem is the schema node used to convert this list child
 					transformedItems.push(listItem.create(null, paragraphs));
 				}
 			} else if (child.type === taskList) {
@@ -140,8 +146,11 @@ export const transformListRecursively = (
 
 				if (lastItem?.type === listItem) {
 					// Attach nested list to previous item
+					// @ts-expect-error TS18048 - lastItem was checked as a list item immediately above
 					const updatedContent = [...lastItem.content.content, transformedNestedList];
+					// @ts-expect-error TS18048 - listItem is the schema node used to convert this list child
 					transformedItems[transformedItems.length - 1] = listItem.create(
+						// @ts-expect-error TS18048 - lastItem was checked as a list item immediately above
 						lastItem.attrs,
 						updatedContent,
 					);
@@ -265,6 +274,7 @@ export const transformToTaskList = (
 							}),
 						);
 					} else {
+						// @ts-expect-error TS18048 - taskItem is the schema node used to create this task-list item
 						listItems.push(taskItem.create(targetAttrs, inlineContent));
 					}
 				}

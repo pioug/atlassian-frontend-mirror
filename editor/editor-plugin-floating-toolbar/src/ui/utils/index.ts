@@ -10,6 +10,7 @@ export const consolidateOverflowDropdownItems = (
 	overflowDropdowns: FloatingToolbarOverflowDropdown<Command>[],
 ): FloatingToolbarOverflowDropdown<Command> => {
 	if (overflowDropdowns.length <= 1) {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return overflowDropdowns[0];
 	}
 	const combinedItems = overflowDropdowns.reduce<FloatingToolbarOverflowDropdownOptions<Command>>(

@@ -10,7 +10,6 @@
  */
 import { type Context, createContext } from 'react';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const SelectGetStylesContext: Context<Function | undefined> = createContext<
 	Function | undefined
 >(undefined);

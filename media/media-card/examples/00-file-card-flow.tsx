@@ -31,6 +31,11 @@ import {
 	noMetadataFileId,
 	emptyImageFileId,
 } from '@atlaskit/media-test-helpers/exampleMediaItems';
+import {
+	InsetViewerToggle,
+	withInsetViewerExtensions,
+	type WithInsetViewerExtensionsProps,
+} from '@atlaskit/media-test-helpers/insetViewerToggle';
 import { createUploadMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
 
 import { MainWrapper } from '../example-helpers';
@@ -65,7 +70,10 @@ const fileIds = [
 	{ id: emptyImageFileId.id, name: 'Empty image file' },
 ];
 
-class Example extends Component<ComponentProps, ComponentState> {
+class ExampleBase extends Component<
+	ComponentProps & WithInsetViewerExtensionsProps,
+	ComponentState
+> {
 	uploadController?: UploadController;
 	state: ComponentState = {
 		fileIds,
@@ -85,6 +93,7 @@ class Example extends Component<ComponentProps, ComponentState> {
 					<div>
 						<h3>{name}</h3>
 						<Card
+							mediaViewerExtensions={this.props.insetViewerExtensions}
 							mediaClientConfig={mediaClientConfig}
 							identifier={identifier}
 							shouldEnableDownloadButton
@@ -173,8 +182,10 @@ class Example extends Component<ComponentProps, ComponentState> {
 	}
 }
 
+const Example = withInsetViewerExtensions(ExampleBase);
+
 export default (): React.JSX.Element => (
-	<MainWrapper>
+	<MainWrapper controls={<InsetViewerToggle />}>
 		<Example />
 	</MainWrapper>
 );

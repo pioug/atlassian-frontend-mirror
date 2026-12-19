@@ -11,7 +11,6 @@ import { ButtonItem } from '../../button-item';
 import { CustomItem } from '../../custom-item';
 import { LinkItem } from '../../link-item';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('Item', () => {
 	const callbacks = {
 		currentStackId: ROOT_ID,
@@ -68,10 +67,7 @@ describe('Item', () => {
 	});
 
 	it('should render a CustomItem when contained in an active nested view', () => {
-		const CustomButton: FC<CustomItemComponentProps> = (props) => (
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
-			<div {...props}>Hello world</div>
-		);
+		const CustomButton: FC<CustomItemComponentProps> = (props) => <div {...props}>Hello world</div>;
 
 		const { rerender } = render(
 			<NestedContext.Provider value={{ ...callbacks }}>

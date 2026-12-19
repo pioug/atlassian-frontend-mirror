@@ -21,7 +21,6 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { type Placement, Popper } from '@atlaskit/popper/main';
 import type { VirtualElement } from '@atlaskit/popper/main';
 import Portal from '@atlaskit/portal/portal';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { token } from '@atlaskit/tokens';
 import { fromLegacyPlacement } from '@atlaskit/top-layer/placement-map/index';

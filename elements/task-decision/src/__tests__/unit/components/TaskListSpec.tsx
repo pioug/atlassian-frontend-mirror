@@ -98,6 +98,7 @@ describe('<TaskList/>', () => {
 				</FabricAnalyticsListener>,
 			);
 
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.click(screen.getAllByRole('checkbox')[1]);
 			expect(analyticsWebClientMock.sendUIEvent).toHaveBeenCalledTimes(1);
 			expect(analyticsWebClientMock.sendUIEvent).toHaveBeenCalledWith(

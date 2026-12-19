@@ -26,9 +26,11 @@ function Resizable({ identifiers }: { identifiers: FileIdentifier[] }) {
 	const [imageWidth, setImageWidth] = useState<string | undefined>();
 	const [imageHeight, setImageHeight] = useState<string | undefined>();
 	const defaultOption = useMemo(
+		// @ts-expect-error - TS2532 - The example generator and identifier arrays share the indexed option.
 		() => ({ label: generatorsWithKeys[0][0], value: identifiers[0] }),
 		[identifiers],
 	);
+	// @ts-expect-error - TS2345 - The initialized example option contains the selected FileIdentifier.
 	const [identifier, setIdentifier] = useState<FileIdentifier>(defaultOption.value);
 
 	return (
@@ -45,6 +47,7 @@ function Resizable({ identifiers }: { identifiers: FileIdentifier[] }) {
 					classNamePrefix="react-select"
 					defaultValue={defaultOption}
 					options={identifiers.map((identifier, index) => ({
+						// @ts-expect-error - TS2532 - Each identifier maps to the matching generator label in this example.
 						label: generatorsWithKeys[index][0],
 						value: identifier,
 					}))}

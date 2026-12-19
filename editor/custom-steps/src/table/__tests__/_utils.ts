@@ -43,6 +43,7 @@ export const applyAndInvertTransaction =
 		// apply original transaction
 		localState = localState.apply(transaction);
 
+		// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 		const inverted = addColumnEndStep.invert(doc);
 
 		// apply inverted step
@@ -99,8 +100,10 @@ export const testHistory = (
 export const addColumnAtFactory =
 	(ref: string, column: number): CreateTransaction =>
 	(editorState, refs) =>
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		editorState.tr.step(AddColumnStep.create(editorState.doc, refs[ref], column, false));
 export const removeColumnAtFactory =
 	(ref: string, column: number): CreateTransaction =>
 	(editorState, refs) =>
+		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 		editorState.tr.step(AddColumnStep.create(editorState.doc, refs[ref], column, true));

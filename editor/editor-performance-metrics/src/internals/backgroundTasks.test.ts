@@ -56,6 +56,7 @@ describe('backgroundTasks', () => {
 		const abortable = backgroundTask(task);
 
 		expect(requestIdleCallbackMock).toHaveBeenCalled();
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const callback = requestIdleCallbackMock.mock.calls[0][0];
 		callback();
 
@@ -79,6 +80,7 @@ describe('backgroundTasks', () => {
 		const abortable = backgroundTask(task);
 
 		expect(requestAnimationFrameMock).toHaveBeenCalled();
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const callback = requestAnimationFrameMock.mock.calls[0][0];
 		callback();
 

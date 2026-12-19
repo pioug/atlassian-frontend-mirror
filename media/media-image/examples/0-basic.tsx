@@ -47,6 +47,7 @@ const imageIds: MediaImageId[] = [
 ];
 class Example extends Component<ExampleProps, ExampleState> {
 	state: ExampleState = {
+		// @ts-expect-error - TS2322 - Type 'MediaImageId | undefined' is not assignable to type 'MediaImageId'.
 		imageId: imageIds[0],
 		width: 100,
 		height: 100,

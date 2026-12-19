@@ -53,7 +53,6 @@ const semanticMenuListStyles = css({
 	paddingBlockStart: token('space.inset.medium'),
 });
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const MenuList: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 	props: MenuListProps<Option, IsMulti, Group>,
 ) => JSX.Element = <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(

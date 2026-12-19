@@ -10,6 +10,7 @@ export function findInsertLocation(selection: Selection): string {
 	}
 
 	if (selection instanceof CellSelection) {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return schema.nodes.table.name;
 	}
 

@@ -184,6 +184,7 @@ export default (): React.JSX.Element => {
 		const { currentTarget } = e;
 		const files = currentTarget.files as FileList;
 
+		// @ts-expect-error - TS2345 - The integrator demo calls chunkinate with the selected input file.
 		return chunkinate(files[0], cancelSubject, batchSizeInput);
 	};
 

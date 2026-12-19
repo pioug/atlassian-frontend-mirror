@@ -406,7 +406,9 @@ describe('TimelineController', () => {
 				});
 
 				expect(timeline.unorderedEvents.length).toBe(2);
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				expect(timeline.unorderedEvents[0].type).toBe('timeline:clean-up');
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				expect(timeline.unorderedEvents[1].type).toBe('idle-time');
 			});
 		});
@@ -421,6 +423,7 @@ describe('TimelineController', () => {
 			timeline.attemptCleanup();
 
 			expect(timeline.unorderedEvents.length).toBe(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(timeline.unorderedEvents[0].type).toBe('timeline:clean-up');
 			expect(timeline.lastIdleTime).toBeNull();
 			expect(timeline.lastIdleTask).toBeNull();

@@ -1,5 +1,3 @@
-/* eslint-disable testing-library/prefer-screen-queries */
-
 import invariant from 'tiny-invariant';
 
 import { expect, type Page, test } from '@af/integration-testing';

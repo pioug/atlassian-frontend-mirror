@@ -85,8 +85,12 @@ export const artifactSets: ArtifactsSets = {
 };
 
 export const defaultArtifactsUris: ArtifactsSets = {
+	// @ts-expect-error TS2322: the default entry names a required fixture artifact set.
 	video: artifactSets.videoFire,
+	// @ts-expect-error TS2322: the default entry names a required fixture artifact set.
 	image: artifactSets.jpgCat,
+	// @ts-expect-error TS2322: the default entry names a required fixture artifact set.
 	doc: artifactSets.pdfAnatomy,
+	// @ts-expect-error TS2322: the default entry names a required fixture artifact set.
 	audio: artifactSets.mp3Sonata,
 };

@@ -35,7 +35,6 @@ const fruits: Fruit[] = [
 
 // Content above the list, as in a menu with a "Show done items" checkbox.
 const MenuWithButtons = (props: MenuProps<Fruit, false>) => (
-	// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- custom react-select component
 	<components.Menu {...props}>
 		<button type="button">Edit fruit</button>
 		<button type="button">Create fruit</button>
@@ -49,7 +48,6 @@ const ShowEditContext = createContext(true);
 const MenuWithOptionalEdit = (props: MenuProps<Fruit, false>) => {
 	const showEdit = useContext(ShowEditContext);
 	return (
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- custom react-select component
 		<components.Menu {...props}>
 			{showEdit && <button type="button">Edit fruit</button>}
 			<button type="button">Create fruit</button>
@@ -333,7 +331,6 @@ describe('focus in the in-place menu (top-layer path)', () => {
 		skipA11yAudit();
 		const user = userEvent.setup();
 		const MenuList = (props: MenuListProps<Fruit, false>) => (
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- custom react-select component
 			<components.MenuList {...props}>
 				{props.children}
 				<button type="button">Create fruit</button>
@@ -355,7 +352,6 @@ describe('focus in the in-place menu (top-layer path)', () => {
 	it('leaves focus in the menu for a key that the content uses', async () => {
 		const user = userEvent.setup();
 		const Menu = (props: MenuProps<Fruit, false>) => (
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- custom react-select component
 			<components.Menu {...props}>
 				<button
 					type="button"
@@ -396,7 +392,6 @@ describe('focus in the in-place menu (top-layer path)', () => {
 	it('leaves keys in a layer nested in the menu to that layer', async () => {
 		const user = userEvent.setup();
 		const Menu = (props: MenuProps<Fruit, false>) => (
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- custom react-select component
 			<components.Menu {...props}>
 				<div
 					ref={(element) => {
@@ -444,7 +439,6 @@ describe('focus in the in-place menu (top-layer path)', () => {
 		const onCreate = jest.fn();
 		const onChange = jest.fn();
 		const Menu = (props: MenuProps<Fruit, false>) => (
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- custom react-select component
 			<components.Menu {...props}>
 				<button type="button" onClick={onCreate}>
 					Create fruit
@@ -467,7 +461,6 @@ describe('focus in the in-place menu (top-layer path)', () => {
 
 	describe('a text field in the menu', () => {
 		const MenuWithFilter = (props: MenuProps<Fruit, false>) => (
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- custom react-select component
 			<components.Menu {...props}>
 				<input aria-label="Filter" />
 				{props.children}
@@ -513,7 +506,6 @@ describe('focus in the in-place menu (top-layer path)', () => {
 	it('moves the focused option from a checkbox in the menu', async () => {
 		const user = userEvent.setup();
 		const Menu = (props: MenuProps<Fruit, false>) => (
-			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props -- custom react-select component
 			<components.Menu {...props}>
 				<Checkbox label="Show sold out fruit" />
 				{props.children}

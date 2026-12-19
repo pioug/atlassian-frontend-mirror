@@ -22,7 +22,6 @@ const MenuActionsContext = createContext<TMenuActions>({
 function MenuWithButtons(props: MenuProps<TOption, false>) {
 	const { close, closeAndReopen } = useContext(MenuActionsContext);
 	return (
-		// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 		<components.Menu {...props}>
 			<button type="button" data-testid={`${props.selectProps.testId}-close`} onClick={close}>
 				Close menu

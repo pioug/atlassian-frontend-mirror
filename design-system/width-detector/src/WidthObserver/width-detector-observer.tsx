@@ -3,7 +3,6 @@ import React from 'react';
 import { useInView } from './hooks';
 import type { WidthObserverProps } from './types';
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const WidthDetectorObserver: React.MemoExoticComponent<
 	({ setWidth, offscreen }: WidthObserverProps) => React.JSX.Element
 > = React.memo(({ setWidth, offscreen }: WidthObserverProps): React.JSX.Element => {

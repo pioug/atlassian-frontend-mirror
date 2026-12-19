@@ -12,9 +12,11 @@ describe('RowsSideEffectHandler', () => {
 		)(defaultSchema);
 		const rowNode = document.child(1).child(1);
 		const { start, end } = document.refs;
+		// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
 		const handler = new RowsSideEffectHandler([{ from: start, to: end, rowNode }]);
 
 		expect(handler.invert(document, true, new StepMap([1, 2, 0]))).toEqual([
+			// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 			{ from: start - 2, to: start - 2, rowNode },
 		]);
 	});

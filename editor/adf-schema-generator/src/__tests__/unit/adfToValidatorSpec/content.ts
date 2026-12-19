@@ -14,6 +14,7 @@ test('should handle single $or content', () => {
 		content: [$or(child)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: ['child'],
 		type: 'array',
@@ -28,6 +29,7 @@ test('should handle single $or content with multiple items', () => {
 		content: [$or(child, child2)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: [['child', 'child2']],
 		type: 'array',
@@ -47,6 +49,7 @@ test('should handle single $or content with mixed children groups + nodes', () =
 		content: [$or(group, child, child2)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: [['child3', 'child', 'child2']],
 		type: 'array',
@@ -66,6 +69,7 @@ test('should not flatten a single group', () => {
 		content: [$or(group)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: ['block'],
 		type: 'array',
@@ -87,6 +91,7 @@ test('should not flatten a single group if $or contains group + ignored nodes', 
 		content: [$or(group, child2)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: ['block'],
 		type: 'array',
@@ -99,6 +104,7 @@ test('should handle single $or content with no items', () => {
 		content: [$or()],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toBeUndefined();
 });
 
@@ -109,6 +115,7 @@ test('should handle single $zeroPlus($or) content with single items', () => {
 		content: [$zeroPlus($or(child))],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: ['child'],
 		type: 'array',
@@ -124,6 +131,7 @@ test('should handle single $zeroPlus($or) content with multiple items', () => {
 		content: [$zeroPlus($or(child, child2))],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: [['child', 'child2']],
 		type: 'array',
@@ -137,6 +145,7 @@ test('should handle single $zeroPlus($or) content with no items', () => {
 		content: [$zeroPlus($or())],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toBeUndefined();
 });
 
@@ -147,6 +156,7 @@ test('should handle single $onePlus($or) content with single items', () => {
 		content: [$onePlus($or(child))],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: ['child'],
 		type: 'array',
@@ -162,6 +172,7 @@ test('should handle single $onePlus($or) content with multiple items', () => {
 		content: [$onePlus($or(child, child2))],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: [['child', 'child2']],
 		type: 'array',
@@ -175,6 +186,7 @@ test('should handle single $onePlus($or) content with no items', () => {
 		content: [$onePlus($or())],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toBeUndefined();
 });
 
@@ -185,6 +197,7 @@ test('should handle single $range($or) content with single items', () => {
 		content: [$range(1, 2, $or(child))],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: ['child'],
 		type: 'array',
@@ -201,6 +214,7 @@ test('should handle single $range($or) content with multiple items', () => {
 		content: [$range(2, 3, $or(child, child2))],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		items: [['child', 'child2']],
 		type: 'array',
@@ -217,6 +231,7 @@ test('should be able to handle tuple like content', () => {
 		content: [$or(child), $or(child2)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		isTupleLike: true,
 		items: ['child', 'child2'],
@@ -232,6 +247,7 @@ test('should be able to handle tuple like content, $or with multiple items', () 
 		content: [$or(child), $or(child, child2)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		isTupleLike: true,
 		items: ['child', ['child', 'child2']],
@@ -249,6 +265,7 @@ test('should support contentMinItems and contentMaxItems for tuple like content'
 		content: [$or(child), $or(child, child2)],
 	});
 	const result = adfToValidatorSpec(node);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	expect((result.p.json as ValidatorSpecNode).props.content).toEqual({
 		isTupleLike: true,
 		items: ['child', ['child', 'child2']],
